@@ -13,7 +13,9 @@ import { Tooltip } from "../../overlays/Tooltip";
 import { MentionMark } from "./ChannelLayout";
 
 /**
- * One message in a channel. `grouped` folds it under the sender's previous message: no face or
+ * One message in a channel. Its wash runs flush from the list's start and rounds off at its end,
+ * short of the scrollbar's gutter (`misty-scrollbar-stable` on the scroller keeps that gutter even
+ * while the list doesn't scroll). `grouped` folds it under the sender's previous message: no face or
  * name, its short time in the face's column on hover. `tools` are the message's own buttons
  * (reactions, reply, edit, its ⋯), drawn 27px in a small bar at its top right while it is hovered,
  * holds focus or has a menu open (`active`). `mentioned` marks a message that names the reader;
@@ -76,7 +78,7 @@ export function ChannelMessage({
       tabIndex={-1}
       aria-label={`Message from ${name}`}
       className={cn(
-        "group/message relative grid grid-cols-[--spacing(10)_minmax(0,1fr)] gap-x-4 px-4 py-0.5 outline-none",
+        "group/message relative grid grid-cols-[--spacing(10)_minmax(0,1fr)] gap-x-4 rounded-r-lg px-4 py-0.5 outline-none",
         grouped ? "items-baseline" : "mt-4 first:mt-0",
         "hover:bg-row-hover focus-within:bg-row-hover data-[active]:bg-row-hover",
         mentioned &&

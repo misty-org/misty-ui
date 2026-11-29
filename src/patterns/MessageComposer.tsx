@@ -41,12 +41,11 @@ const channelTextClass = "px-1 py-1.5 text-body leading-5";
 /**
  * plain: a bordered box that sits in its pane. card: the box floats as one roomy rounded card
  * on its raised fill alone (no edge, no shadow), the text and its bar inset alike
- * so the + glyph lines up with the text above it. dock: every chat's composer, as the chat's own
- * foot rather than a box in it: flush across the pane from edge to edge on the pane's color, with
- * one hairline along its top, edge to edge, so where the chat ends and the composer begins reads at
- * a glance; one line of text over its bar at rest, growing upward as the text does; its
- * bar sits 9px up from the pane's bottom, on the line of the profile row at the sidebar's foot.
- * It sits in `composerDockClass`. channel: one bar that never wraps: the leading `items` (the +
+ * so the + glyph lines up with the text above it. dock: every chat's composer, floating at the
+ * chat's foot as a card: set in 18px from the pane's sides and 13.5px from its bottom, one step
+ * brighter than the pane (the card fill) with a hairline edge and the card's 14px corners; one
+ * line of text over its bar at rest, growing upward as the text does. It sits in
+ * `composerDockClass`. channel: one bar that never wraps: the leading `items` (the +
  * menu), the text, then `end` (emoji, Send), all in one row; as the text grows to more lines the
  * buttons stay on its last line's row.
  */
@@ -55,21 +54,21 @@ export type MessageComposerVariant = "plain" | "card" | "dock" | "channel";
 const boxClass = {
   plain: "rounded-xl border",
   card: "relative rounded-xl",
-  dock: "relative -mx-4 flex flex-col border-t border-charcoal-border px-2 pt-1.5 pb-2",
+  dock: "relative flex flex-col rounded-xl px-2 pt-1.5 pb-2 hairline-outline",
   channel: "relative rounded-xl",
 } as const;
 /** The box's edge and fill while nothing is dragged over it. */
 const restingClass = {
   plain: "border-charcoal-border bg-charcoal-card",
   card: "bg-charcoal-card",
-  dock: "",
+  dock: "bg-charcoal-card outline-charcoal-border",
   channel: "bg-charcoal-hover",
 } as const;
 /** Files dragged over the box. */
 const draggingClass = {
   plain: "border-cream-muted bg-charcoal-hover",
   card: "bg-charcoal-hover hairline-outline outline-charcoal-border-strong",
-  dock: "bg-charcoal-hover",
+  dock: "bg-charcoal-hover outline-charcoal-border-strong",
   channel: "bg-charcoal-active hairline-outline outline-charcoal-border-strong",
 } as const;
 
@@ -132,10 +131,52 @@ export type MessageComposerProps = Omit<ComponentProps<"div">, "children"> & {
 
 /**
  * The foot of a chat's pane that holds its `dock` composer, with what goes just above it (who is
- * typing, an error, the context bar) set 18px in from the pane's sides. The composer itself runs
- * edge to edge, flush with the pane's bottom. Wrap the composer in an element with this class.
+ * typing, an error, the context bar), all set 18px in from the pane's sides, the composer's card
+ * floating 13.5px above the pane's bottom. Wrap the composer in an element with this class.
  */
-export const composerDockClass = "w-full shrink-0 px-4";
+export const composerDockClass = "w-full shrink-0 px-4 pb-3";
+
+const floatingDockClass = cn(
+  "pointer-events-none relative z-[var(--stack-sticky)] -mt-(--composer-dock-h) pt-6 *:pointer-events-auto",
+  "bg-[linear-gradient(to_bottom,transparent,var(--color-pane)_calc(var(--spacing)*6))]",
+);
+
+/**
+ * A chat's foot, holding its `dock` composer and what sits just above it (who is typing, an
+ * error, the context bar), floating over the end of the messages: they scroll on under the card,
+ * fading out just above it, and the pane's color hides them beside and below it. It goes right
+ * after the chat's scroller in their column, and the scroller takes `composerScrollClass`, so its
+ * last message scrolls clear of the card and its scrollbar stops above it. The dock writes its
+ * height to its parent as `--composer-dock-h`, which both read. Not for a page that only shows a
+ * placeholder composer, which sits in `composerDockClass` alone.
+ */
+export function ComposerDock({ className, ...props }: ComponentProps<"section">) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const dock = ref.current;
+    const host = dock?.parentElement;
+    if (!dock || !host) return;
+    const measure = () => host.style.setProperty("--composer-dock-h", `${dock.offsetHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(dock);
+    return () => {
+      observer.disconnect();
+      host.style.removeProperty("--composer-dock-h");
+    };
+  }, []);
+  return (
+    <section
+      ref={ref}
+      data-slot="composer-dock"
+      className={cn(composerDockClass, floatingDockClass, className)}
+      {...props}
+    />
+  );
+}
+
+/** The scroller a `ComposerDock` floats over: room under its last message and its scrollbar for the card. */
+export const composerScrollClass = "misty-scrollbar-composer pb-(--composer-dock-h)";
 
 /**
  * The message box every chat uses. Layout only: feature adapters keep drafts, uploads, mentions

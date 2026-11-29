@@ -180,8 +180,9 @@ export function PictureEditorDialog({
           <div className="relative overflow-hidden rounded-xl bg-charcoal-bg">
             {image ? (
               <ToolSuspense
-                tool="picture editor"
-                size="inline"
+                label="Loading the picture editor"
+                what="the picture editor"
+                inline
                 frame={(state) => (
                   <div
                     className="grid place-items-center"

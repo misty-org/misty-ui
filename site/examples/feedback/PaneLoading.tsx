@@ -9,6 +9,14 @@ export default function Example() {
         <PaneLoading label="Loading messages" />
       </div>
       <PaneLoading label="Loading the list" inline />
+      <PaneLoading
+        label="Starting the terminal"
+        what="the terminal"
+        inline
+        error="The shell didn't start"
+        onRetry={() => undefined}
+      />
+      <PaneLoading label="Checking Claude Code" what="the check" row onRetry={() => undefined} />
     </div>
   );
 }

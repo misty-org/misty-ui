@@ -55,6 +55,16 @@
   }
 }
 
+@keyframes misty-agent-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @keyframes misty-breathe {
   50% {
     opacity: 0.35;

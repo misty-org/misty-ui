@@ -18,6 +18,8 @@ import { cn } from "../class_names";
 import { IconButton } from "../controls/IconButton";
 import { Pressable } from "../controls/Pressable";
 import { RowTools } from "../controls/RowTools";
+import { AgentPulse } from "../display/AgentPulse";
+import type { AvatarTone } from "../display/Avatar";
 import { Text } from "../display/Text";
 import { SidewaysScroll } from "../layout/SidewaysScroll";
 import {
@@ -58,6 +60,25 @@ export interface TabStripTab {
    * while `muted`, that mutes or unmutes the page. Leave it off while the page is silent.
    */
   sound?: TabStripSound;
+  /**
+   * Agents working in the tab's page right now, in the order they started. The tab's fill pulses
+   * in their own colors, one agent's on each pulse, on the clock every agent glow shares, and their
+   * faces sit at the tab's end (three at most); the tooltip says what each is doing. Leave it off
+   * while no agent works there.
+   */
+  working?: TabStripWorker[];
+}
+
+/** One agent working in a tab's page. */
+export interface TabStripWorker {
+  id: string;
+  name: string;
+  /** Its face at the glyph size (`AgentFace size="glyph"`), as everywhere else. */
+  face: ReactNode;
+  /** Its own pastel, the one its face wears. */
+  tone?: AvatarTone;
+  /** What it is doing now, as one short line: "Adding the kick". */
+  doing?: string;
 }
 
 /** A tab's sound mark: whether its page is muted, and the press that mutes or unmutes it. */
@@ -72,6 +93,11 @@ export interface TabStripProps {
   tabs: ReadonlyArray<TabStripTab>;
   active: string | null;
   onSelect(id: string): void;
+  /**
+   * The pointer reached a tab, or the keyboard moved onto it: a hint that it may be picked next,
+   * so the host can start loading what the tab shows before it is pressed.
+   */
+  onApproach?(id: string): void;
   /** Closes a tab, from its closer or a middle click. Only tabs with a `closeLabel` close. */
   onClose?(id: string): void;
   /**
@@ -84,8 +110,11 @@ export interface TabStripProps {
   /** Controls at the row's far end that never scroll away. */
   end?: ReactNode;
   /**
-   * The window's own tab row, standing on the window's color over the inset panel: no hairline
-   * under it, and its ends set in by the panel's own margin (`--pane-seam-left`/`-right`), so the
+   * The window's own tab row, filled with the window's color over the inset panel (its own fill, so
+   * it keeps that color while a native page makes the window behind it see-through): the window
+   * header's height (`--ui-window-header`, 45px, level with the sidebar's title bar), padded at its
+   * top by the panel's top margin (`--pane-seam-top`) so the tabs sit as far from the window's top
+   * as from the panel under them, no hairline under it, and its ends set in by the panel's own margin (`--pane-seam-left`/`-right`), so the
    * first tab's edge lines up with the panel's edge under it. A page's tab row keeps its hairline
    * and the page header's gutters.
    */
@@ -146,6 +175,16 @@ const tabClass = cn(
  * How narrow a tab may get, in spacing steps: down to its icon alone (40.5px) for a tab that has
  * one and isn't open, while the open tab and a tab with no icon keep room for their name.
  */
+function tabTip(tab: TabStripTab): string {
+  const name = tab.full ?? tab.label;
+  const workers = tab.working ?? [];
+  if (!workers.length) return name;
+  const lines = workers.map((worker) =>
+    worker.doing ? `${worker.name}: ${worker.doing}` : `${worker.name} is working here`,
+  );
+  return `${name}. ${lines.join(". ")}`;
+}
+
 const tabFloor = (tab: TabStripTab, selected: boolean) => (tab.icon && !selected ? 9 : 24);
 
 /**
@@ -253,7 +292,7 @@ function GroupLine(props: { group: TabStripGroup; first: boolean; last: boolean 
       style={{
         backgroundColor: groupEdge(props.group),
         height: "1px",
-        bottom: "calc((var(--hairline) + var(--spacing) * 8 - var(--ui-header)) / 2)",
+        bottom: "calc((var(--hairline) + var(--spacing) * 8 - var(--tab-row, var(--ui-header))) / 2)",
         right: props.last ? 0 : "calc(var(--spacing) * -1)",
       }}
     />
@@ -506,7 +545,10 @@ export function TabStrip(props: TabStripProps) {
         }}
       >
         <div className="relative flex h-full min-w-0 flex-1 items-center overflow-hidden rounded-md">
-          <Tooltip content={tab.full ?? tab.label} side="bottom">
+          {tab.working?.length ? (
+            <AgentPulse kind="wash" tones={tab.working.map((worker) => worker.tone ?? "blue")} />
+          ) : null}
+          <Tooltip content={tabTip(tab)} side="bottom">
             <Pressable
               role="tab"
               aria-selected={selected}
@@ -518,6 +560,8 @@ export function TabStrip(props: TabStripProps) {
                 tab.icon && "@max-[4.5rem]/tab:justify-center @max-[4.5rem]/tab:px-0",
               )}
               onClick={() => props.onSelect(tab.id)}
+              onPointerEnter={() => props.onApproach?.(tab.id)}
+              onFocus={() => props.onApproach?.(tab.id)}
               onKeyDown={(event) => onKeyDown(event, tab.id)}
             >
               {tab.icon ? (
@@ -539,6 +583,18 @@ export function TabStrip(props: TabStripProps) {
               </Text>
             </Pressable>
           </Tooltip>
+          {tab.working?.length ? (
+            <span
+              aria-hidden="true"
+              className="flex flex-none items-center -space-x-1 pr-1 @max-[5rem]/tab:hidden"
+            >
+              {tab.working.slice(0, 3).map((worker) => (
+                <span key={worker.id} className="flex rounded-full ring-2 ring-charcoal-bg">
+                  {worker.face}
+                </span>
+              ))}
+            </span>
+          ) : null}
           {tab.sound ? (
             <span className="flex flex-none @max-[4rem]/tab:hidden">
               <IconButton
@@ -588,10 +644,10 @@ export function TabStrip(props: TabStripProps) {
   return (
     <div
       className={cn(
-        "flex h-(--ui-header) flex-none items-center gap-1",
+        "flex h-(--tab-row) flex-none items-center gap-1",
         props.windowEdge
-          ? "pr-[var(--pane-seam-right,0px)] pl-[var(--pane-seam-left,0px)]"
-          : "border-b pr-4 pl-3",
+          ? "[--tab-row:var(--ui-window-header)] bg-[var(--misty-window-chrome,var(--misty-theme-workspace))] pt-[var(--pane-seam-top,0px)] pr-[var(--pane-seam-right,0px)] pl-[var(--pane-seam-left,0px)]"
+          : "[--tab-row:var(--ui-header)] border-b pr-4 pl-3",
       )}
     >
       <SidewaysScroll

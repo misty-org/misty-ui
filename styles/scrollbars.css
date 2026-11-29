@@ -67,8 +67,16 @@
     margin-right: var(--misty-scrollbar-end);
   }
 
+  .misty-scrollbar-stable {
+    scrollbar-gutter: stable;
+  }
+
   .misty-scrollbar-flush::-webkit-scrollbar-track:vertical,
   .misty-scrollbar-flush::-webkit-scrollbar-track:horizontal {
     margin: 0;
+  }
+
+  .misty-scrollbar-composer::-webkit-scrollbar-track:vertical {
+    margin-bottom: var(--composer-dock-h, 0px);
   }
 }

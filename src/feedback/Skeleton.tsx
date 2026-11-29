@@ -6,8 +6,8 @@ import { controlFrame } from "../controls/control_frame";
  * it lands on: the window, the sidebar, a settings card or a dialog.
  *
  * A skeleton stands in for data only, never for a tool getting ready (an editor's code, a
- * terminal's shell, a webview, a live room): that is `SetupState`, which says so in words. A failed
- * load replaces it with an error; a skeleton never stays up for a read that won't finish.
+ * terminal's shell, a webview, a live room): that is `PaneLoading`'s spinner. A failed load replaces
+ * it with an error; a skeleton never stays up for a read that won't finish.
  *
  * A skeleton stands in for data on its very first load only: once something has been shown, it
  * comes back from the cache (`useCachedResource`) and refreshes behind what is on screen. Every

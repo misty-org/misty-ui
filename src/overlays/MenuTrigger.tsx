@@ -56,14 +56,17 @@ type MenuTriggerProps = Omit<
    */
   heading?: boolean;
   /**
-   * With `heading`: the place's own picture before the button, such as the Space's avatar, 45px.
-   * It stands outside the button, so the button's wash covers only the name and chevron, and its
-   * left edge sits 9px in, on the line the 18px glyph boxes of the NavRows under it start on.
+   * With `heading`: the place's own picture, such as the Space's avatar, inside the button before
+   * the name, as the profile row at the sidebar's foot holds its face, a step bigger: a 45px button
+   * with one wash over the picture, the name and the chevron, the picture drawn 36px (it fills
+   * that box). The button sits 2.25px in, so the picture is centered over the faces of the NavRows
+   * under it (31.5px, 9px into the row).
    */
   mark?: React.ReactNode;
   /**
-   * With `mark`, for a place whose picture the person may change: a `FaceEdit` laid over the mark,
-   * so hovering the picture shows the pencil and pressing it calls `onEdit`. `shape` is the mark's
+   * With `mark`, for a place whose picture the person may change: a `FaceEdit` laid over the
+   * picture, beside the button rather than in it, so hovering the picture shows the pencil and
+   * pressing it calls `onEdit` while the rest of the button opens the menu. `shape` is the mark's
    * own (`tile` for a Space's picture).
    */
   markEdit?: { onEdit: () => void; label?: string; shape?: "circle" | "tile" };
@@ -137,29 +140,40 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
             data-slot="menu-trigger-heading"
             aria-label={value === undefined ? undefined : label}
             className={cn(
-              "inline-flex min-h-8 w-fit max-w-full min-w-0 flex-none items-center gap-1 rounded-md px-2 py-1",
-              "text-left data-[state=open]:bg-control-active",
+              "inline-flex w-fit max-w-full min-w-0 flex-none items-center text-left",
+              "data-[state=open]:bg-control-active",
+              mark
+                ? "min-h-10 gap-2 rounded-lg py-1 pr-2.5 pl-1"
+                : "min-h-8 gap-1 rounded-md px-2 py-1",
               className,
             )}
             {...rest}
           >
-            <Text tone="bright" size="body" weight="semibold" wrap className="min-w-0 break-words">
-              {value ?? label}
-            </Text>
-            <MenuChevron />
+            {mark ? <span className="grid size-8 flex-none place-items-center">{mark}</span> : null}
+            <span className="flex min-w-0 items-center gap-1">
+              <Text
+                tone="bright"
+                size="body"
+                weight="semibold"
+                wrap
+                className="min-w-0 break-words"
+              >
+                {value ?? label}
+              </Text>
+              <MenuChevron />
+            </span>
           </Pressable>
         </Trigger>
       );
       if (!mark) return trigger;
       return (
-        <span className="flex max-w-full min-w-0 items-center gap-1 pl-2">
-          <span className="relative grid size-10 flex-none items-center justify-items-start">
-            {mark}
-            {markEdit ? (
-              <FaceEdit onEdit={markEdit.onEdit} label={markEdit.label} shape={markEdit.shape} />
-            ) : null}
-          </span>
+        <span className="relative flex max-w-full min-w-0 pl-0.5">
           {trigger}
+          {markEdit ? (
+            <span className="absolute inset-y-0 left-1.5 my-auto size-8">
+              <FaceEdit onEdit={markEdit.onEdit} label={markEdit.label} shape={markEdit.shape} />
+            </span>
+          ) : null}
         </span>
       );
     }

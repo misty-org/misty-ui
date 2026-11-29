@@ -175,6 +175,32 @@
       "doc": ""
     }
   ],
+  "AgentPulse": [
+    {
+      "name": "tones",
+      "type": "ItemTone[]",
+      "optional": false,
+      "doc": "The working agents' own pastels, in the order they started; one is shown on each pulse."
+    },
+    {
+      "name": "kind",
+      "type": "\"wash\" | \"glow\"",
+      "optional": false,
+      "doc": "`wash` fills its box faintly (a tab working in the background); `glow` draws a strong edge with a glow reaching inward (the page an agent works in)."
+    },
+    {
+      "name": "paused",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Pauses the pulse while what it marks can't be seen, so a hidden tab never keeps the window drawing."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
+    }
+  ],
   "AgentTile": [
     {
       "name": "face",
@@ -199,6 +225,68 @@
       "type": "\"working\" | \"waiting\"",
       "optional": true,
       "doc": ""
+    }
+  ],
+  "AgentWorkCover": [
+    {
+      "name": "agents",
+      "type": "AgentAtWork[]",
+      "optional": false,
+      "doc": "The agents working in the page, in the order they started. Show the cover only while there are some."
+    },
+    {
+      "name": "fast",
+      "type": "boolean",
+      "optional": false,
+      "doc": "The rest of the agents' work runs without the pointer's motion."
+    },
+    {
+      "name": "paused",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The pulse stops while the page can't be seen."
+    },
+    {
+      "name": "onTakeOver",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onStop",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onSpeedUp",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onScroll",
+      "type": "(dx: number, dy: number) => void",
+      "optional": true,
+      "doc": "The person scrolled over the page, in CSS pixels; the page scrolls under the cover."
+    },
+    {
+      "name": "onSelect",
+      "type": "(from: CoverSpot, to: CoverSpot) => void",
+      "optional": true,
+      "doc": "The person dragged over the page's text, from one spot to another; the page selects it."
+    },
+    {
+      "name": "onCopy",
+      "type": "() => void",
+      "optional": true,
+      "doc": "The person copied while they had text selected in the page."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
     }
   ],
   "AlertDialog": [],
@@ -2174,6 +2262,7 @@
       "doc": ""
     }
   ],
+  "ComposerDock": [],
   "ComposerStatusRow": [
     {
       "name": "icon",
@@ -5033,13 +5122,13 @@
       "name": "mark",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "With `heading`: the place's own picture before the button, such as the Space's avatar, 45px. It stands outside the button, so the button's wash covers only the name and chevron, and its left edge sits 9px in, on the line the 18px glyph boxes of the NavRows under it start on."
+      "doc": "With `heading`: the place's own picture, such as the Space's avatar, inside the button before the name, as the profile row at the sidebar's foot holds its face, a step bigger: a 45px button with one wash over the picture, the name and the chevron, the picture drawn 36px (it fills that box). The button sits 2.25px in, so the picture is centered over the faces of the NavRows under it (31.5px, 9px into the row)."
     },
     {
       "name": "markEdit",
       "type": "{ onEdit: () => void; label?: string | undefined; shape?: \"circle\" | \"tile\" | undefined; }",
       "optional": true,
-      "doc": "With `mark`, for a place whose picture the person may change: a `FaceEdit` laid over the mark, so hovering the picture shows the pencil and pressing it calls `onEdit`. `shape` is the mark's own (`tile` for a Space's picture)."
+      "doc": "With `mark`, for a place whose picture the person may change: a `FaceEdit` laid over the picture, beside the button rather than in it, so hovering the picture shows the pencil and pressing it calls `onEdit` while the rest of the button opens the menu. `shape` is the mark's own (`tile` for a Space's picture)."
     }
   ],
   "MessageActions": [
@@ -5873,13 +5962,43 @@
       "name": "label",
       "type": "string",
       "optional": false,
-      "doc": "What is loading, for screen readers (\"Loading messages\"). It is never shown."
+      "doc": "What is loading, for screen readers (\"Loading messages\", \"Starting the terminal\"). It is never shown."
     },
     {
       "name": "inline",
       "type": "boolean",
       "optional": true,
       "doc": "Sits in the flow instead of filling the pane: a section, a list under a loaded heading, a dialog's body. It takes its own room above and below; don't wrap it in a sized box."
+    },
+    {
+      "name": "row",
+      "type": "boolean",
+      "optional": true,
+      "doc": "One line at a control's height, for a setting row whose value waits on a native check."
+    },
+    {
+      "name": "what",
+      "type": "string",
+      "optional": true,
+      "doc": "What is loading, by name, for the words shown when it fails or stalls: \"the terminal\", \"CyberChef\" (\"The terminal couldn't start\", \"CyberChef is taking a while\")."
+    },
+    {
+      "name": "error",
+      "type": "string | Error",
+      "optional": true,
+      "doc": "Why it couldn't load: shows the failed state in place of the spinner."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Starts it over, offered when it failed or has stalled."
+    },
+    {
+      "name": "stallAfterMs",
+      "type": "number | false",
+      "optional": true,
+      "doc": "After this long still waiting, it says so and offers Try again, so a wait that never ends never leaves the person on a spinner forever. On by default (20 seconds) when there is `onRetry`; `false` for a wait that may rightly take long."
     },
     {
       "name": "className",
@@ -7614,56 +7733,6 @@
       "doc": ""
     }
   ],
-  "SetupState": [
-    {
-      "name": "tool",
-      "type": "string",
-      "optional": false,
-      "doc": "What is getting ready, as it reads after \"Setting up the\": \"video editor\", \"terminal\"."
-    },
-    {
-      "name": "named",
-      "type": "boolean",
-      "optional": true,
-      "doc": "`tool` is a name of its own, such as an app's (\"CyberChef\"), so it reads without \"the\": \"Setting up CyberChef\", \"CyberChef couldn't start\"."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": true,
-      "doc": "The line in place of \"Setting up the …\", for a setup that is better named by what it does: \"Joining the drawing\", \"Checking Claude Code\", \"Connecting to the database\"."
-    },
-    {
-      "name": "error",
-      "type": "string | Error",
-      "optional": true,
-      "doc": "Why the tool couldn't start: shows the failed state in place of the setup line."
-    },
-    {
-      "name": "onRetry",
-      "type": "() => void",
-      "optional": true,
-      "doc": "Starts the setup over, offered when it failed or has stalled."
-    },
-    {
-      "name": "stallAfterMs",
-      "type": "number | false",
-      "optional": true,
-      "doc": "After this long still setting up, it says so and offers Try again, so a setup that never finishes never leaves the person waiting on a line forever. `false` for a setup that may rightly take long (a download with its own progress). Default 20 seconds."
-    },
-    {
-      "name": "size",
-      "type": "\"row\" | \"inline\" | \"pane\"",
-      "optional": true,
-      "doc": "`pane` fills and centers in the tool's own space (an editor, a terminal, a canvas); `inline` sits in the flow of a section or a dialog; `row` is one line at a control's height, for a setting row whose value comes from a native check."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "ShapeSelection": [
     {
       "name": "outline",
@@ -8947,6 +9016,12 @@
       "doc": ""
     },
     {
+      "name": "onApproach",
+      "type": "(id: string) => void",
+      "optional": true,
+      "doc": "The pointer reached a tab, or the keyboard moved onto it: a hint that it may be picked next, so the host can start loading what the tab shows before it is pressed."
+    },
+    {
       "name": "onClose",
       "type": "(id: string) => void",
       "optional": true,
@@ -8974,7 +9049,7 @@
       "name": "windowEdge",
       "type": "boolean",
       "optional": true,
-      "doc": "The window's own tab row, standing on the window's color over the inset panel: no hairline under it, and its ends set in by the panel's own margin (`--pane-seam-left`/`-right`), so the first tab's edge lines up with the panel's edge under it. A page's tab row keeps its hairline and the page header's gutters."
+      "doc": "The window's own tab row, filled with the window's color over the inset panel (its own fill, so it keeps that color while a native page makes the window behind it see-through): the window header's height (`--ui-window-header`, 45px, level with the sidebar's title bar), padded at its top by the panel's top margin (`--pane-seam-top`) so the tabs sit as far from the window's top as from the panel under them, no hairline under it, and its ends set in by the panel's own margin (`--pane-seam-left`/`-right`), so the first tab's edge lines up with the panel's edge under it. A page's tab row keeps its hairline and the page header's gutters."
     },
     {
       "name": "dragCarries",
@@ -9279,46 +9354,28 @@
   ],
   "ToolSuspense": [
     {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "size",
-      "type": "\"row\" | \"inline\" | \"pane\"",
-      "optional": true,
-      "doc": "`pane` fills and centers in the tool's own space (an editor, a terminal, a canvas); `inline` sits in the flow of a section or a dialog; `row` is one line at a control's height, for a setting row whose value comes from a native check."
-    },
-    {
       "name": "label",
       "type": "string",
-      "optional": true,
-      "doc": "The line in place of \"Setting up the …\", for a setup that is better named by what it does: \"Joining the drawing\", \"Checking Claude Code\", \"Connecting to the database\"."
-    },
-    {
-      "name": "tool",
-      "type": "string",
       "optional": false,
-      "doc": "What is getting ready, as it reads after \"Setting up the\": \"video editor\", \"terminal\"."
+      "doc": "What is loading, for screen readers (\"Loading messages\", \"Starting the terminal\"). It is never shown."
     },
     {
-      "name": "named",
+      "name": "inline",
       "type": "boolean",
       "optional": true,
-      "doc": "`tool` is a name of its own, such as an app's (\"CyberChef\"), so it reads without \"the\": \"Setting up CyberChef\", \"CyberChef couldn't start\"."
+      "doc": "Sits in the flow instead of filling the pane: a section, a list under a loaded heading, a dialog's body. It takes its own room above and below; don't wrap it in a sized box."
     },
     {
-      "name": "stallAfterMs",
-      "type": "number | false",
+      "name": "what",
+      "type": "string",
       "optional": true,
-      "doc": "After this long still setting up, it says so and offers Try again, so a setup that never finishes never leaves the person waiting on a line forever. `false` for a setup that may rightly take long (a download with its own progress). Default 20 seconds."
+      "doc": "What is loading, by name, for the words shown when it fails or stalls: \"the terminal\", \"CyberChef\" (\"The terminal couldn't start\", \"CyberChef is taking a while\")."
     },
     {
       "name": "frame",
       "type": "(state: ReactNode) => ReactNode",
       "optional": true,
-      "doc": "What the setup line sits in while the tool isn't there, for a tool that keeps a set room (a sketch's board, a preview's card): it wraps the setting-up and failed states, not the tool."
+      "doc": "What the spinner sits in while the tool isn't there, for a tool that keeps a set room (a sketch's board, a preview's card): it wraps the loading and failed states, not the tool."
     },
     {
       "name": "children",

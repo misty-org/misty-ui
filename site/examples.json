@@ -202,6 +202,13 @@
     "wide": false,
     "order": 11
   },
+  "display/AgentPulse": {
+    "name": "AgentPulse",
+    "file": "display/AgentPulse.tsx",
+    "about": "An agent working, as a pulse in its own color: a tab's faint wash, or the strong glow around the page it works in.",
+    "wide": true,
+    "order": 12
+  },
   "display/AppIcons": {
     "name": "appIcons",
     "file": "icons/app_icons.ts",
@@ -523,13 +530,6 @@
     "about": "",
     "wide": false,
     "order": 8
-  },
-  "feedback/SetupState": {
-    "name": "SetupState",
-    "file": "feedback/SetupState.tsx",
-    "about": "",
-    "wide": false,
-    "order": 2
   },
   "feedback/Skeleton": {
     "name": "Skeleton · SkeletonList · ListRowSkeleton · SkeletonControl",
@@ -907,6 +907,13 @@
     "about": "",
     "wide": false,
     "order": 13
+  },
+  "patterns/AgentWorkCover": {
+    "name": "AgentWorkCover",
+    "file": "patterns/AgentWorkCover.tsx",
+    "about": "A page while agents work in it: their glow, the person's input held, and the bar with Speed up, Take over and Stop on hover.",
+    "wide": true,
+    "order": 40
   },
   "patterns/AnnotationCanvas": {
     "name": "AnnotationCanvas",

@@ -7,7 +7,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { SetupState, type SetupStateProps } from "./SetupState";
+import { PaneLoading, type PaneLoadingProps } from "./PaneLoading";
 
 /** Resets for the tools whose code failed to load, run by a Try again. */
 const failedLoads = new Set<() => void>();
@@ -21,7 +21,7 @@ const loadErrors = new WeakSet<object>();
  *
  * ```tsx
  * const EditorPane = lazyTool(() => import("./EditorPane"));
- * <ToolSuspense tool="code editor"><EditorPane … /></ToolSuspense>
+ * <ToolSuspense label="Loading the code editor" what="the code editor"><EditorPane … /></ToolSuspense>
  * ```
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any component, as React.lazy takes
@@ -46,10 +46,10 @@ export function lazyTool<T extends ComponentType<any>>(
   return LazyTool;
 }
 
-type ToolSetupProps = Omit<SetupStateProps, "error" | "onRetry"> & {
+type ToolSetupProps = Pick<PaneLoadingProps, "label" | "what" | "inline"> & {
   /**
-   * What the setup line sits in while the tool isn't there, for a tool that keeps a set room (a
-   * sketch's board, a preview's card): it wraps the setting-up and failed states, not the tool.
+   * What the spinner sits in while the tool isn't there, for a tool that keeps a set room (a
+   * sketch's board, a preview's card): it wraps the loading and failed states, not the tool.
    */
   frame?(state: ReactNode): ReactNode;
 };
@@ -73,7 +73,7 @@ class ToolBoundary extends Component<
     if (!(error && typeof error === "object" && loadErrors.has(error))) throw error;
     const { frame = (state: ReactNode) => state, ...setup } = this.props.setup;
     return frame(
-      <SetupState
+      <PaneLoading
         {...setup}
         error="Misty couldn't load it. Check the connection and try again."
         onRetry={this.retry}
@@ -83,19 +83,19 @@ class ToolBoundary extends Component<
 }
 
 /**
- * Where a tool's code (`lazyTool`) arrives: `SetupState` says the tool is setting up while it
- * loads, and if the code can't be fetched it says so with Try again, which fetches it afresh.
- * Takes `SetupState`'s props for how that line reads and sits.
+ * Where a tool's code (`lazyTool`) arrives: `PaneLoading`'s spinner while it loads, and if the code
+ * can't be fetched it says so with Try again, which fetches it afresh. `label` names the wait for
+ * screen readers and `what` names the tool in the failed state.
  *
  * ```tsx
- * <ToolSuspense tool="terminal"><TerminalPanel … /></ToolSuspense>
+ * <ToolSuspense label="Loading the terminal" what="the terminal"><TerminalPanel … /></ToolSuspense>
  * ```
  */
 export function ToolSuspense({ children, ...props }: ToolSetupProps & { children: ReactNode }) {
   const { frame = (state: ReactNode) => state, ...setup } = props;
   return (
     <ToolBoundary setup={props}>
-      <Suspense fallback={frame(<SetupState {...setup} />)}>{children}</Suspense>
+      <Suspense fallback={frame(<PaneLoading {...setup} />)}>{children}</Suspense>
     </ToolBoundary>
   );
 }

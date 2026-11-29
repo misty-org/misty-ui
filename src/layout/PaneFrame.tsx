@@ -19,7 +19,8 @@ export interface PaneFrameProps extends HTMLAttributes<HTMLDivElement> {
  * wide (the shell's geometry writes them), rounds the corners into the chrome (`--pane-corner-*`)
  * and draws the panel's hairline edge just inside that margin (`--pane-edge`, a color), all above
  * whatever is inside (`--layer-pane-corners`, `--layer-pane-seams`), so native pages and toolbars
- * stay within the curve. The pane itself
+ * stay within the curve. A side whose margin is 0 runs flush into the window's edge with no hairline
+ * along it (its corners are 0 there too), as the work meets the window's far edge. The pane itself
  * stays transparent, since a native page may show through it: only the margin and the corners
  * are painted, in `--misty-window-chrome`. A hidden pane that keeps its layout (`data-tab-kept`)
  * draws neither, and every animation inside it pauses until it shows again, so a spinner in a

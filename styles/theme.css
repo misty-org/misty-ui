@@ -1,13 +1,13 @@
 :root {
   --misty-theme-workspace: #0f0f11;
-  --workspace-tab-surface-top: #1a1a1d;
-  --workspace-tab-surface: #151517;
+  --workspace-tab-surface-top: #1f1f23;
+  --workspace-tab-surface: #1a1a1d;
   --workspace-tab-text: #c8c8cd;
   --workspace-tab-muted: #a2a2aa;
-  --misty-theme-bg: #151517;
-  --misty-theme-sidebar: #151517;
-  --misty-theme-card: #1b1b1e;
-  --misty-theme-border: #242428;
+  --misty-theme-bg: #1a1a1d;
+  --misty-theme-sidebar: #1a1a1d;
+  --misty-theme-card: #202024;
+  --misty-theme-border: #28282d;
   --misty-theme-border-strong: #36363c;
   --misty-theme-hover: #26262a;
   --misty-theme-active: #3a3a40;
@@ -16,6 +16,7 @@
   --misty-theme-text-muted: #8a8a93;
   --misty-theme-danger: #e2806e;
   --ui-header: calc(var(--spacing) * 12);
+  --ui-window-header: calc(var(--spacing) * 10);
   --ui-bottom-bar: calc(var(--spacing) * 8);
   --ui-bottom-bar-standard: calc(var(--spacing) * 10);
   --hairline: 1px;

@@ -35,8 +35,9 @@ function iconOnly(item: ActionBarItem): ActionBarItem {
  * The open chat's own bar, for a channel or a direct message: its icon (or the person's face) and
  * name, an agent chat's open `thread` after it ("Scout – Pricing audit"), an optional topic, then
  * its controls. It is a FramedBar (54px, one gutter, no fill or line
- * of its own), so it goes in a FramedPage's `header`, which paints the frame behind it and the
- * hairline under it. Each pane draws its own, so a split never loses a chat's controls. `actions`
+ * of its own), so it goes in a FramedPage's `toolbar`, across the whole page: the side column
+ * (members, a profile, a thread, the agent's tool rail) starts under its hairline, as Discord's
+ * member list sits under its channel's bar. Each pane draws its own, so a split never loses a chat's controls. `actions`
  * are every control that may fold (calls, Threads, Pinned, Members, a ⋯ of the rest), icons only
  * with the label as the tooltip; `end` is what stays last and never folds, such as the message
  * search. The name fades first; then the actions give way into a ⋯ menu, lowest priority first.

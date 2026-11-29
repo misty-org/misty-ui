@@ -85,6 +85,7 @@ export * from "./layout/window_toolbar";
 export * from "./display/Avatar";
 export * from "./display/Emoji";
 export * from "./display/AgentFace";
+export * from "./display/AgentPulse";
 export * from "./display/RoleName";
 export * from "./display/LivePointer";
 export * from "./display/pointer_motion";
@@ -119,7 +120,6 @@ export * from "./feedback/LoadingScreen";
 export * from "./feedback/PaneLoading";
 export * from "./feedback/Progress";
 export * from "./feedback/RingMeter";
-export * from "./feedback/SetupState";
 export * from "./feedback/ToolSuspense";
 export * from "./feedback/Skeleton";
 export * from "./feedback/Spinner";
@@ -174,6 +174,7 @@ export * from "./patterns/channel/ChannelMessage";
 export * from "./patterns/call/CallStage";
 export * from "./patterns/EmojiPicker";
 export * from "./patterns/QuestionPanel";
+export * from "./patterns/AgentWorkCover";
 export * from "./patterns/FindBar";
 export * from "./patterns/ImageCropFrame";
 export * from "./patterns/PictureEditorDialog";
@@ -199,6 +200,8 @@ export {
   ComposerAttachment,
   ComposerStatusRow,
   composerDockClass,
+  ComposerDock,
+  composerScrollClass,
   MessageComposer,
   MessageComposerAction,
   MessageComposerSend,

@@ -38,6 +38,10 @@
       var(--pane-chrome);
 }
 .misty-pane-frame::after {
+  inset: calc(min(var(--pane-seam-top, 0px), var(--hairline)) - var(--hairline))
+    calc(min(var(--pane-seam-right, 0px), var(--hairline)) - var(--hairline))
+    calc(min(var(--pane-seam-bottom, 0px), var(--hairline)) - var(--hairline))
+    calc(min(var(--pane-seam-left, 0px), var(--hairline)) - var(--hairline));
   z-index: var(--layer-pane-seams);
   border-style: solid;
   border-color: var(--pane-seam-color, var(--color-charcoal-border));
