@@ -40,6 +40,26 @@ export type CollectionItem = {
    */
   marks?: ReactNode;
   /**
+   * The heading the item sits under in a grid, such as the month a photo was taken ("November
+   * 2026"). Items in a row that share it sit under one heading, in the order they are given, so
+   * the caller orders them (and passes `ordered`). The list view ignores it: its rows follow the
+   * table's own sort.
+   */
+  group?: string;
+  /**
+   * Why a search found the item, such as the words around a match inside it: shown muted after its
+   * name in the list, on the same line, fading at its end, so rows keep one height. `snippetAt`
+   * leads it, such as the moment in a recording ("1:23").
+   */
+  snippet?: string;
+  /**
+   * Pictures across the item, such as frames through a video: an icon tile shows the one under the
+   * pointer in place of its preview as the pointer moves across it, and its preview again when it
+   * leaves. Leave it out for anything with no frames.
+   */
+  frames?: string[];
+  snippetAt?: string;
+  /**
    * A folder: with CollectionItems' `drag`, dragged items may be dropped on it. Leave it out for
    * anything that can't hold other items.
    */

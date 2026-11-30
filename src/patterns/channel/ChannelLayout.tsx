@@ -124,8 +124,7 @@ export function ChannelHeader(props: {
  * large (a PlaceholderIcon), a welcome and where this channel begins. A direct message opens the
  * same way with the person's face as its `mark` (an xl Avatar in a PresenceFace with `face="xl"`, or
  * a group's faces) and its name as the title, and may offer a few buttons under the line
- * (`actions`). A direct message's welcome, one-to-one or a group, and an agent chat's are
- * `align="center"`, the face centered over its name as every profile's is; a channel's sits at the start.
+ * (`actions`). Every welcome is centered, the icon or face over its title as every profile's is.
  */
 export function ChannelWelcome(props: {
   icon?: LucideIcon;
@@ -135,18 +134,10 @@ export function ChannelWelcome(props: {
   line: ReactNode;
   /** A few secondary or quiet Buttons under the line, at the default size. */
   actions?: ReactNode;
-  /** "center" for a direct message or an agent chat: the face, name, line and buttons centered. */
-  align?: "start" | "center";
 }) {
   const Icon = props.icon;
-  const center = props.align === "center";
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-1 pt-4 pb-4",
-        center ? "items-center text-center" : "items-start",
-      )}
-    >
+    <div className="flex flex-col items-center gap-1 pt-4 pb-4 text-center">
       {props.mark ? (
         <span className="mb-2 flex">{props.mark}</span>
       ) : Icon ? (
@@ -157,11 +148,11 @@ export function ChannelWelcome(props: {
       <Text as="h2" size="display" weight="semibold" tone="bright" wrap>
         {props.title}
       </Text>
-      <Text as="p" size="body" tone="muted" wrap className={cn(center && "max-w-prose")}>
+      <Text as="p" size="body" tone="muted" wrap className="max-w-prose">
         {props.line}
       </Text>
       {props.actions ? (
-        <div className={cn("mt-3 flex items-center gap-2", center && "justify-center")}>
+        <div className="mt-3 flex items-center justify-center gap-2">
           {props.actions}
         </div>
       ) : null}
@@ -200,12 +191,19 @@ export function ChannelDivider(props: { label?: string; kind?: "date" | "new" })
 }
 
 /**
- * "X is typing…" in the strip just above the composer, so it reads beside what is being
- * written: the strip keeps its height when empty, so the history never jumps as it comes and goes.
+ * "X is typing…" just above the composer, so it reads beside what is being written. In a
+ * `ComposerDock` it sits in the fade over the end of the messages and takes no room of its own;
+ * elsewhere it keeps its strip's height when empty. Either way the history never jumps as it comes
+ * and goes.
  */
 export function TypingLine(props: { label?: string }) {
   return (
-    <div role="status" aria-live="polite" className="flex h-5 shrink-0 items-center gap-1.5 px-4">
+    <div
+      role="status"
+      aria-live="polite"
+      data-slot="typing-line"
+      className="flex h-5 shrink-0 items-center gap-1.5 px-4"
+    >
       {props.label ? (
         <>
           <span aria-hidden="true" className="flex gap-0.5">

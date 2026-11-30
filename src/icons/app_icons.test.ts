@@ -10,6 +10,8 @@ describe("a Space's tabs wear the Space's own icons", () => {
     ["files", spaceIcons.files],
     ["media", spaceIcons.files],
     ["library", spaceIcons.files],
+    ["tasks", spaceIcons.projects],
+    ["artifacts", spaceIcons.artifacts],
   ])("%s", (tool, icon) => {
     expect(appIcon(tool, "space")).toBe(icon);
   });

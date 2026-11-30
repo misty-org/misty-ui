@@ -27,6 +27,12 @@ export type SectionHeadingAction = {
 
 export type SectionHeadingProps = {
   title: string;
+  /**
+   * A mark before the title that says what the group holds, such as a group of tasks'
+   * `TaskStatusMark` (drawn `bare`, since the title names it). It keeps its own color while the
+   * title brightens.
+   */
+  mark?: React.ReactNode;
   /** A count after the title, in its type, such as the number of chats in the section. */
   count?: number;
   action?: SectionHeadingAction;
@@ -61,6 +67,8 @@ export type SectionHeadingProps = {
  * Channels and Direct messages. Plain muted text, not a chip, 36px tall and aligned with the rows
  * under it (or, with `kind="label"`, tight over a RowGroup), with an optional count, one action at the right end and an optional fold: the title
  * and its FoldChevron brighten under the pointer, with no wash, as a sidebar group's heading does.
+ * A `mark` before the title says what the group holds, such as a status's `TaskStatusMark` over a
+ * list's or a board's tasks; a group of like rows with nothing to tell them apart has none.
  *
  * ```tsx
  * <SectionHeading title="Channels" count={channels.length} open={open} onOpenChange={setOpen}
@@ -69,6 +77,7 @@ export type SectionHeadingProps = {
  */
 export function SectionHeading({
   title,
+  mark,
   count,
   action,
   open,
@@ -83,6 +92,11 @@ export function SectionHeading({
   const folds = open !== undefined && onOpenChange !== undefined;
   const words = (
     <>
+      {mark ? (
+        <span data-slot="section-heading-mark" className="mr-1 flex shrink-0">
+          {mark}
+        </span>
+      ) : null}
       <OverflowFadeText full className="min-w-0">
         {title}
       </OverflowFadeText>

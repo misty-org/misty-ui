@@ -12,7 +12,6 @@ import {
   CallStage,
   CallTile,
   IconButton,
-  MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
   ToolbarDivider,
@@ -61,9 +60,11 @@ export default function Example() {
           menuLabel="Audio devices"
           menu={
             <>
-              <MenuLabel>Microphone</MenuLabel>
               <MenuRadioGroup value="built-in" onValueChange={() => {}}>
-                <MenuRadioItem value="built-in" label="MacBook Pro Microphone" />
+                <MenuRadioItem
+                  value="built-in"
+                  label="MacBook Pro Microphone"
+                />
                 <MenuRadioItem value="usb" label="Shure MV7" />
               </MenuRadioGroup>
             </>

@@ -8,6 +8,7 @@ import {
   Galaxy,
   Hash,
   Package,
+  ScanSearch,
   Volume2,
   CalendarClock,
   ListTodo,
@@ -22,6 +23,8 @@ import {
   Music,
   Film,
   LayoutGrid,
+  SquareKanban,
+  Shapes,
   type LucideIcon,
 } from "lucide-react";
 
@@ -46,6 +49,8 @@ export const appIcons = {
   engines: SquareTerminal,
   /** Speech models and voices: what Misty hears and speaks with. */
   speech: AudioLines,
+  /** On-device models that understand content: text searched by meaning, pictures found by words. */
+  models: ScanSearch,
 } satisfies Record<string, LucideIcon>;
 
 export const appIconStrokeWidth = 2;
@@ -76,6 +81,10 @@ export const spaceIcons = {
   voice: Volume2,
   /** Personal's Friends page: a contact card, never the shared Spaces' two people. */
   friends: Contact,
+  /** A Space's projects and their tasks: a board of columns, never a list, a clipboard or a folder. */
+  projects: SquareKanban,
+  /** A Space's artifacts, what its agents make (images, media, documents, data): shapes, never a file or a box. */
+  artifacts: Shapes,
 } satisfies Record<string, LucideIcon>;
 
 /**
@@ -98,6 +107,9 @@ const spaceTools: Record<string, keyof typeof spaceIcons> = {
   files: "files",
   library: "files",
   media: "files",
+  tasks: "projects",
+  projects: "projects",
+  artifacts: "artifacts",
 };
 
 /** Catalog IDs retain `chat`; workspace routes and navigation use `social`. */

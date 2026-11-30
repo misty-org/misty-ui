@@ -7,7 +7,6 @@ import {
   menuIndicatorClass,
   menuIndicatorItemClass,
   menuItemClass,
-  menuLabelClass,
   menuSeparatorClass,
   menuWidthClass,
   type MenuWidth,
@@ -36,9 +35,14 @@ const DropdownMenuRadioGroup = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.RadioGroup>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioGroup>
 >(({ className, ...props }, ref) => (
-  <DropdownMenuPrimitive.RadioGroup ref={ref} className={cn("grid gap-1", className)} {...props} />
+  <DropdownMenuPrimitive.RadioGroup
+    ref={ref}
+    className={cn("grid gap-1", className)}
+    {...props}
+  />
 ));
-DropdownMenuRadioGroup.displayName = DropdownMenuPrimitive.RadioGroup.displayName;
+DropdownMenuRadioGroup.displayName =
+  DropdownMenuPrimitive.RadioGroup.displayName;
 
 const DropdownMenuSubTrigger = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
@@ -57,7 +61,8 @@ const DropdownMenuSubTrigger = React.forwardRef<
     <ChevronRight className="ml-auto text-cream-muted" />
   </DropdownMenuPrimitive.SubTrigger>
 ));
-DropdownMenuSubTrigger.displayName = DropdownMenuPrimitive.SubTrigger.displayName;
+DropdownMenuSubTrigger.displayName =
+  DropdownMenuPrimitive.SubTrigger.displayName;
 
 const DropdownMenuSubContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
@@ -77,7 +82,8 @@ const DropdownMenuSubContent = React.forwardRef<
     </DropdownMenuPrimitive.SubContent>
   </DropdownMenuPrimitive.Portal>
 ));
-DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayName;
+DropdownMenuSubContent.displayName =
+  DropdownMenuPrimitive.SubContent.displayName;
 
 const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
@@ -89,32 +95,46 @@ const DropdownMenuContent = React.forwardRef<
      */
     kind?: "list" | "card";
   }
->(({ className, align = "start", side, sideOffset = 4, width, kind = "list", children, ...props }, ref) => {
-  const placement = useOverlaySide();
-  return (
-    <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.Content
-        ref={ref}
-        data-slot="dropdown-menu-content"
-        side={side ?? placement}
-        sideOffset={sideOffset}
-        align={align}
-        collisionPadding={8}
-        className={cn(
-          kind === "card" ? menuCardClass : menuContentClass,
-          kind === "card" ? null : dropdownViewportClass,
-          kind === "card" ? null : width && menuWidthClass[width],
-          className,
-        )}
-        {...props}
-      >
-        <MenuKindContext.Provider value="dropdown">
-          <OutOfRow>{children}</OutOfRow>
-        </MenuKindContext.Provider>
-      </DropdownMenuPrimitive.Content>
-    </DropdownMenuPrimitive.Portal>
-  );
-});
+>(
+  (
+    {
+      className,
+      align = "start",
+      side,
+      sideOffset = 4,
+      width,
+      kind = "list",
+      children,
+      ...props
+    },
+    ref,
+  ) => {
+    const placement = useOverlaySide();
+    return (
+      <DropdownMenuPrimitive.Portal>
+        <DropdownMenuPrimitive.Content
+          ref={ref}
+          data-slot="dropdown-menu-content"
+          side={side ?? placement}
+          sideOffset={sideOffset}
+          align={align}
+          collisionPadding={8}
+          className={cn(
+            kind === "card" ? menuCardClass : menuContentClass,
+            kind === "card" ? null : dropdownViewportClass,
+            kind === "card" ? null : width && menuWidthClass[width],
+            className,
+          )}
+          {...props}
+        >
+          <MenuKindContext.Provider value="dropdown">
+            <OutOfRow>{children}</OutOfRow>
+          </MenuKindContext.Provider>
+        </DropdownMenuPrimitive.Content>
+      </DropdownMenuPrimitive.Portal>
+    );
+  },
+);
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 const DropdownMenuItem = React.forwardRef<
@@ -145,14 +165,18 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     {...props}
   >
     {children}
-    <span data-slot="dropdown-menu-checkbox-item-indicator" className={menuIndicatorClass}>
+    <span
+      data-slot="dropdown-menu-checkbox-item-indicator"
+      className={menuIndicatorClass}
+    >
       <DropdownMenuPrimitive.ItemIndicator>
         <Check />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
   </DropdownMenuPrimitive.CheckboxItem>
 ));
-DropdownMenuCheckboxItem.displayName = DropdownMenuPrimitive.CheckboxItem.displayName;
+DropdownMenuCheckboxItem.displayName =
+  DropdownMenuPrimitive.CheckboxItem.displayName;
 
 const DropdownMenuRadioItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
@@ -165,7 +189,10 @@ const DropdownMenuRadioItem = React.forwardRef<
     {...props}
   >
     {children}
-    <span data-slot="dropdown-menu-radio-item-indicator" className={menuIndicatorClass}>
+    <span
+      data-slot="dropdown-menu-radio-item-indicator"
+      className={menuIndicatorClass}
+    >
       <DropdownMenuPrimitive.ItemIndicator>
         <Check />
       </DropdownMenuPrimitive.ItemIndicator>
@@ -173,19 +200,6 @@ const DropdownMenuRadioItem = React.forwardRef<
   </DropdownMenuPrimitive.RadioItem>
 ));
 DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
-
-const DropdownMenuLabel = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Label>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label>
->(({ className, ...props }, ref) => (
-  <DropdownMenuPrimitive.Label
-    ref={ref}
-    data-slot="dropdown-menu-label"
-    className={cn(menuLabelClass, className)}
-    {...props}
-  />
-));
-DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName;
 
 const DropdownMenuSeparator = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Separator>,
@@ -206,7 +220,6 @@ export {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,

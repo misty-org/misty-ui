@@ -71,7 +71,9 @@ it("applies checkmarked menu filters and resets an empty result", () => {
       button: 0,
       ctrlKey: false,
     });
+  const types = () => fireEvent.click(screen.getByRole("menuitem", { name: "Type" }));
   open();
+  types();
   const selected = screen.getByRole("menuitemradio", { name: "All types" });
   expect(selected.getAttribute("aria-checked")).toBe("true");
   expect(selected.querySelector(".lucide-check")).toBeTruthy();
@@ -164,6 +166,7 @@ it("keeps a remembered collection's picks in misty.db, across visits", async () 
     button: 0,
     ctrlKey: false,
   });
+  fireEvent.click(screen.getByRole("menuitem", { name: "Type" }));
   fireEvent.click(screen.getByRole("menuitemradio", { name: "Files" }));
   expect(screen.getByText("0 entries")).toBeTruthy();
   first.unmount();

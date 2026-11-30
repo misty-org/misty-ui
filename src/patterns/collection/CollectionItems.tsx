@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
+import { SectionHeading } from "../../layout/SectionHeading";
 import { CollectionCreator, CollectionItemsGrid } from "./CollectionCards";
 import { CollectionIconGrid, type CollectionZoom } from "./CollectionIconGrid";
 import {
@@ -28,6 +29,20 @@ import {
   type CollectionItem,
 } from "./collection_item_types";
 
+type GroupRun = { title: string; items: CollectionItem[] };
+
+function groupRuns(items: CollectionItem[]): GroupRun[] | null {
+  if (!items.some((item) => item.group !== undefined)) return null;
+  const runs: GroupRun[] = [];
+  for (const item of items) {
+    const title = item.group ?? "";
+    const last = runs[runs.length - 1];
+    if (last && last.title === title) last.items.push(item);
+    else runs.push({ title, items: [item] });
+  }
+  return runs;
+}
+
 /**
  * A collection's items as a sortable table (`view="list"`) or a grid of cards, each opening on a
  * press, with its actions in one ⋯ and on a right-click. With `drag` they move by dragging: onto
@@ -41,8 +56,10 @@ import {
  * collection of thousands stays quick: the scroller around it keeps its full height, `reveal`
  * brings an item that isn't drawn into view, and `onShownOrder` says the order the items are
  * drawn in and how many sit in a row, for a caller that moves a selection with the arrow keys.
- * Icon tiles keep room for a two-line name, so every tile is one height. For Finder's column view
- * use ColumnBrowser; for a tree, TreeRow.
+ * Icon tiles keep room for a two-line name, so every tile is one height. In a grid, items that
+ * carry a `group` sit under its heading, each run of them its own grid that draws only the rows in
+ * view, such as photos under the month they were taken. For Finder's column view use
+ * ColumnBrowser; for a tree, TreeRow.
  */
 export function CollectionItems({
   items,
@@ -318,33 +335,45 @@ export function CollectionItems({
     ) : (
       content
     );
-  if (view === "grid" && gridLayout === "icons")
-    return region(
+  const grid = (shown: CollectionItem[], first: boolean) =>
+    gridLayout === "icons" ? (
       <CollectionIconGrid
-        items={orderedItems}
+        items={shown}
         zoom={zoom}
         selectedIds={selectedIds}
         onSelect={onSelect}
         dragItem={dragItem}
         reveal={reveal}
-        onPerRow={setGridPerRow}
-      />,
-    );
-  if (view === "grid")
-    return region(
+        onPerRow={first ? setGridPerRow : undefined}
+      />
+    ) : (
       <CollectionItemsGrid
-        items={orderedItems}
+        items={shown}
         hasCreators={hasCreators}
         creatorLabel={creatorLabel}
-        layout={gridLayout === "icons" ? "compact" : gridLayout}
+        layout={gridLayout}
         titleLines={cardTitleLines}
         selectedIds={selectedIds}
         onSelect={onSelect}
         dragItem={dragItem}
         reveal={reveal}
-        onPerRow={setGridPerRow}
-      />,
+        onPerRow={first ? setGridPerRow : undefined}
+      />
     );
+  if (view === "grid") {
+    const runs = groupRuns(orderedItems);
+    if (!runs) return region(grid(orderedItems, true));
+    return region(
+      <div className="flex min-w-0 flex-col gap-4">
+        {runs.map((run, index) => (
+          <section key={`${run.title}:${index}`} aria-label={run.title} className="min-w-0">
+            <SectionHeading as="h3" title={run.title} count={run.items.length} />
+            {grid(run.items, index === 0)}
+          </section>
+        ))}
+      </div>,
+    );
+  }
   return region(
     <CollectionItemsTable
       items={orderedItems}

@@ -139,13 +139,15 @@ export const composerDockClass = "w-full shrink-0 px-4 pb-3";
 const floatingDockClass = cn(
   "pointer-events-none relative z-[var(--stack-sticky)] -mt-(--composer-dock-h) pt-6 *:pointer-events-auto",
   "bg-[linear-gradient(to_bottom,transparent,var(--color-pane)_calc(var(--spacing)*6))]",
+  "[&>[data-slot=typing-line]]:absolute [&>[data-slot=typing-line]]:inset-x-4 [&>[data-slot=typing-line]]:top-1",
 );
 
 /**
  * A chat's foot, holding its `dock` composer and what sits just above it (who is typing, an
  * error, the context bar), floating over the end of the messages: they scroll on under the card,
- * fading out just above it, and the pane's color hides them beside and below it. It goes right
- * after the chat's scroller in their column, and the scroller takes `composerScrollClass`, so its
+ * fading out just above it, and the pane's color hides them beside and below it. Who is typing
+ * (`TypingLine`) sits in that fade rather than in a strip of its own, so the last message stays
+ * close to the card. It goes right after the chat's scroller in their column, and the scroller takes `composerScrollClass`, so its
  * last message scrolls clear of the card and its scrollbar stops above it. The dock writes its
  * height to its parent as `--composer-dock-h`, which both read. Not for a page that only shows a
  * placeholder composer, which sits in `composerDockClass` alone.
@@ -175,8 +177,13 @@ export function ComposerDock({ className, ...props }: ComponentProps<"section">)
   );
 }
 
-/** The scroller a `ComposerDock` floats over: room under its last message and its scrollbar for the card. */
-export const composerScrollClass = "misty-scrollbar-composer pb-(--composer-dock-h)";
+/**
+ * The scroller a `ComposerDock` floats over: room under its last message and its scrollbar for the
+ * card. The dock's fade strip above the card is left out, so the chat's own bottom space falls in
+ * the fade and the last message sits as close to the card as it did before the dock floated.
+ */
+export const composerScrollClass =
+  "misty-scrollbar-composer pb-[calc(var(--composer-dock-h)-var(--spacing)*6)]";
 
 /**
  * The message box every chat uses. Layout only: feature adapters keep drafts, uploads, mentions

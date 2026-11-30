@@ -758,6 +758,12 @@
       "doc": "The thing is off (muted, camera off). The button fills, white in the dark theme and black in the light one, so being muted reads at a glance from across the room, not only from the glyph."
     },
     {
+      "name": "quiet",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Bare until it is off, with no fill at rest, as in the profile row at the sidebar's foot, where the window stays quiet and only a muted microphone or deafened sound fills. A call's own bar keeps the soft fill."
+    },
+    {
       "name": "onClick",
       "type": "() => void",
       "optional": true,
@@ -779,7 +785,7 @@
       "name": "menu",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "The menu its chevron opens, as menu rows (`MenuLabel`, `MenuRadioGroup` of devices, a `MenuCheckItem`): which microphone, speaker or camera the call uses. Without it there is no chevron."
+      "doc": "The menu its chevron opens, as menu rows (a `MenuRadioGroup` of devices, a `MenuCheckItem`): which microphone, speaker or camera the call uses. Without it there is no chevron."
     },
     {
       "name": "menuOpen",
@@ -1442,12 +1448,6 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": "A few secondary or quiet Buttons under the line, at the default size."
-    },
-    {
-      "name": "align",
-      "type": "\"center\" | \"start\"",
-      "optional": true,
-      "doc": "\"center\" for a direct message or an agent chat: the face, name, line and buttons centered."
     }
   ],
   "Checkbox": [],
@@ -2358,7 +2358,6 @@
       "doc": ""
     }
   ],
-  "ContextMenuLabel": [],
   "ContextMenuRadioGroup": [],
   "ContextMenuRadioItem": [],
   "ContextMenuSeparator": [],
@@ -2565,6 +2564,38 @@
       "type": "string",
       "optional": true,
       "doc": "Layout only: the gap between items and the bar's padding."
+    }
+  ],
+  "DateTimeField": [
+    {
+      "name": "onChange",
+      "type": "(value: number | null) => void",
+      "optional": false,
+      "doc": "The moment picked, in this computer's time zone, or null once the field is cleared."
+    },
+    {
+      "name": "variant",
+      "type": "\"address\" | \"title\" | \"default\" | \"toolbar\" | \"smoke\" | \"compact\" | \"bare\"",
+      "optional": true,
+      "doc": "default is the framed 36px field; compact is the 27px one for a row of small controls. Its height and corners are fixed: never set them with className. title renames something in place in a header: `<Input variant=\"title\" aria-label=\"Space name\" value={name} onChange={…} />`."
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "optional": false,
+      "doc": "The moment shown, in milliseconds since the epoch; null leaves the field empty."
+    },
+    {
+      "name": "containerClassName",
+      "type": "string",
+      "optional": true,
+      "doc": "Sizes a password field and its eye together."
+    },
+    {
+      "name": "dateOnly",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Picks a day alone, with no time."
     }
   ],
   "Dialog": [],
@@ -3154,7 +3185,6 @@
       "doc": ""
     }
   ],
-  "DropdownMenuLabel": [],
   "DropdownMenuRadioGroup": [],
   "DropdownMenuRadioItem": [],
   "DropdownMenuSeparator": [],
@@ -4917,7 +4947,6 @@
       "doc": ""
     }
   ],
-  "MenuLabel": [],
   "MenuRadioGroup": [
     {
       "name": "value",
@@ -5443,6 +5472,40 @@
       "type": "boolean",
       "optional": true,
       "doc": "Sending: the button is disabled until it finishes."
+    }
+  ],
+  "MessageToolRows": [
+    {
+      "name": "tools",
+      "type": "readonly MessageTool[]",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "MessageTools": [
+    {
+      "name": "tools",
+      "type": "readonly MessageTool[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "lead",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The ⋯ menu open or shut, so the message stays lit while it is."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": true,
+      "doc": ""
     }
   ],
   "Meter": [
@@ -6229,6 +6292,32 @@
       "doc": "Layout only."
     }
   ],
+  "PhotoMap": [
+    {
+      "name": "points",
+      "type": "readonly PhotoMapPoint[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "styles",
+      "type": "{ light: string; dark: string; }",
+      "optional": false,
+      "doc": "The map's look, a MapLibre style URL for each theme; the host picks the map service."
+    },
+    {
+      "name": "onSelect",
+      "type": "(ids: string[]) => void",
+      "optional": false,
+      "doc": "The points under a pin or a group of pins the person chose."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "Names the map for assistive technology."
+    }
+  ],
   "PickerList": [],
   "PickerSearch": [
     {
@@ -6344,52 +6433,6 @@
     {
       "name": "onChange",
       "type": "(value: T) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "PlaceTile": [
-    {
-      "name": "selected",
-      "type": "boolean",
-      "optional": true,
-      "doc": "The item shown now in a list of them (the step whose picture is on screen): it keeps its wash's pressed fill, hovered or not. For `row`, `control` and `panel` washes. The place's page is the one open (or its launcher is)."
-    },
-    {
-      "name": "wash",
-      "type": "PressableWash",
-      "optional": true,
-      "doc": "The shared hover look. Without it the content draws its own."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "The place's name: its tooltip and accessible name."
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "The place's glyph, from `spaceIcons`."
-    }
-  ],
-  "PlaceTiles": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
       "doc": ""
     },
@@ -6528,6 +6571,32 @@
       "type": "boolean",
       "optional": true,
       "doc": "The item shown now in a list of them (the step whose picture is on screen): it keeps its wash's pressed fill, hovered or not. For `row`, `control` and `panel` washes."
+    }
+  ],
+  "PriorityMark": [
+    {
+      "name": "priority",
+      "type": "TaskPriority",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "The mark's tooltip and accessible name. Defaults to the value's own words."
+    },
+    {
+      "name": "bare",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Draws the mark alone, hidden from assistive technology and with no tooltip, where the words beside it already name it: a menu row (\"In progress\"), a details value, a button's icon."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only: margins or placement."
     }
   ],
   "ProfileCardBanner": [
@@ -6756,6 +6825,38 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": ""
+    }
+  ],
+  "PullRequestMark": [
+    {
+      "name": "number",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "state",
+      "type": "PullRequestState",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "The mark's tooltip and accessible name. Defaults to the value's own words."
+    },
+    {
+      "name": "bare",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Draws the mark alone, hidden from assistive technology and with no tooltip, where the words beside it already name it: a menu row (\"In progress\"), a details value, a button's icon."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only: margins or placement."
     }
   ],
   "QuestionPanel": [
@@ -7536,6 +7637,12 @@
       "type": "string",
       "optional": false,
       "doc": ""
+    },
+    {
+      "name": "mark",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "A mark before the title that says what the group holds, such as a group of tasks' `TaskStatusMark` (drawn `bare`, since the title names it). It keeps its own color while the title brightens."
     },
     {
       "name": "count",
@@ -9122,9 +9229,323 @@
       "doc": ""
     },
     {
+      "name": "ring",
+      "type": "\"card\" | \"page\"",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "className",
       "type": "string",
       "optional": true,
+      "doc": ""
+    }
+  ],
+  "TaskBoard": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "What the board shows, for assistive technology, such as the project's name."
+    },
+    {
+      "name": "onMove",
+      "type": "TaskBoardMove",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only, such as its padding in the work."
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "TaskBoardColumn": [
+    {
+      "name": "id",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "status",
+      "type": "TaskStatus",
+      "optional": true,
+      "doc": "The status the column holds, drawn as its heading's mark. Leave it out for a column of something else, such as an assignee."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onAdd",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "addLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "The + button's name."
+    },
+    {
+      "name": "footer",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "TaskCard": [
+    {
+      "name": "taskKey",
+      "type": "string",
+      "optional": false,
+      "doc": "The task's key, such as \"HAR-35\": muted, in tabular numbers."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "priority",
+      "type": "TaskPriority",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "subtasks",
+      "type": "TaskSubtasks",
+      "optional": true,
+      "doc": "How many of its subtasks are done, shown as \"2/4\" after a subtask glyph."
+    },
+    {
+      "name": "labels",
+      "type": "readonly FinderTagMark[]",
+      "optional": true,
+      "doc": "Its labels, as Finder tags: dots, each named in the tooltip."
+    },
+    {
+      "name": "pullRequest",
+      "type": "TaskPullRequest",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "assignee",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Who has it: their face at the `xs` size (an `Avatar` or `AgentFace`), or `UnassignedFace` while no one does. Left out, nothing shows."
+    },
+    {
+      "name": "due",
+      "type": "string",
+      "optional": true,
+      "doc": "When it is due, already written short (\"Dec 5\"), in the muted text."
+    },
+    {
+      "name": "state",
+      "type": "{ kind: StateMarkKind; label?: string | undefined; }",
+      "optional": true,
+      "doc": "A state that outranks the due date while it holds, such as the agent on it working (`{ kind: \"working\" }`) or waiting on the person."
+    },
+    {
+      "name": "onOpen",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Opens the task."
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The open task: a neutral fill."
+    },
+    {
+      "name": "menu",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "The task's actions as MenuItems, from the ⋯ on hover and from a right-click."
+    },
+    {
+      "name": "menuLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "The ⋯ button's name. Defaults to \"Actions for {taskKey}\"."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "optional": false,
+      "doc": "The card's id, as `onMove` names it."
+    },
+    {
+      "name": "status",
+      "type": "TaskStatus",
+      "optional": true,
+      "doc": "Its status: a done or canceled card goes quiet, its title muted."
+    }
+  ],
+  "TaskEndMark": [
+    {
+      "name": "state",
+      "type": "{ kind: StateMarkKind; label?: string | undefined; }",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "due",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "TaskRow": [
+    {
+      "name": "taskKey",
+      "type": "string",
+      "optional": false,
+      "doc": "The task's key, such as \"HAR-35\": muted, in tabular numbers."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "priority",
+      "type": "TaskPriority",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "subtasks",
+      "type": "TaskSubtasks",
+      "optional": true,
+      "doc": "How many of its subtasks are done, shown as \"2/4\" after a subtask glyph."
+    },
+    {
+      "name": "labels",
+      "type": "readonly FinderTagMark[]",
+      "optional": true,
+      "doc": "Its labels, as Finder tags: dots, each named in the tooltip."
+    },
+    {
+      "name": "pullRequest",
+      "type": "TaskPullRequest",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "assignee",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Who has it: their face at the `xs` size (an `Avatar` or `AgentFace`), or `UnassignedFace` while no one does. Left out, nothing shows."
+    },
+    {
+      "name": "due",
+      "type": "string",
+      "optional": true,
+      "doc": "When it is due, already written short (\"Dec 5\"), in the muted text."
+    },
+    {
+      "name": "state",
+      "type": "{ kind: StateMarkKind; label?: string | undefined; }",
+      "optional": true,
+      "doc": "A state that outranks the due date while it holds, such as the agent on it working (`{ kind: \"working\" }`) or waiting on the person."
+    },
+    {
+      "name": "onOpen",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Opens the task."
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The open task: a neutral fill."
+    },
+    {
+      "name": "menu",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "The task's actions as MenuItems, from the ⋯ on hover and from a right-click."
+    },
+    {
+      "name": "menuLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "The ⋯ button's name. Defaults to \"Actions for {taskKey}\"."
+    },
+    {
+      "name": "status",
+      "type": "TaskStatus",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
+    }
+  ],
+  "TaskStatusMark": [
+    {
+      "name": "status",
+      "type": "TaskStatus",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "The mark's tooltip and accessible name. Defaults to the value's own words."
+    },
+    {
+      "name": "bare",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Draws the mark alone, hidden from assistive technology and with no tooltip, where the words beside it already name it: a menu row (\"In progress\"), a details value, a button's icon."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only: margins or placement."
+    }
+  ],
+  "TaskSubtaskCount": [
+    {
+      "name": "subtasks",
+      "type": "TaskSubtasks",
+      "optional": false,
       "doc": ""
     }
   ],
@@ -9764,6 +10185,32 @@
       "type": "string",
       "optional": true,
       "doc": ""
+    }
+  ],
+  "UnassignedFace": [
+    {
+      "name": "size",
+      "type": "\"glyph\" | \"xs\"",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "The mark's tooltip and accessible name. Defaults to the value's own words."
+    },
+    {
+      "name": "bare",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Draws the mark alone, hidden from assistive technology and with no tooltip, where the words beside it already name it: a menu row (\"In progress\"), a details value, a button's icon."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only: margins or placement."
     }
   ],
   "ViewHeader": [

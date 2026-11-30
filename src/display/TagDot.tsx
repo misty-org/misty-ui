@@ -71,9 +71,18 @@ function tagList(tags: ReadonlyArray<FinderTagMark>) {
  * An item's Finder tags after its name, as Finder draws them: up to three dots overlapping, each
  * cut out of the one under it by a ring of the page's color, and every tag named in Misty's
  * tooltip ("Work, Home and Later"). Show nothing for an item with no tags. Only the colored tags
- * draw a dot, unless none has a color. For a single tag's color in a menu use `TagDot`.
+ * draw a dot, unless none has a color. For a single tag's color in a menu use `TagDot`. The ring
+ * is the page's color, or the card's (`ring="card"`) where the dots sit on a card.
  */
-export function TagDots({ tags, className }: { tags: ReadonlyArray<FinderTagMark>; className?: string }) {
+export function TagDots({
+  tags,
+  ring = "page",
+  className,
+}: {
+  tags: ReadonlyArray<FinderTagMark>;
+  ring?: "page" | "card";
+  className?: string;
+}) {
   if (tags.length === 0) return null;
   const colored = tags.filter((tag) => tagTone(tag.color));
   const shown = (colored.length ? colored : tags).slice(0, mostDots);
@@ -87,7 +96,7 @@ export function TagDots({ tags, className }: { tags: ReadonlyArray<FinderTagMark
         className={cn("flex h-4 shrink-0 items-center -space-x-1", className)}
       >
         {shown.map((tag, index) => (
-          <Dot key={`${tag.name}-${index}`} color={tag.color} className="ring-2 ring-charcoal-bg" />
+          <Dot key={`${tag.name}-${index}`} color={tag.color} className={cn("ring-2", ring === "card" ? "ring-charcoal-card" : "ring-charcoal-bg")} />
         ))}
       </span>
     </Tooltip>

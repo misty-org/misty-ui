@@ -7,7 +7,6 @@ import {
   ContextMenuCheckboxItem,
   ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,
@@ -19,7 +18,6 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -42,7 +40,8 @@ import { Tooltip } from "./Tooltip";
  * A row's leading 18px icon. Pass the icon itself (`icon={Pencil}`); an element such as a brand
  * mark (`icon={<Mark of="engine:claude" />}`) works too.
  */
-type MenuIcon = LucideIcon | React.ComponentType<{ className?: string }> | React.ReactElement;
+type MenuIcon =
+  LucideIcon | React.ComponentType<{ className?: string }> | React.ReactElement;
 
 function isIconComponent(icon: unknown): boolean {
   if (typeof icon === "function") return true;
@@ -76,15 +75,27 @@ function MenuRowBody({ icon, label, shortcut, state }: RowBodyProps) {
   return (
     <>
       <MenuIconSlot icon={icon} />
-      <OverflowFadeText className={menuLabelTextClass}>{label}</OverflowFadeText>
-      {shortcut ? <span className={menuShortcutClass}>{asKbd(shortcut)}</span> : null}
-      {state ? <span className="ml-auto flex shrink-0 items-center pl-2">{state}</span> : null}
+      <OverflowFadeText className={menuLabelTextClass}>
+        {label}
+      </OverflowFadeText>
+      {shortcut ? (
+        <span className={menuShortcutClass}>{asKbd(shortcut)}</span>
+      ) : null}
+      {state ? (
+        <span className="ml-auto flex shrink-0 items-center pl-2">{state}</span>
+      ) : null}
     </>
   );
 }
 
 /** A disabled row that says why: the reason shows in Misty's tooltip beside the row. */
-function Explained({ reason, children }: { reason?: string; children: React.ReactElement }) {
+function Explained({
+  reason,
+  children,
+}: {
+  reason?: string;
+  children: React.ReactElement;
+}) {
   if (!reason) return children;
   return (
     <Tooltip content={reason} side="right">
@@ -137,7 +148,9 @@ function MenuItem({
   ...props
 }: MenuItemProps) {
   const kind = useMenuKind();
-  const Item = (kind === "context" ? ContextMenuItem : DropdownMenuItem) as typeof DropdownMenuItem;
+  const Item = (
+    kind === "context" ? ContextMenuItem : DropdownMenuItem
+  ) as typeof DropdownMenuItem;
   const explained = disabled && reason ? reason : undefined;
   return (
     <Explained reason={explained}>
@@ -148,7 +161,12 @@ function MenuItem({
         className={cn(explained && menuItemExplainedClass, className)}
         {...props}
       >
-        <MenuRowBody icon={icon} label={label} shortcut={shortcut} state={count} />
+        <MenuRowBody
+          icon={icon}
+          label={label}
+          shortcut={shortcut}
+          state={count}
+        />
       </Item>
     </Explained>
   );
@@ -248,16 +266,23 @@ function rowIcons(children: React.ReactNode): unknown[] {
 /** What makes two row icons the same: the same component, or elements of one type and props. */
 function sameIcon(a: unknown, b: unknown): boolean {
   if (a === b) return true;
-  if (!React.isValidElement(a) || !React.isValidElement(b) || a.type !== b.type) return false;
+  if (!React.isValidElement(a) || !React.isValidElement(b) || a.type !== b.type)
+    return false;
   const left = a.props as Record<string, unknown>;
   const right = b.props as Record<string, unknown>;
   const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
-  return [...keys].every((key) => key === "children" || left[key] === right[key]);
+  return [...keys].every(
+    (key) => key === "children" || left[key] === right[key],
+  );
 }
 
 /** True when every row has an icon and no two are the same, so the icons tell them apart. */
 function iconsTellApart(icons: unknown[]): boolean {
-  if (icons.length < 2 || icons.some((icon) => icon === undefined || icon === null)) return false;
+  if (
+    icons.length < 2 ||
+    icons.some((icon) => icon === undefined || icon === null)
+  )
+    return false;
   return icons.every((icon, index) =>
     icons.slice(index + 1).every((other) => !sameIcon(icon, other)),
   );
@@ -329,7 +354,11 @@ function MenuRadioItem({
         className={cn(explained && menuItemExplainedClass, className)}
         {...props}
       >
-        <MenuRowBody icon={showIcon ? icon : undefined} label={label} state={state} />
+        <MenuRowBody
+          icon={showIcon ? icon : undefined}
+          label={label}
+          state={state}
+        />
       </Item>
     </Explained>
   );
@@ -355,7 +384,14 @@ type MenuSubmenuProps = {
  * </MenuSubmenu>
  * ```
  */
-function MenuSubmenu({ icon, label, children, width = "md", disabled, reason }: MenuSubmenuProps) {
+function MenuSubmenu({
+  icon,
+  label,
+  children,
+  width = "md",
+  disabled,
+  reason,
+}: MenuSubmenuProps) {
   const kind = useMenuKind();
   const context = kind === "context";
   const Sub = context ? ContextMenuSub : DropdownMenuSub;
@@ -369,7 +405,10 @@ function MenuSubmenu({ icon, label, children, width = "md", disabled, reason }: 
   return (
     <Sub>
       <Explained reason={explained}>
-        <Trigger disabled={disabled} className={cn(explained && menuItemExplainedClass)}>
+        <Trigger
+          disabled={disabled}
+          className={cn(explained && menuItemExplainedClass)}
+        >
           <MenuRowBody icon={icon} label={label} />
         </Trigger>
       </Explained>
@@ -379,23 +418,19 @@ function MenuSubmenu({ icon, label, children, width = "md", disabled, reason }: 
 }
 
 /** A hairline between groups of rows, in either kind of menu. */
-function MenuSeparator(props: React.ComponentPropsWithoutRef<typeof DropdownMenuSeparator>) {
+function MenuSeparator(
+  props: React.ComponentPropsWithoutRef<typeof DropdownMenuSeparator>,
+) {
   const Separator = (
     useMenuKind() === "context" ? ContextMenuSeparator : DropdownMenuSeparator
   ) as typeof DropdownMenuSeparator;
   return <Separator {...props} />;
 }
 
-/** A muted heading over a group of rows, in either kind of menu. */
-function MenuLabel(props: React.ComponentPropsWithoutRef<typeof DropdownMenuLabel>) {
-  const Label = (
-    useMenuKind() === "context" ? ContextMenuLabel : DropdownMenuLabel
-  ) as typeof DropdownMenuLabel;
-  return <Label {...props} />;
-}
-
 /** Groups rows for assistive tech, in either kind of menu. */
-function MenuGroup(props: React.ComponentPropsWithoutRef<typeof DropdownMenuGroup>) {
+function MenuGroup(
+  props: React.ComponentPropsWithoutRef<typeof DropdownMenuGroup>,
+) {
   const Group = (
     useMenuKind() === "context" ? ContextMenuGroup : DropdownMenuGroup
   ) as typeof DropdownMenuGroup;
@@ -407,7 +442,6 @@ export {
   MenuGroup,
   MenuIconSlot,
   MenuItem,
-  MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,

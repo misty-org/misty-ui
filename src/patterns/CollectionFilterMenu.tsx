@@ -13,10 +13,14 @@ import {
 } from "lucide-react";
 import { IconButton } from "../controls/IconButton";
 import { Badge } from "../display/Badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../overlays/DropdownMenu";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "../overlays/DropdownMenu";
+import {
+  MenuCheckItem,
   MenuItem,
-  MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -43,6 +47,12 @@ export type CollectionFilterGroup = {
   value: string;
   options: CollectionFilterOption[];
   onChange: (value: string) => void;
+  /**
+   * Makes the group several picks at once (tags, kinds): the picked options' values, each row
+   * checkmarked while picked; `onToggle` turns one on or off. `value` and `onChange` are then unused.
+   */
+  picked?: string[];
+  onToggle?: (value: string, on: boolean) => void;
 };
 
 /** Every row starts with an icon; a group without its own uses the one for its kind. */
@@ -65,9 +75,11 @@ export function CollectionFilterMenu({
   active: boolean;
   onReset: () => void;
 }) {
-  const filterCount = groups.filter(
-    (group) =>
-      group.kind !== "sort" && group.value !== (group.defaultValue ?? group.options[0]?.value),
+  const filterCount = groups.filter((group) =>
+    group.picked
+      ? group.picked.length > 0
+      : group.kind !== "sort" &&
+        group.value !== (group.defaultValue ?? group.options[0]?.value),
   ).length;
   return (
     <DropdownMenu>
@@ -94,20 +106,22 @@ export function CollectionFilterMenu({
         {groups.map((group, index) => (
           <Fragment key={group.label}>
             {index > 0 && <MenuSeparator />}
-            {group.submenu ? (
+            {group.submenu || groups.length > 1 ? (
               <MenuSubmenu icon={groupIcon(group)} label={group.label}>
                 <FilterOptions group={group} />
               </MenuSubmenu>
             ) : (
-              <>
-                <MenuLabel>{group.label}</MenuLabel>
-                <FilterOptions group={group} />
-              </>
+              <FilterOptions group={group} />
             )}
           </Fragment>
         ))}
         <MenuSeparator />
-        <MenuItem icon={RotateCcw} label="Reset filters" disabled={!active} onSelect={onReset} />
+        <MenuItem
+          icon={RotateCcw}
+          label="Reset filters"
+          disabled={!active}
+          onSelect={onReset}
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -115,8 +129,28 @@ export function CollectionFilterMenu({
 
 function FilterOptions({ group }: { group: CollectionFilterGroup }) {
   const fallback = groupIcon(group);
+  if (group.picked) {
+    const picked = group.picked;
+    return (
+      <>
+        {group.options.map((option) => (
+          <MenuCheckItem
+            key={option.value}
+            icon={option.icon ?? fallback}
+            label={option.label}
+            checked={picked.includes(option.value)}
+            onCheckedChange={(on) => group.onToggle?.(option.value, on)}
+          />
+        ))}
+      </>
+    );
+  }
   return (
-    <MenuRadioGroup aria-label={group.label} value={group.value} onValueChange={group.onChange}>
+    <MenuRadioGroup
+      aria-label={group.label}
+      value={group.value}
+      onValueChange={group.onChange}
+    >
       {group.options.map((option) => (
         <MenuRadioItem
           key={option.value}
@@ -148,14 +182,21 @@ export function refineCollection<T>(
 ): T[] {
   const timestamp = (item: T) => Date.parse(fields.date(item) ?? "");
   const filtered = items.filter((item) => {
-    if (state.facet !== "all" && fields.facet && fields.facet(item) !== state.facet) return false;
+    if (
+      state.facet !== "all" &&
+      fields.facet &&
+      fields.facet(item) !== state.facet
+    )
+      return false;
     if (state.period === "all") return true;
     const age = now - timestamp(item);
     return age >= 0 && age <= Number(state.period) * 86400000;
   });
   if (state.sort === "name" || state.sort === "name-desc") {
     filtered.sort(
-      (a, b) => fields.title(a).localeCompare(fields.title(b)) * (state.sort === "name" ? 1 : -1),
+      (a, b) =>
+        fields.title(a).localeCompare(fields.title(b)) *
+        (state.sort === "name" ? 1 : -1),
     );
   } else if (state.sort === "recent" || state.sort === "oldest") {
     filtered.sort((a, b) => {
@@ -204,12 +245,20 @@ export function useCollectionRefinement<T>(
   const requestedFacet = options.requestedFacet;
   useEffect(() => {
     if (remember) setAsked(requestedFacet);
-    else if (requestedFacet) setLocal((old) => ({ ...old, facet: requestedFacet }));
+    else if (requestedFacet)
+      setLocal((old) => ({ ...old, facet: requestedFacet }));
   }, [remember, requestedFacet]);
   let state = local;
   if (remember) {
-    state = { ...defaultCollectionRefinement, ...saved, ...(asked ? { facet: asked } : {}) };
-    if (options.facet && !options.facet.options.some((option) => option.value === state.facet))
+    state = {
+      ...defaultCollectionRefinement,
+      ...saved,
+      ...(asked ? { facet: asked } : {}),
+    };
+    if (
+      options.facet &&
+      !options.facet.options.some((option) => option.value === state.facet)
+    )
       state = { ...state, facet: defaultCollectionRefinement.facet };
   }
   const change = (patch: Partial<CollectionRefinement>) => {
@@ -217,7 +266,11 @@ export function useCollectionRefinement<T>(
     if (patch.facet !== undefined) setAsked(undefined);
     collectionMemory.set(remember, (entry) => ({
       ...entry,
-      refinement: { ...defaultCollectionRefinement, ...entry?.refinement, ...patch },
+      refinement: {
+        ...defaultCollectionRefinement,
+        ...entry?.refinement,
+        ...patch,
+      },
     }));
   };
   const active = Object.keys(state).some(
@@ -253,7 +306,11 @@ export function useCollectionRefinement<T>(
     submenu: true,
     value: state.sort,
     options: [
-      { value: "default", label: options.defaultOrderLabel ?? "Default order", icon: ArrowUpDown },
+      {
+        value: "default",
+        label: options.defaultOrderLabel ?? "Default order",
+        icon: ArrowUpDown,
+      },
       { value: "recent", label: "Newest first", icon: ArrowDownWideNarrow },
       { value: "oldest", label: "Oldest first", icon: ArrowDownNarrowWide },
       { value: "name", label: "Name A–Z", icon: ArrowDownAZ },
@@ -263,11 +320,19 @@ export function useCollectionRefinement<T>(
   });
   return {
     sortKey: state.sort,
-    items: refineCollection(items, state, { ...options, facet: options.facet?.value }),
+    items: refineCollection(items, state, {
+      ...options,
+      facet: options.facet?.value,
+    }),
     active,
     reset,
     control: (
-      <CollectionFilterMenu label={options.label} groups={groups} active={active} onReset={reset} />
+      <CollectionFilterMenu
+        label={options.label}
+        groups={groups}
+        active={active}
+        onReset={reset}
+      />
     ),
   };
 }

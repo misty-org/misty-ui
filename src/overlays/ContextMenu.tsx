@@ -6,7 +6,6 @@ import {
   menuIndicatorClass,
   menuIndicatorItemClass,
   menuItemClass,
-  menuLabelClass,
   menuSeparatorClass,
   menuWidthClass,
   type MenuWidth,
@@ -35,7 +34,11 @@ const ContextMenuRadioGroup = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.RadioGroup>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.RadioGroup>
 >(({ className, ...props }, ref) => (
-  <ContextMenuPrimitive.RadioGroup ref={ref} className={cn("grid gap-1", className)} {...props} />
+  <ContextMenuPrimitive.RadioGroup
+    ref={ref}
+    className={cn("grid gap-1", className)}
+    {...props}
+  />
 ));
 ContextMenuRadioGroup.displayName = ContextMenuPrimitive.RadioGroup.displayName;
 
@@ -80,7 +83,9 @@ ContextMenuSubContent.displayName = ContextMenuPrimitive.SubContent.displayName;
 
 const ContextMenuContent = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content> & { width?: MenuWidth }
+  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content> & {
+    width?: MenuWidth;
+  }
 >(({ className, width, children, collisionPadding = 8, ...props }, ref) => (
   <ContextMenuPrimitive.Portal>
     <ContextMenuPrimitive.Content
@@ -137,7 +142,8 @@ const ContextMenuCheckboxItem = React.forwardRef<
     </span>
   </ContextMenuPrimitive.CheckboxItem>
 ));
-ContextMenuCheckboxItem.displayName = ContextMenuPrimitive.CheckboxItem.displayName;
+ContextMenuCheckboxItem.displayName =
+  ContextMenuPrimitive.CheckboxItem.displayName;
 
 const ContextMenuRadioItem = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.RadioItem>,
@@ -159,19 +165,6 @@ const ContextMenuRadioItem = React.forwardRef<
 ));
 ContextMenuRadioItem.displayName = ContextMenuPrimitive.RadioItem.displayName;
 
-const ContextMenuLabel = React.forwardRef<
-  React.ElementRef<typeof ContextMenuPrimitive.Label>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Label>
->(({ className, ...props }, ref) => (
-  <ContextMenuPrimitive.Label
-    ref={ref}
-    data-slot="context-menu-label"
-    className={cn(menuLabelClass, className)}
-    {...props}
-  />
-));
-ContextMenuLabel.displayName = ContextMenuPrimitive.Label.displayName;
-
 const ContextMenuSeparator = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Separator>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Separator>
@@ -191,7 +184,6 @@ export {
   ContextMenuContent,
   ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,

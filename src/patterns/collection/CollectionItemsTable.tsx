@@ -360,7 +360,10 @@ export function CollectionItemsTable({
     <tr key={key} aria-hidden="true" style={{ height }}>
       <td className="p-0" />
       {columns.map((column) => (
-        <td key={column.key} className={cn("p-0", lineOf(column.key, restLineClass))} />
+        <td
+          key={column.key}
+          className={cn("p-0", lineOf(column.key, restLineClass))}
+        />
       ))}
       {fixed ? <td className="p-0" /> : null}
       {hasActions ? <td className="p-0" /> : null}
@@ -454,7 +457,9 @@ export function CollectionItemsTable({
                 }}
               >
                 {rowGutter}
-                <TableCell className={cn(lineOf(columns[0]?.key ?? "", columnLineClass))}>
+                <TableCell
+                  className={cn(lineOf(columns[0]?.key ?? "", columnLineClass))}
+                >
                   <Pressable
                     aria-label={item.title}
                     className={cn(
@@ -493,10 +498,19 @@ export function CollectionItemsTable({
                     <OverflowFadeText
                       full
                       lines={icons === true ? 2 : 1}
-                      className={item.marks ? "min-w-0 shrink" : "flex-1"}
+                      className={
+                        item.marks || item.snippet ? "min-w-0 shrink" : "flex-1"
+                      }
                     >
                       {item.title}
                     </OverflowFadeText>
+                    {item.snippet ? (
+                      <OverflowFadeText className="min-w-0 flex-1 text-meta text-cream-muted">
+                        {item.snippetAt
+                          ? `${item.snippetAt} ${item.snippet}`
+                          : item.snippet}
+                      </OverflowFadeText>
+                    ) : null}
                     {item.marks ? (
                       <>
                         <span className="flex shrink-0 items-center">

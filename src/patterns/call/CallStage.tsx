@@ -373,12 +373,18 @@ export interface CallControlProps {
    * light one, so being muted reads at a glance from across the room, not only from the glyph.
    */
   off?: boolean;
+  /**
+   * Bare until it is off, with no fill at rest, as in the profile row at the sidebar's foot, where
+   * the window stays quiet and only a muted microphone or deafened sound fills. A call's own bar
+   * keeps the soft fill.
+   */
+  quiet?: boolean;
   onClick?: () => void;
   disabled?: boolean;
   /** The device menu's name, such as "Audio devices". Needed with `menu`. */
   menuLabel?: string;
   /**
-   * The menu its chevron opens, as menu rows (`MenuLabel`, `MenuRadioGroup` of devices, a
+   * The menu its chevron opens, as menu rows (a `MenuRadioGroup` of devices, a
    * `MenuCheckItem`): which microphone, speaker or camera the call uses. Without it there is no
    * chevron.
    */
@@ -392,7 +398,8 @@ export interface CallControlProps {
  * One of a call's own toggles in its `CallBar`, the microphone or the camera: the button that turns
  * it on and off, filled while off so the state reads at a glance, and, with `menu`, a chevron
  * joined to it that opens the devices to pick from, above the bar. Other buttons in the bar (share
- * screen, full screen, Leave) stay plain IconButtons.
+ * screen, full screen, Leave) stay plain IconButtons. Outside a call's bar (the profile row at the
+ * sidebar's foot) it is `quiet`: bare until it is off.
  *
  * ```tsx
  * <CallControl label={micOn ? "Mute" : "Unmute"} off={!micOn} onClick={toggleMic}
@@ -405,6 +412,7 @@ export function CallControl({
   label,
   children,
   off = false,
+  quiet = false,
   onClick,
   disabled,
   menuLabel,
@@ -412,7 +420,7 @@ export function CallControl({
   menuOpen,
   onMenuOpenChange,
 }: CallControlProps) {
-  const variant = off ? "primary" : "secondary";
+  const variant = off ? "primary" : quiet ? "quiet" : "secondary";
   const button = (
     <IconButton
       label={label}

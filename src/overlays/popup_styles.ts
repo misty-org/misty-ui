@@ -139,7 +139,6 @@ export const menuIconClass = "size-4 shrink-0";
 /** A row's label (an OverflowFadeText): it takes the row's free width and fades at its end. */
 export const menuLabelTextClass = "min-w-0 flex-1";
 
-export const menuLabelClass = "px-2 py-1 text-meta font-medium text-cream-muted";
 export const menuSeparatorClass = "-mx-1 h-px bg-charcoal-border";
 export const menuShortcutClass = "ml-auto shrink-0 pl-2 text-meta tracking-widest text-cream-muted";
 

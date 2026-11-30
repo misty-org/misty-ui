@@ -1,6 +1,6 @@
 import React from "react";
 import { Plus } from "lucide-react";
-import { SectionHeading, Text } from "../../../src";
+import { SectionHeading, TaskStatusMark, Text } from "../../../src";
 
 export const meta = {
   name: "SectionHeading",
@@ -26,6 +26,7 @@ function SectionHeadingDemo() {
           Rows go here
         </Text>
       ) : null}
+      <SectionHeading title="In review" count={2} mark={<TaskStatusMark status="in_review" bare />} />
     </div>
   );
 }

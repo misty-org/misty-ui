@@ -55,6 +55,13 @@
     "wide": false,
     "order": 3
   },
+  "controls/DateTimeField": {
+    "name": "DateTimeField",
+    "file": "controls/DateTimeField.tsx",
+    "about": "",
+    "wide": false,
+    "order": 11
+  },
   "controls/DisclosureButton": {
     "name": "DisclosureButton",
     "file": "controls/DisclosureButton.tsx",
@@ -440,6 +447,13 @@
     "wide": false,
     "order": 12
   },
+  "display/TaskMarks": {
+    "name": "TaskStatusMark · PriorityMark · PullRequestMark · UnassignedFace",
+    "file": "display/TaskMarks.tsx",
+    "about": "A task's status, priority, linked pull request and empty assignee, each in the glyph box and named in its tooltip.",
+    "wide": false,
+    "order": 41
+  },
   "display/Text": {
     "name": "Text",
     "file": "display/Text.tsx",
@@ -502,13 +516,6 @@
     "about": "",
     "wide": false,
     "order": 17
-  },
-  "feedback/PlaceTiles": {
-    "name": "PlaceTiles",
-    "file": "navigation/PlaceTiles.tsx",
-    "about": "",
-    "wide": false,
-    "order": 18
   },
   "feedback/Progress": {
     "name": "Progress · Meter",
@@ -811,7 +818,7 @@
     "order": 9
   },
   "overlays/DropdownMenu": {
-    "name": "DropdownMenu · MenuTrigger · MenuItem · MenuCheckItem · MenuRadioGroup · MenuSubmenu · MenuLabel · MenuSeparator",
+    "name": "DropdownMenu · MenuTrigger · MenuItem · MenuCheckItem · MenuRadioGroup · MenuSubmenu · MenuSeparator",
     "file": "overlays/DropdownMenu.tsx · MenuItem.tsx · MenuTrigger.tsx",
     "about": "Open it: a labelled group, a disabled row with its reason, a check, a submenu of radios, a danger row.",
     "wide": false,
@@ -978,6 +985,13 @@
     "wide": true,
     "order": 4
   },
+  "patterns/CollectionItemsGrouped": {
+    "name": "CollectionItems (grouped)",
+    "file": "patterns/collection/CollectionItems.tsx",
+    "about": "Photos under the month they were taken: each run of items sharing a group sits under its heading.",
+    "wide": true,
+    "order": 4
+  },
   "patterns/CollectionItemsLong": {
     "name": "CollectionItems (long)",
     "file": "patterns/collection/CollectionItems.tsx",
@@ -1096,6 +1110,13 @@
     "wide": true,
     "order": 8
   },
+  "patterns/MessageTools": {
+    "name": "MessageTools",
+    "file": "patterns/MessageTools.tsx",
+    "about": "One bar for every message, a person's or an agent's: what a tool does differs, never where it sits.",
+    "wide": true,
+    "order": 10
+  },
   "patterns/ModelPicker": {
     "name": "ModelPicker",
     "file": "patterns/ModelPicker.tsx",
@@ -1114,6 +1135,13 @@
     "file": "patterns/people/PersonRow.tsx",
     "about": "",
     "order": 16
+  },
+  "patterns/PhotoMap": {
+    "name": "PhotoMap",
+    "file": "patterns/PhotoMap.tsx",
+    "about": "",
+    "wide": true,
+    "order": 18
   },
   "patterns/PictureEditorDialog": {
     "name": "PictureEditorDialog",
@@ -1197,6 +1225,20 @@
     "about": "A store item's details in one card dialog: the hero with its one action, a strip of facts, then its description, what's inside and what is set up here.",
     "wide": false,
     "order": 0
+  },
+  "patterns/TaskBoard": {
+    "name": "TaskBoard · TaskBoardColumn · TaskCard",
+    "file": "patterns/tasks/TaskBoard.tsx",
+    "about": "Drag a card within a column or into another; ⌥⇧ and the arrows move a focused one.",
+    "wide": true,
+    "order": 43
+  },
+  "patterns/TaskRow": {
+    "name": "TaskRow",
+    "file": "patterns/tasks/TaskRow.tsx",
+    "about": "Tasks grouped by status under a SectionHeading with its mark; hover a row for its ⋯.",
+    "wide": true,
+    "order": 42
   },
   "patterns/TurnFold": {
     "name": "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · ToolNote · TurnTasks · TurnStatus · TurnChanges",

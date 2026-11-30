@@ -50,6 +50,7 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         <Button
           ref={ref}
           type={type}
+          data-icon-button=""
           variant={variant ?? "quiet"}
           size={resolvedSize}
           aria-label={ariaLabel ?? (shownCount ? `${label} (${shownCount})` : label)}

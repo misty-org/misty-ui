@@ -1,4 +1,10 @@
-import { createContext, useContext, useMemo, useState, type ComponentProps } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type ComponentProps,
+} from "react";
 import { RotateCcw, TableProperties } from "lucide-react";
 import { IconButton } from "../../controls/IconButton";
 import {
@@ -6,7 +12,11 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "../../overlays/DropdownMenu";
-import { MenuCheckItem, MenuItem, MenuLabel, MenuSeparator } from "../../overlays/MenuItem";
+import {
+  MenuCheckItem,
+  MenuItem,
+  MenuSeparator,
+} from "../../overlays/MenuItem";
 import { cn } from "../../class_names";
 import { collectionMemory } from "./collection_memory";
 
@@ -27,9 +37,9 @@ export const CollectionColumnsContext = createContext<{
  * Where a CollectionPage's heading goes: the band above the page's scroller. `null` inside a page
  * until the band has mounted; outside a page there is none and the heading draws in place.
  */
-export const CollectionHeadingSlotContext = createContext<{ slot: HTMLElement | null } | null>(
-  null,
-);
+export const CollectionHeadingSlotContext = createContext<{
+  slot: HTMLElement | null;
+} | null>(null);
 
 /**
  * A collection page: its CollectionHeading in a band across the whole pane, and the rest in a
@@ -37,11 +47,18 @@ export const CollectionHeadingSlotContext = createContext<{ slot: HTMLElement | 
  * component of its own, like the Library's), so a scrollbar never narrows the bar and every
  * page's bar spans the same width.
  */
-export function CollectionPage({ className, children, ...props }: ComponentProps<"div">) {
+export function CollectionPage({
+  className,
+  children,
+  ...props
+}: ComponentProps<"div">) {
   const [schema, register] = useState<ColumnSchema | null>(null);
   const [hidden, setHidden] = useState<Record<string, string[]>>({});
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  const value = useMemo(() => ({ schema, register, hidden, setHidden }), [schema, hidden]);
+  const value = useMemo(
+    () => ({ schema, register, hidden, setHidden }),
+    [schema, hidden],
+  );
   const heading = useMemo(() => ({ slot }), [slot]);
   return (
     <CollectionColumnsContext.Provider value={value}>
@@ -101,7 +118,6 @@ export function CollectionColumnChooser() {
         </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <MenuLabel>Columns</MenuLabel>
         {schema.columns.map((column) => (
           <MenuCheckItem
             key={column.key}
@@ -110,7 +126,9 @@ export function CollectionColumnChooser() {
             disabled={column.key === "name"}
             onCheckedChange={(checked) =>
               setExcluded((current) =>
-                checked ? current.filter((key) => key !== column.key) : [...current, column.key],
+                checked
+                  ? current.filter((key) => key !== column.key)
+                  : [...current, column.key],
               )
             }
           />

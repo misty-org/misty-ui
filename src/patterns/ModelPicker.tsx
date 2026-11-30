@@ -10,9 +10,10 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandSeparator,
 } from "../overlays/Command";
 import { DropdownMenu, DropdownMenuContent } from "../overlays/DropdownMenu";
-import { MenuLabel, MenuRadioGroup, MenuRadioItem } from "../overlays/MenuItem";
+import { MenuRadioGroup, MenuRadioItem } from "../overlays/MenuItem";
 import { MenuTrigger } from "../overlays/MenuTrigger";
 import { Popover, PopoverContent } from "../overlays/Popover";
 import { Text } from "../display/Text";
@@ -104,8 +105,12 @@ export function ModelPicker(props: ModelPickerProps) {
               data-tour={props.tour ? `${props.tour}-effort` : undefined}
             />
           )}
-          <DropdownMenuContent align="start" side="top" width="md" data-misty-layer-portal>
-            <MenuLabel>Reasoning effort</MenuLabel>
+          <DropdownMenuContent
+            align="start"
+            side="top"
+            width="md"
+            data-misty-layer-portal
+          >
             <MenuRadioGroup value={props.effort} onValueChange={props.onEffort}>
               {props.efforts.map((level) => {
                 const note = props.effortNote?.(level);
@@ -153,9 +158,18 @@ function ModelList(props: ModelPickerProps) {
           data-tour={props.tour}
         />
       )}
-      <PopoverContent align="start" side="top" kind="flush" size="lg" data-misty-layer-portal>
+      <PopoverContent
+        align="start"
+        side="top"
+        kind="flush"
+        size="lg"
+        data-misty-layer-portal
+      >
         <Command label={props.label} defaultValue={props.value}>
-          <CommandInput placeholder="Search models" aria-label="Search models" />
+          <CommandInput
+            placeholder="Search models"
+            aria-label="Search models"
+          />
           <CommandList>
             {models === undefined ? (
               <SkeletonList
@@ -167,32 +181,43 @@ function ModelList(props: ModelPickerProps) {
             ) : (
               <>
                 <CommandEmpty>
-                  {models.length ? "No models match" : "This engine doesn't list its models"}
+                  {models.length
+                    ? "No models match"
+                    : "This engine doesn't list its models"}
                 </CommandEmpty>
                 {[
                   models.filter((model) => model.section !== "more"),
                   models.filter((model) => model.section === "more"),
                 ].map((group, index) =>
                   group.length ? (
-                    <CommandGroup key={index} heading={index ? "More models" : undefined}>
-                      {group.map((model) => (
-                        <CommandItem
-                          key={model.value}
-                          value={model.value}
-                          keywords={[
-                            model.label,
-                            ...(model.detail ? [model.detail] : []),
-                            ...(model.keywords ?? []),
-                          ]}
-                          label={model.label}
-                          checked={model.value === props.value}
-                          onSelect={() => {
-                            setOpen(false);
-                            props.onPick(model.value, props.effortFor(model.value));
-                          }}
-                        />
-                      ))}
-                    </CommandGroup>
+                    <React.Fragment key={index}>
+                      {index > 0 &&
+                      models.some((model) => model.section !== "more") ? (
+                        <CommandSeparator />
+                      ) : null}
+                      <CommandGroup>
+                        {group.map((model) => (
+                          <CommandItem
+                            key={model.value}
+                            value={model.value}
+                            keywords={[
+                              model.label,
+                              ...(model.detail ? [model.detail] : []),
+                              ...(model.keywords ?? []),
+                            ]}
+                            label={model.label}
+                            checked={model.value === props.value}
+                            onSelect={() => {
+                              setOpen(false);
+                              props.onPick(
+                                model.value,
+                                props.effortFor(model.value),
+                              );
+                            }}
+                          />
+                        ))}
+                      </CommandGroup>
+                    </React.Fragment>
                   ) : null,
                 )}
               </>

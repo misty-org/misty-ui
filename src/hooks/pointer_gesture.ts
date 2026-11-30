@@ -15,13 +15,14 @@ let cancelCurrent: (() => void) | undefined;
 
 /**
  * `outlivesSource` keeps the drag going when the pressed element leaves the page, as the items
- * of a folder do when the drag opens another folder or tab under the pointer.
+ * of a folder do when the drag opens another folder or tab under the pointer. `onLeave` ends the
+ * drag once the pointer leaves the window, so the caller can hand it to the system's own drag.
  */
 export function startGesture(
   event: ReactPointerEvent<HTMLElement>,
   drag: ReorderDrag,
   onLift?: () => () => void,
-  options?: { outlivesSource?: boolean },
+  options?: { outlivesSource?: boolean; onLeave?: () => void },
 ) {
   const outlives = options?.outlivesSource === true;
   let restorePresentation: (() => void) | undefined;
@@ -254,6 +255,17 @@ export function startGesture(
     if (e.pointerId !== pointerId) return;
     if (e.buttons === 0) return cancel();
     point = { x: e.clientX, y: e.clientY };
+    if (
+      active &&
+      options?.onLeave &&
+      (point.x < 0 || point.y < 0 || point.x >= window.innerWidth || point.y >= window.innerHeight)
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      cancel();
+      options.onLeave();
+      return;
+    }
     if (!active && Math.hypot(point.x - origin.x, point.y - origin.y) >= 6) {
       active = true;
       try {

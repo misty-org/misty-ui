@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "../../class_names";
 import { Pressable } from "../../controls/Pressable";
 import { StateMark } from "../../display/StateMark";
@@ -115,19 +115,7 @@ export function CollectionIconGrid({
               className="flex w-full min-w-0 flex-col items-center gap-1 px-1 pt-2 pb-1"
               onClick={open}
             >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "grid shrink-0 place-items-center overflow-hidden rounded-md",
-                  pictureBox[zoom],
-                  collectionIconTone(item),
-                  item.preview
-                    ? "[&>img]:size-full [&>img]:object-cover"
-                    : "[&_img]:size-full [&_img]:object-contain [&_svg]:size-full",
-                )}
-              >
-                {item.preview ?? item.icon}
-              </span>
+              <TilePicture item={item} zoom={zoom} />
               <span className="flex w-full min-w-0 items-start justify-center gap-1">
                 <OverflowFadeText
                   full
@@ -165,5 +153,52 @@ export function CollectionIconGrid({
         );
       })}
     </div>
+  );
+}
+
+function TilePicture({
+  item,
+  zoom,
+}: {
+  item: CollectionItem;
+  zoom: CollectionZoom;
+}) {
+  const [at, setAt] = useState<number | null>(null);
+  const frames = item.frames ?? [];
+  const shown: ReactNode =
+    at !== null && frames[at] ? (
+      <img alt="" src={frames[at]} draggable={false} />
+    ) : (
+      (item.preview ?? item.icon)
+    );
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid shrink-0 place-items-center overflow-hidden rounded-md",
+        pictureBox[zoom],
+        collectionIconTone(item),
+        item.preview || at !== null
+          ? "[&>img]:size-full [&>img]:object-cover"
+          : "[&_img]:size-full [&_img]:object-contain [&_svg]:size-full",
+      )}
+      onPointerMove={
+        frames.length
+          ? (event) => {
+              const box = event.currentTarget.getBoundingClientRect();
+              const share = (event.clientX - box.left) / Math.max(1, box.width);
+              setAt(
+                Math.min(
+                  frames.length - 1,
+                  Math.max(0, Math.floor(share * frames.length)),
+                ),
+              );
+            }
+          : undefined
+      }
+      onPointerLeave={frames.length ? () => setAt(null) : undefined}
+    >
+      {shown}
+    </span>
   );
 }

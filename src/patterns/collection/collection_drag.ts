@@ -46,6 +46,11 @@ export type CollectionDrag = {
    * attaches the files.
    */
   carries?(ids: ReadonlyArray<string>): Record<string, string> | undefined;
+  /**
+   * The drag left the window with these items: the caller hands them to the system's own drag
+   * (files dragged into Finder, Explorer or another app). The drag in the window ends there.
+   */
+  onLeave?(ids: ReadonlyArray<string>): void;
 };
 
 /** Every collection that moves items by dragging shares one scope, so items move between them. */
@@ -227,7 +232,12 @@ export function useCollectionDrag(
         setLifted({ ids, from });
         return () => setLifted(null);
       },
-      { outlivesSource: true },
+      {
+        outlivesSource: true,
+        onLeave: latest.current.drag.onLeave
+          ? () => latest.current.drag?.onLeave?.(ids)
+          : undefined,
+      },
     );
   };
 
