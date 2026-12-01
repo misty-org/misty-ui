@@ -17,6 +17,11 @@ const textareaVariants = {
     "hover:border-charcoal-active focus:border-cream-muted",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger",
   ],
+  title: [
+    "w-full resize-none field-sizing-content overflow-hidden bg-transparent text-title font-semibold",
+    "text-cream-bright caret-cream outline-none placeholder:text-cream-muted",
+    "disabled:cursor-not-allowed",
+  ],
   composer: [
     "w-full resize-none overflow-x-hidden bg-transparent text-cream caret-cream outline-none",
     "placeholder:text-cream-muted",
@@ -27,7 +32,9 @@ const textareaVariants = {
 type TextareaProps = React.ComponentProps<"textarea"> & {
   /**
    * default for prose, code for config and command editors, composer inside a MessageComposer,
-   * whose placeholder stays while it has focus and goes only once something is typed.
+   * whose placeholder stays while it has focus and goes only once something is typed. title is a
+   * heading edited where it stands, such as a task's title on its page: no frame, the title role,
+   * growing onto as many lines as it takes.
    */
   variant?: keyof typeof textareaVariants;
 };

@@ -27,9 +27,12 @@ export type PropertyListProps = {
    * Get Info, the key right-aligned in a narrow muted column and the value beside it in the meta
    * role, wrapping onto more lines (a long path shows whole). `grouped`: 36px rows on one
    * RowGroup's fill, the key in the text color and the value muted at the row's end, for facts
-   * that stand as their own group (a store item's facts, an inspector's details).
+   * that stand as their own group (a store item's facts, an inspector's details). `rail`: Kaneo's
+   * properties column on a task, each key in a narrow muted column at the caption size and the
+   * value filling the rest from its start, so a quiet full-width button (a picker's trigger) takes
+   * the whole row's wash.
    */
-  layout?: "side" | "stacked" | "info" | "grouped";
+  layout?: "side" | "stacked" | "info" | "grouped" | "rail";
   /** What the list describes, for screen readers, such as "Run details". */
   label?: string;
   /** Layout only: margins or placement. */
@@ -59,6 +62,7 @@ export function PropertyList({ items, layout = "side", label, className }: Prope
         layout === "info" ? "gap-1.5 text-meta" : "text-control",
         layout === "stacked" && "gap-2",
         layout === "grouped" && "grid-cols-[minmax(0,1fr)] gap-0.5 rounded-xl bg-row-hover p-1",
+        layout === "rail" && "gap-0.5",
         className,
       )}
     >
@@ -73,14 +77,20 @@ export function PropertyList({ items, layout = "side", label, className }: Prope
                 ? "flex h-8 items-center gap-4 rounded-lg pr-2 pl-3"
               : layout === "info"
                 ? "grid grid-cols-[--spacing(18)_minmax(0,1fr)] items-baseline gap-3"
-                : "grid gap-0.5",
+                : layout === "rail"
+                  ? "grid min-h-8 grid-cols-[--spacing(21)_minmax(0,1fr)] items-center"
+                  : "grid gap-0.5",
           )}
         >
           <dt
             className={cn(
               "m-0 min-w-0",
               layout === "grouped" ? "text-cream" : "text-cream-muted",
-              layout === "side" || layout === "grouped" ? "max-w-[50%] shrink-0" : "text-meta",
+              layout === "side" || layout === "grouped"
+                ? "max-w-[50%] shrink-0"
+                : layout === "rail"
+                  ? "pl-2 text-caption"
+                  : "text-meta",
               layout === "info" && "text-right",
             )}
           >
@@ -92,6 +102,7 @@ export function PropertyList({ items, layout = "side", label, className }: Prope
               layout === "grouped" ? "text-cream-muted" : "text-cream",
               (layout === "side" || layout === "grouped") && "flex-1 justify-end text-right",
               layout === "info" && "block [overflow-wrap:anywhere]",
+              layout === "rail" && "flex-wrap [&>*]:w-full [&>*]:min-w-0",
             )}
           >
             {layout === "info" && (typeof item.value === "string" || typeof item.value === "number") ? (

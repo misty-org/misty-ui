@@ -295,9 +295,15 @@ DialogBody.displayName = "DialogBody";
 
 /**
  * The dialog's buttons, right-aligned: a quiet Cancel, then its one primary action. Every button in
- * it is the footer's one size (40.5px), whatever size it asks for.
+ * it is the footer's one size (40.5px), whatever size it asks for. `start` holds what belongs at
+ * the footer's other end, such as a "Create more" switch, left as it is.
  */
-const DialogFooter = ({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+const DialogFooter = ({
+  className,
+  children,
+  start,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement> & { start?: React.ReactNode }) => (
   <div
     data-slot="dialog-footer"
     className={cn(
@@ -308,6 +314,7 @@ const DialogFooter = ({ className, children, ...props }: React.HTMLAttributes<HT
     )}
     {...props}
   >
+    {start ? <div className="mr-auto flex min-w-0 items-center gap-2">{start}</div> : null}
     <FooterControls>{children}</FooterControls>
   </div>
 );

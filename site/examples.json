@@ -398,13 +398,6 @@
     "wide": false,
     "order": 11
   },
-  "display/SceneNameTag": {
-    "name": "SceneNameTag · SceneBubble · ScenePlate · SceneSign · SceneGlyph · SceneBadge · SceneMeter · SceneSlot · ScenePrompt · SceneReward · SceneCrosshair",
-    "file": "display/SceneLabel.tsx",
-    "about": "Game scene labels (the Studio, now parked in misty-3d).",
-    "wide": true,
-    "order": 21
-  },
   "display/SpaceIcons": {
     "name": "spaceIcons",
     "file": "icons/app_icons.ts",
@@ -559,13 +552,6 @@
     "wide": false,
     "order": 4
   },
-  "feedback/SpaceDock": {
-    "name": "SpaceDock",
-    "file": "navigation/SpaceDock.tsx",
-    "about": "",
-    "wide": false,
-    "order": 16
-  },
   "feedback/Spinner": {
     "name": "Spinner",
     "file": "feedback/Spinner.tsx",
@@ -621,6 +607,13 @@
     "about": "Sections on one group fill, and a row in a sidebar.",
     "wide": false,
     "order": 10
+  },
+  "layout/DocsBlocks": {
+    "name": "DocsCallout · DocsSteps · DocsCodeTabs · DocsTabs · DocsCards · DocsFileTree · DocsPropsTable · DocsPageMeta · DocsFeedback",
+    "file": "layout/DocsBlocks.tsx",
+    "about": "The pieces a docs page is written with: callouts, numbered steps, tabs, cards, a file tree, a props table, and the page's own meta and feedback.",
+    "wide": true,
+    "order": 22
   },
   "layout/DocsCrumb": {
     "name": "DocsCrumb",
@@ -915,6 +908,12 @@
     "wide": false,
     "order": 13
   },
+  "patterns/ActivityItem": {
+    "name": "ActivityItem",
+    "file": "patterns/home/ActivityItem.tsx",
+    "about": "What happened lately, in a home's activity column.",
+    "order": 46
+  },
   "patterns/AgentWorkCover": {
     "name": "AgentWorkCover",
     "file": "patterns/AgentWorkCover.tsx",
@@ -937,7 +936,7 @@
     "order": 8
   },
   "patterns/AppTile": {
-    "name": "AppTile · AddAppTile · AgentTile",
+    "name": "AppTile · AddAppTile · AgentTile · SpaceTile",
     "file": "patterns/home/AppTile.tsx",
     "about": "",
     "wide": false,
@@ -1034,6 +1033,13 @@
     "wide": false,
     "order": 15
   },
+  "patterns/DatePickerMenu": {
+    "name": "DatePickerMenu",
+    "file": "patterns/DatePicker.tsx",
+    "about": "",
+    "wide": false,
+    "order": 18
+  },
   "patterns/EmojiPicker": {
     "name": "EmojiPicker",
     "file": "patterns/EmojiPicker.tsx",
@@ -1054,12 +1060,26 @@
     "wide": true,
     "order": 0
   },
+  "patterns/FilterBar": {
+    "name": "FilterBar",
+    "file": "patterns/FilterBar.tsx",
+    "about": "",
+    "wide": true,
+    "order": 23
+  },
   "patterns/FindBar": {
     "name": "FindBar",
     "file": "patterns/FindBar.tsx",
     "about": "",
     "wide": true,
     "order": 16
+  },
+  "patterns/FormatBar": {
+    "name": "FormatBar",
+    "file": "patterns/FormatBar.tsx",
+    "about": "",
+    "wide": false,
+    "order": 20
   },
   "patterns/HeroPage": {
     "name": "HeroPage",
@@ -1123,6 +1143,13 @@
     "about": "",
     "wide": false,
     "order": 10
+  },
+  "patterns/MonthGrid": {
+    "name": "MonthGrid",
+    "file": "patterns/DatePicker.tsx",
+    "about": "",
+    "wide": false,
+    "order": 19
   },
   "patterns/PersonProfile": {
     "name": "PersonProfile · PersonProfileSection",
@@ -1233,12 +1260,39 @@
     "wide": true,
     "order": 43
   },
+  "patterns/TaskCalendar": {
+    "name": "TaskCalendar",
+    "file": "patterns/tasks/TaskCalendar.tsx",
+    "about": "",
+    "wide": true,
+    "order": 21
+  },
+  "patterns/TaskHoverList": {
+    "name": "TaskHoverList",
+    "file": "patterns/tasks/TaskHoverList.tsx",
+    "about": "Hover the subtasks or the pull request on the card to list them.",
+    "order": 44
+  },
   "patterns/TaskRow": {
     "name": "TaskRow",
     "file": "patterns/tasks/TaskRow.tsx",
     "about": "Tasks grouped by status under a SectionHeading with its mark; hover a row for its ⋯.",
     "wide": true,
     "order": 42
+  },
+  "patterns/TaskTimeline": {
+    "name": "TaskTimeline",
+    "file": "patterns/tasks/TaskTimeline.tsx",
+    "about": "",
+    "wide": true,
+    "order": 22
+  },
+  "patterns/TaskWeek": {
+    "name": "TaskWeek",
+    "file": "patterns/tasks/TaskWeek.tsx",
+    "about": "A week of the person's tasks around today, as a home opens.",
+    "wide": true,
+    "order": 45
   },
   "patterns/TurnFold": {
     "name": "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · ToolNote · TurnTasks · TurnStatus · TurnChanges",

@@ -8,28 +8,45 @@ import { homeDividedClass, homePanelClass, homeSectionClass } from "./home_layou
 
 /**
  * The one heading every block on a Space's home wears: a title, its count, an optional dot
- * when something waits for the person, and an action at the far end.
+ * when something waits for the person, and an action at the far end. `detail` is a muted line
+ * beside the title ("4 assigned to you") in place of the count. `ruled` makes it the head of a
+ * column of the page, as Kaneo's home heads Up next and Activity: a larger title and a hairline
+ * under it across the column.
  */
 export function HomeSectionHead(props: {
   title: string;
   count?: number;
+  detail?: ReactNode;
   attention?: boolean;
   action?: ReactNode;
+  ruled?: boolean;
 }) {
   return (
-    <header className="flex min-h-8 items-center justify-between gap-3">
-      <Text
-        as="h2"
-        bare
-        size="meta"
-        tone="default"
-        weight="semibold"
-        className="m-0 flex items-center gap-2"
-      >
-        {props.attention && <OverviewDot status="needs-you" />}
-        {props.title}
-        {props.count ? <span className="tabular-nums">{props.count}</span> : null}
-      </Text>
+    <header
+      className={cn(
+        "flex min-h-8 items-center justify-between gap-3",
+        props.ruled && "border-b border-charcoal-border pb-2.5",
+      )}
+    >
+      <span className="flex min-w-0 items-baseline gap-2">
+        <Text
+          as="h2"
+          bare
+          size={props.ruled ? "body" : "meta"}
+          tone={props.ruled ? "bright" : "default"}
+          weight="semibold"
+          className="m-0 flex shrink-0 items-center gap-2"
+        >
+          {props.attention && <OverviewDot status="needs-you" />}
+          {props.title}
+          {props.count && !props.detail ? <span className="tabular-nums">{props.count}</span> : null}
+        </Text>
+        {props.detail ? (
+          <Text size="meta" tone="muted">
+            {props.detail}
+          </Text>
+        ) : null}
+      </span>
       {props.action ? (
         <Text as="div" bare tone="muted" className="-mr-1.5 flex items-center gap-1">
           {props.action}
@@ -48,8 +65,10 @@ export function HomeSectionHead(props: {
 export function HomeSection(props: {
   title: string;
   count?: number;
+  detail?: ReactNode;
   attention?: boolean;
   action?: ReactNode;
+  ruled?: boolean;
   panel?: boolean;
   divided?: boolean;
   className?: string;

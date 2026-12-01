@@ -72,11 +72,16 @@ describe("Button", () => {
     expect(link.querySelector('[data-icon="inline-start"]')).not.toBeNull();
   });
 
-  it("goes back with a quiet button", () => {
-    render(<BackButton />);
+  it("goes back with a bare chevron named Back", () => {
+    render(
+      <TooltipProvider>
+        <BackButton />
+      </TooltipProvider>,
+    );
     const back = screen.getByRole("button", { name: "Back" });
     expect(back.dataset.variant).toBe("quiet");
-    expect(back.querySelector('[data-icon="inline-start"]')).not.toBeNull();
+    expect(back.hasAttribute("data-icon-button")).toBe(true);
+    expect(back.textContent).toBe("");
   });
 });
 

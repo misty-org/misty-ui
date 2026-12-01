@@ -98,12 +98,12 @@ export function DocsLayout({
           <aside
             aria-label="Pages"
             className={cn(
-              "sticky hidden content-start gap-1 overflow-y-auto overscroll-contain px-3 pt-8 pb-12 min-[52rem]:grid",
+              "sticky hidden flex-col pt-8 min-[52rem]:flex",
               "top-[calc(var(--docs-top,0px)+var(--docs-bar,var(--ui-header)))]",
               "h-[calc(100dvh-var(--docs-top,0px)-var(--docs-bar,var(--ui-header)))]",
             )}
           >
-            {nav}
+            <div className="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto overscroll-contain px-3 pb-12">{nav}</div>
           </aside>
         ) : null}
         <main className="flex min-w-0 flex-col px-5 pt-8 pb-16 min-[52rem]:px-10">
@@ -172,8 +172,8 @@ export function DocsHeading({ id, level = 2, children }: { id?: string; level?: 
       className={cn(
         "m-0 scroll-mt-[calc(var(--docs-top,0px)+var(--docs-bar,var(--ui-header))+--spacing(6))] font-semibold text-cream-bright",
         level === 2
-          ? "mt-6 text-[1.5rem] leading-[1.33] tracking-[-0.04em]"
-          : "mt-2 text-[1.1875rem] leading-[1.37] tracking-[-0.02em]",
+          ? "mt-10 mb-4 text-[1.5rem] leading-[1.33] tracking-[-0.04em]"
+          : "mt-8 mb-3 text-[1.1875rem] leading-[1.37] tracking-[-0.02em]",
       )}
     >
       {children}
@@ -227,9 +227,9 @@ function CrumbSlash() {
  * The docs site's top band, as Vercel's: a trail of Misty's mark and name leading back to the site's
  * own home (`home`), the docs' name (`name`, which opens the docs' front page through `onName`) and
  * the docs you are in as a menu that switches between them (App, SDK, Design…), with the open one
- * checked, each a slash apart and all at one size and weight; `children` (theme, GitHub, a
- * Download button) sit at its end. It stays at the top while the page scrolls, on the page's own
- * color with a hairline under it.
+ * checked, each a slash apart and all at one size and weight; `search` (a `DocsSearch`) takes a
+ * field's width before the end, narrowing first when the bar runs out of room, and `children` (theme, GitHub, a Download button) sit at its end. It stays at the top while the
+ * page scrolls, on the page's own color with a hairline under it.
  */
 export function DocsHeader({
   home,
@@ -239,6 +239,7 @@ export function DocsHeader({
   current,
   onSelect,
   title = "Browse",
+  search,
   children,
 }: {
   home?: DocsHome;
@@ -248,6 +249,7 @@ export function DocsHeader({
   current: string | undefined;
   onSelect: (id: string) => void;
   title?: string;
+  search?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -257,7 +259,7 @@ export function DocsHeader({
       data-slot="docs-header"
       className="sticky top-(--docs-top,0px) z-(--stack-sticky) flex h-(--ui-header) items-center gap-3 border-b border-charcoal-border px-3"
     >
-      <div className="flex min-w-0 items-center gap-0.5">
+      <div className="flex min-w-0 items-center gap-2.5">
         {home ? (
           <>
             <DocsCrumb href={home.href} aria-label={`${home.label} home`}>
@@ -272,7 +274,8 @@ export function DocsHeader({
         </Pressable>
         <DocsSwitcher sections={sections} current={current} onSelect={onSelect} title={title} />
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-1.5">{children}</div>
+      {search ? <div className="ml-auto w-60 min-w-24 shrink">{search}</div> : null}
+      <div className={cn("flex shrink-0 items-center gap-1.5", !search && "ml-auto")}>{children}</div>
     </Surface>
   );
 }
@@ -307,7 +310,7 @@ export function DocsSwitcher({
   return (
     <>
       {slash ? <CrumbSlash /> : null}
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Pressable wash="control" aria-label="Choose the docs" className={cn(crumb, size === "control" && crumbControl, flush && "-ml-2", "data-[state=open]:bg-control-active")}>
             <OverflowFadeText>{open?.label ?? title}</OverflowFadeText>
@@ -384,37 +387,58 @@ export function DocsHero({
 }
 
 /**
- * One card on a docs page that links somewhere: its icon over a title and a line, on a hairline
- * edge that washes under the pointer. Put them in a grid, three to a row on a wide article.
+ * One card on a docs page that opens another: a title that says what the reader will do there
+ * ("Run your own server"), a line about it, and with `points` the few pages it leads to, each after
+ * a muted arrow. A hairline edge that washes under the pointer. It is a link with `href`, or a
+ * button with `onSelect` where the site routes itself. Put them in `DocsCards`. `icon` is for a
+ * card whose subject has an icon of its own; cards that only name places go without.
  */
 export function DocsCard({
   icon: Icon,
   title,
   children,
+  points,
+  href,
   onSelect,
 }: {
   icon?: LucideIcon;
   title: string;
   children?: ReactNode;
-  onSelect: () => void;
+  points?: string[];
+  href?: string;
+  onSelect?: () => void;
 }) {
   return (
     <Surface
-      as={Pressable}
+      as={href ? "a" : Pressable}
+      {...(href ? ({ href } as Record<string, string>) : {})}
       tone="page"
       edge="hairline"
       radius="xl"
       wash="card"
       onClick={onSelect}
-      className="grid content-start gap-2 p-5 text-left"
+      data-slot="docs-card"
+      className="grid content-start gap-2 p-5 text-left no-underline"
     >
       {Icon ? <Icon className="mb-2 text-cream" /> : null}
       <Text size="body" weight="semibold" tone="bright">
         {title}
       </Text>
-      <Text size="meta" tone="muted" wrap className="leading-[1.6]">
-        {children}
-      </Text>
+      {children ? (
+        <Text size="meta" tone="muted" wrap className="leading-[1.6]">
+          {children}
+        </Text>
+      ) : null}
+      {points?.length ? (
+        <ul className="m-0 mt-2 grid list-none gap-1.5 p-0">
+          {points.map((point) => (
+            <li key={point} className="m-0 flex min-w-0 items-center gap-2">
+              <ArrowRight aria-hidden="true" className="shrink-0 text-cream-muted" />
+              <Text size="meta">{point}</Text>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </Surface>
   );
 }
@@ -507,23 +531,15 @@ function DocsPagerCard({ link, side }: { link: DocsPagerLink; side: "previous" |
 }
 
 /**
- * The links to the pages either side of this one: two cards with a hairline edge along the
- * article's bottom edge, the previous one at the start and the next at the end, each saying which
- * section it is in when that isn't this page's own. They stay on screen as the page scrolls, over a
- * fade of the page's own color, so the next page is always one press away. Put it last in the
- * `DocsLayout`'s children.
+ * The links to the pages either side of this one: two cards with a hairline edge under the end of
+ * the article, the previous one at the start and the next at the end, each saying which section it
+ * is in when that isn't this page's own. They sit where the article ends and scroll with it, never
+ * over the text. Put it after the article in the `DocsLayout`'s children, before `DocsFeedback`.
  */
 export function DocsPager({ previous, next }: { previous?: DocsPagerLink; next?: DocsPagerLink }) {
   if (!previous && !next) return null;
   return (
-    <nav
-      aria-label="Pages"
-      className={cn(
-        "sticky bottom-0 mt-16 grid gap-3 bg-(--misty-theme-bg) py-4 sm:grid-cols-2",
-        "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-8",
-        "before:bg-linear-to-t before:from-(--misty-theme-bg) before:to-transparent",
-      )}
-    >
+    <nav aria-label="Pages" data-slot="docs-pager" className="mt-14 grid gap-3 sm:grid-cols-2">
       {previous ? <DocsPagerCard link={previous} side="previous" /> : null}
       {next ? <DocsPagerCard link={next} side="next" /> : null}
     </nav>

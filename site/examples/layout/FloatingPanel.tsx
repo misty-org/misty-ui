@@ -10,7 +10,7 @@ export const meta = {
 
 export default function Example() {
   return (
-    <Surface tone="stage" radius="lg" className="relative h-56 overflow-hidden">
+    <Surface tone="media" radius="lg" className="relative h-56 overflow-hidden">
       <FloatingPanel title="Layers" anchor="top-right" onClose={() => undefined} width="sm">
         <Text size="meta" tone="muted">
           Floats over the scene, blurred behind.

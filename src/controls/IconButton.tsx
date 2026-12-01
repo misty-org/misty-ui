@@ -10,7 +10,7 @@ import { Button, type ButtonLook, type ButtonProps } from "./Button";
  * default) for toolbars. */
 export type IconButtonSize = "sm" | "md";
 
-/** Button's roles, plus `overlay` for controls drawn over images, video and the Studio only. */
+/** Button's roles, plus `overlay` for controls drawn over images and video only. */
 export type IconButtonVariant = ButtonLook;
 
 const sizeClass: Record<IconButtonSize, string> = {

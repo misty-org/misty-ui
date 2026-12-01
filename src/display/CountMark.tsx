@@ -8,7 +8,7 @@ export function countText(count: number): string {
 
 /** The quiet tag a count is drawn in, shared by CountMark and IndicatorDot's count. */
 export const countTagClass = cn(
-  "inline-flex h-4 min-w-4.5 shrink-0 items-center justify-center rounded-sm px-1",
+  "inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-sm px-1",
   "bg-control-active text-cream text-micro leading-none font-semibold tabular-nums",
 );
 
@@ -18,8 +18,9 @@ export const countTagClass = cn(
  * requests, invitations) and nothing else: a state (an agent working, waiting on the person or
  * holding new results) is a `StateMark` dot, never a number, and a count is never amber. Past 99
  * it reads "99+". It shows nothing at zero. `label` is its tooltip and accessible name ("3
- * unread"). It is as tall as a StateMark, so it lines up in a column of rows. A count on an icon
- * or a picture is IndicatorDot's `count`.
+ * unread"). With one digit it is exactly a StateMark's 18px box, so at a row's end a count and a
+ * state's dot share one center down a column of rows; more digits grow toward the row's start. A
+ * count on an icon or a picture is IndicatorDot's `count`.
  *
  * `<CountMark count={3} label="3 unread" />`
  */

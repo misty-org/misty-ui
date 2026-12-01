@@ -57,8 +57,9 @@ export interface OverflowFadeTextProps extends HTMLAttributes<HTMLElement> {
    */
   fullSide?: TooltipSide;
   /**
-   * How many lines the text may take before its last line fades. Text over more than one line
-   * wraps between words; a caller's `whitespace-pre-wrap` keeps its own line breaks.
+   * How many lines the text may take before its last line fades (1, 2 or 3, such as a card's
+   * title). Text over more than one line wraps between words; a caller's `whitespace-pre-wrap`
+   * keeps its own line breaks.
    */
   lines?: number;
   ref?: Ref<HTMLElement>;
@@ -70,7 +71,9 @@ const layoutClass = (lines: number) =>
     ? "block min-w-0 overflow-hidden whitespace-nowrap"
     : lines === 2
       ? "block min-w-0 overflow-hidden whitespace-normal [overflow-wrap:anywhere] max-h-[2lh]"
-      : "block min-w-0 overflow-hidden whitespace-normal [overflow-wrap:anywhere]";
+      : lines === 3
+        ? "block min-w-0 overflow-hidden whitespace-normal [overflow-wrap:anywhere] max-h-[3lh]"
+        : "block min-w-0 overflow-hidden whitespace-normal [overflow-wrap:anywhere]";
 const fadeClass = (lines: number) =>
   lines === 1 ? "fade-end" : lines === 2 ? "fade-end-2" : "fade-end-lines";
 

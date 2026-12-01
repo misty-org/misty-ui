@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -66,11 +66,18 @@ function targetOf(element: Element | null): HTMLElement | null {
   return element.isContentEditable ? element : null;
 }
 
-function clip(element: Element, start: Box): Box {
-  const box = { ...start };
+function clippersOf(element: Element): Element[] {
+  const found: Element[] = [];
   for (let parent = element.parentElement; parent; parent = parent.parentElement) {
     const style = getComputedStyle(parent);
-    if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+    if (style.overflowX !== "visible" || style.overflowY !== "visible") found.push(parent);
+  }
+  return found;
+}
+
+function clip(clippers: Element[], start: Box): Box {
+  const box = { ...start };
+  for (const parent of clippers) {
     const rect = parent.getBoundingClientRect();
     box.left = Math.max(box.left, rect.left);
     box.top = Math.max(box.top, rect.top);
@@ -84,33 +91,44 @@ function clip(element: Element, start: Box): Box {
   return box;
 }
 
-function fieldPlace(field: Field): [Place, Box] | null {
-  const at = field.selectionStart;
-  if (at === null || at !== field.selectionEnd) return null;
+function makeMirror(field: Field): HTMLDivElement {
   const area = field instanceof HTMLTextAreaElement;
   const style = getComputedStyle(field);
   const mirror = document.createElement("div");
+  mirror.setAttribute("aria-hidden", "true");
   for (const name of mirrored) mirror.style.setProperty(name, style.getPropertyValue(name));
   Object.assign(mirror.style, {
     position: "fixed",
     visibility: "hidden",
+    pointerEvents: "none",
+    contain: "layout style paint",
     top: "0",
     left: "-9999px",
     boxSizing: "border-box",
     border: "0",
-    width: `${field.clientWidth}px`,
     whiteSpace: area ? "pre-wrap" : "pre",
     overflowWrap: area ? "break-word" : "normal",
   });
-  const value = field.type === "password" ? "●".repeat(field.value.length) : field.value;
-  mirror.textContent = value.slice(0, at);
-  const mark = document.createElement("span");
-  mark.textContent = value.slice(at) || ".";
-  mirror.append(mark);
+  mirror.append(document.createTextNode(""), document.createElement("span"));
   document.body.append(mirror);
+  return mirror;
+}
+
+function fieldPlace(field: Field, mirror: HTMLDivElement): [Place, Box] | null {
+  const at = field.selectionStart;
+  if (at === null || at !== field.selectionEnd) return null;
+  const area = field instanceof HTMLTextAreaElement;
+  const width = `${field.clientWidth}px`;
+  if (mirror.style.width !== width) mirror.style.width = width;
+  const value = field.type === "password" ? "●".repeat(field.value.length) : field.value;
+  const before = mirror.firstChild as Text;
+  const mark = mirror.lastChild as HTMLSpanElement;
+  const head = value.slice(0, at);
+  const tail = value.slice(at) || ".";
+  if (before.data !== head) before.data = head;
+  if (mark.textContent !== tail) mark.textContent = tail;
   const box = mirror.getBoundingClientRect();
   const first = mark.getClientRects()[0];
-  mirror.remove();
   if (!first) return null;
   const rect = field.getBoundingClientRect();
   const innerLeft = rect.left + field.clientLeft;
@@ -182,11 +200,19 @@ function editablePlace(root: HTMLElement): [Place, Box] | null {
   return [place, { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }];
 }
 
-function measure(target: HTMLElement): Place | null {
-  const found = isField(target) ? fieldPlace(target) : editablePlace(target);
+function measure(
+  target: HTMLElement,
+  mirror: HTMLDivElement | null,
+  clippers: Element[],
+): Place | null {
+  const found = isField(target)
+    ? mirror
+      ? fieldPlace(target, mirror)
+      : null
+    : editablePlace(target);
   if (!found) return null;
   const [place, inner] = found;
-  const box = clip(target, inner);
+  const box = clip(clippers, inner);
   const middle = place.top + place.height / 2;
   if (middle < box.top || middle > box.bottom) return null;
   if (place.left < box.left - 1 || place.left > box.right + 1) return null;
@@ -217,84 +243,123 @@ const events = [
   "pointerdown",
   "pointerup",
   "compositionupdate",
-  "scroll",
 ] as const;
+
+const settleMs = 120;
 
 /**
  * The caret of every text field and every editable text (`input`, `textarea`, and rich text such
  * as a note's body): a thin line in the text's own caret color that blinks as the system's does,
  * drawn in place of WebKit's, which no style can make thinner. While it stands in, the focused
- * text's own caret is hidden. It follows the selection, shows only while nothing is selected and
- * the window has focus, stays inside the field and whatever scrolls around it, and follows the
- * field while something around it animates (a dialog opening), until that animation ends. Fields
- * whose caret can't be placed (email, number), fields that hide their caret, and editors that draw
- * a thin caret of their own (CodeMirror, the terminal) keep theirs. Mount it once at the app root,
- * beside `NoticeViewport`.
+ * text's own caret is hidden. It follows the selection in the same frame the text is drawn,
+ * holding still while the person types, shows only while nothing is selected and the window has
+ * focus, stays inside the field and whatever scrolls around it, and follows the field while
+ * something around it animates (a dialog opening), until that animation ends. While something
+ * around the field scrolls it steps aside, since the page scrolls ahead of anything drawn over it,
+ * and comes back once the scrolling stops; scrolling elsewhere costs it nothing. Fields whose caret
+ * can't be placed (email, number), fields that hide their caret, and editors that draw a thin caret
+ * of their own (CodeMirror, the terminal) keep theirs. Mount it once at the app root, beside
+ * `NoticeViewport`.
  */
 export function TextCaret() {
-  const [place, setPlace] = useState<Place | null>(null);
-  const [color, setColor] = useState("");
-  const [moves, setMoves] = useState(0);
-  const target = useRef<HTMLElement | null>(null);
-  const shown = useRef<Place | null>(null);
-  const frame = useRef(0);
-  const following = useRef(0);
+  const caret = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
+    let target: HTMLElement | null = null;
+    let mirror: HTMLDivElement | null = null;
+    let clippers: Element[] = [];
+    let shown: Place | null = null;
+    let frame = 0;
+    let following = 0;
+    let rest = 0;
+    let scrolling = false;
+
     const show = (next: Place | null) => {
-      if (same(shown.current, next)) return;
-      shown.current = next;
-      setPlace(next);
-      setMoves((count) => count + 1);
+      const line = caret.current;
+      if (!line || same(shown, next)) return;
+      shown = next;
+      if (!next) {
+        line.style.display = "none";
+        return;
+      }
+      line.style.display = "";
+      line.style.height = `${next.height}px`;
+      line.style.transform = `translate(${next.left}px, ${next.top}px)`;
+      for (const animation of line.getAnimations()) animation.currentTime = 0;
     };
     const update = () => {
-      const current = target.current;
-      show(current && document.hasFocus() && current.isConnected ? measure(current) : null);
+      frame = 0;
+      const current = target;
+      show(
+        current && !scrolling && document.hasFocus() && current.isConnected
+          ? measure(current, mirror, clippers)
+          : null,
+      );
     };
     const schedule = () => {
-      cancelAnimationFrame(frame.current);
-      frame.current = requestAnimationFrame(update);
+      if (!frame) frame = requestAnimationFrame(update);
     };
     const follow = () => {
-      cancelAnimationFrame(following.current);
+      cancelAnimationFrame(following);
       const step = () => {
-        const current = target.current;
-        if (!current) return;
+        if (!target) return;
         update();
-        if (moving(current)) following.current = requestAnimationFrame(step);
+        if (moving(target)) following = requestAnimationFrame(step);
       };
-      following.current = requestAnimationFrame(step);
+      following = requestAnimationFrame(step);
     };
     const resized = new ResizeObserver(schedule);
     const release = () => {
-      const current = target.current;
-      if (!current) return;
+      if (!target) return;
       root.removeAttribute(marker);
-      resized.unobserve(current);
-      target.current = null;
+      resized.unobserve(target);
+      mirror?.remove();
+      mirror = null;
+      clippers = [];
+      target = null;
     };
     const take = () => {
       const active = document.activeElement;
-      if (active && active === target.current) return schedule();
+      if (active && active === target) return schedule();
       release();
       const next = targetOf(active);
       if (next) {
-        setColor(getComputedStyle(next).caretColor);
+        if (caret.current) caret.current.style.backgroundColor = getComputedStyle(next).caretColor;
         root.setAttribute(marker, "");
         resized.observe(next);
-        target.current = next;
+        target = next;
+        mirror = isField(next) ? makeMirror(next) : null;
+        clippers = clippersOf(next);
         follow();
       }
       schedule();
     };
+    const settle = () => {
+      window.clearTimeout(rest);
+      rest = 0;
+      if (!scrolling) return;
+      scrolling = false;
+      schedule();
+    };
+    const scrolled = (event: Event) => {
+      const current = target;
+      if (!current) return;
+      const source = event.target === document ? root : event.target;
+      if (source === current) return schedule();
+      if (!(source instanceof Element) || !source.contains(current)) return;
+      scrolling = true;
+      show(null);
+      window.clearTimeout(rest);
+      rest = window.setTimeout(settle, settleMs);
+    };
     const animating = (event: Event) => {
-      const current = target.current;
-      if (current && event.target instanceof Element && event.target.contains(current)) follow();
+      if (target && event.target instanceof Element && event.target.contains(target)) follow();
     };
     document.addEventListener("focusin", take);
     document.addEventListener("focusout", take);
     for (const name of events) document.addEventListener(name, schedule, true);
+    document.addEventListener("scroll", scrolled, true);
     document.addEventListener("animationstart", animating, true);
     document.addEventListener("transitionrun", animating, true);
     window.addEventListener("resize", schedule);
@@ -302,11 +367,13 @@ export function TextCaret() {
     window.addEventListener("blur", schedule);
     take();
     return () => {
-      cancelAnimationFrame(frame.current);
-      cancelAnimationFrame(following.current);
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(following);
+      window.clearTimeout(rest);
       document.removeEventListener("focusin", take);
       document.removeEventListener("focusout", take);
       for (const name of events) document.removeEventListener(name, schedule, true);
+      document.removeEventListener("scroll", scrolled, true);
       document.removeEventListener("animationstart", animating, true);
       document.removeEventListener("transitionrun", animating, true);
       window.removeEventListener("resize", schedule);
@@ -317,17 +384,12 @@ export function TextCaret() {
     };
   }, []);
 
-  if (!place) return null;
   return createPortal(
     <span
-      key={moves}
+      ref={caret}
       aria-hidden="true"
-      className="layer-caret pointer-events-none fixed top-0 left-0 w-px motion-safe:animate-[misty-caret-blink_1s_step-end_0.5s_infinite]"
-      style={{
-        height: place.height,
-        backgroundColor: color,
-        transform: `translate(${place.left}px, ${place.top}px)`,
-      }}
+      className="layer-caret pointer-events-none fixed top-0 left-0 w-px will-change-transform motion-safe:animate-[misty-caret-blink_1s_step-end_0.5s_infinite]"
+      style={{ display: "none" }}
     />,
     document.body,
   );

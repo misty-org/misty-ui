@@ -42,7 +42,8 @@ Progress.displayName = ProgressPrimitive.Root.displayName;
 /**
  * How full something is (an engine's context window), as a thin bar under the row that names it.
  * Its color is what it means: neutral while there is room, amber from `high`, red from `full`.
- * `share` runs from 0 to 1; even an empty meter shows a sliver, so it reads as a meter.
+ * `share` runs from 0 to 1; even an empty meter shows a sliver, so it reads as a meter. With
+ * `progress` it measures how far something has got (a project's tasks done) and stays neutral.
  *
  * ```tsx
  * <Meter label="Context used" share={0.42} className="mt-1 mb-2" />
@@ -53,10 +54,13 @@ function Meter({
   share,
   high = 0.7,
   full = 0.9,
+  progress = false,
   className,
 }: {
   label: string;
   share: number;
+  /** How far something has got rather than how full: never amber or red. */
+  progress?: boolean;
   /** Where it turns amber. */
   high?: number;
   /** Where it turns red. */
@@ -64,7 +68,7 @@ function Meter({
   /** Layout only. */
   className?: string;
 }) {
-  const level = share >= full ? "full" : share >= high ? "high" : undefined;
+  const level = progress ? undefined : share >= full ? "full" : share >= high ? "high" : undefined;
   return (
     <div
       role="meter"
@@ -83,7 +87,9 @@ function Meter({
             ? "bg-[var(--tone-failed)]"
             : level === "high"
               ? "bg-[var(--tone-waiting)]"
-              : "bg-cream-muted",
+              : progress
+                ? "bg-cream"
+                : "bg-cream-muted",
         )}
         style={{ width: `${Math.max(2, share * 100)}%` }}
       />

@@ -1,7 +1,12 @@
 import { useState } from "react";
-import { AddAppTile, AppLauncher, AppLogoImage, AppTile, Button } from "../../../src";
+import { AddAppTile, AppLauncher, AppLauncherSection, AppLogoImage, AppTile, Button } from "../../../src";
 
-const apps = ["Sketch", "Decks", "Sound", "Photo", "Film", "Words"];
+const categories = [
+  { title: "Design", apps: ["Sketch", "Photo", "Vector"] },
+  { title: "Media", apps: ["Sound", "Film"] },
+  { title: "Writing and docs", apps: ["Decks", "Words"] },
+  { title: "Games", apps: ["Tables"] },
+];
 
 export const meta = {
   name: "AppLauncher",
@@ -14,7 +19,10 @@ export const meta = {
 export default function Example() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const shown = apps.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
+  const words = query.toLowerCase();
+  const shown = categories
+    .map((category) => ({ ...category, apps: category.apps.filter((name) => name.toLowerCase().includes(words)) }))
+    .filter((category) => category.apps.length);
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open apps</Button>
@@ -24,11 +32,20 @@ export default function Example() {
         query={query}
         onQueryChange={setQuery}
         empty={!shown.length}
+        grouped
       >
-        {shown.map((name) => (
-          <AppTile key={name} mark={<AppLogoImage name={name} size="launcher" />} label={name} />
+        {shown.map((category) => (
+          <AppLauncherSection key={category.title} title={category.title} count={category.apps.length}>
+            {category.apps.map((name) => (
+              <AppTile key={name} mark={<AppLogoImage name={name} size="launcher" />} label={name} />
+            ))}
+          </AppLauncherSection>
         ))}
-        <AddAppTile />
+        {query ? null : (
+          <AppLauncherSection>
+            <AddAppTile />
+          </AppLauncherSection>
+        )}
       </AppLauncher>
     </>
   );

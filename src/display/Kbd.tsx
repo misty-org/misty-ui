@@ -6,11 +6,6 @@ export interface KbdProps extends HTMLAttributes<HTMLElement> {
   /** The shortcut as it reads, such as "⌘N", "⇧⌘T" or "Ctrl+Alt". One cap holds the whole chord. */
   children: string;
   /**
-   * The key a floating bar names as its own control ("E Talk to Ada" over the Studio): a stronger
-   * edge and a bolder micro label in the surrounding color, instead of a muted hint.
-   */
-  strong?: boolean;
-  /**
    * `micro` for a hint among caption-size text or at the end of a row (a palette's foot of key
    * hints, "Search ⌘K" in the sidebar); `caption` otherwise.
    */
@@ -31,7 +26,6 @@ export interface KbdProps extends HTMLAttributes<HTMLElement> {
  */
 export function Kbd({
   children,
-  strong = false,
   size = "caption",
   outline = true,
   className,
@@ -40,7 +34,6 @@ export function Kbd({
   return (
     <kbd
       data-slot="kbd"
-      data-strong={strong || undefined}
       {...props}
       className={cn(
         "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm border",
@@ -48,8 +41,6 @@ export function Kbd({
         "whitespace-nowrap text-cream-muted",
         size === "micro" && "text-micro tracking-normal",
         !outline && "border-transparent",
-        strong &&
-          "rounded-md border-charcoal-border-strong px-1.5 text-micro font-semibold tracking-normal text-inherit",
         className,
       )}
     >

@@ -22,6 +22,11 @@ export function letterMark(name: string): string {
 }
 
 const sizeClass = {
+  /**
+   * In a glyph's 18px box, where a row of a navigation list wears its subject's mark (a project
+   * with no icon chosen): one letter.
+   */
+  glyph: "size-4 rounded-sm text-micro tracking-normal",
   /** A store row's or card's logo, set in a `LogoTile` (`StoreRow`, `StoreCard`): 45px. */
   tile: "size-10 rounded-[calc(var(--spacing)*2.5)] text-control",
   /** An item's own page or sheet, set in a hero `LogoTile`: 72px. */
@@ -33,7 +38,9 @@ const sizeClass = {
  * official mark we carry (a skill, a plugin, an MCP server from someone's repository): up to two of
  * its name's letters on a soft tile in a tone picked from the name, so a shelf of them reads as
  * different things at a glance. Never a person's picture or a maker's profile photo, and never one
- * glyph repeated down a list. An item with its own icon is `AppLogoImage`; a brand's mark is `Mark`.
+ * glyph repeated down a list. At `glyph` size it is one letter in the 18px box a row's icon takes,
+ * for a navigation row whose subject has no icon yet. An item with its own icon is `AppLogoImage`;
+ * a brand's mark is `Mark`.
  */
 export function LetterTile({
   name,
@@ -59,7 +66,7 @@ export function LetterTile({
         color: `color-mix(in srgb, var(--color-tone-${tone}) 70%, var(--misty-theme-text-bright))`,
       }}
     >
-      {letterMark(name)}
+      {size === "glyph" ? letterMark(name).slice(0, 1) : letterMark(name)}
     </span>
   );
 }

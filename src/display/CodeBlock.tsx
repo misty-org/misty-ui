@@ -36,9 +36,10 @@ export interface CodeBlockProps extends Omit<React.HTMLAttributes<HTMLDivElement
   /**
    * A title bar over the code, as a docs page shows a terminal or a file: the label at the start
    * (`true` names the language) and the copy button at the end, always visible. For code a page
-   * is about; a command in a sentence stays bare.
+   * is about; a command in a sentence stays bare. Any other node stands in the label's place, such
+   * as the tabs of `DocsCodeTabs`.
    */
-  header?: boolean | string;
+  header?: boolean | string | React.ReactElement;
   /** Shows the copy button. On by default. */
   copy?: boolean;
   /** The copy button's name and tooltip. Defaults to "Copy". */
@@ -77,9 +78,13 @@ export function CodeBlock({
     >
       {header ? (
         <div className="flex h-10 items-center gap-2 border-b border-charcoal-border pr-2 pl-3">
-          <Text size="meta" tone="muted" className="min-w-0 flex-1">
-            {typeof header === "string" ? header : (language ?? "code")}
-          </Text>
+          {React.isValidElement(header) ? (
+            <div className="flex min-w-0 flex-1 items-center">{header}</div>
+          ) : (
+            <Text size="meta" tone="muted" className="min-w-0 flex-1">
+              {typeof header === "string" ? header : (language ?? "code")}
+            </Text>
+          )}
           {copy ? <CopyButton value={code} label={copyLabel} size="sm" /> : null}
         </div>
       ) : null}

@@ -65,9 +65,11 @@ All defined in `styles/theme.css`. Features reach them through shared components
 ### Color
 
 Misty is neutral: a near-black graphite on dark, a soft gray on light, one coherent palette the Themes
-extension can swap. The window is one darker sheet (its sidebar, title bar and the margin around the work) and
-the work sits on one inset panel a step lighter, with a hairline edge and rounded corners, as Linear's and
-Arc's windows do.
+extension can swap. The window (its sidebar, title bar and the margin around the work) holds the work on one
+inset panel with a hairline edge and rounded corners, as Linear's and Arc's windows do. On dark the window and
+the panel are one near-black (`#0f0f11`), so the app, the website and the native window behind them all wear
+the same color and nothing flashes as the window opens or resizes; the panel is set apart by its hairline
+alone, and cards sit one step above it. On light the panel is a step lighter than the window.
 
 | Role | Token | Use |
 | --- | --- | --- |
@@ -145,7 +147,7 @@ blocks, the editor, diffs, the terminal), never for URLs, paths, IDs, model name
   ring, border or shadow.
 - **Icons:** every glyph is 18px at one stroke (`styles/glyphs.css`). Icons take no `size`, `strokeWidth` or
   size class. The only larger icon is `PlaceholderIcon`, for a thumbnail, drop zone or empty state.
-- **Depth** comes from two fills and hairlines: the window's own color around one inset panel (`PaneFrame`,
+- **Depth** comes from fills and hairlines: the window's own color around one inset panel (`PaneFrame`,
   a 6.75px margin toward the sidebar and the title bar, one 13.5px corner between them, a hairline
   edge, and running flush into the window's far edge and bottom as Discord's does) that holds the work. Inside the panel a page's bars,
   rail and side columns share the panel's color and are parted from the work by hairlines, so each page
@@ -164,11 +166,14 @@ The everyday components, several of which have no doc comment in the catalog yet
 | --- | --- | --- |
 | Any button with a label | `Button` `variant` primary / secondary (default) / quiet / danger, `size` sm / md / lg, `icon`, `iconEnd` | A styled `<button>`, size or padding classes |
 | An icon-only button | `IconButton` with `label` (its tooltip and accessible name), icon as children, size md (sm only for an inline closer) | `Button` with only an icon, `title=` |
+| Going back a page or a step | `BackButton`: a bare left chevron, named Back in its tooltip | A "Back" label, an arrow, a button of a feature's own |
 | A clickable surface (a card, a tile) | `Pressable` / `Surface` with `wash` | Hover classes on a div |
 | Text | `Text` (`size`, `tone`, `weight`, `wrap`) | Color or size classes |
 | A background or edge | `Surface` (`tone`, `edge`, `radius`) | `bg-*` / `border-*` classes |
 | Long single-line text | `OverflowFadeText` (built into `Text`, `ListRow`, `Button`) | `truncate`, an ellipsis |
 | A field | `Input`, `Textarea`, `SearchField`, `SecretField`, `ShortcutField`, `DateTimeField` (a moment, in milliseconds), inside `Field` with `Label` | Raw `<input>`, an `Input` typed as a date |
+| A day to set (a task's start or due date, a date field) | `DatePickerMenu` in a `Popover kind="flush"`: typed words read as a day (`parseDateQuery`), Today, Tomorrow, This weekend, Next week, Pick a date opening a `MonthGrid`, and Clear | `DateTimeField` (a moment, not a day), a hand-made calendar |
+| Formatting text picked in a rich text editor | `FormatBar` of `FormatButton`s, groups apart by `FormatBarGap`, placed by the editor over the selection | A toolbar of a feature's own, an ActionBar floating over text |
 | One choice of a few, always answered | `ChoiceGroup` (segmented) | Hand-built tabs or chips |
 | A short fixed choice in a form | `OptionSelect` / `Select` | A dropdown of buttons |
 | A long, searchable choice | `SearchablePicker` | A custom popover list |
@@ -189,13 +194,15 @@ The everyday components, several of which have no doc comment in the catalog yet
 | A list of things | `ListRow` (`label`, `description`, `badge`, `state`, `menu`, `trailing`); `TreeRow` for trees | Hand-built rows |
 | A task's status, priority, linked pull request, or nobody on it | `TaskStatusMark` (backlog's dashed ring to done's check and canceled's cross, in the state tones), `PriorityMark` (urgent's "!" square, three bars, or dashes, neutral only), `PullRequestMark` (open in the Git added tone, merged in the merged tone, closed muted, with its number), `UnassignedFace` (a dashed ring at a face's size); `bare` in a menu row or beside their words; `taskStatuses`, `taskPriorities` and their `…Name`s for menus | Colored chips, a colored priority, a status word in the row |
 | Tasks in a list (a Space's projects) | `TaskRow`s (priority, key, status, title, then subtasks, `TagDots`, the PR and the face, ending in one mark: a state, else the due date; ⋯ on hover) under a `SectionHeading` per status with its `TaskStatusMark` as `mark` | A ListRow with marks squeezed into its label, a column of statuses as words |
-| Tasks as a board | `TaskBoard` of `TaskBoardColumn`s (`status`, `title`, `count`, `onAdd`, `footer`) holding `TaskCard`s, moved by pointer dragging or ⌥⇧ and the arrows, each move one `onMove(cardId, toColumn, beforeCardId)` | HTML5 `draggable`, hand-made columns or cards, colored labels as chips |
+| Tasks as a board | `TaskBoard` of `TaskBoardColumn`s (each a faint well up to 384px wide filling the board's height, the columns sharing its width and their cards scrolling inside: `status`, `title`, `count`, `onAdd`, `footer`) holding `TaskCard`s (key and face along the top, a title of three lines at most, then the facts as small framed chips from the left in Kaneo's order), moved by pointer dragging or ⌥⇧ and the arrows, each move one `onMove(cardId, toColumn, beforeCardId)`; `sortedBy` while the columns keep their own order | HTML5 `draggable`, hand-made columns or cards, colored labels as chips |
+| A person's week of tasks on a home | `TaskWeek`: one framed strip of seven days around today, parted by hairline seams, small cards of key and title, a past day's saying "Overdue" | Seven separate cards, a red wash on past days |
+| What happened lately, beside a home's work | `ActivityItem`s in a list: a face, who and what in one line, a comment on a faint bubble, then the task and when, in a side column of `homeSplitClass` under a `HomeSection ruled` | ListRows with a description, a timeline of a feature's own |
 | A row's own buttons | `RowTools` (`reveal` hover / cover); a row's ⋯ is `RowActions` / `ListRow menu` | Stray icons beside the row |
 | A menu of actions | `DropdownMenu` + `MenuTrigger` with `MenuItem`, `MenuCheckItem`, `MenuRadioItem`, `MenuSubmenu`; right-click is `ContextMenu` with the same items | A `Popover` listing actions, raw menu items |
-| The place a sidebar lists (the Space's selector, a channel column's place, a docs site's section), opening its menu | `MenuTrigger heading` (`value` the name, `mark` its avatar): one button holding the mark, the name and the chevron under one hover wash, as the profile row at the sidebar's foot holds its face, a step bigger (45px, the mark 36px and centered over the faces of the rows under it), alone in its row; a picture the person may change keeps its pencil on the mark (`markEdit`); the place's actions (Invite people) live in its menu | A picture apart from a name button, a name button beside a separate boxed chevron, a trigger of its own |
+| The place a sidebar lists (the Space's selector, a channel column's place, a docs site's section), opening its menu | `MenuTrigger heading` (`value` the name, `mark` its avatar): one button holding the mark, the name and the chevron under one hover wash, as the profile row at the sidebar's foot holds its face, a step bigger (45px, the mark 36px and centered over the glyphs of the rows under it), alone in its row; a picture the person may change keeps its pencil on the mark (`markEdit`); the place's actions (Invite people) live in its menu | A picture apart from a name button, a name button beside a separate boxed chevron, a trigger of its own |
 | A popover | `Popover` kind `panel` (`PopoverHeader`, `PopoverText`, `PopoverBody`, `PopoverActions`), `list`, or `flush` (`PickerSearch`, `PickerList`, `Command`) | `className` on a popover |
 | A dialog | `Dialog` (`DialogHeader`, `DialogTitle`, `DialogBody`, `DialogFooter`); deletes use `ConfirmDeleteDialog` / `useConfirmDelete`; renames `RenameItemDialog` | A fixed full-screen div |
-| A full-page overlay | `WorkspaceOverlay` or `Sheet` | Custom portals |
+| A full-page overlay | `WorkspaceOverlay` (`size` full for the app's own Settings, compact for a smaller set of pages such as a Space's Preferences) or `Sheet` | Custom portals |
 | A tooltip | `Tooltip` (IconButton has one built in) | `title=` |
 | A notice | `notify` (bottom right, at most one action, leaves on its own) | Inline "Saved" text |
 | A file's sync state in a Space's drive | `StateMark` kinds `online-only` (cloud), `downloading` and `uploading` (the spinner), `not-synced` (crossed-out cloud), all muted; a grid card takes `sync` on its `CollectionItem`. A file in step shows no mark; a conflicting copy has no color of its own | A colored chip, a status word, the `online` (connected) kind |
@@ -206,7 +213,8 @@ The everyday components, several of which have no doc comment in the catalog yet
 | The other person beside a one-to-one direct message, or beside Friends' list | `PersonProfile` (`banner`, `face`: an xl `Avatar` in a `PresenceFace face="xl"` centered half into it, `name`, their status as `line`, Remove friend and Block in its `menu`; beside a list, Message and the calls as `actions` under the name) with `PersonProfileSection`s; a group's people are a `MemberList` | A member list of two, a hand-made card |
 | Switching between Personal and the shared Spaces | `PlaceSwitch` at the end of the sidebar's title bar, after Back and Forward: two icon buttons on one track, the closed side carrying an amber dot while something there waits on the person | A rail of pictures down the window's edge, Personal as one of the Spaces |
 | Misty's places that belong to no one Space (Files, Apps, Browser, Explore) | One `NavRow` each under the sidebar's Search row, as Search is: the place's own glyph from `spaceIcons`, its name, its shortcut on hover, the open place's row filled | Tiles or boxes for them, a row of bare glyphs, a rail |
-| Picking a shared Space | `SpaceDock` at the sidebar's foot, above the profile row: at most five `SpaceDockItem`s (the Spaces kept in the dock, the open one `selected`), then one more for All Spaces, a glyph opening a `Popover kind="flush"` with `PickerSearch` and every Space (those in the dock first, then the rest, then New Space, with no headings between them); each item carries a `count` (grey tag) or a `state` (dot), and All Spaces carries those of the Spaces it hides | A dock that scrolls or wraps, a ring or an edge pill on the open Space |
+| The apps installed on this computer, in the launcher over the window | `AppLauncher grouped` of `AppLauncherSection`s, one per category of app (Design, Media, Games…) with its name and count, each holding its `AppTile`s, stacked one under another; a category with nothing in it is left out, and the `AddAppTile` ends the launcher in a section with no title | A row of category chips over one grid, tabs for categories |
+| Picking a shared Space | The Space's name (`MenuTrigger heading`) opens one menu: the open Space's own actions first, then, after a `MenuSeparator`, the other Spaces the person opened last as `MenuItem`s (their picture as the icon, a `CountMark` or `StateMark` as `count`), then All Spaces with its shortcut. All Spaces opens the switcher over the window: an `AppLauncher` with `label="Spaces"` of `SpaceTile`s (each with its count or state on the picture's corner, the open one `selected`), ending in `AddAppTile label="New Space"`. The name's picture carries an `IndicatorDot` with the other Spaces' marks | A dock of pictures at the sidebar's foot, a check on the open Space in the menu, the Space list above the Space's own actions |
 | Who is in a voice channel, on its row in the sidebar | `VoiceFaces` at the row's end (up to three xs faces overlapping, then "+N"; `speaking` rings a face in the done tone); `VoicePerson` lists them one per line where a page has room for names | People listed under the channel's row, a colored chip |
 | A call in full (a voice channel's page, a DM's call, full screen) | `CallStage` of `CallTile`s (`picture`, else `face`; `speaking`, `muted`, `deafened`; a shared screen as `focus`, `fit="contain"`), then a `CallBar`: the microphone and camera as `CallControl`s (filled while off, a chevron for their devices), reactions as `CallReactions`, the rest IconButtons, ending in `CallLeave` (a phone on its side, white on red); a raised hand is `hand` (with `handPlace` while several are up) and a sent reaction `reaction` on the tile, live captions a `CallCaptions` between the stage and the bar, a shared screen zooms with `zoom`; a weak connection is `weak` on its tile, a lost one `dimmed` on the stage; away from the call, `FloatingPip` | A grid of hand-made video boxes, a floating card of buttons |
 | Changing a picture on its face (the person's own, a Space's they may change) | `FaceEdit` over the face: the pencil shows only while the face itself is hovered, and opens the `PictureEditorDialog` (crop in the face's shape, zoom, quarter turns, and the outline), whose `onChoose` hands Choose picture to the host's own file picker; a sidebar Space's is `MenuTrigger`'s `markEdit`, the profile card's `ProfileCardHeader`'s `onFaceEdit` | A Change button beside the face as the only way, a pencil on someone else's face, uploading a picked file without the editor, the system's file dialog where the host has a picker of its own |
@@ -220,7 +228,8 @@ The everyday components, several of which have no doc comment in the catalog yet
 | First load whose layout depends on the data (a chat's messages, a thread, a document or file preview, a diff, an item's details), or a tool getting ready (an editor, the terminal, a webview, an app) | `PaneLoading`, one spinner in the pane's middle; `inline` for one part of a loaded page, `row` for a setting's native check; `error` and `onRetry` for its failed and stalled states | A skeleton guessing the shape, "Loading…" or "Setting up…" text |
 | Work in progress | `Spinner` or `Progress` where the work happens | A spinner in a button |
 | A store action while what it gets downloads (Get, Update) | `ProgressPill` in the button's place, at its size with the same `widthOf`, filling as the download goes, the percentage its label | A Get button left pressable, a "Downloading 42%" line beside it, a spinner in the button |
-| A documentation site (guides, SDK, design system) | `DocsLayout` in three panels, as Vercel's: `DocsHeader` (Misty's mark back to the site's `home`, the docs' name, the docs switcher), the docs' `DocsNavGroup`s (sections that fold) of `NavRow tone="page"`, the article (`DocsTitle`, `DocsHeading`s), `DocsToc` ("On this page") and the `DocsPager` cards; only for a docs site | The app's page layouts, a hand-built sidebar and rail |
+| A documentation site (guides, SDK, design system) | `DocsLayout` in three panels, as Vercel's: `DocsHeader` (Misty's mark back to the site's `home`, the docs' name, the docs switcher), the docs' `DocsNavGroup`s (sections that fold) of `NavRow tone="page"`, the article (`DocsTitle`, `DocsHeading`s), `DocsToc` ("On this page"), then `DocsPageMeta`, the `DocsPager` cards and `DocsFeedback` after the article; `DocsSearch` in the header's `search`; only for a docs site | The app's page layouts, a hand-built sidebar and rail |
+| What a docs page is written with | `DocsCallout` (note, tip, warning, danger), `DocsSteps` of `DocsStep`s for work done in order, `DocsCodeTabs` for one command in a few forms and `DocsTabs`/`DocsTab` for content that differs by system (a `group` keeps the reader's pick across the site), `DocsCards` of `DocsCard`s (a verb-led title, a line, its `points`; no icon unless its subject has one), `DocsFileTree`, `DocsPropsTable`; tables in prose are `ProseTable`s | Blockquotes standing in for notes, a numbered list for steps, bold text as a heading, a raw HTML table |
 | A page's frame: toolbar rows, a rail or sidebar, side panels, the work between | `FramedPage` (`toolbar` rows across the page, the work's own `header`, `start` and `end` columns in design px with an optional `header` each, `autoSaveId`, `footer`), as Kura's window | A page that lays out its own fills, lines and columns; percent widths; a fixed-width side column |
 | One toolbar row, or the header of the work or a column | `FramedBar` (`size` main 54 or tools 45, `start`, its actions as children); a channel's or DM's is `ChannelHeader`, built on it | A hand-made bar with its own height, padding or hairline |
 | A side view beside a channel (members, a thread, search, pinned, a profile) | One FramedPage `end` column whose `id` is the open view, so each keeps its own width, under the chat's bar (`ChannelHeader` in the page's `toolbar`, across the whole page); a closable panel with its own header is a `SidePanel` as the column's content | A fixed-width div with a border beside the chat |
@@ -324,7 +333,9 @@ The everyday components, several of which have no doc comment in the catalog yet
 - A row's end holds one mark. A number only ever counts messages to read (`CountMark`, a quiet grey tag,
   never amber or red); a dot only ever shows a state (`StateMark`: a breathing blue dot while an agent works,
   amber while something waits on the person, green while results wait, never a spinner). A row over several
-  things (an agent over its threads) shows the most pressing state. Otherwise the time.
+  things (an agent over its threads) shows the most pressing state. Otherwise the time. Marks at rows' ends
+  share one center down a list: a state's box and a one-digit count are both 18px, and a longer count grows
+  toward the row's start, so a column of dots and counts never wobbles.
 - A row's actions are one ⋯ at its right end on hover, opening the same menu as right-click. An item's actions
   live in one place, its action bar or its ⋯ menu, never as a stray icon beside it.
 - No middle dot between facts ("Sam made Harbor · just now", "3 replies · Ana"). A time or state takes its own
@@ -449,7 +460,7 @@ Both hold to the same rules:
   semibold (`SectionHeading strong`), leading their rows as Kura's do; elsewhere they stay muted.
 - A person's face at the head of what is about them (the profile card, a direct message's profile column) is
   centered over their name, never set at the start; every welcome (a channel's, a direct message's, an agent chat's) is centered the same way. Calls start only from the chat's bar.
-- The profile row at the sidebar's foot (under the `SpaceDock` while it shows) sits level with every chat's
+- The profile row at the sidebar's foot sits level with every chat's
   composer bar (its + and Send), 22.5px up from the window's bottom: the card's 13.5px under it and its 9px inside. The profile row has no
   line above it. The profile row's buttons stand bare, 9px apart: no fill at rest (`CallControl quiet`, quiet
   IconButtons), so only a muted microphone or deafened sound fills, as the sidebar keeps its fills for what is
@@ -496,8 +507,12 @@ page is never tuned by eye:
   text a step down, between the text color and the muted one; the eyebrow, lead and captions muted.
 - Under 52rem the sections move into a sheet opened from a bar under the header that names the open page; under
   62rem the contents go. Every page with sections has its contents, component pages too.
-- The previous and next pages are two cards along the article's bottom edge that stay on screen as it scrolls,
-  over a fade of the page's color.
+- The previous and next pages are two cards under the end of the article that scroll with it, never over
+  the text; `DocsFeedback` ("Was this page helpful?") closes the page under them. A page's title is
+  followed by `DocsPageMeta`: when it changed and Edit this page on GitHub.
+- A page is written from the content blocks, never improvised: an aside is a `DocsCallout`, work in order is
+  `DocsSteps`, a command that differs by tool or system is `DocsCodeTabs` or `DocsTabs`. Card titles start
+  with a verb that says what the reader will do ("Run your own server"), and cards wear no icons.
 - The page is as wide as the site around it and has its side padding (`--docs-max`, `--docs-gutter`); things
   that stay in view sit below the site's bar (`--docs-top`).
 - The docs' own sizes (the title, the headings, the hero) exist only here.
@@ -515,25 +530,25 @@ Misty's `src/tests/architecture/ui_rule_definitions.ts`). Feature stylesheets ne
 
 Laid out as a store, from the registry's signed index only.
 
-- A `FramedPage` whose start column is the rail (All, Apps, Templates, Skills, Plugins, MCP, Engines,
+- A `FramedPage` whose start column is the rail (All, Apps, Skills, Plugins, MCP, Engines,
   Speech, Models, a hairline, then Installed with its count of downloads and updates), rows as `NavRow`; the
   sections sit on the page's color beside it, under the work's own `FramedBar`. On All, Apps and each kind's
   page that bar is a `SearchField` across the work (its placeholder names what it searches, with the kind's
   count), then the page's filter and sort; Engines, Speech, Models and Installed have no search.
   Engines, Speech and Models wear `appIcons.engines`, `appIcons.speech` and `appIcons.models`.
 - All opens with a `FeatureRow` of picks that have banners, then Apps as `StoreTiles` (four to a row), then
-  Agent templates, Popular skills, Plugins and MCP servers as `StoreList`s of compact rows (three to a row),
+  Popular skills, Plugins and MCP servers as `StoreList`s of compact rows (three to a row),
   each a `StoreSection` with See all opening the kind.
 - A kind's page is its categories as stacked `StoreSection`s in the same looks, the most popular first, each
   with See all; filter (categories shown, what a thing holds) and sort are `CollectionFilterMenu` and
   `CollectionSortMenu` in the bar, never a row of chips.
-- See all opens one category's whole list in the same work column, with Back in the bar: `CollectionItems`
+- See all opens one category's whole list in the same work column, with a `BackButton` in the bar: `CollectionItems`
   (only the rows in view are drawn), grid or list (`CollectionViewToggle`), sort and filter. Its first
   load is a `CollectionSkeleton`, a failure an `ErrorState` with Try again.
 - Search on All covers every kind at once and shows a section per kind that matched, each with See all;
   on a kind's page it searches that kind.
 - Every row, tile and card ends in its one action, only when there is something to do: Get or Update
-  (`variant="get"`), or Open, Use (a template), Sign in or Remove (secondary). There is no Manage anywhere;
+  (`variant="get"`), or Open, Sign in or Remove (secondary). There is no Manage anywhere;
   nothing says "Installed" and nothing wears a check mark.
 - Pressing an item anywhere but its action opens its one `StoreSheet`: the hero with its one action, the
   facts (version, size, license, source; for an engine its status, version and plan), then the
@@ -552,13 +567,13 @@ Laid out as a store, from the registry's signed index only.
   memory as facts, Stop using while it is in use, and a danger Remove once it is downloaded.
 - Installed is the one place for what the person has and what is on its way, each section only when it has
   something: Downloading (every transfer with its `ProgressPill` in the action's place), Updates (with
-  Update all), Apps on this computer (Open), Templates you've used, Skills and plugins on your engines
+  Update all), Apps on this computer (Open), Skills and plugins on your engines
   (Remove), Engines, Speech, Models.
 
 ### A catalog page (the apps catalog)
 
 - One `CollectionPage`. Its `CollectionHeading` holds the page's controls; no page title (the sidebar names it).
-- Switching between kinds of thing (Templates, Plugins, Skills…) is the page's rail of `NavRow`s, never a row
+- Switching between kinds of thing (Skills, Plugins, MCP…) is the page's rail of `NavRow`s, never a row
   of chips or tabs over the page.
 - Categories are stacked shelves or headed groups, one under another, never a row of chips. The page's
   controls (sort, filter, refresh) are `CollectionControls`, an `ActionBar` that gives way instead of wrapping.

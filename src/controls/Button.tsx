@@ -20,8 +20,8 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 /**
  * `overlay` is the one sanctioned look outside the four roles: a dark translucent disc for
- * controls drawn over images, video and the Studio, where a role would vanish into the picture.
- * Only media viewers and the Studio use it, usually through IconButton.
+ * controls drawn over images and video, where a role would vanish into the picture.
+ * Only media viewers use it, usually through IconButton.
  */
 /**
  * Looks past the four roles: `overlay` for controls over images and video; `soft`, a solid square

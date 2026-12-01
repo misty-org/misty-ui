@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "../../class_names";
 import { Pressable } from "../../controls/Pressable";
+import { IndicatorDot } from "../../display/IndicatorDot";
 import { Text } from "../../display/Text";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 
@@ -39,6 +40,46 @@ export function AppTile({
           {badge}
         </span>
       ) : null}
+      <OverflowFadeText className="w-full text-cream">{label}</OverflowFadeText>
+    </Pressable>
+  );
+}
+
+/**
+ * One Space in the Spaces switcher (an `AppLauncher` labeled Spaces): its picture at the launcher
+ * size (63px) over its name. On the picture's corner it carries how many messages wait there
+ * (`count`, the grey count tag) or a state (`state`, a dot), never both; the Space the window
+ * shows is `selected`, on the selected row's wash. End the grid with an `AddAppTile` labeled
+ * New Space.
+ */
+export function SpaceTile({
+  mark,
+  label,
+  count,
+  state,
+  selected,
+  className,
+  ...props
+}: Omit<ComponentPropsWithoutRef<"button">, "children"> & {
+  /** The Space's picture at the launcher size. */
+  mark: ReactNode;
+  label: string;
+  count?: number;
+  state?: "waiting" | "working" | "results";
+  selected?: boolean;
+}) {
+  const marked = count ? { count } : state ? { state } : null;
+  return (
+    <Pressable
+      wash="row"
+      aria-current={selected || undefined}
+      className={cn(tileClass, selected && "bg-row-active", className)}
+      {...props}
+    >
+      <span className="relative">
+        {mark}
+        {marked ? <IndicatorDot {...marked} ring="card" /> : null}
+      </span>
       <OverflowFadeText className="w-full text-cream">{label}</OverflowFadeText>
     </Pressable>
   );

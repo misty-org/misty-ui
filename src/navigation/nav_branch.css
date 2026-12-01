@@ -21,3 +21,6 @@
   display: flex;
   flex-direction: column;
 }
+:not([data-slot="nav-list"]) > [data-slot="nav-branch"] {
+  margin-top: calc(var(--spacing) * 1.5);
+}

@@ -20,7 +20,7 @@ export type PlaceSwitchOption<T extends string> = {
  * faint track at the end of the sidebar's title bar, after Back and Forward. The open side is
  * filled and bright; the other is muted and carries an amber dot while something there waits on
  * the person, so nothing on the closed side goes unseen. It is a radio group: arrow keys move the
- * choice. The shared Spaces themselves are picked in the `SpaceDock`.
+ * choice. The shared Spaces themselves are picked from the Space's name in the sidebar.
  */
 export function PlaceSwitch<T extends string>(props: {
   label: string;

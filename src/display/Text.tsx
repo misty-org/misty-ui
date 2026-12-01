@@ -59,7 +59,7 @@ export interface TextProps extends OverflowFadeTextProps {
   tint?: Tint;
   /**
    * A color from the full-color art palette in place of `tone`, for text drawn on or over art
-   * (the Studio's room, a whiteboard in it). It stays the same in either theme.
+   * (a whiteboard, Tutor's cursor). It stays the same in either theme.
    */
   art?: ArtColor;
 }

@@ -2,7 +2,7 @@ import "../patterns/pointer_reorder.css";
 import { reorderHoveredItem, reorderLayoutRect } from "./pointer_reorder_motion";
 import { createDwell } from "./pointer_dwell";
 import { startGesture } from "./pointer_gesture";
-import { usePointerDropTarget, type ReorderDrag } from "./pointer_drop_targets";
+import { usePointerDropTarget, visibleRect, type ReorderDrag } from "./pointer_drop_targets";
 import {
   useEffect,
   useMemo,
@@ -51,6 +51,11 @@ export function usePointerReorder(options: {
   onKeyboardMove(id: string, direction: -1 | 1): void;
   /** A drag rested on another item for a moment (a tab paused over opens while held). */
   onDwell?(id: string): void;
+  /**
+   * The list keeps its own order (sorted by something other than hand), so a drag takes the whole
+   * list with these words in its middle instead of an insertion line, and drops at its end.
+   */
+  whole?: string;
 }) {
   const dwell = useRef(createDwell());
   const [element, setElement] = useState<HTMLDivElement | null>(null);
@@ -63,6 +68,15 @@ export function usePointerReorder(options: {
   usePointerDropTarget(ref, {
     scope: options.scope,
     hit(x, y, drag) {
+      if (options.whole && ref.current)
+        return {
+          id: "",
+          after: true,
+          rect: visibleRect(ref.current),
+          axis: options.axis,
+          box: true,
+          label: options.whole,
+        };
       const available = items().filter((item) => item.getBoundingClientRect().height > 0);
       if (!available.length) {
         const rect = ref.current?.getBoundingClientRect();

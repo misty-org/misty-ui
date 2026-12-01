@@ -5,15 +5,22 @@ import {
   AppTile,
   Avatar,
   AvatarFallback,
+  SpaceTile,
 } from "../../../src";
 
 export const meta = {
-  name: "AppTile · AddAppTile · AgentTile",
+  name: "AppTile · AddAppTile · AgentTile · SpaceTile",
   file: "patterns/home/AppTile.tsx",
   about: "",
   wide: false,
   order: 7,
 };
+
+const picture = (initials: string, tone: "pink" | "blue" | "green") => (
+  <Avatar shape="tile" tone={tone} className="size-14">
+    <AvatarFallback>{initials}</AvatarFallback>
+  </Avatar>
+);
 
 const face = (initials: string, tone: "violet" | "teal") => (
   <Avatar size="xl" tone={tone} className="size-14">
@@ -45,6 +52,12 @@ export default function Example() {
         />
         <AgentTile face={face("S", "violet")} label="Scout" line="Ready" />
         <AddAppTile label="New agent" />
+      </div>
+      <div className="flex gap-3">
+        <SpaceTile mark={picture("CP", "pink")} label="cotton pickers" selected />
+        <SpaceTile mark={picture("DS", "blue")} label="design squad" count={3} />
+        <SpaceTile mark={picture("HQ", "green")} label="studio hq" state="waiting" />
+        <AddAppTile label="New Space" />
       </div>
     </div>
   );

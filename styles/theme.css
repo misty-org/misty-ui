@@ -1,12 +1,12 @@
 :root {
   --misty-theme-workspace: #0f0f11;
-  --workspace-tab-surface-top: #1f1f23;
-  --workspace-tab-surface: #1a1a1d;
+  --workspace-tab-surface-top: #151518;
+  --workspace-tab-surface: #0f0f11;
   --workspace-tab-text: #c8c8cd;
   --workspace-tab-muted: #a2a2aa;
-  --misty-theme-bg: #1a1a1d;
-  --misty-theme-sidebar: #1a1a1d;
-  --misty-theme-card: #202024;
+  --misty-theme-bg: #0f0f11;
+  --misty-theme-sidebar: #0f0f11;
+  --misty-theme-card: #151518;
   --misty-theme-border: #28282d;
   --misty-theme-border-strong: #36363c;
   --misty-theme-hover: #26262a;
@@ -234,11 +234,6 @@
   --stack-pane-top: 50;
   --layer-pane-corners: 2147483646;
   --layer-pane-seams: 2147483647;
-  --surface-stage: radial-gradient(
-    ellipse at 50% 45%,
-    color-mix(in srgb, var(--misty-theme-text) 13%, var(--color-charcoal-workspace)) 0%,
-    var(--color-charcoal-workspace) 72%
-  );
   --mask-fade-end: linear-gradient(to right, black calc(100% - 1.125rem), transparent);
   --layer-drag-shield: 2147483400;
   --layer-drag-preview: 2147483500;

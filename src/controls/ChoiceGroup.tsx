@@ -34,13 +34,16 @@ export type ChoiceGroupProps<T extends string> = {
   /** Stretch the options to fill the row in equal parts; long labels then fade. */
   fill?: boolean;
   /**
-   * The track's look: `outline` (default) is a hairline around the sidebar's fill, the options
-   * inset in it. `well` is a faint wash with no edge or inset and 2.25px between the options, the
-   * chosen option a stronger wash
-   * filling its whole height with the track's own corners, and every icon in the text color: the
-   * sidebar's Personal/Spaces switch.
+   * The track's look: `outline` (default) is the search field's own fill with no edge, the options
+   * set 2.25px in from it with a button's padding and the chosen one in the pressed wash, so it sits
+   * in a bar beside a search field and icon buttons as one of them. `well` is a faint wash with no
+   * inset and 2.25px between the options, the chosen option a stronger wash filling its whole height
+   * with the track's own corners, and every icon in the text color: the sidebar's Personal/Spaces
+   * switch. `bare` has no track at all: each option is a tab of its own at the control's full
+   * height, muted until hovered, the chosen one on the pressed wash, for a page's views in its bar
+   * (List, Board, Calendar, Timeline) with their icons beside their words.
    */
-  track?: "outline" | "well";
+  track?: "outline" | "well" | "bare";
   /** Layout only: margins or alignment. */
   className?: string;
 };
@@ -49,13 +52,15 @@ const trackSize = controlFrame;
 
 const itemSize = {
   sm: "rounded-sm px-2",
-  md: "rounded-md px-2.5",
+  md: "rounded-md px-3",
 } as const;
 
 const iconOnlySize = { sm: "w-5 px-0", md: "w-7 px-0" } as const;
 
 const wellItemSize = { sm: "rounded-md px-2", md: "rounded-lg px-3" } as const;
 const wellIconOnlySize = { sm: "w-8 px-0", md: "w-10 px-0" } as const;
+
+const bareItemSize = { sm: "rounded-md px-2", md: "rounded-md px-3 gap-2" } as const;
 
 /**
  * The one segmented control: mutually exclusive choices on a track, such as a view mode or
@@ -91,7 +96,9 @@ export function ChoiceGroup<T extends string>({
         "flex min-w-0 shrink-0 items-stretch",
         track === "well"
           ? "gap-0.5 bg-row-hover"
-          : "gap-0.5 border border-charcoal-border bg-charcoal-sidebar p-0.5",
+          : track === "bare"
+            ? "gap-0.5"
+            : "gap-0.5 bg-cream/5 p-0.5",
         trackSize[size],
         fill ? "w-full" : "w-fit",
         disabled && "opacity-50",
@@ -114,7 +121,7 @@ export function ChoiceGroup<T extends string>({
             disabled={option.disabled}
             aria-label={iconOnly ? option.label : undefined}
             className={cn(
-              "inline-flex min-w-0 items-center justify-center gap-1.5 leading-none whitespace-nowrap",
+              "inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap",
               "cursor-pointer text-control font-medium outline-none select-none",
               track === "well" ? "text-cream" : "text-cream-muted",
               "hover:bg-control-hover hover:text-cream",
@@ -123,7 +130,7 @@ export function ChoiceGroup<T extends string>({
               "aria-checked:hover:bg-control-active",
               "disabled:pointer-events-none disabled:opacity-50",
               "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-              track === "well" ? wellItemSize[size] : itemSize[size],
+              track === "well" ? wellItemSize[size] : track === "bare" ? bareItemSize[size] : itemSize[size],
               iconOnly && (track === "well" ? wellIconOnlySize[size] : iconOnlySize[size]),
               fill && !iconOnly && "flex-1 basis-0",
             )}

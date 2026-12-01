@@ -37,6 +37,50 @@
       "doc": "Layout only: margins or placement."
     }
   ],
+  "ActivityItem": [
+    {
+      "name": "face",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": "Their face at `xs`: an `Avatar` or `AgentFace`."
+    },
+    {
+      "name": "actor",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "optional": false,
+      "doc": "What they did, in words that follow their name (\"commented\", \"moved the task to Done\")."
+    },
+    {
+      "name": "body",
+      "type": "string",
+      "optional": true,
+      "doc": "What they wrote, for a comment."
+    },
+    {
+      "name": "subject",
+      "type": "{ label: string; detail?: string | undefined; onOpen?: (() => void) | undefined; }",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "at",
+      "type": "string",
+      "optional": false,
+      "doc": "When, in words (\"2 hours ago\")."
+    },
+    {
+      "name": "atLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "The full moment, for the time's tooltip."
+    }
+  ],
   "AddAppTile": [
     {
       "name": "label",
@@ -433,13 +477,51 @@
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
-      "doc": "The tiles: AppTiles, then an AddAppTile for someone who may add apps."
+      "doc": "The tiles: AppTiles, then an AddAppTile for someone who may add apps. With `grouped`, AppLauncherSections holding them."
+    },
+    {
+      "name": "grouped",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The children are AppLauncherSections, one per category, rather than tiles."
     },
     {
       "name": "empty",
       "type": "boolean",
       "optional": true,
       "doc": "Nothing matches the search."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "What it launches: its title and the search's placeholder (\"Apps\", \"Spaces\")."
+    },
+    {
+      "name": "emptyLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "The line shown when nothing matches (\"No apps match\")."
+    }
+  ],
+  "AppLauncherSection": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "optional": true,
+      "doc": "How many apps it holds, after its name."
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": "Its AppTiles."
     }
   ],
   "AppLogoImage": [
@@ -531,7 +613,7 @@
     },
     {
       "name": "size",
-      "type": "ButtonSize",
+      "type": "IconButtonSize",
       "optional": true,
       "doc": "Defaults to md (36)."
     },
@@ -545,13 +627,7 @@
       "name": "variant",
       "type": "ButtonLook",
       "optional": true,
-      "doc": "Defaults to secondary."
-    },
-    {
-      "name": "iconEnd",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "The 18px glyph after the label, such as a chevron or an arrow."
+      "doc": "Defaults to quiet."
     },
     {
       "name": "justify",
@@ -582,6 +658,36 @@
       "type": "boolean",
       "optional": true,
       "doc": "Styles its one child instead, such as a router Link."
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "optional": true,
+      "doc": "The tooltip's text when it says more than the label: what a check does, or why a toggle can't change here. The label stays the accessible name."
+    },
+    {
+      "name": "shortcut",
+      "type": "string",
+      "optional": true,
+      "doc": "The command's shortcut as it reads, such as \"⌘N\", shown after the label while hints are on."
+    },
+    {
+      "name": "tooltipSide",
+      "type": "TooltipSide",
+      "optional": true,
+      "doc": "Which side of the button the tooltip opens on. Defaults to top, flipping when there's no room."
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "optional": true,
+      "doc": "A count over the icon's corner, such as a view's changed files; nothing at zero."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": ""
     }
   ],
   "Badge": [
@@ -1496,9 +1602,9 @@
     },
     {
       "name": "track",
-      "type": "\"outline\" | \"well\"",
+      "type": "\"outline\" | \"well\" | \"bare\"",
       "optional": true,
-      "doc": "The track's look: `outline` (default) is a hairline around the sidebar's fill, the options inset in it. `well` is a faint wash with no edge or inset and 2.25px between the options, the chosen option a stronger wash filling its whole height with the track's own corners, and every icon in the text color: the sidebar's Personal/Spaces switch."
+      "doc": "The track's look: `outline` (default) is the search field's own fill with no edge, the options set 2.25px in from it with a button's padding and the chosen one in the pressed wash, so it sits in a bar beside a search field and icon buttons as one of them. `well` is a faint wash with no inset and 2.25px between the options, the chosen option a stronger wash filling its whole height with the track's own corners, and every icon in the text color: the sidebar's Personal/Spaces switch. `bare` has no track at all: each option is a tab of its own at the control's full height, muted until hovered, the chosen one on the pressed wash, for a page's views in its bar (List, Board, Calendar, Timeline) with their icons beside their words."
     },
     {
       "name": "className",
@@ -1628,9 +1734,9 @@
     },
     {
       "name": "header",
-      "type": "string | boolean",
+      "type": "string | boolean | ReactElement<unknown, string | JSXElementConstructor<any>>",
       "optional": true,
-      "doc": "A title bar over the code, as a docs page shows a terminal or a file: the label at the start (`true` names the language) and the copy button at the end, always visible. For code a page is about; a command in a sentence stays bare."
+      "doc": "A title bar over the code, as a docs page shows a terminal or a file: the label at the start (`true` names the language) and the copy button at the end, always visible. For code a page is about; a command in a sentence stays bare. Any other node stands in the label's place, such as the tabs of `DocsCodeTabs`."
     },
     {
       "name": "copy",
@@ -2566,6 +2672,74 @@
       "doc": "Layout only: the gap between items and the bar's padding."
     }
   ],
+  "DatePickerMenu": [
+    {
+      "name": "value",
+      "type": "string",
+      "optional": false,
+      "doc": "The day picked now, or \"\" for none."
+    },
+    {
+      "name": "onChange",
+      "type": "(day: string) => void",
+      "optional": false,
+      "doc": "A day, or \"\" when Clear is chosen."
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": false,
+      "doc": "The search's placeholder, naming what it sets: \"Set due date…\"."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "What the grid picks, for screen readers: \"Due date\"."
+    },
+    {
+      "name": "min",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "max",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "marked",
+      "type": "readonly string[]",
+      "optional": true,
+      "doc": "Days marked on the grid, such as the other end of a range or the next repeats."
+    },
+    {
+      "name": "weekStart",
+      "type": "WeekStart",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Leave Clear out, for a date that must have a value."
+    },
+    {
+      "name": "rangeNote",
+      "type": "(day: string) => string",
+      "optional": true,
+      "doc": "Says why a typed day can't be picked (\"Oct 2 is before the start date\"); defaults to one built from `min` and `max`."
+    },
+    {
+      "name": "footer",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "A line under the list, such as \"Starts Oct 2\"; it stays put as the grid opens."
+    }
+  ],
   "DateTimeField": [
     {
       "name": "onChange",
@@ -2575,7 +2749,7 @@
     },
     {
       "name": "variant",
-      "type": "\"address\" | \"title\" | \"default\" | \"toolbar\" | \"smoke\" | \"compact\" | \"bare\"",
+      "type": "\"address\" | \"title\" | \"default\" | \"toolbar\" | \"bare\" | \"smoke\" | \"compact\"",
       "optional": true,
       "doc": "default is the framed 36px field; compact is the 27px one for a row of small controls. Its height and corners are fixed: never set them with className. title renames something in place in a header: `<Input variant=\"title\" aria-label=\"Space name\" value={name} onChange={…} />`."
     },
@@ -2646,7 +2820,14 @@
     }
   ],
   "DialogDescription": [],
-  "DialogFooter": [],
+  "DialogFooter": [
+    {
+      "name": "start",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "DialogHeader": [],
   "DialogTitle": [],
   "Disclosure": [
@@ -2750,6 +2931,26 @@
     }
   ],
   "DisclosureList": [],
+  "DocsCallout": [
+    {
+      "name": "kind",
+      "type": "DocsCalloutKind",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "DocsCard": [
     {
       "name": "icon",
@@ -2770,9 +2971,55 @@
       "doc": ""
     },
     {
+      "name": "points",
+      "type": "string[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "onSelect",
       "type": "() => void",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "DocsCards": [
+    {
+      "name": "columns",
+      "type": "4 | 3 | 2",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
+      "doc": ""
+    }
+  ],
+  "DocsCodeTabs": [
+    {
+      "name": "tabs",
+      "type": "DocsCodeTab[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "group",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
       "doc": ""
     }
   ],
@@ -2786,6 +3033,34 @@
     {
       "name": "flush",
       "type": "boolean",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "DocsFeedback": [
+    {
+      "name": "onAnswer",
+      "type": "(helpful: boolean) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "question",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "DocsFileTree": [
+    {
+      "name": "items",
+      "type": "DocsTreeItem[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
       "optional": true,
       "doc": ""
     }
@@ -2830,6 +3105,12 @@
     {
       "name": "title",
       "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "search",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": ""
     },
@@ -2950,6 +3231,20 @@
       "doc": ""
     }
   ],
+  "DocsPageMeta": [
+    {
+      "name": "updated",
+      "type": "string | Date",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "editHref",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "DocsPager": [
     {
       "name": "previous",
@@ -2960,6 +3255,20 @@
     {
       "name": "next",
       "type": "DocsPagerLink",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "DocsPropsTable": [
+    {
+      "name": "props",
+      "type": "DocsProp[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
       "optional": true,
       "doc": ""
     }
@@ -2981,6 +3290,28 @@
       "name": "placeholder",
       "type": "string",
       "optional": true,
+      "doc": ""
+    }
+  ],
+  "DocsStep": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "DocsSteps": [
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
       "doc": ""
     }
   ],
@@ -3026,6 +3357,46 @@
       "type": "boolean",
       "optional": true,
       "doc": "Its name starts on the line its own box starts on (the hover wash reaching past it), for a trail whose other names have no padding."
+    }
+  ],
+  "DocsTab": [
+    {
+      "name": "value",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "DocsTabs": [
+    {
+      "name": "items",
+      "type": "string[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "group",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
     }
   ],
   "DocsTitle": [
@@ -3492,6 +3863,76 @@
     }
   ],
   "FileInput": [],
+  "FilterBar": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "FilterChip": [
+    {
+      "name": "icon",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "subject",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "operator",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "operators",
+      "type": "readonly FilterOperator[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onOperator",
+      "type": "(value: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "value",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "picker",
+      "type": "(trigger: ReactElement<unknown, string | JSXElementConstructor<any>>) => ReactNode",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onRemove",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "FindBar": [
     {
       "name": "label",
@@ -3740,6 +4181,58 @@
       "doc": ""
     }
   ],
+  "FormatBar": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "What it formats, for screen readers: \"Format text\"."
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
+    }
+  ],
+  "FormatButton": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "shortcut",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "pressed",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": "The format's glyph."
+    }
+  ],
   "FramedBar": [
     {
       "name": "size",
@@ -3906,6 +4399,12 @@
       "doc": ""
     },
     {
+      "name": "detail",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "attention",
       "type": "boolean",
       "optional": true,
@@ -3914,6 +4413,12 @@
     {
       "name": "action",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "ruled",
+      "type": "boolean",
       "optional": true,
       "doc": ""
     },
@@ -3956,6 +4461,12 @@
       "doc": ""
     },
     {
+      "name": "detail",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "attention",
       "type": "boolean",
       "optional": true,
@@ -3964,6 +4475,12 @@
     {
       "name": "action",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "ruled",
+      "type": "boolean",
       "optional": true,
       "doc": ""
     }
@@ -4155,7 +4672,7 @@
   "Input": [
     {
       "name": "variant",
-      "type": "\"address\" | \"title\" | \"default\" | \"toolbar\" | \"smoke\" | \"compact\" | \"bare\"",
+      "type": "\"address\" | \"title\" | \"default\" | \"toolbar\" | \"bare\" | \"smoke\" | \"compact\"",
       "optional": true,
       "doc": "default is the framed 36px field; compact is the 27px one for a row of small controls. Its height and corners are fixed: never set them with className. title renames something in place in a header: `<Input variant=\"title\" aria-label=\"Space name\" value={name} onChange={…} />`."
     },
@@ -4256,12 +4773,6 @@
       "doc": "The shortcut as it reads, such as \"⌘N\", \"⇧⌘T\" or \"Ctrl+Alt\". One cap holds the whole chord."
     },
     {
-      "name": "strong",
-      "type": "boolean",
-      "optional": true,
-      "doc": "The key a floating bar names as its own control (\"E Talk to Ada\" over the Studio): a stronger edge and a bolder micro label in the surrounding color, instead of a muted hint."
-    },
-    {
       "name": "size",
       "type": "\"caption\" | \"micro\"",
       "optional": true,
@@ -4284,7 +4795,7 @@
     },
     {
       "name": "size",
-      "type": "\"tile\" | \"hero\"",
+      "type": "\"tile\" | \"glyph\" | \"hero\"",
       "optional": true,
       "doc": ""
     },
@@ -5151,7 +5662,7 @@
       "name": "mark",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "With `heading`: the place's own picture, such as the Space's avatar, inside the button before the name, as the profile row at the sidebar's foot holds its face, a step bigger: a 45px button with one wash over the picture, the name and the chevron, the picture drawn 36px (it fills that box). The button sits 2.25px in, so the picture is centered over the faces of the NavRows under it (31.5px, 9px into the row)."
+      "doc": "With `heading`: the place's own picture, such as the Space's avatar, inside the button before the name, as the profile row at the sidebar's foot holds its face, a step bigger: a 45px button with one wash over the picture, the name and the chevron, the picture drawn 36px (it fills that box). The button reaches 4.5px past the start of the NavRows under it, so the picture is centered over their glyphs (18px into the row) with an even margin of wash around it."
     },
     {
       "name": "markEdit",
@@ -5522,6 +6033,12 @@
       "doc": ""
     },
     {
+      "name": "progress",
+      "type": "boolean",
+      "optional": true,
+      "doc": "How far something has got rather than how full: never amber or red."
+    },
+    {
       "name": "high",
       "type": "number",
       "optional": true,
@@ -5644,6 +6161,62 @@
       "type": "string",
       "optional": true,
       "doc": "For the composer's tour."
+    }
+  ],
+  "MonthGrid": [
+    {
+      "name": "month",
+      "type": "string",
+      "optional": false,
+      "doc": "The month shown, as any day in it."
+    },
+    {
+      "name": "onMonthChange",
+      "type": "(month: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "optional": true,
+      "doc": "The picked day, filled."
+    },
+    {
+      "name": "marked",
+      "type": "readonly string[]",
+      "optional": true,
+      "doc": "Days marked with a dot under their number: the other end of a range, the next repeats."
+    },
+    {
+      "name": "min",
+      "type": "string",
+      "optional": true,
+      "doc": "Days before `min` or after `max` can't be picked."
+    },
+    {
+      "name": "max",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "weekStart",
+      "type": "WeekStart",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onPick",
+      "type": "(day: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "What the grid picks, for screen readers (\"Due date\")."
     }
   ],
   "NavBranch": [
@@ -5772,7 +6345,7 @@
       "name": "lines",
       "type": "number",
       "optional": true,
-      "doc": "How many lines the text may take before its last line fades. Text over more than one line wraps between words; a caller's `whitespace-pre-wrap` keeps its own line breaks."
+      "doc": "How many lines the text may take before its last line fades (1, 2 or 3, such as a card's title). Text over more than one line wraps between words; a caller's `whitespace-pre-wrap` keeps its own line breaks."
     },
     {
       "name": "ref",
@@ -5904,7 +6477,7 @@
       "name": "lines",
       "type": "number",
       "optional": true,
-      "doc": "How many lines the text may take before its last line fades. Text over more than one line wraps between words; a caller's `whitespace-pre-wrap` keeps its own line breaks."
+      "doc": "How many lines the text may take before its last line fades (1, 2 or 3, such as a card's title). Text over more than one line wraps between words; a caller's `whitespace-pre-wrap` keeps its own line breaks."
     },
     {
       "name": "ref",
@@ -6736,9 +7309,9 @@
     },
     {
       "name": "layout",
-      "type": "\"stacked\" | \"side\" | \"info\" | \"grouped\"",
+      "type": "\"stacked\" | \"side\" | \"info\" | \"grouped\" | \"rail\"",
       "optional": true,
-      "doc": "`side` (default): the key on the left, the value on the right of a 36px row. `stacked`: the value under its key, for narrow panes or long values such as paths. `info`: Finder's and Kura's Get Info, the key right-aligned in a narrow muted column and the value beside it in the meta role, wrapping onto more lines (a long path shows whole). `grouped`: 36px rows on one RowGroup's fill, the key in the text color and the value muted at the row's end, for facts that stand as their own group (a store item's facts, an inspector's details)."
+      "doc": "`side` (default): the key on the left, the value on the right of a 36px row. `stacked`: the value under its key, for narrow panes or long values such as paths. `info`: Finder's and Kura's Get Info, the key right-aligned in a narrow muted column and the value beside it in the meta role, wrapping onto more lines (a long path shows whole). `grouped`: 36px rows on one RowGroup's fill, the key in the text color and the value muted at the row's end, for facts that stand as their own group (a store item's facts, an inspector's details). `rail`: Kaneo's properties column on a task, each key in a narrow muted column at the caption size and the value filling the rest from its start, so a quiet full-width button (a picker's trigger) takes the whole row's wash."
     },
     {
       "name": "label",
@@ -6776,7 +7349,7 @@
   "ProseCallout": [
     {
       "name": "kind",
-      "type": "\"note\" | \"tip\" | \"important\" | \"warning\" | \"caution\"",
+      "type": "\"note\" | \"tip\" | \"warning\" | \"important\" | \"caution\"",
       "optional": false,
       "doc": ""
     },
@@ -7216,220 +7789,6 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
       "doc": ""
-    }
-  ],
-  "SceneBadge": [
-    {
-      "name": "tint",
-      "type": "SceneTint",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SceneBubble": [
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SceneCrosshair": [
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SceneGlyph": [
-    {
-      "name": "tint",
-      "type": "SceneTint",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SceneMeter": [
-    {
-      "name": "tint",
-      "type": "SceneTint",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "value",
-      "type": "number",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SceneNameTag": [
-    {
-      "name": "name",
-      "type": "string | (string & ReactElement<unknown, string | JSXElementConstructor<any>>) | (strin…",
-      "optional": false,
-      "doc": "The figure's name; it fades when long."
-    },
-    {
-      "name": "selected",
-      "type": "boolean",
-      "optional": true,
-      "doc": "The item shown now in a list of them (the step whose picture is on screen): it keeps its wash's pressed fill, hovered or not. For `row`, `control` and `panel` washes."
-    },
-    {
-      "name": "wash",
-      "type": "PressableWash",
-      "optional": true,
-      "doc": "The shared hover look. Without it the content draws its own."
-    },
-    {
-      "name": "mark",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "A small mark before the name, such as the engine's."
-    },
-    {
-      "name": "line",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "The second line: what it is on, or that it needs its person. Leave it out at rest."
-    },
-    {
-      "name": "lineIcon",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "A glyph before the line, for the kind of work."
-    },
-    {
-      "name": "state",
-      "type": "SceneTagState",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "outcome",
-      "type": "\"done\" | \"failed\"",
-      "optional": true,
-      "doc": "How its last run ended, while the person hasn't looked: the name takes that state's color."
-    }
-  ],
-  "ScenePlate": [
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "empty",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "ScenePrompt": [
-    {
-      "name": "keyName",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SceneReward": [
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SceneSign": [
-    {
-      "name": "selected",
-      "type": "boolean",
-      "optional": true,
-      "doc": "The item shown now in a list of them (the step whose picture is on screen): it keeps its wash's pressed fill, hovered or not. For `row`, `control` and `panel` washes."
-    },
-    {
-      "name": "icon",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SceneSlot": [
-    {
-      "name": "icon",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "keyName",
-      "type": "string",
-      "optional": true,
-      "doc": "The key that presses it, shown in its corner."
-    },
-    {
-      "name": "tint",
-      "type": "SceneTint",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "selected",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "compact",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Just the glyph and its key, 45px tall; the word folds away."
     }
   ],
   "ScrollArea": [],
@@ -8338,68 +8697,36 @@
     }
   ],
   "Slider": [],
-  "SpaceDock": [
+  "SpaceTile": [
     {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
+      "name": "mark",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SpaceDockItem": [
-    {
-      "name": "selected",
-      "type": "boolean",
-      "optional": true,
-      "doc": "The item shown now in a list of them (the step whose picture is on screen): it keeps its wash's pressed fill, hovered or not. For `row`, `control` and `panel` washes. The Space the window shows, or the list's button while its list is open."
-    },
-    {
-      "name": "wash",
-      "type": "PressableWash",
-      "optional": true,
-      "doc": "The shared hover look. Without it the content draws its own."
+      "doc": "The Space's picture at the launcher size."
     },
     {
       "name": "label",
       "type": "string",
       "optional": false,
-      "doc": "The Space's name: its tooltip and accessible name."
+      "doc": ""
     },
     {
       "name": "count",
       "type": "number",
       "optional": true,
-      "doc": "How many messages wait there (mentions and unread): a grey tag on the picture's corner."
+      "doc": ""
     },
     {
       "name": "state",
       "type": "\"results\" | \"working\" | \"waiting\"",
       "optional": true,
-      "doc": "A state waiting there, as a dot on the corner when there is no count."
-    },
-    {
-      "name": "onSelect",
-      "type": "() => void",
-      "optional": true,
       "doc": ""
     },
     {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "The Space's picture (an `Avatar shape=\"tile\"`), or a glyph for the button that lists them all."
+      "name": "selected",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
     }
   ],
   "Spinner": [
@@ -9042,7 +9369,7 @@
       "name": "art",
       "type": "ArtColor",
       "optional": true,
-      "doc": "A solid fill from the full-color art palette in place of `tone`, for a dot or a mark drawn over art (the Studio's room)."
+      "doc": "A solid fill from the full-color art palette in place of `tone`, for a dot or a mark drawn over art (Tutor's cursor)."
     },
     {
       "name": "artRing",
@@ -9054,7 +9381,7 @@
       "name": "artWash",
       "type": "ArtColor",
       "optional": true,
-      "doc": "A faint wash of an art color with an edge of it, in place of `tone` and `edge`, for something in full color that asks for a look (a question in the Studio)."
+      "doc": "A faint wash of an art color with an edge of it, in place of `tone` and `edge`, for something in full color that asks for a look."
     },
     {
       "name": "dimmed",
@@ -9073,7 +9400,7 @@
   "TabGroupDot": [
     {
       "name": "color",
-      "type": "\"blue\" | \"red\" | \"green\" | \"orange\" | \"pink\" | \"yellow\" | \"purple\" | \"grey\" | \"cyan\"",
+      "type": "\"blue\" | \"red\" | \"green\" | \"orange\" | \"pink\" | \"grey\" | \"yellow\" | \"purple\" | \"cyan\"",
       "optional": false,
       "doc": ""
     },
@@ -9255,6 +9582,12 @@
       "doc": ""
     },
     {
+      "name": "sortedBy",
+      "type": "string",
+      "optional": true,
+      "doc": "What the columns are sorted by when it isn't by hand (\"priority\"): a dragged card then lights the whole column with \"Sorted by priority\" instead of an insertion line, lands at its end, and ⌥⇧↑ and ↓ leave it where it is."
+    },
+    {
       "name": "className",
       "type": "string",
       "optional": true,
@@ -9305,6 +9638,12 @@
       "doc": "The + button's name."
     },
     {
+      "name": "action",
+      "type": "SectionHeadingAction",
+      "optional": true,
+      "doc": "The heading's one action in place of the +, such as Archive all completed on a done column."
+    },
+    {
       "name": "footer",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
@@ -9313,6 +9652,62 @@
     {
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "TaskCalendar": [
+    {
+      "name": "month",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onMonthChange",
+      "type": "(month: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "items",
+      "type": "readonly ScheduledTask[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "weekStart",
+      "type": "WeekStart",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "lanes",
+      "type": "number",
+      "optional": true,
+      "doc": "Bars a week before \"+N more\"; Infinity shows them all."
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onMove",
+      "type": "(id: string, days: number) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
       "optional": true,
       "doc": ""
     }
@@ -9364,7 +9759,55 @@
       "name": "due",
       "type": "string",
       "optional": true,
-      "doc": "When it is due, already written short (\"Dec 5\"), in the muted text."
+      "doc": "When it is due, already written short (\"Dec 5\", \"Tomorrow\", \"3d overdue\"), in the muted text."
+    },
+    {
+      "name": "dueTone",
+      "type": "\"overdue\" | \"soon\" | \"today\"",
+      "optional": true,
+      "doc": "How near the due date is: `overdue` in the failed tone, `soon` (today or tomorrow) in the waiting tone, `today` bright and medium, as Kaneo's lists show it."
+    },
+    {
+      "name": "dueLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "The due date in full, for its tooltip: \"Due Monday, October 13\"."
+    },
+    {
+      "name": "checklist",
+      "type": "TaskSubtasks",
+      "optional": true,
+      "doc": "How many of the checklist's items in its description are ticked, after a checklist glyph."
+    },
+    {
+      "name": "repeats",
+      "type": "string",
+      "optional": true,
+      "doc": "How it repeats, in words (\"Every 2 weeks on Mon, Wed\"): a repeat glyph named in its tooltip."
+    },
+    {
+      "name": "fields",
+      "type": "readonly { name: string; value: string; }[]",
+      "optional": true,
+      "doc": "Its own fields' values, `name` and `value` each, the first few as chips then \"+N\"."
+    },
+    {
+      "name": "hideKey",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Leave the key out, when the person has hidden keys."
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Picked among several for one action: a check before it and the picked fill."
+    },
+    {
+      "name": "controls",
+      "type": "TaskControls",
+      "optional": true,
+      "doc": "Controls laid over its marks so they change in place without opening it, as Kaneo's chips do: each is given the mark and returns it wrapped in a picker whose trigger is a `TaskChip`."
     },
     {
       "name": "state",
@@ -9374,9 +9817,9 @@
     },
     {
       "name": "onOpen",
-      "type": "() => void",
+      "type": "(event?: MouseEvent<Element, MouseEvent> | undefined) => void",
       "optional": true,
-      "doc": "Opens the task."
+      "doc": "Opens the task; the press's event tells a ⌘- or ⇧-press (picking) from a plain one."
     },
     {
       "name": "selected",
@@ -9409,6 +9852,42 @@
       "doc": "Its status: a done or canceled card goes quiet, its title muted."
     }
   ],
+  "TaskChecklistCount": [
+    {
+      "name": "checklist",
+      "type": "TaskSubtasks",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "TaskChip": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "TaskDue": [
+    {
+      "name": "due",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "tone",
+      "type": "\"overdue\" | \"soon\" | \"today\"",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "TaskEndMark": [
     {
       "name": "state",
@@ -9420,6 +9899,80 @@
       "name": "due",
       "type": "string",
       "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "dueTone",
+      "type": "\"overdue\" | \"soon\" | \"today\"",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "dueLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "TaskFieldChips": [
+    {
+      "name": "fields",
+      "type": "readonly { name: string; value: string; }[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "most",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "TaskHoverList": [
+    {
+      "name": "items",
+      "type": "readonly TaskHoverItem[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "What the mark says, as the anchor's accessible name (\"2 of 4 subtasks done\")."
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "optional": true,
+      "doc": "A press on the mark itself, such as opening the task it sits on."
+    },
+    {
+      "name": "children",
+      "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "TaskPullRequestMark": [
+    {
+      "name": "pullRequest",
+      "type": "TaskPullRequest",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "TaskRepeats": [
+    {
+      "name": "repeats",
+      "type": "string",
+      "optional": false,
       "doc": ""
     }
   ],
@@ -9470,7 +10023,55 @@
       "name": "due",
       "type": "string",
       "optional": true,
-      "doc": "When it is due, already written short (\"Dec 5\"), in the muted text."
+      "doc": "When it is due, already written short (\"Dec 5\", \"Tomorrow\", \"3d overdue\"), in the muted text."
+    },
+    {
+      "name": "dueTone",
+      "type": "\"overdue\" | \"soon\" | \"today\"",
+      "optional": true,
+      "doc": "How near the due date is: `overdue` in the failed tone, `soon` (today or tomorrow) in the waiting tone, `today` bright and medium, as Kaneo's lists show it."
+    },
+    {
+      "name": "dueLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "The due date in full, for its tooltip: \"Due Monday, October 13\"."
+    },
+    {
+      "name": "checklist",
+      "type": "TaskSubtasks",
+      "optional": true,
+      "doc": "How many of the checklist's items in its description are ticked, after a checklist glyph."
+    },
+    {
+      "name": "repeats",
+      "type": "string",
+      "optional": true,
+      "doc": "How it repeats, in words (\"Every 2 weeks on Mon, Wed\"): a repeat glyph named in its tooltip."
+    },
+    {
+      "name": "fields",
+      "type": "readonly { name: string; value: string; }[]",
+      "optional": true,
+      "doc": "Its own fields' values, `name` and `value` each, the first few as chips then \"+N\"."
+    },
+    {
+      "name": "hideKey",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Leave the key out, when the person has hidden keys."
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Picked among several for one action: a check before it and the picked fill."
+    },
+    {
+      "name": "controls",
+      "type": "TaskControls",
+      "optional": true,
+      "doc": "Controls laid over its marks so they change in place without opening it, as Kaneo's chips do: each is given the mark and returns it wrapped in a picker whose trigger is a `TaskChip`."
     },
     {
       "name": "state",
@@ -9480,9 +10081,9 @@
     },
     {
       "name": "onOpen",
-      "type": "() => void",
+      "type": "(event?: MouseEvent<Element, MouseEvent> | undefined) => void",
       "optional": true,
-      "doc": "Opens the task."
+      "doc": "Opens the task; the press's event tells a ⌘- or ⇧-press (picking) from a plain one."
     },
     {
       "name": "selected",
@@ -9507,6 +10108,30 @@
       "type": "TaskStatus",
       "optional": false,
       "doc": ""
+    },
+    {
+      "name": "depth",
+      "type": "number",
+      "optional": true,
+      "doc": "How deep it sits under its parent in a list that folds subtasks under the task they belong to: each step sets it in, as far as 6."
+    },
+    {
+      "name": "fold",
+      "type": "{ open: boolean; onToggle(): void; }",
+      "optional": true,
+      "doc": "Its subtasks folded under it: the chevron before its priority that opens and closes them."
+    },
+    {
+      "name": "hideStatus",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Leave its status mark out, where the list's heading already names the status."
+    },
+    {
+      "name": "place",
+      "type": "string",
+      "optional": true,
+      "doc": "Where it lives, such as its project's name: a muted column before the end mark."
     },
     {
       "name": "className",
@@ -9545,6 +10170,76 @@
     {
       "name": "subtasks",
       "type": "TaskSubtasks",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "TaskTimeline": [
+    {
+      "name": "items",
+      "type": "readonly ScheduledTask[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "from",
+      "type": "string",
+      "optional": false,
+      "doc": "The first day shown."
+    },
+    {
+      "name": "onFromChange",
+      "type": "(day: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(id: string, start: string, end: string) => void",
+      "optional": true,
+      "doc": "A bar moved or resized: its new start and end."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "TaskWeek": [
+    {
+      "name": "days",
+      "type": "readonly TaskWeekDay[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "most",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpen",
+      "type": "(taskId: string) => void",
       "optional": false,
       "doc": ""
     }
@@ -9590,7 +10285,7 @@
       "name": "art",
       "type": "ArtColor",
       "optional": true,
-      "doc": "A color from the full-color art palette in place of `tone`, for text drawn on or over art (the Studio's room, a whiteboard in it). It stays the same in either theme."
+      "doc": "A color from the full-color art palette in place of `tone`, for text drawn on or over art (a whiteboard, Tutor's cursor). It stays the same in either theme."
     },
     {
       "name": "as",
@@ -9620,7 +10315,7 @@
       "name": "lines",
       "type": "number",
       "optional": true,
-      "doc": "How many lines the text may take before its last line fades. Text over more than one line wraps between words; a caller's `whitespace-pre-wrap` keeps its own line breaks."
+      "doc": "How many lines the text may take before its last line fades (1, 2 or 3, such as a card's title). Text over more than one line wraps between words; a caller's `whitespace-pre-wrap` keeps its own line breaks."
     },
     {
       "name": "ref",
@@ -9638,9 +10333,9 @@
   "Textarea": [
     {
       "name": "variant",
-      "type": "\"code\" | \"default\" | \"composer\"",
+      "type": "\"code\" | \"title\" | \"default\" | \"composer\"",
       "optional": true,
-      "doc": "default for prose, code for config and command editors, composer inside a MessageComposer, whose placeholder stays while it has focus and goes only once something is typed."
+      "doc": "default for prose, code for config and command editors, composer inside a MessageComposer, whose placeholder stays while it has focus and goes only once something is typed. title is a heading edited where it stands, such as a task's title on its page: no frame, the title role, growing onto as many lines as it takes."
     }
   ],
   "ThreadRepliesButton": [
@@ -10328,6 +11023,12 @@
       "name": "onClose",
       "type": "() => void",
       "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "\"compact\" | \"full\"",
+      "optional": true,
       "doc": ""
     },
     {

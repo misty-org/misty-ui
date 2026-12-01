@@ -34,7 +34,7 @@ const lookClass: Record<SegmentLook, string> = {
  * radiogroup, or a toggle. The chosen one (`aria-selected` or `aria-checked`) is filled and
  * bright; the rest are muted and brighten under the pointer. For a plain choice of one value out
  * of a few, ChoiceGroup is the one control; Segment is for a bar whose parts differ in kind, such
- * as the Studio's dock (modes as tabs, the camera as radios, sounds as a toggle).
+ * as a task's repeat days (toggles) beside its other choices.
  *
  * ```tsx
  * <SegmentTrack role="tablist" aria-label="Mode">

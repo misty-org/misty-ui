@@ -26,8 +26,6 @@ const surfaceTones = [
   "board",
   "glass",
   "smoke",
-  "scene-panel",
-  "stage",
   "track",
 ] as const;
 

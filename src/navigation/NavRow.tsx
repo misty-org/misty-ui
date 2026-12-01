@@ -174,7 +174,9 @@ export function NavList({ className, ...props }: HTMLAttributes<HTMLDivElement>)
  * row, and give each child `NavRow` `nested` (or `nested="face"`, matching `under`). `under="face"`
  * runs the line under a face (a thread under its agent) rather than a glyph. Each row opens a page of
  * its own; a section of the open page is never one, since the page scrolls. The rows keep NavList's
- * 6.75px between them.
+ * 6.75px between them, and the branch keeps the same 6.75px from its parent row wherever it is
+ * placed: as the parent's sibling in a NavList, or wrapped with it in an element of its own (a row
+ * that drags with its branch).
  */
 export function NavBranch({
   under = "glyph",

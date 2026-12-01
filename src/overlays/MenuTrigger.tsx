@@ -59,8 +59,8 @@ type MenuTriggerProps = Omit<
    * With `heading`: the place's own picture, such as the Space's avatar, inside the button before
    * the name, as the profile row at the sidebar's foot holds its face, a step bigger: a 45px button
    * with one wash over the picture, the name and the chevron, the picture drawn 36px (it fills
-   * that box). The button sits 2.25px in, so the picture is centered over the faces of the NavRows
-   * under it (31.5px, 9px into the row).
+   * that box). The button reaches 4.5px past the start of the NavRows under it, so the picture is
+   * centered over their glyphs (18px into the row) with an even margin of wash around it.
    */
   mark?: React.ReactNode;
   /**
@@ -167,10 +167,10 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
       );
       if (!mark) return trigger;
       return (
-        <span className="relative flex max-w-full min-w-0 pl-0.5">
+        <span className="relative -ml-1 flex max-w-full min-w-0">
           {trigger}
           {markEdit ? (
-            <span className="absolute inset-y-0 left-1.5 my-auto size-8">
+            <span className="absolute inset-y-0 left-1 my-auto size-8">
               <FaceEdit onEdit={markEdit.onEdit} label={markEdit.label} shape={markEdit.shape} />
             </span>
           ) : null}

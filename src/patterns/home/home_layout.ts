@@ -62,3 +62,10 @@ export const homePlaceClass =
 
 /** A row on a panel: its mark, its title over one quiet line, then what belongs at its end. */
 export const overviewRowClass = cn(rowShapeTwoLine, "w-full");
+
+/**
+ * A home's work beside its side column, as Kaneo's home sets Up next and its projects beside the
+ * activity: one column on a narrow pane, then the work and a 324px side column from 62rem.
+ */
+export const homeSplitClass =
+  "grid grid-cols-1 gap-10 @min-[62rem]:grid-cols-[minmax(0,1fr)_calc(var(--spacing)*72)]";

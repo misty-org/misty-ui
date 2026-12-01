@@ -22,16 +22,13 @@ import { artFillClass, artRingClass, artTintClass, type ArtColor } from "./art_p
  * - `drop`: where something being dragged will land.
  * - `chrome`: the window frame's own fill (it follows the theme's chrome color when set).
  * - `tab-well`: the well the window's tab row and Space bar sit in.
- * - `media`: a full-color stand-in for a picture or the Studio's office, for previews and demos.
+ * - `media`: a full-color stand-in for a picture, for previews and demos.
  * - `board`: the white board a drawing sits on, white in every theme so the drawing keeps its
  *   own colors.
  * - `glass`: frosted glass floating over the desktop from a window of its own, light or dark
  *   with the system rather than the theme, with its own faint edge, shadow and ink.
  * - `smoke`: a near-black panel floating over another app or the desktop, the same in every
  *   theme, with its own faint edge and white text.
- * - `scene-panel`: a panel floating over a full-color scene inside a page:
- *   the same solid card as the chat's side cards, with their faint edge and soft shadow.
- * - `stage`: the window's own fill lit faintly at its middle, behind a scene drawn in the window.
  * - `track`: the hairline's color as a fill, for the empty part of a meter (a bar's track, its
  *   free share in a legend).
  * - `none`: no fill, for an edge or a line alone.
@@ -54,8 +51,6 @@ export type SurfaceTone =
   | "board"
   | "glass"
   | "smoke"
-  | "scene-panel"
-  | "stage"
   | "track"
   | "none";
 /**
@@ -69,9 +64,8 @@ export type SurfaceEdge =
   "none" | "hairline" | "strong" | "bright" | "dashed" | "field" | "right" | "wrong";
 /**
  * Its corners, from the theme's radius scale; `sm` (4) for a mark or chip inside a row (a small
- * badge, a thumbnail); `2xl` (16) only for a panel floating over the desktop (`glass`, `smoke`)
- * or over a scene (`scene-panel`), which sits apart from the app's own panels; `full` for a round
- * picture or dot.
+ * badge, a thumbnail); `2xl` (16) only for a panel floating over the desktop (`glass`, `smoke`),
+ * which sits apart from the app's own panels; `full` for a round picture or dot.
  */
 export type SurfaceRadius = "none" | "sm" | "md" | "lg" | "xl" | "2xl" | "full";
 
@@ -99,13 +93,6 @@ const toneClass: Record<SurfaceTone, string> = {
     "dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0.375rem_1.25rem_rgb(0_0_0/0.3)]",
   ].join(" "),
   smoke: "border border-white/12 bg-[rgb(20_20_20/0.96)] text-art-white",
-  "scene-panel": [
-    "bg-charcoal-sidebar text-cream",
-    "hairline-outline",
-    "outline-[color-mix(in_srgb,var(--misty-theme-text)_9%,transparent)]",
-    "shadow-[0_0.125rem_0.25rem_rgb(0_0_0/0.22),0_1px_0.125rem_rgb(0_0_0/0.22)]",
-  ].join(" "),
-  stage: ["bg-[image:var(--surface-stage)]"].join(" "),
   track: "bg-charcoal-border",
   none: "",
 };
@@ -183,14 +170,14 @@ export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
   place?: PlaceColor;
   /**
    * A solid fill from the full-color art palette in place of `tone`, for a dot or a mark drawn
-   * over art (the Studio's room).
+   * over art (Tutor's cursor).
    */
   art?: ArtColor;
   /** A 2px ring in an art color around the surface, for a state marked round a picture. */
   artRing?: ArtColor;
   /**
    * A faint wash of an art color with an edge of it, in place of `tone` and `edge`, for something
-   * in full color that asks for a look (a question in the Studio).
+   * in full color that asks for a look.
    */
   artWash?: ArtColor;
   /**
