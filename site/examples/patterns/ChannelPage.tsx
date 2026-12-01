@@ -10,13 +10,14 @@ import {
   MemberList,
   MemberRow,
   MentionMark,
+  NewMessagesLine,
   SearchField,
   Text,
   TypingLine,
 } from "../../../src";
 
 export const meta = {
-  name: "ChannelHeader · ChannelWelcome · ChannelDivider · TypingLine · MentionMark · MemberList · MemberGroupHeading · MemberRow",
+  name: "ChannelHeader · ChannelWelcome · ChannelDivider · TypingLine · NewMessagesLine · MentionMark · MemberList · MemberGroupHeading · MemberRow",
   file: "patterns/channel/*",
   about: "",
   wide: true,
@@ -96,6 +97,7 @@ function ChannelDemo() {
           </div>
           <ChannelDivider kind="new" />
           <TypingLine label="Ada is typing…" />
+          <NewMessagesLine count={3} onPress={() => {}} />
         </div>
       </FramedPage>
     </div>

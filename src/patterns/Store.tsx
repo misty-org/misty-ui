@@ -237,7 +237,7 @@ const stateDot: Record<StoreCardState, string> = {
 
 /**
  * One engine, hearing model or voice in `StoreCards`, as a card: its logo in a 45px slot, its
- * name, its state in words after a small dot (`state`: "Signed in, by Anthropic", "In use, 671
+ * name, its state in words after a small dot (`state`: "Signed in", "In use, 671
  * MB", "Not installed"), or a plain muted `line` with no dot, then an action only when there is
  * something to do (Update, Sign in, Get, Use, or a `ProgressPill` while it downloads) and a
  * chevron saying the card opens its details (`onOpen`).

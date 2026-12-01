@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import { ArrowDown, type LucideIcon } from "lucide-react";
 
 import { cn } from "../../class_names";
+import { Button } from "../../controls/Button";
 import { IconButton } from "../../controls/IconButton";
 import { ActionBar, renderIcon, type ActionBarItem } from "../../layout/ActionBar";
 import { FramedBar } from "../../layout/FramedBar";
@@ -215,11 +216,47 @@ export function TypingLine(props: { label?: string }) {
               />
             ))}
           </span>
-          <Text bare size="caption" tone="muted">
+          <Text
+            bare
+            size="caption"
+            tone="muted"
+            className="rounded-md bg-(--color-pane) px-2 py-0.5"
+          >
             {props.label}
           </Text>
         </>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * That messages arrived below while the person was reading further up: a small
+ * centered pill at the foot of the chat, "3 new messages" as a solid secondary button with no
+ * outline, and no line across the chat. Pressing it brings the newest message into view. In a `ComposerDock` it sits in the
+ * fade over the end of the messages, like `TypingLine`, and takes no room of its own;. Show it only while there are
+ * new messages below and the person is not at the bottom; with `count` 0 it draws nothing. The
+ * count is words, never a badge. With `away` (scrolled well above the newest message) and no new
+ * messages it reads "Jump to latest" instead, so anyone reading further up can get back down in
+ * one press. It pops up into place as it appears, then gives two small hops every few seconds,
+ * pointing down at where it leads; it holds still under the pointer and with reduced motion.
+ */
+export function NewMessagesLine(props: { count: number; away?: boolean; onPress(): void }) {
+  if (props.count <= 0 && !props.away) return null;
+  const label =
+    props.count > 0
+      ? `${props.count} new ${props.count === 1 ? "message" : "messages"}`
+      : "Jump to latest";
+  return (
+    <div
+      data-slot="new-messages-line"
+      className="pointer-events-none flex h-6 shrink-0 items-center justify-center animate-[misty-pop-up_0.28s_ease-out] motion-reduce:animate-none"
+    >
+      <span className="pointer-events-auto rounded-md bg-(--color-pane) animate-[misty-hop_2.4s_0.6s_infinite] hover:animate-none motion-reduce:animate-none">
+        <Button variant="secondary" size="sm" icon={ArrowDown} onClick={props.onPress}>
+          {label}
+        </Button>
+      </span>
     </div>
   );
 }

@@ -964,7 +964,7 @@
     "order": 15
   },
   "patterns/ChannelPage": {
-    "name": "ChannelHeader · ChannelWelcome · ChannelDivider · TypingLine · MentionMark · MemberList · MemberGroupHeading · MemberRow",
+    "name": "ChannelHeader · ChannelWelcome · ChannelDivider · TypingLine · NewMessagesLine · MentionMark · MemberList · MemberGroupHeading · MemberRow",
     "file": "patterns/channel/*",
     "about": "",
     "wide": true,

@@ -8,7 +8,7 @@ its website, and the apps people make for Misty. Two companions go with it:
 - Misty's own repository adds `docs/design/rules.md`: the automated UI rules its tests hold Misty's code to,
   each with what to do instead.
 
-The docs site (`npm run dev`, hosted at https://misty-org.github.io/misty-ui/) gives every component a page:
+The design docs (`npm run dev`, published in Misty's docs at https://mistysys.com/docs) give every component a page:
 a live example, the code that draws it, its props (`docs/props.json`, read from the source) and its rows of
 "Which piece for which job" below. Examples live in `site/examples/<group>/`, one file per component; locally
 each page has a "Don't like" mark for review. `npm run catalog` regenerates the catalog, the props and the
@@ -248,6 +248,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | A store item's details (Explore) | One `StoreSheet`, a card dialog opened by pressing any row, tile, card or pick: the hero (72px logo at `sheet`, the name, "By" its maker, the one action, a ⋯ menu), the `facts` strip with hairlines between its columns, then the description, `StoreSheetSection`s (What's inside as `CatalogNames`, Agents on this engine), `SettingsSection`s for what is set up here (Account, On your engines), `StoreInfo`, and last a danger Remove or Uninstall | A page of its own in the work column, a Manage side panel, a second place with the same actions |
 | A persona's logo | `PersonaLogo` (`icon` for what it does, `color` from `personaTone(id)`) | The catalog's emoji, a bare initial |
 | The top of a chat's history | `ChannelWelcome`, always centered: a channel's icon, or a direct message's or an agent's face as `mark`, its title, one line, and a few buttons as `actions` (Wave while nothing has been said) | A hand-made avatar and heading, a welcome set at the start |
+| Messages that arrived below while the person reads further up | `NewMessagesLine` (`count`, `onPress`) in the `ComposerDock`, after `TypingLine`: a small centered pill at the foot, "3 new messages" as a solid secondary button with no outline, shown only while scrolled up, gone once the newest message is in view; pressing it scrolls down | A line across the chat, a count badge, an amber mark |
 | A channel's messages (Space chat) | `ChannelMessage` with `ChannelMessageText`, `ChannelReply` over a reply, `ChannelReactions` of `ReactionChip`s, `ThreadRepliesButton`; days and unread with `ChannelDivider` | Hand-built message rows |
 | A message's own tools, in any chat (a person's or an agent's) | `MessageTools` in the `ChannelMessage`'s `tools` (a few quick buttons, then ⋯ with every tool) and `MessageToolRows` in its right-click `ContextMenuContent`, in the one fixed order: React, Reply, Edit, Create thread, Pin, Copy, Read aloud, Hand off, a reply's own (Good, Bad, Ask again, Try again), Delete last | A bar of a chat's own, a different set or order for agents, buttons that only show for one kind of sender |
 | An agent's turn in a chat | What it wrote, in full, between its runs of steps; each run folded behind one quiet `TurnFold` line naming how many steps it took, opening to its `ToolList` table, a `ToolRow` per step (a run of reads and searches as one Explored row), each opening to its `ToolBody`, with the pictures its steps took as `TurnPictures` after the table; the agent's task list, whichever engine or Misty keeps it, as one `TurnTasks` card (while it runs, or after if unfinished); then one `TurnStatus` line, with no mark before it, naming the running step (which shows no row of its own until it ends) and opening to its live output; once the turn has ended nothing in it moves, and a step it never finished shows as failed; a question or approval as a `QuestionPanel` card, the primary action first | A spinner or dot before the status line's words, a run's table left open by default, a running step shown both as a row and in the status line, a moving highlight on a turn that has ended, a task list squeezed into one line by the composer |
@@ -556,10 +557,10 @@ Laid out as a store, from the registry's signed index only.
   version with Check for updates), the agents on it and Uninstall; for a hearing model its languages and
   Use, Get or Remove. Everything the person can change about an item lives there.
 - Engines are `StoreCards` under On this computer and More engines: each card a state dot and words
-  ("Signed in, by Anthropic", "Not installed"), Update, Sign in or Get only when there is something to do.
+  ("Signed in", "Not installed"; the maker is in its details, not on the card), Update, Sign in or Get only when there is something to do.
 - Speech uses the same cards: Hearing (its `detail` says why the list is in its order, "Picked for
   English", and Languages at its end opens the language setting), the model in use with a green dot,
-  downloaded ones with Use, the rest with Get; then Voices with Voicebox; then one quiet muted line that
+  downloaded ones with Use, the rest with Get; then Voices with the voice model (Qwen3-TTS); then one quiet muted line that
   speech runs on this computer.
 - Models uses the same cards: Search by meaning (text models) and Pictures, the model in use with a green
   dot, downloaded ones with a neutral dot and Use, the rest a plain line with Get; then one quiet muted

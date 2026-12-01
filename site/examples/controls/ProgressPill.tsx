@@ -16,7 +16,7 @@ export default function Example() {
       <Button variant="get" widthOf={labels}>
         Get
       </Button>
-      <ProgressPill value={0.42} label="Downloading Voicebox" widthOf={labels} />
+      <ProgressPill value={0.42} label="Downloading Qwen3-TTS" widthOf={labels} />
       <ProgressPill label="Starting the download" widthOf={labels} />
       <Button variant="secondary" widthOf={labels}>
         Open

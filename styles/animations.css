@@ -112,6 +112,39 @@
   }
 }
 
+@keyframes misty-pop-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-0.125rem) scale(1);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes misty-hop {
+  0%,
+  36%,
+  100% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1);
+  }
+  9% {
+    transform: translateY(-0.1875rem);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1);
+  }
+  18% {
+    transform: translateY(0);
+  }
+  26% {
+    transform: translateY(-0.09375rem);
+  }
+}
+
 @keyframes misty-wave {
   25% {
     transform: rotate(-12deg);

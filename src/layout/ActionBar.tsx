@@ -370,7 +370,7 @@ export function ActionBar({
         <div
           ref={endRef}
           data-action-bar-end=""
-          className="ml-auto flex shrink-0 items-center gap-1"
+          className="ml-auto flex shrink-0 items-center gap-2"
         >
           {end}
         </div>

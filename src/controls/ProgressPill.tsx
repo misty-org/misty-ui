@@ -12,10 +12,10 @@ const padding = { sm: "px-2", md: "px-3", lg: "px-4" } as const;
  * can't be pressed, and it holds no spinner. With no `value` (the size isn't known yet) it is the
  * whole Get fill, breathing, until it is; a caller that knows nothing has arrived yet passes 0.
  * Neutral, as every store action is. `label` names it for assistive technology ("Downloading
- * Voicebox").
+ * Qwen3-TTS").
  *
  * ```tsx
- * <ProgressPill value={0.42} label="Downloading Voicebox" widthOf={["Get", "Manage", "Update", "Open"]} />
+ * <ProgressPill value={0.42} label="Downloading Qwen3-TTS" widthOf={["Get", "Manage", "Update", "Open"]} />
  * ```
  */
 export function ProgressPill({

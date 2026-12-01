@@ -153,7 +153,7 @@ it("draws list rows with their icon inline, a search snippet, marks and sync sta
 });
 
 it("draws list rows starting with a framed icon when asked", () => {
-  render(<CollectionItems listIcons items={[item("Song", { icon: <span>note</span>, tone: "image" })]} />);
+  render(<CollectionItems listIcons items={[item("Song", { icon: <span>note</span>, tone: "violet" })]} />);
   expect(screen.getByRole("button", { name: "Song" }).querySelector('[data-slot="collection-row-icon"]')?.textContent).toBe(
     "note",
   );

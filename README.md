@@ -6,7 +6,6 @@
 
 <p align="center">
   <a href="https://mistysys.com">Website</a> ·
-  <a href="https://misty-org.github.io/misty-ui/">Components</a> ·
   <a href="https://mistysys.com/docs">Docs</a> ·
   <a href="https://discord.gg/B5WgSw6uX">Discord</a>
 </p>
@@ -36,8 +35,8 @@ import { Button } from "@misty/ui";
 
 - [DESIGN.md](DESIGN.md): the tokens, the rules, and which component does which job.
 - [docs/components.md](docs/components.md): every export, generated from the code.
-- [The component site](https://misty-org.github.io/misty-ui/): each component with a live example, its code and
-  its props. Run it locally with `npm run dev` (http://127.0.0.1:5191).
+- [The design docs](https://mistysys.com/docs): each component with a live example, its code and its props.
+  Run them locally with `npm run dev` (http://127.0.0.1:5191).
 
 ## License
 

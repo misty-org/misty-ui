@@ -1,8 +1,10 @@
 import {
   forwardRef,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type ComponentProps,
   type ReactNode,
   type RefObject,
@@ -18,6 +20,7 @@ import {
 } from "../layout/ActionBar";
 import { PathLine, type PathLineSegment } from "../layout/PathLine";
 import { cn } from "../class_names";
+import { NewMessagesLine } from "./channel/ChannelLayout";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { uiPx } from "../lib/ui_scale";
 
@@ -140,20 +143,28 @@ const floatingDockClass = cn(
   "pointer-events-none relative z-[var(--stack-sticky)] -mt-(--composer-dock-h) pt-6 *:pointer-events-auto",
   "bg-[linear-gradient(to_bottom,transparent,var(--color-pane)_calc(var(--spacing)*6))]",
   "[&>[data-slot=typing-line]]:absolute [&>[data-slot=typing-line]]:inset-x-4 [&>[data-slot=typing-line]]:top-1",
+  "[&>[data-slot=new-messages-line]]:absolute [&>[data-slot=new-messages-line]]:inset-x-0 [&>[data-slot=new-messages-line]]:-top-2",
 );
 
 /**
  * A chat's foot, holding its `dock` composer and what sits just above it (who is typing, an
  * error, the context bar), floating over the end of the messages: they scroll on under the card,
- * fading out just above it, and the pane's color hides them beside and below it. Who is typing
- * (`TypingLine`) sits in that fade rather than in a strip of its own, so the last message stays
- * close to the card. It goes right after the chat's scroller in their column, and the scroller takes `composerScrollClass`, so its
- * last message scrolls clear of the card and its scrollbar stops above it. The dock writes its
+ * fading out just above it. What sits in the fade (who is typing, the new messages line) wears a
+ * small solid plate of its own, so it reads over any message without a bar across the chat. Who is typing
+ * (`TypingLine`) sits in the strip's top rather than in a row of their own. The dock draws the new
+ * messages line itself, for every chat: it finds the scroller that takes `composerScrollClass`,
+ * shows "Jump to latest" once that is scrolled well up, and counts `[data-message]` elements added
+ * while it is, so no chat wires its own. It goes right after the chat's scroller in their column, and the scroller
+ * takes `composerScrollClass`, so its last message scrolls clear of the card and its scrollbar
+ * stops above it. The dock writes its
  * height to its parent as `--composer-dock-h`, which both read. Not for a page that only shows a
  * placeholder composer, which sits in `composerDockClass` alone.
  */
-export function ComposerDock({ className, ...props }: ComponentProps<"section">) {
+export function ComposerDock({ className, children, ...props }: ComponentProps<"section">) {
   const ref = useRef<HTMLElement>(null);
+  const [away, setAway] = useState(false);
+  const [newBelow, setNewBelow] = useState(0);
+  const scrollerRef = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     const dock = ref.current;
     const host = dock?.parentElement;
@@ -167,20 +178,73 @@ export function ComposerDock({ className, ...props }: ComponentProps<"section">)
       host.style.removeProperty("--composer-dock-h");
     };
   }, []);
+  useEffect(() => {
+    const host = ref.current?.parentElement;
+    if (!host) return;
+    const find = () => {
+      const scroller = host.querySelector<HTMLElement>(":scope > .misty-scrollbar-composer");
+      scrollerRef.current = scroller;
+      return scroller;
+    };
+    let atBottom = true;
+    let count = 0;
+    const read = () => {
+      const scroller = find();
+      if (!scroller) return;
+      const distance = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+      atBottom = distance <= 48;
+      if (atBottom) setNewBelow(0);
+      setAway(distance > 240);
+    };
+    const counted = () => {
+      const scroller = find();
+      if (!scroller) return;
+      const next = scroller.querySelectorAll("[data-message]").length;
+      const added = next - count;
+      count = next;
+      if (added > 0 && !atBottom) setNewBelow((current) => current + added);
+      read();
+    };
+    count = find()?.querySelectorAll("[data-message]").length ?? 0;
+    read();
+    const onScroll = (event: Event) => {
+      if (event.target === scrollerRef.current) read();
+    };
+    host.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    const watcher = new MutationObserver(counted);
+    watcher.observe(host, { childList: true, subtree: true });
+    const resizer = new ResizeObserver(read);
+    resizer.observe(host);
+    return () => {
+      host.removeEventListener("scroll", onScroll, { capture: true });
+      watcher.disconnect();
+      resizer.disconnect();
+      scrollerRef.current = null;
+    };
+  }, []);
   return (
     <section
       ref={ref}
       data-slot="composer-dock"
       className={cn(composerDockClass, floatingDockClass, className)}
       {...props}
-    />
+    >
+      {children}
+      <NewMessagesLine
+        count={newBelow}
+        away={away}
+        onPress={() => {
+          const scroller = scrollerRef.current;
+          scroller?.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
+        }}
+      />
+    </section>
   );
 }
 
 /**
  * The scroller a `ComposerDock` floats over: room under its last message and its scrollbar for the
- * card. The dock's fade strip above the card is left out, so the chat's own bottom space falls in
- * the fade and the last message sits as close to the card as it did before the dock floated.
+ * card. The dock's fade strip above the card is left out, so the last message sits close to the card.
  */
 export const composerScrollClass =
   "misty-scrollbar-composer pb-[calc(var(--composer-dock-h)-var(--spacing)*6)]";

@@ -109,7 +109,7 @@ export default function Example() {
             }
             title="Claude Code"
             state="on"
-            line="Signed in, by Anthropic"
+            line="Signed in"
             onOpen={() => undefined}
           />
           <StoreCard
@@ -141,11 +141,11 @@ export default function Example() {
             onOpen={() => undefined}
           />
           <StoreCard
-            logo={<AppLogoImage name="Voicebox" size="item" />}
-            title="Voicebox"
+            logo={<AppLogoImage name="Qwen3-TTS" size="item" />}
+            title="Qwen3-TTS"
             line="Voices, 212 MB"
             action={
-              <ProgressPill value={0.43} label="Downloading Voicebox" size="sm" widthOf={["Get"]} />
+              <ProgressPill value={0.43} label="Downloading Qwen3-TTS" size="sm" widthOf={["Get"]} />
             }
             onOpen={() => undefined}
           />

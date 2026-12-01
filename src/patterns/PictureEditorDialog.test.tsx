@@ -44,7 +44,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 function editor(props: Partial<PictureEditorDialogProps> = {}) {
-  const onSave = props.onSave ?? vi.fn(async () => undefined);
+  const onSave = vi.fn<PictureEditorDialogProps["onSave"]>(props.onSave ?? (async () => undefined));
   const onClose = props.onClose ?? vi.fn();
   render(<PictureEditorDialog src={null} outline={null} {...props} onSave={onSave} onClose={onClose} />);
   return { onSave, onClose };

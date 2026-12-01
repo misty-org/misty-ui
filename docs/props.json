@@ -6366,6 +6366,26 @@
       "doc": ""
     }
   ],
+  "NewMessagesLine": [
+    {
+      "name": "count",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "away",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "NumberedList": [
     {
       "name": "items",

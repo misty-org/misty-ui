@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Pressable } from "../controls/Pressable";
 import { cn } from "../class_names";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
+import { Text } from "../display/Text";
 import { StateMark } from "../display/StateMark";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from "../overlays/Dialog";
 import "./tool_timeline.css";
@@ -78,7 +79,7 @@ export function TurnFold(props: {
   );
 }
 
-/** A picture a step took, for a turn line's thumbnails: where it is and what it shows. */
+/** A picture a step took, for a turn line's thumbnails: where it is and its file name, which titles the viewer. */
 export type TurnPicture = { src: string; label: string };
 
 /**
@@ -104,7 +105,11 @@ export function TurnPictures(props: { pictures: TurnPicture[] }) {
       <Dialog open={picture !== undefined} onOpenChange={(open) => (open ? null : setShown(undefined))}>
         <DialogContent size="media">
           <DialogHeader>
-            <DialogTitle>{picture?.label}</DialogTitle>
+            <DialogTitle>
+              <Text bare size="control" weight="semibold" tone="bright">
+                {picture?.label}
+              </Text>
+            </DialogTitle>
           </DialogHeader>
           <DialogBody>
             {picture ? (
