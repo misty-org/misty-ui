@@ -7496,6 +7496,12 @@
       "doc": "Why answering failed, shown under the answers."
     },
     {
+      "name": "floating",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The card floats over a picture or a scene (a game's board, a canvas) rather than sitting in a chat on the page's own color: it takes the card fill, so what is under it never shows through."
+    },
+    {
       "name": "panelRef",
       "type": "RefObject<HTMLDivElement | null> | ((instance: HTMLDivElement | null) => void | (() => …",
       "optional": true,

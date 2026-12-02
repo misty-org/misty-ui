@@ -21,6 +21,11 @@ export type QuestionPanelProps = {
   actions?: ReactNode;
   /** Why answering failed, shown under the answers. */
   error?: string;
+  /**
+   * The card floats over a picture or a scene (a game's board, a canvas) rather than sitting in a
+   * chat on the page's own color: it takes the card fill, so what is under it never shows through.
+   */
+  floating?: boolean;
   panelRef?: Ref<HTMLDivElement>;
   onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void;
 };
@@ -30,7 +35,8 @@ export type QuestionPanelProps = {
  * with a close or hide button at its end (`end`), the details and choices under it (a ChoiceList,
  * on its group's fill), then the buttons along its foot from the start, the primary action first.
  * Questions from Misty, from an outside engine and from an action that needs an OK all use it,
- * in the chat where they were asked or above the composer.
+ * in the chat where they were asked or above the composer. Over a board or a picture it is
+ * `floating`, on the card fill.
  *
  * ```tsx
  * <QuestionPanel label="Misty is asking" title={question.text} aside="1 of 3"
@@ -46,7 +52,7 @@ export function QuestionPanel(props: QuestionPanelProps) {
       role="group"
       aria-label={props.label}
       data-slot="question-panel"
-      tone="none"
+      tone={props.floating ? "card" : "none"}
       edge="hairline"
       radius="xl"
       className="mb-2 grid gap-3 p-4"
