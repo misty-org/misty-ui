@@ -141,7 +141,6 @@ export const composerDockClass = "w-full shrink-0 px-4 pb-3";
 
 const floatingDockClass = cn(
   "pointer-events-none relative z-[var(--stack-sticky)] -mt-(--composer-dock-h) pt-6 *:pointer-events-auto",
-  "bg-[linear-gradient(to_bottom,transparent,var(--color-pane)_calc(var(--spacing)*6))]",
   "[&>[data-slot=typing-line]]:absolute [&>[data-slot=typing-line]]:inset-x-4 [&>[data-slot=typing-line]]:top-1",
   "[&>[data-slot=new-messages-line]]:absolute [&>[data-slot=new-messages-line]]:inset-x-0 [&>[data-slot=new-messages-line]]:-top-2",
 );
@@ -149,8 +148,9 @@ const floatingDockClass = cn(
 /**
  * A chat's foot, holding its `dock` composer and what sits just above it (who is typing, an
  * error, the context bar), floating over the end of the messages: they scroll on under the card,
- * fading out just above it. What sits in the fade (who is typing, the new messages line) wears a
- * small solid plate of its own, so it reads over any message without a bar across the chat. Who is typing
+ * and the strip just above it stays clear, with no band of the page's color across the chat. What
+ * sits in that strip (who is typing, the new messages line) wears a small solid plate of its own,
+ * so it reads over any message. Who is typing
  * (`TypingLine`) sits in the strip's top rather than in a row of their own. The dock draws the new
  * messages line itself, for every chat: it finds the scroller that takes `composerScrollClass`,
  * shows "Jump to latest" once that is scrolled well up, and counts `[data-message]` elements added

@@ -18,7 +18,7 @@ import { MentionMark } from "./ChannelLayout";
  * while the list doesn't scroll). `grouped` folds it under the sender's previous message: no face or
  * name, its short time in the face's column on hover. `tools` are the message's own buttons
  * (reactions, reply, edit, its ⋯), drawn 27px in a small bar at its top right while it is hovered,
- * holds focus or has a menu open (`active`). `mentioned` marks a message that names the reader;
+ * has keyboard focus or has a menu open (`active`); a click never holds the wash. `mentioned` marks a message that names the reader;
  * `editing` washes the one being edited; `pending` dims one still being sent.
  */
 export function ChannelMessage({
@@ -80,7 +80,7 @@ export function ChannelMessage({
       className={cn(
         "group/message relative grid grid-cols-[--spacing(10)_minmax(0,1fr)] gap-x-4 rounded-r-lg px-4 py-0.5 outline-none",
         grouped ? "items-baseline" : "mt-4 first:mt-0",
-        "hover:bg-row-hover focus-within:bg-row-hover data-[active]:bg-row-hover",
+        "hover:bg-row-hover focus-visible:bg-row-hover has-[:focus-visible]:bg-row-hover data-[active]:bg-row-hover",
         mentioned &&
           "bg-[color-mix(in_srgb,var(--tone-waiting)_8%,transparent)]",
         editing && "bg-row-hover",
@@ -140,7 +140,7 @@ export function ChannelMessage({
         <div
           className={cn(
             "absolute -top-4 right-4 z-[var(--stack-raised)] flex items-center gap-0.5 rounded-md bg-charcoal-card p-0.5 hairline-outline outline-charcoal-border",
-            "invisible group-hover/message:visible group-focus-within/message:visible group-data-[active]/message:visible",
+            "invisible group-hover/message:visible group-focus-visible/message:visible group-has-[:focus-visible]/message:visible group-data-[active]/message:visible",
             "[@media(hover:none)]:visible",
           )}
           role="toolbar"

@@ -193,7 +193,7 @@ export function ChannelDivider(props: { label?: string; kind?: "date" | "new" })
 
 /**
  * "X is typing…" just above the composer, so it reads beside what is being written. In a
- * `ComposerDock` it sits in the fade over the end of the messages and takes no room of its own;
+ * `ComposerDock` it sits in the clear strip over the end of the messages, on the card's fill, and takes no room of its own;
  * elsewhere it keeps its strip's height when empty. Either way the history never jumps as it comes
  * and goes.
  */
@@ -220,7 +220,7 @@ export function TypingLine(props: { label?: string }) {
             bare
             size="caption"
             tone="muted"
-            className="rounded-md bg-(--color-pane) px-2 py-0.5"
+            className="rounded-md bg-charcoal-card px-2 py-0.5"
           >
             {props.label}
           </Text>
@@ -234,7 +234,7 @@ export function TypingLine(props: { label?: string }) {
  * That messages arrived below while the person was reading further up: a small
  * centered pill at the foot of the chat, "3 new messages" as a solid secondary button with no
  * outline, and no line across the chat. Pressing it brings the newest message into view. In a `ComposerDock` it sits in the
- * fade over the end of the messages, like `TypingLine`, and takes no room of its own;. Show it only while there are
+ * clear strip over the end of the messages, like `TypingLine`, and takes no room of its own;. Show it only while there are
  * new messages below and the person is not at the bottom; with `count` 0 it draws nothing. The
  * count is words, never a badge. With `away` (scrolled well above the newest message) and no new
  * messages it reads "Jump to latest" instead, so anyone reading further up can get back down in
