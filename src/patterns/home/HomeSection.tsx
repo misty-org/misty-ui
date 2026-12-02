@@ -128,7 +128,8 @@ export function OverviewDot({ status }: { status: string | undefined }) {
  * A page or topic on a home, as a small chip: its icon, then its name, on a faint fill with no
  * edge, washing under the pointer. A row of them wraps (`homeChipsClass`), so the home reads as
  * a page rather than a grid of boxes. `pressed` marks the one picked, for chips that pick (the
- * Lab's topics); chips that open a page leave it out.
+ * app launcher's categories); chips that open a page leave it out. Without `icon` it is its name
+ * alone, as the launcher's categories are.
  */
 export function PlaceChip({
   icon: Icon,
@@ -137,7 +138,7 @@ export function PlaceChip({
   className,
   ...props
 }: Omit<ComponentPropsWithoutRef<"button">, "children"> & {
-  icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  icon?: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   label: string;
   pressed?: boolean;
 }) {
@@ -156,7 +157,7 @@ export function PlaceChip({
       )}
       {...props}
     >
-      <Icon aria-hidden className="size-4 shrink-0" />
+      {Icon ? <Icon aria-hidden className="size-4 shrink-0" /> : null}
       <OverflowFadeText>{label}</OverflowFadeText>
     </Surface>
   );

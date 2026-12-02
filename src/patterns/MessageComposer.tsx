@@ -149,9 +149,9 @@ const floatingDockClass = cn(
 /**
  * A chat's foot, holding its `dock` composer and what sits just above it (who is typing, an
  * error, the context bar), floating over the end of the messages: they scroll on under the card,
- * and the strip just above it stays clear, with no band of the page's color across the chat. What
- * sits in that strip (who is typing, the new messages line) wears a small solid plate of its own,
- * so it reads over any message. Who is typing
+ * and the strip just above it stays clear, with no band of the page's color across the chat. The
+ * new messages line in that strip wears a small solid plate of its own, so it reads over any
+ * message; who is typing stands bare. Who is typing
  * (`TypingLine`) sits in the strip's top rather than in a row of their own. The dock draws the new
  * messages line itself, for every chat: it finds the scroller that takes `composerScrollClass`,
  * shows "Jump to latest" once that is scrolled well up, and counts `[data-message]` elements added
@@ -180,43 +180,74 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
     };
   }, []);
   useEffect(() => {
-    const host = ref.current?.parentElement;
-    if (!host) return;
+    const dock = ref.current;
+    const host = dock?.parentElement;
+    if (!dock || !host) return;
     const find = () => {
-      const scroller = host.querySelector<HTMLElement>(":scope > .misty-scrollbar-composer");
-      scrollerRef.current = scroller;
-      return scroller;
+      if (scrollerRef.current?.isConnected) return scrollerRef.current;
+      scrollerRef.current = host.querySelector<HTMLElement>(":scope > .misty-scrollbar-composer");
+      return scrollerRef.current;
     };
     let atBottom = true;
-    let count = 0;
+    let wasAway = false;
+    let counted = 0;
+    let frame = 0;
+    let arrived: Element[] = [];
     const read = () => {
+      frame = 0;
       const scroller = find();
       if (!scroller) return;
+      const fresh = arrived;
+      arrived = [];
       const distance = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+      if (fresh.length && !atBottom) {
+        const bottom = scroller.getBoundingClientRect().bottom;
+        const below = fresh.filter(
+          (message) => message.isConnected && message.getBoundingClientRect().top >= bottom - 1,
+        ).length;
+        if (below) {
+          counted += below;
+          setNewBelow(counted);
+        }
+      }
       atBottom = distance <= 48;
-      if (atBottom) setNewBelow(0);
-      setAway(distance > 240);
+      if (atBottom && counted) {
+        counted = 0;
+        setNewBelow(0);
+      }
+      const away = distance > 240;
+      if (away !== wasAway) {
+        wasAway = away;
+        setAway(away);
+      }
     };
-    const counted = () => {
-      const scroller = find();
-      if (!scroller) return;
-      const next = scroller.querySelectorAll("[data-message]").length;
-      const added = next - count;
-      count = next;
-      if (added > 0 && !atBottom) setNewBelow((current) => current + added);
-      read();
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(read);
     };
-    count = find()?.querySelectorAll("[data-message]").length ?? 0;
-    read();
     const onScroll = (event: Event) => {
-      if (event.target === scrollerRef.current) read();
+      if (event.target === find()) schedule();
     };
+    const onChange = (records: MutationRecord[]) => {
+      let grew = false;
+      for (const record of records) {
+        if (dock.contains(record.target)) continue;
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          grew = true;
+          if (node.matches("[data-message]")) arrived.push(node);
+          else if (node.firstElementChild) arrived.push(...node.querySelectorAll("[data-message]"));
+        }
+      }
+      if (grew) schedule();
+    };
+    schedule();
     host.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    const watcher = new MutationObserver(counted);
+    const watcher = new MutationObserver(onChange);
     watcher.observe(host, { childList: true, subtree: true });
-    const resizer = new ResizeObserver(read);
+    const resizer = new ResizeObserver(schedule);
     resizer.observe(host);
     return () => {
+      cancelAnimationFrame(frame);
       host.removeEventListener("scroll", onScroll, { capture: true });
       watcher.disconnect();
       resizer.disconnect();

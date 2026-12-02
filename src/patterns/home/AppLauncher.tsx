@@ -3,41 +3,26 @@ import { Search } from "lucide-react";
 
 import { cn } from "../../class_names";
 import { Text } from "../../display/Text";
-import { SectionHeading } from "../../layout/SectionHeading";
+import { SidewaysScroll } from "../../layout/SidewaysScroll";
 import { Dialog, DialogContent, DialogTitle } from "../../overlays/Dialog";
 import { homeAppsClass } from "./AppTile";
+import { PlaceChip } from "./HomeSection";
 
-/**
- * One category of a `grouped` AppLauncher, such as Design or Games: its `SectionHeading` (the
- * category's name and how many apps it holds), then its AppTiles in the launcher's grid.
- * Categories stack one under another, never switched between by a row of chips. Without a
- * `title` it is the grid alone, for what ends the launcher (an AddAppTile) after the categories.
- */
-export function AppLauncherSection(props: {
-  title?: string;
-  /** How many apps it holds, after its name. */
-  count?: number;
-  /** Its AppTiles. */
-  children: ReactNode;
-}) {
-  return (
-    <section className="grid gap-1">
-      {props.title ? (
-        <SectionHeading title={props.title} count={props.count} as="h3" />
-      ) : null}
-      <div className={homeAppsClass}>{props.children}</div>
-    </section>
-  );
+/** One category of app a launcher can narrow to, such as Design or Games. */
+export interface AppLauncherCategory {
+  id: string;
+  name: string;
 }
 
 /**
  * The apps of a Space in one launcher over the window, as macOS's Applications in Spotlight: a
- * large search on top, then every app as an AppTile in a grid that scrolls, however many a Space
- * adds. With `grouped` its children are `AppLauncherSection`s instead, one per category of app
- * (Design, Media, Games…), each under its heading and stacked one under another. Typing narrows
- * the tiles and Enter opens the first (`onSubmit`); Escape or a click outside closes it. The
- * caller filters and leaves out a category with nothing in it; the launcher lays it out. The
- * Spaces switcher is the same launcher with `label="Spaces"`, holding SpaceTiles.
+ * large search on top, then, with `categories`, one row of the categories of app as chips under
+ * it (Design, Media, Games…), then every app as an AppTile in one grid that scrolls, however many
+ * there are. Pressing a category narrows the grid to it (`onCategoryChange`) and pressing it again
+ * shows every app; the row scrolls sideways rather than wrap. Typing narrows the tiles too, and
+ * Enter opens the first (`onSubmit`); Escape or a click outside closes it. The caller filters,
+ * sorts and leaves out a category with nothing in it; the launcher lays it out. The Spaces
+ * switcher is the same launcher with `label="Spaces"`, holding SpaceTiles and no categories.
  */
 export function AppLauncher(props: {
   open: boolean;
@@ -46,13 +31,13 @@ export function AppLauncher(props: {
   onQueryChange(query: string): void;
   /** Enter in the search: open the first app that matches. */
   onSubmit?(): void;
-  /**
-   * The tiles: AppTiles, then an AddAppTile for someone who may add apps. With `grouped`,
-   * AppLauncherSections holding them.
-   */
+  /** The tiles: AppTiles, then an AddAppTile for someone who may add apps. */
   children: ReactNode;
-  /** The children are AppLauncherSections, one per category, rather than tiles. */
-  grouped?: boolean;
+  /** The categories to narrow to, as chips under the search; shown only with two or more. */
+  categories?: AppLauncherCategory[];
+  /** The category the grid is narrowed to, or none for every app. */
+  category?: string;
+  onCategoryChange?(category: string | undefined): void;
   /** Nothing matches the search. */
   empty?: boolean;
   /** What it launches: its title and the search's placeholder ("Apps", "Spaces"). */
@@ -61,6 +46,7 @@ export function AppLauncher(props: {
   emptyLabel?: string;
 }) {
   const label = props.label ?? "Apps";
+  const categories = props.categories ?? [];
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
@@ -91,6 +77,31 @@ export function AppLauncher(props: {
             className="min-w-0 flex-1 bg-transparent text-title text-cream-bright outline-none placeholder:text-cream-muted"
           />
         </div>
+        {categories.length > 1 ? (
+          <div className="shrink-0 border-b border-charcoal-border px-5 py-3">
+            <SidewaysScroll
+              fade
+              role="group"
+              aria-label="Categories"
+              className="gap-2"
+            >
+              {categories.map((one) => {
+                const pressed = one.id === props.category;
+                return (
+                  <PlaceChip
+                    key={one.id}
+                    label={one.name}
+                    pressed={pressed}
+                    className="shrink-0"
+                    onClick={() =>
+                      props.onCategoryChange?.(pressed ? undefined : one.id)
+                    }
+                  />
+                );
+              })}
+            </SidewaysScroll>
+          </div>
+        ) : null}
         <div
           className={cn(
             "min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-5",
@@ -106,8 +117,6 @@ export function AppLauncher(props: {
             >
               {props.emptyLabel ?? "No apps match"}
             </Text>
-          ) : props.grouped ? (
-            <div className="grid gap-5">{props.children}</div>
           ) : (
             <div className={homeAppsClass}>{props.children}</div>
           )}

@@ -477,13 +477,25 @@
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
-      "doc": "The tiles: AppTiles, then an AddAppTile for someone who may add apps. With `grouped`, AppLauncherSections holding them."
+      "doc": "The tiles: AppTiles, then an AddAppTile for someone who may add apps."
     },
     {
-      "name": "grouped",
-      "type": "boolean",
+      "name": "categories",
+      "type": "AppLauncherCategory[]",
       "optional": true,
-      "doc": "The children are AppLauncherSections, one per category, rather than tiles."
+      "doc": "The categories to narrow to, as chips under the search; shown only with two or more."
+    },
+    {
+      "name": "category",
+      "type": "string",
+      "optional": true,
+      "doc": "The category the grid is narrowed to, or none for every app."
+    },
+    {
+      "name": "onCategoryChange",
+      "type": "(category: string | undefined) => void",
+      "optional": true,
+      "doc": ""
     },
     {
       "name": "empty",
@@ -502,26 +514,6 @@
       "type": "string",
       "optional": true,
       "doc": "The line shown when nothing matches (\"No apps match\")."
-    }
-  ],
-  "AppLauncherSection": [
-    {
-      "name": "title",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "count",
-      "type": "number",
-      "optional": true,
-      "doc": "How many apps it holds, after its name."
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "Its AppTiles."
     }
   ],
   "AppLogoImage": [
@@ -6974,7 +6966,7 @@
     {
       "name": "icon",
       "type": "ComponentType<{ className?: string | undefined; \"aria-hidden\"?: boolean | undefined; }>",
-      "optional": false,
+      "optional": true,
       "doc": ""
     },
     {

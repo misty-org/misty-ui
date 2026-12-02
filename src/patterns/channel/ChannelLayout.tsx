@@ -193,7 +193,7 @@ export function ChannelDivider(props: { label?: string; kind?: "date" | "new" })
 
 /**
  * "X is typing…" just above the composer, so it reads beside what is being written. In a
- * `ComposerDock` it sits in the clear strip over the end of the messages, on the card's fill, and takes no room of its own;
+ * `ComposerDock` it sits in the clear strip over the end of the messages, bare, with no fill behind its dots or words, and takes no room of its own;
  * elsewhere it keeps its strip's height when empty. Either way the history never jumps as it comes
  * and goes.
  */
@@ -216,12 +216,7 @@ export function TypingLine(props: { label?: string }) {
               />
             ))}
           </span>
-          <Text
-            bare
-            size="caption"
-            tone="muted"
-            className="rounded-md bg-charcoal-card px-2 py-0.5"
-          >
+          <Text bare size="caption" tone="muted">
             {props.label}
           </Text>
         </>
