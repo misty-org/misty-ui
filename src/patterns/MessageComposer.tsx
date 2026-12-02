@@ -141,6 +141,7 @@ export const composerDockClass = "w-full shrink-0 px-4 pb-3";
 
 const floatingDockClass = cn(
   "pointer-events-none relative z-[var(--stack-sticky)] -mt-(--composer-dock-h) pt-6 *:pointer-events-auto",
+  "bg-[linear-gradient(to_bottom,transparent_calc(var(--spacing)*6),var(--color-pane)_calc(var(--spacing)*6))]",
   "[&>[data-slot=typing-line]]:absolute [&>[data-slot=typing-line]]:inset-x-4 [&>[data-slot=typing-line]]:top-1",
   "[&>[data-slot=new-messages-line]]:absolute [&>[data-slot=new-messages-line]]:inset-x-0 [&>[data-slot=new-messages-line]]:-top-2",
 );
