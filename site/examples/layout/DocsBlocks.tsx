@@ -52,7 +52,7 @@ export default function Example() {
                 children: [
                   { name: "misty.env", note: "hostname and sign-in" },
                   { name: "cloudflare.env", note: "tunnel and storage" },
-                  { name: "google.env", note: "Google sign-in" },
+                  { name: "oauth.env", note: "Google sign-in" },
                 ],
               },
             ]}
