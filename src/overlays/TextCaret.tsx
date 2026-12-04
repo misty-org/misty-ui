@@ -93,10 +93,9 @@ function clip(clippers: Element[], start: Box): Box {
 
 function makeMirror(field: Field): HTMLDivElement {
   const area = field instanceof HTMLTextAreaElement;
-  const style = getComputedStyle(field);
   const mirror = document.createElement("div");
   mirror.setAttribute("aria-hidden", "true");
-  for (const name of mirrored) mirror.style.setProperty(name, style.getPropertyValue(name));
+  copyStyle(field, mirror);
   Object.assign(mirror.style, {
     position: "fixed",
     visibility: "hidden",
@@ -114,9 +113,18 @@ function makeMirror(field: Field): HTMLDivElement {
   return mirror;
 }
 
+function copyStyle(field: Field, mirror: HTMLDivElement) {
+  const style = getComputedStyle(field);
+  for (const name of mirrored) {
+    const value = style.getPropertyValue(name);
+    if (mirror.style.getPropertyValue(name) !== value) mirror.style.setProperty(name, value);
+  }
+}
+
 function fieldPlace(field: Field, mirror: HTMLDivElement): [Place, Box] | null {
   const at = field.selectionStart;
   if (at === null || at !== field.selectionEnd) return null;
+  copyStyle(field, mirror);
   const area = field instanceof HTMLTextAreaElement;
   const width = `${field.clientWidth}px`;
   if (mirror.style.width !== width) mirror.style.width = width;

@@ -278,6 +278,25 @@ describe("TextCaret", () => {
     expect(position()).toBe("translate(18px, 20px)");
   });
 
+  it("measures with the field's style as it is now, such as an address centered until it has focus", () => {
+    const { getByLabelText } = render(
+      <>
+        <TextCaret />
+        {field({ style: { caretColor: "red", textAlign: "center" } } as unknown as Record<string, string>)}
+      </>,
+    );
+    const input = getByLabelText("Name") as HTMLInputElement;
+    act(() => input.focus());
+    input.style.textAlign = "left";
+    input.setSelectionRange(5, 5);
+    fireEvent.input(input);
+    flush(2);
+    const mirror = [...document.body.querySelectorAll<HTMLDivElement>('div[aria-hidden="true"]')].find(
+      (element) => element.style.position === "fixed",
+    );
+    expect(mirror?.style.textAlign).toBe("left");
+  });
+
   it("steps aside while something around the field scrolls and comes back once it stops", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const { getByLabelText, getByTestId } = render(
