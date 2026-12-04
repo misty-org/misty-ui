@@ -228,6 +228,7 @@ describe("TextCaret", () => {
       <>
         <TextCaret />
         <input aria-label="Email" type="email" style={{ caretColor: "red" }} />
+        <input aria-label="Password" type="password" style={{ caretColor: "red" }} />
         <input aria-label="Clear" style={{ caretColor: "transparent" }} />
         <input aria-label="Hidden" style={{ caretColor: "red", opacity: 0 }} />
         <input aria-label="Read only" readOnly style={{ caretColor: "red" }} />
@@ -237,7 +238,7 @@ describe("TextCaret", () => {
         <button type="button">Plain</button>
       </>,
     );
-    for (const name of ["Email", "Clear", "Hidden", "Read only", "Code"]) {
+    for (const name of ["Email", "Password", "Clear", "Hidden", "Read only", "Code"]) {
       act(() => getByLabelText(name).focus());
       flush(2);
       expect(document.documentElement.hasAttribute("data-misty-caret")).toBe(false);
@@ -275,21 +276,6 @@ describe("TextCaret", () => {
     fireEvent.keyDown(area, { key: "ArrowLeft" });
     flush(2);
     expect(position()).toBe("translate(18px, 20px)");
-  });
-
-  it("draws dots for a password's letters", () => {
-    const { getByLabelText } = render(
-      <>
-        <TextCaret />
-        {field({ type: "password", defaultValue: "secret" })}
-      </>,
-    );
-    const input = getByLabelText("Name") as HTMLInputElement;
-    act(() => input.focus());
-    input.setSelectionRange(6, 6);
-    fireEvent.input(input);
-    flush(2);
-    expect(position()).toBe("translate(148px, 57px)");
   });
 
   it("steps aside while something around the field scrolls and comes back once it stops", () => {

@@ -55,7 +55,7 @@ function targetOf(element: Element | null): HTMLElement | null {
   if (style.opacity === "0" || style.visibility === "hidden") return null;
   if (style.caretColor === "transparent" || style.caretColor === "rgba(0, 0, 0, 0)") return null;
   if (isField(element)) {
-    if (element.disabled || element.readOnly) return null;
+    if (element.disabled || element.readOnly || element.type === "password") return null;
     try {
       if (typeof element.selectionStart !== "number") return null;
     } catch {
@@ -120,7 +120,7 @@ function fieldPlace(field: Field, mirror: HTMLDivElement): [Place, Box] | null {
   const area = field instanceof HTMLTextAreaElement;
   const width = `${field.clientWidth}px`;
   if (mirror.style.width !== width) mirror.style.width = width;
-  const value = field.type === "password" ? "●".repeat(field.value.length) : field.value;
+  const value = field.value;
   const before = mirror.firstChild as Text;
   const mark = mirror.lastChild as HTMLSpanElement;
   const head = value.slice(0, at);
@@ -257,9 +257,9 @@ const settleMs = 120;
  * something around it animates (a dialog opening), until that animation ends. While something
  * around the field scrolls it steps aside, since the page scrolls ahead of anything drawn over it,
  * and comes back once the scrolling stops; scrolling elsewhere costs it nothing. Fields whose caret
- * can't be placed (email, number), fields that hide their caret, and editors that draw a thin caret
- * of their own (CodeMirror, the terminal) keep theirs. Mount it once at the app root, beside
- * `NoticeViewport`.
+ * can't be placed (email, number, and password, whose dots WebKit draws at a width of its own),
+ * fields that hide their caret, and editors that draw a thin caret of their own (CodeMirror, the
+ * terminal) keep theirs. Mount it once at the app root, beside `NoticeViewport`.
  */
 export function TextCaret() {
   const caret = useRef<HTMLSpanElement>(null);
