@@ -311,8 +311,7 @@ The everyday components, several of which have no doc comment in the catalog yet
   `trailing` and TreeRow's `end` do the same.
 - A site's navbar keeps one width, the site's content width, and never resizes, shrinks or animates as the
   page scrolls: its padding lines up with the page below it at every scroll position.
-- The window, and every popup or overlay with a tour, keeps a `BottomBar` along its bottom; the "i" for its tour
-  (`TourInfoButton` / `InfoCorner`) sits last at its end, never floating over content.
+- The window keeps a `BottomBar` along its bottom, never floating over content.
 - The window's own bars (the chat's right rail, the bottom bar, the sidebar's places) are `CustomizableBar`s:
   the person drags items into their order (or moves one with ⌥⇧ and an arrow), and a right-click on the bar
   shows or hides each item and resets the bar. Each bar keeps its arrangement for the device.

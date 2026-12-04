@@ -55,8 +55,8 @@ export const screenMarkClass = {
   edgeGlowQuiet:
     "shadow-[inset_0_0_0_1px_rgb(255_255_255/0.35),inset_0_0_1.5rem_0.125rem_rgb(255_255_255/0.08)]",
   /**
-   * The line at the bottom of the screen: what Misty is saying, or what the tour asks for next
-   * (`data-tip`, a little brighter). Hidden while empty.
+   * The line at the bottom of the screen: what Misty is saying, or a short notice (`data-tip`, a
+   * little brighter). Hidden while empty.
    */
   caption:
     "pointer-events-none absolute inset-x-0 bottom-[8%] mx-auto w-max max-w-[min(--spacing(192),80%)] " +
@@ -85,15 +85,14 @@ export const screenMarkClass = {
    * Misty herself beside the pointer (Tutor's cloud, in its own full color, its own blue outline
    * keeping it readable on any page, with no shadow). It drifts at rest and moves with what Tutor
    * is doing, read from its `data-phase`: it leans in while listening and holds still while it
-   * talks, so the caller can bob it with each word it says. `data-wave` waves hello. Its picture
-   * is the caller's; this is only the motion.
+   * talks, so the caller can bob it with each word it says. Its picture is the caller's; this is
+   * only the motion.
    */
   companion:
     "pointer-events-none origin-bottom select-none " +
     "animate-[misty-drift_3.2s_ease-in-out_infinite] " +
     "data-[phase=listening]:animate-[misty-lean_1.4s_ease-in-out_infinite] " +
-    "data-[phase=responding]:animate-none " +
-    "data-[wave]:animate-[misty-wave_0.6s_ease-in-out_3] motion-reduce:animate-none",
+    "data-[phase=responding]:animate-none motion-reduce:animate-none",
   /** Something drawn over the desktop that takes keyboard focus: no ring or outline, ever. */
   focusRing: "outline-none",
 } as const;

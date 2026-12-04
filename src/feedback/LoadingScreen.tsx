@@ -13,7 +13,7 @@ const splashChanged = (by: number) => {
 
 /**
  * Whether the startup splash is on screen, from the moment it shows until it has faded away.
- * Anything that would pop up over the window (a tour, a prompt) waits for this to be false.
+ * Anything that would pop up over the window (a prompt) waits for this to be false.
  */
 export function useSplashShowing(): boolean {
   return useSyncExternalStore(

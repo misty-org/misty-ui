@@ -160,8 +160,6 @@ const DialogContent = React.forwardRef<
     const scrolls = layout === "scroll" || size === "media";
     const sheet = (tone ?? (size === "media" ? "page" : "card")) === "page";
     const dimmed = React.useContext(PageDimmedContext);
-    const fromTour = (event: Event) =>
-      event.target instanceof Element && event.target.closest('[data-slot="tour"]') !== null;
     React.useEffect(() => {
       return () => {
         cleanupPointerEvents();
@@ -211,18 +209,9 @@ const DialogContent = React.forwardRef<
               className,
             )}
             {...props}
-            onPointerDownOutside={(event) => {
-              if (fromTour(event)) event.preventDefault();
-              onPointerDownOutside?.(event);
-            }}
-            onInteractOutside={(event) => {
-              if (fromTour(event)) event.preventDefault();
-              onInteractOutside?.(event);
-            }}
-            onFocusOutside={(event) => {
-              if (fromTour(event)) event.preventDefault();
-              onFocusOutside?.(event);
-            }}
+            onPointerDownOutside={onPointerDownOutside}
+            onInteractOutside={onInteractOutside}
+            onFocusOutside={onFocusOutside}
           >
             <PageDimmedContext.Provider value={dimmed || backdrop}>
               <OutOfRow>{children}</OutOfRow>

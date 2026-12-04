@@ -48,7 +48,7 @@ describe("popup edges", () => {
 
   it("no shared popup or dialog surface adds a shadow or a ring edge of its own", () => {
     const dir = resolve(root, "src/overlays");
-    const skip = new Set(["Tour.tsx", "FloatingPip.tsx"]);
+    const skip = new Set(["FloatingPip.tsx"]);
     const offenders = readdirSync(dir)
       .filter((name) => name.endsWith(".tsx") && !name.includes(".test.") && !skip.has(name))
       .filter((name) => shadowOrRing.test(read(`src/overlays/${name}`)));

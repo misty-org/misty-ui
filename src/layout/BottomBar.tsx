@@ -8,14 +8,14 @@ import { SidewaysScroll } from "./SidewaysScroll";
  * floats over the content. A hairline along its top sets it off from the content, the way a top
  * bar's closes it. It is lighter than a top bar: compact by default (36px, its buttons 27px), or
  * `standard` (45px, its buttons 36px) where the person chose that for the window's bar.
- * Its controls are centered in it, 13.5px in from the right, the "i" for the surface's tour last.
+ * Its controls are centered in it, 13.5px in from the right.
  * `start` holds anything that belongs at its other end. When the two ends don't fit side by side,
  * the bar scrolls sideways (SidewaysScroll) rather than shrink its items or let one end slide
  * over the other.
  *
  * ```tsx
  * <BottomBar aria-label="Layout">
- *   <TourInfoButton tour="layout" />
+ *   <IconButton label="Shortcuts"><Keyboard /></IconButton>
  * </BottomBar>
  * ```
  */
@@ -24,7 +24,6 @@ export function BottomBar(props: {
   start?: ReactNode;
   size?: "compact" | "standard";
   "aria-label"?: string;
-  "data-tour"?: string;
 }) {
   const compact = (props.size ?? "compact") === "compact";
   return (
@@ -32,7 +31,6 @@ export function BottomBar(props: {
       data-slot="bottom-bar"
       data-size={compact ? "compact" : "standard"}
       aria-label={props["aria-label"]}
-      data-tour={props["data-tour"]}
       className={cn(
         "flex min-w-0 shrink-0 items-center gap-2 border-t border-charcoal-border px-3",
         compact ? "h-(--ui-bottom-bar)" : "h-(--ui-bottom-bar-standard)",

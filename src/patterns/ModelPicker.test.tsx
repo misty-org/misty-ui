@@ -84,7 +84,7 @@ describe("ModelPicker", () => {
   });
 
   it("hides the level for a model without levels and fits in icons", async () => {
-    picker({ efforts: [], mode: "icon", tour: "composer" });
+    picker({ efforts: [], mode: "icon" });
     expect(screen.queryByRole("button", { name: /Reasoning effort/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Model: Opus" })).toBeTruthy();
     cleanup();

@@ -63,8 +63,6 @@ export interface ModelPickerProps {
   /** `icon` when the bar is short of room: the mark and a gauge, without words. */
   mode?: "full" | "icon";
   disabled?: boolean;
-  /** For the composer's tour. */
-  tour?: string;
 }
 
 /**
@@ -92,7 +90,6 @@ export function ModelPicker(props: ModelPickerProps) {
               iconOnly
               icon={Gauge}
               disabled={props.disabled}
-              data-tour={props.tour ? `${props.tour}-effort` : undefined}
             />
           ) : (
             <MenuTrigger
@@ -102,7 +99,6 @@ export function ModelPicker(props: ModelPickerProps) {
               chevron={false}
               disabled={props.disabled}
               className="shrink-0"
-              data-tour={props.tour ? `${props.tour}-effort` : undefined}
             />
           )}
           <DropdownMenuContent
@@ -144,7 +140,6 @@ function ModelList(props: ModelPickerProps) {
           iconOnly
           icon={props.icon}
           disabled={props.disabled}
-          data-tour={props.tour}
         />
       ) : (
         <MenuTrigger
@@ -155,7 +150,6 @@ function ModelList(props: ModelPickerProps) {
           chevron={false}
           disabled={props.disabled}
           className="max-w-full"
-          data-tour={props.tour}
         />
       )}
       <PopoverContent

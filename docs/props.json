@@ -726,12 +726,6 @@
       "type": "string",
       "optional": true,
       "doc": ""
-    },
-    {
-      "name": "data-tour",
-      "type": "string",
-      "optional": true,
-      "doc": ""
     }
   ],
   "Button": [
@@ -4627,32 +4621,6 @@
       "doc": ""
     }
   ],
-  "InfoCorner": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "The button's tooltip and accessible name."
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "body",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "action",
-      "type": "{ label: string; icon?: LucideIcon | undefined; onSelect(): void; }",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "InlineLink": [
     {
       "name": "asChild",
@@ -6147,12 +6115,6 @@
       "type": "boolean",
       "optional": true,
       "doc": ""
-    },
-    {
-      "name": "tour",
-      "type": "string",
-      "optional": true,
-      "doc": "For the composer's tour."
     }
   ],
   "MonthGrid": [
@@ -10599,32 +10561,6 @@
       "name": "aria-label",
       "type": "string",
       "optional": true,
-      "doc": ""
-    }
-  ],
-  "Tour": [
-    {
-      "name": "open",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "The tour's accessible name."
-    },
-    {
-      "name": "steps",
-      "type": "readonly TourStep[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onClose",
-      "type": "(finished: boolean) => void",
-      "optional": false,
       "doc": ""
     }
   ],

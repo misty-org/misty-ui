@@ -824,13 +824,6 @@
     "wide": true,
     "order": 18
   },
-  "overlays/InfoCorner": {
-    "name": "InfoCorner",
-    "file": "overlays/InfoCorner.tsx",
-    "about": "",
-    "wide": false,
-    "order": 16
-  },
   "overlays/MenuChevron": {
     "name": "MenuChevron",
     "file": "overlays/MenuChevron.tsx",
@@ -893,13 +886,6 @@
     "about": "Hover the button.",
     "wide": false,
     "order": 8
-  },
-  "overlays/Tour": {
-    "name": "Tour",
-    "file": "overlays/Tour.tsx",
-    "about": "",
-    "wide": false,
-    "order": 17
   },
   "overlays/WorkspaceOverlay": {
     "name": "WorkspaceOverlay",

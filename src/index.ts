@@ -43,7 +43,6 @@ export * from "./overlays/DropdownMenu";
 export * from "./overlays/MenuItem";
 export * from "./overlays/MenuChevron";
 export * from "./overlays/MenuTrigger";
-export * from "./overlays/InfoCorner";
 export * from "./overlays/Popover";
 export * from "./overlays/Portal";
 export * from "./overlays/RowActions";
@@ -52,7 +51,6 @@ export * from "./overlays/Sheet";
 export * from "./overlays/SuggestionList";
 export * from "./overlays/TextCaret";
 export * from "./overlays/Tooltip";
-export * from "./overlays/Tour";
 export * from "./overlays/ViewportLayer";
 export * from "./overlays/WorkspaceOverlay";
 
