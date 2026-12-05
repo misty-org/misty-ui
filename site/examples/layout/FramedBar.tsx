@@ -1,4 +1,4 @@
-import { ChevronLeft, Plus, Settings2 } from "lucide-react";
+import { ChevronLeft, Settings2 } from "lucide-react";
 import { Button, FramedBar, IconButton, SearchField, Surface, Text } from "../../../src";
 
 export const meta = {
@@ -16,7 +16,7 @@ export default function Example() {
         aria-label="Friends"
         start={<SearchField containerClassName="w-72" aria-label="Search friends" placeholder="Search" />}
       >
-        <Button variant="primary" icon={Plus}>
+        <Button variant="primary">
           Add friend
         </Button>
       </FramedBar>

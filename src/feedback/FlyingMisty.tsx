@@ -2,9 +2,9 @@ import sprite from "../assets/misty-cloud-expression-cycle.webp";
 import "./flying_misty.css";
 
 /**
- * Misty drifting around its box (the welcome screen, the startup splash, an empty pane): two
- * out-of-step sweeps (across, then up and down, around the middle) trace a wandering path. Fills
- * the nearest positioned parent.
+ * Misty hovering in the middle of its box while something loads (the welcome screen, the startup
+ * splash, an empty pane): a quick sweep across and one up and down at twice its pace trace a small
+ * figure eight, so it reads as waiting rather than wandering. Fills the nearest positioned parent.
  */
 export function FlyingMisty() {
   return (

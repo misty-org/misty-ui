@@ -57,7 +57,6 @@ function ChannelDemo() {
                 }
                 name="Ada"
                 color="#e5533d"
-                owner
                 presence="online"
                 line="Reviewing the gallery"
               />

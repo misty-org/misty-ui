@@ -436,17 +436,6 @@
     ],
     "source": "The brand's own artwork"
   },
-  "gemini-color": {
-    "name": "Gemini",
-    "kinds": [
-      "engine"
-    ],
-    "render": "color",
-    "aliases": [
-      "engine:gemini"
-    ],
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
-  },
   "github": {
     "name": "GitHub",
     "kinds": [
@@ -583,17 +572,6 @@
     ],
     "source": "The brand's own artwork"
   },
-  "hermes": {
-    "name": "Hermes Agent",
-    "kinds": [
-      "engine"
-    ],
-    "render": "theme",
-    "aliases": [
-      "engine:hermes"
-    ],
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
-  },
   "huawei": {
     "name": "Huawei",
     "kinds": [
@@ -681,18 +659,6 @@
       "provider"
     ],
     "render": "theme",
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
-  },
-  "kimi-color": {
-    "name": "Kimi",
-    "kinds": [
-      "provider",
-      "engine"
-    ],
-    "render": "color",
-    "aliases": [
-      "engine:kimi"
-    ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
   },
   "linear": {
@@ -838,13 +804,9 @@
   "minimax-color": {
     "name": "MiniMax",
     "kinds": [
-      "provider",
-      "engine"
+      "provider"
     ],
     "render": "color",
-    "aliases": [
-      "engine:minimax"
-    ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
   },
   "mistral": {
@@ -1035,36 +997,12 @@
     ],
     "source": "The brand's own artwork"
   },
-  "qoder": {
-    "name": "Qoder",
-    "kinds": [
-      "engine"
-    ],
-    "render": "color",
-    "aliases": [
-      "engine:qoder",
-      "engine:qoder-cn"
-    ],
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
-  },
   "qwen": {
     "name": "Qwen",
     "kinds": [
       "brand"
     ],
     "render": "color",
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
-  },
-  "qwen-color": {
-    "name": "Qwen",
-    "kinds": [
-      "provider",
-      "engine"
-    ],
-    "render": "color",
-    "aliases": [
-      "engine:qwen"
-    ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
   },
   "reddit": {

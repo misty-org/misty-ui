@@ -31,9 +31,11 @@ export type ButtonSize = "sm" | "md" | "lg";
  * both the filled primary look (white in the dark theme, black in the light one); and `hang-up`, a
  * call's Leave, filled in the window's close red with a white glyph so ending a call reads at a
  * glance, as every call app's does. Only a call's Leave (`CallLeave`) and Decline wear it.
+ * `hang-up-quiet` is the same Leave set quiet among other quiet buttons (the sidebar's call
+ * dock): the danger tone on a faint wash of it, filling the close red only under the pointer.
  */
 export type ButtonLook =
-  ButtonVariant | "overlay" | "soft" | "get" | "get-filled" | "hang-up";
+  ButtonVariant | "overlay" | "soft" | "get" | "get-filled" | "hang-up" | "hang-up-quiet";
 
 export type ButtonJustify = "center" | "start" | "end" | "between" | "none";
 
@@ -51,9 +53,13 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   /** Defaults to md (36). */
   size?: ButtonSize | null;
   justify?: ButtonJustify | null;
-  /** The 18px glyph before the label. */
+  /**
+   * The 18px glyph before the label, for a button that moves around the app or shows something
+   * (a toolbar's tool, a status bar's item). Never on a button that submits or commits
+   * something (Continue, Save, Send, Sign in, Install, Delete): that one is its words alone.
+   */
   icon?: ButtonIcon;
-  /** The 18px glyph after the label, such as a chevron or an arrow. */
+  /** The 18px glyph after the label, such as a chevron. Never on a button that submits. */
   iconEnd?: ButtonIcon;
   /**
    * A short muted second line under the label, for one of a row of choices that says what
@@ -126,6 +132,10 @@ const variantClass: Record<ButtonLook, string> = {
   "hang-up": cn(
     "bg-window-close bg-clip-border text-white",
     "hover:bg-window-close/85 focus-visible:bg-window-close/85",
+  ),
+  "hang-up-quiet": cn(
+    "bg-danger-wash bg-clip-border text-danger",
+    "hover:bg-window-close hover:text-white focus-visible:bg-window-close focus-visible:text-white",
   ),
   overlay: cn(
     "border-cream/10 bg-charcoal-bg/75 text-cream backdrop-blur-sm",

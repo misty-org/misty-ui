@@ -4,8 +4,14 @@ import {
   CommandPaletteInput,
   CommandPaletteItem,
   CommandPaletteList,
+  CommandPaletteFoot,
   CommandPaletteMatch,
+  CommandPalettePreviewHeader,
+  CommandPalettePreviewQuote,
+  CommandPaletteSplit,
   CommandPaletteTab,
+  Kbd,
+  PropertyList,
   Surface,
 } from "../../../src";
 
@@ -22,7 +28,7 @@ function CommandPaletteDemo() {
   return (
     <Surface tone="card" edge="hairline" radius="xl" className="grid gap-2 overflow-hidden p-2">
       <Command>
-        <CommandPaletteInput placeholder="Search chats, docs and commands" />
+        <CommandPaletteInput placeholder="Search anything, or type an address" />
         <div className="flex gap-1">
           {["all", "chats", "docs"].map((id) => (
             <CommandPaletteTab key={id} aria-selected={tab === id} onClick={() => setTab(id)}>
@@ -30,18 +36,38 @@ function CommandPaletteDemo() {
             </CommandPaletteTab>
           ))}
         </div>
-        <CommandPaletteList>
-          <CommandPaletteItem value="plan">
-            <span>
-              Weekly <CommandPaletteMatch>plan</CommandPaletteMatch>
-            </span>
-          </CommandPaletteItem>
-          <CommandPaletteItem value="planner">
-            <span>
-              <CommandPaletteMatch>Plan</CommandPaletteMatch>ner
-            </span>
-          </CommandPaletteItem>
-        </CommandPaletteList>
+        <CommandPaletteSplit
+          preview={
+            <>
+              <CommandPalettePreviewHeader title="Weekly plan" />
+              <CommandPalettePreviewQuote>Ship the board tiles, then the launch video.</CommandPalettePreviewQuote>
+              <PropertyList
+                layout="info"
+                items={[
+                  { label: "Changed", value: "Monday" },
+                  { label: "By", value: "Ana" },
+                ]}
+              />
+            </>
+          }
+        >
+          <CommandPaletteList>
+            <CommandPaletteItem value="plan">
+              <span>
+                Weekly <CommandPaletteMatch>plan</CommandPaletteMatch>
+              </span>
+            </CommandPaletteItem>
+            <CommandPaletteItem value="planner">
+              <span>
+                <CommandPaletteMatch>Plan</CommandPaletteMatch>ner
+              </span>
+            </CommandPaletteItem>
+          </CommandPaletteList>
+        </CommandPaletteSplit>
+        <CommandPaletteFoot end={<span>Actions <Kbd size="micro">⇥</Kbd></span>}>
+          <span>Open <Kbd size="micro">↵</Kbd></span>
+          <span>New tab <Kbd size="micro">⌘↵</Kbd></span>
+        </CommandPaletteFoot>
       </Command>
     </Surface>
   );

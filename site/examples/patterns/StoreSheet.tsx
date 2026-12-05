@@ -17,7 +17,7 @@ export const meta = {
   name: "StoreSheet · StoreSheetSection",
   file: "patterns/StoreSheet.tsx",
   about:
-    "A store item's details in one card dialog: the hero with its one action, a strip of facts, then its description, what's inside and what is set up here.",
+    "A store item's details in one card dialog: the hero with Uninstall beside its action once it is installed, a strip of facts, then its description, what's inside and what is set up here.",
   wide: false,
   order: 0,
 };
@@ -37,7 +37,8 @@ export default function Example() {
         }
         title="Code review"
         maker="wshobson"
-        action={<Button variant="get">Get</Button>}
+        action={<Button variant="get">Update</Button>}
+        uninstall={{ onSelect: () => undefined }}
         menu={<MenuItem icon={ExternalLink} label="Open its source" />}
         facts={[
           { label: "Version", value: "Commit 2c57eb1" },
@@ -55,9 +56,6 @@ export default function Example() {
         <SettingsSection title="On your engines">
           <SettingsRow label="Claude Code" description="Installed as the engine's own plugin" />
         </SettingsSection>
-        <div>
-          <Button variant="danger">Remove</Button>
-        </div>
       </StoreSheet>
     </>
   );

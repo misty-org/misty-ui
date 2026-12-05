@@ -23,7 +23,7 @@ export default function PlaceSwitchExample() {
         options={[
           {
             value: "personal",
-            label: "Personal",
+            label: "Personal Space",
             icon: <User aria-hidden="true" />,
             waiting: true,
           },

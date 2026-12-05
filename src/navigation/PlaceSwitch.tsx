@@ -7,7 +7,7 @@ import { Tooltip } from "../overlays/Tooltip";
 /** One side of a `PlaceSwitch`: Personal or the shared Spaces. */
 export type PlaceSwitchOption<T extends string> = {
   value: T;
-  /** Its tooltip and accessible name ("Personal", "Shared Spaces"). */
+  /** Its tooltip and accessible name ("Personal Space", "Shared Spaces"). */
   label: string;
   /** Its glyph. */
   icon: React.ReactNode;

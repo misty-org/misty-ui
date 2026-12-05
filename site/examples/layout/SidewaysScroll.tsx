@@ -1,20 +1,18 @@
-import { Button, SidewaysScroll } from "../../../src";
+import { PlaceChip, SidewaysScroll } from "../../../src";
 
 export const meta = {
   name: "SidewaysScroll",
   file: "layout/SidewaysScroll.tsx",
-  about: "Scroll it sideways with the wheel.",
+  about: "Scroll it sideways with the wheel, or press an edge's chevron.",
   wide: false,
   order: 12,
 };
 
 export default function Example() {
   return (
-    <SidewaysScroll className="flex gap-2">
+    <SidewaysScroll fade arrows className="gap-2">
       {Array.from({ length: 14 }, (_, index) => (
-        <Button key={index} variant="quiet">
-          Item {index + 1}
-        </Button>
+        <PlaceChip key={index} label={`Category ${index + 1}`} className="shrink-0" />
       ))}
     </SidewaysScroll>
   );

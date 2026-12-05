@@ -1,4 +1,4 @@
-import { Folder, House, Plus, Star, Users } from "lucide-react";
+import { Folder, House, Star, Users } from "lucide-react";
 import {
   Button,
   FramedBar,
@@ -25,7 +25,7 @@ export default function Example() {
       aria-label="Page tools"
       start={<SearchField containerClassName="w-72" aria-label="Search" placeholder="Search" />}
     >
-      <Button variant="primary" icon={Plus}>
+      <Button variant="primary">
         New
       </Button>
     </FramedBar>

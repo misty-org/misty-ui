@@ -52,12 +52,14 @@
 .misty-turn-fold:hover .misty-turn-fold-label,
 .misty-turn-fold:hover .misty-turn-fold-chevron,
 .misty-tool-row[data-expandable][data-state="done"]:hover .misty-tool-row-name,
+.misty-tool-row[data-expandable][data-state="done"]:hover .misty-tool-row-said,
 .misty-tool-row[data-expandable]:hover .misty-tool-row-chevron {
   color: var(--color-cream);
 }
 
 .misty-turn-fold-live,
-.misty-tool-row[data-state="running"] .misty-tool-row-name {
+.misty-tool-row[data-state="running"] .misty-tool-row-name,
+.misty-tool-row[data-state="running"] .misty-tool-row-said {
   background: linear-gradient(
     90deg,
     var(--color-cream-muted) 40%,
@@ -136,6 +138,21 @@
 .misty-tool-row-dim {
   color: var(--color-cream-muted);
 }
+.misty-tool-row-said {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-cream-muted);
+}
+.misty-tool-list .misty-tool-row-said {
+  grid-column: 1 / 3;
+}
+.misty-tool-row-said[data-whole] {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .misty-tool-row[data-open] {
   height: auto;
   min-height: calc(var(--spacing) * 6);
@@ -151,10 +168,12 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.misty-tool-row[data-state="failed"] .misty-tool-row-name {
+.misty-tool-row[data-state="failed"] .misty-tool-row-name,
+.misty-tool-row[data-state="failed"] .misty-tool-row-said {
   color: var(--tone-failed);
 }
-.misty-tool-row[data-state="waiting"] .misty-tool-row-name {
+.misty-tool-row[data-state="waiting"] .misty-tool-row-name,
+.misty-tool-row[data-state="waiting"] .misty-tool-row-said {
   color: var(--tone-waiting);
 }
 .misty-tool-lines {
@@ -350,7 +369,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .misty-turn-fold-live,
-  .misty-tool-row[data-state="running"] .misty-tool-row-name {
+  .misty-tool-row[data-state="running"] .misty-tool-row-name,
+  .misty-tool-row[data-state="running"] .misty-tool-row-said {
     animation: none;
     background: none;
     color: var(--color-cream);

@@ -5,7 +5,9 @@ import {
   AppTile,
   Avatar,
   AvatarFallback,
+  MistyAppLogo,
   SpaceTile,
+  spaceIcons,
 } from "../../../src";
 
 export const meta = {
@@ -32,6 +34,8 @@ export default function Example() {
   return (
     <div className="grid gap-3">
       <div className="flex gap-3">
+        <AppTile mark={<MistyAppLogo icon={spaceIcons.files} />} label="Files" />
+        <AppTile mark={<MistyAppLogo icon={spaceIcons.projects} />} label="Projects" />
         <AppTile mark={<AppLogoImage name="Excalidraw" size="launcher" />} label="Excalidraw" />
         <AppTile mark={<AppLogoImage name="Penpot" size="launcher" />} label="Penpot" badge={2} />
         <AppTile mark={<AppLogoImage name="Kdenlive" size="launcher" />} label="Kdenlive" />

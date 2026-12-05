@@ -1,12 +1,13 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowLeft, ArrowRight, BookOpen, Moon, Palette, Sun } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, LayoutGrid, Moon, Palette, Sun } from "lucide-react";
 
 import "./docs.css";
 
 import {
   Mark,
   Button,
+  cn,
   Checkbox,
   CodeBlock,
   ErrorState,
@@ -187,6 +188,10 @@ function Sidebar(props: { route: string }) {
           <NavRow current={props.route === "tokens"} onClick={() => go("tokens")}>
             <Palette />
             <NavRowLabel bright={props.route === "tokens"}>Tokens</NavRowLabel>
+          </NavRow>
+          <NavRow current={props.route === "sheet"} onClick={() => go("sheet")}>
+            <LayoutGrid />
+            <NavRowLabel bright={props.route === "sheet"}>Sheet</NavRowLabel>
           </NavRow>
         </NavList>
       )}
@@ -418,6 +423,118 @@ function PropsTable({ name, rows }: { name: string; rows: PropDoc[] | undefined 
   );
 }
 
+/**
+ * Every component on one page, each drawn live in its own frame, so they can be judged side by
+ * side. Pressing a component's name marks it as not liked (the same mark as its page's "Don't
+ * like"); its frame turns bright and Copy feedback lists it.
+ */
+function SheetPage(props: {
+  marks: Record<string, Review>;
+  onToggle(id: string): void;
+}) {
+  return (
+    <div className="grid gap-10">
+      <div className="grid gap-2">
+        <Text as="h1" size="display" weight="semibold" tone="bright">
+          Sheet
+        </Text>
+        <Text size="body" tone="muted" wrap>
+          Every component, live. Press a name to mark the ones you don't like; Copy feedback lists
+          them.
+        </Text>
+      </div>
+      {groups.map((group) => (
+        <section key={group.id} className="grid gap-4">
+          <Text as="h2" size="title" weight="semibold" tone="bright">
+            {group.title}
+          </Text>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {group.examples.map((example) => (
+              <SheetItem
+                key={example.id}
+                example={example}
+                marked={Boolean(props.marks[example.id]?.dislike)}
+                onToggle={() => props.onToggle(example.id)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** One component on the sheet: its name as the toggle, then its example once it nears the view. */
+function SheetItem(props: { example: Example; marked: boolean; onToggle(): void }) {
+  const { example, marked } = props;
+  const ref = React.useRef<HTMLElement>(null);
+  const [near, setNear] = React.useState(false);
+  React.useEffect(() => {
+    const element = ref.current;
+    if (!element || near) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setNear(true);
+      },
+      { rootMargin: "600px 0px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [near]);
+  return (
+    <Surface
+      as="article"
+      ref={ref}
+      tone="page"
+      edge={marked ? "bright" : "hairline"}
+      radius="xl"
+      className={cn("grid min-w-0 content-start", example.wide && "lg:col-span-2")}
+    >
+      <div className="flex min-w-0 items-center gap-2 border-b border-charcoal-border px-3 py-1.5">
+        <Pressable
+          role="checkbox"
+          aria-checked={marked}
+          aria-label={`Don't like ${example.title}`}
+          wash="control"
+          onClick={props.onToggle}
+          className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2"
+        >
+          <Text size="control" weight="medium" tone={marked ? "bright" : "default"}>
+            {example.title}
+          </Text>
+          {marked ? (
+            <Text bare size="meta" tone="danger" className="ml-auto flex shrink-0 items-center gap-1">
+              <Check aria-hidden="true" />
+              Don't like
+            </Text>
+          ) : null}
+        </Pressable>
+        <Button variant="quiet" size="sm" onClick={() => go(example.id)}>
+          Open
+        </Button>
+      </div>
+      <div className="relative min-h-24 min-w-0 overflow-hidden p-5">
+        {near ? (
+          <LoadBoundary>
+            <React.Suspense fallback={<PaneLoading inline label={`Loading ${example.title}`} />}>
+              <SheetPreview example={example} />
+            </React.Suspense>
+          </LoadBoundary>
+        ) : null}
+      </div>
+    </Surface>
+  );
+}
+
+function SheetPreview({ example }: { example: Example }) {
+  const { Component: Preview } = React.use(example.load());
+  return (
+    <Boundary>
+      <Preview />
+    </Boundary>
+  );
+}
+
 function ComponentPage(props: { example: Example; mark: Review; onMark(mark: Review): void }) {
   const { example, mark, onMark } = props;
   const index = allExamples.indexOf(example);
@@ -551,7 +668,7 @@ function Docs() {
       <Sidebar route={route} />
       <div className="grid min-w-0 content-start">
         <Surface tone="page" className="sticky top-0 z-[var(--stack-sticky)] flex items-center justify-end gap-2 px-6 py-2">
-          {import.meta.env.DEV ? (
+          {import.meta.env.DEV || route === "sheet" ? (
             <Button variant="quiet" onClick={() => void copyMarks(marks)}>
               Copy feedback ({marked})
             </Button>
@@ -565,9 +682,17 @@ function Docs() {
             </a>
           </IconButton>
         </Surface>
-        <main className="mx-auto w-full max-w-5xl px-6 pt-4 pb-24">
+        <main className={cn("mx-auto w-full px-6 pt-4 pb-24", route === "sheet" ? "max-w-7xl" : "max-w-5xl")}>
           {route === "tokens" ? (
             <TokensPage />
+          ) : route === "sheet" ? (
+            <SheetPage
+              marks={marks}
+              onToggle={(id) => {
+                const mark = marks[id] ?? { dislike: false, note: "" };
+                set(id, { ...mark, dislike: !mark.dislike });
+              }}
+            />
           ) : example ? (
             <ComponentPage
               example={example}

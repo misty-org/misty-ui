@@ -2,7 +2,7 @@ import { cn } from "../class_names";
 import { FlyingMisty } from "./FlyingMisty";
 
 /**
- * Wherever there is nothing to show yet: Misty flying around the box behind one line. The startup
+ * Wherever there is nothing to show yet: Misty flying around the box, with no words. The startup
  * splash and an empty pane are this same view, so one hands over to the other without a change.
  */
 export function QuietPane(props: { className?: string }) {
@@ -14,7 +14,6 @@ export function QuietPane(props: { className?: string }) {
       )}
     >
       <FlyingMisty />
-      <p className="relative z-10 m-0 text-title font-medium text-cream">A little quiet here…</p>
     </div>
   );
 }

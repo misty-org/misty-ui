@@ -161,6 +161,12 @@
   &[data-fade-end] {
     --fade-to: 1.125rem;
   }
+  &[data-arrows][data-fade-start] {
+    --fade-from: 4.5rem;
+  }
+  &[data-arrows][data-fade-end] {
+    --fade-to: 4.5rem;
+  }
 }
 
 @utility fade-end-lines {
@@ -240,4 +246,17 @@
 html[data-misty-caret] :focus,
 html[data-misty-caret] :focus * {
   caret-color: transparent !important;
+}
+
+/*
+ * Rows on a group's fill (RowGroup, ListCard, ChoiceList, DisclosureList) take the group's own
+ * curve: its 14px corners less its 4.5px inset, so a hovered or picked row's wash follows the
+ * group's edge instead of reading as a square cut inside it.
+ */
+:is([data-slot="row-group"], [data-slot="list-card"], [data-slot="choice-list"], [data-slot="disclosure-list"])
+  :is([data-slot="list-row"], [data-slot="settings-row"], [data-slot="choice-row"], [data-slot="logo-row"]),
+[data-slot="disclosure-list"] [data-slot="disclosure"] > [data-slot="pressable"],
+:is([data-slot="row-group"], [data-slot="list-card"])
+  [data-slot="list-row-open"]::after {
+  border-radius: var(--radius-lg);
 }

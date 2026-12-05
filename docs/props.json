@@ -540,6 +540,12 @@
       "type": "MarkRender",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "crop",
+      "type": "number",
+      "optional": true,
+      "doc": ""
     }
   ],
   "AppTile": [
@@ -751,13 +757,13 @@
       "name": "icon",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "The 18px glyph before the label."
+      "doc": "The 18px glyph before the label, for a button that moves around the app or shows something (a toolbar's tool, a status bar's item). Never on a button that submits or commits something (Continue, Save, Send, Sign in, Install, Delete): that one is its words alone."
     },
     {
       "name": "iconEnd",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "The 18px glyph after the label, such as a chevron or an arrow."
+      "doc": "The 18px glyph after the label, such as a chevron. Never on a button that submits."
     },
     {
       "name": "caption",
@@ -892,6 +898,38 @@
       "doc": ""
     }
   ],
+  "CallDockCard": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": "Where the call is: the channel's or the person's name. It leads the card, bright."
+    },
+    {
+      "name": "line",
+      "type": "string",
+      "optional": false,
+      "doc": "One muted line on how the call stands (\"Voice connected\", \"Connecting\", \"Reconnecting\")."
+    },
+    {
+      "name": "state",
+      "type": "\"waiting\" | \"connected\"",
+      "optional": false,
+      "doc": "`connected` shows the green dot; `waiting` the amber one while it connects or reconnects."
+    },
+    {
+      "name": "onOpen",
+      "type": "() => void",
+      "optional": false,
+      "doc": "Opens the call's own page."
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": "The call's buttons, in one row under the title: quiet IconButtons (camera, screen share), `CallReactions quiet`, then `CallLeave quiet` last. The microphone and deafen stay in the profile row under the card, never here."
+    }
+  ],
   "CallLeave": [
     {
       "name": "onClick",
@@ -910,6 +948,12 @@
       "type": "boolean",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "quiet",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Set quiet among quiet buttons (`CallDockCard`'s row): the hang-up glyph in the danger tone on a faint wash of it, filling the close red only under the pointer. A call's own bar keeps the solid red."
     }
   ],
   "CallLobby": [
@@ -968,6 +1012,12 @@
       "type": "boolean",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "quiet",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Bare at rest, among quiet buttons (`CallDockCard`'s row). A call's own bar keeps the fill."
     }
   ],
   "CallStage": [
@@ -2295,6 +2345,20 @@
   ],
   "CommandList": [],
   "CommandPalette": [],
+  "CommandPaletteFoot": [
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "end",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "CommandPaletteGroup": [],
   "CommandPaletteInput": [],
   "CommandPaletteItem": [
@@ -2313,6 +2377,56 @@
   ],
   "CommandPaletteList": [],
   "CommandPaletteMatch": [],
+  "CommandPalettePreviewHeader": [
+    {
+      "name": "mark",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "title",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "CommandPalettePreviewMedia": [
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "CommandPalettePreviewQuote": [
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "CommandPaletteSplit": [
+    {
+      "name": "preview",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "CommandPaletteTab": [
     {
       "name": "selected",
@@ -2605,6 +2719,18 @@
       "name": "onChange",
       "type": "(color: string) => void",
       "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The color picked here is the one in use: the swatch wears it and the picked ring."
+    },
+    {
+      "name": "shape",
+      "type": "SwatchShape",
+      "optional": true,
       "doc": ""
     }
   ],
@@ -3657,7 +3783,13 @@
       "name": "line",
       "type": "string",
       "optional": true,
-      "doc": "The one muted line under the title. Leave it out when the title says it all."
+      "doc": "The muted line under the title. Drawn only with `explain`, or when there is no title."
+    },
+    {
+      "name": "explain",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Draws `line` under the title. Off by default: an empty state says what it is in its title and adds no subtext. Set it only where the line carries something the title can't (a failure's cause), and only when the person asked for that line."
     },
     {
       "name": "action",
@@ -3689,7 +3821,13 @@
       "name": "line",
       "type": "string",
       "optional": true,
-      "doc": "The one muted line under the title. Leave it out when the title says it all."
+      "doc": "The muted line under the title. Drawn only with `explain`, or when there is no title."
+    },
+    {
+      "name": "explain",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Draws `line` under the title. Off by default: an empty state says what it is in its title and adds no subtext. Set it only where the line carries something the title can't (a failure's cause), and only when the person asked for that line."
     },
     {
       "name": "action",
@@ -5043,6 +5181,62 @@
       "doc": ""
     }
   ],
+  "LogoRow": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "The row's name, bright and medium: it leads the row."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "optional": true,
+      "doc": "One muted line under the name (\"With a ChatGPT account\")."
+    },
+    {
+      "name": "mark",
+      "type": "string",
+      "optional": true,
+      "doc": "A third-party mark's id (`engine:codex`, `github`), drawn bare at the row's logo size."
+    },
+    {
+      "name": "logo",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Any other logo, in place of `mark`: an `AppLogoImage size=\"row\"`-sized icon, a `LetterTile`, an `Avatar size=\"sm\"`. It sits bare, centered in the 36px slot; never on a tile of its own."
+    },
+    {
+      "name": "end",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "What sits at the row's end while there is something to do (Install, Sign in, Check again, a `PaneLoading row`): it stays pressable and never picks the row."
+    },
+    {
+      "name": "onSelect",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Picks the row, making it one choice of a radio group (put the rows in a `ListCard` with `role=\"radiogroup\"`). Leave it out for rows that only show something."
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The picked choice: the row's picked fill and a check at its end, after `end`."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Can't be picked right now; dimmed."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
+    }
+  ],
   "LogoTile": [
     {
       "name": "size",
@@ -5274,12 +5468,6 @@
       "name": "avatar",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "owner",
-      "type": "boolean",
-      "optional": true,
       "doc": ""
     },
     {
@@ -5622,7 +5810,7 @@
       "name": "mark",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "With `heading`: the place's own picture, such as the Space's avatar, inside the button before the name, as the profile row at the sidebar's foot holds its face, a step bigger: a 45px button with one wash over the picture, the name and the chevron, the picture drawn 36px (it fills that box). The button reaches 4.5px past the start of the NavRows under it, so the picture is centered over their glyphs (18px into the row) with an even margin of wash around it."
+      "doc": "With `heading`: the place's own picture, such as the Space's avatar, inside the button before the name, as the profile row at the sidebar's foot holds its face, bigger: a 54px button with one wash over the picture, the name and the chevron, the picture drawn 45px (it fills that box). The button starts where the NavRows under it start, so its wash lines up with theirs, and the picture sits 4.5px in with an even margin of wash around it."
     },
     {
       "name": "markEdit",
@@ -6017,6 +6205,20 @@
       "doc": "Layout only."
     }
   ],
+  "MistyAppLogo": [
+    {
+      "name": "icon",
+      "type": "LucideIcon",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "AppLogoSize",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "MistyMark": [
     {
       "name": "size",
@@ -6255,7 +6457,7 @@
       "name": "face",
       "type": "boolean",
       "optional": true,
-      "doc": "The row leads with a face (a direct message, an agent) rather than a glyph: 45px tall, so the face has room around it. Rows of glyphs and the rows nested under a face stay 36px."
+      "doc": "The row leads with a face (a direct message, an agent) rather than a glyph: the same 40.5px as every other navigation row, with a wider gap after the face."
     },
     {
       "name": "muted",
@@ -6785,12 +6987,6 @@
       "doc": ""
     },
     {
-      "name": "owner",
-      "type": "boolean",
-      "optional": true,
-      "doc": "The Space's owner: a crown after the name, named in its tooltip."
-    },
-    {
       "name": "line",
       "type": "string",
       "optional": true,
@@ -6916,6 +7112,12 @@
       "type": "(result: PictureEditorResult) => Promise<unknown>",
       "optional": false,
       "doc": "Saves the result. If it throws, its message shows above the buttons and the dialog stays."
+    },
+    {
+      "name": "onRemove",
+      "type": "() => Promise<unknown>",
+      "optional": true,
+      "doc": "Takes the current picture away. With it, Remove picture shows beside Choose another while the face has a picture of its own; if it throws, its message shows and the dialog stays."
     },
     {
       "name": "onClose",
@@ -8552,6 +8754,12 @@
       "doc": "Fades the row's edge wherever its items carry on past it, so an item cut there reads as more this way rather than as broken. An edge with nothing past it stays sharp."
     },
     {
+      "name": "arrows",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Puts a quiet chevron at each end where items carry on past it, which scrolls the row most of its width that way, so a row of choices (a launcher's categories) shows it holds more than fits. Use it with `fade`; a bar's own row of controls leaves it off."
+    },
+    {
       "name": "onOverflowChange",
       "type": "(overflowing: boolean) => void",
       "optional": true,
@@ -8866,7 +9074,7 @@
       "name": "steps",
       "type": "number",
       "optional": false,
-      "doc": "How many steps there are."
+      "doc": "How many steps there are. With one, no progress shows."
     },
     {
       "name": "current",
@@ -8879,6 +9087,12 @@
       "type": "() => void",
       "optional": true,
       "doc": "Goes to the step before; Back shows only when it is given."
+    },
+    {
+      "name": "icon",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "The step's glyph, standing bare over its heading: never on a tile, card or well."
     },
     {
       "name": "title",
@@ -8896,7 +9110,7 @@
       "name": "actions",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
-      "doc": "The buttons that move on, at the bottom right: the primary one last."
+      "doc": "The buttons that move on, at the bar's end: the primary one last."
     }
   ],
   "StepProgress": [
@@ -9129,10 +9343,16 @@
       "doc": "Its one action."
     },
     {
+      "name": "uninstall",
+      "type": "{ onSelect: () => void; disabled?: boolean | undefined; }",
+      "optional": true,
+      "doc": "Given once the item is on this computer: draws Uninstall before the action. `onSelect` opens the caller's confirmation; `disabled` while it can't be taken off (it downloads)."
+    },
+    {
       "name": "menu",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "MenuItems for the ⋯ beside the action."
+      "doc": "MenuItems for the ⋯ after the action, only for what isn't getting, updating or uninstalling (its website, its docs). Leave it out when there is nothing else."
     },
     {
       "name": "menuLabel",
@@ -9463,7 +9683,7 @@
       "name": "windowEdge",
       "type": "boolean",
       "optional": true,
-      "doc": "The window's own tab row, filled with the window's color over the inset panel (its own fill, so it keeps that color while a native page makes the window behind it see-through): the window header's height (`--ui-window-header`, 45px, level with the sidebar's title bar), padded at its top by the panel's top margin (`--pane-seam-top`) so the tabs sit as far from the window's top as from the panel under them, no hairline under it, and its ends set in by the panel's own margin (`--pane-seam-left`/`-right`), so the first tab's edge lines up with the panel's edge under it. A page's tab row keeps its hairline and the page header's gutters."
+      "doc": "The window's own tab row, filled with the window's color over the inset panel (its own fill, so it keeps that color while a native page makes the window behind it see-through): the window header's height (`--ui-window-header`, 45px, level with the sidebar's title bar), padded at its top by the panel's top margin (`--pane-seam-top`) so the tabs sit as far from the window's top as from the panel under them, no hairline under it, and its ends set in by the panel's side margin (`--pane-seam-left`/`-right`) or, where the panel meets the sidebar with none, by its top margin, so the first tab always stands a gap in from the edge of the panel under it. A page's tab row keeps its hairline and the page header's gutters."
     },
     {
       "name": "dragCarries",
@@ -10412,6 +10632,12 @@
       "doc": ""
     },
     {
+      "name": "said",
+      "type": "string",
+      "optional": true,
+      "doc": "The step in the engine's own words, such as the description a command came with (\"Look for the playlist folder\"): it takes the place of the verb and the target, across both columns, in the verb's muted tone. `name` still names the step for assistive technology."
+    },
+    {
       "name": "meta",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
@@ -10769,7 +10995,7 @@
       "name": "elapsed",
       "type": "string",
       "optional": true,
-      "doc": "How long the turn has worked, such as \"1m 12s\"."
+      "doc": "How long the running step has worked, such as \"1m 12s\"."
     },
     {
       "name": "extra",

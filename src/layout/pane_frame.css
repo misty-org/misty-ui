@@ -6,6 +6,11 @@
   pointer-events: none;
 }
 .misty-pane-frame::before {
+  --pane-bleed-left: min(var(--pane-seam-left, 0px), var(--hairline));
+  --pane-bleed-right: min(var(--pane-seam-right, 0px), var(--hairline));
+  --pane-bleed-top: min(var(--pane-seam-top, 0px), var(--hairline));
+  inset: calc(-1 * var(--pane-bleed-top)) calc(-1 * var(--pane-bleed-right)) 0
+    calc(-1 * var(--pane-bleed-left));
   z-index: var(--layer-pane-corners);
   background:
     radial-gradient(
@@ -13,28 +18,31 @@
         transparent calc(var(--pane-radius, 0.75rem) - 0.5px),
         var(--pane-chrome) var(--pane-radius, 0.75rem)
       )
-      top left / var(--pane-corner-top-left) var(--pane-corner-top-left) no-repeat,
+      left var(--pane-bleed-left) top var(--pane-bleed-top) / var(--pane-corner-top-left) var(--pane-corner-top-left) no-repeat,
     radial-gradient(
         circle at 0 100%,
         transparent calc(var(--pane-radius, 0.75rem) - 0.5px),
         var(--pane-chrome) var(--pane-radius, 0.75rem)
       )
-      top right / var(--pane-corner-top-right) var(--pane-corner-top-right) no-repeat,
+      right var(--pane-bleed-right) top var(--pane-bleed-top) / var(--pane-corner-top-right) var(--pane-corner-top-right) no-repeat,
     radial-gradient(
         circle at 100% 0,
         transparent calc(var(--pane-radius, 0.75rem) - 0.5px),
         var(--pane-chrome) var(--pane-radius, 0.75rem)
       )
-      bottom left / var(--pane-corner-bottom-left) var(--pane-corner-bottom-left) no-repeat,
+      left var(--pane-bleed-left) bottom 0 / var(--pane-corner-bottom-left) var(--pane-corner-bottom-left) no-repeat,
     radial-gradient(
         circle at 0 0,
         transparent calc(var(--pane-radius, 0.75rem) - 0.5px),
         var(--pane-chrome) var(--pane-radius, 0.75rem)
       )
-      bottom right / var(--pane-corner-bottom-right) var(--pane-corner-bottom-right) no-repeat;
+      right var(--pane-bleed-right) bottom 0 / var(--pane-corner-bottom-right) var(--pane-corner-bottom-right) no-repeat;
   box-shadow:
-    inset var(--pane-seam-left, 0px) var(--pane-seam-top, 0px) 0 0 var(--pane-chrome),
-    inset calc(-1 * var(--pane-seam-right, 0px)) calc(-1 * var(--pane-seam-bottom, 0px)) 0 0
+    inset calc(var(--pane-seam-left, 0px) + var(--pane-bleed-left))
+      calc(var(--pane-seam-top, 0px) + var(--pane-bleed-top)) 0 0
+      var(--pane-chrome),
+    inset calc(-1 * (var(--pane-seam-right, 0px) + var(--pane-bleed-right)))
+      calc(-1 * var(--pane-seam-bottom, 0px)) 0 0
       var(--pane-chrome);
 }
 .misty-pane-frame::after {

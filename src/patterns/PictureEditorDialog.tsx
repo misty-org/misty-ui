@@ -49,6 +49,11 @@ export type PictureEditorDialogProps = {
   onChoose?: () => Promise<File | null | undefined>;
   /** Saves the result. If it throws, its message shows above the buttons and the dialog stays. */
   onSave: (result: PictureEditorResult) => Promise<unknown>;
+  /**
+   * Takes the current picture away. With it, Remove picture shows beside Choose another while the
+   * face has a picture of its own; if it throws, its message shows and the dialog stays.
+   */
+  onRemove?: () => Promise<unknown>;
   onClose: () => void;
 };
 
@@ -96,7 +101,8 @@ function squarePng(source: HTMLCanvasElement): Promise<Blob> {
  * wheel and turned a quarter at a time; the outline (the face's avatar decoration) picked from the
  * app's pastels, any other color, or none, and drawn over the crop at the size it will show.
  * Choose picture swaps in another file, through the host's own picker when it passes `onChoose`
- * (Misty's always does) and the system's file dialog otherwise. Save hands back a 512px square PNG, or null for the
+ * (Misty's always does) and the system's file dialog otherwise. With `onRemove`, Remove picture
+ * beside it takes the face's picture away, the one place that is done. Save hands back a 512px square PNG, or null for the
  * picture when only the outline changed, and the outline. Mount it while open, keyed by what it
  * edits, so nothing carries over.
  *
@@ -115,6 +121,7 @@ export function PictureEditorDialog({
   accept = "image/png,image/jpeg,image/webp,image/gif",
   onChoose,
   onSave,
+  onRemove,
   onClose,
 }: PictureEditorDialogProps) {
   const editor = useRef<AvatarEditorRef>(null);
@@ -159,6 +166,18 @@ export function PictureEditorDialog({
         picture: canvas ? await squarePng(canvas) : null,
         outline,
       });
+      onClose();
+    } catch (cause) {
+      setError(failureText(cause));
+      setBusy(false);
+    }
+  };
+  const remove = async () => {
+    if (busy || !onRemove) return;
+    setBusy(true);
+    setError("");
+    try {
+      await onRemove();
       onClose();
     } catch (cause) {
       setError(failureText(cause));
@@ -294,6 +313,7 @@ export function PictureEditorDialog({
               ))}
               <CustomColorSwatch
                 label="Any color"
+                selected={outline !== null && !pictureOutlinePresets.some((color) => color === outline.toLowerCase())}
                 value={outline ?? pictureOutlinePresets[0]}
                 onChange={(color) => setOutline(color.toLowerCase())}
               />
@@ -301,16 +321,20 @@ export function PictureEditorDialog({
           </div>
           <FieldError className="w-full" message={error} />
         </DialogBody>
-        <DialogFooter>
-          <Button
-            variant="secondary"
-            size="lg"
-            className="mr-auto"
-            disabled={busy}
-            onClick={pick}
-          >
-            {image ? "Choose another" : "Choose picture"}
-          </Button>
+        <DialogFooter
+          start={
+            <>
+              <Button variant="secondary" size="lg" disabled={busy} onClick={pick}>
+                {image ? "Choose another" : "Choose picture"}
+              </Button>
+              {onRemove && src ? (
+                <Button variant="quiet" size="lg" disabled={busy} onClick={() => void remove()}>
+                  Remove picture
+                </Button>
+              ) : null}
+            </>
+          }
+        >
           <Button variant="quiet" size="lg" disabled={busy} onClick={onClose}>
             Cancel
           </Button>

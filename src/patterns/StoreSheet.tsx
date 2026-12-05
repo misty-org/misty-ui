@@ -1,6 +1,7 @@
 import { MoreHorizontal } from "lucide-react";
 import * as React from "react";
 
+import { Button } from "../controls/Button";
 import { IconButton } from "../controls/IconButton";
 import { Text } from "../display/Text";
 import { RowGroupLabel } from "../layout/RowGroup";
@@ -20,12 +21,15 @@ export interface StoreFact {
  * A store item's details (Explore), the one place everything about it lives: a card dialog
  * opened by pressing any row, tile, card or featured pick. Its hero leads: the item's logo at
  * 72px (an `AppLogoImage` or `LogoTile` at the `sheet` size), its name, "By" its maker, then its
- * one action (Get, Update, Open, Use, Sign in, or a `ProgressPill` while it downloads) and a ⋯
- * `menu` for the rest (its source, its docs). Under it the `facts` run as one strip edge to edge,
- * hairlines between them (version, size, license, source; for an engine its status, version and
- * plan). `children` follow a step apart, usually `StoreSheetSection`s and `SettingsSection`s: the
- * description, what's inside, what is set up on this computer, and last a danger Remove or
- * Uninstall. It replaces any page or side panel of its own for an item: there is no Manage.
+ * buttons, as an installed app's page in Google Play: once the item is on this computer,
+ * Uninstall (`uninstall`, which asks first in the caller's `ConfirmDeleteDialog`) and beside it
+ * its one action (Get, Update, Open, Use, Sign in, or a `ProgressPill` while it downloads). A ⋯
+ * `menu` follows only for what isn't getting, updating or uninstalling (its website, its docs);
+ * with nothing else there is no ⋯. Under it the `facts` run as one strip edge to edge, hairlines
+ * between them (version, size, license, source; for an engine its status, version and plan).
+ * `children` follow a step apart, usually `StoreSheetSection`s and `SettingsSection`s: the
+ * description, what's inside, what is set up on this computer. It replaces any page or side
+ * panel of its own for an item: there is no Manage, and no Uninstall at the sheet's foot.
  */
 export function StoreSheet({
   open,
@@ -34,6 +38,7 @@ export function StoreSheet({
   title,
   maker,
   action,
+  uninstall,
   menu,
   menuLabel,
   facts,
@@ -47,7 +52,15 @@ export function StoreSheet({
   maker?: string;
   /** Its one action. */
   action?: React.ReactNode;
-  /** MenuItems for the ⋯ beside the action. */
+  /**
+   * Given once the item is on this computer: draws Uninstall before the action. `onSelect`
+   * opens the caller's confirmation; `disabled` while it can't be taken off (it downloads).
+   */
+  uninstall?: { onSelect: () => void; disabled?: boolean };
+  /**
+   * MenuItems for the ⋯ after the action, only for what isn't getting, updating or
+   * uninstalling (its website, its docs). Leave it out when there is nothing else.
+   */
   menu?: React.ReactNode;
   menuLabel?: string;
   facts?: readonly StoreFact[];
@@ -70,8 +83,13 @@ export function StoreSheet({
               </Text>
             ) : null}
           </div>
-          {action || menu ? (
+          {action || uninstall || menu ? (
             <div className="flex shrink-0 items-center gap-1">
+              {uninstall ? (
+                <Button size="md" disabled={uninstall.disabled} onClick={uninstall.onSelect}>
+                  Uninstall
+                </Button>
+              ) : null}
               {action}
               {menu ? (
                 <DropdownMenu>

@@ -58,7 +58,7 @@ export function StoreList({ label, children }: { label?: string; children: React
     <div className="@container/store min-w-0">
       <ul
         aria-label={label}
-        className="m-0 grid min-w-0 list-none gap-x-6 gap-y-1 p-0 @2xl/store:grid-cols-2 @4xl/store:grid-cols-3"
+        className="m-0 grid min-w-0 list-none gap-x-6 gap-y-1 p-0 @2xl/store:grid-cols-2 @5xl/store:grid-cols-3"
       >
         {children}
       </ul>
@@ -81,9 +81,11 @@ function OpenCover({ title, onOpen, round }: { title: string; onOpen: () => void
 /**
  * One thing to add in a `StoreList`: its logo in a 45px slot (a `LogoTile` or `AppLogoImage` at
  * the `item` size), its name, one muted line about it, a quieter line saying who made it, and its
- * one action at the end (Get, Update, Open, Use, Sign in, Remove, or nothing when there is nothing
- * to do). Pressing anywhere else on the row opens its details (`onOpen`, a `StoreSheet`); it washes
- * under the pointer, with no hairlines. `menu` adds the ⋯ shown on hover and on a right-click.
+ * one action at the end (Get, Update, Open, Use, Sign in, Uninstall, or nothing when there is
+ * nothing to do). Pressing anywhere else on the row opens its details (`onOpen`, a `StoreSheet`); it
+ * washes under the pointer, with no hairlines. `menu` adds the ⋯ shown on hover and on a
+ * right-click, only for what isn't getting, updating or uninstalling; it takes the end of the
+ * row's words only while shown, so at rest the words have the whole room.
  */
 export function StoreRow({
   logo,
@@ -123,7 +125,17 @@ export function StoreRow({
           {logo}
         </span>
       ) : null}
-      <span className="pointer-events-none relative grid min-w-0 flex-1">
+      <span
+        className={cn(
+          "pointer-events-none relative grid min-w-0 flex-1",
+          menu && "group-focus-within/row:pr-7 group-hover/row:pr-7",
+        )}
+      >
+        {menu ? (
+          <span className="pointer-events-auto absolute inset-y-0 right-0 flex items-center">
+            <RowActions label={menuLabel ?? `Actions for ${title}`}>{menu}</RowActions>
+          </span>
+        ) : null}
         <Text size="control" tone="bright" weight="medium">
           {title}
         </Text>
@@ -138,11 +150,6 @@ export function StoreRow({
           </Text>
         ) : null}
       </span>
-      {menu ? (
-        <RowActions label={menuLabel ?? `Actions for ${title}`} className="relative">
-          {menu}
-        </RowActions>
-      ) : null}
       {action ? <span className="relative flex shrink-0 items-center">{action}</span> : null}
     </li>
   );

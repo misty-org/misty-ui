@@ -17,7 +17,7 @@ export type EmptyStateAction = {
   loading?: boolean;
 };
 
-/** An empty state: centered in its pane, a title, one muted line and at most one button. */
+/** An empty state: centered in its pane, a title and at most one button; a muted line only when `explain` asks for it. */
 export type EmptyStateProps = {
   /**
    * What the pane is waiting for, in a few words. A side pane's quiet note (Kura's inspector with
@@ -26,8 +26,14 @@ export type EmptyStateProps = {
   title?: string;
   /** A glyph over the words, in a round well, for a side pane's quiet note. */
   icon?: LucideIcon;
-  /** The one muted line under the title. Leave it out when the title says it all. */
+  /** The muted line under the title. Drawn only with `explain`, or when there is no title. */
   line?: string;
+  /**
+   * Draws `line` under the title. Off by default: an empty state says what it is in its title and
+   * adds no subtext. Set it only where the line carries something the title can't (a failure's
+   * cause), and only when the person asked for that line.
+   */
+  explain?: boolean;
   action?: EmptyStateAction;
   /**
    * Sits in the flow instead of filling the pane: inside a dialog, a list or a section, with its
@@ -40,10 +46,14 @@ function PaneState({
   title,
   icon: Icon,
   line,
+  explain = false,
   action,
   inline = false,
   role,
-}: Pick<EmptyStateProps, "title" | "icon" | "line" | "action" | "inline"> & { role?: "alert" }) {
+}: Pick<EmptyStateProps, "title" | "icon" | "line" | "explain" | "action" | "inline"> & {
+  role?: "alert";
+}) {
+  const shownLine = explain || !title ? line : undefined;
   return (
     <div
       data-slot="empty-state"
@@ -61,15 +71,14 @@ function PaneState({
           </span>
         ) : null}
         {title ? <h2 className="text-page font-semibold text-cream-bright text-balance">{title}</h2> : null}
-        {line ? (
-          <p className={cn("text-cream-muted text-balance", title ? "mt-1 text-body" : "max-w-56 text-meta")}>{line}</p>
+        {shownLine ? (
+          <p className={cn("text-cream-muted text-balance", title ? "mt-1 text-body" : "max-w-56 text-meta")}>{shownLine}</p>
         ) : null}
         {action ? (
           <Button
             type="button"
             size="lg"
             variant={action.variant ?? "primary"}
-            icon={action.icon}
             disabled={action.disabled || action.loading}
             onClick={action.onClick}
             className="mt-5"
@@ -83,11 +92,10 @@ function PaneState({
 }
 
 /**
- * Says a pane has nothing in it yet, centered in that pane: a title, one muted line, and one
- * button when there is something to do about it.
+ * Says a pane has nothing in it yet, centered in that pane: a title and one button when there is
+ * something to do about it. No subtext: `line` stays hidden unless `explain` is set.
  *
- * `<EmptyState title="No notes yet" line="Notes you write here are shared with the Space."
- *   action={{ label: "New note", icon: Plus, onClick: create }} />`
+ * `<EmptyState title="No notes yet" action={{ label: "New note", icon: Plus, onClick: create }} />`
  *
  * Inside a dialog, a list or a section, pass `inline` so it takes only the room it needs.
  */
@@ -95,9 +103,12 @@ function EmptyState(props: EmptyStateProps) {
   return <PaneState {...props} />;
 }
 
-/** Says a pane couldn't load, with the same shape as EmptyState; offer `{ label: "Try again" }`. */
+/**
+ * Says a pane couldn't load, with the same shape as EmptyState; offer `{ label: "Try again" }`.
+ * A failure's cause is information, not subtext, so its `line` is always drawn.
+ */
 function ErrorState(props: EmptyStateProps) {
-  return <PaneState role="alert" {...props} />;
+  return <PaneState role="alert" explain {...props} />;
 }
 
 export { EmptyState, ErrorState };

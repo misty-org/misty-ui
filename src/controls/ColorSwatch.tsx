@@ -52,19 +52,34 @@ type CustomColorSwatchProps = {
   value: string;
   label: string;
   onChange: (color: string) => void;
+  /** The color picked here is the one in use: the swatch wears it and the picked ring. */
+  selected?: boolean;
+  shape?: SwatchShape;
 };
 
-/** Opens the system color picker; sits after a row of ColorSwatches, at their size. */
-function CustomColorSwatch({ value, label, onChange }: CustomColorSwatchProps) {
+/**
+ * Opens the system color picker, as the last swatch of a row of ColorSwatches: the same size,
+ * shape and edge as they have, holding the palette glyph, or, once a color picked here is the one
+ * in use (`selected`), wearing that color and the picked ring as any swatch would.
+ */
+function CustomColorSwatch({
+  value,
+  label,
+  onChange,
+  selected = false,
+  shape = "circle",
+}: CustomColorSwatchProps) {
   return (
     <label
       data-slot="custom-color-swatch"
+      aria-checked={selected}
       className={cn(
-        "relative grid size-5 shrink-0 cursor-pointer place-items-center rounded-sm text-cream-muted",
-        "transition-colors hover:bg-control-hover hover:text-cream focus-within:bg-control-hover focus-within:text-cream",
+        swatchClass(shape),
+        "relative grid place-items-center text-cream-muted hover:text-cream focus-within:border-cream",
       )}
+      style={selected ? { backgroundColor: value } : undefined}
     >
-      <Palette className="pointer-events-none size-3.5" />
+      {selected ? null : <Palette className="pointer-events-none" />}
       <input
         type="color"
         className="absolute inset-0 size-full cursor-pointer opacity-0"

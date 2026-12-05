@@ -11,12 +11,13 @@ import "./tool_timeline.css";
 
 /**
  * How an agent's turn shows its work, in the order it happened: what the agent wrote, in full,
- * then each run of steps after it as one table (ToolList), always open: a block with a hairline
+ * then each run of steps after it as one table (ToolList) under its own TurnFold: a block with a hairline
  * edge on the frame's color, one row per step (ToolRow) split by hairlines, what it did in a
  * column as wide as the table's longest verb and what it acted on beside it, so every action reads on its own line. Rows carry
  * no icon. A row that has more to show opens a ToolBody under it, inside the table. The pictures
  * a run took follow its table (TurnPictures). Near the live turn's end, its task list
- * (TurnTasks), then its one status line (TurnStatus). Once the turn ends nothing in it moves.
+ * (TurnTasks), then its one status line (TurnStatus), the step running now, always last. Once
+ * the turn ends nothing in it moves.
  *
  * ```tsx
  * <ToolList label="Steps">
@@ -28,11 +29,12 @@ import "./tool_timeline.css";
  */
 
 /**
- * A quiet line that folds steps away under it, in the muted text: what they did ("Earlier
- * steps"), with the chevron right after it and anything in `meta` between. The line is as wide as
- * its words and brightens under the pointer; it opens to the steps as a `ToolList`. Not for a
- * turn's runs of steps, which stay open as tables so every action reads on its own line. `more`
- * says how many steps it keeps folded.
+ * A quiet line that folds a run of steps away under it, in the muted text: what they did, in
+ * counted words in the order they first happened ("Searched the web, read 2 pages, 1 failed"),
+ * with the chevron right after it and anything in `meta` between. Every run of a turn, between
+ * two things the agent wrote, has its own. The line is as wide as its words and brightens under
+ * the pointer; it opens to the steps as a `ToolList`. The run the agent is working through stays
+ * open until the turn ends, then folds. `more` says how many steps it keeps folded.
  */
 export function TurnFold(props: {
   summary: ReactNode;
@@ -138,7 +140,8 @@ export function ToolList(props: { label: string; children: ReactNode; id?: strin
 /**
  * One step on one line, 36px in a table: what it did (muted, in a column as wide as the table's longest
  * verb), what it acted on (full color, fading at the edge), and its end (a duration, a count,
- * line changes). Rows carry no icon. A row that opens shows a chevron at its end on hover and while open. A running step's verb
+ * line changes). A step the engine described in its own words shows those (`said`) in place of
+ * the verb and the target. Rows carry no icon. A row that opens shows a chevron at its end on hover and while open. A running step's verb
  * moves with a highlight, a failed one is red, one waiting on the person amber. Outside a ToolList
  * it stands alone as a bare 27px line as wide as its words, with its chevron right after them, such
  * as the turn's thinking or a run of one step between two notes ("Edited workers.rs +23"). The
@@ -149,6 +152,12 @@ export function ToolList(props: { label: string; children: ReactNode; id?: strin
 export function ToolRow(props: {
   name: string;
   target?: ReactNode;
+  /**
+   * The step in the engine's own words, such as the description a command came with ("Look for
+   * the playlist folder"): it takes the place of the verb and the target, across both columns, in
+   * the verb's muted tone. `name` still names the step for assistive technology.
+   */
+  said?: string;
   meta?: ReactNode;
   state?: "running" | "done" | "failed" | "waiting";
   /** Given with onToggle, the row opens its body. */
@@ -159,7 +168,26 @@ export function ToolRow(props: {
   /** Pictures the step took, as thumbnails after a bare row (never inside a ToolList). */
   pictures?: TurnPicture[];
 }) {
-  const content = (
+  const content = props.said ? (
+    <>
+      {props.open ? (
+        <span className="misty-tool-row-said" data-whole="">
+          {props.said}
+        </span>
+      ) : (
+        <OverflowFadeText className="misty-tool-row-said">{props.said}</OverflowFadeText>
+      )}
+      <span className="sr-only">, {props.name}</span>
+      {props.state === "failed" ? <span className="sr-only">, failed</span> : null}
+      {props.state === "waiting" ? <span className="sr-only">, waiting for you</span> : null}
+      <span className="misty-tool-row-meta">
+        {props.meta}
+        {props.onToggle ? (
+          <ChevronRight aria-hidden="true" className="misty-tool-row-chevron" />
+        ) : null}
+      </span>
+    </>
+  ) : (
     <>
       <span className="misty-tool-row-name">{props.name}</span>
       {props.open ? (
@@ -248,7 +276,7 @@ export function ToolNote({ children }: { children: ReactNode }) {
 
 /**
  * The one line under a live turn that says what it is doing now ("Running npm test", "Waiting for
- * you", "Retrying, attempt 2 of 5"), with a moving highlight, and how long the turn has worked. It
+ * you", "Retrying, attempt 2 of 5"), with a moving highlight, and how long that step has worked. It
  * keeps its height, so the turn never jumps as it changes. Rows above it only record what happened;
  * nothing else in the turn spins. `waiting` turns the phrase amber and stills it. The phrase
  * leads the line with no mark before it: its moving highlight already says the turn is working.
@@ -257,7 +285,7 @@ export function ToolNote({ children }: { children: ReactNode }) {
  */
 export function TurnStatus(props: {
   phrase: string;
-  /** How long the turn has worked, such as "1m 12s". */
+  /** How long the running step has worked, such as "1m 12s". */
   elapsed?: string;
   /** More facts after the time, such as the tokens so far. */
   extra?: ReactNode;

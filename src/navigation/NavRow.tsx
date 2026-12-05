@@ -8,7 +8,7 @@ import {
 } from "react";
 
 import { cn } from "../class_names";
-import { rowShape, rowShapeFace, rowShapeTwoLine } from "../display/row_shape";
+import { rowShapeFace, rowShapeNav, rowShapeTwoLine } from "../display/row_shape";
 import { Pressable } from "../controls/Pressable";
 import { OverflowFadeText, type OverflowFadeTextProps } from "../layout/OverflowFadeText";
 import { FoldChevron } from "../overlays/MenuChevron";
@@ -56,8 +56,8 @@ export type NavRowProps = Omit<ComponentPropsWithoutRef<"button">, "ref"> & {
    */
   tall?: boolean;
   /**
-   * The row leads with a face (a direct message, an agent) rather than a glyph: 45px tall, so the
-   * face has room around it. Rows of glyphs and the rows nested under a face stay 36px.
+   * The row leads with a face (a direct message, an agent) rather than a glyph: the same 40.5px as
+   * every other navigation row, with a wider gap after the face.
    */
   face?: boolean;
   /**
@@ -78,7 +78,8 @@ const toneText: Record<NavRowTone, { bright: string; quiet: string }> = {
 
 /**
  * One row of a navigation list: the window's sidebar, a Settings or Agents window's menu, a rail of
- * engines. 36px, an 18px mark, its label, and what sits at its end, in quiet text (the chrome's,
+ * engines. 40.5px, the same for rows of glyphs, of faces and those nested under them; an 18px
+ * mark, its label, and what sits at its end, in quiet text (the chrome's,
  * or with `tone="page"` the page's). The open row takes the active fill.
  *
  * ```tsx
@@ -104,7 +105,7 @@ export function NavRow({
   const classes = cn(
     "group/nav-row flex-none",
     nested === "face" ? "ms-9 w-auto" : nested ? "ms-6 w-auto" : "w-full",
-    tall ? rowShapeTwoLine : face ? rowShapeFace : rowShape,
+    tall ? rowShapeTwoLine : face ? rowShapeFace : rowShapeNav,
     "text-left text-control",
     hover === "wash" && current ? toneText[tone].bright : toneText[tone].quiet,
     filled && "bg-row-active",

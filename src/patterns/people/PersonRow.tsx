@@ -1,4 +1,3 @@
-import { Crown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "../../class_names";
@@ -6,14 +5,11 @@ import { Pressable } from "../../controls/Pressable";
 import { RowTools } from "../../controls/RowTools";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { RowActions } from "../../overlays/RowActions";
-import { Tooltip } from "../../overlays/Tooltip";
 
 export interface PersonRowProps {
   /** Their face: an Avatar at the default size in a `PresenceFace`. */
   face: ReactNode;
   name: string;
-  /** The Space's owner: a crown after the name, named in its tooltip. */
-  owner?: boolean;
   /**
    * One quiet line about them now, said in plain words: their own status, where they are ("In
    * Lounge in Weekend build"), what their agent is doing, or a request's state.
@@ -49,7 +45,6 @@ export interface PersonRowProps {
 export function PersonRow({
   face,
   name,
-  owner = false,
   line,
   away = false,
   onOpen,
@@ -84,13 +79,6 @@ export function PersonRow({
             <OverflowFadeText className="min-w-0 text-control font-medium text-cream-bright">
               {name}
             </OverflowFadeText>
-            {owner ? (
-              <Tooltip content="Space owner">
-                <span className="flex shrink-0 text-[var(--tone-waiting)]">
-                  <Crown aria-label="Space owner" />
-                </span>
-              </Tooltip>
-            ) : null}
           </span>
           {line ? (
             <OverflowFadeText className="min-w-0 text-meta text-cream-muted">{line}</OverflowFadeText>

@@ -4,9 +4,9 @@ import { cn } from "../class_names";
 /**
  * A button and the menu of its other choices joined into one control: the main action first (an
  * IconButton or Button), then a MenuTrigger with just its chevron, narrowed to the chevron and
- * meeting the button with no gap or corner between them. The space before the icon, between the
- * icon and the chevron, and after the chevron is one even step, so the pair reads as one control
- * rather than an icon with a chevron pushed to its edge. The group is named by `label`.
+ * meeting the button with no gap or corner between them. The icon sits centered in its half and the
+ * chevron in its own, as Discord's microphone and headphones do, so each half's wash holds its glyph
+ * in its middle. The group is named by `label`.
  *
  * ```tsx
  * <SplitButton label="Open in">
@@ -36,10 +36,10 @@ export function SplitButton({
       className={cn(
         "inline-flex flex-none items-center",
         "[&>*:first-child]:rounded-r-none [&>*:first-child]:pr-1",
-        "[&>[data-icon-button]:first-child]:w-7 [&>[data-icon-button]:first-child]:pl-2",
-        "[&>[data-icon-button]:first-child]:justify-start",
-        "[&>*:last-child]:w-5 [&>*:last-child]:min-w-5 [&>*:last-child]:rounded-l-none",
-        "[&>*:last-child]:justify-start [&>*:last-child]:p-0",
+        "[&>[data-icon-button]:first-child]:w-8 [&>[data-icon-button]:first-child]:px-0",
+        "[&>[data-icon-button]:first-child]:justify-center",
+        "[&>*:last-child]:w-6 [&>*:last-child]:min-w-6 [&>*:last-child]:rounded-l-none",
+        "[&>*:last-child]:justify-center [&>*:last-child]:p-0",
         className,
       )}
     >

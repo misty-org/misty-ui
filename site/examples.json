@@ -335,6 +335,13 @@
     "wide": false,
     "order": 26
   },
+  "display/LogoRow": {
+    "name": "LogoRow · ListCard",
+    "file": "display/LogoRow.tsx",
+    "about": "Logo-led rows, choosable as a radio group, one with an action at its end.",
+    "wide": false,
+    "order": 5
+  },
   "display/Mark": {
     "name": "Mark",
     "file": "icons/Mark.tsx",
@@ -743,7 +750,7 @@
   "layout/SidewaysScroll": {
     "name": "SidewaysScroll",
     "file": "layout/SidewaysScroll.tsx",
-    "about": "Scroll it sideways with the wheel.",
+    "about": "Scroll it sideways with the wheel, or press an edge's chevron.",
     "wide": false,
     "order": 12
   },
@@ -927,6 +934,13 @@
     "about": "",
     "wide": false,
     "order": 7
+  },
+  "patterns/CallDockCard": {
+    "name": "CallDockCard",
+    "file": "patterns/call/CallDockCard.tsx",
+    "about": "The call you're in, at the sidebar's foot: where it is, then camera, screen share, reactions and a quiet Leave.",
+    "wide": false,
+    "order": 47
   },
   "patterns/CallStage": {
     "name": "CallStage",
@@ -1235,7 +1249,7 @@
   "patterns/StoreSheet": {
     "name": "StoreSheet · StoreSheetSection",
     "file": "patterns/StoreSheet.tsx",
-    "about": "A store item's details in one card dialog: the hero with its one action, a strip of facts, then its description, what's inside and what is set up here.",
+    "about": "A store item's details in one card dialog: the hero with Uninstall beside its action once it is installed, a strip of facts, then its description, what's inside and what is set up here.",
     "wide": false,
     "order": 0
   },

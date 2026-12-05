@@ -1,9 +1,11 @@
+import { ExternalLink } from "lucide-react";
 import {
   AppLogoImage,
   Button,
   LetterTile,
   LogoTile,
   Mark,
+  MenuItem,
   ProgressPill,
   StoreCard,
   StoreCards,
@@ -94,6 +96,7 @@ export default function Example() {
                   Get
                 </Button>
               }
+              menu={<MenuItem icon={ExternalLink} label="Open its source" />}
               onOpen={() => undefined}
             />
           ))}
@@ -131,12 +134,12 @@ export default function Example() {
           <StoreCard
             logo={
               <LogoTile size="item">
-                <Mark of="engine:gemini" label="Gemini CLI" size={36} />
+                <Mark of="engine:grok" label="Grok" size={36} />
               </LogoTile>
             }
-            title="Gemini CLI"
+            title="Grok"
             state="off"
-            line="Signed out, by Google"
+            line="Signed out, by xAI"
             action={<Button size="sm">Sign in</Button>}
             onOpen={() => undefined}
           />

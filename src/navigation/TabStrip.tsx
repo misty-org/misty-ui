@@ -40,9 +40,10 @@ export interface TabStripTab {
   id: string;
   label: string;
   /**
-   * What the tab shows, as its own icon: the one its row in the sidebar wears, in the glyph's
-   * 18px box. A place's glyph (`spaceIcons`), a channel's #, a person's face or an agent's face at
-   * the Avatar's `glyph` size (no presence dot), an app's `AppLogoImage` at `glyph`, a file's icon.
+   * What the tab shows, as its own icon: the one its row in the sidebar wears, in a 22.5px box. A
+   * person's face or an agent's face at the Avatar's `xs` size (no presence dot), an app's
+   * `AppLogoImage` at `tab` with its `crop`, and a site's favicon trimmed to its art fill the box; a
+   * place's glyph (`spaceIcons`), a channel's # or a file's icon stays at the glyph's 18px in its middle.
    * Never a stand-in for a page it can't name, and never a state: leave it off instead. A glyph
    * takes the tab's own tone, muted, bright while the tab is open.
    */
@@ -114,8 +115,9 @@ export interface TabStripProps {
    * it keeps that color while a native page makes the window behind it see-through): the window
    * header's height (`--ui-window-header`, 45px, level with the sidebar's title bar), padded at its
    * top by the panel's top margin (`--pane-seam-top`) so the tabs sit as far from the window's top
-   * as from the panel under them, no hairline under it, and its ends set in by the panel's own margin (`--pane-seam-left`/`-right`), so the
-   * first tab's edge lines up with the panel's edge under it. A page's tab row keeps its hairline
+   * as from the panel under them, no hairline under it, and its ends set in by the panel's side
+   * margin (`--pane-seam-left`/`-right`) or, where the panel meets the sidebar with none, by its
+   * top margin, so the first tab always stands a gap in from the edge of the panel under it. A page's tab row keeps its hairline
    * and the page header's gutters.
    */
   windowEdge?: boolean;
@@ -258,41 +260,21 @@ type Entry =
   | { kind: "group"; group: TabStripGroup }
   | { kind: "tab"; tab: TabStripTab; group?: TabStripGroup; folded?: boolean };
 
-const groupEdge = (group: TabStripGroup) =>
-  `color-mix(in srgb, ${tabGroupTone(group.color)} 45%, transparent)`;
-
-function GroupRing(props: { group: TabStripGroup }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full overflow-visible"
-      shapeRendering="geometricPrecision"
-    >
-      <rect
-        width="100%"
-        height="100%"
-        rx="8"
-        fill="none"
-        strokeWidth="1"
-        style={{ stroke: groupEdge(props.group) }}
-      />
-    </svg>
-  );
-}
+const groupEdge = (group: TabStripGroup) => tabGroupTone(group.color);
 
 function GroupLine(props: { group: TabStripGroup; first: boolean; last: boolean }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute left-0",
-        props.first && "rounded-l-full",
+        "pointer-events-none absolute",
+        props.first ? "left-1 rounded-l-full" : "left-0",
         props.last && "rounded-r-full",
       )}
       style={{
         backgroundColor: groupEdge(props.group),
-        height: "1px",
-        bottom: "calc((var(--hairline) + var(--spacing) * 8 - var(--tab-row, var(--ui-header))) / 2)",
+        height: "1.5px",
+        bottom: "calc(-1 * (var(--spacing) + 1.5px))",
         right: props.last ? 0 : "calc(var(--spacing) * -1)",
       }}
     />
@@ -305,8 +287,9 @@ function GroupLine(props: { group: TabStripGroup; first: boolean; last: boolean 
  * click or the closer to close, a speaker on a tab whose page plays sound (`sound`) that mutes
  * it, dragging (or Alt+Shift and an arrow) to reorder, and the tab's
  * menu on a right-click. Tabs may sit in Chrome's tab groups (`groups`): a colored chip before
- * them that folds them away, a line of its color under them, a tab dropped on another tab or on a
- * chip going into that group, and a group dragged by its chip. A dragged tab slides: the others
+ * them that folds them away, a line of its color just under its tabs, a tab dropped on another
+ * tab or on a chip going into that group, and a group dragged by its chip. A dragged tab slides:
+ * the others
  * part as the pointer crosses their middle, leaving an outlined slot where it will land; only a
  * pause on a tab's near half joins that tab, which then takes a ring while the dragged tab shrinks
  * toward it, and moving on lets go of it again. Tabs share one width, as wide as
@@ -569,7 +552,7 @@ export function TabStrip(props: TabStripProps) {
                   bare
                   aria-hidden="true"
                   tone={selected ? "bright" : "muted"}
-                  className="grid size-4 flex-none place-items-center"
+                  className="grid size-5 flex-none place-items-center"
                 >
                   {tab.icon}
                 </Text>
@@ -624,7 +607,6 @@ export function TabStrip(props: TabStripProps) {
           ) : null}
         </div>
         {group && !folded ? <GroupLine group={group} first={false} last={last} /> : null}
-        {group && selected && !folded ? <GroupRing group={group} /> : null}
       </div>
     );
     return tab.menu ? (
@@ -646,7 +628,7 @@ export function TabStrip(props: TabStripProps) {
       className={cn(
         "flex h-(--tab-row) flex-none items-center gap-1",
         props.windowEdge
-          ? "[--tab-row:var(--ui-window-header)] bg-[var(--misty-window-chrome,var(--misty-theme-workspace))] pt-[var(--pane-seam-top,0px)] pr-[var(--pane-seam-right,0px)] pl-[var(--pane-seam-left,0px)]"
+          ? "relative z-[var(--stack-above-2)] [--tab-row:var(--ui-window-header)] bg-[var(--misty-window-chrome,var(--misty-theme-workspace))] pt-[var(--pane-seam-top,0px)] pr-[max(var(--pane-seam-right,0px),var(--pane-seam-top,0px))] pl-[max(var(--pane-seam-left,0px),var(--pane-seam-top,0px))]"
           : "[--tab-row:var(--ui-header)] border-b pr-4 pl-3",
       )}
     >
@@ -655,6 +637,7 @@ export function TabStrip(props: TabStripProps) {
         onOverflowChange={setOverflowing}
         className={cn(
           "flex-[0_1_auto] snap-x snap-mandatory scroll-px-4 gap-1 self-stretch",
+          props.windowEdge && "-mb-[var(--pane-seam-top,0px)] pb-[var(--pane-seam-top,0px)]",
           "[html[data-pointer-dragging=true]_&]:snap-none",
         )}
       >

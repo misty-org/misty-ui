@@ -131,7 +131,119 @@ function CommandPaletteMatch({
   );
 }
 
+/**
+ * The palette's results beside a preview of the highlighted one, as Raycast's and Spotlight's
+ * are: the list (a `CommandPaletteList`) as the first child, then `preview`, its own column a
+ * hairline seam apart, each scrolling on its own. A live page (a `PageStage`) fills the column edge
+ * to edge, between its hairlines; a picture (`CommandPalettePreviewMedia`) sits at the list's own
+ * inset; words and facts keep the wider margin. Without `preview` the list takes the width. Not
+ * for a palette with nothing to preview, which holds its list alone.
+ */
+function CommandPaletteSplit({
+  preview,
+  className,
+  children,
+}: {
+  preview?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "grid min-h-0 flex-auto",
+        preview ? "grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]",
+        className,
+      )}
+    >
+      {children}
+      {preview ? (
+        <aside
+          aria-label="Preview"
+          className="flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto border-l border-charcoal-border px-6 py-5 has-[[data-page-stage]]:p-0 has-[[data-preview-media]]:px-2 has-[[data-preview-media]]:pt-1.5 has-[[data-preview-media]]:pb-2"
+        >
+          {preview}
+        </aside>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The top of a palette preview: the result's own mark (a favicon, a face, an app's logo, a glyph)
+ * before its title in the title role, with no line under it: a preview carries no subtext. What
+ * follows is the caller's: a `PropertyList layout="info"` of facts, the words of a
+ * message or file, a picture.
+ */
+function CommandPalettePreviewHeader({
+  mark,
+  title,
+}: {
+  mark?: React.ReactNode;
+  title: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 items-center gap-2.5 text-title font-semibold text-cream-bright">
+        {mark ? (
+          <span className="grid size-4 flex-none place-items-center overflow-hidden [&_img]:size-full [&_img]:object-contain">
+            {mark}
+          </span>
+        ) : null}
+        <span className="min-w-0 break-words">{title}</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The result itself, filling the whole preview: a page's picture, an image, a PDF, a video. A frame
+ * on a quiet fill with a hairline edge and the card's corners, as tall as the preview; a picture
+ * keeps its shape inside it. Leave it out when there is nothing to show rather than drawing an
+ * empty frame.
+ */
+function CommandPalettePreviewMedia({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      data-preview-media=""
+      className="relative grid min-h-0 w-full flex-1 place-items-center overflow-hidden rounded-xl bg-row-hover hairline-outline [&>img]:size-full [&>img]:object-contain">
+      {children}
+    </div>
+  );
+}
+
+/** Words a preview quotes (a message, a file's matching lines), on a faint fill. */
+function CommandPalettePreviewQuote({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg bg-row-hover px-3 py-2.5 text-body leading-(--text-body--line-height) break-words whitespace-pre-wrap text-cream">
+      {children}
+    </div>
+  );
+}
+
+/**
+ * The palette's foot: the keys that act on the highlighted result (Open ↵, New tab ⌘↵), or the
+ * prefixes that narrow the search while nothing is typed, as `Kbd` hints in the muted text, and
+ * `end` at the other side (Actions ⇥).
+ */
+function CommandPaletteFoot({ children, end }: { children?: React.ReactNode; end?: React.ReactNode }) {
+  return (
+    <footer
+      aria-hidden
+      className="flex min-h-10 items-center gap-5 py-1 pr-4 pl-4 text-caption leading-(--text-body--line-height) text-cream-muted"
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-5 overflow-hidden">{children}</div>
+      {end ? <div className="flex flex-none items-center gap-5">{end}</div> : null}
+    </footer>
+  );
+}
+
 export {
+  CommandPaletteFoot,
+  CommandPalettePreviewHeader,
+  CommandPalettePreviewMedia,
+  CommandPalettePreviewQuote,
+  CommandPaletteSplit,
   CommandPaletteInput,
   CommandPaletteItem,
   CommandPaletteList,

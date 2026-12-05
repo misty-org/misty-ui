@@ -332,6 +332,12 @@ export interface CallLeaveProps {
   /** Its tooltip and accessible name. Defaults to "Leave". */
   label?: string;
   disabled?: boolean;
+  /**
+   * Set quiet among quiet buttons (`CallDockCard`'s row): the hang-up glyph in the danger tone on a
+   * faint wash of it, filling the close red only under the pointer. A call's own bar keeps the solid
+   * red.
+   */
+  quiet?: boolean;
 }
 
 /**
@@ -352,12 +358,17 @@ export function HangUpGlyph({
 /**
  * Hanging up: the last button of a `CallBar`, and the one a call's dock and mini player offer. A phone
  * laid on its side, white on the window's close red, as every call app ends a call, so it reads
- * apart from the call's other buttons at a glance. Never a crossed-out phone, and never anywhere
- * but a call.
+ * apart from the call's other buttons at a glance; `quiet` in the sidebar's call dock, where it
+ * fills red only under the pointer. Never a crossed-out phone, and never anywhere but a call.
  */
-export function CallLeave({ onClick, label = "Leave", disabled }: CallLeaveProps) {
+export function CallLeave({ onClick, label = "Leave", disabled, quiet = false }: CallLeaveProps) {
   return (
-    <IconButton label={label} variant="hang-up" disabled={disabled} onClick={onClick}>
+    <IconButton
+      label={label}
+      variant={quiet ? "hang-up-quiet" : "hang-up"}
+      disabled={disabled}
+      onClick={onClick}
+    >
       <HangUpGlyph />
     </IconButton>
   );
@@ -452,17 +463,19 @@ export interface CallReactionsProps {
   /** Sends one into the call. The row stays open, so several can go in a row. */
   onPick: (emoji: string) => void;
   disabled?: boolean;
+  /** Bare at rest, among quiet buttons (`CallDockCard`'s row). A call's own bar keeps the fill. */
+  quiet?: boolean;
 }
 
 /**
  * Reactions in a call: a button in its `CallBar` that opens one row of emoji above it. A pick rises
  * off the sender's tile for everyone (`CallTile`'s `reaction`) and fades; nothing is kept.
  */
-export function CallReactions({ reactions, onPick, disabled }: CallReactionsProps) {
+export function CallReactions({ reactions, onPick, disabled, quiet = false }: CallReactionsProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <IconButton label="Reactions" variant="secondary" disabled={disabled}>
+        <IconButton label="Reactions" variant={quiet ? "quiet" : "secondary"} disabled={disabled}>
           <Smile />
         </IconButton>
       </PopoverTrigger>

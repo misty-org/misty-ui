@@ -76,21 +76,21 @@ export function ChannelHeader(props: {
               ) : null)}
             <Text
               as="h1"
-              size="body"
+              size="control"
               weight="semibold"
               tone="bright"
               full
-              className={props.topic || props.thread ? "min-w-16 shrink-0" : "min-w-32 flex-1"}
+              className={props.topic || props.thread ? "shrink-0" : "min-w-32 flex-1"}
             >
               {props.name}
             </Text>
             {props.thread ? (
               <>
-                <Text bare size="body" tone="muted" aria-hidden="true" className="shrink-0">
+                <Text bare size="control" tone="muted" aria-hidden="true" className="shrink-0">
                   –
                 </Text>
                 <OverflowFadeText
-                  className={cn("min-w-0 text-body text-cream", props.topic ? "shrink" : "flex-1")}
+                  className={cn("min-w-0 text-control text-cream", props.topic ? "shrink" : "flex-1")}
                 >
                   {props.thread}
                 </OverflowFadeText>

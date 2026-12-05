@@ -57,10 +57,10 @@ type MenuTriggerProps = Omit<
   heading?: boolean;
   /**
    * With `heading`: the place's own picture, such as the Space's avatar, inside the button before
-   * the name, as the profile row at the sidebar's foot holds its face, a step bigger: a 45px button
-   * with one wash over the picture, the name and the chevron, the picture drawn 36px (it fills
-   * that box). The button reaches 4.5px past the start of the NavRows under it, so the picture is
-   * centered over their glyphs (18px into the row) with an even margin of wash around it.
+   * the name, as the profile row at the sidebar's foot holds its face, bigger: a 54px button
+   * with one wash over the picture, the name and the chevron, the picture drawn 45px (it fills
+   * that box). The button starts where the NavRows under it start, so its wash lines up with
+   * theirs, and the picture sits 4.5px in with an even margin of wash around it.
    */
   mark?: React.ReactNode;
   /**
@@ -143,13 +143,13 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
               "inline-flex w-fit max-w-full min-w-0 flex-none items-center text-left",
               "data-[state=open]:bg-control-active",
               mark
-                ? "min-h-10 gap-2 rounded-lg py-1 pr-2.5 pl-1"
+                ? "min-h-12 gap-2.5 rounded-xl py-1 pr-2.5 pl-1"
                 : "min-h-8 gap-1 rounded-md px-2 py-1",
               className,
             )}
             {...rest}
           >
-            {mark ? <span className="grid size-8 flex-none place-items-center">{mark}</span> : null}
+            {mark ? <span className="grid size-10 flex-none place-items-center">{mark}</span> : null}
             <span className="flex min-w-0 items-center gap-1">
               <Text
                 tone="bright"
@@ -167,10 +167,10 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
       );
       if (!mark) return trigger;
       return (
-        <span className="relative -ml-1 flex max-w-full min-w-0">
+        <span className="relative flex max-w-full min-w-0">
           {trigger}
           {markEdit ? (
-            <span className="absolute inset-y-0 left-1 my-auto size-8">
+            <span className="absolute inset-y-0 left-1 my-auto size-10">
               <FaceEdit onEdit={markEdit.onEdit} label={markEdit.label} shape={markEdit.shape} />
             </span>
           ) : null}

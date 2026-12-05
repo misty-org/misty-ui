@@ -10,6 +10,7 @@ it("draws a title, one line and one button", () => {
     <EmptyState
       title="No notes yet"
       line="Notes you write here are shared with the Space."
+      explain
       action={{ label: "New note", onClick }}
     />,
   );
@@ -17,6 +18,11 @@ it("draws a title, one line and one button", () => {
   expect(screen.getByText("Notes you write here are shared with the Space.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "New note" }));
   expect(onClick).toHaveBeenCalledOnce();
+});
+
+it("leaves the line out unless asked to explain", () => {
+  render(<EmptyState title="No notes yet" line="Notes you write here are shared with the Space." />);
+  expect(screen.queryByText("Notes you write here are shared with the Space.")).toBeNull();
 });
 
 it("announces an error state", () => {

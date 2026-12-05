@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { cn } from "../class_names";
+import { renderIcon, type IconSource } from "../layout/ActionBar";
 import { Text } from "../display/Text";
 import { Pressable } from "./Pressable";
 
@@ -8,6 +9,8 @@ export type ChoiceRowProps = {
   /** One of several that can be picked together: the row is a checkbox, not a radio. */
   multiple?: boolean;
   label: string;
+  /** What the choice is, before its words: only where the icon tells the choices apart (text and voice). */
+  icon?: IconSource;
   /** One muted line about the choice, up to two lines before it fades. */
   description?: string;
   /** The number key that picks it, announced as its shortcut. */
@@ -24,6 +27,7 @@ function ChoiceRow({
   selected,
   multiple,
   label,
+  icon,
   description,
   shortcut,
   disabled,
@@ -50,6 +54,7 @@ function ChoiceRow({
           {shortcut}
         </span>
       ) : null}
+      {renderIcon(icon)}
       <span className="grid min-w-0 flex-1">
         <Text size="control" full>
           {label}
@@ -69,6 +74,7 @@ export type ChoiceListOption = {
   /** What is picked; defaults to the label. */
   value?: string;
   label: string;
+  icon?: IconSource;
   description?: string;
   disabled?: boolean;
 };
@@ -130,6 +136,7 @@ export function ChoiceList({
             multiple={multiple}
             selected={selected.includes(value)}
             label={option.label}
+            icon={option.icon}
             description={option.description}
             shortcut={shortcuts && index < 9 ? index + 1 : undefined}
             disabled={disabled || option.disabled}

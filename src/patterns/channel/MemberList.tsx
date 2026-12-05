@@ -1,5 +1,4 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
-import { Crown } from "lucide-react";
 
 import { cn } from "../../class_names";
 import { Pressable } from "../../controls/Pressable";
@@ -7,7 +6,6 @@ import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import type { AvatarSize } from "../../display/Avatar";
 import { RoleName } from "../../display/RoleName";
 import { Text } from "../../display/Text";
-import { Tooltip } from "../../overlays/Tooltip";
 import { Skeleton, SkeletonList } from "../../feedback/Skeleton";
 
 /**
@@ -206,8 +204,8 @@ export function PresenceFace({
 }
 
 /**
- * One person: their face with a presence dot, their name in their role's color with a crown
- * for the Space's owner, and a quiet second line (what their agent is doing). A member that
+ * One person: their face with a presence dot, their name in their role's color, and a quiet
+ * second line (what their agent is doing). A member that
  * isn't a person, such as a Space's integration, leaves `presence` out: its face shows bare,
  * with no dot, and the row is never dimmed as an offline person's is.
  */
@@ -215,7 +213,6 @@ export function MemberRow({
   avatar,
   name,
   color,
-  owner,
   presence,
   lineMark,
   line,
@@ -226,14 +223,13 @@ export function MemberRow({
   avatar: ReactNode;
   name: string;
   color?: string;
-  owner?: boolean;
   presence?: MemberPresence;
   /** A small mark before the line, such as the agent's engine. */
   lineMark?: ReactNode;
   line?: string;
   onOpen?: () => void;
 }) {
-  const props = { avatar, name, color, owner, presence, lineMark, line };
+  const props = { avatar, name, color, presence, lineMark, line };
   return (
     <Pressable
       type="button"
@@ -258,13 +254,6 @@ export function MemberRow({
               {props.name}
             </RoleName>
           </OverflowFadeText>
-          {props.owner ? (
-            <Tooltip content="Space owner">
-              <span className="flex shrink-0 text-[var(--tone-waiting)]">
-                <Crown aria-label="Space owner" />
-              </span>
-            </Tooltip>
-          ) : null}
         </span>
         {props.line ? (
           <span className="flex min-w-0 items-center gap-1">
