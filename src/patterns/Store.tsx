@@ -7,8 +7,8 @@ import { Skeleton } from "../feedback/Skeleton";
 import { RowActions } from "../overlays/RowActions";
 
 /**
- * One section of a store page (Explore): its heading, a muted `detail` beside it ("Picked for
- * English", "3 ready"), one control at its end (See all, Update all, Languages), then what it
+ * One section of a store page (Explore): its heading, a muted `detail` beside it ("3 ready"),
+ * one control at its end (See all, Update all), then what it
  * holds: a `StoreList` of rows, `StoreTiles` of apps or `StoreCards` of engines. Sections go one
  * under another, never switched between by a row of chips.
  *
@@ -217,8 +217,8 @@ export function StoreTile({
 }
 
 /**
- * Cards for what is set up on this computer, one thing each (an engine, a hearing model, a
- * voice, a download), two to a row on a wide pane. Each child is a `StoreCard`.
+ * Cards for what is set up on this computer, one thing each (an engine, a download), two to a row
+ * on a wide pane. Each child is a `StoreCard`.
  */
 export function StoreCards({ label, children }: { label?: string; children: React.ReactNode }) {
   return (
@@ -243,9 +243,9 @@ const stateDot: Record<StoreCardState, string> = {
 };
 
 /**
- * One engine, hearing model or voice in `StoreCards`, as a card: its logo in a 45px slot, its
- * name, its state in words after a small dot (`state`: "Signed in", "In use, 671
- * MB", "Not installed"), or a plain muted `line` with no dot, then an action only when there is
+ * One engine or download in `StoreCards`, as a card: its logo in a 45px slot, its
+ * name, its state in words after a small dot (`state`: "Signed in", "Downloading",
+ * "Not installed"), or a plain muted `line` with no dot, then an action only when there is
  * something to do (Update, Sign in, Get, Use, or a `ProgressPill` while it downloads) and a
  * chevron saying the card opens its details (`onOpen`).
  */

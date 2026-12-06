@@ -108,7 +108,6 @@ import mark106 from "./marks/perplexity.svg?no-inline";
 import mark107 from "./marks/poolside.svg?no-inline";
 import mark108 from "./marks/prime-video.svg?no-inline";
 import mark109 from "./marks/proton-drive.svg?no-inline";
-import mark110 from "./marks/qwen.svg?no-inline";
 import mark111 from "./marks/reddit.svg?no-inline";
 import mark112 from "./marks/safari.svg?no-inline";
 import mark113 from "./marks/sakana.svg?no-inline";
@@ -253,7 +252,6 @@ export const markAssets: Record<string, string> = {
   "poolside": mark107,
   "prime-video": mark108,
   "proton-drive": mark109,
-  "qwen": mark110,
   "reddit": mark111,
   "safari": mark112,
   "sakana": mark113,

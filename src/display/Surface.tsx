@@ -170,7 +170,7 @@ export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
   place?: PlaceColor;
   /**
    * A solid fill from the full-color art palette in place of `tone`, for a dot or a mark drawn
-   * over art (Tutor's cursor).
+   * over art (a pet).
    */
   art?: ArtColor;
   /** A 2px ring in an art color around the surface, for a state marked round a picture. */

@@ -87,10 +87,7 @@ export function CallStage({ focus, children, dimmed = false, className }: CallSt
 export interface CallTileProps {
   /** Who it is, at its foot. */
   name: string;
-  /**
-   * Their camera or a shared screen, a `video` element, or for an agent the page it is working on
-   * now, an `img`: either fills the tile.
-   */
+  /** Their camera or a shared screen, a `video` element: it fills the tile. */
   picture?: React.ReactNode;
   /** Shown in the middle when there is no picture: their avatar, at `lg`. */
   face?: React.ReactNode;
@@ -108,7 +105,7 @@ export interface CallTileProps {
   speaking?: boolean;
   /** Their microphone is off: a crossed-out microphone by the name. */
   muted?: boolean;
-  /** They hear nothing of the call (an agent away doing what it was asked): crossed-out headphones by the name. */
+  /** They hear nothing of the call: crossed-out headphones by the name. */
   deafened?: boolean;
   /**
    * Their connection is poor, so their picture or voice may stutter: a low signal mark and the words
@@ -253,48 +250,6 @@ function ordinal(place: number): string {
   const tens = place % 100;
   if (tens >= 11 && tens <= 13) return `${place}th`;
   return `${place}${["th", "st", "nd", "rd"][place % 10] ?? "th"}`;
-}
-
-export interface CallCaptionLine {
-  key: string | number;
-  /** Who said it. */
-  name: string;
-  text: string;
-}
-
-export interface CallCaptionsProps {
-  /** The last few things said, oldest first; each leaves on its own after a few seconds. */
-  lines: CallCaptionLine[];
-  /** Layout only. */
-  className?: string;
-}
-
-/**
- * Live captions in a call, between its `CallStage` and its `CallBar`: the last few lines said, each
- * after its speaker's name, in a strip that keeps its height while captions are on, so the stage
- * never jumps as lines come and go. It is read out to screen readers as it changes.
- */
-export function CallCaptions({ lines, className }: CallCaptionsProps) {
-  return (
-    <div
-      data-slot="call-captions"
-      role="log"
-      aria-live="polite"
-      aria-label="Captions"
-      className={cn("grid min-h-18 flex-none content-end justify-items-center gap-1 pt-3", className)}
-    >
-      {lines.map((line) => (
-        <p key={line.key} className="m-0 max-w-[72ch] text-center">
-          <Text as="span" bare size="body" weight="semibold" tone="bright">
-            {`${line.name} `}
-          </Text>
-          <Text as="span" bare size="body" tone="default" wrap>
-            {line.text}
-          </Text>
-        </p>
-      ))}
-    </div>
-  );
 }
 
 export interface CallBarProps {

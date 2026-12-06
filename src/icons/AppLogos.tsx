@@ -58,7 +58,12 @@ export function AppLogoImage({
       style={
         render === "theme"
           ? { display: "none" }
-          : { display: "block", flexShrink: 0, margin: cut ? (px - drawn) / 2 : undefined }
+          : {
+              display: "block",
+              flexShrink: 0,
+              maxWidth: "none",
+              margin: cut ? (px - drawn) / 2 : undefined,
+            }
       }
     />
   );

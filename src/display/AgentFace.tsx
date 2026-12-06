@@ -26,7 +26,7 @@ const glyphClass: Record<AvatarSize, string> = {
 };
 
 /**
- * An agent's face, round and at an Avatar's size, so an agent sits in a chat, a list or a call
+ * An agent's face, round and at an Avatar's size, so an agent sits in a chat or a list
  * exactly where a person's face would. It wears one thing: its engine's `mark` (an id from the
  * marks registry), a persona's `icon` on the persona's `color` (one of `personaTones`), or as
  * children an emoji, or with `picture` an image that fills it. The mark or glyph is drawn at the

@@ -20,7 +20,7 @@ export const meta = {
   name: "StoreSection · StoreList · StoreTiles · StoreCards",
   file: "patterns/Store.tsx",
   about:
-    "Explore's sections: apps as big tiles, things to add as compact rows with their maker, engines and speech as cards with their state in words.",
+    "Explore's sections: apps as big tiles, things to add as compact rows with their maker, engines as cards with their state in words.",
   wide: true,
   order: 0,
 };
@@ -144,11 +144,15 @@ export default function Example() {
             onOpen={() => undefined}
           />
           <StoreCard
-            logo={<AppLogoImage name="Qwen3-TTS" size="item" />}
-            title="Qwen3-TTS"
-            line="Voices, 212 MB"
+            logo={
+              <LogoTile size="item">
+                <Mark of="engine:agy" label="Antigravity" size={36} />
+              </LogoTile>
+            }
+            title="Antigravity"
+            line="Not installed, by Google"
             action={
-              <ProgressPill value={0.43} label="Downloading Qwen3-TTS" size="sm" widthOf={["Get"]} />
+              <ProgressPill value={0.43} label="Downloading Antigravity" size="sm" widthOf={["Get"]} />
             }
             onOpen={() => undefined}
           />

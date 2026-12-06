@@ -1,5 +1,4 @@
 import {
-  AudioLines,
   Bot,
   Brain,
   CircleUserRound,
@@ -8,7 +7,6 @@ import {
   Galaxy,
   Hash,
   Package,
-  ScanSearch,
   Volume2,
   CalendarClock,
   ListTodo,
@@ -47,10 +45,6 @@ export const appIcons = {
   media: Film,
   /** The engines agents run on (Claude Code, Codex and the rest), as Explore lists them. */
   engines: SquareTerminal,
-  /** Speech models and voices: what Misty hears and speaks with. */
-  speech: AudioLines,
-  /** On-device models that understand content: text searched by meaning, pictures found by words. */
-  models: ScanSearch,
 } satisfies Record<string, LucideIcon>;
 
 export const appIconStrokeWidth = 2;

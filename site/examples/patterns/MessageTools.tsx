@@ -1,4 +1,4 @@
-import { Copy, MessagesSquare, Reply, SmilePlus, ThumbsUp, Trash2, Volume2 } from "lucide-react";
+import { Copy, MessagesSquare, Reply, SmilePlus, ThumbsUp, Trash2 } from "lucide-react";
 import { ChannelMessage, ChannelMessageText, MessageTools } from "../../../src";
 
 export const meta = {
@@ -42,7 +42,6 @@ export default function Example() {
             tools={[
               { id: "reply", icon: Reply, label: "Reply", quick: true, onSelect: noop },
               { id: "copy", icon: Copy, label: "Copy text", onSelect: noop },
-              { id: "read", icon: Volume2, label: "Read aloud", onSelect: noop },
               { id: "good", icon: ThumbsUp, label: "Good response", pressed: true, onSelect: noop },
             ]}
           />

@@ -4,7 +4,6 @@ import {
   Avatar,
   AvatarFallback,
   CallBar,
-  CallCaptions,
   Button,
   CallControl,
   CallLobby,
@@ -44,15 +43,9 @@ export default function Example() {
           reaction={{ key: 1, emoji: "🎉" }}
           face={face("S")}
         />
-        <CallTile name="Ada, Sam’s agent" muted deafened face={face("A")} />
+        <CallTile name="Ada" muted deafened face={face("A")} />
         <CallTile name="Lee" weak hand handPlace={2} face={face("L")} />
       </CallStage>
-      <CallCaptions
-        lines={[
-          { key: 1, name: "Ana", text: "Let’s look at the launch plan first." },
-          { key: 2, name: "Lee", text: "Sure, I have the draft open." },
-        ]}
-      />
       <CallBar>
         <CallControl
           label="Unmute"

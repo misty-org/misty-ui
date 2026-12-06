@@ -822,20 +822,6 @@
       "doc": "Layout only."
     }
   ],
-  "CallCaptions": [
-    {
-      "name": "lines",
-      "type": "CallCaptionLine[]",
-      "optional": false,
-      "doc": "The last few things said, oldest first; each leaves on its own after a few seconds."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": "Layout only."
-    }
-  ],
   "CallControl": [
     {
       "name": "label",
@@ -1057,7 +1043,7 @@
       "name": "picture",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "Their camera or a shared screen, a `video` element, or for an agent the page it is working on now, an `img`: either fills the tile."
+      "doc": "Their camera or a shared screen, a `video` element: it fills the tile."
     },
     {
       "name": "face",
@@ -1099,7 +1085,7 @@
       "name": "deafened",
       "type": "boolean",
       "optional": true,
-      "doc": "They hear nothing of the call (an agent away doing what it was asked): crossed-out headphones by the name."
+      "doc": "They hear nothing of the call: crossed-out headphones by the name."
     },
     {
       "name": "weak",
@@ -3798,6 +3784,12 @@
       "doc": ""
     },
     {
+      "name": "starters",
+      "type": "readonly EmptyStateStarter[]",
+      "optional": true,
+      "doc": "A page's first-run ways in, as cards under the title, in place of `action`: two or three different things to start with (link a repository, start empty, give a task to an agent), each named by a verb and its own glyph. For a page someone opens with nothing in it yet; a list that a filter or search emptied keeps `action` or nothing."
+    },
+    {
       "name": "inline",
       "type": "boolean",
       "optional": true,
@@ -3834,6 +3826,12 @@
       "type": "EmptyStateAction",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "starters",
+      "type": "readonly EmptyStateStarter[]",
+      "optional": true,
+      "doc": "A page's first-run ways in, as cards under the title, in place of `action`: two or three different things to start with (link a repository, start empty, give a task to an agent), each named by a verb and its own glyph. For a page someone opens with nothing in it yet; a list that a filter or search emptied keeps `action` or nothing."
     },
     {
       "name": "inline",
@@ -9569,7 +9567,7 @@
       "name": "art",
       "type": "ArtColor",
       "optional": true,
-      "doc": "A solid fill from the full-color art palette in place of `tone`, for a dot or a mark drawn over art (Tutor's cursor)."
+      "doc": "A solid fill from the full-color art palette in place of `tone`, for a dot or a mark drawn over art (a pet)."
     },
     {
       "name": "artRing",
@@ -10485,7 +10483,7 @@
       "name": "art",
       "type": "ArtColor",
       "optional": true,
-      "doc": "A color from the full-color art palette in place of `tone`, for text drawn on or over art (a whiteboard, Tutor's cursor). It stays the same in either theme."
+      "doc": "A color from the full-color art palette in place of `tone`, for text drawn on or over art (a whiteboard, a pet). It stays the same in either theme."
     },
     {
       "name": "as",

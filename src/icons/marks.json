@@ -997,14 +997,6 @@
     ],
     "source": "The brand's own artwork"
   },
-  "qwen": {
-    "name": "Qwen",
-    "kinds": [
-      "brand"
-    ],
-    "render": "color",
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
-  },
   "reddit": {
     "name": "Reddit",
     "kinds": [

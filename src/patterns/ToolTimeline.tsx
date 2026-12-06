@@ -428,9 +428,8 @@ const taskWords: Record<TurnTaskState, string> = {
  * breathing blue dot while it is worked on (in the text color, the rest muted), the amber dot while it waits on the person,
  * a check once done, a cross when it failed. A task may carry a muted `note` under it and sit in a
  * step (`depth`) under the task that handed it on. The titles wrap rather than fade. `head` is one
- * muted line over the tasks (a lesson's goal and how far it got) and `foot` what closes the card
- * (a summary, the one button that goes on). A Tutor lesson's objectives use the same card. Not for
- * a turn's steps, which are `ToolRow`s.
+ * muted line over the tasks (the goal and how far it got) and `foot` what closes the card
+ * (a summary, the one button that goes on). Not for a turn's steps, which are `ToolRow`s.
  *
  * ```tsx
  * <TurnTasks label="Tasks" tasks={[{ id: "1", title: "Find the bug", state: "working" }]} />

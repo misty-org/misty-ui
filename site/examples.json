@@ -475,6 +475,13 @@
     "wide": false,
     "order": 0
   },
+  "feedback/EmptyStateStarters": {
+    "name": "EmptyState starters",
+    "file": "feedback/StateView.tsx",
+    "about": "",
+    "wide": false,
+    "order": 1
+  },
   "feedback/ErrorState": {
     "name": "ErrorState",
     "file": "feedback/StateView.tsx",
@@ -1242,7 +1249,7 @@
   "patterns/Store": {
     "name": "StoreSection · StoreList · StoreTiles · StoreCards",
     "file": "patterns/Store.tsx",
-    "about": "Explore's sections: apps as big tiles, things to add as compact rows with their maker, engines and speech as cards with their state in words.",
+    "about": "Explore's sections: apps as big tiles, things to add as compact rows with their maker, engines as cards with their state in words.",
     "wide": true,
     "order": 0
   },

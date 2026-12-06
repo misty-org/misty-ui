@@ -1,6 +1,6 @@
 /**
  * The full-color art palette (theme.css --color-art-*): what is drawn on or over art, such as a
- * whiteboard or Tutor's cursor. Its colors stay fixed in either theme, so
+ * whiteboard or a pet. Its colors stay fixed in either theme, so
  * they read on the art and not on the page. Features pick one through `Text`'s and `Surface`'s
  * `art`, `ring` and `tint` props, never a class.
  */
