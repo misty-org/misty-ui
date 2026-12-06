@@ -21,3 +21,9 @@ Twemoji (https://github.com/jdecked/twemoji)
   scripts/twemoji.ts. Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
   @twemoji/parser, which finds emoji in text, is MIT licensed, Copyright (c) Twitter, Inc and
   other contributors.
+
+Third-party code
+
+@pierre/diffs (https://diffs.com, https://github.com/pierrecomputer/pierre)
+  DiffView renders diffs with @pierre/diffs 1.6.4, used as published, themed through its own
+  CSS variables. Apache License 2.0, by The Pierre Computer Company.

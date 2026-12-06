@@ -2928,6 +2928,150 @@
   ],
   "DialogHeader": [],
   "DialogTitle": [],
+  "DiffFileHeader": [
+    {
+      "name": "path",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "previousPath",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "added",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "removed",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "conflict",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "DiffFileList": [
+    {
+      "name": "files",
+      "type": "readonly DiffFile[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "selected",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "(path: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "renderFile",
+      "type": "(file: DiffFile) => ReactNode",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "The list's accessible name. Default \"Changed files\"."
+    }
+  ],
+  "DiffView": [
+    {
+      "name": "input",
+      "type": "DiffInput",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "layout",
+      "type": "\"auto\" | \"split\" | \"unified\"",
+      "optional": true,
+      "doc": "Side by side when the pane is at least `splitMinWidth` design px wide (auto), or always one way."
+    },
+    {
+      "name": "splitMinWidth",
+      "type": "number",
+      "optional": true,
+      "doc": "Design px from which `auto` lays the diff side by side. Default 960."
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Long lines wrap instead of scrolling sideways."
+    },
+    {
+      "name": "hunkActions",
+      "type": "readonly DiffHunkAction[]",
+      "optional": true,
+      "doc": "Each hunk's buttons, at its end."
+    },
+    {
+      "name": "comments",
+      "type": "readonly DiffComment[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onComment",
+      "type": "(at: DiffLineRef, text: string) => void",
+      "optional": true,
+      "doc": "Given, a line can be commented on from its gutter's +, and every thread takes replies."
+    },
+    {
+      "name": "conflicts",
+      "type": "readonly DiffConflict[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "header",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The file's header row. Default true."
+    },
+    {
+      "name": "headerActions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Controls at the header's end, such as the file's own actions."
+    },
+    {
+      "name": "replacement",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "What shows in place of the diff, such as the artifact a pointer file names."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
+    }
+  ],
   "Disclosure": [
     {
       "name": "title",
@@ -11182,6 +11326,26 @@
       "type": "string",
       "optional": true,
       "doc": ""
+    }
+  ],
+  "WordGrid": [
+    {
+      "name": "words",
+      "type": "readonly string[]",
+      "optional": false,
+      "doc": "The words, in order."
+    },
+    {
+      "name": "columns",
+      "type": "4 | 3 | 2",
+      "optional": true,
+      "doc": "How many columns they run down, filled one after another. Default 3."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
     }
   ],
   "WorkspaceOverlay": [

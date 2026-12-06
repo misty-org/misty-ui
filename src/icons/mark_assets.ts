@@ -108,38 +108,38 @@ import mark106 from "./marks/perplexity.svg?no-inline";
 import mark107 from "./marks/poolside.svg?no-inline";
 import mark108 from "./marks/prime-video.svg?no-inline";
 import mark109 from "./marks/proton-drive.svg?no-inline";
-import mark111 from "./marks/reddit.svg?no-inline";
-import mark112 from "./marks/safari.svg?no-inline";
-import mark113 from "./marks/sakana.svg?no-inline";
-import mark114 from "./marks/seafile.svg?no-inline";
-import mark115 from "./marks/serpapi.svg?no-inline";
-import mark116 from "./marks/slack.svg?no-inline";
-import mark117 from "./marks/soundcloud.svg?no-inline";
-import mark118 from "./marks/spotify.svg?no-inline";
-import mark119 from "./marks/stepfun.svg?no-inline";
-import mark120 from "./marks/storj.svg?no-inline";
-import mark121 from "./marks/stripe.svg?no-inline";
-import mark122 from "./marks/supabase.svg?no-inline";
-import mark123 from "./marks/tencent.svg?no-inline";
-import mark124 from "./marks/todoist.svg?no-inline";
-import mark125 from "./marks/together-color.svg?no-inline";
-import mark126 from "./marks/trello.svg?no-inline";
-import mark127 from "./marks/twitch.svg?no-inline";
-import mark128 from "./marks/typeform.svg?no-inline";
-import mark129 from "./marks/vercel.svg?no-inline";
-import mark130 from "./marks/vivaldi.svg?no-inline";
-import mark131 from "./marks/wrike.svg?no-inline";
-import mark132 from "./marks/x.svg?no-inline";
-import mark133 from "./marks/xai.svg?no-inline";
-import mark134 from "./marks/xiaomi.svg?no-inline";
-import mark135 from "./marks/xiaomimimo.svg?no-inline";
-import mark136 from "./marks/yahoo.svg?no-inline";
-import mark137 from "./marks/yandex.svg?no-inline";
-import mark138 from "./marks/youtube.svg?no-inline";
-import mark139 from "./marks/youtube-music.svg?no-inline";
-import mark140 from "./marks/zai.svg?no-inline";
-import mark141 from "./marks/zhipu-color.svg?no-inline";
-import mark142 from "./marks/zoho.svg?no-inline";
+import mark110 from "./marks/reddit.svg?no-inline";
+import mark111 from "./marks/safari.svg?no-inline";
+import mark112 from "./marks/sakana.svg?no-inline";
+import mark113 from "./marks/seafile.svg?no-inline";
+import mark114 from "./marks/serpapi.svg?no-inline";
+import mark115 from "./marks/slack.svg?no-inline";
+import mark116 from "./marks/soundcloud.svg?no-inline";
+import mark117 from "./marks/spotify.svg?no-inline";
+import mark118 from "./marks/stepfun.svg?no-inline";
+import mark119 from "./marks/storj.svg?no-inline";
+import mark120 from "./marks/stripe.svg?no-inline";
+import mark121 from "./marks/supabase.svg?no-inline";
+import mark122 from "./marks/tencent.svg?no-inline";
+import mark123 from "./marks/todoist.svg?no-inline";
+import mark124 from "./marks/together-color.svg?no-inline";
+import mark125 from "./marks/trello.svg?no-inline";
+import mark126 from "./marks/twitch.svg?no-inline";
+import mark127 from "./marks/typeform.svg?no-inline";
+import mark128 from "./marks/vercel.svg?no-inline";
+import mark129 from "./marks/vivaldi.svg?no-inline";
+import mark130 from "./marks/wrike.svg?no-inline";
+import mark131 from "./marks/x.svg?no-inline";
+import mark132 from "./marks/xai.svg?no-inline";
+import mark133 from "./marks/xiaomi.svg?no-inline";
+import mark134 from "./marks/xiaomimimo.svg?no-inline";
+import mark135 from "./marks/yahoo.svg?no-inline";
+import mark136 from "./marks/yandex.svg?no-inline";
+import mark137 from "./marks/youtube.svg?no-inline";
+import mark138 from "./marks/youtube-music.svg?no-inline";
+import mark139 from "./marks/zai.svg?no-inline";
+import mark140 from "./marks/zhipu-color.svg?no-inline";
+import mark141 from "./marks/zoho.svg?no-inline";
 
 export const markAssets: Record<string, string> = {
   "agy": mark0,
@@ -252,36 +252,36 @@ export const markAssets: Record<string, string> = {
   "poolside": mark107,
   "prime-video": mark108,
   "proton-drive": mark109,
-  "reddit": mark111,
-  "safari": mark112,
-  "sakana": mark113,
-  "seafile": mark114,
-  "serpapi": mark115,
-  "slack": mark116,
-  "soundcloud": mark117,
-  "spotify": mark118,
-  "stepfun": mark119,
-  "storj": mark120,
-  "stripe": mark121,
-  "supabase": mark122,
-  "tencent": mark123,
-  "todoist": mark124,
-  "together-color": mark125,
-  "trello": mark126,
-  "twitch": mark127,
-  "typeform": mark128,
-  "vercel": mark129,
-  "vivaldi": mark130,
-  "wrike": mark131,
-  "x": mark132,
-  "xai": mark133,
-  "xiaomi": mark134,
-  "xiaomimimo": mark135,
-  "yahoo": mark136,
-  "yandex": mark137,
-  "youtube": mark138,
-  "youtube-music": mark139,
-  "zai": mark140,
-  "zhipu-color": mark141,
-  "zoho": mark142,
+  "reddit": mark110,
+  "safari": mark111,
+  "sakana": mark112,
+  "seafile": mark113,
+  "serpapi": mark114,
+  "slack": mark115,
+  "soundcloud": mark116,
+  "spotify": mark117,
+  "stepfun": mark118,
+  "storj": mark119,
+  "stripe": mark120,
+  "supabase": mark121,
+  "tencent": mark122,
+  "todoist": mark123,
+  "together-color": mark124,
+  "trello": mark125,
+  "twitch": mark126,
+  "typeform": mark127,
+  "vercel": mark128,
+  "vivaldi": mark129,
+  "wrike": mark130,
+  "x": mark131,
+  "xai": mark132,
+  "xiaomi": mark133,
+  "xiaomimimo": mark134,
+  "yahoo": mark135,
+  "yandex": mark136,
+  "youtube": mark137,
+  "youtube-music": mark138,
+  "zai": mark139,
+  "zhipu-color": mark140,
+  "zoho": mark141,
 };

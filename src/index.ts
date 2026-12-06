@@ -102,6 +102,7 @@ export * from "./display/ListCard";
 export * from "./display/LogoRow";
 export * from "./display/ListRow";
 export * from "./display/NumberedList";
+export * from "./display/WordGrid";
 export * from "./display/PropertyList";
 export * from "./display/Prose";
 export * from "./display/RailTick";
@@ -207,6 +208,7 @@ export * from "./patterns/home/HomeSection";
 export * from "./patterns/home/ActivityItem";
 export * from "./patterns/home/home_layout";
 export * from "./patterns/home/ItemCard";
+export * from "./patterns/DiffView";
 
 export * from "./class_names";
 

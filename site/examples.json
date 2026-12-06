@@ -468,6 +468,13 @@
     "wide": false,
     "order": 3
   },
+  "display/WordGrid": {
+    "name": "WordGrid",
+    "file": "display/WordGrid.tsx",
+    "about": "",
+    "wide": false,
+    "order": 16
+  },
   "feedback/EmptyState": {
     "name": "EmptyState",
     "file": "feedback/StateView.tsx",
@@ -1046,6 +1053,13 @@
     "about": "",
     "wide": false,
     "order": 18
+  },
+  "patterns/DiffView": {
+    "name": "DiffView",
+    "file": "patterns/DiffView.tsx",
+    "about": "A file's changes with hunk actions, a comment and a coming conflict.",
+    "wide": true,
+    "order": 48
   },
   "patterns/EmojiPicker": {
     "name": "EmojiPicker",
