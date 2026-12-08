@@ -11,6 +11,8 @@ export function SplitHandle(props: {
   direction: "horizontal" | "vertical";
   label: string;
   seam?: boolean;
+  /** Keep the seam invisible even on hover or drag (for card grids that already have borders). */
+  hideLine?: boolean;
   /** A double-click on the seam, such as evening the two panes out again. */
   onDoubleClick?(): void;
 }) {
@@ -20,9 +22,9 @@ export function SplitHandle(props: {
       onDoubleClick={props.onDoubleClick}
       className={cn(
         "relative z-(--stack-float) transition-colors",
-        props.seam ? "bg-charcoal-border" : "bg-transparent",
-        "hover:bg-charcoal-border-strong data-[resize-handle-state=drag]:bg-charcoal-border-strong",
-        "focus-visible:bg-charcoal-border-strong",
+        props.seam && !props.hideLine ? "bg-charcoal-border" : "bg-transparent",
+        !props.hideLine &&
+          "hover:bg-charcoal-border-strong data-[resize-handle-state=drag]:bg-charcoal-border-strong focus-visible:bg-charcoal-border-strong",
         "before:absolute before:content-['']",
         props.direction === "horizontal"
           ? "w-px cursor-col-resize before:-inset-x-1 before:inset-y-0"

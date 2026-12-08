@@ -97,7 +97,7 @@ const AlertDialogContent = React.forwardRef<
             "pointer-events-auto relative grid",
             "max-h-[calc(100dvh-var(--spacing)*16-var(--misty-modal-inset-top,0px))] w-[calc(100%-var(--spacing)*8)]",
             alertDialogSizeClass[size],
-            "misty-scrollbar-rounded gap-4 overflow-y-auto rounded-xl bg-charcoal-card p-6",
+            "misty-scrollbar-rounded gap-4 overflow-y-auto rounded-2xl border border-charcoal-border bg-charcoal-card p-5",
             "text-body text-cream misty-dialog-motion",
             className,
           )}
@@ -139,6 +139,7 @@ const AlertDialogFooter = ({
       data-slot="alert-dialog-footer"
       className={cn(
         "flex items-center justify-end gap-2",
+        !touch && "-mx-5 border-t border-charcoal-border px-5 pt-3.5",
         touch && "flex-col items-stretch justify-start",
         className,
       )}

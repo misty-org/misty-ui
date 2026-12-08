@@ -262,10 +262,10 @@ const DialogContent = React.forwardRef<
                 ? "flex flex-col overflow-hidden"
                 : "grid grid-cols-[minmax(0,1fr)] overflow-y-auto",
               "max-h-[calc(100dvh-var(--spacing)*16-var(--misty-modal-inset-top,0px))] w-[calc(100%-var(--spacing)*8)]",
-              "misty-scrollbar-rounded rounded-xl",
+              "misty-scrollbar-rounded rounded-2xl border border-charcoal-border",
               sheet
                 ? "gap-0 bg-charcoal-bg [--dialog-inset:0px]"
-                : "gap-4 bg-charcoal-card p-(--dialog-inset) [--dialog-inset:--spacing(6)]",
+                : "gap-4 bg-charcoal-card p-(--dialog-inset) [--dialog-inset:--spacing(5)]",
               dialogSizeClass[size],
               "text-body text-cream misty-dialog-motion",
               "data-[state=closed]:pointer-events-none",
@@ -308,7 +308,8 @@ const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
   <div
     data-slot="dialog-header"
     className={cn(
-      "flex shrink-0 flex-col gap-1.5 pr-8 text-left",
+      "flex shrink-0 flex-col gap-1 text-left",
+      "not-group-data-[sheet]/dialog:-mx-(--dialog-inset) not-group-data-[sheet]/dialog:border-b not-group-data-[sheet]/dialog:border-charcoal-border not-group-data-[sheet]/dialog:px-(--dialog-inset) not-group-data-[sheet]/dialog:pb-3.5 not-group-data-[sheet]/dialog:pr-12",
       "group-data-[sheet]/dialog:h-(--ui-header) group-data-[sheet]/dialog:flex-row",
       "group-data-[sheet]/dialog:items-center group-data-[sheet]/dialog:pl-3 group-data-[sheet]/dialog:pr-14",
       "group-data-[sheet]/dialog:border-b group-data-[sheet]/dialog:border-charcoal-border",
@@ -364,6 +365,7 @@ const DialogFooter = ({
       data-slot="dialog-footer"
       className={cn(
         "flex shrink-0 items-center justify-end gap-2",
+        "not-group-data-[sheet]/dialog:-mx-(--dialog-inset) not-group-data-[sheet]/dialog:border-t not-group-data-[sheet]/dialog:border-charcoal-border not-group-data-[sheet]/dialog:px-(--dialog-inset) not-group-data-[sheet]/dialog:pt-3.5",
         "group-data-[sheet]/dialog:border-t group-data-[sheet]/dialog:border-charcoal-border",
         "group-data-[sheet]/dialog:px-3 group-data-[sheet]/dialog:py-2",
         touch && "mt-auto flex-col items-stretch justify-start",

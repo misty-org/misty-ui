@@ -68,6 +68,17 @@ export interface TabStripTab {
    * while no agent works there.
    */
   working?: TabStripWorker[];
+  /**
+   * Space members currently looking at this tab's place (three faces at most, then +N).
+   */
+  people?: TabStripPerson[];
+}
+
+/** One Space member currently looking at a tab's place. */
+export interface TabStripPerson {
+  id: string;
+  name: string;
+  face: ReactNode;
 }
 
 /** One agent working in a tab's page. */
@@ -180,12 +191,16 @@ const tabClass = cn(
  */
 function tabTip(tab: TabStripTab): string {
   const name = tab.full ?? tab.label;
+  const parts: string[] = [];
   const workers = tab.working ?? [];
-  if (!workers.length) return name;
-  const lines = workers.map((worker) =>
-    worker.doing ? `${worker.name}: ${worker.doing}` : `${worker.name} is working here`,
-  );
-  return `${name}. ${lines.join(". ")}`;
+  for (const worker of workers) {
+    parts.push(worker.doing ? `${worker.name}: ${worker.doing}` : `${worker.name} is working here`);
+  }
+  const people = tab.people ?? [];
+  if (people.length) {
+    parts.push(`Here: ${people.map((person) => person.name).join(", ")}`);
+  }
+  return parts.length ? `${name}. ${parts.join(". ")}` : name;
 }
 
 const tabFloor = (tab: TabStripTab, selected: boolean) => (tab.icon && !selected ? 9 : 24);
@@ -598,6 +613,23 @@ export function TabStrip(props: TabStripProps) {
                   {worker.face}
                 </span>
               ))}
+            </span>
+          ) : null}
+          {tab.people?.length ? (
+            <span
+              aria-hidden="true"
+              className="flex flex-none items-center -space-x-1 pr-1 @max-[5rem]/tab:hidden"
+            >
+              {tab.people.slice(0, 3).map((person) => (
+                <span key={person.id} className="flex rounded-full ring-2 ring-charcoal-bg">
+                  {person.face}
+                </span>
+              ))}
+              {tab.people.length > 3 ? (
+                <Text as="span" bare size="meta" tone="muted" className="pl-1.5">
+                  +{tab.people.length - 3}
+                </Text>
+              ) : null}
             </span>
           ) : null}
           {tab.sound ? (

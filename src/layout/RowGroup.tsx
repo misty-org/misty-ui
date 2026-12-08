@@ -27,7 +27,7 @@ export function RowGroup({
       role={Tag === "ul" ? undefined : "group"}
       data-slot="row-group"
       className={cn(
-        "m-0 grid min-w-0 list-none grid-cols-[minmax(0,1fr)] gap-0.5 rounded-xl bg-row-hover p-1",
+        "m-0 grid min-w-0 list-none grid-cols-[minmax(0,1fr)] divide-y divide-charcoal-border/70 border-y border-charcoal-border/70",
         className,
       )}
       {...props}

@@ -1,15 +1,15 @@
 :root {
   --misty-color-scheme: dark;
   --misty-theme-workspace: #0f0f11;
-  --workspace-tab-surface-top: #151518;
+  --workspace-tab-surface-top: #0f0f11;
   --workspace-tab-surface: #0f0f11;
   --workspace-tab-text: #c8c8cd;
   --workspace-tab-muted: #a2a2aa;
-  --misty-theme-bg: #131316;
+  --misty-theme-bg: #0f0f11;
   --misty-theme-sidebar: #0f0f11;
-  --misty-theme-card: #19191d;
-  --misty-theme-border: #28282d;
-  --misty-theme-border-strong: #36363c;
+  --misty-theme-card: #0f0f11;
+  --misty-theme-border: #1c1c20;
+  --misty-theme-border-strong: #2a2a30;
   --misty-theme-hover: #26262a;
   --misty-theme-active: #3a3a40;
   --misty-theme-text: #e6e6e9;
@@ -35,10 +35,10 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --misty-color-scheme: light;
-  --misty-theme-workspace: #ececee;
+  --misty-theme-workspace: #fbfbfc;
   --misty-theme-bg: #fbfbfc;
   --misty-theme-sidebar: #fbfbfc;
-  --misty-theme-card: #f2f2f4;
+  --misty-theme-card: #fbfbfc;
   --misty-theme-border: #e0e0e5;
   --misty-theme-border-strong: #cdcdd4;
   --misty-theme-hover: #e4e4e8;

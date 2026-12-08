@@ -57,8 +57,9 @@ type MenuTriggerProps = Omit<
    * The name of a place that opens its menu, set as a name rather than a control: a sidebar's
    * Space, a docs site's section, a channel column's place. Semibold and bright, the chevron right
    * after it, as one compact button only as wide as what it holds. The name is shown whole, never
-   * faded: a long one wraps onto a second line. It stands alone in its row; the place's actions
-   * (Invite people) live in its menu.
+   * faded: a long one wraps onto a second line. Its row holds no other control of the place's
+   * (only the window sidebar's Hide sidebar, at the end); the place's actions (Invite people) live
+   * in its menu.
    */
   heading?: boolean;
   /**
@@ -139,11 +140,9 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
             data-slot="menu-trigger-heading"
             aria-label={value === undefined ? undefined : label}
             className={cn(
-              "inline-flex w-fit max-w-full min-w-0 flex-none items-center text-left",
+              "inline-flex h-9 w-fit max-w-full min-w-0 flex-none items-center text-left",
               "data-[state=open]:bg-control-active",
-              mark
-                ? "min-h-9 gap-2 rounded-md py-1 pr-2 pl-1"
-                : "min-h-9 gap-1 rounded-md px-2 py-1",
+              mark ? "gap-2 rounded-md pr-2 pl-1" : "gap-1 rounded-md px-2",
               className,
             )}
             {...rest}
@@ -158,10 +157,9 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
                 tone="bright"
                 size="control"
                 weight="semibold"
-                wrap
-                className="min-w-0 break-words"
+                className="min-w-0"
               >
-                {value ?? label}
+                <OverflowFadeText full>{value ?? label}</OverflowFadeText>
               </Text>
               <MenuChevron />
             </span>

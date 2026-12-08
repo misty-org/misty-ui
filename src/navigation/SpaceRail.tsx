@@ -13,8 +13,8 @@ export type SpaceRailDropPosition = "before" | "after" | "inside";
  * hairline (`SpaceRailDivider`), then the person's Spaces and Space groups scrolling in the middle
  * (`children`, ending in New Space), and an optional foot (`end`). Misty has no direct messages
  * outside a Space, so its rail starts with the Spaces. It paints no fill or border of
- * its own so it reads as part of the window's chrome beside the sidebar, and folds away with the
- * sidebar. Each entry is a `SpaceRailItem` or `SpaceRailGroup`.
+ * its own so it reads as part of the window's chrome beside the sidebar, and stays put while the
+ * sidebar is hidden. Each entry is a `SpaceRailItem` or `SpaceRailGroup`.
  */
 export function SpaceRail(props: {
   label: string;
