@@ -139,6 +139,13 @@
     "wide": false,
     "order": 3
   },
+  "controls/RailButton": {
+    "name": "RailButton",
+    "file": "controls/RailButton.tsx",
+    "about": "A rail of pages, each icon with its name under it.",
+    "wide": false,
+    "order": 2
+  },
   "controls/RowTools": {
     "name": "RowTools",
     "file": "controls/RowTools.tsx",
@@ -510,6 +517,13 @@
     "wide": false,
     "order": 12
   },
+  "feedback/LockedPane": {
+    "name": "LockedPane",
+    "file": "feedback/LockedPane.tsx",
+    "about": "",
+    "wide": false,
+    "order": 5
+  },
   "feedback/NavRow": {
     "name": "NavRow · NavRowLabel · NavList · NavBranch · NavGroupHeading",
     "file": "navigation/NavRow.tsx",
@@ -865,13 +879,6 @@
     "about": "",
     "wide": false,
     "order": 7
-  },
-  "overlays/TextCaret": {
-    "name": "TextCaret",
-    "file": "overlays/TextCaret.tsx",
-    "about": "Type in the field: the caret is the thin line the site's root draws.",
-    "wide": false,
-    "order": 18
   },
   "overlays/Tooltip": {
     "name": "Tooltip",

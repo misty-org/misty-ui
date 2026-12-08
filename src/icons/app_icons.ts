@@ -3,6 +3,7 @@ import {
   Bot,
   Brain,
   FileDiff,
+  FileText,
   Galaxy,
   Hash,
   Volume2,
@@ -13,7 +14,7 @@ import {
   Compass,
   LayoutGrid,
   SquareKanban,
-  Shapes,
+  LibraryBig,
   Layers,
   MessageCircle,
   type LucideIcon,
@@ -45,8 +46,10 @@ export const spaceIcons = {
   voice: Volume2,
   /** A Space's projects and their tasks: a board of columns, never a list, a clipboard or a folder. */
   projects: SquareKanban,
-  /** A Space's artifacts, what its agents make (images, media, documents, data): shapes, never a file or a box. */
-  artifacts: Shapes,
+  /** A Space's Library, everything made in it (documents, images, media, data): books on a shelf, never a file or a box. */
+  artifacts: LibraryBig,
+  /** A document in a Space, opened in Docs: a page of text, whatever Markdown file it is. */
+  docs: FileText,
 } satisfies Record<string, LucideIcon>;
 
 /**

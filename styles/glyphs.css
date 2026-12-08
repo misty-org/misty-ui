@@ -7,6 +7,15 @@
   }
 }
 
+/* A bigger glyph for a navigation mark (the window's sidebar rows). Set `data-glyphs="large"` on the
+   mark's slot, never on a row, so its chevrons and end marks stay at the glyph size. */
+@layer base {
+  :where([data-glyphs="large"] > svg.lucide) {
+    width: 1.3125rem;
+    height: 1.3125rem;
+  }
+}
+
 @supports (-webkit-backdrop-filter: blur(0)) {
   svg.lucide,
   [data-app-icon] {

@@ -32,7 +32,7 @@ import { Button, TooltipProvider } from "@misty/ui";
 ```
 
 - Import everything from `@misty/ui`, never a subfolder. Never a raw `<button>`, `<input>` or `<select>`.
-- Mount `TooltipProvider` once at the root, `TextCaret` beside it for every field's thin caret, and
+- Mount `TooltipProvider` once at the root, and
   `NoticeViewport` if you use `notify`.
 - The theme is dark by default. `data-theme="light"` on `<html>` switches every token to light.
 - What people choose for a collection (its view, its filters) is kept in localStorage. An app with its own
@@ -166,6 +166,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | --- | --- | --- |
 | Any button with a label | `Button` `variant` primary / secondary (default) / quiet / danger, `size` sm / md / lg, `icon`, `iconEnd` | A styled `<button>`, size or padding classes |
 | An icon-only button | `IconButton` with `label` (its tooltip and accessible name), icon as children, size md (sm only for an inline closer) | `Button` with only an icon, `title=` |
+| A rail of pages shown as icons (a Project's views, the Library's apps) | `RailButton` (`label` written under its 31.5px icon, `current` on the open page) in a `CustomizableBar axis="y"`, so the person can reorder them | `IconButton` with a size class on its icon, a rail of icons with no names |
 | Going back a page or a step | `BackButton`: a bare left chevron, named Back in its tooltip | A "Back" label, an arrow, a button of a feature's own |
 | A clickable surface (a card, a tile) | `Pressable` / `Surface` with `wash` | Hover classes on a div |
 | Text | `Text` (`size`, `tone`, `weight`, `wrap`) | Color or size classes |

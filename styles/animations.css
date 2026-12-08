@@ -38,14 +38,6 @@
   }
 }
 
-@keyframes misty-caret-blink {
-  0% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-}
 
 @keyframes misty-agent-pulse {
   0%,
@@ -137,4 +129,37 @@
 [data-tab-kept] *::before,
 [data-tab-kept] *::after {
   animation-play-state: paused !important;
+}
+
+/* A link being made between two marks (LockedPane): a packet with a trail crosses, then another comes back. */
+@keyframes misty-link-forward {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8%,
+  42% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes misty-link-back {
+  0%,
+  50% {
+    left: 100%;
+    opacity: 0;
+  }
+  58%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: 0;
+    opacity: 0;
+  }
 }
