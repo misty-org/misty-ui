@@ -4344,12 +4344,6 @@
       "doc": ""
     },
     {
-      "name": "starters",
-      "type": "readonly EmptyStateStarter[]",
-      "optional": true,
-      "doc": "A page's first-run ways in, as cards under the title, in place of `action`: two or three different things to start with (link a repository, start empty, give a task to an agent), each named by a verb and its own glyph. For a page someone opens with nothing in it yet; a list that a filter or search emptied keeps `action` or nothing."
-    },
-    {
       "name": "inline",
       "type": "boolean",
       "optional": true,
@@ -4386,12 +4380,6 @@
       "type": "EmptyStateAction",
       "optional": true,
       "doc": ""
-    },
-    {
-      "name": "starters",
-      "type": "readonly EmptyStateStarter[]",
-      "optional": true,
-      "doc": "A page's first-run ways in, as cards under the title, in place of `action`: two or three different things to start with (link a repository, start empty, give a task to an agent), each named by a verb and its own glyph. For a page someone opens with nothing in it yet; a list that a filter or search emptied keeps `action` or nothing."
     },
     {
       "name": "inline",
@@ -6940,7 +6928,7 @@
       "name": "heading",
       "type": "boolean",
       "optional": true,
-      "doc": "The name of a place that opens its menu, set as a name rather than a control: a sidebar's Space, a docs site's section, a channel column's place. Semibold and bright, the chevron right after it, as one compact button only as wide as what it holds. The name is shown whole, never faded: a long one wraps onto a second line. It stands alone in its row; the place's actions (Invite people) live in its menu."
+      "doc": "The name of a place that opens its menu, set as a name rather than a control: a sidebar's Space, a docs site's section, a channel column's place. Semibold and bright, the chevron right after it, as one compact button only as wide as what it holds. The name is shown whole, never faded: a long one wraps onto a second line. Its row holds no other control of the place's (only the window sidebar's Hide sidebar, at the end); the place's actions (Invite people) live in its menu."
     },
     {
       "name": "mark",
@@ -11026,6 +11014,12 @@
       "type": "boolean",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "hideLine",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Keep the seam invisible even on hover or drag (for card grids that already have borders)."
     },
     {
       "name": "onDoubleClick",

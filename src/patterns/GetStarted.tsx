@@ -25,7 +25,7 @@ export type GetStartedStep = {
  * meter, a button that hides the row, then one card per step (its glyph, its status mark and what
  * to do), four to a row on a wide pane and two on a narrow one. A step ticks off as its task does;
  * pressing a card opens it. Only for a page's first steps; a page with nothing in it yet is an
- * `EmptyState` with `starters`.
+ * `EmptyState`.
  *
  * ```tsx
  * <GetStarted steps={steps} onHide={() => setHidden(true)} />

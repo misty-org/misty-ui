@@ -1,8 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../class_names";
 import { Button } from "../controls/Button";
-import { Pressable } from "../controls/Pressable";
-import { OverflowFadeText } from "../layout/OverflowFadeText";
 
 /** The one button an empty or error state may offer. */
 export type EmptyStateAction = {
@@ -17,14 +15,6 @@ export type EmptyStateAction = {
   disabled?: boolean;
   /** Working on the click: the button is disabled until it finishes. */
   loading?: boolean;
-};
-
-/** One way into a page that has nothing in it yet: what it does, with its own glyph. */
-export type EmptyStateStarter = {
-  label: string;
-  icon: LucideIcon;
-  onClick: () => void;
-  disabled?: boolean;
 };
 
 /** An empty state: centered in its pane, a title and at most one button; a muted line only when `explain` asks for it. */
@@ -46,13 +36,6 @@ export type EmptyStateProps = {
   explain?: boolean;
   action?: EmptyStateAction;
   /**
-   * A page's first-run ways in, as cards under the title, in place of `action`: two or three
-   * different things to start with (link a repository, start empty, give a task to an agent),
-   * each named by a verb and its own glyph. For a page someone opens with nothing in it yet; a
-   * list that a filter or search emptied keeps `action` or nothing.
-   */
-  starters?: readonly EmptyStateStarter[];
-  /**
    * Sits in the flow instead of filling the pane: inside a dialog, a list or a section, with its
    * own room above and below. Don't wrap it in a sized box.
    */
@@ -65,13 +48,9 @@ function PaneState({
   line,
   explain = false,
   action,
-  starters,
   inline = false,
   role,
-}: Pick<
-  EmptyStateProps,
-  "title" | "icon" | "line" | "explain" | "action" | "starters" | "inline"
-> & {
+}: Pick<EmptyStateProps, "title" | "icon" | "line" | "explain" | "action" | "inline"> & {
   role?: "alert";
 }) {
   const shownLine = explain || !title ? line : undefined;
@@ -109,33 +88,7 @@ function PaneState({
             {shownLine}
           </p>
         ) : null}
-        {starters?.length ? (
-          <ul aria-label={title} className="mt-5 grid w-72 max-w-full gap-2">
-            {starters.map((starter) => {
-              const Glyph = starter.icon;
-              return (
-                <li key={starter.label}>
-                  <Pressable
-                    wash="card"
-                    disabled={starter.disabled}
-                    onClick={starter.onClick}
-                    className="flex h-10 w-full items-center gap-3 rounded-lg border border-charcoal-border px-4 text-control text-cream"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="grid shrink-0 place-items-center text-cream-muted"
-                    >
-                      <Glyph />
-                    </span>
-                    <OverflowFadeText className="min-w-0">
-                      {starter.label}
-                    </OverflowFadeText>
-                  </Pressable>
-                </li>
-              );
-            })}
-          </ul>
-        ) : action ? (
+        {action ? (
           <Button
             type="button"
             size="lg"
@@ -154,9 +107,7 @@ function PaneState({
 
 /**
  * Says a pane has nothing in it yet, centered in that pane: a title and one button when there is
- * something to do about it, or, on a page someone opens for the first time, its `starters`: two
- * or three cards that each start it a different way. No subtext: `line` stays hidden unless
- * `explain` is set.
+ * something to do about it. No subtext: `line` stays hidden unless `explain` is set.
  *
  * `<EmptyState title="No notes yet" action={{ label: "New note", icon: Plus, onClick: create }} />`
  *

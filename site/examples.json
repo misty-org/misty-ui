@@ -501,13 +501,6 @@
     "wide": false,
     "order": 0
   },
-  "feedback/EmptyStateStarters": {
-    "name": "EmptyState starters",
-    "file": "feedback/StateView.tsx",
-    "about": "",
-    "wide": false,
-    "order": 1
-  },
   "feedback/ErrorState": {
     "name": "ErrorState",
     "file": "feedback/StateView.tsx",
