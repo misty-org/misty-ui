@@ -2,7 +2,6 @@ import * as React from "react";
 
 import { cn } from "../class_names";
 import { Text } from "../display/Text";
-import { Skeleton } from "../feedback/Skeleton";
 import { RowActions } from "../overlays/RowActions";
 
 /**
@@ -139,48 +138,3 @@ export function ShelfItem({
   );
 }
 
-/**
- * A Shelf's first load, in its shape: the heading, then items with the logo tile, two lines and
- * the action at the row's end, in the same columns, so nothing moves when the real ones arrive.
- * `logos={false}` leaves the tile out, for a shelf whose items have no logo.
- */
-export function ShelfSkeleton({
-  label,
-  items = 6,
-  logos = true,
-}: {
-  label: string;
-  items?: number;
-  logos?: boolean;
-}) {
-  return (
-    <section
-      role="status"
-      aria-label={label}
-      aria-busy="true"
-      className="@container/shelf grid min-w-0 gap-1"
-    >
-      <span className="sr-only">{label}</span>
-      <div className="flex h-8 items-center" aria-hidden="true">
-        <Skeleton className="h-4 w-32" />
-      </div>
-      <div
-        className="grid min-w-0 @3xl/shelf:grid-cols-2 @3xl/shelf:gap-x-8 @5xl/shelf:grid-cols-3"
-        aria-hidden="true"
-      >
-        {Array.from({ length: items }, (_, index) => (
-          <div key={index} className="flex min-h-20 min-w-0 items-center gap-4">
-            {logos ? (
-              <Skeleton className="size-16 shrink-0 rounded-[calc(var(--spacing)*3.75)]" />
-            ) : null}
-            <div className="grid min-w-0 flex-1 content-start gap-2">
-              <Skeleton className="h-3.5 w-36 max-w-full" />
-              <Skeleton className="h-3 w-52 max-w-full" />
-            </div>
-            <Skeleton className="h-6 w-14 shrink-0 rounded-md" />
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}

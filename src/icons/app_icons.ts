@@ -1,53 +1,30 @@
 import {
+  Activity,
   Bot,
   Brain,
-  CircleUserRound,
-  Contact,
-  FlaskConical,
+  FileDiff,
   Galaxy,
   Hash,
-  Package,
   Volume2,
-  CalendarClock,
-  ListTodo,
-  Code2,
   FolderOpen,
   Globe2,
-  House,
   MessagesSquare,
-  Notebook,
   SquareTerminal,
   Compass,
-  Music,
-  Film,
   LayoutGrid,
   SquareKanban,
   Shapes,
+  Layers,
+  MessageCircle,
   type LucideIcon,
 } from "lucide-react";
 
 /** App identity shared by navigation, tabs, launchers, and Discover. */
 export const appIcons = {
-  home: House,
-  social: MessagesSquare,
-  journal: Notebook,
   memory: Brain,
-  files: FolderOpen,
-  agents: MessagesSquare,
-  scheduled: CalendarClock,
-  planner: ListTodo,
-  library: Package,
-  browser: Globe2,
-  code: Code2,
-  terminal: SquareTerminal,
-  marketplace: Compass,
-  music: Music,
-  media: Film,
   /** The engines agents run on (Claude Code, Codex and the rest), as Explore lists them. */
   engines: SquareTerminal,
 } satisfies Record<string, LucideIcon>;
-
-export const appIconStrokeWidth = 2;
 
 /**
  * A Space and its places, one icon each wherever they show: the sidebar's rows, the window's tabs
@@ -55,26 +32,17 @@ export const appIconStrokeWidth = 2;
  * house for the Space itself.
  */
 export const spaceIcons = {
-  /** The person's own side of the sidebar (Personal), opposite the Spaces. */
-  personal: CircleUserRound,
   space: Galaxy,
   explore: Compass,
   chat: MessagesSquare,
-  files: FolderOpen,
   /** The apps installed on this computer, opened from the Space rail's launcher. */
   apps: LayoutGrid,
-  /** Misty's browser: its sidebar row, a web tab with no site icon yet and its shortcut. */
-  browser: Globe2,
-  lab: FlaskConical,
-  code: Code2,
   /** The agents people make in a Space, as a group: Settings' Agents page, never one agent's face. */
   agents: Bot,
   /** A text channel, and everyone's channel. */
   channel: Hash,
   /** A voice channel. */
   voice: Volume2,
-  /** Personal's Friends page: a contact card, never the shared Spaces' two people. */
-  friends: Contact,
   /** A Space's projects and their tasks: a board of columns, never a list, a clipboard or a folder. */
   projects: SquareKanban,
   /** A Space's artifacts, what its agents make (images, media, documents, data): shapes, never a file or a box. */
@@ -82,35 +50,22 @@ export const spaceIcons = {
 } satisfies Record<string, LucideIcon>;
 
 /**
- * Whose profile a chat's Profile button and its panel open: a person's (a direct message) or an
- * agent's (an agent chat). An agent never wears the person's icon.
+ * An agent chat's toolkit and its side panel, one icon each wherever they show: the toolkit's
+ * buttons, the side panel's tabs and its + menu, and the Activity popup's rows that open a pane.
  */
-export const profileIcons = {
-  person: CircleUserRound,
-  agent: Bot,
+export const chatToolIcons = {
+  /** The Activity popup: where the agent works, what it is connected to, made and changed. */
+  activity: Activity,
+  /** What the agent changed, file by file. */
+  changes: FileDiff,
+  /** The agent's own browser. */
+  browser: Globe2,
+  /** The chat's working folder and the folders lent to the agent. */
+  files: FolderOpen,
+  /** A shell in the chat's working folder. */
+  terminal: SquareTerminal,
+  /** A quick conversation beside the chat. */
+  sideChat: MessageCircle,
+  /** What the agent left running: commands, helpers and subagents. */
+  tasks: Layers,
 } satisfies Record<string, LucideIcon>;
-
-/** A Space tab's tool (`spaceWorkspaceToolFromRoute`) as `spaceIcons` names it. */
-const spaceTools: Record<string, keyof typeof spaceIcons> = {
-  home: "space",
-  space: "space",
-  explore: "explore",
-  social: "chat",
-  chat: "chat",
-  lab: "lab",
-  files: "files",
-  library: "files",
-  media: "files",
-  tasks: "projects",
-  projects: "projects",
-  artifacts: "artifacts",
-};
-
-/** Catalog IDs retain `chat`; workspace routes and navigation use `social`. */
-export function appIcon(appId: string, context: "app" | "space" = "app"): LucideIcon | undefined {
-  if (context === "space" && spaceTools[appId]) return spaceIcons[spaceTools[appId]];
-  const id = appId === "chat" ? "social" : appId;
-  return Object.prototype.hasOwnProperty.call(appIcons, id)
-    ? appIcons[id as keyof typeof appIcons]
-    : undefined;
-}

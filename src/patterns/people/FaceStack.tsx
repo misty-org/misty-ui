@@ -31,7 +31,7 @@ export type FaceStackProps = {
  * Who is around right now, as one quiet group in a page's bar: a few faces overlapping, each cut
  * out of the one under it by a ring of the frame's color and named in Misty's tooltip, then a muted
  * count ("7 online"). Pressing a face picks that person. It sits in a FramedBar beside the page's
- * search, as on Friends. Who has a file open is `InUseMark`; a Space's people are its member list.
+ * search, as over a Space's people. Who has a file open is `InUseMark`; a Space's people are its member list.
  *
  * `<FaceStack people={online} label="7 online" onSelect={open} />`
  */

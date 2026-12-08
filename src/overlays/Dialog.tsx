@@ -6,6 +6,7 @@ import * as React from "react";
 import { cn } from "../class_names";
 import { IconButton } from "../controls/IconButton";
 import { PageDimmedContext } from "./page_dimmed";
+import { OverlaySideProvider } from "./OverlaySide";
 
 function cleanupPointerEvents() {
   if (typeof document === "undefined") return;
@@ -214,7 +215,9 @@ const DialogContent = React.forwardRef<
             onFocusOutside={onFocusOutside}
           >
             <PageDimmedContext.Provider value={dimmed || backdrop}>
-              <OutOfRow>{children}</OutOfRow>
+              <OutOfRow>
+                <OverlaySideProvider value={undefined}>{children}</OverlaySideProvider>
+              </OutOfRow>
             </PageDimmedContext.Provider>
             {hideClose ? null : (
               <DialogPrimitive.Close asChild>

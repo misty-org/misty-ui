@@ -1,6 +1,5 @@
 import {
   PriorityMark,
-  PullRequestMark,
   TaskStatusMark,
   Text,
   UnassignedFace,
@@ -11,9 +10,9 @@ import {
 } from "../../../src";
 
 export const meta = {
-  name: "TaskStatusMark · PriorityMark · PullRequestMark · UnassignedFace",
+  name: "TaskStatusMark · PriorityMark · UnassignedFace",
   file: "display/TaskMarks.tsx",
-  about: "A task's status, priority, linked pull request and empty assignee, each in the glyph box and named in its tooltip.",
+  about: "A task's status, priority and empty assignee, each in the glyph box and named in its tooltip.",
   wide: false,
   order: 41,
 };
@@ -39,15 +38,6 @@ export default function Example() {
           </Text>
         </div>
       ))}
-      <div className={row}>
-        <PullRequestMark number={144} state="open" />
-      </div>
-      <div className={row}>
-        <PullRequestMark number={137} state="merged" />
-      </div>
-      <div className={row}>
-        <PullRequestMark number={129} state="closed" />
-      </div>
       <div className={row}>
         <UnassignedFace />
         <Text size="meta" tone="muted">

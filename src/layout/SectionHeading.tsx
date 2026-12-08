@@ -63,8 +63,8 @@ export type SectionHeadingProps = {
 };
 
 /**
- * The heading over a group of rows: a Space home section, the sidebar's chat sections, a chat's
- * Channels and Direct messages. Plain muted text, not a chip, 36px tall and aligned with the rows
+ * The heading over a group of rows: a Space home section, the sidebar's chat sections, a Space's
+ * Text Channels, Voice Channels and Agents. Plain muted text, not a chip, 36px tall and aligned with the rows
  * under it (or, with `kind="label"`, tight over a RowGroup), with an optional count, one action at the right end and an optional fold: the title
  * and its FoldChevron brighten under the pointer, with no wash, as a sidebar group's heading does.
  * A `mark` before the title says what the group holds, such as a status's `TaskStatusMark` over a

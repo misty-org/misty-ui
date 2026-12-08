@@ -5,9 +5,7 @@ import { StateMark, type StateMarkKind } from "../../display/StateMark";
 import { TagDots, type FinderTagMark } from "../../display/TagDot";
 import {
   PriorityMark,
-  PullRequestMark,
   TaskStatusMark,
-  type PullRequestState,
   type TaskPriority,
   type TaskStatus,
 } from "../../display/TaskMarks";
@@ -21,14 +19,6 @@ import { TaskHoverList, type TaskHoverItem } from "./TaskHoverList";
 /** A task's subtasks: how many are done out of how many, and, to list them on hover, which. */
 export type TaskSubtasks = { done: number; total: number; items?: ReadonlyArray<TaskHoverItem> };
 
-/** The pull request linked to a task, and, to list them on hover, every one linked. */
-export type TaskPullRequest = {
-  number: number;
-  state: PullRequestState;
-  label?: string;
-  items?: ReadonlyArray<TaskHoverItem>;
-};
-
 /** The facts every task view shows the same way: a row, a card. */
 export type TaskFacts = {
   /** The task's key, such as "HAR-35": muted, in tabular numbers. */
@@ -39,7 +29,6 @@ export type TaskFacts = {
   subtasks?: TaskSubtasks;
   /** Its labels, as Finder tags: dots, each named in the tooltip. */
   labels?: ReadonlyArray<FinderTagMark>;
-  pullRequest?: TaskPullRequest;
   /**
    * Who has it: their face at the `xs` size (an `Avatar` or `AgentFace`), or `UnassignedFace`
    * while no one does. Left out, nothing shows.
@@ -259,27 +248,6 @@ export function TaskSubtaskCount({ subtasks, onPress }: { subtasks: TaskSubtasks
   return <Tooltip content={name}>{mark}</Tooltip>;
 }
 
-/** A task's pull request as its mark, every linked one listed while it is hovered (`items`). */
-export function TaskPullRequestMark({
-  pullRequest,
-  onPress,
-}: {
-  pullRequest: TaskPullRequest;
-  onPress?: () => void;
-}) {
-  if (!pullRequest.items?.length)
-    return <PullRequestMark number={pullRequest.number} state={pullRequest.state} label={pullRequest.label} />;
-  return (
-    <TaskHoverList
-      items={pullRequest.items}
-      label={pullRequest.label ?? `Pull request ${pullRequest.number}`}
-      onPress={onPress}
-    >
-      <PullRequestMark number={pullRequest.number} state={pullRequest.state} bare />
-    </TaskHoverList>
-  );
-}
-
 /** The one mark at a task's end: its state while one holds, else its due date. */
 export function TaskEndMark({
   state,
@@ -305,7 +273,7 @@ function hasMenu(menu: TaskFacts["menu"]) {
  * One task in a list, as Linear's rows read: a 36px row of its priority, its key (muted, in
  * tabular numbers), its status, then its title, fading at its edge. After the title its facts sit
  * in a fixed order, each only when it has one: the subtasks done ("2/4"), its labels as
- * `TagDots`, its pull request (`PullRequestMark`) and the face of whoever has it. The row ends in
+ * `TagDots` and the face of whoever has it. The row ends in
  * one mark in a column of its own, so marks line up down the list: a state while one holds (the
  * agent on it working), else the due date. With a `menu`, the ⋯ takes that mark's place on hover
  * and focus, and the same menu opens on a right-click. `selected` is the open task's neutral fill;
@@ -318,7 +286,7 @@ function hasMenu(menu: TaskFacts["menu"]) {
  * ```tsx
  * <TaskRow taskKey="HAR-22" title="Build the new homepage" status="in_progress" priority="high"
  *   subtasks={{ done: 2, total: 4 }} labels={[{ name: "Design", color: 3 }]}
- *   pullRequest={{ number: 142, state: "open" }} assignee={<Avatar size="xs">…</Avatar>}
+ *   assignee={<Avatar size="xs">…</Avatar>}
  *   due="Dec 5" onOpen={open} menu={<MenuItem label="Copy link" onSelect={copy} />} />
  * ```
  */
@@ -329,7 +297,6 @@ export function TaskRow({
   priority,
   subtasks,
   labels,
-  pullRequest,
   assignee,
   due,
   dueTone,
@@ -362,7 +329,6 @@ export function TaskRow({
     Boolean(repeats) ||
     Boolean(fields?.length) ||
     Boolean(labels?.length) ||
-    Boolean(pullRequest) ||
     dueInMeta ||
     assignee != null;
   const priorityMark = <PriorityMark priority={priority} />;
@@ -451,9 +417,6 @@ export function TaskRow({
           {repeats ? <TaskRepeats repeats={repeats} /> : null}
           {subtasks ? <TaskSubtaskCount subtasks={subtasks} onPress={onOpen ? () => onOpen() : undefined} /> : null}
           {checklist ? <TaskChecklistCount checklist={checklist} /> : null}
-          {pullRequest ? (
-            <TaskPullRequestMark pullRequest={pullRequest} onPress={onOpen ? () => onOpen() : undefined} />
-          ) : null}
           {fields?.length ? <TaskFieldChips fields={fields} most={3} /> : null}
           {dots ? (controls?.labels ? controls.labels(dots) : dots) : null}
           {face ? (controls?.assignee ? controls.assignee(face) : face) : null}

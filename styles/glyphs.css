@@ -13,6 +13,10 @@
     translate: 0 0 0;
     backface-visibility: hidden;
   }
+
+  [data-slot="framed-page"] {
+    will-change: opacity;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

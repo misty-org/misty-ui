@@ -8,7 +8,7 @@ export type PageHeaderProps = {
    * The page's name. Text fades when it doesn't fit. A node, such as a Space switcher menu, is
    * drawn as the heading as given and brings its own fading (MenuTrigger, OverflowFadeText).
    * Leave it out where the sidebar already names the page: the header is then only the page's
-   * controls at its end, with no hairline under it, so it reads as part of the page, not a bar.
+   * controls at its end, so it reads as part of the page, not a bar.
    */
   title?: React.ReactNode;
   /** The page's actions. They give way like any ActionBar, after the title has faded. */
@@ -22,10 +22,10 @@ export type PageHeaderProps = {
 };
 
 /**
- * A page's top band: 54px (`--ui-header`) with a hairline under it, the title on the left and the
+ * A page's top band: 54px (`--ui-header`) with no line under it, the title on the left and the
  * page's actions on the right. The title fades first, down to a short stub, and only then do the
- * actions give way. It never wraps. Without a title it is only the actions, at its end, with no
- * hairline: the page's controls, not a bar.
+ * actions give way. It never wraps. Without a title it is only the actions, at its end:
+ * the page's controls, not a bar.
  */
 export function PageHeader({
   title,
@@ -42,7 +42,7 @@ export function PageHeader({
       data-slot="page-header"
       className={cn(
         "flex h-(--ui-header) min-w-0 shrink-0 items-center gap-3 px-3",
-        untitled ? "justify-end" : "border-b border-charcoal-border",
+        untitled && "justify-end",
         className,
       )}
     >

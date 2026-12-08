@@ -14,8 +14,8 @@ type SearchFieldProps = Omit<React.ComponentProps<"input">, "size" | "type"> & {
   /** Clears the search. Without it, clearing empties the box through its own `onChange`. */
   onClear?: () => void;
   /**
-   * A field's frame instead of the fill: a hairline around the card's color, as Kura's search
-   * beside its path bar (PathField `framed`). The edge turns strong under the pointer and while typing.
+   * A field's frame instead of the fill: a hairline around the card's color, as Kura's search. The
+   * edge turns strong under the pointer and while typing.
    */
   framed?: boolean;
 };

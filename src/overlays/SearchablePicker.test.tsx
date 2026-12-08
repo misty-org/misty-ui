@@ -64,7 +64,7 @@ describe("SearchablePicker", () => {
     expect(screen.getByText("No branches match")).toBeTruthy();
   });
 
-  it("shows skeleton rows while the options are read, and its actions after them", () => {
+  it("shows the spinner while the options are read, and its actions after them", () => {
     const onSelect = vi.fn();
     picker({ options: undefined, actions: [{ icon: Plus, label: "New branch", onSelect }] });
     openList();

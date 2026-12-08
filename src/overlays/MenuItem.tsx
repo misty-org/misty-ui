@@ -121,7 +121,7 @@ type MenuItemProps = RadixItemProps & {
   danger?: boolean;
   /** Why a disabled row can't be used, shown in a tooltip while it is hovered. */
   reason?: string;
-  /** A mark at the row's end, such as the `CountMark` of what waits behind it (Friends' requests). */
+  /** A mark at the row's end, such as the `CountMark` of what waits behind it (a Space's join requests). */
   count?: React.ReactNode;
   ref?: React.Ref<HTMLDivElement>;
 };
@@ -186,6 +186,8 @@ type MenuCheckItemProps = Omit<
   reason?: string;
   /** Close the menu once toggled. Off by default, so several rows can be toggled in one visit. */
   closeOnSelect?: boolean;
+  /** A mark at the row's end, such as the `CountMark` of what waits behind it (a Space's unread). */
+  count?: React.ReactNode;
   ref?: React.Ref<HTMLDivElement>;
 };
 
@@ -204,6 +206,7 @@ function MenuCheckItem({
   onCheckedChange,
   reason,
   closeOnSelect = false,
+  count,
   disabled,
   className,
   onSelect,
@@ -229,7 +232,12 @@ function MenuCheckItem({
         className={cn(explained && menuItemExplainedClass, className)}
         {...props}
       >
-        <MenuRowBody icon={icon} label={label} shortcut={shortcut} />
+        <MenuRowBody
+          icon={icon}
+          label={label}
+          shortcut={shortcut}
+          state={count}
+        />
       </Item>
     </Explained>
   );

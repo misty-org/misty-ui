@@ -1,9 +1,8 @@
-import { Ban, MessageCircle, Phone, Trash2, Video } from "lucide-react";
+import { Ban } from "lucide-react";
 import {
   Avatar,
+  PropertyList,
   AvatarFallback,
-  Button,
-  IconButton,
   MenuItem,
   PersonProfile,
   PersonProfileSection,
@@ -32,26 +31,20 @@ export default function Example() {
         }
         name="justnatureusa"
         line="Shipping the drive tonight"
-        actions={
-          <>
-            <Button icon={MessageCircle}>Message</Button>
-            <IconButton label="Voice call" variant="secondary">
-              <Phone />
-            </IconButton>
-            <IconButton label="Video call" variant="secondary">
-              <Video />
-            </IconButton>
-          </>
-        }
-        menu={
-          <>
-            <MenuItem icon={Trash2} label="Remove friend" danger />
-            <MenuItem icon={Ban} label="Block" danger />
-          </>
-        }
+        menu={<MenuItem icon={Ban} label="Block" danger />}
       >
-        <PersonProfileSection title="Friends since">
-          <Text size="control">November 2, 2026</Text>
+        <PersonProfileSection>
+          <PropertyList
+            layout="grouped"
+            label="About justnatureusa"
+            items={[
+              { label: "Member since", value: "November 2, 2026" },
+              { label: "Role", value: "Moderator" },
+            ]}
+          />
+        </PersonProfileSection>
+        <PersonProfileSection title="Spaces in common">
+          <Text size="control">Harbor</Text>
         </PersonProfileSection>
       </PersonProfile>
     </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { GitBranch, Plus, UserRound } from "lucide-react";
+import { Bot, Plus, UserRound } from "lucide-react";
 import { EmptyState, Surface } from "../../../src";
 
 export const meta = {
@@ -22,8 +22,8 @@ export default function Example() {
         title="Start your first project"
         starters={[
           {
-            label: "Link a GitHub repository",
-            icon: GitBranch,
+            label: "Make an agent",
+            icon: Bot,
             onClick: () => undefined,
           },
           {

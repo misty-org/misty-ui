@@ -38,19 +38,15 @@ const message = (error: string | Error) => (typeof error === "string" ? error : 
 const opening = (what: string) => what.charAt(0).toUpperCase() + what.slice(1);
 
 /**
- * Something loading whose shape isn't known until it is ready: one spinner in the middle of its
- * pane, shown only once the wait passes 300ms, so a quick load shows nothing at all. It is the one
- * loader for data whose layout depends on it (a chat's messages, a thread, a document or file
- * preview, a diff, an item's details) and for a tool getting ready (an editor's code, a terminal's
- * shell, a webview, an app, a live room, a native check).
+ * Something loading: one spinner in the middle of its pane, shown only once the wait passes 300ms,
+ * so a quick load shows nothing at all. It is Misty's one loader, for data of any shape (rows,
+ * cards, settings, a chat's messages, a document, a diff, an item's details) and for a tool
+ * getting ready (an editor's code, a terminal's shell, a webview, an app, a live room, a native
+ * check). There are no skeletons.
  *
- * When the content can be drawn before the data arrives (rows, cards, settings rows, shelves, a
- * tree) it is a skeleton shaped like it instead (`SkeletonList`, `ListRowSkeleton`,
- * `CollectionSkeleton`, `ShelfSkeleton`).
- *
- * One loader per pane: never a spinner inside a skeleton or beside another. A part of a loaded
- * page that still waits takes `inline`, the same spinner sized to that part. With `error` it gives
- * way to the failed state, and with `onRetry` it offers Try again there and once the wait stalls.
+ * One loader per pane. A part of a loaded page that still waits takes `inline`, the same spinner
+ * sized to that part; a setting whose value waits takes `row`. With `error` it gives way to the
+ * failed state, and with `onRetry` it offers Try again there and once the wait stalls.
  *
  * ```tsx
  * <PaneLoading label="Loading messages" />

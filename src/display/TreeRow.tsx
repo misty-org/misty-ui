@@ -35,7 +35,7 @@ export interface TreeRowProps {
   chevron?: boolean;
   /** The 18px mark before the name, such as the file's icon. */
   icon?: ReactNode;
-  /** A control before the row's opener, such as a checkbox for the commit. */
+  /** A control before the row's opener, such as a checkbox. */
   leading?: ReactNode;
   /** Muted text after the name, such as the folder a file is in. */
   detail?: string;

@@ -6,7 +6,6 @@ import { cn } from "../class_names";
 import { remCss } from "../lib/ui_scale";
 import { IconButton } from "../controls/IconButton";
 import { FramedBar } from "./FramedBar";
-import { Separator } from "./Separator";
 import { HeaderSlot, InPanel } from "./side_panel_context";
 import "./side_panel.css";
 
@@ -17,10 +16,10 @@ import "./side_panel.css";
  * page's end column gives it its place, its width and the seam the person drags. Pass it as the
  * column's `content` (its header is part of it, so the column takes no `header`), and pass the
  * column `expanded` while it covers the work; here `expanded` and `onToggleExpanded` only draw the
- * Widen and Restore width button. Escape inside it closes it. The narrow glance card is SideCard.
+ * Widen and Restore width button. Escape inside it closes it.
  *
  * The header row belongs to what is open: a view renders its controls in `SidePanelHeader` and
- * they take the row's start (a branch picker, an address, terminal tabs). With nothing there the
+ * they take the row's start (the changes' scope, an address, terminal tabs). With nothing there the
  * row shows `name`. Widen and close always sit at its end.
  *
  * ```tsx
@@ -28,7 +27,7 @@ import "./side_panel.css";
  *   content: (
  *     <SidePanel label="Changes" name="Changes" icon={GitCompareArrows} expanded={expanded}
  *       onToggleExpanded={toggle} onClose={close}>
- *       <SidePanelHeader><BranchPicker /></SidePanelHeader>
+ *       <SidePanelHeader><ScopeMenu /></SidePanelHeader>
  *       <ChangesList />
  *     </SidePanel>
  *   ) }}>
@@ -49,8 +48,8 @@ export function SidePanel(props: {
   /**
    * Floats over the work as a card instead of filling a column: at the work's top right, as tall as
    * the work, `width` design px wide (440 by default), the whole work's width while `expanded`. Its
-   * parent is the positioned work it floats over. A chat's tools (steps, changes, files, terminal,
-   * browser, memory, the agent's profile) open this way, so the chat never gives up its width.
+   * parent is the positioned work it floats over. An agent chat's panes never float: they dock in
+   * its side panel, the chat's end column.
    */
   floating?: boolean;
   /** Floating only: its width in design px. */
@@ -123,7 +122,6 @@ export function SidePanel(props: {
           </IconButton>
         </div>
       </FramedBar>
-      <Separator />
       <div className="misty-side-panel-body misty-scrollbar-rounded">
         <InPanel.Provider value>
           <HeaderSlot.Provider value={slot}>{children}</HeaderSlot.Provider>
@@ -158,8 +156,8 @@ export function SidePanelHeader({
 }
 
 /**
- * The control a side panel's header opens with, such as the files tab's folder picker or the
- * changes tab's branch picker. The header starts it where the rows below start their wash, and its
+ * The control a side panel's header opens with, such as the Files pane's folder picker or the
+ * Changes pane's scope. The header starts it where the rows below start their wash, and its
  * text sits where their icons and names start, so the picked name lines up with the list under it.
  */
 export function SidePanelLead({ children }: { children: ReactNode }) {
@@ -167,34 +165,5 @@ export function SidePanelLead({ children }: { children: ReactNode }) {
     <div data-side-panel-lead="" className="flex min-w-0 flex-[0_1_auto]">
       {children}
     </div>
-  );
-}
-
-/**
- * A narrow glance column, as wide as a phone's sidebar. Docked, it is a side column on the frame's
- * color parted by a seam; `floating`, it is the one card left over the work: at the column's top
- * right corner (clear of its scrollbar), only as tall as what it holds, scrolling past the window,
- * taking none of the column's width. A floating card's parent is the positioned column it floats in.
- */
-export function SideCard(props: {
-  label: string;
-  /** A control at its top corner, such as what it shows. */
-  corner?: ReactNode;
-  children: ReactNode;
-  className?: string;
-  floating?: boolean;
-}) {
-  return (
-    <aside
-      aria-label={props.label}
-      data-slot="side-card"
-      data-floating={props.floating || undefined}
-      className={cn("misty-side-card", props.className)}
-    >
-      {props.corner ? <div className="misty-side-card-corner">{props.corner}</div> : null}
-      <div className="misty-side-card-body">
-        {props.children}
-      </div>
-    </aside>
   );
 }

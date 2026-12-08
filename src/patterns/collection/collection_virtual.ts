@@ -18,7 +18,7 @@ export type VirtualItemsOptions = {
   estimate: number;
   /** Rows drawn past each edge of the view. */
   overscan?: number;
-  /** The element scrolls itself (a ColumnBrowser column) rather than sitting in a scroller. */
+  /** The element scrolls itself rather than sitting in a scroller. */
   self?: boolean;
   /** Reads the drawn rows' stride, top to top, in pixels; null while it can't tell. */
   measure?: (element: HTMLElement, perRow: number) => number | null;

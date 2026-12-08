@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { cn } from "../class_names";
 import { Text } from "../display/Text";
-import { Skeleton } from "../feedback/Skeleton";
+import { SectionHeading, type SectionHeadingAction } from "../layout/SectionHeading";
 import { RowActions } from "../overlays/RowActions";
 
 /**
@@ -309,68 +309,99 @@ export function StoreCard({
   );
 }
 
+
 /**
- * A store section's first load, in the shape of what arrives: `rows` for a `StoreList`, `tiles`
- * for `StoreTiles` or `cards` for `StoreCards`, under the heading's place, so nothing moves when
- * the real ones come.
+ * A store's whole catalog as one list to pick from (Explore), in the start column of a
+ * `FramedPage` whose work shows the picked item's `StoreDetails`, as Finder's and Raycast's lists
+ * sit beside their preview. It scrolls on its own and holds `StoreIndexGroup`s, one under
+ * another (a category each, or Updates and On this computer), never switched between by chips.
+ * `label` names the list for assistive technology.
  */
-export function StoreSkeleton({
-  label,
-  look = "rows",
-  items = 6,
-}: {
-  label: string;
-  look?: "rows" | "tiles" | "cards";
-  items?: number;
-}) {
-  const list =
-    look === "tiles"
-      ? "gap-3 @md/store:grid-cols-2 @2xl/store:grid-cols-3 @4xl/store:grid-cols-4"
-      : look === "cards"
-        ? "gap-2.5 @2xl/store:grid-cols-2"
-        : "gap-x-6 gap-y-1 @2xl/store:grid-cols-2 @4xl/store:grid-cols-3";
+export function StoreIndex({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <section
-      role="status"
+    <nav
       aria-label={label}
-      aria-busy="true"
-      className="@container/store grid min-w-0 gap-3"
+      data-slot="store-index"
+      className="misty-scrollbar-stable flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-2 pb-6"
     >
-      <span className="sr-only">{label}</span>
-      <div className="flex h-8 items-center" aria-hidden="true">
-        <Skeleton className="h-4 w-32" />
-      </div>
-      <div className={cn("grid min-w-0", list)} aria-hidden="true">
-        {Array.from({ length: items }, (_, index) =>
-          look === "tiles" ? (
-            <div key={index} className="grid gap-3 rounded-xl bg-charcoal-card p-4">
-              <div className="flex items-center justify-between">
-                <Skeleton className="size-11 rounded-lg" />
-                <Skeleton className="h-8 w-16" />
-              </div>
-              <div className="grid gap-2">
-                <Skeleton className="h-3.5 w-28 max-w-full" />
-                <Skeleton className="h-3 w-40 max-w-full" />
-              </div>
-            </div>
-          ) : (
-            <div
-              key={index}
-              className={cn(
-                "flex min-w-0 items-center gap-3",
-                look === "cards" ? "rounded-xl bg-charcoal-card px-3.5 py-3" : "p-2",
-              )}
-            >
-              <Skeleton className="size-10 shrink-0 rounded-lg" />
-              <div className="grid min-w-0 flex-1 content-start gap-2">
-                <Skeleton className="h-3.5 w-32 max-w-full" />
-                <Skeleton className="h-3 w-44 max-w-full" />
-              </div>
-              <Skeleton className="h-8 w-16 shrink-0" />
-            </div>
-          ),
-        )}
-      </div>
+      {children}
+    </nav>
+  );
+}
+
+/**
+ * One group of a `StoreIndex` under its muted heading (a category, Updates, On this computer),
+ * with how many it holds and at most one action (Update all), then its `StoreIndexRow`s.
+ */
+export function StoreIndexGroup({
+  title,
+  count,
+  action,
+  children,
+}: {
+  title: string;
+  count?: number;
+  action?: SectionHeadingAction;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-label={title} className="grid min-w-0">
+      <SectionHeading title={title} count={count} action={action} />
+      <ul className="m-0 grid min-w-0 list-none gap-px p-0">{children}</ul>
     </section>
+  );
+}
+
+/**
+ * One item in a `StoreIndex`: its logo bare in a 36px slot (an `AppLogoImage` at the `index`
+ * size), its name over one muted line about it, and at its end one mark while there is something
+ * to know (a `StateMark`: an update ready, a download going). 54px, washing under the pointer;
+ * the picked one (`selected`) takes the selected row's fill while its details show beside the
+ * list. Pressing it picks it (`onSelect`); its action (Get, Update, Open) lives in the details,
+ * never on the row.
+ */
+export function StoreIndexRow({
+  logo,
+  title,
+  line,
+  end,
+  selected = false,
+  onSelect,
+}: {
+  logo: React.ReactNode;
+  title: string;
+  /** One line about it, fading at its end. */
+  line?: string;
+  /** One mark at the row's end, such as a `StateMark`. */
+  end?: React.ReactNode;
+  selected?: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <li data-slot="store-index-row" className="min-w-0">
+      <button
+        type="button"
+        aria-current={selected || undefined}
+        onClick={onSelect}
+        className={cn(
+          "flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg px-2 text-left outline-none",
+          "hover:bg-row-hover focus-visible:bg-row-hover",
+          "aria-[current]:bg-row-active",
+        )}
+      >
+        <span className="flex size-8 shrink-0 items-center justify-center">{logo}</span>
+        <span className="grid min-w-0 flex-1">
+          <Text size="control" tone="bright" weight="medium">
+            {title}
+          </Text>
+          {line ? (
+            <Text size="meta" tone="muted">
+              {line}
+            </Text>
+          ) : null}
+        </span>
+        {end ? <span className="flex shrink-0 items-center">{end}</span> : null}
+      </button>
+    </li>
   );
 }

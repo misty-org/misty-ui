@@ -16,7 +16,7 @@ export const rowShapeNav = "flex h-9 min-w-0 items-center gap-2 rounded-md px-2"
 
 /**
  * A navigation row that leads with a face (a person, a group, an agent): `rowShapeNav`'s 40.5px,
- * with a wider gap after the face and 10px corners.
+ * with 10px corners; its 22.5px face is centered on the glyph column and sits one gap from the label, as a glyph does.
  */
 export const rowShapeFace = "flex h-9 min-w-0 items-center gap-2.5 rounded-lg px-2";
 

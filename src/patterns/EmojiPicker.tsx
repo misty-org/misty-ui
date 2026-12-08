@@ -14,7 +14,7 @@ import { Pressable } from "../controls/Pressable";
 import { IconButton } from "../controls/IconButton";
 import { Emoji } from "../display/Emoji";
 import { Text } from "../display/Text";
-import { Skeleton } from "../feedback/Skeleton";
+import { PaneLoading } from "../feedback/PaneLoading";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import {
   DropdownMenu,
@@ -52,8 +52,8 @@ export type EmojiSkinTones = {
 /**
  * The emoji picker: a search on top, a row of jump buttons for its sections, then the emoji in a
  * grid under their headings, and the one under the pointer named along the bottom. It brings no
- * emoji of its own: the caller hands in its `sections` (empty while they load, drawn as a
- * skeleton) and its `search`, and remembers what was picked. Shift-click picks without closing. Open it from its child (the trigger), or, with
+ * emoji of its own: the caller hands in its `sections` (empty while they load, when it shows
+ * the spinner) and its `search`, and remembers what was picked. Shift-click picks without closing. Open it from its child (the trigger), or, with
  * `anchor`, from anything that sets `open`, such as a menu's "Add reaction". It opens at once: a
  * section's emoji are drawn only as it nears the view, in a space already their height, so the
  * jump buttons and scrolling land where they would.
@@ -65,7 +65,7 @@ export function EmojiPicker(props: {
   anchor?: ReactNode;
   open?: boolean;
   onOpenChange?(open: boolean): void;
-  /** Empty while the emoji load: the grid is a skeleton until they arrive. */
+  /** Empty while the emoji load: the spinner shows until they arrive. */
   sections: EmojiSection[];
   search(query: string): EmojiChoice[];
   onPick(emoji: string, keepOpen: boolean): void;
@@ -221,15 +221,7 @@ function EmojiPickerBody(props: {
       ) : null}
       <div ref={grid} className="min-h-0 flex-1 overflow-y-auto px-1 pb-1">
         {!props.sections.length ? (
-          <div
-            className="grid grid-cols-8 gap-0.5 pt-2"
-            role="status"
-            aria-label="Emoji"
-          >
-            {Array.from({ length: 40 }, (_, index) => (
-              <Skeleton key={index} className="size-9 rounded-md" />
-            ))}
-          </div>
+          <PaneLoading label="Emoji" />
         ) : results ? (
           results.length ? (
             <div className="pt-1">{cells(results)}</div>

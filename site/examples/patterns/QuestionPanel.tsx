@@ -10,11 +10,11 @@ export const meta = {
 };
 
 function QuestionDemo() {
-  const [pick, setPick] = React.useState(["main"]);
+  const [pick, setPick] = React.useState(["notes"]);
   return (
     <QuestionPanel
       label="Question from the agent"
-      title="Which branch should I work on?"
+      title="Which folder should I work in?"
       actions={
         <>
           <Button variant="primary">Answer</Button>
@@ -23,12 +23,12 @@ function QuestionDemo() {
       }
     >
       <ChoiceList
-        label="Branch"
+        label="Folder"
         selected={pick}
         onSelect={(value) => setPick([value])}
         options={[
-          { value: "main", label: "main" },
-          { value: "design", label: "design-system" },
+          { value: "notes", label: "Launch notes" },
+          { value: "budget", label: "Budget" },
         ]}
       />
     </QuestionPanel>

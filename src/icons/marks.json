@@ -444,6 +444,14 @@
     "render": "theme",
     "source": "The brand's own artwork"
   },
+  "gitlab": {
+    "name": "GitLab",
+    "kinds": [
+      "brand"
+    ],
+    "render": "color",
+    "source": "The brand's own artwork"
+  },
   "gmail": {
     "name": "Gmail",
     "kinds": [

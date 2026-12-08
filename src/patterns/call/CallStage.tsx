@@ -36,7 +36,7 @@ export interface CallStageProps {
 }
 
 /**
- * Where a call's people are seen, in a voice channel or a direct message's call: every tile
+ * Where a call's people are seen, in a voice channel's call: every tile
  * shares the stage, in columns that fit how many there are (one fills it, two side by side, then a
  * grid, up to eight), with an odd last tile in a pair of columns taking the whole row. With
  * `focus`, that tile fills the stage and the rest sit in a strip beside it. It fills its parent;
@@ -266,7 +266,7 @@ export interface CallBarProps {
 
 /**
  * A call's controls in one centered row under its `CallStage`, the same in every place the call
- * shows (a voice channel's page, a DM, full screen). It never wraps; Leave, a `CallLeave`, comes
+ * shows (a voice channel's page, the sidebar's call dock, full screen). It never wraps; Leave, a `CallLeave`, comes
  * last.
  */
 export function CallBar({ label = "Call controls", children, className }: CallBarProps) {

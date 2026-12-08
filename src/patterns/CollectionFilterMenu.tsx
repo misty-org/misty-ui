@@ -32,7 +32,11 @@ import { collectionMemory } from "./collection/collection_memory";
 export type CollectionFilterOption = {
   value: string;
   label: string;
-  /** The row's 18px icon; the group's icon when left out. */
+  /**
+   * The row's 18px icon. In a group of one pick, the group's icon stands in when left out (and drops
+   * where it would repeat down the list); in a group of several picks, a row without one is text
+   * alone, so a list of like things (categories, tags) never repeats one glyph.
+   */
   icon?: MenuIcon;
 };
 
@@ -136,7 +140,7 @@ function FilterOptions({ group }: { group: CollectionFilterGroup }) {
         {group.options.map((option) => (
           <MenuCheckItem
             key={option.value}
-            icon={option.icon ?? fallback}
+            icon={option.icon}
             label={option.label}
             checked={picked.includes(option.value)}
             onCheckedChange={(on) => group.onToggle?.(option.value, on)}

@@ -24,6 +24,20 @@ const Select = SelectPrimitive.Root;
 
 const SelectValue = SelectPrimitive.Value;
 
+export const selectFieldClass = cn(
+  controlFrame.md,
+  fieldInset.md,
+  "flex w-full min-w-0 items-center justify-between gap-2 whitespace-nowrap border",
+  "border-charcoal-border-strong bg-charcoal-card text-left text-control text-cream",
+  "cursor-pointer transition-colors outline-none hover:border-charcoal-active",
+  "focus-visible:border-charcoal-active",
+  "data-[placeholder]:text-cream-muted disabled:cursor-not-allowed disabled:opacity-50",
+  "aria-invalid:border-danger",
+  "[&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:items-center [&>span]:gap-2",
+  "[&>span]:overflow-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "[&_svg:not([class*='size-'])]:size-4",
+);
+
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
@@ -31,20 +45,7 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     data-slot="select-trigger"
-    className={cn(
-      controlFrame.md,
-      fieldInset.md,
-      "flex w-full min-w-0 items-center justify-between gap-2 whitespace-nowrap border",
-      "border-charcoal-border-strong bg-charcoal-card text-left text-control text-cream",
-      "cursor-pointer transition-colors outline-none hover:border-charcoal-active",
-      "focus-visible:border-charcoal-active",
-      "data-[placeholder]:text-cream-muted disabled:cursor-not-allowed disabled:opacity-50",
-      "aria-invalid:border-danger",
-      "[&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:items-center [&>span]:gap-2",
-      "[&>span]:overflow-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0",
-      "[&_svg:not([class*='size-'])]:size-4",
-      className,
-    )}
+    className={cn(selectFieldClass, className)}
     {...props}
   >
     {children}

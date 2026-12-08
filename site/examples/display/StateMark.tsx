@@ -14,11 +14,8 @@ export default function Example() {
           "unread",
           "done",
           "failed",
+          "results",
           "online",
-          "online-only",
-          "downloading",
-          "uploading",
-          "not-synced",
         ] as const
       ).map((kind) => (
         <div key={kind} className="flex items-center gap-1.5">

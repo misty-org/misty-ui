@@ -48,7 +48,7 @@ export type FramedPageColumn = {
   narrow?: "hide" | "cover";
   /**
    * Start column only: it never hides. On a narrow page it holds its least width and the work gives
-   * way, for a column that is the page's only navigation (Settings' sections, Explore's rail).
+   * way, for a column that is the page's only navigation (Settings' sections).
    */
   keep?: boolean;
 };
@@ -126,8 +126,7 @@ function FramedColumn(props: {
  * device under `autoSaveId`, and a double-click puts it back. The work never gets narrower than
  * `workMinWidth`: columns give way first, then the end column hides, then the start one, unless
  * it is marked `keep`, when it holds its least width and the work gives way instead. Nothing
- * floats over the work. Popups, dialogs and the narrow glance card (`SideCard floating`) are the
- * only things above it. Not for an overlay's own bars (TopBar, BottomBar) or a docs site
+ * floats over the work. Popups and dialogs are the only things above it. Not for an overlay's own bars (TopBar, BottomBar) or a docs site
  * (DocsLayout).
  *
  * ```tsx

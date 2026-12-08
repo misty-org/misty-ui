@@ -14,7 +14,6 @@ import {
   TaskDue,
   TaskEndMark,
   TaskFieldChips,
-  TaskPullRequestMark,
   TaskRepeats,
   TaskSubtaskCount,
   taskIsClosed,
@@ -51,9 +50,12 @@ function placeOf(board: HTMLElement | null, cardId: string) {
 }
 
 /**
- * Tasks as a board, as Kaneo's: its `TaskBoardColumn`s side by side, each a faint well up to
- * 384px wide filling the board's height. The board itself never scrolls: the columns share the
- * width it has, and each column's cards scroll on their own. Cards move
+ * Tasks as a board, as Kaneo's: its `TaskBoardColumn`s side by side, each a faint well from 270px
+ * to 384px wide filling the board's height. The columns share the width the board has, but never
+ * get narrower than 270px, so a narrow work column (a task open beside the board) scrolls the
+ * board sideways rather than crushing the columns, with a scrollbar along its foot whose room is
+ * always kept (its track is clear), so the columns never jump as it comes and goes; each column's
+ * cards scroll on their own. Cards move
  * by dragging with the pointer (never the native drag loop), within a column or into another, an
  * insertion line showing where they will land; Escape cancels. A focused card moves with ⌥⇧ and
  * the arrow keys: up and down in its column, left and right to the end of the column beside it.
@@ -117,8 +119,8 @@ export function TaskBoard({
         data-slot="task-board"
         onKeyDown={sideways}
         className={cn(
-          "grid h-full min-h-0 min-w-0 grid-flow-col grid-rows-[minmax(0,1fr)] gap-4 overflow-hidden",
-          "auto-cols-[minmax(0,calc(var(--spacing)*85.5))]",
+          "misty-scrollbar-rounded grid h-full min-h-0 min-w-0 grid-flow-col grid-rows-[minmax(0,1fr)] gap-4 overflow-x-scroll overflow-y-hidden",
+          "auto-cols-[minmax(calc(var(--spacing)*60),calc(var(--spacing)*85.5))]",
           className,
         )}
       >
@@ -174,6 +176,7 @@ export function TaskBoardColumn({
   const reorder = usePointerReorder({
     scope,
     axis: "y",
+    pastEnd: "start",
     getDrag: (cardId, element) =>
       board?.onMove ? { id: cardId, label: element.dataset.taskLabel ?? cardId } : null,
     onDrop: (drag, targetId, after) => {
@@ -243,7 +246,7 @@ export type TaskCardProps = TaskFacts & {
  * key at the top left and, at the top right, a state while one holds and the face of whoever has
  * it; its title under that, medium and bright, three lines at most; and along its foot, starting at
  * its left, its facts as small framed chips in Kaneo's order: priority, due date, repeats, subtasks,
- * checklist, pull request, labels (two, then "+N") and fields (two). An overdue date turns the
+ * checklist, labels (two, then "+N") and fields (two). An overdue date turns the
  * failed tone. A done or canceled card goes quiet: its title muted and its foot left out. The edge
  * turns strong under the pointer and on the open card (`selected`). A press opens it; a drag moves
  * it (see `TaskBoard`). With a `menu`, the ⋯ takes the face's place on hover and focus, and the
@@ -259,7 +262,6 @@ export function TaskCard({
   priority,
   subtasks,
   labels,
-  pullRequest,
   assignee,
   due,
   dueTone,
@@ -321,11 +323,6 @@ export function TaskCard({
         checklist ? (
           <CardChip key="checklist">
             <TaskChecklistCount checklist={checklist} />
-          </CardChip>
-        ) : null,
-        pullRequest ? (
-          <CardChip key="pull-request" controlled>
-            <TaskPullRequestMark pullRequest={pullRequest} onPress={press} />
           </CardChip>
         ) : null,
         labelMarks ? (

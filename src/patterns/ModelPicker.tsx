@@ -2,7 +2,7 @@
 import { Gauge } from "lucide-react";
 import * as React from "react";
 import type { ButtonIcon } from "../controls/Button";
-import { SkeletonList } from "../feedback/Skeleton";
+import { PaneLoading } from "../feedback/PaneLoading";
 import {
   Command,
   CommandEmpty,
@@ -39,7 +39,7 @@ export interface ModelPickerProps {
   label: string;
   /** The 18px mark before the name, such as the engine's. */
   icon?: ButtonIcon;
-  /** Undefined while the models are read: the list shows skeleton rows. */
+  /** Undefined while the models are read: the list shows the spinner. */
   models: readonly ModelPickerModel[] | undefined;
   /** The current model's value; no row is checked when it matches none. */
   value: string;
@@ -166,12 +166,7 @@ function ModelList(props: ModelPickerProps) {
           />
           <CommandList>
             {models === undefined ? (
-              <SkeletonList
-                label={props.label}
-                rows={3}
-                className="p-1"
-                rowClassName="gap-2 px-2"
-              />
+              <PaneLoading label={props.label} inline />
             ) : (
               <>
                 <CommandEmpty>

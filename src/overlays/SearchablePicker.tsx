@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { ButtonIcon } from "../controls/Button";
 import type { IconButtonProps } from "../controls/IconButton";
-import { SkeletonList } from "../feedback/Skeleton";
+import { PaneLoading } from "../feedback/PaneLoading";
 import {
   Command,
   CommandEmpty,
@@ -11,17 +11,21 @@ import {
   CommandList,
   CommandSeparator,
 } from "./Command";
+import { cn } from "../class_names";
+import { selectFieldClass } from "../controls/Select";
+import { OverflowFadeText } from "../layout/OverflowFadeText";
+import { MenuChevron } from "./MenuChevron";
 import type { MenuIcon } from "./MenuItem";
 import { MenuTrigger } from "./MenuTrigger";
 import { Popover, PopoverContent, PopoverTrigger } from "./Popover";
 
 export interface SearchablePickerOption {
-  /** The row's key, when two options share a value (a local and a remote branch). */
+  /** The row's key, when two options share a value. */
   id?: string;
   /** What `onPick` gets; the option whose value is the picker's `value` is checked. */
   value: string;
   label: string;
-  /** The 18px icon, only when it tells options apart, e.g. a cloud for a remote branch. */
+  /** The 18px icon, only when it tells options apart. */
   icon?: MenuIcon;
   /** More words the search matches besides the label. */
   keywords?: ReadonlyArray<string>;
@@ -30,7 +34,7 @@ export interface SearchablePickerOption {
   reason?: string;
 }
 
-/** A row after the options, set apart by a separator, such as "New branch". */
+/** A row after the options, set apart by a separator, such as "Lend a folder". */
 export interface SearchablePickerAction {
   icon: MenuIcon;
   label: string;
@@ -38,18 +42,18 @@ export interface SearchablePickerAction {
 }
 
 export interface SearchablePickerProps {
-  /** What is picked, e.g. "Branch": the trigger's name and tooltip and the list's name. */
+  /** What is picked, e.g. "Folder": the trigger's name and tooltip and the list's name. */
   label: string;
   /** The trigger's 18px icon. */
   icon?: ButtonIcon;
-  /** Undefined while the options are read: the list shows skeleton rows. */
+  /** Undefined while the options are read: the list shows the spinner. */
   options: ReadonlyArray<SearchablePickerOption> | undefined;
   value: string | null | undefined;
   /** What the trigger says when nothing is picked. Defaults to `label`. */
   placeholder?: string;
-  /** The search field's placeholder and name, e.g. "Search branches". */
+  /** The search field's placeholder and name, e.g. "Search folders". */
   searchLabel: string;
-  /** The one line shown when nothing matches, e.g. "No branches match". */
+  /** The one line shown when nothing matches, e.g. "No folders match". */
   emptyLabel: string;
   onPick(value: string): void;
   /** Told each time the list opens, e.g. to read the options again. */
@@ -62,9 +66,17 @@ export interface SearchablePickerProps {
   trigger?: React.ReactElement;
   side?: "top" | "bottom";
   align?: "start" | "end";
-  /** The default trigger's size and look. */
+  /**
+   * The default trigger's size and look. `field` draws it as a form's field, the same frame as a
+   * Select's (the pick at its start, the chevron at its end, muted while nothing is picked), for a
+   * picker in a dialog's form beside other fields; its list is then the field's width.
+   */
   size?: IconButtonProps["size"];
-  variant?: "quiet" | "secondary";
+  variant?: "quiet" | "secondary" | "field";
+  /** With `variant="field"`, the wiring a `Field` hands its control. */
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean | "true" | "false";
   /** Layout only, on the default trigger. */
   className?: string;
 }
@@ -72,12 +84,12 @@ export interface SearchablePickerProps {
 /**
  * A picker with a search field over its options: a trigger that shows the pick, and a list where
  * typing narrows the rows, the current one checked, actions after a separator. For lists long
- * enough to search (branches, folders, models); short fixed choices use OptionSelect.
+ * enough to search (folders, models, Projects); short fixed choices use OptionSelect.
  *
  * ```tsx
- * <SearchablePicker label="Branch" icon={GitBranch} value={current} onPick={checkout}
- *   options={branches?.map((b) => ({ value: b.name, label: b.name, icon: b.remote ? Cloud : undefined }))}
- *   searchLabel="Search branches" emptyLabel="No branches match" />
+ * <SearchablePicker label="Folder" icon={Folder} value={current} onPick={open}
+ *   options={folders?.map((f) => ({ value: f.path, label: f.name }))}
+ *   searchLabel="Search folders" emptyLabel="No folders match" />
  * ```
  */
 export function SearchablePicker(props: SearchablePickerProps) {
@@ -97,6 +109,23 @@ export function SearchablePicker(props: SearchablePickerProps) {
     >
       {props.trigger ? (
         <PopoverTrigger asChild>{props.trigger}</PopoverTrigger>
+      ) : props.variant === "field" ? (
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            id={props.id}
+            aria-label={props.label}
+            aria-describedby={props["aria-describedby"]}
+            aria-invalid={props["aria-invalid"]}
+            data-placeholder={picked ? undefined : ""}
+            className={cn(selectFieldClass, props.className)}
+          >
+            <span>
+              <OverflowFadeText>{picked?.label || props.placeholder || props.label}</OverflowFadeText>
+            </span>
+            <MenuChevron />
+          </button>
+        </PopoverTrigger>
       ) : (
         <MenuTrigger
           kind="popover"
@@ -108,17 +137,17 @@ export function SearchablePicker(props: SearchablePickerProps) {
           className={props.className}
         />
       )}
-      <PopoverContent align={props.align ?? "start"} side={props.side} kind="flush">
+      <PopoverContent
+        align={props.align ?? "start"}
+        side={props.side}
+        kind="flush"
+        size={props.variant === "field" ? "trigger" : undefined}
+      >
         <Command label={props.label}>
           <CommandInput placeholder={props.searchLabel} aria-label={props.searchLabel} />
           <CommandList>
             {props.options === undefined ? (
-              <SkeletonList
-                label={props.label}
-                rows={3}
-                className="p-1"
-                rowClassName="gap-2 px-2"
-              />
+              <PaneLoading label={props.label} inline />
             ) : (
               <>
                 <CommandEmpty>{props.emptyLabel}</CommandEmpty>

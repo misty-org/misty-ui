@@ -124,7 +124,7 @@ export type MessageComposerProps = Omit<ComponentProps<"div">, "children"> & {
   barLabel?: string;
   /** The bar's control height: md 36 (default) or sm 27. */
   barSize?: ActionBarSize;
-  /** Where the chat works, as one quiet line under the box: Space › folder › branch. */
+  /** Where the chat works, as one quiet line under the box: Space › folder. */
   path?: ReadonlyArray<PathLineSegment>;
   /** The path line's accessible name. Default "Where this chat works". */
   pathLabel?: string;
@@ -294,7 +294,7 @@ export const composerScrollClass =
  *     { id: "model", icon: Cpu, label: model.name, priority: 2, shrink: true, render: …, menu: … },
  *   ]}
  *   end={<MessageComposerSend label="Send" disabled={!value.trim()} />}
- *   path={[{ icon: Layers, label: space.name }, { icon: GitBranch, label: branch, menu: <BranchRows /> }]}
+ *   path={[{ icon: Layers, label: space.name }, { icon: Folder, label: folder.name }]}
  * />
  * ```
  */
@@ -519,10 +519,14 @@ export function MessageComposerAction({
 /**
  * One row at the top of a card composer, about the chat's state: a muted glyph, what it says
  * (fading at the edge), and its actions at the end. 36px, the rows together on one faint fill;
- * the row makes its actions 27px, buttons and icon buttons alike.
+ * the row makes its actions 27px, buttons and icon buttons alike. A row that is someone's (a
+ * message queued in a shared thread, waiting for the turn that runs) leads with their `face`, an
+ * `Avatar` at `glyph` size, in the glyph's place, so the queue reads in order with who sent each.
  */
 export function ComposerStatusRow(props: {
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  /** Whose row it is: an `Avatar size="glyph"`, drawn where the glyph would be. */
+  face?: ReactNode;
   /** A short muted word before the text, such as "Queued". */
   label?: string;
   children: ReactNode;
@@ -537,7 +541,11 @@ export function ComposerStatusRow(props: {
         "flex h-8 min-w-0 items-center gap-2 rounded-lg pr-1 pl-2 text-meta text-cream-muted",
       )}
     >
-      <Icon aria-hidden className="shrink-0" />
+      {props.face ? (
+        <span className="flex size-4 shrink-0 items-center justify-center">{props.face}</span>
+      ) : Icon ? (
+        <Icon aria-hidden className="shrink-0" />
+      ) : null}
       {props.label ? <span className="shrink-0">{props.label}</span> : null}
       <OverflowFadeText className="flex-1 text-cream">
         {props.children}

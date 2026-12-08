@@ -1,8 +1,8 @@
 import { FileText, Pencil, Trash2 } from "lucide-react";
-import { Badge, ListRow, ListRowSkeleton, MenuItem } from "../../../src";
+import { Badge, ListRow, MenuItem } from "../../../src";
 
 export const meta = {
-  name: "ListRow · ListRowSkeleton",
+  name: "ListRow",
   file: "display/ListRow.tsx",
   about: "States at the end; hover a row for its ⋯.",
   wide: true,
@@ -40,7 +40,6 @@ export default function Example() {
         state={{ kind: "time", at: Date.now() - 30 * hour }}
         onOpen={() => undefined}
       />
-      <ListRowSkeleton label="Chats" />
     </div>
   );
 }

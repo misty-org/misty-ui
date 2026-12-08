@@ -16,6 +16,15 @@ const glyphSteps: Record<AvatarSize, number> = {
   xl: 10,
 };
 
+const markSteps: Record<AvatarSize, number> = {
+  glyph: 4,
+  xs: 5,
+  sm: 7,
+  default: 9,
+  lg: 10,
+  xl: 18,
+};
+
 const glyphClass: Record<AvatarSize, string> = {
   glyph: "[&_svg]:size-3 text-micro",
   xs: "[&_svg]:size-3 text-caption",
@@ -32,7 +41,7 @@ const glyphClass: Record<AvatarSize, string> = {
  * children an emoji, or with `picture` an image that fills it. The mark or glyph is drawn at the
  * face's own size; a feature never sizes it. An engine's mark, an emoji or an initial sits on the
  * agent's own pastel (`tone`, as a person's face takes theirs), so it reads as a face of a person's
- * size; a one-color mark and an initial take the dark ink people's initials wear there, while a
+ * size; a bare engine mark (no `tone`) fills the face's whole box, so it is as big as the person's face beside it; a one-color mark and an initial take the dark ink people's initials wear there, while a
  * colored mark keeps its own colors. Without a `tone` they stand bare in the face's box. A person's face is an `Avatar`; an app's logo is
  * `AppLogoImage`.
  *
@@ -88,7 +97,9 @@ export function AgentFace({
           picture ? "[&>*]:size-full" : glyphClass[size],
         )}
       >
-        {mark ? <Mark of={mark} size={glyphSteps[size] * step} /> : Icon ? <Icon /> : children}
+        {mark ? (
+          <Mark of={mark} size={(toned || color ? glyphSteps : markSteps)[size] * step} />
+        ) : Icon ? <Icon /> : children}
       </span>
     </Avatar>
   );

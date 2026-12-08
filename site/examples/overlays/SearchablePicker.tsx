@@ -1,5 +1,5 @@
 import React from "react";
-import { GitBranch, Plus } from "lucide-react";
+import { Folder, Plus } from "lucide-react";
 import { SearchablePicker } from "../../../src";
 
 export const meta = {
@@ -11,20 +11,20 @@ export const meta = {
 };
 
 function SearchablePickerDemo() {
-  const [value, setValue] = React.useState("main");
+  const [value, setValue] = React.useState("Launch notes");
   return (
     <SearchablePicker
-      label="Branch"
-      icon={GitBranch}
+      label="Folder"
+      icon={Folder}
       value={value}
-      searchLabel="Find a branch"
-      emptyLabel="No branches match"
+      searchLabel="Find a folder"
+      emptyLabel="No folders match"
       onPick={setValue}
-      options={["main", "design-system", "explore-refactor", "release/0.9"].map((branch) => ({
-        value: branch,
-        label: branch,
+      options={["Launch notes", "Budget", "Photos", "Recipes"].map((folder) => ({
+        value: folder,
+        label: folder,
       }))}
-      actions={[{ icon: Plus, label: "New branch", onSelect: () => undefined }]}
+      actions={[{ icon: Plus, label: "Lend a folder", onSelect: () => undefined }]}
     />
   );
 }

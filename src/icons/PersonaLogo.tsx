@@ -32,6 +32,7 @@ const tile: Record<PersonaLogoSize, string> = {
   glyph: "size-4 rounded-[calc(var(--spacing)*1)] [&>svg]:size-2.5",
   tab: "size-5 rounded-[calc(var(--spacing)*1.25)] [&>svg]:size-3",
   row: "size-5 rounded-[calc(var(--spacing)*1.25)] [&>svg]:size-3",
+  index: "size-8 rounded-[calc(var(--spacing)*1.75)] [&>svg]:size-4",
   launcher: "size-14 rounded-[calc(var(--spacing)*3.25)] [&>svg]:size-7",
   card: "size-12 rounded-[calc(var(--spacing)*2.75)] [&>svg]:size-6",
   item: "size-10 rounded-[calc(var(--spacing)*2.5)] [&>svg]:size-5",

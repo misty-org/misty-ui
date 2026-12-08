@@ -7,67 +7,96 @@ import { MenuTrigger } from "../../overlays/MenuTrigger";
 import { ProfileCardBanner } from "../people/ProfileCard";
 
 /**
- * The other person's profile beside a one-to-one direct message, where a channel has its member
- * list, laid out like the profile card: their banner edge to edge (a quiet fill without one), their
- * face large (a `PresenceFace` with `face="xl"`) centered and set half into it on a plate of the
- * column's color, their name and their own status line centered under it, then
- * `PersonProfileSection`s about them. `menu` puts a ⋯ over the banner's corner with what can be
- * done about the person (Remove friend, Block); `actions` puts what can be done with them (Message,
- * calls) in a row under their name, where it stands beside a list rather than their own chat. It fills the column it is given (a FramedPage's end
- * column), on that column's fill. A group's people are a `MemberList` instead.
+ * A person's profile in a column of its own, opened from their face in a channel or the member
+ * list, laid out like the profile card: their banner edge to edge with their face large (a
+ * `PresenceFace` with `face="xl"`) centered and set half into it on a plate of the column's color;
+ * with no banner there is no fill standing in for one, and the face leads the column, under a
+ * bar-high row whose ⋯ shares the work header's center line. Their name and their own status line sit centered under the face, then
+ * `PersonProfileSection`s about them. `menu` puts a ⋯ at the top's corner with what can be done
+ * about the person (Block); `actions` puts what can be done with them (Message,
+ * calls) in a row under their name: the
+ * first action fills the row's width and the rest keep theirs. It fills the column it is given (a
+ * FramedPage's end column), on that column's fill. A group's people are a `MemberList` instead.
  */
 export function PersonProfile(props: {
   /** Accessible name of the panel, such as "Profile". */
   label: string;
-  /** Their banner picture, cropped to `profileBannerSize`; without one it is a quiet fill. */
+  /** Their banner picture, cropped to `profileBannerSize`; without one the face leads the column. */
   banner?: string | null;
   face: ReactNode;
   name: string;
   /** What the person says about themselves right now: their custom status. */
   line?: string;
-  /** Rows of the ⋯ menu over the banner (MenuItems). */
+  /** Rows of the ⋯ menu at the top's corner (MenuItems). */
   menu?: ReactNode;
   /**
-   * What can be done with them now, as one centered row under their name: a secondary `Button`
-   * (Message) and secondary `IconButton`s (Voice call, Video call), all `md`. Leave it off beside
-   * their own direct message, whose bar already has them.
+   * What can be done with them now, as one row under their name, the column's width: a secondary
+   * `Button` that fills the row, then secondary `IconButton`s, all `md`.
    */
   actions?: ReactNode;
   /** `PersonProfileSection`s. */
   children?: ReactNode;
 }) {
+  const banner = Boolean(props.banner);
+  const menu = props.menu ? (
+    <DropdownMenu>
+      <MenuTrigger
+        label="More"
+        icon={MoreHorizontal}
+        iconOnly
+        variant={banner ? "overlay" : undefined}
+      />
+      <DropdownMenuContent align="end" aria-label={`${props.name}, more`}>
+        {props.menu}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : null;
   return (
     <aside
       aria-label={props.label}
       className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-y-auto pb-4"
     >
-      <div className="relative flex-none">
-        <ProfileCardBanner src={props.banner} />
-        {props.menu ? (
-          <span className="absolute top-2 right-2">
-            <DropdownMenu>
-              <MenuTrigger label="More" icon={MoreHorizontal} iconOnly variant="overlay" />
-              <DropdownMenuContent align="end" aria-label={`${props.name}, more`}>
-                {props.menu}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </span>
-        ) : null}
-      </div>
+      {banner ? (
+        <div className="relative flex-none">
+          <ProfileCardBanner src={props.banner} />
+          {menu ? <span className="absolute top-2 right-2">{menu}</span> : null}
+        </div>
+      ) : (
+        <div className="flex h-(--ui-header) flex-none items-center justify-end px-3">
+          {menu}
+        </div>
+      )}
       <div className="flex flex-col items-center px-4 pb-3 text-center">
-        <span className="-mt-10 inline-flex flex-none rounded-full bg-charcoal-sidebar p-1">
-          {props.face}
-        </span>
-        <Text as="h2" size="title" weight="semibold" tone="bright" full className="mt-2 max-w-full">
+        {banner ? (
+          <span className="-mt-10 inline-flex flex-none rounded-full bg-charcoal-sidebar p-1">
+            {props.face}
+          </span>
+        ) : (
+          <span className="inline-flex flex-none">{props.face}</span>
+        )}
+        <Text
+          as="h2"
+          size="title"
+          weight="semibold"
+          tone="bright"
+          full
+          className={banner ? "mt-2 max-w-full" : "mt-3 max-w-full"}
+        >
           {props.name}
         </Text>
         {props.line ? (
-          <Text as="p" size="control" wrap className="mt-1 max-w-full">
+          <Text
+            as="p"
+            size="control"
+            tone="muted"
+            wrap
+            className="mt-0.5 max-w-full"
+          >
             {props.line}
           </Text>
         ) : null}
         {props.actions ? (
-          <div className="mt-3 flex max-w-full items-center justify-center gap-2">
+          <div className="mt-4 flex w-full min-w-0 items-center gap-1.5 [&>:first-child]:min-w-0 [&>:first-child]:flex-1">
             {props.actions}
           </div>
         ) : null}
@@ -77,13 +106,27 @@ export function PersonProfile(props: {
   );
 }
 
-/** One part of a `PersonProfile` under its muted heading, such as Friends since. */
-export function PersonProfileSection(props: { title: string; children: ReactNode }) {
+/**
+ * One part of a `PersonProfile` under its muted heading, such as Spaces in common. Without
+ * `title` it is just its content, such as the person's facts on one `PropertyList`'s fill.
+ */
+export function PersonProfileSection(props: {
+  title?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="px-4 pt-2 pb-3">
-      <Text as="h3" size="caption" weight="semibold" tone="muted" className="pb-1">
-        {props.title}
-      </Text>
+      {props.title ? (
+        <Text
+          as="h3"
+          size="caption"
+          weight="semibold"
+          tone="muted"
+          className="pb-1"
+        >
+          {props.title}
+        </Text>
+      ) : null}
       {props.children}
     </section>
   );

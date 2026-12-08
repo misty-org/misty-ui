@@ -180,7 +180,6 @@
   --tone-failed: var(--color-tone-red);
   --tone-done: var(--color-tone-green);
   --tone-added: var(--color-tone-green);
-  --tone-merged: var(--color-tone-violet);
   --tone-code: var(--color-tone-amber);
   --tone-style: var(--color-tone-violet);
   --tone-data: var(--color-tone-teal);

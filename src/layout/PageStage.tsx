@@ -22,7 +22,7 @@ interface PageStageProps {
    * and this margin keeps the panel's fill.
    */
   inset?: boolean;
-  /** What shows before the page does: a skeleton, an empty state or a last picture. */
+  /** What shows before the page does: `PaneLoading`'s spinner, an empty state or a last picture. */
   children?: ReactNode;
 }
 
@@ -33,7 +33,7 @@ interface PageStageProps {
  *
  * ```tsx
  * <PageStage hostRef={host} placed={Boolean(viewId)} presented={presented} framed>
- *   <SkeletonDocument />
+ *   <PaneLoading label="Loading the page" />
  * </PageStage>
  * ```
  */

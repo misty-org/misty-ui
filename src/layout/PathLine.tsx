@@ -15,7 +15,7 @@ export type PathLineSegment = {
   menu?: React.ReactNode;
   /**
    * A searchable list opened from the segment instead of a menu, for a long list such as the
-   * branches to switch to.
+   * folders to switch to.
    */
   picker?: PathLinePicker;
   /**
@@ -30,7 +30,7 @@ export type PathLinePicker = Omit<
   SearchablePickerProps,
   "label" | "icon" | "placeholder" | "trigger" | "side" | "align" | "size" | "variant" | "className"
 > & {
-  /** The list's name, e.g. "Branch". Defaults to the segment's label. */
+  /** The list's name, e.g. "Folder". Defaults to the segment's label. */
   label?: string;
 };
 
@@ -77,9 +77,9 @@ const openerClass = cn(
 );
 
 /**
- * Where something works, as one quiet line: "Space › folder › branch" under the composer. Each
- * segment fades instead of wrapping, and the longest name shortens first. Segments with a menu
- * or a picker open it, like a branch switcher; a segment with `onSelect` is a quiet button that
+ * Where something works, as one quiet line: "Space › folder" under the composer. Each segment
+ * fades instead of wrapping, and the longest name shortens first. Segments with a menu or a picker
+ * open it, like a list of folders to switch to; a segment with `onSelect` is a quiet button that
  * runs it, like a folder in a file's path. The line is sans; paths are never set in monospace here.
  * It is not a breadcrumb bar of buttons across a page's top: it stays one quiet line.
  */

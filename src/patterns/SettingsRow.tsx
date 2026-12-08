@@ -50,8 +50,8 @@ export function SettingsSection({
 export interface SettingsRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   label: string;
   /**
-   * A muted line under the label, only where it explains something the label doesn't ("Space
-   * drives stay in sync while Misty is in the menu bar"). Most rows have none.
+   * A muted line under the label, only where it explains something the label doesn't ("Agents
+   * keep working while Misty is in the menu bar"). Most rows have none.
    */
   description?: ReactNode;
   /** The row's control (a Switch, an OptionSelect, a field, a value), at its end. */
@@ -93,7 +93,7 @@ export function SettingsRow({
         sub ? "pl-7" : "pl-3",
         stacked
           ? "grid-cols-[minmax(0,1fr)]"
-          : "grid-cols-[minmax(0,1fr)_auto] @max-[35rem]/settings:grid-cols-[minmax(0,1fr)]",
+          : "grid-cols-[minmax(0,1fr)_auto] @max-[24rem]/settings:grid-cols-[minmax(0,1fr)]",
         "transition-colors duration-700 data-[flash=true]:bg-control-hover data-[flash=true]:duration-0",
         className,
       )}
@@ -117,7 +117,7 @@ export function SettingsRow({
           data-slot="settings-row-control"
           className={cn(
             "flex min-w-0 items-center gap-2",
-            stacked ? "justify-start" : "justify-end @max-[35rem]/settings:justify-start",
+            stacked ? "justify-start" : "justify-end @max-[24rem]/settings:justify-start",
             disabled && "opacity-45",
           )}
         >

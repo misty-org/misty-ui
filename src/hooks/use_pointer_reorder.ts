@@ -56,6 +56,11 @@ export function usePointerReorder(options: {
    * list with these words in its middle instead of an insertion line, and drops at its end.
    */
   whole?: string;
+  /**
+   * Where a drag held past the last item lands: after it (the default), or before the first, so
+   * the insertion line stays at the list's top however tall its items are.
+   */
+  pastEnd?: "end" | "start";
 }) {
   const dwell = useRef(createDwell());
   const [element, setElement] = useState<HTMLDivElement | null>(null);
@@ -79,8 +84,13 @@ export function usePointerReorder(options: {
         };
       const available = items().filter((item) => item.getBoundingClientRect().height > 0);
       if (!available.length) {
-        const rect = ref.current?.getBoundingClientRect();
-        return rect ? { id: "", after: true, rect, axis: options.axis } : null;
+        const box = ref.current?.getBoundingClientRect();
+        if (!box) return null;
+        const rect =
+          options.axis === "x"
+            ? new DOMRect(box.left, box.top, 0, box.height)
+            : new DOMRect(box.left, box.top, box.width, 0);
+        return { id: "", after: false, rect, axis: options.axis };
       }
       const position = options.axis === "x" ? x : y;
       const hitRect = (item: HTMLElement) => {
@@ -90,11 +100,12 @@ export function usePointerReorder(options: {
             : null;
         return header ? header.getBoundingClientRect() : reorderLayoutRect(item);
       };
-      const item =
-        available.find((item) => {
-          const r = hitRect(item);
-          return position <= (options.axis === "x" ? r.right : r.bottom);
-        }) ?? available[available.length - 1];
+      const found = available.find((item) => {
+        const r = hitRect(item);
+        return position <= (options.axis === "x" ? r.right : r.bottom);
+      });
+      const toStart = !found && options.pastEnd === "start";
+      const item = found ?? (toStart ? available[0] : available[available.length - 1]);
       const rect = reorderLayoutRect(item);
       const hit = hitRect(item);
       if (options.onDwell) {
@@ -104,6 +115,7 @@ export function usePointerReorder(options: {
       return {
         id: item.dataset.reorderItem!,
         after:
+          !toStart &&
           position >= (options.axis === "x" ? hit.left + hit.width / 2 : hit.top + hit.height / 2),
         rect,
         axis: options.axis,

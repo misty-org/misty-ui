@@ -13,11 +13,11 @@ export default function Example() {
   return (
     <Surface tone="sidebar" radius="lg" className="overflow-hidden">
       <FramedBar
-        aria-label="Friends"
-        start={<SearchField containerClassName="w-72" aria-label="Search friends" placeholder="Search" />}
+        aria-label="Tasks"
+        start={<SearchField containerClassName="w-72" aria-label="Search tasks" placeholder="Search" />}
       >
         <Button variant="primary">
-          Add friend
+          New task
         </Button>
       </FramedBar>
       <FramedBar

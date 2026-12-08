@@ -32,11 +32,10 @@ const inputVariants = {
   ],
   title: [
     controlFrame.md,
-    "-mx-2 w-[calc(100%+var(--spacing)*4)] min-w-0 border border-transparent bg-transparent px-2",
-    "text-page font-semibold text-cream-bright outline-none transition-colors",
-    "placeholder:text-cream-muted hover:border-charcoal-border",
-    "focus:border-charcoal-border-strong focus:bg-charcoal-card",
-    "disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger",
+    "w-full min-w-0 bg-transparent",
+    "text-page font-semibold text-cream-bright caret-cream outline-none",
+    "placeholder:text-cream-muted",
+    "disabled:pointer-events-none disabled:opacity-50 aria-invalid:text-danger",
   ],
   smoke: [
     controlFrame.md,
@@ -63,8 +62,10 @@ const inputVariants = {
 type InputProps = React.ComponentProps<"input"> & {
   /**
    * default is the framed 36px field; compact is the 27px one for a row of small controls. Its
-   * height and corners are fixed: never set them with className. title renames something in place in a header:
-   * `<Input variant="title" aria-label="Space name" value={name} onChange={…} />`.
+   * height and corners are fixed: never set them with className. title is a heading written where
+   * it stands, as Textarea's title is: no frame and no fill, its text starting on the same line as
+   * the text under it (a description), so the two read as one place to write:
+   * `<Input variant="title" aria-label="Task title" value={title} onChange={…} />`.
    */
   variant?: keyof typeof inputVariants;
   /** Sizes a password field and its eye together. */

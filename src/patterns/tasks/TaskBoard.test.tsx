@@ -196,7 +196,6 @@ it("shows a card's facts as chips along its foot and opens on a press", () => {
       repeats="Every Monday"
       subtasks={{ done: 1, total: 3 }}
       checklist={{ done: 2, total: 2 }}
-      pullRequest={{ number: 12, state: "closed" }}
       labels={[
         { name: "Web", color: 4 },
         { name: "Bug", color: 6 },
@@ -221,7 +220,6 @@ it("shows a card's facts as chips along its foot and opens on a press", () => {
   expect(screen.getByText("Oct 2")).toBeTruthy();
   expect(screen.getByRole("img", { name: "Every Monday" })).toBeTruthy();
   expect(screen.getByRole("img", { name: "2 of 2 checklist items done" })).toBeTruthy();
-  expect(screen.getByRole("img", { name: "Pull request 12, closed" })).toBeTruthy();
   expect(screen.getByText("Web, Bug")).toBeTruthy();
   expect(screen.getAllByText("+1")).toHaveLength(2);
   expect(screen.getByText("Size M")).toBeTruthy();

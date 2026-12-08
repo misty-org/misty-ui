@@ -7,11 +7,12 @@ import type { MarkRender } from "./Mark";
 
 /** Where an app's logo shows: a tab (`tab`, 22.5px), a menu row (the glyph's size), a sidebar row, the apps launcher, a directory card or store tile, a store row or card (`item`, 45px), a big tile, a store item's details (`sheet`, 72px), a hero. */
 export type AppLogoSize =
-  "glyph" | "tab" | "row" | "launcher" | "card" | "item" | "tile" | "sheet" | "hero";
+  "glyph" | "tab" | "row" | "index" | "launcher" | "card" | "item" | "tile" | "sheet" | "hero";
 const sizePx: Record<AppLogoSize, number> = {
   glyph: 18,
   tab: 22.5,
   row: 20,
+  index: 36,
   launcher: 56,
   card: 48,
   item: 45,
@@ -100,10 +101,10 @@ export function AppLogoImage({
 }
 
 /**
- * The logo of one of Misty's own apps (Chat, Files, Projects, Browser, Artifacts), which come with
- * Misty and have no artwork from a maker: the app's own glyph (`spaceIcons`), at the larger
- * placeholder size, on a neutral tile of an app logo's size, so it sits in a launcher's grid beside
- * the logos of installed apps. A third-party app's icon is `AppLogoImage`.
+ * The logo of one of Misty's own apps (Chat, Projects, Artifacts), which come with Misty and have
+ * no artwork from a maker: the app's own glyph (`spaceIcons`), at the larger placeholder size, on a
+ * neutral tile of an app logo's size, so it sits in a launcher's grid beside the logos of installed
+ * apps. A third-party app's icon is `AppLogoImage`.
  */
 export function MistyAppLogo({
   icon,

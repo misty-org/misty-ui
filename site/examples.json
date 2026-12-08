@@ -42,7 +42,7 @@
     "order": 20
   },
   "controls/ColorSwatch": {
-    "name": "ColorSwatch · CustomColorSwatch · ColorChip",
+    "name": "ColorSwatch · CustomColorSwatch",
     "file": "controls/ColorSwatch.tsx",
     "about": "",
     "wide": false,
@@ -54,13 +54,6 @@
     "about": "",
     "wide": false,
     "order": 3
-  },
-  "controls/DateTimeField": {
-    "name": "DateTimeField",
-    "file": "controls/DateTimeField.tsx",
-    "about": "",
-    "wide": false,
-    "order": 11
   },
   "controls/DisclosureButton": {
     "name": "DisclosureButton",
@@ -124,6 +117,13 @@
     "about": "",
     "wide": false,
     "order": 17
+  },
+  "controls/PermissionChoice": {
+    "name": "PermissionChoice",
+    "file": "controls/PermissionChoice.tsx",
+    "about": "",
+    "wide": false,
+    "order": 19
   },
   "controls/Pressable": {
     "name": "Pressable",
@@ -251,6 +251,13 @@
     "wide": false,
     "order": 5
   },
+  "display/ClosedMark": {
+    "name": "ClosedMark",
+    "file": "display/ClosedMark.tsx",
+    "about": "A closed thread's lock after its name, its state still at the row's end.",
+    "wide": false,
+    "order": 8
+  },
   "display/CodeBlock": {
     "name": "CodeBlock · CodeText",
     "file": "display/CodeBlock.tsx",
@@ -315,7 +322,7 @@
     "order": 4
   },
   "display/ListRow": {
-    "name": "ListRow · ListRowSkeleton",
+    "name": "ListRow",
     "file": "display/ListRow.tsx",
     "about": "States at the end; hover a row for its ⋯.",
     "wide": true,
@@ -448,9 +455,9 @@
     "order": 12
   },
   "display/TaskMarks": {
-    "name": "TaskStatusMark · PriorityMark · PullRequestMark · UnassignedFace",
+    "name": "TaskStatusMark · PriorityMark · UnassignedFace",
     "file": "display/TaskMarks.tsx",
-    "about": "A task's status, priority, linked pull request and empty assignee, each in the glyph box and named in its tooltip.",
+    "about": "A task's status, priority and empty assignee, each in the glyph box and named in its tooltip.",
     "wide": false,
     "order": 41
   },
@@ -499,7 +506,7 @@
   "feedback/LoadingScreen": {
     "name": "LoadingScreen",
     "file": "feedback/LoadingScreen.tsx",
-    "about": "Inline it is a skeleton; full screen it is the startup splash.",
+    "about": "Inline it is the spinner; full screen it is the startup splash.",
     "wide": false,
     "order": 12
   },
@@ -524,13 +531,6 @@
     "wide": false,
     "order": 4
   },
-  "feedback/PlaceSwitch": {
-    "name": "PlaceSwitch",
-    "file": "navigation/PlaceSwitch.tsx",
-    "about": "",
-    "wide": false,
-    "order": 17
-  },
   "feedback/Progress": {
     "name": "Progress · Meter",
     "file": "feedback/Progress.tsx",
@@ -551,27 +551,6 @@
     "about": "",
     "wide": false,
     "order": 8
-  },
-  "feedback/Skeleton": {
-    "name": "Skeleton · SkeletonList · ListRowSkeleton · SkeletonControl",
-    "file": "feedback/Skeleton.tsx",
-    "about": "",
-    "wide": false,
-    "order": 3
-  },
-  "feedback/SkeletonCode": {
-    "name": "SkeletonCode",
-    "file": "feedback/Skeleton.tsx",
-    "about": "",
-    "wide": false,
-    "order": 5
-  },
-  "feedback/SkeletonDocument": {
-    "name": "SkeletonDocument",
-    "file": "feedback/Skeleton.tsx",
-    "about": "",
-    "wide": false,
-    "order": 4
   },
   "feedback/Spinner": {
     "name": "Spinner",
@@ -694,7 +673,7 @@
   "layout/PageStage": {
     "name": "PageStage",
     "file": "layout/PageStage.tsx",
-    "about": "Where a native page is placed; with no page it paints the page color over its skeleton.",
+    "about": "Where a native page is placed; with no page it paints the page color under what it holds.",
     "wide": false,
     "order": 19
   },
@@ -704,13 +683,6 @@
     "about": "The window's tab panes; its margins are 0 today, so it shows as a plain box.",
     "wide": false,
     "order": 18
-  },
-  "layout/PathField": {
-    "name": "PathField",
-    "file": "layout/PathField.tsx",
-    "about": "",
-    "wide": false,
-    "order": 6
   },
   "layout/PathLine": {
     "name": "PathLine",
@@ -747,13 +719,6 @@
     "wide": false,
     "order": 8
   },
-  "layout/SideCard": {
-    "name": "SideCard",
-    "file": "layout/SidePanel.tsx",
-    "about": "",
-    "wide": true,
-    "order": 15
-  },
   "layout/SidePanel": {
     "name": "SidePanel · SidePanelHeader · SidePanelLead",
     "file": "layout/SidePanel.tsx",
@@ -774,6 +739,13 @@
     "about": "Drag the seam between the panes.",
     "wide": true,
     "order": 13
+  },
+  "layout/Toolkit": {
+    "name": "Toolkit",
+    "file": "layout/Toolkit.tsx",
+    "about": "An agent chat's toolkit: the tools that open panes in the side panel.",
+    "wide": true,
+    "order": 16
   },
   "layout/TopBar": {
     "name": "TopBar",
@@ -921,19 +893,19 @@
     "about": "What happened lately, in a home's activity column.",
     "order": 46
   },
+  "patterns/ActivityPanel": {
+    "name": "ActivityPanel",
+    "file": "patterns/ActivityPanel.tsx",
+    "about": "An agent chat's Activity, docked beside it: its session's stats, where it works, what it made and changed.",
+    "wide": true,
+    "order": 50
+  },
   "patterns/AgentWorkCover": {
     "name": "AgentWorkCover",
     "file": "patterns/AgentWorkCover.tsx",
     "about": "A page while agents work in it: their glow, the person's input held, and the bar with Speed up, Take over and Stop on hover.",
     "wide": true,
     "order": 40
-  },
-  "patterns/AnnotationCanvas": {
-    "name": "AnnotationCanvas",
-    "file": "patterns/AnnotationCanvas.tsx",
-    "about": "",
-    "wide": false,
-    "order": 21
   },
   "patterns/AppLauncher": {
     "name": "AppLauncher",
@@ -991,13 +963,6 @@
     "wide": false,
     "order": 3
   },
-  "patterns/CollectionItemsDrag": {
-    "name": "CollectionItems (drag)",
-    "file": "patterns/collection/collection_drag.ts",
-    "about": "Files that move by dragging: drop on a folder or the background, ⌥ to copy. Tags sit after the name.",
-    "wide": true,
-    "order": 4
-  },
   "patterns/CollectionItemsGrouped": {
     "name": "CollectionItems (grouped)",
     "file": "patterns/collection/CollectionItems.tsx",
@@ -1012,33 +977,12 @@
     "wide": true,
     "order": 5
   },
-  "patterns/CollectionItemsSync": {
-    "name": "CollectionItems (sync)",
-    "file": "patterns/collection/CollectionCards.tsx",
-    "about": "Files in a Space's drive: each card wears its sync state bare in its corner.",
-    "wide": true,
-    "order": 3
-  },
   "patterns/CollectionPage": {
     "name": "CollectionPage · CollectionHeading · CollectionSearch · CollectionControls · CollectionFilterMenu · CollectionSortMenu · CollectionViewToggle · CollectionItems",
     "file": "patterns/collection/*",
     "about": "A whole collection page; narrow the box to watch the bar give way.",
     "wide": true,
     "order": 1
-  },
-  "patterns/CollectionSkeleton": {
-    "name": "CollectionSkeleton",
-    "file": "patterns/collection/CollectionSkeleton.tsx",
-    "about": "",
-    "wide": false,
-    "order": 2
-  },
-  "patterns/ColumnBrowser": {
-    "name": "ColumnBrowser",
-    "file": "patterns/ColumnBrowser.tsx",
-    "about": "Finder's column view: pick a folder and its items open in the next column.",
-    "wide": true,
-    "order": 24
   },
   "patterns/CustomizableBar": {
     "name": "CustomizableBar",
@@ -1057,7 +1001,7 @@
   "patterns/DiffView": {
     "name": "DiffView",
     "file": "patterns/DiffView.tsx",
-    "about": "A file's changes with hunk actions, a comment and a coming conflict.",
+    "about": "The files a chat changed, and one file's changes with Revert on each hunk.",
     "wide": true,
     "order": 48
   },
@@ -1102,6 +1046,13 @@
     "wide": false,
     "order": 20
   },
+  "patterns/GetStarted": {
+    "name": "GetStarted",
+    "file": "patterns/GetStarted.tsx",
+    "about": "",
+    "wide": true,
+    "order": 12
+  },
   "patterns/HeroPage": {
     "name": "HeroPage",
     "file": "patterns/HeroPage.tsx",
@@ -1136,6 +1087,12 @@
     "about": "",
     "wide": false,
     "order": 18
+  },
+  "patterns/MemberAgents": {
+    "name": "MemberAgents · MemberAgentRow",
+    "file": "patterns/channel/MemberList.tsx",
+    "about": "A member's agents at work in this Space, set in under their row in the member list.",
+    "order": 14
   },
   "patterns/MessageActions": {
     "name": "MessageActions",
@@ -1183,13 +1140,6 @@
     "file": "patterns/people/PersonRow.tsx",
     "about": "",
     "order": 16
-  },
-  "patterns/PhotoMap": {
-    "name": "PhotoMap",
-    "file": "patterns/PhotoMap.tsx",
-    "about": "",
-    "wide": true,
-    "order": 18
   },
   "patterns/PictureEditorDialog": {
     "name": "PictureEditorDialog",
@@ -1267,6 +1217,13 @@
     "wide": true,
     "order": 0
   },
+  "patterns/StoreIndex": {
+    "name": "StoreIndex · StoreIndexGroup · StoreIndexRow · StoreDetails",
+    "file": "patterns/Store.tsx",
+    "about": "Explore as a list beside its details: every app under its category in the start column, the picked one's hero, facts and description in the work, and what's on this computer one icon away in the bar.",
+    "wide": true,
+    "order": 1
+  },
   "patterns/StoreSheet": {
     "name": "StoreSheet · StoreSheetSection",
     "file": "patterns/StoreSheet.tsx",
@@ -1291,7 +1248,7 @@
   "patterns/TaskHoverList": {
     "name": "TaskHoverList",
     "file": "patterns/tasks/TaskHoverList.tsx",
-    "about": "Hover the subtasks or the pull request on the card to list them.",
+    "about": "Hover the subtasks on the card to list them.",
     "order": 44
   },
   "patterns/TaskRow": {

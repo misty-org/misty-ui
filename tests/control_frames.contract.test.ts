@@ -13,12 +13,9 @@ const walk = (folder: string, extensions: ReadonlySet<string>): string[] =>
     return extensions.has(entry.name.slice(entry.name.lastIndexOf("."))) ? [path] : [];
   });
 
-const controlFiles = [
-  ...walk("src/controls", new Set([".ts", ".tsx"])),
-  ...walk("src/feedback", new Set([".tsx"])).filter((path) =>
-    path.endsWith("Skeleton.tsx"),
-  ),
-].filter((path) => !path.endsWith("control_frame.ts") && !/\.test\.tsx?$/.test(path));
+const controlFiles = walk("src/controls", new Set([".ts", ".tsx"])).filter(
+  (path) => !path.endsWith("control_frame.ts") && !/\.test\.tsx?$/.test(path),
+);
 
 const literal = /"[^"\n]*"|'[^'\n]*'|`[^`]*`/g;
 const height = /(?<![\w[-])(?:h|size)-(?:6|8|9)(?![\w.-])/;

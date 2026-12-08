@@ -1,4 +1,3 @@
-import { GitMerge, GitPullRequest, GitPullRequestClosed } from "lucide-react";
 import * as React from "react";
 import { cn } from "../class_names";
 import { Tooltip } from "../overlays/Tooltip";
@@ -246,61 +245,6 @@ export function PriorityMark({ priority, label, bare, className }: { priority: T
   );
 }
 
-/** Where a pull request stands on its forge. */
-export type PullRequestState = "open" | "merged" | "closed";
-
-const pullRequestStateNames: Record<PullRequestState, string> = {
-  open: "open",
-  merged: "merged",
-  closed: "closed",
-};
-
-/**
- * A pull request linked to something (a task, a thread), as its glyph and its number, in the meta
- * role with tabular numbers: an open one wears the Git added tone and a merged one the Git merged
- * tone, as its forge shows them; a closed one stays in the muted text. It names itself in Misty's tooltip ("Pull request 144, open"), or `label` when the caller
- * knows its title. `bare` leaves the tooltip off where the row says it in words, as in a task's
- * Work group. It is a mark, not a link: the row or card it sits in opens it.
- *
- * `<PullRequestMark number={144} state="open" />`
- */
-export function PullRequestMark({
-  number,
-  state,
-  label,
-  bare,
-  className,
-}: {
-  number: number;
-  state: PullRequestState;
-} & MarkNaming) {
-  const name = label ?? `Pull request ${number}, ${pullRequestStateNames[state]}`;
-  const Glyph = state === "merged" ? GitMerge : state === "closed" ? GitPullRequestClosed : GitPullRequest;
-  const mark = (
-    <span
-      role={bare ? undefined : "img"}
-      aria-label={bare ? undefined : name}
-      aria-hidden={bare ? true : undefined}
-      data-slot="pull-request-mark"
-      data-state={state}
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 text-meta tabular-nums text-cream-muted",
-        className,
-      )}
-    >
-      <Glyph aria-hidden="true" className={
-          state === "open"
-            ? "text-[var(--tone-added)]"
-            : state === "merged"
-              ? "text-[var(--tone-merged)]"
-              : undefined
-        } />
-      <span>{number}</span>
-    </span>
-  );
-  return bare ? mark : <Tooltip content={name}>{mark}</Tooltip>;
-}
-
 /**
  * The face of nobody: a dashed ring at a face's size, where a task's assignee would be while no
  * one has it. `size` is the Avatar size it stands in for (`glyph` in a button or a menu row, `xs`
@@ -322,7 +266,7 @@ export function UnassignedFace({
       aria-hidden={bare ? true : undefined}
       data-slot="unassigned-face"
       className={cn(
-        "inline-block shrink-0 rounded-full border border-dashed border-charcoal-border-strong",
+        "inline-block shrink-0 rounded-full border border-dashed border-cream-muted",
         size === "glyph" ? "size-4" : "size-5",
         className,
       )}

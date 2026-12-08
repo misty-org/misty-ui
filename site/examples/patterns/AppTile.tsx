@@ -34,7 +34,7 @@ export default function Example() {
   return (
     <div className="grid gap-3">
       <div className="flex gap-3">
-        <AppTile mark={<MistyAppLogo icon={spaceIcons.files} />} label="Files" />
+        <AppTile mark={<MistyAppLogo icon={spaceIcons.chat} />} label="Chat" />
         <AppTile mark={<MistyAppLogo icon={spaceIcons.projects} />} label="Projects" />
         <AppTile mark={<AppLogoImage name="Excalidraw" size="launcher" />} label="Excalidraw" />
         <AppTile mark={<AppLogoImage name="Penpot" size="launcher" />} label="Penpot" badge={2} />

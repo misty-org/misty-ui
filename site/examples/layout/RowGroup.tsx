@@ -48,12 +48,12 @@ export default function Example() {
         <PersonRow
           face={face("R", "offline", "pink")}
           name="rowan"
-          line="Wants to be your friend"
+          line="Wants to join Weekend build"
           actions={
             <>
-              <Button size="sm">Accept</Button>
+              <Button size="sm">Approve</Button>
               <Button size="sm" variant="quiet">
-                Ignore
+                Refuse
               </Button>
             </>
           }

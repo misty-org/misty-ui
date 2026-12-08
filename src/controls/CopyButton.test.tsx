@@ -60,11 +60,10 @@ describe("code and title fields", () => {
     expect(field.getAttribute("spellcheck")).toBe("false");
   });
 
-  it("draws a title input in the page role with no frame until hover or focus", () => {
+  it("draws a title input in the page role with no frame or fill", () => {
     render(<Input variant="title" aria-label="Page name" defaultValue="Plan" />);
     const field = screen.getByRole("textbox", { name: "Page name" });
     expect(field.className).toContain("text-page");
-    expect(field.className).toContain("border-transparent");
-    expect(field.className).toContain("focus:border-charcoal-border-strong");
+    expect(field.className).not.toContain("border");
   });
 });

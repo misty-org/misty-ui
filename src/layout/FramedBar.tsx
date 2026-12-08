@@ -10,8 +10,8 @@ import { cn } from "../class_names";
  * overlay's or popup's own bar, which is a TopBar or BottomBar.
  *
  * ```tsx
- * <FramedBar start={<SearchField aria-label="Search friends" placeholder="Search" />}>
- *   <Button variant="primary">Add friend</Button>
+ * <FramedBar start={<SearchField aria-label="Search tasks" placeholder="Search" />}>
+ *   <Button variant="primary">New task</Button>
  * </FramedBar>
  * ```
  */

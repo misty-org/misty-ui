@@ -3,10 +3,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 1.5);
+  gap: calc(var(--spacing) * 0.5);
 }
 [data-slot="nav-branch"][data-under="face"] {
-  --branch-x: calc(var(--spacing) * 5.5);
+  --branch-x: calc(var(--spacing) * 4);
 }
 [data-slot="nav-branch"]::before {
   content: "";
@@ -22,5 +22,5 @@
   flex-direction: column;
 }
 :not([data-slot="nav-list"]) > [data-slot="nav-branch"] {
-  margin-top: calc(var(--spacing) * 1.5);
+  margin-top: calc(var(--spacing) * 0.5);
 }

@@ -63,6 +63,7 @@ const items: CollectionItem[] = [
 function CollectionDemo() {
   const [view, setView] = React.useState<"list" | "grid">("list");
   const [sort, setSort] = React.useState("recent");
+  const [direction, setDirection] = React.useState<"asc" | "desc">("asc");
   const [kind, setKind] = React.useState("any");
   const [query, setQuery] = React.useState("");
   return (
@@ -106,9 +107,16 @@ function CollectionDemo() {
                 <CollectionSortMenu
                   value={sort}
                   onChange={setSort}
+                  direction={direction}
+                  onDirectionChange={setDirection}
                   options={[
-                    { value: "recent", label: "Most recent", icon: Clock },
-                    { value: "name", label: "Name", icon: ArrowDownAZ },
+                    {
+                      value: "recent",
+                      label: "Date changed",
+                      icon: Clock,
+                      directions: ["Newest first", "Oldest first"],
+                    },
+                    { value: "name", label: "Name", icon: ArrowDownAZ, directions: ["A to Z", "Z to A"] },
                   ]}
                 />
                 <CollectionViewToggle value={view} onChange={setView} />

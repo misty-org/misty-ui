@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { cn } from "../class_names";
 import { controlFrame } from "./control_frame";
-import { Skeleton } from "../feedback/Skeleton";
+import { PaneLoading } from "../feedback/PaneLoading";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { ConfirmDeleteDialog } from "../overlays/ConfirmDeleteDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../overlays/DropdownMenu";
@@ -15,7 +15,7 @@ import { Input } from "./Input";
 type SecretFieldProps = {
   /** What the secret is, such as "OpenAI key": the field's accessible name and the remove dialog's subject. */
   label: string;
-  /** Whether a value is saved; null while the keychain is still being read (a skeleton shows). */
+  /** Whether a value is saved; null while the keychain is still being read (the spinner shows). */
   saved: boolean | null;
   /** The empty field's placeholder. Defaults to "Paste a key" ("Paste the new key" while replacing). */
   placeholder?: string;
@@ -143,14 +143,7 @@ const SecretField = React.forwardRef<HTMLInputElement, SecretFieldProps>(
     let control: React.ReactNode;
     if (saved === null) {
       control = (
-        <Skeleton
-          role="status"
-          aria-hidden={undefined}
-          aria-label={label}
-          aria-busy="true"
-          data-slot="secret-field-skeleton"
-          className={cn(controlFrame.md, "w-full")}
-        />
+        <PaneLoading label={label} row />
       );
     } else if (editing) {
       control = (

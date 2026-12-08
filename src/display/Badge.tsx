@@ -43,8 +43,8 @@ type BadgeProps = React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & {
     asChild?: boolean;
     /**
-     * A colored mark whose color says what it is, such as a pull request's state (merged in
-     * violet, closed in red): the tone's text over a faint fill of it, in place of the variant's.
+     * A colored mark whose color says what it is, such as a file's kind: the tone's text over a
+     * faint fill of it, in place of the variant's.
      */
     tone?: ItemTone;
   };

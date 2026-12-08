@@ -54,7 +54,7 @@ export type ActionBarItem = {
   /** Higher stays longest. Ties give way from the right. */
   priority: number;
   /**
-   * The one long name that may shorten (a model, a branch). It keeps its label while the others
+   * The one long name that may shorten (a model, a folder). It keeps its label while the others
    * turn into icons, then fades down to `minWidth`, and folds last in its priority. Only the first
    * shrink item counts.
    */

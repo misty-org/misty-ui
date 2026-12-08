@@ -11,7 +11,7 @@ import {
   type TabStripTab,
 } from "../../../src";
 
-const FilesIcon = spaceIcons.files;
+const ArtifactsIcon = spaceIcons.artifacts;
 
 export const meta = {
   name: "TabStrip",
@@ -38,7 +38,7 @@ function TabStripDemo() {
       ),
     },
     { id: "e", label: "Writer", icon: <AgentFace size="glyph" mark="engine:claude" /> },
-    { id: "f", label: "Files", icon: <FilesIcon /> },
+    { id: "f", label: "Artifacts", icon: <ArtifactsIcon /> },
   ]);
   const [groups, setGroups] = React.useState<TabStripGroup[]>([
     { id: "launch", label: "Launch", color: "blue" },

@@ -57,7 +57,7 @@ export type SurfaceTone =
  * Its edge: none, the default hairline, the stronger one for something that must stand out,
  * `bright` for the target or selection being pointed at, `dashed` for an empty slot that
  * something can be put into, or `field` for a box around a text field (a search or ask box),
- * a hairline that turns strong while the field in it has focus. `right` and `wrong` are an edge
+ * the same frame a field wears (Input), brightening under the pointer and while the field in it has focus. `right` and `wrong` are an edge
  * in the done and failed tones, for an answer that has been marked (a quiz's choices).
  */
 export type SurfaceEdge =
@@ -103,7 +103,10 @@ const edgeClass: Record<SurfaceEdge, string> = {
   strong: "border border-charcoal-border-strong",
   bright: "border border-cream",
   dashed: "border border-dashed border-cream/40",
-  field: "border border-charcoal-border focus-within:border-charcoal-border-strong",
+  field: cn(
+    "border border-charcoal-border-strong transition-colors",
+    "hover:border-charcoal-active focus-within:border-cream-muted",
+  ),
   right: "border border-[color-mix(in_srgb,var(--tone-done)_55%,transparent)]",
   wrong: "border border-[color-mix(in_srgb,var(--tone-failed)_55%,transparent)]",
 };
@@ -202,10 +205,10 @@ const placeVarClass: Record<PlaceColor, string> = {
   red: "[--surface-place:var(--color-tone-red)]",
 };
 /**
- * The window's own color washed faintly with a place's (a shared Space's) color, as a CSS color
- * for `--misty-window-chrome`: the shell sets it while a shared Space is open, so the sidebar, the
- * title bar and the margin around the inset panel all take the Space's tint together, and the
- * panel itself stays neutral. Personal and no place give the window's plain color.
+ * The window's own color washed faintly with a place's (the open Space's) color, as a CSS color
+ * for `--misty-window-chrome`: the shell sets it for every open Space, so the sidebar, the title
+ * bar and the margin around the inset panel all take the Space's tint together, and the panel
+ * itself stays neutral. With no place it gives the window's plain color.
  */
 export function placeChrome(place: PlaceColor | undefined): string {
   if (!place) return "var(--misty-theme-workspace)";

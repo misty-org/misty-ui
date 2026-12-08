@@ -91,23 +91,4 @@ function CustomColorSwatch({
   );
 }
 
-/**
- * A color shown, not picked: a small square of it beside a value such as `rgb(…)`, so the value
- * reads as the color it is. A faint inner edge keeps it visible on a fill of the same color.
- */
-function ColorChip({ color, className }: { color: string; className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      data-slot="color-chip"
-      className={cn(
-        "size-2.5 shrink-0 rounded-sm",
-        "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--misty-theme-text)_25%,transparent)]",
-        className,
-      )}
-      style={{ background: color }}
-    />
-  );
-}
-
-export { ColorChip, ColorSwatch, CustomColorSwatch };
+export { ColorSwatch, CustomColorSwatch };

@@ -84,7 +84,7 @@ export default function Example() {
 
       <DocsCards>
         <DocsCard title="Use Misty" points={["Agents and engines", "Spaces and calls"]} onSelect={() => {}}>
-          Agents, chats, Spaces, Projects and Files.
+          Agents, chats, Spaces, Projects and artifacts.
         </DocsCard>
         <DocsCard title="Run your own server" points={["Set up a server", "Updates and backups"]} onSelect={() => {}}>
           Docker on your own domain.

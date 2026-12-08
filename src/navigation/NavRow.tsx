@@ -8,9 +8,17 @@ import {
 } from "react";
 
 import { cn } from "../class_names";
-import { rowShapeFace, rowShapeNav, rowShapeTwoLine } from "../display/row_shape";
+import {
+  rowShapeFace,
+  rowShape,
+  rowShapeNav,
+  rowShapeTwoLine,
+} from "../display/row_shape";
 import { Pressable } from "../controls/Pressable";
-import { OverflowFadeText, type OverflowFadeTextProps } from "../layout/OverflowFadeText";
+import {
+  OverflowFadeText,
+  type OverflowFadeTextProps,
+} from "../layout/OverflowFadeText";
 import { FoldChevron } from "../overlays/MenuChevron";
 import "./nav_branch.css";
 
@@ -51,15 +59,21 @@ export type NavRowProps = Omit<ComponentPropsWithoutRef<"button">, "ref"> & {
    */
   nested?: boolean | "face";
   /**
-   * At least 54px, for a row whose label has more under it, such as a file manager's drive with its
-   * capacity and a Meter (Kura's Devices). The caller stacks the lines beside the mark.
+   * At least 54px, for a row whose label has more under it, such as a name over a Meter (Kura's
+   * Devices). The caller stacks the lines beside the mark.
    */
   tall?: boolean;
   /**
-   * The row leads with a face (a direct message, an agent) rather than a glyph: the same 40.5px as
+   * The row leads with a face (an agent, a person) rather than a glyph: the same 40.5px as
    * every other navigation row, with a wider gap after the face.
    */
   face?: boolean;
+  /**
+   * 36px, a list row's height, for a rail of pages that lead with glyphs alone (Settings' and
+   * Preferences' sections), so a short menu reads as one tight column. Never with `face`, `tall`
+   * or in the window's sidebar, whose rows keep 40.5px for faces.
+   */
+  compact?: boolean;
   /**
    * Its notifications are off (a muted channel or conversation): the row dims, as Discord greys a
    * muted channel, and comes back to full strength under the pointer and while open. A muted row
@@ -78,7 +92,8 @@ const toneText: Record<NavRowTone, { bright: string; quiet: string }> = {
 
 /**
  * One row of a navigation list: the window's sidebar, a Settings or Agents window's menu, a rail of
- * engines. 40.5px, the same for rows of glyphs, of faces and those nested under them; an 18px
+ * engines. 40.5px, the same for rows of glyphs, of faces and those nested under them (36px with
+ * `compact`, for a rail of glyph-only pages); an 18px
  * mark, its label, and what sits at its end, in quiet text (the chrome's,
  * or with `tone="page"` the page's). The open row takes the active fill.
  *
@@ -96,6 +111,7 @@ export function NavRow({
   nested,
   tall,
   face,
+  compact,
   muted,
   className,
   ref,
@@ -104,13 +120,24 @@ export function NavRow({
   const filled = current || selected;
   const classes = cn(
     "group/nav-row flex-none",
-    nested === "face" ? "ms-9 w-auto" : nested ? "ms-6 w-auto" : "w-full",
-    tall ? rowShapeTwoLine : face ? rowShapeFace : rowShapeNav,
+    nested === "face" ? "ms-6.5 w-auto" : nested ? "ms-6 w-auto" : "w-full",
+    tall
+      ? rowShapeTwoLine
+      : face
+        ? rowShapeFace
+        : compact
+          ? rowShape
+          : rowShapeNav,
     "text-left text-control",
     hover === "wash" && current ? toneText[tone].bright : toneText[tone].quiet,
     filled && "bg-row-active",
-    muted && !filled && "opacity-55 hover:opacity-100 focus-visible:opacity-100",
-    !still && !filled && hover === "fill" && "hover:bg-row-hover focus-visible:bg-row-hover",
+    muted &&
+      !filled &&
+      "opacity-55 hover:opacity-100 focus-visible:opacity-100",
+    !still &&
+      !filled &&
+      hover === "fill" &&
+      "hover:bg-row-hover focus-visible:bg-row-hover",
     className,
   );
   if (still) {
@@ -153,7 +180,9 @@ export function NavRowLabel({
       {...props}
       className={cn(
         "text-control",
-        bright ? chromeText : "group-hover/nav-row:text-[var(--workspace-tab-text)]",
+        bright
+          ? chromeText
+          : "group-hover/nav-row:text-[var(--workspace-tab-text)]",
         className,
       )}
     />
@@ -161,11 +190,21 @@ export function NavRowLabel({
 }
 
 /**
- * The rows of one navigation list, with the same 6.75px between them everywhere, so a hovered row
- * never runs into the open one.
+ * The rows of one navigation list, with the same 2.25px between them everywhere: close enough that
+ * the list reads as one column, and still apart, so a hovered row's wash never runs into the open
+ * one's.
  */
-export function NavList({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div data-slot="nav-list" {...props} className={cn("grid gap-1.5", className)} />;
+export function NavList({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      data-slot="nav-list"
+      {...props}
+      className={cn("grid gap-0.5", className)}
+    />
+  );
 }
 
 /**
@@ -175,7 +214,7 @@ export function NavList({ className, ...props }: HTMLAttributes<HTMLDivElement>)
  * row, and give each child `NavRow` `nested` (or `nested="face"`, matching `under`). `under="face"`
  * runs the line under a face (a thread under its agent) rather than a glyph. Each row opens a page of
  * its own; a section of the open page is never one, since the page scrolls. The rows keep NavList's
- * 6.75px between them, and the branch keeps the same 6.75px from its parent row wherever it is
+ * 2.25px between them, and the branch keeps the same 2.25px from its parent row wherever it is
  * placed: as the parent's sibling in a NavList, or wrapped with it in an element of its own (a row
  * that drags with its branch).
  */
@@ -188,7 +227,13 @@ export function NavBranch({
   const rows = Children.toArray(children).filter(Boolean);
   if (!rows.length) return null;
   return (
-    <div role="group" data-slot="nav-branch" data-under={under} {...props} className={className}>
+    <div
+      role="group"
+      data-slot="nav-branch"
+      data-under={under}
+      {...props}
+      className={className}
+    >
       {rows.map((row, index) => (
         <div
           key={isValidElement(row) && row.key != null ? row.key : index}
@@ -211,7 +256,7 @@ export interface NavGroupHeadingProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * The heading over a group of sidebar rows (Pinned, Direct Messages, Archived), its name in title
+ * The heading over a group of sidebar rows (Text Channels, Agents), its name in title
  * case: 31.5px, the caption role at medium weight, in the chrome's quiet text, brightening under the
  * pointer.
  */

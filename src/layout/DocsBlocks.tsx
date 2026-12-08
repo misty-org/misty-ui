@@ -340,7 +340,7 @@ function DocsTreeRows({ items, depth }: { items: DocsTreeItem[]; depth: number }
 /**
  * Folders and files as a small tree, for where a page says what goes where (a settings folder,
  * a repository's layout): each folder's contents set in a step beside a hairline, a few muted words
- * after a name with `note`. It shows, it doesn't open: Files in the app is `ColumnBrowser`.
+ * after a name with `note`. It shows, it doesn't open.
  *
  * ```tsx
  * <DocsFileTree items={[{ name: ".env", children: [{ name: "misty.env", note: "hostname and sign-in" }] }]} />

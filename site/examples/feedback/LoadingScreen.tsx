@@ -4,7 +4,7 @@ import { LoadingScreen, Surface } from "../../../src";
 export const meta = {
   name: "LoadingScreen",
   file: "feedback/LoadingScreen.tsx",
-  about: "Inline it is a skeleton; full screen it is the startup splash.",
+  about: "Inline it is the spinner; full screen it is the startup splash.",
   wide: false,
   order: 12,
 };

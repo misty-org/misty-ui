@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { OutOfRow } from "../controls/RowContext";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { OverlaySideProvider } from "./OverlaySide";
 const settingsOverlayLayerClass = [
   "fixed inset-0 layer-workspace-overlay grid place-items-center bg-scrim px-6 pb-6 pt-[max(var(--spacing)*6,var(--misty-modal-inset-top,0px))]",
   "animate-in fade-in-0 duration-200",
@@ -20,8 +21,8 @@ const settingsOverlayPanelClass = [
  * Shared modal shell for the full-page workspaces that are presented as overlays
  * (Settings, Account, Remotes). Handles the portal, the Escape key, and
  * dismiss-on-backdrop-click so each caller only supplies its own content.
- * `size` is `full` (1350 by 1012.5 at most) for the app's own Settings, or `compact`
- * (900 by 675 at most) for a smaller set of pages, such as a Space's Preferences.
+ * `size` is `compact` (900 by 675 at most) for Settings and every Preferences, whose rows read
+ * best in a narrow column, or `full` (1350 by 1012.5 at most) for a workspace that needs the room.
  */
 export function WorkspaceOverlay(props: {
   open: boolean;
@@ -63,7 +64,9 @@ export function WorkspaceOverlay(props: {
         aria-modal="true"
         aria-label={props.ariaLabel}
       >
-        <OutOfRow>{props.children}</OutOfRow>
+        <OutOfRow>
+          <OverlaySideProvider value={undefined}>{props.children}</OverlaySideProvider>
+        </OutOfRow>
       </div>
     </div>,
     document.body,

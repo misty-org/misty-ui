@@ -119,10 +119,10 @@ describe("SecretField", () => {
     expect(item.className).toContain("text-danger");
   });
 
-  it("shows a skeleton the same size while the keychain is read", () => {
+  it("shows the spinner at the field's height while the keychain is read", () => {
     render(<SecretField label="OpenAI key" saved={null} onSave={() => {}} onRemove={() => {}} />);
-    const skeleton = screen.getByRole("status", { name: "OpenAI key" });
-    expect(skeleton.className).toContain("h-8");
+    const loading = screen.getByRole("status", { name: "OpenAI key" });
+    expect(loading.className).toContain("h-8");
   });
 
   it("shows an owner's error and takes its id from Field", () => {

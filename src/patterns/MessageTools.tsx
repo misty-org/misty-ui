@@ -19,6 +19,9 @@ export type MessageTool = {
   /** Deletes: its row comes last, after a separator, in the danger color. */
   danger?: boolean;
   disabled?: boolean;
+  /** Why a disabled tool can't be used now ("Wait for the turn to end"): its button's tooltip and its
+   * menu row's tooltip say it. */
+  reason?: string;
 };
 
 /**
@@ -54,6 +57,7 @@ export function MessageTools({
           <IconButton
             key={tool.id}
             label={tool.label}
+            hint={tool.disabled ? tool.reason : undefined}
             aria-pressed={tool.pressed}
             disabled={tool.disabled}
             data-tool={tool.id}
@@ -95,6 +99,7 @@ export function MessageToolRows({ tools }: { tools: readonly MessageTool[] }) {
             icon={tool.icon}
             label={tool.label}
             disabled={tool.disabled}
+            reason={tool.disabled ? tool.reason : undefined}
             onSelect={tool.onSelect}
           />
         ) : (
@@ -104,6 +109,7 @@ export function MessageToolRows({ tools }: { tools: readonly MessageTool[] }) {
             label={tool.label}
             checked={tool.pressed}
             disabled={tool.disabled}
+            reason={tool.disabled ? tool.reason : undefined}
             closeOnSelect
             onCheckedChange={tool.onSelect}
           />
@@ -119,6 +125,7 @@ export function MessageToolRows({ tools }: { tools: readonly MessageTool[] }) {
               label={tool.label}
               danger
               disabled={tool.disabled}
+              reason={tool.disabled ? tool.reason : undefined}
               onSelect={tool.onSelect}
             />
           ))}

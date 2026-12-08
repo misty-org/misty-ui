@@ -34,10 +34,10 @@ const content: FinderTagMark = { name: "Content", color: 5 };
 const start: Card[] = [
   { column: "todo", taskKey: "HAR-31", title: "Redirect the old pricing links", priority: "high", labels: [bug], due: "Dec 4", who: "sam" },
   { column: "todo", taskKey: "HAR-27", title: "Draft the launch email", priority: "medium", labels: [content], due: "Dec 8", who: "ana" },
-  { column: "in_progress", taskKey: "HAR-35", title: "Safari: mobile menu stays open after navigation", priority: "urgent", labels: [bug], pullRequest: { number: 144, state: "open" }, state: { kind: "working" }, who: "scout" },
+  { column: "in_progress", taskKey: "HAR-35", title: "Safari: mobile menu stays open after navigation", priority: "urgent", labels: [bug], state: { kind: "working" }, who: "scout" },
   { column: "in_progress", taskKey: "HAR-22", title: "Build the new homepage", priority: "high", labels: [design], subtasks: { done: 2, total: 4 }, due: "Dec 5", who: "sam" },
-  { column: "in_review", taskKey: "HAR-24", title: "Pricing copy, final pass", priority: "high", labels: [content], pullRequest: { number: 139, state: "open" }, who: "ana" },
-  { column: "done", taskKey: "HAR-21", title: "Move the docs to the new domain", priority: "medium", pullRequest: { number: 137, state: "merged" } },
+  { column: "in_review", taskKey: "HAR-24", title: "Pricing copy, final pass", priority: "high", labels: [content], who: "ana" },
+  { column: "done", taskKey: "HAR-21", title: "Move the docs to the new domain", priority: "medium" },
 ];
 
 const columns: { id: TaskStatus; title: string }[] = [

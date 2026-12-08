@@ -38,8 +38,8 @@ export type ChoiceGroupProps<T extends string> = {
    * set 2.25px in from it with a button's padding and the chosen one in the pressed wash, so it sits
    * in a bar beside a search field and icon buttons as one of them. `well` is a faint wash with no
    * inset and 2.25px between the options, the chosen option a stronger wash filling its whole height
-   * with the track's own corners, and every icon in the text color: the sidebar's Personal/Spaces
-   * switch. `bare` has no track at all: each option is a tab of its own at the control's full
+   * with the track's own corners, and every icon in the text color, for a few icon-only choices
+   * that stand apart from a bar's buttons. `bare` has no track at all: each option is a tab of its own at the control's full
    * height, muted until hovered, the chosen one on the pressed wash, for a page's views in its bar
    * (List, Board, Calendar, Timeline) with their icons beside their words.
    */

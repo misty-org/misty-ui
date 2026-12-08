@@ -46,7 +46,6 @@ it("shows its facts in words its marks are named by", () => {
       checklist={{ done: 5, total: 5 }}
       repeats="Every week on Mon"
       labels={[{ name: "Design", color: 3 }]}
-      pullRequest={{ number: 142, state: "open" }}
       assignee={<span>Ana's face</span>}
       fields={[
         { name: "Size", value: "L" },
@@ -64,7 +63,6 @@ it("shows its facts in words its marks are named by", () => {
   expect(screen.getByRole("img", { name: "5 of 5 checklist items done" })).toBeTruthy();
   expect(screen.getByRole("img", { name: "Every week on Mon" })).toBeTruthy();
   expect(screen.getByRole("img", { name: "Tags: Design" })).toBeTruthy();
-  expect(screen.getByRole("img", { name: "Pull request 142, open" })).toBeTruthy();
   expect(screen.getByText("Ana's face")).toBeTruthy();
   expect(screen.getByText("Size L")).toBeTruthy();
   expect(screen.getByText("Team")).toBeTruthy();
@@ -193,7 +191,7 @@ it("names the ⋯ as the caller asks", () => {
   expect(screen.getByRole("button", { name: "Task actions" })).toBeTruthy();
 });
 
-it("lists subtasks and pull requests while their marks are hovered, and pressing one opens it", () => {
+it("lists subtasks while their mark is hovered, and pressing one opens it", () => {
   vi.useFakeTimers();
   const onOpen = vi.fn();
   const openSubtask = vi.fn();
@@ -205,7 +203,6 @@ it("lists subtasks and pull requests while their marks are hovered, and pressing
       priority="medium"
       onOpen={onOpen}
       subtasks={{ done: 1, total: 2, items: [{ id: "a", label: "First", onSelect: openSubtask }] }}
-      pullRequest={{ number: 9, state: "merged", items: [{ id: "p", label: "Fix it" }] }}
     />,
   );
   const subtasks = screen.getByRole("button", { name: "1 of 2 subtasks done" });
@@ -215,9 +212,6 @@ it("lists subtasks and pull requests while their marks are hovered, and pressing
   act(() => vi.advanceTimersByTime(400));
   fireEvent.click(screen.getByRole("button", { name: "First" }));
   expect(openSubtask).toHaveBeenCalledOnce();
-  const pr = screen.getByRole("button", { name: "Pull request 9" });
-  fireEvent.click(pr);
-  expect(onOpen).toHaveBeenCalledTimes(2);
 });
 
 it("says when a task is over", () => {

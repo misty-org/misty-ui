@@ -18,7 +18,7 @@ export const meta = {
 
 export default function Example() {
   const [reopen, setReopen] = React.useState(false);
-  const [open, setOpen] = React.useState("dms");
+  const [open, setOpen] = React.useState("projects");
   const [theme, setTheme] = React.useState("dark");
   return (
     <RowGroupStack className="max-w-2xl">
@@ -36,8 +36,8 @@ export default function Example() {
             onValueChange={setOpen}
             disabled={reopen}
             options={[
-              { value: "dms", label: "Direct messages" },
-              { value: "files", label: "Files" },
+              { value: "projects", label: "Projects" },
+              { value: "artifacts", label: "Artifacts" },
             ]}
           />
         </SettingsRow>
@@ -57,7 +57,7 @@ export default function Example() {
         </SettingsRow>
         <SettingsRow
           label="Keep running when closed"
-          description="Space drives stay in sync while Misty is in the menu bar."
+          description="Agents keep working while Misty is in the menu bar."
         >
           <Switch aria-label="Keep running when closed" defaultChecked />
         </SettingsRow>

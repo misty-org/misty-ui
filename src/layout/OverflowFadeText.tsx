@@ -78,7 +78,7 @@ const fadeClass = (lines: number) =>
   lines === 1 ? "fade-end" : lines === 2 ? "fade-end-2" : "fade-end-lines";
 
 /**
- * Long text (names, models, paths, branches) shortens with a fade at its end, never an ellipsis.
+ * Long text (names, models, paths) shortens with a fade at its end, never an ellipsis.
  * The fade appears only while the text doesn't fit, and follows the label as its box or text
  * changes. This is the default for every label in shared components. Every label shares one
  * ResizeObserver, and plain text is measured again only when it changes, so long lists of them

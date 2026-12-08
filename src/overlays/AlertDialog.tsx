@@ -8,6 +8,7 @@ import { Button, type ButtonProps } from "../controls/Button";
 import { FooterControls } from "../controls/RowContext";
 import { cn } from "../class_names";
 import { PageDimmedContext } from "./page_dimmed";
+import { OverlaySideProvider } from "./OverlaySide";
 
 const AlertDialog = AlertDialogPrimitive.Root;
 
@@ -63,7 +64,9 @@ const AlertDialogContent = React.forwardRef<
           {...props}
         >
           <PageDimmedContext.Provider value>
-            <OutOfRow>{children}</OutOfRow>
+            <OutOfRow>
+              <OverlaySideProvider value={undefined}>{children}</OverlaySideProvider>
+            </OutOfRow>
           </PageDimmedContext.Provider>
         </AlertDialogPrimitive.Content>
       </div>

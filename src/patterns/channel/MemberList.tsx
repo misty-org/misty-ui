@@ -1,21 +1,22 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { Children, useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../../class_names";
 import { Pressable } from "../../controls/Pressable";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import type { AvatarSize } from "../../display/Avatar";
 import { RoleName } from "../../display/RoleName";
+import { StateMark } from "../../display/StateMark";
 import { Text } from "../../display/Text";
-import { Skeleton, SkeletonList } from "../../feedback/Skeleton";
+import { PaneLoading } from "../../feedback/PaneLoading";
 
 /**
  * The member list beside a channel's messages, filling the column it is given (a FramedPage's end
- * column), on that column's fill. While its members load (`loading`), it shows rows shaped like
- * its MemberRows under a heading's place.
+ * column), on that column's fill. While its members load (`loading`), it shows `PaneLoading`'s
+ * spinner in the column's middle.
  */
 export function MemberList(props: {
   label: string;
-  /** The members' first load: skeleton rows in place of the groups. */
+  /** The members' first load: the spinner in place of the groups. */
   loading?: boolean;
   children?: ReactNode;
 }) {
@@ -24,25 +25,8 @@ export function MemberList(props: {
       aria-label={props.label}
       className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-y-auto px-2 pb-4"
     >
-      {props.loading ? <MemberListSkeleton label={props.label} /> : props.children}
+      {props.loading ? <PaneLoading label={props.label} /> : props.children}
     </aside>
-  );
-}
-
-function MemberListSkeleton(props: { label: string }) {
-  return (
-    <div className="flex flex-col">
-      <div className="px-2 pt-5 pb-1">
-        <Skeleton className="h-3 w-20 rounded-sm" />
-      </div>
-      <SkeletonList
-        label={props.label}
-        rows={6}
-        leading="avatar"
-        className="gap-0"
-        rowClassName="min-h-10 px-2 py-1"
-      />
-    </div>
   );
 }
 
@@ -161,7 +145,7 @@ export function PresenceDot({ presence }: { presence: MemberPresence }) {
 
 /**
  * Someone's status as a small dot on the corner of their face, wherever a face shows (a member
- * row, a DM, a friend, the profile card). The dot grows with the face (`face`, the Avatar's own
+ * row, a profile, the profile card). The dot grows with the face (`face`, the Avatar's own
  * size), sits inside the face's box at its bottom right, and is cut out of the face by a clear ring
  * rather than painted over it, so it reads on any surface: the sidebar, a row's wash, a banner.
  * Each status has its own shape as well as its color. `offline` draws nothing.
@@ -264,6 +248,66 @@ export function MemberRow({
           </span>
         ) : null}
       </span>
+    </Pressable>
+  );
+}
+
+/**
+ * A member's agents at work in this Space, right under that member's `MemberRow` in the member
+ * list: its `MemberAgentRow`s set in beside one straight hairline that runs down from under the
+ * member's face (a default-size Avatar, as the member list's are), past every row, ending with the
+ * last one, as a `NavBranch` sets a thread under its agent. Only the agents working, waiting on their person or holding results show; with none it
+ * draws nothing. Put it right after the member's row.
+ */
+export function MemberAgents({ children }: { children?: ReactNode }) {
+  const rows = Children.toArray(children).filter(Boolean);
+  if (!rows.length) return null;
+  return (
+    <div
+      role="group"
+      className="ms-6.5 grid gap-0.5 border-s-[length:var(--hairline)] border-charcoal-border ps-1.5"
+    >
+      {rows}
+    </div>
+  );
+}
+
+/**
+ * One of a member's agents in `MemberAgents`: its face (an `AgentFace` at `xs`), its name over a
+ * quiet line saying what it is doing now ("Writing the launch plan"), and its state at the row's
+ * end as a `StateMark` (working, waiting on its person, or holding results). With `onOpen` the row
+ * washes under the pointer and opens the agent; otherwise it only shows.
+ */
+export function MemberAgentRow({
+  face,
+  name,
+  state,
+  doing,
+  onOpen,
+}: {
+  face: ReactNode;
+  name: string;
+  state: "working" | "waiting" | "results";
+  doing?: string;
+  onOpen?: () => void;
+}) {
+  const content = (
+    <>
+      <span className="inline-flex shrink-0">{face}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <OverflowFadeText className="min-w-0 text-control">{name}</OverflowFadeText>
+        {doing ? (
+          <OverflowFadeText className="min-w-0 text-meta text-cream-muted">{doing}</OverflowFadeText>
+        ) : null}
+      </span>
+      <StateMark kind={state} />
+    </>
+  );
+  const rowClass = "flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-1 text-left";
+  if (!onOpen) return <div className={rowClass}>{content}</div>;
+  return (
+    <Pressable type="button" wash="row" onClick={onOpen} className={rowClass}>
+      {content}
     </Pressable>
   );
 }

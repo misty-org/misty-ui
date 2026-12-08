@@ -14,7 +14,12 @@ function WorkspaceOverlayDemo() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open workspace overlay</Button>
-      <WorkspaceOverlay open={open} ariaLabel="Settings" onClose={() => setOpen(false)}>
+      <WorkspaceOverlay
+        open={open}
+        ariaLabel="Settings"
+        size="compact"
+        onClose={() => setOpen(false)}
+      >
         <Surface tone="page" radius="xl" edge="hairline" className="grid w-96 gap-3 p-6">
           <Text size="title" weight="semibold">
             Settings

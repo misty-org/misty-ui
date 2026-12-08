@@ -11,13 +11,12 @@ import { FileDiff } from "@pierre/diffs/react";
 
 import { cn } from "../class_names";
 import { Button, type ButtonVariant } from "../controls/Button";
+import { Pressable } from "../controls/Pressable";
 import { ListRow } from "../display/ListRow";
-import { StateMark } from "../display/StateMark";
 import { Text } from "../display/Text";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
+import { FoldChevron } from "../overlays/MenuChevron";
 import { uiPx } from "../lib/ui_scale";
-import { ChannelMessage, ChannelMessageText } from "./channel/ChannelMessage";
-import { MessageComposer, MessageComposerSend } from "./MessageComposer";
 import { ToolLines, ToolPath } from "./ToolTimeline";
 import "./diff_view.css";
 
@@ -54,29 +53,7 @@ export type DiffInput =
   | { path: string; previousPath?: string; before: string | null; after: string | null }
   | { patch: string; path?: string };
 
-/** One comment on a line. */
-export interface DiffComment {
-  id: string;
-  at: DiffLineRef;
-  name: string;
-  /** Their face at 45px (an Avatar lg, or an AgentFace). */
-  face?: ReactNode;
-  /** When it was said, as the header reads it: "Today at 3:45 PM". */
-  time: string;
-  /** The same moment as an ISO string. */
-  dateTime: string;
-  timeFull?: string;
-  text: string;
-}
-
-/** A line another branch also changes: it will collide on merge. */
-export interface DiffConflict {
-  at: DiffLineRef;
-  /** What collides, in plain words: "ana/b1 changes this line too". */
-  label: string;
-}
-
-/** One action on a hunk, such as Accept or Revert. */
+/** One action on a hunk, such as Revert. */
 export interface DiffHunkAction {
   label: string;
   variant?: ButtonVariant;
@@ -89,8 +66,6 @@ export interface DiffFile {
   previousPath?: string;
   added?: number;
   removed?: number;
-  /** Another branch changes it too: an amber dot at the row's end. */
-  conflict?: boolean;
 }
 
 export interface DiffViewProps {
@@ -103,24 +78,19 @@ export interface DiffViewProps {
   wrap?: boolean;
   /** Each hunk's buttons, at its end. */
   hunkActions?: ReadonlyArray<DiffHunkAction>;
-  comments?: ReadonlyArray<DiffComment>;
-  /** Given, a line can be commented on from its gutter's +, and every thread takes replies. */
-  onComment?(at: DiffLineRef, text: string): void;
-  conflicts?: ReadonlyArray<DiffConflict>;
   /** The file's header row. Default true. */
   header?: boolean;
   /** Controls at the header's end, such as the file's own actions. */
   headerActions?: ReactNode;
-  /** What shows in place of the diff, such as the artifact a pointer file names. */
+  /** What shows in place of the diff, such as a note that the file is too large to show. */
   replacement?: ReactNode;
   /** Layout only. */
   className?: string;
 }
 
-type LineNote = { key: string; at: DiffLineRef; hunk?: number };
+type LineNote = { at: DiffLineRef; hunk: number };
 
 const sideOf = (side: DiffSide) => (side === "old" ? "deletions" : "additions");
-const keyOf = (at: DiffLineRef) => `${at.side}:${at.line}`;
 
 function parseInput(input: DiffInput): FileDiffMetadata | null {
   if ("patch" in input) {
@@ -159,33 +129,6 @@ function hunkEnd(hunk: Hunk): DiffLineRef {
   return end;
 }
 
-function hunkHolds(hunk: Hunk, at: DiffLineRef) {
-  const start = at.side === "new" ? hunk.additionStart : hunk.deletionStart;
-  const count = at.side === "new" ? hunk.additionCount : hunk.deletionCount;
-  return at.line >= start && at.line < start + count;
-}
-
-function conflictCss(conflicts: ReadonlyArray<DiffConflict>) {
-  const wash = "background-color: color-mix(in srgb, var(--tone-waiting) 16%, var(--diffs-bg));";
-  return conflicts
-    .map(({ at }) => {
-      const n = Math.trunc(at.line);
-      const selectors =
-        at.side === "new"
-          ? [
-              `[data-additions] [data-line="${n}"]`,
-              `[data-unified] [data-line="${n}"]:not([data-line-type="change-deletion"])`,
-            ]
-          : [
-              `[data-deletions] [data-line="${n}"]`,
-              `[data-unified] [data-line="${n}"][data-line-type="change-deletion"]`,
-              `[data-unified] [data-alt-line="${n}"]:not([data-line-type^="change"])`,
-            ];
-      return `${selectors.join(",")}{${wash}}`;
-    })
-    .join("\n");
-}
-
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -202,25 +145,46 @@ function useWidth() {
 
 /**
  * The header row over a file's diff: its path (the folder muted, the name in the text color,
- * fading when long), an amber dot while another branch changes it too, the lines it added and
- * removed in their Git colors, then its own controls. A hairline closes it. DiffView draws it;
- * use it alone only over a file shown some other way (an artifact a pointer file names).
+ * fading when long), the lines it added and removed in their Git colors, then its own controls. A
+ * hairline closes it. DiffView draws it; use it alone over a file shown some other way, or as the
+ * row a file's diff folds under in a list of changes: with `onToggle` its path is a button led by
+ * a FoldChevron that shows or hides the diff under it (`open`), as the chat's Changes pane lists
+ * what an agent changed.
  */
 export function DiffFileHeader(props: {
   path: string;
   previousPath?: string;
   added?: number;
   removed?: number;
-  conflict?: boolean;
   actions?: ReactNode;
+  /** Whether the diff under it shows, with `onToggle`. */
+  open?: boolean;
+  /** Makes the path a button that folds the diff under it away or brings it back. */
+  onToggle?(): void;
 }) {
+  const path = (
+    <OverflowFadeText className="misty-diff-view-path" full={props.previousPath ? `${props.path}, renamed from ${props.previousPath}` : props.path}>
+      <ToolPath path={props.path} />
+    </OverflowFadeText>
+  );
   return (
     <div className="misty-diff-view-head">
-      <OverflowFadeText className="misty-diff-view-path" full={props.previousPath ? `${props.path}, renamed from ${props.previousPath}` : props.path}>
-        <ToolPath path={props.path} />
-      </OverflowFadeText>
+      {props.onToggle ? (
+        <Pressable
+          type="button"
+          className="misty-diff-view-fold"
+          aria-expanded={Boolean(props.open)}
+          onClick={props.onToggle}
+        >
+          <Text bare tone="muted" className="flex flex-none">
+            <FoldChevron open={Boolean(props.open)} />
+          </Text>
+          {path}
+        </Pressable>
+      ) : (
+        path
+      )}
       <span className="misty-diff-view-head-end">
-        {props.conflict ? <StateMark kind="waiting" label="Coming conflict" /> : null}
         <ToolLines added={props.added} removed={props.removed} />
         {props.actions}
       </span>
@@ -228,56 +192,14 @@ export function DiffFileHeader(props: {
   );
 }
 
-function CommentDraft(props: { onSubmit(text: string): void; onCancel(): void }) {
-  const [text, setText] = useState("");
-  const send = () => {
-    const value = text.trim();
-    if (!value) return;
-    props.onSubmit(value);
-    setText("");
-  };
-  return (
-    <MessageComposer
-      variant="card"
-      barSize="sm"
-      barLabel="Comment options"
-      inputProps={{
-        value: text,
-        autoFocus: true,
-        placeholder: "Comment on this line",
-        "aria-label": "Comment",
-        onChange: (event) => setText(event.target.value),
-        onKeyDown: (event) => {
-          if (event.key === "Escape") props.onCancel();
-          if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-            event.preventDefault();
-            send();
-          }
-        },
-      }}
-      end={
-        <>
-          <Button variant="quiet" size="sm" onClick={props.onCancel}>
-            Cancel
-          </Button>
-          <MessageComposerSend label="Comment" disabled={!text.trim()} onClick={send} />
-        </>
-      }
-    />
-  );
-}
-
 /**
  * Misty's one diff view, built on `@pierre/diffs` (diffs.com, Apache-2.0) and themed to Misty: a
  * file's changes as a unified diff, or side by side once the pane has room (`layout`), from the file
  * before and after or from a unified patch (`input`). The code is monochrome; only added and
- * removed lines take their Git tones. Each hunk ends in the caller's `hunkActions` (Accept, Revert)
- * as Misty's Buttons. Lines carry comment threads (`comments`), and with `onComment` a line's
- * gutter offers + to start one, its composer opening under the line; every thread takes replies. A
- * line another branch also changes (`conflicts`) takes the waiting tone's wash and a note under it
- * saying what collides, and its hunk and the file's header carry the amber dot. It draws no frame
- * and no scroller: put it in the pane that holds it, one per file, under a DiffFileList. A short
- * diff inside a chat's step is `CodeDiff`.
+ * removed lines take their Git tones. Each hunk ends in the caller's `hunkActions` (Revert) as
+ * Misty's Buttons. It draws no frame and no scroller: put it in the pane that holds it, one per
+ * file, under a DiffFileList or its own `DiffFileHeader`. A short diff inside a chat's step is
+ * `CodeDiff`.
  *
  * ```tsx
  * <DiffView input={{ path: "src/a.ts", before, after }} hunkActions={[{ label: "Revert", onSelect }]} />
@@ -289,35 +211,22 @@ export function DiffView({
   splitMinWidth = 960,
   wrap = false,
   hunkActions,
-  comments,
-  onComment,
-  conflicts,
   header = true,
   headerActions,
   replacement,
   className,
 }: DiffViewProps) {
   const [ref, width] = useWidth();
-  const [draft, setDraft] = useState<DiffLineRef | null>(null);
   const diff = useMemo(() => (replacement ? null : parseInput(input)), [input, replacement]);
   const counts = useMemo(() => (diff ? countLines(diff) : undefined), [diff]);
   const split = layout === "split" || (layout === "auto" && width >= uiPx(splitMinWidth));
   const path =
     diff?.name ?? ("patch" in input ? input.path ?? "" : input.path);
 
-  const notes = useMemo(() => {
-    const byKey = new Map<string, LineNote>();
-    const add = (at: DiffLineRef) => {
-      const key = keyOf(at);
-      if (!byKey.has(key)) byKey.set(key, { key, at });
-      return byKey.get(key)!;
-    };
-    for (const conflict of conflicts ?? []) add(conflict.at);
-    for (const comment of comments ?? []) add(comment.at);
-    if (draft) add(draft);
-    if (diff && hunkActions?.length) diff.hunks.forEach((hunk, index) => (add(hunkEnd(hunk)).hunk = index));
-    return [...byKey.values()];
-  }, [conflicts, comments, draft, diff, hunkActions]);
+  const notes = useMemo<LineNote[]>(() => {
+    if (!diff || !hunkActions?.length) return [];
+    return diff.hunks.map((hunk, index) => ({ at: hunkEnd(hunk), hunk: index }));
+  }, [diff, hunkActions]);
 
   const annotations = useMemo<DiffLineAnnotation<LineNote>[]>(
     () => notes.map((note) => ({ side: sideOf(note.at.side), lineNumber: note.at.line, metadata: note })),
@@ -331,92 +240,26 @@ export function DiffView({
       overflow: wrap ? ("wrap" as const) : ("scroll" as const),
       disableFileHeader: true,
       lineDiffType: "word" as const,
-      enableGutterUtility: Boolean(onComment),
-      onGutterUtilityClick: onComment
-        ? (range: { end: number; side?: "deletions" | "additions"; endSide?: "deletions" | "additions" }) =>
-            setDraft({ side: (range.endSide ?? range.side) === "deletions" ? "old" : "new", line: range.end })
-        : undefined,
-      unsafeCSS: conflicts?.length ? conflictCss(conflicts) : undefined,
     }),
-    [split, wrap, onComment, conflicts],
+    [split, wrap],
   );
 
-  const renderNote = (note: LineNote) => {
-    const lineConflicts = (conflicts ?? []).filter((conflict) => keyOf(conflict.at) === note.key);
-    const thread = (comments ?? []).filter((comment) => keyOf(comment.at) === note.key);
-    const drafting = draft && keyOf(draft) === note.key;
-    const hunk = note.hunk === undefined ? undefined : diff?.hunks[note.hunk];
-    const hunkConflict = hunk ? (conflicts ?? []).some((conflict) => hunkHolds(hunk, conflict.at)) : false;
-    return (
-      <div>
-        {lineConflicts.map((conflict, index) => (
-          <div key={index} className="misty-diff-note">
-            <div className="misty-diff-conflict">
-              <StateMark kind="waiting" label="Coming conflict" />
-              <Text size="meta" tone="default">
-                {conflict.label}
-              </Text>
-            </div>
-          </div>
+  const renderNote = (note: LineNote) => (
+    <div className="misty-diff-note">
+      <div className="misty-diff-hunk-bar">
+        {hunkActions?.map((action) => (
+          <Button
+            key={action.label}
+            variant={action.variant ?? "secondary"}
+            size="sm"
+            onClick={() => action.onSelect(note.hunk)}
+          >
+            {action.label}
+          </Button>
         ))}
-        {thread.length || drafting ? (
-          <div className="misty-diff-note">
-            {thread.length ? (
-              <div className="misty-diff-thread">
-                {thread.map((comment) => (
-                  <ChannelMessage
-                    key={comment.id}
-                    avatar={comment.face}
-                    name={comment.name}
-                    time={comment.time}
-                    timeFull={comment.timeFull}
-                    dateTime={comment.dateTime}
-                  >
-                    <ChannelMessageText>{comment.text}</ChannelMessageText>
-                  </ChannelMessage>
-                ))}
-              </div>
-            ) : null}
-            {drafting && onComment ? (
-              <CommentDraft
-                onCancel={() => setDraft(null)}
-                onSubmit={(text) => {
-                  onComment(note.at, text);
-                  setDraft(null);
-                }}
-              />
-            ) : onComment ? (
-              <div className="misty-diff-hunk-bar">
-                <span className="misty-diff-hunk-bar-start" />
-                <Button variant="quiet" size="sm" onClick={() => setDraft(note.at)}>
-                  Reply
-                </Button>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-        {hunk && note.hunk !== undefined && hunkActions?.length ? (
-          <div className="misty-diff-note">
-            <div className="misty-diff-hunk-bar">
-              <span className="misty-diff-hunk-bar-start">
-                {hunkConflict ? <StateMark kind="waiting" label="Coming conflict" /> : null}
-              </span>
-              {hunkActions.map((action) => (
-                <Button
-                  key={action.label}
-                  variant={action.variant ?? "secondary"}
-                  size="sm"
-                  onClick={() => action.onSelect(note.hunk!)}
-                >
-                  {action.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-        ) : null}
       </div>
-    );
-  };
+    </div>
+  );
 
   return (
     <section
@@ -431,7 +274,6 @@ export function DiffView({
           previousPath={diff?.prevName}
           added={counts?.added}
           removed={counts?.removed}
-          conflict={Boolean(conflicts?.length)}
           actions={headerActions}
         />
       ) : null}
@@ -447,6 +289,24 @@ export function DiffView({
   );
 }
 
+/**
+ * The file after a change with one of its hunks put back as it was before, by the hunk's index as
+ * `DiffView` numbers them (its `hunkActions` get the same index): for a Revert on a hunk. The caller
+ * writes the text it returns.
+ */
+export function revertHunk(path: string, before: string, after: string, hunk: number): string {
+  const diff = parseDiffFromFile({ name: path, contents: before }, { name: path, contents: after });
+  const found = diff.hunks[hunk];
+  if (!found) return after;
+  const lines = (text: string) => text.split(/(?<=\n)/).filter((line, index, all) => line || index < all.length - 1);
+  const old = lines(before);
+  const next = lines(after);
+  const from = found.additionCount ? found.additionStart - 1 : found.additionStart;
+  const take = found.deletionCount ? found.deletionStart - 1 : found.deletionStart;
+  next.splice(from, found.additionCount, ...old.slice(take, take + found.deletionCount));
+  return next.join("");
+}
+
 /** The files a unified patch changes, with the lines each added and removed, for DiffFileList. */
 export function diffFilesFromPatch(patch: string): DiffFile[] {
   return parsePatchFiles(patch)
@@ -455,11 +315,10 @@ export function diffFilesFromPatch(patch: string): DiffFile[] {
 }
 
 /**
- * The files a branch or a turn changes, as a list to pick one from: each a ListRow with its path
- * (the folder muted) and the lines it added and removed at its end, an amber dot where another
- * branch changes it too, the open one `selected`. `renderFile` stands in for a file's row where it
- * returns something, such as a row that opens the artifact a pointer file names instead of its
- * text. A turn's own summary in a chat is `TurnChanges`.
+ * The files a chat or a turn changes, as a list to pick one from: each a ListRow with its path
+ * (the folder muted) and the lines it added and removed at its end, the open one `selected`.
+ * `renderFile` stands in for a file's row where it returns something, such as a row that opens the
+ * file some other way. A turn's own summary in a chat is `TurnChanges`.
  */
 export function DiffFileList(props: {
   files: ReadonlyArray<DiffFile>;
@@ -480,7 +339,6 @@ export function DiffFileList(props: {
                 label={file.path}
                 selected={props.selected === file.path}
                 onOpen={() => props.onSelect(file.path)}
-                state={file.conflict ? { kind: "waiting", label: "Coming conflict" } : undefined}
                 trailing={<ToolLines added={file.added} removed={file.removed} />}
               />
             )}

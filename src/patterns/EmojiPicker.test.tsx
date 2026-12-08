@@ -116,7 +116,7 @@ describe("EmojiPicker", () => {
     expect(scrolled.getAttribute("aria-label")).toBe("Animals");
   });
 
-  it("shows a skeleton while the emoji load", async () => {
+  it("shows the spinner while the emoji load", async () => {
     render(<EmojiPicker sections={[]} search={search} onPick={vi.fn()} open anchor={<span>Anchor</span>} />);
     expect(await screen.findByRole("status", { name: "Emoji" })).toBeTruthy();
     expect(screen.queryByRole("toolbar")).toBeNull();

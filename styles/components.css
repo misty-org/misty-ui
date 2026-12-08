@@ -25,27 +25,6 @@
     animation: misty-appear-late 150ms ease-out 300ms both;
   }
 
-  .misty-skeleton {
-    animation: misty-appear-late 150ms ease-out 300ms both;
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-  }
-
-  .misty-skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      color-mix(in oklab, var(--color-cream) 7%, transparent) 50%,
-      transparent 100%
-    );
-    animation: misty-skeleton-sweep 1.6s ease-in-out infinite;
-  }
-
   .misty-shimmer {
     background: linear-gradient(
       90deg,
@@ -74,19 +53,6 @@
       animation: none;
       background: none;
       color: var(--color-cream);
-    }
-  }
-
-  @keyframes misty-skeleton-sweep {
-    to {
-      transform: translateX(100%);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .misty-skeleton::after {
-      animation: none;
-      display: none;
     }
   }
 

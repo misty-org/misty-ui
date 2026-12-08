@@ -3,6 +3,7 @@ import { useCompactControls, useOnRow } from "./RowContext";
 
 import { cn } from "../class_names";
 import { Badge } from "../display/Badge";
+import { IndicatorDot } from "../display/IndicatorDot";
 import { Tooltip, type TooltipSide } from "../overlays/Tooltip";
 import { Button, type ButtonLook, type ButtonProps } from "./Button";
 
@@ -37,6 +38,7 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
       type = "button",
       variant,
       count,
+      state,
       ...props
     },
     ref,
@@ -56,7 +58,7 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
           aria-label={ariaLabel ?? (shownCount ? `${label} (${shownCount})` : label)}
           className={cn(
             "shrink-0 justify-center gap-0 p-0 shadow-none",
-            shownCount && "relative",
+            (shownCount || state) && "relative",
             sizeClass[resolvedSize],
             className,
           )}
@@ -72,6 +74,11 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
               >
                 {shownCount}
               </Badge>
+            </>
+          ) : state ? (
+            <>
+              {children}
+              <IndicatorDot state={state} className="top-1.5 right-1.5" />
             </>
           ) : (
             children
@@ -107,4 +114,10 @@ export type IconButtonProps = Omit<
   size?: IconButtonSize | null;
   /** A count over the icon's corner, such as a view's changed files; nothing at zero. */
   count?: number;
+  /**
+   * A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits
+   * where the button leads, such as an update ready under Explore's On this computer (`results`).
+   * Never with `count`; the label says what the dot means.
+   */
+  state?: "waiting" | "working" | "results";
 };

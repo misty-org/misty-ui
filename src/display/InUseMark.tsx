@@ -59,7 +59,7 @@ function initial(name: string) {
  * MacBook"), and "+N" names the rest. It is as tall as a StateMark, so it lines up in a column of
  * rows.
  *
- * It is only for a file that people have open right now, such as a file in a Space's drive.
+ * It is only for a file that people have open right now, such as an artifact open in an app.
  * Who is in a Space or a channel is the member list (`MemberRow`), someone's pointer on a shared
  * page is `LivePointer`, and an agent's run is a `StateMark`. Show nothing when nobody has the
  * file open.

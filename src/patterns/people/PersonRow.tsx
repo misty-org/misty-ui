@@ -17,13 +17,13 @@ export interface PersonRowProps {
   line?: string;
   /** Offline: the row dims until it is hovered. */
   away?: boolean;
-  /** Opens them, such as their direct message, or picks them for a profile shown beside the list. */
+  /** Opens them, or picks them for a profile shown beside the list. */
   onOpen?: () => void;
-  /** The one picked in the list, such as the friend whose profile is open beside it: the pressed wash. */
+  /** The one picked in the list, such as the person whose profile is open beside it: the pressed wash. */
   selected?: boolean;
   /**
-   * Buttons that always show at the row's end, for something waiting on the person (Accept and
-   * Ignore on a friend request): labeled `Button`s at `sm`.
+   * Buttons that always show at the row's end, for something waiting on the person (Approve and
+   * Refuse on a request to join): labeled `Button`s at `sm`.
    */
   actions?: ReactNode;
   /** IconButtons shown at the row's end while it is hovered (Message, Call). */
@@ -35,12 +35,13 @@ export interface PersonRowProps {
 }
 
 /**
- * One person in a list of people, such as Friends: their face with its presence dot, their name,
+ * One person in a list of people, such as a Space's join requests or its people in its
+ * Preferences: their face with its presence dot, their name,
  * and one quiet line about them under it, on a 54px row with no hairlines between rows. A request
  * keeps its answers in view (`actions`); otherwise the row's buttons show on hover (`tools`) before
  * one ⋯ (`menu`). A list of them sits straight on the page under a SectionHeading per group
  * (Requests, Online, Offline), with no fill behind the rows. A Space's
- * member list is `MemberRow`; a DM's sidebar row is a `NavRow`.
+ * member list beside a channel is `MemberRow`.
  */
 export function PersonRow({
   face,

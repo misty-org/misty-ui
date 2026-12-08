@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { cn } from "../class_names";
 import { QuietPane } from "./QuietPane";
-import { Skeleton, SkeletonList } from "./Skeleton";
+import { PaneLoading } from "./PaneLoading";
 
 /** How many full-screen splashes are on screen, counting one still fading out. */
 let splashes = 0;
@@ -28,7 +28,7 @@ export function useSplashShowing(): boolean {
 /** Loading surface for initial loads and route transitions. Full screen it is the startup
  * splash: the same view as an empty pane (`QuietPane`), Misty flying, never
  * loading text;
- * inline it is a skeleton. A full-screen one that is `leaving` fades out at once over what
+ * inline it is `PaneLoading`'s spinner. A full-screen one that is `leaving` fades out at once over what
  * replaced it, so a loaded app shows right away, then calls `onLeft`. */
 export function LoadingScreen({
   label = "Loading",
@@ -66,10 +66,7 @@ export function LoadingScreen({
       {fullScreen ? (
         <QuietPane />
       ) : (
-        <div className="mx-auto grid w-full max-w-2xl gap-6 px-6 py-10">
-          <Skeleton className="h-6 w-1/3" />
-          <SkeletonList label={label} rows={5} />
-        </div>
+        <PaneLoading label={label} />
       )}
     </div>
   );

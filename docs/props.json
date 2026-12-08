@@ -81,6 +81,152 @@
       "doc": "The full moment, for the time's tooltip."
     }
   ],
+  "ActivityMore": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "ActivityPanel": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "Its accessible name. Default \"Activity\"."
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "ActivityRow": [
+    {
+      "name": "icon",
+      "type": "LucideIcon",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "leading",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "value",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "end",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "action",
+      "type": "{ label: string; onSelect(): void; }",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpen",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "menu",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "menuLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "ActivitySection": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "subject",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "end",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "tools",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onToggle",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "AddAppTile": [
     {
       "name": "label",
@@ -167,6 +313,12 @@
       "type": "number",
       "optional": true,
       "doc": "A count over the icon's corner, such as a view's changed files; nothing at zero."
+    },
+    {
+      "name": "state",
+      "type": "\"results\" | \"waiting\" | \"working\"",
+      "optional": true,
+      "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads, such as an update ready under Explore's On this computer (`results`). Never with `count`; the label says what the dot means."
     }
   ],
   "AgentFace": [
@@ -266,7 +418,7 @@
     },
     {
       "name": "state",
-      "type": "\"working\" | \"waiting\"",
+      "type": "\"waiting\" | \"working\"",
       "optional": true,
       "doc": ""
     }
@@ -386,62 +538,6 @@
   "AlertDialogFooter": [],
   "AlertDialogHeader": [],
   "AlertDialogTitle": [],
-  "AnnotationCanvas": [
-    {
-      "name": "picture",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "width",
-      "type": "number",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "height",
-      "type": "number",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "tool",
-      "type": "AnnotationTool",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "color",
-      "type": "AnnotationColor",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "marks",
-      "type": "AnnotationMark[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onMarksChange",
-      "type": "(marks: AnnotationMark[]) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "AppLauncher": [
     {
       "name": "open",
@@ -682,6 +778,12 @@
       "doc": "A count over the icon's corner, such as a view's changed files; nothing at zero."
     },
     {
+      "name": "state",
+      "type": "\"results\" | \"waiting\" | \"working\"",
+      "optional": true,
+      "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads, such as an update ready under Explore's On this computer (`results`). Never with `count`; the label says what the dot means."
+    },
+    {
       "name": "label",
       "type": "string",
       "optional": true,
@@ -705,7 +807,7 @@
       "name": "tone",
       "type": "ItemTone",
       "optional": true,
-      "doc": "A colored mark whose color says what it is, such as a pull request's state (merged in violet, closed in red): the tone's text over a faint fill of it, in place of the variant's."
+      "doc": "A colored mark whose color says what it is, such as a file's kind: the tone's text over a faint fill of it, in place of the variant's."
     }
   ],
   "BottomBar": [
@@ -1325,7 +1427,7 @@
       "name": "leading",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "A person's face for a direct message, in place of an icon."
+      "doc": "An agent's face for its chat, in place of an icon."
     },
     {
       "name": "name",
@@ -1557,7 +1659,7 @@
       "name": "mark",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "A person's face for a direct message, in place of the icon."
+      "doc": "An agent's face for its chat, in place of the icon."
     },
     {
       "name": "title",
@@ -1626,7 +1728,7 @@
       "name": "track",
       "type": "\"outline\" | \"well\" | \"bare\"",
       "optional": true,
-      "doc": "The track's look: `outline` (default) is the search field's own fill with no edge, the options set 2.25px in from it with a button's padding and the chosen one in the pressed wash, so it sits in a bar beside a search field and icon buttons as one of them. `well` is a faint wash with no inset and 2.25px between the options, the chosen option a stronger wash filling its whole height with the track's own corners, and every icon in the text color: the sidebar's Personal/Spaces switch. `bare` has no track at all: each option is a tab of its own at the control's full height, muted until hovered, the chosen one on the pressed wash, for a page's views in its bar (List, Board, Calendar, Timeline) with their icons beside their words."
+      "doc": "The track's look: `outline` (default) is the search field's own fill with no edge, the options set 2.25px in from it with a button's padding and the chosen one in the pressed wash, so it sits in a bar beside a search field and icon buttons as one of them. `well` is a faint wash with no inset and 2.25px between the options, the chosen option a stronger wash filling its whole height with the track's own corners, and every icon in the text color, for a few icon-only choices that stand apart from a bar's buttons. `bare` has no track at all: each option is a tab of its own at the control's full height, muted until hovered, the chosen one on the pressed wash, for a page's views in its bar (List, Board, Calendar, Timeline) with their icons beside their words."
     },
     {
       "name": "className",
@@ -1733,6 +1835,20 @@
       "type": "boolean",
       "optional": true,
       "doc": "A radio in a `radiogroup` instead of a toggle: the picked tile is `aria-checked` rather than `aria-pressed`, with the same fill."
+    }
+  ],
+  "ClosedMark": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "Its tooltip and accessible name. Defaults to \"Closed: only its members can read it\"."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only: margins or placement."
     }
   ],
   "CodeBlock": [
@@ -2005,7 +2121,7 @@
       "name": "listIcons",
       "type": "boolean | \"inline\"",
       "optional": true,
-      "doc": "List rows start with the item's icon in a framed tile, in its tone, and the title may take two lines. `inline` keeps 36px rows with the icon at the glyph size before the name, as a file manager's list (Files). Off, rows are 36px and start with their text."
+      "doc": "List rows start with the item's icon in a framed tile, in its tone, and the title may take two lines. `inline` keeps 36px rows with the icon at the glyph size before the name, as a file manager's list. Off, rows are 36px and start with their text."
     },
     {
       "name": "cardTitleLines",
@@ -2036,12 +2152,6 @@
       "type": "string",
       "optional": true,
       "doc": "Keeps the header sort, the hidden columns and the widths the columns were dragged to in `misty.db` under this key; without it they last for the page."
-    },
-    {
-      "name": "drag",
-      "type": "CollectionDrag",
-      "optional": true,
-      "doc": "Moves items by dragging them with the pointer (never the native drag loop). The picked items go together when one of them is dragged, and they dim while they move. Items with `dropTarget` and the background take the drop: `onDrop(target, ids, copy)`, with `target` null for the background and `copy` true while ⌥ is held. `canDrop` refuses a folder."
     },
     {
       "name": "sort",
@@ -2092,39 +2202,7 @@
       "name": "framed",
       "type": "boolean",
       "optional": true,
-      "doc": "A field's frame instead of the fill: a hairline around the card's color, as Kura's search beside its path bar (PathField `framed`). The edge turns strong under the pointer and while typing."
-    }
-  ],
-  "CollectionSkeleton": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "view",
-      "type": "\"rows\" | \"grid\" | \"list\"",
-      "optional": true,
-      "doc": "`list` is the table with its header; `rows` the same rows without one; `grid` the cards."
-    },
-    {
-      "name": "icons",
-      "type": "boolean",
-      "optional": true,
-      "doc": "The table's rows start with an icon (`listIcons`): 54px rows with a 36px icon box."
-    },
-    {
-      "name": "cards",
-      "type": "\"compact\" | \"preview\"",
-      "optional": true,
-      "doc": "The grid's card layout: `preview` cards with a picture, or `compact` icon-and-title cards."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
+      "doc": "A field's frame instead of the fill: a hairline around the card's color, as Kura's search. The edge turns strong under the pointer and while typing."
     }
   ],
   "CollectionSortMenu": [
@@ -2144,6 +2222,18 @@
       "name": "onChange",
       "type": "(value: T) => void",
       "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "direction",
+      "type": "CollectionSortDirection",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onDirectionChange",
+      "type": "(direction: CollectionSortDirection) => void",
+      "optional": true,
       "doc": ""
     }
   ],
@@ -2167,28 +2257,8 @@
       "doc": ""
     },
     {
-      "name": "columns",
-      "type": "{ active: boolean; onSelect(): void; }",
-      "optional": true,
-      "doc": "Column view (ColumnBrowser), kept by the caller beside its grid or list choice: `active` while it shows, `onSelect` to switch to it. Picking grid or list calls `onChange` as before."
-    },
-    {
       "name": "disabled",
       "type": "boolean",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "ColorChip": [
-    {
-      "name": "color",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
       "optional": true,
       "doc": ""
     }
@@ -2223,56 +2293,6 @@
       "type": "boolean",
       "optional": true,
       "doc": "A radio in a `radiogroup` instead of a toggle: the picked swatch is `aria-checked` rather than `aria-pressed`, with the same mark."
-    }
-  ],
-  "ColumnBrowser": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "The browser's accessible name, such as \"Columns\"."
-    },
-    {
-      "name": "columns",
-      "type": "readonly ColumnBrowserColumn[]",
-      "optional": false,
-      "doc": "The folders open from left to right, each with what's picked in it."
-    },
-    {
-      "name": "onSelect",
-      "type": "(column: number, id: string, event: MouseEvent<Element, MouseEvent> | KeyboardEvent<Ele…",
-      "optional": false,
-      "doc": "A row was picked, by a click or a key: the caller decides what that does to the selection (⇧ and ⌘ on the event extend it) and which columns follow."
-    },
-    {
-      "name": "onOpen",
-      "type": "(column: number, id: string) => void",
-      "optional": false,
-      "doc": "Double-click, Enter or ⌘↓ on a row."
-    },
-    {
-      "name": "menu",
-      "type": "(column: number, id: string) => ReactNode",
-      "optional": true,
-      "doc": "A row's actions as menu rows (MenuItem…), opened by a right-click on it."
-    },
-    {
-      "name": "preview",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Shown as the last column, for a picked file: its preview and facts."
-    },
-    {
-      "name": "drag",
-      "type": "CollectionDrag",
-      "optional": true,
-      "doc": "Moves rows by dragging them onto a folder row or a column, as CollectionItems' `drag`."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": "Layout only."
     }
   ],
   "Command": [],
@@ -2459,8 +2479,14 @@
     {
       "name": "icon",
       "type": "LucideIcon",
-      "optional": false,
+      "optional": true,
       "doc": ""
+    },
+    {
+      "name": "face",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Whose row it is: an `Avatar size=\"glyph\"`, drawn where the glyph would be."
     },
     {
       "name": "label",
@@ -2564,6 +2590,44 @@
     }
   ],
   "ContextMenuTrigger": [],
+  "ContextUsage": [
+    {
+      "name": "used",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "window",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "parts",
+      "type": "readonly ContextUsagePart[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "format",
+      "type": "(tokens: number) => string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "high",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "full",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "CopyButton": [
     {
       "name": "type",
@@ -2642,6 +2706,12 @@
       "type": "number",
       "optional": true,
       "doc": "A count over the icon's corner, such as a view's changed files; nothing at zero."
+    },
+    {
+      "name": "state",
+      "type": "\"results\" | \"waiting\" | \"working\"",
+      "optional": true,
+      "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads, such as an update ready under Explore's On this computer (`results`). Never with `count`; the label says what the dot means."
     },
     {
       "name": "value",
@@ -2838,38 +2908,6 @@
       "doc": "A line under the list, such as \"Starts Oct 2\"; it stays put as the grid opens."
     }
   ],
-  "DateTimeField": [
-    {
-      "name": "onChange",
-      "type": "(value: number | null) => void",
-      "optional": false,
-      "doc": "The moment picked, in this computer's time zone, or null once the field is cleared."
-    },
-    {
-      "name": "variant",
-      "type": "\"address\" | \"title\" | \"default\" | \"toolbar\" | \"bare\" | \"smoke\" | \"compact\"",
-      "optional": true,
-      "doc": "default is the framed 36px field; compact is the 27px one for a row of small controls. Its height and corners are fixed: never set them with className. title renames something in place in a header: `<Input variant=\"title\" aria-label=\"Space name\" value={name} onChange={…} />`."
-    },
-    {
-      "name": "value",
-      "type": "number",
-      "optional": false,
-      "doc": "The moment shown, in milliseconds since the epoch; null leaves the field empty."
-    },
-    {
-      "name": "containerClassName",
-      "type": "string",
-      "optional": true,
-      "doc": "Sizes a password field and its eye together."
-    },
-    {
-      "name": "dateOnly",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Picks a day alone, with no time."
-    }
-  ],
   "Dialog": [],
   "DialogBody": [],
   "DialogClose": [],
@@ -2954,16 +2992,22 @@
       "doc": ""
     },
     {
-      "name": "conflict",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
       "name": "actions",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Whether the diff under it shows, with `onToggle`."
+    },
+    {
+      "name": "onToggle",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Makes the path a button that folds the diff under it away or brings it back."
     }
   ],
   "DiffFileList": [
@@ -3007,7 +3051,7 @@
     },
     {
       "name": "layout",
-      "type": "\"auto\" | \"split\" | \"unified\"",
+      "type": "\"auto\" | \"unified\" | \"split\"",
       "optional": true,
       "doc": "Side by side when the pane is at least `splitMinWidth` design px wide (auto), or always one way."
     },
@@ -3030,24 +3074,6 @@
       "doc": "Each hunk's buttons, at its end."
     },
     {
-      "name": "comments",
-      "type": "readonly DiffComment[]",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onComment",
-      "type": "(at: DiffLineRef, text: string) => void",
-      "optional": true,
-      "doc": "Given, a line can be commented on from its gutter's +, and every thread takes replies."
-    },
-    {
-      "name": "conflicts",
-      "type": "readonly DiffConflict[]",
-      "optional": true,
-      "doc": ""
-    },
-    {
       "name": "header",
       "type": "boolean",
       "optional": true,
@@ -3063,7 +3089,7 @@
       "name": "replacement",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "What shows in place of the diff, such as the artifact a pointer file names."
+      "doc": "What shows in place of the diff, such as a note that the file is too large to show."
     },
     {
       "name": "className",
@@ -3771,6 +3797,12 @@
       "type": "number",
       "optional": true,
       "doc": "A count over the icon's corner, such as a view's changed files; nothing at zero."
+    },
+    {
+      "name": "state",
+      "type": "\"results\" | \"waiting\" | \"working\"",
+      "optional": true,
+      "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads, such as an update ready under Explore's On this computer (`results`). Never with `count`; the label says what the dot means."
     }
   ],
   "DropdownMenu": [],
@@ -3855,7 +3887,7 @@
       "name": "sections",
       "type": "EmojiSection[]",
       "optional": false,
-      "doc": "Empty while the emoji load: the grid is a skeleton until they arrive."
+      "doc": "Empty while the emoji load: the spinner shows until they arrive."
     },
     {
       "name": "search",
@@ -4587,6 +4619,26 @@
       "doc": "Layout only: size and placement."
     }
   ],
+  "GetStarted": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "steps",
+      "type": "readonly GetStartedStep[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onHide",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Hides the row; the caller remembers it."
+    }
+  ],
   "HangUpGlyph": [
     {
       "name": "className",
@@ -4841,6 +4893,12 @@
       "type": "number",
       "optional": true,
       "doc": "A count over the icon's corner, such as a view's changed files; nothing at zero."
+    },
+    {
+      "name": "state",
+      "type": "\"results\" | \"waiting\" | \"working\"",
+      "optional": true,
+      "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads, such as an update ready under Explore's On this computer (`results`). Never with `count`; the label says what the dot means."
     }
   ],
   "ImageCropFrame": [
@@ -4884,7 +4942,7 @@
     },
     {
       "name": "state",
-      "type": "\"results\" | \"working\" | \"waiting\"",
+      "type": "\"results\" | \"waiting\" | \"working\"",
       "optional": true,
       "doc": ""
     },
@@ -4914,7 +4972,7 @@
       "name": "variant",
       "type": "\"address\" | \"title\" | \"default\" | \"toolbar\" | \"bare\" | \"smoke\" | \"compact\"",
       "optional": true,
-      "doc": "default is the framed 36px field; compact is the 27px one for a row of small controls. Its height and corners are fixed: never set them with className. title renames something in place in a header: `<Input variant=\"title\" aria-label=\"Space name\" value={name} onChange={…} />`."
+      "doc": "default is the framed 36px field; compact is the 27px one for a row of small controls. Its height and corners are fixed: never set them with className. title is a heading written where it stands, as Textarea's title is: no frame and no fill, its text starting on the same line as the text under it (a description), so the two read as one place to write: `<Input variant=\"title\" aria-label=\"Task title\" value={title} onChange={…} />`."
     },
     {
       "name": "containerClassName",
@@ -5179,50 +5237,6 @@
       "type": "string",
       "optional": true,
       "doc": "Defines a string value that labels the current element."
-    }
-  ],
-  "ListRowSkeleton": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "What is loading, for screen readers."
-    },
-    {
-      "name": "rows",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "state",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Draws a short mark at the right end, for lists whose rows show a time."
-    },
-    {
-      "name": "leading",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Draws the 18px leading block, for rows that start with an icon."
-    },
-    {
-      "name": "lines",
-      "type": "1 | 2",
-      "optional": true,
-      "doc": "2 for rows with a description line."
-    },
-    {
-      "name": "trailing",
-      "type": "SkeletonTrailing",
-      "optional": true,
-      "doc": "The controls at each row's right end (`trailing` on ListRow), at their real sizes."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
     }
   ],
   "LivePointer": [
@@ -5553,6 +5567,46 @@
       "doc": ""
     }
   ],
+  "MemberAgentRow": [
+    {
+      "name": "face",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "state",
+      "type": "\"results\" | \"waiting\" | \"working\"",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "doing",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpen",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "MemberAgents": [
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "MemberGroupHeading": [
     {
       "name": "title",
@@ -5578,7 +5632,7 @@
       "name": "loading",
       "type": "boolean",
       "optional": true,
-      "doc": "The members' first load: skeleton rows in place of the groups."
+      "doc": "The members' first load: the spinner in place of the groups."
     },
     {
       "name": "children",
@@ -5681,6 +5735,12 @@
       "doc": "Close the menu once toggled. Off by default, so several rows can be toggled in one visit."
     },
     {
+      "name": "count",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "A mark at the row's end, such as the `CountMark` of what waits behind it (a Space's unread)."
+    },
+    {
       "name": "ref",
       "type": "RefObject<HTMLDivElement | null> | ((instance: HTMLDivElement | null) => void | (() => …",
       "optional": true,
@@ -5739,7 +5799,7 @@
       "name": "count",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "A mark at the row's end, such as the `CountMark` of what waits behind it (Friends' requests)."
+      "doc": "A mark at the row's end, such as the `CountMark` of what waits behind it (a Space's join requests)."
     },
     {
       "name": "ref",
@@ -5952,13 +6012,7 @@
       "name": "mark",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "With `heading`: the place's own picture, such as the Space's avatar, inside the button before the name, as the profile row at the sidebar's foot holds its face, bigger: a 54px button with one wash over the picture, the name and the chevron, the picture drawn 45px (it fills that box). The button starts where the NavRows under it start, so its wash lines up with theirs, and the picture sits 4.5px in with an even margin of wash around it."
-    },
-    {
-      "name": "markEdit",
-      "type": "{ onEdit: () => void; label?: string | undefined; shape?: \"circle\" | \"tile\" | undefined; }",
-      "optional": true,
-      "doc": "With `mark`, for a place whose picture the person may change: a `FaceEdit` laid over the picture, beside the button rather than in it, so hovering the picture shows the pencil and pressing it calls `onEdit` while the rest of the button opens the menu. `shape` is the mark's own (`tile` for a Space's picture)."
+      "doc": "With `heading`: the place's own picture, such as the Space's avatar, inside the button before the name, as a NavRow holds its mark: a 40.5px button with one wash over the picture, the name and the chevron, the picture drawn 31.5px, an agent row's face size (it fills that box), set 4.5px inside the wash on every side. The button starts where the NavRows under it start, so its wash lines up with theirs. A picture the person may change is edited in the menu's own header (`ProfileCardHeader`'s `onFaceEdit`), never on this mark."
     }
   ],
   "MessageActions": [
@@ -6022,7 +6076,7 @@
       "name": "path",
       "type": "readonly PathLineSegment[]",
       "optional": true,
-      "doc": "Where the chat works, as one quiet line under the box: Space › folder › branch."
+      "doc": "Where the chat works, as one quiet line under the box: Space › folder."
     },
     {
       "name": "inputProps",
@@ -6181,6 +6235,12 @@
       "type": "number",
       "optional": true,
       "doc": "A count over the icon's corner, such as a view's changed files; nothing at zero."
+    },
+    {
+      "name": "state",
+      "type": "\"results\" | \"waiting\" | \"working\"",
+      "optional": true,
+      "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads, such as an update ready under Explore's On this computer (`results`). Never with `count`; the label says what the dot means."
     }
   ],
   "MessageComposerSend": [
@@ -6267,6 +6327,12 @@
       "type": "number",
       "optional": true,
       "doc": "A count over the icon's corner, such as a view's changed files; nothing at zero."
+    },
+    {
+      "name": "state",
+      "type": "\"results\" | \"waiting\" | \"working\"",
+      "optional": true,
+      "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads, such as an update ready under Explore's On this computer (`results`). Never with `count`; the label says what the dot means."
     },
     {
       "name": "busy",
@@ -6386,7 +6452,7 @@
       "name": "models",
       "type": "readonly ModelPickerModel[]",
       "optional": false,
-      "doc": "Undefined while the models are read: the list shows skeleton rows."
+      "doc": "Undefined while the models are read: the list shows the spinner."
     },
     {
       "name": "value",
@@ -6593,13 +6659,19 @@
       "name": "tall",
       "type": "boolean",
       "optional": true,
-      "doc": "At least 54px, for a row whose label has more under it, such as a file manager's drive with its capacity and a Meter (Kura's Devices). The caller stacks the lines beside the mark."
+      "doc": "At least 54px, for a row whose label has more under it, such as a name over a Meter (Kura's Devices). The caller stacks the lines beside the mark."
     },
     {
       "name": "face",
       "type": "boolean",
       "optional": true,
-      "doc": "The row leads with a face (a direct message, an agent) rather than a glyph: the same 40.5px as every other navigation row, with a wider gap after the face."
+      "doc": "The row leads with a face (an agent, a person) rather than a glyph: the same 40.5px as every other navigation row, with a wider gap after the face."
+    },
+    {
+      "name": "compact",
+      "type": "boolean",
+      "optional": true,
+      "doc": "36px, a list row's height, for a rail of pages that lead with glyphs alone (Settings' and Preferences' sections), so a short menu reads as one tight column. Never with `face`, `tall` or in the window's sidebar, whose rows keep 40.5px for faces."
     },
     {
       "name": "muted",
@@ -6832,7 +6904,7 @@
       "name": "title",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "The page's name. Text fades when it doesn't fit. A node, such as a Space switcher menu, is drawn as the heading as given and brings its own fading (MenuTrigger, OverflowFadeText). Leave it out where the sidebar already names the page: the header is then only the page's controls at its end, with no hairline under it, so it reads as part of the page, not a bar."
+      "doc": "The page's name. Text fades when it doesn't fit. A node, such as a Space switcher menu, is drawn as the heading as given and brings its own fading (MenuTrigger, OverflowFadeText). Leave it out where the sidebar already names the page: the header is then only the page's controls at its end, so it reads as part of the page, not a bar."
     },
     {
       "name": "actions",
@@ -6900,7 +6972,7 @@
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "What shows before the page does: a skeleton, an empty state or a last picture."
+      "doc": "What shows before the page does: `PaneLoading`'s spinner, an empty state or a last picture."
     }
   ],
   "PaneFrame": [
@@ -6961,56 +7033,6 @@
       "doc": "Layout only."
     }
   ],
-  "PathField": [
-    {
-      "name": "segments",
-      "type": "readonly PathFieldSegment[]",
-      "optional": false,
-      "doc": "The open folder's path, one segment per folder from the top."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "Accessible name, e.g. \"Path\"."
-    },
-    {
-      "name": "value",
-      "type": "string",
-      "optional": true,
-      "doc": "The path as text, put in the box when the person starts typing one."
-    },
-    {
-      "name": "onSubmit",
-      "type": "(text: string) => void",
-      "optional": true,
-      "doc": "Goes to a typed path. Without it the path can't be typed."
-    },
-    {
-      "name": "placeholder",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "editRequest",
-      "type": "number",
-      "optional": true,
-      "doc": "Starts typing when this changes to a new value, such as a Go to folder shortcut."
-    },
-    {
-      "name": "framed",
-      "type": "boolean",
-      "optional": true,
-      "doc": "A field's frame instead of the fill: a hairline around the card's color, as Kura's path bar. Pair it with a `framed` SearchField beside it."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": "Layout only: width, flex or margins. Its height and corners are the shared field frame's."
-    }
-  ],
   "PathLine": [
     {
       "name": "segments",
@@ -7029,6 +7051,44 @@
       "type": "string",
       "optional": true,
       "doc": "Layout only: margins or placement."
+    }
+  ],
+  "PermissionChoice": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "Accessible name of the choice, usually the permission's own (\"Send messages\")."
+    },
+    {
+      "name": "value",
+      "type": "PermissionChoiceValue",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: PermissionChoiceValue) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "names",
+      "type": "Partial<Record<PermissionChoiceValue, string>>",
+      "optional": true,
+      "doc": "The three choices' names in their tooltips; \"From roles\" fits a role's override, \"From the category\" a channel's."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only: margins or alignment."
     }
   ],
   "PersonaLogo": [
@@ -7062,7 +7122,7 @@
       "name": "banner",
       "type": "string",
       "optional": true,
-      "doc": "Their banner picture, cropped to `profileBannerSize`; without one it is a quiet fill."
+      "doc": "Their banner picture, cropped to `profileBannerSize`; without one the face leads the column."
     },
     {
       "name": "face",
@@ -7086,13 +7146,13 @@
       "name": "menu",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "Rows of the ⋯ menu over the banner (MenuItems)."
+      "doc": "Rows of the ⋯ menu at the top's corner (MenuItems)."
     },
     {
       "name": "actions",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "What can be done with them now, as one centered row under their name: a secondary `Button` (Message) and secondary `IconButton`s (Voice call, Video call), all `md`. Leave it off beside their own direct message, whose bar already has them."
+      "doc": "What can be done with them now, as one row under their name, the column's width: a secondary `Button` that fills the row, then secondary `IconButton`s, all `md`."
     },
     {
       "name": "children",
@@ -7105,7 +7165,7 @@
     {
       "name": "title",
       "type": "string",
-      "optional": false,
+      "optional": true,
       "doc": ""
     },
     {
@@ -7144,19 +7204,19 @@
       "name": "onOpen",
       "type": "() => void",
       "optional": true,
-      "doc": "Opens them, such as their direct message, or picks them for a profile shown beside the list."
+      "doc": "Opens them, or picks them for a profile shown beside the list."
     },
     {
       "name": "selected",
       "type": "boolean",
       "optional": true,
-      "doc": "The one picked in the list, such as the friend whose profile is open beside it: the pressed wash."
+      "doc": "The one picked in the list, such as the person whose profile is open beside it: the pressed wash."
     },
     {
       "name": "actions",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "Buttons that always show at the row's end, for something waiting on the person (Accept and Ignore on a friend request): labeled `Button`s at `sm`."
+      "doc": "Buttons that always show at the row's end, for something waiting on the person (Approve and Refuse on a request to join): labeled `Button`s at `sm`."
     },
     {
       "name": "tools",
@@ -7175,32 +7235,6 @@
       "type": "string",
       "optional": true,
       "doc": "Layout only."
-    }
-  ],
-  "PhotoMap": [
-    {
-      "name": "points",
-      "type": "readonly PhotoMapPoint[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "styles",
-      "type": "{ light: string; dark: string; }",
-      "optional": false,
-      "doc": "The map's look, a MapLibre style URL for each theme; the host picks the map service."
-    },
-    {
-      "name": "onSelect",
-      "type": "(ids: string[]) => void",
-      "optional": false,
-      "doc": "The points under a pin or a group of pins the person chose."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "Names the map for assistive technology."
     }
   ],
   "PickerList": [],
@@ -7300,38 +7334,6 @@
       "type": "string",
       "optional": true,
       "doc": "Placement and color only; the size is fixed."
-    }
-  ],
-  "PlaceSwitch": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "value",
-      "type": "T",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "options",
-      "type": "[PlaceSwitchOption<T>, PlaceSwitchOption<T>]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onChange",
-      "type": "(value: T) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
     }
   ],
   "Popover": [],
@@ -7498,6 +7500,12 @@
       "doc": ""
     },
     {
+      "name": "tone",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "onChange",
       "type": "() => void",
       "optional": true,
@@ -7515,6 +7523,12 @@
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "scroll",
+      "type": "boolean",
+      "optional": true,
       "doc": ""
     }
   ],
@@ -7716,38 +7730,6 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": ""
-    }
-  ],
-  "PullRequestMark": [
-    {
-      "name": "number",
-      "type": "number",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "state",
-      "type": "PullRequestState",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": true,
-      "doc": "The mark's tooltip and accessible name. Defaults to the value's own words."
-    },
-    {
-      "name": "bare",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Draws the mark alone, hidden from assistive technology and with no tooltip, where the words beside it already name it: a menu row (\"In progress\"), a details value, a button's icon."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": "Layout only: margins or placement."
     }
   ],
   "QuestionPanel": [
@@ -8121,7 +8103,7 @@
       "name": "label",
       "type": "string",
       "optional": false,
-      "doc": "What is picked, e.g. \"Branch\": the trigger's name and tooltip and the list's name."
+      "doc": "What is picked, e.g. \"Folder\": the trigger's name and tooltip and the list's name."
     },
     {
       "name": "icon",
@@ -8133,7 +8115,7 @@
       "name": "options",
       "type": "readonly SearchablePickerOption[]",
       "optional": false,
-      "doc": "Undefined while the options are read: the list shows skeleton rows."
+      "doc": "Undefined while the options are read: the list shows the spinner."
     },
     {
       "name": "value",
@@ -8151,13 +8133,13 @@
       "name": "searchLabel",
       "type": "string",
       "optional": false,
-      "doc": "The search field's placeholder and name, e.g. \"Search branches\"."
+      "doc": "The search field's placeholder and name, e.g. \"Search folders\"."
     },
     {
       "name": "emptyLabel",
       "type": "string",
       "optional": false,
-      "doc": "The one line shown when nothing matches, e.g. \"No branches match\"."
+      "doc": "The one line shown when nothing matches, e.g. \"No folders match\"."
     },
     {
       "name": "onPick",
@@ -8231,7 +8213,7 @@
       "name": "framed",
       "type": "boolean",
       "optional": true,
-      "doc": "A field's frame instead of the fill: a hairline around the card's color, as Kura's search beside its path bar (PathField `framed`). The edge turns strong under the pointer and while typing."
+      "doc": "A field's frame instead of the fill: a hairline around the card's color, as Kura's search. The edge turns strong under the pointer and while typing."
     }
   ],
   "SecretField": [
@@ -8245,7 +8227,7 @@
       "name": "saved",
       "type": "boolean",
       "optional": false,
-      "doc": "Whether a value is saved; null while the keychain is still being read (a skeleton shows)."
+      "doc": "Whether a value is saved; null while the keychain is still being read (the spinner shows)."
     },
     {
       "name": "placeholder",
@@ -8458,7 +8440,7 @@
       "name": "description",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "A muted line under the label, only where it explains something the label doesn't (\"Space drives stay in sync while Misty is in the menu bar\"). Most rows have none."
+      "doc": "A muted line under the label, only where it explains something the label doesn't (\"Agents keep working while Misty is in the menu bar\"). Most rows have none."
     },
     {
       "name": "children",
@@ -8672,26 +8654,6 @@
       "doc": "Opens its page."
     }
   ],
-  "ShelfSkeleton": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "items",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "logos",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "ShortcutField": [
     {
       "name": "label",
@@ -8772,38 +8734,6 @@
       "doc": ""
     }
   ],
-  "SideCard": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "corner",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "A control at its top corner, such as what it shows."
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "floating",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "SidePanel": [
     {
       "name": "label",
@@ -8845,7 +8775,7 @@
       "name": "floating",
       "type": "boolean",
       "optional": true,
-      "doc": "Floats over the work as a card instead of filling a column: at the work's top right, as tall as the work, `width` design px wide (440 by default), the whole work's width while `expanded`. Its parent is the positioned work it floats over. A chat's tools (steps, changes, files, terminal, browser, memory, the agent's profile) open this way, so the chat never gives up its width."
+      "doc": "Floats over the work as a card instead of filling a column: at the work's top right, as tall as the work, `width` design px wide (440 by default), the whole work's width while `expanded`. Its parent is the positioned work it floats over. An agent chat's panes never float: they dock in its side panel, the chat's end column."
     },
     {
       "name": "width",
@@ -8908,124 +8838,6 @@
       "doc": "Told whenever the row starts or stops having more items than fit."
     }
   ],
-  "Skeleton": [
-    {
-      "name": "as",
-      "type": "\"div\" | \"span\"",
-      "optional": true,
-      "doc": "`span` for a skeleton inside a line of text, such as a row's description."
-    }
-  ],
-  "SkeletonCode": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "lines",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "gutter",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SkeletonControl": [
-    {
-      "name": "kind",
-      "type": "SkeletonControlKind",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SkeletonDocument": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "paragraphs",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SkeletonList": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "rows",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "variant",
-      "type": "\"card\" | \"list\" | \"settings\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "leading",
-      "type": "\"icon\" | \"none\" | \"tile\" | \"avatar\" | \"avatar-lg\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "lines",
-      "type": "1 | 2",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "trailing",
-      "type": "true | SkeletonTrailing",
-      "optional": true,
-      "doc": "The controls at each row's right end, at their real sizes. `true` is a small button."
-    },
-    {
-      "name": "rowClassName",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "Slider": [],
   "SpaceTile": [
     {
@@ -9048,7 +8860,7 @@
     },
     {
       "name": "state",
-      "type": "\"results\" | \"working\" | \"waiting\"",
+      "type": "\"results\" | \"waiting\" | \"working\"",
       "optional": true,
       "doc": ""
     },
@@ -9170,7 +8982,7 @@
       "name": "label",
       "type": "string",
       "optional": true,
-      "doc": "The mark's tooltip and accessible name, such as \"Failed: the key was refused\". Defaults to the state's own words (\"Working\", \"Waiting for you\", \"Unread\", \"Done\", \"Failed\", \"Online only\"…)."
+      "doc": "The mark's tooltip and accessible name, such as \"Failed: the key was refused\". Defaults to the state's own words (\"Working\", \"Waiting for you\", \"Unread\", \"Done\", \"Failed\"…)."
     },
     {
       "name": "className",
@@ -9333,10 +9145,144 @@
       "doc": ""
     }
   ],
+  "StoreDetails": [
+    {
+      "name": "logo",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "maker",
+      "type": "string",
+      "optional": true,
+      "doc": "Who made it, drawn as \"By …\" under the name."
+    },
+    {
+      "name": "action",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Its one action."
+    },
+    {
+      "name": "uninstall",
+      "type": "{ onSelect: () => void; disabled?: boolean | undefined; }",
+      "optional": true,
+      "doc": "Given once the item is on this computer: draws Uninstall before the action."
+    },
+    {
+      "name": "menu",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "MenuItems for the ⋯ after the action, only for what isn't getting, updating or uninstalling."
+    },
+    {
+      "name": "menuLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "facts",
+      "type": "readonly StoreFact[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "StoreFacts": [
     {
       "name": "facts",
       "type": "readonly StoreFact[]",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "StoreIndex": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "StoreIndexGroup": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "action",
+      "type": "SectionHeadingAction",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "StoreIndexRow": [
+    {
+      "name": "logo",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "line",
+      "type": "string",
+      "optional": true,
+      "doc": "One line about it, fading at its end."
+    },
+    {
+      "name": "end",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "One mark at the row's end, such as a `StateMark`."
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "() => void",
       "optional": false,
       "doc": ""
     }
@@ -9526,26 +9472,6 @@
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
-      "doc": ""
-    }
-  ],
-  "StoreSkeleton": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "look",
-      "type": "\"rows\" | \"cards\" | \"tiles\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "items",
-      "type": "number",
-      "optional": true,
       "doc": ""
     }
   ],
@@ -10086,12 +10012,6 @@
       "doc": "Its labels, as Finder tags: dots, each named in the tooltip."
     },
     {
-      "name": "pullRequest",
-      "type": "TaskPullRequest",
-      "optional": true,
-      "doc": ""
-    },
-    {
       "name": "assignee",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
@@ -10296,20 +10216,6 @@
       "doc": ""
     }
   ],
-  "TaskPullRequestMark": [
-    {
-      "name": "pullRequest",
-      "type": "TaskPullRequest",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onPress",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "TaskRepeats": [
     {
       "name": "repeats",
@@ -10348,12 +10254,6 @@
       "type": "readonly FinderTagMark[]",
       "optional": true,
       "doc": "Its labels, as Finder tags: dots, each named in the tooltip."
-    },
-    {
-      "name": "pullRequest",
-      "type": "TaskPullRequest",
-      "optional": true,
-      "doc": ""
     },
     {
       "name": "assignee",
@@ -10710,6 +10610,20 @@
       "doc": ""
     }
   ],
+  "Toolkit": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "Its accessible name, such as \"Tools\"."
+    },
+    {
+      "name": "tools",
+      "type": "readonly ToolkitTool[]",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "ToolLines": [
     {
       "name": "added",
@@ -10787,7 +10701,7 @@
     },
     {
       "name": "state",
-      "type": "\"done\" | \"waiting\" | \"failed\" | \"running\"",
+      "type": "\"waiting\" | \"done\" | \"failed\" | \"running\"",
       "optional": true,
       "doc": ""
     },
@@ -10973,7 +10887,7 @@
       "name": "leading",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "A control before the row's opener, such as a checkbox for the commit."
+      "doc": "A control before the row's opener, such as a checkbox."
     },
     {
       "name": "detail",

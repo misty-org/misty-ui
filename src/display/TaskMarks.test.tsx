@@ -2,7 +2,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import {
   PriorityMark,
-  PullRequestMark,
   TaskStatusMark,
   UnassignedFace,
   taskPriorities,
@@ -47,28 +46,6 @@ it("takes a caller's label, and hides a bare mark from assistive technology", ()
   expect(screen.queryByRole("img", { name: "High" })).toBeNull();
   expect(screen.queryByRole("img", { name: "Done" })).toBeNull();
   expect(document.querySelectorAll('[aria-hidden="true"][data-slot]')).toHaveLength(2);
-});
-
-it.each([
-  ["open", "Pull request 144, open"],
-  ["merged", "Pull request 144, merged"],
-  ["closed", "Pull request 144, closed"],
-] as const)("names a %s pull request with its number", (state, name) => {
-  render(<PullRequestMark number={144} state={state} />);
-  const mark = screen.getByRole("img", { name });
-  expect(mark.textContent).toBe("144");
-  expect(mark.getAttribute("data-state")).toBe(state);
-});
-
-it("names a pull request by its title, or leaves it bare", () => {
-  render(
-    <>
-      <PullRequestMark number={7} state="open" label="Fix the header" />
-      <PullRequestMark number={8} state="merged" bare />
-    </>,
-  );
-  expect(screen.getByRole("img", { name: "Fix the header" })).toBeTruthy();
-  expect(screen.queryByRole("img", { name: /Pull request 8/ })).toBeNull();
 });
 
 it("draws nobody's face named No one, or bare", () => {

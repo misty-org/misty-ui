@@ -61,11 +61,11 @@ it("opens from the keyboard, and pressing a row opens what it names", () => {
   const select = vi.fn();
   const onPress = vi.fn();
   render(
-    <TaskHoverList items={[{ id: "a", label: "Fix the header", onSelect: select }]} label="Pull request 9" onPress={onPress}>
-      <span>#9</span>
+    <TaskHoverList items={[{ id: "a", label: "Fix the header", onSelect: select }]} label="1 of 2 subtasks done" onPress={onPress}>
+      <span>1/2</span>
     </TaskHoverList>,
   );
-  const mark = screen.getByRole("button", { name: "Pull request 9" });
+  const mark = screen.getByRole("button", { name: "1 of 2 subtasks done" });
   fireEvent.keyDown(mark, { key: "a" });
   expect(mark.getAttribute("aria-expanded")).toBe("false");
   fireEvent.keyDown(mark, { key: "Enter" });

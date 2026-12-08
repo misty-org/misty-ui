@@ -10,7 +10,7 @@ import { RowGroup } from "../../layout/RowGroup";
 
 /**
  * The profile card's banner, edge to edge across its top: the person's own picture, cropped to
- * `profileBannerSize`. With none it is a quiet fill. `onChange` adds the button that changes it,
+ * `profileBannerSize`. With none it is a quiet fill, or a wash of `tone` (a tone name, such as a Space's) for a place with no banner picture. `onChange` adds the button that changes it,
  * shown while the banner is hovered or holds focus, over its top right corner.
  *
  * ```tsx
@@ -24,17 +24,33 @@ import { RowGroup } from "../../layout/RowGroup";
  */
 export function ProfileCardBanner({
   src,
+  tone,
   onChange,
   changeLabel,
 }: {
   src?: string | null;
+  tone?: string;
   onChange?: () => void;
   changeLabel?: string;
 }) {
   return (
-    <div className="group/banner relative h-24 w-full flex-none overflow-hidden bg-charcoal-active">
+    <div
+      className="group/banner relative h-24 w-full flex-none overflow-hidden bg-charcoal-active"
+      style={
+        tone && !src
+          ? {
+              background: `linear-gradient(135deg, color-mix(in srgb, var(--color-tone-${tone}) 55%, var(--misty-theme-card)), color-mix(in srgb, var(--color-tone-${tone}) 18%, var(--misty-theme-card)))`,
+            }
+          : undefined
+      }
+    >
       {src ? (
-        <img src={src} alt="" draggable={false} className="block size-full object-cover" />
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          className="block size-full object-cover"
+        />
       ) : null}
       {onChange ? (
         <span className="absolute top-2 right-2 opacity-0 transition-opacity group-hover/banner:opacity-100 group-focus-within/banner:opacity-100">
@@ -148,7 +164,9 @@ export function ProfileCardName({
           {line}
         </Text>
       ) : null}
-      {status ? <div className="mt-2 flex max-w-full justify-center">{status}</div> : null}
+      {status ? (
+        <div className="mt-2 flex max-w-full justify-center">{status}</div>
+      ) : null}
     </div>
   );
 }
@@ -156,10 +174,21 @@ export function ProfileCardName({
 /**
  * A group of the card's rows (MenuItem, MenuSubmenu): a RowGroup set into the card, apart from
  * the next group by a step: the person's own (Edit profile, Status), the account's, then help and
- * signing out.
+ * signing out. A group that can grow long (the Spaces or projects to switch between) is `scroll`: it
+ * keeps its place in the card and scrolls inside once it reaches 324px.
  */
-export function ProfileCardGroup({ children }: { children: ReactNode }) {
-  return <RowGroup className="mx-2 mb-2">{children}</RowGroup>;
+export function ProfileCardGroup({
+  children,
+  scroll = false,
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+}) {
+  return (
+    <RowGroup className={cn("mx-2 mb-2", scroll && "max-h-72 overflow-y-auto")}>
+      {children}
+    </RowGroup>
+  );
 }
 
 /**

@@ -1,5 +1,5 @@
 import React from "react";
-import { GitBranch, GitCompareArrows } from "lucide-react";
+import { GitCompareArrows } from "lucide-react";
 import { Button, FramedPage, SidePanel, SidePanelHeader, SidePanelLead, Text } from "../../../src";
 
 export const meta = {
@@ -36,9 +36,7 @@ function SidePanelDemo() {
                   >
                     <SidePanelHeader>
                       <SidePanelLead>
-                        <Button variant="quiet" icon={GitBranch}>
-                          main
-                        </Button>
+                        <Button variant="quiet">Whole chat</Button>
                       </SidePanelLead>
                     </SidePanelHeader>
                     <div className="p-3">

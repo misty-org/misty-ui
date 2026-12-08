@@ -1,5 +1,5 @@
 import React from "react";
-import { Folder, GitBranch } from "lucide-react";
+import { Folder } from "lucide-react";
 import { PathLine } from "../../../src";
 
 export const meta = { name: "PathLine", file: "layout/PathLine.tsx", about: "", wide: false, order: 5 };
@@ -22,8 +22,7 @@ export default function Example() {
         label="Where this chat works"
         segments={[
           { label: "Research" },
-          { label: "misty-org/misty", icon: Folder },
-          { label: "design-system-gallery", icon: GitBranch },
+          { label: "launch-notes", icon: Folder },
         ]}
       />
       <PathLine

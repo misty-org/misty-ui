@@ -24,7 +24,7 @@ export default function Example() {
         start={
           <div className="flex min-w-0 items-center gap-4">
             <div className="w-64 min-w-0">
-              <SearchField placeholder="Search friends" aria-label="Search friends" />
+              <SearchField placeholder="Search people" aria-label="Search people" />
             </div>
             <FaceStack
               label={`${people.length} online`}

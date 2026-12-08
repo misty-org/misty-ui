@@ -4,7 +4,7 @@ import { PageStage, Text } from "../../../src";
 export const meta = {
   name: "PageStage",
   file: "layout/PageStage.tsx",
-  about: "Where a native page is placed; with no page it paints the page color over its skeleton.",
+  about: "Where a native page is placed; with no page it paints the page color under what it holds.",
   wide: false,
   order: 19,
 };

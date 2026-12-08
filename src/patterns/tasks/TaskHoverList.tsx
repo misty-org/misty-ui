@@ -3,10 +3,10 @@ import { Pressable } from "../../controls/Pressable";
 import { Text } from "../../display/Text";
 import { Popover, PopoverAnchor, PopoverContent } from "../../overlays/Popover";
 
-/** One thing a task mark stands for, listed when the mark is hovered: a subtask, a pull request. */
+/** One thing a task mark stands for, listed when the mark is hovered: a subtask. */
 export type TaskHoverItem = {
   id: string;
-  /** What it is at a glance, drawn bare at the glyph size: a `TaskStatusMark`, a `PullRequestMark`. */
+  /** What it is at a glance, drawn bare at the glyph size: a `TaskStatusMark`. */
   mark?: React.ReactNode;
   label: string;
   /** Opens it. Left out, the row only reads. */
@@ -18,7 +18,7 @@ const closeAfterMs = 150;
 
 /**
  * What a task's mark counts, listed while the mark is hovered, as Kaneo's cards show a task's
- * subtasks and pull requests: a small list popup beside the mark, each row its own mark and name,
+ * subtasks: a small list popup beside the mark, each row its own mark and name,
  * pressing one opening it. It never takes focus, so hovering past a card leaves the board as it
  * was, and it closes as the pointer leaves both the mark and the list. The mark also takes focus,
  * opening the list from the keyboard, and a press on it runs `onPress`. With no `items` it draws

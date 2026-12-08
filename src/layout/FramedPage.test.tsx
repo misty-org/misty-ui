@@ -54,7 +54,7 @@ describe("FramedPage", () => {
         header={<div>Work header</div>}
         footer={<div>Foot</div>}
         start={start({ header: <div>Rail header</div> })}
-        end={end({ header: <div>Members header</div>, headerLine: false })}
+        end={end({ header: <div>Members header</div> })}
       >
         <p>The work</p>
       </FramedPage>,

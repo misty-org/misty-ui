@@ -5,7 +5,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpDown, Columns2, Columns3, LayoutGrid, List } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, LayoutGrid, List } from "lucide-react";
 import { IconButton } from "../../controls/IconButton";
 import { SearchField } from "../../controls/SearchField";
 import { ActionBar, type ActionBarItem, type IconSource } from "../../layout/ActionBar";
@@ -16,7 +16,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "../../overlays/DropdownMenu";
-import { MenuRadioGroup, MenuRadioItem } from "../../overlays/MenuItem";
+import { MenuRadioGroup, MenuRadioItem, MenuSeparator } from "../../overlays/MenuItem";
 import { cn } from "../../class_names";
 import {
   CollectionColumnChooser,
@@ -110,56 +110,37 @@ export function CollectionControls({
 
 /**
  * Grid or list, as two bare icon buttons, the open one pressed: no box around them. A bar puts a
- * ToolbarDivider's space between them and its other controls. A collection that can also be browsed in
- * columns (Files, as Finder's column view) passes `columns`: a third bare icon, pressed while
- * active, and then neither grid nor list is. The board is another page rather than a way to draw
- * this one, so it is a separate button beside them.
+ * ToolbarDivider's space between them and its other controls. The board is another page rather
+ * than a way to draw this one, so it is a separate button beside them.
  */
 export function CollectionViewToggle({
   value,
   onChange,
   onBoardView,
-  columns,
   disabled = false,
 }: {
   value: "list" | "grid";
   onChange: (value: "list" | "grid") => void;
   onBoardView?: () => void;
-  /**
-   * Column view (ColumnBrowser), kept by the caller beside its grid or list choice: `active` while
-   * it shows, `onSelect` to switch to it. Picking grid or list calls `onChange` as before.
-   */
-  columns?: { active: boolean; onSelect(): void };
   disabled?: boolean;
 }) {
   const views = [
     { value: "grid", label: "Grid view", icon: LayoutGrid },
     { value: "list", label: "List view", icon: List },
   ] as const;
-  const inColumns = columns?.active === true;
   return (
     <div role="group" aria-label="View layout" className="flex items-center gap-1">
       {views.map(({ value: view, label, icon: Icon }) => (
         <IconButton
           key={view}
           label={label}
-          aria-pressed={!inColumns && value === view}
+          aria-pressed={value === view}
           disabled={disabled}
           onClick={() => onChange(view)}
         >
           <Icon />
         </IconButton>
       ))}
-      {columns && (
-        <IconButton
-          label="Column view"
-          aria-pressed={inColumns}
-          disabled={disabled}
-          onClick={() => columns.onSelect()}
-        >
-          <Columns2 />
-        </IconButton>
-      )}
       {onBoardView && (
         <IconButton label="Board view" disabled={disabled} onClick={onBoardView}>
           <Columns3 />
@@ -173,26 +154,45 @@ type CollectionSortOption<T extends string> = {
   value: T;
   label: string;
   icon: IconSource;
+  /**
+   * The words for its two directions, the one it starts in first ("A to Z", "Z to A"; "Newest
+   * first", "Oldest first"); `asc` names the first. Picking another order puts the caller back on its
+   * first direction. Leave it out for an order that has no direction, such as Recommended.
+   */
+  directions?: readonly [string, string];
 };
 
+/** Which way a collection's order runs: `asc` is an option's first direction ("A to Z", "Newest first"). */
+export type CollectionSortDirection = "asc" | "desc";
+
 /**
- * The order of a collection, as one sort icon whose menu checks the order in use. Its tooltip
- * names that order, so the bar never spells it out.
+ * The order of a collection, as one sort icon whose menu checks the order in use, as Finder's and
+ * Linear's do: what it is sorted by, then, for an order with `directions`, which way it runs, as a
+ * second checked group under a separator ("A to Z", "Z to A"). Its tooltip names the order and its
+ * direction ("Sort: Name, A to Z"), so the bar never spells it out.
  */
 export function CollectionSortMenu<T extends string>({
   value,
   options,
   onChange,
+  direction = "asc",
+  onDirectionChange,
 }: {
   value: T;
   options: readonly CollectionSortOption<T>[];
   onChange: (value: T) => void;
+  direction?: CollectionSortDirection;
+  onDirectionChange?: (direction: CollectionSortDirection) => void;
 }) {
   const current = options.find((option) => option.value === value);
+  const ways = onDirectionChange ? current?.directions : undefined;
+  const way = ways ? ways[direction === "asc" ? 0 : 1] : undefined;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <IconButton label={current ? `Sort: ${current.label}` : "Sort"}>
+        <IconButton
+          label={current ? `Sort: ${current.label}${way ? `, ${way}` : ""}` : "Sort"}
+        >
           <ArrowUpDown />
         </IconButton>
       </DropdownMenuTrigger>
@@ -207,6 +207,18 @@ export function CollectionSortMenu<T extends string>({
             />
           ))}
         </MenuRadioGroup>
+        {ways && onDirectionChange ? (
+          <>
+            <MenuSeparator />
+            <MenuRadioGroup
+              value={direction}
+              onValueChange={(next) => onDirectionChange(next as CollectionSortDirection)}
+            >
+              <MenuRadioItem value="asc" icon={ArrowUp} label={ways[0]} />
+              <MenuRadioItem value="desc" icon={ArrowDown} label={ways[1]} />
+            </MenuRadioGroup>
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

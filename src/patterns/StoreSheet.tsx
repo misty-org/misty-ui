@@ -1,6 +1,7 @@
 import { MoreHorizontal } from "lucide-react";
 import * as React from "react";
 
+import { cn } from "../class_names";
 import { Button } from "../controls/Button";
 import { IconButton } from "../controls/IconButton";
 import { Text } from "../display/Text";
@@ -69,45 +70,148 @@ export function StoreSheet({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="lg" aria-describedby={undefined}>
-        <header className="flex min-w-0 items-center gap-4 pr-10">
-          <span className="flex size-16 shrink-0 items-center justify-center">{logo}</span>
-          <div className="grid min-w-0 flex-1 gap-0.5">
+        <StoreHero
+          logo={logo}
+          title={
             <DialogTitle className="m-0 min-w-0">
               <Text size="title" tone="bright" weight="semibold">
                 {title}
               </Text>
             </DialogTitle>
-            {maker ? (
-              <Text size="meta" tone="muted">
-                {`By ${maker}`}
-              </Text>
-            ) : null}
-          </div>
-          {action || uninstall || menu ? (
-            <div className="flex shrink-0 items-center gap-1">
-              {uninstall ? (
-                <Button size="md" disabled={uninstall.disabled} onClick={uninstall.onSelect}>
-                  Uninstall
-                </Button>
-              ) : null}
-              {action}
-              {menu ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <IconButton label={menuLabel ?? `More for ${title}`}>
-                      <MoreHorizontal />
-                    </IconButton>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">{menu}</DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
-            </div>
-          ) : null}
-        </header>
+          }
+          name={title}
+          maker={maker}
+          action={action}
+          uninstall={uninstall}
+          menu={menu}
+          menuLabel={menuLabel}
+          className="pr-10"
+        />
         {facts?.length ? <StoreFacts facts={facts} /> : null}
         {children ? <div className="grid min-w-0 gap-5 pb-1">{children}</div> : null}
       </DialogContent>
     </Dialog>
+  );
+}
+
+type StoreHeroProps = {
+  logo: React.ReactNode;
+  title: React.ReactNode;
+  name: string;
+  maker?: string;
+  action?: React.ReactNode;
+  uninstall?: { onSelect: () => void; disabled?: boolean };
+  menu?: React.ReactNode;
+  menuLabel?: string;
+  className?: string;
+};
+
+function StoreHero({
+  logo,
+  title,
+  name,
+  maker,
+  action,
+  uninstall,
+  menu,
+  menuLabel,
+  className,
+}: StoreHeroProps) {
+  return (
+    <header className={cn("flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3", className)}>
+      <span className="flex size-16 shrink-0 items-center justify-center">{logo}</span>
+      <div className="grid min-w-40 flex-1 gap-0.5">
+        {title}
+        {maker ? (
+          <Text size="meta" tone="muted">
+            {`By ${maker}`}
+          </Text>
+        ) : null}
+      </div>
+      {action || uninstall || menu ? (
+        <div className="flex shrink-0 items-center gap-1">
+          {uninstall ? (
+            <Button size="md" disabled={uninstall.disabled} onClick={uninstall.onSelect}>
+              Uninstall
+            </Button>
+          ) : null}
+          {action}
+          {menu ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <IconButton label={menuLabel ?? `More for ${name}`}>
+                  <MoreHorizontal />
+                </IconButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">{menu}</DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+        </div>
+      ) : null}
+    </header>
+  );
+}
+
+/**
+ * A store item's details in the work beside a `StoreIndex` (Explore), the same as a
+ * `StoreSheet` holds them but on the page itself rather than in a dialog: the hero (its 72px
+ * logo, its name, "By" its maker, Uninstall once it is on this computer and its one action, a ⋯
+ * only for what isn't getting, updating or uninstalling), the `facts` strip edge to edge across
+ * the pane, then `children` a step apart (the description, `StorePreviews`,
+ * `StoreSheetSection`s, `SettingsSection`s). It scrolls on its own and keeps a readable width.
+ * Pass it a `key` per item, so it opens at the top for each one. A store with no list beside its
+ * items opens a `StoreSheet` instead.
+ */
+export function StoreDetails({
+  logo,
+  title,
+  maker,
+  action,
+  uninstall,
+  menu,
+  menuLabel,
+  facts,
+  children,
+}: {
+  logo: React.ReactNode;
+  title: string;
+  /** Who made it, drawn as "By …" under the name. */
+  maker?: string;
+  /** Its one action. */
+  action?: React.ReactNode;
+  /** Given once the item is on this computer: draws Uninstall before the action. */
+  uninstall?: { onSelect: () => void; disabled?: boolean };
+  /** MenuItems for the ⋯ after the action, only for what isn't getting, updating or uninstalling. */
+  menu?: React.ReactNode;
+  menuLabel?: string;
+  facts?: readonly StoreFact[];
+  children?: React.ReactNode;
+}) {
+  return (
+    <article
+      aria-label={title}
+      data-slot="store-details"
+      className="misty-scrollbar-stable flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto"
+    >
+      <div className="mx-auto grid w-full max-w-3xl min-w-0 content-start gap-6 px-(--dialog-inset) pt-9 pb-16 [--dialog-inset:--spacing(10)]">
+        <StoreHero
+          logo={logo}
+          title={
+            <Text as="h1" size="display" tone="bright" weight="semibold" className="m-0">
+              {title}
+            </Text>
+          }
+          name={title}
+          maker={maker}
+          action={action}
+          uninstall={uninstall}
+          menu={menu}
+          menuLabel={menuLabel}
+        />
+        {facts?.length ? <StoreFacts facts={facts} /> : null}
+        {children ? <div className="grid min-w-0 gap-6">{children}</div> : null}
+      </div>
+    </article>
   );
 }
 

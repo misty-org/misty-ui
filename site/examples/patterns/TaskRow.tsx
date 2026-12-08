@@ -46,7 +46,6 @@ export default function Example() {
             status="in_progress"
             priority="urgent"
             labels={[{ name: "Bug", color: 6 }]}
-            pullRequest={{ number: 144, state: "open" }}
             assignee={<AgentFace size="xs" tone="violet">Sc</AgentFace>}
             state={{ kind: "working", label: "Scout is working on it" }}
             selected={selected === "HAR-35"}
@@ -63,7 +62,6 @@ export default function Example() {
               { name: "Design", color: 3 },
               { name: "Engineering", color: 4 },
             ]}
-            pullRequest={{ number: 142, state: "open" }}
             assignee={
               <Avatar size="xs" tone="green">
                 <AvatarFallback>S</AvatarFallback>
@@ -90,7 +88,6 @@ export default function Example() {
             status="done"
             priority="medium"
             labels={[{ name: "Docs", color: 2 }]}
-            pullRequest={{ number: 137, state: "merged" }}
             selected={selected === "HAR-21"}
             onOpen={() => setSelected("HAR-21")}
             menu={menu}

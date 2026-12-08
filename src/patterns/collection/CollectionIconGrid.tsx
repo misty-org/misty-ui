@@ -1,10 +1,8 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "../../class_names";
 import { Pressable } from "../../controls/Pressable";
-import { StateMark } from "../../display/StateMark";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { CollectionItemActions } from "./CollectionItemActions";
-import type { CollectionDragItemProps } from "./collection_drag";
 import {
   autoFillCount,
   childStride,
@@ -53,7 +51,6 @@ export function CollectionIconGrid({
   zoom = 1,
   selectedIds = [],
   onSelect,
-  dragItem,
   reveal,
   onPerRow,
 }: {
@@ -61,7 +58,6 @@ export function CollectionIconGrid({
   zoom?: CollectionZoom;
   selectedIds?: string[];
   onSelect?: (event: MouseEvent, id: string, onOpen: () => void) => void;
-  dragItem?: (item: CollectionItem) => CollectionDragItemProps | undefined;
   /** Scrolls this item's tile into view whenever it changes to a new id. */
   reveal?: string;
   /** Told how many tiles sit in a row, as it changes. */
@@ -102,7 +98,6 @@ export function CollectionIconGrid({
         const actions = hasItemActions(item);
         return (
           <div
-            {...dragItem?.(item)}
             key={item.id}
             data-selected={picked.has(item.id) || undefined}
             className={cn(
@@ -131,21 +126,8 @@ export function CollectionIconGrid({
                 ) : null}
               </span>
             </Pressable>
-            {actions || item.sync ? (
-              <div className="absolute right-1 top-1 grid place-items-center [&>*]:col-start-1 [&>*]:row-start-1">
-                {item.sync ? (
-                  <span
-                    className={cn(
-                      "flex items-center",
-                      actions && [
-                        "group-hover/row:invisible group-focus-within/row:invisible",
-                        "group-has-[[data-state=open]]/row:invisible group-has-[[data-context-open]]/row:invisible",
-                      ],
-                    )}
-                  >
-                    <StateMark kind={item.sync} />
-                  </span>
-                ) : null}
+            {actions ? (
+              <div className="absolute right-1 top-1 grid place-items-center">
                 <CollectionItemActions item={item} />
               </div>
             ) : null}

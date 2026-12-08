@@ -47,11 +47,11 @@ function PopoverDemo() {
           <Button>Flush picker</Button>
         </PopoverTrigger>
         <PopoverContent kind="flush" size="sm">
-          <PickerSearch aria-label="Find a branch" placeholder="Find a branch" />
+          <PickerSearch aria-label="Find a folder" placeholder="Find a folder" />
           <PickerList>
-            {["main", "design-system", "explore-refactor"].map((branch) => (
-              <Text key={branch} size="control" className="px-2 py-1.5">
-                {branch}
+            {["Launch notes", "Budget", "Photos"].map((folder) => (
+              <Text key={folder} size="control" className="px-2 py-1.5">
+                {folder}
               </Text>
             ))}
           </PickerList>

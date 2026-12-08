@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import * as React from "react";
 import { IconButton } from "../controls/IconButton";
 import { PageDimmedContext } from "./page_dimmed";
+import { OverlaySideProvider } from "./OverlaySide";
 
 const Sheet = SheetPrimitive.Root;
 
@@ -102,7 +103,9 @@ const SheetContent = React.forwardRef<
             </SheetPrimitive.Close>
           ) : null}
           <PageDimmedContext.Provider value={dimmed || overlay}>
-            <OutOfRow>{children}</OutOfRow>
+            <OutOfRow>
+              <OverlaySideProvider value={undefined}>{children}</OverlaySideProvider>
+            </OutOfRow>
           </PageDimmedContext.Provider>
         </SheetPrimitive.Content>
       </>

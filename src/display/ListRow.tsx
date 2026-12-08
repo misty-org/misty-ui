@@ -8,7 +8,6 @@ import { itemToneClass, type ItemTone } from "../icons/item_tones";
 import { renderIcon, type IconSource } from "../layout/ActionBar";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { RowActions } from "../overlays/RowActions";
-import { SkeletonControl, trailingControls, type SkeletonTrailing } from "../feedback/Skeleton";
 import { StateMark, type StateMarkKind } from "./StateMark";
 import { rowShape, rowShapeTwoLine } from "./row_shape";
 
@@ -286,65 +285,4 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
 );
 ListRow.displayName = "ListRow";
 
-const skeletonWidths = ["w-2/3", "w-1/2", "w-3/5", "w-2/5", "w-3/4"];
-
-/** Placeholder rows with ListRow's geometry, for a list's first load. */
-function ListRowSkeleton({
-  label,
-  rows = 5,
-  state = false,
-  leading = false,
-  lines = 1,
-  trailing = false,
-  className,
-}: {
-  /** What is loading, for screen readers. */
-  label: string;
-  rows?: number;
-  /** Draws a short mark at the right end, for lists whose rows show a time. */
-  state?: boolean;
-  /** Draws the 18px leading block, for rows that start with an icon. */
-  leading?: boolean;
-  /** 2 for rows with a description line. */
-  lines?: 1 | 2;
-  /** The controls at each row's right end (`trailing` on ListRow), at their real sizes. */
-  trailing?: SkeletonTrailing;
-  className?: string;
-}) {
-  const ends = trailingControls(trailing);
-  return (
-    <div role="status" aria-label={label} aria-busy="true" className={cn("grid", className)}>
-      <span className="sr-only">{label}</span>
-      {Array.from({ length: rows }, (_, index) => (
-        <div
-          key={index}
-          aria-hidden="true"
-          className={cn("flex items-center gap-2 px-2", lines === 2 ? "h-12" : "h-8")}
-        >
-          {leading ? (
-            <div className="misty-skeleton size-4 shrink-0 rounded-sm bg-control-hover" />
-          ) : null}
-          <div className="grid min-w-0 flex-1 gap-2">
-            <div
-              className={cn(
-                "misty-skeleton h-3 rounded-sm bg-control-hover",
-                skeletonWidths[index % skeletonWidths.length],
-              )}
-            />
-            {lines === 2 ? (
-              <div className="misty-skeleton h-2.5 w-1/3 rounded-sm bg-control-hover" />
-            ) : null}
-          </div>
-          {state ? (
-            <div className="misty-skeleton h-3 w-6 shrink-0 rounded-sm bg-control-hover" />
-          ) : null}
-          {ends.map((control, end) => (
-            <SkeletonControl key={end} kind={control.kind} className={control.className} />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export { ListRow, ListRowSkeleton };
+export { ListRow };

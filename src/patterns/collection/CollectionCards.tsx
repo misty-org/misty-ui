@@ -7,12 +7,10 @@ import {
 } from "react";
 import { Pressable } from "../../controls/Pressable";
 import { Card } from "../../display/Card";
-import { StateMark } from "../../display/StateMark";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { Tooltip } from "../../overlays/Tooltip";
 import { cn } from "../../class_names";
 import { CollectionItemActions } from "./CollectionItemActions";
-import type { CollectionDragItemProps } from "./collection_drag";
 import {
   autoFillCount,
   childStride,
@@ -140,7 +138,6 @@ export function CollectionItemsGrid({
   titleLines = 1,
   selectedIds = [],
   onSelect,
-  dragItem,
   reveal,
   onPerRow,
 }: {
@@ -152,8 +149,6 @@ export function CollectionItemsGrid({
   titleLines?: 1 | 2;
   selectedIds?: string[];
   onSelect?: (event: MouseEvent, id: string, onOpen: () => void) => void;
-  /** What each card carries to be dragged (CollectionItems' `drag`). */
-  dragItem?: (item: CollectionItem) => CollectionDragItemProps | undefined;
   /** Scrolls this item's card into view whenever it changes to a new id. */
   reveal?: string;
   /** Told how many cards sit in a row, as it changes. */
@@ -202,7 +197,6 @@ export function CollectionItemsGrid({
         );
         return (
           <Card
-            {...dragItem?.(item)}
             key={item.id}
             data-selected={picked.has(item.id) || undefined}
             className={cardClass}
@@ -216,7 +210,7 @@ export function CollectionItemsGrid({
                 <span
                   className={cn(
                     "flex min-h-10 min-w-0 items-center gap-3",
-                    (actions || item.sync) && "pr-8",
+                    actions && "pr-8",
                   )}
                 >
                   {item.icon ? (
@@ -250,7 +244,7 @@ export function CollectionItemsGrid({
                 <span
                   className={cn(
                     "flex h-8 min-w-0 items-center gap-2",
-                    (actions || item.sync) && "pr-8",
+                    actions && "pr-8",
                   )}
                 >
                   <CollectionCardTitle title={item.title} />
@@ -276,27 +270,13 @@ export function CollectionItemsGrid({
                 {metadata}
               </Pressable>
             )}
-            {actions || item.sync ? (
+            {actions ? (
               <div
                 className={cn(
-                  "absolute right-3 top-4 grid place-items-center [&>*]:col-start-1 [&>*]:row-start-1",
+                  "absolute right-3 top-4 grid place-items-center",
                   layout === "compact" ? "h-10" : "h-8",
                 )}
               >
-                {item.sync ? (
-                  <span
-                    data-slot="collection-card-sync"
-                    className={cn(
-                      "flex items-center",
-                      actions && [
-                        "group-hover/row:invisible group-focus-within/row:invisible",
-                        "group-has-[[data-state=open]]/row:invisible group-has-[[data-context-open]]/row:invisible",
-                      ],
-                    )}
-                  >
-                    <StateMark kind={item.sync} />
-                  </span>
-                ) : null}
                 <CollectionItemActions item={item} />
               </div>
             ) : null}

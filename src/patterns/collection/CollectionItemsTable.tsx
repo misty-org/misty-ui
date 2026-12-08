@@ -8,7 +8,6 @@ import {
   type ReactNode,
 } from "react";
 import { Pressable } from "../../controls/Pressable";
-import { StateMark } from "../../display/StateMark";
 import {
   Table,
   TableBody,
@@ -20,7 +19,6 @@ import {
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { cn } from "../../class_names";
 import { CollectionItemActions } from "./CollectionItemActions";
-import type { CollectionDragItemProps } from "./collection_drag";
 import {
   childStride,
   useRevealItem,
@@ -212,7 +210,6 @@ export function CollectionItemsTable({
   onSort,
   selectedIds = [],
   onSelect,
-  dragItem,
   widths,
   onWidthsChange,
   reveal,
@@ -233,8 +230,6 @@ export function CollectionItemsTable({
   onSort: (sort: CollectionSort | null) => void;
   selectedIds?: string[];
   onSelect?: (event: MouseEvent, id: string, onOpen: () => void) => void;
-  /** What each row carries to be dragged (CollectionItems' `drag`). */
-  dragItem?: (item: CollectionItem) => CollectionDragItemProps | undefined;
   /**
    * The widths the person dragged the columns to. Empty, the table fits the page, the name taking
    * what the other columns leave.
@@ -447,7 +442,6 @@ export function CollectionItemsTable({
             };
             return (
               <TableRow
-                {...dragItem?.(item)}
                 key={item.id}
                 data-collection-row=""
                 data-selected={picked.has(item.id) || undefined}
@@ -520,7 +514,6 @@ export function CollectionItemsTable({
                       </>
                     ) : null}
                     {item.marker}
-                    {item.sync ? <StateMark kind={item.sync} /> : null}
                   </Pressable>
                 </TableCell>
                 {metadataColumns.map((column) => (

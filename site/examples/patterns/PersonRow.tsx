@@ -1,4 +1,4 @@
-import { MessageCircle, Phone, Trash2 } from "lucide-react";
+import { Ban, Phone } from "lucide-react";
 import {
   Avatar,
   AvatarFallback,
@@ -30,12 +30,12 @@ export default function Example() {
       <PersonRow
         face={face("P", "offline")}
         name="prime"
-        line="Wants to be your friend"
+        line="Wants to join Weekend build"
         actions={
           <>
-            <Button size="sm">Accept</Button>
+            <Button size="sm">Approve</Button>
             <Button size="sm" variant="quiet">
-              Ignore
+              Refuse
             </Button>
           </>
         }
@@ -47,15 +47,12 @@ export default function Example() {
         onOpen={() => {}}
         tools={
           <>
-            <IconButton label="Message">
-              <MessageCircle />
-            </IconButton>
-            <IconButton label="Call">
+            <IconButton label="Join Lounge">
               <Phone />
             </IconButton>
           </>
         }
-        menu={<MenuItem icon={Trash2} label="Remove friend" danger />}
+        menu={<MenuItem icon={Ban} label="Block" danger />}
       />
       <PersonRow face={face("A", "offline")} name="ana.r" line="Offline" away onOpen={() => {}} />
     </div>

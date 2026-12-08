@@ -10,8 +10,8 @@ import { Pressable } from "./Pressable";
  * picture"). Pressing it calls `onEdit`, which picks the new picture. It fills its positioned
  * parent (a `relative` box the face's size) and takes the face's `shape`. It is a button of its
  * own, never inside another: where the face sits in a button (a menu trigger, a nav row), lay it
- * over that face as the button's sibling, as `MenuTrigger`'s `markEdit` does. Only on a face the
- * person may change; anyone else's face stays plain.
+ * over that face as the button's sibling, or put it in a menu card's `ProfileCardHeader`
+ * (`onFaceEdit`). Only on a face the person may change; anyone else's face stays plain.
  *
  * ```tsx
  * <span className="relative inline-flex">

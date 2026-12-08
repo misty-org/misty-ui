@@ -9,6 +9,8 @@ import {
   Trash2,
 } from "lucide-react";
 import {
+  Avatar,
+  AvatarFallback,
   Button,
   ComposerAttachment,
   ComposerStatusRow,
@@ -95,6 +97,7 @@ function ComposerDemo() {
           />
         }
         status={
+          <>
           <ComposerStatusRow
             icon={RefreshCw}
             label="Agent status"
@@ -102,6 +105,18 @@ function ComposerDemo() {
           >
             Waiting for your answer
           </ComposerStatusRow>
+          <ComposerStatusRow
+            face={
+              <Avatar size="glyph">
+                <AvatarFallback>AN</AvatarFallback>
+              </Avatar>
+            }
+            label="Queued"
+            actions={<Button size="sm">Run it here</Button>}
+          >
+            Then draft the launch email from those notes
+          </ComposerStatusRow>
+          </>
         }
         end={
           <MessageComposerAction label="Stop">
