@@ -90,7 +90,6 @@ export function Lobby() {
   return (
     <div className="flex h-96 flex-col">
       <CallLobby
-        preview={<CallTile name="You" face={face("Y")} />}
         controls={
           <>
             <CallControl label="Mute">
@@ -102,13 +101,15 @@ export function Lobby() {
           </>
         }
         title="Lounge"
+        line="Ana, Sam and 5 others are here"
         faces={
           <LobbyFaces
+            size="xl"
             people={["Ana", "Sam", "Jo", "Rey", "Tia", "Lu", "Kai"].map((name) => ({
               id: name,
               name,
               face: (
-                <Avatar size="lg">
+                <Avatar size="xl">
                   <AvatarFallback>{name[0]}</AvatarFallback>
                 </Avatar>
               ),

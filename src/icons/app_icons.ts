@@ -85,8 +85,8 @@ export const deviceIcons = {
 export type DevicePlatform = keyof typeof deviceIcons;
 
 /**
- * An agent chat's toolkit and its side panel, one icon each wherever they show: the toolkit's
- * buttons, the side panel's tabs and its + menu, and the Activity popup's rows that open a pane.
+ * An agent chat's tools, one icon each wherever they show: the side panel's list, tabs and + menu,
+ * and the Activity popup's rows that open a pane.
  */
 export const chatToolIcons = {
   /** The Activity popup: where the agent works, what it is connected to, made and changed. */

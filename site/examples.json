@@ -793,7 +793,7 @@
   "layout/Toolkit": {
     "name": "Toolkit",
     "file": "layout/Toolkit.tsx",
-    "about": "An agent chat's toolkit: the tools that open panes in the side panel.",
+    "about": "The tools an agent chat's empty side panel lists.",
     "wide": true,
     "order": 16
   },

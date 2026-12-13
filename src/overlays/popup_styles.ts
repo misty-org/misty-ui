@@ -78,7 +78,7 @@ export const popoverKindClass: Record<PopoverKind, string> = {
 
 /** A picker's search, the popover's top row with a line under it (CommandInput, PickerSearch). */
 export const pickerSearchRowClass =
-  "flex h-9 shrink-0 items-center gap-2 border-b border-charcoal-border px-3";
+  "flex h-9 shrink-0 items-center gap-2 border-b border-charcoal-border px-3 last:border-b-0";
 /** A picker's key hints, the popover's bottom row with a line over it (ModelPicker). */
 export const pickerHintRowClass =
   "flex h-8 shrink-0 items-center gap-3 border-t border-charcoal-border px-3 text-micro text-cream-muted";

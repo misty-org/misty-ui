@@ -278,3 +278,36 @@ function FindBarRows(props: FindBarProps & { items: ActionBarItem[]; end: ReactN
     </>
   );
 }
+
+/**
+ * Where a find's matches sit down a long scroller, as an editor marks its scrollbar: a tick per
+ * match along the scroller's end edge, the current one brighter. `marks` run from 0 (the top) to
+ * 1 (the foot) of everything that scrolls; `box` places the strip over the scroller's own edge,
+ * in px from its positioned ancestor. It never takes the pointer. Only beside a `FindBar`.
+ */
+export function FindRuler(props: {
+  marks: ReadonlyArray<number>;
+  current: number;
+  box: { top: number; height: number; right: number };
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      data-slot="find-ruler"
+      className="pointer-events-none absolute z-[var(--stack-float)] w-1.5"
+      style={{ top: props.box.top, height: props.box.height, right: props.box.right }}
+    >
+      {props.marks.map((mark, index) => (
+        <span
+          key={index}
+          className={
+            index === props.current
+              ? "absolute right-0 h-0.5 w-full bg-cream"
+              : "absolute right-0 h-0.5 w-full bg-cream/40"
+          }
+          style={{ top: `${mark * 100}%` }}
+        />
+      ))}
+    </div>
+  );
+}

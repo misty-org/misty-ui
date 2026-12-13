@@ -1218,26 +1218,32 @@
     {
       "name": "preview",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "Your own picture before you join: a `CallTile` with your camera, or your face."
-    },
-    {
-      "name": "controls",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "The microphone and camera controls, set over the bottom of the preview."
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "optional": false,
-      "doc": "Where you're about to go, such as the voice channel's name."
+      "optional": true,
+      "doc": "Your camera, as a `CallTile`, only while it is on."
     },
     {
       "name": "faces",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "Who is there now: a `LobbyFaces`. Leave it out while no one is."
+      "doc": "Who is there now, as a `LobbyFaces`; while no one is, your own face or nothing."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "doc": "Where you're about to go. Leave it out where a sheet's header already names it."
+    },
+    {
+      "name": "line",
+      "type": "string",
+      "optional": false,
+      "doc": "Who is there, in words: \"Ana and Sam are here\", \"No one’s here yet\"."
+    },
+    {
+      "name": "controls",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": "The microphone and camera controls, before Join."
     },
     {
       "name": "action",
@@ -4691,6 +4697,26 @@
       "doc": "Floats at the document's top right instead of docking over it, for a document that scrolls under a see-through header (a chat). It sits `--find-bar-inset` below the top."
     }
   ],
+  "FindRuler": [
+    {
+      "name": "marks",
+      "type": "readonly number[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "box",
+      "type": "{ top: number; height: number; right: number; }",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "FloatingPanel": [
     {
       "name": "title",
@@ -6127,6 +6153,12 @@
       "type": "LobbyFace[]",
       "optional": false,
       "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "\"lg\" | \"xl\"",
+      "optional": true,
+      "doc": "The faces' `Avatar` size: `xl` while they lead the lobby, `lg` under your camera."
     },
     {
       "name": "className",
@@ -8152,6 +8184,12 @@
       "type": "string",
       "optional": false,
       "doc": "Defines a string value that labels the current element."
+    },
+    {
+      "name": "end",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
     }
   ],
   "PictureEditorDialog": [
@@ -12700,20 +12738,6 @@
     }
   ],
   "Toolkit": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "Its accessible name, such as \"Tools\"."
-    },
-    {
-      "name": "tools",
-      "type": "readonly ToolkitTool[]",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "ToolkitSurfaceLauncher": [
     {
       "name": "title",
       "type": "string",

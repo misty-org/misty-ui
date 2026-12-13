@@ -227,14 +227,21 @@ function PopoverActions(props: { children: React.ReactNode }) {
   );
 }
 
-/** A picker's search: the popover's top row, a line under it. Pair with `kind="flush"`. */
+/**
+ * A picker's search: the popover's top row, a line under it. Pair with `kind="flush"`. Alone in its
+ * popover it is a one-box find field with no line, and `end` holds its closer.
+ */
 const PickerSearch = React.forwardRef<
   HTMLInputElement,
-  Omit<React.ComponentPropsWithoutRef<"input">, "className" | "type"> & { "aria-label": string }
->((props, ref) => (
+  Omit<React.ComponentPropsWithoutRef<"input">, "className" | "type"> & {
+    "aria-label": string;
+    end?: React.ReactNode;
+  }
+>(({ end, ...props }, ref) => (
   <div data-slot="picker-search" className={pickerSearchRowClass}>
     <Search aria-hidden className="size-4 shrink-0 text-cream-muted" />
     <input ref={ref} type="text" className={pickerSearchInputClass} {...props} />
+    {end}
   </div>
 ));
 PickerSearch.displayName = "PickerSearch";

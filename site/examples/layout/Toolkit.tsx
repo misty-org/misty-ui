@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { chatToolIcons, Surface, Text, Toolkit } from "../../../src";
+import { chatToolIcons, Surface, Toolkit, Text } from "../../../src";
 
 export const meta = {
   name: "Toolkit",
   file: "layout/Toolkit.tsx",
-  about: "An agent chat's toolkit: the tools that open panes in the side panel.",
+  about: "The tools an agent chat's empty side panel lists.",
   wide: true,
   order: 16,
 };
@@ -21,14 +21,13 @@ const tools = [
 export default function Example() {
   const [open, setOpen] = useState<string | null>(null);
   return (
-    <Surface tone="page" className="flex h-80 rounded-lg">
-      <div className="min-w-0 flex-1 p-4">
+    <Surface tone="page" className="flex h-96 flex-col rounded-lg">
+      {open ? (
         <Text size="body" tone="muted">
-          {open ? `Opened ${open}` : "The chat"}
+          Opened {open}
         </Text>
-      </div>
+      ) : null}
       <Toolkit
-        label="Tools"
         tools={tools.map(([id, label, icon, shortcut]) => ({
           id,
           label,

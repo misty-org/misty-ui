@@ -11,12 +11,11 @@ import { Tooltip } from "../overlays/Tooltip";
 /**
  * An agent chat's Activity, docked as Claude Code's session panel is: the chat's end column (a
  * FramedPage `end` column of its own, sized by its seam and remembered, `narrow="cover"`), opened
- * and closed by Activity in the chat's bar, beside Tools. It has no bar of its own: it starts
+ * and closed by Activity in the chat's bar, beside Toolkit. It has no bar of its own: it starts
  * under the chat's bar with its first `ActivitySection`, and its sections run one under another,
  * each parted from the next by a hairline set at the rows' text, scrolling as one, on the frame's
  * color. It is one docked thing at a time with the side panel: opening it puts the side panel's
- * panes away, and opening a pane puts it away; the `Toolkit` stays at the chat's right edge, after
- * it. It opens with the environment (the agent's Project, its working folder and the folders it
+ * panes away, and opening a pane puts it away. It opens with the environment (the agent's Project, its working folder and the folders it
  * can reach, a gear opening their dialog), then holds the session (the engine's mark and model, the
  * agent, Instructions and Memory, tokens, cost, effort, sub-agents working and the plan's usage),
  * the connectors, the context window as a `ContextUsage`, the agent's tasks and goal, the outputs,
@@ -35,7 +34,7 @@ export function ActivityPanel(props: {
       data-slot="activity-panel"
       className="flex min-h-0 min-w-0 flex-1 flex-col"
     >
-      <div className="misty-scrollbar-rounded flex min-h-0 flex-1 flex-col overflow-y-auto px-1 py-2 [&>section+section]:border-t [&>section+section]:border-charcoal-border">
+      <div className="misty-scrollbar-rounded flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pt-1 pb-2 [&>section:first-child]:pt-0 [&>section+section]:border-t [&>section+section]:border-charcoal-border">
         {props.children}
       </div>
     </aside>

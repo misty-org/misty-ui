@@ -1,6 +1,7 @@
 import { Hand, HeadphoneOff, MicOff, Phone, SignalLow, Smile } from "lucide-react";
 import * as React from "react";
 
+import { useTouch } from "../../lib/FormFactor";
 import { cn } from "../../class_names";
 import { IconButton } from "../../controls/IconButton";
 import { SplitButton } from "../../controls/SplitButton";
@@ -507,7 +508,7 @@ export interface LobbyFace {
   id: string;
   /** Their name, in the face's tooltip. */
   name: string;
-  /** Their face: an `Avatar` at `lg`, with no presence dot. */
+  /** Their face: an `Avatar` at the row's `size`, with no presence dot. */
   face: React.ReactNode;
 }
 
@@ -521,7 +522,16 @@ const lobbyFacesShown = 3;
  * stays put on top. With reduced motion, or when everyone fits, nothing moves. The turning is the
  * only timer: it animates a picture, it does not ask anything for fresh data.
  */
-export function LobbyFaces({ people, className }: { people: LobbyFace[]; className?: string }) {
+export function LobbyFaces({
+  people,
+  size = "lg",
+  className,
+}: {
+  people: LobbyFace[];
+  /** The faces' `Avatar` size: `xl` while they lead the lobby, `lg` under your camera. */
+  size?: "lg" | "xl";
+  className?: string;
+}) {
   const [start, setStart] = React.useState(0);
   const count = people.length;
   const turns = count > lobbyFacesShown;
@@ -548,7 +558,9 @@ export function LobbyFaces({ people, className }: { people: LobbyFace[]; classNa
         </Tooltip>
       ))}
       {more > 0 ? (
-        <span className="relative z-10 flex h-10 min-w-10 items-center justify-center rounded-full bg-charcoal-card px-3 ring-2 ring-charcoal-bg">
+        <span
+          data-size={size}
+          className="relative z-10 flex h-10 min-w-10 data-[size=xl]:h-18 data-[size=xl]:min-w-18 items-center justify-center rounded-full bg-charcoal-card px-3 ring-2 ring-charcoal-bg">
           <Text size="meta" tone="muted" weight="medium" bare>
             +{more}
           </Text>
@@ -559,14 +571,16 @@ export function LobbyFaces({ people, className }: { people: LobbyFace[]; classNa
 }
 
 export interface CallLobbyProps {
-  /** Your own picture before you join: a `CallTile` with your camera, or your face. */
-  preview: React.ReactNode;
-  /** The microphone and camera controls, set over the bottom of the preview. */
-  controls: React.ReactNode;
-  /** Where you're about to go, such as the voice channel's name. */
-  title: string;
-  /** Who is there now: a `LobbyFaces`. Leave it out while no one is. */
+  /** Your camera, as a `CallTile`, only while it is on. */
+  preview?: React.ReactNode;
+  /** Who is there now, as a `LobbyFaces`; while no one is, your own face or nothing. */
   faces?: React.ReactNode;
+  /** Where you're about to go. Leave it out where a sheet's header already names it. */
+  title?: string;
+  /** Who is there, in words: "Ana and Sam are here", "No one’s here yet". */
+  line: string;
+  /** The microphone and camera controls, before Join. */
+  controls: React.ReactNode;
   /** The one action, Join, as a primary `Button`. */
   action: React.ReactNode;
   /** Layout only. */
@@ -574,33 +588,40 @@ export interface CallLobbyProps {
 }
 
 /**
- * Before joining a call: your own camera (or face) with the microphone and camera controls over its
- * bottom, and beside it, centered against the preview, where you're going, who is there
- * (`LobbyFaces`) and one Join button. Side by side on a wide pane, stacked on a narrow one. Device
- * choices live in the controls' own menus, never as rows of their own.
+ * Before joining a call: who is there, and the way in. One centered column of the faces
+ * (`LobbyFaces`), the name, a line saying who is there, then one row of the microphone, the camera
+ * and Join. Your own picture shows only while your camera is on. On a touch screen it fills a
+ * `BottomSheet`, with Join taking the rest of the row. Device choices live in the controls' own
+ * menus, never as rows of their own.
  */
-export function CallLobby({ preview, controls, title, faces, action, className }: CallLobbyProps) {
+export function CallLobby({ preview, faces, title, line, controls, action, className }: CallLobbyProps) {
+  const touch = useTouch();
   return (
     <div
       data-slot="call-lobby"
       className={cn(
-        "mx-auto grid min-h-0 w-full max-w-5xl flex-1 content-center items-center gap-8 overflow-y-auto p-6 lg:gap-12",
-        "md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]",
+        "flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto",
+        touch ? "px-4 pb-4" : "p-6",
         className,
       )}
     >
-      <div className="relative grid min-w-0 aspect-video">
-        <div className="grid min-h-0 [&>*]:h-full">{preview}</div>
-        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">{controls}</div>
-      </div>
-      <div className="grid min-w-0 justify-items-center gap-6 text-center">
-        <h2 className="m-0 min-w-0">
-          <Text size="display" weight="semibold" tone="bright" wrap>
-            {title}
-          </Text>
-        </h2>
+      <div className="my-auto flex w-full max-w-md flex-col items-center gap-3 text-center">
+        {preview ? <div className="grid aspect-video w-full mb-3 [&>*]:h-full">{preview}</div> : null}
         {faces}
-        {action}
+        {title ? (
+          <h2 className="m-0 min-w-0 max-w-full">
+            <Text size="display" weight="semibold" tone="bright" wrap>
+              {title}
+            </Text>
+          </h2>
+        ) : null}
+        <Text size="body" tone="muted" wrap>
+          {line}
+        </Text>
+        <div className="mt-3 flex w-full items-center justify-center gap-2">
+          {controls}
+          <div className={touch ? "grid flex-1" : "grid"}>{action}</div>
+        </div>
       </div>
     </div>
   );
