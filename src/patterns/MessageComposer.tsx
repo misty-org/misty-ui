@@ -25,7 +25,6 @@ import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { uiPx } from "../lib/ui_scale";
 import { useTouch } from "../lib/FormFactor";
 import { useKeyboardInset } from "../touch/device_frame";
-import { createMover, type Mover } from "../gestures/motion";
 
 /** The text box without its inset and type; the box grows to 180px, then scrolls. */
 const textBaseClass =
@@ -175,19 +174,14 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
   const touch = useTouch();
   const keyboard = useKeyboardInset(touch);
   const keyboardRef = useRef(0);
-  const moverRef = useRef<Mover | null>(null);
   const measureRef = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     const dock = ref.current;
     const host = dock?.parentElement;
     if (!dock || !host) return;
     const measure = () => {
-      if (!touch) {
-        host.style.setProperty("--composer-dock-h", `${dock.offsetHeight}px`);
-        return;
-      }
-      host.style.setProperty("--composer-dock-h", `${dock.offsetHeight + keyboardRef.current}px`);
-      dock.style.marginTop = `-${dock.offsetHeight}px`;
+      host.style.setProperty("--composer-dock-h", `${dock.offsetHeight}px`);
+      if (touch) dock.style.marginTop = `-${dock.offsetHeight}px`;
     };
     measureRef.current = measure;
     measure();
@@ -197,6 +191,7 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
       observer.disconnect();
       host.style.removeProperty("--composer-dock-h");
       dock.style.marginTop = "";
+      dock.style.marginBottom = "";
     };
   }, [touch]);
   useLayoutEffect(() => {
@@ -211,8 +206,7 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
       scroller !== null && scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 48;
     const delta = keyboard - keyboardRef.current;
     keyboardRef.current = keyboard;
-    if (!moverRef.current) moverRef.current = createMover(dock);
-    void moverRef.current.animate({ y: -keyboard }, { spring: "snappy" });
+    dock.style.marginBottom = keyboard > 0 ? `${keyboard}px` : "";
     measureRef.current();
     if (scroller && atEnd && delta !== 0) scroller.scrollTop += delta;
   }, [touch, keyboard]);
@@ -533,13 +527,59 @@ export const MessageComposer = forwardRef<HTMLDivElement, MessageComposerProps>(
 export function MessageComposerSend({
   busy,
   disabled,
+  onClick,
+  onMouseDown,
+  onPointerDown,
   ...props
 }: Omit<IconButtonProps, "children"> & {
   /** Sending: the button is disabled until it finishes. */
   busy?: boolean;
 }) {
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const lastTouchSubmitRef = useRef(0);
+  const isDisabled = Boolean(disabled || busy);
+
+  useEffect(() => {
+    const el = buttonRef.current;
+    if (!el) return;
+    const onTouchStart = (event: TouchEvent) => {
+      if (el.disabled) return;
+      event.preventDefault();
+      lastTouchSubmitRef.current = Date.now();
+      if (el.type === "submit" && el.form) {
+        el.form.requestSubmit(el);
+      } else {
+        el.click();
+      }
+    };
+    el.addEventListener("touchstart", onTouchStart, { passive: false });
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+    };
+  }, []);
+
   return (
-    <IconButton variant="primary" {...props} disabled={disabled || busy}>
+    <IconButton
+      ref={buttonRef}
+      variant="primary"
+      {...props}
+      onClick={(event) => {
+        if (Date.now() - lastTouchSubmitRef.current < 400) {
+          event.preventDefault();
+          return;
+        }
+        onClick?.(event);
+      }}
+      onMouseDown={(event) => {
+        event.preventDefault();
+        onMouseDown?.(event);
+      }}
+      onPointerDown={(event) => {
+        event.preventDefault();
+        onPointerDown?.(event);
+      }}
+      disabled={isDisabled}
+    >
       <ArrowUp />
     </IconButton>
   );

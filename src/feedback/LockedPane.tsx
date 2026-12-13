@@ -17,7 +17,7 @@ export function LockedPane(props: { title: string; marks?: readonly string[]; ch
       data-slot="locked-pane"
       className="absolute inset-0 grid place-items-center bg-charcoal-bg"
     >
-      <div className="flex w-full max-w-md flex-col items-center gap-5 px-6">
+      <div className="flex w-full min-w-0 max-w-md flex-col items-center gap-5 px-6">
         {props.marks?.length ? (
           <div className="flex items-center gap-4">
             {props.marks.map((id, index) => (

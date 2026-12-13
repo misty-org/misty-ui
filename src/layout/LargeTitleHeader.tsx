@@ -40,7 +40,13 @@ export function LargeTitleHeader({ title, actions, back, onBack, scrollRef }: La
     const bar = barRef.current;
     if (!scroller || !large || !bar) return;
     const update = () => {
-      const passed = scroller.scrollTop + bar.offsetHeight >= large.offsetTop + large.offsetHeight;
+      if (large.offsetHeight === 0 || bar.offsetHeight === 0) {
+        setUnder(false);
+        return;
+      }
+      const passed =
+        scroller.scrollTop > 0 &&
+        scroller.scrollTop + bar.offsetHeight >= large.offsetTop + large.offsetHeight;
       setUnder((current) => (current === passed ? current : passed));
     };
     update();

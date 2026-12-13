@@ -480,3 +480,15 @@
 .op-html .op-recent-empty { color: var(--op-muted-text-color); font-size: 13px; }
 /* File > New: a template tile shows its theme's accents (`PAR-18`). */
 .op-html .rb-tile-art .dz-swatches { width: 70%; }
+
+@media (max-width: 600px) {
+  .op-html.op-chrome-ribbon .rb-tabs { padding: 0 8px; gap: 4px; }
+  .op-html.op-chrome-ribbon .rb-tablist { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .op-html.op-chrome-ribbon .rb-file,
+  .op-html.op-chrome-ribbon .rb-tab { flex-shrink: 0; padding: 0 7px; font-size: 12px; }
+  .op-html .rb-tabs-end { padding-left: 6px; gap: 4px; }
+  .op-html .rb-end-btn, .op-html .rb-present-main, .op-html .rb-present-drop { padding: 0 7px; font-size: 12px; }
+  .op-html.op-chrome-ribbon .rb-panel { overflow-x: auto; scrollbar-width: none; padding: 3px 6px; }
+  .op-html.op-chrome-ribbon .rb-panel::-webkit-scrollbar { display: none; }
+  .op-html.op-chrome-ribbon .rb-group { padding: 0 4px; }
+}

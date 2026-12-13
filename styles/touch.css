@@ -141,3 +141,12 @@
 [data-slot="press-ripple"][data-instant] > [data-slot="press-ripple-wave"] {
   animation: none;
 }
+
+.excalidraw.excalidraw--mobile .mobile-misc-tools-container {
+  top: calc(9rem - var(--editor-container-padding));
+}
+
+.excalidraw--mobile .App-toolbar--mobile {
+  max-width: calc(100vw - 1.5rem);
+  overflow-x: auto;
+}
