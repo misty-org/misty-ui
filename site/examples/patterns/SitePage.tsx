@@ -25,7 +25,7 @@ export default function Example() {
           items={[
             { title: "Live documents", text: "People and agents edit the same page at once." },
             { title: "Agents in channels", text: "Mention one and it answers where you are." },
-            { title: "Sealed by default", text: "Only your Project can read its work." },
+            { title: "Private by default", text: "Only your Project can read its work." },
           ]}
         />
         <SiteFooter title="Spring launch" text="Made with Misty" links={[]} />

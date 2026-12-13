@@ -31,7 +31,7 @@ It goes in two stages.
 ### Left out (the features Misty doesn't carry)
 
 The marketing site (`index.html`, `docs.html`, `deploy.html`, `download.html`, `site.js`, `style.css`), standalone
-`?room=` share links (`editor.presence.ts` and `collab.ts` stay only for what Misty's sealed-room host replaces), and
+`?room=` share links (`editor.presence.ts` and `collab.ts` stay only for what Misty's room host replaces), and
 the standalone browser IndexedDB recent/draft persistence where Misty owns the artifact and its versions. Where a kept
 module imports something left out, drop the import and the code that only exists to drive it, so the feature is simply
 absent; keep everything else in that module and say what you dropped in your report.
