@@ -1,13 +1,20 @@
 import React from "react";
-import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from "../../../src";
+import {
+  Button,
+  FormFactorProvider,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "../../../src";
 
 export const meta = { name: "Sheet", file: "overlays/Sheet.tsx", about: "", wide: false, order: 12 };
 
-function SheetDemo() {
+function SheetDemo({ label }: { label: string }) {
   const [open, setOpen] = React.useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <Button onClick={() => setOpen(true)}>Open sheet</Button>
+      <Button onClick={() => setOpen(true)}>{label}</Button>
       <SheetContent className="w-105">
         <div className="grid gap-2 p-4">
           <SheetTitle>Details</SheetTitle>
@@ -19,5 +26,12 @@ function SheetDemo() {
 }
 
 export default function Example() {
-  return <SheetDemo />;
+  return (
+    <div className="flex gap-2">
+      <SheetDemo label="Open sheet" />
+      <FormFactorProvider value="touch" scope="local">
+        <SheetDemo label="Open on a phone" />
+      </FormFactorProvider>
+    </div>
+  );
 }

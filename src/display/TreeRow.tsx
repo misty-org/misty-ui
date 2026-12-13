@@ -1,13 +1,15 @@
 // Adapted from desktop-cc-gui (MIT, Copyright (c) 2026 zhukunpenglinyutong).
 import { FoldChevron } from "../overlays/MenuChevron";
 import { RowControls } from "../controls/RowContext";
-import type { CSSProperties, ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../class_names";
+import { useTouch } from "../lib/FormFactor";
 import { Pressable } from "../controls/Pressable";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { RowActions, type RowActionsProps } from "../overlays/RowActions";
 import { Text } from "./Text";
 import { remCss } from "../lib/ui_scale";
+import { usePressFeedback } from "../touch/press";
 
 /**
  * The name's color, where it carries meaning: what Git says of the file (new, changed, gone), or
@@ -76,9 +78,14 @@ const levelIndent = 16;
  */
 export function TreeRow(props: TreeRowProps) {
   const Row = props.as ?? "div";
+  const touch = useTouch();
+  const rowRef = useRef<HTMLDivElement & HTMLLIElement>(null);
+  usePressFeedback(rowRef, { kind: "row" });
   return (
     <Row
+      ref={rowRef}
       data-selected={props.selected || undefined}
+      data-touch-row={touch ? "" : undefined}
       className={cn(
         "group/row flex h-8 min-w-0 items-center gap-2 rounded-md pr-1",
         "hover:bg-control-hover data-[selected]:bg-control-active",

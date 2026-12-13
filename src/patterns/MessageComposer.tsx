@@ -23,6 +23,9 @@ import { cn } from "../class_names";
 import { NewMessagesLine } from "./channel/ChannelLayout";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { uiPx } from "../lib/ui_scale";
+import { useTouch } from "../lib/FormFactor";
+import { useKeyboardInset } from "../touch/device_frame";
+import { createMover, type Mover } from "../gestures/motion";
 
 /** The text box without its inset and type; the box grows to 180px, then scrolls. */
 const textBaseClass =
@@ -137,7 +140,8 @@ export type MessageComposerProps = Omit<ComponentProps<"div">, "children"> & {
  * typing, an error, the context bar), all set 18px in from the pane's sides, the composer's card
  * floating 13.5px above the pane's bottom. Wrap the composer in an element with this class.
  */
-export const composerDockClass = "w-full shrink-0 px-4 pb-3";
+export const composerDockClass =
+  "w-full shrink-0 px-3 sm:px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]";
 
 const floatingDockClass = cn(
   "pointer-events-none relative z-[var(--stack-sticky)] -mt-(--composer-dock-h) pt-6 *:pointer-events-auto",
@@ -159,26 +163,59 @@ const floatingDockClass = cn(
  * takes `composerScrollClass`, so its last message scrolls clear of the card and its scrollbar
  * stops above it. The dock writes its
  * height to its parent as `--composer-dock-h`, which both read. Not for a page that only shows a
- * placeholder composer, which sits in `composerDockClass` alone.
+ * placeholder composer, which sits in `composerDockClass` alone. On a touch screen it rides the
+ * keyboard, moved by a spring on the compositor, and keeps the newest message in view as the
+ * keyboard comes and goes when the person was reading the end.
  */
 export function ComposerDock({ className, children, ...props }: ComponentProps<"section">) {
   const ref = useRef<HTMLElement>(null);
   const [away, setAway] = useState(false);
   const [newBelow, setNewBelow] = useState(0);
   const scrollerRef = useRef<HTMLElement | null>(null);
+  const touch = useTouch();
+  const keyboard = useKeyboardInset(touch);
+  const keyboardRef = useRef(0);
+  const moverRef = useRef<Mover | null>(null);
+  const measureRef = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     const dock = ref.current;
     const host = dock?.parentElement;
     if (!dock || !host) return;
-    const measure = () => host.style.setProperty("--composer-dock-h", `${dock.offsetHeight}px`);
+    const measure = () => {
+      if (!touch) {
+        host.style.setProperty("--composer-dock-h", `${dock.offsetHeight}px`);
+        return;
+      }
+      host.style.setProperty("--composer-dock-h", `${dock.offsetHeight + keyboardRef.current}px`);
+      dock.style.marginTop = `-${dock.offsetHeight}px`;
+    };
+    measureRef.current = measure;
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(dock);
     return () => {
       observer.disconnect();
       host.style.removeProperty("--composer-dock-h");
+      dock.style.marginTop = "";
     };
-  }, []);
+  }, [touch]);
+  useLayoutEffect(() => {
+    if (!touch) return;
+    const dock = ref.current;
+    if (!dock) return;
+    const scroller =
+      scrollerRef.current ??
+      dock.parentElement?.querySelector<HTMLElement>(":scope > .misty-scrollbar-composer") ??
+      null;
+    const atEnd =
+      scroller !== null && scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 48;
+    const delta = keyboard - keyboardRef.current;
+    keyboardRef.current = keyboard;
+    if (!moverRef.current) moverRef.current = createMover(dock);
+    void moverRef.current.animate({ y: -keyboard }, { spring: "snappy" });
+    measureRef.current();
+    if (scroller && atEnd && delta !== 0) scroller.scrollTop += delta;
+  }, [touch, keyboard]);
   useEffect(() => {
     const dock = ref.current;
     const host = dock?.parentElement;
@@ -258,7 +295,12 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
     <section
       ref={ref}
       data-slot="composer-dock"
-      className={cn(composerDockClass, floatingDockClass, className)}
+      className={cn(
+        composerDockClass,
+        floatingDockClass,
+        touch && "pb-[max(0.75rem,calc(var(--inset-bottom)-var(--keyboard-h)))]",
+        className,
+      )}
       {...props}
     >
       {children}

@@ -80,9 +80,9 @@ const fadeClass = (lines: number) =>
 /**
  * Long text (names, models, paths) shortens with a fade at its end, never an ellipsis.
  * The fade appears only while the text doesn't fit, and follows the label as its box or text
- * changes. This is the default for every label in shared components. Every label shares one
- * ResizeObserver, and plain text is measured again only when it changes, so long lists of them
- * stay cheap.
+ * changes, and as the phone's Bold Text or text size changes the type under it. This is the
+ * default for every label in shared components. Every label shares one ResizeObserver, and plain
+ * text is measured again only when it changes, so long lists of them stay cheap.
  */
 export function OverflowFadeText({
   as: Tag = "span",
@@ -183,15 +183,73 @@ function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
 
 const sizeWatchers = new Map<Element, () => void>();
 let sizeObserver: ResizeObserver | null = null;
+const labels = new Set<() => void>();
+const textRoles = [
+  "micro",
+  "caption",
+  "meta",
+  "control",
+  "body",
+  "page",
+  "title",
+  "display",
+];
+let textLook = "";
+let textLookObserver: MutationObserver | null = null;
+let textLookFrame = 0;
 
 function sizeObserved() {
   return typeof ResizeObserver !== "undefined";
 }
 
+function readTextLook(root: HTMLElement) {
+  const bold = root.hasAttribute("data-bold-text") ? "bold" : "";
+  return [
+    bold,
+    ...textRoles.map((role) => root.style.getPropertyValue(`--text-${role}`)),
+  ].join("|");
+}
+
+function measureAgain() {
+  textLookFrame = 0;
+  for (const update of [...labels]) update();
+}
+
+function followTextLook() {
+  if (textLookObserver || typeof MutationObserver === "undefined") return;
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  textLook = readTextLook(root);
+  textLookObserver = new MutationObserver(() => {
+    const next = readTextLook(root);
+    if (next === textLook) return;
+    textLook = next;
+    if (textLookFrame) return;
+    if (typeof requestAnimationFrame === "undefined") measureAgain();
+    else textLookFrame = requestAnimationFrame(measureAgain);
+  });
+  textLookObserver.observe(root, {
+    attributes: true,
+    attributeFilter: ["data-bold-text", "style"],
+  });
+}
+
+function watchLabel(update: () => void) {
+  labels.add(update);
+  followTextLook();
+  return () => {
+    labels.delete(update);
+  };
+}
+
 function watchSize(element: HTMLElement, update: () => void) {
+  const stopLabel = watchLabel(update);
   if (typeof ResizeObserver === "undefined") {
     window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    return () => {
+      stopLabel();
+      window.removeEventListener("resize", update);
+    };
   }
   sizeObserver ??= new ResizeObserver((entries) => {
     for (const entry of entries) sizeWatchers.get(entry.target)?.();
@@ -199,6 +257,7 @@ function watchSize(element: HTMLElement, update: () => void) {
   sizeWatchers.set(element, update);
   sizeObserver.observe(element);
   return () => {
+    stopLabel();
     if (sizeWatchers.get(element) === update) sizeWatchers.delete(element);
     sizeObserver?.unobserve(element);
   };

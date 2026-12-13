@@ -1,0 +1,485 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 CasualOffice
+
+// The engine, off the page's thread. Started from OpenCalc's `webapp/file.worker.js`
+// (webapp/README.md): the page posts a deck's bytes here and the WebAssembly
+// engine reads them, so a large deck never freezes the window. Here the worker
+// also keeps the deck open and draws its slides on request.
+//
+// Messages in: `{ id, op: "open", bytes }`, `{ id, op: "png", index, width }`,
+// `{ id, op: "report", index }`, `{ id, op: "save" }` (the deck through the writer)
+// and `{ id, op: "pdf" }` (every slide as one PDF). Editing (`VS-06`):
+// `{ op: "shapes", index }`, `{ op: "transform", index, node, x, y, cx, cy, rot }`,
+// `{ op: "delete", index, node }`, `{ op: "undo" }` and `{ op: "redo" }`; each edit
+// answers with `undo: [canUndo, canRedo]`, and undo and redo with the slide changed.
+// Building (`VS-08`): `{ op: "blank" }` opens the built-in new presentation, with
+// `template: n` in built-in theme n (`PAR-18`), and
+// `{ op: "build", fn, args }` runs one slide or insert call; undo and redo also
+// answer the slide count, since they may add or remove slides.
+// Text (`VS-05`): `{ op: "text", fn, args }`, one of the bridge's `text_*` calls by name.
+// The slide show (`VS-07`): `{ op: "plan" }`, each slide's hidden flag and transition,
+// and `{ op: "notes", index }`, a slide's speaker notes as text. Design (`VS-12`):
+// `{ op: "design", fn, args }` and `{ op: "themes" }`. Shapes (`SHAPE-01`): `{ op: "icons",
+// size }`, every preset's name and icon path. Out: `{ id, ok: true, ... }` or
+// `{ id, ok: false, error }`, where `error` is the engine's message with its code.
+// Nothing here fetches anything but the engine itself and the CJK font slices under
+// `fonts/cjk/` a drawn slide asks for (`T2D1-04`), from this origin.
+
+import init, {
+  open, slide_count, slide_size, render_slide_png, slide_report, save_deck, export_pdf, version,
+  slide_shapes, group_shapes, group_selection, ungroup_shape, shape_alt_text, set_shape_alt_text, change_slide_layout, set_shape_transform, delete_shape, undo, redo, undo_state,
+  text_hit, text_offset_near, text_caret, text_selection, text_navigate, text_length,
+  text_insert, text_delete, text_toggle, text_format_state, edit_break_typing,
+  show_plan, show_advance, slide_transition, transition_direction, slide_notes,
+  design_themes, design_apply_theme, design_slide_size, design_background,
+  open_blank, open_template, slide_layouts, slide_layout, new_slide, duplicate_slide, delete_slide, move_slide,
+  hidden_slides, set_slide_hidden, insert_shape, insert_picture,
+  preset_names, preset_icon, insert_preset, shape_handles, drag_shape_handle,
+  set_shape_fill, set_shape_outline, set_shape_style, slide_palette,
+  transition_choice, set_slide_transition, set_transition_advance, transition_to_all, slide_animations, shape_name,
+  add_animation, replace_animation, remove_animation, move_animation, set_animation_start,
+  set_animation, paint_animation,
+  render_slide_png_hiding,
+  insert_table, table_shape, table_cell_text, set_table_cell_text, edit_table, table_styles,
+  table_style, set_table_style, insert_chart, chart_data, set_chart_data,
+  collab_begin, collab_end, collab_flush, collab_acknowledge, collab_unacknowledged,
+  collab_receive, collab_replay, collab_map_offset, collab_presence, protocol_version,
+  text_run_state, text_set_run, text_grow, text_set_paragraphs, text_slice, text_paste_rich, text_change_case, text_set_font,
+  slide_outline, text_replace_all,
+  font_families, font_css_stack, font_face_bytes,
+  copy_shapes, clipboard_shapes, paste_shapes, duplicate_shapes, set_shape_transforms, delete_shapes,
+  copy_slides, clipboard_slides, paste_slides,
+  picture_crop, set_picture_crop, reset_picture, set_picture_style,
+  insert_wordart, wordart_styles, set_shape_link, shape_link,
+  slide_sections, section_add, section_rename, section_remove, header_footer,
+  arrange_order, arrange_flip, find_text, replace_text_all, replace_text_one, reset_slide,
+  slide_comments, comment_counts, add_comment, reply_comment, resolve_comment, delete_comment,
+  notes_body, text_body_runs, selection_list, rename_shape, set_shape_hidden, move_shape_z,
+  document_info, set_document_property, set_custom_property, remove_custom_property,
+  save_deck_as, edits_applied,
+  slide_font_needs, register_font_slice, set_cjk_default_region,
+} from "../pkg/casual_slide_wasm";
+
+export type WorkerRequest =
+  | { id: number; op: "open"; bytes: ArrayBufferLike | Uint8Array }
+  | { id: number; op: "blank"; template?: number }
+  | { id: number; op: "png"; index: number; width: number }
+  | { id: number; op: "png-hiding"; index: number; width: number; nodes?: number[] }
+  | { id: number; op: "animate"; fn: string; args?: unknown[] }
+  | { id: number; op: "save" }
+  | { id: number; op: "pdf" }
+  | { id: number; op: "shapes"; index: number }
+  | { id: number; op: "transform"; index: number; node: number; x: number; y: number; cx: number; cy: number; rot: number }
+  | { id: number; op: "delete"; index: number; node: number }
+  | { id: number; op: "review"; fn: string; args?: unknown[] }
+  | { id: number; op: "undo" | "redo" }
+  | { id: number; op: "design"; fn: string; args?: unknown[] }
+  | { id: number; op: "fonts" }
+  | { id: number; op: "themes" }
+  | { id: number; op: "text"; fn: string; args?: unknown[] }
+  | { id: number; op: "plan" }
+  | { id: number; op: "notes"; index: number }
+  | { id: number; op: "icons"; size?: number }
+  | { id: number; op: "build"; fn: string; args?: unknown[] }
+  | { id: number; op: "collab"; fn: string; args?: unknown[] }
+  | { id: number; op: "file"; fn: string; args?: unknown[] }
+  | { id: number; op: "save-as"; ext?: string; dropMacros?: boolean }
+  | { id: number; op: "edits" }
+  | { id: number; op: "report"; index: number };
+
+export interface WorkerSuccessResponse {
+  id: number;
+  ok: true;
+  editsNow?: number;
+  [key: string]: unknown;
+}
+
+export interface WorkerErrorResponse {
+  id: number;
+  ok: false;
+  error: string;
+}
+
+export type WorkerResponse = WorkerSuccessResponse | WorkerErrorResponse;
+
+interface FontFamilyEntry {
+  n: string;
+  f: string;
+  k: string;
+}
+
+interface CjkVariantInfo {
+  region: string;
+  sha256_16?: string[];
+}
+
+interface CjkManifest {
+  regions?: Record<string, string[]>;
+  variants?: Record<string, CjkVariantInfo>;
+}
+
+interface CjkFontNeed {
+  chain: string[];
+  chars: string;
+}
+
+interface WorkerScope {
+  navigator?: { language?: string };
+  postMessage(message: unknown, transfer?: Transferable[]): void;
+  onmessage: ((event: MessageEvent<WorkerRequest>) => void | Promise<void>) | null;
+}
+
+const workerSelf = self as unknown as WorkerScope;
+
+// The File tab (`FILE-01`, `editor.file.js`): `{ id, op: "file", fn, args }` calls one of
+// these by name and answers `{ value, undo, edits }`; File > Info's properties are edits
+// with an undo step each. `{ op: "save-as", ext, dropMacros }` answers the bytes, and
+// `{ op: "edits" }` the edit counter autosave polls (`SAVE-01`).
+const FILE: Record<string, Function> = { document_info, set_document_property, set_custom_property, remove_custom_property };
+
+// Co-editing (`COL-04`): what `collab.js` asks of the engine.
+const COLLAB: Record<string, Function> = {
+  collab_begin, collab_end, collab_flush, collab_acknowledge, collab_unacknowledged,
+  collab_receive, collab_replay, collab_map_offset, collab_presence, protocol_version,
+};
+
+// Design (`VS-12`): `{ id, op: "design", fn, args }` calls one of these by name and
+// answers `{ value, undo, size }`; `{ op: "themes" }` lists the built-in themes.
+// Comments, notes and the Selection Pane (`UX-011`). Document text goes back as JSON
+// strings, which the page sets with `textContent` only.
+const REVIEW: Record<string, Function> = {
+  slide_comments, comment_counts, add_comment, reply_comment, resolve_comment, delete_comment,
+  notes_body, text_body_runs, selection_list, rename_shape, set_shape_hidden, move_shape_z,
+};
+
+const DESIGN: Record<string, Function> = { design_apply_theme, design_slide_size, design_background };
+
+// Text editing (`VS-05`): `{ id, op: "text", fn, args }` calls one of these by name and
+// answers `{ value, undo }`, `undo` as for the other edits.
+const TEXT: Record<string, Function> = {
+  text_hit, text_offset_near, text_caret, text_selection, text_navigate, text_length,
+  text_insert, text_delete, text_toggle, text_format_state, edit_break_typing,
+  // The Home tab's Font and Paragraph groups, and Copy of text (`UX-003`).
+  text_run_state, text_set_run, text_grow, text_set_paragraphs, text_slice, text_paste_rich, text_change_case, text_set_font,
+  // Outline View, Find and Replace (`UX-006`).
+  slide_outline, text_replace_all, find_text, replace_text_all, replace_text_one,
+};
+
+// Building a deck (`VS-08`): `{ id, op: "build", fn, args }` calls one of these by name
+// and answers `{ value, count, undo }`, `count` being the deck's slides afterwards.
+// Rich objects (`VS-11`) go the same way: tables and charts.
+const BUILD: Record<string, Function> = {
+  slide_layouts, slide_layout, new_slide, duplicate_slide, delete_slide, move_slide,
+  hidden_slides, set_slide_hidden, insert_shape, insert_picture,
+  // Shapes (`SHAPE-01`): insert a preset, its yellow handles, Shape Format.
+  insert_preset, shape_handles, drag_shape_handle, set_shape_fill, set_shape_outline,
+  set_shape_style, slide_palette, edit_break_typing,
+  // The shape clipboard and multiple selection (`UX-003`).
+  copy_shapes, clipboard_shapes, paste_shapes, duplicate_shapes, set_shape_transforms, delete_shapes,
+  copy_slides, clipboard_slides, paste_slides,
+  // Picture Format (`UX-003`).
+  picture_crop, set_picture_crop, reset_picture, set_picture_style,
+  // Arrange, Reset Slide and WordArt (`UX-006`).
+  arrange_order, arrange_flip, reset_slide, insert_wordart, wordart_styles,
+  // Insert > Link on a shape (`UX-006`): stored, never fetched.
+  set_shape_link, shape_link,
+  // Home > Section, Insert > Header & Footer (`UX-006`).
+  slide_sections, section_add, section_rename, section_remove, header_footer,
+  // A second click inside a group (`UX-015`); Group and Ungroup (`PAR-03`).
+  group_shapes, group_selection, ungroup_shape,
+  // The Alt Text pane (`PAR-44`).
+  shape_alt_text, set_shape_alt_text,
+  // Home > Layout on an existing slide (`PAR-07`).
+  change_slide_layout,
+  // Tables and charts (`VS-11`): `editor.objects.js` asks for them as `build`; they sat
+  // under `animate`, so every table and chart call was refused (`UX-015`).
+  insert_table, table_shape, table_cell_text, set_table_cell_text, edit_table, table_styles,
+  table_style, set_table_style, insert_chart, chart_data, set_chart_data,
+};
+
+/// Arguments that cross as typed arrays: the bridge takes `Vec<u32>` and `Vec<f64>`.
+const NODE_LISTS = new Set(["copy_shapes", "duplicate_shapes", "delete_shapes", "group_selection"]);
+
+// Transitions and animations (`VS-10`): `{ id, op: "animate", fn, args }` calls one of
+// these by name and answers `{ value, undo }`; `{ op: "png-hiding", index, width, nodes }`
+// draws a slide with those shapes hidden, for the show's animation steps.
+const ANIMATE: Record<string, Function> = {
+  transition_choice, set_slide_transition, set_transition_advance, transition_to_all, slide_animations, shape_name,
+  add_animation, replace_animation, remove_animation, move_animation, set_animation_start,
+  set_animation, paint_animation,
+};
+
+function invoke(table: Record<string, Function>, name: string, args: unknown[]): unknown {
+  if (!Object.hasOwn(table, name)) throw new Error("unknown request");
+  return Reflect.apply(table[name], undefined, args);
+}
+
+function viewToArray(value: unknown): unknown {
+  if (
+    value instanceof Int8Array ||
+    value instanceof Uint8Array ||
+    value instanceof Uint8ClampedArray ||
+    value instanceof Int16Array ||
+    value instanceof Uint16Array ||
+    value instanceof Int32Array ||
+    value instanceof Uint32Array ||
+    value instanceof Float32Array ||
+    value instanceof Float64Array
+  ) {
+    return Array.from(value);
+  }
+  if (value instanceof BigInt64Array || value instanceof BigUint64Array) {
+    return Array.from(value);
+  }
+  return value;
+}
+
+const ready = init({ module_or_path: new URL("../pkg/casual_slide_wasm_bg.wasm", import.meta.url) })
+  // Han text in a Latin font takes the viewer's region, as OpenCalc's editor sets it.
+  .then((r) => { try { set_cjk_default_region(workerSelf.navigator?.language || ""); } catch {} return r; });
+
+// ---------------------------------------------------------------------------
+// Japanese, Chinese and Korean faces (`T2D1-04`)
+//
+// From OpenCalc's `editor.paint.js` and its PDF export's font loop: the faces are
+// WOFF2 slices under `fonts/cjk/`, never in the WebAssembly binary, and the
+// manifest says which characters each slice holds. The engine draws the slide here,
+// so after a drawing the worker asks which slices it wanted (`slide_font_needs`),
+// fetches those files, registers them and draws again. A deployment without the
+// slices draws as before, with the characters left blank and reported.
+// ---------------------------------------------------------------------------
+
+const CJK_BASE = new URL(/* @vite-ignore */ "../fonts/cjk/", import.meta.url);
+let cjkManifest: Promise<CjkManifest | null> | null = null;
+const cjkRegistered = new Set<string>();
+const cjkTried = new Set<string>();
+const cjkRanges = new Map<string, [number, number, number][]>();
+
+function loadCjkManifest(): Promise<CjkManifest | null> {
+  cjkManifest ??= fetch(new URL("manifest.json", CJK_BASE))
+    .then((r) => (r.ok ? (r.json() as Promise<CjkManifest>) : null))
+    .catch(() => null);
+  return cjkManifest;
+}
+
+/// The slice of `region` holding code point `cp`, or -1: a binary search over the
+/// manifest's ranges, parsed once per region.
+function sliceFor(manifest: CjkManifest, region: string, cp: number): number {
+  let spans = cjkRanges.get(region);
+  if (!spans) {
+    spans = [];
+    (manifest.regions?.[region] || []).forEach((line, i) => {
+      for (const part of String(line || "").split(",")) {
+        const [a, b] = part.split("-");
+        const lo = parseInt(a, 16);
+        const hi = b === undefined ? lo : parseInt(b, 16);
+        if (Number.isFinite(lo) && Number.isFinite(hi) && lo <= hi) spans!.push([lo, hi, i]);
+      }
+    });
+    spans.sort((x, y) => x[0] - y[0]);
+    cjkRanges.set(region, spans);
+  }
+  let lo = 0, hi = spans.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (spans[mid][0] <= cp) lo = mid + 1; else hi = mid;
+  }
+  const s = spans[lo - 1];
+  return s && cp <= s[1] ? s[2] : -1;
+}
+
+/// Fetch and register the slices `needs` names (`[{chain, chars}]`). Each character
+/// is looked for once per variant, so a slice the deployment lacks is not asked for
+/// on every drawing. Whether anything new was registered.
+async function loadCjkFor(needs: CjkFontNeed[]): Promise<boolean> {
+  const m = await loadCjkManifest();
+  if (!m || !m.variants) return false;
+  const files = new Map<string, [string, number]>();
+  for (const { chain, chars } of needs) {
+    if (!Array.isArray(chain) || typeof chars !== "string") continue;
+    for (const ch of chars) {
+      const asked = chain[0] + "\u0000" + ch;
+      if (cjkTried.has(asked)) continue;
+      cjkTried.add(asked);
+      const cp = ch.codePointAt(0);
+      if (cp === undefined) continue;
+      for (const key of chain) {
+        const v = m.variants[key];
+        if (!v) continue;
+        const i = sliceFor(m, v.region, cp);
+        if (i < 0) continue;
+        const file = `${key}/${String(i).padStart(3, "0")}`;
+        if (!cjkRegistered.has(file)) files.set(file, [key, i]);
+        break;
+      }
+    }
+  }
+  let added = false;
+  await Promise.all([...files].map(async ([file, [key, i]]) => {
+    try {
+      const sha = m.variants?.[key]?.sha256_16?.[i] ?? "";
+      const r = await fetch(new URL(`${file}.woff2${sha ? `?h=${sha}` : ""}`, CJK_BASE));
+      if (!r.ok) return;
+      register_font_slice(key, new Uint8Array(await r.arrayBuffer()));
+      cjkRegistered.add(file);
+      added = true;
+    } catch { /* left blank and reported, as before */ }
+  }));
+  return added;
+}
+
+/// Draw with `draw`, and once more if the drawing wanted CJK slices that have now
+/// been loaded.
+async function drawWithFonts(draw: () => Uint8Array): Promise<Uint8Array> {
+  const png = draw();
+  let needs: CjkFontNeed[] = [];
+  try { needs = JSON.parse(slide_font_needs()) as CjkFontNeed[]; } catch { needs = []; }
+  if (needs.length && (await loadCjkFor(needs))) return draw();
+  return png;
+}
+
+function failure(e: unknown): string {
+  // A `JsError` from the bridge carries `[CS-…] what happened`; anything else
+  // (an engine trap) is named as such, without its stack.
+  if (e && typeof e === "object" && "message" in e && typeof (e as { message: unknown }).message === "string") {
+    return (e as { message: string }).message;
+  }
+  return "the engine stopped unexpectedly";
+}
+
+// Every successful answer carries the engine's edit counter as it stands
+// (`editsNow`), so the page knows an edit happened the moment it did, without a
+// poll: the leave warning reads it (`PAR-01`). Before a deck is open there is none.
+function reply(m: WorkerResponse, transfer?: Transferable[]): void {
+  if (m.ok) {
+    try { m.editsNow = edits_applied(); } catch { /* no deck yet */ }
+  }
+  workerSelf.postMessage(m, transfer);
+}
+
+workerSelf.onmessage = async (event: MessageEvent<WorkerRequest>) => {
+  const msg = event.data || ({} as WorkerRequest);
+  const { id } = msg;
+  try {
+    await ready;
+    if (msg.op === "open" || msg.op === "blank") {
+      // `blank` is File > New, and the deck the editor starts with (`VS-08`).
+      if (msg.op === "blank" && Number.isInteger(msg.template)) open_template(msg.template as number);
+      else if (msg.op === "blank") open_blank();
+      else open(msg.bytes instanceof Uint8Array ? msg.bytes : new Uint8Array(msg.bytes));
+      const size = slide_size();
+      reply({ id, ok: true, count: slide_count(), width: size[0], height: size[1], version: version() });
+    } else if (msg.op === "png") {
+      const png = await drawWithFonts(() => render_slide_png(msg.index, msg.width));
+      reply({ id, ok: true, png: png.buffer }, [png.buffer]);
+    } else if (msg.op === "png-hiding") {
+      const nodes = new Uint32Array(msg.nodes || []);
+      const png = await drawWithFonts(() => render_slide_png_hiding(msg.index, msg.width, nodes));
+      reply({ id, ok: true, png: png.buffer }, [png.buffer]);
+    } else if (msg.op === "animate") {
+      const value = viewToArray(invoke(ANIMATE, msg.fn, Array.isArray(msg.args) ? msg.args : []));
+      reply({ id, ok: true, value, undo: Array.from(undo_state()) });
+    } else if (msg.op === "save") {
+      const bytes = save_deck();
+      reply({ id, ok: true, bytes: bytes.buffer }, [bytes.buffer]);
+    } else if (msg.op === "pdf") {
+      const bytes = export_pdf();
+      reply({ id, ok: true, bytes: bytes.buffer }, [bytes.buffer]);
+    } else if (msg.op === "shapes") {
+      reply({ id, ok: true, shapes: Array.from(slide_shapes(msg.index)) });
+    } else if (msg.op === "transform") {
+      set_shape_transform(msg.index, msg.node, msg.x, msg.y, msg.cx, msg.cy, msg.rot);
+      reply({ id, ok: true, undo: Array.from(undo_state()) });
+    } else if (msg.op === "delete") {
+      delete_shape(msg.index, msg.node);
+      reply({ id, ok: true, undo: Array.from(undo_state()) });
+    } else if (msg.op === "review") {
+      const value = viewToArray(invoke(REVIEW, msg.fn, Array.isArray(msg.args) ? msg.args : []));
+      reply({ id, ok: true, value, undo: Array.from(undo_state()) });
+    } else if (msg.op === "undo" || msg.op === "redo") {
+      const slide = msg.op === "undo" ? undo() : redo();
+      // -2: every slide changed, and perhaps the size with them (`VS-12`).
+      reply({ id, ok: true, slide, count: slide_count(), undo: Array.from(undo_state()), size: Array.from(slide_size()) });
+    } else if (msg.op === "design") {
+      const value = invoke(DESIGN, msg.fn, Array.isArray(msg.args) ? msg.args : []);
+      reply({ id, ok: true, value, undo: Array.from(undo_state()), size: Array.from(slide_size()) });
+    } else if (msg.op === "fonts") {
+      // The Font box's list (`UX-003`): OpenCalc's `font_families`, each with the CSS
+      // stack it is shown in, and the bundled faces' bytes for the page to register.
+      const list = JSON.parse(font_families()) as FontFamilyEntry[];
+      const faces: Record<string, ArrayBuffer> = {};
+      for (const f of list) {
+        if (!faces[f.f]) {
+          const bytes = font_face_bytes(f.f);
+          faces[f.f] = bytes.buffer instanceof ArrayBuffer ? bytes.buffer : new Uint8Array(bytes).buffer;
+        }
+      }
+      const stacks = list.map((f) => font_css_stack(f.n));
+      reply({ id, ok: true, list, stacks, faces }, Object.values(faces));
+    } else if (msg.op === "themes") {
+      reply({ id, ok: true, themes: design_themes() });
+    } else if (msg.op === "text") {
+      const args = Array.isArray(msg.args) ? msg.args.slice() : [];
+      // Rich paste (`PAR-11`): the runs' looks and the paragraphs' lists as typed arrays.
+      if (msg.fn === "text_paste_rich") {
+        args[5] = new Int32Array((args[5] as Iterable<number>) || []);
+        args[6] = new Uint8Array((args[6] as Iterable<number>) || []);
+      }
+      const value = viewToArray(invoke(TEXT, msg.fn, args));
+      reply({ id, ok: true, value, undo: Array.from(undo_state()) });
+    } else if (msg.op === "plan") {
+      // Two numbers a slide (`show_plan`), and the effect's name where the show
+      // plays a fade in its place, for the report at the end.
+      const plan = Array.from(show_plan());
+      const effects: Record<number, string> = {};
+      const directions: Record<number, string> = {};
+      for (let i = 0; i * 2 < plan.length; i++) {
+        if (plan[i * 2] & 2) { effects[i] = slide_transition(i); directions[i] = transition_direction(i); }
+      }
+      reply({ id, ok: true, plan, effects, directions, advance: Array.from(show_advance()) });
+    } else if (msg.op === "notes") {
+      reply({ id, ok: true, notes: slide_notes(msg.index) });
+    } else if (msg.op === "icons") {
+      // The Shapes gallery (`SHAPE-01`): every preset's name and its icon's path data,
+      // at `size` units square, drawn by the geometry engine.
+      const size = Number(msg.size) || 32;
+      const names = Array.from(preset_names());
+      reply({ id, ok: true, names, icons: names.map((n) => preset_icon(n, size, size)) });
+    } else if (msg.op === "build") {
+      const args = Array.isArray(msg.args) ? msg.args.slice() : [];
+      // A picture's bytes cross as an ArrayBuffer.
+      if (msg.fn === "insert_picture") args[1] = new Uint8Array(args[1] as ArrayBufferLike);
+      if (NODE_LISTS.has(msg.fn)) args[1] = new Uint32Array((args[1] as Iterable<number>) || []);
+      if (msg.fn === "set_shape_transforms") args[1] = new Float64Array((args[1] as Iterable<number>) || []);
+      // The thumbnail pane's slide clipboard (`PAR-10`).
+      if (msg.fn === "copy_slides") args[0] = new Uint32Array((args[0] as Iterable<number>) || []);
+      let value = viewToArray(invoke(BUILD, msg.fn, args));
+      // An engine `i64` (`slide_layout`) arrives as a BigInt, which no page caller
+      // expects and which a `u32` argument refuses: New Slide failed on every deck
+      // with slides (`PAR-16`). Every such value fits a double.
+      if (typeof value === "bigint") value = Number(value);
+      reply({ id, ok: true, value, count: slide_count(), undo: Array.from(undo_state()) });
+    } else if (msg.op === "collab") {
+      const args = Array.isArray(msg.args) ? msg.args.slice() : [];
+      if (msg.fn === "collab_presence") args[1] = new Uint32Array((args[1] as Iterable<number>) || []);
+      if (msg.fn === "collab_begin" || msg.fn === "collab_acknowledge") args[0] = BigInt(args[0] as number | bigint | string);
+      if (msg.fn === "collab_begin" || msg.fn === "collab_acknowledge" || msg.fn === "collab_receive") args[1] = BigInt(args[1] as number | bigint | string);
+      const value = viewToArray(invoke(COLLAB, msg.fn, args));
+      reply({ id, ok: true, value, count: slide_count(), undo: Array.from(undo_state()) });
+    } else if (msg.op === "file") {
+      const value = invoke(FILE, msg.fn, Array.isArray(msg.args) ? msg.args : []);
+      reply({ id, ok: true, value, undo: Array.from(undo_state()), edits: edits_applied() });
+    } else if (msg.op === "save-as") {
+      const bytes = save_deck_as(String(msg.ext || ""), Boolean(msg.dropMacros));
+      reply({ id, ok: true, bytes: bytes.buffer }, [bytes.buffer]);
+    } else if (msg.op === "edits") {
+      reply({ id, ok: true, edits: edits_applied() });
+    } else if (msg.op === "report") {
+      reply({ id, ok: true, lines: slide_report(msg.index) });
+    } else {
+      reply({ id, ok: false, error: "unknown request" });
+    }
+  } catch (e) {
+    reply({ id, ok: false, error: failure(e) });
+  }
+};

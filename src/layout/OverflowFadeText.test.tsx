@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Text } from "../display/Text";
@@ -108,6 +108,57 @@ describe("OverflowFadeText", () => {
 
     expect(label.className).toContain("whitespace-normal");
     expect(label.className).toContain("fade-end-2");
+  });
+});
+
+describe("OverflowFadeText under the phone's text settings", () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute("data-bold-text");
+    document.documentElement.style.removeProperty("--text-control");
+  });
+
+  async function nextFrame() {
+    await act(async () => {
+      await Promise.resolve();
+      await new Promise((done) => requestAnimationFrame(() => done(undefined)));
+    });
+  }
+
+  it("measures again when Bold Text turns on and off, though the box keeps its size", async () => {
+    render(<Text size="control">General chat</Text>);
+    const label = screen.getByText("General chat");
+    expect(label.getAttribute("data-text-overflowing")).toBe("false");
+
+    Object.defineProperties(label, {
+      clientWidth: { configurable: true, value: 100 },
+      scrollWidth: { configurable: true, value: 104 },
+    });
+    document.documentElement.setAttribute("data-bold-text", "");
+    await nextFrame();
+    expect(label.getAttribute("data-text-overflowing")).toBe("true");
+
+    Object.defineProperty(label, "scrollWidth", { configurable: true, value: 96 });
+    document.documentElement.removeAttribute("data-bold-text");
+    await nextFrame();
+    expect(label.getAttribute("data-text-overflowing")).toBe("false");
+  });
+
+  it("measures again when a type role's size changes, and not for other root styles", async () => {
+    render(<Text size="control">Design reviews</Text>);
+    const label = screen.getByText("Design reviews");
+    Object.defineProperties(label, {
+      clientWidth: { configurable: true, value: 100 },
+      scrollWidth: { configurable: true, value: 130 },
+    });
+
+    document.documentElement.style.setProperty("--keyboard-h", "300px");
+    await nextFrame();
+    expect(label.getAttribute("data-text-overflowing")).toBe("false");
+
+    document.documentElement.style.setProperty("--text-control", "21px");
+    await nextFrame();
+    expect(label.getAttribute("data-text-overflowing")).toBe("true");
+    document.documentElement.style.removeProperty("--keyboard-h");
   });
 });
 

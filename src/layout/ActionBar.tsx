@@ -4,9 +4,10 @@ import { cn } from "../class_names";
 import { Button } from "../controls/Button";
 import { IconButton } from "../controls/IconButton";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../overlays/DropdownMenu";
-import { MenuCheckItem, MenuItem, MenuSubmenu } from "../overlays/MenuItem";
+import { MenuCheckItem, MenuItem, MenuSeparator, MenuSubmenu } from "../overlays/MenuItem";
 import { uiPx } from "../lib/ui_scale";
 import { OverflowFadeText } from "./OverflowFadeText";
+import { ToolbarDivider } from "./Separator";
 import {
   defaultMinWidth,
   gapPx,
@@ -67,6 +68,12 @@ export type ActionBarItem = {
   disabled?: boolean;
   /** A toggle that is on. */
   pressed?: boolean;
+  /**
+   * The group the item belongs to, such as "marks" or "lists": where the group changes between two
+   * items the bar sets them a step apart, as a ToolbarDivider would, and the ⋯ menu parts them by a
+   * separator once they fold.
+   */
+  group?: string;
 };
 
 export type ActionBarProps = {
@@ -85,6 +92,9 @@ export type ActionBarProps = {
   /** Layout only: margins or placement. */
   className?: string;
 };
+
+const startsGroup = (items: ReadonlyArray<ActionBarItem>, index: number) =>
+  index > 0 && items[index]!.group !== items[index - 1]!.group;
 
 /** One control height per bar size, which is also an icon button's width. */
 const controlPx: Record<ActionBarSize, number> = { sm: 24, md: 32 };
@@ -251,14 +261,18 @@ export function ActionBar({
       const key = child.getAttribute("data-measure");
       if (key) measured.set(key, widthOf(child));
     }
-    const measures: ActionBarMeasure[] = current.map((item) => ({
-      id: item.id,
-      priority: item.priority,
-      shrink: item.shrink,
-      minWidth: uiPx(item.minWidth ?? defaultMinWidth),
-      full: measured.get(`${item.id}:full`) ?? 0,
-      icon: measured.get(`${item.id}:icon`) ?? control,
-    }));
+    const divider = measured.get("divider") ?? 0;
+    const measures: ActionBarMeasure[] = current.map((item, index) => {
+      const step = startsGroup(current, index) ? divider + gap : 0;
+      return {
+        id: item.id,
+        priority: item.priority,
+        shrink: item.shrink,
+        minWidth: uiPx(item.minWidth ?? defaultMinWidth),
+        full: (measured.get(`${item.id}:full`) ?? 0) + step,
+        icon: (measured.get(`${item.id}:icon`) ?? control) + step,
+      };
+    });
     const shrinkId = current.find((item) => item.shrink)?.id;
     const natural =
       measures.reduce((sum, item) => sum + item.full, 0) +
@@ -334,22 +348,27 @@ export function ActionBar({
       )}
       style={width === "content" && naturalWidth !== null ? { width: naturalWidth } : undefined}
     >
-      {items.map((item) => {
+      {items.map((item, index) => {
         const placement = plan.placements[item.id] ?? "full";
         if (placement === "folded") return null;
         const shrinking = item.id === shrinkId && plan.shrinkWidth !== null;
+        const stepped =
+          startsGroup(items, index) &&
+          items.slice(0, index).some((before) => plan.placements[before.id] !== "folded");
         return (
-          <div
-            key={item.id}
-            data-action-bar-item={item.id}
-            data-mode={placement}
-            className={cn("flex items-center", shrinking ? "min-w-0 shrink" : "shrink-0")}
-            style={
-              shrinking ? { width: plan.shrinkWidth!, maxWidth: plan.shrinkWidth! } : undefined
-            }
-          >
-            <ItemBody item={item} mode={placement} size={size} shrinking={shrinking} />
-          </div>
+          <React.Fragment key={item.id}>
+            {stepped ? <ToolbarDivider /> : null}
+            <div
+              data-action-bar-item={item.id}
+              data-mode={placement}
+              className={cn("flex items-center", shrinking ? "min-w-0 shrink" : "shrink-0")}
+              style={
+                shrinking ? { width: plan.shrinkWidth!, maxWidth: plan.shrinkWidth! } : undefined
+              }
+            >
+              <ItemBody item={item} mode={placement} size={size} shrinking={shrinking} />
+            </div>
+          </React.Fragment>
         );
       })}
       {folded.length > 0 ? (
@@ -360,8 +379,11 @@ export function ActionBar({
             </IconButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {folded.map((item) => (
-              <FoldedItem key={item.id} item={item} />
+            {folded.map((item, index) => (
+              <React.Fragment key={item.id}>
+                {index > 0 && item.group !== folded[index - 1]!.group ? <MenuSeparator /> : null}
+                <FoldedItem item={item} />
+              </React.Fragment>
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
@@ -381,6 +403,9 @@ export function ActionBar({
         className="pointer-events-none invisible absolute inset-0 overflow-hidden"
       >
         <div ref={measureRef} className="flex w-max items-center">
+          <span data-measure="divider" className="flex shrink-0">
+            <ToolbarDivider />
+          </span>
           {items.map((item) => (
             <React.Fragment key={item.id}>
               <div data-measure={`${item.id}:full`} className="flex shrink-0 items-center">

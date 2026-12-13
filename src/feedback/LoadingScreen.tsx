@@ -26,7 +26,7 @@ export function useSplashShowing(): boolean {
 }
 
 /** Loading surface for initial loads and route transitions. Full screen it is the startup
- * splash: the same view as an empty pane (`QuietPane`), Misty flying, never
+ * splash: the same view as an empty pane (`QuietPane`), never
  * loading text;
  * inline it is `PaneLoading`'s spinner. A full-screen one that is `leaving` fades out at once over what
  * replaced it, so a loaded app shows right away, then calls `onLeft`. */

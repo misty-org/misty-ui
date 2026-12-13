@@ -3,6 +3,10 @@ import * as React from "react";
 
 import { cn } from "../class_names";
 import { Kbd } from "../display/Kbd";
+import { haptic } from "../gestures/haptics";
+import { useLongPress } from "../gestures/recognizers";
+import { useTouch } from "../lib/FormFactor";
+import { useTouchPlatform } from "../lib/touch_platform";
 import { popupMotionClass, popupSurfaceClass } from "./popup_styles";
 
 /**
@@ -106,6 +110,56 @@ export interface TooltipProps {
   align?: "start" | "center" | "end";
   /** The one element it describes. It must take a ref and pointer and focus handlers. */
   children: React.ReactElement;
+  /**
+   * On an Android touch screen, a long press on the element shows the tooltip for a moment, as
+   * Material's tooltips do. Only IconButton sets it, and never for one that opens a menu.
+   */
+  longPress?: boolean;
+}
+
+const longPressShown = 1500;
+
+function LongPressTooltip({
+  content,
+  side,
+  align,
+  children,
+}: Pick<TooltipProps, "content" | "side" | "align" | "children">) {
+  const [open, setOpen] = React.useState(false);
+  const trigger = React.useRef<HTMLElement>(null);
+  useLongPress(trigger, {
+    prepare: "lift",
+    onLongPress: () => {
+      haptic("lift");
+      setOpen(true);
+    },
+  });
+  React.useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => setOpen(false), longPressShown);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+  return (
+    <WithProvider>
+      <TooltipPrimitive.Root
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setOpen(false);
+        }}
+      >
+        <TooltipPrimitive.Trigger
+          asChild
+          ref={trigger as React.Ref<HTMLButtonElement>}
+          onFocus={(event) => event.preventDefault()}
+        >
+          {children}
+        </TooltipPrimitive.Trigger>
+        <TooltipBubble side={side} align={align}>
+          {content}
+        </TooltipBubble>
+      </TooltipPrimitive.Root>
+    </WithProvider>
+  );
 }
 
 /**
@@ -121,9 +175,21 @@ function openOnKeyboardFocusOnly(event: React.FocusEvent<HTMLElement>) {
   if (!fromKeyboard) event.preventDefault();
 }
 
-/** `<Tooltip content="New chat" shortcut="⌘N"><Button … /></Tooltip>` */
-function Tooltip({ content, shortcut, side, align, children }: TooltipProps) {
-  if (!content) return children;
+/**
+ * `<Tooltip content="New chat" shortcut="⌘N"><Button … /></Tooltip>`. On a touch screen, where
+ * nothing hovers, it draws only its child, except that on Android a `longPress` tooltip shows for
+ * a moment after a long press on its element, as Material's do.
+ */
+function Tooltip({ content, shortcut, side, align, children, longPress }: TooltipProps) {
+  const touch = useTouch();
+  const platform = useTouchPlatform();
+  if (content && touch && longPress && platform === "android")
+    return (
+      <LongPressTooltip content={content} side={side} align={align}>
+        {children}
+      </LongPressTooltip>
+    );
+  if (!content || touch) return children;
   return (
     <WithProvider>
       <TooltipPrimitive.Root>

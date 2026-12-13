@@ -120,10 +120,10 @@ export function FloatingPip({
     if (event.button !== 0 || (event.target as Element).closest("[data-pip-action]")) return;
     const element = frame.current;
     if (!element) return;
-    const at = { x: element.offsetLeft, y: element.offsetTop };
+    const current = dragged ?? resting ?? { x: element.offsetLeft, y: element.offsetTop };
     press.current = {
       start: { x: event.clientX, y: event.clientY },
-      offset: { x: event.clientX - at.x, y: event.clientY - at.y },
+      offset: { x: event.clientX - current.x, y: event.clientY - current.y },
       moved: false,
     };
     element.setPointerCapture(event.pointerId);
@@ -164,8 +164,8 @@ export function FloatingPip({
       onDock();
       return;
     }
-    const at = dragged ?? { x: element.offsetLeft, y: element.offsetTop };
-    const next = nearest(at);
+    const currentAt = dragged ?? resting ?? { x: element.offsetLeft, y: element.offsetTop };
+    const next = nearest(currentAt);
     setGliding(true);
     setDragged(null);
     if (next !== corner) onCornerChange(next);
@@ -205,7 +205,7 @@ export function FloatingPip({
         }}
         className={cn(
           "block aspect-[16/10] w-full cursor-[inherit] overflow-hidden outline-none focus-visible:opacity-90",
-          "[&>*]:block [&>*]:size-full [&>img]:object-cover [&>img]:object-top",
+          "[&>*]:block [&>*]:size-full [&>img]:object-cover [&>img]:object-top [&>video]:object-cover",
         )}
       >
         {picture}

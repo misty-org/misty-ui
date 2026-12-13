@@ -57,7 +57,7 @@
   overflow: hidden;
   white-space: nowrap;
   font-size: var(--text-control);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium, 500);
   color: var(--color-cream-bright);
 }
 .misty-side-panel-name > svg {

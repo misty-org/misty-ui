@@ -4,6 +4,8 @@ import * as React from "react";
 import { cn } from "../class_names";
 import { controlFrame } from "./control_frame";
 import { useCompactControls, useFooterControls } from "./RowContext";
+import { useTouch } from "../lib/FormFactor";
+import { usePressFeedback, usePressRef } from "../touch/press";
 
 /**
  * The four roles. primary is the one filled call to action on a surface (at most one);
@@ -257,9 +259,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const inFooter = useFooterControls();
     const resolvedSize = compact ? "sm" : inFooter ? "lg" : (size ?? "md");
     const resolvedJustify = justify ?? "center";
+    const touch = useTouch();
+    const press = usePressRef(ref);
+    usePressFeedback(press.own, { kind: "control" });
     return (
       <Comp
         data-slot="button"
+        data-touch-hit={touch ? "" : undefined}
         data-variant={resolvedVariant}
         data-size={resolvedSize}
         data-justify={resolvedJustify}
@@ -274,7 +280,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             className,
           ),
         )}
-        ref={ref}
+        ref={press.ref}
         type={type ?? (asChild ? undefined : "button")}
         {...props}
       >

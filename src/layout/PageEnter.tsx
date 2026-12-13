@@ -8,7 +8,7 @@ export type PageEnterProps = HTMLAttributes<HTMLElement> & {
 };
 
 /**
- * Content that fades and rises into place as a page opens, such as a signed-out page's form or a
+ * Content that fades in as a page opens, such as a signed-out page's form or a
  * setup step's title. Give it a `key` that changes to play it again. `className` is for layout.
  *
  * ```tsx

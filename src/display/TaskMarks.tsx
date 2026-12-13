@@ -90,47 +90,35 @@ function Named({
   return bare ? box : <Tooltip content={name}>{box}</Tooltip>;
 }
 
-const ring = { cx: 9, cy: 9, r: 6.6, fill: "none", strokeWidth: 1.6 } as const;
+const ring = { cx: 9, cy: 9, r: 6.8, fill: "none", strokeWidth: 1.25 } as const;
+const stroke = { fill: "none", strokeWidth: 1.3, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 function StatusGlyph({ status }: { status: TaskStatus }) {
-  const cut = React.useId();
   if (status === "backlog")
-    return <circle {...ring} strokeDasharray="2.1 2.05" className="stroke-cream-muted" />;
+    return <circle {...ring} strokeDasharray="2.1 2.2" className="stroke-cream-muted" />;
   if (status === "todo") return <circle {...ring} className="stroke-cream-muted" />;
   if (status === "in_progress")
     return (
       <>
         <circle {...ring} className="stroke-state-working" />
-        <path d="M9 5.1 A3.9 3.9 0 0 1 9 12.9 Z" className="fill-state-working" />
+        <path d="M9 5.8 A3.2 3.2 0 0 1 9 12.2 Z" className="fill-state-working" />
       </>
     );
   if (status === "in_review")
     return (
       <>
         <circle {...ring} className="stroke-state-waiting" />
-        <path d="M9 9 L9 5.1 A3.9 3.9 0 1 1 5.1 9 Z" className="fill-state-waiting" />
+        <path d="M9 9 L9 5.8 A3.2 3.2 0 1 1 5.8 9 Z" className="fill-state-waiting" />
       </>
     );
   const done = status === "done";
   return (
     <>
-      <mask id={cut}>
-        <rect width="18" height="18" fill="white" />
-        <path
-          d={done ? "m5.9 9.2 2.1 2.1 4.1-4.3" : "m6.6 6.6 4.8 4.8M11.4 6.6l-4.8 4.8"}
-          fill="none"
-          stroke="black"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </mask>
-      <circle
-        cx="9"
-        cy="9"
-        r="7.4"
-        mask={`url(#${cut})`}
-        className={done ? "fill-state-done" : "fill-cream-muted"}
+      <circle {...ring} className={done ? "stroke-state-done" : "stroke-cream-muted"} />
+      <path
+        {...stroke}
+        d={done ? "m6.2 9.1 2 2 3.7-4" : "m6.7 6.7 4.6 4.6M11.3 6.7l-4.6 4.6"}
+        className={done ? "stroke-state-done" : "stroke-cream-muted"}
       />
     </>
   );
@@ -138,10 +126,11 @@ function StatusGlyph({ status }: { status: TaskStatus }) {
 
 /**
  * Where a task stands, as Linear marks it, in the 18px glyph box: a dashed ring in the muted text
- * for the backlog, a plain ring for todo, a ring half filled in the working tone while it is in
- * progress, three quarters filled in the waiting tone while it is in review, a filled check in the
- * done tone once done, and a filled cross in the muted text once canceled. The check and cross are
- * cut out of their disc, so the mark reads on any surface. It names itself in Misty's tooltip
+ * for the backlog, a plain ring for todo, a ring with a small half disc in the working tone while
+ * it is in progress, a small three-quarter disc in the waiting tone while it is in review, a ring
+ * with a check in the done tone once done, and a ring with a cross in the muted text once
+ * canceled. Every mark is a thin ring and a light stroke, never a solid disc, so a column of them
+ * stays quiet. It names itself in Misty's tooltip
  * ("In progress"); `bare` draws it alone where its words stand beside it, as in a status menu.
  *
  * Only for a task's status. An agent's or a run's state is a `StateMark`, and a step in a run's
@@ -166,8 +155,8 @@ export function TaskStatusMark({ status, label, bare, className }: { status: Tas
 }
 
 const bars = [
-  { x: 3.4, y: 10.4, height: 4.1 },
-  { x: 7.7, y: 7.4, height: 7.1 },
+  { x: 3.8, y: 10.4, height: 4.1 },
+  { x: 7.9, y: 7.4, height: 7.1 },
   { x: 12, y: 4.4, height: 10.1 },
 ] as const;
 
@@ -178,16 +167,12 @@ const barsFilled: Record<Exclude<TaskPriority, "urgent" | "none">, number> = {
 };
 
 function PriorityGlyph({ priority }: { priority: TaskPriority }) {
-  const cut = React.useId();
   if (priority === "urgent")
     return (
       <>
-        <mask id={cut}>
-          <rect width="18" height="18" fill="white" />
-          <path d="M9 5.6v4.1" stroke="black" strokeWidth="1.9" strokeLinecap="round" />
-          <circle cx="9" cy="12.4" r="1.05" fill="black" />
-        </mask>
-        <rect x="2.5" y="2.5" width="13" height="13" rx="3.5" mask={`url(#${cut})`} className="fill-cream" />
+        <rect x="3" y="3" width="12" height="12" rx="3.5" fill="none" strokeWidth="1.25" className="stroke-cream" />
+        <path d="M9 6.2v3.3" {...stroke} className="stroke-cream" />
+        <circle cx="9" cy="11.7" r="0.85" className="fill-cream" />
       </>
     );
   if (priority === "none")
@@ -195,7 +180,7 @@ function PriorityGlyph({ priority }: { priority: TaskPriority }) {
       <path
         d="M3.6 9h1.9M8.05 9h1.9M12.5 9h1.9"
         fill="none"
-        strokeWidth="1.7"
+        strokeWidth="1.3"
         strokeLinecap="round"
         className="stroke-cream-muted"
       />
@@ -208,7 +193,7 @@ function PriorityGlyph({ priority }: { priority: TaskPriority }) {
           key={bar.x}
           x={bar.x}
           y={bar.y}
-          width="2.6"
+          width="2.1"
           height={bar.height}
           rx="1"
           className={index < filled ? "fill-cream" : "fill-charcoal-border-strong"}
@@ -220,7 +205,7 @@ function PriorityGlyph({ priority }: { priority: TaskPriority }) {
 
 /**
  * How much a task matters, as Linear marks it, in the 18px glyph box and in the neutral text
- * tones only: urgent as a filled rounded square with "!" cut out of it, high, medium and low as
+ * tones only: urgent as an outlined rounded square with a "!" in it, high, medium and low as
  * three rising bars filled to their level (the rest in the strong edge's tone), and no priority
  * as three short dashes in the muted text. It names itself in Misty's tooltip ("High"); `bare`
  * draws it alone where its words stand beside it, as in a priority menu.

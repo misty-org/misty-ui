@@ -27,3 +27,28 @@ Third-party code
 @pierre/diffs (https://diffs.com, https://github.com/pierrecomputer/pierre)
   DiffView renders diffs with @pierre/diffs 1.6.4, used as published, themed through its own
   CSS variables. Apache License 2.0, by The Pierre Computer Company.
+
+uqr (https://github.com/unjs/uqr)
+  QrCode encodes its code with uqr 0.1.3, used as published. MIT License, Copyright (c) Project
+  Nayuki and Copyright (c) 2023 Anthony Fu.
+
+OpenCanvas (https://github.com/CasualOffice/opencanvas)
+  The canvas editor in canvas/ (exported as @misty/ui/canvas) is OpenCanvas's web editor
+  (web/packages/editor, board, database, sheet and ui) at commit 5c1a3fc, copied in with small
+  changes: its branding removed, its global CSS scoped to the editor's root, Misty's font, and an
+  embed mode in place of its server. Apache License 2.0, Copyright 2026 CasualOffice; its own
+  LICENSE and NOTICE are kept in canvas/.
+
+OpenCalc (https://github.com/CasualOffice/opencalc)
+  The spreadsheet editor in sheets/ (exported as @misty/ui/sheets) is OpenCalc's web editor
+  (webapp/ and crates/casual-calc-wasm) at commit c6e2c05, ported to TypeScript and React with
+  small changes: its marketing site and embed wrapper removed, its global CSS scoped to the
+  editor's root (.oc-html/.oc-root), and a host bridge in place of its standalone file/draft
+  shell. Apache License 2.0, Copyright 2026 CasualOffice; its own LICENSE is kept in sheets/.
+
+OpenPresent (https://github.com/CasualOffice/openpresent)
+  The presentation editor in slides/ (exported as @misty/ui/slides) is OpenPresent's web editor
+  (webapp/ and crates/casual-slide-wasm) at commit e61277d, ported to TypeScript and React with
+  small changes: its marketing site removed, its global CSS scoped to the editor's root
+  (.op-html/.op-root), and a host bridge in place of its standalone file/draft shell. Apache
+  License 2.0, Copyright 2026 CasualOffice; its own LICENSE and NOTICE are kept in slides/.

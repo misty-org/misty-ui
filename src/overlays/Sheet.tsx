@@ -7,8 +7,28 @@ import * as React from "react";
 import { IconButton } from "../controls/IconButton";
 import { PageDimmedContext } from "./page_dimmed";
 import { OverlaySideProvider } from "./OverlaySide";
+import { useTouch } from "../lib/FormFactor";
+import { useControllable } from "../lib/controllable";
+import { SheetRoot, SheetSurface } from "./SheetSurface";
 
-const Sheet = SheetPrimitive.Root;
+const TouchSheet = ({
+  open,
+  defaultOpen,
+  onOpenChange,
+  modal,
+  children,
+}: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Root>) => {
+  const [isOpen, setOpen] = useControllable(open, defaultOpen ?? false, onOpenChange);
+  return (
+    <SheetRoot open={isOpen} onOpenChange={setOpen} modal={modal}>
+      {children}
+    </SheetRoot>
+  );
+};
+
+const Sheet = (props: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Root>) =>
+  useTouch() ? <TouchSheet {...props} /> : <SheetPrimitive.Root {...props} />;
+Sheet.displayName = SheetPrimitive.Root.displayName;
 
 const SheetPortal = SheetPrimitive.Portal;
 
@@ -80,6 +100,35 @@ const SheetContent = React.forwardRef<
     ref,
   ) => {
     const dimmed = React.useContext(PageDimmedContext);
+    const touch = useTouch();
+    if (touch) {
+      const { onPointerDownOutside, onInteractOutside, onEscapeKeyDown, ...rest } = props;
+      return (
+        <SheetSurface
+          detents={[1]}
+          fill="page"
+          contentRef={ref}
+          inset
+          contentProps={{ ...rest, onPointerDownOutside, onInteractOutside, onEscapeKeyDown }}
+          above={
+            showCloseButton ? (
+              <SheetPrimitive.Close asChild>
+                <IconButton
+                  label="Close"
+                  variant="quiet"
+                  data-slot="sheet-close"
+                  className="absolute top-3 right-3"
+                >
+                  <X />
+                </IconButton>
+              </SheetPrimitive.Close>
+            ) : null
+          }
+        >
+          {children}
+        </SheetSurface>
+      );
+    }
     const content = (
       <>
         {overlay && !dimmed ? <SheetOverlay /> : null}

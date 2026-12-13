@@ -160,3 +160,14 @@ it("lets go of a drag when it goes away", () => {
   pointer(window, "pointerup", 200);
   expect(onChange).not.toHaveBeenCalled();
 });
+
+it("renders a vertical Today hairline, external labels for narrow bars, and zoom controls", () => {
+  render(<TaskTimeline items={items} from="2026-06-01" onFromChange={() => {}} onOpen={() => {}} />);
+  expect(document.querySelectorAll('[data-slot="timeline-today-line"]').length).toBeGreaterThan(0);
+  const externalLabels = [...document.querySelectorAll('[data-slot="timeline-bar-label"]')].map(
+    (node) => node.textContent,
+  );
+  expect(externalLabels).toContain("Bravo");
+  fireEvent.click(screen.getByRole("radio", { name: "Week" }));
+  expect(screen.getByRole("radio", { name: "Week" }).getAttribute("aria-checked")).toBe("true");
+});

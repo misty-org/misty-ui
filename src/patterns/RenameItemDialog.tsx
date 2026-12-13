@@ -12,6 +12,8 @@ export type RenameItemDialogProps = {
   confirmLabel?: string;
   /** The field's label. Default "Name"; a dialog that asks for a folder's path says "Folder". */
   fieldLabel?: string;
+  /** The field may be left empty to take the name away, such as a picture's caption. */
+  optional?: boolean;
   /** Saves the name. If it throws, its message shows under the field and the dialog stays. */
   onConfirm: (name: string) => Promise<unknown>;
   onClose: () => void;
@@ -38,13 +40,14 @@ export function RenameItemDialog({
   initialName,
   confirmLabel = "Save",
   fieldLabel = "Name",
+  optional = false,
   onConfirm,
   onClose,
 }: RenameItemDialogProps) {
   const [name, setName] = useState(initialName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const empty = !name.trim();
+  const empty = !optional && !name.trim();
   return (
     <Dialog
       open

@@ -7,6 +7,7 @@ import {
   Button,
   CallControl,
   CallLobby,
+  LobbyFaces,
   CallReactions,
   CallStage,
   CallTile,
@@ -101,9 +102,21 @@ export function Lobby() {
           </>
         }
         title="Lounge"
-        line="Ana and Sam are here."
+        faces={
+          <LobbyFaces
+            people={["Ana", "Sam", "Jo", "Rey", "Tia", "Lu", "Kai"].map((name) => ({
+              id: name,
+              name,
+              face: (
+                <Avatar size="lg">
+                  <AvatarFallback>{name[0]}</AvatarFallback>
+                </Avatar>
+              ),
+            }))}
+          />
+        }
         action={
-          <Button variant="primary" size="lg">
+          <Button variant="primary">
             Join
           </Button>
         }

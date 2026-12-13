@@ -13,8 +13,8 @@ function SearchFieldDemo() {
   const [value, setValue] = React.useState("");
   return (
     <SearchField
-      aria-label="Find a persona"
-      placeholder="Find a persona"
+      aria-label="Find an agent"
+      placeholder="Find an agent"
       value={value}
       onChange={(event) => setValue(event.target.value)}
       onClear={() => setValue("")}

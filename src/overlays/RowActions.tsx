@@ -2,17 +2,14 @@ import * as React from "react";
 import { MoreHorizontal } from "lucide-react";
 import { cn } from "../class_names";
 import { IconButton } from "../controls/IconButton";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuTrigger,
-} from "./ContextMenu";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "./DropdownMenu";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "./ContextMenu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./DropdownMenu";
 import type { MenuWidth } from "./popup_styles";
+import { ActionSheet } from "./ActionSheet";
+import { liftElement } from "./TouchRoot";
+import { haptic } from "../gestures/haptics";
+import { useLongPress } from "../gestures/recognizers";
+import { useTouch } from "../lib/FormFactor";
 
 /** The row a RowActions belongs to: the nearest element that carries Tailwind's `group/row`. */
 const rowSelector = '[class~="group/row"]';
@@ -56,14 +53,76 @@ type RowActionsProps = {
  *   </RowActions>
  * </div>
  * ```
+ *
+ * On a touch screen there is no ⋯ to see: a long press on the row lifts it and opens the same rows as
+ * an action sheet. The ⋯ stays for a screen reader or a keyboard, unseen, and the context menu key
+ * or Shift+F10 on the row opens the sheet too.
  */
-function RowActions({
-  label,
-  children,
-  width,
-  onOpenChange,
-  className,
-}: RowActionsProps) {
+function RowActions(props: RowActionsProps) {
+  return useTouch() ? <TouchRowActions {...props} /> : <DesktopRowActions {...props} />;
+}
+
+function TouchRowActions({ label, children, onOpenChange }: RowActionsProps) {
+  const [open, setOpen] = React.useState(false);
+  const anchorRef = React.useRef<HTMLSpanElement>(null);
+  const rowRef = React.useRef<HTMLElement | null>(null);
+  const rows = React.useRef<React.ReactNode>(null);
+  React.useLayoutEffect(() => {
+    rowRef.current = anchorRef.current?.closest<HTMLElement>(rowSelector) ?? null;
+  });
+  const change = (next: boolean) => {
+    setOpen(next);
+    onOpenChange?.(next);
+  };
+  useLongPress(rowRef, {
+    prepare: "lift",
+    onLongPress: (_point, event) => {
+      if (isEditable(event.target)) return;
+      liftElement(rowRef.current);
+      haptic("lift");
+      change(true);
+    },
+  });
+  React.useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || isEditable(event.target)) return;
+      if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
+      event.preventDefault();
+      change(true);
+    };
+    row.addEventListener("keydown", key);
+    return () => row.removeEventListener("keydown", key);
+  });
+  if (typeof children !== "function") rows.current = children;
+  else if (open) rows.current = children();
+  return (
+    <>
+      <span ref={anchorRef} data-slot="row-actions" className="sr-only">
+        <IconButton
+          label={label}
+          size="sm"
+          variant="quiet"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          data-reorder-ignore=""
+          onClick={(event) => {
+            event.stopPropagation();
+            change(true);
+          }}
+        >
+          <MoreHorizontal />
+        </IconButton>
+      </span>
+      <ActionSheet open={open} onOpenChange={change} label={label}>
+        {rows.current}
+      </ActionSheet>
+    </>
+  );
+}
+
+function DesktopRowActions({ label, children, width, onOpenChange, className }: RowActionsProps) {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [contextOpen, setContextOpen] = React.useState(false);
   const [armed, setArmed] = React.useState(false);
@@ -88,11 +147,7 @@ function RowActions({
     if (!row) return;
     const arm = () => setArmed(true);
     const open = (event: MouseEvent) => {
-      if (
-        event.target === anchorRef.current ||
-        event.defaultPrevented ||
-        isEditable(event.target)
-      )
+      if (event.target === anchorRef.current || event.defaultPrevented || isEditable(event.target))
         return;
       event.preventDefault();
       const keyboard = event.clientX === 0 && event.clientY === 0;
@@ -145,6 +200,7 @@ function RowActions({
             size="sm"
             variant="quiet"
             data-slot="row-actions"
+            data-reorder-ignore=""
             data-context-open={contextOpen || undefined}
             className={cn(
               "opacity-0 transition-opacity focus-visible:opacity-100",

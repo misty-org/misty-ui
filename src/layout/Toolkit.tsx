@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import { IconButton } from "../controls/IconButton";
+import { Pressable } from "../controls/Pressable";
 import { Surface } from "../display/Surface";
+import { Text } from "../display/Text";
 import { Separator } from "./Separator";
 
 /** One button of a `Toolkit`: a tool's glyph, named with its shortcut in Misty's tooltip. */
@@ -59,5 +61,50 @@ export function Toolkit(props: {
         {props.tools.map(button)}
       </Surface>
     </>
+  );
+}
+
+/**
+ * Centered surface launcher shown inside an agent chat's tabbed side panel when no tab is open
+ * or when adding a new surface tab (Changes, Browser, Files, Terminal, Side chat, Live editors).
+ */
+export function ToolkitSurfaceLauncher(props: {
+  /** Heading above the list, e.g. "Open a surface". */
+  title?: string;
+  tools: ReadonlyArray<ToolkitTool>;
+}) {
+  return (
+    <div
+      data-slot="toolkit-surface-launcher"
+      className="flex min-h-0 flex-1 items-center justify-center p-6"
+    >
+      <div className="w-full max-w-xs space-y-1">
+        {props.title ? (
+          <Text as="p" size="caption" tone="muted" className="mb-3 text-center">
+            {props.title}
+          </Text>
+        ) : null}
+        {props.tools.map((tool) => (
+          <Pressable
+            key={tool.id}
+            disabled={tool.disabled}
+            onClick={tool.onSelect}
+            className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left"
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <tool.icon className="size-4 flex-none text-muted-foreground" />
+              <Text size="control" className="truncate">
+                {tool.label}
+              </Text>
+            </span>
+            {tool.shortcut ? (
+              <Text size="caption" tone="muted" className="flex-none font-mono">
+                {tool.shortcut}
+              </Text>
+            ) : null}
+          </Pressable>
+        ))}
+      </div>
+    </div>
   );
 }

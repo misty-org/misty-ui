@@ -47,8 +47,15 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
     const onRow = useOnRow();
     const compact = useCompactControls();
     const resolvedSize = onRow || compact ? "sm" : (size ?? "md");
+    const popup = props["aria-haspopup"];
+    const opensMenu = popup !== undefined && popup !== false && popup !== "false";
     return (
-      <Tooltip content={hint || label} shortcut={shortcut} side={tooltipSide}>
+      <Tooltip
+        content={hint || label}
+        shortcut={shortcut}
+        side={tooltipSide}
+        longPress={!opensMenu && !props.disabled}
+      >
         <Button
           ref={ref}
           type={type}
@@ -116,7 +123,7 @@ export type IconButtonProps = Omit<
   count?: number;
   /**
    * A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits
-   * where the button leads, such as an update ready under Explore's On this computer (`results`).
+   * where the button leads (`results`).
    * Never with `count`; the label says what the dot means.
    */
   state?: "waiting" | "working" | "results";

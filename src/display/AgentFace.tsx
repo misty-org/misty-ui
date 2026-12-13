@@ -1,5 +1,4 @@
-import type { LucideIcon } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { cn } from "../class_names";
 import { Mark } from "../icons/Mark";
@@ -37,7 +36,7 @@ const glyphClass: Record<AvatarSize, string> = {
 /**
  * An agent's face, round and at an Avatar's size, so an agent sits in a chat or a list
  * exactly where a person's face would. It wears one thing: its engine's `mark` (an id from the
- * marks registry), a persona's `icon` on the persona's `color` (one of `personaTones`), or as
+ * marks registry), or as
  * children an emoji, or with `picture` an image that fills it. The mark or glyph is drawn at the
  * face's own size; a feature never sizes it. An engine's mark, an emoji or an initial sits on the
  * agent's own pastel (`tone`, as a person's face takes theirs), so it reads as a face of a person's
@@ -47,14 +46,11 @@ const glyphClass: Record<AvatarSize, string> = {
  *
  * ```tsx
  * <AgentFace size="lg" mark="engine:claude" />
- * <AgentFace size="sm" icon={PenTool} color={personaTone(persona.id)} />
  * ```
  */
 export function AgentFace({
   size = "default",
   mark,
-  icon: Icon,
-  color,
   tone,
   picture = false,
   className,
@@ -63,13 +59,9 @@ export function AgentFace({
   size?: AvatarSize;
   /** The engine's mark, as `Mark`'s `of`. */
   mark?: string;
-  /** A persona's glyph. */
-  icon?: LucideIcon;
-  /** A persona's color, from `personaTone(id)`: the face is filled with it and its glyph is white. */
-  color?: string;
   /**
    * The agent's own pastel behind its mark, emoji or initial, picked per agent as a person's is.
-   * Not with `color` or `picture`, which fill the face themselves.
+   * Not with `picture`, which fills the face itself.
    */
   tone?: AvatarTone;
   /** The children are a picture that fills the whole face. */
@@ -77,29 +69,29 @@ export function AgentFace({
   className?: string;
   children?: ReactNode;
 }) {
-  const toned = Boolean(tone) && !color && !picture;
+  const toned = Boolean(tone) && !picture;
   return (
     <Avatar
       size={size}
       aria-hidden="true"
       tone={toned ? tone : undefined}
-      className={cn(color ? "border-0" : !picture && !toned && "border-0 bg-transparent", className)}
-      style={color ? ({ background: color } as CSSProperties) : undefined}
+      className={cn(
+        !picture && !toned && "overflow-visible rounded-none border-0 bg-transparent",
+        className,
+      )}
     >
       <span
         className={cn(
           "grid size-full place-items-center leading-none",
-          color
-            ? "text-white [&_svg]:[stroke-width:1.75]"
-            : toned
-              ? "text-ink-on-color [&_span[data-mark]]:bg-ink-on-color!"
-              : "text-cream-bright",
+          toned
+            ? "text-ink-on-color [&_span[data-mark]]:bg-ink-on-color!"
+            : "text-cream-bright",
           picture ? "[&>*]:size-full" : glyphClass[size],
         )}
       >
         {mark ? (
-          <Mark of={mark} size={(toned || color ? glyphSteps : markSteps)[size] * step} />
-        ) : Icon ? <Icon /> : children}
+          <Mark of={mark} size={(toned ? glyphSteps : markSteps)[size] * step} />
+        ) : children}
       </span>
     </Avatar>
   );

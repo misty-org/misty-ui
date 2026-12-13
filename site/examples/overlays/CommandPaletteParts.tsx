@@ -10,6 +10,7 @@ import {
   CommandPalettePreviewQuote,
   CommandPaletteSplit,
   CommandPaletteTab,
+  FormFactorProvider,
   Kbd,
   PropertyList,
   Surface,
@@ -74,5 +75,14 @@ function CommandPaletteDemo() {
 }
 
 export default function Example() {
-  return <CommandPaletteDemo />;
+  return (
+    <div className="grid gap-4">
+      <CommandPaletteDemo />
+      <FormFactorProvider value="touch" scope="local">
+        <div className="w-80">
+          <CommandPaletteDemo />
+        </div>
+      </FormFactorProvider>
+    </div>
+  );
 }

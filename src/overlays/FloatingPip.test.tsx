@@ -114,7 +114,7 @@ describe("FloatingPip", () => {
     fireEvent.pointerDown(frame, { button: 0, pointerId: 1, clientX: 510, clientY: 420 });
     fireEvent.pointerMove(frame, { pointerId: 1, clientX: 520, clientY: 430 });
     expect(frame.hasAttribute("data-dragging")).toBe(true);
-    expect(at(frame)).toBe("translate(10px, 10px)");
+    expect(at(frame)).toBe("translate(510px, 418px)");
     fireEvent.pointerMove(frame, { pointerId: 1, clientX: -500, clientY: 5000 });
     expect(at(frame)).toBe("translate(0px, 420px)");
     fireEvent.pointerUp(frame, { pointerId: 1, clientX: -500, clientY: 5000 });
@@ -140,7 +140,7 @@ describe("FloatingPip", () => {
     const { frame, onDock, onCornerChange } = pip();
     fireEvent.pointerDown(frame, { button: 0, pointerId: 1, clientX: 510, clientY: 420 });
     fireEvent.pointerMove(frame, { pointerId: 1, clientX: 2000, clientY: 420 });
-    expect(at(frame)).toBe("translate(656px, 0px)");
+    expect(at(frame)).toBe("translate(656px, 408px)");
     fireEvent.pointerUp(frame, { pointerId: 1, clientX: 795, clientY: 420 });
     expect(onDock).toHaveBeenCalledOnce();
     expect(onCornerChange).not.toHaveBeenCalled();
@@ -150,7 +150,7 @@ describe("FloatingPip", () => {
     const { frame } = pip({ onDock: undefined });
     fireEvent.pointerDown(frame, { button: 0, pointerId: 1, clientX: 510, clientY: 420 });
     fireEvent.pointerMove(frame, { pointerId: 1, clientX: 2000, clientY: 420 });
-    expect(at(frame)).toBe("translate(512px, 0px)");
+    expect(at(frame)).toBe("translate(512px, 408px)");
   });
 
   it("ignores other buttons, presses on its actions and moves without a press", () => {

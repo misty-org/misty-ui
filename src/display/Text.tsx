@@ -38,6 +38,12 @@ export type TextWeight = "regular" | "medium" | "semibold";
 export interface TextProps extends OverflowFadeTextProps {
   size?: TextSize;
   tone?: TextTone;
+  /**
+   * Regular, medium or semibold. With the phone's Bold Text on (`data-bold-text` on the root, set by
+   * Misty's phone shell), each weight steps up one as the system's own text does: regular reads
+   * medium, medium semibold, semibold bold. Leave it out to keep the surrounding weight, which
+   * steps the same way.
+   */
   weight?: TextWeight;
   /**
    * A paragraph instead of a label: the text wraps onto as many lines as it needs at the role's

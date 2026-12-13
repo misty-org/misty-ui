@@ -1,7 +1,10 @@
 import { Children, useId, type ComponentProps, type ReactNode } from "react";
+import { Search, X } from "lucide-react";
 
 import { cn } from "../../class_names";
+import { IconButton } from "../../controls/IconButton";
 import { Pressable } from "../../controls/Pressable";
+import { SearchField } from "../../controls/SearchField";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import type { AvatarSize } from "../../display/Avatar";
 import { RoleName } from "../../display/RoleName";
@@ -10,22 +13,92 @@ import { Text } from "../../display/Text";
 import { PaneLoading } from "../../feedback/PaneLoading";
 
 /**
+ * Compact header for a `MemberList` column: title, total member count, and an optional filter toggle
+ * that reveals an inline search input.
+ */
+export function MemberListHeader(props: {
+  title?: string;
+  count?: number;
+  searchOpen?: boolean;
+  searchValue?: string;
+  onSearchOpenChange?: (open: boolean) => void;
+  onSearchChange?: (value: string) => void;
+}) {
+  const {
+    title = "Members",
+    count,
+    searchOpen = false,
+    searchValue = "",
+    onSearchOpenChange,
+    onSearchChange,
+  } = props;
+  return (
+    <div className="shrink-0 border-b border-charcoal-border">
+      <div className="flex h-11 items-center justify-between gap-2 px-3.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <Text as="h2" size="control" weight="semibold" tone="bright" className="min-w-0">
+            {title}
+          </Text>
+          {typeof count === "number" ? (
+            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-charcoal-card px-1.5 text-caption font-medium tabular-nums text-cream-muted">
+              {count}
+            </span>
+          ) : null}
+        </div>
+        {onSearchOpenChange ? (
+          <IconButton
+            label={searchOpen ? "Close member filter" : "Filter members"}
+            variant="quiet"
+            onClick={() => {
+              if (searchOpen) onSearchChange?.("");
+              onSearchOpenChange(!searchOpen);
+            }}
+          >
+            {searchOpen ? <X /> : <Search />}
+          </IconButton>
+        ) : null}
+      </div>
+      {searchOpen && onSearchChange ? (
+        <div className="px-2.5 pb-2.5">
+          <SearchField
+            autoFocus
+            aria-label="Filter members"
+            placeholder="Find a member"
+            value={searchValue}
+            onChange={(event) => onSearchChange(event.target.value)}
+            onClear={() => onSearchChange("")}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                onSearchChange("");
+                onSearchOpenChange?.(false);
+              }
+            }}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * The member list beside a channel's messages, filling the column it is given (a FramedPage's end
  * column), on that column's fill. While its members load (`loading`), it shows `PaneLoading`'s
  * spinner in the column's middle.
  */
 export function MemberList(props: {
   label: string;
+  /** Optional header rendered above the scrollable member groups. */
+  header?: ReactNode;
   /** The members' first load: the spinner in place of the groups. */
   loading?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <aside
-      aria-label={props.label}
-      className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-y-auto px-2 pb-4"
-    >
-      {props.loading ? <PaneLoading label={props.label} /> : props.children}
+    <aside aria-label={props.label} className="flex h-full min-h-0 w-full min-w-0 flex-col">
+      {props.header}
+      <div className="misty-scrollbar-flush misty-scrollbar-stable flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 py-2.5 pb-4">
+        {props.loading ? <PaneLoading label={props.label} /> : props.children}
+      </div>
     </aside>
   );
 }
@@ -37,12 +110,12 @@ export function MemberGroupHeading(props: { title: string; count: number }) {
       as="h3"
       bare
       size="caption"
-      weight="semibold"
+      weight="medium"
       tone="muted"
-      className="flex min-w-0 items-center gap-1 px-2 pt-5 pb-1"
+      className="flex min-w-0 items-center gap-1.5 px-1.5 pt-4 pb-1.5 first:pt-1"
     >
       <OverflowFadeText className="min-w-0">{props.title}</OverflowFadeText>
-      <span className="shrink-0 tabular-nums">{props.count}</span>
+      <span className="shrink-0 tabular-nums opacity-70">{props.count}</span>
     </Text>
   );
 }
@@ -198,6 +271,7 @@ export function MemberRow({
   name,
   color,
   presence,
+  faceSize = "sm",
   lineMark,
   line,
   onOpen,
@@ -208,12 +282,14 @@ export function MemberRow({
   name: string;
   color?: string;
   presence?: MemberPresence;
+  /** Size of the avatar face for the cutout presence dot. Defaults to `sm`. */
+  faceSize?: PresenceFaceSize;
   /** A small mark before the line, such as the agent's engine. */
   lineMark?: ReactNode;
   line?: string;
   onOpen?: () => void;
 }) {
-  const props = { avatar, name, color, presence, lineMark, line };
+  const props = { avatar, name, color, presence, faceSize, lineMark, line };
   return (
     <Pressable
       type="button"
@@ -221,18 +297,20 @@ export function MemberRow({
       onClick={onOpen}
       {...rest}
       className={cn(
-        "flex min-h-10 w-full items-center gap-3 rounded-md px-2 py-1 text-left",
-        presence === "offline" && "opacity-30 hover:opacity-100 data-[state=open]:opacity-100",
+        "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left",
+        presence === "offline" && "opacity-45 hover:opacity-100 data-[state=open]:opacity-100",
         className,
       )}
     >
       {props.presence ? (
-        <PresenceFace presence={props.presence}>{props.avatar}</PresenceFace>
+        <PresenceFace presence={props.presence} face={props.faceSize}>
+          {props.avatar}
+        </PresenceFace>
       ) : (
         props.avatar
       )}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-center gap-1 text-control">
+        <span className="flex min-w-0 items-center gap-1 text-control font-medium">
           <OverflowFadeText className="min-w-0">
             <RoleName color={props.presence === "offline" ? undefined : props.color}>
               {props.name}

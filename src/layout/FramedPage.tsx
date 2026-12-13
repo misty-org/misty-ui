@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../class_names";
 import { Surface } from "../display/Surface";
 import { createUiMemory } from "../lib/ui_memory";
@@ -6,6 +6,8 @@ import { designPx, remCss } from "../lib/ui_scale";
 import { ColumnSeam } from "./ColumnSeam";
 import { Separator } from "./Separator";
 import "./framed_page.css";
+import { useTouch } from "../lib/FormFactor";
+import { TouchFramedPage } from "./TouchFramedPage";
 
 const DEFAULT_MIN = 180;
 const DEFAULT_MAX = 600;
@@ -51,6 +53,26 @@ export type FramedPageColumn = {
    * way, for a column that is the page's only navigation (Settings' sections).
    */
   keep?: boolean;
+  /**
+   * Start column only: folded away by the person (its Hide button), as the window's own sidebar
+   * folds. It stays mounted and slides shut, its width easing to nothing with the shell's motion,
+   * and slides back open the same way; its seam goes while it is shut. The work's own bar then
+   * offers the way back (Show). Pass `false` while it is open, so a column that can fold always
+   * slides; leave it out for a column that never folds.
+   */
+  collapsed?: boolean;
+  /**
+   * End column only, on a touch screen, where nothing stands beside the work: a `sheet` over it
+   * (the default, half the screen and dragged to full), a page `push`ed onto the stack around the
+   * page, or `hide` to leave it out. The start column is the page before in the stack and is
+   * never drawn there.
+   */
+  touch?: "sheet" | "push" | "hide";
+  /**
+   * On a touch screen: the sheet was dragged away or the pushed page popped, so stop showing it. A
+   * popped page is pushed again only once the column has gone and come back, or its `id` changed.
+   */
+  onClose?: () => void;
 };
 
 export type FramedPageProps = {
@@ -61,6 +83,8 @@ export type FramedPageProps = {
    * work only, beside the columns' headers, closed by a hairline.
    */
   header?: ReactNode;
+  /** Leaves the hairline under `header` out when the header already closes itself or leads straight into the work. */
+  headerLine?: boolean;
   /** The column at the start: the page's own sidebar or rail. */
   start?: FramedPageColumn | null;
   /** The column at the end: a side panel, a preview, a member list. */
@@ -85,27 +109,23 @@ function columnBounds(column: FramedPageColumn): Bounds {
   return { width: Math.min(Math.max(column.width, min), max), min, max };
 }
 
+const motion =
+  "duration-[var(--shell-motion-duration,300ms)] ease-[var(--shell-motion-easing,ease-in-out)]";
+
 function FramedColumn(props: {
   side: "start" | "end";
   column: FramedPageColumn;
   width: number | null;
   fill: boolean;
   hidden: boolean;
+  collapsed?: boolean;
+  animate?: boolean;
 }) {
-  const { column } = props;
-  const style = props.fill || props.width === null ? undefined : { width: remCss(props.width) };
-  return (
-    <div
-      data-slot="framed-page-column"
-      data-side={props.side}
-      data-expanded={props.fill || undefined}
-      style={style}
-      className={cn(
-        "flex min-h-0 min-w-0 flex-col",
-        props.fill ? "flex-1" : "shrink-0",
-        props.hidden && "hidden",
-      )}
-    >
+  const { column, collapsed } = props;
+  const sized = !props.fill && props.width !== null;
+  const style = sized ? { width: collapsed ? 0 : remCss(props.width as number) } : undefined;
+  const inner = (
+    <>
       {column.header ? (
         <>
           <div className="min-w-0 shrink-0">{column.header}</div>
@@ -113,6 +133,42 @@ function FramedColumn(props: {
         </>
       ) : null}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">{column.content}</div>
+    </>
+  );
+  return (
+    <div
+      data-slot="framed-page-column"
+      data-side={props.side}
+      data-expanded={props.fill || undefined}
+      data-collapsed={collapsed || undefined}
+      style={style}
+      aria-hidden={collapsed || undefined}
+      inert={collapsed ? true : undefined}
+      className={cn(
+        "flex min-h-0 min-w-0 flex-col",
+        props.fill ? "flex-1" : "shrink-0",
+        props.hidden && "hidden",
+        column.collapsed !== undefined && "overflow-hidden",
+        column.collapsed !== undefined && props.animate && cn("transition-[width]", motion),
+      )}
+    >
+      {column.collapsed !== undefined && sized ? (
+        <div
+          style={{ width: remCss(props.width as number) }}
+          className={cn(
+            "flex min-h-0 flex-1 flex-col",
+            props.animate && cn("transition-[transform]", motion),
+            collapsed &&
+              (props.side === "start"
+                ? "[transform:translateX(-100%)]"
+                : "[transform:translateX(100%)]"),
+          )}
+        >
+          {inner}
+        </div>
+      ) : (
+        inner
+      )}
     </div>
   );
 }
@@ -127,7 +183,8 @@ function FramedColumn(props: {
  * `workMinWidth`: columns give way first, then the end column hides, then the start one, unless
  * it is marked `keep`, when it holds its least width and the work gives way instead. Nothing
  * floats over the work. Popups and dialogs are the only things above it. Not for an overlay's own bars (TopBar, BottomBar) or a docs site
- * (DocsLayout).
+ * (DocsLayout). On a touch screen it is the work alone under its bars: the start column is the
+ * page before in the stack, and the end column a sheet or a pushed page (`touch`).
  *
  * ```tsx
  * <FramedPage toolbar={<FramedBar start={search}>{addButton}</FramedBar>}
@@ -138,10 +195,15 @@ function FramedColumn(props: {
  * </FramedPage>
  * ```
  */
-export function FramedPage({
+export function FramedPage(props: FramedPageProps) {
+  return useTouch() ? <TouchFramedPage {...props} /> : <DesktopFramedPage {...props} />;
+}
+
+function DesktopFramedPage({
   toolbar,
   header,
-  start,
+  headerLine = true,
+  start: startColumn,
   end,
   footer,
   autoSaveId,
@@ -156,6 +218,12 @@ export function FramedPage({
   const [room, setRoom] = useState<number | null>(null);
   const [widths, setWidths] = useState<Record<string, number>>({});
   const [dragging, setDragging] = useState(false);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (room === null || settled) return;
+    const frame = requestAnimationFrame(() => setSettled(true));
+    return () => cancelAnimationFrame(frame);
+  }, [room, settled]);
 
   useLayoutEffect(() => {
     const element = body.current;
@@ -185,6 +253,7 @@ export function FramedPage({
     if (save && key) widthMemory.set(key, width);
   };
 
+  const start = startColumn?.collapsed ? null : startColumn;
   const startBounds = start ? columnBounds(start) : null;
   const endBounds = end ? columnBounds(end) : null;
   const seam = designPx(1);
@@ -237,6 +306,7 @@ export function FramedPage({
   }
 
   const startSeam = Boolean(start && startShown && startBounds && startWidth !== null);
+  const shutWidth = startColumn?.collapsed ? wanted(startColumn, columnBounds(startColumn)) : null;
   const endSeam = Boolean(end && endShown && !expanded && endBounds && endWidth !== null);
   const seams = (startSeam ? 1 : 0) + (endSeam ? 1 : 0);
   const mostFor = (bounds: Bounds, other: number) => {
@@ -264,16 +334,18 @@ export function FramedPage({
         </Fragment>
       ))}
       <div ref={body} data-slot="framed-page-body" className="flex min-h-0 min-w-0 flex-1">
-        {start ? (
+        {startColumn ? (
           <>
             <FramedColumn
               side="start"
-              column={start}
-              width={startWidth}
+              column={startColumn}
+              width={start ? startWidth : shutWidth}
               fill={false}
-              hidden={!startShown}
+              hidden={Boolean(start) && !startShown}
+              collapsed={startColumn.collapsed}
+              animate={settled && !dragging}
             />
-            {startSeam && startBounds && startWidth !== null ? (
+            {start && startSeam && startBounds && startWidth !== null ? (
               <ColumnSeam
                 side="start"
                 label={start.label}
@@ -294,10 +366,10 @@ export function FramedPage({
         >
           {header ? (
             <>
-              <Surface tone="sidebar" data-slot="framed-page-header" className="min-w-0 shrink-0">
+              <Surface tone="page" data-slot="framed-page-header" className="min-w-0 shrink-0">
                 {header}
               </Surface>
-              <Separator />
+              {headerLine ? <Separator /> : null}
             </>
           ) : null}
           {children}

@@ -7,6 +7,9 @@ import { cn } from "../class_names";
 import { IconButton } from "../controls/IconButton";
 import { PageDimmedContext } from "./page_dimmed";
 import { OverlaySideProvider } from "./OverlaySide";
+import { useTouch } from "../lib/FormFactor";
+import { useControllable } from "../lib/controllable";
+import { SheetRoot, SheetSurface } from "./SheetSurface";
 
 function cleanupPointerEvents() {
   if (typeof document === "undefined") return;
@@ -35,7 +38,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("pointerdown", cleanupPointerEvents, { capture: true, passive: true });
 }
 
-const Dialog = ({
+const DesktopDialog = ({
   open,
   onOpenChange,
   ...props
@@ -69,6 +72,24 @@ const Dialog = ({
 
   return <DialogPrimitive.Root open={open} onOpenChange={handleOpenChange} {...props} />;
 };
+
+const TouchDialog = ({
+  open,
+  defaultOpen,
+  onOpenChange,
+  modal,
+  children,
+}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root>) => {
+  const [isOpen, setOpen] = useControllable(open, defaultOpen ?? false, onOpenChange);
+  return (
+    <SheetRoot open={isOpen} onOpenChange={setOpen} modal={modal}>
+      {children}
+    </SheetRoot>
+  );
+};
+
+const Dialog = (props: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root>) =>
+  useTouch() ? <TouchDialog {...props} /> : <DesktopDialog {...props} />;
 
 const DialogPortal = DialogPrimitive.Portal;
 
@@ -161,6 +182,7 @@ const DialogContent = React.forwardRef<
     const scrolls = layout === "scroll" || size === "media";
     const sheet = (tone ?? (size === "media" ? "page" : "card")) === "page";
     const dimmed = React.useContext(PageDimmedContext);
+    const touch = useTouch();
     React.useEffect(() => {
       return () => {
         cleanupPointerEvents();
@@ -169,6 +191,46 @@ const DialogContent = React.forwardRef<
         window.setTimeout(cleanupPointerEvents, 350);
       };
     }, []);
+
+    if (touch) {
+      return (
+        <SheetSurface
+          detents={sheet ? [1] : ["content"]}
+          fill={sheet ? "page" : "card"}
+          inset={!sheet}
+          contentRef={ref}
+          className={cn(
+            "group/dialog",
+            sheet ? "[--dialog-inset:0px]" : "[--dialog-inset:--spacing(4)]",
+          )}
+          contentProps={{
+            ...props,
+            "data-size": size,
+            "data-layout": scrolls ? "scroll" : "flow",
+            "data-sheet": sheet ? "" : undefined,
+            onPointerDownOutside,
+            onInteractOutside,
+            onFocusOutside,
+          }}
+          above={
+            hideClose ? null : (
+              <DialogPrimitive.Close asChild>
+                <IconButton
+                  label="Close"
+                  variant="quiet"
+                  data-slot="dialog-close"
+                  className="absolute top-3 right-3"
+                >
+                  <X />
+                </IconButton>
+              </DialogPrimitive.Close>
+            )
+          }
+        >
+          {children}
+        </SheetSurface>
+      );
+    }
 
     return (
       <DialogPortal container={container}>
@@ -295,21 +357,27 @@ const DialogFooter = ({
   children,
   start,
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & { start?: React.ReactNode }) => (
-  <div
-    data-slot="dialog-footer"
-    className={cn(
-      "flex shrink-0 items-center justify-end gap-2",
-      "group-data-[sheet]/dialog:border-t group-data-[sheet]/dialog:border-charcoal-border",
-      "group-data-[sheet]/dialog:px-3 group-data-[sheet]/dialog:py-2",
-      className,
-    )}
-    {...props}
-  >
-    {start ? <div className="mr-auto flex min-w-0 items-center gap-2">{start}</div> : null}
-    <FooterControls>{children}</FooterControls>
-  </div>
-);
+}: React.HTMLAttributes<HTMLDivElement> & { start?: React.ReactNode }) => {
+  const touch = useTouch();
+  return (
+    <div
+      data-slot="dialog-footer"
+      className={cn(
+        "flex shrink-0 items-center justify-end gap-2",
+        "group-data-[sheet]/dialog:border-t group-data-[sheet]/dialog:border-charcoal-border",
+        "group-data-[sheet]/dialog:px-3 group-data-[sheet]/dialog:py-2",
+        touch && "mt-auto flex-col items-stretch justify-start",
+        className,
+      )}
+      {...props}
+    >
+      {start ? (
+        <div className={cn("flex min-w-0 items-center gap-2", !touch && "mr-auto")}>{start}</div>
+      ) : null}
+      <FooterControls>{children}</FooterControls>
+    </div>
+  );
+};
 DialogFooter.displayName = "DialogFooter";
 
 const DialogTitle = React.forwardRef<

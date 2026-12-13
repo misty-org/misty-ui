@@ -1,0 +1,503 @@
+/* The Excel shell (UX-SHELL-07, docs/95) — built to the owner-approved
+ * prototype, `docs/prototypes/excel-shell-2026/Main.dc.html`.
+ *
+ * Metrics are Excel's proportions, not invented ones: a 44px title bar, a 34px
+ * tab strip, a ribbon card whose Classic band is three 24px rows (72px) plus
+ * padding, 16px icons in small controls and 24px icons in a large button's
+ * 72px column. Simplified is one 32px row.
+ *
+ * Every colour is a token `editor.css` defines, so both themes and an
+ * integrator's accent apply. Nothing here names a colour.
+ *
+ * Loaded always, active only under `.oc-chrome-ribbon`. */
+
+.oc-html .oc-ribbon { display: none; }
+
+/* A filled accent surface carries white text in both themes. The dark theme's
+ * accent is a light blue meant for text and outlines, and its paired text
+ * colour is near-black — black on blue, which read badly. Deepened a quarter
+ * toward black, the accent holds white at about 5:1 in dark and well above in
+ * light, the same treatment `.oc-btn.primary` uses. Tokens: ribbon.tokens.css. */
+
+/* The menu bar and the toolbar stay in the DOM and stop being drawn.
+ *
+ * Not `display: none` on the menu bar: `menuModel()` is wired to
+ * `#menubar .menu-top` and the desktop shell's readiness poll blocks on that
+ * model being non-empty. And not `display: none` on the toolbar: its reflow
+ * measures it on every resize, and a zero-width bar never fits — that locked
+ * the renderer once. Off-screen keeps both measurable and their nodes
+ * queryable, which is all the command registry needs. */
+.oc-html.oc-chrome-ribbon .menubar {
+  position: absolute; left: -99999px; top: 0; width: 1px; height: 1px; overflow: hidden;
+}
+.oc-html.oc-chrome-ribbon .toolbar {
+  position: absolute; left: -99999px; top: 0; width: 1400px; height: 1px; overflow: hidden;
+  pointer-events: none;
+}
+/* A toolbar control's own popup (borders, colours, merge, orientation) is
+ * re-anchored under the ribbon button that opened it. It is `position: fixed`,
+ * so the parked toolbar does not clip it; it only needs its pointer back. */
+.oc-html.oc-chrome-ribbon .toolbar .popmenu { pointer-events: auto; }
+
+/* ── Title bar ─────────────────────────────────────────────────────────── */
+
+/* No `display` here: hiding the header (a host's `hide: header`, the desktop
+ * shell, an embed, the collapse button) is decided by `editor.css`, and a
+ * display value at this specificity would silently override every one. */
+.oc-html.oc-chrome-ribbon .app-header {
+  height: 44px; box-sizing: border-box; align-items: center; gap: 4px;
+  padding: 0 12px; background: var(--oc-surface-color); border-bottom: 0;
+}
+.oc-html.oc-chrome-ribbon .app-header .doc-identity { display: flex; align-items: baseline; gap: 8px; margin-left: 8px; min-width: 0; }
+.oc-html.oc-chrome-ribbon .app-header button.doc-name { font-weight: 600; font-size: 13px; }
+.oc-html.oc-chrome-ribbon .app-header .doc-state { font-size: 12px; color: var(--oc-muted-text-color); }
+.oc-html.oc-chrome-ribbon .app-header .header-right { display: flex; align-items: center; gap: 8px; margin-left: 0; }
+
+.oc-html .rb-qat { display: flex; align-items: center; gap: 2px; margin-left: 8px; }
+.oc-html .rb-qat .rb-btn.rb-s { min-width: 30px; height: 30px; }
+
+.oc-html .rb-search {
+  flex: 1 1 0; min-width: 0; max-width: 420px; margin: 0 auto; height: 30px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; padding: 0 10px;
+  background: var(--oc-background-color); border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  color: var(--oc-muted-text-color);
+}
+.oc-html .rb-search:focus-within { border-color: var(--oc-accent-color); box-shadow: 0 0 0 2px var(--oc-accent-ring); }
+.oc-html .rb-search-input {
+  flex: 1; min-width: 0; border: 0; outline: none; background: transparent;
+  font: inherit; font-size: 13px; color: var(--oc-text-color);
+}
+.oc-html .rb-search-input::-webkit-search-cancel-button { display: none; }
+
+.oc-html .rb-share {
+  height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
+  border: 0; border-radius: 6px; background: var(--rb-accent-fill); color: var(--rb-on-accent);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.oc-html .rb-share[hidden] { display: none; }
+.oc-html .rb-share:hover { background: color-mix(in srgb, var(--oc-accent-color), #000 35%); }
+.oc-html .rb-share:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: 2px; }
+
+/* ── Tab strip ─────────────────────────────────────────────────────────── */
+
+.oc-html.oc-chrome-ribbon .oc-ribbon { display: block; background: var(--oc-surface-color); user-select: none; }
+
+.oc-html.oc-chrome-ribbon .rb-tabs {
+  height: 34px; display: flex; align-items: flex-end; gap: 2px; padding: 0 12px;
+}
+/* The roster, when a host has hidden the title bar it normally sits in. */
+.oc-html.oc-chrome-ribbon .rb-tabs > .presence { align-self: center; flex: none; }
+.oc-html.oc-chrome-ribbon .rb-tablist { display: flex; align-items: flex-end; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.oc-html.oc-chrome-ribbon .rb-tablist::-webkit-scrollbar { display: none; }
+.oc-html.oc-chrome-ribbon .rb-file,
+.oc-html.oc-chrome-ribbon .rb-tab {
+  position: relative; height: 30px; padding: 0 12px; border: 0; border-radius: 6px 6px 0 0;
+  background: transparent; color: var(--oc-text-color); font: inherit; font-size: 13px;
+  white-space: nowrap; cursor: pointer;
+}
+.oc-html.oc-chrome-ribbon .rb-file { color: var(--oc-accent-color); font-weight: 600; }
+.oc-html.oc-chrome-ribbon .rb-file:hover,
+.oc-html.oc-chrome-ribbon .rb-tab:hover { background: var(--oc-border-color); }
+.oc-html.oc-chrome-ribbon .rb-tab.is-on { color: var(--oc-accent-color); font-weight: 600; box-shadow: inset 0 -3px 0 var(--oc-accent-color); }
+.oc-html.oc-chrome-ribbon .rb-file:focus-visible,
+.oc-html.oc-chrome-ribbon .rb-tab:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: -2px; }
+
+/* ── Ribbon band ───────────────────────────────────────────────────────── */
+
+.oc-html.oc-chrome-ribbon .rb-band {
+  position: relative; margin: 0 8px; background: var(--oc-background-color);
+  border: 1px solid var(--oc-border-color); border-radius: 8px;
+}
+.oc-html.oc-chrome-ribbon .rb-panel {
+  display: flex; align-items: stretch; height: 78px; box-sizing: border-box;
+  padding: 3px 36px 3px 8px; overflow: hidden;
+}
+.oc-html.oc-chrome-ribbon .rb-panel[hidden] { display: none; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-labels-captions .rb-panel { height: 96px; }
+
+.oc-html.oc-chrome-ribbon .rb-group {
+  position: relative; display: flex; flex-direction: column; flex: none;
+  padding: 0 8px; border-right: 1px solid var(--oc-border-color);
+}
+.oc-html.oc-chrome-ribbon .rb-group:last-child { border-right: 0; }
+.oc-html.oc-chrome-ribbon .rb-items { display: flex; align-items: center; gap: 4px; flex: 1; }
+/* Group names are kept in the DOM as the accessible name and drawn only when
+ * File > Options > Ribbon labels asks for them (docs/95 rule 1). */
+.oc-html.oc-chrome-ribbon .rb-cap {
+  display: none; height: 18px; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--oc-muted-text-color); white-space: nowrap;
+}
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-labels-captions .rb-cap { display: flex; }
+.oc-html.oc-chrome-ribbon .rb-launch { display: none; }
+/* A launcher sits in the caption row, as in Excel; with names off it would sit
+ * on top of the group's last button, so it goes with them. Format Cells is
+ * still Ctrl+1 and on the right-click menu. */
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-labels-captions .rb-launch { display: flex; }
+.oc-html.oc-chrome-ribbon .rb-launch {
+  position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; padding: 0;
+  align-items: center; justify-content: center;
+  border: 0; border-radius: 3px; background: transparent; color: var(--oc-muted-text-color); cursor: pointer;
+}
+.oc-html.oc-chrome-ribbon .rb-launch svg { transform: rotate(-45deg); }
+.oc-html.oc-chrome-ribbon .rb-launch:hover { background: var(--oc-surface-color); color: var(--oc-text-color); }
+
+.oc-html.oc-chrome-ribbon .rb-rows { display: flex; flex-direction: column; justify-content: center; gap: 6px; height: 72px; }
+.oc-html.oc-chrome-ribbon .rb-rows[data-rows="3"] { gap: 0; }
+.oc-html.oc-chrome-ribbon .rb-row { display: flex; align-items: center; gap: 2px; }
+
+/* Buttons */
+.oc-html.oc-chrome-ribbon .rb-btn,
+.oc-html .rb-qat .rb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  border: 0; border-radius: 0.25rem; background: transparent; color: var(--oc-text-color);
+  font: inherit; cursor: pointer; padding: 0 4px; box-sizing: border-box;
+}
+.oc-html.oc-chrome-ribbon .rb-btn[hidden] { display: none; }
+.oc-html.oc-chrome-ribbon .rb-s { height: 24px; min-width: 28px; }
+.oc-html.oc-chrome-ribbon .rb-s[aria-haspopup] { min-width: 36px; }
+.oc-html.oc-chrome-ribbon .rb-l {
+  flex-direction: column; justify-content: center; gap: 4px;
+  min-width: 40px; max-width: 72px; height: 72px; padding: 4px;
+}
+.oc-html.oc-chrome-ribbon .rb-label { display: none; font-size: 11px; line-height: 13px; text-align: center; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-labels-full .rb-l .rb-label { display: block; }
+.oc-html.oc-chrome-ribbon .rb-btn:hover:not(:disabled),
+.oc-html .rb-qat .rb-btn:hover:not(:disabled) { background: var(--oc-surface-color); }
+.oc-html.oc-chrome-ribbon .rb-btn:active:not(:disabled) { background: var(--oc-border-color); }
+.oc-html.oc-chrome-ribbon .rb-btn:focus-visible,
+.oc-html .rb-qat .rb-btn:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: -2px; }
+.oc-html.oc-chrome-ribbon .rb-btn[aria-pressed="true"] { background: var(--oc-accent-soft); color: var(--oc-accent-color); }
+.oc-html.oc-chrome-ribbon .rb-btn:disabled,
+.oc-html .rb-qat .rb-btn:disabled { opacity: 0.4; cursor: default; }
+.oc-html .rb-ico { display: block; flex: none; fill: currentColor; }
+.oc-html .rb-caret { display: block; flex: none; fill: currentColor; color: var(--oc-muted-text-color); }
+
+/* Split buttons (AutoSum): the face and the arrow are two targets, as Excel's.
+   Large: icon on top, label and arrow under it. Small: icon, then the arrow. */
+.oc-html.oc-chrome-ribbon .rb-split { display: inline-flex; border-radius: 0.25rem; }
+.oc-html.oc-chrome-ribbon .rb-split[hidden] { display: none; }
+.oc-html.oc-chrome-ribbon .rb-split-l { flex-direction: column; align-items: stretch; max-width: 4.5rem; height: 4.5rem; }
+.oc-html.oc-chrome-ribbon .rb-split-l > .rb-l { justify-content: flex-end; height: 2.5rem; min-width: 2.5rem; border-radius: 0.25rem 0.25rem 0 0; }
+.oc-html.oc-chrome-ribbon .rb-split-l > .rb-split-drop {
+  flex-direction: column; justify-content: flex-start; gap: 0.125rem; height: 2rem; padding: 0.25rem 0.25rem 0; border-radius: 0 0 0.25rem 0.25rem;
+}
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-labels-full .rb-split-drop .rb-label { display: block; }
+.oc-html.oc-chrome-ribbon .rb-split-s > .rb-s { border-radius: 0.25rem 0 0 0.25rem; }
+.oc-html.oc-chrome-ribbon .rb-split-s > .rb-split-drop { height: 1.5rem; min-width: 0.875rem; padding: 0 0.125rem; border-radius: 0 0.25rem 0.25rem 0; }
+.oc-html.oc-chrome-ribbon .rb-split:hover > .rb-btn:not(:disabled) { box-shadow: inset 0 0 0 1px var(--oc-border-color); }
+
+/* Combos: font, size, number format */
+.oc-html.oc-chrome-ribbon .rb-combo {
+  display: inline-flex; align-items: center; height: 24px; box-sizing: border-box;
+  border: 1px solid var(--oc-control-border-color); border-radius: 4px; background: var(--oc-background-color);
+}
+.oc-html.oc-chrome-ribbon .rb-combo[hidden] { display: none; }
+.oc-html.oc-chrome-ribbon .rb-combo:focus-within { border-color: var(--oc-accent-color); }
+.oc-html.oc-chrome-ribbon .rb-combo-input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent;
+  padding: 0 6px; font: inherit; font-size: 12px; color: var(--oc-text-color);
+}
+.oc-html.oc-chrome-ribbon .rb-combo-input[readonly] { cursor: pointer; }
+.oc-html.oc-chrome-ribbon .rb-combo-caret {
+  width: 18px; height: 100%; display: flex; align-items: center; justify-content: center;
+  border: 0; background: transparent; cursor: pointer; padding: 0;
+}
+
+/* Ribbon Display Options, bottom right of the band (XL-UX-093): Excel's ˅. */
+.oc-html.oc-chrome-ribbon .rb-layout {
+  position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 4px; background: transparent; color: var(--oc-muted-text-color); cursor: pointer;
+}
+.oc-html.oc-chrome-ribbon .rb-layout:hover { background: var(--oc-surface-color); }
+/* Ribbon Display Options (XL-UX-093). Tabs only: the band leaves the layout,
+ * so the grid gets its height; a clicked tab floats it over the grid. */
+.oc-html.oc-chrome-ribbon .oc-ribbon { position: relative; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-tabs-only .rb-band { display: none; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-tabs-only.rb-peek .rb-band {
+  display: block; position: absolute; left: 0; right: 0; top: 100%; z-index: 30;
+  box-shadow: var(--oc-popover-shadow);
+}
+.oc-html .rb-pop-sep { height: 1px; margin: 4px 0; background: var(--oc-border-color); }
+
+/* Folding: a group that does not fit becomes one large button. */
+.oc-html.oc-chrome-ribbon .rb-folded { display: none; }
+.oc-html.oc-chrome-ribbon .rb-group.is-folded > .rb-items,
+.oc-html.oc-chrome-ribbon .rb-group.is-folded > .rb-cap,
+.oc-html.oc-chrome-ribbon .rb-group.is-folded > .rb-launch { display: none; }
+.oc-html.oc-chrome-ribbon .rb-group.is-folded > .rb-folded { display: inline-flex; }
+/* A folded group is named, as in Excel: the name is a group's, not a button
+ * label, so it shows whenever group names do. */
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-labels-captions .rb-folded .rb-label { display: block; }
+.oc-html .rb-fold-pop { padding: 8px; }
+.oc-html .rb-fold-pop .rb-items { display: flex; align-items: center; gap: 4px; }
+
+/* Simplified: one row, every control small, no captions. */
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-panel { height: 44px; padding-top: 6px; padding-bottom: 6px; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-cap,
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-launch,
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-label { display: none; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-group { padding: 0 6px; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-rows,
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-row { display: contents; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-items { gap: 2px; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-btn { height: 32px; min-width: 32px; flex-direction: row; max-width: none; padding: 0 4px; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-l .rb-ico { width: 18px; height: 18px; }
+.oc-html.oc-chrome-ribbon .oc-ribbon.rb-simplified .rb-folded .rb-ico { width: 18px; height: 18px; }
+
+/* KeyTips (XL-UX-009). Drawn on one layer over the whole window rather than
+ * inside each control: inside, the band's `overflow: hidden` clipped the badges
+ * of a bottom-row button, and the letter became part of the button's text.
+ * The ribbon positions each badge at its control's bottom centre. */
+.oc-html.oc-chrome-ribbon .rb-keytip-layer {
+  position: fixed; inset: 0; z-index: 90; pointer-events: none;
+}
+.oc-html.oc-chrome-ribbon .rb-tip {
+  position: absolute; transform: translateX(-50%);
+  min-width: 1rem; padding: 0.0625rem 0.25rem; border-radius: 0.1875rem; box-sizing: border-box;
+  background: var(--oc-text-color); color: var(--oc-background-color);
+  font-size: 0.6875rem; font-weight: 600; line-height: 0.875rem; text-align: center; white-space: nowrap;
+}
+/* A disabled control keeps its KeyTip, dimmed, as in Excel. */
+.oc-html.oc-chrome-ribbon .rb-tip.is-off { opacity: 0.5; }
+
+/* ScreenTips (XL-UX-008): Excel's card, not the browser's bubble. The name and
+ * shortcut in bold, the description under it. Appended to the popover layer,
+ * so it is not under `.oc-ribbon`. */
+.oc-html .rb-screentip {
+  position: fixed; z-index: 95; max-width: 18.75rem; box-sizing: border-box;
+  padding: 0.5rem 0.625rem; border: 1px solid var(--oc-border-color); border-radius: 0.25rem;
+  background: var(--oc-background-color); color: var(--oc-text-color); box-shadow: var(--oc-popover-shadow);
+  font-size: 0.75rem; line-height: 1rem; pointer-events: none;
+}
+.oc-html .rb-screentip[hidden] { display: none; }
+.oc-html .rb-screentip-title { font-weight: 700; }
+.oc-html .rb-screentip-desc { margin-top: 0.375rem; }
+
+/* ── Popovers (dropdowns, combos, search results) ─────────────────────── */
+
+.oc-html .rb-pop { position: fixed; min-width: 180px; max-height: 60vh; }
+.oc-html .rb-pop-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--oc-text-color); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.oc-html .rb-pop-item:hover:not(:disabled), .oc-html .rb-pop-item:focus-visible { background: var(--oc-surface-color); outline: none; }
+.oc-html .rb-pop-item:disabled { opacity: 0.45; cursor: default; }
+.oc-html .rb-pop-item[aria-checked="true"], .oc-html .rb-pop-item[aria-selected="true"] { color: var(--oc-accent-color); font-weight: 600; }
+.oc-html .rb-pop-key { color: var(--oc-muted-text-color); font-size: 12px; }
+.oc-html .rb-pop-empty { padding: 8px 10px; color: var(--oc-muted-text-color); font-size: 13px; }
+/* A cascading submenu row (XL-UX-037/041): the chevron sits where a shortcut
+ * would, and the panel it opens is a popover of its own beside the row. */
+.oc-html .rb-pop-subitem .rb-ico { flex: none; color: var(--oc-muted-text-color); }
+.oc-html .rb-pop-subitem[aria-expanded="true"] { background: var(--oc-surface-color); }
+.oc-html .rb-pop-sub { z-index: 61; }
+
+/* Ribbon check boxes (Sheet Options, Show) and the small headings over them. */
+.oc-html.oc-chrome-ribbon .rb-heading { font-size: 0.75rem; line-height: 1.375rem; padding: 0 0.25rem; color: var(--oc-text-color); white-space: nowrap; }
+.oc-html.oc-chrome-ribbon .rb-row > .rb-heading:first-child:not(:last-child) { min-width: 3rem; }
+.oc-html.oc-chrome-ribbon .rb-check {
+  display: inline-flex; align-items: center; gap: 0.375rem; height: 1.375rem; padding: 0 0.25rem;
+  border: 0; border-radius: 0.25rem; background: transparent; color: var(--oc-text-color);
+  font: inherit; font-size: 0.75rem; cursor: pointer; white-space: nowrap;
+}
+.oc-html.oc-chrome-ribbon .rb-check[hidden] { display: none; }
+.oc-html.oc-chrome-ribbon .rb-check:hover:not(:disabled) { background: var(--oc-surface-color); }
+.oc-html.oc-chrome-ribbon .rb-check:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: -2px; }
+.oc-html.oc-chrome-ribbon .rb-check:disabled { opacity: 0.4; cursor: default; }
+.oc-html.oc-chrome-ribbon .rb-check-box {
+  box-sizing: border-box; width: 0.8125rem; height: 0.8125rem; border-radius: 2px;
+  border: 1px solid var(--oc-control-border-color); background: var(--oc-background-color);
+}
+.oc-html.oc-chrome-ribbon .rb-check[aria-checked="true"] .rb-check-box {
+  border-color: var(--oc-accent-color); background: var(--oc-accent-color);
+  box-shadow: inset 0 0 0 2px var(--oc-background-color);
+}
+
+/* ── File page ─────────────────────────────────────────────────────────
+ * Excel's Backstage: a rail of destinations and a page of described choices.
+ * The rail is a soft tint of the accent over the surface, not a slab of it —
+ * a full-strength accent rail read as a glaring block in dark mode and left
+ * its labels and Back arrow at poor contrast. The accent marks only the page
+ * that is open. */
+.oc-html .rb-backstage {
+  position: fixed; inset: 0; z-index: 70; display: flex;
+  background: var(--oc-background-color); color: var(--oc-text-color);
+}
+.oc-html .rb-backstage[hidden] { display: none; }
+.oc-html .rb-rail {
+  width: 232px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 12px 10px;
+  background: color-mix(in srgb, var(--oc-accent-color) 9%, var(--oc-surface-color));
+  border-right: 1px solid var(--oc-border-color); color: var(--oc-text-color);
+}
+.oc-html .rb-back {
+  width: 36px; height: 36px; margin: 0 0 12px 2px; display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; background: transparent; color: var(--oc-text-color); cursor: pointer;
+}
+.oc-html .rb-back:hover, .oc-html .rb-rail-item:hover { background: color-mix(in srgb, var(--oc-accent-color) 14%, transparent); }
+.oc-html .rb-rail-item {
+  height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 14px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--oc-text-color);
+  font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+.oc-html .rb-rail-item .rb-ico { color: var(--oc-muted-text-color); }
+.oc-html .rb-rail-item.is-on { background: var(--rb-accent-fill); color: var(--rb-on-accent); font-weight: 600; }
+.oc-html .rb-rail-item.is-on .rb-ico { color: inherit; }
+.oc-html .rb-back:focus-visible, .oc-html .rb-rail-item:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+
+.oc-html .rb-pane { flex: 1; min-width: 0; padding: 36px 56px; overflow: auto; }
+.oc-html .rb-page { max-width: 720px; }
+.oc-html .rb-page[hidden] { display: none; }
+.oc-html .rb-page-title { margin: 0 0 24px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.oc-html .rb-section { display: flex; flex-direction: column; gap: 8px; }
+.oc-html .rb-section + .rb-section { margin-top: 28px; }
+.oc-html .rb-section-title { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--oc-muted-text-color); }
+
+/* New: template tiles. */
+.oc-html .rb-tiles { display: flex; flex-wrap: wrap; gap: 16px; }
+.oc-html .rb-tile {
+  width: 168px; display: flex; flex-direction: column; gap: 8px; padding: 0;
+  border: 0; background: transparent; color: var(--oc-text-color); font: inherit; text-align: left; cursor: pointer;
+}
+.oc-html .rb-tile-art {
+  width: 168px; height: 118px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--oc-control-border-color); border-radius: 8px; color: var(--oc-accent-color);
+  background: var(--oc-surface-color);
+}
+.oc-html .rb-tile:hover .rb-tile-art { border-color: var(--oc-accent-color); }
+.oc-html .rb-tile:focus-visible .rb-tile-art { outline: 2px solid var(--oc-accent-color); outline-offset: 2px; }
+.oc-html .rb-tile-label { font-size: 13px; }
+
+/* Described choices: icon, name, one line of what it does. */
+.oc-html .rb-page-list {
+  display: flex; flex-direction: column; border: 1px solid var(--oc-border-color); border-radius: 8px;
+  background: var(--oc-background-color); overflow: hidden;
+}
+.oc-html .rb-page-item {
+  min-height: 56px; display: flex; align-items: center; gap: 14px; padding: 10px 16px;
+  border: 0; background: transparent; color: var(--oc-text-color);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.oc-html .rb-page-item + .rb-page-item { border-top: 1px solid var(--oc-border-color); }
+.oc-html .rb-page-item > .rb-ico { color: var(--oc-accent-color); }
+.oc-html .rb-page-item:hover { background: var(--oc-surface-color); }
+.oc-html .rb-page-item:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: -2px; }
+.oc-html .rb-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.oc-html .rb-item-label { font-size: 14px; font-weight: 500; }
+.oc-html .rb-item-desc { font-size: 12.5px; color: var(--oc-muted-text-color); }
+
+/* Options: a label and one control per row. */
+.oc-html .rb-options { display: flex; flex-direction: column; }
+.oc-html .rb-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 14px 16px; border: 1px solid var(--oc-border-color); border-radius: 8px; background: var(--oc-background-color);
+}
+.oc-html .rb-option-label { font-size: 14px; font-weight: 500; }
+.oc-html .rb-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--oc-surface-color); border: 1px solid var(--oc-border-color); }
+.oc-html .rb-seg-btn {
+  height: 30px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--oc-text-color); font: inherit; font-size: 13px; cursor: pointer;
+}
+.oc-html .rb-seg-btn:hover { background: color-mix(in srgb, var(--oc-accent-color) 10%, transparent); }
+.oc-html .rb-seg-btn[aria-checked="true"] { background: var(--oc-background-color); color: var(--oc-accent-color); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 18, 22, .12); }
+.oc-html .rb-seg-btn:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+
+@media (max-width: 600px) {
+  .oc-html .rb-backstage { flex-direction: column; }
+  .oc-html .rb-rail { width: auto; flex-direction: row; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: 1px solid var(--oc-border-color); }
+  .oc-html .rb-back { margin: 0 4px 0 0; flex: none; }
+  .oc-html .rb-rail-item { flex: none; }
+  .oc-html .rb-pane { padding: 20px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-html.oc-chrome-ribbon .rb-layout svg { transition: none; }
+}
+
+/* Phones: the band scrolls sideways rather than overflowing the page. */
+@media (max-width: 600px) {
+  .oc-html .rb-search, .oc-html .rb-share span { display: none; }
+  .oc-html.oc-chrome-ribbon .rb-panel { overflow-x: auto; scrollbar-width: none; }
+  .oc-html.oc-chrome-ribbon .rb-panel::-webkit-scrollbar { display: none; }
+}
+
+/* ── Phone: Excel mobile's bottom command bar (prototype `Phone.dc.html`) ── */
+.oc-html .rb-mobile { display: none; }
+.oc-html.oc-chrome-ribbon.oc-phone .rb-tabs,
+.oc-html.oc-chrome-ribbon.oc-phone .rb-band { display: none; }
+.oc-html.oc-chrome-ribbon.oc-phone .rb-mobile {
+  display: block; flex: none; background: var(--oc-background-color);
+  border-top: 1px solid var(--oc-control-border-color); box-shadow: 0 -4px 16px rgba(20, 30, 60, .08);
+}
+.oc-html .rb-mrow { height: 60px; display: flex; align-items: center; gap: 2px; padding: 0 4px 0 8px; }
+.oc-html .rb-mpick {
+  flex: none; height: 40px; display: flex; align-items: center; gap: 4px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: var(--oc-surface-color); color: var(--oc-accent-color);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.oc-html .rb-mobile.is-open .rb-mpick .rb-caret { transform: rotate(180deg); }
+.oc-html .rb-micons { flex: 1; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; }
+.oc-html .rb-micons::-webkit-scrollbar { display: none; }
+.oc-html .rb-mbtn {
+  flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 8px; background: transparent; color: var(--oc-text-color); cursor: pointer;
+}
+.oc-html .rb-mbtn[aria-pressed="true"] { background: var(--oc-accent-soft); color: var(--oc-accent-color); }
+.oc-html .rb-msheet { padding-top: 8px; }
+.oc-html .rb-msheet[hidden] { display: none; }
+.oc-html .rb-mchips { display: flex; gap: 6px; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; }
+.oc-html .rb-mchip {
+  flex: none; height: 36px; padding: 0 14px; border: 1px solid var(--oc-control-border-color); border-radius: 18px;
+  background: var(--oc-background-color); color: var(--oc-text-color); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.oc-html .rb-mchip[aria-pressed="true"] { background: var(--rb-accent-fill); border-color: var(--rb-accent-fill); color: var(--rb-on-accent); }
+.oc-html .rb-mlist { display: flex; flex-direction: column; max-height: 300px; overflow-y: auto; }
+.oc-html .rb-mitem {
+  min-height: 48px; display: flex; align-items: center; gap: 14px; padding: 0 18px;
+  border: 0; border-top: 1px solid var(--oc-surface-color); background: transparent;
+  color: var(--oc-text-color); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+.oc-html .rb-mitem span { flex: 1; }
+
+/* Colour controls carry their current colour as a bar under the icon. */
+.oc-html.oc-chrome-ribbon .rb-btn.rb-swatch { position: relative; }
+.oc-html.oc-chrome-ribbon .rb-btn.rb-swatch > .rb-ico { margin-bottom: 3px; }
+.oc-html.oc-chrome-ribbon .rb-btn.rb-swatch::after {
+  content: ""; position: absolute; left: 6px; bottom: 2px; width: 16px; height: 3px; border-radius: 1px;
+  background: var(--rb-swatch, transparent);
+}
+.oc-html.oc-chrome-ribbon .rb-btn.rb-swatch[data-cmd="toolbar.fontcolor"]::after { background: var(--rb-swatch, var(--oc-text-color)); }
+.oc-html.oc-chrome-ribbon .rb-btn.rb-swatch[data-cmd="toolbar.border"]::after { background: var(--rb-swatch, currentColor); }
+
+/* ── Host chrome regions (`<opencalc-sheet>.chrome()`, the page's `?hide=`) ──
+ *
+ * The region names predate this shell and hosts already use them, so they are
+ * mapped onto it rather than renamed (`embed.js` documents the table): the
+ * menu bar is the tab row, the toolbar is the band. Written as a compound on
+ * the element that carries both classes — `<html>` on the page, the embed's
+ * shell element in a shadow root — so the two mounts read the same rule.
+ *
+ * The roster is not chrome (`UX-CHROME-01`): with the tab row hidden the row
+ * keeps it alone, and collapses to nothing when there is nobody to show. */
+.oc-html.oc-chrome-ribbon.oc-hide-toolbar .oc-ribbon .rb-band,
+.oc-html.oc-chrome-ribbon.oc-hide-toolbar .oc-ribbon.rb-peek .rb-band,
+.oc-html.oc-chrome-ribbon.oc-hide-toolbar .rb-mobile { display: none; }
+.oc-html.oc-chrome-ribbon.oc-hide-menubar .rb-tabs > :not(.presence),
+.oc-html.oc-chrome-ribbon.oc-hide-menubar .rb-mpick,
+.oc-html.oc-chrome-ribbon.oc-hide-menubar .rb-mchips { display: none; }
+.oc-html.oc-chrome-ribbon.oc-hide-menubar .rb-tabs { height: auto; }
+
+/* ── Embedded: the shell is the element's, not the window's ──────────────
+ *
+ * `oc-phone` is set from the element's own width when embedded, so the rules
+ * the page takes from `max-width: 600px` are restated on the class. On the
+ * page the class and the query agree, so this changes nothing there. */
+.oc-html.oc-phone .rb-search, .oc-html.oc-phone .rb-share span { display: none; }
+.oc-html.oc-phone .rb-backstage { flex-direction: column; }
+.oc-html.oc-phone .rb-rail { width: auto; flex-direction: row; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: 1px solid var(--oc-border-color); }
+.oc-html.oc-phone .rb-back { margin: 0 4px 0 0; flex: none; }
+.oc-html.oc-phone .rb-rail-item { flex: none; }
+.oc-html.oc-phone .rb-pane { padding: 20px 16px; }
+/* The File page covers the editor, not the host's page around it. */
+.oc-html .editor-body.oc-chrome-ribbon { position: relative; }
+.oc-html .rb-backstage { position: absolute; }

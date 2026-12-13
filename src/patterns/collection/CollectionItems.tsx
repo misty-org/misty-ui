@@ -94,10 +94,11 @@ export function CollectionItems({
   /** Keep operational controls visible when a wide table scrolls horizontally. */
   stickyActions?: boolean;
   /**
-   * Compact cards suit icon-based catalogs; preview cards emphasize artwork; `icons` is a file
+   * Compact cards suit icon-based catalogs; preview cards emphasize artwork; `stage` puts a
+   * full-bleed preview stage above a compact icon + metadata footer; `icons` is a file
    * manager's icon view, each item a large icon over its name with no card (CollectionIconGrid).
    */
-  gridLayout?: "preview" | "compact" | "icons";
+  gridLayout?: "preview" | "compact" | "stage" | "icons";
   /**
    * List rows start with the item's icon in a framed tile, in its tone, and the title may take
    * two lines. `inline` keeps 36px rows with the icon at the glyph size before the name, as a file

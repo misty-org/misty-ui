@@ -96,7 +96,11 @@ export function TagDots({
         className={cn("flex h-4 shrink-0 items-center -space-x-1", className)}
       >
         {shown.map((tag, index) => (
-          <Dot key={`${tag.name}-${index}`} color={tag.color} className={cn("ring-2", ring === "card" ? "ring-charcoal-card" : "ring-charcoal-bg")} />
+          <Dot
+            key={`${tag.name}-${index}`}
+            color={tag.color}
+            className={shown.length > 1 ? cn("ring-2", ring === "card" ? "ring-charcoal-card" : "ring-charcoal-bg") : undefined}
+          />
         ))}
       </span>
     </Tooltip>

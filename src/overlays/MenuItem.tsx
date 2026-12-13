@@ -72,13 +72,14 @@ type RowBodyProps = {
 };
 
 function MenuRowBody({ icon, label, shortcut, state }: RowBodyProps) {
+  const sheet = useMenuKind() === "sheet";
   return (
     <>
       <MenuIconSlot icon={icon} />
       <OverflowFadeText className={menuLabelTextClass}>
         {label}
       </OverflowFadeText>
-      {shortcut ? (
+      {shortcut && !sheet ? (
         <span className={menuShortcutClass}>{asKbd(shortcut)}</span>
       ) : null}
       {state ? (
@@ -127,7 +128,8 @@ type MenuItemProps = RadixItemProps & {
 };
 
 /**
- * The one menu row: icon · label · shortcut. Works inside a DropdownMenu or a ContextMenu.
+ * The one menu row: icon · label · shortcut. Works inside a DropdownMenu or a ContextMenu, and on
+ * a touch screen in the ActionSheet either becomes, at the touch row's height with no shortcut.
  *
  * ```tsx
  * <MenuItem icon={Pencil} label="Rename" shortcut="R" onSelect={rename} />

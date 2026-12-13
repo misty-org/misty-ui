@@ -36,6 +36,19 @@ export interface FindBarFieldProps {
   onCompositionEnd?(): void;
 }
 
+/**
+ * A document's own search toggle beyond case, whole word and pattern, such as a spreadsheet's
+ * Entire cell, In formulas or All sheets: an icon button in the options, pressed while on.
+ */
+export interface FindBarOption {
+  id: string;
+  icon: LucideIcon;
+  label: string;
+  pressed: boolean;
+  onToggle(): void;
+  disabled?: boolean;
+}
+
 /** The replace row, for a document that can be edited. */
 export interface FindBarReplaceProps extends FindBarFieldProps {
   open: boolean;
@@ -57,6 +70,8 @@ export interface FindBarProps {
   onWholeWord?(): void;
   regex?: boolean;
   onRegex?(): void;
+  /** The document's own toggles, after the built-in ones, folding into ⋯ with them. */
+  options?: ReadonlyArray<FindBarOption>;
   /** Where the search is, as `2/7`; `0/0` when nothing matches. */
   count: string;
   /** Typed, with nothing found: the field and the count say so. */
@@ -104,11 +119,24 @@ function optionItems(props: FindBarProps): ActionBarItem[] {
     ["word", WholeWord, "Whole word", props.wholeWord, props.onWholeWord],
     ["regex", Regex, "Regular expression", props.regex, props.onRegex],
   ];
-  return options.flatMap(([id, icon, label, pressed, onSelect]) =>
-    onSelect
-      ? [findItem({ id, icon, label, priority: 1, pressed: Boolean(pressed), onSelect })]
-      : [],
+  const own = (props.options ?? []).map((option) =>
+    findItem({
+      id: `option-${option.id}`,
+      icon: option.icon,
+      label: option.label,
+      priority: 1,
+      pressed: option.pressed,
+      disabled: option.disabled,
+      onSelect: option.onToggle,
+    }),
   );
+  return options
+    .flatMap(([id, icon, label, pressed, onSelect]) =>
+      onSelect
+        ? [findItem({ id, icon, label, priority: 1, pressed: Boolean(pressed), onSelect })]
+        : [],
+    )
+    .concat(own);
 }
 
 /**

@@ -12,7 +12,6 @@ export * from "./controls/Field";
 export * from "./controls/FaceEdit";
 export * from "./controls/FileInput";
 export * from "./controls/IconButton";
-export * from "./controls/RailButton";
 export * from "./controls/InlineLink";
 export * from "./controls/Input";
 export * from "./controls/SearchField";
@@ -25,10 +24,10 @@ export * from "./controls/Select";
 export * from "./controls/Slider";
 export * from "./controls/SplitButton";
 export * from "./controls/Switch";
+export * from "./controls/TogglePills";
 export * from "./controls/Textarea";
 export * from "./controls/PermissionChoice";
 export * from "./controls/Pressable";
-export * from "./controls/ProgressPill";
 export { RowTools, type RowToolsReveal } from "./controls/RowTools";
 export { controlFrame, type ControlFrameSize } from "./controls/control_frame";
 
@@ -50,6 +49,7 @@ export * from "./overlays/RowActions";
 export * from "./overlays/SearchablePicker";
 export * from "./overlays/Sheet";
 export * from "./overlays/SuggestionList";
+export * from "./overlays/AnchorAt";
 export * from "./overlays/Tooltip";
 export * from "./overlays/ViewportLayer";
 export * from "./overlays/WorkspaceOverlay";
@@ -104,6 +104,7 @@ export * from "./display/LogoRow";
 export * from "./display/ListRow";
 export * from "./display/NumberedList";
 export * from "./display/WordGrid";
+export * from "./display/QrCode";
 export * from "./display/PropertyList";
 export * from "./display/Prose";
 export * from "./display/RailTick";
@@ -118,7 +119,6 @@ export * from "./display/Surface";
 export * from "./display/Text";
 export * from "./display/TreeRow";
 
-export * from "./feedback/FlyingMisty";
 export * from "./feedback/QuietPane";
 export * from "./feedback/LoadingScreen";
 export * from "./feedback/LockedPane";
@@ -139,7 +139,9 @@ export {
 
 export * from "./navigation/TabStrip";
 export * from "./navigation/TabGroup";
+export * from "./navigation/PullTabBar";
 export * from "./navigation/NavRow";
+export * from "./navigation/SpaceRail";
 export * from "./navigation/VoicePerson";
 export { rowShape, rowShapeFace, rowShapeNav, rowShapeTwoLine, rowShapeWrap } from "./display/row_shape";
 
@@ -151,14 +153,10 @@ export * from "./icons/PlaceholderIcon";
 export * from "./icons/app_icons";
 export * from "./icons/project_icons";
 export * from "./icons/AppLogos";
-export * from "./icons/PersonaLogo";
 export * from "./icons/item_tones";
 
 export * from "./patterns/CatalogCard";
-export * from "./patterns/Store";
-export * from "./patterns/StoreSheet";
 export * from "./patterns/Shelf";
-export * from "./patterns/FeatureCard";
 export * from "./patterns/CustomizableBar";
 export * from "./patterns/CollectionWorkspace";
 export * from "./patterns/CollectionFilterMenu";
@@ -167,6 +165,8 @@ export * from "./patterns/MessageActions";
 export * from "./patterns/MessageTools";
 export * from "./patterns/channel/ChannelLayout";
 export * from "./patterns/channel/MemberList";
+export * from "./patterns/channel/PinnedMessageCard";
+export * from "./patterns/channel/ThreadListCard";
 export * from "./patterns/people/PersonRow";
 export * from "./patterns/people/FaceStack";
 export * from "./patterns/people/ProfileCard";
@@ -189,6 +189,7 @@ export * from "./patterns/StarterPrompts";
 export * from "./patterns/GetStarted";
 export * from "./patterns/ToolTimeline";
 export * from "./patterns/tasks/TaskRow";
+export * from "./patterns/tasks/TaskGroupCard";
 export * from "./patterns/tasks/TaskBoard";
 export * from "./patterns/tasks/TaskHoverList";
 export * from "./patterns/tasks/TaskWeek";
@@ -197,6 +198,7 @@ export * from "./patterns/tasks/TaskTimeline";
 export * from "./patterns/FilterBar";
 export * from "./patterns/DatePicker";
 export * from "./patterns/FormatBar";
+export * from "./patterns/CanvasBar";
 export * from "./patterns/ModelPicker";
 export * from "./patterns/StepPage";
 export * from "./patterns/HeroPage";
@@ -204,6 +206,8 @@ export * from "./patterns/home/AppTile";
 export * from "./patterns/home/AppLauncher";
 export * from "./patterns/home/HomeSection";
 export * from "./patterns/home/ActivityItem";
+export * from "./patterns/home/ThreadRow";
+export * from "./patterns/home/ComputerRow";
 export * from "./patterns/home/home_layout";
 export * from "./patterns/home/ItemCard";
 export * from "./patterns/DiffView";
@@ -228,3 +232,44 @@ export * from "./lib/ui_scale";
 export * from "./lib/shortcuts";
 export * from "./hooks/use_pointer_reorder";
 export * from "./hooks/use_now";
+export * from "./hooks/touch_hover";
+export * from "./patterns/site/SiteKit";
+export * from "./patterns/site/SlideKit";
+export * from "./patterns/sheet/SheetGridParts";
+export * from "./patterns/sheet/SheetGridMarks";
+export * from "./controls/ResizeGrip";
+export * from "./patterns/timeline/TimelinePeers";
+export * from "./patterns/document/BlockDocument";
+export * from "./patterns/document/DocumentPaper";
+export * from "./patterns/document/DocumentPickers";
+export * from "./patterns/collection/LibraryShelf";
+export * from "./patterns/InsertMenu";
+export * from "./patterns/Ribbon";
+export * from "./lib/FormFactor";
+export * from "./gestures";
+export * from "./touch/device_frame";
+export {
+  BottomSheet,
+  BottomSheetBody,
+  BottomSheetFooter,
+  BottomSheetHeader,
+  BottomSheetTitle,
+  type BottomSheetDetent,
+  type BottomSheetProps,
+} from "./overlays/BottomSheet";
+export { ActionSheet, type ActionSheetProps } from "./overlays/ActionSheet";
+export {
+  StackNavigator,
+  StackPage,
+  useStack,
+  type StackApi,
+  type StackNavigatorProps,
+  type StackRoute,
+} from "./navigation/StackNavigator";
+export { TabBar, TabBarItem, type TabBarItemProps, type TabBarProps } from "./navigation/TabBar";
+export { LargeTitleHeader, type LargeTitleHeaderProps } from "./layout/LargeTitleHeader";
+export { SafeArea } from "./layout/SafeArea";
+export { SwipeRow, type SwipeAction, type SwipeActions } from "./controls/SwipeRow";
+export { PullToRefresh, type PullToRefreshProps } from "./touch/PullToRefresh";
+export { blankOfficeBytes } from "./lib/blank_office";
+export { useHideTabBar } from "./navigation/tab_bar_hide";

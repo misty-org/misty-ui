@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "../class_names";
+import { useTouch } from "../lib/FormFactor";
 
 const Checkbox = React.forwardRef<
   React.ElementRef<typeof CheckboxPrimitive.Root>,
@@ -11,6 +12,7 @@ const Checkbox = React.forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     data-slot="checkbox"
+    data-touch-hit={useTouch() ? "" : undefined}
     className={cn(
       "peer grid size-4 shrink-0 place-content-center rounded-sm border",
       "cursor-pointer border-charcoal-border-strong bg-transparent outline-none",

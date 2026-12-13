@@ -3,36 +3,36 @@
     "id": "controls",
     "letter": "C",
     "title": "Controls",
-    "count": 27
+    "count": 30
   },
   {
     "id": "overlays",
     "letter": "O",
     "title": "Overlays and menus",
-    "count": 19
+    "count": 20
   },
   {
     "id": "layout",
     "letter": "L",
     "title": "Layout",
-    "count": 20
+    "count": 28
   },
   {
     "id": "display",
     "letter": "D",
     "title": "Display and icons",
-    "count": 30
+    "count": 39
   },
   {
     "id": "feedback",
     "letter": "F",
     "title": "Feedback and navigation",
-    "count": 15
+    "count": 18
   },
   {
     "id": "patterns",
     "letter": "P",
     "title": "Patterns",
-    "count": 24
+    "count": 60
   }
 ]

@@ -22,6 +22,10 @@ const textareaVariants = {
     "text-cream-bright caret-cream outline-none placeholder:text-cream-muted",
     "disabled:cursor-not-allowed",
   ],
+  canvas: [
+    "absolute resize-none overflow-hidden bg-transparent caret-current outline-none",
+    "placeholder:text-cream-muted",
+  ],
   composer: [
     "w-full resize-none overflow-x-hidden bg-transparent text-cream caret-cream outline-none",
     "placeholder:text-cream-muted",
@@ -34,7 +38,9 @@ type TextareaProps = React.ComponentProps<"textarea"> & {
    * default for prose, code for config and command editors, composer inside a MessageComposer,
    * whose placeholder stays while it has focus and goes only once something is typed. title is a
    * heading edited where it stands, such as a task's title on its page: no frame, the title role,
-   * growing onto as many lines as it takes.
+   * growing onto as many lines as it takes. canvas is text typed in place on a canvas (a
+   * whiteboard's note, a shape's label): no frame and no fill, placed absolutely over the shape,
+   * its size, font and color the drawing's own, set through `style` as the shape and the zoom say.
    */
   variant?: keyof typeof textareaVariants;
 };

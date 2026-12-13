@@ -1,11 +1,14 @@
 import React from "react";
+import { LogOut } from "lucide-react";
 import {
   ChoiceGroup,
+  MenuItem,
   OptionSelect,
   RowGroupStack,
   SettingsRow,
   SettingsSection,
   Switch,
+  Text,
 } from "../../../src";
 
 export const meta = {
@@ -60,6 +63,22 @@ export default function Example() {
           description="Agents keep working while Misty is in the menu bar."
         >
           <Switch aria-label="Keep running when closed" defaultChecked />
+        </SettingsRow>
+      </SettingsSection>
+      <SettingsSection title="Sessions">
+        <SettingsRow label="Studio Mac" description="macOS app 0.4.2">
+          <Text size="meta" tone="muted">
+            This device
+          </Text>
+        </SettingsRow>
+        <SettingsRow
+          label="MacBook Air"
+          description="macOS app 0.4.1"
+          menu={<MenuItem icon={LogOut} label="Sign out" onSelect={() => undefined} />}
+        >
+          <Text size="meta" tone="muted">
+            Active 3 hours ago
+          </Text>
         </SettingsRow>
       </SettingsSection>
     </RowGroupStack>

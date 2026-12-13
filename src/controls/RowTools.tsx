@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { cn } from "../class_names";
 import { Surface } from "../display/Surface";
 import { RowControls } from "./RowContext";
+import { SwipeTray } from "./SwipeRow";
+import { useTouch } from "../lib/FormFactor";
 
 /**
  * When a row's tools show:
@@ -44,6 +46,9 @@ const groundClass: Record<RowToolsGround, string> = {
  *   <IconButton label="Add to chat" onClick={mention}><Plus /></IconButton>
  * </RowTools>
  * ```
+ *
+ * On a touch screen, where nothing hovers, `hover` and `cover` tools go to the trailing side of
+ * the `SwipeRow` that holds the row, or stay in view at its end when none does.
  */
 export function RowTools({
   reveal = "always",
@@ -54,11 +59,21 @@ export function RowTools({
   ground?: RowToolsGround;
   children: ReactNode;
 }) {
+  const touch = useTouch();
+  if (touch && reveal !== "always")
+    return (
+      <SwipeTray>
+        <span data-slot="row-tools" data-reorder-ignore="" className="flex flex-none items-center gap-0.5">
+          <RowControls>{children}</RowControls>
+        </span>
+      </SwipeTray>
+    );
   if (reveal === "cover")
     return (
       <span
         data-slot="row-tools"
         data-reveal="cover"
+        data-reorder-ignore=""
         className={cn(
           "pointer-events-none absolute inset-y-0 right-0 flex opacity-0",
           groundClass[ground],
@@ -79,6 +94,7 @@ export function RowTools({
   return (
     <span
       data-slot="row-tools"
+      data-reorder-ignore=""
       className={cn("flex-none items-center gap-0.5", revealClass[reveal])}
     >
       <RowControls>{children}</RowControls>

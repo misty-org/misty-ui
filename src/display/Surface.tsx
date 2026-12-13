@@ -166,12 +166,6 @@ export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
   /** How much of the tint the fill takes: `faint` (the default) or `strong`. */
   tintLevel?: "faint" | "strong";
   /**
-   * The color of the place the surface belongs to (a Space's own color, the one its picture
-   * tile wears), washed faintly into the sidebar's fill so each Space's sidebar reads as its own
-   * room. Only for `tone="sidebar"`; rows, selections and text on it stay neutral.
-   */
-  place?: PlaceColor;
-  /**
    * A solid fill from the full-color art palette in place of `tone`, for a dot or a mark drawn
    * over art (a pet).
    */
@@ -190,33 +184,6 @@ export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
   dimmed?: boolean;
   ref?: Ref<HTMLElement>;
 }
-
-/** The colors a place (a Space) can have, from the theme's tones, for `Surface`'s `place`. */
-export type PlaceColor = "blue" | "teal" | "violet" | "orange" | "pink" | "green" | "amber" | "red";
-
-const placeVarClass: Record<PlaceColor, string> = {
-  blue: "[--surface-place:var(--color-tone-blue)]",
-  teal: "[--surface-place:var(--color-tone-teal)]",
-  violet: "[--surface-place:var(--color-tone-violet)]",
-  orange: "[--surface-place:var(--color-tone-orange)]",
-  pink: "[--surface-place:var(--color-tone-pink)]",
-  green: "[--surface-place:var(--color-tone-green)]",
-  amber: "[--surface-place:var(--color-tone-amber)]",
-  red: "[--surface-place:var(--color-tone-red)]",
-};
-/**
- * The window's own color washed faintly with a place's (the open Space's) color, as a CSS color
- * for `--misty-window-chrome`: the shell sets it for every open Space, so the sidebar, the title
- * bar and the margin around the inset panel all take the Space's tint together, and the panel
- * itself stays neutral. With no place it gives the window's plain color.
- */
-export function placeChrome(place: PlaceColor | undefined): string {
-  if (!place) return "var(--misty-theme-workspace)";
-  return `color-mix(in srgb, var(--color-tone-${place}) 9%, var(--misty-theme-workspace))`;
-}
-
-const placeSidebarFill =
-  "bg-[color:color-mix(in_srgb,var(--surface-place)_7%,var(--color-charcoal-sidebar))]";
 
 /** What a card's work is doing, for `Surface`'s `state`. */
 export type SurfaceState = "working" | "waiting";
@@ -290,7 +257,6 @@ export function Surface({
   state,
   tint,
   tintLevel = "faint",
-  place,
   art,
   artRing,
   artWash,
@@ -315,9 +281,7 @@ export function Surface({
                   ? artFillClass[art]
                   : state === "working"
                     ? stateFill
-                    : place && tone === "sidebar"
-                      ? cn(placeVarClass[place], placeSidebarFill)
-                      : toneClass[tone],
+                    : toneClass[tone],
                 edgeClass[edge],
               ),
         state === "waiting" && edge !== "none" && stateEdge,

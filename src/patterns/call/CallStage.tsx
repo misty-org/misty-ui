@@ -4,18 +4,20 @@ import * as React from "react";
 import { cn } from "../../class_names";
 import { IconButton } from "../../controls/IconButton";
 import { SplitButton } from "../../controls/SplitButton";
+import { Emoji } from "../../display/Emoji";
 import { Text } from "../../display/Text";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { DropdownMenu, DropdownMenuContent } from "../../overlays/DropdownMenu";
 import { MenuTrigger } from "../../overlays/MenuTrigger";
 import { Popover, PopoverContent, PopoverTrigger } from "../../overlays/Popover";
+import { Tooltip } from "../../overlays/Tooltip";
 
 /** How many columns the tiles take, by how many people are in the call. */
 function columns(count: number): string {
   if (count <= 1) return "grid-cols-1";
   if (count <= 4) return "grid-cols-2";
-  if (count <= 6) return "grid-cols-3";
-  return "grid-cols-4";
+  if (count <= 6) return "grid-cols-2 sm:grid-cols-3";
+  return "grid-cols-2 sm:grid-cols-4";
 }
 
 export interface CallStageProps {
@@ -24,6 +26,11 @@ export interface CallStageProps {
    * of the tiles in a strip beside it. Without it every tile shares the stage equally.
    */
   focus?: React.ReactNode;
+  /**
+   * Floating corner self-view tile in a 1-on-1 call (Google Meet style), rendered over the bottom
+   * right of the stage without splitting the remote participant 50/50.
+   */
+  pip?: React.ReactNode;
   /** The call's tiles (`CallTile`), one per person. */
   children: React.ReactNode;
   /**
@@ -39,47 +46,54 @@ export interface CallStageProps {
  * Where a call's people are seen, in a voice channel's call: every tile
  * shares the stage, in columns that fit how many there are (one fills it, two side by side, then a
  * grid, up to eight), with an odd last tile in a pair of columns taking the whole row. With
- * `focus`, that tile fills the stage and the rest sit in a strip beside it. It fills its parent;
- * the call's controls (`CallBar`) go under it.
- *
- * ```tsx
- * <CallStage focus={sharing ? <CallTile name="Ana's screen" fit="contain" picture={screen} /> : undefined}>
- *   <CallTile name="Ana" speaking picture={camera} />
- *   <CallTile name="Sam" muted face={<Avatar>…</Avatar>} />
- * </CallStage>
- * ```
+ * `focus`, that tile fills the stage and the rest sit in a responsive strip beside/below it
+ * without remounting the tiles. It fills its parent; the call's controls (`CallBar`) go under it.
  */
-export function CallStage({ focus, children, dimmed = false, className }: CallStageProps) {
+export function CallStage({ focus, pip, children, dimmed = false, className }: CallStageProps) {
   const count = React.Children.count(children);
   const dim = "transition-opacity duration-300 data-[dimmed]:opacity-45";
-  if (focus)
-    return (
-      <div
-        data-slot="call-stage"
-        data-dimmed={dimmed || undefined}
-        aria-busy={dimmed || undefined}
-        className={cn("grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_13rem] gap-3", dim, className)}
-      >
-        <div className="grid min-h-0 [&>*]:h-full">{focus}</div>
-        <div className="flex min-h-0 flex-col gap-3 overflow-y-auto [scrollbar-width:none] [&>*]:aspect-video [&>*]:flex-none">
-          {children}
-        </div>
-      </div>
-    );
   return (
     <div
       data-slot="call-stage"
       data-dimmed={dimmed || undefined}
+      data-focus={focus ? "" : undefined}
       aria-busy={dimmed || undefined}
       className={cn(
-        "grid min-h-0 flex-1 auto-rows-fr gap-3",
+        "relative grid min-h-0 flex-1 gap-3",
+        focus
+          ? "grid-cols-1 grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_13rem] lg:grid-rows-1"
+          : "grid-cols-1 grid-rows-1",
         dim,
-        columns(count),
-        count > 1 && count <= 4 && "[&>*:last-child:nth-child(odd)]:col-span-2",
         className,
       )}
     >
-      {children}
+      {focus ? (
+        <div data-slot="call-stage-focus" className="grid min-h-0 [&>*]:h-full">
+          {focus}
+        </div>
+      ) : null}
+      <div
+        data-slot="call-stage-tiles"
+        className={
+          focus
+            ? "flex min-h-0 flex-row gap-3 overflow-auto [scrollbar-width:none] lg:flex-col [&>*]:aspect-video [&>*]:w-44 [&>*]:flex-none lg:[&>*]:w-full"
+            : cn(
+                "grid min-h-0 flex-1 auto-rows-fr gap-3",
+                columns(count),
+                count > 1 && count <= 4 && "[&>*:last-child:nth-child(odd)]:col-span-2",
+              )
+        }
+      >
+        {children}
+      </div>
+      {pip ? (
+        <div
+          data-slot="call-stage-pip"
+          className="absolute right-3 bottom-3 z-[var(--stack-raised)] aspect-video w-52 max-w-[36%] overflow-hidden rounded-xl"
+        >
+          {pip}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -134,6 +148,10 @@ export interface CallTileProps {
   zoom?: number;
   /** IconButtons at its top right, shown while it is hovered or holds focus. */
   actions?: React.ReactNode;
+  /** Double-click handler (e.g., pin/unpin tile). */
+  onDoubleClick?: React.MouseEventHandler<HTMLElement>;
+  /** Right-click handler (e.g., participant volume/moderation menu). */
+  onContextMenu?: React.MouseEventHandler<HTMLElement>;
   /** Layout only. */
   className?: string;
 }
@@ -141,7 +159,7 @@ export interface CallTileProps {
 /**
  * One person in a call, in a `CallStage`: their camera or shared screen filling a rounded tile,
  * else their face in the middle of a quiet well, and their name at its foot on a dark chip so it
- * reads over any picture. Whoever is talking is ringed in the done tone. The tile's own buttons
+ * reads over any picture. Whoever is talking is ringed cleanly. The tile's own buttons
  * (full screen, stop watching) show on hover at its top right.
  */
 export function CallTile({
@@ -160,38 +178,72 @@ export function CallTile({
   reaction,
   zoom = 1,
   actions,
+  onDoubleClick,
+  onContextMenu,
   className,
 }: CallTileProps) {
-  const zoomed = picture && zoom > 1;
+  const scroller = React.useRef<HTMLDivElement | null>(null);
+  const drag = React.useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const zoomed = Boolean(picture && zoom > 1);
   return (
     <figure
       data-slot="call-tile"
       data-speaking={speaking || undefined}
       data-hand={(hand && !speaking) || undefined}
       aria-label={speaking ? `${name}, speaking` : name}
+      onDoubleClick={onDoubleClick}
+      onContextMenu={onContextMenu}
       className={cn(
         "group/tile relative m-0 flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-xl",
-        "bg-[var(--color-control-hover)] outline-[length:var(--hairline)] outline-solid outline-[var(--misty-theme-border)]",
-        "data-[speaking]:outline-2 data-[speaking]:-outline-offset-2 data-[speaking]:outline-[var(--tone-done)]",
+        "bg-[var(--misty-theme-card)] outline-[length:var(--hairline)] outline-solid outline-[var(--misty-theme-border)]",
+        "data-[speaking]:outline-2 data-[speaking]:-outline-offset-2 data-[speaking]:outline-[var(--misty-theme-text-bright)]",
         "data-[hand]:outline-2 data-[hand]:-outline-offset-2 data-[hand]:outline-[var(--tone-waiting)]",
-        fit === "cover"
-          ? "[&>:is(video,img)]:size-full [&>:is(video,img)]:object-cover"
-          : "[&>:is(video,img)]:size-full [&>:is(video,img)]:object-contain",
-        mirror && "[&>video]:-scale-x-100",
         className,
       )}
     >
-      {zoomed ? (
-        <div className="absolute inset-0 overflow-auto [scrollbar-width:none]">
+      {picture ? (
+        <div
+          ref={scroller}
+          onPointerDown={(event) => {
+            if (!zoomed || event.button !== 0 || !scroller.current) return;
+            drag.current = {
+              x: event.clientX,
+              y: event.clientY,
+              left: scroller.current.scrollLeft,
+              top: scroller.current.scrollTop,
+            };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            if (!drag.current || !scroller.current) return;
+            scroller.current.scrollLeft = drag.current.left - (event.clientX - drag.current.x);
+            scroller.current.scrollTop = drag.current.top - (event.clientY - drag.current.y);
+          }}
+          onPointerUp={(event) => {
+            if (drag.current && event.currentTarget.hasPointerCapture(event.pointerId)) {
+              event.currentTarget.releasePointerCapture(event.pointerId);
+            }
+            drag.current = null;
+          }}
+          className={cn(
+            "absolute inset-0 [scrollbar-width:none]",
+            zoomed ? "cursor-grab overflow-auto active:cursor-grabbing" : "overflow-hidden",
+          )}
+        >
           <div
-            className="[&>video]:size-full [&>video]:object-contain"
+            className={cn(
+              fit === "cover"
+                ? "[&>:is(video,img)]:size-full [&>:is(video,img)]:object-cover"
+                : "[&>:is(video,img)]:size-full [&>:is(video,img)]:object-contain",
+              mirror && "[&>video]:-scale-x-100",
+            )}
             style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
           >
             {picture}
           </div>
         </div>
       ) : (
-        (picture ?? children ?? face)
+        (children ?? face)
       )}
       {reaction ? (
         <span
@@ -199,7 +251,7 @@ export function CallTile({
           aria-hidden="true"
           className="pointer-events-none absolute bottom-12 left-1/2 -translate-x-1/2 text-display animate-[misty-rise-fade_2.4s_ease-out_forwards] motion-reduce:animate-none"
         >
-          {reaction.emoji}
+          <Emoji emoji={reaction.emoji} />
         </span>
       ) : null}
       <figcaption
@@ -222,13 +274,14 @@ export function CallTile({
       </figcaption>
       {weak ? (
         <span
+          title="Weak connection"
+          aria-label="Weak connection"
           className={cn(
-            "pointer-events-none absolute right-2 bottom-2 flex items-center gap-1.5",
-            "rounded-md bg-black/55 px-2 py-0.5 text-caption text-[var(--tone-waiting)] backdrop-blur-sm",
+            "pointer-events-none absolute top-2 left-2 flex size-7 items-center justify-center",
+            "rounded-md bg-black/55 text-[var(--tone-waiting)] backdrop-blur-sm",
           )}
         >
           <SignalLow aria-hidden="true" className="shrink-0" />
-          Weak connection
         </span>
       ) : null}
       {actions ? (
@@ -439,7 +492,7 @@ export function CallReactions({ reactions, onPick, disabled, quiet = false }: Ca
           {reactions.map((reaction) => (
             <IconButton key={reaction.emoji} label={reaction.label} onClick={() => onPick(reaction.emoji)}>
               <span aria-hidden="true" className="text-title">
-                {reaction.emoji}
+                <Emoji emoji={reaction.emoji} />
               </span>
             </IconButton>
           ))}
@@ -449,53 +502,105 @@ export function CallReactions({ reactions, onPick, disabled, quiet = false }: Ca
   );
 }
 
+export interface LobbyFace {
+  /** Stable id: the face that arrives is the one whose id is new. */
+  id: string;
+  /** Their name, in the face's tooltip. */
+  name: string;
+  /** Their face: an `Avatar` at `lg`, with no presence dot. */
+  face: React.ReactNode;
+}
+
+/** How many faces show at once before the rest are counted. */
+const lobbyFacesShown = 3;
+
+/**
+ * Who is in the call before you join, as overlapping faces cut out of one another by a ring of the
+ * page's color. With more people than fit, the faces turn: every few seconds the first leaves, the
+ * rest move along and the next slides in on the end, while the "+N" tag of everyone not showing
+ * stays put on top. With reduced motion, or when everyone fits, nothing moves. The turning is the
+ * only timer: it animates a picture, it does not ask anything for fresh data.
+ */
+export function LobbyFaces({ people, className }: { people: LobbyFace[]; className?: string }) {
+  const [start, setStart] = React.useState(0);
+  const count = people.length;
+  const turns = count > lobbyFacesShown;
+
+  React.useEffect(() => {
+    if (!turns) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setStart((value) => (value + 1) % count), 2200);
+    return () => window.clearInterval(timer);
+  }, [turns, count]);
+
+  if (count === 0) return null;
+  const shown = turns
+    ? Array.from({ length: lobbyFacesShown }, (_, index) => people[(start + index) % count])
+    : people;
+  const more = count - shown.length;
+  return (
+    <span data-slot="lobby-faces" className={cn("flex items-center -space-x-2", className)}>
+      {shown.map((person) => (
+        <Tooltip key={person.id} content={person.name}>
+          <span className="flex rounded-full ring-2 ring-charcoal-bg animate-[misty-face-in_500ms_ease-out_both] motion-reduce:animate-none">
+            {person.face}
+          </span>
+        </Tooltip>
+      ))}
+      {more > 0 ? (
+        <span className="relative z-10 flex h-10 min-w-10 items-center justify-center rounded-full bg-charcoal-card px-3 ring-2 ring-charcoal-bg">
+          <Text size="meta" tone="muted" weight="medium" bare>
+            +{more}
+          </Text>
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 export interface CallLobbyProps {
   /** Your own picture before you join: a `CallTile` with your camera, or your face. */
   preview: React.ReactNode;
-  /** The microphone and camera `CallControl`s, set as they'll be when you join. */
+  /** The microphone and camera controls, set over the bottom of the preview. */
   controls: React.ReactNode;
   /** Where you're about to go, such as the voice channel's name. */
   title: string;
-  /** Who is there now, in plain words ("Ana and Sam are here"). */
-  line?: string;
-  /** The one action, Join, as a primary `Button` at `lg`. */
+  /** Who is there now: a `LobbyFaces`. Leave it out while no one is. */
+  faces?: React.ReactNode;
+  /** The one action, Join, as a primary `Button`. */
   action: React.ReactNode;
   /** Layout only. */
   className?: string;
 }
 
 /**
- * Before joining a call: your own camera (or face) with the microphone and camera controls under
- * it, so you can see and set how you'll arrive, and beside it where you're going, who's there and
- * Join. Side by side on a wide pane, one over the other on a narrow one. A direct call rings
- * instead and has no lobby.
+ * Before joining a call: your own camera (or face) with the microphone and camera controls over its
+ * bottom, and beside it, centered against the preview, where you're going, who is there
+ * (`LobbyFaces`) and one Join button. Side by side on a wide pane, stacked on a narrow one. Device
+ * choices live in the controls' own menus, never as rows of their own.
  */
-export function CallLobby({ preview, controls, title, line, action, className }: CallLobbyProps) {
+export function CallLobby({ preview, controls, title, faces, action, className }: CallLobbyProps) {
   return (
     <div
       data-slot="call-lobby"
       className={cn(
-        "grid min-h-0 flex-1 content-center items-center gap-8 overflow-y-auto p-6",
-        "md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]",
+        "mx-auto grid min-h-0 w-full max-w-5xl flex-1 content-center items-center gap-8 overflow-y-auto p-6 lg:gap-12",
+        "md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]",
         className,
       )}
     >
-      <div className="grid min-w-0 gap-3">
-        <div className="grid aspect-video min-h-0 [&>*]:h-full">{preview}</div>
-        <div className="flex items-center justify-center gap-1">{controls}</div>
+      <div className="relative grid min-w-0 aspect-video">
+        <div className="grid min-h-0 [&>*]:h-full">{preview}</div>
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">{controls}</div>
       </div>
-      <div className="grid min-w-0 justify-items-center gap-2 text-center md:justify-items-start md:text-left">
+      <div className="grid min-w-0 justify-items-center gap-6 text-center">
         <h2 className="m-0 min-w-0">
           <Text size="display" weight="semibold" tone="bright" wrap>
             {title}
           </Text>
         </h2>
-        {line ? (
-          <Text size="body" tone="muted" wrap>
-            {line}
-          </Text>
-        ) : null}
-        <div className="pt-3">{action}</div>
+        {faces}
+        {action}
       </div>
     </div>
   );

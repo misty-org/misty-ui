@@ -153,8 +153,9 @@ export const menuWidthClass: Record<MenuWidth, string> = {
 
 /**
  * Which kind of menu the rows are inside. DropdownMenuContent and ContextMenuContent set it, so
- * one tree of MenuItems renders as dropdown rows or right-click rows without knowing which.
+ * one tree of MenuItems renders as dropdown rows or right-click rows without knowing which; on a
+ * touch screen both set `sheet`, and the same rows draw in an action sheet.
  */
-export type MenuKind = "dropdown" | "context";
+export type MenuKind = "dropdown" | "context" | "sheet";
 export const MenuKindContext = React.createContext<MenuKind>("dropdown");
 export const useMenuKind = () => React.useContext(MenuKindContext);

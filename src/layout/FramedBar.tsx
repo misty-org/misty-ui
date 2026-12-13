@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../class_names";
+import { useTouch } from "../lib/FormFactor";
+import { SidewaysScroll } from "./SidewaysScroll";
 
 /**
  * One toolbar row of a FramedPage, or the header of one of its parts (the work's own bar, a
@@ -7,7 +9,9 @@ import { cn } from "../class_names";
  * gutter at both ends. `start` takes the room that is left (a title, a search field, a back
  * button); `children` sit at its end and never shrink below their content. It draws no fill and no
  * line: the FramedPage paints the frame's color behind it and the hairline under it. Not for an
- * overlay's or popup's own bar, which is a TopBar or BottomBar.
+ * overlay's or popup's own bar, which is a TopBar or BottomBar. On a touch screen the start always
+ * keeps room for a Back button and the start of a title, and the actions scroll sideways when they
+ * don't fit, so nothing is drawn over anything else. A search field there takes a row of its own.
  *
  * ```tsx
  * <FramedBar start={<SearchField aria-label="Search tasks" placeholder="Search" />}>
@@ -27,7 +31,15 @@ export function FramedBar(props: {
   className?: string;
   [key: `data-${string}`]: string | undefined;
 }) {
-  const { size, start, children, className, "aria-label": label, ...data } = props;
+  const {
+    size,
+    start,
+    children,
+    className,
+    "aria-label": label,
+    ...data
+  } = props;
+  const touch = useTouch();
   return (
     <div
       {...data}
@@ -42,11 +54,24 @@ export function FramedBar(props: {
       )}
     >
       {start ? (
-        <div className="flex min-w-0 flex-1 items-center gap-2">{start}</div>
+        <div
+          className={cn(
+            "flex flex-1 items-center gap-2",
+            touch ? "min-w-24 overflow-hidden" : "min-w-0",
+          )}
+        >
+          {start}
+        </div>
       ) : null}
-      {children ? (
-        <div className="ml-auto flex shrink-0 items-center gap-2">{children}</div>
-      ) : null}
+      {!children ? null : touch ? (
+        <SidewaysScroll fade className="ml-auto gap-2">
+          {children}
+        </SidewaysScroll>
+      ) : (
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

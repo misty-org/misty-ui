@@ -110,6 +110,10 @@ export interface TabStripProps {
   after?: ReactNode;
   /** Controls at the row's far end that never scroll away. */
   end?: ReactNode;
+  /** Compact content-fitted tabs for narrow side panels instead of full browser-width tabs. */
+  compact?: boolean;
+  /** Whether to draw a bottom hairline under the strip. Set false inside FramedPageColumn.header. Default true. */
+  bordered?: boolean;
   /**
    * The window's own tab row, filled with the window's color over the inset panel (its own fill, so
    * it keeps that color while a native page makes the window behind it see-through): the window
@@ -166,11 +170,8 @@ const tabClass = cn(
   "group/tab @container/tab relative flex h-8 w-52 flex-initial snap-start items-center",
   "rounded-md hover:bg-row-hover data-[selected]:bg-row-active",
   "data-[reorder-target]:bg-control-active data-[reorder-target]:ring-1 data-[reorder-target]:ring-inset data-[reorder-target]:ring-cream-muted",
-  "transition-[width,min-width,margin,opacity] duration-200 ease-out",
-  "motion-reduce:transition-none [html[data-pointer-dragging=true]_&]:transition-none",
+  "transition-none",
   "data-[folded]:-ml-1 data-[folded]:w-0 data-[folded]:min-w-0 data-[folded]:opacity-0",
-  "data-[entering]:starting:-ml-1 data-[entering]:starting:w-0",
-  "data-[entering]:starting:min-w-0 data-[entering]:starting:opacity-0",
 );
 
 /**
@@ -522,7 +523,14 @@ export function TabStrip(props: TabStripProps) {
         data-reorder-preview=""
         aria-hidden={folded || undefined}
         inert={folded || undefined}
-        className={cn(tabClass, tabFloor(tab, selected) === 9 ? "min-w-9" : "min-w-24")}
+        className={cn(
+          tabClass,
+          props.compact
+            ? "w-auto max-w-44 min-w-0 shrink-0"
+            : tabFloor(tab, selected) === 9
+              ? "min-w-9"
+              : "min-w-24",
+        )}
         onAuxClick={(event) => {
           if (event.button === 1 && closable) props.onClose?.(tab.id);
         }}
@@ -542,7 +550,21 @@ export function TabStrip(props: TabStripProps) {
                 "flex h-full min-w-0 flex-1 items-center gap-2 pl-2 pr-1",
                 tab.icon && "@max-[4.5rem]/tab:justify-center @max-[4.5rem]/tab:px-0",
               )}
-              onClick={() => props.onSelect(tab.id)}
+              onPointerDown={(event) => {
+                if (
+                  event.button === 0 &&
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.shiftKey &&
+                  !event.altKey &&
+                  !selected
+                ) {
+                  props.onSelect(tab.id);
+                }
+              }}
+              onClick={() => {
+                if (!selected) props.onSelect(tab.id);
+              }}
               onPointerEnter={() => props.onApproach?.(tab.id)}
               onFocus={() => props.onApproach?.(tab.id)}
               onKeyDown={(event) => onKeyDown(event, tab.id)}
@@ -623,13 +645,17 @@ export function TabStrip(props: TabStripProps) {
     );
   };
 
+  const bordered = props.bordered !== false;
   return (
     <div
       className={cn(
         "flex h-(--tab-row) flex-none items-center gap-1",
         props.windowEdge
           ? "relative z-[var(--stack-above-2)] [--tab-row:var(--ui-window-header)] bg-[var(--misty-window-chrome,var(--misty-theme-workspace))] pt-[var(--pane-seam-top,0px)] pr-[max(var(--pane-seam-right,0px),var(--pane-seam-top,0px))] pl-[max(var(--pane-seam-left,0px),var(--pane-seam-top,0px))]"
-          : "[--tab-row:var(--ui-header)] border-b pr-4 pl-3",
+          : cn(
+              "[--tab-row:var(--ui-header)] px-3",
+              bordered && "border-b",
+            ),
       )}
     >
       <SidewaysScroll
@@ -641,28 +667,34 @@ export function TabStrip(props: TabStripProps) {
           "[html[data-pointer-dragging=true]_&]:snap-none",
         )}
       >
-        <div
-          {...reorder}
-          ref={(element) => {
-            list.current = element;
-            reorder.ref(element);
-          }}
-          role="tablist"
-          aria-label={props.label}
-          className={cn(
-            "flex min-w-0 flex-[0_1_auto] items-center gap-1",
-            !props.after && "snap-end",
-          )}
-          style={{
-            minWidth: `calc(${floors} * var(--spacing) + ${Math.max(0, visible.length - 1)} * var(--spacing))`,
-          }}
-        >
-          {entries.map((entry, index) =>
-            entry.kind === "group"
-              ? chip(entry.group, index)
-              : tabView(entry.tab, entry.group, index, entry.folded),
-          )}
-        </div>
+        {entries.length > 0 ? (
+          <div
+            {...reorder}
+            ref={(element) => {
+              list.current = element;
+              reorder.ref(element);
+            }}
+            role="tablist"
+            aria-label={props.label}
+            className={cn(
+              "flex min-w-0 flex-[0_1_auto] items-center gap-1",
+              !props.after && "snap-end",
+            )}
+            style={
+              props.compact
+                ? undefined
+                : {
+                    minWidth: `calc(${floors} * var(--spacing) + ${Math.max(0, visible.length - 1)} * var(--spacing))`,
+                  }
+            }
+          >
+            {entries.map((entry, index) =>
+              entry.kind === "group"
+                ? chip(entry.group, index)
+                : tabView(entry.tab, entry.group, index, entry.folded),
+            )}
+          </div>
+        ) : null}
         {props.after ? (
           <div className="flex flex-none snap-end items-center">{props.after}</div>
         ) : null}

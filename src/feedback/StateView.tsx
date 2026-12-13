@@ -89,7 +89,7 @@ function PaneState({
         {Icon ? (
           <span
             aria-hidden="true"
-            className="mb-3 grid size-10 place-items-center rounded-full bg-charcoal-card text-cream-muted"
+            className="mb-3 grid size-10 place-items-center rounded-xl border border-charcoal-border bg-charcoal-card text-cream-muted"
           >
             <Icon />
           </span>

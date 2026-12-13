@@ -162,3 +162,12 @@ it("words a task's dates as one day or a range", () => {
   expect(rangeWords({ start: "2026-06-03", end: "2026-06-03" })).not.toContain("–");
   expect(rangeWords({ start: "2026-06-03", end: "2026-06-05" })).toContain("–");
 });
+
+it("offers an add-task button on each day cell when onAddDay is provided", () => {
+  const onAddDay = vi.fn();
+  render(<TaskCalendar month="2026-06-01" onMonthChange={() => {}} items={items} onOpen={() => {}} onAddDay={onAddDay} />);
+  const day = document.querySelector('[data-calendar-day="2026-06-10"]') as HTMLElement;
+  const add = within(day).getByRole("button", { name: /Add task on/ });
+  fireEvent.click(add);
+  expect(onAddDay).toHaveBeenCalledWith("2026-06-10");
+});

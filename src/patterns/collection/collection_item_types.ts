@@ -19,6 +19,8 @@ export type CollectionItem = {
   creator?: string;
   creatorDescription?: string;
   onOpen: () => void;
+  /** Called on pointer hover or keyboard focus so callers can warm editors or prefetch content. */
+  onPrepare?: () => void;
   /** Whether modifier-click can select this item for a bulk action. */
   selectable?: boolean;
   /**

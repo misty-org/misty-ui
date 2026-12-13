@@ -24,7 +24,12 @@ export function FilterBar({
   children: React.ReactNode;
 }) {
   return (
-    <div role="toolbar" aria-label={label} data-slot="filter-bar" className="flex min-w-0 items-center gap-2 px-3 py-1.5">
+    <div
+      role="toolbar"
+      aria-label={label}
+      data-slot="filter-bar"
+      className="flex min-w-0 shrink-0 items-center gap-2 border-b border-charcoal-border px-3 py-1.5"
+    >
       <SidewaysScroll fade className="flex min-w-0 flex-1 items-center gap-1.5">
         {children}
       </SidewaysScroll>
@@ -65,7 +70,10 @@ export function FilterChip({
   const segment = "flex h-6 min-w-0 shrink-0 items-center gap-1 px-1.5 text-caption outline-none transition-colors";
   const shown = operators.find((item) => item.value === operator)?.label ?? operator;
   return (
-    <span data-slot="filter-chip" className="flex shrink-0 items-center overflow-hidden rounded-md bg-row-hover text-cream">
+    <span
+      data-slot="filter-chip"
+      className="flex shrink-0 items-center overflow-hidden rounded-md bg-row-hover hairline-outline outline-charcoal-border text-cream"
+    >
       <span className={cn(segment, "text-cream-muted")}>
         {icon}
         <span className="whitespace-nowrap">{subject}</span>

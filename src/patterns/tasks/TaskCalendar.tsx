@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../class_names";
 import { Button } from "../../controls/Button";
@@ -92,6 +92,7 @@ export function TaskCalendar({
   wrap = false,
   onOpen,
   onMove,
+  onAddDay,
   label = "Calendar",
 }: {
   month: DayString;
@@ -103,6 +104,8 @@ export function TaskCalendar({
   wrap?: boolean;
   onOpen(id: string): void;
   onMove?(id: string, days: number): void;
+  /** Called when the person presses + on a day cell to add a task on that date. */
+  onAddDay?(day: DayString): void;
   label?: string;
 }) {
   const shown = dayDate(month);
@@ -163,47 +166,61 @@ export function TaskCalendar({
     window.addEventListener("pointercancel", cancel);
   };
 
-  const bar = (item: ScheduledTask, extra?: string) => (
-    <Tooltip
-      content={
-        item.children?.length
-          ? `${item.taskKey} ${item.title}, ${rangeWords(item)}, with ${item.children.join(", ")}`
-          : `${item.taskKey} ${item.title}, ${rangeWords(item)}`
-      }
-    >
-      <button
-        type="button"
-        data-calendar-task={item.id}
-        onPointerDown={(event) => startDrag(event, item)}
-        onClick={() => {
-          if (dragged.current) {
-            dragged.current = false;
-            return;
-          }
-          onOpen(item.id);
-        }}
-        className={cn(
-          "flex w-full min-w-0 flex-col items-stretch rounded-sm bg-control-active px-1.5 py-0.5 text-left text-caption outline-none",
-          "transition-colors hover:bg-control-hover focus-visible:bg-control-hover",
-          closed(item.status) ? "text-cream-muted" : "text-cream",
-          drag?.id === item.id && "opacity-50",
-          extra,
-        )}
+  const bar = (item: ScheduledTask, extra?: string, options?: { wrapTitle?: boolean; showAssignee?: boolean }) => {
+    const wrapTitle = wrap || Boolean(options?.wrapTitle);
+    const isClosed = closed(item.status);
+    return (
+      <Tooltip
+        content={
+          item.children?.length
+            ? `${item.taskKey} ${item.title}, ${rangeWords(item)}, with ${item.children.join(", ")}`
+            : `${item.taskKey} ${item.title}, ${rangeWords(item)}`
+        }
       >
-        <span className="flex min-w-0 items-center gap-1">
-          <TaskStatusMark status={item.status} bare />
-          {wrap ? <span className="min-w-0 break-words">{item.title}</span> : <OverflowFadeText>{item.title}</OverflowFadeText>}
-        </span>
-        {wrap && item.children?.length ? (
-          <span className="flex flex-col pl-5 text-cream-muted">
-            {item.children.map((child, index) => (
-              <OverflowFadeText key={index}>{child}</OverflowFadeText>
-            ))}
+        <button
+          type="button"
+          data-calendar-task={item.id}
+          onPointerDown={(event) => startDrag(event, item)}
+          onClick={() => {
+            if (dragged.current) {
+              dragged.current = false;
+              return;
+            }
+            onOpen(item.id);
+          }}
+          className={cn(
+            "flex w-full min-w-0 flex-col items-stretch rounded-sm px-1.5 py-0.5 text-left text-caption outline-none transition-colors",
+            isClosed
+              ? "bg-row-hover text-cream-muted hover:bg-control-hover focus-visible:bg-control-hover"
+              : "bg-charcoal-card hairline-outline outline-charcoal-border text-cream hover:bg-control-hover focus-visible:bg-control-hover",
+            drag?.id === item.id && "opacity-50",
+            extra,
+          )}
+        >
+          <span className={cn("flex min-w-0 gap-1", wrapTitle ? "items-start" : "items-center")}>
+            <span className={cn("flex shrink-0", wrapTitle && "pt-0.5")}>
+              <TaskStatusMark status={item.status} bare />
+            </span>
+            {wrapTitle ? (
+              <span className="min-w-0 flex-1 break-words line-clamp-2">{item.title}</span>
+            ) : (
+              <OverflowFadeText className="min-w-0 flex-1">{item.title}</OverflowFadeText>
+            )}
+            {options?.showAssignee && item.assignee ? (
+              <span className="flex shrink-0">{item.assignee}</span>
+            ) : null}
           </span>
-        ) : null}
-      </button>
-    </Tooltip>
-  );
+          {wrap && item.children?.length ? (
+            <span className="flex flex-col pl-5 text-cream-muted">
+              {item.children.map((child, index) => (
+                <OverflowFadeText key={index}>{child}</OverflowFadeText>
+              ))}
+            </span>
+          ) : null}
+        </button>
+      </Tooltip>
+    );
+  };
 
   const dayList = (day: DayString, dayItems: ScheduledTask[]) => (
     <div className="flex flex-col gap-1 p-2" aria-label={dayTitleFormat.format(dayDate(day))}>
@@ -215,23 +232,28 @@ export function TaskCalendar({
 
   return (
     <div ref={root} data-slot="task-calendar" className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={label}>
-      <div className="flex h-10 shrink-0 items-center gap-1 px-3">
-        <Text size="control" weight="semibold" tone="bright" className="min-w-0 flex-1">
+      <div className="flex h-10 shrink-0 items-center gap-2 px-3">
+        <Text size="control" weight="semibold" tone="bright" className="shrink-0">
           {monthFormat.format(shown)}
         </Text>
-        <IconButton label="Previous month" onClick={() => onMonthChange(dayString(new Date(shown.getFullYear(), shown.getMonth() - 1, 1)))}>
-          <ChevronLeft />
-        </IconButton>
-        <Button variant="quiet" onClick={() => onMonthChange(today)}>
-          Today
-        </Button>
-        <IconButton label="Next month" onClick={() => onMonthChange(dayString(new Date(shown.getFullYear(), shown.getMonth() + 1, 1)))}>
-          <ChevronRight />
-        </IconButton>
+        <Text size="meta" tone="muted" className="min-w-0 flex-1 tabular-nums">
+          {items.length ? `${items.length} ${items.length === 1 ? "task" : "tasks"}` : ""}
+        </Text>
+        <div className="flex items-center gap-0.5">
+          <IconButton label="Previous month" onClick={() => onMonthChange(dayString(new Date(shown.getFullYear(), shown.getMonth() - 1, 1)))}>
+            <ChevronLeft />
+          </IconButton>
+          <Button variant="quiet" size="sm" onClick={() => onMonthChange(today)}>
+            Today
+          </Button>
+          <IconButton label="Next month" onClick={() => onMonthChange(dayString(new Date(shown.getFullYear(), shown.getMonth() + 1, 1)))}>
+            <ChevronRight />
+          </IconButton>
+        </div>
       </div>
       <div className="grid shrink-0 grid-cols-7 border-b border-charcoal-border">
         {weekdays.map((name, index) => (
-          <span key={index} className="px-2 pb-1 text-caption text-cream-muted">
+          <span key={index} className="px-2 py-1 text-caption text-cream-muted">
             {name}
           </span>
         ))}
@@ -257,15 +279,28 @@ export function TaskCalendar({
                     data-calendar-day={day}
                     aria-label={dayTitleFormat.format(date)}
                     className={cn(
-                      "flex min-w-0 flex-col gap-1 border-r border-charcoal-border p-1 last:border-r-0",
-                      weekend && "bg-row-hover",
+                      "group/day flex min-w-0 flex-col gap-1 border-r border-charcoal-border p-1.5 last:border-r-0",
+                      day === today ? "bg-control-hover/40" : weekend && "bg-row-hover",
                       drag?.over === day && "bg-control-hover",
                     )}
                   >
-                    <span className="flex justify-end">
+                    <span className="flex items-center justify-between">
+                      {onAddDay ? (
+                        <span className="opacity-0 transition-opacity group-hover/day:opacity-100 focus-within:opacity-100">
+                          <IconButton
+                            size="sm"
+                            label={`Add task on ${dayTitleFormat.format(date)}`}
+                            onClick={() => onAddDay(day)}
+                          >
+                            <Plus />
+                          </IconButton>
+                        </span>
+                      ) : (
+                        <span />
+                      )}
                       <span
                         className={cn(
-                          "grid size-6 place-items-center rounded-md text-caption tabular-nums",
+                          "grid size-6 place-items-center rounded-full text-caption tabular-nums",
                           day === today ? "bg-cream-bright font-semibold text-charcoal-bg" : outside ? "text-cream-muted" : "text-cream",
                         )}
                       >
@@ -297,27 +332,31 @@ export function TaskCalendar({
               })}
               {wrap
                 ? null
-                : visible.map((entry) => (
-                    <div
-                      key={entry.item.id}
-                      className="pointer-events-none absolute px-0.5"
-                      style={{
-                        left: `${(entry.from / 7) * 100}%`,
-                        width: `${((entry.to - entry.from + 1) / 7) * 100}%`,
-                        top: `calc(var(--spacing) * ${8 + entry.lane * 6})`,
-                      }}
-                    >
-                      <div className="pointer-events-auto">
-                        {bar(
-                          entry.item,
-                          cn(
-                            entry.item.start < days[0] && "rounded-l-none",
-                            entry.item.end > days[6] && "rounded-r-none",
-                          ),
-                        )}
+                : visible.map((entry) => {
+                    const singleDay = entry.from === entry.to && entry.item.start === entry.item.end;
+                    return (
+                      <div
+                        key={entry.item.id}
+                        className="pointer-events-none absolute px-1"
+                        style={{
+                          left: `${(entry.from / 7) * 100}%`,
+                          width: `${((entry.to - entry.from + 1) / 7) * 100}%`,
+                          top: `calc(var(--spacing) * ${8 + entry.lane * 6})`,
+                        }}
+                      >
+                        <div className="pointer-events-auto">
+                          {bar(
+                            entry.item,
+                            cn(
+                              entry.item.start < days[0] && "rounded-l-none",
+                              entry.item.end > days[6] && "rounded-r-none",
+                            ),
+                            { wrapTitle: singleDay, showAssignee: !singleDay },
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
             </div>
           );
         })}

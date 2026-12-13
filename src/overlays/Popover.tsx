@@ -18,14 +18,85 @@ import {
 import { cn } from "../class_names";
 import { IconButton } from "../controls/IconButton";
 import { Text } from "../display/Text";
+import { useTouch } from "../lib/FormFactor";
+import { Slot } from "@radix-ui/react-slot";
+import { SheetRoot, SheetSurface, type SheetDetent } from "./SheetSurface";
+import { createTouchRoot } from "./TouchRoot";
 
-const Popover = PopoverPrimitive.Root;
+const touchPopover = createTouchRoot("dialog");
 
-const PopoverTrigger = PopoverPrimitive.Trigger;
+const Popover = (props: React.ComponentProps<typeof PopoverPrimitive.Root>) =>
+  useTouch() ? <touchPopover.Root {...props} /> : <PopoverPrimitive.Root {...props} />;
+Popover.displayName = PopoverPrimitive.Root.displayName;
 
-const PopoverAnchor = PopoverPrimitive.Anchor;
+const PopoverTrigger = React.forwardRef<
+  React.ElementRef<typeof PopoverPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Trigger>
+>((props, ref) =>
+  useTouch() ? (
+    <touchPopover.Trigger ref={ref} {...props} />
+  ) : (
+    <PopoverPrimitive.Trigger ref={ref} {...props} />
+  ),
+);
+PopoverTrigger.displayName = PopoverPrimitive.Trigger.displayName;
 
-const PopoverClose = PopoverPrimitive.Close;
+const PopoverAnchor = React.forwardRef<
+  React.ElementRef<typeof PopoverPrimitive.Anchor>,
+  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Anchor>
+>(({ asChild, virtualRef, ...props }, ref) => {
+  const touch = useTouch();
+  if (!touch) {
+    return <PopoverPrimitive.Anchor ref={ref} asChild={asChild} virtualRef={virtualRef} {...props} />;
+  }
+  const Element: React.ElementType = asChild ? Slot : "div";
+  return <Element ref={ref} {...props} />;
+});
+PopoverAnchor.displayName = PopoverPrimitive.Anchor.displayName;
+
+const PopoverClose = React.forwardRef<
+  React.ElementRef<typeof PopoverPrimitive.Close>,
+  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Close>
+>((props, ref) =>
+  useTouch() ? (
+    <touchPopover.Close ref={ref} {...props} />
+  ) : (
+    <PopoverPrimitive.Close ref={ref} {...props} />
+  ),
+);
+PopoverClose.displayName = PopoverPrimitive.Close.displayName;
+
+const touchDetents: Record<PopoverKind, readonly SheetDetent[]> = {
+  panel: ["content"],
+  list: ["content"],
+  flush: [0.6, 1],
+};
+
+function TouchPopoverContent({
+  kind,
+  label,
+  children,
+}: {
+  kind: PopoverKind;
+  label?: string;
+  children?: React.ReactNode;
+}) {
+  const root = touchPopover.useRoot();
+  const open = root?.open ?? false;
+  const setOpen = React.useCallback((next: boolean) => root?.setOpen(next), [root]);
+  return (
+    <SheetRoot open={open} onOpenChange={setOpen}>
+      <SheetSurface
+        detents={touchDetents[kind]}
+        label={label ?? "Details"}
+        inset={kind === "panel"}
+        contentProps={{ "aria-describedby": undefined, "data-kind": kind }}
+      >
+        <OutOfRow>{children}</OutOfRow>
+      </SheetSurface>
+    </SheetRoot>
+  );
+}
 
 type PopoverContentProps = Omit<
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>,
@@ -55,6 +126,14 @@ const PopoverContent = React.forwardRef<
     ref,
   ) => {
     const placement = useOverlaySide();
+    const touch = useTouch();
+    if (touch) {
+      return (
+        <TouchPopoverContent kind={kind} label={props["aria-label"]}>
+          {children}
+        </TouchPopoverContent>
+      );
+    }
     return (
       <PopoverPrimitive.Portal forceMount={forceMount}>
         <PopoverPrimitive.Content

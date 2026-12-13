@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Surface, Text, WorkspaceOverlay } from "../../../src";
+import { Button, FormFactorProvider, Surface, Text, WorkspaceOverlay } from "../../../src";
 
 export const meta = {
   name: "WorkspaceOverlay",
@@ -9,11 +9,11 @@ export const meta = {
   order: 13,
 };
 
-function WorkspaceOverlayDemo() {
+function WorkspaceOverlayDemo({ label }: { label: string }) {
   const [open, setOpen] = React.useState(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open workspace overlay</Button>
+      <Button onClick={() => setOpen(true)}>{label}</Button>
       <WorkspaceOverlay
         open={open}
         ariaLabel="Settings"
@@ -34,5 +34,12 @@ function WorkspaceOverlayDemo() {
 }
 
 export default function Example() {
-  return <WorkspaceOverlayDemo />;
+  return (
+    <div className="flex gap-2">
+      <WorkspaceOverlayDemo label="Open workspace overlay" />
+      <FormFactorProvider value="touch" scope="local">
+        <WorkspaceOverlayDemo label="Open on a phone" />
+      </FormFactorProvider>
+    </div>
+  );
 }

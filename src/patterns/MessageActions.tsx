@@ -124,8 +124,8 @@ function MessageActions({
         "flex h-6 min-w-0 items-center gap-1",
         align === "end" ? "justify-end" : "justify-start",
         "opacity-0 focus-within:opacity-100 data-[visible]:opacity-100",
-        "[[data-message]:hover_&]:opacity-100 [[data-message]:focus-within_&]:opacity-100",
-        "[@media(hover:none)]:opacity-100",
+        "[@media(hover:hover)]:[[data-message]:hover_&]:opacity-100 [[data-message]:focus-within_&]:opacity-100",
+        "[[data-message][data-touch-hover]_&]:opacity-100",
         !facts && className,
       )}
     >

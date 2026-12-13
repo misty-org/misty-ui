@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../class_names";
+import { usePressFeedback, usePressRef, type PressKind } from "../touch/press";
 import "./pressable.css";
 
 /**
@@ -23,7 +24,18 @@ export type PressableProps = React.ComponentPropsWithoutRef<"button"> & {
    * wash's pressed fill, hovered or not. For `row`, `control` and `panel` washes.
    */
   selected?: boolean;
+  /**
+   * How it answers a finger on a touch screen: a row's pressed wash (`row`), a control's
+   * (`control`), or nothing (`none`, where what holds it answers instead). Left out, it follows
+   * `wash`: `row` for the row wash, `control` for the others, nothing without one.
+   */
+  press?: PressKind | "none";
 };
+
+function pressKindOf(wash: PressableWash | undefined): PressKind | "none" {
+  if (!wash) return "none";
+  return wash === "row" ? "row" : "control";
+}
 
 /**
  * A clickable surface whose content is its look: a card, a calendar event, a tab, a canvas
@@ -32,9 +44,13 @@ export type PressableProps = React.ComponentPropsWithoutRef<"button"> & {
  * app-wide. Anything that looks like a button uses Button or IconButton instead.
  */
 const Pressable = React.forwardRef<HTMLButtonElement, PressableProps>(
-  ({ className, type = "button", wash, selected, ...props }, ref) => (
+  ({ className, type = "button", wash, selected, press, ...props }, ref) => {
+    const { own, ref: merged } = usePressRef(ref);
+    const kind = press ?? pressKindOf(wash);
+    usePressFeedback(own, { kind: kind === "none" ? "control" : kind, enabled: kind !== "none" });
+    return (
     <button
-      ref={ref}
+      ref={merged}
       type={type}
       data-slot="pressable"
       data-wash={wash}
@@ -46,7 +62,8 @@ const Pressable = React.forwardRef<HTMLButtonElement, PressableProps>(
       )}
       {...props}
     />
-  ),
+    );
+  },
 );
 Pressable.displayName = "Pressable";
 

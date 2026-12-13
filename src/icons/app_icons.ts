@@ -17,23 +17,38 @@ import {
   LibraryBig,
   Layers,
   MessageCircle,
+  Users,
+  Search,
+  Laptop,
+  CircleUser,
+  House,
+  Monitor,
+  Smartphone,
   type LucideIcon,
 } from "lucide-react";
 
 /** App identity shared by navigation, tabs, launchers, and Discover. */
 export const appIcons = {
   memory: Brain,
-  /** The engines agents run on (Claude Code, Codex and the rest), as Explore lists them. */
+  /** The engines agents run on (Claude Code, Codex and the rest). */
   engines: SquareTerminal,
+  /** Search, Misty's one launcher: the phone's Search tab. */
+  search: Search,
+  /** The person's own computers, reached from the phone by remote control. */
+  computers: Laptop,
+  /** The person's own page: their profile, status and the settings of this device. */
+  you: CircleUser,
 } satisfies Record<string, LucideIcon>;
 
 /**
  * A Space and its places, one icon each wherever they show: the sidebar's rows, the window's tabs
  * and the shortcuts for them. A tab never wears a stand-in such as a
- * house for the Space itself.
+ * house for the Space itself: the house is its Home page's own.
  */
 export const spaceIcons = {
   space: Galaxy,
+  /** A Space's Home: Core, its agents' threads and its people's computers. */
+  home: House,
   explore: Compass,
   chat: MessagesSquare,
   /** The apps installed on this computer, opened from the Space rail's launcher. */
@@ -50,7 +65,24 @@ export const spaceIcons = {
   artifacts: LibraryBig,
   /** A document in a Space, opened in Docs: a page of text, whatever Markdown file it is. */
   docs: FileText,
+  /** A Direct chat between two people in a Space, in tabs and pickers. */
+  dm: MessageCircle,
+  /** Friends, opened from Profile. */
+  friends: Users,
 } satisfies Record<string, LucideIcon>;
+
+/** What a computer is, on a home's list of computers (`ComputerRow`): a Mac, a Windows PC or a phone. */
+export const deviceIcons = {
+  /** A Mac. */
+  mac: Laptop,
+  /** A Windows PC. */
+  windows: Monitor,
+  /** A phone, which reaches computers by remote control and runs no engine. */
+  phone: Smartphone,
+} satisfies Record<string, LucideIcon>;
+
+/** One of the computers `deviceIcons` draws. */
+export type DevicePlatform = keyof typeof deviceIcons;
 
 /**
  * An agent chat's toolkit and its side panel, one icon each wherever they show: the toolkit's

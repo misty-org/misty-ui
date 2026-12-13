@@ -149,7 +149,7 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
             {...rest}
           >
             {mark ? (
-              <span className="grid size-8 flex-none place-items-center">
+              <span className="grid size-9 flex-none place-items-center">
                 {mark}
               </span>
             ) : null}

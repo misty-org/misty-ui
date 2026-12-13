@@ -7,6 +7,8 @@ import { cn } from "../../class_names";
 import { IconButton } from "../../controls/IconButton";
 import { Text } from "../../display/Text";
 import { RowGroup } from "../../layout/RowGroup";
+import { SheetMenuItem } from "../../overlays/ActionSheet";
+import { useMenuKind } from "../../overlays/popup_styles";
 
 /**
  * The profile card's banner, edge to edge across its top: the person's own picture, cropped to
@@ -115,16 +117,15 @@ export function ProfileCardStatus({
   onSelect: () => void;
 }) {
   const set = Boolean(emoji || text);
-  return (
-    <DropdownMenuPrimitive.Item
-      onSelect={onSelect}
-      className={cn(
-        "flex min-h-8 max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl bg-row-hover px-3 py-1.5 outline-none",
-        "hover:bg-control-active focus:bg-control-active data-highlighted:bg-control-active",
-        set ? "text-cream" : "text-cream-muted",
-        "hover:text-cream-bright focus:text-cream-bright data-highlighted:text-cream-bright",
-      )}
-    >
+  const sheet = useMenuKind() === "sheet";
+  const className = cn(
+    "flex min-h-8 max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl bg-row-hover px-3 py-1.5 outline-none",
+    "hover:bg-control-active focus:bg-control-active data-highlighted:bg-control-active",
+    set ? "text-cream" : "text-cream-muted",
+    "hover:text-cream-bright focus:text-cream-bright data-highlighted:text-cream-bright",
+  );
+  const content = (
+    <>
       {set ? (
         emoji ? (
           <Text bare size="control" className="flex-none">
@@ -137,6 +138,18 @@ export function ProfileCardStatus({
       <Text size="meta" lines={2} className="min-w-0">
         {set ? text || "" : placeholder}
       </Text>
+    </>
+  );
+  if (sheet) {
+    return (
+      <SheetMenuItem onSelect={onSelect} className={cn(className, "active:bg-control-active")}>
+        {content}
+      </SheetMenuItem>
+    );
+  }
+  return (
+    <DropdownMenuPrimitive.Item onSelect={onSelect} className={className}>
+      {content}
     </DropdownMenuPrimitive.Item>
   );
 }

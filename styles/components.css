@@ -64,9 +64,28 @@
     animation: collapsible-up 150ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  @keyframes misty-tab-enter {
+    from {
+      max-width: 0;
+      min-width: 0;
+      opacity: 0;
+      transform: translateX(-0.5rem);
+    }
+    to {
+      max-width: 13rem;
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  [data-reorder-item][data-entering] {
+    animation: misty-tab-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-collapsible-down,
-    .animate-collapsible-up {
+    .animate-collapsible-up,
+    [data-reorder-item][data-entering] {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -106,20 +125,23 @@
 @utility fade-sides {
   --fade-from: 0rem;
   --fade-to: 0rem;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    black var(--fade-from),
-    black calc(100% - var(--fade-to)),
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black var(--fade-from),
-    black calc(100% - var(--fade-to)),
-    transparent
-  );
+
+  &:where([data-fade-start], [data-fade-end]) {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-from),
+      black calc(100% - var(--fade-to)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-from),
+      black calc(100% - var(--fade-to)),
+      transparent
+    );
+  }
 
   &[data-fade-start] {
     --fade-from: 1.125rem;

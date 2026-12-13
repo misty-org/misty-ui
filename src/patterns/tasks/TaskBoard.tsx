@@ -119,8 +119,8 @@ export function TaskBoard({
         data-slot="task-board"
         onKeyDown={sideways}
         className={cn(
-          "misty-scrollbar-rounded grid h-full min-h-0 min-w-0 grid-flow-col grid-rows-[minmax(0,1fr)] gap-4 overflow-x-scroll overflow-y-hidden",
-          "auto-cols-[minmax(calc(var(--spacing)*60),calc(var(--spacing)*85.5))]",
+          "misty-scrollbar-rounded grid h-full min-h-0 min-w-0 grid-flow-col grid-rows-[minmax(0,1fr)] gap-3 overflow-x-scroll overflow-y-hidden",
+          "auto-cols-[minmax(calc(var(--spacing)*52),calc(var(--spacing)*85.5))]",
           className,
         )}
       >
@@ -212,7 +212,7 @@ export function TaskBoardColumn({
       aria-label={title}
       className="flex h-full min-h-0 min-w-0 flex-col"
     >
-      <div className="shrink-0 pt-1 pr-2 pl-3">
+      <div className="shrink-0 px-2 pt-1">
         <SectionHeading
           title={title}
           count={count}
@@ -225,10 +225,10 @@ export function TaskBoardColumn({
         ref={listRef}
         {...listProps}
         role="list"
-        className="flex min-h-12 flex-1 flex-col gap-1.5 overflow-y-auto px-1.5 pt-0.5 pb-1.5"
+        className="flex min-h-12 flex-1 flex-col gap-1.5 overflow-y-auto px-2 pt-1 pb-2"
       >
         {children}
-        {footer ? <div data-reorder-ignore className="flex px-1">{footer}</div> : null}
+        {footer ? <div data-reorder-ignore className="flex">{footer}</div> : null}
       </div>
     </Surface>
   );
@@ -407,7 +407,7 @@ export function TaskCard({
         </Text>
       </div>
       {foot.length ? (
-        <span className="pointer-events-none relative mt-2.5 flex min-w-0 items-center gap-1 overflow-hidden text-caption text-cream-muted">
+        <span className="pointer-events-none relative mt-2.5 flex min-w-0 flex-wrap items-center gap-1 text-caption text-cream-muted">
           {foot}
         </span>
       ) : null}

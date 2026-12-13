@@ -62,9 +62,9 @@ export function SidewaysScroll({
     if (!element) return;
     const past = Math.abs(element.scrollLeft);
     const room = element.scrollWidth - element.clientWidth;
-    const next = { start: past > 1, end: past < room - 1 };
+    const next = { start: past > 2, end: past < room - 2 };
     setEdges((now) => (now.start === next.start && now.end === next.end ? now : next));
-    const over = room > 1;
+    const over = room > 2;
     if (over !== overflowing.current) {
       overflowing.current = over;
       told.current?.(over);

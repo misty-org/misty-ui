@@ -9,12 +9,15 @@ import {
   type TaskPriority,
   type TaskStatus,
 } from "../../display/TaskMarks";
-import { rowShape } from "../../display/row_shape";
+import { rowShape, rowShapeTwoLine } from "../../display/row_shape";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { FoldChevron } from "../../overlays/MenuChevron";
 import { RowActions } from "../../overlays/RowActions";
+import { SwipeRow, type SwipeActions } from "../../controls/SwipeRow";
+import { useTouch } from "../../lib/FormFactor";
 import { Tooltip } from "../../overlays/Tooltip";
 import { TaskHoverList, type TaskHoverItem } from "./TaskHoverList";
+import { usePressFeedback } from "../../touch/press";
 
 /** A task's subtasks: how many are done out of how many, and, to list them on hover, which. */
 export type TaskSubtasks = { done: number; total: number; items?: ReadonlyArray<TaskHoverItem> };
@@ -71,6 +74,11 @@ export type TaskFacts = {
   menu?: React.ReactNode | (() => React.ReactNode);
   /** The ⋯ button's name. Defaults to "Actions for {taskKey}". */
   menuLabel?: string;
+  /**
+   * On a touch screen, actions a sideways swipe reveals (`SwipeRow`), such as marking it done as
+   * `leading`; the menu opens on a long press.
+   */
+  swipe?: SwipeActions;
 };
 
 export type TaskControls = {
@@ -101,7 +109,7 @@ export const TaskChip = React.forwardRef<
     }}
     onPointerDown={(event) => event.stopPropagation()}
     className={cn(
-      "pointer-events-auto inline-flex h-6 min-w-0 shrink-0 items-center gap-1 rounded-sm px-0.5 outline-none",
+      "pointer-events-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center gap-1 rounded-sm px-0.5 outline-none",
       "transition-colors hover:bg-control-hover focus-visible:bg-control-hover data-[state=open]:bg-control-active",
       className,
     )}
@@ -209,6 +217,10 @@ export type TaskRowProps = TaskFacts & {
   depth?: number;
   /** Its subtasks folded under it: the chevron before its priority that opens and closes them. */
   fold?: { open: boolean; onToggle(): void };
+  /** Reserve the fold chevron's space even on rows without subtasks so keys stay aligned. */
+  foldGutter?: boolean;
+  /** Always keep the end date/state column's width so avatars stay aligned when no due date is set. */
+  alignEnd?: boolean;
   /** Leave its status mark out, where the list's heading already names the status. */
   hideStatus?: boolean;
   /** Where it lives, such as its project's name: a muted column before the end mark. */
@@ -309,6 +321,8 @@ export function TaskRow({
   controls,
   depth = 0,
   fold,
+  foldGutter = false,
+  alignEnd = false,
   hideStatus = false,
   place,
   state,
@@ -316,11 +330,15 @@ export function TaskRow({
   selected = false,
   menu,
   menuLabel,
+  swipe,
   className,
   ...rest
 }: TaskRowProps) {
+  const touch = useTouch();
+  const rowRef = React.useRef<HTMLDivElement>(null);
+  usePressFeedback(rowRef, { kind: "row", enabled: Boolean(onOpen) });
   const withMenu = hasMenu(menu);
-  const dueInMeta = Boolean(controls?.due && due && !state);
+  const dueInMeta = Boolean(due && !state && (controls?.due || alignEnd));
   const hasEnd = Boolean(state || (due && !dueInMeta));
   const open = onOpen ? (event: React.MouseEvent) => onOpen(event) : undefined;
   const hasMeta =
@@ -330,14 +348,26 @@ export function TaskRow({
     Boolean(fields?.length) ||
     Boolean(labels?.length) ||
     dueInMeta ||
+    alignEnd ||
     assignee != null;
   const priorityMark = <PriorityMark priority={priority} />;
   const dots = labels?.length ? <TagDots tags={labels} /> : null;
   const face = assignee != null ? <span className="flex shrink-0">{assignee}</span> : null;
-  return (
+  const slot = (width: string, node: React.ReactNode, atEnd = false) =>
+    alignEnd ? (
+      <span className={cn("flex shrink-0 items-center", width, atEnd ? "justify-end" : "justify-start")}>
+        {node}
+      </span>
+    ) : (
+      node
+    );
+  const dueText = due ? <TaskDue due={due} tone={dueTone} label={dueLabel} /> : null;
+  const row = (
     <div
       {...rest}
+      ref={rowRef}
       data-slot="task-row"
+      data-touch-row={touch ? "" : undefined}
       data-selected={selected || checked || undefined}
       data-checked={checked || undefined}
       data-status={status}
@@ -377,16 +407,18 @@ export function TaskRow({
               event.stopPropagation();
               fold.onToggle();
             }}
-            className="pointer-events-auto flex shrink-0 rounded-sm text-cream-muted outline-none hover:bg-control-hover focus-visible:bg-control-hover"
+            className="pointer-events-auto flex w-4 shrink-0 items-center justify-center rounded-sm text-cream-muted outline-none hover:bg-control-hover focus-visible:bg-control-hover"
           >
             <FoldChevron open={fold.open} />
           </button>
+        ) : foldGutter ? (
+          <span aria-hidden="true" className="w-4 shrink-0" />
         ) : null}
         <span className="pointer-events-auto flex" onClick={controls?.priority ? undefined : open}>
           {controls?.priority ? controls.priority(priorityMark) : priorityMark}
         </span>
         {hideKey ? null : (
-          <span className="w-12 shrink-0 whitespace-nowrap text-meta tabular-nums text-cream-muted">
+          <span className="w-14 shrink-0 whitespace-nowrap text-meta tabular-nums text-cream-muted">
             {taskKey}
           </span>
         )}
@@ -415,14 +447,19 @@ export function TaskRow({
           onClick={open}
         >
           {repeats ? <TaskRepeats repeats={repeats} /> : null}
-          {subtasks ? <TaskSubtaskCount subtasks={subtasks} onPress={onOpen ? () => onOpen() : undefined} /> : null}
+          {slot(
+            "w-14",
+            subtasks ? <TaskSubtaskCount subtasks={subtasks} onPress={onOpen ? () => onOpen() : undefined} /> : null,
+          )}
           {checklist ? <TaskChecklistCount checklist={checklist} /> : null}
           {fields?.length ? <TaskFieldChips fields={fields} most={3} /> : null}
-          {dots ? (controls?.labels ? controls.labels(dots) : dots) : null}
-          {face ? (controls?.assignee ? controls.assignee(face) : face) : null}
-          {dueInMeta && due && controls?.due
-            ? controls.due(<TaskDue due={due} tone={dueTone} label={dueLabel} />)
-            : null}
+          {slot("w-11", dots ? (controls?.labels ? controls.labels(dots) : dots) : null, true)}
+          {slot("w-6", face ? (controls?.assignee ? controls.assignee(face) : face) : null)}
+          {slot(
+            "w-20",
+            dueInMeta && dueText ? (controls?.due ? controls.due(dueText) : dueText) : null,
+            true,
+          )}
         </span>
       ) : null}
       {place ? (
@@ -430,10 +467,13 @@ export function TaskRow({
           <OverflowFadeText className="min-w-0 flex-1">{place}</OverflowFadeText>
         </span>
       ) : null}
-      {hasEnd || withMenu ? (
+      {hasEnd || withMenu || alignEnd ? (
         <span
           data-slot="task-row-end"
-          className="relative grid h-6 w-18 shrink-0 justify-items-end [&>*]:col-start-1 [&>*]:row-start-1 items-center"
+          className={cn(
+            "relative grid h-6 shrink-0 items-center justify-items-end [&>*]:col-start-1 [&>*]:row-start-1",
+            alignEnd ? "w-8" : "w-18",
+          )}
         >
           {hasEnd ? (
             <span
@@ -456,5 +496,112 @@ export function TaskRow({
         </span>
       ) : null}
     </div>
+  );
+  const touchRow = (
+    <div
+      {...rest}
+      ref={rowRef}
+      data-slot="task-row"
+      data-touch-row=""
+      data-selected={selected || checked || undefined}
+      data-checked={checked || undefined}
+      data-status={status}
+      style={depth ? { paddingInlineStart: `calc(var(--spacing) * ${2 + Math.min(depth, 6) * 4})` } : undefined}
+      className={cn(
+        "group/row relative",
+        rowShapeTwoLine,
+        "flex-col items-stretch justify-center gap-1 py-2",
+        "[content-visibility:auto] [contain-intrinsic-block-size:auto_calc(var(--spacing)*14)]",
+        "text-control text-cream transition-colors",
+        "hover:bg-control-hover has-[[data-task-open]:focus-visible]:bg-control-hover",
+        "data-[selected]:bg-control-active",
+        className,
+      )}
+    >
+      {onOpen ? (
+        <button
+          type="button"
+          data-task-open
+          aria-label={`${taskKey} ${title}`}
+          aria-current={selected ? "true" : undefined}
+          onClick={open}
+          className="absolute inset-0 cursor-pointer rounded-md outline-none"
+        />
+      ) : null}
+      <span className="pointer-events-none relative flex min-w-0 items-center gap-2">
+        {checked ? (
+          <span aria-label="Picked" role="img" className="flex shrink-0 text-cream-bright">
+            <Check aria-hidden="true" />
+          </span>
+        ) : null}
+        {fold ? (
+          <button
+            type="button"
+            aria-label={fold.open ? `Hide subtasks of ${title}` : `Show subtasks of ${title}`}
+            aria-expanded={fold.open}
+            onClick={(event) => {
+              event.stopPropagation();
+              fold.onToggle();
+            }}
+            className="pointer-events-auto flex w-4 shrink-0 items-center justify-center rounded-sm text-cream-muted outline-none"
+          >
+            <FoldChevron open={fold.open} />
+          </button>
+        ) : null}
+        <span className="pointer-events-auto flex shrink-0" onClick={controls?.priority ? undefined : open}>
+          {controls?.priority ? controls.priority(priorityMark) : priorityMark}
+        </span>
+        {hideStatus ? null : (
+          <span className="pointer-events-auto flex shrink-0" onClick={open}>
+            <TaskStatusMark status={status} />
+          </span>
+        )}
+        <OverflowFadeText
+          className={cn(
+            "min-w-0 flex-1 font-medium",
+            taskIsClosed(status)
+              ? "text-cream-muted"
+              : selected
+                ? "text-cream-bright"
+                : "text-cream",
+          )}
+        >
+          {title}
+        </OverflowFadeText>
+        {hasEnd ? (
+          <span className="flex shrink-0 items-center justify-end">
+            <TaskEndMark state={state} due={dueInMeta ? undefined : due} dueTone={dueTone} dueLabel={dueLabel} />
+          </span>
+        ) : null}
+        {withMenu ? (
+          <span className="pointer-events-auto flex shrink-0 items-center justify-end">
+            <RowActions label={menuLabel ?? `Actions for ${taskKey}`}>{menu}</RowActions>
+          </span>
+        ) : null}
+      </span>
+      {!hideKey || hasMeta || place ? (
+        <span
+          data-slot="task-row-meta"
+          className="relative flex min-w-0 items-center gap-2.5 pl-6 text-caption text-cream-muted"
+          onClick={open}
+        >
+          {hideKey ? null : <span className="shrink-0 tabular-nums">{taskKey}</span>}
+          {repeats ? <TaskRepeats repeats={repeats} /> : null}
+          {subtasks ? <TaskSubtaskCount subtasks={subtasks} onPress={onOpen ? () => onOpen() : undefined} /> : null}
+          {checklist ? <TaskChecklistCount checklist={checklist} /> : null}
+          {dots ? (controls?.labels ? controls.labels(dots) : dots) : null}
+          {place ? <OverflowFadeText className="min-w-0 flex-1">{place}</OverflowFadeText> : <span className="flex-1" />}
+          {dueInMeta && dueText ? (controls?.due ? controls.due(dueText) : dueText) : null}
+          {face ? (controls?.assignee ? controls.assignee(face) : face) : null}
+        </span>
+      ) : null}
+    </div>
+  );
+  const rendered = touch ? touchRow : row;
+  if (!touch || !swipe) return rendered;
+  return (
+    <SwipeRow leading={swipe.leading} trailing={swipe.trailing}>
+      {rendered}
+    </SwipeRow>
   );
 }

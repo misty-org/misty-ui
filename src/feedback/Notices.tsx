@@ -8,6 +8,7 @@ import { IconButton } from "../controls/IconButton";
 import { Text } from "../display/Text";
 import { popupSurfaceClass } from "../overlays/popup_styles";
 import { TooltipProvider } from "../overlays/Tooltip";
+import { useTouch } from "../lib/FormFactor";
 
 type NoticeTone = "neutral" | "error";
 
@@ -210,7 +211,8 @@ function ensureViewport() {
 }
 
 /**
- * Where notices show: once, at the app root. Newest at the bottom, at most three at a time.
+ * Where notices show: once, at the app root. Newest at the bottom, at most three at a time. On a
+ * touch screen they run across the screen's width, above the tab bar, or the keyboard while it is up.
  */
 export function NoticeViewport() {
   return <NoticeViewportInner fallback={false} />;
@@ -225,6 +227,7 @@ function NoticeViewportInner({ fallback }: { fallback: boolean }) {
     () => store().notices,
   );
   const [paused, setPaused] = React.useState(false);
+  const touch = useTouch();
 
   React.useEffect(() => {
     const state = store();
@@ -251,9 +254,17 @@ function NoticeViewportInner({ fallback }: { fallback: boolean }) {
       aria-label="Notifications"
       data-slot="notice-viewport"
       data-misty-window-drag-block="true"
+      data-touch={touch ? "" : undefined}
       className={cn(
-        "pointer-events-none fixed bottom-4 right-4 layer-notification flex w-90",
-        "max-w-[calc(100vw-var(--spacing)*8)] flex-col gap-2",
+        touch
+          ? cn(
+              "pointer-events-none fixed inset-x-3 layer-notification flex flex-col gap-2",
+              "bottom-[calc(max(var(--keyboard-h),var(--tab-bar-h,var(--inset-bottom)))+var(--spacing)*2)]",
+            )
+          : cn(
+              "pointer-events-none fixed bottom-4 right-4 layer-notification flex w-90",
+              "max-w-[calc(100vw-var(--spacing)*8)] flex-col gap-2",
+            ),
       )}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}

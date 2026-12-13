@@ -58,7 +58,7 @@
 }
 .misty-loading-screen-leaving {
   pointer-events: none;
-  animation: misty-overlay-fade-out 200ms ease-out forwards;
+  animation: misty-overlay-fade-out 150ms ease-out forwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .misty-loading-screen-leaving {

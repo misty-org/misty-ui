@@ -28,7 +28,7 @@ export type HeroPageProps = {
  * heading grows with the window.
  *
  * ```tsx
- * <HeroPage backdrop={<FlyingMisty />} nav={<WelcomeNav />} title="Welcome to Misty"
+ * <HeroPage nav={<WelcomeNav />} title="Welcome to Misty"
  *   tagline="Build together with AI." actions={buttons} footnote="© 2026 Misty" />
  * ```
  */

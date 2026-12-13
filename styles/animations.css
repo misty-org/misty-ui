@@ -1,6 +1,11 @@
 @keyframes misty-fade-in {
   from {
     opacity: 0;
+    filter: brightness(0);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1);
   }
 }
 
@@ -62,6 +67,26 @@
   }
   to {
     r: 22;
+    opacity: 0;
+  }
+}
+
+@keyframes misty-press-ripple {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  33% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes misty-press-ripple-out {
+  to {
     opacity: 0;
   }
 }
@@ -160,6 +185,12 @@
   }
   100% {
     left: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes misty-face-in {
+  from {
     opacity: 0;
   }
 }

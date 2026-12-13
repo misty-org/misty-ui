@@ -1,5 +1,7 @@
+import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { X } from "lucide-react";
+import { Button } from "../controls/Button";
 import { IconButton } from "../controls/IconButton";
 import { Pressable } from "../controls/Pressable";
 import { TaskStatusMark, type TaskStatus } from "../display/TaskMarks";
@@ -32,14 +34,19 @@ export type GetStartedStep = {
 export function GetStarted({
   title = "Get started",
   steps,
+  compact = false,
   onHide,
 }: {
   title?: string;
   steps: readonly GetStartedStep[];
+  /** Collapse the step cards into a single progress strip (e.g. while a side panel is open). */
+  compact?: boolean;
   /** Hides the row; the caller remembers it. */
   onHide?: () => void;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const done = steps.filter((step) => step.status === "done").length;
+  const showCards = !compact || expanded;
   return (
     <section aria-label={title} data-slot="get-started" className="@container/started min-w-0">
       <div className="flex h-8 min-w-0 items-center gap-2">
@@ -55,37 +62,44 @@ export function GetStarted({
           progress
           className="w-16"
         />
-        {onHide ? (
-          <span className="ml-auto">
+        <span className="ml-auto flex items-center gap-1">
+          {compact ? (
+            <Button variant="quiet" size="sm" onClick={() => setExpanded((open) => !open)}>
+              {expanded ? "Collapse" : "Expand"}
+            </Button>
+          ) : null}
+          {onHide ? (
             <IconButton label="Hide" size="sm" onClick={onHide}>
               <X />
             </IconButton>
-          </span>
-        ) : null}
+          ) : null}
+        </span>
       </div>
-      <ul className="m-0 mt-1.5 grid min-w-0 list-none grid-cols-2 gap-2 p-0 @3xl/started:grid-cols-4">
-        {steps.map((step) => {
-          const Glyph = step.icon;
-          const finished = step.status === "done";
-          return (
-            <li key={step.id} className="min-w-0">
-              <Pressable
-                wash="card"
-                onClick={step.onSelect}
-                className="flex min-h-21 w-full flex-col gap-3 rounded-xl border border-charcoal-border p-3 text-left"
-              >
-                <span className="flex items-center justify-between text-cream-muted">
-                  <Glyph aria-hidden="true" />
-                  <TaskStatusMark status={step.status} />
-                </span>
-                <Text size="control" weight="medium" tone={finished ? "muted" : "bright"} lines={2}>
-                  {step.label}
-                </Text>
-              </Pressable>
-            </li>
-          );
-        })}
-      </ul>
+      {showCards ? (
+        <ul className="m-0 mt-1.5 grid min-w-0 list-none grid-cols-2 gap-2 p-0 @3xl/started:grid-cols-4">
+          {steps.map((step) => {
+            const Glyph = step.icon;
+            const finished = step.status === "done";
+            return (
+              <li key={step.id} className="min-w-0">
+                <Pressable
+                  wash="card"
+                  onClick={step.onSelect}
+                  className="flex min-h-21 w-full flex-col gap-3 rounded-xl border border-charcoal-border p-3 text-left"
+                >
+                  <span className="flex items-center justify-between text-cream-muted">
+                    <Glyph aria-hidden="true" />
+                    <TaskStatusMark status={step.status} />
+                  </span>
+                  <Text size="control" weight="medium" tone={finished ? "muted" : "bright"} lines={2}>
+                    {step.label}
+                  </Text>
+                </Pressable>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
     </section>
   );
 }

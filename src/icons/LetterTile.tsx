@@ -27,7 +27,7 @@ const sizeClass = {
    * with no icon chosen): one letter.
    */
   glyph: "size-4 rounded-sm text-micro tracking-normal",
-  /** A store row's or card's logo, set in a `LogoTile` (`StoreRow`, `StoreCard`): 45px. */
+  /** A logo set in a `LogoTile`: 45px. */
   tile: "size-10 rounded-[calc(var(--spacing)*2.5)] text-control",
   /** An item's own page or sheet, set in a hero `LogoTile`: 72px. */
   hero: "size-16 rounded-[calc(var(--spacing)*3.75)] text-title",

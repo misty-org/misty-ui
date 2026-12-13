@@ -63,7 +63,7 @@
   & :is(h1, h2, h3, h4, h5, h6) {
     margin: 1.6em 0 0.55em;
     color: var(--color-cream-bright);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold, 600);
     line-height: 1.3;
   }
   & > :is(h1, h2, h3, h4, h5, h6):first-child {
@@ -83,7 +83,7 @@
   }
   & strong {
     color: var(--color-cream-bright);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold, 600);
   }
   & del {
     color: var(--color-cream-muted);
@@ -189,7 +189,7 @@
   }
   & th {
     color: var(--color-cream-bright);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold, 600);
     background: var(--color-control-hover);
   }
   & :is(th, td)[align="center"] {
@@ -270,7 +270,7 @@
     color: var(--color-cream-bright);
     font-size: var(--text-control);
     line-height: var(--text-control--line-height);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold, 600);
   }
 }
 

@@ -10,7 +10,22 @@ import {
   menuSeparatorClass,
   menuWidthClass,
   type MenuWidth,
+  useMenuKind,
 } from "./popup_styles";
+import {
+  ActionSheet,
+  SheetMenuCheckboxItem,
+  SheetMenuGroup,
+  SheetMenuItem,
+  SheetMenuRadioGroup,
+  SheetMenuRadioItem,
+  SheetMenuSeparator,
+  SheetMenuSub,
+  SheetMenuSubContent,
+  SheetMenuSubTrigger,
+} from "./ActionSheet";
+import { createTouchRoot } from "./TouchRoot";
+import { useTouch } from "../lib/FormFactor";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronRight } from "lucide-react";
 import * as React from "react";
@@ -23,24 +38,66 @@ const dropdownViewportClass =
 /** `danger` paints the row red, for deleting. */
 type MenuItemVariant = "default" | "danger";
 
-const DropdownMenu = DropdownMenuPrimitive.Root;
+const touchMenu = createTouchRoot("menu");
 
-const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
+const DropdownMenu = (props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) =>
+  useTouch() ? <touchMenu.Root {...props} /> : <DropdownMenuPrimitive.Root {...props} />;
+DropdownMenu.displayName = DropdownMenuPrimitive.Root.displayName;
 
-const DropdownMenuSub = DropdownMenuPrimitive.Sub;
+const DropdownMenuTrigger = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Trigger>
+>((props, ref) =>
+  useTouch() ? (
+    <touchMenu.Trigger ref={ref} {...props} />
+  ) : (
+    <DropdownMenuPrimitive.Trigger ref={ref} {...props} />
+  ),
+);
+DropdownMenuTrigger.displayName = DropdownMenuPrimitive.Trigger.displayName;
 
-const DropdownMenuGroup = DropdownMenuPrimitive.Group;
+const DropdownMenuSub = (props: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) =>
+  useMenuKind() === "sheet" ? (
+    <SheetMenuSub>{props.children}</SheetMenuSub>
+  ) : (
+    <DropdownMenuPrimitive.Sub {...props} />
+  );
+DropdownMenuSub.displayName = DropdownMenuPrimitive.Sub.displayName;
+
+const DropdownMenuGroup = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.Group>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Group>
+>(({ asChild: _asChild, ...props }, ref) =>
+  useMenuKind() === "sheet" ? (
+    <SheetMenuGroup ref={ref} {...props} />
+  ) : (
+    <DropdownMenuPrimitive.Group ref={ref} asChild={_asChild} {...props} />
+  ),
+);
+DropdownMenuGroup.displayName = DropdownMenuPrimitive.Group.displayName;
 
 const DropdownMenuRadioGroup = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.RadioGroup>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioGroup>
->(({ className, ...props }, ref) => (
-  <DropdownMenuPrimitive.RadioGroup
-    ref={ref}
-    className={cn("grid gap-1", className)}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) =>
+  useMenuKind() === "sheet" ? (
+    <SheetMenuRadioGroup
+      ref={ref}
+      value={props.value}
+      onValueChange={props.onValueChange}
+      className={className}
+      aria-label={props["aria-label"]}
+    >
+      {props.children}
+    </SheetMenuRadioGroup>
+  ) : (
+    <DropdownMenuPrimitive.RadioGroup
+      ref={ref}
+      className={cn("grid gap-1", className)}
+      {...props}
+    />
+  ),
+);
 DropdownMenuRadioGroup.displayName =
   DropdownMenuPrimitive.RadioGroup.displayName;
 
@@ -49,25 +106,39 @@ const DropdownMenuSubTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
     variant?: MenuItemVariant;
   }
->(({ className, children, variant = "default", ...props }, ref) => (
-  <DropdownMenuPrimitive.SubTrigger
-    ref={ref}
-    data-slot="dropdown-menu-sub-trigger"
-    data-variant={variant}
-    className={cn(menuItemClass, className)}
-    {...props}
-  >
-    {children}
-    <ChevronRight className="ml-auto text-cream-muted" />
-  </DropdownMenuPrimitive.SubTrigger>
-));
+>(({ className, children, variant = "default", ...props }, ref) =>
+  useMenuKind() === "sheet" ? (
+    <SheetMenuSubTrigger
+      ref={ref}
+      variant={variant}
+      disabled={props.disabled}
+      className={className}
+    >
+      {children}
+    </SheetMenuSubTrigger>
+  ) : (
+    <DropdownMenuPrimitive.SubTrigger
+      ref={ref}
+      data-slot="dropdown-menu-sub-trigger"
+      data-variant={variant}
+      className={cn(menuItemClass, className)}
+      {...props}
+    >
+      {children}
+      <ChevronRight className="ml-auto text-cream-muted" />
+    </DropdownMenuPrimitive.SubTrigger>
+  ),
+);
 DropdownMenuSubTrigger.displayName =
   DropdownMenuPrimitive.SubTrigger.displayName;
 
 const DropdownMenuSubContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, ...props }, ref) =>
+  useMenuKind() === "sheet" ? (
+    <SheetMenuSubContent>{children}</SheetMenuSubContent>
+  ) : (
   <DropdownMenuPrimitive.Portal>
     <DropdownMenuPrimitive.SubContent
       ref={ref}
@@ -81,7 +152,8 @@ const DropdownMenuSubContent = React.forwardRef<
       </MenuKindContext.Provider>
     </DropdownMenuPrimitive.SubContent>
   </DropdownMenuPrimitive.Portal>
-));
+  ),
+);
 DropdownMenuSubContent.displayName =
   DropdownMenuPrimitive.SubContent.displayName;
 
@@ -110,6 +182,20 @@ const DropdownMenuContent = React.forwardRef<
     ref,
   ) => {
     const placement = useOverlaySide();
+    const touch = useTouch();
+    const root = touchMenu.useRoot();
+    if (touch) {
+      return (
+        <ActionSheet
+          open={root?.open ?? false}
+          onOpenChange={(open) => root?.setOpen(open)}
+          label={props["aria-label"] ?? "Actions"}
+          layout={kind}
+        >
+          {children}
+        </ActionSheet>
+      );
+    }
     return (
       <DropdownMenuPrimitive.Portal>
         <DropdownMenuPrimitive.Content
@@ -142,21 +228,40 @@ const DropdownMenuItem = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
     variant?: MenuItemVariant;
   }
->(({ className, variant = "default", ...props }, ref) => (
-  <DropdownMenuPrimitive.Item
-    ref={ref}
-    data-slot="dropdown-menu-item"
-    data-variant={variant}
-    className={cn(menuItemClass, className)}
-    {...props}
-  />
-));
+>(({ className, variant = "default", ...props }, ref) =>
+  useMenuKind() === "sheet" ? (
+    <SheetMenuItem
+      ref={ref}
+      variant={variant}
+      className={className}
+      {...(props as React.ComponentProps<typeof SheetMenuItem>)}
+    />
+  ) : (
+    <DropdownMenuPrimitive.Item
+      ref={ref}
+      data-slot="dropdown-menu-item"
+      data-variant={variant}
+      className={cn(menuItemClass, className)}
+      {...props}
+    />
+  ),
+);
 DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
 
 const DropdownMenuCheckboxItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
->(({ className, children, checked, ...props }, ref) => (
+>(({ className, children, checked, ...props }, ref) =>
+  useMenuKind() === "sheet" ? (
+    <SheetMenuCheckboxItem
+      ref={ref}
+      className={className}
+      checked={checked}
+      {...(props as React.ComponentProps<typeof SheetMenuCheckboxItem>)}
+    >
+      {children}
+    </SheetMenuCheckboxItem>
+  ) : (
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     data-slot="dropdown-menu-checkbox-item"
@@ -174,14 +279,24 @@ const DropdownMenuCheckboxItem = React.forwardRef<
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
   </DropdownMenuPrimitive.CheckboxItem>
-));
+  ),
+);
 DropdownMenuCheckboxItem.displayName =
   DropdownMenuPrimitive.CheckboxItem.displayName;
 
 const DropdownMenuRadioItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, ...props }, ref) =>
+  useMenuKind() === "sheet" ? (
+    <SheetMenuRadioItem
+      ref={ref}
+      className={className}
+      {...(props as React.ComponentProps<typeof SheetMenuRadioItem>)}
+    >
+      {children}
+    </SheetMenuRadioItem>
+  ) : (
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     data-slot="dropdown-menu-radio-item"
@@ -198,20 +313,25 @@ const DropdownMenuRadioItem = React.forwardRef<
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
   </DropdownMenuPrimitive.RadioItem>
-));
+  ),
+);
 DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
 
 const DropdownMenuSeparator = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Separator>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
->(({ className, ...props }, ref) => (
-  <DropdownMenuPrimitive.Separator
-    ref={ref}
-    data-slot="dropdown-menu-separator"
-    className={cn(menuSeparatorClass, className)}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) =>
+  useMenuKind() === "sheet" ? (
+    <SheetMenuSeparator ref={ref} className={className} />
+  ) : (
+    <DropdownMenuPrimitive.Separator
+      ref={ref}
+      data-slot="dropdown-menu-separator"
+      className={cn(menuSeparatorClass, className)}
+      {...props}
+    />
+  ),
+);
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 
 export {

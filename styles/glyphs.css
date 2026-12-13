@@ -17,8 +17,7 @@
 }
 
 @supports (-webkit-backdrop-filter: blur(0)) {
-  svg.lucide,
-  [data-app-icon] {
+  svg.lucide {
     translate: 0 0 0;
     backface-visibility: hidden;
   }

@@ -446,6 +446,8 @@ export function CollectionItemsTable({
                 data-collection-row=""
                 data-selected={picked.has(item.id) || undefined}
                 className={cn(rowClass, icons === true && iconRowClass)}
+                onPointerEnter={item.onPrepare}
+                onFocus={item.onPrepare}
                 onClick={(event) => {
                   if (ownClick(event)) open(event);
                 }}

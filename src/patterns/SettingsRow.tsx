@@ -3,6 +3,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../class_names";
 import type { SectionHeadingAction } from "../layout/SectionHeading";
 import { RowGroupSection } from "../layout/RowGroup";
+import { RowActions } from "../overlays/RowActions";
 
 /**
  * A section of a settings page: its label over one RowGroup of SettingsRows, as the profile card
@@ -62,15 +63,27 @@ export interface SettingsRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   disabled?: boolean;
   /** The control under the label instead of beside it, for a wide control (a list, a textarea). */
   stacked?: boolean;
+  /** Stay horizontal even in narrow popovers, at a tighter row height. */
+  compact?: boolean;
   /** A picture before the label, such as an engine's mark. */
   leading?: ReactNode;
+  /**
+   * What can be done to the thing the row stands for (Sign out of a session), as MenuItems: a ⋯ at
+   * the row's end, shown while the row is hovered or holds focus, and the same menu on a
+   * right-click. It comes after the row's control, so a value at the end (a time) stays put.
+   */
+  menu?: ReactNode;
+  /** The ⋯ button's name and tooltip; "`label` actions" by default. */
+  menuLabel?: string;
 }
 
 /**
  * One setting in a SettingsSection: 45px, its label in the control role at the default tone, an
  * optional muted description under it, and its control at the end. On a narrow pane the control
  * drops under the label. `sub` sets a dependent row in a step; `disabled` dims it while it
- * doesn't apply. The row passes other attributes on, so a settings page can mark it for search.
+ * doesn't apply. With `menu` the row gets a ⋯ at its end, shown on hover, for a row that stands
+ * for a thing (a session) rather than a setting. The row passes other attributes on, so a settings
+ * page can mark it for search.
  */
 export function SettingsRow({
   label,
@@ -79,7 +92,10 @@ export function SettingsRow({
   sub = false,
   disabled = false,
   stacked = false,
+  compact = false,
   leading,
+  menu,
+  menuLabel,
   className,
   ...props
 }: SettingsRowProps) {
@@ -89,11 +105,15 @@ export function SettingsRow({
       aria-disabled={disabled || undefined}
       {...props}
       className={cn(
-        "grid min-h-10 min-w-0 items-center gap-x-4 gap-y-2 rounded-lg py-1.5 pr-2",
+        "grid min-w-0 items-center gap-x-4 gap-y-2 overflow-hidden rounded-lg pr-2",
+        menu !== undefined && "group/row",
+        compact ? "min-h-8 py-1" : "min-h-10 py-1.5",
         sub ? "pl-7" : "pl-3",
         stacked
           ? "grid-cols-[minmax(0,1fr)]"
-          : "grid-cols-[minmax(0,1fr)_auto] @max-[24rem]/settings:grid-cols-[minmax(0,1fr)]",
+          : compact
+            ? "grid-cols-[minmax(0,1fr)_auto]"
+            : "grid-cols-[minmax(0,1fr)_auto] @max-[24rem]/settings:grid-cols-[minmax(0,1fr)]",
         "transition-colors duration-700 data-[flash=true]:bg-control-hover data-[flash=true]:duration-0",
         className,
       )}
@@ -106,22 +126,29 @@ export function SettingsRow({
       >
         {leading}
         <div className="grid min-w-0 gap-px">
-          <span className="text-control text-cream">{label}</span>
+          <span className="min-w-0 break-words text-control text-cream [overflow-wrap:anywhere]">
+            {label}
+          </span>
           {description ? (
-            <span className="text-meta text-cream-muted">{description}</span>
+            <span className="min-w-0 break-words text-meta text-cream-muted [overflow-wrap:anywhere]">
+              {description}
+            </span>
           ) : null}
         </div>
       </div>
-      {children !== undefined ? (
+      {children !== undefined || menu !== undefined ? (
         <div
           data-slot="settings-row-control"
           className={cn(
             "flex min-w-0 items-center gap-2",
-            stacked ? "justify-start" : "justify-end @max-[24rem]/settings:justify-start",
+            stacked ? "justify-start" : compact ? "justify-end" : "justify-end @max-[24rem]/settings:justify-start",
             disabled && "opacity-45",
           )}
         >
           {children}
+          {menu !== undefined ? (
+            <RowActions label={menuLabel ?? `${label} actions`}>{menu}</RowActions>
+          ) : null}
         </div>
       ) : null}
     </div>

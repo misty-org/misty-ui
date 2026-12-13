@@ -5,12 +5,20 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, LayoutGrid, List } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Columns3,
+  LayoutGrid,
+  List,
+  type LucideIcon,
+} from "lucide-react";
 import { IconButton } from "../../controls/IconButton";
 import { SearchField } from "../../controls/SearchField";
 import { ActionBar, type ActionBarItem, type IconSource } from "../../layout/ActionBar";
 import { PageHeader } from "../../layout/PageHeader";
-import { ToolbarDivider } from "../../layout/Separator";
+import { Separator, ToolbarDivider } from "../../layout/Separator";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,7 +35,7 @@ import {
 type CollectionHeadingProps = {
   /**
    * The page's name, or a node that stands for it, such as a Space switcher menu. Left out, the
-   * band is only the page's controls at its end, with no hairline (see PageHeader).
+   * band is only the page's controls at its end, still closed by its hairline.
    */
   title?: ReactNode;
   /** The page's actions. They give way like any ActionBar once the title has faded. */
@@ -44,7 +52,8 @@ type CollectionHeadingProps = {
  * spans the pane like every other page's bar and a scrollbar never narrows it. The title fades
  * first, then the actions give way; it never wraps. The title may be a node, such as a Space
  * switcher, with the same bar items beside it. Without a title it is only the page's controls at
- * its end, with no hairline, for a page the sidebar already names.
+ * its end, for a page the sidebar already names, under the same hairline. With nothing to show it
+ * draws nothing, hairline included.
  *
  * ```tsx
  * <CollectionHeading title="Library" end={<CollectionSearch … />}
@@ -53,9 +62,13 @@ type CollectionHeadingProps = {
  */
 export function CollectionHeading({ title, actions, actionsLabel, end }: CollectionHeadingProps) {
   const page = useContext(CollectionHeadingSlotContext);
-  const header = (
-    <PageHeader title={title} actions={actions} actionsLabel={actionsLabel} end={end} />
-  );
+  const shown = (title !== undefined && title !== null) || Boolean(actions?.length || end);
+  const header = shown ? (
+    <>
+      <PageHeader title={title} actions={actions} actionsLabel={actionsLabel} end={end} />
+      <Separator />
+    </>
+  ) : null;
   if (!page) return header;
   return page.slot ? createPortal(header, page.slot) : null;
 }
@@ -108,29 +121,43 @@ export function CollectionControls({
   );
 }
 
+/** One way a collection can be drawn, for `CollectionViewToggle`'s `views`. */
+export type CollectionViewChoice<T extends string = string> = {
+  value: T;
+  /** Its tooltip and accessible name ("Board view"). */
+  label: string;
+  icon: LucideIcon;
+};
+
+const gridAndList: ReadonlyArray<CollectionViewChoice> = [
+  { value: "grid", label: "Grid view", icon: LayoutGrid },
+  { value: "list", label: "List view", icon: List },
+];
+
 /**
- * Grid or list, as two bare icon buttons, the open one pressed: no box around them. A bar puts a
- * ToolbarDivider's space between them and its other controls. The board is another page rather
- * than a way to draw this one, so it is a separate button beside them.
+ * The ways a collection can be drawn, as bare icon buttons, the open one pressed: no box around
+ * them. By default grid and list; a page with more ways (a project's list, board, calendar and
+ * timeline) hands in its own `views`, each with its glyph. A bar puts a ToolbarDivider's space
+ * between them and its other controls. The board is another page rather than a way to draw this
+ * one, so it is a separate button beside them (`onBoardView`).
  */
-export function CollectionViewToggle({
+export function CollectionViewToggle<T extends string = "list" | "grid">({
   value,
   onChange,
   onBoardView,
   disabled = false,
+  views,
 }: {
-  value: "list" | "grid";
-  onChange: (value: "list" | "grid") => void;
+  value: T;
+  onChange: (value: T) => void;
   onBoardView?: () => void;
   disabled?: boolean;
+  views?: ReadonlyArray<CollectionViewChoice<T>>;
 }) {
-  const views = [
-    { value: "grid", label: "Grid view", icon: LayoutGrid },
-    { value: "list", label: "List view", icon: List },
-  ] as const;
+  const choices = (views ?? gridAndList) as ReadonlyArray<CollectionViewChoice<T>>;
   return (
     <div role="group" aria-label="View layout" className="flex items-center gap-1">
-      {views.map(({ value: view, label, icon: Icon }) => (
+      {choices.map(({ value: view, label, icon: Icon }) => (
         <IconButton
           key={view}
           label={label}

@@ -9,7 +9,10 @@ import { renderIcon, type IconSource } from "../layout/ActionBar";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { RowActions } from "../overlays/RowActions";
 import { StateMark, type StateMarkKind } from "./StateMark";
+import { SwipeRow, type SwipeActions } from "../controls/SwipeRow";
+import { useTouch } from "../lib/FormFactor";
 import { rowShape, rowShapeTwoLine } from "./row_shape";
+import { usePressFeedback } from "../touch/press";
 
 /**
  * What a row shows at its right end. A row has one state at a time: the agent working on it, the
@@ -66,6 +69,11 @@ export type ListRowProps = {
   menu?: React.ReactNode;
   /** The ⋯ button's name, such as "Chat actions". Defaults to "Actions for {label}". */
   menuLabel?: string;
+  /**
+   * On a touch screen, the actions a sideways swipe reveals (`SwipeRow`): a state to toggle as
+   * `leading`, the row's own actions as `trailing`. On a computer they are the row's tools and ⋯.
+   */
+  swipe?: SwipeActions;
   draggable?: boolean;
   onDragStart?: React.DragEventHandler<HTMLElement>;
   onDragEnd?: React.DragEventHandler<HTMLElement>;
@@ -142,6 +150,7 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
       state = { kind: "none" },
       menu,
       menuLabel,
+      swipe,
       draggable,
       onDragStart,
       onDragEnd,
@@ -160,6 +169,9 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
     const hasMenu = menu !== undefined && menu !== null && menu !== false;
     const hasTrailing = trailing !== undefined && trailing !== null && trailing !== false;
     const descriptionId = React.useId();
+    const touch = useTouch();
+    const rowRef = React.useRef<HTMLDivElement>(null);
+    usePressFeedback(rowRef, { kind: "row", enabled: !disabled });
     const text = (
       <>
         {leading ? (
@@ -194,10 +206,12 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
         </span>
       </>
     );
-    return (
+    const row = (
       <div
         {...rest}
+        ref={rowRef}
         data-slot="list-row"
+        data-touch-row={touch ? "" : undefined}
         data-selected={selected || undefined}
         data-checked={checked || undefined}
         data-disabled={disabled || undefined}
@@ -280,6 +294,12 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
           </span>
         ) : null}
       </div>
+    );
+    if (!touch || !swipe) return row;
+    return (
+      <SwipeRow leading={swipe.leading} trailing={swipe.trailing} disabled={disabled}>
+        {row}
+      </SwipeRow>
     );
   },
 );

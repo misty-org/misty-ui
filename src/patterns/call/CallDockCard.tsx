@@ -23,8 +23,8 @@ export type CallDockCardProps = {
 };
 
 /**
- * The call the person is in, as one card at the sidebar's foot over their profile row, as Discord's
- * voice panel sits: the dot and where the call is, bright, over one muted line on how it stands
+ * The call the person is in, as one card of its own at the sidebar's foot, above the profile row's
+ * card and never inside it, as Discord's voice panel sits: the dot and where the call is, bright, over one muted line on how it stands
  * (pressing them opens the call), then the call's own buttons in one row, each in an equal share
  * of it, Leave last and quiet. It sits on the faint group fill with the 14px corners, the same as
  * the music players stacked above it (`MediaPlayerCard` in a faint Surface), so the two read as
@@ -42,11 +42,12 @@ export function CallDockCard({ title, line, state, onOpen, children }: CallDockC
   return (
     <Surface
       as="section"
-      tone="faint"
+      tone="card"
+      edge="hairline"
       radius="xl"
       aria-label={`Call: ${title}`}
       data-slot="call-dock-card"
-      className="grid min-w-0 gap-0.5 p-1"
+      className="grid min-w-0 gap-0.5 p-1 shadow-sm"
     >
       <Pressable
         wash="row"

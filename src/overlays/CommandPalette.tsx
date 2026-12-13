@@ -3,21 +3,28 @@ import * as React from "react";
 
 import { cn } from "../class_names";
 import { Pressable } from "../controls/Pressable";
+import { useTouch } from "../lib/FormFactor";
 
 /**
  * The palette itself, holding its input, list and rows: a column with no look of its own, since
- * the dialog around it is the panel. It takes cmdk's props (`shouldFilter`, `loop`, `value`).
+ * the dialog around it is the panel. It takes cmdk's props (`shouldFilter`, `loop`, `value`). On a
+ * touch screen it fills what holds it, top to bottom: a page of the stack, or a sheet the screen's
+ * full height (a `page` dialog).
  */
 const CommandPalette = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive>
->(({ className, ...props }, ref) => (
-  <CommandPrimitive
-    ref={ref}
-    className={cn("flex min-h-0 flex-col", className)}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const touch = useTouch();
+  return (
+    <CommandPrimitive
+      ref={ref}
+      data-touch={touch ? "" : undefined}
+      className={cn("flex min-h-0 flex-col", touch && "h-full flex-1", className)}
+      {...props}
+    />
+  );
+});
 CommandPalette.displayName = "CommandPalette";
 
 /** A group of the palette's rows under its `heading`, drawn as the list's muted caption. */
@@ -137,7 +144,8 @@ function CommandPaletteMatch({
  * hairline seam apart, each scrolling on its own. A live page (a `PageStage`) fills the column edge
  * to edge, between its hairlines; a picture (`CommandPalettePreviewMedia`) sits at the list's own
  * inset; words and facts keep the wider margin. Without `preview` the list takes the width. Not
- * for a palette with nothing to preview, which holds its list alone.
+ * for a palette with nothing to preview, which holds its list alone. On a touch screen there is no
+ * room beside the list, so the preview is left out and the list takes the width.
  */
 function CommandPaletteSplit({
   preview,
@@ -148,21 +156,22 @@ function CommandPaletteSplit({
   className?: string;
   children: React.ReactNode;
 }) {
+  const shown = useTouch() ? null : preview;
   return (
     <div
       className={cn(
         "grid min-h-0 flex-auto",
-        preview ? "grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]",
+        shown ? "grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]",
         className,
       )}
     >
       {children}
-      {preview ? (
+      {shown ? (
         <aside
           aria-label="Preview"
           className="flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto border-l border-charcoal-border px-6 py-5 has-[[data-page-stage]]:p-0 has-[[data-preview-media]]:px-2 has-[[data-preview-media]]:pt-1.5 has-[[data-preview-media]]:pb-2"
         >
-          {preview}
+          {shown}
         </aside>
       ) : null}
     </div>

@@ -132,19 +132,11 @@
     "wide": false,
     "order": 8
   },
-  "controls/ProgressPill": {
-    "name": "ProgressPill",
-    "file": "controls/ProgressPill.tsx",
-    "about": "",
-    "wide": false,
-    "order": 3
-  },
-  "controls/RailButton": {
-    "name": "RailButton",
-    "file": "controls/RailButton.tsx",
-    "about": "A rail of pages, each icon with its name under it.",
-    "wide": false,
-    "order": 2
+  "controls/ResizeGrip": {
+    "name": "ResizeGrip",
+    "file": "controls/ResizeGrip.tsx",
+    "about": "The handle that sizes a block in a document: along its foot for a height, in its corner for a width.",
+    "order": 60
   },
   "controls/RowTools": {
     "name": "RowTools",
@@ -195,6 +187,12 @@
     "wide": false,
     "order": 4
   },
+  "controls/SwipeRow": {
+    "name": "SwipeRow",
+    "file": "controls/SwipeRow.tsx",
+    "about": "Swipe a row sideways to show its actions; swipe it most of the way across to run the first. Try it on a touch screen.",
+    "order": 130
+  },
   "controls/Switch": {
     "name": "Switch",
     "file": "controls/Switch.tsx",
@@ -212,7 +210,7 @@
   "display/AgentFace": {
     "name": "AgentFace",
     "file": "display/AgentFace.tsx",
-    "about": "An agent's face, round at an Avatar's size: its engine's mark, a persona's glyph or an emoji.",
+    "about": "An agent's face, round at an Avatar's size: its engine's mark or an emoji.",
     "wide": false,
     "order": 11
   },
@@ -285,6 +283,13 @@
     "about": "",
     "wide": false,
     "order": 8
+  },
+  "display/DeviceIcons": {
+    "name": "deviceIcons",
+    "file": "icons/app_icons.ts",
+    "about": "What a computer is, on a home's list of computers.",
+    "wide": false,
+    "order": 30
   },
   "display/Emoji": {
     "name": "Emoji",
@@ -377,13 +382,6 @@
     "wide": false,
     "order": 15
   },
-  "display/PersonaLogo": {
-    "name": "PersonaLogo",
-    "file": "icons/PersonaLogo.tsx",
-    "about": "",
-    "wide": false,
-    "order": 24
-  },
   "display/PlaceholderIcon": {
     "name": "PlaceholderIcon",
     "file": "icons/PlaceholderIcon.tsx",
@@ -404,6 +402,13 @@
     "about": "",
     "wide": true,
     "order": 18
+  },
+  "display/QrCode": {
+    "name": "QrCode",
+    "file": "display/QrCode.tsx",
+    "about": "",
+    "wide": false,
+    "order": 21
   },
   "display/RailTick": {
     "name": "RailTick",
@@ -553,8 +558,8 @@
     "order": 7
   },
   "feedback/QuietPane": {
-    "name": "QuietPane · FlyingMisty",
-    "file": "feedback/QuietPane.tsx · FlyingMisty.tsx",
+    "name": "QuietPane",
+    "file": "feedback/QuietPane.tsx",
     "about": "",
     "wide": false,
     "order": 11
@@ -566,6 +571,13 @@
     "wide": false,
     "order": 8
   },
+  "feedback/SpaceRail": {
+    "name": "SpaceRail · SpaceRailItem · SpaceRailDivider",
+    "file": "navigation/SpaceRail.tsx",
+    "about": "",
+    "wide": false,
+    "order": 15
+  },
   "feedback/Spinner": {
     "name": "Spinner",
     "file": "feedback/Spinner.tsx",
@@ -573,12 +585,24 @@
     "wide": false,
     "order": 6
   },
+  "feedback/StackNavigator": {
+    "name": "StackNavigator",
+    "file": "navigation/StackNavigator.tsx",
+    "about": "Open a row to push its page; go back with Back or by swiping from the left edge, which drags both pages and pops past half way.",
+    "order": 130
+  },
   "feedback/StepProgress": {
     "name": "StepProgress",
     "file": "feedback/StepProgress.tsx",
     "about": "",
     "wide": false,
     "order": 9
+  },
+  "feedback/TabBar": {
+    "name": "TabBar",
+    "file": "navigation/TabBar.tsx",
+    "about": "The phone's tabs: each keeps its own stack while another is open. Press the open tab again to go back to its first page.",
+    "order": 131
   },
   "feedback/TabStrip": {
     "name": "TabStrip",
@@ -649,6 +673,12 @@
     "wide": true,
     "order": 16
   },
+  "layout/FormFactorProvider": {
+    "name": "FormFactorProvider",
+    "file": "lib/FormFactor.tsx",
+    "about": "The same Dialog, drawn for a touch screen: it rises as a bottom sheet, its buttons stacked across its width with the action last. The platform picks whose ways the touch pieces follow, iOS's or Android's, and their touch sizes.",
+    "order": 131
+  },
   "layout/FramedBar": {
     "name": "FramedBar",
     "file": "layout/FramedBar.tsx",
@@ -662,6 +692,12 @@
     "about": "Drag a seam, or focus it and use the arrow keys; a double-click puts it back.",
     "wide": true,
     "order": 8
+  },
+  "layout/LargeTitleHeader": {
+    "name": "LargeTitleHeader",
+    "file": "layout/LargeTitleHeader.tsx",
+    "about": "Scroll the list: the large title goes under the bar and its small twin fades in, over a hairline.",
+    "order": 130
   },
   "layout/OverflowFadeText": {
     "name": "OverflowFadeText",
@@ -775,12 +811,31 @@
     "wide": true,
     "order": 2
   },
+  "overlays/ActionSheet": {
+    "name": "ActionSheet",
+    "file": "overlays/ActionSheet.tsx",
+    "about": "A phone's menu: the same MenuItem rows a dropdown holds, rising from the bottom, with a submenu as a page of its own and Cancel at the foot.",
+    "order": 131
+  },
   "overlays/AlertDialog": {
     "name": "AlertDialog",
     "file": "overlays/AlertDialog.tsx",
     "about": "",
     "wide": false,
     "order": 10
+  },
+  "overlays/AnchorAt": {
+    "name": "AnchorAt",
+    "file": "overlays/AnchorAt.tsx",
+    "about": "",
+    "wide": false,
+    "order": 90
+  },
+  "overlays/BottomSheet": {
+    "name": "BottomSheet",
+    "file": "overlays/BottomSheet.tsx",
+    "about": "A phone's sheet: it rises over the scrim, rests at half the screen or all of it, and closes when dragged down past its lowest rest.",
+    "order": 130
   },
   "overlays/Command": {
     "name": "Command",
@@ -928,6 +983,13 @@
     "wide": false,
     "order": 7
   },
+  "patterns/BlockDocument": {
+    "name": "BlockDocument",
+    "file": "patterns/document/BlockDocument.tsx",
+    "about": "",
+    "wide": true,
+    "order": 60
+  },
   "patterns/CallDockCard": {
     "name": "CallDockCard",
     "file": "patterns/call/CallDockCard.tsx",
@@ -942,12 +1004,12 @@
     "wide": true,
     "order": 40
   },
-  "patterns/CatalogGrid": {
-    "name": "CatalogGrid · CatalogCard · LogoTile · CatalogDone · CatalogTileRow · CatalogTile · CatalogNames",
-    "file": "patterns/CatalogCard.tsx",
-    "about": "What the Explore page should be built from.",
-    "wide": true,
-    "order": 0
+  "patterns/CanvasBar": {
+    "name": "CanvasBar",
+    "file": "patterns/CanvasBar.tsx",
+    "about": "",
+    "wide": false,
+    "order": 21
   },
   "patterns/ChannelMessage": {
     "name": "ChannelMessage · ChannelMessageText · ChannelReply · ChannelReactions · ReactionChip · AddReactionButton · ThreadRepliesButton",
@@ -991,6 +1053,13 @@
     "wide": true,
     "order": 1
   },
+  "patterns/ComputerRow": {
+    "name": "ComputerRow",
+    "file": "patterns/home/ComputerRow.tsx",
+    "about": "A member's computers on a home, with what runs on each under it.",
+    "wide": false,
+    "order": 127
+  },
   "patterns/CustomizableBar": {
     "name": "CustomizableBar",
     "file": "patterns/CustomizableBar.tsx",
@@ -1024,13 +1093,6 @@
     "file": "patterns/people/FaceStack.tsx",
     "about": "",
     "order": 17
-  },
-  "patterns/FeatureCard": {
-    "name": "FeatureCard · FeatureRow",
-    "file": "patterns/FeatureCard.tsx",
-    "about": "Featured picks at the top of Explore, each filled by its banner.",
-    "wide": true,
-    "order": 0
   },
   "patterns/FilterBar": {
     "name": "FilterBar",
@@ -1080,6 +1142,13 @@
     "about": "",
     "wide": false,
     "order": 19
+  },
+  "patterns/InsertMenu": {
+    "name": "InsertMenu",
+    "file": "patterns/InsertMenu.tsx",
+    "about": "",
+    "wide": false,
+    "order": 61
   },
   "patterns/ItemCard": {
     "name": "ItemCard",
@@ -1196,12 +1265,30 @@
     "wide": false,
     "order": 20
   },
+  "patterns/SheetGridMarks": {
+    "name": "SheetSelectionBox",
+    "file": "patterns/sheet/SheetGridMarks.tsx",
+    "about": "The marks over a spreadsheet's grid: the active cell, a picked range, the fill handle, a found cell, a comment and the frozen edge.",
+    "order": 123
+  },
   "patterns/Shelf": {
     "name": "Shelf · ShelfItem",
     "file": "patterns/Shelf.tsx",
     "about": "Rows of things to connect, as the App Store's: a heading with See all, then items in up to three columns, each ending in its one action.",
     "wide": true,
     "order": 0
+  },
+  "patterns/SitePage": {
+    "name": "SitePage",
+    "file": "patterns/site/SiteKit.tsx",
+    "about": "A page of a site made in Sites, built from the site kit's blocks.",
+    "order": 120
+  },
+  "patterns/SlideCanvas": {
+    "name": "SlideCanvas",
+    "file": "patterns/site/SlideKit.tsx",
+    "about": "One slide at its own size, scaled to fit, holding text, shapes and pictures.",
+    "order": 121
   },
   "patterns/StarterPrompts": {
     "name": "StarterPrompts",
@@ -1216,27 +1303,6 @@
     "about": "",
     "wide": true,
     "order": 22
-  },
-  "patterns/Store": {
-    "name": "StoreSection · StoreList · StoreTiles · StoreCards",
-    "file": "patterns/Store.tsx",
-    "about": "Explore's sections: apps as big tiles, things to add as compact rows with their maker, engines as cards with their state in words.",
-    "wide": true,
-    "order": 0
-  },
-  "patterns/StoreIndex": {
-    "name": "StoreIndex · StoreIndexGroup · StoreIndexRow · StoreDetails",
-    "file": "patterns/Store.tsx",
-    "about": "Explore as a list beside its details: every app under its category in the start column, the picked one's hero, facts and description in the work, and what's on this computer one icon away in the bar.",
-    "wide": true,
-    "order": 1
-  },
-  "patterns/StoreSheet": {
-    "name": "StoreSheet · StoreSheetSection",
-    "file": "patterns/StoreSheet.tsx",
-    "about": "A store item's details in one card dialog: the hero with Uninstall beside its action once it is installed, a strip of facts, then its description, what's inside and what is set up here.",
-    "wide": false,
-    "order": 0
   },
   "patterns/TaskBoard": {
     "name": "TaskBoard · TaskBoardColumn · TaskCard",
@@ -1278,6 +1344,19 @@
     "about": "A week of the person's tasks around today, as a home opens.",
     "wide": true,
     "order": 45
+  },
+  "patterns/ThreadRow": {
+    "name": "ThreadRow · ThreadBranch",
+    "file": "patterns/home/ThreadRow.tsx",
+    "about": "Agent threads on a home, and a channel with its open threads under it.",
+    "wide": false,
+    "order": 126
+  },
+  "patterns/TimelinePeerHead": {
+    "name": "TimelinePeerHead",
+    "file": "patterns/timeline/TimelinePeers.tsx",
+    "about": "Someone else's playhead and picked clip on a video timeline, in their tone.",
+    "order": 125
   },
   "patterns/TurnFold": {
     "name": "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · ToolNote · TurnTasks · TurnStatus · TurnChanges",

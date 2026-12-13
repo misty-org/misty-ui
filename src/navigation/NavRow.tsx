@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { cn } from "../class_names";
+import { useTouch } from "../lib/FormFactor";
 import {
   rowShapeFace,
   rowShape,
@@ -118,6 +119,7 @@ export function NavRow({
   ...props
 }: NavRowProps) {
   const filled = current || selected;
+  const touchRow = useTouch() ? "" : undefined;
   const classes = cn(
     "group/nav-row flex-none",
     nested === "face" ? "ms-6.5 w-auto" : nested ? "ms-6 w-auto" : "w-full",
@@ -145,6 +147,7 @@ export function NavRow({
     return (
       <div
         data-slot="nav-row"
+        data-touch-row={touchRow}
         {...(rest as HTMLAttributes<HTMLDivElement>)}
         aria-current={current ? "page" : undefined}
         className={classes}
@@ -156,10 +159,12 @@ export function NavRow({
       ref={ref}
       type="button"
       wash={hover === "wash" ? "row" : undefined}
+      press="row"
       selected={selected}
       aria-current={current ? "page" : undefined}
       data-face={face || undefined}
       data-row-fill={hover === "fill" || undefined}
+      data-touch-row={touchRow}
       {...props}
       className={classes}
     />
@@ -270,7 +275,7 @@ export function NavGroupHeading({
   ...props
 }: NavGroupHeadingProps) {
   const nameClass = cn(
-    "flex min-w-0 items-center gap-1 rounded-md text-caption font-medium",
+    "flex min-w-0 items-center gap-1 rounded-md text-meta font-medium",
     tone === "chrome"
       ? "hover:text-[var(--workspace-tab-text)] focus-visible:text-[var(--workspace-tab-text)]"
       : "hover:text-cream focus-visible:text-cream",
@@ -294,7 +299,7 @@ export function NavGroupHeading({
       data-slot="nav-group-heading"
       {...props}
       className={cn(
-        "flex h-7 items-center justify-between gap-1 pl-2",
+        "flex h-8 items-center justify-between gap-1 pl-2 opacity-80 transition-opacity hover:opacity-100",
         tone === "chrome" ? chromeMuted : "text-cream-muted",
         className,
       )}

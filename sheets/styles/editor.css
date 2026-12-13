@@ -1,0 +1,3032 @@
+/* Scoped root container sizing (re-applied after `all: initial` below). */
+.oc-html .oc-root {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.oc-html .app-header,
+.oc-html .oc-ribbon,
+.oc-html .formula-bar,
+.oc-html .work-area,
+.oc-html .sheet-bar,
+.oc-html .bottom-bar {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* OpenDoc chrome family; SIL OFL license beside the self-hosted font. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/inter-latin-400-700.woff2") format("woff2");
+}
+/* Bundled fonts (Apache-2.0 / SIL OFL-1.1) — the metric-compatible substitutes
+   the canvas renders through so a cell's font shows deterministically on every
+   machine (e.g. Calibri→Carlito, Arial→Liberation Sans), regardless of what the
+   OS has installed. font_css_stack() (wasm) picks the family per cell. */
+@font-face { font-family: "Roboto"; font-weight: 400; font-style: normal; src: url("../fonts/Roboto-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "Roboto"; font-weight: 700; font-style: normal; src: url("../fonts/Roboto-Bold.ttf"); font-display: swap; }
+@font-face { font-family: "Roboto"; font-weight: 400; font-style: italic; src: url("../fonts/Roboto-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "Roboto"; font-weight: 700; font-style: italic; src: url("../fonts/Roboto-BoldItalic.ttf"); font-display: swap; }
+@font-face { font-family: "Carlito"; font-weight: 400; font-style: normal; src: url("../fonts/Carlito-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "Carlito"; font-weight: 700; font-style: normal; src: url("../fonts/Carlito-Bold.ttf"); font-display: swap; }
+@font-face { font-family: "Carlito"; font-weight: 400; font-style: italic; src: url("../fonts/Carlito-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "Carlito"; font-weight: 700; font-style: italic; src: url("../fonts/Carlito-BoldItalic.ttf"); font-display: swap; }
+@font-face { font-family: "Caladea"; font-weight: 400; font-style: normal; src: url("../fonts/Caladea-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "Caladea"; font-weight: 700; font-style: normal; src: url("../fonts/Caladea-Bold.ttf"); font-display: swap; }
+@font-face { font-family: "Caladea"; font-weight: 400; font-style: italic; src: url("../fonts/Caladea-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "Caladea"; font-weight: 700; font-style: italic; src: url("../fonts/Caladea-BoldItalic.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Sans"; font-weight: 400; font-style: normal; src: url("../fonts/LiberationSans-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Sans"; font-weight: 700; font-style: normal; src: url("../fonts/LiberationSans-Bold.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Sans"; font-weight: 400; font-style: italic; src: url("../fonts/LiberationSans-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Sans"; font-weight: 700; font-style: italic; src: url("../fonts/LiberationSans-BoldItalic.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Serif"; font-weight: 400; font-style: normal; src: url("../fonts/LiberationSerif-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Serif"; font-weight: 700; font-style: normal; src: url("../fonts/LiberationSerif-Bold.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Serif"; font-weight: 400; font-style: italic; src: url("../fonts/LiberationSerif-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Serif"; font-weight: 700; font-style: italic; src: url("../fonts/LiberationSerif-BoldItalic.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Mono"; font-weight: 400; font-style: normal; src: url("../fonts/LiberationMono-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Mono"; font-weight: 700; font-style: normal; src: url("../fonts/LiberationMono-Bold.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Mono"; font-weight: 400; font-style: italic; src: url("../fonts/LiberationMono-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "Liberation Mono"; font-weight: 700; font-style: italic; src: url("../fonts/LiberationMono-BoldItalic.ttf"); font-display: swap; }
+
+/* Embedded isolation.
+
+   A shadow boundary stops a host page's *selectors* from reaching in, but not
+   its **inherited** properties: `font`, `color`, `line-height`, `letter-spacing`,
+   `direction` and friends cross it, so an editor dropped into a page with
+   `body { font: 20px Georgia; letter-spacing: .1em }` inherits all of it and
+   comes out wrong. `all: initial` on the host severs inheritance for the whole
+   subtree, and it is the one declaration that does.
+
+   It deliberately does **not** reset custom properties — `all` never touches
+   them — which is exactly what makes `--oc-*` the theming API: the host sets
+   them on this element and they still get through. */
+.oc-html {
+  all: initial;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Deliberately **no** `contain`. `contain: layout` or `paint` makes this
+     element a containing block for `position: fixed` descendants, and every
+     menu, tooltip and popover in the editor is fixed and positioned from
+     `getBoundingClientRect()` — i.e. from the viewport. With containment on,
+     each of them resolved against this element instead and opened as far below
+     where it belonged as the element sits down the page. `paint` would also
+     clip a dropdown that extends past the editor's own box, which is most of
+     them near the bottom edge. Isolation here comes from the shadow boundary
+     and `all: initial`; containment added nothing that those two do not. */
+  /* Re-established after `all: initial`, because the subtree inherits from
+     here and `initial` for `font` is not a font anyone wants to read. */
+  font: 400 13px/1.5 "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--oc-text-color);
+  text-align: left;
+  direction: ltr;
+}
+
+/* Design tokens — self-contained editor chrome, implementing the "OpenCalc
+   Editor" design system. The editor never depends on the marketing style.css.
+   `--oc-surface-color` is the grouped-pill background; `--oc-popover-background-color` is popovers/panels.
+
+   These are the **public theming surface** for an embedded editor: set any of
+   them on the host element and it takes effect, because custom properties are
+   the one thing that crosses a shadow boundary. Anything not listed keeps the
+   default below, so a host overrides two colours rather than restating thirty. */
+.oc-html, .oc-html {
+  --oc-freeze-line-color: #5f6368;
+  --oc-background-color: #ffffff;
+  --oc-text-color: #1f1f1f;
+  --oc-icon-color: #5f6368;        /* default toolbar icon */
+  --oc-muted-text-color: #5f6368;       /* secondary text */
+  /* Tertiary text: shortcut hints, the save state, the status line.
+     Was #9aa1ad, which is 2.63:1 on white — WCAG 1.4.3 wants 4.5 and this
+     is small text, so it was the worst contrast in the editor. #666e7c is
+     5.08:1 and still reads as clearly secondary. */
+  --oc-faint-text-color: #666e7c;       /* tertiary / shortcuts */
+  --oc-disabled-color: #b6bcc7;
+  --oc-border-color: #e1e5e3;      /* dividers, gridlines */
+  --oc-control-border-color: #cbd2ce;    /* control outlines */
+  --oc-border-hover-color: #c3cac6;
+  --oc-surface-color: #f0f2f1;     /* toolbar pill groups, name box — neutral, as Excel's */
+  --oc-popover-background-color: #ffffff;        /* popovers, panels */
+  --oc-gridline-color: #d3d7de;        /* interior gridlines — see the contrast note */
+  /* OpenCalc green (owner, 2026-10-14: "green screams spreadsheet"). Our own
+     emerald, deliberately not Excel's #217346/#107C41. */
+  --oc-accent-color: #0e7a55;
+  --oc-accent-hover-color: #0b6446;
+  --oc-accent-contrast-color: #ffffff;
+  /* A filled accent surface (primary buttons, the open File page, Share) and
+     its text: white at about 5.4:1 in both themes. */
+  --oc-accent-fill-color: #0e7a55;
+  --oc-selection-color: rgba(14, 122, 85, .11);
+  --oc-find-highlight-color: rgba(245, 158, 11, .28);
+  --oc-success-color: #16a34a;
+  /* Advertised in the SDK's theme list and referenced by nothing, so a host
+     that set `dangerColor` changed exactly nothing. Two different reds were
+     spelled out instead — `#e53935` for an invalid-input ring and `#e5484d`
+     for a destructive menu item — which is the same value meaning the same
+     thing written twice, differently (`UX-TOKEN-01`). */
+  --oc-danger-color: #e5484d;
+  /* These were already honoured through a `var(…, fallback)`, so setting them
+     worked; declaring them here makes the default discoverable in the same
+     place as every other token rather than hidden in one rule. */
+  --oc-tooltip-background-color: #1f2430;
+  --oc-tooltip-text-color: #ffffff;
+  --oc-control-shadow: 0 1px 2px rgba(11, 13, 18, .08);
+  --oc-popover-shadow: 0 1px 2px rgba(11, 13, 18, .06), 0 14px 34px rgba(11, 13, 18, .14);
+  /* --- Elevation and state, derived ------------------------------------
+     Two elevations, because a third is a distinction nobody applies
+     consistently: `raised` is attached to the page (a control), `overlay`
+     floats above it (a menu, a popover, a dialog, a toast). They alias the
+     component-named shadows rather than replacing them, because `controlShadow`
+     and `popoverShadow` are in the published theme contract and renaming them
+     would break every host that sets one.
+  
+     The accent derivations are the reason this is not only tidiness: the focus
+     ring and the text selection used to be written as `rgba(47, 109, 246, ...)`
+     — the *default* accent, spelled out. A host that set a brand accent got
+     brand-coloured buttons and blue focus rings, which is exactly the "assembled
+     rather than designed" look, and it was invisible to us because our own
+     accent is that blue (`UX-TOKEN-01`). */
+  --oc-elevation-raised: var(--oc-control-shadow);
+  --oc-elevation-overlay: var(--oc-popover-shadow);
+  --oc-accent-ring: color-mix(in srgb, var(--oc-accent-color) 32%, transparent);
+  --oc-accent-soft: color-mix(in srgb, var(--oc-accent-color) 18%, transparent);
+  --oc-danger-ring: color-mix(in srgb, var(--oc-danger-color) 30%, transparent);
+  --oc-mono-font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* A cell note's own colours (XL-UX-039). Part of the document, not of the
+     chrome — Excel's note is the same pale yellow in every theme, as the red
+     corner mark that leads to it is — so defined once and not redefined by
+     the dark blocks below. */
+  --oc-note-fill-color: #ffffe1;
+  --oc-note-text-color: #000000;
+  --oc-note-border-color: #767676;
+}
+/* Dark tokens — applied both by the manual theme toggle (data-theme="dark",
+   which must win over the OS setting) and by the OS preference when the user
+   hasn't forced light. Duplicated because CSS can't share a declaration block
+   across a media query and an attribute selector. */
+.oc-html[data-theme="dark"], .oc-html[data-theme="dark"] {
+  --oc-freeze-line-color: #8b95a5;
+  --oc-background-color: #0f1216;
+  --oc-text-color: #e7ebf0;
+  --oc-icon-color: #b3bccb;
+  --oc-muted-text-color: #9aa6b4;
+  /* 4.08:1 on the dark ground, just under the 4.5 floor. #7b8797 is 5.26. */
+  --oc-faint-text-color: #7b8797;
+  --oc-disabled-color: #454e5c;
+  --oc-border-color: #262c34;
+  --oc-control-border-color: #2c333d;
+  --oc-border-hover-color: #3a434f;
+  --oc-surface-color: #1a1f27;
+  --oc-popover-background-color: #171b21;
+  --oc-gridline-color: #333b46;
+  --oc-accent-color: #3ccb8f;
+  --oc-accent-hover-color: #6bdaab;
+  --oc-accent-contrast-color: #0b0d12;
+  --oc-accent-fill-color: #0e7a55;
+  --oc-selection-color: rgba(60, 203, 143, .16);
+  --oc-find-highlight-color: rgba(245, 158, 11, .34);
+  --oc-control-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --oc-danger-color: #ff6b6b;
+  --oc-tooltip-background-color: #eef1f6;
+  --oc-tooltip-text-color: #10131a;
+  --oc-popover-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px rgba(0, 0, 0, .55);
+  /* --- Elevation and state, derived ------------------------------------
+     Two elevations, because a third is a distinction nobody applies
+     consistently: `raised` is attached to the page (a control), `overlay`
+     floats above it (a menu, a popover, a dialog, a toast). They alias the
+     component-named shadows rather than replacing them, because `controlShadow`
+     and `popoverShadow` are in the published theme contract and renaming them
+     would break every host that sets one.
+  
+     The accent derivations are the reason this is not only tidiness: the focus
+     ring and the text selection used to be written as `rgba(47, 109, 246, ...)`
+     — the *default* accent, spelled out. A host that set a brand accent got
+     brand-coloured buttons and blue focus rings, which is exactly the "assembled
+     rather than designed" look, and it was invisible to us because our own
+     accent is that blue (`UX-TOKEN-01`). */
+  --oc-elevation-raised: var(--oc-control-shadow);
+  --oc-elevation-overlay: var(--oc-popover-shadow);
+  --oc-accent-ring: color-mix(in srgb, var(--oc-accent-color) 32%, transparent);
+  --oc-accent-soft: color-mix(in srgb, var(--oc-accent-color) 18%, transparent);
+  --oc-danger-ring: color-mix(in srgb, var(--oc-danger-color) 30%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .oc-html:not([data-theme="light"]), .oc-html:not([data-theme="light"]) {
+    --oc-freeze-line-color: #8b95a5;
+    --oc-background-color: #0f1216;
+    --oc-text-color: #e7ebf0;
+    --oc-icon-color: #b3bccb;
+    --oc-muted-text-color: #9aa6b4;
+    /* 4.08:1 on the dark ground, just under the 4.5 floor. #7b8797 is 5.26. */
+  --oc-faint-text-color: #7b8797;
+    --oc-disabled-color: #454e5c;
+    --oc-border-color: #262c34;
+    --oc-control-border-color: #2c333d;
+    --oc-border-hover-color: #3a434f;
+    --oc-surface-color: #1a1f27;
+    --oc-popover-background-color: #171b21;
+    --oc-gridline-color: #333b46;
+    --oc-accent-color: #3ccb8f;
+    --oc-accent-hover-color: #6bdaab;
+    --oc-accent-contrast-color: #0b0d12;
+    --oc-accent-fill-color: #0e7a55;
+    --oc-selection-color: rgba(60, 203, 143, .16);
+  --oc-find-highlight-color: rgba(245, 158, 11, .34);
+    --oc-control-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --oc-danger-color: #ff6b6b;
+  --oc-tooltip-background-color: #eef1f6;
+  --oc-tooltip-text-color: #10131a;
+    --oc-popover-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px rgba(0, 0, 0, .55);
+    /* --- Elevation and state, derived ------------------------------------
+       Two elevations, because a third is a distinction nobody applies
+       consistently: `raised` is attached to the page (a control), `overlay`
+       floats above it (a menu, a popover, a dialog, a toast). They alias the
+       component-named shadows rather than replacing them, because `controlShadow`
+       and `popoverShadow` are in the published theme contract and renaming them
+       would break every host that sets one.
+    
+       The accent derivations are the reason this is not only tidiness: the focus
+       ring and the text selection used to be written as `rgba(47, 109, 246, ...)`
+       — the *default* accent, spelled out. A host that set a brand accent got
+       brand-coloured buttons and blue focus rings, which is exactly the "assembled
+       rather than designed" look, and it was invisible to us because our own
+       accent is that blue (`UX-TOKEN-01`). */
+    --oc-elevation-raised: var(--oc-control-shadow);
+    --oc-elevation-overlay: var(--oc-popover-shadow);
+    --oc-accent-ring: color-mix(in srgb, var(--oc-accent-color) 32%, transparent);
+    --oc-accent-soft: color-mix(in srgb, var(--oc-accent-color) 18%, transparent);
+  --oc-danger-ring: color-mix(in srgb, var(--oc-danger-color) 30%, transparent);
+  }
+}
+.oc-html .oc-root {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, sans-serif;
+  color: var(--oc-text-color);
+  background: var(--oc-background-color);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.oc-html ::selection { background: var(--oc-accent-soft); }
+.oc-html .editor-body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* Embedded, the shell fills the element it was given rather than the viewport.
+   `100vh` inside a shadow root still measures the *window*, so an editor in a
+   500px-tall slot laid itself out at full window height and spilled its bottom
+   bar out of the frame. */
+.oc-html .editor-body { height: 100%; }
+
+/* Chrome the host can turn off.
+ *
+ * An embedded editor is *their* product, not ours: the brand mark, the alpha
+ * badge, the file button and the settings gear belong to this project's demo
+ * page and have no business in someone else's application. So the header is
+ * off by default when embedded and every other region is nameable, rather than
+ * a host having to reach into the shadow root and hide things by selector —
+ * which would break the moment the markup moved.
+ *
+ * `display: none` rather than removal: the editor's own code still binds these
+ * elements at mount, and a missing node would be a null dereference in a code
+ * path that has nothing to do with chrome. */
+.oc-html.oc-hide-header .app-header,
+.oc-html.oc-hide-toolbar .toolbar,
+.oc-html.oc-hide-formulabar .formula-bar,
+.oc-html.oc-hide-statusbar .bottom-bar { display: none; }
+/* The tabs have their own row since `XL-UX-033`; hiding them leaves the
+   horizontal scrollbar the whole row, which is what Excel does when "Show sheet
+   tabs" is off. The splitter goes with the tabs it sizes. */
+.oc-html.oc-hide-tabs .sheet-tabs,
+.oc-html.oc-hide-tabs .sheet-bar-split { display: none; }
+/* **The menu bar hides its items, not itself** — because the roster lives
+   inside it (COL-33 put it there so it would not fold away with the page
+   header) and `display: none` on the bar takes the whole subtree with it. A
+   host that hid the menus lost the ability to see who else was in the document,
+   which is not a menu (`UX-CHROME-01`).
+   The bar's own box is neutralised as well, so with nobody else present — the
+   roster carries `hidden` until there is a session — it collapses to nothing
+   and a hidden menu bar is genuinely gone. With somebody present it is a thin
+   strip carrying only the faces. */
+.oc-html.oc-hide-menubar .menubar > *:not(.presence) { display: none; }
+.oc-html.oc-hide-menubar .menubar {
+  height: auto; min-height: 0; padding: 0; background: none; border-bottom: 0;
+}
+.oc-html.oc-hide-localepicker .locale-picker { display: none; }
+/* `?mode=embedded` — the third chrome.
+ *
+ * `<opencalc-sheet>` already hides the header when it embeds this editor, on
+ * the grounds quoted above: an embedded editor is the host's product. A host
+ * that iframes `editor.html` with `?mode=embedded` is in exactly that position
+ * and was getting the brand mark, the alpha badge, the Open button and the
+ * settings gear anyway. This is that same decision, reached from the mode
+ * rather than from an element wrapper — the region rule it reuses is the one
+ * directly above, not a second way of saying the same thing.
+ *
+ * It is a *separate selector* from `.oc-hide-header` rather than the mode
+ * adding that class, so `?hide=` stays the host's explicit list and the mode
+ * stays the mode: a host can read either off the root and know which asked. */
+.oc-html.oc-chrome-embedded .app-header { display: none; }
+.oc-html .locale-picker select {
+  font: inherit; font-size: 12px; padding: 2px 6px; border-radius: 6px;
+  border: 1px solid var(--oc-control-border-color); background: var(--oc-bg, transparent);
+  color: var(--oc-muted-text-color);
+}
+
+/* A command the host hid, or read-only removed. `hidden` alone loses to the
+   `display:flex` these controls carry. */
+.oc-html [data-oc-command].oc-cmd-hidden,
+.oc-html .tb-group.oc-cmd-hidden,
+.oc-html .toolbar.oc-cmd-hidden { display: none !important; }
+.oc-html [data-oc-command].oc-cmd-disabled { opacity: .45; pointer-events: none; }
+
+.oc-html .app-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--oc-border-color);
+  background: var(--oc-background-color);
+  flex: 0 0 auto;
+}
+/* Folded away by the menu bar's caret, handing its 52px to the grid. */
+.oc-html .app-header.collapsed { display: none; }
+/* **What this strip says** (`UX-CHR-03`, `docs/88` §2).
+ *
+ * A document name and its save state, drawn the way a title bar draws them —
+ * the name in the page's own text colour at the weight of a title, the state
+ * beside it as fine print. There is no logo, no wordmark, no `Alpha` pill and
+ * no version here any more: none of Excel, LibreOffice Calc, OnlyOffice,
+ * Google Sheets or Numbers names its product inside the document window, and
+ * this region was the largest single reason the editor read as a web page.
+ *
+ * Deleted rather than restyled: `.brand-logo`, `.tb-brand` and `.badge` are
+ * gone from this file, so the class cannot quietly come back with a rule
+ * already waiting for it. */
+.oc-html .doc-identity { display: inline-flex; align-items: baseline; gap: 10px; min-width: 0; }
+.oc-html .doc-name {
+  font-weight: 600; font-size: 14px; letter-spacing: -0.01em; color: var(--oc-text-color);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(52vw, 460px);
+}
+/* Fine print, and never a colour: "unsaved" here is a fact about a browser tab,
+   not a warning. `.autosave-state` in the status bar is the one that shouts,
+   because that one says the safety net has stopped. */
+.oc-html .doc-state { font-size: 11.5px; color: var(--oc-faint-text-color); white-space: nowrap; }
+.oc-html .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+/* **One metric set, not two** (`UX-CHR-05`, `docs/88` §3.2).
+ *
+ * These numbers used to be the *web* ones — a 48px band of 30px buttons with a
+ * 10px gap — and `.oc-chrome-native` carried a second, tighter set to correct
+ * them for the desktop. Two sets of metrics for one editor drift, and they had:
+ * the desktop block reached fourteen selectors, three of which had to be
+ * removed again in `UX-DESK-01` for having shrunk a control below what the page
+ * already drew. The desktop set was the one that had been measured against
+ * LibreOffice, OnlyOffice and Excel, so it is the one that survives, here, for
+ * both mounts. `docs/88` §7's "one composition, three mounts" is what is left:
+ * the chromes now differ in *regions* — who draws the menu bar, and whether a
+ * document strip is needed — and in nothing else.
+ *
+ * The 16px icon does not shrink with the band: LibreOffice's *small* icon size
+ * is 16, and shrinking the glyph would trade a dense toolbar for an unreadable
+ * one. Under `(pointer: coarse)` the bands go back to their touch heights —
+ * that is a different question (what is doing the pointing) and lives in its
+ * own media query at the end of this file. */
+.oc-html .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 41px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--oc-border-color);
+  background: var(--oc-background-color);
+  flex: 0 0 auto;
+  /* One fixed row, never a scrollbar or a second row. When the toolbar is too
+     narrow, whole groups collapse in-place into a single "Label ▾" button that
+     opens the group's tools in a flyout — Excel-ribbon-style progressive
+     collapse, lowest-priority group first. reflowToolbar() in editor.js drives
+     it via each group's data-collapse priority. */
+  overflow: visible;
+}
+/* A group's collapsed form: a labeled button shown in place of the group. */
+.oc-html .tb-collapsed {
+  width: auto !important; height: 28px; padding: 0 8px !important; gap: 4px;
+  font-size: 12px; font-weight: 600; color: var(--oc-icon-color); white-space: nowrap;
+}
+/* Must out-specify `.toolbar .tb-btn` (same 0,2,0 but declared later), or a
+   hidden collapsed button would still render as a phantom next to its group. */
+.oc-html .toolbar .tb-collapsed[hidden] { display: none; }
+.oc-html .tb-collapsed .tbc-caret { width: 9px; height: 6px; opacity: .75; }
+.oc-html .tb-group[hidden] { display: none; }
+/* Flyout holding a collapsed group's tools.
+   Laid out as a labelled list, not as a mini-toolbar. In the toolbar an icon
+   sits next to five neighbours in a known group, and hovering for a tooltip
+   costs nothing because the thing is already on screen. Once the group has
+   collapsed, three unlabelled glyphs in a floating box are a guessing game —
+   you have to hover each one to find out what you opened. Every other menu in
+   this application is a labelled list; a collapsed group is a menu. */
+.oc-html .tb-flyout { display: none; }
+.oc-html .tb-flyout:not([hidden]) {
+  display: flex; flex-direction: column; align-items: stretch; gap: 1px;
+  padding: 5px; min-width: 190px; max-width: min(92vw, 320px);
+}
+/* Full-width rows: icon at a fixed offset so the labels line up, which is what
+   makes a list scannable rather than merely vertical. */
+.oc-html .tb-flyout .tb-btn {
+  width: 100% !important; height: 28px; padding: 0 9px !important;
+  justify-content: flex-start; gap: 10px; border-radius: 6px;
+}
+/* The label comes from the tooltip the button already carries, so there is no
+   second copy of the text to translate and none to fall out of step: the i18n
+   pass rewrites `data-tip`, and this follows it. */
+.oc-html .tb-flyout .tb-btn[data-tip]::after {
+  content: attr(data-tip);
+  font: 400 12.5px/1 var(--oc-font-family, inherit);
+  color: var(--oc-text-color); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.oc-html .tb-flyout .tb-btn .icon { flex: 0 0 auto; }
+/* Controls that are not icon buttons — the font box, a colour swatch, a size
+   field — keep their own shape and simply take a row each. */
+.oc-html .tb-flyout .menu-wrap { display: flex; }
+.oc-html .tb-flyout select, .oc-html .tb-flyout input { width: 100%; }
+.oc-html .tb-flyout .tb-sep { display: none; }
+
+/* ---- Application menu bar (File / Edit / View / …) ---- */
+.oc-html .menubar {
+  display: flex; align-items: stretch; gap: 1px;
+  height: 30px; padding: 0 8px; flex: 0 0 auto;
+  background: var(--oc-background-color); border-bottom: 1px solid var(--oc-border-color);
+  -webkit-user-select: none; user-select: none;
+}
+/* Page-header collapse toggle, pinned to the right end of the menu bar. The
+   caret points up while the header is showing (click to fold it away) and
+   flips down once it is hidden. */
+.oc-html .menu-collapse {
+  margin-left: auto; align-self: center;
+  width: 26px; height: 22px; padding: 0; border: 0; border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--oc-muted-text-color); cursor: pointer;
+}
+.oc-html .menu-collapse:hover { background: var(--oc-surface-color); color: var(--oc-text-color); }
+.oc-html .menu-collapse .mc-caret { width: 12px; height: 8px; transition: transform 120ms ease; }
+.oc-html .menu-collapse.collapsed .mc-caret { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .oc-html .menu-collapse .mc-caret { transition: none; }
+}
+
+/* ---- Who else is in this document (COL-33) ----
+   A face stack in the menu bar that opens the roster: who is here, which cell
+   they are in, whether they are typing, and one click to go to them. The menu
+   bar rather than the app header, because the header folds away and the people
+   you are working with should not fold away with it. */
+.oc-html .presence { position: relative; display: inline-flex; align-items: center; margin-left: auto; }
+/* `hidden` alone loses to the rule above: an author `display` beats the UA's
+   `[hidden]` regardless of specificity — the same trap `.app-header` fell into
+   and the reason its collapse is a class. */
+.oc-html .presence[hidden] { display: none; }
+/* Exactly one element in the bar may claim the slack. With `margin-left:auto`
+   on both this and the caret the free space is split between them and the
+   roster strands itself mid-bar; when the roster is absent the caret takes the
+   space back, which is why this is conditioned on `:not([hidden])`. */
+.oc-html .presence:not([hidden]) ~ .menu-collapse { margin-left: 4px; }
+.oc-html .presence-btn {
+  display: inline-flex; align-items: center; gap: 7px; align-self: center;
+  height: 22px; padding: 0 8px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--oc-muted-text-color);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.oc-html .presence-btn:hover { background: var(--oc-surface-color); color: var(--oc-text-color); }
+.oc-html .presence-btn:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+/* A name is somebody else's text of any length; the chip is clamped so a long
+   one cannot push the collapse caret off the bar. */
+.oc-html .presence-label { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-html .presence-faces { display: inline-flex; align-items: center; }
+.oc-html .presence-faces:empty { display: none; }
+.oc-html .presence-face {
+  box-sizing: border-box; flex: 0 0 auto;
+  width: 18px; height: 18px; border-radius: 50%; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; line-height: 1;
+  /* Overlapped, so a crowd stays the width of a control rather than the width
+     of the bar; the ring is the bar behind it, which is what separates two
+     adjacent faces. */
+  border: 1.5px solid var(--oc-background-color); margin-left: -5px;
+}
+.oc-html .presence-faces .presence-face:first-child { margin-left: 0; }
+.oc-html .presence-face.presence-more { background: var(--oc-surface-color); color: var(--oc-muted-text-color); }
+/* Somebody mid-word. Colour is never the only signal — the row in the list
+   says "typing" in words. */
+.oc-html .presence-face.typing { box-shadow: 0 0 0 2px var(--oc-accent-color); }
+
+/* The roster itself. Absolutely positioned, unlike every other `.popmenu`,
+   which is `position: fixed` and placed by JS: those open from a toolbar that
+   scrolls sideways, so their anchor moves. This one hangs off a button in a bar
+   that never moves, and an anchored panel cannot drift away from its trigger.
+
+   Written as `.popmenu.presence-menu` — two classes — because `.popmenu`'s own
+   `position: fixed` is declared further down this file and a single class would
+   lose to it on order alone. It did: the list rendered `position: fixed` with
+   `top: calc(100% + 4px)` resolved against the *viewport*, which put it 424px
+   down the page, nowhere near the button that opened it. Nothing about the rule
+   said so; only opening it in a browser did. */
+.oc-html .popmenu.presence-menu {
+  position: absolute; right: 0; left: auto; top: calc(100% + 4px);
+  min-width: 236px; max-width: 320px;
+  /* A busy document must not produce a list taller than the window. */
+  max-height: min(52vh, 320px);
+}
+.oc-html .presence-item {
+  box-sizing: border-box; display: flex; align-items: center; gap: 9px;
+  padding: 7px 9px;
+}
+.oc-html .presence-item:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: -1px; }
+/* In the list a face sits on the popover, not on the bar, so it needs no ring
+   and has room to be legible. */
+.oc-html .presence-item .presence-face {
+  width: 22px; height: 22px; font-size: 10px; margin-left: 0; border: 0;
+}
+.oc-html .presence-who { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.oc-html .presence-name {
+  font-size: 13px; font-weight: 600; color: var(--oc-text-color);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.oc-html .presence-where {
+  font-family: var(--oc-mono-font-family); font-size: 11px; color: var(--oc-muted-text-color);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* Somebody on another sheet. The address already names their sheet; the arrow
+   says at a glance that reaching them means leaving this one. */
+.oc-html .presence-item.elsewhere .presence-where::after { content: " \2197"; color: var(--oc-faint-text-color); }
+.oc-html .presence-typing {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; color: var(--oc-accent-color); white-space: nowrap;
+}
+.oc-html .presence-typing::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  animation: oc-presence-pulse 1.4s ease-in-out infinite;
+}
+@keyframes oc-presence-pulse { 0%, 100% { opacity: .3 } 50% { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .oc-html .presence-typing::before { animation: none; } }
+.oc-html .presence-empty { padding: 8px 10px; font-size: 12.5px; color: var(--oc-muted-text-color); }
+
+.oc-html .menu-top {
+  border: 0; background: transparent; color: var(--oc-text-color);
+  font: inherit; font-size: 13px; padding: 0 10px; border-radius: 6px;
+  cursor: pointer; display: inline-flex; align-items: center;
+}
+/* `display: inline-flex` above outranks the `hidden` attribute, so a hidden
+   menu button kept its width and the bar measured 489px on a 390px screen with
+   every menu supposedly folded away. Fourth time this trap has been sprung
+   here — see .app-header (line ~399), .presence, and the overflow flyout — and
+   each time the symptom was the same: JS sets `.hidden = true`, the element
+   goes invisible-ish, and it still occupies the layout being measured. */
+.oc-html .menu-top[hidden] { display: none; }
+.oc-html .toolbar .tb-btn[hidden] { display: none; }
+.oc-html .menu-top:hover, .oc-html .menu-top[aria-expanded="true"] { background: var(--oc-surface-color); }
+/* A menu dropdown / submenu reuses .popmenu chrome. Items are full-width rows. */
+.oc-html .menu-drop { min-width: 208px; }
+.oc-html .menu-drop button, .oc-html .menu-sub button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  text-align: left; white-space: nowrap;
+}
+/* Left rail holds the ✓ for toggle items so labels stay aligned. */
+.oc-html .mi-check { width: 14px; flex: 0 0 14px; color: var(--oc-accent-color); font-size: 12px; }
+.oc-html .mi-label { flex: 1 1 auto; }
+.oc-html .mi-key { color: var(--oc-faint-text-color); font-size: 11.5px; margin-left: 18px; }
+.oc-html .mi-caret { color: var(--oc-muted-text-color); margin-left: 8px; }
+.oc-html .menu-drop .menu-sep, .oc-html .menu-sub .menu-sep {
+  height: 1px; margin: 4px 6px; background: var(--oc-border-color); border: 0;
+}
+.oc-html .menu-sub { min-width: 176px; }
+
+/* ---- Lightweight modal (Help ▸ shortcuts / about) ---- */
+.oc-html .oc-modal {
+  position: fixed; inset: 0; z-index: 300; display: flex;
+  align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .38);
+}
+.oc-html .oc-modal[hidden] { display: none; }
+.oc-html .oc-modal-box {
+  position: relative; background: var(--oc-popover-background-color); color: var(--oc-text-color);
+  border: 1px solid var(--oc-control-border-color); border-radius: 14px;
+  padding: 22px 24px; max-width: min(92vw, 460px); max-height: 80vh;
+  overflow: auto; box-shadow: var(--oc-popover-shadow);
+}
+.oc-html .oc-modal-x {
+  position: absolute; top: 10px; right: 12px; border: 0; background: transparent;
+  color: var(--oc-muted-text-color); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.oc-html .oc-modal-title { margin: 0 0 12px; font-size: 16px; }
+.oc-html .oc-modal-body { font-size: 13px; line-height: 1.55; }
+/* Confirm prompt (e.g. the merge-discards-values warning). */
+.oc-html .oc-confirm-text { margin: 0 0 16px; }
+.oc-html .oc-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.oc-html .oc-btn {
+  padding: 7px 14px; border-radius: 8px; border: 1px solid var(--oc-control-border-color);
+  background: var(--oc-background-color); color: var(--oc-text-color); font: inherit; font-size: 13px; cursor: pointer;
+}
+.oc-html .oc-btn:hover { border-color: var(--oc-border-hover-color); }
+
+/* ── Crash recovery bar (`SAVE-03`, `docs/83` §4.3) ──────────────────────────
+   A band above the toolbar, present only when this browser holds a draft from
+   a session that ended without one. It is deliberately not a modal: a recovered
+   document is offered, never applied, and a dialog that blocks the editor to
+   ask about yesterday's document is the feature deciding for the user in the
+   other direction.
+
+   `flex: 0 0 auto` in the body's column, so it takes its own height rather than
+   stealing the grid's — the grid is sized from the space that is left, and a
+   bar that overlaid it would hide the document the user is being asked to
+   compare against. */
+.oc-html .oc-recovery {
+  flex: 0 0 auto; padding: 8px 12px;
+  border-bottom: 1px solid var(--oc-border-color);
+  background: color-mix(in srgb, var(--oc-accent-color) 8%, var(--oc-background-color));
+  font-size: 12.5px; line-height: 1.5; color: var(--oc-text-color);
+}
+.oc-html .oc-recovery[hidden] { display: none; }
+.oc-html .oc-recovery-row {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.oc-html .oc-recovery-row + .oc-recovery-row { margin-top: 6px; }
+.oc-html .oc-recovery-note { color: var(--oc-muted-text-color); }
+/* `margin-left: auto` rather than a spacer element: the buttons ride the right
+   edge on a wide window and wrap under the sentence on a narrow one, which is
+   what `editor.narrow-screens` asks of every band in this column. */
+.oc-html .oc-recovery-actions { margin-left: auto; display: inline-flex; gap: 6px; flex: 0 0 auto; }
+.oc-html .oc-recovery-actions .oc-btn { padding: 4px 10px; font-size: 12px; }
+/* White on the raw accent is 3.3:1 — measured on `#16a34a`, and WCAG 1.4.3
+   wants 4.5 for text this size. A quarter black takes it to about 5.4 and keeps
+   it recognisably the accent. Derived from the token, so an integrator who
+   swaps the accent gets a legible button rather than one that happened to work
+   for green. The ribbon's File tab carries the same correction. */
+.oc-html .oc-btn.primary {
+  background: var(--oc-accent-fill-color, color-mix(in srgb, var(--oc-accent-color), #000 25%));
+  border-color: var(--oc-accent-fill-color, color-mix(in srgb, var(--oc-accent-color), #000 25%));
+  color: #fff;
+}
+@supports not (background: color-mix(in srgb, red, blue)) {
+  .oc-html .oc-btn.primary { background: var(--oc-accent-fill-color, var(--oc-accent-color)); border-color: var(--oc-accent-fill-color, var(--oc-accent-color)); }
+}
+.oc-html .oc-btn.primary:hover { filter: brightness(1.06); }
+
+/* ── Share ───────────────────────────────────────────────────────────────────
+   The warning is the first thing in the dialog and is styled as a warning, not
+   as fine print: `COL-46` is an open P0 that can leave two replicas holding
+   different formulas, and a notice a user's eye slides over is not a notice. */
+.oc-html .share-body { display: grid; gap: 14px; }
+.oc-html .share-warning {
+  display: grid; gap: 6px; padding: 12px 14px; border-radius: 9px;
+  border: 1px solid var(--oc-danger-color);
+  background: color-mix(in srgb, var(--oc-danger-color) 9%, transparent);
+  font-size: 12.5px; line-height: 1.45;
+}
+.oc-html .share-warning p { margin: 0; color: var(--oc-text-color); }
+.oc-html .share-field { display: grid; gap: 5px; }
+.oc-html .share-field-label { font-size: 12px; color: var(--oc-muted-text-color); }
+.oc-html .share-field .oc-input {
+  width: 100%; box-sizing: border-box; height: 30px; padding: 0 9px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 7px;
+  background: var(--oc-background-color); color: var(--oc-text-color); font-size: 13px;
+}
+.oc-html .share-note { margin: 0; font-size: 13px; color: var(--oc-text-color); }
+.oc-html .share-hint { margin: 0; font-size: 11.5px; color: var(--oc-muted-text-color); }
+.oc-html .share-ack { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; cursor: pointer; }
+.oc-html .share-error { margin: 0; font-size: 12.5px; color: var(--oc-danger-color); }
+/* Scoped to this dialog rather than to `.oc-btn` everywhere: the toolbar's
+   undo/redo are authored disabled and already have their own dimming, and a
+   global rule here would quietly restyle chrome this change has no business
+   touching. */
+.oc-html .share-body .oc-btn:disabled { opacity: .45; cursor: default; filter: none; }
+/* Custom number-format dialog: code field, live preview, quick presets. */
+.oc-html .cf-code {
+  width: 100%; box-sizing: border-box; height: 34px; padding: 0 10px; margin-bottom: 10px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 8px;
+  background: var(--oc-background-color); color: var(--oc-text-color); font-family: var(--oc-mono-font-family); font-size: 13px;
+}
+.oc-html .cf-code:focus { outline: none; border-color: var(--oc-accent-color); }
+.oc-html .cf-preview {
+  min-height: 34px; display: flex; align-items: center; justify-content: flex-end;
+  padding: 0 10px; margin-bottom: 12px; border-radius: 8px;
+  background: var(--oc-surface-color); font-family: var(--oc-mono-font-family); font-size: 14px;
+}
+.oc-html .cf-preview.bad { color: var(--oc-danger-color); }
+.oc-html .cf-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.oc-html .cf-preset {
+  padding: 4px 9px; border-radius: 999px; border: 1px solid var(--oc-control-border-color);
+  background: var(--oc-background-color); color: var(--oc-text-color); font: inherit; font-size: 12px; cursor: pointer;
+}
+.oc-html .cf-preset:hover { border-color: var(--oc-accent-color); color: var(--oc-accent-color); }
+.oc-html .cf-hint { margin: 0 0 16px; color: var(--oc-muted-text-color); font-size: 12px; line-height: 1.5; }
+/* Sort dialog: a header checkbox and up to three "sort by / then by" rows. */
+.oc-html .sort-head { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; cursor: pointer; }
+.oc-html .sort-keys { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.oc-html .sort-key { display: grid; grid-template-columns: 64px 1fr 110px; align-items: center; gap: 8px; }
+.oc-html .sort-lbl { color: var(--oc-muted-text-color); font-size: 12.5px; }
+.oc-html .sort-key select {
+  height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--oc-control-border-color);
+  background: var(--oc-background-color); color: var(--oc-text-color); font: inherit; font-size: 13px; min-width: 0;
+}
+.oc-html .oc-modal-body kbd {
+  font: 11.5px var(--oc-mono-font-family); background: var(--oc-surface-color); border: 1px solid var(--oc-border-color);
+  border-radius: 5px; padding: 1px 6px;
+}
+.oc-html .oc-modal-body .kb-row { display: flex; justify-content: space-between; gap: 20px; padding: 3px 0; }
+/* **A group is a rule, and nothing else** (`UX-CHR-05`, `docs/88` §3.1).
+ *
+ * This was a filled 10px-radius capsule *and* a 1px `.tb-sep` — the same
+ * statement made twice, and weakly: the fill is `--oc-surface-color` on a white
+ * bar, a 3% luminance step, which is below the threshold at which a boundary
+ * reads at all. Saying it twice weakly is worse than saying it once clearly,
+ * and a filled rounded container behind a row of icons is a segmented-control
+ * idiom from mobile design systems — Material Design 3's own toolbar guidance
+ * says to avoid rounded corners on the container because it implies the
+ * container expands on interaction, which is exactly how the bar was read.
+ *
+ * All four desktop competitors use a rule alone, and two of them declare it as
+ * a first-class element: LibreOffice's `<toolbar:toolbarseparator/>` in
+ * `standardbar.xml`, OnlyOffice's `separator.short` as a `border-left`.
+ *
+ * It is also 25px per boundary cheaper — a 10px gap, a rule with `margin: 0
+ * 2px`, another 10px gap, plus 4px of capsule padding — which is about 200px of
+ * the 1463px the bar needed, spent restating a grouping the rule already made
+ * (`docs/88` §1.1). The budget is now `6px rule 6px`. */
+.oc-html .tb-group {
+  display: flex; align-items: center; gap: 2px; padding: 0;
+  border-radius: 0; background: transparent;
+}
+/* Bordered controls (font / size) need more air between them than icons do. */
+.oc-html .tb-group.controls { gap: 4px; }
+.oc-html .tb-select {
+  height: 28px; padding: 0 9px; border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-background-color); color: var(--oc-text-color); font-size: 12.5px; cursor: pointer; max-width: 132px;
+}
+.oc-html .tb-select:hover { border-color: var(--oc-border-hover-color); }
+.oc-html .tb-size { width: 62px; }
+/* The font-name and font-size controls are editable comboboxes: a text input
+   (any value accepted) plus a caret that opens a custom .combo-menu list — a
+   native <datalist> is filtered by the input's own text, which hid every option
+   but the current one. `.tb-font` is wider so long names (Times New Roman) fit. */
+.oc-html input.tb-size, .oc-html input.tb-font { box-sizing: border-box; cursor: text; }
+.oc-html input.tb-size:focus, .oc-html input.tb-font:focus { outline: none; border-color: var(--oc-accent-color); }
+.oc-html input.tb-font { width: 118px; }
+.oc-html input.tb-size::placeholder, .oc-html input.tb-font::placeholder { color: var(--oc-faint-text-color); }
+.oc-html .tb-combo { position: relative; display: inline-flex; align-items: center; }
+.oc-html .tb-combo input { padding-right: 22px; }
+.oc-html .tb-combo-caret {
+  position: absolute; right: 1px; top: 1px; bottom: 1px; width: 20px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 0 7px 7px 0; background: transparent; color: var(--oc-muted-text-color); cursor: pointer;
+}
+.oc-html .tb-combo-caret:hover { color: var(--oc-text-color); background: var(--oc-surface-color); }
+.oc-html .tb-combo-caret svg { width: 9px; height: 6px; }
+/* The combobox dropdown: a scrolling option list in .popmenu chrome. */
+.oc-html .combo-menu { max-height: 320px; overflow-y: auto; padding: 4px; min-width: 0; }
+/* Scoped under .combo-menu so these win over the generic `.popmenu button`. */
+.oc-html .combo-menu .combo-item {
+  display: block; width: 100%; text-align: left; padding: 6px 10px 6px 26px;
+  border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--oc-text-color);
+  font-size: 13px; font-weight: 400; line-height: 1.35; white-space: nowrap; cursor: pointer; position: relative;
+}
+.oc-html .combo-menu .combo-item:hover, .oc-html .combo-menu .combo-item.active { background: var(--oc-surface-color); }
+/* The applied value keeps a check so the list is readable at a glance even
+   when the row rendered in its own face looks nothing like the others. */
+.oc-html .combo-menu .combo-item.checked::before {
+  content: "✓"; position: absolute; left: 0.5625rem; top: 50%; transform: translateY(-50%);
+  font-size: 0.6875rem; color: var(--oc-accent-color); font-family: system-ui, sans-serif;
+}
+/* Grow/shrink font glyphs ("A▲" / "A▼") — small triangle so the A stays legible. */
+.oc-html #tb-size-up, .oc-html #tb-size-down { font-size: 12px; letter-spacing: -1px; }
+
+.oc-html .icon { width: 16px; height: 16px; display: block; }
+.oc-html .icon-sm { width: 13px; height: 13px; display: block; }
+
+/* Icon buttons: transparent, lift to white on hover, white+accent when on.
+ *
+ * **28px, and a 3px radius** (`UX-CHR-05`). `docs/88` §3.2 decides 26; this is
+ * 28 and the difference is on the record rather than silent, because 26 is the
+ * number `UX-DESK-01` already put in a desktop window and then *corrected* on
+ * measurement — LibreOffice's toolbar buttons run ~26-30, OnlyOffice's 32-36,
+ * Excel's ribbon larger again, and ~28 is where a mouse target starts needing
+ * aim. `docs/88`'s table reads "now (desktop) 26x26" against a tree that
+ * predates that correction, so its 26 is a restatement of the defect rather
+ * than a decision about it, and `editor.native-chrome` asserts the 28px floor
+ * outright. The radius is the design's: 8px is a pill, and OnlyOffice sets
+ * `--border-radius-button-toolbar: 1px`. */
+.oc-html .toolbar .tb-btn, .oc-html .tb-file {
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 3px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--oc-icon-color); cursor: pointer; transition: background .1s, color .1s, box-shadow .1s;
+}
+.oc-html .toolbar .tb-btn:hover, .oc-html .tb-file:hover { background: var(--oc-background-color); color: var(--oc-text-color); box-shadow: var(--oc-control-shadow); }
+.oc-html .toolbar .tb-btn:disabled { color: var(--oc-disabled-color); background: transparent; box-shadow: none; cursor: default; }
+.oc-html .toolbar .tb-btn.on, .oc-html .toolbar .tb-btn[aria-pressed="true"], .oc-html .tb-toggle[aria-pressed="true"] {
+  background: var(--oc-background-color); color: var(--oc-accent-color); box-shadow: var(--oc-control-shadow);
+}
+/* Text-glyph buttons ($ % .00) in a pill. */
+.oc-html .toolbar .tb-btn.glyph { font-size: 13px; font-weight: 600; color: var(--oc-icon-color); }
+.oc-html .toolbar .tb-btn.glyph.mono { font-family: var(--oc-mono-font-family); font-size: 12px; }
+/* Increase/decrease-decimal glyphs (".0→" / "←.0") need a smaller size to fit. */
+.oc-html .toolbar .tb-btn.glyph.nf-dec { font-size: 10.5px; letter-spacing: -0.5px; }
+
+.oc-html .settings { position: relative; }
+.oc-html .tb-icon {
+  width: 32px; height: 32px; padding: 0; border-radius: 8px; border: 1px solid var(--oc-control-border-color);
+  background: var(--oc-background-color); color: var(--oc-icon-color); font-size: 16px; cursor: pointer; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.oc-html .tb-icon:hover { border-color: var(--oc-border-hover-color); background: var(--oc-surface-color); color: var(--oc-text-color); }
+/* Settings, in its two forms (`UX-DESK-01`).
+ *
+ * `fixed`, not `absolute`: the panel is no longer a child of the gear's wrapper
+ * — see the comment above it in `editor.html` — so there is no positioned
+ * ancestor to hang off, and `wireSettings()`'s `place()` sets `left`/`top` in viewport
+ * coordinates the way `anchorMenu()` already does for every menu drop. The
+ * default here is the *dialog* geometry, because that is the form that must
+ * work when nothing on screen can anchor it; the anchored form overwrites
+ * `left`/`top` on open. */
+.oc-html .settings-panel {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 70; width: 300px; box-sizing: border-box;
+  background: var(--oc-popover-background-color); border: 1px solid var(--oc-control-border-color); border-radius: 12px;
+  padding: 14px; box-shadow: var(--oc-popover-shadow);
+  display: flex; flex-direction: column; gap: 14px;
+  max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain;
+}
+.oc-html .settings-panel[hidden] { display: none; }
+/* Anchored under the gear: the web page's own presentation, unchanged to look
+   at — same 230px, same rows. `translate` is cleared because `place()` has
+   measured a real top-left for it and a half-panel offset would move it off the
+   button. */
+.oc-html .settings-panel.anchored { transform: none; width: 230px; }
+/* The dialog is 70px wider than the popover, and this is what the width is for:
+   at 230px "Scroll speed" wraps onto two lines against the slider beside it,
+   which is the sort of thing that survives every assertion in the suite and is
+   obvious the moment somebody looks at a screenshot. The popover keeps its own
+   width and its own wrap — that is the page's existing layout and not this
+   row's to change. */
+.oc-html .settings-panel:not(.anchored) .set-row > span:first-child { white-space: nowrap; }
+/* The dialog's title row. A popover hanging off the gear does not need one —
+   the button the user just pressed is the label — so it is only laid out in the
+   dialog form. `display: none` rather than `hidden`, so the head keeps its ids
+   for the `aria-labelledby` above in both forms. */
+.oc-html .settings-head { display: none; align-items: center; justify-content: space-between; gap: 12px; }
+.oc-html .settings-panel:not(.anchored) .settings-head { display: flex; }
+.oc-html .settings-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--oc-text-color); }
+.oc-html .settings-close {
+  width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; flex: 0 0 auto;
+  background: transparent; color: var(--oc-muted-text-color); font-size: 18px; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.oc-html .settings-close:hover { background: var(--oc-surface-color); color: var(--oc-text-color); }
+
+/* The scroll-speed slider, themed.
+ *
+ * A bare `input[type=range]` draws the platform control, whose track is white —
+ * which in dark mode is a bright bar across the settings panel. Pre-existing,
+ * and found while auditing the chrome for exactly this class of defect: an
+ * element that is light because nobody told it not to be. */
+.oc-html .settings-panel input[type="range"] {
+  appearance: none;
+  width: 110px;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.oc-html .settings-panel input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--oc-border-color);
+}
+.oc-html .settings-panel input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px; height: 12px;
+  margin-top: -4px;
+  border: 0; border-radius: 50%;
+  background: var(--oc-accent-color);
+}
+.oc-html .settings-panel input[type="range"]::-moz-range-track {
+  height: 4px; border-radius: 2px; background: var(--oc-border-color);
+}
+.oc-html .settings-panel input[type="range"]::-moz-range-thumb {
+  width: 12px; height: 12px; border: 0; border-radius: 50%;
+  background: var(--oc-accent-color);
+}
+.oc-html .settings-panel input[type="range"]:focus-visible {
+  outline: 2px solid var(--oc-accent-color);
+  outline-offset: 2px;
+}
+/* Only under the dialog form — a popover the user can dismiss by clicking the
+   sheet must not put a sheet of glass over the sheet. */
+.oc-html .settings-scrim { position: fixed; inset: 0; z-index: 69; background: rgba(15, 18, 24, .22); }
+.oc-html .settings-scrim[hidden] { display: none; }
+.oc-html .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--oc-text-color); }
+.oc-html .set-row select {
+  padding: 6px 8px; border-radius: 8px; border: 1px solid var(--oc-border-color);
+  background: var(--oc-background-color); color: var(--oc-text-color);
+}
+.oc-html .range-wrap { display: flex; align-items: center; gap: 8px; }
+.oc-html .range-wrap input[type="range"] { width: 110px; accent-color: var(--oc-accent-color); }
+.oc-html .range-val { font-family: var(--oc-mono-font-family); font-size: 12px; color: var(--oc-muted-text-color); min-width: 30px; }
+.oc-html .swatches { display: flex; gap: 8px; }
+.oc-html .swatches button {
+  width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent;
+  cursor: pointer;
+}
+.oc-html .swatches button[aria-current="true"] { border-color: var(--oc-text-color); }
+
+.oc-html .menu-wrap { position: relative; display: inline-flex; }
+/* Fixed-positioned so it escapes the toolbar's `overflow-x` scroll clip; the
+   host computes `left`/`top` from the trigger button on open. */
+.oc-html .popmenu {
+  position: fixed; z-index: 60; min-width: 178px;
+  background: var(--oc-popover-background-color); border: 1px solid var(--oc-control-border-color); border-radius: 12px;
+  padding: 4px; display: flex; flex-direction: column; gap: 1px;
+  box-shadow: var(--oc-popover-shadow);
+}
+.oc-html .popmenu[hidden] { display: none; }
+/* A clamped menu scrolls rather than overflowing the viewport — `anchorMenu`
+   sets `max-height` when neither side has room for the whole list. */
+/* `border-box` so `anchorMenu`'s clamp is exact: with the default `content-box`
+   the padding and border sit *outside* `max-height`, and a menu told to be
+   exactly as tall as the space below the button overflowed the viewport by
+   precisely that much. */
+.oc-html .popmenu { overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
+/* **A menu row is 25px with a mouse, not 33** (`UX-CHR-13`).
+   At `8px 10px` the cell context menu's 41 rows made a 638px panel — taller
+   than the window on a laptop, and every one of those rows was half padding.
+   Excel's own context menu row is ~24px and macOS's is ~22, so 33 was not a
+   house style, it was a control sized for a finger and then shown to a mouse.
+   The finger keeps its size: the `pointer: coarse` block below pins these same
+   rows to `min-height: 44px`, which is the constraint that actually has a
+   reason. This is the other half of that split. */
+.oc-html .popmenu button {
+  width: 100%; text-align: left; padding: 4px 10px; border: 1px solid transparent;
+  border-radius: 6px; background: transparent; color: var(--oc-text-color);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.oc-html .popmenu button:hover { background: var(--oc-surface-color); }
+/* A greyed row — Excel's Paste Special… with nothing copied (XL-UX-034). */
+.oc-html .popmenu button:disabled,
+.oc-html .popmenu button:disabled:hover { color: var(--oc-disabled-color); background: transparent; cursor: default; }
+.oc-html .tb-file input { display: none; }
+/* The only statement of grouping there is (`UX-CHR-05`). Its `margin: 0 2px`
+   is folded into the bar's own 6px gap rather than added on top of it: the
+   budget is `6px rule 6px`, and the margin was 28px of the toolbar's width
+   across seven boundaries — enough that the first draft of `docs/88`
+   mis-measured the bar by exactly that amount. */
+.oc-html .tb-sep { width: 1px; height: 20px; background: var(--oc-border-color); margin: 0; flex: 0 0 auto; }
+
+/* Swatch popover (font color, fill color). */
+.oc-html .swatch-menu { flex-direction: row; flex-wrap: wrap; width: 152px; gap: 6px; padding: 8px; }
+.oc-html .swatch-menu button {
+  width: 24px; height: 24px; padding: 0; border-radius: 6px; border: 1px solid var(--oc-border-color);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.oc-html .swatch-menu button:hover { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+.oc-html .swatch-menu .no-fill { background: var(--oc-background-color); color: var(--oc-muted-text-color); }
+.oc-html .popmenu button.danger { color: var(--oc-danger-color); }
+.oc-html .menu-sep { height: 1px; background: var(--oc-border-color); margin: 3px 2px; }
+.oc-html .ctx-menu { position: fixed; min-width: 168px; }
+/* Submenu row: a › affordance; its child popmenu is fixed-positioned by JS. */
+.oc-html .popmenu button.has-sub { position: relative; padding-right: 24px; }
+.oc-html .popmenu button.has-sub::after {
+  content: "›"; position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+  color: var(--oc-muted-text-color); font-size: 16px; line-height: 1;
+}
+.oc-html .ctx-submenu { min-width: 168px; }
+/* A toggle row (Table › Totals Row): Excel's check in the left gutter while
+   it is on. The label no longer names the state, so the mark is what does. */
+.oc-html .popmenu button.ctx-toggle { position: relative; padding-left: 1.625rem; }
+.oc-html .popmenu button.ctx-toggle[aria-pressed="true"]::before {
+  content: "✓"; position: absolute; left: 0.5625rem; top: 50%; transform: translateY(-50%);
+  color: var(--oc-text-color); font-size: 0.8125rem; line-height: 1;
+}
+/* Excel's "Paste Options:" (XL-UX-034): a bold heading over a row of square
+   icon buttons, not a list of rows. */
+.oc-html .ctx-heading { font-size: 0.75rem; font-weight: 600; color: var(--oc-text-color); padding: 0.25rem 0.625rem 0.125rem; }
+.oc-html .ctx-paste-row { display: flex; gap: 0.125rem; padding: 0 0.5rem 0.25rem; }
+.oc-html .popmenu .ctx-paste-row button.ctx-paste-btn {
+  width: 1.875rem; height: 1.75rem; padding: 0; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+}
+@media (pointer: coarse) {
+  .oc-html .popmenu .ctx-paste-row button.ctx-paste-btn { width: 2.75rem; height: 2.75rem; }
+}
+
+/* Enhanced color popover (shared by font & fill): palette + custom hex + recent. */
+.oc-html .color-menu { width: 214px; gap: 8px; }
+.oc-html .color-menu .cm-none {
+  width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 7px; border: 1px solid var(--oc-control-border-color);
+  background: var(--oc-background-color); color: var(--oc-text-color); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.oc-html .color-menu .cm-none:hover { background: var(--oc-surface-color); }
+.oc-html .color-menu .cm-none .icon-sm { width: 15px; height: 15px; color: var(--oc-muted-text-color); }
+.oc-html .color-menu .cm-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.oc-html .color-menu .cm-sw {
+  width: 100%; aspect-ratio: 1; padding: 0; border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, .12); cursor: pointer;
+}
+.oc-html .color-menu .cm-sw:hover { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+/* The theme tint ladder sits directly under its base row, with no gap, so the
+   five rows read as one block of variations rather than five palettes. */
+.oc-html .color-menu .cm-label + .cm-grid { margin-bottom: 0; }
+.oc-html .color-menu .cm-grid + .cm-grid { margin-top: 2px; }
+/* Native colour input, shown as a swatch-sized button rather than a form field. */
+.oc-html .color-menu .cm-native {
+  width: 32px; height: 26px; padding: 0; border: 1px solid var(--oc-border-color);
+  border-radius: 6px; background: var(--oc-background-color); cursor: pointer;
+}
+.oc-html .color-menu .cm-label { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--oc-muted-text-color); }
+.oc-html .color-menu .cm-custom { display: flex; gap: 6px; }
+.oc-html .color-menu .cm-hex {
+  flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 6px 8px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 7px; background: var(--oc-background-color);
+  color: var(--oc-text-color); font-size: 12px; font-family: var(--oc-mono-font-family);
+}
+.oc-html .color-menu .cm-hex:focus { outline: none; border-color: var(--oc-accent-color); }
+.oc-html .color-menu .cm-apply {
+  flex: 0 0 auto; width: auto; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--oc-accent-color);
+  background: var(--oc-accent-color); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+
+/* Border palette: placement grid + line-style select + color swatches. */
+.oc-html .border-menu { width: 200px; gap: 8px; }
+.oc-html .border-menu .bd-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.oc-html .border-menu .bd-cell {
+  width: 34px; height: 30px; padding: 0; border: 0; border-radius: 7px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--oc-icon-color);
+}
+.oc-html .border-menu .bd-cell:hover { background: var(--oc-surface-color); color: var(--oc-text-color); }
+.oc-html .border-menu .bd-cell .icon { width: 20px; height: 20px; }
+.oc-html .border-menu .bd-style { width: 100%; box-sizing: border-box; text-align: left; }
+.oc-html .border-menu .bd-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.oc-html .border-menu .bd-color {
+  width: 20px; height: 20px; padding: 0; border-radius: 5px; border: 1px solid var(--oc-control-border-color);
+  cursor: pointer; font-size: 11px; font-weight: 600; color: var(--oc-muted-text-color);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.oc-html .border-menu .bd-color.on { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+
+/* Custom tooltip — faster and styled vs. the native title bubble. */
+.oc-html .tooltip {
+  position: fixed; z-index: 200; pointer-events: none;
+  background: var(--oc-tooltip-background-color, #1f2430); color: var(--oc-tooltip-text-color, #fff);
+  padding: 4px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 500;
+  line-height: 1.3; white-space: nowrap; box-shadow: var(--oc-popover-shadow);
+  opacity: 0; transition: opacity .08s ease;
+}
+.oc-html .tooltip.show { opacity: 1; }
+.oc-html .tooltip[hidden] { display: none; }
+
+.oc-html .sheet-rename {
+  width: 90px; padding: 3px 6px; border: 1px solid var(--oc-accent-color); border-radius: 5px;
+  background: var(--oc-background-color); color: var(--oc-text-color); font-size: 13px; font-weight: 600; outline: none;
+}
+/* The engine/document line. It is a **status bar** item now, in every chrome
+   (`UX-CHR-03`) — it used to sit in the branding strip and be relocated here by
+   `placeNativeChrome()` for the desktop alone. No `max-width`: down here it
+   competes with a status bar rather than with a brand mark, and a truncated
+   error message is the one thing this line must not be. */
+.oc-html .tb-status {
+  color: var(--oc-faint-text-color); font-size: 12px; white-space: nowrap;
+  min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis;
+}
+/* The offer to re-run a job that was stopped for taking too long (`SEC-017`).
+   A sibling of the status text, not a child: `.tb-status` is one ellipsised
+   line with a `max-width`, so a control inside it is clipped out of reach. */
+.oc-html .keep-waiting { padding: 3px 9px; font-size: 12px; border-radius: 6px; flex: 0 0 auto; }
+/* Open and save progress (`PERF-16`), where Excel draws it: in the status bar,
+   beside "Opening 'name'" / "Saving 'name'". Created only while a file job
+   runs. `indeterminate` is the stretch where the worker is reading or writing
+   and has no count to report. */
+.oc-html .file-progress {
+  flex: 0 0 auto; width: 120px; height: 8px; margin: 0 8px;
+  border: 1px solid var(--oc-border-color); background: var(--oc-background-color);
+  position: relative; overflow: hidden;
+}
+.oc-html .file-progress-fill {
+  position: absolute; inset: 0 auto 0 0; width: 0; background: var(--oc-accent-fill-color);
+}
+.oc-html .file-progress.indeterminate .file-progress-fill {
+  width: 30%; animation: oc-file-progress 1.2s linear infinite;
+}
+@keyframes oc-file-progress { from { left: -30%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .oc-html .file-progress.indeterminate .file-progress-fill { animation: none; width: 100%; opacity: 0.4; }
+}
+
+.oc-html .formula-bar {
+  /* The tint mirror is absolutely positioned against this box, so it has to be
+     the offset parent — otherwise the mirror anchors to the page. */
+  position: relative;
+  /* **A grid, so the top line does not move when the bar grows**.
+     Row 1 is the bar's one line and holds the Name Box, fx and the chevron,
+     centred in it; the formula box starts in row 1 and, expanded, runs on into
+     row 2. As a flex row the controls were centred on the *whole* bar, so
+     expanding moved the Name Box, and `align-items: flex-start` put it back at a
+     different height from the collapsed one. Excel keeps all three exactly
+     where they were. */
+  --oc-fx-line: 35px;
+  --oc-fx-input-h: 28px;
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: var(--oc-fx-line); align-items: center; column-gap: 8px;
+  height: var(--oc-fx-line); padding: 0 8px;
+  border-bottom: 1px solid var(--oc-border-color); background: var(--oc-background-color); flex: 0 0 auto;
+}
+/* Name box (higher specificity than `.formula-bar input` so it stays narrow). */
+/* **One flat bar with a single seam, not two bordered controls on a plate**
+   (`UX-CHR-08`, `docs/88` §4). The Name Box and the input were independently
+   bordered 6px-radius controls floating on the bar with 63px of buttons between
+   them, which is an HTML form rather than a formula bar. All four desktop
+   competitors draw one surface with a 1px rule after the Name Box: OnlyOffice
+   literally `--celleditor-cell-name-border-right`, LibreOffice an
+   `InsertSeparator(1)` immediately after the widget, Sheets a vertical divider,
+   Excel a divider that doubles as the resize grip.
+
+   The Name Box keeps its 112px — that width was already right, measured against
+   Excel's 110-130 and OnlyOffice's exact 100. What was wrong was the box drawn
+   around it. */
+/* XL-UX-018: the formula bar, name box and function hints are in the UI font,
+   as Excel's are; the in-cell editor takes the cell's font (positionInline). */
+.oc-html .formula-bar .cell-ref {
+  /* 28px, not 26. It was 26 plus a 1px border on each side, and dropping the
+     border dropped the box under the 28px floor `UX-CHR-01` asserts — caught by
+     `the desktop and the page share one metric set`, which is what that floor is
+     for. The border went; the target size it was accidentally providing must
+     not. */
+  flex: 0 0 auto; width: 84px; height: 28px; text-align: center; font-family: inherit; font-weight: 600;
+  font-size: 12.5px; color: var(--oc-text-color); padding: 0 6px; border: 0;
+  border-radius: 0; background: transparent;
+}
+.oc-html .formula-bar .cell-ref:focus { outline: none; background: var(--oc-popover-background-color); }
+.oc-html .formula-bar .fx { font-family: Georgia, serif; font-style: italic; font-size: 14px; color: var(--oc-muted-text-color); padding: 0 2px; flex: 0 0 auto; }
+.oc-html .formula-bar textarea#formula-input {
+  /* **`border-box`, and the height is the line's** (`UX-CHR-08` follow-up).
+     Without it the 26px height and 4px padding added to a 34px box inside a
+     36px bar, so the text sat hard against the top instead of on the bar's
+     centre line — beside a Name Box that is centred, which is what made the
+     region look broken rather than merely tight. 28px of border-box holds one
+     18px line with 5px above and below it. */
+  box-sizing: border-box;
+  flex: 1; height: var(--oc-fx-input-h); padding: 5px 10px; border-radius: 0; border: 0;
+  background: transparent; color: var(--oc-text-color); font-family: inherit; font-size: 13px;
+  display: block; resize: none; line-height: 18px;
+  grid-row: 1; grid-column: 3; min-width: 0;
+  /* Line breaks and indentation are part of a formula and are shown as typed;
+     a long line wraps at the box rather than scrolling sideways. */
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  /* Collapsed, the bar is one line and shows the first line of a multi-line
+     value, with no scrollbar squeezed into 28px. The browser still scrolls it
+     to the caret while typing. */
+  overflow: hidden;
+}
+.oc-html .formula-bar textarea#formula-input:focus { outline: none; }
+
+.oc-html .bottom-bar {
+  display: flex; align-items: center; gap: 0.5rem; height: 1.625rem; padding: 0 0.5rem; flex: 0 0 auto;
+  border-top: 1px solid var(--oc-border-color); background: var(--oc-background-color);
+}
+/* **The sheet-tab row** (`XL-UX-033`, `XL-UX-052`): navigation, tabs, the
+   splitter, then the horizontal scrollbar, which takes the rest of the row.
+   The tabs get a fixed share of the row rather than their content's width —
+   Excel's tab area is the splitter's position, not the tabs' — so adding a
+   sheet does not move the scrollbar under the pointer. */
+.oc-html .sheet-bar {
+  display: flex; align-items: center; gap: 0.125rem; height: 2rem; padding: 0 0 0 0.5rem; flex: 0 0 auto;
+  border-top: 1px solid var(--oc-border-color); background: var(--oc-surface-color);
+}
+.oc-html .sheet-bar .sheet-tabs { flex: 0 1 var(--oc-tab-split, 55%); }
+.oc-html .sheet-bar-split {
+  flex: 0 0 auto; width: 0.375rem; align-self: stretch; margin: 0.25rem 0.125rem; cursor: col-resize;
+  border-left: 1px solid var(--oc-border-color); border-right: 1px solid var(--oc-border-color);
+}
+.oc-html .sheet-bar-split:hover, .oc-html .sheet-bar-split.drag { background: var(--oc-border-color); }
+.oc-html .sheet-bar-split:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+/* In the row, not over the grid: in flow, and always drawn, as Excel's is. */
+.oc-html .sheet-bar .scrollbar.hscroll {
+  position: relative; left: auto; right: auto; bottom: auto;
+  flex: 1 1 0; min-width: 3rem; height: 0.875rem; margin-right: 0.875rem;
+}
+/* Lock-key indicators (`XL-UX-030`): plain status-bar text, like the mode. */
+.oc-html .sb-indicator { font-size: 0.75rem; color: var(--oc-muted-text-color); white-space: nowrap; flex: 0 0 auto; }
+.oc-html .sb-indicator[hidden] { display: none; }
+/* Customize Status Bar unticks: the controls go, the bar keeps its layout. */
+.oc-html .sb-off-cell-mode .cell-mode,
+.oc-html .sb-off-zoom-slider .zoom-step,
+.oc-html .sb-off-zoom-slider .zoom-slider,
+.oc-html .sb-off-zoom .zoom-level { display: none; }
+/* The Customize Status Bar menu: a check column, the name, then the value the
+   bar would show, right-aligned — Excel's three columns. */
+.oc-html .sb-menu { min-width: 16.25rem; }
+.oc-html .sb-menu .sb-menu-title { font-weight: 600; font-size: 0.7812rem; color: var(--oc-text-color); padding: 0.25rem 0.625rem 0.25rem 1.75rem; }
+.oc-html .sb-menu button { display: flex; align-items: center; gap: 0.75rem; position: relative; padding-left: 1.75rem; }
+.oc-html .sb-menu button[aria-checked="true"]::before {
+  content: "✓"; position: absolute; left: 0.625rem; top: 50%; transform: translateY(-50%);
+  font-size: 0.6875rem; color: var(--oc-accent-color); font-family: system-ui, sans-serif;
+}
+.oc-html .sb-menu .sb-item-label { flex: 1 1 auto; }
+.oc-html .sb-menu .sb-item-value { color: var(--oc-muted-text-color); font-variant-numeric: tabular-nums; }
+/* Sheet tabs live in a grouped pill (like the toolbar clusters). */
+.oc-html .sheet-tabs {
+  display: flex; align-items: center; gap: 2px; padding: 1px;
+  border-radius: 7px; background: var(--oc-surface-color);
+  flex: 0 1 auto; overflow-x: auto; min-width: 0;
+}
+.oc-html .sheet-tab {
+  height: 26px; padding: 0 10px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--oc-muted-text-color); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px;
+}
+.oc-html .sheet-tab::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--oc-x-tab-color, transparent); flex: 0 0 auto; display: none; }
+.oc-html .sheet-tab.colored::before { display: inline-block; }
+.oc-html .sheet-tab:hover { color: var(--oc-text-color); }
+.oc-html .sheet-tab.active { background: var(--oc-background-color); color: var(--oc-text-color); box-shadow: var(--oc-control-shadow); }
+.oc-html .sheet-tab.active::before { display: inline-block; background: var(--oc-x-tab-color, var(--oc-accent-color)); }
+.oc-html .sheet-tab.dragging { opacity: 0.45; }
+/* **The selection summary is text in the status bar** (`UX-CHR-04`).
+ *
+ * Everything that made it a panel is deleted rather than overridden: the
+ * `position: absolute` at `bottom: 16px; right: 24px`, the `z-index`, the 11px
+ * radius, the border, the translucent `color-mix` background, the
+ * `backdrop-filter: saturate(1.5) blur(14px)` and the popover shadow. A rule
+ * left behind is a treatment waiting to be re-applied by the next selector that
+ * matches, and this one covered the cells it was describing.
+ *
+ * What is left is a bar item: three statistics, nowrap, in the status bar's own
+ * muted type. `:empty` still hides it — `updateStats()` clears the text for a
+ * single-cell selection — so the bar gives the space back rather than holding
+ * an empty box, which is what Sheets' summary and AG Grid's status bar do. */
+.oc-html .sel-stats {
+  display: none; align-items: center; gap: 12px; white-space: nowrap;
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  color: var(--oc-muted-text-color); font-size: 12px;
+}
+.oc-html .sel-stats:not(:empty) { display: inline-flex; }
+.oc-html .sel-stats b { color: var(--oc-text-color); font-weight: 600; font-variant-numeric: tabular-nums; }
+.oc-html .bottom-status {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; color: var(--oc-faint-text-color); white-space: nowrap;
+}
+.oc-html .bottom-status .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--oc-success-color); }
+/* Autosave, when it is not running (`SAVE-03`, `docs/83` §5.5). Coloured as a
+   warning and not as fine print, for the reason `.share-warning` gives: a
+   notice a user's eye slides over is not a notice, and this one says their work
+   is no longer being kept. Hidden entirely while autosave works — an indicator
+   that is always on screen is one nobody reads. */
+.oc-html .autosave-state {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 8px; border-radius: 7px;
+  border: 1px solid var(--oc-danger-color);
+  background: color-mix(in srgb, var(--oc-danger-color) 9%, transparent);
+  font-size: 11.5px; color: var(--oc-text-color); white-space: nowrap;
+}
+.oc-html .autosave-state[hidden] { display: none; }
+/* Zoom, at the far right of the status bar — Excel's and Sheets' position.
+   After `.bottom-status`, which carries `margin-left: auto`, so this rides the
+   right edge without a second auto margin fighting the first. Desktop chrome
+   hides `.bottom-status` and moves the margin here instead; see
+   `.oc-chrome-native .bottom-bar .zoom-widget`. */
+.oc-html .zoom-widget {
+  display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+  padding-left: 10px; margin-left: 4px; border-left: 1px solid var(--oc-border-color);
+}
+.oc-html .zoom-step {
+  width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px;
+  background: transparent; color: var(--oc-muted-text-color);
+  font-size: 14px; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.oc-html .zoom-step:hover:not(:disabled) { background: var(--oc-surface-color); color: var(--oc-text-color); }
+.oc-html .zoom-step:disabled { opacity: .4; cursor: default; }
+.oc-html .zoom-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 84px;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.oc-html .zoom-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--oc-accent-color) 0%,
+    var(--oc-accent-color) var(--zoom-pct, 42.857%),
+    color-mix(in srgb, var(--oc-text-color) 32%, transparent) var(--zoom-pct, 42.857%),
+    color-mix(in srgb, var(--oc-text-color) 32%, transparent) 100%
+  );
+}
+.oc-html .zoom-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 1.5px solid var(--oc-text-color);
+  border-radius: 50%;
+  background: var(--oc-muted-text-color);
+}
+.oc-html .zoom-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--oc-text-color) 32%, transparent);
+}
+.oc-html .zoom-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--oc-accent-color);
+}
+.oc-html .zoom-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--oc-text-color);
+  border-radius: 50%;
+  background: var(--oc-muted-text-color);
+}
+/* Tabular numerals, and a width that fits "100%": the readout sits at the edge
+   of the window and a percentage that shifts the layout as it changes is the
+   one thing a status bar must not do. */
+.oc-html .zoom-level {
+  min-width: 42px; height: 20px; padding: 0 4px; border: 0; border-radius: 5px;
+  background: transparent; color: var(--oc-muted-text-color);
+  font-size: 11.5px; font-variant-numeric: tabular-nums; text-align: right; cursor: pointer;
+}
+.oc-html .zoom-level:hover { background: var(--oc-surface-color); color: var(--oc-text-color); }
+/* On a narrow window the sheet tabs are what the user needs; the slider is the
+   part of this that can go, because − / + / the readout still do all of it. */
+@media (max-width: 720px) { .oc-html .zoom-slider { display: none; } }
+/* The status bar, laid out again for a narrow window.
+ *
+ * **Measured at 390×844 before this block**: `#sheet-tabs` was **4px wide**
+ * with 140px of content inside it — one sheet tab and the add button, clipped
+ * to a sliver two pixels of a letter wide. Not "cramped": on a phone this
+ * editor had *no visible way to see which sheet you were on, switch sheet, or
+ * add one*. It is the last item in a flex row that has `flex: 0 1 auto`, so it
+ * is the only thing that can give, and three neighbours totalling 340px took
+ * everything. `UX-MOB-05` measured it and left it, correctly — this wants the
+ * bar laid out again, not bigger buttons.
+ *
+ * A width query, not `(pointer: coarse)` like the block further down. That one
+ * argues the question is what is doing the pointing rather than how wide the
+ * window is, and it is right about touch targets. This is the opposite case:
+ * a 390px window overflows the same way with a mouse in it.
+ *
+ * What goes, in the order a spreadsheet can afford to lose it:
+ *
+ *   - **"Ready"** — Excel's desktop status idiom. 63px with its margin, and
+ *     nothing a phone user acts on; the cell mode is still in the DOM for
+ *     anything that reads it, and `#grid-live` is what actually announces.
+ *   - **the tail of the local-only notice** — not the notice. It is a promise
+ *     about where the document lives, so "Local only" stays and only
+ *     " · nothing uploaded" goes: 171px becomes 62.
+ *
+ * What stays at full size: the zoom controls (the readout is the only thing
+ * that says how far off 100% a stray pinch left you) and the tabs, which stop
+ * being the item that is squeezed and become the item that grows. */
+@media (max-width: 560px) {
+  .oc-html .bottom-bar { gap: 6px; padding: 0 8px; }
+  /* A floor rather than `flex: 1`. Growing them filled a 559px bar with an
+     empty 368px pill — visible in a screenshot, invisible in the numbers, which
+     only said "it fits". The pill hugs its tabs and `.bottom-status`'s auto
+     margin takes the slack, as it does on a desktop; the floor is what stops
+     the original failure, where the one shrinkable item absorbed all of it and
+     ended up 4px wide. */
+  .oc-html .sheet-tabs { min-width: 120px; }
+  .oc-html .cell-mode { display: none; }
+  .oc-html .bottom-status-more { display: none; }
+  .oc-html .zoom-widget { padding-left: 6px; margin-left: 0; }
+  /* **The status line yields before the tabs do** (`UX-CHR-03`).
+     `#tb-status` is a status-bar item in every chrome now, and on a 390px phone
+     that is one more claimant in a bar that already did not fit: the tab pill
+     went from holding its 134px of tabs to 123px, which is the sliver
+     `editor.touch` watches for. Shrink order rather than a second placement —
+     the tab strip is the only route to another sheet and the status line is a
+     readout, so the readout ellipsises first. `UX-MOB-07` is the open row for
+     what this bar should actually do at this width. */
+  .oc-html .bottom-bar .tb-status { flex-shrink: 999; }
+  /* The selection summary is a status-bar item now (`UX-CHR-04`), and this bar
+     does not fit its own contents at 390px — `#sheet-tabs` is squeezed to 4px
+     there. Three statistics would push the document past the viewport, which is
+     the failure `editor.narrow-screens` and `editor.touch-targets` both watch
+     for. `UX-MOB-07` is the open row for what this bar should do narrow; until
+     it is answered the summary is the item that yields, because it is the only
+     one here that is a *readout* of something the grid is already showing. */
+  .oc-html .bottom-bar .sel-stats { display: none; }
+}
+/* Tab-color picker inside the sheet context menu. */
+.oc-html .menu-label { font-size: 11px; color: var(--oc-muted-text-color); padding: 2px 10px; text-transform: uppercase; letter-spacing: .04em; }
+.oc-html .swatch-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 10px 8px; max-width: 176px; }
+.oc-html .swatch-row .swatch {
+  width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); cursor: pointer;
+}
+.oc-html .swatch-row .swatch:hover { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+.oc-html .swatch-row .swatch-none {
+  background: var(--oc-background-color);
+  background-image: linear-gradient(45deg, transparent 45%, var(--oc-danger-color) 45%, var(--oc-danger-color) 55%, transparent 55%);
+}
+/* Column filter checklist dropdown. */
+.oc-html .filter-menu { min-width: 200px; padding: 6px; }
+.oc-html .filter-list { max-height: 260px; overflow-y: auto; margin: 2px 0; }
+.oc-html .filter-item {
+  display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 5px;
+  font-size: 13px; color: var(--oc-text-color); cursor: pointer; white-space: nowrap;
+}
+.oc-html .filter-item:hover { background: var(--oc-popover-background-color); }
+.oc-html .filter-item input { accent-color: var(--oc-accent-color); cursor: pointer; }
+.oc-html .filter-all { font-weight: 600; border-bottom: 1px solid var(--oc-border-color); border-radius: 0; }
+.oc-html .filter-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 4px 2px; border-top: 1px solid var(--oc-border-color); margin-top: 4px; }
+.oc-html .filter-foot button { padding: 5px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--oc-border-color); }
+.oc-html .filter-clear { background: var(--oc-background-color); color: var(--oc-muted-text-color); }
+.oc-html .filter-apply { background: var(--oc-accent-color); color: #fff; border-color: var(--oc-accent-color); }
+.oc-html .filter-menu { min-width: 230px; max-width: 320px; }
+/* Search box above the checklist. The list can be long; typing is the only
+   practical way to reach a value in a column of thousands. */
+.oc-html .filter-search {
+  width: 100%; box-sizing: border-box; margin: 4px 0 2px; padding: 5px 8px;
+  border: 1px solid var(--oc-border-color); border-radius: 6px; font-size: 13px;
+  background: var(--oc-background-color); color: var(--oc-text-color);
+}
+.oc-html .filter-search:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: -1px; }
+.oc-html .filter-cond {
+  display: block; width: 100%; text-align: left; padding: 5px 8px; border: 0;
+  border-radius: 5px; background: none; color: var(--oc-text-color); font-size: 13px; cursor: pointer;
+}
+.oc-html .filter-cond:hover { background: var(--oc-popover-background-color); }
+/* Condition dialog: operator + operand on one line, twice. */
+.oc-html .filter-cond-row { display: flex; gap: 8px; margin: 6px 0; }
+.oc-html .filter-cond-row select { flex: 1 1 auto; min-width: 0; }
+.oc-html .filter-cond-row input { flex: 0 1 120px; min-width: 0; }
+.oc-html .filter-join { display: flex; gap: 16px; margin: 4px 0; font-size: 13px; color: var(--oc-muted-text-color); }
+.oc-html .filter-join label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+/* Data-validation dropdown + editor. */
+.oc-html .dv-menu { max-height: 280px; overflow-y: auto; min-width: 120px; }
+.oc-html .dv-set { min-width: 240px; padding: 8px; }
+.oc-html .dv-input { width: 100%; margin: 4px 0 2px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--oc-border-color); background: var(--oc-background-color); color: var(--oc-text-color); font-size: 13px; }
+.oc-html .dv-input:focus { outline: none; border-color: var(--oc-accent-color); }
+/* Conditional-format form. */
+.oc-html .cf-set { min-width: 288px; padding: 8px; }
+.oc-html .cf-row { display: flex; gap: 6px; margin: 4px 0 8px; }
+.oc-html .cf-op { flex: 1; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--oc-border-color); background: var(--oc-background-color); color: var(--oc-text-color); font-size: 13px; }
+.oc-html .cf-a, .oc-html .cf-b { width: 70px; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--oc-border-color); background: var(--oc-background-color); color: var(--oc-text-color); font-size: 13px; }
+.oc-html .cf-a:focus, .oc-html .cf-b:focus { outline: none; border-color: var(--oc-accent-color); }
+.oc-html .swatch-row .swatch.on { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+/* Cell comment tooltip + editor. */
+.oc-html .comment-tip {
+  position: absolute; z-index: 45; max-width: 260px; padding: 8px 11px; border-radius: 8px;
+  background: #fffbe6; color: #52410b; border: 1px solid #f0d98a; box-shadow: var(--oc-elevation-overlay);
+  font-size: 13px; line-height: 1.45; white-space: pre-wrap; pointer-events: none;
+}
+@media (prefers-color-scheme: dark) { .oc-html .comment-tip { background: #3a340f; color: #f4e7b0; border-color: #6b5c1e; } }
+/* A note (XL-UX-039): the sticky box beside its cell, edited in place and
+   shown the same way on hover. Square and flat, with the writer's name in bold
+   at the top, as Excel draws it — not the rounded tooltip above. */
+.oc-html .oc-note-editor {
+  position: absolute; z-index: 46; width: 11.25rem; height: 6rem;
+  display: flex; flex-direction: column; box-sizing: border-box; padding: 0.1875rem 0.3125rem;
+  background: var(--oc-note-fill-color); color: var(--oc-note-text-color);
+  border: 1px solid var(--oc-note-border-color); box-shadow: var(--oc-elevation-raised);
+  font: 0.75rem/1.35 var(--oc-font-family, inherit);
+}
+.oc-html .oc-note-editor .oc-note-text {
+  flex: 1; min-height: 0; margin: 0; padding: 0; border: 0; outline: none; resize: none;
+  background: transparent; color: inherit; font: inherit;
+}
+.oc-html .oc-note-author { font-weight: 700; }
+.oc-html .comment-tip.oc-note-tip {
+  border-radius: 0; max-width: 11.25rem; padding: 0.1875rem 0.3125rem; font-size: 0.75rem; line-height: 1.35;
+  background: var(--oc-note-fill-color); color: var(--oc-note-text-color); border-color: var(--oc-note-border-color);
+}
+.oc-html .cmt-set { min-width: 240px; padding: 8px; }
+.oc-html .cmt-input { width: 100%; margin: 4px 0 2px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--oc-border-color); background: var(--oc-background-color); color: var(--oc-text-color); font: inherit; font-size: 13px; resize: vertical; }
+.oc-html .cmt-input:focus { outline: none; border-color: var(--oc-accent-color); }
+/* Formula function autocomplete. */
+/* Fixed, not absolute: the same menu is anchored under the in-cell editor
+   (inside the grid wrapper) and under the formula bar (outside it), so its
+   position is computed in viewport coordinates. */
+.oc-html .ac-menu {
+  position: fixed; z-index: 70; min-width: 260px; max-width: 360px;
+  background: var(--oc-background-color); border: 1px solid var(--oc-border-color); border-radius: 8px;
+  box-shadow: var(--oc-elevation-overlay); padding: 0.25rem;
+  /* Eight rows, then it scrolls: functions, names and tables share one list. */
+  max-height: 14.5rem; overflow-x: hidden; overflow-y: auto;
+}
+/* Argument hint: which parameter of the current call is being typed. */
+.oc-html .sig-tip {
+  position: fixed; z-index: 70; max-width: 420px;
+  background: var(--oc-popover-background-color); border: 1px solid var(--oc-control-border-color); border-radius: 8px;
+  padding: 5px 9px; box-shadow: var(--oc-popover-shadow);
+  font-family: inherit; font-size: 12.5px; color: var(--oc-muted-text-color);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.oc-html .sig-tip[hidden] { display: none; }
+.oc-html .sig-name { color: var(--oc-text-color); font-weight: 700; }
+.oc-html .sig-arg.active { color: var(--oc-text-color); font-weight: 700; text-decoration: underline; }
+.oc-html .ac-item { display: flex; align-items: baseline; gap: 8px; padding: 5px 9px; border-radius: 5px; cursor: pointer; }
+.oc-html .ac-item.active { background: var(--oc-accent-color); }
+.oc-html .ac-item.active .ac-name, .oc-html .ac-item.active .ac-sig, .oc-html .ac-item.active .ac-icon { color: #fff; }
+/* Which kind of entry it is — function, defined name, table — as Excel marks it. */
+.oc-html .ac-icon { flex: none; width: 1rem; text-align: center; font-size: 0.6875rem; font-style: italic; color: var(--oc-muted-text-color); }
+.oc-html .ac-item[data-kind="name"] .ac-icon, .oc-html .ac-item[data-kind="table"] .ac-icon { font-style: normal; font-size: 0.8125rem; }
+.oc-html .ac-name { font-weight: 700; font-size: 13px; color: var(--oc-text-color); font-family: inherit; }
+.oc-html .ac-sig { font-size: 12px; color: var(--oc-muted-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Invalid-formula editor outline + status error text. */
+/* Rejected-formula outline — on whichever surface the edit came from. */
+.oc-html .inline-edit.invalid, .oc-html #formula-input.invalid {
+  outline: 2px solid var(--oc-danger-color); box-shadow: 0 0 0 2px var(--oc-danger-ring);
+}
+.oc-html #tb-status .err, .oc-html .err { color: #e53935; font-weight: 600; }
+.oc-html .sheet-add {
+  width: 26px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 7px; background: transparent; color: var(--oc-muted-text-color); cursor: pointer; flex: 0 0 auto;
+}
+.oc-html .sheet-add:hover { background: var(--oc-background-color); color: var(--oc-text-color); box-shadow: var(--oc-control-shadow); }
+
+/* The grid + optional right-docked tool panel sit side by side. */
+.oc-html .work-area { flex: 1 1 auto; display: flex; min-height: 0; min-width: 0; }
+.oc-html .grid-wrap { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; background: var(--oc-background-color); }
+
+/* Tool side panel (data validation / conditional formatting / notes). */
+.oc-html .side-panel {
+  flex: 0 0 316px; min-width: 0; display: flex; flex-direction: column;
+  border-left: 1px solid var(--oc-border-color); background: var(--oc-popover-background-color);
+}
+.oc-html .side-panel[hidden] { display: none; }
+.oc-html .side-panel-head {
+  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--oc-border-color); flex: 0 0 auto;
+}
+.oc-html .side-panel-title { font-size: 13px; font-weight: 600; color: var(--oc-text-color); flex: 1 1 auto; }
+.oc-html .side-panel-close {
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--oc-icon-color);
+}
+.oc-html .side-panel-close:hover { background: var(--oc-surface-color); color: var(--oc-text-color); }
+.oc-html .side-panel-body { flex: 1 1 auto; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Shared panel form controls. */
+.oc-html .panel-section-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--oc-muted-text-color); }
+.oc-html .panel-range { font-family: var(--oc-mono-font-family); font-size: 12px; color: var(--oc-text-color); background: var(--oc-surface-color); border: 1px solid var(--oc-border-color); border-radius: 7px; padding: 6px 9px; }
+.oc-html .panel-field, .oc-html .panel-select {
+  width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 13px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 8px; background: var(--oc-background-color); color: var(--oc-text-color);
+}
+.oc-html .panel-field:focus, .oc-html .panel-select:focus { outline: none; border-color: var(--oc-accent-color); }
+.oc-html .panel-hint { margin: 2px 0 6px; color: var(--oc-muted-text-color); font-size: 12px; line-height: 1.45; }
+.oc-html textarea.panel-field { resize: vertical; min-height: 68px; font-family: inherit; }
+.oc-html .panel-swatches { display: flex; flex-wrap: wrap; gap: 7px; }
+.oc-html .panel-swatches .swatch { width: 24px; height: 24px; padding: 0; border-radius: 6px; border: 2px solid transparent; cursor: pointer; }
+.oc-html .panel-swatches .swatch.on { border-color: var(--oc-text-color); }
+.oc-html .panel-actions { display: flex; gap: 8px; margin-top: 2px; }
+.oc-html .panel-actions button { flex: 1 1 auto; height: 34px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--oc-control-border-color); }
+.oc-html .panel-btn-primary { background: var(--oc-accent-fill-color); color: #fff; border-color: var(--oc-accent-fill-color); }
+.oc-html .panel-btn-primary:hover { filter: brightness(1.05); }
+.oc-html .panel-btn-ghost { background: var(--oc-background-color); color: var(--oc-text-color); }
+.oc-html .panel-btn-ghost:hover { background: var(--oc-surface-color); }
+.oc-html .panel-hint { font-size: 11.5px; color: var(--oc-faint-text-color); line-height: 1.4; }
+
+
+/* The cell a custom conditional-format formula is written for. It is the whole
+   difference between `=$D2>100` and `=D2>100`, so it is stated rather than
+   left to be worked out. */
+.oc-html .cf-formula { font-family: var(--oc-mono-font-family); }
+.oc-html .cf-anchor {
+  font-size: 11.5px; line-height: 1.5; color: var(--oc-muted-text-color);
+  border-left: 3px solid var(--oc-accent-color); padding: 2px 0 2px 9px;
+}
+/* Which of the two things Apply is about to do. Louder than a hint, because a
+   silent rewrite of an existing rule is the one outcome nobody can undo by
+   looking. */
+.oc-html .cf-editing { color: var(--oc-text-color); font-weight: 600; }
+.oc-html .cf-anchor-cell {
+  font-family: var(--oc-mono-font-family); font-weight: 700; font-size: 12.5px;
+  color: var(--oc-text-color);
+}
+
+/* Custom scrollbars — identical on every OS (no native scrollbar UI). */
+.oc-html .scrollbar { position: absolute; z-index: 6; }
+/* To the bottom of the grid: the horizontal bar is in the tab row below it now. */
+.oc-html .scrollbar.vscroll { top: 1.5rem; right: 0; bottom: 0; width: 0.875rem; }
+.oc-html .scrollbar.hscroll { left: 46px; bottom: 0; right: 14px; height: 14px; }
+.oc-html .scrollbar .thumb { position: absolute; background: var(--oc-muted-text-color); opacity: 0.35; border-radius: 7px; transition: opacity 0.12s; }
+.oc-html .scrollbar .thumb:hover, .oc-html .scrollbar .thumb.drag { opacity: 0.62; }
+.oc-html .scrollbar.vscroll .thumb { left: 3px; width: 8px; min-height: 28px; }
+.oc-html .scrollbar.hscroll .thumb { top: 3px; height: 8px; min-width: 28px; }
+.oc-html #grid { display: block; outline: none; }
+/* Keyboard focus has to be visible: the grid takes focus and every shortcut
+   depends on it having focus, so "which pane am I typing into" must be
+   answerable without clicking. Inset so it is not clipped by the wrapper. */
+/* Chrome counts a focusable <canvas> as focus-visible even on a mouse click,
+   which would ring the whole grid every time you click a cell. The ring is for
+   keyboard users, so it is gated on the last input being a key. */
+.oc-html[data-kbnav] #grid:focus, .oc-html[data-kbnav] #grid:focus { outline: 2px solid var(--oc-accent-color); outline-offset: -2px; }
+/* The same ring while the grid's keyboard is the IME host (XL-FEAT-023): the
+   canvas does not have DOM focus then, the grid still has the keys. */
+.oc-html[data-kbnav] #grid.oc-keys, .oc-html[data-kbnav] #grid.oc-keys { outline: 2px solid var(--oc-accent-color); outline-offset: -2px; }
+/* Announcer for assistive tech — present in the a11y tree, not on screen. */
+.oc-html .sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* Cell mode (Ready / Enter / Edit / Point), as in Excel's status bar. */
+.oc-html .cell-mode {
+  margin-left: 8px; padding: 1px 7px; border-radius: 6px;
+  background: var(--oc-surface-color); color: var(--oc-muted-text-color); font-size: 12px; flex: 0 0 auto;
+}
+/* A <textarea> so a cell can hold a hard line break (Alt+Enter). Sized by
+   positionInline(), which grows it past the cell once the value is multi-line —
+   hence no resize grip and no scrollbars. */
+.oc-html .inline-edit {
+  position: absolute; display: none; box-sizing: border-box;
+  border: 2px solid var(--oc-accent-color); padding: 1px 4px; margin: 0;
+  font-family: inherit; font-size: 13px; background: var(--oc-background-color); color: var(--oc-text-color); outline: none;
+  resize: none; overflow: hidden; white-space: pre; line-height: 1.35;
+}
+/* Idle, the in-cell editor is the grid's keyboard so an input method can
+   compose into it (XL-FEAT-023): rendered (an IME will not compose into a
+   `display: none` element), focusable, and zero-sized on the active cell.
+   `beginEdit` drops the class and the editor takes the cell's size. */
+.oc-html .inline-edit.oc-ime-host {
+  width: 0 !important; height: 0 !important; padding: 0; border: 0;
+  opacity: 0; caret-color: transparent; pointer-events: none;
+}
+
+/* Named cell-style gallery: each chip previews the style it applies. */
+.oc-html .style-gallery {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px; margin: 10px 0; max-height: 320px; overflow-y: auto;
+}
+.oc-html .style-chip {
+  padding: 10px 8px; border: 1px solid var(--oc-border-color); border-radius: 6px;
+  background: var(--oc-background-color); color: var(--oc-text-color); cursor: pointer; font-size: 13px;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.oc-html .style-chip:hover { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+.oc-html .style-chip:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+
+/* Manage-rules list: swatch, description, then the order/stop/delete controls. */
+.oc-html .cf-rules { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; max-height: 340px; overflow-y: auto; }
+.oc-html .cf-rule-row {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  border: 1px solid var(--oc-border-color); border-radius: 6px; font-size: 13px;
+}
+.oc-html .cf-rule-swatch { width: 16px; height: 16px; border-radius: 3px; border: 1px solid var(--oc-border-color); flex: 0 0 auto; }
+.oc-html .cf-rule-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-html .cf-rule-row .oc-btn { padding: 3px 8px; font-size: 12px; }
+
+/* The border button carries the chosen line colour as an underline, so the pick
+   is visible without opening the palette. */
+.oc-html #tb-border { position: relative; }
+.oc-html #tb-border::after {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 4px; height: 2px;
+  background: var(--oc-x-border-swatch, currentColor); border-radius: 1px;
+}
+
+/* The same mechanism, pointed the other way: these three mirror what the
+   *selection* carries rather than what the palette is set to, so the active
+   cell's fill, text colour and number format are readable without opening a
+   menu. `refreshFormulaBar` sets the variables from `session_cell_format`.
+
+   The 1px inset keeps an empty ("no fill") and a white bar distinguishable —
+   without it, "no fill" and "filled white" look identical, which is the same
+   class of lie as showing one cell's format for a whole range. */
+.oc-html #tb-fontcolor, .oc-html #tb-fillcolor, .oc-html #tb-numfmt { position: relative; }
+.oc-html #tb-fontcolor::after, .oc-html #tb-fillcolor::after {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 4px; height: 3px;
+  border-radius: 1px; box-shadow: inset 0 0 0 1px var(--oc-border-color);
+}
+.oc-html #tb-fontcolor::after { background: var(--oc-x-font-swatch, var(--oc-text-color)); }
+.oc-html #tb-fillcolor::after { background: var(--oc-x-fill-swatch, transparent); }
+/* #tb-numfmt has no colour to show, only "this selection has a number format at
+   all" — every format without a button of its own (dates, accounting, custom)
+   is otherwise invisible on the toolbar. Which format it is, is in the tooltip
+   and checked in the menu. */
+.oc-html #tb-numfmt.has-nf::after, .oc-html #tb-numfmt.tb-mixed::after {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 4px; height: 2px;
+  border-radius: 1px; background: var(--oc-accent-color);
+}
+/* Indeterminate: the selected cells disagree, or there are more of them than
+   the toolbar will read. Hatched rather than blank, because a blank bar reads
+   as "none" — a wrong answer where this one is "not one answer". */
+.oc-html #tb-fontcolor.tb-mixed::after, .oc-html #tb-fillcolor.tb-mixed::after, .oc-html #tb-numfmt.tb-mixed::after {
+  background: repeating-linear-gradient(
+    45deg, var(--oc-muted-text-color) 0 2px, transparent 2px 4px);
+}
+/* A toggle that is neither on nor off across the selection. Dimmer than the
+   pressed state and without its background, so "some of these are bold" cannot
+   be mistaken for "all of these are bold". */
+.oc-html .toolbar .tb-btn[aria-pressed="mixed"] {
+  color: var(--oc-accent-color); background: transparent;
+  box-shadow: inset 0 0 0 1px var(--oc-border-color); opacity: .75;
+}
+/* The applied number format, checked in the menu that applies it — the same
+   affordance the font/size comboboxes use for their current value. */
+.oc-html #numfmt-menu button { position: relative; padding-left: 26px; }
+.oc-html #numfmt-menu button.checked::before {
+  content: "✓"; position: absolute; left: 0.5625rem; top: 50%; transform: translateY(-50%);
+  font-size: 0.6875rem; color: var(--oc-accent-color); font-family: system-ui, sans-serif;
+}
+
+/* One place for the whole reduced-motion contract, rather than a media query per
+   animated element. The marching-ants crawl is stopped in JS, since a canvas
+   animation is a timer rather than a CSS transition. */
+@media (prefers-reduced-motion: reduce) {
+  .oc-html *, .oc-html *::before, .oc-html *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Currency builder inside the custom-format dialog. */
+.oc-html .cf-currency { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; }
+.oc-html .cf-currency select { flex: 0 1 auto; }
+.oc-html .cf-redneg { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--oc-muted-text-color); }
+
+/* Alt mnemonics: the letter is always wrapped, but only underlined while Alt is
+   held, so it does not read as a link the rest of the time. */
+.oc-html .menu-top .mn { text-decoration: none; }
+.oc-html #menubar.show-mnemonics .menu-top .mn { text-decoration: underline; text-underline-offset: 2px; }
+
+/* A protected sheet's tab, and the all-sheets button. */
+.oc-html .sheet-tab.protected::after { content: "\1F512"; font-size: 10px; opacity: 0.7; }
+.oc-html .sheet-all { margin-left: 2px; }
+.oc-html .popmenu .menu-item.on { font-weight: 700; }
+
+.oc-html .panel-check { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--oc-muted-text-color); margin: 4px 0; }
+
+/* Chart panel: one block per series, its name and its values reference
+   stacked so a long `Sheet1!$B$2:$B$400` is readable in a narrow column. */
+.oc-html .chart-series {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 6px; border: 1px solid var(--oc-control-border-color); border-radius: 8px;
+  background: var(--oc-surface-color);
+}
+.oc-html .chart-series-head { display: flex; gap: 6px; align-items: center; }
+.oc-html .chart-series-head .panel-field { flex: 1 1 auto; }
+
+/* Pivot fields panel: a source list you drag from, four areas you drag into.
+   The areas keep a minimum height whether or not they hold anything, so a
+   drop target exists before there is a chip to aim beside. */
+.oc-html .pivot-fields { display: flex; flex-wrap: wrap; gap: 5px; }
+.oc-html .pivot-zone {
+  display: flex; flex-direction: column; gap: 5px;
+  min-height: 34px; padding: 6px; box-sizing: border-box;
+  border: 1px dashed var(--oc-control-border-color); border-radius: 8px; background: var(--oc-surface-color);
+}
+.oc-html .pivot-zone.over { border-color: var(--oc-accent-color); border-style: solid; background: var(--oc-background-color); }
+.oc-html .pivot-zone-empty { font-size: 12px; color: var(--oc-muted-text-color); padding: 2px 3px; }
+.oc-html .pivot-chip {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12.5px; color: var(--oc-text-color); background: var(--oc-background-color);
+  border: 1px solid var(--oc-control-border-color); border-radius: 7px;
+  padding: 4px 7px; cursor: grab; user-select: none;
+}
+.oc-html .pivot-chip:active { cursor: grabbing; }
+.oc-html .pivot-chip-src.in-use { opacity: .45; }
+.oc-html .pivot-chip-set { justify-content: space-between; }
+.oc-html .pivot-chip-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-html .pivot-mini {
+  flex: 0 0 auto; min-width: 22px; height: 22px; padding: 0 5px;
+  font-size: 12px; line-height: 1; cursor: pointer;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-surface-color); color: var(--oc-muted-text-color);
+}
+.oc-html .pivot-mini:hover { color: var(--oc-text-color); border-color: var(--oc-accent-color); }
+.oc-html .pivot-mini.on { background: var(--oc-accent-color); border-color: var(--oc-accent-color); color: #fff; }
+.oc-html .pivot-mini-wide { max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-html .pivot-remove:hover { color: var(--oc-danger-color, #c0392b); border-color: currentColor; }
+.oc-html .pivot-agg {
+  flex: 0 0 auto; max-width: 104px; height: 22px; font-size: 12px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-surface-color); color: var(--oc-text-color);
+}
+/* The page-filter checklist sits inline under its chip rather than floating:
+   the panel is already a narrow column, and a popup over it would cover the
+   thing being filtered. */
+.oc-html .pivot-items {
+  max-height: 190px; overflow-y: auto; padding: 4px 6px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 7px; background: var(--oc-background-color);
+}
+
+/* Reference tinting: a mirror element renders the formula text with coloured
+   reference tokens, exactly behind the editing surface. The surface keeps its
+   caret and selection but draws its own glyphs transparent, so what you see is
+   the mirror and what you interact with is the real control. */
+.oc-html .ref-mirror {
+  position: absolute; margin: 0; overflow: hidden; pointer-events: none;
+  color: var(--oc-text-color); background: transparent; z-index: 0;
+  border-style: solid; border-color: transparent;
+}
+/* Specificity has to clear `.formula-bar textarea#formula-input`, which is where
+   the bar's own colour comes from — a plain `#formula-input.tinted` loses. */
+.oc-html .formula-bar textarea#formula-input.tinted, .oc-html textarea.inline-edit.tinted {
+  z-index: 1; background: transparent;
+  /* Transparent glyphs, visible caret — `caret-color` is what keeps the caret
+     from disappearing along with the text. */
+  color: transparent; caret-color: var(--oc-text-color);
+}
+/* The z-index above needs a positioned box. The formula bar's input is static,
+   so it is given one here; the in-cell editor is **already** `position:
+   absolute` and must keep it.
+   
+   This rule used to set `position: relative` for both, and on the in-cell
+   editor that was a real defect rather than a redundancy. `relative` leaves the
+   element *in flow*: the textarea went back to being laid out after the
+   full-height canvas, with its `top` merely shifting it visually, so the
+   wrapper's scroll box grew by the height of the offset. The browser then
+   scrolled that hidden-overflow container to reveal the focused editor, and
+   since the canvas draws from `state.scrollY` rather than from the DOM, the two
+   came apart — column headers off screen, a band of rows drawn, the editor
+   floating near the bottom of the window.
+   
+   It only appeared once `.tinted` was added, which happens the moment a
+   reference is recognised — so it read as "typing =2*A2 broke the grid". */
+.oc-html .formula-bar textarea#formula-input.tinted { position: relative; }
+.oc-html .formula-bar textarea#formula-input.tinted::selection,
+.oc-html textarea.inline-edit.tinted::selection {
+  /* Selection has to stay visible even though the glyphs are transparent. */
+  color: transparent; background: var(--oc-selection-color, rgba(47,109,246,.28));
+}
+
+/* Format Cells dialog: tab strip over stacked pages. */
+.oc-html .fc-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--oc-border-color); margin-bottom: 10px; }
+.oc-html .fc-tab {
+  padding: 6px 12px; border: 0; background: none; color: var(--oc-muted-text-color);
+  font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+}
+.oc-html .fc-tab.on { color: var(--oc-text-color); border-bottom-color: var(--oc-accent-color); }
+.oc-html .fc-page { min-height: 180px; }
+.oc-html .fc-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0; }
+.oc-html .fc-check { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--oc-text-color); }
+.oc-html .fc-borders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; }
+.oc-html .cf-preset.on { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+
+/* Name box + its defined-names caret. */
+/* The seam. On the wrapper rather than on either control, so it does not
+   move when focus does and there is exactly one of it. */
+.oc-html .name-box {
+  position: relative; display: inline-flex; align-items: center; flex: 0 0 auto;
+  border-right: 1px solid var(--oc-border-color); padding-right: 6px; margin-right: 2px;
+}
+.oc-html .name-caret {
+  position: absolute; right: 2px; width: 18px; height: 22px; padding: 0; border: 0;
+  background: none; color: var(--oc-icon-color); cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+}
+.oc-html .name-caret:hover { color: var(--oc-text-color); }
+.oc-html .formula-bar .name-box .cell-ref { padding-right: 20px; }
+
+/* `fx` is a button now, not decoration; plus the expand caret. */
+.oc-html button.fx {
+  border: 0; background: none; color: var(--oc-muted-text-color); font-style: italic;
+  font-size: 13px; cursor: pointer; padding: 2px 4px; border-radius: 5px;
+}
+.oc-html button.fx:hover { color: var(--oc-text-color); background: var(--oc-popover-background-color); }
+.oc-html .fx-expand {
+  border: 0; background: none; color: var(--oc-icon-color); cursor: pointer; padding: 2px;
+  display: flex; align-items: center;
+}
+.oc-html .fx-expand[aria-expanded="true"] svg { transform: rotate(180deg); }
+/* Last in the flow and pinned to the right edge (`UX-CHR-08`). `margin-left:
+   auto` rather than a spacer element: the input is `flex: 1` and already
+   takes the slack, so this only has to stop the chevron riding along with it. */
+.oc-html .formula-bar .fx-expand { margin-left: auto; flex: 0 0 auto; }
+/* **Expanded**: the bar grows *into the layout*, so the grid
+   below it moves down by exactly what it gained — it never overlays the
+   headers. The box's height is whole lines, set by `editor.formula-bar.js` as
+   `--oc-fx-box-h` (three by default, or whatever the bottom edge was dragged
+   to this session). Its first line stays on row 1, level with the Name Box. */
+.oc-html .formula-bar.expanded { height: auto; grid-template-rows: var(--oc-fx-line) auto; }
+.oc-html .formula-bar.expanded textarea#formula-input {
+  grid-row: 1 / span 2; align-self: start;
+  height: var(--oc-fx-box-h, 64px);
+  margin: calc((var(--oc-fx-line) - var(--oc-fx-input-h)) / 2) 0;
+  /* The box's own edge, so the multi-line area reads as a field, not as text
+     floating on the toolbar background. Inset, so no layout moves. */
+  box-shadow: inset 0 0 0 1px var(--oc-border-color);
+  overflow-x: hidden; overflow-y: auto;
+}
+/* The Name Box, fx and chevron stay in row 1. */
+.oc-html .formula-bar > .name-box, .oc-html .formula-bar > button.fx, .oc-html .formula-bar > .fx-expand { grid-row: 1; }
+.oc-html .formula-bar > .fx-expand { grid-column: 4; }
+/* The splitter: the bar's bottom edge, where Excel shows a two-headed arrow.
+   It straddles the border so it is easy to catch without covering the column
+   headers below for more than a couple of pixels. */
+.oc-html .fx-resize {
+  position: absolute; left: 0; right: 0; bottom: -3px; height: 7px; z-index: 3;
+  cursor: ns-resize; touch-action: none;
+}
+.oc-html .formula-bar.fx-resizing, .oc-html .formula-bar.fx-resizing * { cursor: ns-resize; user-select: none; }
+.oc-html .formula-bar.fx-resizing { border-bottom-color: var(--oc-accent-color); }
+.oc-html .fn-list { max-height: 260px; overflow-y: auto; margin: 8px 0; display: flex; flex-direction: column; gap: 2px; }
+.oc-html .fn-row {
+  text-align: left; padding: 5px 8px; border: 0; border-radius: 5px; background: none;
+  color: var(--oc-text-color); font-size: 13px; cursor: pointer;
+}
+.oc-html .fn-row:hover { background: var(--oc-popover-background-color); }
+.oc-html .fn-row.on { background: var(--oc-accent-color); color: #fff; }
+
+/* Fill-options button, parked at the corner of the last fill. */
+.oc-html .fill-options {
+  position: fixed; width: 18px; height: 18px; padding: 0; z-index: 30;
+  border: 1px solid var(--oc-border-color); border-radius: 4px; background: var(--oc-background-color);
+  color: var(--oc-muted-text-color); font-size: 11px; line-height: 1; cursor: pointer;
+}
+.oc-html .fill-options:hover { color: var(--oc-text-color); border-color: var(--oc-accent-color); }
+
+/* Comment threads (UX-P12). The thread scrolls on its own so a long
+   conversation never pushes the reply box off the panel — the box you type
+   into has to stay put, or replying to a busy thread means scrolling first. */
+.oc-html .cmt-thread {
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 4px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.oc-html .cmt-entry {
+  border-left: 2px solid var(--oc-control-border-color);
+  padding: 2px 0 2px 8px;
+}
+/* Replies indent under the opening remark, which is what makes a thread read
+   as a thread rather than as a list of unrelated notes. */
+.oc-html .cmt-entry:not(.cmt-root) { margin-left: 12px; }
+.oc-html .cmt-root { border-left-color: var(--oc-accent-color); }
+.oc-html .cmt-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.oc-html .cmt-who { font-size: 12px; font-weight: 600; }
+.oc-html .cmt-when { font-size: 11px; color: var(--oc-faint-text-color); }
+.oc-html .cmt-text { font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.oc-html .cmt-resolved {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--oc-muted-text-color);
+  border: 1px solid var(--oc-control-border-color);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.oc-html .cmt-author { margin-bottom: 6px; }
+
+/* Table banding (FC-08). Faint by design: a band is a reading aid, and one
+   strong enough to compete with a cell's own fill or a conditional format
+   makes the user's formatting harder to see rather than easier. */
+.oc-html, .oc-html {
+  --oc-table-header-color: rgba(47, 109, 246, 0.16);
+  --oc-table-band-color: rgba(127, 140, 170, 0.09);
+}
+.oc-html[data-theme="dark"], .oc-html[data-theme="dark"], .oc-html .theme-dark {
+  --oc-table-header-color: rgba(96, 145, 255, 0.20);
+  --oc-table-band-color: rgba(148, 163, 184, 0.10);
+}
+
+/* The table panel: name, banding checkboxes and the style swatches. */
+.oc-html .oc-table-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-bottom: 12px; }
+.oc-html .oc-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--oc-text-color); }
+.oc-html .oc-table-styles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+/* Each swatch is a four-row miniature of the table it would produce: header,
+   plain row, banded row, plain row. */
+.oc-html .oc-style-swatch {
+  display: grid; grid-template-rows: repeat(4, 6px);
+  width: 46px; padding: 2px; gap: 0;
+  border: 1px solid var(--oc-border-color); border-radius: 4px;
+  background: var(--oc-surface-color); cursor: pointer;
+  /* Chrome's UA stylesheet gives every `button` `align-items: flex-start`,
+     which start-aligns each band to its own content height — and the bands
+     have no content. Four 6px rows were reserved and nothing was drawn in
+     them, so every swatch was a blank box and the picker offered eight
+     identical options. The colours had been arriving correctly all along. */
+  align-items: stretch;
+}
+/* `border-box` so the header band's 2px rule sits inside its 6px row rather
+   than pushing the stack past the reserved height. */
+.oc-html .oc-style-swatch span { display: block; box-sizing: border-box; min-height: 0; }
+.oc-html .oc-style-swatch.sel { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+
+/* The create-table modal (Ctrl+T). Two columns — label beside its control —
+   rather than a stack of full-width fields: this is a four-line question, and
+   at the modal's own density it should read as one, not as a web form. A
+   refused range is answered by a message box over the dialog (docs/95
+   rule 8), not by a line inside it. */
+.oc-html .oc-table-form {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 10px; align-items: center; margin: 0 0 14px;
+}
+/* **A conditionally hidden element is never a direct child of this grid.**
+   `hidden` is `display: none`, which takes the element out of the flow
+   entirely — so it occupies no cell and every later child shifts one place.
+   That is what put the checkbox in the label column, swelled the `auto` track
+   to the full width, collapsed `minmax(0, 1fr)` to `0px`, and left the range
+   input an 18px pill against the right edge with "Style" clipped off it. The
+   form looked broken in its *default* state, because the error is hidden
+   until the range is refused.
+
+   The error goes inside a cell instead, and the cell is `flex`, not `grid`:
+   flex has no cells to fall out of, so a `display: none` child shortens the
+   stack and shifts nothing. Making this a grid reproduces the trap one level
+   down — which it did, on the first attempt at this fix. */
+.oc-html .oc-form-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.oc-html .oc-form-label { font-size: 12px; color: var(--oc-muted-text-color); white-space: nowrap; }
+.oc-html .oc-form-label.top { align-self: start; padding-top: 3px; }
+.oc-html .oc-form-field {
+  width: 100%; box-sizing: border-box; padding: 5px 8px; font-size: 13px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-background-color); color: var(--oc-text-color);
+}
+.oc-html .oc-form-field:focus { outline: none; border-color: var(--oc-accent-color); }
+.oc-html .oc-form-field.mono { font-family: var(--oc-mono-font-family); }
+/* The swatch row is the last thing in the grid, so its own bottom margin would
+   double the gap before the buttons. */
+.oc-html .oc-table-form .oc-table-styles { margin-bottom: 0; }
+.oc-html .oc-table-form .oc-check { cursor: pointer; }
+
+/* Column width / row height (UX-DLG-02) — the same two-column form as
+   `.oc-table-form`, because it is the same kind of question asked of the same
+   modal, and one dialog idiom is the point. The field is a number's width
+   rather than the column's: a box sized for a paragraph invites a paragraph.
+   The unit sits beside it instead of inside the label, so the answer and what
+   it is measured in read as one line. */
+.oc-html .oc-size-form {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 10px; align-items: center; margin: 0 0 14px;
+}
+/* The label lines up with the *field*, not with the middle of the cell: the
+   cell grows downwards when a refusal appears under the box, and centring
+   slid "Width" half an error message down the dialog. */
+.oc-html .oc-size-form .oc-form-label { align-self: start; padding-top: 7px; }
+.oc-html .oc-size-line { display: flex; align-items: baseline; gap: 6px; }
+.oc-html .oc-size-form .oc-size-field { width: 92px; flex: 0 0 auto; text-align: right; }
+
+/* One row per table column in the totals picker: label, then its function. */
+.oc-html .oc-totals-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 6px 8px; align-items: center; margin-bottom: 12px;
+}
+.oc-html .oc-totals-col {
+  font-size: 12px; color: var(--oc-muted-text-color);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.oc-html .oc-totals-grid .panel-select { padding: 5px 8px; font-size: 12px; }
+
+/* The data-validation input hint, pinned under its cell. */
+.oc-html .dv-prompt {
+  position: fixed; z-index: 40; max-width: 260px;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 7px 10px; font-size: 12px; line-height: 1.4;
+  color: var(--oc-text-color); background: var(--oc-surface-color);
+  border: 1px solid var(--oc-control-border-color); border-radius: 8px;
+  box-shadow: var(--oc-elevation-overlay);
+  pointer-events: none;   /* a hint must never intercept a click on the grid */
+}
+.oc-html .dv-prompt strong { font-size: 12px; }
+
+/* The scope choice in a column filter (COL-32, docs/71).
+   Sits above the footer so it is read before Apply is pressed rather than
+   discovered afterwards — the two do very different things and only one of
+   them is visible to everybody else in the document. */
+.oc-html .filter-scope {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 2px;
+  font-size: 12px;
+  color: var(--oc-text-color);
+  cursor: pointer;
+  user-select: none;
+}
+.oc-html .filter-scope input {
+  margin: 0;
+  accent-color: var(--oc-accent-color);
+}
+.oc-html .filter-scope + .panel-hint {
+  padding: 0 10px 6px 28px;
+  margin: 0;
+}
+
+/* Gridlines, and honouring somebody who has asked for more contrast.
+ *
+ * The default was `#f0f1f4`, which is **1.13:1** against the canvas — lighter
+ * than both Google Sheets (1.32:1) and Excel (~1.45:1), and far under the 3:1
+ * WCAG 2.1 asks for a graphical object you need in order to understand the
+ * content. A spreadsheet's grid is exactly that: it is what tells you which
+ * cell you are looking at. Reported by somebody running the stack and finding
+ * the grid hard to see, which is the only way this was ever going to surface —
+ * no test asserts on how visible a hairline is.
+ *
+ * The default is now 1.44:1, in line with the category. It is deliberately not
+ * 3:1: a hairline at 3:1 reads as a heavy table border and fights the data for
+ * attention, which is why no spreadsheet ships one.
+ *
+ * So the accessible answer is not a darker default for everybody — it is
+ * honouring the person who has said they want more. `prefers-contrast: more`
+ * is that request, and here it clears 3:1 in both schemes.
+ */
+@media (prefers-contrast: more) {
+  .oc-html {
+    --oc-gridline-color: #8b94a1;  /* 3.07:1 on #ffffff */
+    --oc-border-color: #9aa2ae;
+  }
+  .oc-html[data-theme="dark"] {
+    --oc-gridline-color: #5b6675;  /* 3.22:1 on #0f1216 */
+    --oc-border-color: #6b7686;
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  .oc-html:not([data-theme="light"]) {
+    --oc-gridline-color: #5b6675;
+    --oc-border-color: #6b7686;
+  }
+}
+
+/* ── Narrow screens ──────────────────────────────────────────────────────────
+   The editor had no width breakpoint of any kind — only preference queries for
+   dark, reduced motion and contrast. `.menubar` and `.toolbar` are unwrapped
+   flex rows, so on a phone they simply ran past the edge and widened the whole
+   document to 779px: the page slid sideways, and half the toolbar could only be
+   reached by dragging the entire editor across (`UX-EDIT-01`).
+
+   They scroll **within themselves** rather than wrapping. Wrapping would change
+   the editor's height, and every pixel of that comes out of the grid — the one
+   part of a spreadsheet nobody wants smaller. Excel's own answer on a narrow
+   window is to collapse groups and then scroll, which is what the existing
+   `.tb-collapsed` mechanism already starts; this is the step after it runs out
+   of groups to fold.
+
+   The scrollbar is hidden because these are chrome, not content: a visible
+   track would eat 8-15px of a 48px bar on the platforms that reserve space for
+   one. Touch and trackpad scrolling still work, and so do the keyboard paths —
+   every command here is also on the menu bar or a shortcut. */
+.oc-html .menubar,
+.oc-html .toolbar {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.oc-html .menubar::-webkit-scrollbar,
+.oc-html .toolbar::-webkit-scrollbar { display: none; }
+
+/* A flex child's default `min-width: auto` is what let these rows push the
+   document wide in the first place; without this the overflow above never
+   engages. The buttons keep their size instead of squashing into illegibility. */
+.oc-html .menubar > *,
+.oc-html .toolbar > * { flex: 0 0 auto; }
+.oc-html .toolbar { min-width: 0; }
+
+/* ── Document properties ─────────────────────────────────────────────────────
+   A form and a fact list, deliberately different in weight: the top half is
+   yours to write and the bottom half is what the file says about itself, and a
+   reader has to be able to tell which is which without reading the labels. */
+.oc-html .oc-props { display: grid; gap: 10px; margin-bottom: 18px; }
+.oc-html .oc-props-row { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 12px; }
+.oc-html .oc-props-label { color: var(--oc-muted-text-color); font-size: 13px; }
+.oc-html .oc-props .oc-input { width: 100%; }
+/* The file's own account, set apart by a rule rather than by a heading: it is a
+   different kind of thing, not a different section. */
+.oc-html .oc-props-facts {
+  display: grid; gap: 8px; padding-top: 14px; margin-bottom: 18px;
+  border-top: 1px solid var(--oc-border-color);
+}
+.oc-html .oc-props-fact { font-size: 13px; color: var(--oc-text-color); font-variant-numeric: tabular-nums; }
+
+/* --- Chrome overflow: the last stage of the collapse ----------------------- */
+/* Both bars fold their trailing end into a "⋯" rather than letting the
+   viewport slice it. Neither bar may ever scroll or wrap — that rule predates
+   this and is the reason the collapse exists at all; what changed is that
+   running out of things to fold is now handled instead of ignored. */
+/* Neither bar wraps. The menubar may clip — its drops live in the overlay host
+   — but the toolbar must not: the group flyouts are its own children, and
+   `overflow: hidden` here renders them as slivers inside the toolbar band
+   instead of as panels below it. The reflow is what keeps it from overflowing;
+   clipping would only hide the evidence that it had. */
+.oc-html .toolbar { flex-wrap: nowrap; }
+.oc-html .menubar { flex-wrap: nowrap; overflow: hidden; }
+/* `hidden` is an attribute, and a bare `display:` rule silently outranks it —
+   which is how the overflow flyout first shipped: laid out inside the toolbar,
+   adding its own width to the very measurement that decides whether anything
+   needs to move. The `:not([hidden])` guard is the pattern .tb-flyout already
+   uses two hundred lines up, for the same reason. */
+.oc-html .tb-more-flyout:not([hidden]) {
+  /* A column, like every other flyout. Laid out as a row first, which put three
+     full-width labelled buttons side by side and ran "Underline (Ctrl+U)" off
+     the panel — the labelled-list rule two hundred lines up exists precisely
+     because a collapsed group is a menu, and that applies just as much when the
+     thing collapsing is the rest of the toolbar. */
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+  padding: 5px; min-width: 190px; max-width: min(92vw, 320px);
+}
+/* The groups that moved in keep their own controls on one line, wrapping rather
+   than overflowing when a group is wider than the panel. */
+.oc-html .tb-more-flyout .tb-group { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.oc-html .menu-more { font-size: 18px; line-height: 1; letter-spacing: 0; }
+.oc-html #menu-more-drop button { display: block; width: 100%; text-align: left; }
+/* A collapsed group carries its own visible name ("Color ▾"), and the flyout's
+   injected label repeats it — "Color ▾ Color". The injected label exists for
+   icon-only buttons, which these are not. */
+.oc-html .tb-more-flyout .tb-collapsed::after { content: none; }
+.oc-html .tb-more-flyout .tb-collapsed { justify-content: flex-start; padding: 0 9px; }
+
+/* The grid handles its own gestures, so the browser must not also try. Without
+   this a pan competes with the page's own panning and a pinch triggers the
+   viewport zoom instead of the sheet's. */
+.oc-html #grid { touch-action: none; }
+
+/* --- Desktop chrome (`chrome: "native"`, `UX-DESK-01`) ---------------------- */
+/*
+ * **Measured against what this is competing with, not against taste.** Excel,
+ * LibreOffice Calc and OnlyOffice Desktop Editors were looked at first, and
+ * they agree on five things this editor was doing the opposite of:
+ *
+ *  1. **No branding strip.** Not one of the three puts a logo, a product name
+ *     or a version badge anywhere in the document window. LibreOffice's
+ *     documented stack is title bar → menu bar → toolbars → formula bar → grid
+ *     → status bar, and the product name appears only in Help ▸ About. Ours put
+ *     a 53px strip carrying a logo, "OpenCalc", an *Alpha* pill and
+ *     "engine v0.0.0" directly under a title bar that already says
+ *     `figures.xlsx — OpenCalc`, so the product name was on screen twice and
+ *     the document's name was in the window nowhere. That strip is the single
+ *     loudest "this is a web page in a window" tell, and it is what goes.
+ *  2. **Document state belongs at the bottom.** Excel's status bar carries the
+ *     mode indicator, the selection statistics and zoom; LibreOffice's carries
+ *     sheet position, the *modified* flag and zoom; OnlyOffice's carries the
+ *     background-save state. Excel's AutoSave toggle inside the title-bar band
+ *     is the only top-placed document state in the whole set, and it is inside
+ *     the OS chrome rather than a strip below it. So `#tb-status` is not hidden
+ *     with the header — it is **moved into the status bar** by
+ *     `placeNativeChrome()`, one node in two places rather than two nodes that
+ *     can disagree.
+ *  3. **Bands are dense — and dense is not small.** A menu bar is ~20–24px
+ *     (24pt on macOS, `SM_CYMENU` on Windows); LibreOffice's toolbar icons are
+ *     16/24/32 with 24 the default. The one genuinely tall band in the set —
+ *     Excel's ribbon — ships with three documented ways to collapse it. Our
+ *     49px toolbar of 30px pills with 10px gutters is a web control strip.
+ *     The first cut of the native metric went past dense into *smaller than
+ *     anything it sits beside* — 26px buttons, under LibreOffice's ~26–30 and
+ *     well under OnlyOffice's 32–36 — and the numbers below are the corrected
+ *     ones. The argument for the correction, and the measurement that showed
+ *     the type had never shrunk at all, are on the metrics block itself.
+ *  4. **Settings is a dialog reached from a menu.** File ▸ Options (Excel),
+ *     Tools ▸ Options… (LibreOffice), File ▸ Advanced Settings (OnlyOffice).
+ *     None of the three has a gear in a corner. See `.settings-panel` above.
+ *  5. **Nothing reassures the user about the network.** "Local only · nothing
+ *     uploaded" is a promise a *web* page has to make. In an application the
+ *     user installed it is noise in the one band that has to stay readable.
+ *
+ * What is deliberately *not* here: a second stylesheet, and any rule that
+ * changes what a control does. Every selector below is `.oc-chrome-native`
+ * plus a metric, so the desktop and the page are one editor with two densities
+ * and `?chrome=native` off gives back byte-identical web chrome. */
+
+/* The operating system is drawing the menu. The bar's nodes stay in the
+   document — runCommand dispatches by clicking them, and the drops live in the
+   overlay host anyway — but the strip itself gives its height to the sheet,
+   which is the only reason hiding it is an improvement rather than a loss.
+
+   **Two classes, and the second one is the point** (`UX-CHR-02`). This used to
+   be `.oc-chrome-native` alone, so it fired on `?chrome=native` in an ordinary
+   browser — where nothing draws a menu in its place. The result was a window
+   with no File menu, no View menu and, since the appearance control then lived
+   in the gear inside the branding strip this file also hides, no route to the
+   theme at all. `.oc-native-menu` is stamped by `applyModeChrome()` only once
+   the shell has proved it exists; asking for desktop chrome is not proof.
+   Everything below this line is a *metric* and needs no such evidence. */
+.oc-html.oc-chrome-native.oc-native-menu #menubar { display: none; }
+
+/* (1) The branding strip. `#settings-panel` used to live inside this and no
+   longer does, which is the whole reason this line is possible — see the
+   comment on `.settings-panel`. `#tb-status` and `#presence` are moved out by
+   `placeNativeChrome()` before this hides what is left. */
+.oc-html.oc-chrome-native .app-header { display: none; }
+
+/* And the caret that collapses it. **Found by looking, once `UX-CHR-02` put the
+   menu bar back on screen in this chrome**: `#hdr-collapse` lives in the menu
+   bar, so while that bar was also hidden nobody could see that the caret had
+   nothing left to do. Measured — the header is already 0px tall here, and
+   clicking it moved the grid by exactly nothing while relabelling itself "Show
+   the page header" for a header this chrome does not have. Same defect as the
+   branding strip's Open button on the row above: a control that is listed and
+   visible and cannot act. */
+.oc-html.oc-chrome-native #hdr-collapse { display: none; }
+
+/* (2) The status bar carries the engine/document line in **every** chrome now
+   (`UX-CHR-03`): `#tb-status` is authored in `.bottom-bar` in `editor.html` and
+   styled by `.tb-status` above, so there is nothing left for this chrome to
+   correct. What was here — dropping the 320px `max-width` so an error message
+   is not truncated — became the base rule when the branding strip it was
+   competing with stopped existing. */
+/* (5) A web page's reassurance about the network. */
+.oc-html.oc-chrome-native .bottom-status { display: none; }
+/* `.bottom-status` is what carried the `margin-left: auto` that splits this bar
+   into a left group and a right one, and an auto margin cannot survive its own
+   `display: none` — without this the zoom control slides into the middle of the
+   bar. It moves to the zoom widget, which is last and is never hidden.
+   **Not** a spacer element: `.bottom-bar` is a `gap: 10px` flex row, so an extra
+   child costs an extra 10px of gap, and on a 390px phone that widened the
+   document past the viewport (`editor.narrow-screens`, `editor.touch-targets`).
+   The empty span looked free and was not. */
+.oc-html.oc-chrome-native .bottom-bar .zoom-widget { margin-left: auto; }
+/* Relocated here by `placeNativeChrome()`; it is a chip in a menu bar there and
+   a status-bar item here, which is where OnlyOffice puts connection state.
+   **`margin-left: 0` is the load-bearing half.** `.presence` carries
+   `margin-left: auto` for the menu bar, and the note beside that rule already
+   says what two auto margins in one bar do: the free space is split and the
+   roster strands itself mid-bar. It did exactly that here — roster at x=601 in
+   a 1280px status bar, adjacent to nothing — and no assertion in the suite
+   could see it. Zoom is the only claimant. */
+.oc-html.oc-chrome-native .bottom-bar .presence { margin-left: 0; }
+/* There was a `height: 20px` here. `.presence-btn` is **22px in the page**, so
+   that override made the roster chip smaller in a desktop window than in a
+   browser tab — the third instance of the same slip as the sheet tabs, and one
+   more control shrunk past the thing it was being compared against. Removed
+   rather than restated at 22: a rule that sets a property to the value it
+   already has is a rule the next reader has to check. */
+
+/* (3) Native metrics — **there are none any more** (`UX-CHR-05`).
+ *
+ * Fourteen selectors lived here, restating every band and control of the
+ * toolbar, the formula bar and the status bar at a tighter size for the
+ * desktop. They were the measured set — `UX-DESK-01` argued them against
+ * LibreOffice (~26-30px toolbar buttons), OnlyOffice (32-36) and Excel, and
+ * corrected its own first pass upward for having gone below all three — and the
+ * web set was simply the loose one. So the measured numbers moved into the base
+ * rules and this block went, rather than the other way round.
+ *
+ * **Two metric sets is the defect, not the sizes.** They drift, and had: a
+ * `height: 20px` on the roster chip and a 24px sheet tab both made a desktop
+ * control *smaller* than the page's own, which is the opposite of density, and
+ * neither was visible from either side alone. `editor.chrome-composition`
+ * asserts the two chromes measure equal, band for band and control for control,
+ * so a third number cannot appear here without a test noticing.
+ *
+ * What is left in this file for `.oc-chrome-native` is *regions and policy* —
+ * who draws the menu bar, whether a document strip is needed, and whether a
+ * browser tab's reassurance about the network belongs in an installed
+ * application — which is what `docs/88` §7 means by one composition and three
+ * mounts. */
+
+/* --- Column stats ---------------------------------------------------------- */
+/* Dense on purpose: this is a panel somebody reads at a glance while clicking
+   through columns, not a report. Label left, figure right, aligned so the
+   figures form a column you can scan down. */
+.oc-html .stats-range { font: 600 12px/1.4 var(--oc-mono-font-family); color: var(--oc-faint-text-color); margin: 0 0 8px; }
+.oc-html .stats-head {
+  font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--oc-faint-text-color); margin: 10px 0 4px;
+}
+.oc-html .stats-rows { display: flex; flex-direction: column; gap: 1px; }
+.oc-html .stats-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 12.5px; }
+.oc-html .stats-label { color: var(--oc-text-color); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-html .stats-value { font-family: var(--oc-mono-font-family); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+/* Numbers stored as text is a finding, not a statistic — it is the answer to
+   "why doesn't my SUM add up", so it does not read like the rows around it. */
+.oc-html .stats-row.warn .stats-label, .oc-html .stats-row.warn .stats-value { color: var(--oc-warn-text-color, #a9601a); font-weight: 600; }
+
+/* --- Coarse pointers ------------------------------------------------------- */
+/*
+ * Measured on a phone (390x844) and a tablet (820x1180) with touch, before any
+ * of this existed: **not one** of the editor's 27 pointer targets reached 44px,
+ * the iOS minimum (Android asks 48). Eight were under 24px, the floor `docs/68`
+ * already enforces elsewhere in this product:
+ *
+ *     fx-insert 16x16 | fx-expand 17x17 | name-box-list 18x22
+ *     zoom-out 20x20  | zoom-in 20x20   | zoom-level 42x20
+ *     hdr-collapse 26x22 | tb-brand 65x17 | zoom-slider 84x4 (tablet)
+ *
+ * `(pointer: coarse)` rather than a width breakpoint, because the question is
+ * what is doing the pointing and not how wide the window is: a 390px *window*
+ * on a desktop still has a mouse, and a tablet in landscape is 1180px wide and
+ * still has a finger.
+ *
+ * **This must not take height from the grid, and it does not.** UX-EDIT-01
+ * settled that argument for the toolbar — every pixel of chrome comes out of
+ * the sheet — and it holds here. So the growth is spent where the room already
+ * exists: the header is 52px and its buttons were 32, the toolbar is 48px and
+ * its buttons were 30, the formula bar is 40px and its buttons were 16, and
+ * every menu, submenu, context menu and overflow panel floats over the grid and
+ * costs it nothing whatever. `#grid` is the same height before and after.
+ *
+ * **Two places are deliberately left alone**, because both need a decision
+ * rather than a rule:
+ *
+ *   - The menu bar is 30px. Its buttons fill it, so 44px means taking 14px from
+ *     the sheet, and 30px is awkward rather than unusable.
+ *   - The status bar cannot do it at all. Its contents already do not fit at
+ *     390px — `#sheet-tabs` is squeezed to **4px** there and the tabs draw over
+ *     the mode label — so widening the zoom controls to 44px pushed the
+ *     document to 439px and the page began to slide sideways. Growing them is
+ *     the easy half of a bar that has to be laid out again.
+ */
+@media (pointer: coarse) {
+  /* Menu rows — the ones that matter most, and the ones that cost nothing.
+     Seventeen 33px rows in the Format menu alone, and a mis-tap there does not
+     merely navigate: "Clear formatting" and "Merge cells" are two apart. With
+     the toolbar folded into `⋯` on a phone, these panels are where nearly every
+     command actually lives. */
+  .oc-html .menu-drop button,
+  .oc-html .menu-sub button,
+  .oc-html .ctx-menu button,
+  .oc-html .tb-more-flyout button { min-height: 44px; }
+
+  /* Header, 52px tall; its buttons were 32. (`.tb-brand` was here too, and the
+     wordmark it sized is gone — `UX-CHR-03`.) */
+  .oc-html .tb-icon { width: 44px; height: 44px; }
+
+  /* **The bands keep their touch heights** (`UX-CHR-05`).
+   *
+   * `UX-CHR-05` tightened the bands to one desktop metric set — 42/36/35
+   * rendered, against 49/41/41 — and that is a *mouse* decision. This media
+   * query is the other question, the one the block above already states: not
+   * how wide the window is but what is doing the pointing. A 44px button in a
+   * 42px band overflows it, so the bands that hold one go back to the heights
+   * they were sized at. The grid pays nothing either way, because a coarse
+   * pointer and a fine one never share a viewport. */
+  .oc-html .toolbar { height: 48px; }
+  .oc-html .formula-bar { --oc-fx-line: 40px; --oc-fx-input-h: 34px; }
+
+  /* Toolbar, 48px tall; its buttons were 28. Widening them cannot push the
+     page sideways: `.toolbar` is its own overflow-x scroller and `reflowToolbar`
+     folds whatever stops fitting into `⋯`. */
+  .oc-html .toolbar .tb-btn, .oc-html .tb-file { width: 44px; height: 44px; }
+
+  /* The menu bar's 30px is all there is without spending the grid's height, so
+     this only lifts the collapse toggle over the 24px floor. */
+  .oc-html .menu-collapse { width: 30px; height: 30px; }
+
+  /* Formula bar, 40px tall, holding the three smallest controls in the editor.
+     `#formula-input` is `flex: 1`, so it gives up exactly what they take and
+     the bar's own height is untouched. */
+  .oc-html .formula-bar .fx,
+  .oc-html button.fx { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .oc-html .fx-expand { min-width: 40px; min-height: 40px; justify-content: center; padding: 0; }
+  .oc-html .name-caret { width: 26px; height: 34px; }
+  .oc-html .formula-bar .name-box .cell-ref { padding-right: 26px; }
+  .oc-html .formula-bar .cell-ref { height: 34px; }
+  /* `flex: 1` is not enough to give the width back. A flex item's default
+     `min-width: auto` floors it at its own intrinsic minimum, so the 47px the
+     three buttons above take had nowhere to come from and pushed the document
+     to 426px on a 390px screen — the whole page then slides sideways, which is
+     precisely the failure UX-EDIT-01 fixed for the toolbar. The formula bar is
+     not a scroller and should not become one; the input is the one thing in it
+     that can afford to be narrower. */
+  .oc-html .formula-bar textarea#formula-input { min-width: 0; }
+}
+
+/* The number-format readout (`UX-CHR-06`). A combo rather than an icon: it has
+   to be able to *say* the format, and a name needs room a 26px square has not
+   got. Fixed width, because a label that resizes with its content makes the
+   whole toolbar reflow on every selection change — and `reflowToolbar()` reads
+   the bar's width, so a growing control could collapse a group by moving the
+   cursor. */
+.oc-html .tb-combo { width: 96px; padding: 0 6px; gap: 4px; justify-content: space-between; }
+.oc-html .tb-combo-label {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12px; text-align: left; flex: 1 1 auto;
+}
+
+/* The strip's logo and its renameable name (`UX-CHR-10`). */
+.oc-html .brand-logo {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; flex: 0 0 auto; margin-right: 2px;
+  color: var(--oc-accent-color); text-decoration: none; border-radius: 5px;
+}
+.oc-html .brand-logo:hover { background: var(--oc-popover-background-color); }
+/* The name reads as text until it is hovered, then as something you can act on.
+   A control that always looks like a control puts a button in the title area;
+   one that never does hides the only route to renaming. */
+.oc-html button.doc-name {
+  font: inherit; color: inherit; background: none; border: 0; cursor: text;
+  padding: 2px 6px; border-radius: 5px; max-width: 42ch;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.oc-html button.doc-name:hover { background: var(--oc-popover-background-color); }
+.oc-html button.doc-name:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+/* The rename field is the label, editable — not a form control dropped into the
+   title area. It keeps the label's own type and box so the text does not move
+   when it becomes editable; the only change is a hairline and a faint ground,
+   which is what the Name Box and the toolbar's own inputs use. The heavy accent
+   border and 3px focus ring it had were louder than anything else in the
+   chrome and belonged to a different design. */
+.oc-html .doc-rename {
+  font: inherit; color: var(--oc-text-color); padding: 2px 6px;
+  background: var(--oc-popover-background-color);
+  border: 1px solid var(--oc-control-border-color); border-radius: 5px;
+}
+.oc-html .doc-rename:focus { outline: none; border-color: var(--oc-accent-color); }
+
+/* Version history (`HIST-01`). Sized to the side panel's own rhythm rather than
+   given a look of its own — it is one more tool panel, not a feature that
+   announces itself. */
+.oc-html .hist-actions { display: flex; gap: 6px; margin-bottom: 10px; }
+.oc-html .hist-name { flex: 1 1 auto; min-width: 0; padding: 4px 8px; font: inherit;
+  border: 1px solid var(--oc-control-border-color); border-radius: 5px;
+  background: var(--oc-background-color); color: var(--oc-text-color); }
+.oc-html .hist-name:focus { outline: none; border-color: var(--oc-accent-color); }
+.oc-html .hist-budget { font-size: 11.5px; color: var(--oc-muted-text-color); margin-bottom: 8px; }
+.oc-html .hist-empty { font-size: 12.5px; color: var(--oc-muted-text-color); line-height: 1.5; }
+.oc-html .hist-list { display: flex; flex-direction: column; gap: 2px; }
+.oc-html .hist-row {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 2px 8px;
+  align-items: center; padding: 6px; border-radius: 5px;
+}
+.oc-html .hist-row:hover { background: var(--oc-popover-background-color); }
+.oc-html .hist-when { font-size: 12px; color: var(--oc-text-color); }
+.oc-html .hist-label { grid-column: 1; font-size: 11.5px; color: var(--oc-muted-text-color);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-html .hist-size { grid-row: 1; font-size: 11px; color: var(--oc-faint-text-color);
+  font-variant-numeric: tabular-nums; }
+.oc-html .hist-restore, .oc-html .hist-hide { grid-row: 2; font-size: 11.5px; padding: 2px 8px; }
+
+/* OpenDoc sibling shell (docs/94): floating surfaces share one visual language. */
+.oc-html, .oc-html .editor-body { overscroll-behavior: none; }
+.oc-html .skip-link {
+  position: fixed; inset-inline-start: 8px; top: 8px; z-index: 1000;
+  padding: 8px 12px; border-radius: 6px;
+  background: var(--oc-background-color); color: var(--oc-text-color);
+  transform: translateY(-150%);
+}
+.oc-html .skip-link:focus { transform: none; outline: 2px solid var(--oc-accent-color); }
+.oc-html .popmenu { border-radius: 10px; }
+.oc-html .menu-item { min-height: 30px; box-sizing: border-box; }
+.oc-html .bottom-bar { background: var(--oc-surface-color); }
+.oc-html .sheet-tabs { background: transparent; border-radius: 0; }
+.oc-html .sheet-tab { height: 30px; border-radius: 6px 6px 0 0; }
+.oc-html .sheet-tab.active {
+  color: var(--oc-accent-color); background: var(--oc-background-color);
+  box-shadow: inset 0 -2px var(--oc-accent-color);
+}
+.oc-html .bottom-status { font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  /* Engine progress/errors retain readable text instead of a one-letter
+     sliver; routine version detail remains available through Help > About. */
+  .oc-html .bottom-bar { flex-wrap: wrap; height: auto; min-height: 34px; padding-block: 3px; }
+  .oc-html .bottom-bar .tb-status {
+    order: 10; flex: 1 0 100%; min-width: 0;
+    white-space: normal; overflow-wrap: anywhere; font-size: 11px;
+  }
+  .oc-html .bottom-bar .bottom-status { font-size: 11px; }
+  .oc-html .bottom-bar { gap: 6px; }
+}
+
+/* ── One design for dialogs, side panels and property sheets (UX-SHELL-18) ──
+   Owner, 2026-10-14: "not just toolbar but also make sure dialog, sidepanel,
+   properties all are consistant". Every surface below was styled when it was
+   built, so the editor carried four button styles, eight dialog widths from
+   209 to 510px and a text "×" for close. This block is the single source, last
+   in the file so it wins, and it uses the shell's own numbers (docs/95): 8px
+   card radius, 32px controls, 6px control radius, Fluent icons. */
+
+.oc-html .oc-modal { background: rgba(15, 18, 22, .32); }
+.oc-html .oc-modal-box {
+  border-radius: 8px; padding: 20px 24px;
+  min-width: min(360px, 92vw); max-width: min(92vw, 560px); box-sizing: border-box;
+}
+.oc-html .oc-modal-title { margin: 0 0 14px; padding-right: 32px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.oc-html .oc-modal-x, .oc-html .settings-close, .oc-html .side-panel-close {
+  width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 6px; background: transparent; color: var(--oc-muted-text-color);
+  font-size: 0; line-height: 0; cursor: pointer;
+}
+.oc-html .oc-modal-x { position: absolute; top: 12px; right: 12px; }
+.oc-html .oc-modal-x:hover, .oc-html .settings-close:hover, .oc-html .side-panel-close:hover { background: var(--oc-surface-color); color: var(--oc-text-color); }
+.oc-html .oc-modal-x:focus-visible, .oc-html .settings-close:focus-visible, .oc-html .side-panel-close:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: 1px; }
+
+/* Buttons: one component. The action first, then the way out (Excel). */
+.oc-html .oc-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.oc-html .oc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; min-width: 80px; padding: 0 16px; box-sizing: border-box;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-background-color); color: var(--oc-text-color);
+  font: inherit; font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.oc-html .oc-btn:hover:not(:disabled) { background: var(--oc-surface-color); border-color: var(--oc-border-hover-color); }
+.oc-html .oc-btn:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: 2px; }
+.oc-html .oc-btn:disabled { opacity: .45; cursor: default; }
+/* The primary keeps its fill on hover and darkens a step: the shared hover
+   above set the light surface colour, which outranked `.primary` and left white
+   text on a near-white button. */
+.oc-html .oc-btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--oc-accent-fill-color, var(--oc-accent-color)), #000 14%);
+  border-color: color-mix(in srgb, var(--oc-accent-fill-color, var(--oc-accent-color)), #000 14%);
+  filter: none;
+}
+.oc-html .oc-btn.danger { color: var(--oc-danger-color); border-color: color-mix(in srgb, var(--oc-danger-color) 45%, var(--oc-control-border-color)); }
+.oc-html .oc-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--oc-danger-color) 8%, var(--oc-background-color)); }
+
+/* Fields: one height, one radius, one focus ring — in dialogs and panels. */
+.oc-html .oc-modal-box input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.oc-html .oc-modal-box select,
+.oc-html .side-panel-body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.oc-html .side-panel-body select,
+.oc-html .panel-field, .oc-html .panel-select {
+  min-height: 32px; box-sizing: border-box; padding: 0 10px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-background-color); color: var(--oc-text-color); font: inherit; font-size: 13px;
+}
+.oc-html .oc-modal-box textarea, .oc-html .side-panel-body textarea, .oc-html textarea.panel-field {
+  box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--oc-control-border-color);
+  border-radius: 6px; background: var(--oc-background-color); color: var(--oc-text-color); font: inherit; font-size: 13px;
+}
+.oc-html .oc-modal-box input:focus-visible, .oc-html .oc-modal-box select:focus-visible, .oc-html .oc-modal-box textarea:focus-visible,
+.oc-html .side-panel-body input:focus-visible, .oc-html .side-panel-body select:focus-visible, .oc-html .side-panel-body textarea:focus-visible,
+.oc-html .panel-field:focus, .oc-html .panel-select:focus {
+  outline: none; border-color: var(--oc-accent-color); box-shadow: 0 0 0 2px var(--oc-accent-ring);
+}
+
+/* Side panels: Excel's task pane. A fixed header, a scrolling body, and the
+   actions held at the bottom so a long form never pushes them out of reach
+   (Data validation's Apply sat below the fold). */
+.oc-html .side-panel { flex-basis: 320px; }
+.oc-html .side-panel-head { height: 44px; padding: 0 8px 0 16px; }
+.oc-html .side-panel-title { font-size: 14px; font-weight: 600; }
+.oc-html .side-panel-body { padding: 16px; gap: 12px; }
+.oc-html .panel-section-label { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--oc-text-color); }
+.oc-html .panel-actions {
+  position: sticky; bottom: -16px; margin: 4px -16px -16px; padding: 12px 16px 16px;
+  display: flex; justify-content: flex-end; gap: 8px;
+  background: var(--oc-popover-background-color); border-top: 1px solid var(--oc-border-color);
+}
+.oc-html .panel-actions button, .oc-html .panel-actions .oc-btn { flex: 0 0 auto; height: 32px; font-weight: 500; }
+
+/* The settings popover and every menu share the card radius. */
+.oc-html .settings-panel { border-radius: 8px; }
+.oc-html .popmenu { border-radius: 8px; }
+
+/* Format Cells ▸ Number: Excel's category list beside its options (UX-SHELL-13). */
+.oc-html .fc-num { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; min-height: 240px; }
+.oc-html .fc-cats {
+  display: flex; flex-direction: column; padding: 4px; overflow-y: auto; max-height: 280px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px; background: var(--oc-background-color);
+}
+.oc-html .fc-cat {
+  text-align: left; padding: 5px 8px; border: 0; border-radius: 4px; background: transparent;
+  color: var(--oc-text-color); font: inherit; font-size: 13px; cursor: pointer;
+}
+.oc-html .fc-cat:hover { background: var(--oc-surface-color); }
+.oc-html .fc-cat[aria-selected="true"] { background: var(--oc-accent-soft); color: var(--oc-accent-color); font-weight: 600; }
+.oc-html .fc-num-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.oc-html .fc-label { font-size: 12px; font-weight: 600; color: var(--oc-text-color); }
+.oc-html .fc-sample {
+  min-height: 32px; display: flex; align-items: center; padding: 0 10px; box-sizing: border-box;
+  border: 1px solid var(--oc-border-color); border-radius: 6px; background: var(--oc-surface-color);
+  font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap;
+}
+.oc-html .fc-num-opts { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.oc-html .fc-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 8px; }
+.oc-html .fc-check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.oc-html .fc-note { margin: 4px 0 0; font-size: 12px; color: var(--oc-muted-text-color); line-height: 1.45; }
+.oc-html .oc-modal-box:has(.fc-num) { width: min(92vw, 560px); }
+/* A row of field-level actions inside a panel (Set / Clear beside a range).
+   Not a footer, so it neither sticks nor spans the panel. */
+.oc-html .panel-inline-actions { display: flex; gap: 8px; }
+.oc-html .panel-inline-actions .oc-btn { min-width: 0; }
+/* A radio list in a dialog (Insert / Delete). */
+.oc-html .oc-radio-group { display: flex; flex-direction: column; gap: 8px; }
+.oc-html .oc-radio { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+/* Go To (XL-UX-019): Excel's stack — the list of names and recent references,
+   then the Reference box under it. */
+.oc-html .oc-goto-form { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; }
+.oc-html .oc-goto-list {
+  height: 160px; max-height: none; margin: 0 0 6px; padding: 2px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+}
+/* Excel's Special… sits at the far left of the footer; it is last in the DOM so
+   OK stays the first action. */
+.oc-html .oc-confirm-actions .oc-goto-special { order: -1; margin-right: auto; }
+/* Insert Hyperlink (XL-UX-164): Excel's layout — Text to display and
+   ScreenTip… on top, the "Link to:" rail down the left, the chosen pane right.
+   Fixed width so switching panes does not resize the dialog under the pointer. */
+.oc-html .oc-link-form { display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; width: min(512px, 80vw); }
+.oc-html .oc-link-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.oc-html .oc-link-tipline { grid-template-columns: auto 1fr; }
+.oc-html .oc-link-tipline[hidden] { display: none; }
+.oc-html .oc-link-main { display: grid; grid-template-columns: 132px 1fr; gap: 12px; min-height: 236px; }
+.oc-html .oc-link-rail { display: flex; flex-direction: column; gap: 6px; }
+.oc-html .oc-link-tabs {
+  display: flex; flex-direction: column; gap: 2px; padding: 2px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+}
+.oc-html .oc-link-tab {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px;
+  border: 0; border-radius: 4px; background: transparent; color: var(--oc-text-color);
+  font: inherit; font-size: 12px; line-height: 1.25; text-align: center; cursor: pointer;
+}
+.oc-html .oc-link-tab svg { fill: currentColor; }
+.oc-html .oc-link-tab:hover { background: var(--oc-popover-background-color); }
+.oc-html .oc-link-tab[aria-selected="true"] { background: var(--oc-accent-soft); color: var(--oc-accent-color); font-weight: 600; }
+.oc-html .oc-link-pane { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.oc-html .oc-link-pane[hidden] { display: none; }
+.oc-html .oc-link-tree {
+  height: 150px; max-height: none; padding: 2px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+}
+.oc-html .oc-link-node { padding: 4px 6px 2px; font-size: 12px; font-weight: 600; color: var(--oc-muted-text-color); }
+.oc-html .oc-link-leaf { padding-left: 22px; }
+.oc-html .oc-confirm-actions .oc-link-remove { order: -1; margin-right: auto; }
+@media (max-width: 520px) {
+  .oc-html .oc-link-main { grid-template-columns: 1fr; }
+  .oc-html .oc-link-tabs { flex-direction: row; }
+  .oc-html .oc-link-tab { flex: 1; }
+}
+/* Go To Special (XL-UX-020): Excel's two columns of choices, the value-type
+   checks indented under Formulas. */
+.oc-html .oc-gts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin: 0 0 8px; align-items: start; }
+.oc-html .oc-gts-types { display: flex; flex-direction: column; gap: 6px; padding-left: 24px; }
+.oc-html .oc-gts-types .oc-check:has(input:disabled) { color: var(--oc-muted-text-color); }
+/* Name Manager (XL-UX-021): Excel's toolbar of New/Edit/Delete with the Filter
+   at the right, the five-column list, and the Refers to box under it. */
+.oc-html .oc-modal-box:has(.oc-nm) { width: min(92vw, 560px); }
+.oc-html .oc-nm { display: flex; flex-direction: column; gap: 6px; }
+.oc-html .oc-nm-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.oc-html .oc-nm-bar .oc-btn { min-width: 0; padding: 0 12px; }
+.oc-html .oc-nm-filter-label { margin-left: auto; }
+.oc-html .oc-nm-list {
+  height: 200px; overflow: auto; border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-background-color); font-size: 12px;
+}
+.oc-html .oc-nm-head, .oc-html .oc-nm-row {
+  display: grid; grid-template-columns: 19% 14% 29% 18% 20%; min-width: 100%;
+}
+.oc-html .oc-nm-head {
+  position: sticky; top: 0; background: var(--oc-surface-color);
+  border-bottom: 1px solid var(--oc-border-color); font-weight: 600; color: var(--oc-text-color);
+}
+.oc-html .oc-nm-head span, .oc-html .oc-nm-row span { padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-html .oc-nm-row { cursor: default; color: var(--oc-text-color); }
+.oc-html .oc-nm-row:hover { background: var(--oc-surface-color); }
+.oc-html .oc-nm-row.on { background: var(--oc-accent-soft); }
+.oc-html .oc-nm-row:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: -2px; }
+.oc-html .oc-nm-row [data-col="refers"], .oc-html .oc-nm-row [data-col="value"] { font-family: var(--oc-mono-font-family); }
+.oc-html .oc-nm-empty { padding: 8px; }
+
+/* Macros window (MACRO-02): the list beside the editor, inside the shared
+   560px frame. */
+.oc-html .oc-modal-box:has(.oc-mw) { width: min(92vw, 560px); }
+.oc-html .oc-mw { display: flex; flex-direction: column; gap: 6px; }
+.oc-html .oc-mw-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.oc-html .oc-mw-bar .oc-btn { min-width: 0; padding: 0 12px; }
+.oc-html .oc-mw-split { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px; }
+.oc-html .oc-mw-list {
+  height: 260px; overflow: auto; border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-background-color); font-size: 12px;
+}
+.oc-html .oc-mw-row { display: flex; align-items: center; gap: 6px; padding: 4px 8px; cursor: default; color: var(--oc-text-color); }
+.oc-html .oc-mw-row:hover { background: var(--oc-surface-color); }
+.oc-html .oc-mw-row.on { background: var(--oc-accent-soft); }
+.oc-html .oc-mw-row:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: -2px; }
+.oc-html .oc-mw-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-html .oc-mw-tag { flex: 0 0 auto; font-size: 10.5px; color: var(--oc-muted-text-color); }
+.oc-html .oc-mw-rename-input { width: 100%; min-height: 24px !important; font-size: 12px !important; }
+.oc-html .oc-mw-empty { padding: 8px; }
+/* MACRO-04: Macros and Custom functions, each under its own heading (ONLYOFFICE). */
+.oc-html .oc-mw-heading { padding: 6px 8px 2px; font-size: 11px; font-weight: 600; color: var(--oc-muted-text-color); text-transform: none; }
+.oc-html .oc-mw-pane { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.oc-html .oc-mw-editor {
+  display: flex; height: 220px; border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-background-color); overflow: hidden;
+}
+.oc-html .oc-mw-editor:focus-within { border-color: var(--oc-accent-color); box-shadow: 0 0 0 2px var(--oc-accent-ring); }
+.oc-html .oc-mw-gutter {
+  flex: 0 0 auto; min-width: 28px; padding: 8px 6px 8px 4px; overflow: hidden; text-align: right;
+  font-family: var(--oc-mono-font-family); font-size: 12px; line-height: 18px;
+  color: var(--oc-muted-text-color); background: var(--oc-surface-color); user-select: none;
+}
+.oc-html .oc-mw-gutter .bad { color: var(--oc-danger-color); font-weight: 600; }
+.oc-html .oc-modal-box textarea.oc-mw-code {
+  flex: 1; min-width: 0; height: 100%; margin: 0; padding: 8px; resize: none; border: 0; border-radius: 0;
+  font-family: var(--oc-mono-font-family); font-size: 12px; line-height: 18px; white-space: pre; tab-size: 4;
+  box-shadow: none;
+}
+.oc-html .oc-modal-box textarea.oc-mw-code:focus-visible { box-shadow: none; }
+.oc-html .oc-mw-auto { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--oc-text-color); }
+.oc-html .oc-mw-auto[hidden] { display: none; }
+.oc-html .oc-mw-result { font-size: 12px; line-height: 1.4; color: var(--oc-muted-text-color); overflow-wrap: anywhere; }
+.oc-html .oc-mw-result.bad { color: var(--oc-danger-color); }
+.oc-html .oc-mw-result[hidden] { display: none; }
+/* The Visual Basic window, read-only (MACRO-05): the VBA editor's Project
+   Explorer tree beside its Code window, in the Macros window's frame. */
+.oc-html .oc-modal-box:has(.oc-vba) { width: min(92vw, 560px); }
+.oc-html .oc-vba { display: flex; flex-direction: column; gap: 8px; }
+.oc-html .oc-vba-note { font-size: 12px; line-height: 1.4; color: var(--oc-muted-text-color); }
+.oc-html .oc-vba-link {
+  padding: 0; border: 0; background: none; font: inherit; color: var(--oc-accent-color);
+  text-decoration: underline; cursor: pointer; min-height: 0;
+}
+.oc-html .oc-vba-split { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 8px; }
+.oc-html .oc-vba-explorer, .oc-html .oc-vba-pane { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.oc-html .oc-vba-caption {
+  font-size: 11.5px; color: var(--oc-muted-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.oc-html .oc-vba-tree {
+  height: 280px; overflow: auto; border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-background-color); font-size: 12px; padding: 2px 0;
+}
+.oc-html .oc-vba-project, .oc-html .oc-vba-folder, .oc-html .oc-vba-item {
+  display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px calc(6px + var(--level, 0) * 14px); width: max-content; min-width: 100%; box-sizing: border-box;
+  color: var(--oc-text-color); cursor: default; white-space: nowrap;
+}
+.oc-html .oc-vba-icon { flex: 0 0 auto; color: var(--oc-muted-text-color); }
+.oc-html .oc-vba-item:hover { background: var(--oc-surface-color); }
+.oc-html .oc-vba-item.on { background: var(--oc-accent-soft); }
+.oc-html .oc-vba-item:focus-visible { outline: 2px solid var(--oc-accent-color); outline-offset: -2px; }
+/* Not cut short: the tree scrolls sideways, as the Project Explorer does. */
+.oc-html .oc-vba-name { flex: 0 0 auto; }
+.oc-html .oc-vba-empty { padding: 8px; }
+.oc-html .oc-vba-editor {
+  display: flex; height: 280px; border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+  background: var(--oc-background-color); overflow: hidden;
+}
+.oc-html .oc-vba-editor:focus-within { border-color: var(--oc-accent-color); box-shadow: 0 0 0 2px var(--oc-accent-ring); }
+.oc-html .oc-vba-gutter {
+  flex: 0 0 auto; min-width: 28px; padding: 8px 6px 8px 4px; overflow: hidden; text-align: right;
+  font-family: var(--oc-mono-font-family); font-size: 12px; line-height: 18px;
+  color: var(--oc-muted-text-color); background: var(--oc-surface-color); user-select: none;
+}
+.oc-html .oc-modal-box textarea.oc-vba-code {
+  flex: 1; min-width: 0; height: 100%; margin: 0; padding: 8px; resize: none; border: 0; border-radius: 0;
+  font-family: var(--oc-mono-font-family); font-size: 12px; line-height: 18px; white-space: pre; tab-size: 4;
+  box-shadow: none;
+}
+.oc-html .oc-modal-box textarea.oc-vba-code:focus-visible { box-shadow: none; }
+.oc-html .oc-vba-problem { font-size: 12px; line-height: 1.4; color: var(--oc-danger-color); overflow-wrap: anywhere; }
+.oc-html .oc-vba-problem[hidden] { display: none; }
+/* New Name / Edit Name (XL-UX-022): Excel's label column beside its fields. */
+.oc-html .oc-name-form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 12px; align-items: center; }
+.oc-html .oc-name-form .oc-form-label { align-self: start; padding-top: 7px; }
+.oc-html .oc-name-form textarea { resize: vertical; min-height: 64px; }
+.oc-html .oc-name-form select { width: 60%; }
+/* Protect Sheet (XL-UX-023): the master box, the password, and Excel's
+   scrolling "Allow all users" list. */
+.oc-html .oc-prot { display: flex; flex-direction: column; gap: 8px; }
+.oc-html .oc-prot .oc-form-label { margin-top: 4px; }
+.oc-html .oc-prot-master { font-size: 13px; }
+.oc-html .oc-prot-allow {
+  display: flex; flex-direction: column; gap: 6px; height: 168px; overflow-y: auto; padding: 8px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px; background: var(--oc-background-color);
+}
+.oc-html .oc-prot-note { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--oc-muted-text-color); }
+/* Insert Function / Function Arguments (XL-UX-026/027). */
+.oc-html .oc-modal-box:has(.oc-fn), .oc-html .oc-modal-box:has(.oc-fa) { width: min(92vw, 560px); }
+.oc-html .oc-fn { display: flex; flex-direction: column; gap: 6px; }
+.oc-html .oc-fn-search-row { display: flex; gap: 8px; }
+.oc-html .oc-fn-search-row .oc-form-field { flex: 1; min-width: 0; }
+.oc-html .oc-fn-search-row .oc-btn { min-width: 64px; }
+.oc-html .oc-fn #oc-fn-cat { width: 60%; }
+.oc-html .oc-fn-list {
+  height: 168px; max-height: none; margin: 0; padding: 2px;
+  border: 1px solid var(--oc-control-border-color); border-radius: 6px;
+}
+.oc-html .oc-fn-syntax { margin-top: 6px; font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
+.oc-html .oc-fn-desc { min-height: 2.9em; font-size: 12px; line-height: 1.45; color: var(--oc-text-color); }
+.oc-html .oc-fa { display: flex; flex-direction: column; gap: 8px; }
+.oc-html .oc-fa-fn { font-weight: 600; font-size: 13px; }
+.oc-html .oc-fa-rows { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; padding: 2px; }
+.oc-html .oc-fa-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 130px; gap: 8px; align-items: center; }
+.oc-html .oc-fa-name { font-size: 12px; text-align: right; color: var(--oc-text-color); overflow: hidden; text-overflow: ellipsis; }
+.oc-html .oc-fa-name.required { font-weight: 600; }
+.oc-html .oc-fa-value { font-size: 12px; font-family: var(--oc-mono-font-family); color: var(--oc-muted-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-html .oc-fa-fdesc { font-size: 12px; line-height: 1.45; }
+.oc-html .oc-fa-adesc { min-height: 2.9em; font-size: 12px; line-height: 1.45; color: var(--oc-muted-text-color); }
+.oc-html .oc-fa-result { font-size: 13px; padding-top: 6px; border-top: 1px solid var(--oc-border-color); }
+
+/* Find and Replace (XL-UX-024/025). Modeless, as Excel's is: the shared frame
+   without its backdrop, so the grid underneath keeps taking clicks; the box
+   is dragged by its title. */
+.oc-html .oc-modal.oc-modeless { background: transparent; pointer-events: none; }
+.oc-html .oc-modal.oc-modeless .oc-modal-box { pointer-events: auto; box-shadow: var(--oc-popover-shadow); }
+.oc-html .oc-modal-title.oc-drag-handle { cursor: move; user-select: none; touch-action: none; }
+.oc-html .oc-modal-box:has(.oc-fr) { width: min(92vw, 560px); }
+.oc-html .oc-fr-fields { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 4px 0 10px; }
+.oc-html .oc-fr-fields [hidden] { display: none; }
+.oc-html .oc-fr-options { display: grid; grid-template-columns: auto auto; gap: 8px 24px; align-items: start; margin: 0 0 8px; }
+.oc-html .oc-fr-options[hidden] { display: none; }
+.oc-html .oc-fr-selects { display: grid; grid-template-columns: auto 132px; gap: 6px 10px; align-items: center; }
+.oc-html .oc-fr-checks { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.oc-html .oc-fr-options-row { display: flex; justify-content: flex-end; }
+.oc-html .oc-fr-msg { margin-top: 10px; font-size: 12px; line-height: 1.35; color: var(--oc-text-color); }
+.oc-html .oc-fr-msg[hidden] { display: none; }
+.oc-html .oc-fr-actions { margin-top: 12px; }
+.oc-html .oc-fr-actions .oc-btn { min-width: 0; padding: 0 12px; }
+.oc-html .oc-fr-actions .oc-btn[hidden] { display: none; }
+.oc-html .oc-fr-results-wrap { margin-top: 12px; }
+.oc-html .oc-fr-results-wrap[hidden] { display: none; }
+.oc-html .oc-fr-scroll { max-height: 180px; overflow: auto; border: 1px solid var(--oc-control-border-color); border-radius: 6px; }
+.oc-html .oc-fr-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+.oc-html .oc-fr-table th, .oc-html .oc-fr-table td {
+  padding: 3px 6px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.oc-html .oc-fr-table th { position: sticky; top: 0; background: var(--oc-surface-color); font-weight: 600; border-bottom: 1px solid var(--oc-border-color); }
+.oc-html .oc-fr-table tbody tr { cursor: pointer; }
+.oc-html .oc-fr-table tbody tr:hover { background: var(--oc-surface-color); }
+.oc-html .oc-fr-table tbody tr.on { background: color-mix(in srgb, var(--oc-accent-color) 14%, transparent); }
+.oc-html .oc-fr-count { margin-top: 6px; font-size: 12px; color: var(--oc-muted-text-color); }
+
+/* Goal Seek (XL-FEAT-032). */
+.oc-html .oc-gs-form { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 0 0 6px; }
+/* Conditional Formatting's quick-rule dialogs (Greater Than…, Top 10 Items…,
+   XL-UX-037): the sentence, then the operand, "with" and the preset on a row. */
+.oc-html .oc-cfq { display: flex; flex-direction: column; gap: 0.5rem; margin: 0 0 0.375rem; }
+.oc-html .oc-cfq-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.oc-html .oc-cfq-row .oc-cfq-value { flex: 1 1 6.25rem; min-width: 0; width: auto; }
+.oc-html .oc-cfq-row .oc-cfq-preset { flex: 0 1 auto; width: auto; }
+.oc-html .oc-cfq-with { white-space: nowrap; }
+/* Excel's Zoom dialog: one column of magnifications. */
+.oc-html .oc-zoom { display: flex; flex-direction: column; gap: 0.375rem; margin: 0 0 0.375rem; }
+.oc-html .oc-zoom-custom { width: 4rem; margin-left: 0.375rem; }
+.oc-html .oc-gs-head { margin: 0 0 10px; }
+.oc-html .oc-gs-status { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+.oc-html .oc-gs-num { font-family: var(--oc-mono-font-family); }
+
+/* Network access (MACRO-13, docs/99 §5a). The Security Warning bar is Excel's
+   yellow message bar; the Security Notice is a message box over any dialog. */
+.oc-html .oc-net-bar {
+  background: color-mix(in srgb, #f5c400 18%, var(--oc-background-color));
+}
+.oc-html .oc-net-bar-title { letter-spacing: .02em; }
+.oc-html .oc-net-bar-x {
+  width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent;
+  color: var(--oc-muted-text-color); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.oc-html .oc-net-bar-x:hover { background: var(--oc-surface-color); color: var(--oc-text-color); }
+.oc-html .oc-modal.oc-net-notice { z-index: 320; }
+.oc-html .oc-net-notice-lead { margin: 0 0 10px; font-weight: 600; }
+/* File ▸ Options ▸ Trust Center: categories on the left, a page on the right. */
+.oc-html .oc-tc { display: grid; grid-template-columns: 150px 1fr; gap: 16px; min-height: 180px; }
+.oc-html .oc-tc-nav { display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--oc-border-color); padding-right: 8px; }
+.oc-html .oc-tc-cat { text-align: left; border: 0; background: transparent; color: var(--oc-text-color); font: inherit; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.oc-html .oc-tc-cat.is-on { background: var(--oc-surface-color); font-weight: 600; }
+.oc-html .oc-tc-heading { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.oc-html .oc-tc-note { margin: 0 0 10px; color: var(--oc-muted-text-color); }
+.oc-html .oc-tc-list { display: flex; flex-direction: column; gap: 6px; }
+.oc-html .oc-tc-item { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.oc-html .oc-tc-site { font-weight: 600; word-break: break-all; }
+.oc-html .oc-tc-who { color: var(--oc-muted-text-color); font-size: 12px; word-break: break-word; }
+@media (max-width: 520px) { .oc-html .oc-tc { grid-template-columns: 1fr; } .oc-html .oc-tc-nav { border-right: 0; padding-right: 0; } }
+
+/* Excel's message box (XL-UX-168, docs/95 rule 8): raised over the dialog
+   whose input it is about, never inline in it. Above `#oc-modal` (300) and
+   below the Security Notice (320), which may need to be answered over
+   anything. Excel's layout: title, a 32px icon beside the message, OK. */
+.oc-html .oc-msgbox {
+  position: fixed; inset: 0; z-index: 310; display: flex;
+  align-items: center; justify-content: center; background: transparent;
+}
+.oc-html .oc-msgbox[hidden] { display: none; }
+.oc-html .oc-msgbox-box {
+  position: relative; box-sizing: border-box;
+  min-width: min(300px, 92vw); max-width: min(92vw, 460px);
+  padding: 16px 20px; border-radius: 8px;
+  background: var(--oc-popover-background-color); color: var(--oc-text-color);
+  border: 1px solid var(--oc-control-border-color); box-shadow: var(--oc-popover-shadow);
+}
+.oc-html .oc-msgbox-title { margin: 0 0 14px; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.oc-html .oc-msgbox-row { display: flex; gap: 14px; align-items: flex-start; }
+.oc-html .oc-msgbox-icon { flex: none; }
+.oc-html .oc-msgbox[data-icon="warning"] .oc-msgbox-icon { color: #c19c00; }
+.oc-html .oc-msgbox[data-icon="info"] .oc-msgbox-icon { color: #0f6cbd; }
+.oc-html .oc-msgbox[data-icon="error"] .oc-msgbox-icon { color: var(--oc-danger-color); }
+/* `pre-line`: some of Excel's messages are several paragraphs (an invalid
+   name lists its reasons). */
+.oc-html .oc-msgbox-text { margin: 6px 0 0; font-size: 13px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.oc-html .oc-msgbox-actions { margin-top: 16px; }
+/* The Sort Warning's choice (XL-UX-175), indented under the message as in
+   Excel; `[hidden]` restated because `.oc-radio-group` sets a display. */
+.oc-html .oc-msgbox-choices { margin: 0.75rem 0 0 2.875rem; }
+.oc-html .oc-msgbox-choices[hidden] { display: none; }
+.oc-html .oc-msgbox-actions .oc-btn { min-width: 76px; }

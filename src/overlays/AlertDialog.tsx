@@ -9,8 +9,33 @@ import { FooterControls } from "../controls/RowContext";
 import { cn } from "../class_names";
 import { PageDimmedContext } from "./page_dimmed";
 import { OverlaySideProvider } from "./OverlaySide";
+import { useTouch } from "../lib/FormFactor";
+import { useControllable } from "../lib/controllable";
+import { SheetRoot, SheetSurface, type SheetParts } from "./SheetSurface";
 
-const AlertDialog = AlertDialogPrimitive.Root;
+const alertSheetParts: SheetParts = {
+  Portal: AlertDialogPrimitive.Portal,
+  Overlay: AlertDialogPrimitive.Overlay,
+  Content: AlertDialogPrimitive.Content,
+  Title: AlertDialogPrimitive.Title,
+};
+
+const TouchAlertDialog = ({
+  open,
+  defaultOpen,
+  onOpenChange,
+  children,
+}: React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Root>) => {
+  const [isOpen, setOpen] = useControllable(open, defaultOpen ?? false, onOpenChange);
+  return (
+    <SheetRoot open={isOpen} onOpenChange={setOpen} root={AlertDialogPrimitive.Root}>
+      {children}
+    </SheetRoot>
+  );
+};
+
+const AlertDialog = (props: React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Root>) =>
+  useTouch() ? <TouchAlertDialog {...props} /> : <AlertDialogPrimitive.Root {...props} />;
 
 const AlertDialogPortal = AlertDialogPrimitive.Portal;
 
@@ -42,6 +67,21 @@ const AlertDialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & { size?: AlertDialogSize }
 >(({ className, size = "md", children, ...props }, ref) => {
   const dimmed = React.useContext(PageDimmedContext);
+  const touch = useTouch();
+  if (touch) {
+    return (
+      <SheetSurface
+        parts={alertSheetParts}
+        dismissible={false}
+        blocking
+        inset
+        contentRef={ref}
+        contentProps={{ ...props, "data-size": size }}
+      >
+        {children}
+      </SheetSurface>
+    );
+  }
   return (
     <AlertDialogPortal>
       {dimmed ? null : <AlertDialogOverlay />}
@@ -92,15 +132,22 @@ const AlertDialogFooter = ({
   className,
   children,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    data-slot="alert-dialog-footer"
-    className={cn("flex items-center justify-end gap-2", className)}
-    {...props}
-  >
-    <FooterControls>{children}</FooterControls>
-  </div>
-);
+}: React.HTMLAttributes<HTMLDivElement>) => {
+  const touch = useTouch();
+  return (
+    <div
+      data-slot="alert-dialog-footer"
+      className={cn(
+        "flex items-center justify-end gap-2",
+        touch && "flex-col items-stretch justify-start",
+        className,
+      )}
+      {...props}
+    >
+      <FooterControls>{children}</FooterControls>
+    </div>
+  );
+};
 AlertDialogFooter.displayName = "AlertDialogFooter";
 
 const AlertDialogTitle = React.forwardRef<

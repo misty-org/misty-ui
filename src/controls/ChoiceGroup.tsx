@@ -1,5 +1,11 @@
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
+import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../class_names";
+import { haptic } from "../gestures/haptics";
+import { prefersReducedMotion } from "../gestures/motion";
+import { usePan } from "../gestures/recognizers";
+import { springPath, springs } from "../gestures/spring";
+import { useTouch } from "../lib/FormFactor";
 import { controlFrame } from "./control_frame";
 import { renderIcon, type IconSource } from "../layout/ActionBar";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
@@ -41,9 +47,12 @@ export type ChoiceGroupProps<T extends string> = {
    * with the track's own corners, and every icon in the text color, for a few icon-only choices
    * that stand apart from a bar's buttons. `bare` has no track at all: each option is a tab of its own at the control's full
    * height, muted until hovered, the chosen one on the pressed wash, for a page's views in its bar
-   * (List, Board, Calendar, Timeline) with their icons beside their words.
+   * (List, Board, Calendar, Timeline) with their icons beside their words. `tabs` is a full-width
+   * strip of pull tabs resting on a bottom hairline: the chosen tab rises out of the page with
+   * rounded top corners and a top-and-sides hairline that opens into the work below it, as GitHub
+   * Projects' view tabs do.
    */
-  track?: "outline" | "well" | "bare";
+  track?: "outline" | "well" | "bare" | "tabs";
   /** Layout only: margins or alignment. */
   className?: string;
 };
@@ -61,12 +70,61 @@ const wellItemSize = { sm: "rounded-md px-2", md: "rounded-lg px-3" } as const;
 const wellIconOnlySize = { sm: "w-8 px-0", md: "w-10 px-0" } as const;
 
 const bareItemSize = { sm: "rounded-md px-2", md: "rounded-md px-3 gap-2" } as const;
+const tabsItemSize = { sm: "h-7 rounded-t-md px-2.5 gap-1.5", md: "h-8 rounded-t-md px-3 gap-2" } as const;
+
+type ThumbPlace = { left: number; top: number; width: number; height: number };
+
+function radios(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>('[role="radio"]')];
+}
+
+function radioAt(root: HTMLElement, x: number): HTMLElement | null {
+  let nearest: HTMLElement | null = null;
+  let distance = Infinity;
+  for (const radio of radios(root)) {
+    if (radio.hasAttribute("disabled") || radio.dataset.disabled !== undefined) continue;
+    const box = radio.getBoundingClientRect();
+    if (x >= box.left && x <= box.right) return radio;
+    const away = Math.min(Math.abs(x - box.left), Math.abs(x - box.right));
+    if (away < distance) {
+      distance = away;
+      nearest = radio;
+    }
+  }
+  return nearest;
+}
+
+function slideThumb(thumb: HTMLElement, from: ThumbPlace | null, to: ThumbPlace) {
+  thumb.style.left = `${to.left}px`;
+  thumb.style.top = `${to.top}px`;
+  thumb.style.width = `${to.width}px`;
+  thumb.style.height = `${to.height}px`;
+  if (!from || to.width === 0 || typeof thumb.animate !== "function" || prefersReducedMotion()) return;
+  if (from.left === to.left && from.width === to.width) return;
+  const shift = springPath(springs.snappy, from.left - to.left, 0, 0, { delta: 0.5, speed: 10 });
+  const stretch = springPath(springs.snappy, from.width / to.width, 1, 0, { delta: 0.002, speed: 0.02 });
+  const frames = Math.max(shift.values.length, stretch.values.length);
+  const keyframes: Keyframe[] = [];
+  for (let index = 0; index < frames; index += 1) {
+    const x = shift.values[Math.min(index, shift.values.length - 1)];
+    const scale = stretch.values[Math.min(index, stretch.values.length - 1)];
+    keyframes.push({ transform: `translateX(${x}px) scaleX(${scale})` });
+  }
+  thumb.animate(keyframes, {
+    duration: Math.max(shift.duration, stretch.duration) * 1000,
+    easing: "linear",
+  });
+}
 
 /**
  * The one segmented control: mutually exclusive choices on a track, such as a view mode or
  * Month/Agenda. It is a radio group, so the chosen option is the tab stop and arrow keys, Home and
  * End move the choice. The whole control, track included, is one control height, so it lines up
  * with buttons in the same row.
+ *
+ * On a touch screen the chosen one's fill slides between options on a spring, and a finger dragged
+ * across the track carries the choice with it, a detent haptic for each option crossed, picking
+ * the one it is let go over.
  *
  * ```tsx
  * <ChoiceGroup label="Calendar view" value={view} onChange={setView}
@@ -84,23 +142,98 @@ export function ChoiceGroup<T extends string>({
   track = "outline",
   className,
 }: ChoiceGroupProps<T>) {
+  const touch = useTouch();
+  const sliding = touch && (track === "outline" || track === "well");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLSpanElement>(null);
+  const placed = useRef<ThumbPlace | null>(null);
+  const dragged = useRef<T | null>(null);
+  const [dragValue, setDragValue] = useState<T | null>(null);
+  const shown = dragValue ?? value;
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const thumb = thumbRef.current;
+    if (!sliding || !root || !thumb) {
+      placed.current = null;
+      return;
+    }
+    const place = () => {
+      const chosen = radios(root).find((radio) => radio.getAttribute("value") === shown);
+      if (!chosen) {
+        thumb.style.width = "0px";
+        placed.current = null;
+        return;
+      }
+      const next = {
+        left: chosen.offsetLeft,
+        top: chosen.offsetTop,
+        width: chosen.offsetWidth,
+        height: chosen.offsetHeight,
+      };
+      thumb.style.borderRadius = getComputedStyle(chosen).borderRadius;
+      return next;
+    };
+    const next = place();
+    if (next) {
+      slideThumb(thumb, placed.current, next);
+      placed.current = next;
+    }
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      const again = place();
+      if (!again) return;
+      slideThumb(thumb, null, again);
+      placed.current = again;
+    });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [sliding, shown, options, size, fill]);
+  const follow = (x: number) => {
+    const root = rootRef.current;
+    if (!root) return;
+    const radio = radioAt(root, x);
+    const picked = radio?.getAttribute("value") as T | null | undefined;
+    if (!picked || picked === (dragged.current ?? value)) return;
+    dragged.current = picked;
+    setDragValue(picked);
+    haptic("detent");
+  };
+  usePan(rootRef, {
+    axis: "x",
+    enabled: sliding && !disabled,
+    onStart: ({ x }) => follow(x),
+    onMove: ({ x }) => follow(x),
+    onEnd: ({ cancelled }) => {
+      const picked = dragged.current;
+      dragged.current = null;
+      setDragValue(null);
+      if (!cancelled && picked && picked !== value) onChange(picked);
+    },
+  });
   return (
     <RadioGroupPrimitive.Root
-      value={value}
+      ref={rootRef}
+      value={shown}
       disabled={disabled}
       orientation="horizontal"
       aria-label={label}
       data-slot="choice-group"
       data-size={size}
       className={cn(
-        "flex min-w-0 shrink-0 items-stretch",
-        track === "well"
-          ? "gap-0.5 bg-row-hover"
-          : track === "bare"
-            ? "gap-0.5"
-            : "gap-0.5 bg-cream/5 p-0.5",
-        trackSize[size],
-        fill ? "w-full" : "w-fit",
+        "flex min-w-0 shrink-0",
+        track === "tabs"
+          ? "w-full items-end gap-0.5 border-b border-charcoal-border px-3"
+          : cn(
+              "items-stretch",
+              track === "well"
+                ? "gap-0.5 bg-row-hover"
+                : track === "bare"
+                  ? "gap-0.5"
+                  : "gap-0.5 bg-cream/5 p-0.5",
+              trackSize[size],
+              fill ? "w-full" : "w-fit",
+            ),
+        sliding && "relative",
         disabled && "opacity-50",
         className,
       )}
@@ -112,6 +245,14 @@ export function ChoiceGroup<T extends string>({
         if (edge && edge.value !== value) onChange(edge.value);
       }}
     >
+      {sliding ? (
+        <span
+          ref={thumbRef}
+          aria-hidden="true"
+          data-slot="choice-group-thumb"
+          className="pointer-events-none absolute origin-left bg-control-active"
+        />
+      ) : null}
       {options.map((option) => {
         const iconOnly = Boolean(option.iconOnly && option.icon);
         const item = (
@@ -126,13 +267,30 @@ export function ChoiceGroup<T extends string>({
               track === "well" ? "text-cream" : "text-cream-muted",
               "hover:bg-control-hover hover:text-cream",
               "focus-visible:bg-control-hover focus-visible:text-cream",
-              "aria-checked:bg-control-active aria-checked:text-cream-bright",
-              "aria-checked:hover:bg-control-active",
+              track === "tabs"
+                ? [
+                    "relative -mb-px border border-b-0 border-transparent",
+                    "aria-checked:border-charcoal-border aria-checked:bg-charcoal-bg aria-checked:text-cream-bright",
+                    "aria-checked:hover:bg-charcoal-bg",
+                  ]
+                : sliding
+                  ? "relative aria-checked:text-cream-bright"
+                  : [
+                      "aria-checked:bg-control-active aria-checked:text-cream-bright",
+                      "aria-checked:hover:bg-control-active",
+                    ],
               "disabled:pointer-events-none disabled:opacity-50",
               "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-              track === "well" ? wellItemSize[size] : track === "bare" ? bareItemSize[size] : itemSize[size],
+              track === "well"
+                ? wellItemSize[size]
+                : track === "bare"
+                  ? bareItemSize[size]
+                  : track === "tabs"
+                    ? tabsItemSize[size]
+                    : itemSize[size],
               iconOnly && (track === "well" ? wellIconOnlySize[size] : iconOnlySize[size]),
               fill && !iconOnly && "flex-1 basis-0",
+              touch && fill && !iconOnly && "px-1.5",
             )}
           >
             {renderIcon(option.icon)}

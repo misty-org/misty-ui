@@ -1,9 +1,9 @@
 import React from "react";
-import { FlyingMisty, QuietPane, Surface } from "../../../src";
+import { QuietPane, Surface } from "../../../src";
 
 export const meta = {
-  name: "QuietPane · FlyingMisty",
-  file: "feedback/QuietPane.tsx · FlyingMisty.tsx",
+  name: "QuietPane",
+  file: "feedback/QuietPane.tsx",
   about: "",
   wide: false,
   order: 11,
@@ -29,9 +29,6 @@ export default function Example() {
     <div className={column}>
       <Pane height="h-40">
         <QuietPane />
-      </Pane>
-      <Pane height="h-24">
-        <FlyingMisty />
       </Pane>
     </div>
   );

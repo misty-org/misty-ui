@@ -144,7 +144,7 @@ export function CollectionItemsGrid({
   items: CollectionItem[];
   hasCreators: boolean;
   creatorLabel: string;
-  layout?: "preview" | "compact";
+  layout?: "preview" | "compact" | "stage";
   /** How many lines a compact card's title may take. */
   titleLines?: 1 | 2;
   selectedIds?: string[];
@@ -157,7 +157,7 @@ export function CollectionItemsGrid({
   const picked = new Set(selectedIds);
   const virtual = useVirtualItems({
     count: items.length,
-    estimate: layout === "compact" ? 140 : 302,
+    estimate: layout === "compact" ? 140 : layout === "stage" ? 212 : 302,
     perRow: (width, element) => autoFillCount(width, element, cardSteps),
     measure: childStride,
   });
@@ -200,8 +200,62 @@ export function CollectionItemsGrid({
             key={item.id}
             data-selected={picked.has(item.id) || undefined}
             className={cardClass}
+            onPointerEnter={item.onPrepare}
+            onFocus={item.onPrepare}
           >
-            {layout === "compact" ? (
+            {layout === "stage" ? (
+              <Pressable
+                aria-label={item.title}
+                className="flex w-full flex-col overflow-hidden rounded-[inherit] p-0 text-left"
+                onClick={open}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "grid h-[126px] w-full shrink-0 place-items-center overflow-hidden border-b border-charcoal-border bg-charcoal-bg",
+                    collectionIconTone(item),
+                    item.preview
+                      ? "[&>img]:size-full [&>img]:object-cover"
+                      : "[&_img]:size-10 [&_img]:object-contain [&_svg]:size-10",
+                  )}
+                >
+                  {item.preview ?? item.icon}
+                </span>
+                <span className="flex min-w-0 items-start gap-2.5 p-3">
+                  {item.icon ? (
+                    <span aria-hidden="true" className="mt-0.5 shrink-0">
+                      {item.icon}
+                    </span>
+                  ) : null}
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <CollectionCardTitle title={item.title} lines={titleLines} />
+                      {item.marks ? (
+                        <span className="flex shrink-0 items-center">
+                          {item.marks}
+                        </span>
+                      ) : null}
+                      {item.marker}
+                    </span>
+                    <span className="flex min-w-0 items-center justify-between gap-2 text-caption font-normal text-cream-muted">
+                      {hasCreators ? (
+                        <CollectionCreator
+                          description={item.creatorDescription}
+                          className="min-w-0 flex-1"
+                        >
+                          {item.creator || "Unknown"}
+                        </CollectionCreator>
+                      ) : (
+                        <OverflowFadeText full className="min-w-0 flex-1">
+                          {item.category}
+                        </OverflowFadeText>
+                      )}
+                      <span className="shrink-0 whitespace-nowrap">{item.updated}</span>
+                    </span>
+                  </span>
+                </span>
+              </Pressable>
+            ) : layout === "compact" ? (
               <Pressable
                 aria-label={item.title}
                 className="flex w-full flex-1 flex-col p-4"
@@ -273,8 +327,12 @@ export function CollectionItemsGrid({
             {actions ? (
               <div
                 className={cn(
-                  "absolute right-3 top-4 grid place-items-center",
-                  layout === "compact" ? "h-10" : "h-8",
+                  "absolute grid place-items-center",
+                  layout === "stage"
+                    ? "right-2 top-2 rounded-md transition-colors group-hover/row:bg-charcoal-bg/75 group-hover/row:backdrop-blur-xs group-focus-within/row:bg-charcoal-bg/75 group-focus-within/row:backdrop-blur-xs has-[[data-state=open]]:bg-charcoal-bg/75 has-[[data-state=open]]:backdrop-blur-xs has-[[data-context-open]]:bg-charcoal-bg/75 has-[[data-context-open]]:backdrop-blur-xs"
+                    : layout === "compact"
+                      ? "right-3 top-4 h-10"
+                      : "right-3 top-4 h-8",
                 )}
               >
                 <CollectionItemActions item={item} />

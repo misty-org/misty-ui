@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useId, useMemo, type ReactNode } from "react";
 import { ArrowDown, type LucideIcon } from "lucide-react";
 
 import { cn } from "../../class_names";
+import { BackButton } from "../../controls/BackButton";
 import { Button } from "../../controls/Button";
 import { IconButton } from "../../controls/IconButton";
 import { ActionBar, renderIcon, type ActionBarItem } from "../../layout/ActionBar";
@@ -10,6 +11,44 @@ import { ToolbarDivider } from "../../layout/Separator";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { Text } from "../../display/Text";
 import { PlaceholderIcon } from "../../icons/PlaceholderIcon";
+import { reorderIds, usePointerReorder } from "../../hooks/use_pointer_reorder";
+import { createUiMemory } from "../../lib/ui_memory";
+import { useTouch } from "../../lib/FormFactor";
+import { useStack } from "../../navigation/StackNavigator";
+
+const barOrder = createUiMemory<string[]>({
+  scope: "channel-bar",
+  limit: 1,
+  normalize: (stored) =>
+    Array.isArray(stored) && stored.every((id) => typeof id === "string")
+      ? (stored as string[])
+      : undefined,
+});
+const barOrderKey = "actions";
+
+function ordered(items: ReadonlyArray<ActionBarItem>, saved: string[] | undefined) {
+  if (!saved?.length) return items;
+  const rank = (item: ActionBarItem) => {
+    const at = saved.indexOf(item.id);
+    return at < 0 ? Number.POSITIVE_INFINITY : at;
+  };
+  return [...items]
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => rank(a.item) - rank(b.item) || a.index - b.index)
+    .map(({ item }) => item);
+}
+
+function draggable(item: ActionBarItem): ActionBarItem {
+  const draw = item.render;
+  return {
+    ...item,
+    render: (mode) => (
+      <div className="flex" data-reorder-item={item.id} data-reorder-handle="">
+        {draw ? draw(mode) : null}
+      </div>
+    ),
+  };
+}
 
 /** A header action drawn as its icon alone, muted until it is a toggle that is on. */
 function iconOnly(item: ActionBarItem): ActionBarItem {
@@ -43,7 +82,10 @@ function iconOnly(item: ActionBarItem): ActionBarItem {
  * Threads, Notifications, Pinned and Members (a chat's calls before them), then an agent channel's
  * Activity and Tools, then a ⋯ of the rest, icons only with the label as the tooltip; `end` is
  * what stays last and never folds, the message search. The name fades first; then the actions
- * give way into a ⋯ menu, lowest priority first. It never wraps.
+ * give way into a ⋯ menu, lowest priority first. It never wraps. The person drags the icons into
+ * their own order (or moves one with ⌥⇧ and an arrow); the order is kept for the device and is the
+ * same in every chat. On a touch screen, where the chat is a page of a `StackNavigator`, the bar
+ * leads with Back whenever there is a page under it, and its icons stay where they are.
  */
 export function ChannelHeader(props: {
   icon?: LucideIcon;
@@ -64,11 +106,33 @@ export function ChannelHeader(props: {
   end?: ReactNode;
 }) {
   const Icon = props.icon;
+  const touch = useTouch();
+  const stack = useStack();
+  const back = touch && stack?.canGoBack ? stack : null;
+  const saved = barOrder.useEntry(barOrderKey);
+  const actions = useMemo(
+    () => (props.actions ? ordered(props.actions, saved).map(iconOnly).map(draggable) : []),
+    [props.actions, saved],
+  );
+  const ids = actions.map((item) => item.id);
+  const move = (id: string, target: string, after: boolean) =>
+    barOrder.set(barOrderKey, reorderIds(ids, [id], target, after));
+  const reorder = usePointerReorder({
+    scope: useId(),
+    axis: "x",
+    getDrag: (id) => ({ id, label: actions.find((item) => item.id === id)?.label ?? id }),
+    onDrop: (drag, target, after) => move(drag.id, target, after),
+    onKeyboardMove: (id, direction) => {
+      const neighbour = ids[ids.indexOf(id) + direction];
+      if (neighbour) move(id, neighbour, direction === 1);
+    },
+  });
   return (
     <header className="min-w-0">
       <FramedBar
         start={
           <>
+            {back ? <BackButton onClick={back.pop} /> : null}
             {props.leading ??
               (Icon ? (
                 <Text bare tone="muted" className="flex shrink-0">
@@ -81,7 +145,7 @@ export function ChannelHeader(props: {
               weight="semibold"
               tone="bright"
               full
-              className={props.topic || props.thread ? "shrink-0" : "min-w-32 flex-1"}
+              className={props.topic || props.thread ? "min-w-0 shrink sm:shrink-0" : "min-w-0 sm:min-w-32 flex-1"}
             >
               {props.name}
             </Text>
@@ -105,17 +169,23 @@ export function ChannelHeader(props: {
                 </OverflowFadeText>
               </>
             ) : null}
-            {props.actions?.length ? (
-              <ActionBar
-                label={props.actionsLabel ?? "Chat actions"}
-                width="content"
-                items={props.actions.map(iconOnly)}
-              />
-            ) : null}
           </>
         }
       >
-        {props.end}
+        {props.actions?.length || props.end ? (
+          <div className="flex shrink-0 items-center gap-1">
+            {actions.length ? (
+              <div {...(touch ? {} : reorder)} className="flex min-w-0">
+                <ActionBar
+                  label={props.actionsLabel ?? "Chat actions"}
+                  width="content"
+                  items={actions}
+                />
+              </div>
+            ) : null}
+            {props.end}
+          </div>
+        ) : null}
       </FramedBar>
     </header>
   );

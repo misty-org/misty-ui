@@ -5,6 +5,8 @@ import { Pressable } from "../../controls/Pressable";
 import { RowTools } from "../../controls/RowTools";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { RowActions } from "../../overlays/RowActions";
+import { SwipeRow, type SwipeActions } from "../../controls/SwipeRow";
+import { useTouch } from "../../lib/FormFactor";
 
 export interface PersonRowProps {
   /** Their face: an Avatar at the default size in a `PresenceFace`. */
@@ -30,6 +32,11 @@ export interface PersonRowProps {
   tools?: ReactNode;
   /** The rows of its ⋯ menu, also opened by a right-click; its name is "`name` actions". */
   menu?: ReactNode;
+  /**
+   * On a touch screen, actions a sideways swipe reveals; the row's `tools` join its trailing side
+   * on their own.
+   */
+  swipe?: SwipeActions;
   /** Layout only. */
   className?: string;
 }
@@ -53,9 +60,11 @@ export function PersonRow({
   actions,
   tools,
   menu,
+  swipe,
   className,
 }: PersonRowProps) {
-  return (
+  const touch = useTouch();
+  const row = (
     <div
       data-slot="person-row"
       data-selected={selected || undefined}
@@ -90,5 +99,11 @@ export function PersonRow({
       {tools ? <RowTools reveal="hover">{tools}</RowTools> : null}
       {menu ? <RowActions label={`${name} actions`}>{menu}</RowActions> : null}
     </div>
+  );
+  if (!touch || (!swipe && !tools)) return row;
+  return (
+    <SwipeRow leading={swipe?.leading} trailing={swipe?.trailing}>
+      {row}
+    </SwipeRow>
   );
 }

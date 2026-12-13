@@ -141,7 +141,6 @@ export function ChannelMessage({
           className={cn(
             "absolute -top-4 right-4 z-[var(--stack-raised)] flex items-center gap-0.5 rounded-md bg-charcoal-card p-0.5 hairline-outline outline-charcoal-border",
             "invisible group-hover/message:visible group-focus-visible/message:visible group-has-[:focus-visible]/message:visible group-data-[active]/message:visible",
-            "[@media(hover:none)]:visible",
           )}
           role="toolbar"
           aria-label="Message actions"
