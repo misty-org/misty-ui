@@ -23,9 +23,14 @@ export type RowToolsGround = "frame" | "chrome";
 
 const revealClass: Record<Exclude<RowToolsReveal, "cover">, string> = {
   always: "flex",
+  // Keep the trailing button measurable while portaled menus and tooltips close.
+  // Its right edge stays in place even when the name takes back the whole width.
   hover: cn(
-    "hidden group-hover/row:flex group-focus-within/row:flex",
-    "group-has-[[data-state=open]]/row:flex",
+    "invisible flex w-0 justify-end",
+    "group-hover/row:visible group-hover/row:w-auto",
+    "group-focus-within/row:visible group-focus-within/row:w-auto",
+    "has-[[aria-expanded=true]]:visible has-[[aria-expanded=true]]:w-auto",
+    "has-[[data-state=open]]:visible has-[[data-state=open]]:w-auto",
   ),
 };
 
