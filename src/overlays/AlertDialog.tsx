@@ -197,7 +197,7 @@ const AlertDialogAction = React.forwardRef<
   <AlertDialogPrimitive.Action ref={ref} data-slot="alert-dialog-action" {...props} asChild>
     <Button
       variant={variant}
-      size="lg"
+      size="md"
       disabled={disabled || loading}
       widthOf={widthOf}
       className={className}
@@ -216,7 +216,7 @@ const AlertDialogCancel = React.forwardRef<
   <AlertDialogPrimitive.Cancel ref={ref} data-slot="alert-dialog-cancel" {...props} asChild>
     <Button
       variant={variant}
-      size="lg"
+      size="md"
       disabled={disabled || loading}
       widthOf={widthOf}
       className={className}

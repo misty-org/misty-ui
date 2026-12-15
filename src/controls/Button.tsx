@@ -154,13 +154,13 @@ const sizeClass: Record<ButtonSize, string> = {
   ),
   md: cn(
     controlFrame.md,
-    "gap-1.5 px-3",
-    "has-data-[icon=inline-start]:pl-2.5 has-data-[icon=inline-end]:pr-2.5",
+    "gap-1.5 px-2.5",
+    "has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-end]:pr-2",
   ),
   lg: cn(
     controlFrame.lg,
-    "gap-1.5 px-4",
-    "has-data-[icon=inline-start]:pl-3 has-data-[icon=inline-end]:pr-3",
+    "gap-1.5 px-3.5",
+    "has-data-[icon=inline-start]:pl-2.5 has-data-[icon=inline-end]:pr-2.5",
   ),
 };
 
@@ -257,9 +257,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const resolvedVariant = variant ?? "secondary";
     const compact = useCompactControls();
     const inFooter = useFooterControls();
-    const resolvedSize = compact ? "sm" : inFooter ? "lg" : (size ?? "md");
-    const resolvedJustify = justify ?? "center";
     const touch = useTouch();
+    const resolvedSize = compact
+      ? "sm"
+      : inFooter
+        ? touch
+          ? "lg"
+          : size === "sm"
+            ? "sm"
+            : "md"
+        : (size ?? "md");
+    const resolvedJustify = justify ?? "center";
     const press = usePressRef(ref);
     usePressFeedback(press.own, { kind: "control" });
     return (

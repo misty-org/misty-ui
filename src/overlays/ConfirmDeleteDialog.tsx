@@ -111,14 +111,13 @@ function ConfirmDeleteDialog({
         ) : null}
         <AlertDialogFooter>
           <AlertDialogPrimitive.Cancel asChild>
-            <Button type="button" variant="quiet" size="lg" disabled={running}>
+            <Button type="button" variant="quiet" disabled={running}>
               Cancel
             </Button>
           </AlertDialogPrimitive.Cancel>
           <Button
             type="button"
             variant="danger"
-            size="lg"
             disabled={confirmDisabled || running}
             aria-describedby={error ? errorId : undefined}
             onClick={() => void confirm()}
