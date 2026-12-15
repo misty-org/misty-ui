@@ -74,13 +74,7 @@ export function RowTools({
         data-slot="row-tools"
         data-reveal="cover"
         data-reorder-ignore=""
-        className={cn(
-          "pointer-events-none absolute inset-y-0 right-0 flex opacity-0",
-          groundClass[ground],
-          "group-hover/row:pointer-events-auto group-hover/row:opacity-100",
-          "group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100",
-          "has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100",
-        )}
+        className={cn("absolute inset-y-0 right-0 flex", groundClass[ground])}
       >
         <Surface
           tone="faint"

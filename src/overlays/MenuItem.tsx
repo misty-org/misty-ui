@@ -194,7 +194,7 @@ type MenuCheckItemProps = Omit<
 };
 
 /**
- * A row that turns something on or off, with a checkmark at its right edge while on.
+ * A row that turns something on or off, with a radio bullet at its right edge while on.
  *
  * ```tsx
  * <MenuCheckItem label="Owner" checked={shown.owner} onCheckedChange={toggleOwner} />
@@ -251,6 +251,8 @@ type MenuRadioGroupProps = Omit<
 > & {
   value: string;
   onValueChange: (value: string) => void;
+  /** Keep identifying marks visible even for a single device or repeated platform. */
+  showIcons?: boolean;
   ref?: React.Ref<HTMLDivElement>;
 };
 
@@ -310,13 +312,13 @@ function iconsTellApart(icons: unknown[]): boolean {
  * </MenuRadioGroup>
  * ```
  */
-function MenuRadioGroup({ children, ...props }: MenuRadioGroupProps) {
+function MenuRadioGroup({ children, showIcons, ...props }: MenuRadioGroupProps) {
   const kind = useMenuKind();
   const Group = (
     kind === "context" ? ContextMenuRadioGroup : DropdownMenuRadioGroup
   ) as typeof DropdownMenuRadioGroup;
   return (
-    <RadioIconsContext.Provider value={iconsTellApart(rowIcons(children))}>
+    <RadioIconsContext.Provider value={showIcons ?? iconsTellApart(rowIcons(children))}>
       <Group {...props}>{children}</Group>
     </RadioIconsContext.Provider>
   );
@@ -329,7 +331,7 @@ type MenuRadioItemProps = Omit<
   /** Shown only when every row in the group has an icon of its own (MenuRadioGroup). */
   icon?: MenuIcon;
   label: React.ReactNode;
-  /** The row's state at its right end, before the checkmark, such as a Spinner while it works. */
+  /** The row's state at its right end, before the radio bullet, such as a Spinner while it works. */
   state?: React.ReactNode;
   /** Why a disabled row can't be used, shown in a tooltip while it is hovered. */
   reason?: string;
@@ -337,7 +339,7 @@ type MenuRadioItemProps = Omit<
 };
 
 /**
- * One choice in a MenuRadioGroup, with a checkmark at its right edge while picked. A choice shows
+ * One choice in a MenuRadioGroup, with a radio bullet at its right edge while picked. A choice shows
  * no shortcut: the menu is where it is picked, not where its key is learned.
  */
 function MenuRadioItem({

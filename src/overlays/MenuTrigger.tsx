@@ -59,9 +59,9 @@ type MenuTriggerProps = Omit<
    * after it, as one compact button only as wide as what it holds. The name is shown whole, never
    * faded: a long one wraps onto a second line. Its row holds no other control of the place's
    * (only the window sidebar's Hide sidebar, at the end); the place's actions (Invite people) live
-   * in its menu.
+   * in its menu. Use `heading="page"` in a page bar to line up with a plain page title.
    */
-  heading?: boolean;
+  heading?: boolean | "page";
   /**
    * With `heading`: the place's own picture, such as the Space's avatar, inside the button before
    * the name, as a NavRow holds its mark: a 40.5px button with one wash over the picture, the
@@ -140,9 +140,11 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
             data-slot="menu-trigger-heading"
             aria-label={value === undefined ? undefined : label}
             className={cn(
-              "inline-flex h-9 w-fit max-w-full min-w-0 flex-none items-center text-left",
+              "inline-flex w-fit max-w-full min-w-0 flex-none items-center text-left",
               "data-[state=open]:bg-control-active",
-              mark ? "gap-2 rounded-md pr-2 pl-1" : "gap-1 rounded-md px-2",
+              mark ? "h-9 gap-2 rounded-md pr-2 pl-1" : "h-7.5 gap-1 rounded-md px-2.5",
+              // Let the wash extend into the bar inset without taking width from the title.
+              heading === "page" && "-mx-2.5 max-w-[calc(100%+var(--spacing)*5)]",
               className,
             )}
             {...rest}
@@ -154,12 +156,12 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
             ) : null}
             <span className="flex min-w-0 items-center gap-1">
               <Text
-                tone="bright"
-                size="control"
+                tone={heading === "page" ? undefined : "bright"}
+                size={heading === "page" ? "page" : "control"}
                 weight="semibold"
-                className="min-w-0"
+                full
               >
-                <OverflowFadeText full>{value ?? label}</OverflowFadeText>
+                {value ?? label}
               </Text>
               <MenuChevron />
             </span>
@@ -176,7 +178,7 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
             ref={ref}
             label={label}
             shortcut={shortcut}
-            size={size}
+            size={size ?? "md"}
             variant={variant ?? "quiet"}
             className={cn(
               withChevron && "w-auto min-w-fit gap-0.5 px-1",
@@ -201,7 +203,8 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
           icon={icon}
           aria-label={value === undefined ? undefined : label}
           className={cn(
-            fit ? "shrink-0 gap-1.5" : "min-w-0 gap-1.5",
+            fit ? "shrink-0" : "min-w-0",
+            "gap-1.5 px-2.5 has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-end]:pr-2",
             className,
           )}
           {...props}

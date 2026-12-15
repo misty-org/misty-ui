@@ -199,7 +199,7 @@
 /* ---- Docs compact menu & toolbar pickers (using Misty surface tokens) ---- */
 .doc-menu-content {
   min-width: 14rem;
-  padding: 4px;
+  padding: 2px;
   background: var(--color-charcoal-card);
   color: var(--color-cream);
 }
@@ -207,14 +207,14 @@
 .doc-menu-content [role="menuitem"],
 .doc-menu-content [role="menuitemcheckbox"],
 .doc-menu-content [role="menuitemradio"] {
-  min-height: 30px;
-  padding: 0 8px;
+  min-height: 27px;
+  padding-inline-start: 4px;
   border-radius: 6px;
   font-size: 13px;
 }
 
 .doc-picker-popover {
-  padding: 8px;
+  padding: 4px;
   background: var(--color-charcoal-card);
   color: var(--color-cream);
 }
@@ -287,7 +287,7 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  padding: 6px 10px;
+  padding: 4px 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -325,7 +325,7 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  min-height: 30px;
+  min-height: 28px;
   padding: 0 8px;
   border: 0;
   border-radius: 6px;

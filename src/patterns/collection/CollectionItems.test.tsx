@@ -81,6 +81,33 @@ it("shows the frame under the pointer as it moves across a tile", () => {
   expect(picture.textContent).toBe("video");
 });
 
+it("keeps Library tracks stable and reports the new row capacity on the panel toggle", () => {
+  let width = 1100;
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+    () => new DOMRect(0, 0, width, 600),
+  );
+  const onShownOrder = vi.fn();
+  const grid = () => (
+    <CollectionItems
+      view="grid"
+      gridLayout="stage"
+      items={[item("x"), item("y"), item("z")]}
+      onShownOrder={onShownOrder}
+    />
+  );
+  const { container, rerender } = render(grid());
+  const tracks = () => container.querySelector<HTMLElement>("[style*=grid-template-columns]")?.style.gridTemplateColumns;
+  const initial = tracks();
+  expect(initial).toContain("auto-fill");
+  width = 690;
+  rerender(grid());
+  expect(tracks()).toBe(initial);
+  width = 1100;
+  rerender(grid());
+  expect(tracks()).toBe(initial);
+  expect(onShownOrder.mock.calls.map(([, columns]) => columns)).toEqual([5, 3, 5]);
+});
+
 it("tells the order drawn and how many tiles sit in a row", async () => {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
   const onShownOrder = vi.fn();

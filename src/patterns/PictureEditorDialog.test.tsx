@@ -56,6 +56,16 @@ const loadedStage = async () => {
 };
 
 describe("PictureEditorDialog", () => {
+  it("previews a portrait and saves it as a cropped picture", async () => {
+    const { onSave } = editor({ portraits: [{ src: "/face.svg", label: "Portrait 1" }] });
+    const choice = screen.getByRole("button", { name: "Portrait 1" });
+    fireEvent.click(choice);
+    expect((await loadedStage()).image).toBe("/face.svg");
+    expect(choice.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ picture: blob, outline: null }));
+  });
+
   it("offers to choose a picture when there is none, through the host's picker", async () => {
     const file = new File(["x"], "face.png", { type: "image/png" });
     const onChoose = vi.fn(async () => file);

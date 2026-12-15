@@ -50,9 +50,9 @@ export type ChoiceGroupProps<T extends string> = {
    * (List, Board, Calendar, Timeline) with their icons beside their words. `tabs` is a full-width
    * strip of pull tabs resting on a bottom hairline: the chosen tab rises out of the page with
    * rounded top corners and a top-and-sides hairline that opens into the work below it, as GitHub
-   * Projects' view tabs do.
+   * Projects' view tabs do. `grid` places bare choices in two columns for a narrow panel.
    */
-  track?: "outline" | "well" | "bare" | "tabs";
+  track?: "outline" | "well" | "bare" | "tabs" | "grid";
   /** Layout only: margins or alignment. */
   className?: string;
 };
@@ -215,24 +215,21 @@ export function ChoiceGroup<T extends string>({
       ref={rootRef}
       value={shown}
       disabled={disabled}
-      orientation="horizontal"
+      orientation={track === "grid" ? undefined : "horizontal"}
       aria-label={label}
       data-slot="choice-group"
       data-size={size}
       className={cn(
-        "flex min-w-0 shrink-0",
-        track === "tabs"
-          ? "w-full items-end gap-0.5 border-b border-charcoal-border px-3"
-          : cn(
-              "items-stretch",
-              track === "well"
-                ? "gap-0.5 bg-row-hover"
-                : track === "bare"
-                  ? "gap-0.5"
-                  : "gap-0.5 bg-cream/5 p-0.5",
-              trackSize[size],
-              fill ? "w-full" : "w-fit",
-            ),
+        "min-w-0 shrink-0",
+        track === "grid" ? "grid grid-cols-2 gap-1" : "flex",
+        track === "tabs" && "w-full items-end gap-0.5 border-b border-charcoal-border px-3",
+        track !== "grid" && track !== "tabs" && [
+          "items-stretch gap-0.5",
+          track === "well" && "bg-row-hover",
+          track === "outline" && "bg-cream/5 p-0.5",
+          trackSize[size],
+          fill ? "w-full" : "w-fit",
+        ],
         sliding && "relative",
         disabled && "opacity-50",
         className,
@@ -281,13 +278,15 @@ export function ChoiceGroup<T extends string>({
                     ],
               "disabled:pointer-events-none disabled:opacity-50",
               "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-              track === "well"
-                ? wellItemSize[size]
-                : track === "bare"
-                  ? bareItemSize[size]
-                  : track === "tabs"
-                    ? tabsItemSize[size]
-                    : itemSize[size],
+              track === "grid"
+                ? [trackSize[size], "justify-start px-3 gap-2", touch && "min-h-(--touch-hit)"]
+                : track === "well"
+                  ? wellItemSize[size]
+                  : track === "bare"
+                    ? bareItemSize[size]
+                    : track === "tabs"
+                      ? tabsItemSize[size]
+                      : itemSize[size],
               iconOnly && (track === "well" ? wellIconOnlySize[size] : iconOnlySize[size]),
               fill && !iconOnly && "flex-1 basis-0",
               touch && fill && !iconOnly && "px-1.5",

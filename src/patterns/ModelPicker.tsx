@@ -67,7 +67,7 @@ export interface ModelPickerProps {
 
 /**
  * The model and how hard it thinks, as two buttons side by side (after OpenChamber's): the model
- * opens a search over the models, one name per row and a check on the current one; a model picked
+ * opens a search over the models, one name per row and a radio bullet on the current one; a model picked
  * runs at the level last used with it. The level is its own button and menu, shown only for a model
  * that takes levels.
  *

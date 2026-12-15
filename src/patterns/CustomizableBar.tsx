@@ -20,7 +20,7 @@ export interface BarLayout {
 
 /**
  * A bar the person arranges: its items drag into a new order (or move with ⌥⇧ and the arrow
- * keys while one has focus), and a right-click anywhere on the bar lists every item with a check
+ * keys while one has focus), and a right-click anywhere on the bar lists every item with a radio bullet
  * to show or hide it, and Reset to put the bar back as it came. The caller keeps the layout (for
  * the device); a press that doesn't move is still a click on the item.
  *

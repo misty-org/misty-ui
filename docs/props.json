@@ -842,6 +842,38 @@
       "doc": ""
     }
   ],
+  "BackdropIdleOverlay": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Whether the screensaver is currently active. Defaults to true."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "Quiet prompt pinned at the bottom of the screensaver. Defaults to \"Click anywhere to enter\"."
+    },
+    {
+      "name": "onResume",
+      "type": "() => void",
+      "optional": false,
+      "doc": "Called when the user clicks or presses Enter/Space to wake the app."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "style",
+      "type": "CSSProperties",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "Badge": [
     {
       "name": "variant",
@@ -1824,9 +1856,9 @@
     },
     {
       "name": "track",
-      "type": "\"outline\" | \"well\" | \"bare\" | \"tabs\"",
+      "type": "\"grid\" | \"outline\" | \"well\" | \"bare\" | \"tabs\"",
       "optional": true,
-      "doc": "The track's look: `outline` (default) is the search field's own fill with no edge, the options set 2.25px in from it with a button's padding and the chosen one in the pressed wash, so it sits in a bar beside a search field and icon buttons as one of them. `well` is a faint wash with no inset and 2.25px between the options, the chosen option a stronger wash filling its whole height with the track's own corners, and every icon in the text color, for a few icon-only choices that stand apart from a bar's buttons. `bare` has no track at all: each option is a tab of its own at the control's full height, muted until hovered, the chosen one on the pressed wash, for a page's views in its bar (List, Board, Calendar, Timeline) with their icons beside their words. `tabs` is a full-width strip of pull tabs resting on a bottom hairline: the chosen tab rises out of the page with rounded top corners and a top-and-sides hairline that opens into the work below it, as GitHub Projects' view tabs do."
+      "doc": "The track's look: `outline` (default) is the search field's own fill with no edge, the options set 2.25px in from it with a button's padding and the chosen one in the pressed wash, so it sits in a bar beside a search field and icon buttons as one of them. `well` is a faint wash with no inset and 2.25px between the options, the chosen option a stronger wash filling its whole height with the track's own corners, and every icon in the text color, for a few icon-only choices that stand apart from a bar's buttons. `bare` has no track at all: each option is a tab of its own at the control's full height, muted until hovered, the chosen one on the pressed wash, for a page's views in its bar (List, Board, Calendar, Timeline) with their icons beside their words. `tabs` is a full-width strip of pull tabs resting on a bottom hairline: the chosen tab rises out of the page with rounded top corners and a top-and-sides hairline that opens into the work below it, as GitHub Projects' view tabs do. `grid` places bare choices in two columns for a narrow panel."
     },
     {
       "name": "className",
@@ -2444,13 +2476,13 @@
       "name": "end",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "A control at the right end, before the checkmark, such as the item's settings button. Its clicks don't pick the row."
+      "doc": "A control at the right end, before the radio bullet, such as the item's settings button. Its clicks don't pick the row."
     },
     {
       "name": "checked",
       "type": "boolean",
       "optional": true,
-      "doc": "The current pick: a checkmark at the right edge."
+      "doc": "The current pick: a radio bullet at the right edge."
     }
   ],
   "CommandList": [],
@@ -2620,7 +2652,7 @@
   "ComputerRow": [
     {
       "name": "platform",
-      "type": "\"windows\" | \"mac\" | \"phone\"",
+      "type": "\"windows\" | \"linux\" | \"mac\" | \"ios\" | \"android\" | \"phone\" | \"computer\"",
       "optional": false,
       "doc": "What it is, which picks its glyph from `deviceIcons`."
     },
@@ -2683,6 +2715,102 @@
       "type": "string",
       "optional": true,
       "doc": "Layout only."
+    }
+  ],
+  "ConfigurationField": [
+    {
+      "name": "icon",
+      "type": "LucideIcon",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "mark",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "options",
+      "type": "readonly SelectOption[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onValueChange",
+      "type": "(value: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "action",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "ConfigurationGroup": [
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "ConfigurationLink": [
+    {
+      "name": "icon",
+      "type": "LucideIcon",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "value",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpen",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
     }
   ],
   "ConfirmDeleteDialog": [
@@ -4955,6 +5083,12 @@
       "doc": "Rows across the whole page, each a FramedBar, each closed by a hairline. Empty rows are left out."
     },
     {
+      "name": "toolbarLine",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Draw the hairline below the last toolbar row. Lines between rows stay in place."
+    },
+    {
       "name": "header",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
@@ -6744,6 +6878,12 @@
       "doc": ""
     },
     {
+      "name": "showIcons",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Keep identifying marks visible even for a single device or repeated platform."
+    },
+    {
       "name": "ref",
       "type": "RefObject<HTMLDivElement | null> | ((instance: HTMLDivElement | null) => void | (() => …",
       "optional": true,
@@ -6767,7 +6907,7 @@
       "name": "state",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "The row's state at its right end, before the checkmark, such as a Spinner while it works."
+      "doc": "The row's state at its right end, before the radio bullet, such as a Spinner while it works."
     },
     {
       "name": "reason",
@@ -6926,9 +7066,9 @@
     },
     {
       "name": "heading",
-      "type": "boolean",
+      "type": "boolean | \"page\"",
       "optional": true,
-      "doc": "The name of a place that opens its menu, set as a name rather than a control: a sidebar's Space, a docs site's section, a channel column's place. Semibold and bright, the chevron right after it, as one compact button only as wide as what it holds. The name is shown whole, never faded: a long one wraps onto a second line. Its row holds no other control of the place's (only the window sidebar's Hide sidebar, at the end); the place's actions (Invite people) live in its menu."
+      "doc": "The name of a place that opens its menu, set as a name rather than a control: a sidebar's Space, a docs site's section, a channel column's place. Semibold and bright, the chevron right after it, as one compact button only as wide as what it holds. The name is shown whole, never faded: a long one wraps onto a second line. Its row holds no other control of the place's (only the window sidebar's Hide sidebar, at the end); the place's actions (Invite people) live in its menu. Use `heading=\"page\"` in a page bar to line up with a plain page title."
     },
     {
       "name": "mark",
@@ -8212,6 +8352,12 @@
       "doc": "Which files may be picked."
     },
     {
+      "name": "portraits",
+      "type": "readonly { src: string; label: string; }[]",
+      "optional": true,
+      "doc": "Optional bundled illustrations. Selection previews the same crop as a chosen file."
+    },
+    {
       "name": "onChoose",
       "type": "() => Promise<File | null | undefined>",
       "optional": true,
@@ -8714,8 +8860,8 @@
     {
       "name": "active",
       "type": "boolean",
-      "optional": false,
-      "doc": ""
+      "optional": true,
+      "doc": "Omit for a trailing action that does not select a tab."
     },
     {
       "name": "label",
@@ -8745,7 +8891,7 @@
       "name": "menu",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "Menu items shown when the active tab's chevron is pressed."
+      "doc": "Menu items shown when the tab's chevron is pressed."
     },
     {
       "name": "menuLabel",
@@ -8771,7 +8917,7 @@
       "name": "trailing",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "Sits right after the tabs on the same strip, such as \"+ New view\"."
+      "doc": "Appears after the tabs and stays visible on overflow, such as \"+ New view\"."
     },
     {
       "name": "className",
@@ -10846,6 +10992,12 @@
       "doc": ""
     },
     {
+      "name": "dimWhenIdle",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Dim inactive pictures until hovered or focused."
+    },
+    {
       "name": "compact",
       "type": "boolean",
       "optional": true,
@@ -10883,7 +11035,7 @@
     },
     {
       "name": "onSelect",
-      "type": "() => void",
+      "type": "MouseEventHandler<HTMLButtonElement>",
       "optional": false,
       "doc": ""
     },
@@ -12707,6 +12859,12 @@
       "type": "(value: string, next: boolean) => void",
       "optional": false,
       "doc": ""
+    },
+    {
+      "name": "bare",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Highlight selected values only, with no outlines around the other options."
     },
     {
       "name": "className",

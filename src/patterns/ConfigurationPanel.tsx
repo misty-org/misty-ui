@@ -1,0 +1,114 @@
+import type { ReactNode } from "react";
+import { ChevronRight, type LucideIcon } from "lucide-react";
+import { controlFrame } from "../controls/control_frame";
+import { cn } from "../class_names";
+import { Pressable } from "../controls/Pressable";
+import { OptionSelect, type SelectOption } from "../controls/OptionSelect";
+import { Text } from "../display/Text";
+import { Separator } from "../layout/Separator";
+
+export function ConfigurationGroup({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <Separator />
+      <div className="flex shrink-0 flex-col py-2">{children}</div>
+    </>
+  );
+}
+
+interface RowProps {
+  icon: LucideIcon;
+  label: string;
+  disabled?: boolean;
+}
+
+export function ConfigurationLink({
+  icon: Icon,
+  label,
+  value,
+  onOpen,
+  disabled,
+}: RowProps & {
+  value?: ReactNode;
+  onOpen(): void;
+}) {
+  return (
+    <Pressable
+      wash="control"
+      className="flex min-h-8 items-center gap-2 rounded-lg px-1.5"
+      disabled={disabled}
+      onClick={onOpen}
+    >
+      <Icon aria-hidden className="size-4 shrink-0 text-cream-muted" />
+      <Text size="control" className="min-w-0 flex-1">
+        {label}
+      </Text>
+      {value != null && (
+        <Text size="meta" className="max-w-1/2" tone="muted">
+          {value}
+        </Text>
+      )}
+      <ChevronRight
+        aria-hidden
+        className="size-3.5 shrink-0 text-cream-muted"
+      />
+    </Pressable>
+  );
+}
+
+export function ConfigurationField({
+  icon: Icon,
+  label,
+  value,
+  source,
+  mark,
+  options,
+  onValueChange,
+  disabled,
+  action,
+}: RowProps & {
+  value: string;
+  source?: string;
+  mark?: ReactNode;
+  options?: readonly SelectOption[];
+  onValueChange?(value: string): void;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex min-h-8 items-center gap-2 px-1.5 py-1">
+      <Icon aria-hidden className="size-4 shrink-0 text-cream-muted" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Text size="control">{label}</Text>
+        {source && (
+          <Text tone="muted" size="meta">
+            {source}
+          </Text>
+        )}
+      </div>
+      {options && onValueChange ? (
+        <OptionSelect
+          aria-label={label}
+          className={cn(
+            controlFrame.sm,
+            "w-auto min-w-0 max-w-3/5 border-0 bg-control-hover px-2 text-control hover:bg-control-active",
+          )}
+          disabled={disabled}
+          options={options}
+          value={value}
+          onValueChange={onValueChange}
+        />
+      ) : (
+        <span
+          className={cn(
+            controlFrame.sm,
+            "flex max-w-3/5 items-center gap-1.5 bg-control-hover px-2",
+          )}
+        >
+          {mark}
+          <Text size="control">{value}</Text>
+        </span>
+      )}
+      {action}
+    </div>
+  );
+}

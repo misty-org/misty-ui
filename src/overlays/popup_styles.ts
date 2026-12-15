@@ -25,8 +25,8 @@ export const popupMotionClass = "misty-popup-motion";
 
 /** Padding and row rhythm shared by every list of menu rows. The one column may shrink to the
  * menu's width: a fading label doesn't wrap, so an `auto` column would grow to fit the
- * longest one and push every row's right side (shortcuts, checkmarks) out of view. */
-export const menuListClass = "grid grid-cols-[minmax(0,1fr)] gap-1 p-1";
+ * longest one and push every row's right side (shortcuts, radio bullets) out of view. */
+export const menuListClass = "grid grid-cols-[minmax(0,1fr)] gap-0.5 p-1";
 
 export const menuContentClass = cn(
   "relative layer-menu max-h-[calc(100dvh-var(--spacing)*8)] w-auto min-w-32",
@@ -78,22 +78,22 @@ export const popoverKindClass: Record<PopoverKind, string> = {
 
 /** A picker's search, the popover's top row with a line under it (CommandInput, PickerSearch). */
 export const pickerSearchRowClass =
-  "flex h-9 shrink-0 items-center gap-2 border-b border-charcoal-border px-3 last:border-b-0";
+  "flex h-8 shrink-0 items-center gap-2 border-b border-charcoal-border px-2 last:border-b-0";
 /** A picker's key hints, the popover's bottom row with a line over it (ModelPicker). */
 export const pickerHintRowClass =
-  "flex h-8 shrink-0 items-center gap-3 border-t border-charcoal-border px-3 text-micro text-cream-muted";
+  "flex h-7 shrink-0 items-center gap-2 border-t border-charcoal-border px-2 text-micro text-cream-muted";
 export const pickerSearchInputClass = cn(
   "h-full w-full min-w-0 bg-transparent text-control text-cream outline-none",
   "placeholder:text-cream-muted disabled:cursor-not-allowed disabled:opacity-50",
 );
 
 /**
- * A menu row's shape and type, without its states: 36px, an 18px icon, the label at the control
+ * A menu row's shape and type, without its states: 33.75px, an 18px icon, the label at the control
  * size. Radix menus and cmdk mark state with different attributes, so each adds its own.
  */
 export const menuRowClass = cn(
-  "relative flex min-h-8 w-full cursor-pointer select-none items-center",
-  "gap-2 rounded-md px-2 py-1.5 text-left text-control text-cream outline-none",
+  "relative flex min-h-7.5 w-full cursor-pointer select-none items-center",
+  "gap-2 rounded-md px-2.5 py-1 text-left text-control text-cream outline-none",
   "transition-colors [&_svg]:pointer-events-none [&_svg]:shrink-0",
   "[&_svg:not([class*='size-'])]:size-4",
   "data-[variant=danger]:text-danger",
@@ -129,10 +129,10 @@ export const menuItemClass = cn(
 export const menuItemExplainedClass =
   "data-disabled:pointer-events-auto data-disabled:cursor-not-allowed";
 
-/** A row with a checkmark pinned to the right edge. */
+/** A row with a radio bullet pinned to the right edge. */
 export const menuIndicatorItemClass = `${menuItemClass} pr-8`;
 export const menuIndicatorClass =
-  "pointer-events-none absolute right-2 flex size-4 items-center justify-center";
+  "pointer-events-none absolute right-2.5 flex size-4 items-center justify-center";
 
 /** The leading 18px icon of every row. */
 export const menuIconClass = "size-4 shrink-0";

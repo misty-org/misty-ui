@@ -17,19 +17,15 @@
 
 /* ---- "Make something new" vibrant studio shelf ---- */
 .lib-create-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
-  gap: 12px;
-}
-
-@media (min-width: 1024px) {
-  .lib-create-grid {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 12px;
 }
 
 .lib-create-item {
   display: flex;
+  flex: 1 1 126px;
+  max-width: 148px;
   flex-direction: column;
   gap: 7px;
   text-align: left;
@@ -183,26 +179,28 @@
 /* ---- Recent shelf ---- */
 .lib-recent-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, 252px);
+  justify-content: start;
   gap: 14px;
 }
 
 .lib-recent-card {
   display: flex;
   flex-direction: column;
+  width: 252px;
+  min-width: 0;
   border-radius: 12px;
   border: 1px solid var(--color-charcoal-border);
   background: var(--color-charcoal-card);
   overflow: hidden;
   text-align: left;
   cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .lib-recent-card:hover {
   border-color: var(--color-charcoal-border-strong);
   background: var(--color-charcoal-hover);
-  transform: translateY(-1px);
 }
 
 .lib-recent-card[data-selected] {
@@ -230,7 +228,7 @@
 .lib-recent-preview img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .lib-recent-footer {

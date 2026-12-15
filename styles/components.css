@@ -82,10 +82,69 @@
     animation: misty-tab-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
+  @keyframes misty-screensaver-playful {
+    0%,
+    12% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
+    }
+    14.5% {
+      transform: translate3d(0, 2.5px, 0) rotate(0deg) scale(1.07, 0.92);
+    }
+    18.5% {
+      transform: translate3d(0, -12px, 0) rotate(-4deg) scale(0.95, 1.06);
+    }
+    22% {
+      transform: translate3d(0, 1.5px, 0) rotate(1.5deg) scale(1.04, 0.96);
+    }
+    25%,
+    42% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
+    }
+    47%,
+    51% {
+      transform: translate3d(-11px, -2px, 0) rotate(-6deg) scale(1, 1);
+    }
+    57%,
+    61% {
+      transform: translate3d(11px, -2px, 0) rotate(6deg) scale(1, 1);
+    }
+    66%,
+    78% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
+    }
+    80% {
+      transform: translate3d(0, 2px, 0) rotate(0deg) scale(1.06, 0.93);
+    }
+    83% {
+      transform: translate3d(-4px, -8px, 0) rotate(-3.5deg) scale(0.97, 1.04);
+    }
+    85.5% {
+      transform: translate3d(0, 2px, 0) rotate(0deg) scale(1.06, 0.93);
+    }
+    88.5% {
+      transform: translate3d(4px, -11px, 0) rotate(4deg) scale(0.96, 1.05);
+    }
+    91.5% {
+      transform: translate3d(0, 1px, 0) rotate(-1deg) scale(1.03, 0.97);
+    }
+    94%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
+    }
+  }
+
+  .misty-screensaver-mark {
+    animation: misty-screensaver-playful 11s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    transform-origin: center 72%;
+    will-change: transform;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-collapsible-down,
     .animate-collapsible-up,
-    [data-reorder-item][data-entering] {
+    [data-reorder-item][data-entering],
+    .misty-screensaver-mark {
+      animation: none !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -242,4 +301,57 @@
 :is([data-slot="row-group"], [data-slot="list-card"])
   [data-slot="list-row-open"]::after {
   border-radius: var(--radius-lg);
+}
+
+/* Keep WebKit's native play-button shadow overlay hidden on background videos (e.g. Low Power Mode). */
+[data-content-backdrop] video::-webkit-media-controls,
+[data-content-backdrop] video::-webkit-media-controls-enclosure,
+[data-content-backdrop] video::-webkit-media-controls-panel,
+[data-content-backdrop] video::-webkit-media-controls-start-playback-button,
+[data-content-backdrop] video::-webkit-media-controls-overlay-play-button,
+[data-content-backdrop] video::-webkit-media-controls-play-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/*
+ * When a content backdrop (image or video) is active, the media sits behind the workspace panes
+ * under a single dim veil instead of mix-blend-screen on top, letting macOS WebKit and Windows
+ * WebView2 promote <video> to a hardware overlay plane. Page and sidebar surfaces inside the
+ * backdrop region become transparent while keeping --misty-theme-bg intact for inverse text,
+ * avatar rings, popups, and floating panels.
+ */
+[data-workspace-backdrop="true"] [data-sidebar-panel]:not([data-floating="true"]),
+[data-workspace-backdrop="true"]
+  [data-sidebar-panel]:not([data-floating="true"])
+  [data-slot="surface"][data-tone="sidebar"]:not([data-flash="true"]),
+[data-workspace-backdrop="true"]
+  [role="tabpanel"]
+  [data-slot="surface"][data-tone="page"]:not([data-flash="true"]),
+[data-workspace-backdrop="true"]
+  [role="tabpanel"]
+  [data-slot="surface"][data-tone="sidebar"]:not([data-flash="true"]),
+[data-workspace-backdrop="true"] [role="tabpanel"] .bg-charcoal-bg:not(.sticky),
+[data-workspace-backdrop="true"] [role="tabpanel"] .bg-charcoal-bg\/85:not(.sticky),
+[data-workspace-backdrop="true"] [role="tabpanel"] .bg-charcoal-bg\/90:not(.sticky),
+[data-workspace-backdrop="true"] [role="tabpanel"] .bg-charcoal-sidebar:not(.sticky) {
+  background-color: transparent;
+}
+
+[data-workspace-backdrop="true"] [role="tabpanel"] .sticky.bg-charcoal-bg,
+[data-workspace-backdrop="true"] [role="tabpanel"] .sticky.bg-charcoal-sidebar {
+  background-color: color-mix(in srgb, var(--misty-theme-bg) 78%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+[data-workspace-backdrop="true"]
+  [role="tabpanel"]
+  [data-slot="surface"][data-tone="card"]:not([data-flash="true"]),
+[data-workspace-backdrop="true"] [role="tabpanel"] .bg-charcoal-card,
+[data-workspace-backdrop="true"]
+  [data-sidebar-panel]:not([data-floating="true"])
+  [data-slot="surface"][data-tone="card"]:not([data-flash="true"]) {
+  background-color: color-mix(in srgb, var(--misty-theme-card) 48%, transparent);
 }

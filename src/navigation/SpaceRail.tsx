@@ -11,8 +11,7 @@ export type SpaceRailDropPosition = "before" | "after" | "inside";
 /**
  * The window's vertical rail at its edge: an optional place at the top (`start`) set off by a short
  * hairline (`SpaceRailDivider`), then the person's Spaces and Space groups scrolling in the middle
- * (`children`, ending in New Space), and an optional foot (`end`). Misty has no direct messages
- * outside a Space, so its rail starts with the Spaces. It paints no fill or border of
+ * (`children`, ending in New Space), and an optional foot (`end`). It paints no fill or border of
  * its own so it reads as part of the window's chrome beside the sidebar, and stays put while the
  * sidebar is hidden. Each entry is a `SpaceRailItem` or `SpaceRailGroup`.
  */
@@ -32,7 +31,7 @@ export function SpaceRail(props: {
       className={cn("flex h-full w-14 shrink-0 flex-col items-center", props.className)}
     >
       {props.start ? (
-        <div className="flex w-full shrink-0 flex-col items-center gap-2 pt-1.5">
+        <div className="flex w-full shrink-0 flex-col items-center gap-2">
           {props.start}
           <SpaceRailDivider />
         </div>
@@ -80,21 +79,23 @@ function DropLine({ position }: { position?: SpaceRailDropPosition | null }) {
 }
 
 /**
- * One place on a SpaceRail: a full-bleed Space avatar, New Space, or the rail's `start` place. Selection
- * and hover use a faint neutral outline and subtle brighten effect rather than a filled pad or
- * edge pill. `count` shows a quiet grey numbered `IndicatorDot` (unread messages, mentions,
+ * One place on a SpaceRail, such as a Space avatar, New Space or Personal Home. Pictures brighten
+ * on selection, focus and hover. Set `dimWhenIdle={false}` to keep a logo at full opacity.
+ * `count` shows a quiet grey numbered `IndicatorDot` (unread messages, mentions,
  * invitations); `state` shows a status dot (`waiting`, `working`, `results`) when no count is shown.
  */
 export function SpaceRailItem(props: {
   label: string;
   selected?: boolean;
+  /** Dim inactive pictures until hovered or focused. */
+  dimWhenIdle?: boolean;
   compact?: boolean;
   count?: number;
   state?: "waiting" | "working" | "results";
   tooltipSide?: "left" | "right";
   dropPosition?: SpaceRailDropPosition | null;
   draggable?: boolean;
-  onSelect(): void;
+  onSelect: MouseEventHandler<HTMLButtonElement>;
   onContextMenu?: MouseEventHandler<HTMLButtonElement>;
   onDragStart?: DragEventHandler<HTMLButtonElement>;
   onDragOver?: DragEventHandler<HTMLButtonElement>;
@@ -107,6 +108,7 @@ export function SpaceRailItem(props: {
   const {
     label,
     selected,
+    dimWhenIdle = true,
     compact,
     count: waitingCount,
     state,
@@ -154,8 +156,11 @@ export function SpaceRailItem(props: {
           <span className="relative grid size-full place-items-center rounded-[inherit]">
             <span
               className={cn(
-                "grid size-full place-items-center rounded-[inherit] opacity-75 transition-opacity",
-                "group-hover/rail:opacity-100 group-focus-visible/rail:opacity-100 group-data-[selected]/rail:opacity-100",
+                "grid size-full place-items-center rounded-[inherit]",
+                dimWhenIdle && [
+                  "opacity-75 transition-opacity",
+                  "group-hover/rail:opacity-100 group-focus-visible/rail:opacity-100 group-data-[selected]/rail:opacity-100",
+                ],
                 "[&>[data-shape]]:size-full [&>[data-shape]]:rounded-[inherit]",
                 "[&>svg.lucide]:size-5 [&>svg.lucide]:[stroke-width:1.7]",
               )}

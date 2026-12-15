@@ -9,6 +9,7 @@ import { IconButton } from "../controls/IconButton";
 import { Pressable } from "../controls/Pressable";
 import { Slider } from "../controls/Slider";
 import { roleColorPresets } from "../display/RoleName";
+import { Avatar, AvatarImage } from "../display/Avatar";
 import { Text } from "../display/Text";
 import { lazyTool, ToolSuspense } from "../feedback/ToolSuspense";
 import { cropFrame, cropSize } from "./picture_crop";
@@ -42,6 +43,8 @@ export type PictureEditorDialogProps = {
   outline: string | null;
   /** Which files may be picked. */
   accept?: string;
+  /** Optional bundled illustrations. Selection previews the same crop as a chosen file. */
+  portraits?: readonly { src: string; label: string }[];
   /**
    * Picks the picture with the host's own file picker (Misty's), resolving to the chosen file or
    * nothing when the person cancels. Without it, the system's file dialog opens.
@@ -119,6 +122,7 @@ export function PictureEditorDialog({
   src,
   outline: initialOutline,
   accept = "image/png,image/jpeg,image/webp,image/gif",
+  portraits,
   onChoose,
   onSave,
   onRemove,
@@ -134,7 +138,7 @@ export function PictureEditorDialog({
   const [outline, setOutline] = useState<string | null>(initialOutline);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const take = (file: File) => {
+  const take = (file: File | string) => {
     setImage(file);
     setScale(1);
     setRotate(0);
@@ -191,12 +195,12 @@ export function PictureEditorDialog({
         if (!open && !busy) onClose();
       }}
     >
-      <DialogContent aria-describedby={undefined}>
+      <DialogContent layout={portraits?.length ? "scroll" : "flow"} aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         <DialogBody className="flex flex-col items-center gap-4">
-          <div className="relative overflow-hidden rounded-xl bg-charcoal-bg">
+          <div className="relative shrink-0 overflow-hidden rounded-xl bg-charcoal-bg">
             {image ? (
               <ToolSuspense
                 label="Loading the picture editor"
@@ -252,6 +256,28 @@ export function PictureEditorDialog({
               </Pressable>
             )}
           </div>
+          {portraits?.length ? (
+            <div
+              role="group"
+              aria-label="Illustrated avatars"
+              className="grid max-h-38 w-full shrink-0 grid-cols-[repeat(auto-fit,minmax(3rem,1fr))] justify-items-center gap-1 overflow-y-auto"
+            >
+              {portraits.map(({ src, label }) => (
+                <Pressable
+                  key={src}
+                  disabled={busy}
+                  aria-label={label}
+                  aria-pressed={image === src}
+                  className="rounded-full p-1 aria-pressed:bg-control-active"
+                  onClick={() => take(src)}
+                >
+                  <Avatar size="lg">
+                    <AvatarImage src={src} alt="" />
+                  </Avatar>
+                </Pressable>
+              ))}
+            </div>
+          ) : null}
           {image ? (
             <div className="flex w-full max-w-80 items-center gap-2">
               <IconButton
@@ -313,7 +339,12 @@ export function PictureEditorDialog({
               ))}
               <CustomColorSwatch
                 label="Any color"
-                selected={outline !== null && !pictureOutlinePresets.some((color) => color === outline.toLowerCase())}
+                selected={
+                  outline !== null &&
+                  !pictureOutlinePresets.some(
+                    (color) => color === outline.toLowerCase(),
+                  )
+                }
                 value={outline ?? pictureOutlinePresets[0]}
                 onChange={(color) => setOutline(color.toLowerCase())}
               />
@@ -324,11 +355,21 @@ export function PictureEditorDialog({
         <DialogFooter
           start={
             <>
-              <Button variant="secondary" size="lg" disabled={busy} onClick={pick}>
+              <Button
+                variant="secondary"
+                size="lg"
+                disabled={busy}
+                onClick={pick}
+              >
                 {image ? "Choose another" : "Choose picture"}
               </Button>
               {onRemove && src ? (
-                <Button variant="quiet" size="lg" disabled={busy} onClick={() => void remove()}>
+                <Button
+                  variant="quiet"
+                  size="lg"
+                  disabled={busy}
+                  onClick={() => void remove()}
+                >
                   Remove picture
                 </Button>
               ) : null}

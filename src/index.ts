@@ -212,6 +212,7 @@ export * from "./patterns/home/home_layout";
 export * from "./patterns/home/ItemCard";
 export * from "./patterns/DiffView";
 export * from "./patterns/ActivityPanel";
+export * from "./patterns/ConfigurationPanel";
 
 export * from "./class_names";
 
@@ -258,6 +259,10 @@ export {
   type BottomSheetProps,
 } from "./overlays/BottomSheet";
 export { ActionSheet, type ActionSheetProps } from "./overlays/ActionSheet";
+export {
+  BackdropIdleOverlay,
+  type BackdropIdleOverlayProps,
+} from "./overlays/BackdropIdleOverlay";
 export {
   StackNavigator,
   StackPage,

@@ -410,7 +410,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 - A menu row (dropdowns and right-click) has a 16px icon only when the icon tells it apart. A list of like
   things (models, efforts, folders, agents, chats, columns) is text alone, never one icon repeated down the
   list; a choice of a few different things (Build and Plan, sort orders) keeps its own icons. A choice shows no
-  shortcut. The selection is a checkmark. `MenuRadioGroup` drops icons that don't differ.
+  shortcut. The selection is a radio bullet. `MenuRadioGroup` drops icons that don't differ.
 - Two chevrons, never drawn by hand. Anything that opens a menu is a `MenuTrigger` (a field that picks a value is
   `Select`), ending in `MenuChevron`: down, muted, turning over while open. Anything that shows or hides what is
   under it (a heading's group, a question's answer, more of a list, a tree's folder) wears `FoldChevron`:

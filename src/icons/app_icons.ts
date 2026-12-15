@@ -22,10 +22,10 @@ import {
   Laptop,
   CircleUser,
   House,
-  Monitor,
   Smartphone,
   type LucideIcon,
 } from "lucide-react";
+import { AndroidMark, AppleMark, LinuxMark, WindowsMark } from "./PlatformMarks";
 
 /** App identity shared by navigation, tabs, launchers, and Discover. */
 export const appIcons = {
@@ -71,18 +71,43 @@ export const spaceIcons = {
   friends: Users,
 } satisfies Record<string, LucideIcon>;
 
-/** What a computer is, on a home's list of computers (`ComputerRow`): a Mac, a Windows PC or a phone. */
+/** Operating system logos for device pickers and computer lists. */
 export const deviceIcons = {
-  /** A Mac. */
-  mac: Laptop,
-  /** A Windows PC. */
-  windows: Monitor,
-  /** A phone, which reaches computers by remote control and runs no engine. */
+  mac: AppleMark,
+  windows: WindowsMark,
+  linux: LinuxMark,
+  ios: AppleMark,
+  android: AndroidMark,
   phone: Smartphone,
-} satisfies Record<string, LucideIcon>;
+  computer: Laptop,
+};
 
-/** One of the computers `deviceIcons` draws. */
+/** A platform shown by a device picker or computer row. */
 export type DevicePlatform = keyof typeof deviceIcons;
+
+/** Match the platform reported by a device, keeping unknown devices neutral. */
+export function devicePlatform(platform: string): DevicePlatform {
+  switch (platform.toLowerCase()) {
+    case "macos":
+    case "darwin":
+    case "mac":
+      return "mac";
+    case "windows":
+    case "win32":
+      return "windows";
+    case "linux":
+      return "linux";
+    case "ios":
+    case "ipados":
+      return "ios";
+    case "android":
+      return "android";
+    case "phone":
+      return "phone";
+    default:
+      return "computer";
+  }
+}
 
 /**
  * An agent chat's tools, one icon each wherever they show: the side panel's list, tabs and + menu,

@@ -1,4 +1,4 @@
-import init, { register_font, render_xlsx } from "../pkg/casual_calc_wasm";
+import init, { register_font, render_xlsx, session_open_as, session_save_as } from "../pkg/casual_calc_wasm";
 
 const faces = ["Carlito-Regular.ttf", "Carlito-Bold.ttf", "Caladea-Regular.ttf"];
 
@@ -13,11 +13,16 @@ const ready = init({ module_or_path: new URL("../pkg/casual_calc_wasm_bg.wasm", 
   ),
 );
 
-self.onmessage = async (event: MessageEvent<{ id: number; bytes: Uint8Array; width: number; height: number }>) => {
-  const { id, bytes, width, height } = event.data;
+self.onmessage = async (event: MessageEvent<{ id: number; bytes: Uint8Array; width: number; height: number; format: string }>) => {
+  const { id, bytes, width, height, format } = event.data;
   try {
     await ready;
-    const png = render_xlsx(bytes, width, height, 96);
+    let workbook = bytes;
+    if (format === "csv" || format === "tsv" || format === "ods") {
+      session_open_as(format, bytes);
+      workbook = session_save_as("xlsx");
+    }
+    const png = render_xlsx(workbook, width, height, 96);
     self.postMessage({ id, ok: true, png: png.buffer }, { transfer: [png.buffer] });
   } catch (cause) {
     self.postMessage({ id, ok: false, error: cause instanceof Error ? cause.message : String(cause) });

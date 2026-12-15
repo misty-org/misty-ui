@@ -1,5 +1,6 @@
+import { MenuBullet } from "../../overlays/MenuBullet";
 import { useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { Check, ChevronDown, RotateCcw } from "lucide-react";
+import { ChevronDown, RotateCcw } from "lucide-react";
 import { cn } from "../../class_names";
 import { DropdownMenuContent } from "../../overlays/DropdownMenu";
 import { Popover, PopoverContent, PopoverTrigger } from "../../overlays/Popover";
@@ -237,7 +238,7 @@ export function DocumentStylePicker({
                 >
                   {name === "Normal" ? "Normal text" : name}
                 </span>
-                {isActive ? <Check className="h-3.5 w-3.5 shrink-0 opacity-80" /> : null}
+                <MenuBullet checked={isActive} />
               </button>
             );
           })}
@@ -297,7 +298,7 @@ export function DocumentFontPicker({
                   }}
                 >
                   <span>{family}</span>
-                  {isActive ? <Check className="h-3.5 w-3.5 shrink-0 opacity-80" /> : null}
+                  <MenuBullet checked={isActive} />
                 </button>
               );
             })}

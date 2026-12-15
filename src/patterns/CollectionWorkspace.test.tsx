@@ -227,7 +227,7 @@ it("chooses columns independently per collection, preserves empty schemas, and r
     "true",
   );
   const size = screen.getByRole("menuitemcheckbox", { name: "Size" });
-  expect(size.querySelector(".lucide-check")).toBeTruthy();
+  expect(size.querySelector("[data-slot=menu-bullet-dot]")).toBeTruthy();
   fireEvent.click(size);
   expect(screen.queryByRole("columnheader", { name: "Size" })).toBeNull();
   expect(screen.getByRole("menuitemcheckbox", { name: "Size" }).getAttribute("aria-checked")).toBe(

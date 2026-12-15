@@ -121,7 +121,7 @@ function SheetColumn({ column }: { column: FramedPageColumn }) {
  * sheet (`touch: "sheet"`, the default), as a page pushed onto the stack (`"push"`), or not at all
  * (`"hide"`). No seams and no widths.
  */
-export function TouchFramedPage({ toolbar, header, headerLine = true, end, footer, children, className }: FramedPageProps) {
+export function TouchFramedPage({ toolbar, toolbarLine = true, header, headerLine = true, end, footer, children, className }: FramedPageProps) {
   const rows = (Array.isArray(toolbar) ? toolbar : [toolbar]).filter(
     (row) => row !== null && row !== undefined && row !== false,
   );
@@ -142,7 +142,7 @@ export function TouchFramedPage({ toolbar, header, headerLine = true, end, foote
           >
             {row}
           </div>
-          <Separator />
+          {toolbarLine || index < rows.length - 1 ? <Separator /> : null}
         </Fragment>
       ))}
       <div

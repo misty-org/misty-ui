@@ -1,3 +1,4 @@
+import { MenuBullet } from "./MenuBullet";
 import { useOverlaySide } from "./OverlaySide";
 import { OutOfRow } from "../controls/RowContext";
 import {
@@ -27,7 +28,7 @@ import {
 import { createTouchRoot } from "./TouchRoot";
 import { useTouch } from "../lib/FormFactor";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "../class_names";
@@ -93,7 +94,7 @@ const DropdownMenuRadioGroup = React.forwardRef<
   ) : (
     <DropdownMenuPrimitive.RadioGroup
       ref={ref}
-      className={cn("grid gap-1", className)}
+      className={cn("grid gap-0.5", className)}
       {...props}
     />
   ),
@@ -274,9 +275,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
       data-slot="dropdown-menu-checkbox-item-indicator"
       className={menuIndicatorClass}
     >
-      <DropdownMenuPrimitive.ItemIndicator>
-        <Check />
-      </DropdownMenuPrimitive.ItemIndicator>
+      <MenuBullet indicator={DropdownMenuPrimitive.ItemIndicator} />
     </span>
   </DropdownMenuPrimitive.CheckboxItem>
   ),
@@ -308,9 +307,7 @@ const DropdownMenuRadioItem = React.forwardRef<
       data-slot="dropdown-menu-radio-item-indicator"
       className={menuIndicatorClass}
     >
-      <DropdownMenuPrimitive.ItemIndicator>
-        <Check />
-      </DropdownMenuPrimitive.ItemIndicator>
+      <MenuBullet indicator={DropdownMenuPrimitive.ItemIndicator} />
     </span>
   </DropdownMenuPrimitive.RadioItem>
   ),

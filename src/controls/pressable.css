@@ -28,6 +28,34 @@
   background-color: var(--color-charcoal-hover);
 }
 
+[data-slot="row-tools"][data-reveal="cover"] {
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* A menu can take focus out of the row. Keep its wash and cover in sync until it closes. */
+:has(> [data-slot="row-tools"][data-reveal="cover"]):is(
+    :hover,
+    [data-touch-hover],
+    :focus-within,
+    :has(> [data-slot="row-tools"] :is([data-state="open"], [data-context-open]))
+  ) {
+  & > [data-slot="row-tools"][data-reveal="cover"] {
+    pointer-events: auto;
+    opacity: 1;
+  }
+
+  & > :is([data-wash="row"], [data-row-fill]):not(
+      :disabled,
+      [aria-current="page"],
+      [aria-current="true"],
+      [data-selected]
+    ) {
+    background-color: var(--color-row-hover);
+    opacity: 1;
+  }
+}
+
 [data-slot="row-tools-cover"] {
   border-start-end-radius: var(--radius-md);
   border-end-end-radius: var(--radius-md);

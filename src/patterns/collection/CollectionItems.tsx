@@ -1,6 +1,7 @@
 import {
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -287,7 +288,7 @@ export function CollectionItems({
       sorted.current = { items, by: sortBy, result: orderedItems };
     }
   }
-  const [gridPerRow, setGridPerRow] = useState(1);
+  const [gridPerRow, setGridPerRow] = useState(0);
   const perRow = view === "grid" ? gridPerRow : 1;
   const reportOrder = useRef(onShownOrder);
   reportOrder.current = onShownOrder;
@@ -299,8 +300,8 @@ export function CollectionItems({
   const shownKey = useMemo(() => shownIds.join("\u0000"), [shownIds]);
   const latestIds = useRef(shownIds);
   latestIds.current = shownIds;
-  useEffect(() => {
-    if (!reporting) return;
+  useLayoutEffect(() => {
+    if (!reporting || !perRow) return;
     reportOrder.current?.(latestIds.current, perRow);
   }, [reporting, shownKey, perRow]);
   const grid = (shown: CollectionItem[], first: boolean) =>

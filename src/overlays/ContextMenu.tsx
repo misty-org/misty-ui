@@ -1,5 +1,6 @@
 "use client";
 
+import { MenuBullet } from "./MenuBullet";
 import {
   MenuKindContext,
   menuContentClass,
@@ -33,7 +34,7 @@ import { Button } from "../controls/Button";
 import type { MenuItemVariant } from "./DropdownMenu";
 
 import * as ContextMenuPrimitive from "@radix-ui/react-context-menu";
-import { Check, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "../class_names";
@@ -170,7 +171,7 @@ const ContextMenuRadioGroup = React.forwardRef<
       {props.children}
     </SheetMenuRadioGroup>
   ) : (
-    <ContextMenuPrimitive.RadioGroup ref={ref} className={cn("grid gap-1", className)} {...props} />
+    <ContextMenuPrimitive.RadioGroup ref={ref} className={cn("grid gap-0.5", className)} {...props} />
   ),
 );
 ContextMenuRadioGroup.displayName = ContextMenuPrimitive.RadioGroup.displayName;
@@ -322,9 +323,7 @@ const ContextMenuCheckboxItem = React.forwardRef<
     >
       {children}
       <span className={menuIndicatorClass}>
-        <ContextMenuPrimitive.ItemIndicator>
-          <Check />
-        </ContextMenuPrimitive.ItemIndicator>
+        <MenuBullet indicator={ContextMenuPrimitive.ItemIndicator} />
       </span>
     </ContextMenuPrimitive.CheckboxItem>
   ),
@@ -352,9 +351,7 @@ const ContextMenuRadioItem = React.forwardRef<
     >
       {children}
       <span className={menuIndicatorClass}>
-        <ContextMenuPrimitive.ItemIndicator>
-          <Check />
-        </ContextMenuPrimitive.ItemIndicator>
+        <MenuBullet indicator={ContextMenuPrimitive.ItemIndicator} />
       </span>
     </ContextMenuPrimitive.RadioItem>
   ),

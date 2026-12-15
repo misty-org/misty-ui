@@ -262,7 +262,7 @@ const SecretField = React.forwardRef<HTMLInputElement, SecretFieldProps>(
           open={confirming}
           onOpenChange={setConfirming}
           title={`Remove the ${label}?`}
-          what={removeWhat ?? "It's deleted from this computer's keychain and can't be recovered."}
+          what={removeWhat ?? "It's deleted from this device's keychain and can't be recovered."}
           confirmLabel="Remove"
           onConfirm={onRemove}
         />

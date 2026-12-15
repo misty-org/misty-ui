@@ -14,6 +14,7 @@ export type VirtualItemsOptions = {
   count: number;
   /** Items in a row at this width; a list leaves it out, one to a row. */
   perRow?: (width: number, element: HTMLElement) => number;
+  syncWidth?: boolean;
   /** A row's height with the gap after it, in pixels, until a drawn row is measured. */
   estimate: number;
   /** Rows drawn past each edge of the view. */
@@ -111,6 +112,7 @@ export function useVirtualItems(options: VirtualItemsOptions) {
   const state = useRef(shown);
   state.current = shown;
   const strideRef = useRef(options.estimate);
+  const measuredWidth = useRef(0);
   const scroller = useRef<HTMLElement | null>(null);
   const run = useRef<() => void>(() => undefined);
 
@@ -151,6 +153,7 @@ export function useVirtualItems(options: VirtualItemsOptions) {
       }
       const { count: total, perRow: rowFor, overscan = 6 } = latest.current;
       const width = element.getBoundingClientRect().width;
+      measuredWidth.current = width;
       const perRow = rowFor ? Math.max(1, rowFor(width, element)) : 1;
       const rows = Math.ceil(total / perRow);
       const stride =
@@ -205,6 +208,11 @@ export function useVirtualItems(options: VirtualItemsOptions) {
   useLayoutEffect(() => {
     run.current();
   }, [count]);
+
+  useLayoutEffect(() => {
+    if (options.syncWidth && element && element.getBoundingClientRect().width !== measuredWidth.current)
+      run.current();
+  });
 
   const estimate = options.estimate;
   const firstEstimate = useRef(estimate);

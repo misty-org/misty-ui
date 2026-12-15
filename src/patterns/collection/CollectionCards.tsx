@@ -1,5 +1,5 @@
 import {
-  useEffect,
+  useLayoutEffect,
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
@@ -25,6 +25,7 @@ import {
 
 /** A card's narrowest width, in steps of the spacing scale. */
 const cardSteps = 45;
+const stageTracks = `repeat(auto-fill, min(100%, calc(var(--spacing) * ${cardSteps})))`;
 
 function CollectionGrid({
   children,
@@ -155,29 +156,31 @@ export function CollectionItemsGrid({
   onPerRow?: (perRow: number) => void;
 }) {
   const picked = new Set(selectedIds);
+  const stage = layout === "stage";
   const virtual = useVirtualItems({
     count: items.length,
     estimate: layout === "compact" ? 140 : layout === "stage" ? 212 : 302,
+    syncWidth: stage,
     perRow: (width, element) => autoFillCount(width, element, cardSteps),
     measure: childStride,
   });
   useRevealItem(reveal, items, virtual.reveal, virtual.ready);
   const perRow = virtual.perRow;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (perRow) onPerRow?.(perRow);
   }, [perRow, onPerRow]);
   return (
     <CollectionGrid
       ref={virtual.ref}
-      style={
-        perRow
-          ? {
-              gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))`,
-              paddingTop: virtual.before || undefined,
-              paddingBottom: virtual.after || undefined,
-            }
-          : undefined
-      }
+      style={{
+        gridTemplateColumns: stage
+          ? stageTracks
+          : perRow
+            ? `repeat(${perRow}, minmax(0, 1fr))`
+            : undefined,
+        paddingTop: virtual.before || undefined,
+        paddingBottom: virtual.after || undefined,
+      }}
     >
       {items.slice(virtual.start, virtual.end).map((item) => {
         const open = (event: MouseEvent) => {

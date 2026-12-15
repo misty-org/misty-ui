@@ -28,6 +28,7 @@ export type FramedPageColumn = {
   label: string;
   /** Its width in design px (the 4px grid, drawn through --spacing). */
   width: number;
+  defaultFraction?: number;
   /** Narrowest it can be dragged, design px. Default 180. */
   minWidth?: number;
   /** Widest it can be dragged, design px. Default 600. */
@@ -78,6 +79,8 @@ export type FramedPageColumn = {
 export type FramedPageProps = {
   /** Rows across the whole page, each a FramedBar, each closed by a hairline. Empty rows are left out. */
   toolbar?: ReactNode | ReadonlyArray<ReactNode>;
+  /** Draw the hairline below the last toolbar row. Lines between rows stay in place. */
+  toolbarLine?: boolean;
   /**
    * The work's own bar (a FramedBar or a component built on one, such as ChannelHeader), above the
    * work only, beside the columns' headers, closed by a hairline.
@@ -201,6 +204,7 @@ export function FramedPage(props: FramedPageProps) {
 
 function DesktopFramedPage({
   toolbar,
+  toolbarLine = true,
   header,
   headerLine = true,
   start: startColumn,
@@ -242,9 +246,14 @@ function DesktopFramedPage({
   }, []);
 
   const memoryKey = (id: string) => (autoSaveId ? `${autoSaveId}/${id}` : undefined);
+  const preferred = (column: FramedPageColumn, bounds: Bounds) =>
+    room && column.defaultFraction
+      ? Math.min(bounds.max, Math.max(bounds.min, Math.round(room * column.defaultFraction)))
+      : bounds.width;
   const wanted = (column: FramedPageColumn, bounds: Bounds) => {
     const key = memoryKey(column.id);
-    const chosen = widths[column.id] ?? (key ? widthMemory.get(key) : undefined) ?? bounds.width;
+    const chosen =
+      widths[column.id] ?? (key ? widthMemory.get(key) : undefined) ?? preferred(column, bounds);
     return Math.min(Math.max(chosen, bounds.min), bounds.max);
   };
   const resize = (id: string, width: number, save: boolean) => {
@@ -330,7 +339,7 @@ function DesktopFramedPage({
           <div data-slot="framed-page-toolbar" className="min-w-0 shrink-0">
             {row}
           </div>
-          <Separator />
+          {toolbarLine || index < rows.length - 1 ? <Separator /> : null}
         </Fragment>
       ))}
       <div ref={body} data-slot="framed-page-body" className="flex min-h-0 min-w-0 flex-1">
@@ -352,7 +361,7 @@ function DesktopFramedPage({
                 width={startWidth}
                 min={startBounds.min}
                 max={mostFor(startBounds, endSeam && endWidth !== null ? endWidth : 0)}
-                reset={startBounds.width}
+                reset={preferred(start, startBounds)}
                 onResize={(width, save) => resize(start.id, width, save)}
                 onDragging={setDragging}
               />
@@ -383,7 +392,7 @@ function DesktopFramedPage({
                 width={endWidth}
                 min={endBounds.min}
                 max={mostFor(endBounds, startSeam && startWidth !== null ? startWidth : 0)}
-                reset={endBounds.width}
+                reset={preferred(end, endBounds)}
                 onResize={(width, save) => resize(end.id, width, save)}
                 onDragging={setDragging}
               />

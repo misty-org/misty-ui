@@ -312,7 +312,7 @@ export function DocsSwitcher({
       {slash ? <CrumbSlash /> : null}
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Pressable wash="control" aria-label="Choose the docs" className={cn(crumb, size === "control" && crumbControl, flush && "-ml-2", "data-[state=open]:bg-control-active")}>
+          <Pressable wash="control" aria-label="Choose the docs" className={cn(crumb, size === "control" && crumbControl, "h-7 gap-1.5 px-2", flush && "-ml-2", "data-[state=open]:bg-control-active")}>
             <OverflowFadeText>{open?.label ?? title}</OverflowFadeText>
             <MenuChevron />
           </Pressable>

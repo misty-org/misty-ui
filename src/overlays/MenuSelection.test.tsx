@@ -1,3 +1,4 @@
+import { deviceIcons, devicePlatform } from "../icons/app_icons";
 import { useState } from "react";
 import {
   cleanup,
@@ -60,7 +61,7 @@ function Menu({ context }: { context: boolean }) {
 }
 
 it.each([false, true])(
-  "uses checkmarks and preserves single selection (context=%s)",
+  "uses radio bullets and preserves single selection (context=%s)",
   (context) => {
     render(<Menu context={context} />);
     const trigger = screen.getByRole("button", { name: "Sort" });
@@ -69,14 +70,14 @@ it.each([false, true])(
     const recent = screen.getByRole("menuitemradio", { name: "Recent" });
     const name = screen.getByRole("menuitemradio", { name: "Name" });
     expect(recent.getAttribute("aria-checked")).toBe("true");
-    expect(recent.querySelector("svg.lucide-check")).toBeTruthy();
-    expect(recent.querySelector("circle")).toBeNull();
+    expect(recent.querySelector("[data-slot=menu-bullet-dot]")).toBeTruthy();
+    expect(name.querySelector("[data-slot=menu-bullet]")).toBeTruthy();
     expect(name.querySelector("svg")).toBeNull();
     fireEvent.click(name);
     expect(name.getAttribute("aria-checked")).toBe("true");
-    expect(name.querySelector("svg.lucide-check")).toBeTruthy();
+    expect(name.querySelector("[data-slot=menu-bullet-dot]")).toBeTruthy();
     expect(recent.getAttribute("aria-checked")).toBe("false");
-    expect(recent.querySelector("svg")).toBeNull();
+    expect(recent.querySelector("[data-slot=menu-bullet-dot]")).toBeNull();
   },
 );
 
@@ -154,11 +155,11 @@ it.each([false, true])(
     expect(fork.getAttribute("data-disabled")).not.toBeNull();
 
     const pinned = screen.getByRole("menuitemcheckbox", { name: "Pinned" });
-    expect(pinned.querySelector("svg.lucide-check")).toBeNull();
+    expect(pinned.querySelector("[data-slot=menu-bullet-dot]")).toBeNull();
     fireEvent.click(pinned);
     expect(pinned.getAttribute("aria-checked")).toBe("true");
     expect(
-      pinned.lastElementChild?.querySelector("svg.lucide-check"),
+      pinned.lastElementChild?.querySelector("[data-slot=menu-bullet-dot]"),
     ).toBeTruthy();
     expect(screen.getByRole("menu")).toBeTruthy();
 
@@ -166,10 +167,10 @@ it.each([false, true])(
     const name = screen.getByRole("menuitemradio", { name: "Name" });
     expect(recent.firstElementChild?.matches("svg.lucide-clock")).toBe(true);
     expect(
-      recent.lastElementChild?.querySelector("svg.lucide-check"),
+      recent.lastElementChild?.querySelector("[data-slot=menu-bullet-dot]"),
     ).toBeTruthy();
     expect(recent.querySelector("circle:not(.lucide-clock circle)")).toBeNull();
-    expect(name.querySelector("svg.lucide-check")).toBeNull();
+    expect(name.querySelector("[data-slot=menu-bullet-dot]")).toBeNull();
   },
 );
 
@@ -260,4 +261,20 @@ it("keeps a choice list's icons when each row has its own", () => {
       .getByRole("menuitemradio", { name: "First" })
       .querySelector("svg.lucide-clock"),
   ).not.toBeNull();
+});
+
+it("keeps the platform mark on a single device when requested", () => {
+  render(
+    <DropdownMenu open>
+      <DropdownMenuTrigger>Device</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <MenuRadioGroup showIcons value="mac" onValueChange={() => {}}>
+          <MenuRadioItem icon={deviceIcons[devicePlatform("macos")]} value="mac" label="Mac" />
+        </MenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  );
+  const mac = screen.getByRole("menuitemradio", { name: "Mac" });
+  expect(mac.querySelector("[data-platform-mark=apple]")).toBeTruthy();
+  expect(mac.getAttribute("aria-checked")).toBe("true");
 });

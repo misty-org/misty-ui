@@ -44,7 +44,7 @@ it("sorts dates in both directions and always leaves undated items last", () => 
     ),
   ).toEqual(["Zebra", "Alpha", "Old", "Undated"]);
 });
-it("applies checkmarked menu filters and resets an empty result", () => {
+it("applies selected menu filters and resets an empty result", () => {
   function Collection() {
     const refinement = useCollectionRefinement(rows, {
       ...fields,
@@ -76,7 +76,7 @@ it("applies checkmarked menu filters and resets an empty result", () => {
   types();
   const selected = screen.getByRole("menuitemradio", { name: "All types" });
   expect(selected.getAttribute("aria-checked")).toBe("true");
-  expect(selected.querySelector(".lucide-check")).toBeTruthy();
+  expect(selected.querySelector("[data-slot=menu-bullet-dot]")).toBeTruthy();
   expect(selected.querySelector(".lucide-circle")).toBeNull();
   fireEvent.click(screen.getByRole("menuitemradio", { name: "Files" }));
   expect(screen.getByText("0 entries")).toBeTruthy();

@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { SidewaysScroll } from "../layout/SidewaysScroll";
 import { cn } from "../class_names";
 import { renderIcon, type IconSource } from "../layout/ActionBar";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
@@ -13,10 +14,10 @@ import {
  * A full-width strip of pull tabs resting on a bottom hairline, as GitHub Projects' view tabs:
  * the chosen tab rises out of the page with rounded top corners and a top-and-sides hairline that
  * opens into the work below it, and an optional `trailing` action (such as "+ New view") sits
- * right after the tabs.
+ * after the last tab and stays visible when the tabs overflow.
  *
  * ```tsx
- * <PullTabBar label="Project views" trailing={<Button variant="quiet" size="sm" icon={Plus}>New view</Button>}>
+ * <PullTabBar label="Project views" trailing={<PullTab label="New view" icon={Plus} onSelect={…} />}>
  *   <PullTab active icon={Kanban} label="Board" onSelect={…} menu={<MenuItem … />} />
  * </PullTabBar>
  * ```
@@ -30,31 +31,31 @@ export function PullTabBar({
   /** Accessible name of the tab strip. */
   label: string;
   children: ReactNode;
-  /** Sits right after the tabs on the same strip, such as "+ New view". */
+  /** Appears after the tabs and stays visible on overflow, such as "+ New view". */
   trailing?: ReactNode;
   /** Layout only. */
   className?: string;
 }) {
   return (
     <div
-      role="tablist"
-      aria-label={label}
       data-slot="pull-tab-bar"
       className={cn(
-        "relative flex w-full min-w-0 shrink-0 items-end gap-0.5 overflow-x-auto px-3",
+        "relative flex w-full min-w-0 shrink-0 items-end gap-0.5 px-3",
         "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-charcoal-border",
         className,
       )}
     >
-      {children}
-      {trailing ? <div className="mb-1 ml-1 flex shrink-0 items-center">{trailing}</div> : null}
+      <SidewaysScroll role="tablist" aria-label={label} className="flex-initial gap-0.5">
+        {children}
+      </SidewaysScroll>
+      {trailing != null && <div className="shrink-0">{trailing}</div>}
     </div>
   );
 }
 
 /**
- * One pull tab inside a `PullTabBar`. When `active` and `menu` is given, a chevron inside the tab
- * opens its menu (Rename, Duplicate, Delete).
+ * One pull tab inside a `PullTabBar`. A tab with a menu always shows its chevron. Opening
+ * the menu leaves the selected tab unchanged.
  */
 export function PullTab({
   active,
@@ -65,23 +66,31 @@ export function PullTab({
   menu,
   menuLabel = "View options",
 }: {
-  active: boolean;
+  /** Omit for a trailing action that does not select a tab. */
+  active?: boolean;
   label: string;
   icon?: IconSource;
   onSelect: () => void;
   onDoubleClick?: () => void;
-  /** Menu items shown when the active tab's chevron is pressed. */
+  /** Menu items shown when the tab's chevron is pressed. */
   menu?: ReactNode;
   /** Accessible name for the tab's menu trigger. */
   menuLabel?: string;
 }) {
-  const showMenu = active && Boolean(menu);
+  const showMenu = Boolean(menu);
+  const tab = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (active) tab.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [active]);
+
   return (
     <div
+      ref={tab}
       data-slot="pull-tab"
       data-active={active || undefined}
       className={cn(
-        "relative flex h-8 max-w-52 shrink-0 items-center rounded-t-md border border-b-0 transition-colors",
+        "relative flex h-8 max-w-52 items-center rounded-t-md border border-b-0 transition-colors",
+        showMenu ? "min-w-26" : "shrink-0",
         active
           ? "z-[1] border-charcoal-border bg-charcoal-bg text-cream-bright"
           : "border-transparent text-cream-muted hover:bg-control-hover hover:text-cream",
@@ -89,19 +98,19 @@ export function PullTab({
     >
       <button
         type="button"
-        role="tab"
+        role={active === undefined ? undefined : "tab"}
         aria-selected={active}
         onClick={onSelect}
         onDoubleClick={onDoubleClick}
         className={cn(
-          "inline-flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 text-control font-medium whitespace-nowrap outline-none select-none",
+          "inline-flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1 text-control font-medium whitespace-nowrap outline-none select-none",
           "focus-visible:bg-control-hover focus-visible:text-cream-bright",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-          showMenu ? "rounded-tl-md pl-3 pr-1.5" : "rounded-t-md px-3",
+          showMenu ? "rounded-tl-md pl-2 pr-0.5" : "rounded-t-md px-2",
         )}
       >
         {renderIcon(icon)}
-        <OverflowFadeText>{label}</OverflowFadeText>
+        <OverflowFadeText full>{label}</OverflowFadeText>
       </button>
       {showMenu ? (
         <DropdownMenu>
@@ -110,7 +119,7 @@ export function PullTab({
               type="button"
               aria-label={menuLabel}
               className={cn(
-                "mr-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm",
+                "mr-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm",
                 "text-cream-muted outline-none transition-colors",
                 "hover:bg-control-hover hover:text-cream-bright focus-visible:bg-control-hover focus-visible:text-cream-bright",
                 "data-[state=open]:bg-control-active data-[state=open]:text-cream-bright",
@@ -119,7 +128,9 @@ export function PullTab({
               <ChevronDown className="size-3.5" aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">{menu}</DropdownMenuContent>
+          <DropdownMenuContent side="right" align="start">
+            {menu}
+          </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
     </div>

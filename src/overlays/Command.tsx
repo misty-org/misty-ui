@@ -1,7 +1,8 @@
 "use client";
 
+import { MenuBullet } from "./MenuBullet";
 import { Command as CommandPrimitive } from "cmdk";
-import { Check, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "../class_names";
@@ -80,7 +81,7 @@ const CommandGroup = React.forwardRef<
   <CommandPrimitive.Group
     ref={ref}
     className={cn(
-      "overflow-hidden p-1 text-cream [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:gap-1",
+      "overflow-hidden p-1 text-cream [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:gap-0.5",
       "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-meta",
       "[&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-cream-muted",
       className,
@@ -123,11 +124,11 @@ type CommandItemProps = RadixCommandItemProps & {
   /** Muted text at the right end, such as a time or a state. */
   shortcut?: React.ReactNode;
   /**
-   * A control at the right end, before the checkmark, such as the item's settings button. Its
+   * A control at the right end, before the radio bullet, such as the item's settings button. Its
    * clicks don't pick the row.
    */
   end?: React.ReactNode;
-  /** The current pick: a checkmark at the right edge. */
+  /** The current pick: a radio bullet at the right edge. */
   checked?: boolean;
 };
 
@@ -191,9 +192,9 @@ function CommandItem({
           {end}
         </span>
       ) : null}
-      {checked ? (
+      {checked !== undefined ? (
         <span className={menuIndicatorClass}>
-          <Check />
+          <MenuBullet checked={checked} />
         </span>
       ) : null}
     </CommandPrimitive.Item>

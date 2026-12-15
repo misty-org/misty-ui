@@ -1,5 +1,6 @@
+import { MenuBullet } from "./MenuBullet";
 import { Slot } from "@radix-ui/react-slot";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
@@ -27,7 +28,7 @@ type ActionSheetValue = {
 
 const ActionSheetContext = React.createContext<ActionSheetValue | null>(null);
 
-const sheetRowClass = "px-3 active:bg-charcoal-hover";
+const sheetRowClass = "active:bg-charcoal-hover";
 
 export type ActionSheetProps = {
   open?: boolean;
@@ -45,7 +46,7 @@ export type ActionSheetProps = {
 
 /**
  * A menu of actions rising from the bottom of a phone's screen, as iOS's action sheets do: the same
- * `MenuItem` rows a dropdown holds, each the touch row's height, the selection a checkmark, and a
+ * `MenuItem` rows a dropdown holds, each the touch row's height, the selection a radio bullet, and a
  * quiet Cancel across its foot. A `MenuSubmenu` opens as a page inside the sheet with a back row.
  * Picking a row closes it; dragging it down or a press on the scrim does too. On touch a
  * `DropdownMenu`, a `ContextMenu` and a row's actions already draw as this, so a feature uses it
@@ -107,7 +108,7 @@ function ActionSheet({
               aria-label={label}
               data-slot="action-sheet-page"
               hidden={top !== undefined}
-              className={layout === "list" ? cn(menuListClass, "px-2") : undefined}
+              className={layout === "list" ? cn(menuListClass, "px-1") : undefined}
             >
               {children}
             </div>
@@ -117,7 +118,7 @@ function ActionSheet({
                 role="menu"
                 data-slot="action-sheet-page"
                 hidden={index !== stack.length - 1}
-                className={cn(menuListClass, "px-2")}
+                className={cn(menuListClass, "px-1")}
               >
                 <div
                   role="menuitem"
@@ -259,7 +260,7 @@ const SheetMenuCheckboxItem = React.forwardRef<HTMLDivElement, SheetCheckProps>(
         onKeyDown={compose(onKeyDown, press.onKeyDown)}
       >
         {children}
-        <span className={menuIndicatorClass}>{on ? <Check aria-hidden /> : null}</span>
+        <span className={menuIndicatorClass}><MenuBullet checked={on} /></span>
       </div>
     );
   },
@@ -276,7 +277,7 @@ const SheetMenuRadioGroup = React.forwardRef<
   const radio = React.useMemo(() => ({ value, onValueChange }), [value, onValueChange]);
   return (
     <SheetRadioContext.Provider value={radio}>
-      <div ref={ref} role="group" className={cn("grid gap-1", className)} {...props} />
+      <div ref={ref} role="group" className={cn("grid gap-0.5", className)} {...props} />
     </SheetRadioContext.Provider>
   );
 });
@@ -312,7 +313,7 @@ const SheetMenuRadioItem = React.forwardRef<
       onKeyDown={compose(onKeyDown, press.onKeyDown)}
     >
       {children}
-      <span className={menuIndicatorClass}>{on ? <Check aria-hidden /> : null}</span>
+      <span className={menuIndicatorClass}><MenuBullet checked={on} /></span>
     </div>
   );
 });

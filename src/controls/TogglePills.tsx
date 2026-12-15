@@ -21,12 +21,15 @@ export function TogglePills({
   options,
   selected,
   onToggle,
+  bare,
   className,
 }: {
   label: string;
   options: ReadonlyArray<TogglePillOption>;
   selected: ReadonlyArray<string>;
   onToggle(value: string, next: boolean): void;
+  /** Highlight selected values only, with no outlines around the other options. */
+  bare?: boolean;
   className?: string;
 }) {
   return (
@@ -47,7 +50,8 @@ export function TogglePills({
             className={cn(
               "inline-flex items-center px-2 text-caption outline-none transition-colors",
               controlFrame.sm,
-              "hairline-outline cursor-pointer",
+              "cursor-pointer",
+              !bare && "hairline-outline",
               active
                 ? "bg-control-active font-medium text-cream-bright outline-charcoal-border-strong hover:bg-control-hover focus-visible:bg-control-hover"
                 : "bg-transparent text-cream-muted outline-charcoal-border hover:bg-control-hover hover:text-cream focus-visible:bg-control-hover",

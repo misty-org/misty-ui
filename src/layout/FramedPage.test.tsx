@@ -67,6 +67,17 @@ describe("FramedPage", () => {
     expect(width("Resize the members")).toBe(240);
   });
 
+  it("can leave the last toolbar row open to the work while keeping the line between rows", () => {
+    const { container } = render(
+      <FramedPage toolbar={["Tabs", "Search"]} toolbarLine={false}>
+        Work
+      </FramedPage>,
+    );
+    const rows = container.querySelectorAll('[data-slot="framed-page-toolbar"]');
+    expect(rows[0].nextElementSibling?.getAttribute("data-orientation")).toBe("horizontal");
+    expect(rows[1].nextElementSibling?.getAttribute("data-slot")).toBe("framed-page-body");
+  });
+
   it("takes a single toolbar row", () => {
     render(
       <FramedPage toolbar={<div>Only row</div>}>

@@ -267,6 +267,7 @@ export function Surface({
   return (
     <Tag
       data-slot="surface"
+      data-tone={tint || artWash || art || state === "working" ? undefined : tone}
       data-wash={wash}
       data-hover={hovered || undefined}
       data-flash={flash || undefined}

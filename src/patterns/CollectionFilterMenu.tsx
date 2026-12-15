@@ -53,7 +53,7 @@ export type CollectionFilterGroup = {
   onChange: (value: string) => void;
   /**
    * Makes the group several picks at once (tags, kinds): the picked options' values, each row
-   * checkmarked while picked; `onToggle` turns one on or off. `value` and `onChange` are then unused.
+   * marked with radio bullets while picked; `onToggle` turns one on or off. `value` and `onChange` are then unused.
    */
   picked?: string[];
   onToggle?: (value: string, on: boolean) => void;
@@ -66,7 +66,7 @@ function groupIcon(group: CollectionFilterGroup): MenuIcon {
 
 /**
  * The one filter trigger for a collection: an icon button with a count of the filters that
- * narrow the list (sorting doesn't count), opening a menu whose picks are checkmarked.
+ * narrow the list (sorting doesn't count), opening a menu whose picks are marked with radio bullets.
  */
 export function CollectionFilterMenu({
   label,

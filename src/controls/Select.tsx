@@ -1,7 +1,8 @@
 "use client";
 
+import { MenuBullet } from "../overlays/MenuBullet";
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { ChevronDown, ChevronUp, Check } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import * as React from "react";
 
 import { OverflowFadeText } from "../layout/OverflowFadeText";
@@ -18,7 +19,7 @@ import {
 } from "../overlays/popup_styles";
 import { Tooltip } from "../overlays/Tooltip";
 import { cn } from "../class_names";
-import { controlFrame, fieldInset } from "./control_frame";
+import { controlFrame } from "./control_frame";
 import { useTouch } from "../lib/FormFactor";
 import { useControllable } from "../lib/controllable";
 import { SheetRoot, SheetSurface } from "../overlays/SheetSurface";
@@ -143,7 +144,7 @@ Select.displayName = SelectPrimitive.Root.displayName;
 
 function ChoiceText({ choice }: { choice: Choice }) {
   return (
-    <span className="flex min-w-0 flex-1 items-center gap-2">
+    <span className="flex min-w-0 flex-1 items-center gap-1.5">
       <MenuIconSlot icon={choice.icon} />
       <OverflowFadeText className={menuLabelTextClass}>{choice.label}</OverflowFadeText>
     </span>
@@ -173,14 +174,14 @@ SelectValue.displayName = SelectPrimitive.Value.displayName;
 
 export const selectFieldClass = cn(
   controlFrame.md,
-  fieldInset.md,
-  "flex w-full min-w-0 items-center justify-between gap-2 whitespace-nowrap border",
+  "px-2.5",
+  "flex w-full min-w-0 items-center justify-between gap-1.5 whitespace-nowrap border",
   "border-charcoal-border-strong bg-charcoal-card text-left text-control text-cream",
   "cursor-pointer transition-colors outline-none hover:border-charcoal-active",
   "focus-visible:border-charcoal-active",
   "data-[placeholder]:text-cream-muted disabled:cursor-not-allowed disabled:opacity-50",
   "aria-invalid:border-danger",
-  "[&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:items-center [&>span]:gap-2",
+  "[&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:items-center [&>span]:gap-1.5",
   "[&>span]:overflow-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0",
   "[&_svg:not([class*='size-'])]:size-4",
 );
@@ -239,7 +240,7 @@ const SelectScrollUpButton = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.ScrollUpButton
     ref={ref}
-    className={cn("flex cursor-default items-center justify-center py-1", className)}
+    className={cn("flex cursor-default items-center justify-center py-0.5", className)}
     {...props}
   >
     <ChevronUp className="size-4" />
@@ -253,7 +254,7 @@ const SelectScrollDownButton = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.ScrollDownButton
     ref={ref}
-    className={cn("flex cursor-default items-center justify-center py-1", className)}
+    className={cn("flex cursor-default items-center justify-center py-0.5", className)}
     {...props}
   >
     <ChevronDown className="size-4" />
@@ -292,7 +293,7 @@ const SelectContent = React.forwardRef<
               ref={ref}
               role="listbox"
               data-slot="select-content"
-              className={cn(menuListClass, "px-2 pb-2")}
+              className={cn(menuListClass, "px-1 pb-1")}
             >
               {children}
             </div>
@@ -353,7 +354,7 @@ type SelectItemProps = RadixSelectItemProps & {
 };
 
 /**
- * One choice in a Select: icon · label, with a checkmark at the right edge while picked.
+ * One choice in a Select: icon · label, with a radio bullet at the right edge while picked.
  *
  * ```tsx
  * <SelectItem value="grid" icon={LayoutGrid} label="Grid" />
@@ -397,7 +398,7 @@ function TouchSelectItem({
       data-touch-row=""
       className={cn(
         menuIndicatorItemClass,
-        "px-3 active:bg-charcoal-hover",
+        "active:bg-charcoal-hover",
         className,
       )}
       onClick={pick}
@@ -408,7 +409,7 @@ function TouchSelectItem({
       }}
     >
       <ChoiceText choice={{ label, icon }} />
-      <span className={menuIndicatorClass}>{picked ? <Check aria-hidden /> : null}</span>
+      <span className={menuIndicatorClass}><MenuBullet checked={picked} /></span>
     </div>
   );
 }
@@ -437,15 +438,13 @@ function SelectItem({ className, icon, label, reason, disabled, ref, ...props }:
       {...props}
     >
       <SelectPrimitive.ItemText asChild>
-        <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="flex min-w-0 flex-1 items-center gap-1.5">
           <MenuIconSlot icon={icon} />
           <OverflowFadeText className={menuLabelTextClass}>{label}</OverflowFadeText>
         </span>
       </SelectPrimitive.ItemText>
       <span className={menuIndicatorClass}>
-        <SelectPrimitive.ItemIndicator>
-          <Check />
-        </SelectPrimitive.ItemIndicator>
+        <MenuBullet indicator={SelectPrimitive.ItemIndicator} />
       </span>
     </SelectPrimitive.Item>
   );
