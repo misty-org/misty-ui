@@ -166,13 +166,19 @@ const barsFilled: Record<Exclude<TaskPriority, "urgent" | "none">, number> = {
   low: 1,
 };
 
+const priorityBarFill: Record<Exclude<TaskPriority, "urgent" | "none">, string> = {
+  high: "fill-tone-orange",
+  medium: "fill-tone-amber",
+  low: "fill-cream-muted",
+};
+
 function PriorityGlyph({ priority }: { priority: TaskPriority }) {
   if (priority === "urgent")
     return (
       <>
-        <rect x="3" y="3" width="12" height="12" rx="3.5" fill="none" strokeWidth="1.25" className="stroke-cream" />
-        <path d="M9 6.2v3.3" {...stroke} className="stroke-cream" />
-        <circle cx="9" cy="11.7" r="0.85" className="fill-cream" />
+        <rect x="3" y="3" width="12" height="12" rx="3.5" fill="none" strokeWidth="1.25" className="stroke-tone-red" />
+        <path d="M9 6.2v3.3" {...stroke} className="stroke-tone-red" />
+        <circle cx="9" cy="11.7" r="0.85" className="fill-tone-red" />
       </>
     );
   if (priority === "none")
@@ -186,6 +192,7 @@ function PriorityGlyph({ priority }: { priority: TaskPriority }) {
       />
     );
   const filled = barsFilled[priority];
+  const barTone = priorityBarFill[priority];
   return (
     <>
       {bars.map((bar, index) => (
@@ -196,7 +203,7 @@ function PriorityGlyph({ priority }: { priority: TaskPriority }) {
           width="2.1"
           height={bar.height}
           rx="1"
-          className={index < filled ? "fill-cream" : "fill-charcoal-border-strong"}
+          className={index < filled ? barTone : "fill-charcoal-border-strong"}
         />
       ))}
     </>
@@ -204,13 +211,11 @@ function PriorityGlyph({ priority }: { priority: TaskPriority }) {
 }
 
 /**
- * How much a task matters, as Linear marks it, in the 18px glyph box and in the neutral text
- * tones only: urgent as an outlined rounded square with a "!" in it, high, medium and low as
- * three rising bars filled to their level (the rest in the strong edge's tone), and no priority
- * as three short dashes in the muted text. It names itself in Misty's tooltip ("High"); `bare`
- * draws it alone where its words stand beside it, as in a priority menu.
- *
- * Never colored: a task's priority is not a state, and amber or red stay with what waits or failed.
+ * How much a task matters, as Linear marks it, in the 18px glyph box: urgent as an outlined
+ * rounded square with a "!" in red, high as three orange bars, medium as two amber bars, low as
+ * one muted bar (unfilled bars in the strong border tone), and no priority as three short dashes.
+ * It names itself in Misty's tooltip ("High"); `bare` draws it alone where its words stand beside
+ * it, as in a priority menu.
  *
  * `<PriorityMark priority="urgent" />`
  */

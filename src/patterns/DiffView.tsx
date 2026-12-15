@@ -25,16 +25,15 @@ const mistyDiffTheme = "misty";
 registerCustomCSSVariableTheme(mistyDiffTheme, {
   foreground: "var(--misty-theme-text)",
   background: "var(--misty-theme-bg)",
-  "token-keyword": "var(--misty-theme-text-bright)",
-  "token-function": "var(--misty-theme-text-bright)",
-  "token-constant": "var(--misty-theme-text-bright)",
-  "token-parameter": "var(--misty-theme-text)",
-  "token-string": "color-mix(in srgb, var(--misty-theme-text) 82%, var(--misty-theme-text-muted))",
-  "token-string-expression":
-    "color-mix(in srgb, var(--misty-theme-text) 82%, var(--misty-theme-text-muted))",
+  "token-keyword": "var(--color-tone-violet)",
+  "token-function": "var(--color-tone-blue)",
+  "token-constant": "var(--color-tone-orange)",
+  "token-parameter": "var(--color-tone-amber)",
+  "token-string": "var(--color-tone-green)",
+  "token-string-expression": "var(--color-tone-teal)",
   "token-comment": "var(--misty-theme-text-muted)",
-  "token-punctuation": "var(--misty-theme-text)",
-  "token-link": "var(--misty-theme-text-bright)",
+  "token-punctuation": "var(--misty-theme-text-muted)",
+  "token-link": "var(--color-tone-teal)",
   "token-inserted": "var(--tone-added)",
   "token-deleted": "var(--tone-failed)",
 });
@@ -156,6 +155,8 @@ export function DiffFileHeader(props: {
   previousPath?: string;
   added?: number;
   removed?: number;
+  /** Optional leading icon (such as a colored file-type glyph) before the file path. */
+  leading?: ReactNode;
   actions?: ReactNode;
   /** Whether the diff under it shows, with `onToggle`. */
   open?: boolean;
@@ -163,9 +164,12 @@ export function DiffFileHeader(props: {
   onToggle?(): void;
 }) {
   const path = (
-    <OverflowFadeText className="misty-diff-view-path" full={props.previousPath ? `${props.path}, renamed from ${props.previousPath}` : props.path}>
-      <ToolPath path={props.path} />
-    </OverflowFadeText>
+    <span className="flex min-w-0 flex-1 items-center gap-1.5">
+      {props.leading ? <span className="flex shrink-0 items-center">{props.leading}</span> : null}
+      <OverflowFadeText className="misty-diff-view-path" full={props.previousPath ? `${props.path}, renamed from ${props.previousPath}` : props.path}>
+        <ToolPath path={props.path} />
+      </OverflowFadeText>
+    </span>
   );
   return (
     <div className="misty-diff-view-head">
@@ -251,7 +255,6 @@ export function DiffView({
           <Button
             key={action.label}
             variant={action.variant ?? "secondary"}
-            size="sm"
             onClick={() => action.onSelect(note.hunk)}
           >
             {action.label}

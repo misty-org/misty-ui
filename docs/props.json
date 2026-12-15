@@ -876,6 +876,12 @@
   ],
   "Badge": [
     {
+      "name": "color",
+      "type": "string",
+      "optional": true,
+      "doc": "An external `#rrggbb` (or 6-hex) tint, such as a GitHub issue label's color: draws a soft translucent pill with legible tinted text and subtle matching border in both dark and light themes. Takes precedence over `tone` and `variant`."
+    },
+    {
       "name": "variant",
       "type": "\"default\" | \"count\" | \"secondary\" | \"outline\"",
       "optional": true,
@@ -891,7 +897,7 @@
       "name": "tone",
       "type": "ItemTone",
       "optional": true,
-      "doc": "A colored mark whose color says what it is, such as a file's kind: the tone's text over a faint fill of it, in place of the variant's."
+      "doc": "A colored mark whose color says what it is, such as a file's kind or a status: the tone's text over a faint fill and subtle border of it, in place of the variant's."
     }
   ],
   "BlockDocument": [
@@ -3298,6 +3304,12 @@
       "doc": ""
     },
     {
+      "name": "leading",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional leading icon (such as a colored file-type glyph) before the file path."
+    },
+    {
       "name": "actions",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
@@ -4955,6 +4967,20 @@
     {
       "name": "open",
       "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "ForgeMark": [
+    {
+      "name": "kind",
+      "type": "ForgeKind",
       "optional": true,
       "doc": ""
     },

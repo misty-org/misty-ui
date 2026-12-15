@@ -1,19 +1,28 @@
 import { cn } from "../class_names";
+import type { ItemTone } from "../icons/item_tones";
 import { Tooltip } from "../overlays/Tooltip";
 
 /** Finder's tag colors by its numbers, 1 to 7; 0 is a tag with no color. */
-const tagTones = [
+const tagTones: ReadonlyArray<{ name: string; dot: string; tone?: ItemTone }> = [
   { name: "Gray", dot: "bg-tag-gray" },
-  { name: "Green", dot: "bg-tag-green" },
-  { name: "Purple", dot: "bg-tag-purple" },
-  { name: "Blue", dot: "bg-tag-blue" },
-  { name: "Yellow", dot: "bg-tag-yellow" },
-  { name: "Red", dot: "bg-tag-red" },
-  { name: "Orange", dot: "bg-tag-orange" },
-] as const;
+  { name: "Green", dot: "bg-tag-green", tone: "green" },
+  { name: "Purple", dot: "bg-tag-purple", tone: "violet" },
+  { name: "Blue", dot: "bg-tag-blue", tone: "blue" },
+  { name: "Yellow", dot: "bg-tag-yellow", tone: "amber" },
+  { name: "Red", dot: "bg-tag-red", tone: "red" },
+  { name: "Orange", dot: "bg-tag-orange", tone: "orange" },
+];
 
 function tagTone(color: number) {
   return Number.isInteger(color) && color >= 1 && color <= 7 ? tagTones[color - 1] : null;
+}
+
+/**
+ * The matching `ItemTone` for a Finder tag number (2 Green → `"green"`, 3 Purple → `"violet"`,
+ * etc.), or `undefined` for Gray / No color, so a label can also render as a tinted `Badge`.
+ */
+export function tagToneItem(color: number): ItemTone | undefined {
+  return tagTone(color)?.tone;
 }
 
 /**

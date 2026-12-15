@@ -77,6 +77,7 @@ export * from "./layout/Toolkit";
 export * from "./layout/PageStage";
 export * from "./layout/IconBarItem";
 export * from "./layout/ScrollArea";
+export * from "./layout/observe_scroll_content";
 export * from "./layout/SidewaysScroll";
 export * from "./layout/SplitHandle";
 export * from "./layout/Separator";
@@ -153,6 +154,7 @@ export * from "./icons/PlaceholderIcon";
 export * from "./icons/app_icons";
 export * from "./icons/project_icons";
 export * from "./icons/AppLogos";
+export * from "./icons/ForgeMarks";
 export * from "./icons/item_tones";
 
 export * from "./patterns/CatalogCard";

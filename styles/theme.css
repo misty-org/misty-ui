@@ -151,15 +151,15 @@
   --color-art-red-ink: #b42323;
   --color-art-blue: #2f6fd1;
 
-  --color-tone-blue: color-mix(in srgb, #4f86e8 72%, var(--misty-theme-text));
-  --color-tone-red: color-mix(in srgb, #e5533d 72%, var(--misty-theme-text));
-  --color-tone-green: color-mix(in srgb, #3fa463 72%, var(--misty-theme-text));
-  --color-tone-orange: color-mix(in srgb, #e8833a 72%, var(--misty-theme-text));
-  --color-tone-violet: color-mix(in srgb, #8b5cf6 72%, var(--misty-theme-text));
-  --color-tone-pink: color-mix(in srgb, #e0559b 72%, var(--misty-theme-text));
-  --color-tone-amber: color-mix(in srgb, #d9a21b 72%, var(--misty-theme-text));
-  --color-tone-teal: color-mix(in srgb, #14a39a 72%, var(--misty-theme-text));
-  --color-tone-sand: color-mix(in srgb, #a88a5a 72%, var(--misty-theme-text));
+  --color-tone-blue: color-mix(in srgb, #4f8ef7 84%, var(--misty-theme-text));
+  --color-tone-red: color-mix(in srgb, #f05a4f 84%, var(--misty-theme-text));
+  --color-tone-green: color-mix(in srgb, #2ecc71 84%, var(--misty-theme-text));
+  --color-tone-orange: color-mix(in srgb, #f28c38 84%, var(--misty-theme-text));
+  --color-tone-violet: color-mix(in srgb, #9d6eff 84%, var(--misty-theme-text));
+  --color-tone-pink: color-mix(in srgb, #ec5aa6 84%, var(--misty-theme-text));
+  --color-tone-amber: color-mix(in srgb, #eab308 84%, var(--misty-theme-text));
+  --color-tone-teal: color-mix(in srgb, #2dd4bf 82%, var(--misty-theme-text));
+  --color-tone-sand: color-mix(in srgb, #b89862 80%, var(--misty-theme-text));
 
   --color-avatar-red: #eab7ab;
   --color-avatar-orange: #f0c38e;
@@ -213,6 +213,10 @@
   --color-state-waiting: var(--tone-waiting);
   --color-state-failed: var(--tone-failed);
   --color-state-done: var(--tone-done);
+  --color-tone-added: var(--tone-added);
+  --color-tone-removed: var(--tone-failed);
+  --color-tone-changed: var(--tone-waiting);
+  --color-tone-merged: var(--color-tone-violet);
   --color-tag-gray: var(--tone-tag-gray);
   --color-tag-green: var(--tone-tag-green);
   --color-tag-purple: var(--tone-tag-purple);
