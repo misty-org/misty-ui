@@ -1694,6 +1694,12 @@
       "doc": ""
     },
     {
+      "name": "ready",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Defer the entire row, including the sender and spacing, until content is ready."
+    },
+    {
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
