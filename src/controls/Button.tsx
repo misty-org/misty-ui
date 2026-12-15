@@ -121,9 +121,9 @@ const variantClass: Record<ButtonLook, string> = {
     "data-[active=true]:bg-control-active data-[active=true]:text-cream",
   ),
   danger: cn(
-    "border-charcoal-border-strong bg-transparent text-danger",
-    "hover:bg-danger-wash focus-visible:bg-danger-wash",
-    "aria-expanded:bg-danger-wash data-[state=open]:bg-danger-wash",
+    "bg-danger-wash bg-clip-border text-danger",
+    "hover:bg-danger/22 focus-visible:bg-danger/22",
+    "aria-expanded:bg-danger/22 data-[state=open]:bg-danger/22",
   ),
   soft: cn(
     "bg-control-hover bg-clip-border text-cream hover:bg-control-active hover:text-cream-bright",

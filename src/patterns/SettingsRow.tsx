@@ -140,7 +140,7 @@ export function SettingsRow({
         <div
           data-slot="settings-row-control"
           className={cn(
-            "flex min-w-0 items-center gap-2",
+            "flex min-h-8 min-w-0 shrink-0 items-center gap-2",
             stacked ? "justify-start" : compact ? "justify-end" : "justify-end @max-[24rem]/settings:justify-start",
             disabled && "opacity-45",
           )}

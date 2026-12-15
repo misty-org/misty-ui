@@ -7,11 +7,12 @@ import { OptionSelect, type SelectOption } from "../controls/OptionSelect";
 import { Text } from "../display/Text";
 import { Separator } from "../layout/Separator";
 
+/** A grouped set of configuration fields or drill-in links parted by a hairline separator. */
 export function ConfigurationGroup({ children }: { children: ReactNode }) {
   return (
     <>
       <Separator />
-      <div className="flex shrink-0 flex-col py-2">{children}</div>
+      <div className="flex shrink-0 flex-col gap-0.5 py-2">{children}</div>
     </>
   );
 }
@@ -22,6 +23,7 @@ interface RowProps {
   disabled?: boolean;
 }
 
+/** A drill-in configuration row with a leading icon, label, optional muted summary value, and chevron. */
 export function ConfigurationLink({
   icon: Icon,
   label,
@@ -35,7 +37,7 @@ export function ConfigurationLink({
   return (
     <Pressable
       wash="control"
-      className="flex min-h-8 items-center gap-2 rounded-lg px-1.5"
+      className="flex min-h-9 items-center gap-2 rounded-lg px-2"
       disabled={disabled}
       onClick={onOpen}
     >
@@ -56,6 +58,7 @@ export function ConfigurationLink({
   );
 }
 
+/** A key-value configuration row: aligned OptionSelect when editable, plain muted text when read-only. */
 export function ConfigurationField({
   icon: Icon,
   label,
@@ -75,7 +78,7 @@ export function ConfigurationField({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex min-h-8 items-center gap-2 px-1.5 py-1">
+    <div className="flex min-h-9 items-center gap-2 px-2 py-0.5">
       <Icon aria-hidden className="size-4 shrink-0 text-cream-muted" />
       <div className="flex min-w-0 flex-1 flex-col">
         <Text size="control">{label}</Text>
@@ -89,8 +92,8 @@ export function ConfigurationField({
         <OptionSelect
           aria-label={label}
           className={cn(
-            controlFrame.sm,
-            "w-auto min-w-0 max-w-3/5 border-0 bg-control-hover px-2 text-control hover:bg-control-active",
+            controlFrame.md,
+            "w-40 min-w-0 shrink-0 border-0 bg-control-hover px-2.5 text-control hover:bg-control-active",
           )}
           disabled={disabled}
           options={options}
@@ -98,14 +101,11 @@ export function ConfigurationField({
           onValueChange={onValueChange}
         />
       ) : (
-        <span
-          className={cn(
-            controlFrame.sm,
-            "flex max-w-3/5 items-center gap-1.5 bg-control-hover px-2",
-          )}
-        >
+        <span className="flex min-h-8 max-w-3/5 items-center justify-end gap-1.5 px-1 text-right">
           {mark}
-          <Text size="control">{value}</Text>
+          <Text size="meta" tone="muted">
+            {value}
+          </Text>
         </span>
       )}
       {action}
