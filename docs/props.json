@@ -958,6 +958,12 @@
       "doc": "The status strip spans the framed page on row 4. Leaving it out releases the row."
     },
     {
+      "name": "rightSidebar",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional persistent right sidebar on row 3, column 3. Collapses to 0px when omitted/null."
+    },
+    {
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
@@ -14858,6 +14864,74 @@
       "doc": ""
     }
   ],
+  "RightSidebar": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "minWidth",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "maxWidth",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "panels",
+      "type": "readonly RightSidebarPanel[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "activePanelId",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onSelectPanel",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onWidthChange",
+      "type": "(width: number) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "RingMeter": [
     {
       "name": "value",
@@ -22576,6 +22650,12 @@
     {
       "name": "previewAction",
       "type": "(id: string, origin: string) => (() => void) | undefined",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "inline",
+      "type": "boolean",
       "optional": true,
       "doc": ""
     },

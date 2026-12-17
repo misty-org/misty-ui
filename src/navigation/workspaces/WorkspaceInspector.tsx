@@ -50,6 +50,7 @@ export interface WorkspaceInspectorProps {
   onCopy(id: string, origin: string): void;
   onOpen(id: string, origin: string): void;
   previewAction?(id: string, origin: string): (() => void) | undefined;
+  inline?: boolean;
   onClose(): void;
 }
 const groups = [
@@ -92,62 +93,55 @@ export function WorkspaceInspector(props: WorkspaceInspectorProps) {
           parsed,
         ),
     );
-  return (
-    <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open) props.onClose();
-      }}
-    >
-      <SheetContent
-        side="right"
-        style={bounds}
-        showCloseButton={false}
-        className="flex w-full min-w-0 flex-col gap-0 p-0 sm:max-w-sm"
-        onEscapeKeyDown={(event) => {
-          if (query) {
-            event.preventDefault();
-            setQuery("");
-          }
-        }}
-      >
-        <div className="flex min-w-0 items-center gap-1 px-3 py-2">
-          <SheetTitle className="mr-auto">Workspace inspector</SheetTitle>
-          <SheetDescription className="sr-only">
-            Inspect this Space’s local terminal sessions and the computers
-            available to you.
-          </SheetDescription>
-          {props.tab !== "connections" && (
-            <IconButton
-              label="Refresh inspector"
-              disabled={props.busy}
-              onClick={props.onRefresh}
-            >
-              <RefreshCw />
-            </IconButton>
-          )}
+  const body = (
+    <>
+      <div className="flex min-w-0 items-center gap-1 px-3 py-2">
+        {props.inline ? (
+          <Text as="h2" size="control" weight="medium" className="mr-auto">
+            Workspace inspector
+          </Text>
+        ) : (
+          <>
+            <SheetTitle className="mr-auto">Workspace inspector</SheetTitle>
+            <SheetDescription className="sr-only">
+              Inspect this Space’s local terminal sessions and the computers
+              available to you.
+            </SheetDescription>
+          </>
+        )}
+        {props.tab !== "connections" && (
+          <IconButton
+            label="Refresh inspector"
+            disabled={props.busy}
+            onClick={props.onRefresh}
+          >
+            <RefreshCw />
+          </IconButton>
+        )}
+        {!props.inline && (
           <IconButton label="Close workspace inspector" onClick={props.onClose}>
             <X />
           </IconButton>
-        </div>
-        <div className="border-b border-charcoal-border px-2 pb-2">
-          <ChoiceGroup<InspectorTab>
-            fill
-            track="tabs"
-            label="Inspector view"
-            value={props.tab}
-            options={options}
-            onChange={(tab) => {
-              setQuery("");
-              props.onTabChange(tab);
-            }}
-          />
-        </div>
-        <div className="misty-scrollbar-rounded flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-3">
-          {props.tab === "connections" ? (
-            props.connections
-          ) : (
-            <>
+        )}
+      </div>
+      <div className="border-b border-charcoal-border px-2 pb-2">
+        <ChoiceGroup<InspectorTab>
+          fill
+          track="tabs"
+          label="Inspector view"
+          value={props.tab}
+          options={options}
+          onChange={(tab) => {
+            setQuery("");
+            props.onTabChange(tab);
+          }}
+        />
+      </div>
+      <div className="misty-scrollbar-rounded flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-3">
+        {props.tab === "connections" ? (
+          props.connections
+        ) : (
+          <>
               <SearchField
                 aria-label="Search inspector"
                 value={query}
@@ -262,9 +256,36 @@ export function WorkspaceInspector(props: WorkspaceInspectorProps) {
                   </section>
                 );
               })}
-            </>
-          )}
-        </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+
+  if (props.inline) {
+    return <div className="flex min-h-0 min-w-0 flex-1 flex-col">{body}</div>;
+  }
+
+  return (
+    <Sheet
+      open
+      onOpenChange={(open) => {
+        if (!open) props.onClose();
+      }}
+    >
+      <SheetContent
+        side="right"
+        style={bounds}
+        showCloseButton={false}
+        className="flex w-full min-w-0 flex-col gap-0 p-0 sm:max-w-sm"
+        onEscapeKeyDown={(event) => {
+          if (query) {
+            event.preventDefault();
+            setQuery("");
+          }
+        }}
+      >
+        {body}
       </SheetContent>
     </Sheet>
   );

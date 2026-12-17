@@ -13,6 +13,8 @@ export interface AppWorkspaceShellProps extends SurfaceProps {
   navigation?: ReactNode;
   /** The status strip spans the framed page on row 4. Leaving it out releases the row. */
   statusBar?: ReactNode;
+  /** Optional persistent right sidebar on row 3, column 3. Collapses to 0px when omitted/null. */
+  rightSidebar?: ReactNode;
   /** Positioned panes on row 3, alongside backdrop layers and overlays. */
   children?: ReactNode;
 }
@@ -27,6 +29,7 @@ export function AppWorkspaceShell({
   header,
   navigation,
   statusBar,
+  rightSidebar,
   children,
   className,
   ...surface
@@ -46,7 +49,9 @@ export function AppWorkspaceShell({
         hasStatus
           ? "grid-rows-[auto_auto_minmax(0,1fr)_auto] [--shell-status-height:var(--ui-bottom-bar)]"
           : "grid-rows-[auto_auto_minmax(0,1fr)_0px] pb-[var(--pane-seam-top,0px)] [--shell-status-height:0px]",
-        side === "right" ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-[auto_minmax(0,1fr)]",
+        side === "right"
+          ? "grid-cols-[minmax(0,1fr)_auto_auto]"
+          : "grid-cols-[auto_minmax(0,1fr)_auto]",
         className,
       )}
       {...surface}
@@ -54,6 +59,7 @@ export function AppWorkspaceShell({
       {navigation}
       {header}
       {children}
+      {rightSidebar}
       {hasStatus ? statusBar : null}
     </Surface>
   );
