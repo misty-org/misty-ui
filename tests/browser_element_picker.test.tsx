@@ -39,3 +39,26 @@ it("only shows the structural selector for a simple grab", () => {
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(screen.getByRole("button", { name: "Copy selector" })).toBeDefined();
 });
+
+it("renders and triggers Send to chat when onSendToChat is provided", async () => {
+  const onCopy = vi.fn().mockResolvedValue(undefined);
+  const onSendToChat = vi.fn().mockResolvedValue(undefined);
+  render(
+    <BrowserElementPicker
+      mode="annotate"
+      selector={selector}
+      onCopy={onCopy}
+      onSendToChat={onSendToChat}
+      onCancel={vi.fn()}
+    />,
+  );
+  const sendBtn = screen.getByRole<HTMLButtonElement>("button", { name: "Send to chat" });
+  expect(sendBtn.disabled).toBe(true);
+  fireEvent.change(screen.getByLabelText("Element note"), {
+    target: { value: "  Fix padding  " },
+  });
+  expect(sendBtn.disabled).toBe(false);
+  fireEvent.click(sendBtn);
+  expect(onSendToChat).toHaveBeenCalledExactlyOnceWith("Fix padding");
+  expect(onCopy).not.toHaveBeenCalled();
+});

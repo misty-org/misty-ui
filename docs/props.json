@@ -2196,6 +2196,12 @@
       "doc": ""
     },
     {
+      "name": "onSendToChat",
+      "type": "(note: string) => Promise<void>",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "onCancel",
       "type": "() => void",
       "optional": false,

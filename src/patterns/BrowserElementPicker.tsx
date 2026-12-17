@@ -1,6 +1,6 @@
 // Adapted from Orca browser-pane/annotate/browser-guest-grab-banner and
 // browser-page-annotation-tray. MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
-import { Copy, MessageSquarePlus, MousePointer2, X } from "lucide-react";
+import { Copy, MessageSquarePlus, MousePointer2, Send, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../controls/Button";
 import { IconButton } from "../controls/IconButton";
@@ -36,6 +36,7 @@ export interface BrowserElementPickerProps {
   mode: BrowserPickMode;
   selector?: string;
   onCopy(note: string): Promise<void>;
+  onSendToChat?(note: string): Promise<void>;
   onCancel(): void;
 }
 
@@ -43,6 +44,7 @@ export function BrowserElementPicker({
   mode,
   selector,
   onCopy,
+  onSendToChat,
   onCancel,
 }: BrowserElementPickerProps) {
   const [note, setNote] = useState("");
@@ -96,6 +98,7 @@ export function BrowserElementPicker({
           <div className="flex min-w-0 items-center justify-end gap-2">
             <Button
               size="sm"
+              variant={onSendToChat ? "secondary" : undefined}
               icon={Copy}
               disabled={busy || (annotate && !note.trim())}
               onClick={async () => {
@@ -109,6 +112,24 @@ export function BrowserElementPicker({
             >
               {annotate ? "Copy note and selector" : "Copy selector"}
             </Button>
+            {onSendToChat && (
+              <Button
+                size="sm"
+                variant="primary"
+                icon={Send}
+                disabled={busy || (annotate && !note.trim())}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await onSendToChat(annotate ? note.trim() : "");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Send to chat
+              </Button>
+            )}
           </div>
         </>
       )}
