@@ -13,6 +13,7 @@ import { RowTools } from "../../controls/RowTools";
 import {
   ArrowDown,
   ChevronDown,
+  ChevronRight,
   ArrowUp,
   ChevronsDownUp,
   ChevronsUpDown,
@@ -66,6 +67,10 @@ export type WorkbenchRow = {
   workspaceCard?: WorkspaceCardProps;
   current?: boolean;
   updatedAt?: number;
+  depth?: number;
+  foldable?: { open: boolean; onToggle(): void };
+  statusDot?: "running" | "waiting" | "done" | "idle";
+  trailingBadge?: ReactNode;
   onOpen(event: MouseEvent<HTMLButtonElement>): void;
   actions?: () => ReactNode;
   projectPin?: {
@@ -163,6 +168,7 @@ function WorkspaceRow({
           }
           current={row.current}
           className={cn("min-w-0 flex-1", row.projectPin && "pr-16")}
+          style={row.depth ? { paddingLeft: `calc(var(--ui-control-inset) + ${row.depth * 14}px)` } : undefined}
           onClick={row.onOpen}
           aria-label={row.detail ? `${row.title}, ${row.detail}` : row.title}
         >
@@ -171,12 +177,45 @@ function WorkspaceRow({
           ) : (
             (row.face ?? (
               <>
+                {row.foldable && (
+                  <span
+                    role="button"
+                    tabIndex={-1}
+                    aria-label={row.foldable.open ? `Collapse ${row.title}` : `Expand ${row.title}`}
+                    aria-expanded={row.foldable.open}
+                    className="grid size-4 shrink-0 place-items-center text-cream-muted hover:text-cream"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      row.foldable?.onToggle();
+                    }}
+                  >
+                    {row.foldable.open ? (
+                      <ChevronDown className="size-3.5" aria-hidden="true" />
+                    ) : (
+                      <ChevronRight className="size-3.5" aria-hidden="true" />
+                    )}
+                  </span>
+                )}
                 <span className="grid size-(--ui-icon) shrink-0 place-items-center [&_svg]:size-(--ui-icon)">
                   {row.icon}
                 </span>
                 <NavRowLabel className="min-w-0 flex-1">
                   {row.title}
                 </NavRowLabel>
+                {row.statusDot && (
+                  <span
+                    data-status-dot={row.statusDot}
+                    aria-label={row.statusDot}
+                    className={cn(
+                      "size-1.5 shrink-0 rounded-full",
+                      row.statusDot === "running" && "bg-tone-green",
+                      row.statusDot === "waiting" && "bg-tone-amber",
+                      row.statusDot === "done" && "bg-tone-blue",
+                      row.statusDot === "idle" && "bg-cream-muted/40",
+                    )}
+                  />
+                )}
+                {row.trailingBadge}
                 {row.detail && (
                   <Text
                     size="caption"
