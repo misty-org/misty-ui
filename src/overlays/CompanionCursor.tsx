@@ -1,5 +1,4 @@
 import { Check, Pause, ShieldAlert } from "lucide-react";
-import * as React from "react";
 
 import { cn } from "../class_names";
 

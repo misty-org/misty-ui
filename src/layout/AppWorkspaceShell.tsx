@@ -35,6 +35,7 @@ export function AppWorkspaceShell({
   ...surface
 }: AppWorkspaceShellProps) {
   const hasStatus = statusBar != null && typeof statusBar !== "boolean";
+  const hasRightSidebar = rightSidebar != null && typeof rightSidebar !== "boolean";
   // A wrapper or isolated stacking context here would separate the native page,
   // the pane's edge mask and the overlays that must stay above both.
   return (
@@ -50,8 +51,12 @@ export function AppWorkspaceShell({
           ? "grid-rows-[auto_auto_minmax(0,1fr)_auto] [--shell-status-height:var(--ui-bottom-bar)]"
           : "grid-rows-[auto_auto_minmax(0,1fr)_0px] pb-[var(--pane-seam-top,0px)] [--shell-status-height:0px]",
         side === "right"
-          ? "grid-cols-[minmax(0,1fr)_auto_auto]"
-          : "grid-cols-[auto_minmax(0,1fr)_auto]",
+          ? hasRightSidebar
+            ? "grid-cols-[minmax(0,1fr)_auto_auto]"
+            : "grid-cols-[minmax(0,1fr)_auto]"
+          : hasRightSidebar
+            ? "grid-cols-[auto_minmax(0,1fr)_auto]"
+            : "grid-cols-[auto_minmax(0,1fr)]",
         className,
       )}
       {...surface}
@@ -59,7 +64,7 @@ export function AppWorkspaceShell({
       {navigation}
       {header}
       {children}
-      {rightSidebar}
+      {hasRightSidebar ? rightSidebar : null}
       {hasStatus ? statusBar : null}
     </Surface>
   );
