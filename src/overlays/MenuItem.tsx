@@ -54,14 +54,21 @@ function isIconComponent(icon: unknown): boolean {
 }
 
 /** Draws a row's icon from either form. Also used by Select, Command and SuggestionList rows. */
-function MenuIconSlot({ icon }: { icon?: MenuIcon | React.ReactNode }) {
+function MenuIconSlot({
+  icon,
+  inButton,
+}: {
+  icon?: MenuIcon | React.ReactNode;
+  /** In an icon-only trigger, let its Button frame choose the glyph size. */
+  inButton?: boolean;
+}) {
   if (icon === null || icon === undefined || icon === false) return null;
   if (!isIconComponent(icon)) return <>{icon as React.ReactNode}</>;
   const Icon = icon as React.ComponentType<{
     className?: string;
     "aria-hidden"?: boolean;
   }>;
-  return <Icon aria-hidden className={menuIconClass} />;
+  return <Icon aria-hidden className={inButton ? undefined : menuIconClass} />;
 }
 
 type RowBodyProps = {
@@ -111,7 +118,7 @@ type RadixItemProps = Omit<
 >;
 
 type MenuItemProps = RadixItemProps & {
-  /** The 18px icon an action starts with, when it tells the row apart. Rows listing like things
+  /** The compact icon an action starts with, when it tells the row apart. Rows listing like things
    * (agents, chats, folders) leave it out. */
   icon?: MenuIcon;
   /** The row's text. It fades at the end when the menu is too narrow. */

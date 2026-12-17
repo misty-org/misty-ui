@@ -84,7 +84,7 @@ async function edit(what: string, fn: string, args: unknown[]): Promise<void> {
     await slides.redrawSlide(s.index);
     status(what);
   } catch (e: unknown) {
-    errorDialog(`OpenPresent could not change that picture: ${what.toLowerCase()}.`, errMsg(e));
+    errorDialog(`Misty Slides could not change that picture: ${what.toLowerCase()}.`, errMsg(e));
   }
 }
 
@@ -133,7 +133,7 @@ async function startCrop(): Promise<void> {
     status("Crop: drag a black handle; Enter or Esc when done");
     queueSync();
   } catch (e: unknown) {
-    errorDialog("OpenPresent could not crop that picture.", errMsg(e));
+    errorDialog("Misty Slides could not crop that picture.", errMsg(e));
   }
 }
 
@@ -205,7 +205,7 @@ function startDrag(e: PointerEvent, i: number): void {
       await slides.redrawSlide(c.index);
       status("Crop");
     } catch (err: unknown) {
-      errorDialog("OpenPresent could not crop that picture.", errMsg(err));
+      errorDialog("Misty Slides could not crop that picture.", errMsg(err));
     }
     paintCrop();
   };

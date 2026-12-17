@@ -6,9 +6,8 @@ import { SidewaysScroll } from "./SidewaysScroll";
 /**
  * The bar along the bottom of the window, a popup or an overlay, which keeps room there so nothing
  * floats over the content. A hairline along its top sets it off from the content, the way a top
- * bar's closes it. It is lighter than a top bar: compact by default (36px, its buttons 27px), or
- * `standard` (45px, its buttons 36px) where the person chose that for the window's bar.
- * Its controls are centered in it, 13.5px in from the right.
+ * bar's closes it. The desktop bars share one control size and inset. Standalone
+ * hosts can choose between compact and standard height.
  * `start` holds anything that belongs at its other end. When the two ends don't fit side by side,
  * the bar scrolls sideways (SidewaysScroll) rather than shrink its items or let one end slide
  * over the other.
@@ -32,18 +31,18 @@ export function BottomBar(props: {
       data-size={compact ? "compact" : "standard"}
       aria-label={props["aria-label"]}
       className={cn(
-        "flex min-w-0 shrink-0 items-center gap-2 border-t border-charcoal-border px-3",
+        "flex min-w-0 shrink-0 items-center gap-(--ui-row-gap) border-t border-charcoal-border px-(--ui-bar-inset)",
         compact ? "h-(--ui-bottom-bar)" : "h-(--ui-bottom-bar-standard)",
       )}
     >
       <CompactControls on={compact}>
-        <SidewaysScroll className="flex-1 gap-2 self-stretch">
+        <SidewaysScroll className="flex-1 gap-(--ui-row-gap) self-stretch">
           {props.start ? (
-            <div className="flex flex-[1_0_auto] items-center gap-2 self-stretch">
+            <div className="flex flex-[1_0_auto] items-center gap-(--ui-row-gap) self-stretch">
               {props.start}
             </div>
           ) : null}
-          <div className="ml-auto flex flex-none items-center gap-2">{props.children}</div>
+          <div className="ml-auto flex flex-none items-center gap-(--ui-row-gap)">{props.children}</div>
         </SidewaysScroll>
       </CompactControls>
     </footer>

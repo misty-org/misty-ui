@@ -183,11 +183,11 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
               leadingTone ? itemToneClass(leadingTone) : "text-cream-muted",
             )}
           >
-            {renderIcon(leading, "size-4")}
+            {renderIcon(leading, "size-(--ui-icon)")}
           </span>
         ) : null}
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="flex min-w-0 items-center gap-(--ui-row-gap)">
             <OverflowFadeText full className={badge ? "min-w-0 shrink" : "flex-1"}>
               {label}
             </OverflowFadeText>
@@ -233,13 +233,14 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
           aria-label={ariaLabel ?? (description ? label : undefined)}
           aria-describedby={description ? descriptionId : undefined}
           aria-current={selected ? "true" : undefined}
+          aria-pressed={Open === "button" && onOpen ? checked : undefined}
           draggable={draggable}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
           onClick={onOpen}
           data-slot="list-row-open"
           className={cn(
-            "flex min-w-0 flex-1 cursor-pointer items-center gap-2 self-stretch text-left outline-none",
+            "flex min-w-0 flex-1 cursor-pointer items-center gap-(--ui-row-gap) self-stretch text-left outline-none",
             "after:absolute after:inset-0 after:rounded-md after:content-['']",
           )}
         >
@@ -273,7 +274,7 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
                 )}
               >
                 {checked ? (
-                  <Check role="img" aria-label="Selected" className="size-4 text-cream-bright" />
+                  <Check role="img" aria-label="Selected" className="size-(--ui-icon) text-cream-bright" />
                 ) : (
                   <RowStateMark state={state} />
                 )}

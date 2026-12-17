@@ -102,6 +102,7 @@ export function SettingsRow({
   return (
     <div
       data-slot="settings-row"
+      data-sub={sub || undefined}
       aria-disabled={disabled || undefined}
       {...props}
       className={cn(

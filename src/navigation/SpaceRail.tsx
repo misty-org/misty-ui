@@ -162,7 +162,7 @@ export function SpaceRailItem(props: {
                   "group-hover/rail:opacity-100 group-focus-visible/rail:opacity-100 group-data-[selected]/rail:opacity-100",
                 ],
                 "[&>[data-shape]]:size-full [&>[data-shape]]:rounded-[inherit]",
-                "[&>svg.lucide]:size-5 [&>svg.lucide]:[stroke-width:1.7]",
+                "[&>svg.lucide]:size-(--ui-icon) [&>svg.lucide]:[stroke-width:1.7]",
               )}
             >
               {children}
@@ -288,7 +288,7 @@ export function SpaceRailGroup(props: {
                 expanded ? "scale-100 opacity-100" : "pointer-events-none scale-75 opacity-0",
               )}
             >
-              <Folder aria-hidden="true" className="size-4.5 fill-current stroke-none" />
+              <Folder aria-hidden="true" className="size-(--ui-icon) fill-current stroke-none" />
             </span>
           </Pressable>
         </Tooltip>

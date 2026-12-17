@@ -88,7 +88,7 @@ async function replaceOne(note: HTMLElement): Promise<void> {
     last.at -= 1;   // the next match now sits where this one's successor was
     await findNext(note);
   } catch (e: unknown) {
-    errorDialog("OpenPresent could not replace that.", errMsg(e));
+    errorDialog("Misty Slides could not replace that.", errMsg(e));
   }
 }
 
@@ -103,7 +103,7 @@ async function replaceAll(note: HTMLElement): Promise<void> {
     note.textContent = n ? `Replaced ${n} ${n === 1 ? "match" : "matches"}.` : `"${last.query}" was not found.`;
     status(note.textContent);
   } catch (e: unknown) {
-    errorDialog("OpenPresent could not replace those.", errMsg(e));
+    errorDialog("Misty Slides could not replace those.", errMsg(e));
   }
 }
 
@@ -159,7 +159,7 @@ async function resetSlide(): Promise<void> {
     status(r.value ? "Slide reset to its layout" : "The slide already matches its layout");
     changed();
   } catch (e: unknown) {
-    errorDialog("OpenPresent could not reset the slide.", errMsg(e));
+    errorDialog("Misty Slides could not reset the slide.", errMsg(e));
   }
 }
 

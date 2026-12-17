@@ -122,7 +122,7 @@ export function Viewport() {
           <p className="muted">
             {t("drop.use")}
             <em>{t("drop.open")}</em>
-            {" above — rendered entirely in your browser by the OpenDoc engine (WASM). Nothing is uploaded."}
+            {" above — rendered entirely in your browser by the Misty Docs engine (WASM). Nothing is uploaded."}
           </p>
         </div>
       </div>

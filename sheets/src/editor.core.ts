@@ -12672,6 +12672,37 @@ async function main() {
         markSaved();
       });
     });
+    host.bindRemoteBytes?.((bytes: Uint8Array) => {
+      if (!wasm || !bytes.byteLength) return;
+      const prevSheet = state.sheet;
+      const prevAnchor = { ...state.anchor };
+      const prevScrollX = state.scrollX;
+      const prevScrollY = state.scrollY;
+      openBytes(bytes, documentName() || host.document?.name || "workbook.xlsx");
+      let count = 1;
+      try { count = (JSON.parse(wasm.session_sheet_names()) as string[]).length; } catch {}
+      if (prevSheet > 0 && prevSheet < count) {
+        state.sheet = prevSheet;
+      }
+      state.anchor = prevAnchor;
+      state.scrollX = prevScrollX;
+      state.scrollY = prevScrollY;
+      renderTabs();
+      draw();
+    });
+    host.bindRemoteOp?.((wire: string, revision: number) => {
+      if (!wasm || !wire) return;
+      try {
+        if (!wasm.collab_active()) {
+          wasm.collab_begin(Math.floor(Math.random() * 0x7fffffff) + 1, 0);
+        }
+        wasm.collab_receive(wire, revision);
+        renderTabs();
+        draw();
+      } catch {
+        // Fallback to snapshot sync if wire cannot be applied incrementally.
+      }
+    });
   } else {
     seed(getUrlParams().get("sample") === "demo");
   }

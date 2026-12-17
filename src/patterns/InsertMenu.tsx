@@ -185,7 +185,7 @@ export function InsertRow({
       {more !== undefined ? (
         <span className="flex shrink-0 items-center gap-0.5 text-meta text-cream-muted">
           {more}
-          <ChevronRight aria-hidden />
+          <ChevronRight aria-hidden className="size-(--ui-icon-detail)" />
         </span>
       ) : null}
     </div>
@@ -276,7 +276,7 @@ export function InsertStepHead({
             onBack();
           }}
         >
-          <ChevronRight />
+          <ChevronRight className="size-(--ui-icon-compact)" />
         </span>
       ) : Icon ? (
         <Icon aria-hidden className="text-cream-muted" />

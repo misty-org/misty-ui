@@ -40,10 +40,10 @@ export interface TabStripTab {
   id: string;
   label: string;
   /**
-   * What the tab shows, as its own icon: the one its row in the sidebar wears, in a 22.5px box. A
+   * What the tab shows, as its own icon: the one its row in the sidebar wears, in a centered icon slot. A
    * person's face or an agent's face at the Avatar's `xs` size (no presence dot), an app's
    * `AppLogoImage` at `tab` with its `crop`, and a site's favicon trimmed to its art fill the box; a
-   * place's glyph (`spaceIcons`), a channel's # or a file's icon stays at the glyph's 18px in its middle.
+   * place's glyph (`spaceIcons`), a channel's # or a file's icon keeps the standard glyph size.
    * Never a stand-in for a page it can't name, and never a state: leave it off instead. A glyph
    * takes the tab's own tone, muted, bright while the tab is open.
    */
@@ -128,7 +128,7 @@ export interface TabStripProps {
   /**
    * The window's own tab row, filled with the window's color over the inset panel (its own fill, so
    * it keeps that color while a native page makes the window behind it see-through): the window
-   * header's height (`--ui-window-header`, 45px, level with the sidebar's title bar), padded at its
+   * header's height (`--ui-window-header`, level with the sidebar's title bar), padded at its
    * top by the panel's top margin (`--pane-seam-top`) so the tabs sit as far from the window's top
    * as from the panel under them, no hairline under it, and its ends set in by the panel's side
    * margin (`--pane-seam-left`/`-right`) or, where the panel meets the sidebar with none, by its
@@ -178,8 +178,8 @@ const isChip = (id: string | undefined): boolean => Boolean(id?.startsWith(chipP
 const chipGroup = (id: string) => id.slice(chipPrefix.length);
 
 const tabClass = cn(
-  "group/tab @container/tab relative flex h-8 w-52 flex-initial snap-start items-center",
-  "rounded-md hover:bg-row-hover data-[selected]:bg-row-active",
+  "group/tab @container/tab relative flex h-8 w-38 flex-initial snap-start items-center",
+  "rounded-(--ui-control-radius) hover:bg-row-hover data-[selected]:bg-row-active",
   "data-[reorder-target]:bg-control-active data-[reorder-target]:ring-1 data-[reorder-target]:ring-inset data-[reorder-target]:ring-cream-muted",
   "transition-none",
   "data-[folded]:-ml-1 data-[folded]:w-0 data-[folded]:min-w-0 data-[folded]:opacity-0",
@@ -308,8 +308,8 @@ function GroupLine(props: { group: TabStripGroup; first: boolean; last: boolean 
  * the others
  * part as the pointer crosses their middle, leaving an outlined slot where it will land; only a
  * pause on a tab's near half joins that tab, which then takes a ring while the dragged tab shrinks
- * toward it, and moving on lets go of it again. Tabs share one width, as wide as
- * Chrome's while there's room, and shrink together once more tabs don't fit, never wrapping: the
+ * toward it, and moving on lets go of it again. Tabs share a moderate width and
+ * shrink together once more tabs don't fit, never wrapping: the
  * closer goes first, then the name, down to the tab's icon alone, while the open tab and a tab with
  * no icon keep room for their name. Every tab names itself in a tooltip. Past that, the tabs and
  * `after` scroll sideways (a wheel or a swipe, with no scrollbar), resting on a tab's edge, the
@@ -481,7 +481,7 @@ export function TabStrip(props: TabStripProps) {
         data-reorder-handle={props.onMoveGroup ? "" : undefined}
         data-reorder-preview=""
         className={cn(
-          "relative flex h-8 flex-none snap-start items-center rounded-md px-1",
+          "relative flex h-8 flex-none snap-start items-center rounded-(--ui-control-radius) px-(--ui-control-inset)",
           "data-[reorder-target]:bg-control-active",
         )}
       >
@@ -490,7 +490,7 @@ export function TabStrip(props: TabStripProps) {
           aria-label={group.collapsed ? `${name}, folded` : name}
           className={cn(
             "flex flex-none items-center justify-center",
-            group.label ? "h-6 max-w-36 rounded-md px-2" : "size-3 rounded-full",
+            group.label ? "h-6 max-w-36 rounded-(--ui-control-radius) px-(--ui-control-inset)" : "size-3 rounded-full",
           )}
           style={{ backgroundColor: tabGroupTone(group.color), color: "var(--tone-group-ink)" }}
           onClick={() => props.onToggleGroup?.(group.id)}
@@ -530,6 +530,7 @@ export function TabStrip(props: TabStripProps) {
     const last = !(next?.kind === "tab" && next.group?.id === group?.id);
     const body = (
       <div
+        data-slot="strip-tab"
         data-selected={selected || undefined}
         data-folded={folded || undefined}
         data-entering={!present.has(tab.id) || undefined}
@@ -550,7 +551,7 @@ export function TabStrip(props: TabStripProps) {
           if (event.button === 1 && closable) props.onClose?.(tab.id);
         }}
       >
-        <div className="relative flex h-full min-w-0 flex-1 items-center overflow-hidden rounded-md">
+        <div className="relative flex h-full min-w-0 flex-1 items-center overflow-hidden rounded-(--ui-control-radius)">
           {tab.working?.length ? (
             <AgentPulse kind="wash" tones={tab.working.map((worker) => worker.tone ?? "blue")} />
           ) : null}
@@ -562,7 +563,7 @@ export function TabStrip(props: TabStripProps) {
               tabIndex={selected ? 0 : -1}
               data-tab-id={tab.id}
               className={cn(
-                "flex h-full min-w-0 flex-1 items-center gap-2 pl-2 pr-1",
+                "flex h-full min-w-0 flex-1 items-center gap-(--ui-row-gap) px-(--ui-control-inset)",
                 tab.icon && "@max-[4.5rem]/tab:justify-center @max-[4.5rem]/tab:px-0",
               )}
               onPointerDown={(event) => {
@@ -589,7 +590,7 @@ export function TabStrip(props: TabStripProps) {
                   bare
                   aria-hidden="true"
                   tone={selected ? "bright" : "muted"}
-                  className="grid size-5 flex-none place-items-center"
+                  className="grid size-[var(--ui-tab-icon-slot,var(--ui-icon))] flex-none place-items-center"
                 >
                   {tab.icon}
                 </Text>
@@ -649,6 +650,7 @@ export function TabStrip(props: TabStripProps) {
             <span className="flex flex-none @max-[5.5rem]/tab:hidden">
               <IconButton
                 label={tab.closeLabel!}
+                data-tab-close=""
                 tooltipSide="right"
                 size="sm"
                 className="mr-1"
@@ -680,6 +682,7 @@ export function TabStrip(props: TabStripProps) {
   const bordered = props.bordered !== false;
   return (
     <div
+      data-window-tab-strip={props.windowEdge || undefined}
       className={cn(
         "flex h-(--tab-row) flex-none items-center gap-1",
         props.windowEdge
@@ -695,7 +698,9 @@ export function TabStrip(props: TabStripProps) {
         onOverflowChange={setOverflowing}
         className={cn(
           "flex-[0_1_auto] snap-x snap-mandatory scroll-px-4 gap-1 self-stretch",
-          props.windowEdge && "-mb-[var(--pane-seam-top,0px)] pb-[var(--pane-seam-top,0px)]",
+          // Keep both rounded edges inside the scrollport, even when the
+          // pane seam is a fraction taller than the control inset.
+          props.windowEdge && "-my-[var(--pane-seam-top,0px)] py-[var(--pane-seam-top,0px)]",
           "[html[data-pointer-dragging=true]_&]:snap-none",
         )}
       >
@@ -732,7 +737,7 @@ export function TabStrip(props: TabStripProps) {
         ) : null}
       </SidewaysScroll>
       {overflowing || props.end ? (
-        <div className="ml-auto flex flex-none items-center gap-1">
+        <div data-tab-tools="" className="ml-auto flex flex-none items-center gap-1">
           {overflowing ? (
             <TabSearch
               label={props.label}

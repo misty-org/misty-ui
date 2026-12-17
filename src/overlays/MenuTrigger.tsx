@@ -23,7 +23,7 @@ type MenuTriggerProps = Omit<
 > & {
   /** Accessible name and tooltip; also the visible text unless `value` is given. */
   label: string;
-  /** An 18px glyph: a Lucide icon (`icon={Settings}`) or an element. */
+  /** A leading glyph, a Lucide icon (`icon={Settings}`) or an element. */
   icon?: ButtonIcon;
   /** Current selection shown in place of the label, e.g. a picked model. It fades when long. */
   value?: React.ReactNode;
@@ -142,9 +142,9 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
             className={cn(
               "inline-flex w-fit max-w-full min-w-0 flex-none items-center text-left",
               "data-[state=open]:bg-control-active",
-              mark ? "h-9 gap-2 rounded-md pr-2 pl-1" : "h-7.5 gap-1 rounded-md px-2.5",
+              mark ? "h-9 gap-(--ui-row-gap) rounded-md pr-(--ui-icon-inset) pl-1" : "h-7.5 gap-1 rounded-md px-(--ui-control-inset)",
               // Let the wash extend into the bar inset without taking width from the title.
-              heading === "page" && "-mx-2.5 max-w-[calc(100%+var(--spacing)*5)]",
+              heading === "page" && "-mx-(--ui-control-inset) max-w-[calc(100%+var(--ui-control-inset)*2)]",
               className,
             )}
             {...rest}
@@ -186,7 +186,7 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
             )}
             {...props}
           >
-            <MenuIconSlot icon={icon} />
+            <MenuIconSlot icon={icon} inButton />
             {withChevron && <MenuChevron />}
           </IconButton>
         </Trigger>
@@ -204,7 +204,6 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
           aria-label={value === undefined ? undefined : label}
           className={cn(
             fit ? "shrink-0" : "min-w-0",
-            "gap-1.5 px-2.5 has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-end]:pr-2",
             className,
           )}
           {...props}

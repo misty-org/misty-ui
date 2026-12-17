@@ -321,7 +321,7 @@ function newComment(): void {
 }
 
 async function guarded(what: string, fn: () => Promise<boolean | void>): Promise<boolean> {
-  try { return Boolean(await fn()); } catch (e) { errorDialog(`OpenPresent could not ${what}.`, errorMessage(e)); return false; }
+  try { return Boolean(await fn()); } catch (e) { errorDialog(`Misty Slides could not ${what}.`, errorMessage(e)); return false; }
 }
 
 async function edited(): Promise<void> {

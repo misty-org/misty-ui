@@ -90,6 +90,8 @@ describe("EmojiPicker", () => {
     expect(screen.queryByRole("region", { name: "Smileys" })).toBeNull();
     expect(screen.getAllByRole("button", { name: /face/ })).toHaveLength(3);
     fireEvent.keyDown(field, { key: "a" });
+    fireEvent.keyDown(field, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(field, { key: "Enter", repeat: true });
     expect(onPick).not.toHaveBeenCalled();
     fireEvent.keyDown(field, { key: "Enter", shiftKey: true });
     expect(onPick).toHaveBeenCalledWith("😀", true);

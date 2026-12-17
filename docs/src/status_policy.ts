@@ -76,7 +76,7 @@ export interface DocumentTabTitleOptions {
   product?: string;
 }
 
-export function documentTabTitle({ name, dirty = false, fallback = "OpenDoc", product = "OpenDoc" }: DocumentTabTitleOptions): string {
+export function documentTabTitle({ name, dirty = false, fallback = "Misty Docs", product = "Misty Docs" }: DocumentTabTitleOptions): string {
   if (!name) return fallback;
   // `product` is an INPUT, and empty means "no product name at all" — a host who
   // white-labelled, or who set `tabTitle: "document"` because the tab is theirs.

@@ -64,7 +64,7 @@ async function edit(what: string, fn: string, args: unknown[]): Promise<boolean>
     }
     return changedIt;
   } catch (e) {
-    errorDialog(`OpenPresent could not ${what}.`, errorMessage(e));
+    errorDialog(`Misty Slides could not ${what}.`, errorMessage(e));
     return false;
   }
 }

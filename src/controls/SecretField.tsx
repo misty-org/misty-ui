@@ -195,13 +195,13 @@ const SecretField = React.forwardRef<HTMLInputElement, SecretFieldProps>(
           data-slot="secret-field-saved"
           className={cn(
             controlFrame.md,
-            "flex w-full min-w-0 items-center gap-2 border border-charcoal-border-strong",
-            "bg-charcoal-card pr-1 pl-2.5 text-control text-cream-muted",
+            "flex w-full min-w-0 items-center gap-(--ui-row-gap) border border-charcoal-border-strong",
+            "bg-charcoal-card pr-1 pl-(--ui-control-inset) text-control text-cream-muted",
             invalid && "border-danger",
             disabled && "opacity-50",
           )}
         >
-          <Lock aria-hidden="true" className="size-4 shrink-0" />
+          <Lock aria-hidden="true" className="size-(--ui-icon) shrink-0" />
           <OverflowFadeText className="min-w-0 flex-1">{savedText}</OverflowFadeText>
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>

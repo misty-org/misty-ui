@@ -51,6 +51,10 @@ import { Button, TooltipProvider } from "@misty/ui";
    Moving a page onto shared components keeps it looking as it did.
 5. **Don't invent.** No new colors, sizes, corners, shadows, fonts, spacing steps or motion. If this file and
    the catalog don't name it, it isn't part of Misty. Ask instead of improvising.
+6. **Positive actions always go on the right.** Never place primary/affirmative buttons (Save, Save changes, Confirm,
+   Create, Submit, Continue, Next, Done, Apply) on the left-hand side of a footer, form action bar, or dialog. Only
+   fallback, dismissal, navigation-back, or secondary/destructive actions (Cancel, Close, Quit, Back, Previous, Delete)
+   belong on the left-hand side.
 
 A feature never picks its own colors, borders, corners, sizes or spacing, and never adds a stylesheet. In
 Misty, `src/tests/architecture/ui_rules.ts` enforces this. Its baseline only shrinks: a rule that reaches zero is locked
@@ -107,21 +111,21 @@ page "less monochrome". Selection is the neutral row wash.
 One font everywhere: Inter (bundled), system font only as fallback. Sizes come from roles, never `text-[Npx]`
 and never Tailwind's `text-xs`…`text-3xl`:
 
-| Role | Size | For |
-| --- | --- | --- |
-| `micro` | 12 | Rare: tiny counts |
-| `caption` | 13 | Badges, shortcut text |
-| `meta` | 14 | Times, counts, the path line, descriptions under a label |
-| `control` | 15 | Every button, field, menu row, tab and list row |
-| `body` | 16 | Messages, notes, prose |
-| `page` | 17 | Page text, reading |
-| `title` | 20 | Titles |
-| `display` | 26 | Empty-state and hero titles |
+| Role | Desktop (px) | Base and touch (px) | For |
+| --- | --- | --- | --- |
+| `micro` | 12.1 | 12 | Rare: tiny counts |
+| `caption` | 13.2 | 13 | Badges, shortcut text |
+| `meta` | 13.75 | 14 | Times, counts, the path line, descriptions under a label |
+| `control` | 14.3 | 15 | Every button, field, menu row, tab and list row |
+| `body` | 15.4 | 16 | Messages, notes, prose |
+| `page` | 16.5 | 17 | Page text, reading |
+| `title` | 19.8 | 20 | Titles |
+| `display` | 26.4 | 26 | Empty-state and hero titles |
 
 The root font size is always 100% (16px), in every app, window and site: never set `html { font-size }` to a
 percentage, and never scale the page to make the UI bigger or smaller. A size in rem is the size it says, and
 the person's own page zoom is the only thing that scales Misty. To make the whole interface bigger or smaller,
-change the type roles and the spacing step (`--spacing`) in `styles/theme.css`, never the root.
+change the type roles and spacing step (`--spacing`) in `styles/desktop.css` for desktop or `styles/theme.css` for the base scale.
 
 Use `<Text size=… tone=… weight=…>` (`bare` keeps the element's own layout). Weights: regular, medium,
 semibold. Sentence case everywhere, except the heading of a sidebar's group of rows (`NavGroupHeading`, or a
@@ -131,18 +135,18 @@ blocks, the editor, diffs, the terminal), never for URLs, paths, IDs, model name
 
 ### Size and spacing
 
-- **Spacing** is one step, 4.5px (`--spacing`), and every size is a multiple of it (`gap-1` 4.5, `gap-2` 9,
-  `p-4` 18…). No one-off pixel values.
-- **Heights:** controls 27 (`sm`, `h-6`), 36 (`md`, `h-8`, the default) and 40.5 (`lg`, `h-9`, only in dialogs
-  and empty states). A row is 36 (two-line rows grow); a navigation row (`NavRow`) is 40.5, whether it leads with a glyph, a face or nothing, except in a rail of glyph-only pages (Settings' and Preferences' sections), where it is `compact`, 36. The top band is 54 (`--ui-header`, 12 steps), the window's own
-  title bar and tab row 45 (`--ui-window-header`, 10 steps); the bottom bar 36 (`--ui-bottom-bar`).
-- **Corners:** 4 (`radius-sm`, marks and chips inside rows), 8 (`radius-md`, controls and rows), 10
-  (`radius-lg`, fields and menus), 14 (`radius-xl`, panels, popups, dialogs, cards). No `rounded-full` on
-  buttons: buttons keep their own shape. Only avatars and the phone's `TabBar` pill are round.
+Import `@misty/ui/desktop.css` after `@misty/ui/styles.css` for desktop. Use the same pair in isolated previews and tests. These dimensions assume the default 16px root. Preserve the reader’s root size, zoom and touch preferences.
+
+- **Desktop spacing** keeps the 4.4px layout step. Single-line controls, menu rows and tabs use `--ui-control-size` (30px). The 6px `--ui-control-inset` also sets the status row gaps and bar insets. Both bars reserve 42px including the top frame seam.
+- **Shared icons** are one size everywhere on desktop, the rail's: every action icon draws at `--ui-icon` (16px), in every button, bar, row and section header; `--ui-icon-compact` equals it. Every button is one 30px frame with one inset. A button inside another control (a tab's close, a row's actions, a search field's buttons, a button in a button or menu item) takes the nested 24px frame: the same 16px glyph with half the inset, never a smaller glyph. Only non-action details (menu chevrons, state marks) use `--ui-icon-detail` (14px). Window controls, tabs, rail and status actions share a 1.75 stroke. Use `glyphSize` for image and mark props.
+- **Window title bar** uses 30px square controls with a 4.4px gap. Keep the first tab next to Search as the drawer resizes. Tab close has a 24px face inset by 3px on the three exposed sides. Navigation, tab icons, Tab close and New tab all use the same 16px icons as the rail. New tab keeps the full 30px face. Terminal can tighten gaps at high zoom.
+- **Identity and content** retain their own roles. Two-line desktop bot rows have a 24px face. The mode mark sits in a 16px slot in the 52px rail. Keep document artwork, charts, status dots, avatars and illustrations independent of action glyph sizing.
+- **Touch and standalone hosts** retain the base spacing scale and their larger interaction targets.
+
+- **Desktop controls** use `--ui-control-radius` (6px). Keep icons and labels still on hover, focus and menu transitions. Reserve room for trailing actions. Keep avatars and dots circular, joined edges square and both outer rail-side corners rounded. Use the shared radius scale for larger surfaces. Cards and popups use `--radius-xl` (15px).
 - **Edges:** `var(--hairline)` or the `hairline-outline` utility, never `0.5px`. Popups use `popup-edge`, never
   ring, border or shadow.
-- **Icons:** every glyph is 18px at one stroke (`styles/glyphs.css`). Icons take no `size`, `strokeWidth` or
-  size class. The only larger icon is `PlaceholderIcon`, for a thumbnail, drop zone or empty state.
+- The containing control sets the icon size and stroke. Leave `size`, `strokeWidth` and one-off size classes off Lucide icons. Use `PlaceholderIcon` for thumbnails, drop zones and empty states.
 - **Depth** comes from fills and hairlines: the window's own color around one inset panel (`PaneFrame`,
   a 6.75px margin toward the sidebar and the title bar, one 13.5px corner between them, a hairline
   edge, and running flush into the window's far edge and bottom as Discord's does) that holds the work. Inside the panel a page's bars,
@@ -180,7 +184,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | A collection's controls (sort, filter, refresh, view) | `CollectionControls` | A hand-made bar |
 | Questions or notes that open under their heading (an FAQ, release notes, a docs sidebar group) | `Disclosure` (`kind` section or row) in a `DisclosureList` | An accordion of styled buttons |
 | A tab strip | `TabStrip`: with many tabs they shrink to their icons (the open tab keeps its name), then scroll with a faded edge, and Search tabs lists them all | Buttons styled as tabs, a cap on how many tabs open, a second row of tabs |
-| A tab's icon | The icon its subject's sidebar row wears, in the tab's 22.5px box: a person's face (`Avatar size="xs"`, a group's one picture) or an agent's (`AgentFace size="xs"`), with no presence dot, an app's `AppLogoImage size="tab"`, and a site's favicon trimmed to its art fill the box; a place's glyph (`spaceIcons`), a channel's # and a voice channel's speaker stay at the glyph's 18px in its middle; a page with no subject of its own goes without | A stand-in glyph (a grid, a house) for a page it can't name, a presence dot or a spinner |
+| A tab's icon | The icon its subject's sidebar row wears, in the tab's shared glyph slot: a person's face (`Avatar size="xs"`, a group's one picture) or an agent's (`AgentFace size="xs"`), with no presence dot, an app's `AppLogoImage size="tab"`, and a site's favicon trimmed to its art fill the box; a place's glyph (`spaceIcons`), a channel's # and a voice channel's speaker use the standard glyph size in its middle; a page with no subject of its own goes without | A stand-in glyph (a grid, a house) for a page it can't name, a presence dot or a spinner |
 | An agent working in a tab, seen from the strip | `TabStrip` tab `working` (each `TabStripWorker`: `face` at the glyph size, `tone`, `doing`): the tab's fill pulses in their colors and their faces sit at its end, three at most | A dot or spinner on the tab's icon, an underline that fights a group's line |
 | An agent working in the page you are looking at | `AgentWorkCover` over the page (its `AgentPulse kind="glow"` in the agents' own tones, one per pulse, on the clock every pulse shares; the person's clicks and typing held, scrolling and selecting passed through; the hover bar with the agents' faces, what they're doing, Speed up, Take over and Stop) | A colored border class, a glow of a feature's own, an animated box-shadow, a bar of a feature's own over the page |
 | Groups of tabs, as Chrome's | `TabStrip` `groups` (`TabStripGroup`: `label`, `color`, `collapsed`, `menu`) with each tab's `group`; a group's color in a menu is `TabGroupDot`, named by `tabGroupColorName` | Colored tabs, a heading row over the tabs |
@@ -188,7 +192,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | Related rows that belong together (a settings section, a Space's join requests, a store item's facts) | `RowGroupSection` (a `RowGroupLabel` over one `RowGroup`), sections one under another in a `RowGroupStack`; facts as `PropertyList layout="grouped"` | A bordered card, a hairline between rows, a heading a row's height above its rows |
 | A setting | `SettingsSection` of `SettingsRow`s (`label`, a `description` only where it explains, the control as children, `sub`, `disabled`) | Hand-built rows, bright medium labels, a card per section |
 | Rows that belong to the row above them and each open a page of their own (a thread under its agent channel) | `NavBranch` (`under` glyph or face) right after the parent `NavRow`, its rows `nested` (`nested="face"` under a face): set in under it beside one straight hairline from the parent's mark, as a docs sidebar's pages are | Rows indented with nothing joining them, elbows or tree branches, a fold of their own, rows that only scroll to a part of the open page |
-| A row that leads with a brand's logo (an engine, an app, a provider), its name over a line, one action or a check at its end, often one choice of a few | `LogoRow` (`mark` or `logo`, `description`, `end`, `onSelect` and `selected` as a radio) in a `ListCard role="radiogroup"` | A hand-built row, an 18px glyph-sized mark in a two-line row, a logo on a tile |
+| A row that leads with a brand's logo (an engine, an app, a provider), its name over a line, one action or a check at its end, often one choice of a few | `LogoRow` (`mark` or `logo`, `description`, `end`, `onSelect` and `selected` as a radio) in a `ListCard role="radiogroup"` | A hand-built row, a standard action glyph in a two-line row, a logo on a tile |
 | A list of things | `ListRow` (`label`, `description`, `badge`, `state`, `menu`, `trailing`); `TreeRow` for trees | Hand-built rows |
 | Words to write down in order (a recovery key's 24) | `WordGrid` on a `Surface tone="well"`, with a `CopyButton` beside it | A `NumberedList`, words in a code block, a textarea |
 | A code to scan with a phone's camera (an authenticator's key when two-factor is turned on) | `QrCode` (`value`, `label`): dark on its own white plate on every theme, with what it holds as text and a `CopyButton` beside it | A QR code drawn in the theme's colors, an image from a QR service, a code with no text beside it |
@@ -319,9 +323,10 @@ The everyday components, several of which have no doc comment in the catalog yet
   (`ToolbarDivider`), never split by a line.
 - Controls in one row share one height. A container decides its controls' geometry: a bar gives every control
   the same height and inner padding, and a feature never passes size, height, width or padding classes to a
-  shared button. IconButton `sm` (24px) is only for an inline closer in a row or tab. A row's own buttons go in
-  `RowTools` (`reveal` "hover" or "cover"), which makes them 24px and 2px apart inside the 32px row; ListRow's
-  `trailing` and TreeRow's `end` do the same.
+  shared button. Put inline actions in `RowTools` (`reveal` "hover" or "cover"). Nested actions in tabs,
+  rows and search fields use `--ui-control-inset-small` (3px) as the base padding. This gives
+  them a 24px target inside a 30px control. ListRow’s `trailing` and TreeRow’s `end` apply this automatically.
+  Standalone controls and actions inside menus keep the regular 6px inset.
 - A site's navbar keeps one width, the site's content width, and never resizes, shrinks or animates as the
   page scrolls: its padding lines up with the page below it at every scroll position.
 - The window keeps a `BottomBar` along its bottom, never floating over content.
@@ -393,7 +398,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 
 ### Popups and menus
 
-- Popups have 14px corners and three widths: sm 288, md 324 (the default) and lg 360 (`trigger` matches a
+- Popups have 14px corners. Use 64 steps for sm, 72 for md (the default) and 80 for lg (`trigger` matches a
   combobox's field). The popup look is locked: never override it.
 - A menu, list or select popup is as tall as its rows and scrolls only once it reaches the window's edge.
   It has no height cap of its own: a scrollbar is the last resort. A menu that would still scroll is too
@@ -407,7 +412,7 @@ The everyday components, several of which have no doc comment in the catalog yet
   face head them.
 - A popup's list (a menu, a picker, a searchable list) has no subheadings or subtext over its groups ("In your
   dock", "More Spaces"): the order says which rows go together, and a `MenuSeparator` parts them where it must.
-- A menu row (dropdowns and right-click) has a 16px icon only when the icon tells it apart. A list of like
+- A menu row (dropdowns and right-click) has an 18px icon only when the icon tells it apart. A list of like
   things (models, efforts, folders, agents, chats, columns) is text alone, never one icon repeated down the
   list; a choice of a few different things (Build and Plan, sort orders) keeps its own icons. A choice shows no
   shortcut. The selection is a radio bullet. `MenuRadioGroup` drops icons that don't differ.

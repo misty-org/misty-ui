@@ -261,23 +261,18 @@ export function ChannelDivider(props: { label?: string; kind?: "date" | "new" })
   );
 }
 
-/**
- * "X is typing…" just above the composer, so it reads beside what is being written. In a
- * `ComposerDock` it sits in the clear strip over the end of the messages, bare, with no fill behind its dots or words, and takes no room of its own;
- * elsewhere it keeps its strip's height when empty. Either way the history never jumps as it comes
- * and goes.
- */
+/** Keep the live region mounted and give active typing a solid background over scrolling messages. */
 export function TypingLine(props: { label?: string }) {
   return (
     <div
       role="status"
       aria-live="polite"
       data-slot="typing-line"
-      className="flex h-5 shrink-0 items-center gap-1.5 px-4"
+      className="mb-1 flex h-5 shrink-0 items-center px-2"
     >
       {props.label ? (
-        <>
-          <span aria-hidden="true" className="flex gap-0.5">
+        <span className="flex h-full min-w-0 items-center gap-1.5 rounded-full bg-composer px-2">
+          <span aria-hidden="true" className="flex shrink-0 gap-0.5">
             {[0, 1, 2].map((dot) => (
               <span
                 key={dot}
@@ -286,10 +281,10 @@ export function TypingLine(props: { label?: string }) {
               />
             ))}
           </span>
-          <Text bare size="caption" tone="muted">
+          <OverflowFadeText className="min-w-0 text-caption text-cream-muted">
             {props.label}
-          </Text>
-        </>
+          </OverflowFadeText>
+        </span>
       ) : null}
     </div>
   );
@@ -299,7 +294,7 @@ export function TypingLine(props: { label?: string }) {
  * That messages arrived below while the person was reading further up: a small
  * centered pill at the foot of the chat, "3 new messages" as a solid secondary button with no
  * outline, and no line across the chat. Pressing it brings the newest message into view. In a `ComposerDock` it sits in the
- * clear strip over the end of the messages, like `TypingLine`, and takes no room of its own;. Show it only while there are
+ * clear strip above the typing row and takes no room of its own. Show it only while there are
  * new messages below and the person is not at the bottom; with `count` 0 it draws nothing. The
  * count is words, never a badge. With `away` (scrolled well above the newest message) and no new
  * messages it reads "Jump to latest" instead, so anyone reading further up can get back down in
@@ -334,7 +329,7 @@ export function MentionMark() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 left-0 w-0.5 rounded-full bg-[var(--tone-waiting)]"
+      className="pointer-events-none absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-[var(--tone-waiting)]"
     />
   );
 }

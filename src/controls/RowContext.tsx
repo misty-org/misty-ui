@@ -1,14 +1,12 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 /**
- * Whether a control sits on a row (a tree's, a list's, a file's). A row is 36px; a 36px button on
- * it would fill it edge to edge and look taller than the row, with its padding opening wide gaps
- * between icons. So on a row every IconButton is 27px (sm), set here, never by the feature: 4.5px
- * of the row shows around each, and icons sit close together.
+ * Desktop rows keep the standard icon and halve the inset for their actions.
+ * A 30px row leaves 3px on each side of its 24px action.
  */
 const OnRow = createContext(false);
 
-/** Makes the controls inside a row's own: their IconButtons are 27px. Rows give it to their
+/** Makes the controls inside a row's own: their IconButtons take the compact frame. Rows give it to their
  * control slots (ListRow's `trailing`, TreeRow's `end`, RowTools); features never do. */
 export function RowControls({ children }: { children: ReactNode }) {
   return <OnRow.Provider value>{children}</OnRow.Provider>;
@@ -34,8 +32,7 @@ export function useOnRow(): boolean {
 const Compact = createContext(false);
 
 /**
- * Makes the controls inside a compact bar (the 36px bottom bar) 27px: buttons and icon buttons
- * alike, set by the bar, never by the feature, so 4.5px of the bar shows above and below each.
+ * Gives every control in a compact bar the same six-step frame.
  */
 export function CompactControls({ on = true, children }: { on?: boolean; children: ReactNode }) {
   return <Compact.Provider value={on}>{children}</Compact.Provider>;
@@ -49,9 +46,7 @@ export function useCompactControls(): boolean {
 const InFooter = createContext(false);
 
 /**
- * Makes every button in a dialog's footer one size, 40.5px (lg): Cancel, the action and any other
- * button the feature adds, whatever size it asks for, so a footer never shows buttons of different
- * heights. DialogFooter and AlertDialogFooter give it; features never do.
+ * DialogFooter and AlertDialogFooter align footer actions to md on desktop and lg on touch.
  */
 export function FooterControls({ children }: { children: ReactNode }) {
   return <InFooter.Provider value>{children}</InFooter.Provider>;

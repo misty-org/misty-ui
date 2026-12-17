@@ -201,6 +201,7 @@ function eventKey(event: KeyboardEvent): string {
   if (/^Digit[0-9]$/.test(event.code)) return event.code.slice(5);
   if (/^F\d{1,2}$/.test(event.code)) return event.code.toLowerCase();
   const codes: Record<string, string> = {
+    Space: "space",
     Backquote: "grave",
     Backslash: "backslash",
     BracketLeft: "leftbracket",

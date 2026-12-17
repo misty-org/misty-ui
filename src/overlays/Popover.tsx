@@ -239,7 +239,7 @@ const PickerSearch = React.forwardRef<
   }
 >(({ end, ...props }, ref) => (
   <div data-slot="picker-search" className={pickerSearchRowClass}>
-    <Search aria-hidden className="size-4 shrink-0 text-cream-muted" />
+    <Search aria-hidden className="size-(--ui-icon) shrink-0 text-cream-muted" />
     <input ref={ref} type="text" className={pickerSearchInputClass} {...props} />
     {end}
   </div>

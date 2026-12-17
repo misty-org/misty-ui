@@ -1,7 +1,17 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { Cloud, GitBranch, Plus } from "lucide-react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { SearchablePicker, type SearchablePickerOption } from "./SearchablePicker";
+import {
+  SearchablePicker,
+  type SearchablePickerOption,
+} from "./SearchablePicker";
 
 afterEach(cleanup);
 beforeAll(() => {
@@ -29,17 +39,22 @@ function picker(props: Partial<Parameters<typeof SearchablePicker>[0]> = {}) {
   );
 }
 
-const openList = () => fireEvent.click(screen.getByRole("button", { name: "Branch" }));
+const openList = () =>
+  fireEvent.click(screen.getByRole("button", { name: "Branch" }));
 
 describe("SearchablePicker", () => {
   it("shows the pick on its trigger and tells as it opens", () => {
     const onOpen = vi.fn();
     picker({ onOpen });
-    expect(screen.getByRole("button", { name: "Branch" }).textContent).toContain("main");
+    expect(
+      screen.getByRole("button", { name: "Branch" }).textContent,
+    ).toContain("main");
     openList();
     expect(onOpen).toHaveBeenCalledOnce();
     expect(screen.getByPlaceholderText("Search branches")).toBeTruthy();
-    expect(screen.getByRole("option", { name: "main" }).getAttribute("data-checked")).toBe("true");
+    expect(
+      screen.getByRole("option", { name: "main" }).getAttribute("data-checked"),
+    ).toBe("true");
   });
 
   it("narrows the rows as the search is typed and picks one", () => {
@@ -66,7 +81,10 @@ describe("SearchablePicker", () => {
 
   it("shows the spinner while the options are read, and its actions after them", () => {
     const onSelect = vi.fn();
-    picker({ options: undefined, actions: [{ icon: Plus, label: "New branch", onSelect }] });
+    picker({
+      options: undefined,
+      actions: [{ icon: Plus, label: "New branch", onSelect }],
+    });
     openList();
     expect(screen.queryByRole("option", { name: "main" })).toBeNull();
     fireEvent.click(screen.getByRole("option", { name: "New branch" }));
@@ -78,4 +96,52 @@ describe("SearchablePicker", () => {
     fireEvent.click(screen.getByRole("button", { name: "main branch" }));
     expect(screen.getByPlaceholderText("Search branches")).toBeTruthy();
   });
+});
+
+it("keeps disabled field pickers closed, resets an open menu and retains outside focus", async () => {
+  const onPick = vi.fn(),
+    onOpen = vi.fn();
+  const fixture = (disabled: boolean) => (
+    <>
+      <button type="button">Outside</button>
+      <SearchablePicker
+        variant="field"
+        disabled={disabled}
+        label="After creation"
+        value="main"
+        searchLabel="Search choices"
+        emptyLabel="No choices"
+        options={options}
+        onOpen={onOpen}
+        onPick={onPick}
+      />
+    </>
+  );
+  const view = render(fixture(true));
+  const button = screen.getByRole("button", { name: "After creation" });
+  expect(button.hasAttribute("disabled")).toBe(true);
+  fireEvent.click(button);
+  expect(onOpen).not.toHaveBeenCalled();
+  view.rerender(fixture(false));
+  fireEvent.click(button);
+  expect(screen.getByPlaceholderText("Search choices")).toBeTruthy();
+  view.rerender(fixture(true));
+  // Radix returns focus in a task after the content unmounts. Settle that
+  // close while the trigger is disabled, before opening a second popover.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  view.rerender(fixture(false));
+  expect(screen.queryByPlaceholderText("Search choices")).toBeNull();
+  fireEvent.click(button);
+  const outside = screen.getByRole("button", { name: "Outside" });
+  act(() => outside.focus());
+  await waitFor(() =>
+    expect(screen.queryByPlaceholderText("Search choices")).toBeNull(),
+  );
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  expect(document.activeElement).toBe(outside);
+  expect(onPick).not.toHaveBeenCalled();
 });

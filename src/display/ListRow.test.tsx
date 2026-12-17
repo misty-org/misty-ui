@@ -7,6 +7,15 @@ import { FileText, Pencil } from "lucide-react";
 afterEach(cleanup);
 
 describe("ListRow", () => {
+  it("exposes both states of a multi-select row separately from navigation", () => {
+    const { rerender } = render(<ListRow label="Ana" checked={false} onOpen={() => {}} />);
+    const open = screen.getByRole("button", { name: "Ana" });
+    expect(open.getAttribute("aria-pressed")).toBe("false");
+    rerender(<ListRow label="Ana" checked onOpen={() => {}} />);
+    expect(open.getAttribute("aria-pressed")).toBe("true");
+    expect(open.hasAttribute("aria-current")).toBe(false);
+  });
+
   it("opens from its label and marks the selected row", () => {
     const onOpen = vi.fn();
     render(<ListRow label="Q3 planning" selected onOpen={onOpen} />);

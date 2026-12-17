@@ -2,7 +2,11 @@ import { RotateCcw } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { reorderIds, usePointerReorder } from "../hooks/use_pointer_reorder";
 import { cn } from "../class_names";
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "../overlays/ContextMenu";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+} from "../overlays/ContextMenu";
 import { MenuCheckItem, MenuItem, MenuSeparator } from "../overlays/MenuItem";
 
 /** One thing a bar can show: its name in the bar's menu, and what it draws in the bar. `node`
@@ -43,18 +47,36 @@ export function CustomizableBar(props: {
   layout: BarLayout;
   onChange(layout: BarLayout): void;
   onReset(): void;
+  /** Disable when the surrounding surface supplies a shared menu. */
+  contextMenu?: boolean;
   /** `row` (the default) packs the items in order; `dock` places them at start, middle and end. */
   arrangement?: "row" | "dock";
   /** Layout only: the gap between items and the bar's padding. */
   className?: string;
   [key: `data-${string}`]: string | undefined;
 }) {
-  const { label, axis, items, layout, onChange, onReset, arrangement, className, ...data } = props;
+  const {
+    label,
+    axis,
+    items,
+    layout,
+    onChange,
+    onReset,
+    contextMenu = true,
+    arrangement,
+    className,
+    ...data
+  } = props;
   const dock = arrangement === "dock";
-  const available = layout.order.filter((id) => items[id] && (dock || items[id].node !== null));
+  const available = layout.order.filter(
+    (id) => items[id] && (dock || items[id].node !== null),
+  );
   const shown = available.filter((id) => !layout.hidden.includes(id));
   const move = (id: string, target: string, after: boolean) =>
-    onChange({ ...layout, order: reorderIds(layout.order, [id], target, after) });
+    onChange({
+      ...layout,
+      order: reorderIds(layout.order, [id], target, after),
+    });
   const reorder = usePointerReorder({
     scope: useId(),
     axis,
@@ -68,42 +90,50 @@ export function CustomizableBar(props: {
   const setShown = (id: string, on: boolean) =>
     onChange({
       ...layout,
-      hidden: on ? layout.hidden.filter((other) => other !== id) : [...layout.hidden, id],
+      hidden: on
+        ? layout.hidden.filter((other) => other !== id)
+        : [...layout.hidden, id],
     });
 
+  const bar = (
+    <div
+      {...reorder}
+      {...data}
+      onContextMenuCapture={(event) => {
+        if (
+          (event.target as Element).closest(
+            "input, textarea, [contenteditable=true]",
+          )
+        )
+          event.stopPropagation();
+      }}
+      role="toolbar"
+      aria-label={label}
+      aria-orientation={axis === "y" ? "vertical" : "horizontal"}
+      className={cn(
+        dock ? "grid grid-cols-[1fr_auto_1fr] items-end" : "flex items-center",
+        !dock && axis === "y" && "flex-col",
+        className,
+      )}
+    >
+      {(dock ? available : shown).map((id, index, placed) => (
+        <div
+          key={id}
+          className={cn("flex empty:hidden", axis === "y" && "flex-col")}
+          data-reorder-item={id}
+          data-reorder-handle=""
+          data-reorder-preview=""
+          style={dock ? dockPlace(index, placed.length) : undefined}
+        >
+          {layout.hidden.includes(id) ? null : items[id].node}
+        </div>
+      ))}
+    </div>
+  );
+  if (!contextMenu) return bar;
   return (
     <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div
-          {...reorder}
-          {...data}
-          onContextMenuCapture={(event) => {
-            if ((event.target as Element).closest("input, textarea, [contenteditable=true]"))
-              event.stopPropagation();
-          }}
-          role="toolbar"
-          aria-label={label}
-          aria-orientation={axis === "y" ? "vertical" : "horizontal"}
-          className={cn(
-            dock ? "grid grid-cols-[1fr_auto_1fr] items-end" : "flex items-center",
-            !dock && axis === "y" && "flex-col",
-            className,
-          )}
-        >
-          {(dock ? available : shown).map((id, index, placed) => (
-            <div
-              key={id}
-              className={cn("flex empty:hidden", axis === "y" && "flex-col")}
-              data-reorder-item={id}
-              data-reorder-handle=""
-              data-reorder-preview=""
-              style={dock ? dockPlace(index, placed.length) : undefined}
-            >
-              {layout.hidden.includes(id) ? null : items[id].node}
-            </div>
-          ))}
-        </div>
-      </ContextMenuTrigger>
+      <ContextMenuTrigger asChild>{bar}</ContextMenuTrigger>
       <ContextMenuContent className="min-w-48">
         {available.map((id) => (
           <MenuCheckItem
@@ -114,7 +144,11 @@ export function CustomizableBar(props: {
           />
         ))}
         <MenuSeparator />
-        <MenuItem icon={RotateCcw} label="Reset to default" onSelect={onReset} />
+        <MenuItem
+          icon={RotateCcw}
+          label="Reset to default"
+          onSelect={onReset}
+        />
       </ContextMenuContent>
     </ContextMenu>
   );

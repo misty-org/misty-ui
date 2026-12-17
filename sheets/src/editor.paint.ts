@@ -394,13 +394,8 @@ export function cellFont(it: Partial<CellPaintItem>): string {
 // ---------------------------------------------------------------------------
 
 const CJK_RE = /[ᄀ-ᇿ⺀-⿟⿰-〿぀-鿿ꥠ-꥿가-퟿豈-﫿︐-︟︰-﹏＀-￯]|[\u{1f200}-\u{1f2ff}\u{20000}-\u{3134f}]/u;
-const CJK_BASE = new URL(/* @vite-ignore */ "../fonts/cjk/", import.meta.url);
-/// Where the desktop app finds the slices it does not bundle (`TAURI-021`):
-/// the public site's copy, served with `Access-Control-Allow-Origin: *`. Asked
-/// only inside the desktop shell — a self-hosted web deployment that chose not
-/// to ship the fonts must never start calling our site.
-const CJK_REMOTE = "https://calc.casualoffice.org/fonts/cjk/";
-let cjkBase = CJK_BASE;
+const CJK_BASE = new URL(/* @vite-ignore */ "../../office-fonts/cjk/", import.meta.url);
+const cjkBase = CJK_BASE;
 let cjkManifest: Promise<CjkManifest | null> | null = null;
 let cjkReady: Promise<boolean> | null = null;
 let cjkFacesAdded = false;
@@ -432,25 +427,14 @@ export function loadCjkManifest(): Promise<CjkManifest | null> {
   const from = (base: string | URL): Promise<CjkManifest | null> => fetch(new URL("manifest.json", base))
     .then((r) => (r.ok ? (r.json() as Promise<CjkManifest>) : null))
     .catch(() => null);
-  const win = typeof window !== "undefined"
-    ? (window as Window & { __TAURI__?: unknown; __opencalcNative?: unknown })
-    : null;
-  const desktop = Boolean(win && (win.__TAURI__ || win.__opencalcNative));
-  cjkManifest ??= from(CJK_BASE).then((m) => {
-    if (m || !desktop) return m;
-    // The desktop bundle leaves the slices out (59 MB); fetch them from the
-    // site when online. Offline, this is null and the OS's own CJK fonts draw.
-    return from(CJK_REMOTE).then((r) => {
-      if (r) cjkBase = new URL(CJK_REMOTE);
-      return r;
-    });
-  });
+  cjkManifest ??= from(CJK_BASE);
   return cjkManifest;
 }
 
 function sliceUrl(manifest: CjkManifest, key: string, index: number): URL {
-  const sha = manifest.variants[key]?.sha256_16?.[index] ?? "";
-  return new URL(`${key}/${String(index).padStart(3, "0")}.woff2${sha ? `?h=${sha}` : ""}`, cjkBase);
+  const variant = manifest.variants[key] ? key : "sc-sans-400";
+  const sha = manifest.variants[variant]?.sha256_16?.[index] ?? "";
+  return new URL(`${variant}/${String(index).padStart(3, "0")}.woff2${sha ? `?h=${sha}` : ""}`, cjkBase);
 }
 
 /// Register every slice as a `FontFace` (no downloads), once. Resolves when

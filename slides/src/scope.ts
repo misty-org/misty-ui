@@ -88,7 +88,7 @@ export const bootSlice = defineSlice("boot", () => ({ booted: false }));
 
 /** Shared reactive UI state for the presentation chrome, kept per open deck. */
 export const chromeSlice = defineSlice("chrome", () => ({
-  docName: "OpenPresent",
+  docName: "Misty Slides",
   docState: "",
   statusText: "",
   slideIndicator: "",

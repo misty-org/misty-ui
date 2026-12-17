@@ -88,14 +88,14 @@ export const pickerSearchInputClass = cn(
 );
 
 /**
- * A menu row's shape and type, without its states: 33.75px, an 18px icon, the label at the control
- * size. Radix menus and cmdk mark state with different attributes, so each adds its own.
+ * Desktop menu rows pair a seven-step target with a compact icon and the standard control label.
+ * Radix menus and cmdk mark state with different attributes, so each adds its own.
  */
 export const menuRowClass = cn(
-  "relative flex min-h-7.5 w-full cursor-pointer select-none items-center",
-  "gap-2 rounded-md px-2.5 py-1 text-left text-control text-cream outline-none",
+  "relative flex min-h-(--ui-menu-height) w-full cursor-pointer select-none items-center",
+  "gap-(--ui-row-gap) rounded-md px-(--ui-control-inset) py-1 text-left text-control text-cream outline-none",
   "transition-colors [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  "[&_svg:not([class*='size-'])]:size-4",
+  "[&>svg.lucide:not([class*='size-'])]:size-(--ui-icon-compact)",
   "data-[variant=danger]:text-danger",
 );
 
@@ -134,8 +134,8 @@ export const menuIndicatorItemClass = `${menuItemClass} pr-8`;
 export const menuIndicatorClass =
   "pointer-events-none absolute right-2.5 flex size-4 items-center justify-center";
 
-/** The leading 18px icon of every row. */
-export const menuIconClass = "size-4 shrink-0";
+/** The same leading glyph in menus, command palettes and select options. */
+export const menuIconClass = "size-(--ui-icon-compact) shrink-0";
 /** A row's label (an OverflowFadeText): it takes the row's free width and fades at its end. */
 export const menuLabelTextClass = "min-w-0 flex-1";
 

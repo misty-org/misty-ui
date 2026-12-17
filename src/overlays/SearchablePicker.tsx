@@ -42,6 +42,8 @@ export interface SearchablePickerAction {
 }
 
 export interface SearchablePickerProps {
+  /** Prevent opening or picking while an owning action is in progress. */
+  disabled?: boolean;
   /** What is picked, e.g. "Folder": the trigger's name and tooltip and the list's name. */
   label: string;
   /** The trigger's 18px icon. */
@@ -94,25 +96,32 @@ export interface SearchablePickerProps {
  */
 export function SearchablePicker(props: SearchablePickerProps) {
   const [open, setOpen] = React.useState(false);
+  React.useLayoutEffect(() => {
+    if (props.disabled) setOpen(false);
+  }, [props.disabled]);
   const picked = props.options?.find((option) => option.value === props.value);
   const close = (then: () => void) => {
     setOpen(false);
-    then();
+    if (!props.disabled) then();
   };
   return (
     <Popover
-      open={open}
+      open={open && !props.disabled}
       onOpenChange={(next) => {
+        if (next && props.disabled) return;
         setOpen(next);
         if (next) props.onOpen?.();
       }}
     >
       {props.trigger ? (
-        <PopoverTrigger asChild>{props.trigger}</PopoverTrigger>
+        <PopoverTrigger asChild disabled={props.disabled}>
+          {props.trigger}
+        </PopoverTrigger>
       ) : props.variant === "field" ? (
         <PopoverTrigger asChild>
           <button
             type="button"
+            disabled={props.disabled}
             id={props.id}
             aria-label={props.label}
             aria-describedby={props["aria-describedby"]}
@@ -121,7 +130,9 @@ export function SearchablePicker(props: SearchablePickerProps) {
             className={cn(selectFieldClass, props.className)}
           >
             <span>
-              <OverflowFadeText>{picked?.label || props.placeholder || props.label}</OverflowFadeText>
+              <OverflowFadeText>
+                {picked?.label || props.placeholder || props.label}
+              </OverflowFadeText>
             </span>
             <MenuChevron />
           </button>
@@ -129,9 +140,12 @@ export function SearchablePicker(props: SearchablePickerProps) {
       ) : (
         <MenuTrigger
           kind="popover"
+          disabled={props.disabled}
           label={props.label}
           icon={props.icon}
-          value={picked?.label || props.value || props.placeholder || props.label}
+          value={
+            picked?.label || props.value || props.placeholder || props.label
+          }
           size={props.size}
           variant={props.variant}
           className={props.className}
@@ -144,7 +158,10 @@ export function SearchablePicker(props: SearchablePickerProps) {
         size={props.variant === "field" ? "trigger" : undefined}
       >
         <Command label={props.label}>
-          <CommandInput placeholder={props.searchLabel} aria-label={props.searchLabel} />
+          <CommandInput
+            placeholder={props.searchLabel}
+            aria-label={props.searchLabel}
+          />
           <CommandList>
             {props.options === undefined ? (
               <PaneLoading label={props.label} inline />

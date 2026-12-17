@@ -113,7 +113,7 @@ async function guarded(what: string, f: () => Promise<void>): Promise<void> {
   try {
     await f();
   } catch (e) {
-    errorDialog(`OpenPresent could not ${what}.`, errorMessage(e));
+    errorDialog(`Misty Slides could not ${what}.`, errorMessage(e));
   }
 }
 
@@ -224,7 +224,7 @@ async function previewTransition(): Promise<void> {
   const now = elementOf<HTMLImageElement>(currentScope(), "slide-img");
   if (!frame || !now?.src || frame.querySelector(".tr-preview")) return;
   let plan: Record<string, unknown>;
-  try { plan = await request({ op: "plan" }, { priority: 9 }); } catch (e) { errorDialog("OpenPresent could not preview the transition.", errorMessage(e)); return; }
+  try { plan = await request({ op: "plan" }, { priority: 9 }); } catch (e) { errorDialog("Misty Slides could not preview the transition.", errorMessage(e)); return; }
   const rawPlan = plan.plan as ArrayLike<number>;
   const flags = rawPlan[index * 2] | 0, ms = rawPlan[index * 2 + 1] | 0;
   if (!(flags & 2) || ms <= 0) { status("This slide has no transition to preview"); return; }
@@ -454,7 +454,7 @@ async function previewAnimations(): Promise<void> {
       URL.revokeObjectURL(under);
     }
   } catch (err) {
-    errorDialog("OpenPresent could not preview the animations.", errorMessage(err));
+    errorDialog("Misty Slides could not preview the animations.", errorMessage(err));
   } finally {
     layer.remove();
     previewing = false;

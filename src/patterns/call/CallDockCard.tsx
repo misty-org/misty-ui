@@ -1,4 +1,8 @@
 import type { ReactNode } from "react";
+import { PhoneCall } from "lucide-react";
+import { IconButton } from "../../controls/IconButton";
+import { CompactControls } from "../../controls/RowContext";
+import { useAudioRail } from "./RailAudioControls";
 
 import { Pressable } from "../../controls/Pressable";
 import { StateMark } from "../../display/StateMark";
@@ -39,6 +43,19 @@ export type CallDockCardProps = {
  * ```
  */
 export function CallDockCard({ title, line, state, onOpen, children }: CallDockCardProps) {
+  const rail = useAudioRail();
+  if (rail) return (
+    <div role="group" aria-label={`Call: ${title}`} data-slot="rail-call-controls"
+      className="scrollbar-none flex max-h-[40dvh] flex-col items-center gap-0.5 overflow-y-auto">
+      <CompactControls>
+        <IconButton label={`Return to call, ${title}, ${line}`} onClick={onOpen}
+          className={state==="connected"?"text-tone-green":"text-tone-amber"}>
+          <PhoneCall/>
+        </IconButton>
+        {children}
+      </CompactControls>
+    </div>
+  );
   return (
     <Surface
       as="section"

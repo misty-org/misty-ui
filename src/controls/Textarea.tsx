@@ -5,13 +5,13 @@ import { cn } from "../class_names";
 const textareaVariants = {
   default: [
     "flex field-sizing-content min-h-16 w-full rounded-lg border border-charcoal-border-strong",
-    "bg-charcoal-card px-2.5 py-1.5 text-control text-cream transition-colors outline-none",
+    "bg-charcoal-card px-(--ui-control-inset) py-1.5 text-control text-cream transition-colors outline-none",
     "placeholder:text-cream-muted hover:border-charcoal-active focus:border-cream-muted",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger",
   ],
   code: [
     "flex field-sizing-content min-h-16 w-full rounded-lg border border-charcoal-border-strong",
-    "bg-charcoal-card px-2.5 py-1.5 font-mono text-meta text-cream transition-colors outline-none",
+    "bg-charcoal-card px-(--ui-control-inset) py-1.5 font-mono text-meta text-cream transition-colors outline-none",
     "overflow-x-auto whitespace-pre [tab-size:2]",
     "placeholder:font-sans placeholder:text-cream-muted",
     "hover:border-charcoal-active focus:border-cream-muted",

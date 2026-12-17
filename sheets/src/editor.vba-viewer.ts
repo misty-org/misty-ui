@@ -131,7 +131,7 @@ export function openVbaViewer(): void {
 
   const note = el("div", "oc-vba-note");
   note.id = "oc-vba-note";
-  note.append(document.createTextNode("Read-only. VBA does not run in OpenCalc — macros here are JavaScript: "));
+  note.append(document.createTextNode("Read-only. VBA does not run in Misty Sheets — macros here are JavaScript: "));
   const toMacros = el("button", "oc-vba-link", "open the Macros window") as HTMLButtonElement;
   toMacros.type = "button";
   toMacros.id = "oc-vba-to-macros";
@@ -204,7 +204,7 @@ export function openVbaViewer(): void {
     copyBtn.disabled = !m || typeof m.source !== "string";
     if (p.error) say(`The VBA project could not be read: ${p.error}. It is kept unchanged and is saved as it was.`);
     else if (m && m.error) say(`This module could not be read: ${m.error}`);
-    else if (p.codePageSupported === false) say(`The project's code page (${p.codePage}) is not one OpenCalc reads; characters outside ASCII show as \uFFFD.`);
+    else if (p.codePageSupported === false) say(`The project's code page (${p.codePage}) is not one Misty Sheets reads; characters outside ASCII show as \uFFFD.`);
     else say("");
     numberLines();
     code.scrollTop = 0;

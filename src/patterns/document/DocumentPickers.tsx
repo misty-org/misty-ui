@@ -1,6 +1,7 @@
 import { MenuBullet } from "../../overlays/MenuBullet";
 import { useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { ChevronDown, RotateCcw } from "lucide-react";
+import { MenuChevron } from "../../overlays/MenuChevron";
+import { RotateCcw } from "lucide-react";
 import { cn } from "../../class_names";
 import { DropdownMenuContent } from "../../overlays/DropdownMenu";
 import { Popover, PopoverContent, PopoverTrigger } from "../../overlays/Popover";
@@ -208,7 +209,7 @@ export function DocumentStylePicker({
           <Text size="caption" className="max-w-28">
             {display}
           </Text>
-          <ChevronDown />
+          <MenuChevron />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" aria-label="Paragraph styles">
@@ -271,7 +272,7 @@ export function DocumentFontPicker({
           <Text size="caption" className="max-w-24">
             {mixed ? "Mixed" : activeFont}
           </Text>
-          <ChevronDown />
+          <MenuChevron />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" aria-label="Font family">

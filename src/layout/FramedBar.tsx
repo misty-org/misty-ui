@@ -47,7 +47,7 @@ export function FramedBar(props: {
       role={label ? "group" : undefined}
       aria-label={label}
       className={cn(
-        "flex min-w-0 shrink-0 items-center gap-2 px-3",
+        "flex min-w-0 shrink-0 items-center gap-(--ui-row-gap) px-(--ui-bar-inset)",
         "[--window-toolbar-base-left:calc(var(--spacing)*3)] [--window-toolbar-base-right:calc(var(--spacing)*3)]",
         size === "tools" ? "h-10" : "h-(--ui-header)",
         className,
@@ -56,7 +56,7 @@ export function FramedBar(props: {
       {start ? (
         <div
           className={cn(
-            "flex flex-1 items-center gap-2",
+            "flex flex-1 items-center gap-(--ui-row-gap)",
             touch ? "min-w-24 overflow-hidden" : "min-w-0",
           )}
         >
@@ -64,11 +64,11 @@ export function FramedBar(props: {
         </div>
       ) : null}
       {!children ? null : touch ? (
-        <SidewaysScroll fade className="ml-auto gap-2">
+        <SidewaysScroll fade className="ml-auto gap-(--ui-row-gap)">
           {children}
         </SidewaysScroll>
       ) : (
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-(--ui-row-gap)">
           {children}
         </div>
       )}

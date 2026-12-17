@@ -11,6 +11,11 @@ type SearchFieldProps = Omit<React.ComponentProps<"input">, "size" | "type"> & {
    * inside it. Its height and corners are the shared field frame's and never change.
    */
   containerClassName?: string;
+  /** Use text when handling Escape during IME composition to avoid the
+   * browser clearing an unfinished search. Defaults to a native search box. */
+  type?: "search" | "text";
+  /** Opt the primary page filter into Misty's scoped Find shortcut. No global key listener. */
+  findScope?: "page" | "settings";
   /** Clears the search. Without it, clearing empties the box through its own `onChange`. */
   onClear?: () => void;
   /**
@@ -28,13 +33,13 @@ function typeInto(input: HTMLInputElement, text: string) {
 }
 
 /**
- * Misty's one search box: a filled field with no hairline, in the same 36px frame as the selects,
+ * Misty's one search box: a filled field with no hairline, in the same standard frame as the selects,
  * buttons and chips beside it, so a bar of them lines up. It brightens under the pointer and takes
  * a soft neutral edge while typing in it. A clear button shows once there is text, and Escape
  * clears it too.
  */
 const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
-  ({ className, containerClassName, onClear, onKeyDown, framed = false, ...props }, ref) => {
+  ({ className, containerClassName, onClear, onKeyDown, findScope, framed = false, ...props }, ref) => {
     const inner = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inner.current as HTMLInputElement);
     const filled = props.value !== undefined ? String(props.value) !== "" : undefined;
@@ -49,8 +54,8 @@ const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
         data-slot="search-field"
         className={cn(
           controlFrame.md,
-          "pl-2.5 pr-1",
-          "group/search flex min-w-0 items-center gap-2 text-cream-muted",
+          "pl-(--ui-control-inset) pr-1",
+          "group/search flex min-w-0 items-center gap-(--ui-row-gap) text-cream-muted",
           "border transition-colors",
           framed
             ? "border-charcoal-border bg-charcoal-card hover:border-charcoal-border-strong focus-within:border-charcoal-border-strong"
@@ -61,7 +66,7 @@ const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
       >
         <Search
           aria-hidden="true"
-          className="size-4 shrink-0 transition-colors group-focus-within/search:text-cream"
+          className="size-(--ui-icon) shrink-0 transition-colors group-focus-within/search:text-cream"
         />
         <input
           ref={inner}
@@ -69,6 +74,7 @@ const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
           autoComplete="off"
           spellCheck={false}
           data-slot="search-field-input"
+          data-find-scope={findScope}
           className={cn(
             "h-full w-full min-w-0 bg-transparent text-control text-cream-bright outline-none",
             "placeholder:text-cream-muted [&::-webkit-search-cancel-button]:appearance-none",
@@ -76,7 +82,7 @@ const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
           )}
           onKeyDown={(event) => {
             onKeyDown?.(event);
-            if (event.defaultPrevented || event.key !== "Escape" || !event.currentTarget.value)
+            if (event.defaultPrevented || event.isPropagationStopped() || event.key !== "Escape" || !event.currentTarget.value)
               return;
             event.preventDefault();
             event.stopPropagation();

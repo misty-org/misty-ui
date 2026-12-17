@@ -82,3 +82,12 @@
   justify-content: flex-end;
   gap: calc(var(--spacing) * 2);
 }
+
+/* T3's alternate palette, scoped to review surfaces. Retain Misty theme tokens
+   and leave success/error indicators in the rest of the app untouched. */
+[data-diff-color-scheme="blue-orange"] {
+  --tone-added: var(--color-tone-blue);
+  --tone-failed: var(--color-tone-orange);
+  --diffs-addition-color-override: var(--tone-added);
+  --diffs-deletion-color-override: var(--tone-failed);
+}

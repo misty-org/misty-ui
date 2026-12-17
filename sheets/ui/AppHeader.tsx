@@ -8,7 +8,7 @@ export function AppHeader() {
   const docState = chromeSlice.use((s) => s.docState);
   return (
     <header className="app-header">
-      <a className="brand-logo" href="./" title="OpenCalc" aria-label="OpenCalc home">
+      <a className="brand-logo" href="./" title="Misty Sheets" aria-label="Misty Sheets home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="icon" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="2.5" />
           <line x1="3" y1="9" x2="21" y2="9" />

@@ -692,11 +692,7 @@ function click(forward: boolean): void {
 let presenterUrls: string[] = [];
 
 function openPresenter(): void {
-  if (presenter && !presenter.closed) { presenter.focus(); return; }
-  let w: PresenterWindow | null = null;
-  try { w = window.open("./presenter.html", "openpresent-presenter", "popup,width=1100,height=700") as PresenterWindow | null; } catch { w = null; }
-  if (!w) { status("Presenter View needs a second window, and this browser blocked it"); return; }
-  presenter = w;
+  status("Presenter View is not available in this window — use Full Screen Slide Show (F5).");
 }
 
 function closePresenter(): void {

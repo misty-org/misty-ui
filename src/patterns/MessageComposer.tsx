@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useCallback,
+  useId,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -9,8 +10,10 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ArrowUp, X, type LucideIcon } from "lucide-react";
+import { ArrowUp, Check, Mic, X, type LucideIcon } from "lucide-react";
+import { useKeepFloatingTerminalTriggerClear } from "./floating_terminal/trigger_keep_clear";
 import { Textarea } from "../controls/Textarea";
+import { Text } from "../display/Text";
 import { IconButton, type IconButtonProps } from "../controls/IconButton";
 import { CompactControls } from "../controls/RowContext";
 import {
@@ -18,6 +21,7 @@ import {
   type ActionBarItem,
   type ActionBarSize,
 } from "../layout/ActionBar";
+import { commitScrollPosition } from "../layout/observe_scroll_content";
 import { PathLine, type PathLineSegment } from "../layout/PathLine";
 import { cn } from "../class_names";
 import { NewMessagesLine } from "./channel/ChannelLayout";
@@ -47,9 +51,9 @@ const channelTextClass = "px-1 py-1.5 text-body leading-5";
  * plain: a bordered box that sits in its pane. card: the box floats as one roomy rounded card
  * on its raised fill alone (no edge, no shadow), the text and its bar inset alike
  * so the + glyph lines up with the text above it. dock: every chat's composer, floating at the
- * chat's foot as a card: set in 18px from the pane's sides and 13.5px from its bottom, one step
- * brighter than the pane (the card fill) with a hairline edge and the card's 14px corners; one
- * line of text over its bar at rest, growing upward as the text does. It sits in
+ * chat's foot as a card, set in 18px from the pane's sides and 13.5px from its bottom.
+ * A tinted fill and hairline edge set it apart from the pane. It starts with one line
+ * of text over its bar and grows upward with the text. It sits in
  * `composerDockClass`. channel: one bar that never wraps: the leading `items` (the +
  * menu), the text, then `end` (emoji, Send), all in one row; as the text grows to more lines the
  * buttons stay on its last line's row.
@@ -66,7 +70,7 @@ const boxClass = {
 const restingClass = {
   plain: "border-charcoal-border bg-charcoal-card",
   card: "bg-charcoal-card",
-  dock: "bg-charcoal-card outline-charcoal-border",
+  dock: "bg-composer outline-charcoal-border",
   channel: "bg-charcoal-hover",
 } as const;
 /** Files dragged over the box. */
@@ -109,6 +113,8 @@ export type MessageComposerProps = Omit<ComponentProps<"div">, "children"> & {
    * messages queued to send next: each a ComposerStatusRow, together on one faint fill.
    */
   status?: ReactNode;
+  /** An inline validation error linked to the editable prompt. */
+  validationMessage?: string;
   /**
    * The bar under the text, in order: the leading controls (the + menu with attach and screen
    * capture, the mode), then the one long name that may shorten, such as the model, marked
@@ -134,6 +140,10 @@ export type MessageComposerProps = Omit<ComponentProps<"div">, "children"> & {
   frameClassName?: string;
 };
 
+/** Bound the transcript to its pane so only the messages scroll above ComposerDock. */
+export const composerViewportClass =
+  "relative flex h-full min-h-0 flex-col overflow-hidden";
+
 /**
  * The foot of a chat's pane that holds its `dock` composer, with what goes just above it (who is
  * typing, an error, the context bar), all set 18px in from the pane's sides, the composer's card
@@ -145,18 +155,13 @@ export const composerDockClass =
 const floatingDockClass = cn(
   "pointer-events-none relative z-[var(--stack-sticky)] -mt-(--composer-dock-h) pt-6 *:pointer-events-auto",
   "bg-[linear-gradient(to_bottom,transparent_calc(var(--spacing)*6),var(--color-pane)_calc(var(--spacing)*6))]",
-  "[&>[data-slot=typing-line]]:absolute [&>[data-slot=typing-line]]:inset-x-4 [&>[data-slot=typing-line]]:top-1",
   "[&>[data-slot=new-messages-line]]:absolute [&>[data-slot=new-messages-line]]:inset-x-0 [&>[data-slot=new-messages-line]]:-top-2",
 );
 
 /**
- * A chat's foot, holding its `dock` composer and what sits just above it (who is typing, an
- * error, the context bar), floating over the end of the messages: they scroll on under the card,
- * and the strip just above it stays clear, with no band of the page's color across the chat. The
- * new messages line in that strip wears a small solid plate of its own, so it reads over any
- * message; who is typing stands bare. Who is typing
- * (`TypingLine`) sits in the strip's top rather than in a row of their own. The dock draws the new
- * messages line itself, for every chat: it finds the scroller that takes `composerScrollClass`,
+ * TypingLine stays in flow so the measured dock height reserves its row in the
+ * message scroller, even between typing updates. Only NewMessagesLine floats in
+ * the transparent strip above the dock. It finds the scroller with `composerScrollClass`,
  * shows "Jump to latest" once that is scrolled well up, and counts `[data-message]` elements added
  * while it is, so no chat wires its own. It goes right after the chat's scroller in their column, and the scroller
  * takes `composerScrollClass`, so its last message scrolls clear of the card and its scrollbar
@@ -166,8 +171,13 @@ const floatingDockClass = cn(
  * keyboard, moved by a spring on the compositor, and keeps the newest message in view as the
  * keyboard comes and goes when the person was reading the end.
  */
-export function ComposerDock({ className, children, ...props }: ComponentProps<"section">) {
+export function ComposerDock({
+  className,
+  children,
+  ...props
+}: ComponentProps<"section">) {
   const ref = useRef<HTMLElement>(null);
+  useKeepFloatingTerminalTriggerClear(ref);
   const [away, setAway] = useState(false);
   const [newBelow, setNewBelow] = useState(0);
   const scrollerRef = useRef<HTMLElement | null>(null);
@@ -200,10 +210,13 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
     if (!dock) return;
     const scroller =
       scrollerRef.current ??
-      dock.parentElement?.querySelector<HTMLElement>(":scope > .misty-scrollbar-composer") ??
+      dock.parentElement?.querySelector<HTMLElement>(
+        ":scope > .misty-scrollbar-composer",
+      ) ??
       null;
     const atEnd =
-      scroller !== null && scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 48;
+      scroller !== null &&
+      scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 48;
     const delta = keyboard - keyboardRef.current;
     keyboardRef.current = keyboard;
     dock.style.marginBottom = keyboard > 0 ? `${keyboard}px` : "";
@@ -216,7 +229,9 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
     if (!dock || !host) return;
     const find = () => {
       if (scrollerRef.current?.isConnected) return scrollerRef.current;
-      scrollerRef.current = host.querySelector<HTMLElement>(":scope > .misty-scrollbar-composer");
+      scrollerRef.current = host.querySelector<HTMLElement>(
+        ":scope > .misty-scrollbar-composer",
+      );
       return scrollerRef.current;
     };
     let atBottom = true;
@@ -230,11 +245,14 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
       if (!scroller) return;
       const fresh = arrived;
       arrived = [];
-      const distance = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+      const distance =
+        scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
       if (fresh.length && !atBottom) {
         const bottom = scroller.getBoundingClientRect().bottom;
         const below = fresh.filter(
-          (message) => message.isConnected && message.getBoundingClientRect().top >= bottom - 1,
+          (message) =>
+            message.isConnected &&
+            message.getBoundingClientRect().top >= bottom - 1,
         ).length;
         if (below) {
           counted += below;
@@ -266,7 +284,8 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
           if (!(node instanceof Element)) continue;
           grew = true;
           if (node.matches("[data-message]")) arrived.push(node);
-          else if (node.firstElementChild) arrived.push(...node.querySelectorAll("[data-message]"));
+          else if (node.firstElementChild)
+            arrived.push(...node.querySelectorAll("[data-message]"));
         }
       }
       if (grew) schedule();
@@ -292,7 +311,8 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
       className={cn(
         composerDockClass,
         floatingDockClass,
-        touch && "pb-[max(0.75rem,calc(var(--inset-bottom)-var(--keyboard-h)))]",
+        touch &&
+          "pb-[max(0.75rem,calc(var(--inset-bottom)-var(--keyboard-h)))]",
         className,
       )}
       {...props}
@@ -303,7 +323,10 @@ export function ComposerDock({ className, children, ...props }: ComponentProps<"
         away={away}
         onPress={() => {
           const scroller = scrollerRef.current;
-          scroller?.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
+          if (!scroller) return;
+          // A smooth scroll would stop at the old end while a reply is streaming.
+          scroller.scrollTop = scroller.scrollHeight;
+          commitScrollPosition(scroller);
         }}
       />
     </section>
@@ -342,6 +365,7 @@ export const MessageComposer = forwardRef<HTMLDivElement, MessageComposerProps>(
       context,
       overlay,
       status,
+      validationMessage,
       items,
       end,
       barLabel = "Message options",
@@ -358,6 +382,7 @@ export const MessageComposer = forwardRef<HTMLDivElement, MessageComposerProps>(
     ref,
   ) {
     const localRef = useRef<HTMLTextAreaElement>(null);
+    const validationId = useId();
     const textareaRef = inputRef ?? localRef;
     const measured = useRef<string | null>(null);
     const oneBar = variant === "channel";
@@ -417,6 +442,18 @@ export const MessageComposer = forwardRef<HTMLDivElement, MessageComposerProps>(
             {status}
           </div>
         ) : null}
+        {validationMessage ? (
+          <Text
+            id={validationId}
+            role="alert"
+            wrap
+            size="caption"
+            tone="danger"
+            className="m-0 px-3 pt-2"
+          >
+            {validationMessage}
+          </Text>
+        ) : null}
         {card && context ? (
           <div
             data-slot="message-composer-context"
@@ -461,6 +498,16 @@ export const MessageComposer = forwardRef<HTMLDivElement, MessageComposerProps>(
             {overlay}
             <Textarea
               {...inputProps}
+              aria-invalid={
+                validationMessage ? true : inputProps["aria-invalid"]
+              }
+              aria-describedby={
+                validationMessage
+                  ? [inputProps["aria-describedby"], validationId]
+                      .filter(Boolean)
+                      .join(" ")
+                  : inputProps["aria-describedby"]
+              }
               variant="composer"
               ref={textareaRef}
               rows={1}
@@ -598,6 +645,82 @@ export function MessageComposerAction({
   return <IconButton {...props} variant="soft" className={className} />;
 }
 
+/** Display tentative speech outside the editable draft and its send path. */
+export function ComposerDictationPreview({ text }: { text: string }) {
+  const words = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = words.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [text]);
+  if (!text) return null;
+  return (
+    <div
+      className="flex min-w-0 items-start gap-2 px-2 py-1"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <Text size="meta" tone="muted" className="shrink-0">
+        Preview
+      </Text>
+      <div
+        ref={words}
+        className="max-h-14 min-w-0 flex-1 overflow-y-auto break-words text-meta text-cream"
+      >
+        {text}
+      </div>
+    </div>
+  );
+}
+
+/** Local dictation always returns text to the draft. Its finish action is distinct from Send. */
+export function ComposerDictation({
+  phase,
+  shortcut,
+  onToggle,
+  onCancel,
+}: {
+  phase: "idle" | "starting" | "recording" | "transcribing";
+  shortcut?: string;
+  onToggle: () => void;
+  onCancel: () => void;
+}) {
+  const busy = phase === "starting" || phase === "transcribing";
+  const recording = phase === "recording";
+  const label = {
+    idle: "Dictate on this computer",
+    starting: "Starting microphone",
+    recording: "Finish dictation",
+    transcribing: "Transcribing on this computer",
+  }[phase];
+  return (
+    <>
+      <span
+        role="status"
+        className="sr-only"
+        data-misty-dictating={phase !== "idle" ? "" : undefined}
+      >
+        {recording ? "Recording dictation" : busy ? label : ""}
+      </span>
+      {phase !== "idle" && (
+        <IconButton label="Cancel dictation" onClick={onCancel}>
+          <X />
+        </IconButton>
+      )}
+      <IconButton
+        label={label}
+        shortcut={shortcut}
+        disabled={busy}
+        state={busy ? "working" : undefined}
+        variant={recording ? "soft" : "quiet"}
+        onClick={onToggle}
+      >
+        {recording ? <Check /> : <Mic />}
+      </IconButton>
+    </>
+  );
+}
+
 /**
  * One row at the top of a card composer, about the chat's state: a muted glyph, what it says
  * (fading at the edge), and its actions at the end. 36px, the rows together on one faint fill;
@@ -616,25 +739,39 @@ export function ComposerStatusRow(props: {
   actions?: ReactNode;
 }) {
   const Icon = props.icon;
+  const touch = useTouch();
   return (
     <div
       data-slot="composer-status-row"
+      data-touch-row={touch ? "" : undefined}
       className={cn(
-        "flex h-8 min-w-0 items-center gap-2 rounded-lg pr-1 pl-2 text-meta text-cream-muted",
+        "flex h-8 min-w-0 items-center gap-2 rounded-lg pl-2 text-meta text-cream-muted",
+        touch ? "pr-2" : "pr-1",
       )}
     >
       {props.face ? (
-        <span className="flex size-4 shrink-0 items-center justify-center">{props.face}</span>
+        <span className="flex size-4 shrink-0 items-center justify-center">
+          {props.face}
+        </span>
       ) : Icon ? (
         <Icon aria-hidden className="shrink-0" />
       ) : null}
-      {props.label ? <span className="shrink-0">{props.label}</span> : null}
-      <OverflowFadeText className="flex-1 text-cream">
+      {props.label ? (
+        <OverflowFadeText full className="max-w-1/3">
+          {props.label}
+        </OverflowFadeText>
+      ) : null}
+      <OverflowFadeText full className="flex-1 text-cream">
         {props.children}
       </OverflowFadeText>
       {props.actions ? (
-        <span className="flex shrink-0 items-center gap-0.5">
-          <CompactControls>{props.actions}</CompactControls>
+        <span
+          className={cn(
+            "flex shrink-0 items-center",
+            touch ? "gap-3" : "gap-0.5",
+          )}
+        >
+          <CompactControls on={!touch}>{props.actions}</CompactControls>
         </span>
       ) : null}
     </div>

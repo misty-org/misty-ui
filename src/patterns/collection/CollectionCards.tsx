@@ -14,6 +14,7 @@ import { CollectionItemActions } from "./CollectionItemActions";
 import {
   autoFillCount,
   childStride,
+  useCollectionStep,
   useRevealItem,
   useVirtualItems,
 } from "./collection_virtual";
@@ -157,9 +158,15 @@ export function CollectionItemsGrid({
 }) {
   const picked = new Set(selectedIds);
   const stage = layout === "stage";
+  const step = useCollectionStep();
+  // Preserve the fixed 126px stage image. Only the card chrome, type and
+  // gap between rows follow the host's density.
+  const estimatedHeight = stage
+    ? 126 + (18 + (titleLines - 1) * 4.5) * step
+    : (layout === "compact" ? (hasCreators ? 34 : 28.5) : 67) * step;
   const virtual = useVirtualItems({
     count: items.length,
-    estimate: layout === "compact" ? 140 : layout === "stage" ? 212 : 302,
+    estimate: estimatedHeight,
     syncWidth: stage,
     perRow: (width, element) => autoFillCount(width, element, cardSteps),
     measure: childStride,

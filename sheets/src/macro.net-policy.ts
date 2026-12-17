@@ -110,7 +110,7 @@ export function checkUrl(raw: unknown, opts: CheckUrlOptions = {}): CheckUrlResu
     return { ok: false, reason: "local-network names cannot be reached" };
   }
   const own = [opts.pageOrigin, ...(opts.collabOrigins || [])].map(hostOf).filter((h): h is string => Boolean(h));
-  if (own.includes(host)) return { ok: false, reason: "OpenCalc's own servers cannot be reached from a workbook" };
+  if (own.includes(host)) return { ok: false, reason: "Misty Sheets's own servers cannot be reached from a workbook" };
   if (Array.isArray(opts.allowlist)) {
     const allowed = opts.allowlist.map(siteHost).filter((h): h is string => Boolean(h));
     if (!allowed.includes(host)) return { ok: false, reason: "this site is not on the host's list" };

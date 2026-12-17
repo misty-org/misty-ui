@@ -58,7 +58,7 @@ async function insertSymbol(ch: string): Promise<void> {
     if (t.undo) selection.noteUndoState(t.undo);
     await slides.redrawSlide(index);
   } catch (e: unknown) {
-    errorDialog("OpenPresent could not insert the symbol.", errMsg(e));
+    errorDialog("Misty Slides could not insert the symbol.", errMsg(e));
   }
 }
 
@@ -86,7 +86,7 @@ async function wordartDialog(): Promise<void> {
   try {
     const r = (await request({ op: "build", fn: "wordart_styles", args: [] }, { priority: 9 })) as unknown as { value: string[] };
     names = r.value;
-  } catch (e: unknown) { errorDialog("OpenPresent could not list the WordArt styles.", errMsg(e)); return; }
+  } catch (e: unknown) { errorDialog("Misty Slides could not list the WordArt styles.", errMsg(e)); return; }
   showModal("WordArt", (body: HTMLElement) => {
     const grid = document.createElement("div");
     grid.className = "op-layouts";
@@ -115,7 +115,7 @@ async function insertWordArt(style: number): Promise<void> {
     await slides.redrawSlide(index);
     await selection.refresh();
   } catch (e: unknown) {
-    errorDialog("OpenPresent could not insert the WordArt.", errMsg(e));
+    errorDialog("Misty Slides could not insert the WordArt.", errMsg(e));
   }
 }
 
@@ -143,7 +143,7 @@ async function linkDialog(): Promise<void> {
     label.appendChild(input);
     const note = document.createElement("p");
     note.className = "fp-none";
-    note.textContent = now === "" ? "This shape has a link from the file." : "Stored in the presentation; OpenPresent never opens it.";
+    note.textContent = now === "" ? "This shape has a link from the file." : "Stored in the presentation; Misty Slides never opens it.";
     const row = document.createElement("div");
     row.className = "fd-buttons";
     const ok = document.createElement("button");
@@ -176,7 +176,7 @@ async function linkDialog(): Promise<void> {
           const r = (await request({ op: "build", fn: "set_shape_link", args: [index, node, ""] }, { priority: 9 })) as unknown as { undo?: number[] };
           if (r.undo) selection.noteUndoState(r.undo);
           closeModal();
-        } catch (e: unknown) { errorDialog("OpenPresent could not remove the link.", errMsg(e)); }
+        } catch (e: unknown) { errorDialog("Misty Slides could not remove the link.", errMsg(e)); }
       });
       row.appendChild(remove);
     }
@@ -244,7 +244,7 @@ function headerFooterDialog(): void {
         else await slides.redrawSlide(state.current);
         await selection.refresh();
       } catch (e: unknown) {
-        errorDialog("OpenPresent could not set the header and footer.", errMsg(e));
+        errorDialog("Misty Slides could not set the header and footer.", errMsg(e));
       }
     };
     for (const [label, all, primary] of [["Apply", false, false], ["Apply to All", true, true]] as const) {

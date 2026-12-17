@@ -1,3 +1,4 @@
+import { glyphSize } from "./glyph_size";
 import type { CSSProperties, ReactNode } from "react";
 
 type LogoSize = number | string;
@@ -6,16 +7,22 @@ type LogoSize = number | string;
  * What a logo slot shows when there is no artwork: the name's first letter, drawn bare in the text
  * colour. A logo is never left blank.
  */
-export function LogoInitial({ name, size = 16 }: { name: string; size?: LogoSize }) {
+export function LogoInitial({
+  name,
+  size = glyphSize.standard,
+}: {
+  name: string;
+  size?: LogoSize;
+}) {
   const letter = name.trim().charAt(0).toUpperCase() || "?";
   return (
     <svg
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
+      width={typeof size === "number" ? size : undefined}
+      height={typeof size === "number" ? size : undefined}
       aria-hidden="true"
       data-logo-initial={letter}
-      style={{ flexShrink: 0 }}
+      style={{ flexShrink: 0, ...(typeof size === "string" && { width: size, height: size }) }}
     >
       <text
         x="12"
@@ -30,6 +37,13 @@ export function LogoInitial({ name, size = 16 }: { name: string; size?: LogoSize
       </text>
     </svg>
   );
+}
+
+/** Keep the contrast plate's padding inside the same box as an unplated logo. */
+export function logoArtworkSize(side: LogoSize, plated: boolean) {
+  if (!plated) return side;
+  const length = typeof side === "number" ? side + "px" : side;
+  return `calc(${length} - var(--spacing, 0.25rem))`;
 }
 
 /** The theme on which a logo all but disappears, and so sits on a plate there. */
@@ -55,7 +69,7 @@ export function LogoPlate({ plate, children }: { plate?: LogoPlateTheme; childre
         flexShrink: 0,
         alignItems: "center",
         justifyContent: "center",
-        padding: "calc(var(--spacing) * 0.5)",
+        padding: "calc(var(--spacing, 0.25rem) * 0.5)",
         borderRadius: "var(--radius-sm)",
         ...plateStyle[plate],
       }}

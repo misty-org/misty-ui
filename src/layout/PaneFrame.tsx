@@ -11,6 +11,10 @@ const paneFrameClass = cn(
 
 export interface PaneFrameProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
+  /** Remove the seam and corners where a contiguous sidebar and page meet. */
+  joinedSide?: "left" | "right";
+  /** Round the outer corners where the window frame meets the navigation rail. */
+  railSide?: "left" | "right";
 }
 
 /**
@@ -26,8 +30,30 @@ export interface PaneFrameProps extends HTMLAttributes<HTMLDivElement> {
  * draws neither, and every animation inside it pauses until it shows again, so a spinner in a
  * hidden tab never keeps the window redrawing.
  */
-export function PaneFrame({ className, ref, ...props }: PaneFrameProps) {
+export function PaneFrame({
+  className,
+  ref,
+  joinedSide,
+  railSide,
+  ...props
+}: PaneFrameProps) {
   return (
-    <div ref={ref} data-slot="pane-frame" className={cn(paneFrameClass, className)} {...props} />
+    <div
+      ref={ref}
+      data-slot="pane-frame"
+      className={cn(
+        paneFrameClass,
+        joinedSide === "left" &&
+          "[--pane-seam-left:0px] [--pane-corner-top-left:0px] [--pane-corner-bottom-left:0px]",
+        joinedSide === "right" &&
+          "[--pane-seam-right:0px] [--pane-corner-top-right:0px] [--pane-corner-bottom-right:0px]",
+        railSide === "left" &&
+          "[--pane-seam-left:var(--hairline)] [--pane-corner-top-left:calc(var(--pane-radius,0.75rem)+var(--pane-seam-top,0px))] [--pane-corner-bottom-left:0px]",
+        railSide === "right" &&
+          "[--pane-seam-right:var(--hairline)] [--pane-corner-top-right:calc(var(--pane-radius,0.75rem)+var(--pane-seam-top,0px))] [--pane-corner-bottom-right:0px]",
+        className,
+      )}
+      {...props}
+    />
   );
 }

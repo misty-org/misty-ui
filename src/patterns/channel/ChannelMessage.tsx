@@ -13,13 +13,14 @@ import { Tooltip } from "../../overlays/Tooltip";
 import { MentionMark } from "./ChannelLayout";
 
 /**
- * One message in a channel. Its wash runs flush from the list's start and rounds off at its end,
- * short of the scrollbar's gutter (`misty-scrollbar-stable` on the scroller keeps that gutter even
- * while the list doesn't scroll). `grouped` folds it under the sender's previous message: no face or
- * name, its short time in the face's column on hover. `tools` are the message's own buttons
+ * One message in a channel. Its wash sits inset from the list's edges with rounded corners on both
+ * sides, short of the scrollbar's gutter (`misty-scrollbar-stable` on the scroller keeps that gutter
+ * even while the list doesn't scroll). `grouped` folds it under the sender's previous message: no
+ * face or name, its short time in the face's column on hover. `tools` are the message's own buttons
  * (reactions, reply, edit, its ⋯), drawn 27px in a small bar at its top right while it is hovered,
- * has keyboard focus or has a menu open (`active`); a click never holds the wash. `mentioned` marks a message that names the reader;
- * `editing` washes the one being edited; `pending` dims one still being sent.
+ * has keyboard focus or has a menu open (`active`); a click never holds the wash. `mentioned` marks
+ * a message that names the reader; `editing` washes the one being edited; `pending` dims one still
+ * being sent.
  */
 export function ChannelMessage({
   avatar,
@@ -37,6 +38,7 @@ export function ChannelMessage({
   mentioned = false,
   editing = false,
   pending = false,
+  ready = true,
   children,
   after,
   className,
@@ -65,11 +67,14 @@ export function ChannelMessage({
   mentioned?: boolean;
   editing?: boolean;
   pending?: boolean;
+  /** Defer the entire row, including the sender and spacing, until content is ready. */
+  ready?: boolean;
   /** The message's text (ChannelMessageText), or an edit box in its place. */
   children: ReactNode;
   /** What hangs off the text: files, previews, ChannelReactions, a thread's replies. */
   after?: ReactNode;
 }) {
+  if (!ready) return null;
   return (
     <div
       role="article"
@@ -78,8 +83,8 @@ export function ChannelMessage({
       tabIndex={-1}
       aria-label={`Message from ${name}`}
       className={cn(
-        "group/message relative grid grid-cols-[--spacing(10)_minmax(0,1fr)] gap-x-4 rounded-r-lg px-4 py-0.5 outline-none",
-        grouped ? "items-baseline" : "mt-4 first:mt-0",
+        "group/message relative mx-2 grid grid-cols-[--spacing(10)_minmax(0,1fr)] gap-x-4 rounded-lg px-3 outline-none",
+        grouped ? "mt-0.5 items-baseline py-1" : "mt-2 py-2 first:mt-0",
         "hover:bg-row-hover focus-visible:bg-row-hover has-[:focus-visible]:bg-row-hover data-[active]:bg-row-hover",
         mentioned &&
           "bg-[color-mix(in_srgb,var(--tone-waiting)_8%,transparent)]",
@@ -131,7 +136,7 @@ export function ChannelMessage({
         )}
         {children}
         {after ? (
-          <div className="grid min-w-0 justify-items-start gap-1 pt-1">
+          <div className="grid min-w-0 grid-cols-1 justify-items-start gap-1 pt-1">
             {after}
           </div>
         ) : null}
@@ -139,8 +144,8 @@ export function ChannelMessage({
       {tools ? (
         <div
           className={cn(
-            "absolute -top-4 right-4 z-[var(--stack-raised)] flex items-center gap-0.5 rounded-md bg-charcoal-card p-0.5 hairline-outline outline-charcoal-border",
-            "invisible group-hover/message:visible group-focus-visible/message:visible group-has-[:focus-visible]/message:visible group-data-[active]/message:visible",
+            "absolute -top-3 right-3 z-[var(--stack-raised)] flex items-center gap-0.5 rounded-md bg-charcoal-card p-0.5 hairline-outline outline-charcoal-border",
+            "pointer-events-none opacity-0 group-hover/message:pointer-events-auto group-hover/message:opacity-100 group-focus-visible/message:pointer-events-auto group-focus-visible/message:opacity-100 group-has-[:focus-visible]/message:pointer-events-auto group-has-[:focus-visible]/message:opacity-100 group-data-[active]/message:pointer-events-auto group-data-[active]/message:opacity-100",
           )}
           role="toolbar"
           aria-label="Message actions"
@@ -229,9 +234,11 @@ export function ChannelReply(props: {
         ) : (
           <>
             {props.avatar}
-            <RoleName color={props.color} className="shrink-0">
-              {`@${props.name ?? ""}`}
-            </RoleName>
+            <OverflowFadeText className="min-w-0 max-w-1/2 shrink-0">
+              <RoleName color={props.color}>
+                {`@${props.name ?? ""}`}
+              </RoleName>
+            </OverflowFadeText>
             <OverflowFadeText className="min-w-0 text-cream-muted hover:text-cream">
               {props.text || "Attachment"}
             </OverflowFadeText>
@@ -252,7 +259,7 @@ export function ChannelReactions(props: {
 }) {
   return (
     <div
-      className="flex flex-wrap items-center gap-1"
+      className="flex min-w-0 max-w-full flex-wrap items-center gap-1"
       role="group"
       aria-label="Reactions"
     >

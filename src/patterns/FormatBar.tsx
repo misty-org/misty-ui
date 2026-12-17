@@ -1,4 +1,5 @@
 import * as React from "react";
+import { withAlternateClick } from "./alternate_click";
 import { cn } from "../class_names";
 import { IconButton } from "../controls/IconButton";
 import { popupSurfaceClass } from "../overlays/popup_styles";
@@ -48,17 +49,25 @@ export function FormatButton({
   shortcut,
   pressed,
   onPress,
+  onAlternatePress,
   children,
 }: {
   label: string;
   shortcut?: string;
   pressed?: boolean;
   onPress(): void;
+  onAlternatePress?(): void;
   /** The format's glyph. */
   children: React.ReactNode;
 }) {
   return (
-    <IconButton size="sm" label={label} shortcut={shortcut} aria-pressed={pressed} onClick={onPress}>
+    <IconButton
+      size="sm"
+      label={label}
+      shortcut={shortcut}
+      aria-pressed={pressed}
+      {...withAlternateClick(onPress, onAlternatePress)}
+    >
       {children}
     </IconButton>
   );

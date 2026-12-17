@@ -10,6 +10,7 @@ export interface SlidesHost {
   save?(file: { bytes: Uint8Array; name: string; mimeType: string; format: string }): void | Promise<void>;
   changed?(): void;
   bindSave?(save: () => void): void;
+  bindRemoteBytes?(apply: (bytes: Uint8Array) => void | Promise<void>): void;
 }
 
 let current: SlidesHost | null = null;

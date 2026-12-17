@@ -81,7 +81,9 @@ export function ConfigurationField({
     <div className="flex min-h-9 items-center gap-2 px-2 py-0.5">
       <Icon aria-hidden className="size-4 shrink-0 text-cream-muted" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Text size="control">{label}</Text>
+        <Text size="control" full>
+          {label}
+        </Text>
         {source && (
           <Text tone="muted" size="meta">
             {source}
@@ -93,7 +95,7 @@ export function ConfigurationField({
           aria-label={label}
           className={cn(
             controlFrame.md,
-            "w-40 min-w-0 shrink-0 border-0 bg-control-hover px-2.5 text-control hover:bg-control-active",
+            "w-40 max-w-1/2 min-w-0 shrink-0 border-0 bg-control-hover px-2.5 text-control hover:bg-control-active",
           )}
           disabled={disabled}
           options={options}

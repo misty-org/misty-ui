@@ -13,6 +13,7 @@
       "default": "./src/index.ts"
     },
     "./styles.css": "./styles/index.css",
+    "./desktop.css": "./styles/desktop.css",
     "./canvas": {
       "types": "./canvas/index.tsx",
       "default": "./canvas/index.tsx"
@@ -47,10 +48,12 @@
     "canvas",
     "styles",
     "assets",
+    "NOTICE",
     "DESIGN.md",
     "docs",
     "sheets",
-    "slides"
+    "slides",
+    "office-fonts"
   ],
   "homepage": "https://mistysys.com/docs",
   "repository": {

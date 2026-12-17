@@ -75,7 +75,7 @@ export function PermissionChoice({
                 "inline-flex w-7 items-center justify-center rounded-sm text-cream-muted outline-none select-none",
                 "cursor-pointer hover:bg-control-hover hover:text-cream focus-visible:bg-control-hover",
                 "disabled:pointer-events-none",
-                "[&_svg]:pointer-events-none [&_svg]:size-4",
+                "[&_svg]:pointer-events-none [&_svg]:size-(--ui-icon)",
                 tone,
               )}
             >

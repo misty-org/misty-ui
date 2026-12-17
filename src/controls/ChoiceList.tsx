@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "../class_names";
 import { renderIcon, type IconSource } from "../layout/ActionBar";
 import { Text } from "../display/Text";
@@ -15,6 +16,7 @@ export type ChoiceRowProps = {
   description?: string;
   /** The number key that picks it, announced as its shortcut. */
   shortcut?: number;
+  shortcutPrefix?: string;
   disabled?: boolean;
   onSelect(): void;
 };
@@ -30,6 +32,7 @@ function ChoiceRow({
   icon,
   description,
   shortcut,
+  shortcutPrefix,
   disabled,
   onSelect,
 }: ChoiceRowProps) {
@@ -37,7 +40,13 @@ function ChoiceRow({
     <Pressable
       role={multiple ? "checkbox" : "radio"}
       aria-checked={selected}
-      aria-keyshortcuts={shortcut ? String(shortcut) : undefined}
+      aria-keyshortcuts={
+        shortcut
+          ? shortcutPrefix
+            ? `Alt+${shortcut}`
+            : String(shortcut)
+          : undefined
+      }
       disabled={disabled}
       data-slot="choice-row"
       className="flex min-h-8 w-full items-center gap-3 rounded-lg py-1.5 pr-2 pl-3 text-left hover:bg-control-hover"
@@ -47,11 +56,13 @@ function ChoiceRow({
         <span
           aria-hidden="true"
           className={cn(
-            "grid size-5 shrink-0 place-items-center rounded-md text-caption tabular-nums",
-            selected ? "bg-cream text-charcoal-bg" : "bg-row-hover text-cream-muted",
+            "grid h-5 min-w-5 shrink-0 place-items-center rounded-md px-1 text-caption tabular-nums",
+            selected
+              ? "bg-cream text-charcoal-bg"
+              : "bg-row-hover text-cream-muted",
           )}
         >
-          {shortcut}
+          {`${shortcutPrefix ?? ""}${shortcut}`}
         </span>
       ) : null}
       {renderIcon(icon)}
@@ -76,6 +87,8 @@ export type ChoiceListOption = {
   label: string;
   icon?: IconSource;
   description?: string;
+  /** Details outside the button so reading or selecting text never chooses an option. */
+  preview?: ReactNode;
   disabled?: boolean;
 };
 
@@ -91,6 +104,8 @@ export type ChoiceListProps = {
   multiple?: boolean;
   /** Announces 1–9 as each row's shortcut. The caller handles the keys. */
   shortcuts?: boolean;
+  /** Holding Alt or Option picks an option while editing a text answer. */
+  shortcutPrefix?: "Alt+" | "⌥";
   disabled?: boolean;
   /** Layout only: margins or placement. */
   className?: string;
@@ -115,6 +130,7 @@ export function ChoiceList({
   onSelect,
   multiple = false,
   shortcuts = false,
+  shortcutPrefix,
   disabled = false,
   className,
 }: ChoiceListProps) {
@@ -130,18 +146,31 @@ export function ChoiceList({
     >
       {options.map((option, index) => {
         const value = option.value ?? option.label;
+        // Adapted from T3 Code ComposerPendingUserInputPanel.tsx (3230a8a3, MIT © 2026 T3 Tools Inc.).
         return (
-          <ChoiceRow
-            key={value}
-            multiple={multiple}
-            selected={selected.includes(value)}
-            label={option.label}
-            icon={option.icon}
-            description={option.description}
-            shortcut={shortcuts && index < 9 ? index + 1 : undefined}
-            disabled={disabled || option.disabled}
-            onSelect={() => onSelect(value)}
-          />
+          <Fragment key={value}>
+            <ChoiceRow
+              multiple={multiple}
+              selected={selected.includes(value)}
+              label={option.label}
+              icon={option.icon}
+              description={option.description}
+              shortcut={shortcuts && index < 9 ? index + 1 : undefined}
+              shortcutPrefix={shortcutPrefix}
+              disabled={disabled || option.disabled}
+              onSelect={() => onSelect(value)}
+            />
+            {option.preview ? (
+              <div
+                className={cn(
+                  "min-w-0 pe-2 pb-1.5",
+                  shortcuts ? "ps-11" : "ps-3",
+                )}
+              >
+                {option.preview}
+              </div>
+            ) : null}
+          </Fragment>
         );
       })}
     </div>

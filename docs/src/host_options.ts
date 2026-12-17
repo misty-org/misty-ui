@@ -406,7 +406,7 @@ export const OPTIONS: readonly HostOptionRow[] = Object.freeze<HostOptionRow[]>(
     via: null,
     note:
       "Their `pluginsData` list of ONLYOFFICE plugin configs (in-page code on their `asc_*` API) " +
-      "is not read. Ours is `?plugins=<catalogue URL>` (the element's `plugins` attribute): OpenDoc " +
+      "is not read. Ours is `?plugins=<catalogue URL>` (the element's `plugins` attribute): Misty Docs " +
       "manifests, each with the permissions the host grants it, run as sandboxed iframes over the " +
       "capability registry (docs/183, ADR-077). A host lists its plugins once in that form.",
   }),

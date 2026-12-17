@@ -4,11 +4,14 @@ import { useCompactControls, useOnRow } from "./RowContext";
 import { cn } from "../class_names";
 import { Badge } from "../display/Badge";
 import { IndicatorDot } from "../display/IndicatorDot";
-import { Tooltip, type TooltipSide } from "../overlays/Tooltip";
+import {
+  Tooltip,
+  type TooltipProps,
+  type TooltipSide,
+} from "../overlays/Tooltip";
 import { Button, type ButtonLook, type ButtonProps } from "./Button";
 
-/** sm 27 for inline closers in tabs and every button on a row (RowTools sets it), md 36 (the
- * default) for toolbars. */
+/** RowTools and inline closers use sm. Toolbars use the default md. */
 export type IconButtonSize = "sm" | "md";
 
 /** Button's roles, plus `overlay` for controls drawn over images and video only. */
@@ -22,7 +25,9 @@ const sizeClass: Record<IconButtonSize, string> = {
 /**
  * The one icon-only button. Its label is its accessible name and its Tooltip, with the shortcut
  * after it while shortcut hints are on; it never uses the system title. The icon is its child and
- * draws at 18px. With `asChild` it styles its child, such as a router Link.
+ * keeps the same glyph size everywhere. A button inside another control keeps that glyph with half
+ * the inset.
+ * With `asChild` it styles its child, such as a router Link.
  */
 const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
   (
@@ -34,6 +39,7 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
       hint,
       shortcut,
       tooltipSide,
+      tooltipControl,
       size,
       type = "button",
       variant,
@@ -43,17 +49,20 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
     },
     ref,
   ) => {
-    const shownCount = count && count > 0 ? (count > 99 ? "99+" : String(count)) : null;
+    const shownCount =
+      count && count > 0 ? (count > 99 ? "99+" : String(count)) : null;
     const onRow = useOnRow();
     const compact = useCompactControls();
     const resolvedSize = onRow || compact ? "sm" : (size ?? "md");
     const popup = props["aria-haspopup"];
-    const opensMenu = popup !== undefined && popup !== false && popup !== "false";
+    const opensMenu =
+      popup !== undefined && popup !== false && popup !== "false";
     return (
       <Tooltip
         content={hint || label}
         shortcut={shortcut}
         side={tooltipSide}
+        control={tooltipControl}
         longPress={!opensMenu && !props.disabled}
       >
         <Button
@@ -62,7 +71,9 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
           data-icon-button=""
           variant={variant ?? "quiet"}
           size={resolvedSize}
-          aria-label={ariaLabel ?? (shownCount ? `${label} (${shownCount})` : label)}
+          aria-label={
+            ariaLabel ?? (shownCount ? `${label} (${shownCount})` : label)
+          }
           className={cn(
             "shrink-0 justify-center gap-0 p-0 shadow-none",
             (shownCount || state) && "relative",
@@ -102,7 +113,7 @@ export type IconButtonProps = Omit<
   ButtonProps,
   "size" | "variant" | "icon" | "iconEnd" | "title"
 > & {
-  /** The icon, at 18px. */
+  /** The icon inherits the size of its control. */
   children: React.ReactNode;
   /** What it does, in sentence case: its accessible name and its tooltip. */
   label: string;
@@ -115,9 +126,11 @@ export type IconButtonProps = Omit<
   shortcut?: string;
   /** Which side of the button the tooltip opens on. Defaults to top, flipping when there's no room. */
   tooltipSide?: TooltipSide;
+  /** For menus that return keyboard focus without a fresh hover or Tab. */
+  tooltipControl?: TooltipProps["control"];
   /** Defaults to quiet. */
   variant?: IconButtonVariant | null;
-  /** Defaults to md (36). */
+  /** Defaults to md (eight steps). */
   size?: IconButtonSize | null;
   /** A count over the icon's corner, such as a view's changed files; nothing at zero. */
   count?: number;

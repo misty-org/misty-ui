@@ -27,8 +27,35 @@ it("is a radio group with the picked row checked", () => {
 
 it("is a group of checkboxes with multiple", () => {
   render(
-    <ChoiceList label="Checks" multiple options={options} selected={[]} onSelect={() => {}} />,
+    <ChoiceList
+      label="Checks"
+      multiple
+      options={options}
+      selected={[]}
+      onSelect={() => {}}
+    />,
   );
   expect(screen.getByRole("group", { name: "Checks" })).toBeTruthy();
   expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+});
+
+it("keeps previews outside the choice and announces the answer field shortcut", () => {
+  const onSelect = vi.fn();
+  render(
+    <ChoiceList
+      label="Choose"
+      options={[{ label: "Yes", preview: "Read first" }]}
+      selected={[]}
+      onSelect={onSelect}
+      shortcuts
+      shortcutPrefix="⌥"
+    />,
+  );
+  const option = screen.getByRole("radio", { name: "Yes" });
+  expect(option.getAttribute("aria-keyshortcuts")).toBe("Alt+1");
+  expect(screen.getByText("⌥1")).toBeTruthy();
+  fireEvent.click(screen.getByText("Read first"));
+  expect(onSelect).not.toHaveBeenCalled();
+  fireEvent.click(option);
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith("Yes");
 });

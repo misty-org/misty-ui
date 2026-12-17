@@ -1,7 +1,6 @@
 import {
   CaseSensitive,
   ChevronDown,
-  ChevronRight,
   ChevronUp,
   Regex,
   TextSelect,
@@ -11,6 +10,7 @@ import {
 } from "lucide-react";
 import type { KeyboardEvent, ReactNode, Ref } from "react";
 import { Button } from "../controls/Button";
+import { FoldChevron } from "../overlays/MenuChevron";
 import { IconButton } from "../controls/IconButton";
 import { Input } from "../controls/Input";
 import { Surface } from "../display/Surface";
@@ -247,7 +247,7 @@ function FindBarRows(props: FindBarProps & { items: ActionBarItem[]; end: ReactN
             onMouseDown={keepFindInputFocus}
             onClick={replace.onToggle}
           >
-            {replace.open ? <ChevronDown /> : <ChevronRight />}
+            <FoldChevron open={replace.open} />
           </IconButton>
         ) : null}
         <FindField {...props.find} placeholder="Find" invalid={props.empty} />

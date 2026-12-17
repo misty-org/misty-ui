@@ -77,7 +77,7 @@ async function edit(what: string, fn: string, args: unknown[], wide: boolean): P
     else slides.redrawSlide(state.current);
     status(what);
   } catch (e: unknown) {
-    errorDialog(`OpenPresent could not finish: ${what.toLowerCase()}.`, errMsg(e));
+    errorDialog(`Misty Slides could not finish: ${what.toLowerCase()}.`, errMsg(e));
   } finally {
     busy = false;
     changed();

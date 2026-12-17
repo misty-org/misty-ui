@@ -249,7 +249,7 @@ const ready = init({ module_or_path: new URL("../pkg/casual_slide_wasm_bg.wasm",
 // slices draws as before, with the characters left blank and reported.
 // ---------------------------------------------------------------------------
 
-const CJK_BASE = new URL(/* @vite-ignore */ "../fonts/cjk/", import.meta.url);
+const CJK_BASE = new URL(/* @vite-ignore */ "../../office-fonts/cjk/", import.meta.url);
 let cjkManifest: Promise<CjkManifest | null> | null = null;
 const cjkRegistered = new Set<string>();
 const cjkTried = new Set<string>();
@@ -304,24 +304,27 @@ async function loadCjkFor(needs: CjkFontNeed[]): Promise<boolean> {
       const cp = ch.codePointAt(0);
       if (cp === undefined) continue;
       for (const key of chain) {
-        const v = m.variants[key];
+        const variantKey = m.variants[key] ? key : "sc-sans-400";
+        const v = m.variants[variantKey];
         if (!v) continue;
         const i = sliceFor(m, v.region, cp);
         if (i < 0) continue;
-        const file = `${key}/${String(i).padStart(3, "0")}`;
-        if (!cjkRegistered.has(file)) files.set(file, [key, i]);
+        const file = `${variantKey}/${String(i).padStart(3, "0")}`;
+        if (!cjkRegistered.has(`${key}:${file}`)) files.set(`${key}:${file}`, [key, i]);
         break;
       }
     }
   }
   let added = false;
-  await Promise.all([...files].map(async ([file, [key, i]]) => {
+  await Promise.all([...files].map(async ([entry, [key, i]]) => {
     try {
-      const sha = m.variants?.[key]?.sha256_16?.[i] ?? "";
+      const variantKey = m.variants?.[key] ? key : "sc-sans-400";
+      const file = `${variantKey}/${String(i).padStart(3, "0")}`;
+      const sha = m.variants?.[variantKey]?.sha256_16?.[i] ?? "";
       const r = await fetch(new URL(`${file}.woff2${sha ? `?h=${sha}` : ""}`, CJK_BASE));
       if (!r.ok) return;
       register_font_slice(key, new Uint8Array(await r.arrayBuffer()));
-      cjkRegistered.add(file);
+      cjkRegistered.add(entry);
       added = true;
     } catch { /* left blank and reported, as before */ }
   }));

@@ -16,11 +16,7 @@ import { Emoji } from "../display/Emoji";
 import { Text } from "../display/Text";
 import { PaneLoading } from "../feedback/PaneLoading";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "../overlays/DropdownMenu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../overlays/DropdownMenu";
 import { MenuRadioGroup, MenuRadioItem } from "../overlays/MenuItem";
 import {
   PickerSearch,
@@ -119,11 +115,21 @@ function EmojiPickerBody(props: {
   const [query, setQuery] = useState("");
   const [hovered, setHovered] = useState<EmojiChoice | null>(null);
   const grid = useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = useState(8);
+  useEffect(() => {
+    const cells = grid.current?.querySelector<HTMLElement>("[data-emoji-grid]");
+    if (!cells || typeof ResizeObserver !== "function") return;
+    const read = () => {
+      const tracks = getComputedStyle(cells).gridTemplateColumns;
+      if (tracks && tracks !== "none") setColumns(tracks.split(" ").length);
+    };
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(cells);
+    return () => observer.disconnect();
+  }, [props.sections, Boolean(query.trim())]);
   const { search } = props;
-  const results = useMemo(
-    () => (query.trim() ? search(query) : null),
-    [query, search],
-  );
+  const results = useMemo(() => (query.trim() ? search(query) : null), [query, search]);
   const jump = (id: string) => {
     setQuery("");
     requestAnimationFrame(() =>
@@ -133,7 +139,10 @@ function EmojiPickerBody(props: {
     );
   };
   const cells = (emojis: EmojiChoice[]) => (
-    <div className="grid grid-cols-8 gap-0.5">
+    <div
+      data-emoji-grid=""
+      className="grid grid-cols-[repeat(auto-fill,minmax(--spacing(9),1fr))] justify-items-center gap-0.5"
+    >
       {emojis.map((choice) => (
         <Pressable
           key={choice.emoji}
@@ -152,7 +161,7 @@ function EmojiPickerBody(props: {
   );
   const tone = props.skinTones;
   return (
-    <div className="flex h-96 min-h-0 flex-col">
+    <div className="flex h-96 max-h-[var(--radix-popover-content-available-height)] min-h-0 flex-col">
       <div className="flex min-w-0 items-center">
         <div className="min-w-0 flex-1">
           <PickerSearch
@@ -162,7 +171,13 @@ function EmojiPickerBody(props: {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key !== "Enter") return;
+              if (
+                event.key !== "Enter" ||
+                event.repeat ||
+                event.nativeEvent.isComposing ||
+                event.keyCode === 229
+              )
+                return;
               const first = results?.[0];
               if (!first) return;
               event.preventDefault();
@@ -200,7 +215,7 @@ function EmojiPickerBody(props: {
       </div>
       {props.sections.length && !results ? (
         <div
-          className="flex shrink-0 items-center gap-0.5 px-1 pt-1"
+          className="flex shrink-0 items-center gap-0.5 overflow-x-auto overscroll-contain px-1 pt-1"
           role="toolbar"
           aria-label="Emoji sections"
         >
@@ -232,25 +247,11 @@ function EmojiPickerBody(props: {
           )
         ) : (
           props.sections.map((section, index) => (
-            <section
-              key={section.id}
-              data-emoji-section={section.id}
-              aria-label={section.title}
-            >
-              <Text
-                as="h3"
-                size="caption"
-                weight="medium"
-                tone="muted"
-                className="px-1 pt-2 pb-1"
-              >
+            <section key={section.id} data-emoji-section={section.id} aria-label={section.title}>
+              <Text as="h3" size="caption" weight="medium" tone="muted" className="px-1 pt-2 pb-1">
                 {section.title}
               </Text>
-              <WhenNear
-                root={grid}
-                at={index < 2}
-                count={section.emojis.length}
-              >
+              <WhenNear root={grid} at={index < 2} count={section.emojis.length} columns={columns}>
                 {() => cells(section.emojis)}
               </WhenNear>
             </section>
@@ -275,12 +276,11 @@ function EmojiPickerBody(props: {
   );
 }
 
-const COLUMNS = 8;
-
 function WhenNear(props: {
   root: RefObject<HTMLDivElement | null>;
   at: boolean;
   count: number;
+  columns: number;
   children(): ReactNode;
 }) {
   const [near, setNear] = useState(props.at);
@@ -300,7 +300,7 @@ function WhenNear(props: {
     return () => watcher.disconnect();
   }, [near, props.root]);
   if (near) return <>{props.children()}</>;
-  const rows = Math.ceil(props.count / COLUMNS);
+  const rows = Math.ceil(props.count / props.columns);
   return (
     <div
       ref={place}

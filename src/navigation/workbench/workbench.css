@@ -1,0 +1,144 @@
+/* Orca app shell, SidebarNav, SidebarSectionHeader and status strip.
+   Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE. */
+/* The title strip and pane masks inherit Misty's window height, seams and radius. */
+[data-slot="app-workspace-shell"] {
+  --sidebar-min: calc(var(--spacing) * 50);
+}
+[data-slot="app-workspace-shell"][data-shell-mode="workbench"] {
+  --workbench-list-max: max(200px, calc(100vw - 320px));
+  --sidebar-min: min(256px, var(--workbench-list-max));
+  --workbench-list-width: min(
+    max(var(--sidebar-min), var(--shell-side-tabs, 280px)),
+    var(--workbench-list-max)
+  );
+}
+[data-shell-mode="workbench"] .misty-sidebar-drawer {
+  --sidebar-w: var(--workbench-list-width);
+}
+[data-slot="app-workspace-shell"][data-shell-mode]
+  [data-slot="status-bar-surface"] {
+  border-top: 0;
+  /* Drag groups, pinned items and free-standing buttons share one rhythm. */
+  & [role="toolbar"][aria-orientation="horizontal"] {
+    column-gap: var(--ui-row-gap);
+  }
+  --text-caption: var(--text-control);
+  --text-caption--line-height: var(--text-control--line-height);
+}
+[data-slot="workbench-sidebar"] {
+  font-size: var(--text-control);
+  letter-spacing: -0.015em;
+}
+[data-workbench-search],
+[data-sidebar-search] {
+  border-radius: var(--ui-control-radius);
+  padding: 0 var(--ui-control-inset);
+  background: var(--misty-theme-border);
+}
+/* Keep search actions in flow, including while their ink is hidden. */
+[data-slot="workbench-sidebar"] [data-workbench-search] [data-slot="search-field"],
+[data-sidebar-search] [data-slot="search-field"] {
+  gap: var(--ui-row-gap);
+  padding-inline: 0;
+  background: transparent;
+}
+[data-workbench-search] [data-slot="search-field-input"],
+[data-sidebar-search] [data-slot="search-field-input"] {
+  font-size: var(--text-control);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+[data-workbench-search] [data-search-actions] {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-workbench-search]:is(:hover, :focus-within, :has([data-state="open"]))
+  [data-search-actions] {
+  opacity: 1;
+  pointer-events: auto;
+}
+[data-workbench-scroll] {
+  scrollbar-width: thin;
+  padding-bottom: 54px;
+}
+[data-workbench-scroll] [data-sidebar-section-header] {
+  height: calc(var(--spacing) * 8);
+}
+[data-workbench-scroll] [data-sidebar-section-title] {
+  color: var(--misty-theme-text-muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+[data-workbench-scroll] > [data-sidebar-section="agents"] {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--misty-theme-border-strong);
+}
+[data-workbench-list] [data-workbench-row] > button:first-child,
+[data-workbench-list] [data-workbench-session] button[data-face] {
+  height: calc(var(--spacing) * 8);
+  min-height: calc(var(--spacing) * 8);
+  font-size: var(--text-control);
+  padding-inline: var(--ui-control-inset);
+  border-radius: var(--ui-control-radius);
+  gap: var(--ui-row-gap);
+  color: var(--misty-theme-text);
+}
+[data-workbench-list]
+  [data-workbench-row]
+  > button:first-child:is(:hover, :focus-visible) {
+  background: var(--misty-theme-hover);
+}
+[data-workbench-list]
+  [data-workbench-row]
+  > button:first-child[aria-current="page"] {
+  color: var(--misty-theme-text-bright);
+  background: var(--misty-theme-active);
+}
+[data-workbench-list] [data-workbench-row]:has(> [data-slot="row-actions"]) > button:first-child {
+  /* Reserve one inline action even before its hover/focus reveal. */
+  padding-inline-end: calc(var(--ui-control-inset) + var(--ui-control-size-small, var(--spacing) * 6));
+}
+[data-workbench-scroll]
+  [data-sidebar-section="agents"]
+  [data-workbench-row]
+  > button:first-child,
+[data-workbench-scroll] [data-workbench-session] button[data-face] {
+  height: calc(var(--spacing) * 10);
+  font-weight: 500;
+}
+/* The bottom rail control sits on the status controls' centerline across the rail seam. */
+[data-shell-mode] [data-rail-account] {
+  padding-block-end: var(--ui-bar-inset);
+}
+[data-slot="app-workspace-shell"][data-shell-card-no-status-bar] [data-rail-account] {
+  padding-block-end: 0;
+}
+[data-shell-mode] [data-rail-account]
+  :is([data-account-island], [data-account-island] > div, [data-slot="rail-audio-controls"]) {
+  gap: var(--ui-row-gap);
+}
+/* The profile button contains a face and badge. Keep its square size-8
+   target even when the surrounding audio buttons have a smaller height. */
+[data-rail-account] button:has(> [data-slot="presence-face"]) {
+  min-height: calc(var(--spacing) * 8);
+}
+
+/* Orca's two-line card keeps the status menu outside the navigation button.
+   Reserve its lane even as the trailing row actions appear. */
+[data-workbench-list] [data-workbench-row][data-worktree-card-surface] > button:first-child {
+  height: auto;
+  min-height: calc(var(--spacing) * 12);
+  padding-block: 6px;
+  padding-inline-start: 32px;
+}
+[data-workbench-list] [data-worktree-card-v2] svg {
+  width: var(--ui-icon-detail);
+  height: var(--ui-icon-detail);
+}
+[data-workbench-list] [data-worktree-card-status-lane] button {
+  color: var(--misty-theme-text-muted);
+}
+[data-workbench-list] [data-worktree-card-status-lane] button:is(:hover,:focus-visible,[data-state="open"]) {
+  color: var(--misty-theme-text-bright);
+  background: var(--misty-theme-hover);
+}

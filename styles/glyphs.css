@@ -1,23 +1,32 @@
 @layer base {
   :where(svg.lucide) {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: var(--ui-icon);
+    height: var(--ui-icon);
     flex-shrink: 0;
     stroke-width: 2;
   }
+}
+
+/* The same line weight surrounds the workspace. Brand artwork and presence
+   badges keep their own paths and strokes. */
+:is([data-window-toolbar], [data-slot="app-rail"], [data-rail-account], [data-slot="status-bar-surface"])
+  :is([data-icon-button], [data-slot="button"], [role="tab"]) svg.lucide {
+  stroke-width: 1.75;
 }
 
 /* A bigger glyph for a navigation mark (the window's sidebar rows). Set `data-glyphs="large"` on the
    mark's slot, never on a row, so its chevrons and end marks stay at the glyph size. */
 @layer base {
   :where([data-glyphs="large"] > svg.lucide) {
-    width: 1.3125rem;
-    height: 1.3125rem;
+    width: var(--ui-icon-leading);
+    height: var(--ui-icon-leading);
   }
 }
 
 @supports (-webkit-backdrop-filter: blur(0)) {
-  svg.lucide {
+  /* A composited SVG snaps independently of its hover background in WebKit.
+     Paint desktop controls and their icons together. */
+  svg.lucide:not(:where([data-icon-button] *, [data-slot="app-rail"] *, [data-slot="strip-tab"] *)) {
     translate: 0 0 0;
     backface-visibility: hidden;
   }

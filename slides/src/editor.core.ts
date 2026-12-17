@@ -301,7 +301,7 @@ let opening = false;
 /// before in place, as the engine itself does.
 export function openDeck(name: string, bytes: ArrayBuffer | Uint8Array): Promise<void> {
   const buf = bytes instanceof Uint8Array ? bytes.slice().buffer : bytes;
-  return load(name, { op: "open", bytes: buf }, [buf], `OpenPresent can't read ${name}. It was read in this browser only, and nothing was uploaded.`);
+  return load(name, { op: "open", bytes: buf }, [buf], `Misty Slides can't read ${name}. It was read in this browser only, and nothing was uploaded.`);
 }
 
 /// File > New, and what the editor starts with (`VS-08`): the built-in blank
@@ -310,7 +310,7 @@ let untitled = 0;
 export function newDeck(template?: number): Promise<void> {
   untitled++;
   const msg: EngineRequest = Number.isInteger(template) ? { op: "blank", template } : { op: "blank" };
-  return load(`Presentation${untitled}.pptx`, msg, [], "OpenPresent could not start a new presentation.");
+  return load(`Presentation${untitled}.pptx`, msg, [], "Misty Slides could not start a new presentation.");
 }
 
 let openingBlank = false;
@@ -331,7 +331,7 @@ async function load(name: string, msg: EngineRequest, transfer: Transferable[], 
     state.engineVersion = r.version || "";
     state.current = 0;
     chromeSlice.set(scope, { docName: name, docState: "" });
-    document.title = `${name} - OpenPresent`;
+    document.title = `${name} - Misty Slides`;
     status(state.deck.count === 1 ? "1 slide" : `${state.deck.count} slides`);
     slides.load();
   } catch (e: unknown) {
@@ -401,7 +401,7 @@ async function produce(
     if (written !== null) onDone?.();
   } catch (e: unknown) {
     status(`${what} failed`);
-    errorDialog(`OpenPresent could not finish: ${what.toLowerCase()}.`, e instanceof Error ? e.message : String(e));
+    errorDialog(`Misty Slides could not finish: ${what.toLowerCase()}.`, e instanceof Error ? e.message : String(e));
   } finally {
     busy = false;
     changed();
@@ -428,7 +428,7 @@ export async function saveDeck(): Promise<void> {
       document.dispatchEvent(new CustomEvent("op-saved"));
     } catch (e: unknown) {
       status("Saving failed");
-      errorDialog("OpenPresent could not finish: saving.", e instanceof Error ? e.message : String(e));
+      errorDialog("Misty Slides could not finish: saving.", e instanceof Error ? e.message : String(e));
     } finally {
       busy = false;
       changed();
@@ -515,7 +515,7 @@ function registerCommands(): void {
   }
 
   register("help.keyboard-shortcuts", { label: "Keyboard Shortcuts", run: shortcutsDialog });
-  register("help.about", { label: "About OpenPresent", run: () => aboutDialog(state.engineVersion) });
+  register("help.about", { label: "About Misty Slides", run: () => aboutDialog(state.engineVersion) });
   register("file.info", { label: "Info", run: () => openBackstage("Info") });
   // Rename, Save As, Download a Copy, Advanced Properties and Print (`FILE-01`).
   registerFileCommands();
@@ -770,6 +770,12 @@ export async function bootCoreEditor(root: SlidesRoot, host: SlidesHost): Promis
       .catch((err: unknown) => {
         console.error("[slides] host save failed", err);
       });
+  });
+
+  host.bindRemoteBytes?.(async (bytes: Uint8Array) => {
+    if (!bytes.byteLength) return;
+    const name = state.deck?.name || host.document?.name || "Presentation.pptx";
+    await openDeck(name, bytes);
   });
 
   if (!slidesHost()) {

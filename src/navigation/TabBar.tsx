@@ -220,8 +220,8 @@ export function TabBar({
                 setOpen(item.props.value);
               }}
             >
-              <span className="relative flex size-4 items-center justify-center">
-                {renderIcon(item.props.icon, "size-4")}
+              <span className="relative flex size-(--ui-icon) items-center justify-center">
+                {renderIcon(item.props.icon, "size-(--ui-icon)")}
                 {item.props.count || item.props.state ? (
                   <IndicatorDot
                     count={item.props.count}

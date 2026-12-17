@@ -53,15 +53,15 @@ export function AboutDialog() {
           </dl>
           {" "}
           <p className="about-links">
-            <a href="https://github.com/CasualOffice/opendoc" rel="noreferrer noopener" target="_blank">
+            <a href="https://mistysys.com" rel="noreferrer noopener" target="_blank">
               {t("aboutDialog.sourceCode")}
             </a>
             {" "}
-            <a href="https://github.com/CasualOffice/opendoc/blob/main/LICENSE" rel="noreferrer noopener" target="_blank">
+            <a href="https://mistysys.com/blob/main/LICENSE" rel="noreferrer noopener" target="_blank">
               {t("aboutDialog.licence2")}
             </a>
             {" "}
-            <a href="https://github.com/CasualOffice/opendoc/issues" rel="noreferrer noopener" target="_blank">
+            <a href="https://mistysys.com/issues" rel="noreferrer noopener" target="_blank">
               {t("aboutDialog.reportIssue")}
             </a>
           </p>

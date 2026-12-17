@@ -1,7 +1,7 @@
 // Adapted from desktop-cc-gui (MIT, Copyright (c) 2026 zhukunpenglinyutong).
 import { FoldChevron } from "../overlays/MenuChevron";
 import { RowControls } from "../controls/RowContext";
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useRef, type CSSProperties, type KeyboardEventHandler, type ReactNode } from "react";
 import { cn } from "../class_names";
 import { useTouch } from "../lib/FormFactor";
 import { Pressable } from "../controls/Pressable";
@@ -47,7 +47,10 @@ export interface TreeRowProps {
   /** Faded, for an item Git ignores. */
   dimmed?: boolean;
   tone?: TreeRowTone;
-  onOpen(): void;
+  pressed?: boolean;
+  onOpen(event: React.MouseEvent<HTMLButtonElement>): void;
+  /** Keys for the tree item's opener, separate from its actions and nested rows. */
+  onOpenKeyDown?: KeyboardEventHandler<HTMLButtonElement>;
   /** The opener's accessible name when it should say more than the name. */
   openLabel?: string;
   /** The row's actions as menu rows: a ⋯ at its end and the same menu on a right-click. */
@@ -84,6 +87,7 @@ export function TreeRow(props: TreeRowProps) {
   return (
     <Row
       ref={rowRef}
+      data-slot="tree-row"
       data-selected={props.selected || undefined}
       data-touch-row={touch ? "" : undefined}
       className={cn(
@@ -98,9 +102,11 @@ export function TreeRow(props: TreeRowProps) {
           "flex h-full min-w-0 flex-1 items-center gap-2",
           props.dimmed && "opacity-50",
         )}
+        aria-pressed={props.pressed}
         aria-expanded={props.expanded}
         aria-label={props.openLabel}
         onClick={props.onOpen}
+        onKeyDown={props.onOpenKeyDown}
       >
         {props.chevron ? (
           <FoldChevron open={Boolean(props.expanded)} />

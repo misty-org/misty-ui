@@ -1355,7 +1355,7 @@ export function currentRegion(row: number, col: number): CellRange | null {
 
 /// Excel's Sort Warning text. "OpenCalc" where Excel says "Microsoft Excel".
 export const SORT_WARNING_TEXT =
-  "OpenCalc found data next to your selection. Since you have not selected this data, " +
+  "Misty Sheets found data next to your selection. Since you have not selected this data, " +
   "it will not be sorted.\n\nWhat do you want to do?";
 /// Excel's answer to a sort from an empty cell with no data around it.
 export const SORT_NOTHING_TEXT =
@@ -1813,7 +1813,7 @@ export function runCommand(id: string): boolean {
     return true;
   }
   if (!node) {
-    throw new Error(`unknown OpenCalc command "${id}" — listCommands() has the ids this build has`);
+    throw new Error(`unknown Misty Sheets command "${id}" — listCommands() has the ids this build has`);
   }
   if (isDisabledEl(node) || node.getAttribute("aria-disabled") === "true") {
     throw new Error(`the command "${id}" is disabled`);
@@ -2485,7 +2485,7 @@ const REFUSALS: Record<string, string> = {
   // XL-FEAT-126 — the M365 wording, as quoted on Microsoft's Tech Community
   // and in university IT guides (support.microsoft.com KB 305568 has the older
   // "cannot shift nonblank cells off the worksheet").
-  "OC-TXN-0003": "OpenCalc can't insert new cells because it would push non-empty cells off the end of the worksheet. " +
+  "OC-TXN-0003": "Misty Sheets can't insert new cells because it would push non-empty cells off the end of the worksheet. " +
     "These non-empty cells might appear empty but have blank values, some formatting, or a formula. " +
     "Delete enough rows or columns to make room for what you want to insert and then try again.",
   // XL-UX-173 — Insert/Delete Cells that would cut one in two. The table text

@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
 
 import { cn } from "../class_names";
+import { glyphSize } from "../icons/glyph_size";
 import { Mark } from "../icons/Mark";
 import { Avatar, type AvatarSize, type AvatarTone } from "./Avatar";
 
-const step = 4.5;
-
-const glyphSteps: Record<AvatarSize, number> = {
-  glyph: 4,
+const glyphSteps: Record<Exclude<AvatarSize, "glyph">, number> = {
   xs: 3,
   sm: 4,
   default: 5,
@@ -15,8 +13,9 @@ const glyphSteps: Record<AvatarSize, number> = {
   xl: 10,
 };
 
-const markSteps: Record<AvatarSize, number> = {
-  glyph: 4,
+// Resolve dimensions in the surrounding grid. Percentages on a plated mark
+// can otherwise be relative to an intrinsically sized contrast plate.
+const markSteps: Record<Exclude<AvatarSize, "glyph">, number> = {
   xs: 5,
   sm: 7,
   default: 9,
@@ -25,9 +24,9 @@ const markSteps: Record<AvatarSize, number> = {
 };
 
 const glyphClass: Record<AvatarSize, string> = {
-  glyph: "[&_svg]:size-3 text-micro",
+  glyph: "[&_svg]:size-(--ui-icon-detail) text-micro",
   xs: "[&_svg]:size-3 text-caption",
-  sm: "[&_svg]:size-4 text-control",
+  sm: "[&_svg]:size-(--ui-icon) text-control",
   default: "[&_svg]:size-5 text-title",
   lg: "[&_svg]:size-5.5 text-title",
   xl: "[&_svg]:size-10 text-display",
@@ -70,6 +69,11 @@ export function AgentFace({
   children?: ReactNode;
 }) {
   const toned = Boolean(tone) && !picture;
+  const markSize = size === "glyph"
+    ? toned ? glyphSize.detail : glyphSize.standard
+    : toned
+      ? `calc(var(--spacing) * ${glyphSteps[size]})`
+      : `var(--ui-agent-face-size, calc(var(--spacing) * ${markSteps[size]}))`;
   return (
     <Avatar
       size={size}
@@ -90,7 +94,7 @@ export function AgentFace({
         )}
       >
         {mark ? (
-          <Mark of={mark} size={(toned ? glyphSteps : markSteps)[size] * step} />
+          <Mark of={mark} size={markSize} />
         ) : children}
       </span>
     </Avatar>

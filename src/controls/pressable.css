@@ -5,7 +5,7 @@
   ) {
   color: var(--color-cream);
 }
-[data-wash="row"]:is(:hover, :focus-visible, :focus-within, [data-hover]):not(
+[data-wash="row"]:where(:not(:has(~ [data-reveal="cover"]))):is(:hover, :focus-visible, :focus-within, [data-hover]):not(
     :disabled,
     [aria-current="page"],
     [aria-current="true"]
@@ -28,44 +28,54 @@
   background-color: var(--color-charcoal-hover);
 }
 
+/* A covered row has exactly one wash. Keep the action buttons in flow so
+   the label gives way to their real width, even over a translucent backdrop.
+   Their right edge stays measurable while a menu closes. */
 [data-slot="row-tools"][data-reveal="cover"] {
+  width: 0;
+  visibility: hidden;
   pointer-events: none;
-  opacity: 0;
 }
-
-/* A menu can take focus out of the row. Keep its wash and cover in sync until it closes. */
-:has(> [data-slot="row-tools"][data-reveal="cover"]):is(
-    :hover,
-    [data-touch-hover],
-    :focus-within,
-    :has(> [data-slot="row-tools"] :is([data-state="open"], [data-context-open]))
-  ) {
-  & > [data-slot="row-tools"][data-reveal="cover"] {
-    pointer-events: auto;
-    opacity: 1;
+:has(> [data-slot="row-tools"][data-reveal="cover"]) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-width: 0;
+  border-radius: var(--ui-control-radius);
+  /* Preserve the branch indent ahead of the shared wash. */
+  &:has(> [data-nav-nested]) {
+    margin-inline-start: calc(var(--spacing) * 6);
+  }
+  &:has(> [data-nav-nested="face"]) {
+    margin-inline-start: calc(var(--spacing) * 6.5);
+  }
+  & > [data-nav-row] {
+    flex: 1 1 0%;
+    width: auto;
+    margin-inline-start: 0;
+    background-color: transparent;
   }
 
-  & > :is([data-wash="row"], [data-row-fill]):not(
-      :disabled,
-      [aria-current="page"],
-      [aria-current="true"],
-      [data-selected]
-    ) {
-    background-color: var(--color-row-hover);
-    opacity: 1;
+  &:is(:hover, [data-touch-hover], :focus-within, :has([data-state="open"], [data-context-open])) {
+    background-color: var(--row-tools-ground, var(--row-tools-wash, var(--color-row-hover)));
+
+    & > [data-slot="row-tools"] {
+      width: auto;
+      visibility: visible;
+      pointer-events: auto;
+      padding-inline-end: var(--spacing);
+    }
+    & > [data-nav-row]:not(:disabled) {
+      opacity: 1;
+    }
+  }
+  &:has(> :is([aria-current="page"], [aria-current="true"], [data-selected])) {
+    --row-tools-wash: var(--color-row-active);
+    background-color: var(--row-tools-ground, var(--row-tools-wash));
   }
 }
 
-[data-slot="row-tools-cover"] {
-  border-start-end-radius: var(--radius-md);
-  border-end-end-radius: var(--radius-md);
-}
-[data-face] ~ [data-slot="row-tools"] > [data-slot="row-tools-cover"] {
-  border-start-end-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
-}
-
-[data-row-fill]:has(~ [data-slot="row-tools"]:is(:hover, :focus-within)):not(
+[data-row-fill]:has(~ [data-slot="row-tools"]:not([data-reveal="cover"]):is(:hover, :focus-within)):not(
     :disabled,
     [aria-current="page"],
     [aria-current="true"],
@@ -74,7 +84,7 @@
   background-color: var(--color-row-hover);
 }
 
-[data-wash="row"]:has(~ [data-slot="row-tools"]:is(:hover, :focus-within)):not(
+[data-wash="row"]:has(~ [data-slot="row-tools"]:not([data-reveal="cover"]):is(:hover, :focus-within)):not(
     :disabled,
     [aria-current="page"],
     [aria-current="true"],
@@ -83,12 +93,12 @@
   background-color: var(--color-row-hover);
   color: var(--color-cream);
 }
-:is([aria-current="page"], [aria-current="true"], [data-selected]) ~ [data-slot="row-tools"] > * {
+:is([aria-current="page"], [aria-current="true"], [data-selected]) ~ [data-slot="row-tools"]:not([data-reveal="cover"]) > * {
   background-color: var(--color-row-active);
 }
 
-[data-wash="row"][data-selected],
-[data-wash="row"][data-selected]:is(:hover, :focus-visible, :focus-within, [data-hover]) {
+[data-wash="row"][data-selected]:where(:not(:has(~ [data-reveal="cover"]))),
+[data-wash="row"][data-selected]:where(:not(:has(~ [data-reveal="cover"]))):is(:hover, :focus-visible, :focus-within, [data-hover]) {
   background-color: var(--color-row-active);
 }
 [data-wash="control"][data-selected],

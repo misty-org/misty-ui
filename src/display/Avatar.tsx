@@ -5,8 +5,8 @@ import { cn } from "../class_names";
 import type { ItemTone } from "../icons/item_tones";
 
 /**
- * glyph 18 (a face standing where an icon goes, such as a tab's, with no presence dot), xs 22.5
- * (inline beside text), sm 31.5, default 40.5, lg 45 (a message), xl 81 (a profile or a Space's page).
+ * Desktop faces use glyph 16 (an icon slot without a presence dot), xs 20 (inline),
+ * sm 28, default 36, lg 40 (messages) and xl 72 (profiles). Touch uses the larger grid.
  */
 export type AvatarSize = "glyph" | "xs" | "sm" | "default" | "lg" | "xl";
 
@@ -50,7 +50,7 @@ const Avatar = React.forwardRef<
     data-outline={outline ? "" : undefined}
     className={cn(
       "group/avatar relative flex size-9 shrink-0 overflow-hidden rounded-full border border-charcoal-border bg-charcoal-card text-cream-bright select-none",
-      "data-[size=glyph]:size-4 data-[size=xs]:size-5 data-[size=sm]:size-7 data-[size=lg]:size-10 data-[size=xl]:size-18",
+      "data-[size=glyph]:size-(--ui-icon) data-[size=xs]:size-5 data-[size=sm]:size-7 data-[size=lg]:size-10 data-[size=xl]:size-18",
       "data-[tone]:border-0",
       "data-[tone=blue]:bg-tone-blue data-[tone=red]:bg-tone-red data-[tone=green]:bg-tone-green",
       "data-[tone=orange]:bg-tone-orange data-[tone=violet]:bg-tone-violet data-[tone=pink]:bg-tone-pink",

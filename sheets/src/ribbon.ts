@@ -986,24 +986,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     cleanups.push(() => document.removeEventListener("keydown", altQ, true));
 
     if (right) {
-      // Present only while the mode allows sharing: a host that turns
-      // `canShare` off (embedded, WOPI, or later at runtime) takes the button
-      // away rather than leaving one that can only refuse.
-      const share = h("button", "rb-share");
-      share.type = "button";
-      share.dataset.ocProxy = "file.share";
-      share.dataset.keytip = TOP_KEYTIPS.share;
-      share.dataset.keytipRef = "share";
-      share.append(icon("share", 16), h("span", null, "Share"));
-      share.addEventListener("click", () => run("file.share"));
-      right.prepend(share);
-      titleBits.push(share);
-      const paint = () => {
-        const c = command("file.share");
-        share.hidden = !c || (c.hidden && c.hidden());
-      };
-      paint();
-      sync.add(paint);
+      // Standalone Share button omitted: Misty owns room sharing and presence.
     }
   }
 

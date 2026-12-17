@@ -96,7 +96,7 @@ async function look(label: string, fn: string, args: unknown[]): Promise<void> {
     selection.noteUndoState(r.undo);
     if (r.value) { await slides.redrawSlide(index); status(label); } else status(`${label}: nothing changed`);
   } catch (e) {
-    errorDialog(`OpenPresent could not change that shape: ${label.toLowerCase()}.`, errorMessage(e));
+    errorDialog(`Misty Slides could not change that shape: ${label.toLowerCase()}.`, errorMessage(e));
   }
 }
 

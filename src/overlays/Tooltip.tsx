@@ -10,14 +10,16 @@ import { useTouchPlatform } from "../lib/touch_platform";
 import { popupMotionClass, popupSurfaceClass } from "./popup_styles";
 
 /**
- * Misty's own tooltips: quick, one short label on the popup surface, with the command's shortcut
+ * Misty's own tooltips: one short label on the popup surface, with the command's shortcut
  * after it while shortcut hints are on. Never the system title.
  */
 
 export type TooltipSide = "top" | "right" | "bottom" | "left";
 
 type TooltipSettings = { shortcutHints: boolean };
-const TooltipSettingsContext = React.createContext<TooltipSettings | null>(null);
+const TooltipSettingsContext = React.createContext<TooltipSettings | null>(
+  null,
+);
 
 /** Whether shortcuts show beside labels (Settings › Shortcuts › Show shortcut hints). */
 function useShortcutHints() {
@@ -26,7 +28,7 @@ function useShortcutHints() {
 
 export interface TooltipProviderProps {
   children?: React.ReactNode;
-  /** How long the pointer rests on something before its first tooltip opens. */
+  /** How long the pointer rests on a control before its tooltip opens. */
   delayDuration?: number;
   /** After one tooltip closes, how long the next opens at once instead of waiting again. */
   skipDelayDuration?: number;
@@ -37,8 +39,8 @@ export interface TooltipProviderProps {
 /** Mounted once at the app root, with the shortcut hints setting passed in. */
 function TooltipProvider({
   children,
-  delayDuration = 300,
-  skipDelayDuration = 100,
+  delayDuration = 700,
+  skipDelayDuration = 0,
   shortcutHints,
 }: TooltipProviderProps) {
   const parentHints = useShortcutHints();
@@ -49,6 +51,7 @@ function TooltipProvider({
       <TooltipPrimitive.Provider
         delayDuration={delayDuration}
         skipDelayDuration={skipDelayDuration}
+        disableHoverableContent
       >
         {children}
       </TooltipPrimitive.Provider>
@@ -94,7 +97,9 @@ function TooltipBubble({
         className={tooltipContentClass}
       >
         <span className="min-w-0">{children}</span>
-        {shortcut && hints ? <Kbd data-slot="tooltip-shortcut">{shortcut}</Kbd> : null}
+        {shortcut && hints ? (
+          <Kbd data-slot="tooltip-shortcut">{shortcut}</Kbd>
+        ) : null}
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );
@@ -115,6 +120,8 @@ export interface TooltipProps {
    * Material's tooltips do. Only IconButton sets it, and never for one that opens a menu.
    */
   longPress?: boolean;
+  /** Keep an interactive trigger mounted while its popup suppresses focus or hover hints. */
+  control?: { open: boolean; onOpenChange(open: boolean): void };
 }
 
 const longPressShown = 1500;
@@ -170,8 +177,7 @@ function openOnKeyboardFocusOnly(event: React.FocusEvent<HTMLElement>) {
   let fromKeyboard = true;
   try {
     fromKeyboard = event.currentTarget.matches(":focus-visible");
-  } catch {
-  }
+  } catch {}
   if (!fromKeyboard) event.preventDefault();
 }
 
@@ -180,7 +186,15 @@ function openOnKeyboardFocusOnly(event: React.FocusEvent<HTMLElement>) {
  * nothing hovers, it draws only its child, except that on Android a `longPress` tooltip shows for
  * a moment after a long press on its element, as Material's do.
  */
-function Tooltip({ content, shortcut, side, align, children, longPress }: TooltipProps) {
+function Tooltip({
+  content,
+  shortcut,
+  side,
+  align,
+  children,
+  longPress,
+  control,
+}: TooltipProps) {
   const touch = useTouch();
   const platform = useTouchPlatform();
   if (content && touch && longPress && platform === "android")
@@ -192,7 +206,7 @@ function Tooltip({ content, shortcut, side, align, children, longPress }: Toolti
   if (!content || touch) return children;
   return (
     <WithProvider>
-      <TooltipPrimitive.Root>
+      <TooltipPrimitive.Root {...control}>
         <TooltipPrimitive.Trigger asChild onFocus={openOnKeyboardFocusOnly}>
           {children}
         </TooltipPrimitive.Trigger>

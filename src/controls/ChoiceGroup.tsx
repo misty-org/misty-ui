@@ -60,17 +60,17 @@ export type ChoiceGroupProps<T extends string> = {
 const trackSize = controlFrame;
 
 const itemSize = {
-  sm: "rounded-sm px-2",
-  md: "rounded-md px-3",
+  sm: "rounded-sm px-(--ui-icon-inset)",
+  md: "rounded-md px-(--ui-bar-inset)",
 } as const;
 
 const iconOnlySize = { sm: "w-5 px-0", md: "w-7 px-0" } as const;
 
-const wellItemSize = { sm: "rounded-md px-2", md: "rounded-lg px-3" } as const;
+const wellItemSize = { sm: "rounded-md px-(--ui-icon-inset)", md: "rounded-lg px-(--ui-bar-inset)" } as const;
 const wellIconOnlySize = { sm: "w-8 px-0", md: "w-10 px-0" } as const;
 
-const bareItemSize = { sm: "rounded-md px-2", md: "rounded-md px-3 gap-2" } as const;
-const tabsItemSize = { sm: "h-7 rounded-t-md px-2.5 gap-1.5", md: "h-8 rounded-t-md px-3 gap-2" } as const;
+const bareItemSize = { sm: "rounded-md px-(--ui-icon-inset)", md: "rounded-md px-(--ui-bar-inset) gap-(--ui-row-gap)" } as const;
+const tabsItemSize = { sm: "h-7 rounded-t-md px-(--ui-control-inset) gap-(--ui-control-gap)", md: "h-8 rounded-t-md px-(--ui-bar-inset) gap-(--ui-row-gap)" } as const;
 
 type ThumbPlace = { left: number; top: number; width: number; height: number };
 
@@ -257,9 +257,10 @@ export function ChoiceGroup<T extends string>({
             key={option.value}
             value={option.value}
             disabled={option.disabled}
+            data-icon-only={iconOnly || undefined}
             aria-label={iconOnly ? option.label : undefined}
             className={cn(
-              "inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap",
+              "inline-flex min-w-0 items-center justify-center gap-(--ui-control-gap) whitespace-nowrap",
               "cursor-pointer text-control font-medium outline-none select-none",
               track === "well" ? "text-cream" : "text-cream-muted",
               "hover:bg-control-hover hover:text-cream",
@@ -277,9 +278,12 @@ export function ChoiceGroup<T extends string>({
                       "aria-checked:hover:bg-control-active",
                     ],
               "disabled:pointer-events-none disabled:opacity-50",
-              "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+              "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+              size === "sm"
+                ? "[&_svg:not([class*='size-'])]:size-(--ui-icon-compact)"
+                : "[&_svg:not([class*='size-'])]:size-(--ui-icon)",
               track === "grid"
-                ? [trackSize[size], "justify-start px-3 gap-2", touch && "min-h-(--touch-hit)"]
+                ? [trackSize[size], "justify-start px-(--ui-bar-inset) gap-(--ui-row-gap)", touch && "min-h-(--touch-hit)"]
                 : track === "well"
                   ? wellItemSize[size]
                   : track === "bare"

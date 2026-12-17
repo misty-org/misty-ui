@@ -1,7 +1,79 @@
 import type { KeyboardEvent, ReactNode, Ref } from "react";
+import { Paperclip, X } from "lucide-react";
+import { Button } from "../controls/Button";
 import { FieldError } from "../controls/Field";
+import { IconButton } from "../controls/IconButton";
 import { Surface } from "../display/Surface";
 import { Text } from "../display/Text";
+
+/** Review the exact text included with a question answer before sending it to the CLI. */
+export function QuestionFiles(props: {
+  question: string;
+  files: readonly { name: string; text: string }[];
+  preparing: boolean;
+  disabled: boolean;
+  full: boolean;
+  onAttach(): void;
+  onRemove(index: number): void;
+}) {
+  return (
+    <div className="grid min-w-0 gap-1.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <Button
+          variant="quiet"
+          icon={Paperclip}
+          aria-label={`Attach document to ${props.question}`}
+          disabled={props.disabled || props.full}
+          onClick={props.onAttach}
+        >
+          Attach document
+        </Button>
+        {props.preparing || props.full ? (
+          <Text role="status" size="meta" tone="muted">
+            {props.preparing ? "Reading document…" : "File limit reached"}
+          </Text>
+        ) : null}
+      </div>
+      {props.files.length > 0 && (
+        <Text wrap size="meta" tone="muted">
+          Answer sends the text below to the CLI, which may share it with its
+          provider.
+        </Text>
+      )}
+      {props.files.map(({ name, text }, index) => (
+        <Surface key={name} edge="hairline" className="grid min-w-0 gap-1 p-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Text
+              full
+              weight="medium"
+              size="control"
+              className="min-w-0 flex-1"
+            >
+              {name}
+            </Text>
+            <IconButton
+              size="sm"
+              label={`Remove ${name}`}
+              disabled={props.disabled}
+              onClick={() => props.onRemove(index)}
+            >
+              <X />
+            </IconButton>
+          </div>
+          <Text
+            as="code"
+            bare
+            size="meta"
+            tabIndex={0}
+            className="misty-scrollbar-stable max-h-32 overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere]"
+          >
+            {text}
+          </Text>
+        </Surface>
+      ))}
+    </div>
+  );
+}
 
 export type QuestionPanelProps = {
   /** The panel's accessible name, such as "Misty is asking". */
@@ -63,7 +135,12 @@ export function QuestionPanel(props: QuestionPanelProps) {
           {props.title}
         </div>
         {props.aside ? (
-          <Text size="meta" tone="muted" className="shrink-0" aria-live="polite">
+          <Text
+            size="meta"
+            tone="muted"
+            className="shrink-0"
+            aria-live="polite"
+          >
             {props.aside}
           </Text>
         ) : null}
@@ -71,7 +148,9 @@ export function QuestionPanel(props: QuestionPanelProps) {
       </div>
       {props.children}
       <FieldError message={props.error} />
-      {props.actions ? <div className="flex h-8 items-center gap-2">{props.actions}</div> : null}
+      {props.actions ? (
+        <div className="flex h-8 items-center gap-2">{props.actions}</div>
+      ) : null}
     </Surface>
   );
 }

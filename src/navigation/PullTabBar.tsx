@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { MenuChevron } from "../overlays/MenuChevron";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { SidewaysScroll } from "../layout/SidewaysScroll";
 import { cn } from "../class_names";
@@ -40,12 +40,12 @@ export function PullTabBar({
     <div
       data-slot="pull-tab-bar"
       className={cn(
-        "relative flex w-full min-w-0 shrink-0 items-end gap-0.5 px-3",
+        "relative flex w-full min-w-0 shrink-0 items-end gap-1 px-(--ui-bar-inset)",
         "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-charcoal-border",
         className,
       )}
     >
-      <SidewaysScroll role="tablist" aria-label={label} className="flex-initial gap-0.5">
+      <SidewaysScroll role="tablist" aria-label={label} className="flex-initial gap-1">
         {children}
       </SidewaysScroll>
       {trailing != null && <div className="shrink-0">{trailing}</div>}
@@ -89,7 +89,7 @@ export function PullTab({
       data-slot="pull-tab"
       data-active={active || undefined}
       className={cn(
-        "relative flex h-8 max-w-52 items-center rounded-t-md border border-b-0 transition-colors",
+        "relative flex h-8 max-w-52 items-center rounded-t-(--ui-control-radius) border border-b-0 transition-colors",
         showMenu ? "min-w-26" : "shrink-0",
         active
           ? "z-[1] border-charcoal-border bg-charcoal-bg text-cream-bright"
@@ -105,8 +105,8 @@ export function PullTab({
         className={cn(
           "inline-flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1 text-control font-medium whitespace-nowrap outline-none select-none",
           "focus-visible:bg-control-hover focus-visible:text-cream-bright",
-          "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-          showMenu ? "rounded-tl-md pl-2 pr-0.5" : "rounded-t-md px-2",
+          "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--ui-icon)",
+          showMenu ? "rounded-tl-(--ui-control-radius) px-(--ui-control-inset)" : "rounded-t-(--ui-control-radius) px-(--ui-control-inset)",
         )}
       >
         {renderIcon(icon)}
@@ -119,13 +119,13 @@ export function PullTab({
               type="button"
               aria-label={menuLabel}
               className={cn(
-                "mr-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm",
+                "mr-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-(--ui-control-radius)",
                 "text-cream-muted outline-none transition-colors",
                 "hover:bg-control-hover hover:text-cream-bright focus-visible:bg-control-hover focus-visible:text-cream-bright",
                 "data-[state=open]:bg-control-active data-[state=open]:text-cream-bright",
               )}
             >
-              <ChevronDown className="size-3.5" aria-hidden="true" />
+              <MenuChevron />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="right" align="start">

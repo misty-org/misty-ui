@@ -741,7 +741,7 @@ async function commit(b: ShapeBox): Promise<void> {
     }, { priority: 9 })) as { undo?: unknown };
     afterEdit(r);
   } catch (e) {
-    errorDialog("OpenPresent could not change that shape.", errorMessage(e));
+    errorDialog("Misty Slides could not change that shape.", errorMessage(e));
   }
   slides.redrawSlide(index);
 }
@@ -758,7 +758,7 @@ async function commitMany(boxes: ShapeBox[]): Promise<void> {
     const r = (await request({ op: "build", fn: "set_shape_transforms", args: [index, flat] }, { priority: 9 })) as { undo?: unknown };
     afterEdit(r);
   } catch (e) {
-    errorDialog("OpenPresent could not move those shapes.", errorMessage(e));
+    errorDialog("Misty Slides could not move those shapes.", errorMessage(e));
   }
   slides.redrawSlide(index);
 }
@@ -777,7 +777,7 @@ export async function deleteSelection(): Promise<void> {
     slides.redrawSlide(index);
   } catch (e) {
     status("That shape cannot be deleted yet");
-    errorDialog("OpenPresent cannot delete this shape yet.", errorMessage(e));
+    errorDialog("Misty Slides cannot delete this shape yet.", errorMessage(e));
   }
 }
 
@@ -835,7 +835,7 @@ async function historyOnce(op: "undo" | "redo"): Promise<void> {
       slides.redrawSlide(slide);
     }
   } catch (e) {
-    errorDialog(`OpenPresent could not ${op}.`, errorMessage(e));
+    errorDialog(`Misty Slides could not ${op}.`, errorMessage(e));
   }
 }
 

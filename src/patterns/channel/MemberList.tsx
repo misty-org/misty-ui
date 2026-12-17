@@ -23,6 +23,8 @@ export function MemberListHeader(props: {
   searchValue?: string;
   onSearchOpenChange?: (open: boolean) => void;
   onSearchChange?: (value: string) => void;
+  /** Omit the bottom border when the column sits directly under a FramedPage toolbar. */
+  borderless?: boolean;
 }) {
   const {
     title = "Members",
@@ -31,10 +33,16 @@ export function MemberListHeader(props: {
     searchValue = "",
     onSearchOpenChange,
     onSearchChange,
+    borderless = false,
   } = props;
   return (
-    <div className="shrink-0 border-b border-charcoal-border">
-      <div className="flex h-11 items-center justify-between gap-2 px-3.5">
+    <div className={cn("shrink-0", !borderless && "border-b border-charcoal-border")}>
+      <div
+        className={cn(
+          "flex items-center justify-between gap-2",
+          borderless ? "h-9 px-3" : "h-11 px-3.5",
+        )}
+      >
         <div className="flex min-w-0 items-center gap-2">
           <Text as="h2" size="control" weight="semibold" tone="bright" className="min-w-0">
             {title}
@@ -158,12 +166,17 @@ const presenceNames: Record<MemberPresence, string> = {
 /** The size of the face a presence dot sits on: the Avatar's own sizes, except a glyph-sized face, which carries none. */
 export type PresenceFaceSize = Exclude<AvatarSize, "glyph">;
 
-const dotGeometry: Record<PresenceFaceSize, { face: number; dot: number; cut: number; inset: number }> = {
-  xs: { face: 22.5, dot: 6.75, cut: 2.25, inset: 0 },
-  sm: { face: 31.5, dot: 9, cut: 2.25, inset: 0 },
-  default: { face: 40.5, dot: 11.25, cut: 2.25, inset: 0 },
-  lg: { face: 45, dot: 13.5, cut: 2.25, inset: 0 },
-  xl: { face: 81, dot: 20.25, cut: 4.5, inset: 4.5 },
+// Ratios are expressed in the same spacing steps as Avatar. The Workbench
+// and Team use different scales, and a nested toolbar can set its own scale.
+const dotGeometry: Record<
+  PresenceFaceSize,
+  { face: number; dot: number; cut: number; inset: number }
+> = {
+  xs: { face: 5, dot: 1.5, cut: 0.5, inset: 0 },
+  sm: { face: 7, dot: 2, cut: 0.5, inset: 0 },
+  default: { face: 9, dot: 2.5, cut: 0.5, inset: 0 },
+  lg: { face: 10, dot: 3, cut: 0.5, inset: 0 },
+  xl: { face: 18, dot: 4.5, cut: 1, inset: 1 },
 };
 
 /**
@@ -233,13 +246,15 @@ export function PresenceFace({
   children: ReactNode;
 }) {
   const shape = dotGeometry[face];
-  const place = shape.face - shape.dot - shape.inset;
-  const middle = place + shape.dot / 2;
-  const reach = shape.dot / 2 + shape.cut;
-  const hole = `radial-gradient(circle at ${middle}px ${middle}px, transparent ${reach}px, black ${reach + 0.5}px)`;
+  const percent = (size: number) => `${(size / shape.face) * 100}%`;
+  const dot = percent(shape.dot);
+  const inset = percent(shape.inset);
+  const middle = percent(shape.face - shape.inset - shape.dot / 2);
+  const reach = percent(shape.dot / 2 + shape.cut);
+  const hole = `radial-gradient(ellipse ${reach} ${reach} at ${middle} ${middle}, transparent 94%, black 100%)`;
   const shown = presence !== "offline";
   return (
-    <span className="relative inline-flex shrink-0">
+    <span data-slot="presence-face" className="relative inline-flex shrink-0">
       <span
         className="inline-flex"
         style={shown ? { maskImage: hole, WebkitMaskImage: hole } : undefined}
@@ -250,8 +265,9 @@ export function PresenceFace({
         <span
           role="img"
           aria-label={presenceNames[presence]}
-          className="absolute"
-          style={{ left: place, top: place, width: shape.dot, height: shape.dot }}
+          data-slot="presence-badge"
+          className="pointer-events-none absolute rounded-full"
+          style={{ right: inset, bottom: inset, width: dot, height: dot }}
         >
           <PresenceShape presence={presence} />
         </span>

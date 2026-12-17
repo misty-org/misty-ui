@@ -126,6 +126,15 @@
   .misty-popup-motion[data-state="closed"] {
     animation: misty-overlay-fade-out 100ms ease-in forwards;
   }
+  /* Tooltips contain text only. Leave the controls behind them reachable,
+     and drop the label as soon as its trigger loses hover or focus. */
+  [data-radix-popper-content-wrapper]:has(> [data-slot="tooltip-content"]),
+  [data-slot="tooltip-content"] {
+    pointer-events: none;
+  }
+  .misty-popup-motion[data-slot="tooltip-content"][data-state="closed"] {
+    animation: none;
+  }
   .misty-menu-chevron > * {
     transform-box: view-box;
     transform-origin: center;

@@ -17,7 +17,7 @@ function hover(element: HTMLElement) {
 }
 
 describe("Button", () => {
-  it("is a 32px secondary button at the control type size by default", () => {
+  it("is an eight-step secondary button at the control type size by default", () => {
     render(<Button>Save</Button>);
     const button = screen.getByRole("button", { name: "Save" });
     expect(button.dataset.variant).toBe("secondary");
@@ -162,7 +162,7 @@ describe("IconButton", () => {
     }
   });
 
-  it("draws at 24 or 32px", () => {
+  it("draws at six or eight steps", () => {
     render(
       <>
         <IconButton label="Small" size="sm">

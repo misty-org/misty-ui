@@ -2805,7 +2805,7 @@ function msgBoxRoot(): HTMLElement {
   box.setAttribute("aria-modal", "true");
   box.setAttribute("aria-labelledby", "oc-msgbox-title");
   box.setAttribute("aria-describedby", "oc-msgbox-text");
-  const title = el("h2", "oc-msgbox-title", "OpenCalc");
+  const title = el("h2", "oc-msgbox-title", "Misty Sheets");
   title.id = "oc-msgbox-title";
   const row = el("div", "oc-msgbox-row");
   const ns = "http://www.w3.org/2000/svg";
@@ -2885,7 +2885,7 @@ export function messageBox(
   if (msgBoxOpen) msgBoxOpen.dismiss();
   const root = msgBoxRoot();
   const titleEl = root.querySelector("#oc-msgbox-title");
-  if (titleEl) titleEl.textContent = title || "OpenCalc";
+  if (titleEl) titleEl.textContent = title || "Misty Sheets";
   const textEl = root.querySelector("#oc-msgbox-text");
   if (textEl) textEl.textContent = String(message ?? "");
   const iconKey: MessageBoxIcon = icon in MSGBOX_ICONS ? icon : "warning";

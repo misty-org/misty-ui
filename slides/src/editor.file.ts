@@ -105,7 +105,7 @@ export function rename(typed: string): string {
   const name = `${stemOf(cleaned) || stemOf(d.name)}.${ext}`;
   d.name = name;
   chromeSlice.set(currentScope(), { docName: name });
-  document.title = `${name} - OpenPresent`;
+  document.title = `${name} - Misty Slides`;
   status(`Renamed to ${name}`);
   changed();
   return name;
@@ -504,7 +504,7 @@ async function saveAsType(name: string, ext: DeckExtension, dropMacros: boolean,
     }
   } catch (e: unknown) {
     status("Save As failed");
-    errorDialog("OpenPresent could not save the presentation as that type.", e instanceof Error ? e.message : String(e));
+    errorDialog("Misty Slides could not save the presentation as that type.", e instanceof Error ? e.message : String(e));
   } finally {
     saving = false;
     changed();
@@ -525,7 +525,7 @@ async function downloadCopy(): Promise<void> {
     status(written === null ? "Download cancelled" : `Downloaded a copy: ${written}`);
   } catch (e: unknown) {
     status("Download failed");
-    errorDialog("OpenPresent could not make a copy.", e instanceof Error ? e.message : String(e));
+    errorDialog("Misty Slides could not make a copy.", e instanceof Error ? e.message : String(e));
   } finally {
     saving = false;
     changed();
@@ -581,7 +581,7 @@ async function print(): Promise<void> {
     window.print();
   } catch (e: unknown) {
     status("Print failed");
-    errorDialog("OpenPresent could not prepare the slides to print.", e instanceof Error ? e.message : String(e));
+    errorDialog("Misty Slides could not prepare the slides to print.", e instanceof Error ? e.message : String(e));
   } finally {
     printing = false;
     changed();

@@ -1,0 +1,280 @@
+// Adapted from T3 Code apps/web/src/components/chat/ZoomableImage.tsx at 3230a8a3.
+// MIT © 2026 T3 Tools Inc. See NOTICE.
+import {
+  createContext,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { flushSync } from "react-dom";
+
+const MAX_ZOOM = 8;
+export const ZoomableImageNaturalSize = createContext({ width: 0, height: 0 });
+export interface ZoomableImageHandle {
+  zoom(factor: number): void;
+  pan(key: string): boolean;
+}
+export function ZoomableImage({
+  src,
+  name,
+  onError,
+  onReady,
+  overlay,
+  ref,
+}: {
+  src: string;
+  name: string;
+  onError(): void;
+  onReady(): void;
+  overlay?: ReactNode;
+  ref?: Ref<ZoomableImageHandle>;
+}) {
+  const fitRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [naturalSize, setNaturalSize] = useState({ width: 0, height: 0 });
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [zoomState, setZoom] = useState(1);
+  const zoom = overlay ? 1 : zoomState;
+  // Unlike T3's full-window viewer, fit the actual Misty dialog body.
+  useLayoutEffect(() => {
+    const el = fitRef.current!;
+    const measure = () => {
+      setSize({ width: el.clientWidth, height: el.clientHeight });
+      setZoom(1);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const dragRef = useRef<{
+    pointerId: number;
+    x: number;
+    y: number;
+    left: number;
+    top: number;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+  const [dragging, setDragging] = useState(false);
+
+  const fit = Math.min(
+    1,
+    size.width / (naturalSize.width || 1),
+    size.height / (naturalSize.height || 1),
+  );
+  const width = naturalSize.width * fit * zoom;
+  const height = naturalSize.height * fit * zoom;
+  useImperativeHandle(
+    ref,
+    () => ({
+      zoom(factor) {
+        changeZoom(factor ? zoom * factor : 1);
+      },
+      pan(key) {
+        const viewport = viewportRef.current;
+        if (!viewport || zoom <= 1) return false;
+        // A vertical scrollbar alone must not swallow gallery navigation.
+        if (
+          (key === "ArrowLeft" || key === "ArrowRight") &&
+          viewport.scrollWidth <= viewport.offsetWidth
+        )
+          return false;
+        switch (key) {
+          case "ArrowLeft":
+            viewport.scrollLeft -= 40;
+            break;
+          case "ArrowRight":
+            viewport.scrollLeft += 40;
+            break;
+          case "ArrowUp":
+            viewport.scrollTop -= 40;
+            break;
+          case "ArrowDown":
+            viewport.scrollTop += 40;
+            break;
+          default:
+            return false;
+        }
+        return true;
+      },
+    }),
+    [zoom, overlay],
+  );
+
+  const changeZoom = (next: number, point?: { x: number; y: number }) => {
+    const viewport = viewportRef.current;
+    const clamped = Math.min(MAX_ZOOM, Math.max(1, next));
+    if (!viewport || overlay || zoom === clamped) return;
+    const bounds = viewport.getBoundingClientRect();
+    const x = point ? point.x - bounds.left : viewport.clientWidth / 2;
+    const y = point ? point.y - bounds.top : viewport.clientHeight / 2;
+    const anchorX = (viewport.scrollLeft + x) / zoom;
+    const anchorY = (viewport.scrollTop + y) / zoom;
+    const clientX = bounds.left + x;
+    const clientY = bounds.top + y;
+    // The new size must be laid out before the scroll position can keep the anchor in place.
+    flushSync(() => setZoom(clamped));
+    const resized = viewport.getBoundingClientRect();
+    viewport.scrollLeft = anchorX * clamped - (clientX - resized.left);
+    viewport.scrollTop = anchorY * clamped - (clientY - resized.top);
+  };
+
+  const attachViewport = (viewport: HTMLDivElement) => {
+    viewportRef.current = viewport;
+
+    // Trackpad pinch arrives as a ctrlKey wheel; plain wheels pan through native overflow scrolling.
+    // React's onWheel is passive and cannot stop the browser's own page zoom.
+    const wheel = (event: WheelEvent) => {
+      if (!event.ctrlKey || event.deltaY === 0) return;
+      event.preventDefault();
+      const delta =
+        event.deltaY *
+        (event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? viewport.clientHeight
+            : 1);
+      changeZoom(zoom * Math.exp(-delta * 0.01), {
+        x: event.clientX,
+        y: event.clientY,
+      });
+    };
+    viewport.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      viewport.removeEventListener("wheel", wheel);
+      viewportRef.current = null;
+    };
+  };
+
+  return (
+    <div
+      ref={fitRef}
+      className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden"
+    >
+      <div
+        className="relative max-h-full max-w-full"
+        style={{ width: width || undefined, height: height || undefined }}
+      >
+        <div
+          ref={attachViewport}
+          role="region"
+          aria-label={name + ", zoomable image"}
+          aria-description="Click to zoom, pinch or Ctrl+scroll to zoom, scroll or drag to pan. Use Enter to toggle zoom, plus or minus to zoom, and 0 to fit."
+          tabIndex={overlay ? -1 : 0}
+          className="size-full overflow-auto overscroll-contain outline-none focus-visible:bg-control-hover"
+          style={{
+            cursor: zoom > 1 ? (dragging ? "grabbing" : "grab") : "zoom-in",
+          }}
+          onClick={(event) => {
+            // Pointer capture emits a click after dragging; preserve zoom.
+            if (suppressClickRef.current || event.detail > 1) return;
+            changeZoom(zoom > 1 ? 1 : 2, {
+              x: event.clientX,
+              y: event.clientY,
+            });
+          }}
+          onKeyDown={(event) => {
+            if (overlay || event.ctrlKey || event.metaKey || event.altKey)
+              return;
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              if (!event.repeat) changeZoom(zoom > 1 ? 1 : 2);
+            } else if (event.key === "+" || event.key === "=") {
+              event.preventDefault();
+              changeZoom(zoom * 1.5);
+            } else if (event.key === "-") {
+              event.preventDefault();
+              changeZoom(zoom / 1.5);
+            } else if (event.key === "0") {
+              event.preventDefault();
+              changeZoom(1);
+            }
+          }}
+          onPointerDown={(event) => {
+            if (dragRef.current) return;
+            suppressClickRef.current = false;
+            if (
+              event.pointerType !== "mouse" ||
+              event.button !== 0 ||
+              zoom <= 1
+            )
+              return;
+            const viewport = event.currentTarget;
+            const bounds = viewport.getBoundingClientRect();
+            if (
+              event.clientX - bounds.left >= viewport.clientWidth ||
+              event.clientY - bounds.top >= viewport.clientHeight
+            )
+              return;
+            dragRef.current = {
+              pointerId: event.pointerId,
+              x: event.clientX,
+              y: event.clientY,
+              left: viewport.scrollLeft,
+              top: viewport.scrollTop,
+            };
+            viewport.setPointerCapture(event.pointerId);
+            setDragging(true);
+          }}
+          onPointerMove={(event) => {
+            const drag = dragRef.current;
+            if (!drag || drag.pointerId !== event.pointerId) return;
+            if (
+              Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 4
+            ) {
+              suppressClickRef.current = true;
+            }
+            event.currentTarget.scrollLeft =
+              drag.left - (event.clientX - drag.x);
+            event.currentTarget.scrollTop = drag.top - (event.clientY - drag.y);
+          }}
+          onPointerUp={(event) => {
+            if (dragRef.current?.pointerId !== event.pointerId) return;
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+              event.currentTarget.releasePointerCapture(event.pointerId);
+            }
+            dragRef.current = null;
+            setDragging(false);
+          }}
+          onLostPointerCapture={(event) => {
+            if (dragRef.current?.pointerId !== event.pointerId) return;
+            dragRef.current = null;
+            setDragging(false);
+          }}
+        >
+          <img
+            alt={name}
+            src={src}
+            draggable={false}
+            className="block max-w-none select-none"
+            style={
+              width
+                ? { width, height }
+                : { maxWidth: size.width, maxHeight: size.height }
+            }
+            onLoad={(event) => {
+              setNaturalSize({
+                width: event.currentTarget.naturalWidth,
+                height: event.currentTarget.naturalHeight,
+              });
+              onReady();
+            }}
+            onError={onError}
+          />
+        </div>
+        <span className="sr-only" aria-live="polite">
+          {Math.round(zoom * 100)}% zoom
+        </span>
+        {overlay && naturalSize.width > 0 && width > 0 ? (
+          <ZoomableImageNaturalSize value={naturalSize}>
+            {overlay}
+          </ZoomableImageNaturalSize>
+        ) : null}
+      </div>
+    </div>
+  );
+}

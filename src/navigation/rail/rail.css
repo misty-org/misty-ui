@@ -1,0 +1,256 @@
+/* Orca AppRailButton, AppRailFrame and AppRailHideHandle. The docked
+   column may collapse to zero. Its contents always keep their own size. */
+:root {
+  --app-rail-size: 3.25rem;
+}
+[data-slot="app-workspace-shell"]:has([data-app-rail-frame]) {
+  --app-rail-width: var(--app-rail-size);
+}
+[data-slot="app-rail"] {
+  --rail-slot: var(--app-rail-size);
+  --rail-inset: var(--pane-seam-top, 0.375rem);
+  --rail-target: var(--ui-control-size, 2rem);
+  /* On short screens scroll the rail instead of shrinking or overlapping targets. */
+  --rail-pitch: max(var(--rail-slot), var(--rail-target));
+  width: 100%;
+}
+[data-rail-end] {
+  min-height: var(--rail-slot, var(--app-rail-size));
+}
+/* Anchor Settings to the status row even with a short account section. */
+[data-rail-end] > [data-rail-account] {
+  align-self: end;
+}
+[data-rail-account] {
+  width: var(--app-rail-size);
+}
+[data-app-rail-frame] {
+  --rail-foreground: var(--misty-theme-text-bright);
+  --rail-background: var(--misty-theme-sidebar);
+  --rail-edge: var(--misty-theme-border);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: var(--app-rail-size);
+  min-height: 0;
+  height: 100%;
+}
+[data-app-rail-surface] {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  width: var(--app-rail-size);
+  background: var(--rail-background);
+}
+[data-slot="app-rail"] [data-rail-control] {
+  flex: none;
+  display: grid;
+  width: var(--app-rail-size);
+  height: var(--rail-pitch);
+  place-items: center;
+}
+[data-slot="app-rail"] [data-rail-control] [data-icon-button] {
+  border-radius: var(--ui-control-radius);
+  font-size: var(--text-control);
+  color: color-mix(in srgb, var(--misty-theme-text-muted) 80%, var(--rail-background));
+  background: transparent;
+}
+[data-slot="app-rail"]
+  [data-rail-control]
+  [data-icon-button]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--misty-theme-hover);
+}
+[data-slot="app-rail"]
+  [data-rail-control]
+  [data-icon-button]:is([aria-current], [aria-pressed="true"]) {
+  background: var(--misty-theme-active);
+}
+[data-slot="app-rail"]
+  [data-rail-control]
+  [data-icon-button]:is(
+    :hover,
+    :focus-visible,
+    [aria-expanded="true"],
+    [aria-current],
+    [aria-pressed="true"]
+  ) {
+  color: var(--rail-foreground);
+}
+[data-slot="app-rail"] [data-rail-control] [data-icon-button]:focus-visible {
+  background: var(--misty-theme-active);
+  color: var(--misty-theme-text-bright);
+}
+/* Align the top edge of the mode button with PaneFrame's top border inset,
+   keeping the standard gap and center-to-center pitch to the control below. */
+@supports (height: round(down, 1.5px, 1px)) {
+  [data-slot="app-rail"] {
+    --rail-inset: round(down, var(--pane-seam-top, 0.375rem), var(--hairline, 1px));
+  }
+}
+[data-app-rail-frame]:not([data-app-rail-auto-hide])
+  [data-slot="app-rail"] [data-rail-control="mode"] {
+  box-sizing: border-box;
+  padding-top: var(--rail-inset);
+  height: calc(var(--rail-inset) + (var(--rail-pitch) + var(--rail-target)) / 2);
+  align-items: start;
+}
+[data-slot="app-rail"] [data-rail-control="mode"] [data-icon-button] > svg {
+  width: var(--ui-icon, 1.125rem);
+  height: var(--ui-icon, 1.125rem);
+  color: var(--rail-foreground);
+}
+/* Keyboard focus can survive a complete hover cycle after the menu closes.
+   Reserve the solid fill for destinations. Give the trigger a focus mark. */
+[data-slot="app-rail"] [data-rail-control="mode"] [data-icon-button] {
+  position: relative;
+}
+[data-slot="app-rail"]
+  [data-rail-control="mode"]
+  [data-icon-button][aria-expanded="false"]:is(:not(:hover), [data-mode-dismissed]) {
+  background: transparent;
+}
+[data-slot="app-rail"]
+  [data-rail-control="mode"]
+  [data-icon-button][aria-expanded="false"]:focus-visible::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--rail-foreground);
+  pointer-events: none;
+}
+[data-app-rail-frame][data-app-rail-auto-hide] {
+  width: 0;
+}
+[data-app-rail-auto-hide] [data-app-rail-surface] {
+  position: absolute;
+  inset-block: var(--rail-inset, 6px);
+  z-index: var(--stack-overlay-raised, 40);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px var(--rail-edge),
+    0 6px 20px color-mix(in srgb, var(--misty-theme-bg) 20%, transparent);
+  transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+[data-slot="app-workspace-shell"][data-shell-card-no-status-bar]
+  [data-app-rail-auto-hide]
+  [data-app-rail-surface] {
+  bottom: 0;
+}
+[data-app-rail-auto-hide] [data-slot="app-rail"] {
+  border-radius: 12px;
+}
+[data-app-rail-frame="left"][data-app-rail-auto-hide] [data-app-rail-surface] {
+  left: 6px;
+}
+[data-app-rail-frame="right"][data-app-rail-auto-hide] [data-app-rail-surface] {
+  right: 6px;
+}
+[data-app-rail-frame="left"][data-app-rail-auto-hide="hidden"]
+  [data-app-rail-surface] {
+  transform: translateX(calc(-100% - 16px));
+}
+[data-app-rail-frame="right"][data-app-rail-auto-hide="hidden"]
+  [data-app-rail-surface] {
+  transform: translateX(calc(100% + 16px));
+}
+[data-app-rail-edge-lip],
+[data-app-rail-auto-hide] [data-app-rail-surface]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+}
+[data-app-rail-frame="left"] [data-app-rail-edge-lip] {
+  left: 0;
+}
+[data-app-rail-frame="right"] [data-app-rail-edge-lip] {
+  right: 0;
+}
+[data-app-rail-auto-hide="peeking"] [data-app-rail-edge-lip] {
+  pointer-events: none;
+}
+[data-app-rail-frame="left"] [data-app-rail-surface]::before {
+  left: -8px;
+}
+[data-app-rail-frame="right"] [data-app-rail-surface]::before {
+  right: -8px;
+}
+[data-app-rail-hide-handle] {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  width: 10px;
+  height: 96px;
+  pointer-events: none;
+  z-index: 2;
+}
+[data-app-rail-frame="left"] [data-app-rail-hide-handle] {
+  right: 0;
+}
+[data-app-rail-frame="right"] [data-app-rail-hide-handle] {
+  left: 0;
+}
+[data-app-rail-surface]:hover [data-app-rail-hide-handle] {
+  pointer-events: auto;
+}
+[data-app-rail-hide-handle] > span {
+  display: grid;
+  position: absolute;
+  width: 5px;
+  height: 40px;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+  place-items: center;
+  opacity: 0;
+  color: var(--rail-foreground);
+  background: var(--misty-theme-border-strong);
+  transition: opacity 0.2s ease;
+}
+[data-app-rail-frame="left"] [data-app-rail-hide-handle] > span {
+  left: 100%;
+  transform: translateX(-50%);
+}
+[data-app-rail-frame="right"] [data-app-rail-hide-handle] > span {
+  right: 100%;
+  transform: translateX(50%);
+}
+[data-app-rail-surface]:hover [data-app-rail-hide-handle] > span {
+  opacity: 1;
+}
+[data-app-rail-hide-handle] > span > svg {
+  opacity: 0;
+}
+[data-app-rail-hide-handle]:hover > span {
+  width: 18px;
+  background: var(--rail-background);
+  box-shadow: 0 0 0 1px var(--rail-edge);
+}
+[data-app-rail-hide-handle]:hover > span > svg {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-app-rail-auto-hide] [data-app-rail-surface],
+  [data-app-rail-hide-handle] > span {
+    transition: none;
+  }
+}
+/* Release the docked column and keep the title seam aligned for both drawer sides. */
+[data-slot="app-workspace-shell"][data-shell-mode="workbench"]:has(
+    [data-app-rail-auto-hide]
+  ) {
+  --app-rail-width: 0px;
+}
+[data-shell-mode="workbench"]
+  .misty-sidebar-drawer:has([data-app-rail-auto-hide]) {
+  --rail-w: 0px;
+}

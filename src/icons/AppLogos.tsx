@@ -2,16 +2,17 @@ import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { Surface } from "../display/Surface";
 import { PlaceholderIcon } from "./PlaceholderIcon";
-import { LogoInitial, LogoPlate } from "./LogoFallbacks";
+import { logoArtworkSize, LogoInitial, LogoPlate } from "./LogoFallbacks";
+import { glyphSize } from "./glyph_size";
 import type { MarkRender } from "./Mark";
 
-/** Where an app's logo shows: a tab (`tab`, 22.5px), a menu row (the glyph's size), a sidebar row, the apps launcher, a directory card or store tile, a store row or card (`item`, 45px), a big tile, a store item's details (`sheet`, 72px), a hero. */
+/** Small logos follow their control. Store artwork retains its own aspect and scale. */
 export type AppLogoSize =
   "glyph" | "tab" | "row" | "index" | "launcher" | "card" | "item" | "tile" | "sheet" | "hero";
-const sizePx: Record<AppLogoSize, number> = {
-  glyph: 18,
-  tab: 22.5,
-  row: 20,
+const logoSize: Record<AppLogoSize, string | number> = {
+  glyph: glyphSize.standard,
+  tab: glyphSize.standard,
+  row: glyphSize.leading,
   index: 36,
   launcher: 56,
   card: 48,
@@ -39,23 +40,24 @@ export function AppLogoImage({
 }: {
   src?: string;
   name: string;
-  size?: AppLogoSize;
+  size?: AppLogoSize | number;
   render?: MarkRender;
   crop?: number;
 }) {
-  const [failed, setFailed] = useState(false);
-  const px = sizePx[size];
+  const [failed, setFailed] = useState<string>();
+  const slot = typeof size === "number" ? size : logoSize[size];
+  if (!src || failed === src) return <LogoInitial name={name} size={slot} />;
+  const px = logoArtworkSize(slot, render === "plate-light" || render === "plate-dark");
   const cut = Math.min(0.4, Math.max(0, crop));
-  const drawn = cut ? px / (1 - cut * 2) : px;
-  if (!src || failed) return <LogoInitial name={name} size={px} />;
+  const side = typeof px === "number" ? px + "px" : px;
+  const drawn = cut ? `calc(${side} / ${1 - cut * 2})` : side;
   const image = (
     <img
       src={src}
       alt=""
-      width={drawn}
-      height={drawn}
       data-app-logo-image={name}
-      onError={() => setFailed(true)}
+      draggable={false}
+      onError={() => setFailed(src)}
       style={
         render === "theme"
           ? { display: "none" }
@@ -63,13 +65,16 @@ export function AppLogoImage({
               display: "block",
               flexShrink: 0,
               maxWidth: "none",
-              margin: cut ? (px - drawn) / 2 : undefined,
+              objectFit: "contain",
+              width: drawn,
+              height: drawn,
+              margin: cut ? `calc((${side} - ${drawn}) / 2)` : undefined,
             }
       }
     />
   );
   if (render === "theme") {
-    const mask = `url("${src}") center / ${drawn}px ${drawn}px no-repeat`;
+    const mask = `url("${src}") center / ${drawn} ${drawn} no-repeat`;
     return (
       <span
         data-app-logo-image={name}
@@ -89,7 +94,14 @@ export function AppLogoImage({
   }
   const framed = cut ? (
     <span
-      style={{ display: "block", flexShrink: 0, width: px, height: px, overflow: "hidden", borderRadius: "var(--radius-sm)" }}
+      style={{
+        display: "block",
+        flexShrink: 0,
+        width: px,
+        height: px,
+        overflow: "hidden",
+        borderRadius: "var(--radius-sm)",
+      }}
     >
       {image}
     </span>
@@ -107,13 +119,13 @@ export function AppLogoImage({
  * apps. A third-party app's icon is `AppLogoImage`.
  */
 export function MistyAppLogo({
-  icon,
+  icon: Icon,
   size = "launcher",
 }: {
   icon: LucideIcon;
   size?: AppLogoSize;
 }) {
-  const px = sizePx[size];
+  const px = logoSize[size];
   return (
     <Surface
       tone="faint"
@@ -122,7 +134,11 @@ export function MistyAppLogo({
       className="grid flex-none place-items-center"
       style={{ width: px, height: px }}
     >
-      <PlaceholderIcon icon={icon} className="text-cream" />
+      {typeof px === "string" ? (
+        <Icon aria-hidden="true" className="size-full text-cream" />
+      ) : (
+        <PlaceholderIcon icon={Icon} className="text-cream" />
+      )}
     </Surface>
   );
 }

@@ -427,7 +427,7 @@ function entryFor(meta: DraftMeta): HTMLDivElement {
   const note = document.createElement("span");
   note.className = "op-recovery-note";
   const newer = typeof meta.schema !== "number" || meta.schema > SCHEMA;
-  note.textContent = newer ? " Written by a newer OpenPresent; download it to keep it." : " Undo history is not recovered.";
+  note.textContent = newer ? " Written by a newer Misty Slides; download it to keep it." : " Undo history is not recovered.";
   const actions = document.createElement("span");
   actions.className = "op-recovery-actions";
   if (!newer) actions.appendChild(button("Restore", "op-btn primary", () => { void restore(meta); }));

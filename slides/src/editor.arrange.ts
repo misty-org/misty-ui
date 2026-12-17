@@ -41,7 +41,7 @@ async function edit(what: string, msg: Record<string, unknown>): Promise<void> {
     await slides.redrawSlide(index);
     await selection.refresh();
   } catch (e: unknown) {
-    errorDialog(`OpenPresent could not ${what.toLowerCase()}.`, errMsg(e));
+    errorDialog(`Misty Slides could not ${what.toLowerCase()}.`, errMsg(e));
   }
 }
 
@@ -88,7 +88,7 @@ async function group(): Promise<void> {
     await slides.redrawSlide(index);
     await selection.refresh();
   } catch (e: unknown) {
-    errorDialog("OpenPresent could not group these shapes.", errMsg(e));
+    errorDialog("Misty Slides could not group these shapes.", errMsg(e));
   }
 }
 
@@ -102,7 +102,7 @@ async function ungroup(): Promise<void> {
     await slides.redrawSlide(index);
     await selection.refresh();
   } catch (e: unknown) {
-    errorDialog("OpenPresent could not ungroup this group.", errMsg(e));
+    errorDialog("Misty Slides could not ungroup this group.", errMsg(e));
   }
 }
 

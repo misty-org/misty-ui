@@ -123,7 +123,7 @@ const SELECT: readonly string[] = ["edit.select-all", "arrange.selection-pane"];
 const BULLETS: readonly string[] = ["para.bullets", "para.bullets.none", "para.bullets.round", "para.bullets.hollow", "para.bullets.square", "para.bullets.hollow-square", "para.bullets.star", "para.bullets.arrow", "para.bullets.check"];
 const NUMBERING: readonly string[] = ["para.numbering", "para.numbering.none", "para.numbering.arabicPeriod", "para.numbering.arabicParenR", "para.numbering.romanUcPeriod", "para.numbering.alphaUcPeriod", "para.numbering.alphaLcParenR", "para.numbering.alphaLcPeriod", "para.numbering.romanLcPeriod"];
 const LINE_SPACING: readonly string[] = ["para.line-spacing.1.0", "para.line-spacing.1.5", "para.line-spacing.2.0", "para.line-spacing.2.5", "para.line-spacing.3.0"];
-const PRESENT: readonly string[] = ["slideshow.from-beginning", "slideshow.from-current", "slideshow.presenter-view"];
+const PRESENT: readonly string[] = ["slideshow.from-beginning", "slideshow.from-current"];
 
 // Our own gallery swatches: plain colour pairs, not Microsoft's theme artwork. The
 // themes are the engine's built-in ones (`casual-slide-wasm` `THEMES`), by name, each
@@ -198,7 +198,6 @@ export const TABS: RibbonTab[] = [
     { label: "Forms", fold: 1, icon: "form_new", items: [L("insert.forms", "form_new", "Forms")] },
     { label: "Add-ins", fold: 1, icon: "apps_add_in", items: [L("insert.add-ins", "apps_add_in", "Add-ins")] },
     { label: "Links", fold: 3, icon: "link", items: [L("insert.link", "link", "Link (Ctrl+K)"), L("insert.action", "cursor", "Action")] },
-    { label: "Comments", fold: 2, icon: "comment_add", items: [L("review.new-comment", "comment_add", "Comment")] },
     { label: "Text", fold: 5, icon: "textbox", items: [
       L("insert.text-box", "textbox", "Text Box"),
       L("insert.header-footer", "document_header_footer", "Header & Footer"),
@@ -260,7 +259,6 @@ export const TABS: RibbonTab[] = [
     { label: "Start Slide Show", fold: 3, icon: "play", items: [
       L("slideshow.from-beginning", "play", "From Beginning (F5)"),
       L("slideshow.from-current", "slide_text", "From Current Slide (Shift+F5)"),
-      L("slideshow.presenter-view", "presenter", "Presenter View (Alt+F5)"),
     ] },
     { label: "Set Up", fold: 2, icon: "settings", items: [
       L("slideshow.set-up", "settings", "Set Up Slide Show"),
@@ -278,11 +276,6 @@ export const TABS: RibbonTab[] = [
     ] },
     { label: "Accessibility", fold: 2, icon: "accessibility_checkmark", items: [L("review.accessibility", "accessibility_checkmark", "Check Accessibility")] },
     { label: "Language", fold: 1, icon: "translate", items: [L("review.translate", "translate", "Translate"), L("review.language", "local_language", "Language", { menu: ["review.language"] })] },
-    { label: "Comments", fold: 4, icon: "comment", items: [
-      L("review.new-comment", "comment_add", "New Comment"),
-      R([[S("review.delete-comment", "comment_dismiss", "Delete", { menu: ["review.delete-comment"] })], [S("review.previous-comment", "arrow_previous", "Previous")], [S("review.next-comment", "arrow_next", "Next")]]),
-      L("review.show-comments", "comment_multiple", "Show Comments"),
-    ] },
   ] },
   { id: "view", label: "View", key: "W", groups: [
     { label: "Presentation Views", fold: 5, icon: "slide_grid", items: [
@@ -419,19 +412,16 @@ export const FILE_RAIL: readonly FileRailEntry[] = [
   { id: "print", label: "Print", icon: "print", sections: [
     { items: [F("file.print", "print", "Print", "Print the slides through this browser, one slide a page (Ctrl+P)")] },
   ] },
-  { id: "share", label: "Share", icon: "share", sections: [
-    { items: [F("file.share", "people", "Share with people", "Invite others to view or edit this presentation")] },
-  ] },
 ];
 
 /// The right-click menus (docs/53), each a list of command ids with `null` for
 /// a separator. Run through the registry, so a verb this build lacks shows
 /// disabled, as on the ribbon.
 export const CONTEXT_MENUS: Record<"slide" | "thumb" | "shape" | "text", readonly (string | null)[]> = {
-  slide: ["edit.cut", "edit.copy", "edit.paste", null, "home.layout", "home.reset", null, "design.format-background", null, "review.new-comment"],
-  thumb: ["edit.cut", "edit.copy", "edit.paste", null, "home.new-slide", "home.duplicate-slide", "home.delete-slide", null, "slide.section.add", null, "home.layout", "home.reset", "design.format-background", null, "slideshow.hide-slide", null, "review.new-comment"],
-  shape: ["edit.cut", "edit.copy", "edit.paste", null, "shape.edit-text", "shape.edit-points", null, "arrange.group", "arrange.bring-to-front", "arrange.send-to-back", null, "insert.link", "shape.alt-text", "format.size-pane", "format.shape-pane", null, "shape.delete", null, "review.new-comment"],
-  text: ["edit.cut", "edit.copy", "edit.paste", null, "font.dialog", "para.dialog", "para.bullets", "para.numbering", null, "insert.link", "format.shape-pane", null, "review.new-comment"],
+  slide: ["edit.cut", "edit.copy", "edit.paste", null, "home.layout", "home.reset", null, "design.format-background"],
+  thumb: ["edit.cut", "edit.copy", "edit.paste", null, "home.new-slide", "home.duplicate-slide", "home.delete-slide", null, "slide.section.add", null, "home.layout", "home.reset", "design.format-background", null, "slideshow.hide-slide"],
+  shape: ["edit.cut", "edit.copy", "edit.paste", null, "shape.edit-text", "shape.edit-points", null, "arrange.group", "arrange.bring-to-front", "arrange.send-to-back", null, "insert.link", "shape.alt-text", "format.size-pane", "format.shape-pane", null, "shape.delete"],
+  text: ["edit.cut", "edit.copy", "edit.paste", null, "font.dialog", "para.dialog", "para.bullets", "para.numbering", null, "insert.link", "format.shape-pane"],
 };
 
 /// Every command id the model names, for registering the ones not built yet

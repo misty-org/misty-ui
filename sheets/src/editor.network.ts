@@ -656,7 +656,7 @@ function showNextNotice(): void {
   const body = elementOf(currentScope(), "oc-net-notice-body");
   if (!p || !n || !body) return;
   const { ask } = p;
-  const lead = el("p", "oc-net-notice-lead", "OpenCalc has identified a potential security concern.");
+  const lead = el("p", "oc-net-notice-lead", "Misty Sheets has identified a potential security concern.");
   const what = el("p", "oc-confirm-text");
   what.id = "oc-net-notice-text";
   what.textContent = `Network access has been blocked. ${askerPhrase(ask)} wants to connect to ${ask.site}, and data from this workbook can be sent to it. If you choose to enable network access, data from this workbook may no longer be private. Do not enable this content unless you trust the source of this file.`;

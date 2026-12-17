@@ -60,12 +60,12 @@ function ConfirmDeleteDialog({
   const [error, setError] = React.useState("");
   const errorId = React.useId();
   const alive = React.useRef(true);
-  React.useEffect(
-    () => () => {
+  React.useEffect(() => {
+    alive.current = true;
+    return () => {
       alive.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!open) {

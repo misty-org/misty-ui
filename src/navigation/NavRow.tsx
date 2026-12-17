@@ -60,19 +60,17 @@ export type NavRowProps = Omit<ComponentPropsWithoutRef<"button">, "ref"> & {
    */
   nested?: boolean | "face";
   /**
-   * At least 54px, for a row whose label has more under it, such as a name over a Meter (Kura's
+   * A two-line row whose label has more under it, such as a name over a Meter (Kura's
    * Devices). The caller stacks the lines beside the mark.
    */
   tall?: boolean;
   /**
-   * The row leads with a face (an agent, a person) rather than a glyph: the same 40.5px as
-   * every other navigation row, with a wider gap after the face.
+   * A person or agent leads this row. Faces align with neighboring navigation glyphs.
    */
   face?: boolean;
   /**
-   * 36px, a list row's height, for a rail of pages that lead with glyphs alone (Settings' and
-   * Preferences' sections), so a short menu reads as one tight column. Never with `face`, `tall`
-   * or in the window's sidebar, whose rows keep 40.5px for faces.
+   * A list row's height for glyph-only pages, including Settings and Preferences.
+   * Never with `face` or `tall`.
    */
   compact?: boolean;
   /**
@@ -93,9 +91,8 @@ const toneText: Record<NavRowTone, { bright: string; quiet: string }> = {
 
 /**
  * One row of a navigation list: the window's sidebar, a Settings or Agents window's menu, a rail of
- * engines. 40.5px, the same for rows of glyphs, of faces and those nested under them (36px with
- * `compact`, for a rail of glyph-only pages); an 18px
- * mark, its label, and what sits at its end, in quiet text (the chrome's,
+ * engines. Rows with glyphs, faces and nested items share the same height.
+ * Each has a mark, its label, and what sits at its end, in quiet text (the chrome's,
  * or with `tone="page"` the page's). The open row takes the active fill.
  *
  * ```tsx
@@ -162,6 +159,8 @@ export function NavRow({
       press="row"
       selected={selected}
       aria-current={current ? "page" : undefined}
+      data-nav-row=""
+      data-nav-nested={nested || undefined}
       data-face={face || undefined}
       data-row-fill={hover === "fill" || undefined}
       data-touch-row={touchRow}

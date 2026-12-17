@@ -1808,12 +1808,12 @@ export class WasmDocument {
      *
      * O(bytes), plus one `RevisionLog::apply` on the uncontended path.
      */
-    collabReceiveFrame(frame: Uint8Array): string;
+    collabReceiveFrame(frame: Uint8Array | number[]): string;
     /**
      * Atomically reloads a checked snapshot and replays safely anchored pending text edits.
      * Uncertain work remains downloadable through `collabRecoveryDocument`.
      */
-    collabRecover(snapshot: Uint8Array, revision: number): string;
+    collabRecover(snapshot: Uint8Array | number[], revision: number): string;
     /**
      * Number of preserved local document snapshots, each directly reopenable.
      */
@@ -2291,7 +2291,7 @@ export class WasmDocument {
      * When the line is too short, crosses no cell, or lies on a line already
      * there.
      */
-    drawTableLine(node: string, line: Int32Array): EditResult;
+    drawTableLine(node: string, line: Int32Array | number[]): EditResult;
     /**
      * Draw Table's rectangle: a 1 x 1 table of the drawn size, inserted after
      * the block holding paragraph `node` (where the drag began) and floating at
@@ -2301,7 +2301,7 @@ export class WasmDocument {
      * # Errors
      * When `rect` is not four numbers, or ids run out.
      */
-    drawTable(node: string, rect: Int32Array): EditResult;
+    drawTable(node: string, rect: Int32Array | number[]): EditResult;
     /**
      * The drop cap at `node`, in the shape [`set_drop_cap`](Self::set_drop_cap)
      * accepts: `{"mode":"none"|"drop"|"margin","lines":N}`.
@@ -2432,7 +2432,7 @@ export class WasmDocument {
      * No such picture control, a content lock, a role that is not the
      * reader's, or an image the engine cannot hold.
      */
-    fillPictureContentControl(id: string, bytes: Uint8Array, width_emu: number, height_emu: number, mime: string): EditResult;
+    fillPictureContentControl(id: string, bytes: Uint8Array | number[], width_emu: number, height_emu: number, mime: string): EditResult;
     /**
      * Finds the next/previous literal text match from a model position. Matches
      * are constrained to one text-bearing node; cross-paragraph phrases remain a
@@ -2747,7 +2747,7 @@ export class WasmDocument {
      * detects it from the bytes, as Open does. One undoable action; what could
      * not be carried is in the result's `pasteLoss`.
      */
-    insertDocumentFile(node: string, offset: number, bytes: Uint8Array, format_id: string): EditResult;
+    insertDocumentFile(node: string, offset: number, bytes: Uint8Array | number[], format_id: string): EditResult;
     /**
      * Inserts an endnote at the caret, the endnote counterpart of
      * [`Self::insert_footnote`]: the note is created in the endnotes collection
@@ -2782,7 +2782,7 @@ export class WasmDocument {
      * action. Rejects an unsupported image type. `mime` is one of image/png,
      * image/jpeg, image/gif, image/bmp, image/tiff, image/webp.
      */
-    insertImage(node: string, offset: number, bytes: Uint8Array, width_emu: number, height_emu: number, mime: string): EditResult;
+    insertImage(node: string, offset: number, bytes: Uint8Array | number[], width_emu: number, height_emu: number, mime: string): EditResult;
     /**
      * Shift+Enter: a soft line break inside the current paragraph.
      *
@@ -2810,7 +2810,7 @@ export class WasmDocument {
      * # Errors
      * As [`Self::insert_content_control`], or an image the engine cannot hold.
      */
-    insertPictureContentControl(node: string, offset: number, bytes: Uint8Array, width_emu: number, height_emu: number, mime: string): EditResult;
+    insertPictureContentControl(node: string, offset: number, bytes: Uint8Array | number[], width_emu: number, height_emu: number, mime: string): EditResult;
     /**
      * The same atomic plain-text command with a closed semantic history kind.
      * The host may distinguish paste and paragraph-break gestures, but cannot
@@ -3820,7 +3820,7 @@ export class WasmDocument {
      * The refusal above, an unknown `edit` token, a salt of the wrong length, or
      * the choke point refusing the operation. O(spin count) once.
      */
-    protectDocument(edit: string | null | undefined, enforcement: boolean, formatting: boolean, current_password?: string | null, new_password?: string | null, salt?: Uint8Array | null): EditResult;
+    protectDocument(edit: string | null | undefined, enforcement: boolean, formatting: boolean, current_password?: string | null, new_password?: string | null, salt?: Uint8Array | number[] | null): EditResult;
     /**
      * Whether the restriction carries a password, and whether this editor can
      * check it: `{"present":bool,"verifiable":bool}`. A password that is present
@@ -3887,14 +3887,14 @@ export class WasmDocument {
      * `scripts` may be empty to register the face without wiring script fallback
      * (see [`WasmDocument::register_font`]).
      */
-    registerFallbackFont(bytes: Uint8Array, scripts: string[]): void;
+    registerFallbackFont(bytes: Uint8Array | number[], scripts: string[]): void;
     /**
      * Registers a host-provided font by family (no script-fallback wiring), then
      * re-paginates. Use when a document names a face the host can supply directly;
      * for CJK / complex-script coverage prefer
      * [`register_fallback_font`](Self::register_fallback_font).
      */
-    registerFont(bytes: Uint8Array): void;
+    registerFont(bytes: Uint8Array | number[]): void;
     /**
      * Registers a bounded batch of host-provided named-family fonts and
      * re-paginates exactly once. `bytes` is the concatenation of every font blob;
@@ -3904,7 +3904,7 @@ export class WasmDocument {
      * document reflow per face when the browser provisions the Roboto/Noto
      * families before first paint.
      */
-    registerFonts(bytes: Uint8Array, lengths: Uint32Array): void;
+    registerFonts(bytes: Uint8Array | number[], lengths: Uint32Array | number[]): void;
     /**
      * Word's Remove Content Control: the control goes and its content stays,
      * as one undoable action.
@@ -4001,7 +4001,7 @@ export class WasmDocument {
      *
      * **O(document), ONE walk** to resolve the paragraph, then O(its inlines).
      */
-    replacePicture(node: string, bytes: Uint8Array, width_emu: number, height_emu: number, mime: string): EditResult;
+    replacePicture(node: string, bytes: Uint8Array | number[], width_emu: number, height_emu: number, mime: string): EditResult;
     /**
      * Replaces MANY ranges, each with its own text, as ONE undoable action:
      * regular-expression Replace All, where `$1` expands differently per
@@ -4009,7 +4009,7 @@ export class WasmDocument {
      * document order (last match first), the contract `replaceRanges` has, so
      * applying one never shifts a range not yet applied.
      */
-    replaceRangesEach(start_nodes: string[], start_offsets: Uint32Array, end_nodes: string[], end_offsets: Uint32Array, texts: string[]): EditResult;
+    replaceRangesEach(start_nodes: string[], start_offsets: Uint32Array | number[], end_nodes: string[], end_offsets: Uint32Array | number[], texts: string[]): EditResult;
     /**
      * Replaces MANY ranges with the same text as ONE undoable action (Replace
      * All). The caller supplies the match ranges as four parallel arrays and must
@@ -4018,7 +4018,7 @@ export class WasmDocument {
      * offsets. Every range's delete+insert ops are concatenated into a single
      * action, so one Ctrl+Z undoes the whole Replace All (matching Word/Docs).
      */
-    replaceRanges(start_nodes: string[], start_offsets: Uint32Array, end_nodes: string[], end_offsets: Uint32Array, text: string): EditResult;
+    replaceRanges(start_nodes: string[], start_offsets: Uint32Array | number[], end_nodes: string[], end_offsets: Uint32Array | number[], text: string): EditResult;
     /**
      * Replaces a selection with `text` (type-over) as one undoable action.
      */
@@ -4649,7 +4649,7 @@ export class WasmDocument {
      * Out-of-range edges are clamped. Errors if `node` is not a croppable picture
      * (an inline or floating drawing) or `insets` is not exactly four values.
      */
-    setImageCrop(node: string, insets?: Float64Array | null): EditResult;
+    setImageCrop(node: string, insets?: Float64Array | number[] | null): EditResult;
     /**
      * Sets "keep lines together" (`w:keepLines`) over the selection's paragraphs.
      */
@@ -4773,7 +4773,7 @@ export class WasmDocument {
      * Authors a picture marker for the caret's list level. Media registration,
      * replacement definition and list references share one undoable transaction.
      */
-    setListPictureBullet(node: string, bytes: Uint8Array, width_twips: number, height_twips: number, mime: string): EditResult;
+    setListPictureBullet(node: string, bytes: Uint8Array | number[], width_twips: number, height_twips: number, mime: string): EditResult;
     /**
      * Edits one list level's marker, indentation and suffix atomically. The
      * replacement definition preserves all other effective levels and overrides.
@@ -6199,11 +6199,11 @@ export class WasmRoster {
      * cap is on membership, not on movement, or every caret in a busy room would
      * freeze.
      */
-    presenceUpdate(client: bigint, clock: bigint, payload: Uint8Array): string;
+    presenceUpdate(client: bigint, clock: bigint, payload: Uint8Array | number[]): string;
     /**
      * Reads awareness and departures through the engine codec. No browser wire parsing.
      */
-    receiveFrame(frame: Uint8Array): void;
+    receiveFrame(frame: Uint8Array | number[]): void;
     /**
      * Maps the roster across edits and returns geometry from the document engine.
      * A participant whose assistant is writing also carries `agent: {caret}`, the AI
@@ -6344,7 +6344,7 @@ export class WasmVersionDiff {
  * **O(bytes copied)** — the two byte arrays cross the boundary once and are held
  * until the job's phases consume them.
  */
-export function beginVersionDiff(left: Uint8Array, right: Uint8Array): WasmVersionDiff;
+export function beginVersionDiff(left: Uint8Array | number[], right: Uint8Array | number[]): WasmVersionDiff;
 
 /**
  * The bytes of a face this module ships, for the PDF module's standard-14
@@ -6409,7 +6409,7 @@ export function defaultMeasurementUnit(region: string): string;
  *
  * Throws when either side fails admission or import.
  */
-export function diffVersions(left: Uint8Array, right: Uint8Array): string;
+export function diffVersions(left: Uint8Array | number[], right: Uint8Array | number[]): string;
 
 /**
  * The engine's version, taken from the crate manifest at compile time.
@@ -6497,12 +6497,12 @@ export function newRoster(): WasmRoster;
  *
  * Errors (bad ZIP, admission failure, import failure) throw a JS `Error`.
  */
-export function open(bytes: Uint8Array): WasmDocument;
+export function open(bytes: Uint8Array | number[]): WasmDocument;
 
 /**
  * Imports bytes through one explicitly selected stable format identifier.
  */
-export function openAs(bytes: Uint8Array, format_id: string): WasmDocument;
+export function openAs(bytes: Uint8Array | number[], format_id: string): WasmDocument;
 
 /**
  * Opens the PDF module's finished import as an editing session. `original`
@@ -6515,7 +6515,7 @@ export function openAs(bytes: Uint8Array, format_id: string): WasmDocument;
  * A malformed package, an original that is not the imported file, or a
  * document the snapshot importer refuses.
  */
-export function openPdfImport(_package: Uint8Array, original: Uint8Array): WasmDocument;
+export function openPdfImport(_package: Uint8Array | number[], original: Uint8Array | number[]): WasmDocument;
 
 /**
  * Opens the PDF module's flowing package (the default open, and "Convert to
@@ -6531,7 +6531,7 @@ export function openPdfImport(_package: Uint8Array, original: Uint8Array): WasmD
  * A malformed package, an original that is not the converted file, or a
  * document the snapshot importer refuses.
  */
-export function openPdfReflow(_package: Uint8Array, original?: Uint8Array | null): WasmDocument;
+export function openPdfReflow(_package: Uint8Array | number[], original?: Uint8Array | number[] | null): WasmDocument;
 
 /**
  * Reads what a person typed into a measurement field, in twips.
@@ -6770,7 +6770,7 @@ export interface InitOutput {
     readonly runstyle_underlineStyleMixed: (a: number) => number;
     readonly runstyle_verticalAlign: (a: number, b: number) => void;
     readonly runstyle_verticalAlignMixed: (a: number) => number;
-    readonly setPdfSavePlanner: (a: number) => void;
+    readonly setPdfSavePlanner: (a: any) => void;
     readonly stylepreview_alignment: (a: number, b: number) => void;
     readonly stylepreview_bold: (a: number) => number;
     readonly stylepreview_color: (a: number, b: number) => void;
@@ -7327,9 +7327,14 @@ export interface InitOutput {
     readonly wasmversiondiff_step: (a: number, b: number, c: number) => void;
     readonly __wbindgen_export: (a: number, b: number) => number;
     readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
-    readonly __wbindgen_export3: (a: number) => void;
+    readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export4: (a: number) => void;
+    readonly __wbindgen_export5: () => number;
+    readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
-    readonly __wbindgen_export4: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export6: (a: number) => void;
+    readonly __wbindgen_export7: (a: number, b: number) => void;
+    readonly __wbindgen_start: () => void;
 }
 
 export type SyncInitInput = BufferSource | WebAssembly.Module;

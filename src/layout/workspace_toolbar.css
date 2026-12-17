@@ -1,0 +1,103 @@
+/* Keep the titlebar gaps even. TabStrip owns the controls inside each tab. */
+[data-window-toolbar="beside-drawer"] {
+  --title-gap: var(--ui-control-gap);
+  &
+    :is(
+      .misty-sidebar-head,
+      [data-workspace-history],
+      [data-workspace-history] [data-browser-toolbar],
+      [data-window-tab-strip],
+      [data-tab-tools],
+      [data-workspace-tab-tray],
+      [data-slot="terminal-title-slot"],
+      [data-window-tab-strip] :has(> [role="tablist"]),
+      [data-window-tab-strip] :has(> [data-icon-button] + [data-icon-button])
+    ):not(:where([role="tablist"] *)) {
+    gap: var(--title-gap);
+  }
+  & .misty-sidebar-head {
+    /* The pane seam (or TabStrip on a second row) may overlap the last
+       pixel of a control at fractional zoom. Keep that edge clickable. */
+    z-index: var(--stack-above-3);
+    padding-inline-end: var(--title-gap);
+  }
+  & [data-window-tab-strip] {
+    padding-inline-start: 0;
+  }
+  /* Keep navigation spacing independent of the drawer width. */
+  @media (width > 29rem) {
+    & .misty-sidebar-head {
+      --title-gap: var(--ui-control-inset);
+    }
+  }
+  /* Keep the first button clear of macOS window controls even at small text sizes. */
+  & .misty-sidebar-head[data-clears-lights] {
+    padding-inline-start: max(100px, 6.25rem);
+  }
+}
+
+/* Keep the expanded drawer's anchor even when collapse temporarily pins the rail. */
+[data-slot="app-workspace-shell"][data-shell-side="left"]:not([data-rail-only]) {
+  --toolbar-rail-width: var(--app-rail-size);
+  &[data-rail-auto-hide] {
+    --toolbar-rail-width: 0px;
+  }
+  & > [data-window-toolbar="beside-drawer"] > .misty-sidebar-head {
+    min-inline-size: calc(var(--toolbar-rail-width) + var(--sidebar-min));
+    justify-content: center;
+  }
+}
+
+/* The people button retains its menu and full count when the avatar stack
+   would displace the current tab. Portal content is outside this toolbar. */
+[data-workspace-presence] > [data-presence-count] {
+  display: none;
+}
+@media (max-width: 48rem) {
+  [data-workspace-presence] {
+    min-width: calc(var(--spacing) * 6);
+    padding-inline: var(--spacing);
+  }
+  [data-workspace-presence] > :not([data-presence-count]) {
+    display: none;
+  }
+  [data-workspace-presence] > [data-presence-count] {
+    display: inline;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-workspace-tab-tray] {
+    padding-right: var(--spacing);
+  }
+}
+@media (max-width: 34rem) {
+  /* Above the native 640px minimum, zoom shrinks the traffic lights in CSS pixels. */
+  [data-shell-mode="terminal"] .misty-sidebar-head[data-clears-lights] {
+    padding-inline-start: 16vw;
+  }
+}
+@media (max-width: 29rem) {
+  /* Fit all terminal actions at high zoom by tightening only the gaps. */
+  [data-shell-mode="terminal"] [data-window-toolbar="beside-drawer"] {
+    --title-gap: calc(var(--spacing) * 0.5);
+  }
+}
+@media (max-width: 24rem) {
+  /* When the Mac window controls share this row, keep history beside
+     them and give tabs and the terminal actions the full width below.
+     On the opposite side the lights already occupy their own row. */
+  [data-shell-mode="terminal"]
+    [data-window-toolbar="beside-drawer"]:has(.misty-sidebar-head[data-clears-lights]):has(
+      [data-slot="terminal-title-slot"]
+    ) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    & [data-window-tab-strip] {
+      padding-inline-start: var(--pane-seam-top, 0.375rem);
+    }
+  }
+}
+@media (max-width: 23rem) {
+  [data-shell-mode="terminal"] [data-window-toolbar="beside-drawer"] {
+    --title-gap: 0;
+  }
+}

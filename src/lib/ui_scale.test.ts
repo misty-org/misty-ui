@@ -15,7 +15,19 @@ describe("ui_scale", () => {
     expect(uiScale()).toBe(1);
   });
 
-  it("scales design pixels by Misty's 4.5px step", () => {
+  it("keeps desktop geometry fractional across saved widths and custom root sizes", () => {
+    root.style.fontSize = "16px";
+    root.style.setProperty("--spacing", "0.275rem");
+    expect(uiScale()).toBeCloseTo(1.1);
+    expect(uiPx(32)).toBeCloseTo(35.2);
+    expect(designPx(35.2)).toBeCloseTo(32);
+    expect(remCss(32)).toBe("2.2rem");
+    root.style.fontSize = "20px";
+    expect(uiPx(32)).toBeCloseTo(44);
+    expect(designPx(44)).toBeCloseTo(32);
+  });
+
+  it("scales design pixels by Misty's base 4.5px step", () => {
     root.style.fontSize = "16px";
     root.style.setProperty("--spacing", "0.28125rem");
     expect(uiScale()).toBeCloseTo(1.125);

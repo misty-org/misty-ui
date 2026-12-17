@@ -1,9 +1,73 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Cpu, Folder, GitBranch, Layers, Plus } from "lucide-react";
 import { afterEach, expect, it, vi } from "vitest";
-import { MessageComposer, MessageComposerSend } from "./MessageComposer";
+import { IconButton } from "../controls/IconButton";
+import { FormFactorProvider } from "../lib/FormFactor";
+import { TypingLine } from "./channel/ChannelLayout";
+import { ComposerStatusRow, MessageComposer, MessageComposerSend } from "./MessageComposer";
 
 afterEach(cleanup);
+
+it("backs the typing dots and label with one surface only while active", () => {
+  const { rerender } = render(<TypingLine label="main is typing…" />);
+  const status = screen.getByRole("status");
+  const surface = status.querySelector(".bg-composer");
+  expect(surface?.contains(screen.getByText("main is typing…"))).toBe(true);
+  expect(surface?.querySelector('[aria-hidden="true"]')).toBeTruthy();
+  rerender(<TypingLine />);
+  expect(screen.getByRole("status")).toBe(status);
+  expect(status.querySelector(".bg-composer")).toBeNull();
+});
+
+it("keeps the docked composer distinct from its file drop state", () => {
+  const props = { inputProps: { "aria-label": "Message" } };
+  const { rerender } = render(<MessageComposer variant="dock" {...props} />);
+  const box = screen.getByRole("textbox").closest('[data-slot="message-composer"]');
+  expect(box?.classList.contains("bg-composer")).toBe(true);
+  rerender(<MessageComposer variant="dock" {...props} dragging />);
+  expect(box?.classList.contains("bg-charcoal-hover")).toBe(true);
+  expect(box?.classList.contains("bg-composer")).toBe(false);
+});
+
+it("links a validation error to the prompt and keeps existing help text", () => {
+  const inputProps = { "aria-label": "Message", "aria-describedby": "help" };
+  const { rerender } = render(
+    <MessageComposer inputProps={inputProps} validationMessage="Shorten this prompt" />,
+  );
+  const field = screen.getByRole("textbox");
+  const alert = screen.getByRole("alert");
+  expect(field.getAttribute("aria-invalid")).toBe("true");
+  expect(field.getAttribute("aria-describedby")).toBe(`help ${alert.id}`);
+  rerender(<MessageComposer inputProps={inputProps} />);
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(field.hasAttribute("aria-invalid")).toBe(false);
+  expect(field.getAttribute("aria-describedby")).toBe("help");
+});
+
+it.each(["touch", "desktop"] as const)(
+  "leaves room for %s queue controls beside long labels",
+  (form) => {
+    const label = "Queued on a teammate's computer";
+    render(
+      <FormFactorProvider value={form}>
+        <ComposerStatusRow
+          label={label}
+          actions={
+            <IconButton label="Edit queued message">
+              <Plus />
+            </IconButton>
+          }
+        >
+          A long prompt
+        </ComposerStatusRow>
+      </FormFactorProvider>,
+    );
+    const button = screen.getByRole("button", { name: "Edit queued message" });
+    expect(button.getAttribute("data-size")).toBe(form === "touch" ? "md" : "sm");
+    expect(Boolean(button.closest("[data-touch-row]"))).toBe(form === "touch");
+    expect(screen.getByText(label).closest("[data-text-overflowing]")).toBeTruthy();
+  },
+);
 
 it("puts its controls on one bar under the text, with send at the end", () => {
   const attach = vi.fn();

@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useState } from "react";
+import { StrictMode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConfirmDeleteDialog, useConfirmDelete, type ConfirmDeleteOptions } from "./ConfirmDeleteDialog";
 
@@ -27,6 +27,21 @@ function Controlled(props: Partial<ConfirmDeleteOptions> & { onOpenChange?: (ope
 }
 
 describe("ConfirmDeleteDialog", () => {
+  it("allows retry after a failed unlink under StrictMode", async () => {
+    const unlink = vi.fn().mockRejectedValueOnce(new Error("Project changed")).mockResolvedValueOnce(undefined);
+    render(
+      <StrictMode>
+        <Controlled confirmLabel="Unlink repository" onConfirm={unlink} />
+      </StrictMode>,
+    );
+    const action = screen.getByRole("button", { name: "Unlink repository" });
+    fireEvent.click(action);
+    expect((await screen.findByRole("alert")).textContent).toBe("Project changed");
+    fireEvent.click(action);
+    await waitFor(() => expect(screen.getByTestId("state").textContent).toBe("closed"));
+    expect(unlink).toHaveBeenCalledTimes(2);
+  });
+
   it("says what goes and closes once the delete is done", async () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined);
     render(<Controlled onConfirm={onConfirm} />);

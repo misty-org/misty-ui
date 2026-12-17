@@ -21,6 +21,7 @@ import { cn } from "../../class_names";
 import { CollectionItemActions } from "./CollectionItemActions";
 import {
   childStride,
+  useCollectionStep,
   useRevealItem,
   useVirtualItems,
 } from "./collection_virtual";
@@ -223,7 +224,7 @@ export function CollectionItemsTable({
   stickyActions?: boolean;
   /**
    * Rows start with the item's icon, bare, and the title may take two lines. `inline` keeps the
-   * 36px row and puts the icon at the glyph size right before the name, as a file manager's list.
+   * single-line row and puts the icon at the glyph size right before the name, as a file manager's list.
    */
   icons?: boolean | "inline";
   sort: CollectionSort | null;
@@ -241,9 +242,10 @@ export function CollectionItemsTable({
   reveal?: string;
 }) {
   const picked = new Set(selectedIds);
+  const step = useCollectionStep();
   const virtual = useVirtualItems({
     count: items.length,
-    estimate: icons === true ? 54 : 36,
+    estimate: step * (icons === true ? 12 : 8),
     measure: (body) => childStride(body, 1, ":scope > tr[data-collection-row]"),
   });
   useRevealItem(reveal, items, virtual.reveal, virtual.ready);
@@ -470,8 +472,8 @@ export function CollectionItemsTable({
                         aria-hidden="true"
                         data-slot="collection-row-icon"
                         className={cn(
-                          "grid size-5 shrink-0 place-items-center",
-                          "[&_img]:size-5 [&_img]:object-contain",
+                          "grid size-(--ui-icon) shrink-0 place-items-center",
+                          "[&_img]:size-(--ui-icon) [&_img]:object-contain",
                           collectionIconTone(item),
                         )}
                       >
@@ -484,7 +486,8 @@ export function CollectionItemsTable({
                         data-slot="collection-row-icon"
                         className={cn(
                           "grid size-8 shrink-0 place-items-center",
-                          "[&_img]:size-5 [&_img]:object-contain [&_svg]:size-5",
+                          "[&_img]:size-(--ui-icon-leading) [&_img]:object-contain",
+                          "[&>svg.lucide]:size-(--ui-icon-leading)",
                           collectionIconTone(item),
                         )}
                       >

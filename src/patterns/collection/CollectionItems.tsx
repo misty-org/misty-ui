@@ -102,8 +102,8 @@ export function CollectionItems({
   gridLayout?: "preview" | "compact" | "stage" | "icons";
   /**
    * List rows start with the item's icon in a framed tile, in its tone, and the title may take
-   * two lines. `inline` keeps 36px rows with the icon at the glyph size before the name, as a file
-   * manager's list. Off, rows are 36px and start with their text.
+   * two lines. `inline` keeps eight-step rows with the icon at the glyph size before the name, as a file
+   * manager's list. Off, rows use eight steps and start with their text.
    */
   listIcons?: boolean | "inline";
   /** How many lines a compact card's title may take before it fades. */

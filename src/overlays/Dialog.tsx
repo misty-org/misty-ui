@@ -364,7 +364,7 @@ const DialogFooter = ({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex shrink-0 items-center justify-end gap-2",
+        "flex shrink-0 items-center justify-end gap-(--ui-row-gap)",
         "not-group-data-[sheet]/dialog:-mx-(--dialog-inset) not-group-data-[sheet]/dialog:border-t not-group-data-[sheet]/dialog:border-charcoal-border not-group-data-[sheet]/dialog:px-(--dialog-inset) not-group-data-[sheet]/dialog:pt-3.5",
         "group-data-[sheet]/dialog:border-t group-data-[sheet]/dialog:border-charcoal-border",
         "group-data-[sheet]/dialog:px-3 group-data-[sheet]/dialog:py-2",
@@ -374,7 +374,7 @@ const DialogFooter = ({
       {...props}
     >
       {start ? (
-        <div className={cn("flex min-w-0 items-center gap-2", !touch && "mr-auto")}>{start}</div>
+        <div className={cn("flex min-w-0 items-center gap-(--ui-row-gap)", !touch && "mr-auto")}>{start}</div>
       ) : null}
       <FooterControls>{children}</FooterControls>
     </div>

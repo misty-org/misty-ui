@@ -6,6 +6,7 @@ import {
   type DiffLineAnnotation,
   type FileDiffMetadata,
   type Hunk,
+  type SelectedLineRange,
 } from "@pierre/diffs";
 import { FileDiff } from "@pierre/diffs/react";
 
@@ -18,6 +19,7 @@ import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { FoldChevron } from "../overlays/MenuChevron";
 import { uiPx } from "../lib/ui_scale";
 import { ToolLines, ToolPath } from "./ToolTimeline";
+import { withoutTrimChanges } from "./review/combined_diff_display";
 import "./diff_view.css";
 
 const mistyDiffTheme = "misty";
@@ -67,16 +69,35 @@ export interface DiffFile {
   removed?: number;
 }
 
+/** Device-backed review controls shared by a turn, Changes and Git. */
+export interface DiffDisplay {
+  layout: "auto" | "unified" | "split";
+  onLayoutChange(layout: DiffDisplay["layout"]): void;
+  wrap: boolean;
+  onWrapChange(wrap: boolean): void;
+  hideWhitespace: boolean;
+  onHideWhitespaceChange(hide: boolean): void;
+  filesCollapsed: boolean;
+  colorScheme: "red-green" | "blue-orange";
+}
+
 export interface DiffViewProps {
   input: DiffInput;
   /** Side by side when the pane is at least `splitMinWidth` design px wide (auto), or always one way. */
-  layout?: "auto" | "unified" | "split";
+  layout?: DiffDisplay["layout"];
+  hideWhitespace?: boolean;
+  colorScheme?: DiffDisplay["colorScheme"];
   /** Design px from which `auto` lays the diff side by side. Default 960. */
   splitMinWidth?: number;
   /** Long lines wrap instead of scrolling sideways. */
   wrap?: boolean;
   /** Each hunk's buttons, at its end. */
   hunkActions?: ReadonlyArray<DiffHunkAction>;
+  /** A read-only review action. Receives the exact in-memory diff that was rendered. */
+  onReviewHunk?: (diff: FileDiffMetadata, index: number) => void;
+  /** Pull request only. The gutter plus selects a line or a drag range. */
+  onReviewLines?: (range: SelectedLineRange) => void;
+  lineNotes?: readonly { at: DiffLineRef; content: ReactNode }[];
   /** The file's header row. Default true. */
   header?: boolean;
   /** Controls at the header's end, such as the file's own actions. */
@@ -87,18 +108,31 @@ export interface DiffViewProps {
   className?: string;
 }
 
-type LineNote = { at: DiffLineRef; hunk: number };
+type LineNote = { at: DiffLineRef; hunk: number } | { at: DiffLineRef; content: ReactNode };
 
 const sideOf = (side: DiffSide) => (side === "old" ? "deletions" : "additions");
 
-function parseInput(input: DiffInput): FileDiffMetadata | null {
+function parseInput(input: DiffInput, hideWhitespace: boolean): FileDiffMetadata | null {
   if ("patch" in input) {
     const files = parsePatchFiles(input.patch).flatMap((patch) => patch.files);
-    return files.find((file) => file.name === input.path) ?? files[0] ?? null;
+    const file = files.find((file) => file.name === input.path) ?? files[0];
+    if (!file || !hideWhitespace) return file ?? null;
+    // A CLI can supply the whole turn. Never let filtering one file silently
+    // substitute another, or treat the next file header as changed code.
+    for (const part of input.patch.split(/(?=^diff --git )/m)) {
+      const patch = withoutTrimChanges(part);
+      if (!patch) continue;
+      const shown = parsePatchFiles(patch)
+        .flatMap((entry) => entry.files)
+        .find((candidate) => candidate.name === file.name);
+      if (shown) return shown;
+    }
+    return null;
   }
   return parseDiffFromFile(
     input.before == null ? null : { name: input.previousPath ?? input.path, contents: input.before },
     input.after == null ? null : { name: input.path, contents: input.after },
+    { ignoreWhitespace: hideWhitespace },
   );
 }
 
@@ -214,28 +248,47 @@ export function DiffView({
   layout = "auto",
   splitMinWidth = 960,
   wrap = false,
+  hideWhitespace = false,
+  colorScheme,
   hunkActions,
+  onReviewHunk,
+  onReviewLines,
+  lineNotes,
   header = true,
   headerActions,
   replacement,
   className,
 }: DiffViewProps) {
   const [ref, width] = useWidth();
-  const diff = useMemo(() => (replacement ? null : parseInput(input)), [input, replacement]);
+  const diff = useMemo(
+    () => (replacement ? null : parseInput(input, hideWhitespace)),
+    [input, replacement, hideWhitespace],
+  );
   const counts = useMemo(() => (diff ? countLines(diff) : undefined), [diff]);
   const split = layout === "split" || (layout === "auto" && width >= uiPx(splitMinWidth));
   const path =
     diff?.name ?? ("patch" in input ? input.path ?? "" : input.path);
 
   const notes = useMemo<LineNote[]>(() => {
-    if (!diff || !hunkActions?.length) return [];
-    return diff.hunks.map((hunk, index) => ({ at: hunkEnd(hunk), hunk: index }));
-  }, [diff, hunkActions]);
+    if (!diff) return [];
+    const actions = hunkActions?.length || onReviewHunk
+      ? diff.hunks.map((hunk, index) => ({ at: hunkEnd(hunk), hunk: index }))
+      : [];
+    return [...actions, ...(lineNotes ?? [])];
+  }, [diff, hunkActions, onReviewHunk, lineNotes]);
 
-  const annotations = useMemo<DiffLineAnnotation<LineNote>[]>(
-    () => notes.map((note) => ({ side: sideOf(note.at.side), lineNumber: note.at.line, metadata: note })),
-    [notes],
-  );
+  // Sibling replies share one annotation slot on a side and line.
+  const annotations = useMemo(() => {
+    const groups = new Map<string, DiffLineAnnotation<LineNote[]>>();
+    for (const note of notes) {
+      const { side, line } = note.at;
+      const key = side + "/" + line;
+      const group = groups.get(key);
+      if (group) group.metadata.push(note);
+      else groups.set(key, { side: sideOf(side), lineNumber: line, metadata: [note] });
+    }
+    return Array.from(groups.values());
+  }, [notes]);
 
   const options = useMemo(
     () => ({
@@ -244,13 +297,23 @@ export function DiffView({
       overflow: wrap ? ("wrap" as const) : ("scroll" as const),
       disableFileHeader: true,
       lineDiffType: "word" as const,
+      ...(onReviewLines ? {
+        enableGutterUtility: true,
+        onGutterUtilityClick: onReviewLines,
+        enableLineSelection: true,
+      } : {}),
     }),
-    [split, wrap],
+    [split, wrap, onReviewLines],
   );
 
-  const renderNote = (note: LineNote) => (
+  const renderNote = (note: LineNote) => "content" in note ? (
+    <div className="misty-diff-note">{note.content}</div>
+  ) : (
     <div className="misty-diff-note">
       <div className="misty-diff-hunk-bar">
+        {diff && onReviewHunk ? (
+          <Button onClick={() => onReviewHunk(diff, note.hunk)}>Comment on change</Button>
+        ) : null}
         {hunkActions?.map((action) => (
           <Button
             key={action.label}
@@ -269,6 +332,7 @@ export function DiffView({
       ref={ref}
       aria-label={path ? `Changes to ${path}` : "Changes"}
       data-slot="diff-view"
+      data-diff-color-scheme={colorScheme}
       className={cn("misty-diff-view", className)}
     >
       {header ? (
@@ -280,12 +344,18 @@ export function DiffView({
           actions={headerActions}
         />
       ) : null}
-      {replacement ?? (diff ? (
-        <FileDiff<LineNote, undefined>
+      {replacement ?? (hideWhitespace && !diff?.hunks.length ? (
+        <Text wrap size="meta" tone="muted" className="px-3 py-2">
+          No changes after ignoring whitespace
+        </Text>
+      ) : diff ? (
+        <FileDiff<LineNote[], undefined>
           fileDiff={diff}
           options={options}
           lineAnnotations={annotations}
-          renderAnnotation={(annotation) => renderNote(annotation.metadata)}
+          renderAnnotation={(annotation) => annotation.metadata.map((note, index) => (
+            <div key={index}>{renderNote(note)}</div>
+          ))}
         />
       ) : null)}
     </section>
@@ -297,13 +367,32 @@ export function DiffView({
  * `DiffView` numbers them (its `hunkActions` get the same index): for a Revert on a hunk. The caller
  * writes the text it returns.
  */
-export function revertHunk(path: string, before: string, after: string, hunk: number): string {
-  const diff = parseDiffFromFile({ name: path, contents: before }, { name: path, contents: after });
-  const found = diff.hunks[hunk];
+export function revertHunk(
+  path: string,
+  before: string,
+  after: string,
+  hunk: number,
+  hideWhitespace = false,
+): string {
+  const diff = parseInput({ path, before, after }, hideWhitespace);
+  const found = diff?.hunks[hunk];
   if (!found) return after;
   const lines = (text: string) => text.split(/(?<=\n)/).filter((line, index, all) => line || index < all.length - 1);
   const old = lines(before);
   const next = lines(after);
+  if (hideWhitespace) {
+    // Ignored edits can precede this hunk or sit inside its context. Use the
+    // displayed hunk coordinates and leave those unreviewed lines intact.
+    for (const part of [...found.hunkContent].reverse()) {
+      if (part.type === "context") continue;
+      next.splice(
+        part.additionLineIndex,
+        part.additions,
+        ...old.slice(part.deletionLineIndex, part.deletionLineIndex + part.deletions),
+      );
+    }
+    return next.join("");
+  }
   const from = found.additionCount ? found.additionStart - 1 : found.additionStart;
   const take = found.deletionCount ? found.deletionStart - 1 : found.deletionStart;
   next.splice(from, found.additionCount, ...old.slice(take, take + found.deletionCount));

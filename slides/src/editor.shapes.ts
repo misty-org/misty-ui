@@ -230,7 +230,7 @@ async function gallery(): Promise<void> {
   try {
     cat = await load();
   } catch (e) {
-    errorDialog("OpenPresent could not list the shapes.", errorMessage(e));
+    errorDialog("Misty Slides could not list the shapes.", errorMessage(e));
     return;
   }
   openPop(["insert.shapes"], "shp-gallery", (p) => {
@@ -414,7 +414,7 @@ async function insert(item: ShapeCatalogItem, b: DragBox): Promise<void> {
     wantFormatTab = true;   // once the new shape is selected, as PowerPoint opens it
     status(`${item.name} inserted`);
   } catch (e) {
-    errorDialog("OpenPresent could not insert that shape.", errorMessage(e));
+    errorDialog("Misty Slides could not insert that shape.", errorMessage(e));
   }
 }
 
@@ -628,7 +628,7 @@ async function format(what: string, fn: string, args: unknown[]): Promise<void> 
     await slides.redrawSlide(s.index);
     status(what);
   } catch (e) {
-    errorDialog(`OpenPresent could not change that shape: ${what.toLowerCase()}.`, errorMessage(e));
+    errorDialog(`Misty Slides could not change that shape: ${what.toLowerCase()}.`, errorMessage(e));
   }
 }
 

@@ -1,6 +1,7 @@
 // Interaction adapted from OpenChamber (MIT, Copyright (c) 2025 Bohdan Triapitsyn).
 import { Gauge } from "lucide-react";
 import * as React from "react";
+import { ChoiceGroup } from "../controls/ChoiceGroup";
 import type { ButtonIcon } from "../controls/Button";
 import { PaneLoading } from "../feedback/PaneLoading";
 import {
@@ -32,6 +33,8 @@ export interface ModelPickerModel {
   keywords?: readonly string[];
   /** "more" puts it under "More models", as the engine's own menu does. */
   section?: "main" | "more";
+  /** Optional provider name for filtering a multi-provider list. */
+  provider?: string;
 }
 
 export interface ModelPickerProps {
@@ -57,6 +60,26 @@ export interface ModelPickerProps {
   effortNote?(level: string): string | undefined;
   /** A row picked, with the level shown on it (changed by the arrow keys, or its own). */
   onPick(value: string, effort: string): void;
+  /** Register keyboard jumps only on the mounted model list. */
+  registerShortcuts?(
+    element: HTMLElement,
+    choose: (index: number) => void,
+    picker: { close(): void; switchProvider?(direction: 1 | -1): void },
+  ): () => void;
+  /** Register this mounted picker, including its visible effort menu. */
+  registerControls?(
+    element: HTMLElement,
+    control: {
+      open(): void;
+      openEffort(): boolean;
+      stepEffort(direction: 1 | -1): boolean;
+    },
+  ): () => void;
+  /** T3 additive selection, scoped to composers that can launch worktrees. */
+  selectedModels?: readonly string[];
+  /** Keep the picker open and toggle every selection in a comparison-only dialog. */
+  comparisonOnly?: boolean;
+  onToggleModel?(value: string): void;
   onEffort(level: string): void;
   /** More rows at the end of the effort menu, such as a speed switch. */
   effortRows?: React.ReactNode;
@@ -79,11 +102,39 @@ export interface ModelPickerProps {
  */
 export function ModelPicker(props: ModelPickerProps) {
   const icon = props.mode === "icon";
+  const [modelOpen, setModelOpen] = React.useState(false);
+  const [effortOpen, setEffortOpen] = React.useState(false);
   return (
-    <div className="flex min-w-0 max-w-full items-center gap-1">
-      <ModelList {...props} />
+    <div
+      className="flex min-w-0 max-w-full items-center gap-1"
+      data-composer-control="model"
+      ref={(element) => {
+        if (!element || props.disabled) return;
+        return props.registerControls?.(element, {
+          open: () => setModelOpen(true),
+          openEffort() {
+            if (!props.efforts.length) return false;
+            setEffortOpen(true);
+            return true;
+          },
+          // T3 Code TraitsPicker.getReasoningTraitStep (3230a8a3).
+          // The CLI catalog already contains only selectable levels in order.
+          stepEffort(direction) {
+            const levels = props.efforts;
+            const current = levels.indexOf(props.effort);
+            if (levels.length < 2 || current < 0) return false;
+            const next =
+              levels[(current + direction + levels.length) % levels.length];
+            if (!next || next === props.effort) return false;
+            props.onEffort(next);
+            return true;
+          },
+        });
+      }}
+    >
+      <ModelList {...props} open={modelOpen} setOpen={setModelOpen} />
       {props.efforts.length ? (
-        <DropdownMenu>
+        <DropdownMenu open={effortOpen} onOpenChange={setEffortOpen}>
           {icon ? (
             <MenuTrigger
               label={`Reasoning effort: ${props.effortLabel(props.effort)}`}
@@ -128,9 +179,49 @@ export function ModelPicker(props: ModelPickerProps) {
   );
 }
 
-function ModelList(props: ModelPickerProps) {
-  const [open, setOpen] = React.useState(false);
-  const models = props.models;
+function ModelList(
+  props: ModelPickerProps & { open: boolean; setOpen(value: boolean): void },
+) {
+  const { open } = props;
+  const [query, setQuery] = React.useState("");
+  const [provider, setProvider] = React.useState("");
+  const search = React.useRef<HTMLInputElement>(null);
+  const setOpen = (next: boolean) => {
+    if (!next) {
+      setQuery("");
+      setProvider("");
+    }
+    props.setOpen(next);
+  };
+  // Adapted from T3 Code ModelPickerContent (3230a8a3, MIT © 2026 T3 Tools Inc.).
+  // cmdk's onSelect omits the originating event. Read the modifier before it dispatches.
+  const additive = React.useRef(false);
+  const providers = [
+    ...new Set(
+      props.models?.flatMap((model) =>
+        model.provider ? [model.provider] : [],
+      ),
+    ),
+  ];
+  const filter =
+    providers.length > 1 && providers.includes(provider) ? provider : "";
+  const models = filter
+    ? props.models?.filter((model) => model.provider === filter)
+    : props.models;
+  const showProvider = (name: string) => {
+    setQuery("");
+    setProvider(name);
+    search.current?.focus();
+  };
+  // T3 adjacentModelPickerProvider with All as the first entry. Browsing
+  // affects the visible list only. Each row retains its original model key.
+  const switchProvider = (direction: 1 | -1) => {
+    const entries = ["", ...providers];
+    const index = entries.indexOf(filter);
+    showProvider(
+      entries[(index + direction + entries.length) % entries.length] ?? "",
+    );
+  };
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {props.mode === "icon" ? (
@@ -157,10 +248,71 @@ function ModelList(props: ModelPickerProps) {
         side="top"
         kind="flush"
         size="lg"
+        onOpenAutoFocus={(event) => {
+          if (search.current) {
+            event.preventDefault();
+            search.current.focus();
+          }
+        }}
         data-misty-layer-portal
       >
-        <Command label={props.label} defaultValue={props.value}>
+        {providers.length > 1 && (
+          <>
+            <ChoiceGroup
+              label="Provider"
+              value={filter || "*"}
+              fill
+              className="m-2"
+              options={[
+                { value: "*", label: "All" },
+                ...providers.map((name) => ({ value: name, label: name })),
+              ]}
+              onChange={(name) => showProvider(name === "*" ? "" : name)}
+            />
+            <span className="sr-only" role="status">
+              {filter || "All providers"}
+            </span>
+          </>
+        )}
+        <Command
+          ref={(root) => {
+            if (!root || !props.registerShortcuts) return;
+            // cmdk filters and reorders the rows. Follow the visible order,
+            // like T3 ModelPickerContent, and reuse the normal pick path.
+            return props.registerShortcuts(
+              root,
+              (index) => {
+                if (props.disabled || !open) return;
+                const active = Array.from(
+                  root.querySelectorAll<HTMLElement>("[data-model-option]"),
+                ).filter(
+                  (row) =>
+                    !row.closest(
+                      "[hidden],[aria-disabled=true],[aria-hidden=true]",
+                    ),
+                );
+                active[index]?.click();
+              },
+              {
+                close: () => setOpen(false),
+                switchProvider:
+                  providers.length > 1 ? switchProvider : undefined,
+              },
+            );
+          }}
+          label={props.label}
+          defaultValue={props.value}
+          onClickCapture={(event) => {
+            additive.current = event.shiftKey;
+          }}
+          onKeyDownCapture={(event) => {
+            additive.current = event.key === "Enter" && event.shiftKey;
+          }}
+        >
           <CommandInput
+            ref={search}
+            value={query}
+            onValueChange={setQuery}
             placeholder="Search models"
             aria-label="Search models"
           />
@@ -187,6 +339,7 @@ function ModelList(props: ModelPickerProps) {
                       <CommandGroup>
                         {group.map((model) => (
                           <CommandItem
+                            data-model-option=""
                             key={model.value}
                             value={model.value}
                             keywords={[
@@ -195,8 +348,19 @@ function ModelList(props: ModelPickerProps) {
                               ...(model.keywords ?? []),
                             ]}
                             label={model.label}
-                            checked={model.value === props.value}
+                            checked={
+                              props.selectedModels?.includes(model.value) ??
+                              model.value === props.value
+                            }
                             onSelect={() => {
+                              if (
+                                (additive.current || props.comparisonOnly) &&
+                                props.onToggleModel
+                              ) {
+                                additive.current = false;
+                                props.onToggleModel(model.value);
+                                return;
+                              }
                               setOpen(false);
                               props.onPick(
                                 model.value,
@@ -212,6 +376,13 @@ function ModelList(props: ModelPickerProps) {
               </>
             )}
           </CommandList>
+          {props.onToggleModel && (
+            <Text tone="muted" size="caption" wrap className="px-3 py-2">
+              {props.comparisonOnly
+                ? "Click or press Enter to add or remove a model. Press Escape to finish choosing."
+                : "Shift-click or press Shift+Enter to compare models in separate worktrees."}
+            </Text>
+          )}
         </Command>
       </PopoverContent>
     </Popover>

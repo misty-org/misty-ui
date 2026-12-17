@@ -1,4 +1,11 @@
 :root {
+  /* Workspace roles follow the active Misty theme, including custom palettes. */
+  --workbench-canvas: var(--misty-theme-bg);
+  --workbench-sidebar: var(--misty-theme-sidebar);
+  --workbench-foreground: var(--misty-theme-text);
+  --workbench-hover: var(--misty-theme-hover);
+  --workbench-divider: var(--misty-theme-border);
+  --workbench-section-divider: var(--misty-theme-border-strong);
   --misty-color-scheme: dark;
   --misty-theme-workspace: #0f0f11;
   --workspace-tab-surface-top: #0f0f11;
@@ -16,6 +23,18 @@
   --misty-theme-text-bright: #f7f7f8;
   --misty-theme-text-muted: #8a8a93;
   --misty-theme-danger: #e2806e;
+  --ui-control-radius: var(--radius-md);
+  --ui-control-inset: calc(var(--spacing) * 2.5);
+  --ui-bar-inset: calc(var(--spacing) * 3);
+  --ui-icon-inset: calc(var(--spacing) * 2);
+  --ui-control-gap: calc(var(--spacing) * 1.5);
+  --ui-row-gap: calc(var(--spacing) * 2);
+  --ui-icon: 1.125rem;
+  --ui-icon-compact: 1.125rem;
+  --ui-icon-detail: 0.984375rem;
+  --ui-icon-leading: 1.3125rem;
+  --ui-menu-height: calc(var(--spacing) * 7.5);
+  --ui-nav-height: calc(var(--spacing) * 9);
   --ui-header: calc(var(--spacing) * 12);
   --ui-window-header: calc(var(--spacing) * 10);
   --ui-bottom-bar: calc(var(--spacing) * 8);
@@ -95,10 +114,12 @@
   --text-window-glyph: 0.625rem;
   --text-window-glyph--line-height: 1;
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.875rem;
+  --radius-xs: 0.1875rem;
+  --radius-sm: 0.3125rem;
+  --radius-md: 0.5625rem;
+  --radius-lg: 0.6875rem;
+  --radius-xl: 0.9375rem;
+  --radius-2xl: 1.0625rem;
 
   --breakpoint-sm: 44rem;
   --breakpoint-md: 52.8rem;
@@ -115,6 +136,7 @@
   --color-charcoal-bg: var(--misty-theme-bg);
   --color-charcoal-sidebar: var(--misty-theme-sidebar);
   --color-charcoal-card: var(--misty-theme-card);
+  --color-composer: color-mix(in srgb, var(--misty-theme-text) 3%, var(--misty-theme-card));
   --color-charcoal-border: var(--misty-theme-border);
   --color-charcoal-border-strong: var(--misty-theme-border-strong);
   --color-charcoal-hover: var(--misty-theme-hover);

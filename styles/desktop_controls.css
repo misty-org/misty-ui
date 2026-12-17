@@ -1,0 +1,217 @@
+/* Keep the radius aliases local to interactive surfaces. This preserves
+   square joined edges, round avatars, status dots and the outer pane mask.
+   Touch previews and standalone hosts keep their native control frames. */
+:where(
+    :root:not([data-mobile], [data-form-factor="touch"]),
+    [data-form-factor="desktop"]
+  )
+  :is(
+    .misty-control-frame,
+    [data-icon-button],
+    [data-wash="control"],
+    [data-wash="row"],
+    [data-wash="strong"],
+    [data-nav-row],
+    [data-slot="nav-row"],
+    [data-slot="list-row"],
+    [data-slot="tree-row"],
+    [data-slot="logo-row"],
+    [data-slot="settings-row"],
+    [data-slot="menu-trigger-heading"],
+    [data-slot="choice-group"],
+    [data-slot="choice-row"],
+    [data-slot="segment"],
+    [data-slot="segment-track"],
+    [data-slot="textarea"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"]
+  ):not(:where([data-form-factor="touch"] *)) {
+  --radius-sm: var(--ui-control-radius);
+  --radius-md: var(--ui-control-radius);
+  --radius-lg: var(--ui-control-radius);
+  --ui-bar-inset: var(--ui-control-inset);
+}
+
+:where(
+    :root:not([data-mobile], [data-form-factor="touch"]),
+    [data-form-factor="desktop"]
+  )
+  :is(
+    .misty-control-frame[data-slot="button"]:not([data-icon-button]),
+    [data-slot="search-field"],
+    [data-slot="input"],
+    [data-slot="segment"]:not([data-icon-only]),
+    [data-slot="choice-group"] [role="radio"]:not([data-icon-only]),
+    [data-slot="ribbon"] [role="tab"],
+    [data-slot="status-bar-surface"],
+    [data-slot="select-trigger"],
+    [data-slot="menu-trigger-heading"],
+    [data-slot="choice-row"],
+    [data-slot="logo-row"],
+    [data-slot="settings-row"]:not([data-sub]),
+    [data-slot="shortcut-field-record"],
+    [data-slot="toggle-pills"] > button
+  ):not(:where([data-form-factor="touch"] *)) {
+  padding-inline: var(--ui-control-inset);
+}
+
+:where(
+    :root:not([data-mobile], [data-form-factor="touch"]),
+    [data-form-factor="desktop"]
+  )
+  [data-slot="settings-row"][data-sub]:not(
+    :where([data-form-factor="touch"] *)
+  ) {
+  /* Keep dependent settings indented one step relative to their parent. */
+  padding-inline: calc(var(--ui-control-inset) + var(--spacing) * 4)
+    var(--ui-control-inset);
+}
+
+/* Control sizes resolve at the desktop root from --ui-control-glyph. Every action icon draws at
+   --ui-icon in every frame. A control inside another control takes the nested frame: same glyph,
+   half the inset. */
+:is(:root:not([data-mobile], [data-form-factor="touch"]), [data-form-factor="desktop"]) {
+  [data-bot-avatar]:not(:where([data-form-factor="touch"] *)) {
+    --ui-agent-face-size: var(--ui-control-size-small);
+  }
+
+  /* The frame supplies the last part of the top gutter. Keep both bars
+     centered on the same inset without counting the seam twice. */
+  [data-window-toolbar="beside-drawer"]:not(:where([data-form-factor="touch"] *)) {
+    /* Keep the label aligned while centering the icon like a toolbar button. */
+    --ui-tab-icon-slot: calc(var(--ui-control-size) - 2 * var(--ui-control-inset));
+    --ui-window-header: calc(var(--ui-bar-height) - var(--pane-seam-top, 0px));
+  }
+
+  [data-slot="choice-group"].misty-control-frame:not(:where([data-form-factor="touch"] *)) {
+    height: auto;
+  }
+
+  :is(
+    .misty-control-frame:not(.flex-col, [data-slot="choice-group"]),
+    [data-slot="choice-group"] [role="radio"],
+    [data-slot="toggle-pills"] > button,
+    [data-slot="ribbon"] [role="tab"],
+    [data-slot="segment"],
+    [data-slot="strip-tab"],
+    [data-slot="pull-tab"]
+  ):not(:where([data-form-factor="touch"] *)) {
+    height: var(--ui-control-size);
+  }
+
+  :is(
+    [data-icon-button],
+    [data-slot="segment"][data-icon-only],
+    [data-slot="choice-group"] [data-icon-only],
+    [data-slot="pull-tab"] > button[aria-haspopup]
+  ):not(:where([data-form-factor="touch"] *)) {
+    flex: none;
+    width: var(--ui-control-size);
+    height: var(--ui-control-size);
+    padding: var(--ui-control-inset);
+    border-radius: var(--ui-control-radius);
+  }
+
+  [data-slot="button"]:not([data-variant="overlay"], :where([data-form-factor="touch"] *)) {
+    border-width: 0;
+  }
+
+  /* Use the row's semantic action slot, never a hover state or the size
+     prop. Toolbars and actions inside portaled menus stay full size. */
+  [data-row-control].misty-control-frame:not([data-icon-button], .flex-col, :where([data-form-factor="touch"] *)) {
+    height: var(--ui-control-size-small);
+    padding-inline: var(--ui-control-inset-small);
+  }
+
+  :is(
+    [data-row-control][data-icon-button],
+    [data-slot="row-actions"][data-icon-button],
+    [data-workbench-row] > [data-icon-button],
+    [data-workbench-bot-group] > [data-bot-fold],
+    [data-slot="strip-tab"] [data-icon-button],
+    [data-slot="pull-tab"] > button[aria-haspopup],
+    [data-slot="search-field"] [data-icon-button],
+    [data-search-actions] [data-icon-button],
+    [data-wash="row"] [data-icon-button],
+    :is([data-slot="button"], [role="tab"], [role="menuitem"]) [data-icon-button]
+  ):not(:where([data-form-factor="touch"] *)) {
+    width: var(--ui-control-size-small);
+    height: var(--ui-control-size-small);
+    padding: var(--ui-control-inset-small);
+  }
+
+  [data-workbench-bot-group] > [data-bot-fold]:not(:where([data-form-factor="touch"] *)) {
+    align-self: center;
+    min-width: var(--ui-control-size-small);
+  }
+
+  :is(
+    [data-slot="strip-tab"] [data-tab-close],
+    [data-slot="pull-tab"] > button[aria-haspopup]
+  ):not(:where([data-form-factor="touch"] *)) {
+    margin-inline-end: var(--ui-control-inset-small);
+  }
+
+  :is(
+    [data-slot="button"],
+    [data-icon-button],
+    [data-slot="segment"],
+    [data-slot="strip-tab"],
+    [data-slot="pull-tab"],
+    [data-slot="search-field"],
+    [data-slot="select-trigger"],
+    [data-wash="control"]
+  ):not(:where([data-form-factor="touch"] *)) > svg.lucide {
+    width: var(--ui-icon);
+    height: var(--ui-icon);
+    flex: none;
+  }
+}
+
+/* Document pickers load their own CSS on first use. Only style their
+   controls, leaving the document, color samples and artwork at native size. */
+:is(
+  :root:not([data-mobile], [data-form-factor="touch"]),
+  [data-form-factor="desktop"]
+) {
+  :is(
+    .doc-picker-reset,
+    .doc-style-row,
+    .doc-font-row,
+    .doc-chrome-toggle-btn,
+    .doc-ribbon-tab
+  ):not(:where([data-form-factor="touch"] *)) {
+    padding-inline: var(--ui-control-inset);
+    border-radius: var(--ui-control-radius);
+  }
+
+  .doc-chrome-toggle:not(:where([data-form-factor="touch"] *)) {
+    border-radius: var(--ui-control-radius);
+  }
+
+  .doc-menu-content
+    :is(
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"]
+    ):not(:where([data-form-factor="touch"] *)) {
+    padding-inline-start: var(--ui-control-inset);
+    border-radius: var(--ui-control-radius);
+  }
+
+  .doc-swatch-cell:hover:not(:where([data-form-factor="touch"] *)) {
+    transform: none;
+    border-color: var(--color-cream);
+  }
+
+  /* Use the existing border and shadow feedback without lifting the tile
+     or zooming its icon under a stationary pointer. */
+  .lib-create-item:not(:disabled):is(:hover, :focus-visible)
+    :is(.lib-create-tile, .lib-create-icon):not(
+      :where([data-form-factor="touch"] *)
+    ) {
+    transform: none;
+  }
+}

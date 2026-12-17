@@ -65,7 +65,7 @@ export function pathLineLabelCap(natural: ReadonlyArray<number>, available: numb
 
 const segmentClass = cn(
   "flex min-w-0 shrink-0 items-center gap-1 rounded-md",
-  "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+  "[&>svg.lucide:not([class*='size-'])]:size-(--ui-icon-compact)",
 );
 
 /** A segment that opens a menu or a picker. */
@@ -145,7 +145,7 @@ export function PathLine({ segments, label, className }: PathLineProps) {
         return (
           <React.Fragment key={segment.id ?? index}>
             {index > 0 ? (
-              <ChevronRight aria-hidden="true" className="size-3 shrink-0 text-cream-muted" />
+              <ChevronRight aria-hidden="true" className="size-(--ui-icon-detail) shrink-0 text-cream-muted" />
             ) : null}
             {segment.picker ? (
               <SearchablePicker

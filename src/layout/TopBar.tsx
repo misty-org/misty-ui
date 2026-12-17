@@ -26,14 +26,14 @@ export function TopBar(props: {
       data-slot="top-bar"
       aria-label={props["aria-label"]}
       className={cn(
-        "flex h-(--ui-header) min-w-0 shrink-0 items-center gap-2 px-3",
+        "flex h-(--ui-header) min-w-0 shrink-0 items-center gap-(--ui-row-gap) px-(--ui-bar-inset)",
         props.divider && "box-content border-b border-charcoal-border py-1",
       )}
     >
       {props.start ? (
-        <div className="flex min-w-0 flex-1 items-center gap-2">{props.start}</div>
+        <div className="flex min-w-0 flex-1 items-center gap-(--ui-row-gap)">{props.start}</div>
       ) : null}
-      <div className="ml-auto flex shrink-0 items-center gap-2">{props.children}</div>
+      <div className="ml-auto flex shrink-0 items-center gap-(--ui-row-gap)">{props.children}</div>
     </header>
   );
 }

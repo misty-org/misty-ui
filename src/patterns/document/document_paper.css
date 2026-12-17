@@ -207,10 +207,10 @@
 .doc-menu-content [role="menuitem"],
 .doc-menu-content [role="menuitemcheckbox"],
 .doc-menu-content [role="menuitemradio"] {
-  min-height: 27px;
-  padding-inline-start: 4px;
+  min-height: var(--ui-menu-height);
+  padding-inline-start: var(--spacing);
   border-radius: 6px;
-  font-size: 13px;
+  font-size: var(--text-control);
 }
 
 .doc-picker-popover {

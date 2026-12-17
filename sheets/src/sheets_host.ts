@@ -10,6 +10,9 @@ export interface SheetsHost {
   save?(file: { bytes: Uint8Array; name: string; mimeType: string; format: string }): void | Promise<void>;
   changed?(): void;
   bindSave?(save: () => void): void;
+  bindRemoteBytes?(apply: (bytes: Uint8Array) => void | Promise<void>): void;
+  bindRemoteOp?(apply: (wire: string, revision: number) => void | Promise<void>): void;
+  emitCollabOp?(wire: string): void;
 }
 
 let current: SheetsHost | null = null;

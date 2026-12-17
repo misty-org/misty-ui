@@ -502,11 +502,11 @@ export function SettingsPanel() {
                   <span className="settings-label">{t("settingsD3.links")}</span>
                 </div>
                 <div className="settings-row-control settings-links">
-                  <a href="https://github.com/CasualOffice/opendoc" rel="noreferrer noopener" target="_blank">
+                  <a href="https://mistysys.com" rel="noreferrer noopener" target="_blank">
                     {t("aboutDialog.sourceCode")}
                   </a>
                   {" "}
-                  <a href="https://github.com/CasualOffice/opendoc/issues" rel="noreferrer noopener" target="_blank">
+                  <a href="https://mistysys.com/issues" rel="noreferrer noopener" target="_blank">
                     {t("aboutDialog.reportIssue")}
                   </a>
                 </div>

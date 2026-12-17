@@ -19,7 +19,7 @@ import {
 } from "../overlays/popup_styles";
 import { Tooltip } from "../overlays/Tooltip";
 import { cn } from "../class_names";
-import { controlFrame } from "./control_frame";
+import { controlFrame, fieldInset } from "./control_frame";
 import { useTouch } from "../lib/FormFactor";
 import { useControllable } from "../lib/controllable";
 import { SheetRoot, SheetSurface } from "../overlays/SheetSurface";
@@ -174,16 +174,16 @@ SelectValue.displayName = SelectPrimitive.Value.displayName;
 
 export const selectFieldClass = cn(
   controlFrame.md,
-  "px-2.5",
-  "flex w-full min-w-0 items-center justify-between gap-1.5 whitespace-nowrap border",
+  fieldInset.md,
+  "flex w-full min-w-0 items-center justify-between gap-(--ui-control-gap) whitespace-nowrap border",
   "border-charcoal-border-strong bg-charcoal-card text-left text-control text-cream",
   "cursor-pointer transition-colors outline-none hover:border-charcoal-active",
   "focus-visible:border-charcoal-active",
   "data-[placeholder]:text-cream-muted disabled:cursor-not-allowed disabled:opacity-50",
   "aria-invalid:border-danger",
-  "[&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:items-center [&>span]:gap-1.5",
+  "[&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:items-center [&>span]:gap-(--ui-control-gap)",
   "[&>span]:overflow-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  "[&_svg:not([class*='size-'])]:size-4",
+  "[&>svg.lucide:not([class*='size-'])]:size-(--ui-icon-compact)",
 );
 
 const SelectTrigger = React.forwardRef<
@@ -243,7 +243,7 @@ const SelectScrollUpButton = React.forwardRef<
     className={cn("flex cursor-default items-center justify-center py-0.5", className)}
     {...props}
   >
-    <ChevronUp className="size-4" />
+    <ChevronUp className="size-(--ui-icon-detail)" />
   </SelectPrimitive.ScrollUpButton>
 ));
 SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName;
@@ -257,7 +257,7 @@ const SelectScrollDownButton = React.forwardRef<
     className={cn("flex cursor-default items-center justify-center py-0.5", className)}
     {...props}
   >
-    <ChevronDown className="size-4" />
+    <ChevronDown className="size-(--ui-icon-detail)" />
   </SelectPrimitive.ScrollDownButton>
 ));
 SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayName;

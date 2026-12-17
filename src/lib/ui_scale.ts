@@ -8,6 +8,10 @@
 /** The 4px the design pixels are written against. */
 const DESIGN_STEP_PX = 4;
 
+/** Give the terminal workspace a little vertical space without changing column pitch.
+ * Apply these in the renderer so the launch grid and mouse hit regions agree. */
+export const terminalCellMetrics = { lineHeight: 1.1, letterSpacing: 0 } as const;
+
 /** CSS pixels per rem: the root's font size, which is the browser's 16px. */
 function rootPx(): number {
   if (typeof document === "undefined") return 16;

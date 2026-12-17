@@ -49,7 +49,7 @@ async function guarded(what: string, f: () => Promise<void>): Promise<void> {
   try {
     await f();
   } catch (e: unknown) {
-    errorDialog(`OpenPresent could not ${what}.`, errMsg(e));
+    errorDialog(`Misty Slides could not ${what}.`, errMsg(e));
   }
 }
 

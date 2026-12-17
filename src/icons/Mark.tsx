@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { LogoInitial, LogoPlate } from "./LogoFallbacks";
+import { logoArtworkSize, LogoInitial, LogoPlate } from "./LogoFallbacks";
+import { glyphSize } from "./glyph_size";
 import { markAssets } from "./mark_assets";
 import markData from "./marks.json";
 import { MistyMark } from "./MistyMark";
@@ -76,12 +77,26 @@ interface MarkProps {
  * where it would disappear. Misty's own mark is `misty`. With no artwork it shows the subject's initial,
  * never nothing and never a stand-in glyph. An app's own icon is `AppLogoImage`, not this.
  */
-export function Mark({ of, size = 24, label, className, style, ...aria }: MarkProps) {
+export function Mark({
+  of,
+  size = glyphSize.standard,
+  label,
+  className,
+  style,
+  ...aria
+}: MarkProps) {
   const hidden = aria["aria-hidden"] ?? !label;
   const role = label ? "img" : undefined;
   if (isMisty(of))
     return (
-      <MistyMark size={size} className={className} style={style} aria-hidden={hidden} aria-label={label} role={role} />
+      <MistyMark
+        size={size}
+        className={className}
+        style={style}
+        aria-hidden={hidden}
+        aria-label={label}
+        role={role}
+      />
     );
   const mark = markFor(of);
   if (!mark)
@@ -120,13 +135,14 @@ export function Mark({ of, size = 24, label, className, style, ...aria }: MarkPr
       />
     );
   }
+  const artSize = logoArtworkSize(size, mark.render !== "color");
   const image = (
     <img
       src={mark.src}
       alt={label ?? ""}
       aria-hidden={hidden}
-      width={size}
-      height={size}
+      width={typeof artSize === "number" ? artSize : undefined}
+      height={typeof artSize === "number" ? artSize : undefined}
       draggable={false}
       className={className}
       data-mark={mark.id}
@@ -135,8 +151,8 @@ export function Mark({ of, size = 24, label, className, style, ...aria }: MarkPr
         flexShrink: 0,
         objectFit: "contain",
         verticalAlign: "middle",
-        width: size,
-        height: size,
+        width: artSize,
+        height: artSize,
         ...style,
       }}
     />

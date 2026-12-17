@@ -12,7 +12,7 @@ export function MenuChevron({ className }: { className?: string }) {
   return (
     <ChevronDown
       aria-hidden
-      className={cn("misty-menu-chevron size-3.5 shrink-0 text-cream-muted", className)}
+      className={cn("misty-menu-chevron size-(--ui-icon-detail) shrink-0 text-cream-muted", className)}
     />
   );
 }
@@ -28,7 +28,7 @@ export function FoldChevron({ open, className }: { open?: boolean; className?: s
     <ChevronRight
       aria-hidden
       className={cn(
-        "shrink-0 transition-transform duration-120 ease-[ease] motion-reduce:transition-none",
+        "size-(--ui-icon-detail) shrink-0 transition-transform duration-120 ease-[ease] motion-reduce:transition-none",
         open === undefined ? "[[data-state=open]>&]:rotate-90" : open && "rotate-90",
         className,
       )}

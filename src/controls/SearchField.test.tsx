@@ -13,6 +13,12 @@ function Controlled({ onKeyDown }: { onKeyDown?: (event: React.KeyboardEvent<HTM
 const input = () => screen.getByRole("searchbox", { name: "Search files" }) as HTMLInputElement;
 
 describe("SearchField", () => {
+  it("marks only an opted-in input as the page's Find target", () => {
+    render(<><SearchField aria-label="Filter" /><SearchField aria-label="Page" findScope="page" /></>);
+    expect(screen.getByLabelText("Page").getAttribute("data-find-scope")).toBe("page");
+    expect(screen.getByLabelText("Filter").hasAttribute("data-find-scope")).toBe(false);
+  });
+
   it("shows a clear button once there is text, which empties the field", () => {
     render(<Controlled />);
     expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();

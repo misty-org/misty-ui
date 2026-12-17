@@ -3751,6 +3751,13 @@ function createEditor(options: BootOptions) {
   ({ positionSelToolbar } = createSelectionToolbar(ed));
   ({ exportDocumentAs, saveDocument } = createSave(ed));
   options.host?.bindSave?.(() => saveDocument());
+  options.host?.bindRemoteBytes?.(async (bytes: Uint8Array) => {
+    const scroller = viewportUi?.viewportEl ?? null;
+    const prevTop = scroller ? scroller.scrollTop : 0;
+    const name = options.host?.document?.name || "Document.docx";
+    await openBytes(bytes, name);
+    if (scroller) scroller.scrollTop = prevTop;
+  });
   ({ navByViewport, navToPosition, selectAll } = createSelectionCommands(ed));
   ({
     commitComposedText, cut, editorTextInputEvent, hidePasteOptions, paste, pasteAsText,

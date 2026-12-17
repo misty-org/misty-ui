@@ -160,7 +160,7 @@ async function copySlides(): Promise<string | null> {
     const r = await call<number>("copy_slides", [indices]);
     heldSlides = r.value;
   } catch (e: unknown) {
-    errorDialog("OpenPresent cannot copy those slides.", errMsg(e));
+    errorDialog("Misty Slides cannot copy those slides.", errMsg(e));
     return null;
   }
   clipKind = "slides";
@@ -193,7 +193,7 @@ async function pasteSlides(): Promise<void> {
     const what = n === 1 ? "Pasted 1 slide" : `Pasted ${n} slides`;
     status(skipped ? `${what}; ${skipped} object${skipped === 1 ? "" : "s"} could not be carried to this deck yet` : what);
   } catch (e: unknown) {
-    errorDialog("OpenPresent cannot paste those slides here.", errMsg(e));
+    errorDialog("Misty Slides cannot paste those slides here.", errMsg(e));
   }
 }
 
@@ -215,7 +215,7 @@ async function copy(): Promise<string | null> {
     const r = await call<number>("copy_shapes", [state.current, shapes.map((s) => s.node)]);
     held = r.value;
   } catch (e: unknown) {
-    errorDialog("OpenPresent cannot copy that yet.", errMsg(e));
+    errorDialog("Misty Slides cannot copy that yet.", errMsg(e));
     return null;
   }
   clipKind = "shapes";
@@ -247,7 +247,7 @@ async function pasteShapes(): Promise<void> {
     await slides.redrawSlide(index);
     status(r.value.length === 1 ? "Pasted 1 shape" : `Pasted ${r.value.length} shapes`);
   } catch (e: unknown) {
-    errorDialog("OpenPresent cannot paste that here yet.", errMsg(e));
+    errorDialog("Misty Slides cannot paste that here yet.", errMsg(e));
   }
 }
 
@@ -273,7 +273,7 @@ async function pasteTextBox(t: string, rich: RichPasteArgs | null): Promise<void
     await slides.redrawSlide(index);
     status("Pasted as a text box");
   } catch (e: unknown) {
-    errorDialog("OpenPresent could not paste that text.", errMsg(e));
+    errorDialog("Misty Slides could not paste that text.", errMsg(e));
   }
 }
 
@@ -300,7 +300,7 @@ async function pastePicture(file: File): Promise<void> {
     await slides.redrawSlide(index);
     status("Pasted as a picture");
   } catch (e: unknown) {
-    errorDialog("OpenPresent could not paste that picture.", errMsg(e));
+    errorDialog("Misty Slides could not paste that picture.", errMsg(e));
   }
 }
 
@@ -505,7 +505,7 @@ async function duplicate(): Promise<void> {
     await slides.redrawSlide(index);
     status("Duplicated");
   } catch (e: unknown) {
-    errorDialog("OpenPresent cannot duplicate that yet.", errMsg(e));
+    errorDialog("Misty Slides cannot duplicate that yet.", errMsg(e));
   }
 }
 

@@ -6,7 +6,7 @@ const ready = init({ module_or_path: new URL("../pkg/casual_calc_wasm_bg.wasm", 
   Promise.all(
     faces.map(async (face) => {
       try {
-        const response = await fetch(new URL(/* @vite-ignore */ `../fonts/${face}`, import.meta.url));
+        const response = await fetch(new URL(/* @vite-ignore */ `../../office-fonts/${face}`, import.meta.url));
         if (response.ok) register_font(new Uint8Array(await response.arrayBuffer()));
       } catch {}
     }),

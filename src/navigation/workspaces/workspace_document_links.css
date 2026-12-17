@@ -1,0 +1,24 @@
+/* Orca's Markdown source link decorations on the Workbench CodeMirror surface. */
+.context-editor .misty-document-link {
+  color: var(--misty-theme-text-bright);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--misty-theme-text-muted);
+}
+.context-editor .misty-document-link:hover {
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+.context-editor .cm-editor[data-markdown-documents] .cm-tooltip-autocomplete {
+  color: var(--misty-theme-text);
+  background-color: var(--misty-theme-sidebar);
+  border-color: var(--misty-theme-border);
+}
+.context-editor
+  .cm-editor[data-markdown-documents]
+  .cm-tooltip-autocomplete
+  li[aria-selected="true"] {
+  color: var(--misty-theme-text-bright);
+  background: var(--misty-theme-active);
+}

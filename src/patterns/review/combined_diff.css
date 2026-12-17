@@ -1,0 +1,22 @@
+/* A tree can leave less room than the review's outer container suggests.
+   Keep the path and all review actions reachable at normal control sizes. */
+@container review-patches (width < 26rem) {
+  .misty-diff-view-head:has([data-viewed-path]) {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: calc(var(--spacing) * 0.5);
+  }
+
+  .misty-diff-view-head:has([data-viewed-path]) .misty-diff-view-fold {
+    flex-basis: 100%;
+    min-height: calc(var(--spacing) * 8);
+  }
+
+  .misty-diff-view-head-end:has([data-viewed-path]) {
+    max-width: 100%;
+    margin-inline-start: auto;
+    flex-wrap: wrap;
+    gap: var(--spacing);
+  }
+}

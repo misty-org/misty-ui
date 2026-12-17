@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Pressable } from "../controls/Pressable";
 import { RowTools } from "../controls/RowTools";
 import { Text } from "../display/Text";
@@ -53,6 +53,7 @@ export function ActivityPanel(props: {
  * `RowGroupSection`.
  */
 export function ActivitySection(props: {
+  sectionRef?: Ref<HTMLElement>;
   title: string;
   subject?: ReactNode;
   end?: ReactNode;
@@ -67,7 +68,11 @@ export function ActivitySection(props: {
     </Text>
   );
   return (
-    <section className="mx-2 flex flex-col py-3" aria-label={props.title}>
+    <section
+      ref={props.sectionRef}
+      className="mx-2 flex flex-col py-3"
+      aria-label={props.title}
+    >
       <header className="group/row relative flex h-8 min-w-0 items-center gap-2">
         {props.onToggle ? (
           <Pressable
@@ -95,7 +100,9 @@ export function ActivitySection(props: {
             {props.subject}
           </Text>
         ) : null}
-        {props.end ? <span className="-mr-1 ml-auto flex flex-none">{props.end}</span> : null}
+        {props.end ? (
+          <span className="-mr-1 ml-auto flex flex-none">{props.end}</span>
+        ) : null}
         {props.tools ? <RowTools reveal="hover">{props.tools}</RowTools> : null}
       </header>
       {props.onToggle && !props.open ? null : props.children}
@@ -103,7 +110,8 @@ export function ActivitySection(props: {
   );
 }
 
-const activityRowClass = "flex h-8 min-w-0 flex-1 items-center gap-3 rounded-md px-2 text-left";
+const activityRowClass =
+  "flex h-8 min-w-0 flex-1 items-center gap-3 rounded-md px-2 text-left";
 
 /**
  * One fact or place in an `ActivitySection`, as Claude Code's session panel lists them: 36px, its
@@ -176,7 +184,9 @@ export function ActivityRow(props: {
         ) : (
           <div className={activityRowClass}>{body}</div>
         )}
-        {props.end ? <span className="flex flex-none items-center pr-1">{props.end}</span> : null}
+        {props.end ? (
+          <span className="flex flex-none items-center pr-1">{props.end}</span>
+        ) : null}
         {props.action ? (
           <Pressable
             type="button"
@@ -189,7 +199,9 @@ export function ActivityRow(props: {
           </Pressable>
         ) : null}
         {props.menu ? (
-          <RowActions label={props.menuLabel ?? "Actions"}>{props.menu}</RowActions>
+          <RowActions label={props.menuLabel ?? "Actions"}>
+            {props.menu}
+          </RowActions>
         ) : null}
       </Text>
       {props.children}
@@ -202,7 +214,11 @@ export function ActivityRow(props: {
  * under its connectors: muted words with no glyph, brightening under the pointer, set where the
  * rows' text starts. The caller shows the rest and changes the words ("Show less").
  */
-export function ActivityMore(props: { label: string; onSelect(): void; expanded?: boolean }) {
+export function ActivityMore(props: {
+  label: string;
+  onSelect(): void;
+  expanded?: boolean;
+}) {
   return (
     <Text as="div" bare size="control" tone="muted" className="flex min-w-0">
       <Pressable
@@ -219,7 +235,8 @@ export function ActivityMore(props: { label: string; onSelect(): void; expanded?
 }
 
 /** The colors a `ContextUsage` part may wear, from the tab groups' palette. */
-export type ContextUsageTone = "blue" | "orange" | "cyan" | "purple" | "pink" | "grey";
+export type ContextUsageTone =
+  "blue" | "orange" | "cyan" | "purple" | "pink" | "grey";
 
 const toneFill: Record<ContextUsageTone, string> = {
   blue: "bg-[var(--tone-group-blue)]",
@@ -263,10 +280,21 @@ export function ContextUsage(props: {
   const percent = (tokens: number) =>
     props.window > 0 ? `${((tokens / props.window) * 100).toFixed(1)}%` : "";
   const parts = props.parts?.filter((part) => part.tokens > 0) ?? [];
-  const level = share >= (props.full ?? 0.9) ? "full" : share >= (props.high ?? 0.7) ? "high" : "";
+  const level =
+    share >= (props.full ?? 0.9)
+      ? "full"
+      : share >= (props.high ?? 0.7)
+        ? "high"
+        : "";
   return (
     <div className="flex flex-col pb-1">
-      <Text as="div" bare size="control" tone="default" className="flex h-8 min-w-0 items-center gap-3">
+      <Text
+        as="div"
+        bare
+        size="control"
+        tone="default"
+        className="flex h-8 min-w-0 items-center gap-3"
+      >
         <span className="flex-none tabular-nums">{`${Math.round(share * 100)}% used`}</span>
         <Text bare tone="muted" className="ml-auto flex min-w-0 tabular-nums">
           <OverflowFadeText>{`${props.format(props.used)} / ${props.format(props.window)}`}</OverflowFadeText>
@@ -310,7 +338,10 @@ export function ContextUsage(props: {
           tone="muted"
           className="flex h-7 min-w-0 items-center gap-3 tabular-nums"
         >
-          <span aria-hidden="true" className={`size-2.5 flex-none rounded-sm ${toneFill[part.tone]}`} />
+          <span
+            aria-hidden="true"
+            className={`size-2.5 flex-none rounded-sm ${toneFill[part.tone]}`}
+          />
           <Tooltip content={part.about ?? part.label}>
             <span className="flex min-w-0 flex-1">
               <OverflowFadeText>{part.label}</OverflowFadeText>

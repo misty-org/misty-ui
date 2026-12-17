@@ -29,9 +29,15 @@ describe("ThreadRow", () => {
         />
       </TooltipProvider>,
     );
-    expect(screen.getByRole("img", { name: "Needs your approval" })).toBeTruthy();
+    expect(
+      screen.getByRole("img", { name: "Needs your approval" }),
+    ).toBeTruthy();
     expect(document.querySelector("time")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Pricing audit, #research, run by Ana" }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Pricing audit, #research, run by Ana",
+      }),
+    );
     expect(open).toHaveBeenCalledTimes(1);
   });
 
@@ -47,11 +53,15 @@ describe("ThreadRow", () => {
       </TooltipProvider>,
     );
     expect(document.querySelector("time")?.textContent).toBe("2h");
-    expect(screen.getByRole("button", { name: "Actions for Weekly report" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Actions for Weekly report" }),
+    ).toBeTruthy();
   });
 
   it("draws a branch only when it holds rows", () => {
-    const { container, rerender } = render(<ThreadBranch label="Threads in #design" />);
+    const { container, rerender } = render(
+      <ThreadBranch label="Threads in #design" />,
+    );
     expect(container.querySelector('[data-slot="thread-branch"]')).toBeNull();
     rerender(
       <TooltipProvider>
@@ -60,7 +70,29 @@ describe("ThreadRow", () => {
         </ThreadBranch>
       </TooltipProvider>,
     );
-    expect(screen.getByRole("group", { name: "Threads in #design" })).toBeTruthy();
+    expect(
+      screen.getByRole("group", { name: "Threads in #design" }),
+    ).toBeTruthy();
+  });
+
+  it("keeps a management row's menu visible alongside its timestamp without hovering", () => {
+    render(
+      <TooltipProvider>
+        <ThreadRow
+          face={face}
+          title="Build"
+          at={Date.now()}
+          showActions
+          menu={<MenuItem label="Pin" />}
+        />
+      </TooltipProvider>,
+    );
+    expect(
+      screen
+        .getByRole("button", { name: "Actions for Build" })
+        .closest(".opacity-0"),
+    ).toBeNull();
+    expect(document.querySelector("time")).toBeTruthy();
   });
 });
 
@@ -74,7 +106,9 @@ describe("ComputerRow", () => {
       </TooltipProvider>,
     );
     expect(screen.getByRole("img", { name: "Online" })).toBeTruthy();
-    expect(screen.getByRole("group", { name: "On MacBook Pro" }).textContent).toBe("Pricing audit");
+    expect(
+      screen.getByRole("group", { name: "On MacBook Pro" }).textContent,
+    ).toBe("Pricing audit");
   });
 
   it("shows no mark and dims while asleep", () => {
@@ -84,7 +118,9 @@ describe("ComputerRow", () => {
       </TooltipProvider>,
     );
     expect(screen.queryByRole("img", { name: "Online" })).toBeNull();
-    expect(container.querySelector('[data-slot="computer-row"]')?.className).toContain("opacity-55");
+    expect(
+      container.querySelector('[data-slot="computer-row"]')?.className,
+    ).toContain("opacity-55");
     expect(screen.queryByRole("group")).toBeNull();
   });
 });

@@ -35,7 +35,7 @@ const defaultLabel: Record<StateMarkKind, string> = {
  * agent works (never a spinner), an amber dot while it waits on the person, a green dot while it
  * has results the person hasn't seen (`results`), a neutral dot for unread, a green check when
  * done, a red cross when it failed, and a green dot while a connection is up. Each names itself in
- * Misty's tooltip. It sits in an 18px box, the width of a one-digit `CountMark`, so at a row's end
+ * Misty's tooltip. It sits in a standard glyph box, the width of a one-digit `CountMark`, so at a row's end
  * a dot and a count share one center down a column of rows.
  *
  * A mark is a state, never a number: how many messages wait is a `CountMark`, and the two never
@@ -62,8 +62,8 @@ export function StateMark({ kind, label, className }: StateMarkProps) {
         kind === "online" ? (
           <span aria-hidden="true" className={cn("size-2 rounded-full", dotTone[kind])} />
         ) : null}
-        {kind === "done" ? <Check aria-hidden="true" className="size-4" /> : null}
-        {kind === "failed" ? <X aria-hidden="true" className="size-4" /> : null}
+        {kind === "done" ? <Check aria-hidden="true" className="size-(--ui-icon-detail)" /> : null}
+        {kind === "failed" ? <X aria-hidden="true" className="size-(--ui-icon-detail)" /> : null}
       </span>
     </Tooltip>
   );

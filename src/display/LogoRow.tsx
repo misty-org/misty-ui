@@ -3,10 +3,11 @@ import * as React from "react";
 
 import { cn } from "../class_names";
 import { Mark } from "../icons/Mark";
+import { glyphSize } from "../icons/glyph_size";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 
-/** The size a brand's mark is drawn at in a LogoRow: 27px, bare, in the row's 36px slot. */
-export const logoRowMarkSize = 27;
+/** Keep the logo column aligned with AppLogoImage's row size. */
+export const logoRowMarkSize = glyphSize.leading;
 
 export type LogoRowProps = {
   /** The row's name, bright and medium: it leads the row. */
@@ -17,7 +18,7 @@ export type LogoRowProps = {
   mark?: string;
   /**
    * Any other logo, in place of `mark`: an `AppLogoImage size="row"`-sized icon, a `LetterTile`, an
-   * `Avatar size="sm"`. It sits bare, centered in the 36px slot; never on a tile of its own.
+   * `Avatar size="sm"`. It sits bare, centered in the logo slot; never on a tile of its own.
    */
   logo?: React.ReactNode;
   /**
@@ -39,9 +40,9 @@ export type LogoRowProps = {
 };
 
 /**
- * A row that leads with a brand's logo (an engine, an app, a provider): the logo bare in a 36px
+ * A row that leads with a brand's logo (an engine, an app, a provider): the logo bare in a nine-step
  * slot, its name over one muted line, then its one action at the end, or a check while it is the
- * choice. 54px, so the logo has room above and below. With `onSelect` the whole row is a radio:
+ * choice. Twelve steps tall, so the logo has room above and below. With `onSelect` the whole row is a radio:
  * it washes under the pointer and its picked fill follows the group's curve. It belongs on a
  * group's fill (`ListCard`, `RowGroup`) with rows like it. A row whose item has only a glyph is a
  * `ListRow`; a setting is a `SettingsRow`.

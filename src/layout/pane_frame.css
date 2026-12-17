@@ -95,3 +95,64 @@
 .misty-pane-frame[data-tab-kept]::after {
   content: none;
 }
+
+/* One stationary frame spans the sidebar and every split. The two layout
+   frames keep their padding and native webview clip metrics. Painting those
+   masks separately would slide a second corner through the rail on collapse. */
+[data-slot="app-workspace-shell"] > [data-shell-edge] {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  pointer-events: none;
+  min-height: 0;
+  min-width: 0;
+  z-index: var(--stack-overlay-raised);
+}
+/* Finish the stationary outer edge around row 3 so it floats above the status
+   bar. Keep the individual sidebar and split masks square at all internal joins. */
+[data-slot="app-workspace-shell"][data-shell-side="left"] > [data-shell-edge] {
+  --pane-corner-bottom-left: var(--pane-corner-top-left);
+}
+[data-slot="app-workspace-shell"][data-shell-side="right"] > [data-shell-edge] {
+  --pane-corner-bottom-right: var(--pane-corner-top-right);
+}
+[data-slot="app-workspace-shell"] > [data-shell-edge]::after {
+  bottom: 0;
+}
+[data-slot="app-workspace-shell"] > [data-slot="status-bar-surface"] {
+  border-top: 0;
+}
+/* With the terminal toolbar in the title row, the first cell otherwise
+   starts under the outer frame mask. Reserve space before fitting the grid,
+   keeping xterm's screen, cursor and mouse coordinates on the same origin. */
+[data-misty-herdr][data-herdr-portaled] {
+  background-color: var(--misty-terminal-background, var(--misty-theme-bg));
+}
+[data-misty-herdr][data-herdr-portaled] > [data-herdr-stage] {
+  margin: var(--ui-control-inset);
+}
+/* At high zoom a two-line title bar can leave just four terminal rows.
+   Keep the clearance at the curved top and release the square bottom. */
+@media (max-height: 240px) {
+  [data-misty-herdr][data-herdr-portaled] > [data-herdr-stage] {
+    margin-bottom: 0;
+  }
+}
+
+/* The bar and the frame follow the docked rail, independently of the
+   sidebar width. An auto-hidden rail releases its column on both rows. */
+[data-shell-side="left"] > :is([data-shell-edge], [data-slot="status-bar-surface"]) {
+  margin-left: var(--app-rail-width, 0px);
+}
+[data-shell-side="right"] > :is([data-shell-edge], [data-slot="status-bar-surface"]) {
+  margin-right: var(--app-rail-width, 0px);
+}
+[data-slot="app-workspace-shell"]:has(> [data-shell-edge])
+  > .misty-pane-frame[role="tabpanel"]::before,
+[data-slot="app-workspace-shell"]:has(> [data-shell-edge])
+  > .misty-pane-frame[role="tabpanel"]::after,
+[data-slot="app-workspace-shell"]:has(> [data-shell-edge])
+  [data-sidebar-panel] .misty-workspace-tabs > .misty-pane-frame::before,
+[data-slot="app-workspace-shell"]:has(> [data-shell-edge])
+  [data-sidebar-panel] .misty-workspace-tabs > .misty-pane-frame::after {
+  content: none;
+}

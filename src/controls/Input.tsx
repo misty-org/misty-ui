@@ -5,7 +5,7 @@ import { cn } from "../class_names";
 import { controlFrame, fieldInset } from "./control_frame";
 import { IconButton } from "./IconButton";
 
-/** Every framed field is 36px tall, the height of the buttons beside it, with 15px text. */
+/** Framed fields use the standard control height and type alongside buttons. */
 const inputVariants = {
   default: [
     controlFrame.md,
@@ -18,14 +18,14 @@ const inputVariants = {
   ],
   address: [
     controlFrame.md,
-    "w-full min-w-0 border border-transparent bg-cream/7 px-2 text-center focus:text-left",
+    "w-full min-w-0 border border-transparent bg-cream/7 px-(--ui-icon-inset) text-center focus:text-left",
     "text-control text-cream-bright outline-none transition-colors",
     "placeholder:text-cream-muted hover:bg-cream/10 focus:bg-cream/12",
     "disabled:pointer-events-none disabled:opacity-50",
   ],
   toolbar: [
     controlFrame.md,
-    "w-full min-w-0 border border-cream/7 bg-transparent px-2",
+    "w-full min-w-0 border border-cream/7 bg-transparent px-(--ui-icon-inset)",
     "text-control text-cream outline-none transition-colors placeholder:text-cream-muted",
     "hover:bg-cream/3 focus:bg-cream/4",
     "disabled:pointer-events-none disabled:opacity-50",
@@ -61,7 +61,7 @@ const inputVariants = {
 
 type InputProps = React.ComponentProps<"input"> & {
   /**
-   * default is the framed 36px field; compact is the 27px one for a row of small controls. Its
+   * default is the framed eight-step field. Compact uses six steps for a row of small controls. Its
    * height and corners are fixed: never set them with className. title is a heading written where
    * it stands, as Textarea's title is: no frame and no fill, its text starting on the same line as
    * the text under it (a description), so the two read as one place to write:

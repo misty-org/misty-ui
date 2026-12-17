@@ -633,7 +633,7 @@ export function createPalette(ed: EditorPaletteEd) {
       })),
       { id: "help.commands", label: "Find a command…", group: "Help", kw: "help command palette search run", noDoc: true, run: () => ed.openCmd() },
       { id: "help.shortcuts", label: "Keyboard shortcuts…", group: "Help", kw: "help shortcuts keys chords reference cheat sheet", noDoc: true, run: () => ed.toggleShortcutsReference(true) },
-      { id: "help.about", label: "About OpenDoc", group: "Help", kw: "about version licence license apache build source repository issue report credits", noDoc: true, run: () => ed.toggleAbout(true) },
+      { id: "help.about", label: "About Misty Docs", group: "Help", kw: "about version licence license apache build source repository issue report credits", noDoc: true, run: () => ed.toggleAbout(true) },
       // Resolve/Delete must have a menu home, not only a ribbon button:
       // `docs/105` command-surface parity forbids a capability reachable from one
       // surface, and `review-surface.spec.mjs` enforces it.

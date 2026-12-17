@@ -1,6 +1,7 @@
 // Layout adapted from OpenChamber (MIT, Copyright (c) 2025 Bohdan Triapitsyn).
 import { ChevronRight, CircleCheck, CircleDashed, CircleMinus, CircleX } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { withAlternateClick } from "./alternate_click";
 import { Pressable } from "../controls/Pressable";
 import { cn } from "../class_names";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
@@ -104,7 +105,10 @@ export function TurnPictures(props: { pictures: TurnPicture[] }) {
           <img src={item.src} alt="" loading="lazy" />
         </Pressable>
       ))}
-      <Dialog open={picture !== undefined} onOpenChange={(open) => (open ? null : setShown(undefined))}>
+      <Dialog
+        open={picture !== undefined}
+        onOpenChange={(open) => (open ? null : setShown(undefined))}
+      >
         <DialogContent size="media">
           <DialogHeader>
             <DialogTitle>
@@ -137,6 +141,15 @@ export function ToolList(props: { label: string; children: ReactNode; id?: strin
   );
 }
 
+/** Engine and model for delegated work. Reserve room for the task even for long model ids. */
+export function ToolRunLabel({ children }: { children: string }) {
+  return (
+    <OverflowFadeText full className="misty-tool-run-label">
+      {children}
+    </OverflowFadeText>
+  );
+}
+
 /**
  * One step on one line, 36px in a table: what it did (muted, in a column as wide as the table's longest
  * verb), what it acted on (full color, fading at the edge), and its end (a duration, a count,
@@ -163,6 +176,7 @@ export function ToolRow(props: {
   /** Given with onToggle, the row opens its body. */
   open?: boolean;
   onToggle?(): void;
+  onAlternateToggle?(): void;
   /** The id of the body it opens. */
   controls?: string;
   /** Pictures the step took, as thumbnails after a bare row (never inside a ToolList). */
@@ -218,7 +232,7 @@ export function ToolRow(props: {
       data-expandable=""
       aria-expanded={Boolean(props.open)}
       aria-controls={props.controls}
-      onClick={props.onToggle}
+      {...withAlternateClick(props.onToggle, props.onAlternateToggle)}
     >
       {content}
     </Pressable>
@@ -445,21 +459,27 @@ export function TurnTasks(props: {
     <div className="misty-turn-tasks">
       {props.head ? <div className="misty-turn-tasks-head">{props.head}</div> : null}
       <ol className="misty-turn-tasks-list" aria-label={props.label}>
-      {props.tasks.map((task) => (
-        <li
-          key={task.id}
-          className="misty-turn-task"
-          data-state={task.state}
-          style={task.depth ? { paddingInlineStart: `calc(var(--spacing) * ${task.depth * 6})` } : undefined}
-        >
-          <span className="misty-turn-task-mark">{taskMarks[task.state]}</span>
-          <span className="sr-only">{taskWords[task.state]}</span>
-          <span className="misty-turn-task-text">
-            <span className="misty-turn-task-title">{task.title}</span>
-            {task.note ? <span className="misty-turn-task-note">{task.note}</span> : null}
-          </span>
-        </li>
-      ))}
+        {props.tasks.map((task) => (
+          <li
+            key={task.id}
+            className="misty-turn-task"
+            data-state={task.state}
+            style={
+              task.depth
+                ? {
+                    paddingInlineStart: `calc(var(--spacing) * ${task.depth * 6})`,
+                  }
+                : undefined
+            }
+          >
+            <span className="misty-turn-task-mark">{taskMarks[task.state]}</span>
+            <span className="sr-only">{taskWords[task.state]}</span>
+            <span className="misty-turn-task-text">
+              <span className="misty-turn-task-title">{task.title}</span>
+              {task.note ? <span className="misty-turn-task-note">{task.note}</span> : null}
+            </span>
+          </li>
+        ))}
       </ol>
       {props.foot ? <div className="misty-turn-tasks-foot">{props.foot}</div> : null}
     </div>

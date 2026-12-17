@@ -20,6 +20,11 @@ const tokenClass: Partial<Record<CodeTokenKind, string>> = {
   punctuation: "text-cream-muted",
 };
 
+/** Editor decorations and static code blocks share the same theme roles. */
+export function codeTokenClass(kind: CodeTokenKind): string {
+  return tokenClass[kind] ?? "";
+}
+
 export interface CodeBlockProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   /** The code, exactly as it should be copied. */
   code: string;
@@ -98,7 +103,7 @@ export function CodeBlock({
         <code>
           {language
             ? highlightCode(code, language).map((token, index) => (
-                <span key={index} className={tokenClass[token.kind]}>
+                <span key={index} className={codeTokenClass(token.kind)}>
                   {token.text}
                 </span>
               ))

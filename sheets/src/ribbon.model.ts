@@ -237,9 +237,6 @@ export const TABS: RibbonTab[] = [
       ]),
     ] },
     { label: "Links", fold: 3, icon: "link", items: [L("insert.hyperlink", "link", "Link (Ctrl+K)")] },
-    // Excel's Insert ▸ Comments ▸ Comment is the threaded comment; notes live
-    // under Review ▸ Notes (XL-UX-039).
-    { label: "Comments", fold: 2, icon: "comment_add", items: [L("insert.comment", "comment_add", "Comment")] },
   ] },
   // Excel's Page Layout tab (XL-UX-040). Themes, Background and Arrange are
   // left out: there are no workbook themes, sheet backgrounds or drawing
@@ -329,17 +326,6 @@ export const TABS: RibbonTab[] = [
     { label: "Analysis", fold: 3, icon: "data_bar_vertical", items: [L("data.column-stats", "data_bar_vertical", "Column Statistics")] },
   ] },
   { id: "review", label: "Review", key: "R", groups: [
-    // Excel's two annotations, each its own group (XL-UX-039, XL-UX-042): a
-    // comment is a thread in the Comments pane, with Delete / Previous / Next;
-    // a note is the sticky box typed beside its cell. Show Comments (the
-    // all-threads pane, XL-FEAT-046) and the Notes menu's Show/Hide and Convert
-    // to Comments are not built and are left out, not drawn dead.
-    { label: "Comments", fold: 3, icon: "comment_add", items: [
-      L("insert.comment", "comment_add", "New Comment"),
-      L("review.delete-comment", "comment_dismiss", "Delete"),
-      L("review.previous-comment", "comment_arrow_left", "Previous"),
-      L("review.next-comment", "comment_arrow_right", "Next"),
-    ] },
     { label: "Notes", fold: 3, icon: "comment", items: [L("insert.note", "comment", "New Note")] },
     { label: "Protect", fold: 4, icon: "lock_closed", items: [
       L("format.protection.protect-this-sheet", "lock_closed", "Protect Sheet"),
@@ -365,7 +351,6 @@ export const TABS: RibbonTab[] = [
     { label: "Window", fold: 6, icon: "table_freeze_column_and_row", items: [
       L("view.freeze", "table_freeze_column_and_row", "Freeze Panes", { menu: ["view.freeze.panes", "view.freeze.top-row-excel", "view.freeze.first-column-excel"] }),
     ] },
-    { label: "Collaboration", fold: 4, icon: "history", items: [L("file.version-history", "history", "Version History")] },
     // ONLYOFFICE keeps Macros on its View tab (docs/99 §3), and so do we.
     { label: "Macros", fold: 1, icon: "code", items: [L("view.macros", "code", "Macros (Alt+F8)")] },
   ] },
@@ -662,7 +647,6 @@ export const FILE_RAIL: FileRailEntry[] = [
   { id: "info", label: "Info", icon: "info", sections: [
     { items: [
       I("file.properties", "info", "Properties", "Title, subject, author and keywords saved with the workbook"),
-      I("file.version-history", "history", "Version History", "See earlier versions of this workbook and restore one"),
     ] },
   ] },
   { id: "save", label: "Save a Copy", icon: "save", sections: [
@@ -683,9 +667,6 @@ export const FILE_RAIL: FileRailEntry[] = [
       I("file.export-as-pdf", "document_pdf", "Export as PDF", "Save the sheet as a PDF document"),
       I("file.page-setup", "document_one_page", "Page Setup", "Margins, orientation, scaling and print titles"),
     ] },
-  ] },
-  { id: "share", label: "Share", icon: "share", sections: [
-    { items: [I("file.share", "people", "Share with people", "Invite others to edit this workbook with you")] },
   ] },
   { id: "options", label: "Options", icon: "settings" },
 ];

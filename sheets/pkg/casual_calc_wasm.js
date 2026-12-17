@@ -14,11 +14,18 @@ export function cjk_region_for(family, text) {
     let deferred3_0;
     let deferred3_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(family, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(family, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.cjk_region_for(retptr, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -93,7 +100,7 @@ export function collab_flush() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.collab_flush(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -133,30 +140,40 @@ export function collab_flush() {
  * enters the undo history, and nothing becomes outstanding work — a draft is
  * presence (ADR-011), and the whole point is that losing it costs nothing.
  * @param {number} sheet
- * @param {Uint32Array} selection
+ * @param {Uint32Array | number[]} selection
  * @param {number} draft_row
  * @param {number} draft_col
  * @param {string | null} [draft_text]
  * @returns {string}
  */
 export function collab_presence(sheet, selection, draft_row, draft_col, draft_text) {
-    let deferred3_0;
-    let deferred3_1;
+    let deferred6_0;
+    let deferred6_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passArray32ToWasm0(selection, wasm.__wbindgen_export);
-        const len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(draft_text) ? 0 : passStringToWasm0(draft_text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        var len1 = WASM_VECTOR_LEN;
-        wasm.collab_presence(retptr, sheet, ptr0, len0, draft_row, draft_col, ptr1, len1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +sheet;
+        const val4 = +draft_row;
+        const val5 = +draft_col;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray32ToWasm0(selection, wasm.__wbindgen_export);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = isLikeNone(draft_text) ? 0 : passStringToWasm0(draft_text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 4, 4); }
+            throw e;
+        }
+        wasm.collab_presence(retptr, val3, ptr0, len0, val4, val5, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred3_0 = r0;
-        deferred3_1 = r1;
+        deferred6_0 = r0;
+        deferred6_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_export3(deferred6_0, deferred6_1, 1);
     }
 }
 
@@ -177,29 +194,30 @@ export function collab_presence(sheet, selection, draft_row, draft_col, draft_te
  * @returns {string}
  */
 export function collab_receive(wire, revision) {
-    let deferred3_0;
-    let deferred3_1;
+    let deferred4_0;
+    let deferred4_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +revision;
         const ptr0 = passStringToWasm0(wire, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.collab_receive(retptr, ptr0, len0, revision);
+        wasm.collab_receive(retptr, ptr0, len0, val2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
-        var ptr2 = r0;
-        var len2 = r1;
+        var ptr3 = r0;
+        var len3 = r1;
         if (r3) {
-            ptr2 = 0; len2 = 0;
-            throw takeObject(r2);
+            ptr3 = 0; len3 = 0;
+            throw takeFromExternrefTable0(r2);
         }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
+        deferred4_0 = ptr3;
+        deferred4_1 = len3;
+        return getStringFromWasm0(ptr3, len3);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
     }
 }
 
@@ -223,7 +241,7 @@ export function collab_resend() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.collab_resend(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -316,14 +334,14 @@ export function default_row_px() {
  * # Errors
  *
  * If the bytes are not an admissible package, or the import was stopped.
- * @param {Uint8Array} bytes
+ * @param {Uint8Array | number[]} bytes
  * @returns {string}
  */
 export function describe_xlsx(bytes) {
     let deferred3_0;
     let deferred3_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         wasm.describe_xlsx(retptr, ptr0, len0);
@@ -335,7 +353,7 @@ export function describe_xlsx(bytes) {
         var len2 = r1;
         if (r3) {
             ptr2 = 0; len2 = 0;
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         deferred3_0 = ptr2;
         deferred3_1 = len2;
@@ -355,7 +373,7 @@ export function eval_formula(input) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(input, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.eval_formula(retptr, ptr0, len0);
@@ -382,7 +400,7 @@ export function font_css_stack(name) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.font_css_stack(retptr, ptr0, len0);
@@ -410,11 +428,18 @@ export function font_css_stack_for(name, region) {
     let deferred3_0;
     let deferred3_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(region, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(region, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.font_css_stack_for(retptr, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -439,7 +464,7 @@ export function font_families() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.font_families(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -466,7 +491,7 @@ export function format_content_type(ext) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(ext, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.format_content_type(retptr, ptr0, len0);
@@ -494,7 +519,7 @@ export function format_for_extension(ext) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(ext, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.format_for_extension(retptr, ptr0, len0);
@@ -535,21 +560,22 @@ export function format_is_text(ext) {
  * @returns {string}
  */
 export function format_preview(value, code) {
-    let deferred2_0;
-    let deferred2_1;
+    let deferred3_0;
+    let deferred3_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +value;
         const ptr0 = passStringToWasm0(code, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.format_preview(retptr, value, ptr0, len0);
+        wasm.format_preview(retptr, val2, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred2_0 = r0;
-        deferred2_1 = r1;
+        deferred3_0 = r0;
+        deferred3_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
     }
 }
 
@@ -563,11 +589,18 @@ export function format_preview_text(text, code) {
     let deferred3_0;
     let deferred3_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(code, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(code, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.format_preview_text(retptr, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -596,7 +629,7 @@ export function formula_ref_spans(text) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.formula_ref_spans(retptr, ptr0, len0);
@@ -621,7 +654,7 @@ export function function_catalog() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.function_catalog(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -647,7 +680,7 @@ export function general_fit(value, max_chars) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.general_fit(retptr, value, max_chars);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -678,7 +711,7 @@ export function missing_font_scripts(text) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.missing_font_scripts(retptr, ptr0, len0);
@@ -708,7 +741,7 @@ export function openable_extensions() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.openable_extensions(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -751,7 +784,7 @@ export function protocol_version() {
  * Returns `false` if the bytes are not a readable face — a caller that fetched
  * a 404 page should be told, rather than finding out from a thumbnail full of
  * boxes.
- * @param {Uint8Array} bytes
+ * @param {Uint8Array | number[]} bytes
  * @returns {boolean}
  */
 export function register_font(bytes) {
@@ -772,22 +805,29 @@ export function register_font(bytes) {
  * truncated download), or a registry past its size cap — each refused rather
  * than stored.
  * @param {string} variant
- * @param {Uint8Array} bytes
+ * @param {Uint8Array | number[]} bytes
  * @returns {number}
  */
 export function register_font_slice(variant, bytes) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(variant, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
-        const len1 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(variant, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.register_font_slice(retptr, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 >>> 0;
     } finally {
@@ -816,7 +856,7 @@ export function registered_font_count() {
  *
  * If the bytes are not an admissible package, if the render fails, or if the
  * import was stopped.
- * @param {Uint8Array} bytes
+ * @param {Uint8Array | number[]} bytes
  * @param {number} width_px
  * @param {number} height_px
  * @param {number} dpi
@@ -824,20 +864,23 @@ export function registered_font_count() {
  */
 export function render_xlsx(bytes, width_px, height_px, dpi) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +width_px;
+        const val3 = +height_px;
+        const val4 = +dpi;
         const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        wasm.render_xlsx(retptr, ptr0, len0, width_px, height_px, dpi);
+        wasm.render_xlsx(retptr, ptr0, len0, val2, val3, val4);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
         if (r3) {
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
-        var v2 = getArrayU8FromWasm0(r0, r1).slice();
+        var v5 = getArrayU8FromWasm0(r0, r1).slice();
         wasm.__wbindgen_export3(r0, r1 * 1, 1);
-        return v2;
+        return v5;
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
     }
@@ -863,9 +906,9 @@ export function session_active_sheet() {
  * (b only for `between`), `text` the substring for `contains` or the formula
  * body for `formula`, `fill` the `RRGGBB` color.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} kind
  * @param {number} a
@@ -873,20 +916,35 @@ export function session_active_sheet() {
  * @param {string} text
  * @param {string} fill
  */
-export function session_add_cf(sheet, r0, c0, r1, c1, kind, a, b, text, fill) {
+export function session_add_cf(sheet, r02, c0, r12, c1, kind, a, b, text, fill) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(fill, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        wasm.session_add_cf(retptr, sheet, r0, c0, r1, c1, ptr0, len0, a, b, ptr1, len1, ptr2, len2);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val4 = +sheet;
+        const val5 = +r02;
+        const val6 = +c0;
+        const val7 = +r12;
+        const val8 = +c1;
+        const val9 = +a;
+        const val10 = +b;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(fill, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_add_cf(retptr, val4, val5, val6, val7, val8, ptr0, len0, val9, val10, ptr1, len1, ptr2, len2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -900,9 +958,9 @@ export function session_add_cf(sheet, r0, c0, r1, c1, kind, a, b, text, fill) {
  * carry `font_color` already; only this door to it was missing. An empty or
  * malformed `font_color` leaves the text alone.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} kind
  * @param {number} a
@@ -911,22 +969,38 @@ export function session_add_cf(sheet, r0, c0, r1, c1, kind, a, b, text, fill) {
  * @param {string} fill
  * @param {string} font_color
  */
-export function session_add_cf_styled(sheet, r0, c0, r1, c1, kind, a, b, text, fill, font_color) {
+export function session_add_cf_styled(sheet, r02, c0, r12, c1, kind, a, b, text, fill, font_color) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(fill, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passStringToWasm0(font_color, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len3 = WASM_VECTOR_LEN;
-        wasm.session_add_cf_styled(retptr, sheet, r0, c0, r1, c1, ptr0, len0, a, b, ptr1, len1, ptr2, len2, ptr3, len3);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val5 = +sheet;
+        const val6 = +r02;
+        const val7 = +c0;
+        const val8 = +r12;
+        const val9 = +c1;
+        const val10 = +a;
+        const val11 = +b;
+        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
+        try {
+            ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(fill, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+            ptr3 = passStringToWasm0(font_color, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len3 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_add_cf_styled(retptr, val5, val6, val7, val8, val9, ptr0, len0, val10, val11, ptr1, len1, ptr2, len2, ptr3, len3);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -939,13 +1013,13 @@ export function session_add_cf_styled(sheet, r0, c0, r1, c1, kind, a, b, text, f
  */
 export function session_add_sheet() {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_add_sheet(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 >>> 0;
     } finally {
@@ -957,20 +1031,20 @@ export function session_add_sheet() {
  * Increase (`delta > 0`) or decrease (`delta < 0`) the number of decimal places
  * across a cell range (atomic undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {number} delta
  */
-export function session_adjust_decimals(sheet, r0, c0, r1, c1, delta) {
+export function session_adjust_decimals(sheet, r02, c0, r12, c1, delta) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_adjust_decimals(retptr, sheet, r0, c0, r1, c1, delta);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_adjust_decimals(retptr, sheet, r02, c0, r12, c1, delta);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -980,20 +1054,20 @@ export function session_adjust_decimals(sheet, r0, c0, r1, c1, delta) {
 /**
  * Step the indent of a range by `delta` levels, clamped to Excel's 0–250.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {number} delta
  */
-export function session_adjust_indent(sheet, r0, c0, r1, c1, delta) {
+export function session_adjust_indent(sheet, r02, c0, r12, c1, delta) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_adjust_indent(retptr, sheet, r0, c0, r1, c1, delta);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_adjust_indent(retptr, sheet, r02, c0, r12, c1, delta);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1021,22 +1095,27 @@ export function session_adopt_clock(now_serial, seed) {
  * unknown name is a no-op rather than an error — the gallery is the only caller
  * and it only offers names this returns.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} name
  */
-export function session_apply_cell_style(sheet, r0, c0, r1, c1, name) {
+export function session_apply_cell_style(sheet, r02, c0, r12, c1, name) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_apply_cell_style(retptr, sheet, r0, c0, r1, c1, ptr0, len0);
+        wasm.session_apply_cell_style(retptr, val2, val3, val4, val5, val6, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1064,7 +1143,7 @@ export function session_autofit_candidates(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_autofit_candidates(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1093,7 +1172,7 @@ export function session_block_bounds(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_block_bounds(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1117,7 +1196,7 @@ export function session_calculation_mode() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_calculation_mode(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1171,31 +1250,39 @@ export function session_can_undo() {
  * @returns {string}
  */
 export function session_capture_version(kind, name, at_ms) {
-    let deferred4_0;
-    let deferred4_1;
+    let deferred5_0;
+    let deferred5_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(name) ? 0 : passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        var len1 = WASM_VECTOR_LEN;
-        wasm.session_capture_version(retptr, ptr0, len0, ptr1, len1, at_ms);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +at_ms;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = isLikeNone(name) ? 0 : passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_capture_version(retptr, ptr0, len0, ptr1, len1, val3);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
-        var ptr3 = r0;
-        var len3 = r1;
+        var ptr4 = r0;
+        var len4 = r1;
         if (r3) {
-            ptr3 = 0; len3 = 0;
-            throw takeObject(r2);
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(r2);
         }
-        deferred4_0 = ptr3;
-        deferred4_1 = len3;
-        return getStringFromWasm0(ptr3, len3);
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
+        wasm.__wbindgen_export3(deferred5_0, deferred5_1, 1);
     }
 }
 
@@ -1217,31 +1304,40 @@ export function session_capture_version(kind, name, at_ms) {
  * @returns {string}
  */
 export function session_capture_version_at(kind, name, at_ms, revision) {
-    let deferred4_0;
-    let deferred4_1;
+    let deferred6_0;
+    let deferred6_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(name) ? 0 : passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        var len1 = WASM_VECTOR_LEN;
-        wasm.session_capture_version_at(retptr, ptr0, len0, ptr1, len1, at_ms, revision);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +at_ms;
+        const val4 = +revision;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = isLikeNone(name) ? 0 : passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_capture_version_at(retptr, ptr0, len0, ptr1, len1, val3, val4);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
-        var ptr3 = r0;
-        var len3 = r1;
+        var ptr5 = r0;
+        var len5 = r1;
         if (r3) {
-            ptr3 = 0; len3 = 0;
-            throw takeObject(r2);
+            ptr5 = 0; len5 = 0;
+            throw takeFromExternrefTable0(r2);
         }
-        deferred4_0 = ptr3;
-        deferred4_1 = len3;
-        return getStringFromWasm0(ptr3, len3);
+        deferred6_0 = ptr5;
+        deferred6_1 = len5;
+        return getStringFromWasm0(ptr5, len5);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
+        wasm.__wbindgen_export3(deferred6_0, deferred6_1, 1);
     }
 }
 
@@ -1266,7 +1362,7 @@ export function session_cell_author(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_cell_author(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1291,7 +1387,7 @@ export function session_cell_format(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_cell_format(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1315,7 +1411,7 @@ export function session_cell_input(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_cell_input(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1340,7 +1436,7 @@ export function session_cell_protection(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_cell_protection(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1366,7 +1462,7 @@ export function session_cell_styles() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_cell_styles(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1397,7 +1493,7 @@ export function session_cell_value_kind(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_cell_value_kind(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1424,7 +1520,7 @@ export function session_cells(sheet, first_row, first_col, last_row, last_col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_cells(retptr, sheet, first_row, first_col, last_row, last_col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1454,28 +1550,36 @@ export function session_cells(sheet, first_row, first_col, last_row, last_col) {
  * pairs cannot duplicate or reorder a cell), then the empty positions a
  * conditional format paints.
  * @param {number} sheet
- * @param {Uint32Array} rows
- * @param {Uint32Array} cols
+ * @param {Uint32Array | number[]} rows
+ * @param {Uint32Array | number[]} cols
  * @returns {string}
  */
 export function session_cells_bands(sheet, rows, cols) {
-    let deferred3_0;
-    let deferred3_1;
+    let deferred4_0;
+    let deferred4_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passArray32ToWasm0(rows, wasm.__wbindgen_export);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray32ToWasm0(cols, wasm.__wbindgen_export);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.session_cells_bands(retptr, sheet, ptr0, len0, ptr1, len1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +sheet;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray32ToWasm0(rows, wasm.__wbindgen_export);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray32ToWasm0(cols, wasm.__wbindgen_export);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 4, 4); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 4, 4); }
+            throw e;
+        }
+        wasm.session_cells_bands(retptr, val3, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred3_0 = r0;
-        deferred3_1 = r1;
+        deferred4_0 = r0;
+        deferred4_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
     }
 }
 
@@ -1492,18 +1596,18 @@ export function session_cells_bands(sheet, rows, cols) {
  * which is bounded by the populated cells of the visible rows, the same scan
  * [`session_spill_owners`] makes.
  * @param {number} sheet
- * @param {number} r0
- * @param {number} r1
+ * @param {number} r02
+ * @param {number} r12
  * @param {number} c0
  * @param {number} c1
  * @returns {string}
  */
-export function session_center_across_runs(sheet, r0, r1, c0, c1) {
+export function session_center_across_runs(sheet, r02, r12, c0, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_center_across_runs(retptr, sheet, r0, r1, c0, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_center_across_runs(retptr, sheet, r02, r12, c0, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -1529,7 +1633,7 @@ export function session_cf_rules(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_cf_rules(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1567,7 +1671,7 @@ export function session_chart_at(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_chart_at(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1589,7 +1693,7 @@ export function session_chart_defs(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_chart_defs(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1642,7 +1746,7 @@ export function session_chart_frames(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_chart_frames(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1682,7 +1786,7 @@ export function session_chart_items(sheet, index, x, y, w, h) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_chart_items(retptr, sheet, index, x, y, w, h);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -1692,7 +1796,7 @@ export function session_chart_items(sheet, index, x, y, w, h) {
         var len1 = r1;
         if (r3) {
             ptr1 = 0; len1 = 0;
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         deferred2_0 = ptr1;
         deferred2_1 = len1;
@@ -1712,12 +1816,12 @@ export function session_chart_items(sheet, index, x, y, w, h) {
  */
 export function session_clear_all_personal_views() {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_clear_all_personal_views(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1727,19 +1831,19 @@ export function session_clear_all_personal_views() {
 /**
  * Remove every conditional-format rule intersecting a range.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_clear_cf(sheet, r0, c0, r1, c1) {
+export function session_clear_cf(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_clear_cf(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_clear_cf(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1753,12 +1857,12 @@ export function session_clear_cf(sheet, r0, c0, r1, c1) {
  */
 export function session_clear_col_width(sheet, col) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_clear_col_width(retptr, sheet, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1771,19 +1875,19 @@ export function session_clear_col_width(sheet, col) {
  * is removed entirely; a styled cell is reset to an empty value so its fill,
  * borders and number format survive.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_clear_contents(sheet, r0, c0, r1, c1) {
+export function session_clear_contents(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_clear_contents(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_clear_contents(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1796,12 +1900,12 @@ export function session_clear_contents(sheet, r0, c0, r1, c1) {
  */
 export function session_clear_filter(sheet) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_clear_filter(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1814,12 +1918,12 @@ export function session_clear_filter(sheet) {
  */
 export function session_clear_filter_rules(sheet) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_clear_filter_rules(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1832,19 +1936,19 @@ export function session_clear_filter_rules(sheet) {
  * Cells that carry no style are left untouched, so the op is a no-op when the
  * range has nothing to strip.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_clear_formats(sheet, r0, c0, r1, c1) {
+export function session_clear_formats(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_clear_formats(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_clear_formats(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1870,12 +1974,12 @@ export function session_clear_history() {
  */
 export function session_clear_personal_view(sheet) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_clear_personal_view(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1888,12 +1992,12 @@ export function session_clear_personal_view(sheet) {
  */
 export function session_clear_print_area(sheet) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_clear_print_area(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1903,19 +2007,19 @@ export function session_clear_print_area(sheet) {
 /**
  * Clear every cell in a range (one undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_clear_range(sheet, r0, c0, r1, c1) {
+export function session_clear_range(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_clear_range(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_clear_range(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1929,12 +2033,12 @@ export function session_clear_range(sheet, r0, c0, r1, c1) {
  */
 export function session_clear_row_height(sheet, row) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_clear_row_height(retptr, sheet, row);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -1951,19 +2055,19 @@ export function session_clear_time_budget() {
 /**
  * Remove any validation intersecting a range.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_clear_validation(sheet, r0, c0, r1, c1) {
+export function session_clear_validation(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_clear_validation(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_clear_validation(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2006,15 +2110,23 @@ export function session_clip_copy(sheet, r0, c0, r1, c1, cut) {
  * one grid, as Go To Special ▸ Visible cells only leaves. Copy only: Excel
  * refuses to cut a multiple selection, and so does the host.
  * @param {number} sheet
- * @param {Uint32Array} rows
- * @param {Uint32Array} cols
+ * @param {Uint32Array | number[]} rows
+ * @param {Uint32Array | number[]} cols
  */
 export function session_clip_copy_grid(sheet, rows, cols) {
-    const ptr0 = passArray32ToWasm0(rows, wasm.__wbindgen_export);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passArray32ToWasm0(cols, wasm.__wbindgen_export);
-    const len1 = WASM_VECTOR_LEN;
-    wasm.session_clip_copy_grid(sheet, ptr0, len0, ptr1, len1);
+    const val3 = +sheet;
+    let ptr0, len0, ptr1, len1;
+    try {
+        ptr0 = passArray32ToWasm0(rows, wasm.__wbindgen_export);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray32ToWasm0(cols, wasm.__wbindgen_export);
+        len1 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 4, 4); }
+        if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 4, 4); }
+        throw e;
+    }
+    wasm.session_clip_copy_grid(val3, ptr0, len0, ptr1, len1);
 }
 
 /**
@@ -2036,12 +2148,12 @@ export function session_clip_has() {
  */
 export function session_clip_paste(sheet, row, col) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_clip_paste(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2064,14 +2176,17 @@ export function session_clip_paste(sheet, row, col) {
  */
 export function session_clip_paste_mode(sheet, row, col, mode) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +row;
+        const val4 = +col;
         const ptr0 = passStringToWasm0(mode, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_clip_paste_mode(retptr, sheet, row, col, ptr0, len0);
+        wasm.session_clip_paste_mode(retptr, val2, val3, val4, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2138,7 +2253,7 @@ export function session_col_px(sheet, first, count) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_col_px(retptr, sheet, first, count);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -2215,18 +2330,18 @@ export function session_col_width_chars(sheet, col) {
  * describes the prefix that was scanned, and `empty` (which is arithmetic over
  * the rectangle) is then a ceiling rather than a fact.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {string}
  */
-export function session_column_stats(sheet, r0, c0, r1, c1) {
+export function session_column_stats(sheet, r02, c0, r12, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_column_stats(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_column_stats(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -2249,7 +2364,7 @@ export function session_comment_at(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_comment_at(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -2274,7 +2389,7 @@ export function session_comment_thread(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_comment_thread(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -2291,18 +2406,18 @@ export function session_comment_thread(sheet, row, col) {
  * The commented cells within a range as JSON `[{r,c}, …]` — the editor draws a
  * note indicator on each.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {string}
  */
-export function session_comments(sheet, r0, c0, r1, c1) {
+export function session_comments(sheet, r02, c0, r12, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_comments(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_comments(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -2335,21 +2450,21 @@ export function session_comments(sheet, r0, c0, r1, c1) {
  *
  * If there is no session, or the edit is refused (a protected sheet).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {number}
  */
-export function session_convert_text_to_numbers(sheet, r0, c0, r1, c1) {
+export function session_convert_text_to_numbers(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_convert_text_to_numbers(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_convert_text_to_numbers(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 >>> 0;
     } finally {
@@ -2362,18 +2477,18 @@ export function session_convert_text_to_numbers(sheet, r0, c0, r1, c1) {
  * docs) receive formatted cells. Paired with the plain-text TSV payload on the
  * OS clipboard; the in-app rich paste still uses the internal clipboard.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {string}
  */
-export function session_copy_html(sheet, r0, c0, r1, c1) {
+export function session_copy_html(sheet, r02, c0, r12, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_copy_html(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_copy_html(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -2389,28 +2504,36 @@ export function session_copy_html(sheet, r0, c0, r1, c1) {
  * [`session_copy_html`] over exactly the rows and columns given; see
  * [`session_copy_tsv_grid`].
  * @param {number} sheet
- * @param {Uint32Array} rows
- * @param {Uint32Array} cols
+ * @param {Uint32Array | number[]} rows
+ * @param {Uint32Array | number[]} cols
  * @returns {string}
  */
 export function session_copy_html_grid(sheet, rows, cols) {
-    let deferred3_0;
-    let deferred3_1;
+    let deferred4_0;
+    let deferred4_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passArray32ToWasm0(rows, wasm.__wbindgen_export);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray32ToWasm0(cols, wasm.__wbindgen_export);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.session_copy_html_grid(retptr, sheet, ptr0, len0, ptr1, len1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +sheet;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray32ToWasm0(rows, wasm.__wbindgen_export);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray32ToWasm0(cols, wasm.__wbindgen_export);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 4, 4); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 4, 4); }
+            throw e;
+        }
+        wasm.session_copy_html_grid(retptr, val3, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred3_0 = r0;
-        deferred3_1 = r1;
+        deferred4_0 = r0;
+        deferred4_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
     }
 }
 
@@ -2422,19 +2545,19 @@ export function session_copy_html_grid(sheet, rows, cols) {
  * @param {number} sheet
  * @param {number} src_row
  * @param {number} src_col
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_copy_style(sheet, src_row, src_col, r0, c0, r1, c1) {
+export function session_copy_style(sheet, src_row, src_col, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_copy_style(retptr, sheet, src_row, src_col, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_copy_style(retptr, sheet, src_row, src_col, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2448,18 +2571,18 @@ export function session_copy_style(sheet, src_row, src_col, r0, c0, r1, c1) {
  * range except rows a filter has filtered out — a row or column hidden by
  * hand is copied, as in Excel (XL-UX-176).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {string}
  */
-export function session_copy_tsv(sheet, r0, c0, r1, c1) {
+export function session_copy_tsv(sheet, r02, c0, r12, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_copy_tsv(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_copy_tsv(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -2476,28 +2599,36 @@ export function session_copy_tsv(sheet, r0, c0, r1, c1) {
  * a multi-area selection whose areas form one grid, such as Go To Special ▸
  * Visible cells only leaves. Nothing is skipped: the caller chose the cells.
  * @param {number} sheet
- * @param {Uint32Array} rows
- * @param {Uint32Array} cols
+ * @param {Uint32Array | number[]} rows
+ * @param {Uint32Array | number[]} cols
  * @returns {string}
  */
 export function session_copy_tsv_grid(sheet, rows, cols) {
-    let deferred3_0;
-    let deferred3_1;
+    let deferred4_0;
+    let deferred4_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passArray32ToWasm0(rows, wasm.__wbindgen_export);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray32ToWasm0(cols, wasm.__wbindgen_export);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.session_copy_tsv_grid(retptr, sheet, ptr0, len0, ptr1, len1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +sheet;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray32ToWasm0(rows, wasm.__wbindgen_export);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray32ToWasm0(cols, wasm.__wbindgen_export);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 4, 4); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 4, 4); }
+            throw e;
+        }
+        wasm.session_copy_tsv_grid(retptr, val3, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred3_0 = r0;
-        deferred3_1 = r1;
+        deferred4_0 = r0;
+        deferred4_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
     }
 }
 
@@ -2511,24 +2642,29 @@ export function session_copy_tsv_grid(sheet, rows, cols) {
  *
  * Returns the new chart's index.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} kind
  * @returns {number}
  */
-export function session_create_chart(sheet, r0, c0, r1, c1, kind) {
+export function session_create_chart(sheet, r02, c0, r12, c1, kind) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
         const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_create_chart(retptr, sheet, r0, c0, r1, c1, ptr0, len0);
+        wasm.session_create_chart(retptr, val2, val3, val4, val5, val6, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 >>> 0;
     } finally {
@@ -2544,9 +2680,9 @@ export function session_create_chart(sheet, r0, c0, r1, c1, kind) {
  * has chosen a measure would put a block of nothing on their sheet.
  * Returns the new pivot's index.
  * @param {number} source_sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {number} dest
  * @param {number} row
@@ -2554,17 +2690,25 @@ export function session_create_chart(sheet, r0, c0, r1, c1, kind) {
  * @param {string} name
  * @returns {number}
  */
-export function session_create_pivot(source_sheet, r0, c0, r1, c1, dest, row, col, name) {
+export function session_create_pivot(source_sheet, r02, c0, r12, c1, dest, row, col, name) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +source_sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
+        const val7 = +dest;
+        const val8 = +row;
+        const val9 = +col;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_create_pivot(retptr, source_sheet, r0, c0, r1, c1, dest, row, col, ptr0, len0);
+        wasm.session_create_pivot(retptr, val2, val3, val4, val5, val6, val7, val8, val9, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 >>> 0;
     } finally {
@@ -2581,38 +2725,44 @@ export function session_create_pivot(source_sheet, r0, c0, r1, c1, dest, row, co
  * formulas pointing at nothing. Empty or duplicate headers are filled in, for
  * the same reason.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} name
  * @param {boolean} has_headers
  * @returns {string}
  */
-export function session_create_table(sheet, r0, c0, r1, c1, name, has_headers) {
-    let deferred3_0;
-    let deferred3_1;
+export function session_create_table(sheet, r02, c0, r12, c1, name, has_headers) {
+    let deferred9_0;
+    let deferred9_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
+        const val7 = +has_headers;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_create_table(retptr, sheet, r0, c0, r1, c1, ptr0, len0, has_headers);
+        wasm.session_create_table(retptr, val2, val3, val4, val5, val6, ptr0, len0, val7);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
-        var ptr2 = r0;
-        var len2 = r1;
+        var ptr8 = r0;
+        var len8 = r1;
         if (r3) {
-            ptr2 = 0; len2 = 0;
-            throw takeObject(r2);
+            ptr8 = 0; len8 = 0;
+            throw takeFromExternrefTable0(r2);
         }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
+        deferred9_0 = ptr8;
+        deferred9_1 = len8;
+        return getStringFromWasm0(ptr8, len8);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_export3(deferred9_0, deferred9_1, 1);
     }
 }
 
@@ -2626,7 +2776,7 @@ export function session_custom_calls() {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_custom_calls(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -2636,7 +2786,7 @@ export function session_custom_calls() {
         var len1 = r1;
         if (r3) {
             ptr1 = 0; len1 = 0;
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         deferred2_0 = ptr1;
         deferred2_1 = len1;
@@ -2657,7 +2807,7 @@ export function session_custom_functions() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_custom_functions(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -2681,7 +2831,7 @@ export function session_custom_status() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_custom_status(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -2711,7 +2861,7 @@ export function session_data_bar_style() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_data_bar_style(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -2734,16 +2884,23 @@ export function session_data_bar_style() {
  */
 export function session_define_name(name, refers_to) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(refers_to, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(refers_to, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.session_define_name(retptr, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2757,12 +2914,12 @@ export function session_define_name(name, refers_to) {
  */
 export function session_delete_cf_rule(sheet, index) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_delete_cf_rule(retptr, sheet, index);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2776,12 +2933,12 @@ export function session_delete_cf_rule(sheet, index) {
  */
 export function session_delete_chart(sheet, index) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_delete_chart(retptr, sheet, index);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2796,12 +2953,12 @@ export function session_delete_chart(sheet, index) {
  */
 export function session_delete_columns(sheet, at, count) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_delete_columns(retptr, sheet, at, count);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2814,14 +2971,14 @@ export function session_delete_columns(sheet, at, count) {
  */
 export function session_delete_macro(guid) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_delete_macro(retptr, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2835,14 +2992,14 @@ export function session_delete_macro(guid) {
  */
 export function session_delete_name(name) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_delete_name(retptr, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2858,14 +3015,15 @@ export function session_delete_name(name) {
  */
 export function session_delete_name_in(name, sheet) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_delete_name_in(retptr, ptr0, len0, sheet);
+        wasm.session_delete_name_in(retptr, ptr0, len0, val2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2879,12 +3037,12 @@ export function session_delete_name_in(name, sheet) {
  */
 export function session_delete_pivot(sheet, index) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_delete_pivot(retptr, sheet, index);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2899,12 +3057,12 @@ export function session_delete_pivot(sheet, index) {
  */
 export function session_delete_rows(sheet, at, count) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_delete_rows(retptr, sheet, at, count);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2917,12 +3075,12 @@ export function session_delete_rows(sheet, at, count) {
  */
 export function session_delete_sheet(index) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_delete_sheet(retptr, index);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -2958,7 +3116,7 @@ export function session_display_list(sheet, width_px, height_px, dpi) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_display_list(retptr, sheet, width_px, height_px, dpi);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -2968,7 +3126,7 @@ export function session_display_list(sheet, width_px, height_px, dpi) {
         var len1 = r1;
         if (r3) {
             ptr1 = 0; len1 = 0;
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         deferred2_0 = ptr1;
         deferred2_1 = len1;
@@ -2997,7 +3155,7 @@ export function session_doc_properties() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_doc_properties(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3017,13 +3175,13 @@ export function session_doc_properties() {
  */
 export function session_duplicate_sheet(index) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_duplicate_sheet(retptr, index);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 >>> 0;
     } finally {
@@ -3045,7 +3203,7 @@ export function session_edge(sheet, row, col, dr, dc) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_edge(retptr, sheet, row, col, dr, dc);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3083,21 +3241,22 @@ export function session_edits_applied() {
  * @returns {string}
  */
 export function session_evaluate(sheet, text) {
-    let deferred2_0;
-    let deferred2_1;
+    let deferred3_0;
+    let deferred3_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
         const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_evaluate(retptr, sheet, ptr0, len0);
+        wasm.session_evaluate(retptr, val2, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred2_0 = r0;
-        deferred2_1 = r1;
+        deferred3_0 = r0;
+        deferred3_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
     }
 }
 
@@ -3132,14 +3291,14 @@ export function session_evaluate(sheet, text) {
  */
 export function session_export_pdf(sheet_index) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_export_pdf(retptr, sheet_index);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
         if (r3) {
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         var v1 = getArrayU8FromWasm0(r0, r1).slice();
         wasm.__wbindgen_export3(r0, r1 * 1, 1);
@@ -3166,7 +3325,7 @@ export function session_export_pdf_font_needs(sheet_index) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_export_pdf_font_needs(retptr, sheet_index);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3195,7 +3354,7 @@ export function session_export_pdf_loss(sheet_index) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_export_pdf_loss(retptr, sheet_index);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3224,12 +3383,12 @@ export function session_export_pdf_loss(sheet_index) {
  */
 export function session_fill(sheet, sr0, sc0, sr1, sc1, dr0, dc0, dr1, dc1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_fill(retptr, sheet, sr0, sc0, sr1, sc1, dr0, dc0, dr1, dc1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -3258,14 +3417,23 @@ export function session_fill(sheet, sr0, sc0, sr1, sc1, dr0, dc0, dr1, dc1) {
  */
 export function session_fill_mode(sheet, sr0, sc0, sr1, sc1, dr0, dc0, dr1, dc1, mode) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +sr0;
+        const val4 = +sc0;
+        const val5 = +sr1;
+        const val6 = +sc1;
+        const val7 = +dr0;
+        const val8 = +dc0;
+        const val9 = +dr1;
+        const val10 = +dc1;
         const ptr0 = passStringToWasm0(mode, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_fill_mode(retptr, sheet, sr0, sc0, sr1, sc1, dr0, dc0, dr1, dc1, ptr0, len0);
+        wasm.session_fill_mode(retptr, val2, val3, val4, val5, val6, val7, val8, val9, val10, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -3284,7 +3452,7 @@ export function session_filter_info(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_filter_info(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3312,18 +3480,18 @@ export function session_filter_info(sheet) {
  * checklist empty — and a button on every column of the sheet, blank ones
  * included.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {string}
  */
-export function session_filter_range_for(sheet, r0, c0, r1, c1) {
+export function session_filter_range_for(sheet, r02, c0, r12, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_filter_range_for(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_filter_range_for(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -3358,7 +3526,7 @@ export function session_filter_regions(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_filter_regions(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3394,7 +3562,7 @@ export function session_filter_values(sheet, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_filter_values(retptr, sheet, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3415,21 +3583,23 @@ export function session_filter_values(sheet, col) {
  * @returns {string}
  */
 export function session_find(sheet, query, match_case) {
-    let deferred2_0;
-    let deferred2_1;
+    let deferred4_0;
+    let deferred4_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +match_case;
         const ptr0 = passStringToWasm0(query, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_find(retptr, sheet, ptr0, len0, match_case);
+        wasm.session_find(retptr, val2, ptr0, len0, val3);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred2_0 = r0;
-        deferred2_1 = r1;
+        deferred4_0 = r0;
+        deferred4_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
     }
 }
 
@@ -3444,23 +3614,31 @@ export function session_find(sheet, query, match_case) {
  * @returns {string}
  */
 export function session_find_ex(sheet, query, opts) {
-    let deferred3_0;
-    let deferred3_1;
+    let deferred4_0;
+    let deferred4_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(query, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(opts, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.session_find_ex(retptr, sheet, ptr0, len0, ptr1, len1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +sheet;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(query, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(opts, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_find_ex(retptr, val3, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred3_0 = r0;
-        deferred3_1 = r1;
+        deferred4_0 = r0;
+        deferred4_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
     }
 }
 
@@ -3485,21 +3663,27 @@ export function session_find_ex(sheet, query, opts) {
  * @returns {string}
  */
 export function session_find_opts(sheet, query, match_case, whole_cell, in_values, all_sheets, wildcards) {
-    let deferred2_0;
-    let deferred2_1;
+    let deferred8_0;
+    let deferred8_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +match_case;
+        const val4 = +whole_cell;
+        const val5 = +in_values;
+        const val6 = +all_sheets;
+        const val7 = +wildcards;
         const ptr0 = passStringToWasm0(query, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_find_opts(retptr, sheet, ptr0, len0, match_case, whole_cell, in_values, all_sheets, wildcards);
+        wasm.session_find_opts(retptr, val2, ptr0, len0, val3, val4, val5, val6, val7);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred2_0 = r0;
-        deferred2_1 = r1;
+        deferred8_0 = r0;
+        deferred8_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_export3(deferred8_0, deferred8_1, 1);
     }
 }
 
@@ -3515,7 +3699,7 @@ export function session_format() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_format(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3536,7 +3720,7 @@ export function session_format_content_type() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_format_content_type(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3558,7 +3742,7 @@ export function session_frozen(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_frozen(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3608,7 +3792,7 @@ export function session_goal_seek(sheet, set_row, set_col, target, change_row, c
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_goal_seek(retptr, sheet, set_row, set_col, target, change_row, change_col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3618,7 +3802,7 @@ export function session_goal_seek(sheet, set_row, set_col, target, change_row, c
         var len1 = r1;
         if (r3) {
             ptr1 = 0; len1 = 0;
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         deferred2_0 = ptr1;
         deferred2_1 = len1;
@@ -3648,12 +3832,12 @@ export function session_gridlines_hidden(sheet) {
  */
 export function session_group(sheet, a, b, columns) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_group(retptr, sheet, a, b, columns);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -3722,12 +3906,12 @@ export function session_headers_hidden(sheet) {
  */
 export function session_hide_cols(sheet, c0, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_hide_cols(retptr, sheet, c0, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -3737,17 +3921,17 @@ export function session_hide_cols(sheet, c0, c1) {
 /**
  * Hide rows `r0..=r1` on a sheet.
  * @param {number} sheet
- * @param {number} r0
- * @param {number} r1
+ * @param {number} r02
+ * @param {number} r12
  */
-export function session_hide_rows(sheet, r0, r1) {
+export function session_hide_rows(sheet, r02, r12) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_hide_rows(retptr, sheet, r0, r1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_hide_rows(retptr, sheet, r02, r12);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -3783,7 +3967,7 @@ export function session_hyperlink_at(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_hyperlink_at(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3806,18 +3990,18 @@ export function session_hyperlink_at(sheet, row, col) {
  * range is clamped to the window before it is walked — a link over a whole
  * column must not cost a million iterations per frame.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {string}
  */
-export function session_hyperlink_cells(sheet, r0, c0, r1, c1) {
+export function session_hyperlink_cells(sheet, r02, c0, r12, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_hyperlink_cells(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_hyperlink_cells(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -3842,7 +4026,7 @@ export function session_image_data(part) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(part, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_image_data(retptr, ptr0, len0);
@@ -3870,7 +4054,7 @@ export function session_images(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_images(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3897,7 +4081,7 @@ export function session_import_summary() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_import_summary(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -3918,12 +4102,12 @@ export function session_import_summary() {
  */
 export function session_insert_columns(sheet, at, count) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_insert_columns(retptr, sheet, at, count);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -3938,12 +4122,12 @@ export function session_insert_columns(sheet, at, count) {
  */
 export function session_insert_rows(sheet, at, count) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_insert_rows(retptr, sheet, at, count);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -3962,18 +4146,18 @@ export function session_insert_rows(sheet, at, count) {
  *
  * If the bytes are not a snapshot this engine can read — including one written
  * by a different `SCHEMA_VERSION`, which is refused rather than half-loaded.
- * @param {Uint8Array} bytes
+ * @param {Uint8Array | number[]} bytes
  */
 export function session_load_snapshot(bytes) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_load_snapshot(retptr, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -3999,7 +4183,7 @@ export function session_macro_autostart(guid) {
  */
 export function session_macro_source(guid) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_macro_source(retptr, ptr0, len0);
@@ -4007,7 +4191,7 @@ export function session_macro_source(guid) {
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         let v2;
         if (r0 !== 0) {
-            v2 = getStringFromWasm0(r0, r1).slice();
+            v2 = getStringFromWasm0(r0, r1);
             wasm.__wbindgen_export3(r0, r1 * 1, 1);
         }
         return v2;
@@ -4026,7 +4210,7 @@ export function session_macros() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_macros(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4042,19 +4226,19 @@ export function session_macros() {
 /**
  * Merge a range into one cell (drops any merges it overlaps).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_merge_cells(sheet, r0, c0, r1, c1) {
+export function session_merge_cells(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_merge_cells(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_merge_cells(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4071,19 +4255,19 @@ export function session_merge_cells(sheet, r0, c0, r1, c1) {
  * the host has warned, which is why the destructive form is a separate entry
  * point rather than the default.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_merge_cells_discarding(sheet, r0, c0, r1, c1) {
+export function session_merge_cells_discarding(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_merge_cells_discarding(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_merge_cells_discarding(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4117,7 +4301,7 @@ export function session_merges(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_merges(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4144,12 +4328,12 @@ export function session_merges(sheet) {
  */
 export function session_move_columns(sheet, at, count, before) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_move_columns(retptr, sheet, at, count, before);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4164,21 +4348,21 @@ export function session_move_columns(sheet, at, count, before) {
  * The destination rectangle is overwritten, blanks included. A destination
  * that would run off the grid is refused by doing nothing.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {number} to_row
  * @param {number} to_col
  */
-export function session_move_range(sheet, r0, c0, r1, c1, to_row, to_col) {
+export function session_move_range(sheet, r02, c0, r12, c1, to_row, to_col) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_move_range(retptr, sheet, r0, c0, r1, c1, to_row, to_col);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_move_range(retptr, sheet, r02, c0, r12, c1, to_row, to_col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4195,12 +4379,12 @@ export function session_move_range(sheet, r0, c0, r1, c1, to_row, to_col) {
  */
 export function session_move_rows(sheet, at, count, before) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_move_rows(retptr, sheet, at, count, before);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4214,12 +4398,12 @@ export function session_move_rows(sheet, at, count, before) {
  */
 export function session_move_sheet(from, to) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_move_sheet(retptr, from, to);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4236,7 +4420,7 @@ export function session_name_target(name) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_name_target(retptr, ptr0, len0);
@@ -4260,9 +4444,10 @@ export function session_name_target(name) {
  * @returns {boolean}
  */
 export function session_name_version(id, name) {
+    const val2 = +id;
     const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.session_name_version(id, ptr0, len0);
+    const ret = wasm.session_name_version(val2, ptr0, len0);
     return ret !== 0;
 }
 
@@ -4280,7 +4465,7 @@ export function session_names() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_names(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4322,18 +4507,18 @@ export function session_new() {
  * # Errors
  *
  * If the bytes are not a package this build admits, or the open was stopped.
- * @param {Uint8Array} bytes
+ * @param {Uint8Array | number[]} bytes
  */
 export function session_open(bytes) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_open(retptr, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4363,20 +4548,27 @@ export function session_open(bytes) {
  * If `ext` is not a format this build can open, if the bytes are not that
  * format, or if the open was stopped ([`session_set_time_budget_ms`]).
  * @param {string} ext
- * @param {Uint8Array} bytes
+ * @param {Uint8Array | number[]} bytes
  */
 export function session_open_as(ext, bytes) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(ext, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
-        const len1 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(ext, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.session_open_as(retptr, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4391,19 +4583,20 @@ export function session_open_as(ext, bytes) {
  * because that is what makes the session **remember it opened a `.csv`** —
  * and so what makes [`session_save`] write one back instead of a package with
  * a `.csv` name on it (`WOPI-05`).
- * @param {Uint8Array} bytes
+ * @param {Uint8Array | number[]} bytes
  * @param {number} delimiter
  */
 export function session_open_delimited(bytes, delimiter) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +delimiter;
         const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_open_delimited(retptr, ptr0, len0, delimiter);
+        wasm.session_open_delimited(retptr, ptr0, len0, val2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4419,7 +4612,7 @@ export function session_opened_report() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_opened_report(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4451,7 +4644,7 @@ export function session_outline(sheet, first, count, columns) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_outline(retptr, sheet, first, count, columns);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4478,7 +4671,7 @@ export function session_page_breaks(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_page_breaks(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4506,7 +4699,7 @@ export function session_page_setup(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_page_setup(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4537,14 +4730,17 @@ export function session_page_setup(sheet) {
  */
 export function session_paste_html(sheet, row, col, cells) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +row;
+        const val4 = +col;
         const ptr0 = passStringToWasm0(cells, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_paste_html(retptr, sheet, row, col, ptr0, len0);
+        wasm.session_paste_html(retptr, val2, val3, val4, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4560,14 +4756,17 @@ export function session_paste_html(sheet, row, col, cells) {
  */
 export function session_paste_tsv(sheet, row, col, tsv) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +row;
+        const val4 = +col;
         const ptr0 = passStringToWasm0(tsv, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_paste_tsv(retptr, sheet, row, col, ptr0, len0);
+        wasm.session_paste_tsv(retptr, val2, val3, val4, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4588,7 +4787,7 @@ export function session_pivot_at(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_pivot_at(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4617,7 +4816,7 @@ export function session_pivot_blocks(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_pivot_blocks(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4634,18 +4833,18 @@ export function session_pivot_blocks(sheet, row, col) {
  * The source header names for a range, before any pivot exists over it — what
  * the "create pivot" dialog lists.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {string}
  */
-export function session_pivot_fields_for(sheet, r0, c0, r1, c1) {
+export function session_pivot_fields_for(sheet, r02, c0, r12, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_pivot_fields_for(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_pivot_fields_for(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -4669,7 +4868,7 @@ export function session_pivot_items(sheet, index, field) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_pivot_items(retptr, sheet, index, field);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4691,7 +4890,7 @@ export function session_pivots(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_pivots(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4722,7 +4921,7 @@ export function session_plan_restore(id) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_plan_restore(retptr, id);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4732,7 +4931,7 @@ export function session_plan_restore(id) {
         var len1 = r1;
         if (r3) {
             ptr1 = 0; len1 = 0;
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         deferred2_0 = ptr1;
         deferred2_1 = len1;
@@ -4771,12 +4970,12 @@ export function session_plan_restore(id) {
  */
 export function session_preview_line_size(sheet, index, px, columns) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_preview_line_size(retptr, sheet, index, px, columns);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4855,7 +5054,7 @@ export function session_print_html(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_print_html(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4877,7 +5076,7 @@ export function session_print_scope(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_print_scope(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -4900,16 +5099,24 @@ export function session_print_scope(sheet) {
  */
 export function session_protect_sheet(index, password, allowed) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(password, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(allowed, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.session_protect_sheet(retptr, index, ptr0, len0, ptr1, len1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +index;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(password, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(allowed, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_protect_sheet(retptr, val3, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -4954,18 +5161,18 @@ export function session_range_bordered(sheet, r0, c0, r1, c1) {
  * selection costs what the sheet holds, not a million lookups; a rectangle
  * with any cell that is not stored also holds the default (locked, shown).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {string}
  */
-export function session_range_protection(sheet, r0, c0, r1, c1) {
+export function session_range_protection(sheet, r02, c0, r12, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_range_protection(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_range_protection(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -4982,18 +5189,18 @@ export function session_range_protection(sheet, r0, c0, r1, c1) {
  * `{ count, numeric, sum, avg, min, max }` (count = non-empty cells; the rest
  * cover numeric cells only; `avg/min/max` are null when there are none).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {string}
  */
-export function session_range_stats(sheet, r0, c0, r1, c1) {
+export function session_range_stats(sheet, r02, c0, r12, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_range_stats(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_range_stats(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -5034,7 +5241,7 @@ export function session_recalculate() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_recalculate(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -5074,14 +5281,14 @@ export function session_receive_cancel() {
  */
 export function session_receive_finish_copy(ext) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(ext, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_receive_finish_copy(retptr, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -5104,22 +5311,30 @@ export function session_receive_finish_copy(ext) {
  * `report` is not a report.
  * @param {string} ext
  * @param {string} report
- * @param {Uint8Array} source
+ * @param {Uint8Array | number[]} source
  */
 export function session_receive_finish_opened(ext, report, source) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(ext, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(report, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passArray8ToWasm0(source, wasm.__wbindgen_export);
-        const len2 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(ext, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(report, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passArray8ToWasm0(source, wasm.__wbindgen_export);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.session_receive_finish_opened(retptr, ptr0, len0, ptr1, len1, ptr2, len2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -5134,12 +5349,12 @@ export function session_receive_finish_opened(ext, report, source) {
  * If no transfer is being received, or the part is refused (malformed, out
  * of order, over a limit, naming something the workbook lacks). A refusal
  * ends the transfer; the session is not touched.
- * @param {Uint8Array} part
+ * @param {Uint8Array | number[]} part
  * @returns {number}
  */
 export function session_receive_part(part) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passArray8ToWasm0(part, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_receive_part(retptr, ptr0, len0);
@@ -5147,7 +5362,7 @@ export function session_receive_part(part) {
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
         if (r3) {
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         return r0;
     } finally {
@@ -5160,12 +5375,12 @@ export function session_receive_part(part) {
  */
 export function session_redo() {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_redo(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -5180,7 +5395,7 @@ export function session_redo_label() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_redo_label(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -5208,7 +5423,7 @@ export function session_refresh_all_pivots() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_refresh_all_pivots(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -5239,7 +5454,7 @@ export function session_refresh_pivot(sheet, index) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_refresh_pivot(retptr, sheet, index);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -5249,7 +5464,7 @@ export function session_refresh_pivot(sheet, index) {
         var len1 = r1;
         if (r3) {
             ptr1 = 0; len1 = 0;
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         deferred2_0 = ptr1;
         deferred2_1 = len1;
@@ -5272,19 +5487,19 @@ export function session_refresh_pivot(sheet, index) {
  * @param {number} sheet
  * @param {number} first_row
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @returns {number}
  */
-export function session_remove_duplicates(sheet, first_row, c0, r1, c1) {
+export function session_remove_duplicates(sheet, first_row, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_remove_duplicates(retptr, sheet, first_row, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_remove_duplicates(retptr, sheet, first_row, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 >>> 0;
     } finally {
@@ -5301,12 +5516,12 @@ export function session_remove_duplicates(sheet, first_row, c0, r1, c1) {
  */
 export function session_remove_table(sheet, row, col) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_remove_table(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -5320,16 +5535,23 @@ export function session_remove_table(sheet, row, col) {
  */
 export function session_rename_macro(guid, name) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.session_rename_macro(retptr, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -5343,14 +5565,15 @@ export function session_rename_macro(guid, name) {
  */
 export function session_rename_sheet(index, name) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +index;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_rename_sheet(retptr, index, ptr0, len0);
+        wasm.session_rename_sheet(retptr, val2, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -5371,14 +5594,17 @@ export function session_rename_sheet(index, name) {
  */
 export function session_rename_table(sheet, row, col, name) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +row;
+        const val4 = +col;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_rename_table(retptr, sheet, row, col, ptr0, len0);
+        wasm.session_rename_table(retptr, val2, val3, val4, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -5396,12 +5622,12 @@ export function session_rename_table(sheet, row, col, name) {
  */
 export function session_reorder_cf_rule(sheet, index, up) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_reorder_cf_rule(retptr, sheet, index, up);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -5420,17 +5646,26 @@ export function session_reorder_cf_rule(sheet, index, up) {
  */
 export function session_replace_all(sheet, find, replace, match_case) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(find, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(replace, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.session_replace_all(retptr, sheet, ptr0, len0, ptr1, len1, match_case);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +sheet;
+        const val4 = +match_case;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(find, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(replace, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_replace_all(retptr, val3, ptr0, len0, ptr1, len1, val4);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 >>> 0;
     } finally {
@@ -5457,19 +5692,28 @@ export function session_replace_all(sheet, find, replace, match_case) {
  */
 export function session_replace_all_ex(sheet, find, replace, opts) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(find, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(replace, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(opts, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        wasm.session_replace_all_ex(retptr, sheet, ptr0, len0, ptr1, len1, ptr2, len2);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val4 = +sheet;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(find, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(replace, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(opts, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_replace_all_ex(retptr, val4, ptr0, len0, ptr1, len1, ptr2, len2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 >>> 0;
     } finally {
@@ -5491,17 +5735,28 @@ export function session_replace_all_ex(sheet, find, replace, opts) {
  */
 export function session_replace_at(sheet, row, col, find, replace, match_case) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(find, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(replace, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.session_replace_at(retptr, sheet, row, col, ptr0, len0, ptr1, len1, match_case);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +sheet;
+        const val4 = +row;
+        const val5 = +col;
+        const val6 = +match_case;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(find, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(replace, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_replace_at(retptr, val3, val4, val5, ptr0, len0, ptr1, len1, val6);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 !== 0;
     } finally {
@@ -5523,19 +5778,30 @@ export function session_replace_at(sheet, row, col, find, replace, match_case) {
  */
 export function session_replace_at_ex(sheet, row, col, find, replace, opts) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(find, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(replace, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(opts, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        wasm.session_replace_at_ex(retptr, sheet, row, col, ptr0, len0, ptr1, len1, ptr2, len2);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val4 = +sheet;
+        const val5 = +row;
+        const val6 = +col;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(find, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(replace, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(opts, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_replace_at_ex(retptr, val4, val5, val6, ptr0, len0, ptr1, len1, ptr2, len2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 !== 0;
     } finally {
@@ -5555,18 +5821,29 @@ export function session_replace_at_ex(sheet, row, col, find, replace, opts) {
  */
 export function session_reply_comment(sheet, row, col, text, author, created) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(author, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(created, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        wasm.session_reply_comment(retptr, sheet, row, col, ptr0, len0, ptr1, len1, ptr2, len2);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val4 = +sheet;
+        const val5 = +row;
+        const val6 = +col;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(author, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(created, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_reply_comment(retptr, val4, val5, val6, ptr0, len0, ptr1, len1, ptr2, len2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -5582,12 +5859,12 @@ export function session_reply_comment(sheet, row, col, text, author, created) {
  */
 export function session_resolve_comment(sheet, row, col, resolved) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_resolve_comment(retptr, sheet, row, col, resolved);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -5607,21 +5884,22 @@ export function session_resolve_comment(sheet, row, col, resolved) {
  * @returns {string}
  */
 export function session_resolve_location(sheet, text) {
-    let deferred2_0;
-    let deferred2_1;
+    let deferred3_0;
+    let deferred3_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
         const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_resolve_location(retptr, sheet, ptr0, len0);
+        wasm.session_resolve_location(retptr, val2, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred2_0 = r0;
-        deferred2_1 = r1;
+        deferred3_0 = r0;
+        deferred3_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
     }
 }
 
@@ -5649,7 +5927,7 @@ export function session_restore_version(id, at_ms) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_restore_version(retptr, id, at_ms);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -5659,7 +5937,7 @@ export function session_restore_version(id, at_ms) {
         var len1 = r1;
         if (r3) {
             ptr1 = 0; len1 = 0;
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         deferred2_0 = ptr1;
         deferred2_1 = len1;
@@ -5735,7 +6013,7 @@ export function session_row_pinned(sheet, first, count) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_row_pinned(retptr, sheet, first, count);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -5759,7 +6037,7 @@ export function session_row_px(sheet, first, count) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_row_px(retptr, sheet, first, count);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -5795,21 +6073,23 @@ export function session_row_px(sheet, first, count) {
  * @returns {string}
  */
 export function session_rows_hidden_by_values(sheet, col, values) {
-    let deferred2_0;
-    let deferred2_1;
+    let deferred4_0;
+    let deferred4_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +col;
         const ptr0 = passStringToWasm0(values, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_rows_hidden_by_values(retptr, sheet, col, ptr0, len0);
+        wasm.session_rows_hidden_by_values(retptr, val2, val3, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred2_0 = r0;
-        deferred2_1 = r1;
+        deferred4_0 = r0;
+        deferred4_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_export3(deferred4_0, deferred4_1, 1);
     }
 }
 
@@ -5826,14 +6106,14 @@ export function session_rows_hidden_by_values(sheet, col, values) {
  */
 export function session_save() {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_save(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
         if (r3) {
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         var v1 = getArrayU8FromWasm0(r0, r1).slice();
         wasm.__wbindgen_export3(r0, r1 * 1, 1);
@@ -5875,7 +6155,7 @@ export function session_save() {
  */
 export function session_save_as(ext) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(ext, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_save_as(retptr, ptr0, len0);
@@ -5884,7 +6164,7 @@ export function session_save_as(ext) {
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
         if (r3) {
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         var v2 = getArrayU8FromWasm0(r0, r1).slice();
         wasm.__wbindgen_export3(r0, r1 * 1, 1);
@@ -5904,7 +6184,7 @@ export function session_save_delimited(sheet, delimiter) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_save_delimited(retptr, sheet, delimiter);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -5944,7 +6224,7 @@ export function session_save_loss() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_save_loss(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -5978,7 +6258,7 @@ export function session_save_loss_for(ext) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(ext, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_save_loss_for(retptr, ptr0, len0);
@@ -6004,14 +6284,14 @@ export function session_save_loss_for(ext) {
  */
 export function session_save_native() {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_save_native(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
         if (r3) {
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         var v1 = getArrayU8FromWasm0(r0, r1).slice();
         wasm.__wbindgen_export3(r0, r1 * 1, 1);
@@ -6042,22 +6322,27 @@ export function session_set_active_sheet(index) {
  * Set horizontal alignment across a range: `left`/`center`/`right`, or empty to
  * clear (one undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} align
  */
-export function session_set_align(sheet, r0, c0, r1, c1, align) {
+export function session_set_align(sheet, r02, c0, r12, c1, align) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
         const ptr0 = passStringToWasm0(align, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_align(retptr, sheet, r0, c0, r1, c1, ptr0, len0);
+        wasm.session_set_align(retptr, val2, val3, val4, val5, val6, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6071,12 +6356,12 @@ export function session_set_align(sheet, r0, c0, r1, c1, align) {
  */
 export function session_set_all_col_width(sheet, px) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_all_col_width(retptr, sheet, px);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6090,12 +6375,12 @@ export function session_set_all_col_width(sheet, px) {
  */
 export function session_set_all_row_height(sheet, px) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_all_row_height(retptr, sheet, px);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6116,10 +6401,17 @@ export function session_set_all_row_height(sheet, px) {
  * @param {string} name
  */
 export function session_set_author(id, name) {
-    const ptr0 = passStringToWasm0(id, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-    const len1 = WASM_VECTOR_LEN;
+    let ptr0, len0, ptr1, len1;
+    try {
+        ptr0 = passStringToWasm0(id, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+        len1 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+        throw e;
+    }
     wasm.session_set_author(ptr0, len0, ptr1, len1);
 }
 
@@ -6131,28 +6423,41 @@ export function session_set_author(id, name) {
  * `color` is an `RRGGBB` hex or empty for automatic. Placements other than
  * `none` are additive — they set only the edges they name, leaving the rest.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} kind
  * @param {string} style
  * @param {string} color
  */
-export function session_set_border(sheet, r0, c0, r1, c1, kind, style, color) {
+export function session_set_border(sheet, r02, c0, r12, c1, kind, style, color) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(style, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(color, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        wasm.session_set_border(retptr, sheet, r0, c0, r1, c1, ptr0, len0, ptr1, len1, ptr2, len2);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val4 = +sheet;
+        const val5 = +r02;
+        const val6 = +c0;
+        const val7 = +r12;
+        const val8 = +c1;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(style, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(color, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_set_border(retptr, val4, val5, val6, val7, val8, ptr0, len0, ptr1, len1, ptr2, len2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6181,14 +6486,17 @@ export function session_set_calculation_mode(mode) {
  */
 export function session_set_cell(sheet, row, col, input) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +row;
+        const val4 = +col;
         const ptr0 = passStringToWasm0(input, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_cell(retptr, sheet, row, col, ptr0, len0);
+        wasm.session_set_cell(retptr, val2, val3, val4, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6202,23 +6510,29 @@ export function session_set_cell(sheet, row, col, input) {
  * protected, which is why the menu says so — a checkbox that appears to do
  * nothing is worse than no checkbox.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} which
  * @param {boolean} on
  */
-export function session_set_cell_protection(sheet, r0, c0, r1, c1, which, on) {
+export function session_set_cell_protection(sheet, r02, c0, r12, c1, which, on) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
+        const val7 = +on;
         const ptr0 = passStringToWasm0(which, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_cell_protection(retptr, sheet, r0, c0, r1, c1, ptr0, len0, on);
+        wasm.session_set_cell_protection(retptr, val2, val3, val4, val5, val6, ptr0, len0, val7);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6233,12 +6547,12 @@ export function session_set_cell_protection(sheet, r0, c0, r1, c1, which, on) {
  */
 export function session_set_cf_stop(sheet, index, stop) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_cf_stop(retptr, sheet, index, stop);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6264,29 +6578,31 @@ export function session_set_cf_stop(sheet, index, stop) {
  * @returns {string}
  */
 export function session_set_chart(sheet, index, json) {
-    let deferred3_0;
-    let deferred3_1;
+    let deferred5_0;
+    let deferred5_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +index;
         const ptr0 = passStringToWasm0(json, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_chart(retptr, sheet, index, ptr0, len0);
+        wasm.session_set_chart(retptr, val2, val3, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
-        var ptr2 = r0;
-        var len2 = r1;
+        var ptr4 = r0;
+        var len4 = r1;
         if (r3) {
-            ptr2 = 0; len2 = 0;
-            throw takeObject(r2);
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(r2);
         }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_export3(deferred5_0, deferred5_1, 1);
     }
 }
 
@@ -6314,12 +6630,12 @@ export function session_set_clock(now_serial, seed) {
  */
 export function session_set_col_width(sheet, col, px) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_col_width(retptr, sheet, col, px);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6337,12 +6653,12 @@ export function session_set_col_width(sheet, col, px) {
  */
 export function session_set_col_width_chars_range(sheet, c0, c1, chars) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_col_width_chars_range(retptr, sheet, c0, c1, chars);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6358,12 +6674,12 @@ export function session_set_col_width_chars_range(sheet, c0, c1, chars) {
  */
 export function session_set_col_width_range(sheet, c0, c1, px) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_col_width_range(retptr, sheet, c0, c1, px);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6386,18 +6702,29 @@ export function session_set_col_width_range(sheet, c0, c1, px) {
  */
 export function session_set_comment(sheet, row, col, text, author, created) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(author, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(created, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        wasm.session_set_comment(retptr, sheet, row, col, ptr0, len0, ptr1, len1, ptr2, len2);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val4 = +sheet;
+        const val5 = +row;
+        const val6 = +col;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(author, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(created, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_set_comment(retptr, val4, val5, val6, ptr0, len0, ptr1, len1, ptr2, len2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6414,18 +6741,26 @@ export function session_set_comment(sheet, row, col, text, author, created) {
  */
 export function session_set_custom_function_source(guid, name, source) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(source, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(source, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.session_set_custom_function_source(retptr, ptr0, len0, ptr1, len1, ptr2, len2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6442,14 +6777,14 @@ export function session_set_custom_function_source(guid, name, source) {
  */
 export function session_set_custom_functions(json) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(json, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_set_custom_functions(retptr, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6465,7 +6800,7 @@ export function session_set_custom_functions(json) {
  */
 export function session_set_custom_results(json) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(json, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_set_custom_results(retptr, ptr0, len0);
@@ -6473,7 +6808,7 @@ export function session_set_custom_results(json) {
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         if (r2) {
-            throw takeObject(r1);
+            throw takeFromExternrefTable0(r1);
         }
         return r0 >>> 0;
     } finally {
@@ -6501,22 +6836,32 @@ export function session_set_custom_results(json) {
  */
 export function session_set_doc_properties(title, subject, description, keywords, creator) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(title, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(subject, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(description, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passStringToWasm0(keywords, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len3 = WASM_VECTOR_LEN;
-        const ptr4 = passStringToWasm0(creator, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len4 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4;
+        try {
+            ptr0 = passStringToWasm0(title, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(subject, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(description, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+            ptr3 = passStringToWasm0(keywords, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len3 = WASM_VECTOR_LEN;
+            ptr4 = passStringToWasm0(creator, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len4 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr4) { wasm.__wbindgen_export3(ptr4, len4 * 1, 1); }
+            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.session_set_doc_properties(retptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6527,24 +6872,31 @@ export function session_set_doc_properties(title, subject, description, keywords
  * Set (or clear, with empty hex) the solid fill across a range (one undo step).
  * See [`session_set_font_color`] for `theme_slot`.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} hex
  * @param {number} theme_slot
  * @param {number} theme_tint
  */
-export function session_set_fill(sheet, r0, c0, r1, c1, hex, theme_slot, theme_tint) {
+export function session_set_fill(sheet, r02, c0, r12, c1, hex, theme_slot, theme_tint) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
+        const val7 = +theme_slot;
+        const val8 = +theme_tint;
         const ptr0 = passStringToWasm0(hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_fill(retptr, sheet, r0, c0, r1, c1, ptr0, len0, theme_slot, theme_tint);
+        wasm.session_set_fill(retptr, val2, val3, val4, val5, val6, ptr0, len0, val7, val8);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6569,20 +6921,32 @@ export function session_set_fill(sheet, r0, c0, r1, c1, hex, theme_slot, theme_t
  */
 export function session_set_filter_custom(sheet, col, op, val, op2, val2, and) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(op, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(val, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(op2, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passStringToWasm0(val2, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len3 = WASM_VECTOR_LEN;
-        wasm.session_set_filter_custom(retptr, sheet, col, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, and);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val5 = +sheet;
+        const val6 = +col;
+        const val7 = +and;
+        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
+        try {
+            ptr0 = passStringToWasm0(op, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(val, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(op2, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+            ptr3 = passStringToWasm0(val2, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len3 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_set_filter_custom(retptr, val5, val6, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, val7);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6593,19 +6957,19 @@ export function session_set_filter_custom(sheet, col, op, val, op2, val2, and) {
  * Turn an autofilter on over `r0..=r1 × c0..=c1`, treating the first row as
  * the header. Replaces any existing filter, dropping its rules.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_set_filter_range(sheet, r0, c0, r1, c1) {
+export function session_set_filter_range(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_set_filter_range(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_set_filter_range(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6623,14 +6987,16 @@ export function session_set_filter_range(sheet, r0, c0, r1, c1) {
  */
 export function session_set_filter_values(sheet, col, values) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +col;
         const ptr0 = passArrayJsValueToWasm0(values, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_filter_values(retptr, sheet, col, ptr0, len0);
+        wasm.session_set_filter_values(retptr, val2, val3, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6645,24 +7011,31 @@ export function session_set_filter_values(sheet, col, values) {
  * when the workbook is re-themed; a colour picked off the theme row but stored
  * as bare `RRGGBB` stays put forever.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} hex
  * @param {number} theme_slot
  * @param {number} theme_tint
  */
-export function session_set_font_color(sheet, r0, c0, r1, c1, hex, theme_slot, theme_tint) {
+export function session_set_font_color(sheet, r02, c0, r12, c1, hex, theme_slot, theme_tint) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
+        const val7 = +theme_slot;
+        const val8 = +theme_tint;
         const ptr0 = passStringToWasm0(hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_font_color(retptr, sheet, r0, c0, r1, c1, ptr0, len0, theme_slot, theme_tint);
+        wasm.session_set_font_color(retptr, val2, val3, val4, val5, val6, ptr0, len0, val7, val8);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6676,23 +7049,23 @@ export function session_set_font_color(sheet, r0, c0, r1, c1, hex, theme_slot, t
  * — which a dialog cannot use: it shows checkboxes with definite states and has
  * to be able to apply them as such.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {boolean} bold
  * @param {boolean} italic
  * @param {boolean} underline
  * @param {boolean} strike
  */
-export function session_set_font_flags(sheet, r0, c0, r1, c1, bold, italic, underline, strike) {
+export function session_set_font_flags(sheet, r02, c0, r12, c1, bold, italic, underline, strike) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_set_font_flags(retptr, sheet, r0, c0, r1, c1, bold, italic, underline, strike);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_set_font_flags(retptr, sheet, r02, c0, r12, c1, bold, italic, underline, strike);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6702,22 +7075,27 @@ export function session_set_font_flags(sheet, r0, c0, r1, c1, bold, italic, unde
 /**
  * Set (or clear, with empty) the font family across a range (one undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} name
  */
-export function session_set_font_name(sheet, r0, c0, r1, c1, name) {
+export function session_set_font_name(sheet, r02, c0, r12, c1, name) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_font_name(retptr, sheet, r0, c0, r1, c1, ptr0, len0);
+        wasm.session_set_font_name(retptr, val2, val3, val4, val5, val6, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6727,20 +7105,20 @@ export function session_set_font_name(sheet, r0, c0, r1, c1, name) {
 /**
  * Set (or clear, with 0) the font size in points across a range (one undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {number} points
  */
-export function session_set_font_size(sheet, r0, c0, r1, c1, points) {
+export function session_set_font_size(sheet, r02, c0, r12, c1, points) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_set_font_size(retptr, sheet, r0, c0, r1, c1, points);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_set_font_size(retptr, sheet, r02, c0, r12, c1, points);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6755,12 +7133,12 @@ export function session_set_font_size(sheet, r0, c0, r1, c1, points) {
  */
 export function session_set_freeze(sheet, rows, cols) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_freeze(retptr, sheet, rows, cols);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6774,12 +7152,12 @@ export function session_set_freeze(sheet, rows, cols) {
  */
 export function session_set_gridlines_hidden(sheet, hidden) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_gridlines_hidden(retptr, sheet, hidden);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6794,12 +7172,12 @@ export function session_set_gridlines_hidden(sheet, hidden) {
  */
 export function session_set_headers_hidden(sheet, hidden) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_headers_hidden(retptr, sheet, hidden);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6822,20 +7200,32 @@ export function session_set_headers_hidden(sheet, hidden) {
  */
 export function session_set_hyperlink(sheet, row, col, target, location, tooltip, display) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(target, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(location, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(tooltip, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passStringToWasm0(display, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len3 = WASM_VECTOR_LEN;
-        wasm.session_set_hyperlink(retptr, sheet, row, col, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val5 = +sheet;
+        const val6 = +row;
+        const val7 = +col;
+        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
+        try {
+            ptr0 = passStringToWasm0(target, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(location, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(tooltip, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+            ptr3 = passStringToWasm0(display, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len3 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_set_hyperlink(retptr, val5, val6, val7, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6846,22 +7236,27 @@ export function session_set_hyperlink(sheet, row, col, target, location, tooltip
  * Add a dropdown-list data-validation rule over a range. Any existing rule
  * intersecting the range is dropped first so a cell has at most one list.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string[]} values
  */
-export function session_set_list_validation(sheet, r0, c0, r1, c1, values) {
+export function session_set_list_validation(sheet, r02, c0, r12, c1, values) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
         const ptr0 = passArrayJsValueToWasm0(values, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_list_validation(retptr, sheet, r0, c0, r1, c1, ptr0, len0);
+        wasm.session_set_list_validation(retptr, val2, val3, val4, val5, val6, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6877,22 +7272,27 @@ export function session_set_list_validation(sheet, r0, c0, r1, c1, values) {
  * the dropdown — which is the reason to use a range rather than an inline list
  * in the first place, and what Excel does.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} source
  */
-export function session_set_list_validation_range(sheet, r0, c0, r1, c1, source) {
+export function session_set_list_validation_range(sheet, r02, c0, r12, c1, source) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
         const ptr0 = passStringToWasm0(source, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_list_validation_range(retptr, sheet, r0, c0, r1, c1, ptr0, len0);
+        wasm.session_set_list_validation_range(retptr, val2, val3, val4, val5, val6, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6909,18 +7309,27 @@ export function session_set_list_validation_range(sheet, r0, c0, r1, c1, source)
  */
 export function session_set_macro(guid, name, source, autostart) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(source, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        wasm.session_set_macro(retptr, ptr0, len0, ptr1, len1, ptr2, len2, autostart);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val4 = +autostart;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(source, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_set_macro(retptr, ptr0, len0, ptr1, len1, ptr2, len2, val4);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6934,14 +7343,15 @@ export function session_set_macro(guid, name, source, autostart) {
  */
 export function session_set_macro_autostart(guid, on) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +on;
         const ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_macro_autostart(retptr, ptr0, len0, on);
+        wasm.session_set_macro_autostart(retptr, ptr0, len0, val2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6955,16 +7365,23 @@ export function session_set_macro_autostart(guid, on) {
  */
 export function session_set_macro_source(guid, source) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(source, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(guid, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(source, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.session_set_macro_source(retptr, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -6988,20 +7405,31 @@ export function session_set_macro_source(guid, source) {
  */
 export function session_set_name(old_name, old_sheet, name, sheet, refers_to, comment) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(old_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(refers_to, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passStringToWasm0(comment, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len3 = WASM_VECTOR_LEN;
-        wasm.session_set_name(retptr, ptr0, len0, old_sheet, ptr1, len1, sheet, ptr2, len2, ptr3, len3);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val5 = +old_sheet;
+        const val6 = +sheet;
+        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
+        try {
+            ptr0 = passStringToWasm0(old_name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(refers_to, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+            ptr3 = passStringToWasm0(comment, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len3 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_set_name(retptr, ptr0, len0, val5, ptr1, len1, val6, ptr2, len2, ptr3, len3);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7012,22 +7440,27 @@ export function session_set_name(old_name, old_sheet, name, sheet, refers_to, co
  * Set (or clear, with empty code) the number format across a range (one undo
  * step). Codes are OOXML format strings, e.g. `0.00`, `0%`, `$#,##0.00`.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} code
  */
-export function session_set_number_format(sheet, r0, c0, r1, c1, code) {
+export function session_set_number_format(sheet, r02, c0, r12, c1, code) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
         const ptr0 = passStringToWasm0(code, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_number_format(retptr, sheet, r0, c0, r1, c1, ptr0, len0);
+        wasm.session_set_number_format(retptr, val2, val3, val4, val5, val6, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7046,16 +7479,24 @@ export function session_set_number_format(sheet, r0, c0, r1, c1, code) {
  */
 export function session_set_page_setup(sheet, keys, values) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passArrayJsValueToWasm0(keys, wasm.__wbindgen_export);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArrayJsValueToWasm0(values, wasm.__wbindgen_export);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.session_set_page_setup(retptr, sheet, ptr0, len0, ptr1, len1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +sheet;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArrayJsValueToWasm0(keys, wasm.__wbindgen_export);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArrayJsValueToWasm0(values, wasm.__wbindgen_export);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export7(ptr1, len1); wasm.__wbindgen_export3(ptr1, len1 * 4, 4); }
+            if (ptr0) { wasm.__wbindgen_export7(ptr0, len0); wasm.__wbindgen_export3(ptr0, len0 * 4, 4); }
+            throw e;
+        }
+        wasm.session_set_page_setup(retptr, val3, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7075,14 +7516,15 @@ export function session_set_page_setup(sheet, keys, values) {
  */
 export function session_set_personal_filter(sheet, rows) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
         const ptr0 = passStringToWasm0(rows, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_personal_filter(retptr, sheet, ptr0, len0);
+        wasm.session_set_personal_filter(retptr, val2, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7101,48 +7543,50 @@ export function session_set_personal_filter(sheet, rows) {
  * @returns {string}
  */
 export function session_set_pivot(sheet, index, json) {
-    let deferred3_0;
-    let deferred3_1;
+    let deferred5_0;
+    let deferred5_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +index;
         const ptr0 = passStringToWasm0(json, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_pivot(retptr, sheet, index, ptr0, len0);
+        wasm.session_set_pivot(retptr, val2, val3, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
-        var ptr2 = r0;
-        var len2 = r1;
+        var ptr4 = r0;
+        var len4 = r1;
         if (r3) {
-            ptr2 = 0; len2 = 0;
-            throw takeObject(r2);
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(r2);
         }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_export3(deferred5_0, deferred5_1, 1);
     }
 }
 
 /**
  * Set the sheet's print area to a range.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_set_print_area(sheet, r0, c0, r1, c1) {
+export function session_set_print_area(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_set_print_area(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_set_print_area(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7153,17 +7597,17 @@ export function session_set_print_area(sheet, r0, c0, r1, c1) {
  * Repeat rows `r0..=r1` at the top of every printed page — Excel's
  * "Print Titles". Pass `r1 < r0` to clear.
  * @param {number} sheet
- * @param {number} r0
- * @param {number} r1
+ * @param {number} r02
+ * @param {number} r12
  */
-export function session_set_print_title_rows(sheet, r0, r1) {
+export function session_set_print_title_rows(sheet, r02, r12) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_set_print_title_rows(retptr, sheet, r0, r1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_set_print_title_rows(retptr, sheet, r02, r12);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7185,20 +7629,20 @@ export function session_set_read_only(on) {
  * Set text rotation over a range, in OOXML's `textRotation` encoding (0–90
  * counter-clockwise, 91–180 for `value - 90` clockwise, 255 stacked).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {number} rotation
  */
-export function session_set_rotation(sheet, r0, c0, r1, c1, rotation) {
+export function session_set_rotation(sheet, r02, c0, r12, c1, rotation) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_set_rotation(retptr, sheet, r0, c0, r1, c1, rotation);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_set_rotation(retptr, sheet, r02, c0, r12, c1, rotation);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7213,12 +7657,12 @@ export function session_set_rotation(sheet, r0, c0, r1, c1, rotation) {
  */
 export function session_set_row_height(sheet, row, px) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_row_height(retptr, sheet, row, px);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7229,18 +7673,18 @@ export function session_set_row_height(sheet, row, px) {
  * Set rows `r0..=r1` to `points` tall (one undo step) — Excel's Row Height
  * dialog. `points` must be in Excel's `(0, 409.5]`.
  * @param {number} sheet
- * @param {number} r0
- * @param {number} r1
+ * @param {number} r02
+ * @param {number} r12
  * @param {number} points
  */
-export function session_set_row_height_points_range(sheet, r0, r1, points) {
+export function session_set_row_height_points_range(sheet, r02, r12, points) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_set_row_height_points_range(retptr, sheet, r0, r1, points);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_set_row_height_points_range(retptr, sheet, r02, r12, points);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7250,18 +7694,18 @@ export function session_set_row_height_points_range(sheet, r0, r1, points) {
 /**
  * Set the height of rows `r0..=r1` to `px` (one undo step).
  * @param {number} sheet
- * @param {number} r0
- * @param {number} r1
+ * @param {number} r02
+ * @param {number} r12
  * @param {number} px
  */
-export function session_set_row_height_range(sheet, r0, r1, px) {
+export function session_set_row_height_range(sheet, r02, r12, px) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_set_row_height_range(retptr, sheet, r0, r1, px);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_set_row_height_range(retptr, sheet, r02, r12, px);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7280,12 +7724,12 @@ export function session_set_row_height_range(sheet, r0, r1, px) {
  */
 export function session_set_sheet_protected(index, on) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_sheet_protected(retptr, index, on);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7300,14 +7744,15 @@ export function session_set_sheet_protected(index, on) {
  */
 export function session_set_sheet_visibility(index, state) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +index;
         const ptr0 = passStringToWasm0(state, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_sheet_visibility(retptr, index, ptr0, len0);
+        wasm.session_set_sheet_visibility(retptr, val2, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7325,14 +7770,18 @@ export function session_set_sheet_visibility(index, state) {
  */
 export function session_set_style(sheet, row, col, bold, fill) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +row;
+        const val4 = +col;
+        const val5 = +bold;
         const ptr0 = passStringToWasm0(fill, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_style(retptr, sheet, row, col, bold, ptr0, len0);
+        wasm.session_set_style(retptr, val2, val3, val4, val5, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7347,14 +7796,15 @@ export function session_set_style(sheet, row, col, bold, fill) {
  */
 export function session_set_tab_color(sheet, hex) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
         const ptr0 = passStringToWasm0(hex, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_tab_color(retptr, sheet, ptr0, len0);
+        wasm.session_set_tab_color(retptr, val2, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7375,12 +7825,12 @@ export function session_set_tab_color(sheet, hex) {
  */
 export function session_set_table_headers(sheet, row, col, on) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_set_table_headers(retptr, sheet, row, col, on);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7404,14 +7854,18 @@ export function session_set_table_headers(sheet, row, col, on) {
  */
 export function session_set_table_style(sheet, row, col, style, flags) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +row;
+        const val4 = +col;
+        const val5 = +flags;
         const ptr0 = passStringToWasm0(style, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_table_style(retptr, sheet, row, col, ptr0, len0, flags);
+        wasm.session_set_table_style(retptr, val2, val3, val4, ptr0, len0, val5);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7426,22 +7880,27 @@ export function session_set_table_style(sheet, row, col, style, flags) {
  * These are one three-way choice, not two independent flags, which is why they
  * are set together: wrap and clip cannot both be on.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} mode
  */
-export function session_set_text_overflow(sheet, r0, c0, r1, c1, mode) {
+export function session_set_text_overflow(sheet, r02, c0, r12, c1, mode) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
         const ptr0 = passStringToWasm0(mode, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_text_overflow(retptr, sheet, r0, c0, r1, c1, ptr0, len0);
+        wasm.session_set_text_overflow(retptr, val2, val3, val4, val5, val6, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7491,14 +7950,17 @@ export function session_set_time_budget_ms(ms) {
  */
 export function session_set_totals_function(sheet, row, col, func) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +row;
+        const val4 = +col;
         const ptr0 = passStringToWasm0(func, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_totals_function(retptr, sheet, row, col, ptr0, len0);
+        wasm.session_set_totals_function(retptr, val2, val3, val4, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7509,9 +7971,9 @@ export function session_set_totals_function(sheet, row, col, func) {
  * Set a non-list validation over a range: `kind` and `op` are the OOXML tokens,
  * `f1`/`f2` the operands, plus the author's own message wording.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} kind
  * @param {string} op
@@ -7520,24 +7982,40 @@ export function session_set_totals_function(sheet, row, col, func) {
  * @param {boolean} allow_blank
  * @param {string} error_text
  */
-export function session_set_validation(sheet, r0, c0, r1, c1, kind, op, f1, f2, allow_blank, error_text) {
+export function session_set_validation(sheet, r02, c0, r12, c1, kind, op, f1, f2, allow_blank, error_text) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(op, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(f1, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passStringToWasm0(f2, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len3 = WASM_VECTOR_LEN;
-        const ptr4 = passStringToWasm0(error_text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len4 = WASM_VECTOR_LEN;
-        wasm.session_set_validation(retptr, sheet, r0, c0, r1, c1, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, allow_blank, ptr4, len4);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val6 = +sheet;
+        const val7 = +r02;
+        const val8 = +c0;
+        const val9 = +r12;
+        const val10 = +c1;
+        const val11 = +allow_blank;
+        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4;
+        try {
+            ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(op, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(f1, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len2 = WASM_VECTOR_LEN;
+            ptr3 = passStringToWasm0(f2, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len3 = WASM_VECTOR_LEN;
+            ptr4 = passStringToWasm0(error_text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len4 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr4) { wasm.__wbindgen_export3(ptr4, len4 * 1, 1); }
+            if (ptr3) { wasm.__wbindgen_export3(ptr3, len3 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_export3(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_set_validation(retptr, val6, val7, val8, val9, val10, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, val11, ptr4, len4);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7552,26 +8030,39 @@ export function session_set_validation(sheet, r0, c0, r1, c1, kind, op, f1, f2, 
  * Excel has an "Input Message" and an "Error Alert" tab precisely so wording
  * can be changed without redefining what is allowed.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} style
  * @param {string[]} titles
  * @param {boolean} hide_dropdown
  */
-export function session_set_validation_messages(sheet, r0, c0, r1, c1, style, titles, hide_dropdown) {
+export function session_set_validation_messages(sheet, r02, c0, r12, c1, style, titles, hide_dropdown) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(style, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArrayJsValueToWasm0(titles, wasm.__wbindgen_export);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.session_set_validation_messages(retptr, sheet, r0, c0, r1, c1, ptr0, len0, ptr1, len1, hide_dropdown);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +sheet;
+        const val4 = +r02;
+        const val5 = +c0;
+        const val6 = +r12;
+        const val7 = +c1;
+        const val8 = +hide_dropdown;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(style, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArrayJsValueToWasm0(titles, wasm.__wbindgen_export);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export7(ptr1, len1); wasm.__wbindgen_export3(ptr1, len1 * 4, 4); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.session_set_validation_messages(retptr, val3, val4, val5, val6, val7, ptr0, len0, ptr1, len1, val8);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7582,22 +8073,27 @@ export function session_set_validation_messages(sheet, r0, c0, r1, c1, style, ti
  * Set vertical alignment across a range: `top`/`middle`/`bottom`, or empty to
  * clear (one undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} valign
  */
-export function session_set_valign(sheet, r0, c0, r1, c1, valign) {
+export function session_set_valign(sheet, r02, c0, r12, c1, valign) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
         const ptr0 = passStringToWasm0(valign, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_valign(retptr, sheet, r0, c0, r1, c1, ptr0, len0);
+        wasm.session_set_valign(retptr, val2, val3, val4, val5, val6, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7614,14 +8110,16 @@ export function session_set_valign(sheet, r0, c0, r1, c1, valign) {
  */
 export function session_set_view_option(sheet, which, on) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +on;
         const ptr0 = passStringToWasm0(which, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_set_view_option(retptr, sheet, ptr0, len0, on);
+        wasm.session_set_view_option(retptr, val2, ptr0, len0, val3);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7662,7 +8160,7 @@ export function session_sheet_names() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_sheet_names(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -7683,7 +8181,7 @@ export function session_sheet_protected() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_sheet_protected(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -7708,7 +8206,7 @@ export function session_sheet_protection(index) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_sheet_protection(retptr, index);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -7731,7 +8229,7 @@ export function session_sheet_visibility() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_sheet_visibility(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -7754,21 +8252,21 @@ export function session_sheet_visibility() {
  * same references. A shift that would cut a merged cell, a table or a pivot,
  * or push content off the grid, is refused by the engine with its own code.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {boolean} insert
  * @param {boolean} vertical
  */
-export function session_shift_cells(sheet, r0, c0, r1, c1, insert, vertical) {
+export function session_shift_cells(sheet, r02, c0, r12, c1, insert, vertical) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_shift_cells(retptr, sheet, r0, c0, r1, c1, insert, vertical);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_shift_cells(retptr, sheet, r02, c0, r12, c1, insert, vertical);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7784,12 +8282,12 @@ export function session_shift_cells(sheet, r0, c0, r1, c1, insert, vertical) {
  */
 export function session_show_outline_level(sheet, level, columns) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_show_outline_level(retptr, sheet, level, columns);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7802,14 +8300,14 @@ export function session_show_outline_level(sheet, level, columns) {
  */
 export function session_snapshot() {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_snapshot(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
         if (r3) {
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         var v1 = getArrayU8FromWasm0(r0, r1).slice();
         wasm.__wbindgen_export3(r0, r1 * 1, 1);
@@ -7826,21 +8324,21 @@ export function session_snapshot() {
  * order before text, text case-insensitively. Formula handles move verbatim
  * (their references are not re-anchored — sorting a data range is the intent).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {number} key_col
  * @param {boolean} ascending
  */
-export function session_sort_range(sheet, r0, c0, r1, c1, key_col, ascending) {
+export function session_sort_range(sheet, r02, c0, r12, c1, key_col, ascending) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_sort_range(retptr, sheet, r0, c0, r1, c1, key_col, ascending);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_sort_range(retptr, sheet, r02, c0, r12, c1, key_col, ascending);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7856,25 +8354,37 @@ export function session_sort_range(sheet, r0, c0, r1, c1, key_col, ascending) {
  * one below it; this deliberately knows nothing about headers, because whether
  * the first row is one is a question about the *sheet*, not the sort.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
- * @param {Uint32Array} key_cols
- * @param {Uint8Array} ascending
+ * @param {Uint32Array | number[]} key_cols
+ * @param {Uint8Array | number[]} ascending
  */
-export function session_sort_range_multi(sheet, r0, c0, r1, c1, key_cols, ascending) {
+export function session_sort_range_multi(sheet, r02, c0, r12, c1, key_cols, ascending) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passArray32ToWasm0(key_cols, wasm.__wbindgen_export);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(ascending, wasm.__wbindgen_export);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.session_sort_range_multi(retptr, sheet, r0, c0, r1, c1, ptr0, len0, ptr1, len1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val3 = +sheet;
+        const val4 = +r02;
+        const val5 = +c0;
+        const val6 = +r12;
+        const val7 = +c1;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray32ToWasm0(key_cols, wasm.__wbindgen_export);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray8ToWasm0(ascending, wasm.__wbindgen_export);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 4, 4); }
+            throw e;
+        }
+        wasm.session_sort_range_multi(retptr, val3, val4, val5, val6, val7, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -7885,30 +8395,36 @@ export function session_sort_range_multi(sheet, r0, c0, r1, c1, key_cols, ascend
  * Go To Special over a range: JSON `[{r0,c0,r1,c1}, …]`, the matching cells
  * as rectangles. See `special_cells` for `kind` and `types`.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} kind
  * @param {number} types
  * @returns {string}
  */
-export function session_special_cells(sheet, r0, c0, r1, c1, kind, types) {
-    let deferred2_0;
-    let deferred2_1;
+export function session_special_cells(sheet, r02, c0, r12, c1, kind, types) {
+    let deferred8_0;
+    let deferred8_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
+        const val7 = +types;
         const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_special_cells(retptr, sheet, r0, c0, r1, c1, ptr0, len0, types);
+        wasm.session_special_cells(retptr, val2, val3, val4, val5, val6, ptr0, len0, val7);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred2_0 = r0;
-        deferred2_1 = r1;
+        deferred8_0 = r0;
+        deferred8_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_export3(deferred8_0, deferred8_1, 1);
     }
 }
 
@@ -7931,18 +8447,18 @@ export function session_special_cells(sheet, r0, c0, r1, c1, kind, types) {
  * Both sides, because a right-aligned cell spills *leftwards*: a label off the
  * right edge reaches back into the window.
  * @param {number} sheet
- * @param {number} r0
- * @param {number} r1
+ * @param {number} r02
+ * @param {number} r12
  * @param {number} c0
  * @param {number} c1
  * @returns {string}
  */
-export function session_spill_owners(sheet, r0, r1, c0, c1) {
+export function session_spill_owners(sheet, r02, r12, c0, c1) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_spill_owners(retptr, sheet, r0, r1, c0, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_spill_owners(retptr, sheet, r02, r12, c0, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         deferred1_0 = r0;
@@ -7963,7 +8479,7 @@ export function session_tab_color(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_tab_color(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -7987,7 +8503,7 @@ export function session_table_at(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_table_at(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8015,12 +8531,12 @@ export function session_table_at(sheet, row, col) {
  */
 export function session_table_autoexpand(sheet, row, col) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_table_autoexpand(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8037,7 +8553,7 @@ export function session_table_style_preview(style) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(style, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.session_table_style_preview(retptr, ptr0, len0);
@@ -8061,12 +8577,12 @@ export function session_table_style_preview(style) {
  */
 export function session_table_totals(sheet, row, col, on) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_table_totals(retptr, sheet, row, col, on);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8082,7 +8598,7 @@ export function session_tables(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_tables(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8098,19 +8614,19 @@ export function session_tables(sheet) {
 /**
  * Toggle bold across a range (one undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_toggle_bold(sheet, r0, c0, r1, c1) {
+export function session_toggle_bold(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_toggle_bold(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_toggle_bold(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8120,19 +8636,19 @@ export function session_toggle_bold(sheet, r0, c0, r1, c1) {
 /**
  * Toggle a full thin box border across a range (one undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_toggle_border(sheet, r0, c0, r1, c1) {
+export function session_toggle_border(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_toggle_border(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_toggle_border(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8142,19 +8658,19 @@ export function session_toggle_border(sheet, r0, c0, r1, c1) {
 /**
  * Toggle italic across a range (one undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_toggle_italic(sheet, r0, c0, r1, c1) {
+export function session_toggle_italic(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_toggle_italic(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_toggle_italic(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8169,12 +8685,12 @@ export function session_toggle_italic(sheet, r0, c0, r1, c1) {
  */
 export function session_toggle_outline(sheet, index, columns) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_toggle_outline(retptr, sheet, index, columns);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8194,12 +8710,12 @@ export function session_toggle_outline(sheet, index, columns) {
  */
 export function session_toggle_page_break(sheet, row, col) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_toggle_page_break(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8209,19 +8725,19 @@ export function session_toggle_page_break(sheet, row, col) {
 /**
  * Toggle strikethrough across a range (one undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_toggle_strike(sheet, r0, c0, r1, c1) {
+export function session_toggle_strike(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_toggle_strike(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_toggle_strike(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8231,19 +8747,19 @@ export function session_toggle_strike(sheet, r0, c0, r1, c1) {
 /**
  * Toggle underline across a range (one undo step).
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_toggle_underline(sheet, r0, c0, r1, c1) {
+export function session_toggle_underline(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_toggle_underline(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_toggle_underline(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8257,22 +8773,27 @@ export function session_toggle_underline(sheet, r0, c0, r1, c1) {
  * two are mutually exclusive in OOXML — one `vertAlign` per font — so setting
  * one replaces the other rather than stacking.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  * @param {string} which
  */
-export function session_toggle_vert_align(sheet, r0, c0, r1, c1, which) {
+export function session_toggle_vert_align(sheet, r02, c0, r12, c1, which) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +r02;
+        const val4 = +c0;
+        const val5 = +r12;
+        const val6 = +c1;
         const ptr0 = passStringToWasm0(which, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_toggle_vert_align(retptr, sheet, r0, c0, r1, c1, ptr0, len0);
+        wasm.session_toggle_vert_align(retptr, val2, val3, val4, val5, val6, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8283,19 +8804,19 @@ export function session_toggle_vert_align(sheet, r0, c0, r1, c1, which) {
  * Toggle wrap on a range (the toolbar button). Prefer
  * [`session_set_text_overflow`] when setting an explicit mode.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_toggle_wrap(sheet, r0, c0, r1, c1) {
+export function session_toggle_wrap(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_toggle_wrap(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_toggle_wrap(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8314,7 +8835,7 @@ export function session_totals_functions(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_totals_functions(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8344,7 +8865,7 @@ export function session_trace(sheet, row, col, deps) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_trace(retptr, sheet, row, col, deps);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8372,13 +8893,13 @@ export function session_trace(sheet, row, col, deps) {
  */
 export function session_transfer_begin() {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_transfer_begin(retptr);
         var r0 = getDataViewMemory0().getFloat64(retptr + 8 * 0, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
         if (r3) {
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         return r0;
     } finally {
@@ -8406,14 +8927,14 @@ export function session_transfer_cancel() {
  */
 export function session_transfer_next(max_items) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_transfer_next(retptr, max_items);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
         if (r3) {
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         var v1 = getArrayU8FromWasm0(r0, r1).slice();
         wasm.__wbindgen_export3(r0, r1 * 1, 1);
@@ -8437,12 +8958,12 @@ export function session_transfer_sent() {
  */
 export function session_undo() {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_undo(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8457,7 +8978,7 @@ export function session_undo_label() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_undo_label(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8489,12 +9010,12 @@ export function session_undo_mark() {
  */
 export function session_ungroup(sheet, a, b, columns) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_ungroup(retptr, sheet, a, b, columns);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8509,12 +9030,12 @@ export function session_ungroup(sheet, a, b, columns) {
  */
 export function session_unhide_cols(sheet, c0, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_unhide_cols(retptr, sheet, c0, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8524,17 +9045,17 @@ export function session_unhide_cols(sheet, c0, c1) {
 /**
  * Unhide any hidden rows in `r0..=r1`.
  * @param {number} sheet
- * @param {number} r0
- * @param {number} r1
+ * @param {number} r02
+ * @param {number} r12
  */
-export function session_unhide_rows(sheet, r0, r1) {
+export function session_unhide_rows(sheet, r02, r12) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_unhide_rows(retptr, sheet, r0, r1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_unhide_rows(retptr, sheet, r02, r12);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8544,19 +9065,19 @@ export function session_unhide_rows(sheet, r0, r1) {
 /**
  * Remove any merges intersecting a range.
  * @param {number} sheet
- * @param {number} r0
+ * @param {number} r02
  * @param {number} c0
- * @param {number} r1
+ * @param {number} r12
  * @param {number} c1
  */
-export function session_unmerge_cells(sheet, r0, c0, r1, c1) {
+export function session_unmerge_cells(sheet, r02, c0, r12, c1) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.session_unmerge_cells(retptr, sheet, r0, c0, r1, c1);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.session_unmerge_cells(retptr, sheet, r02, c0, r12, c1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8572,14 +9093,15 @@ export function session_unmerge_cells(sheet, r0, c0, r1, c1) {
  */
 export function session_unprotect_sheet(index, password) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +index;
         const ptr0 = passStringToWasm0(password, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_unprotect_sheet(retptr, index, ptr0, len0);
+        wasm.session_unprotect_sheet(retptr, val2, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8595,7 +9117,7 @@ export function session_used_bounds(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_used_bounds(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8620,7 +9142,7 @@ export function session_validation_at(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_validation_at(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8658,21 +9180,24 @@ export function session_validation_at(sheet, row, col) {
  * @returns {string}
  */
 export function session_validation_error(sheet, row, col, input) {
-    let deferred2_0;
-    let deferred2_1;
+    let deferred5_0;
+    let deferred5_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const val2 = +sheet;
+        const val3 = +row;
+        const val4 = +col;
         const ptr0 = passStringToWasm0(input, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
-        wasm.session_validation_error(retptr, sheet, row, col, ptr0, len0);
+        wasm.session_validation_error(retptr, val2, val3, val4, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-        deferred2_0 = r0;
-        deferred2_1 = r1;
+        deferred5_0 = r0;
+        deferred5_1 = r1;
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_export3(deferred5_0, deferred5_1, 1);
     }
 }
 
@@ -8709,7 +9234,7 @@ export function session_validation_messages(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_validation_messages(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8738,7 +9263,7 @@ export function session_validation_prompt(sheet, row, col) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_validation_prompt(retptr, sheet, row, col);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8768,7 +9293,7 @@ export function session_vba_modules() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_vba_modules(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8796,20 +9321,27 @@ export function session_vba_modules() {
  *
  * If there is no session, or the metadata is not a version.
  * @param {string} meta
- * @param {Uint8Array} bytes
+ * @param {Uint8Array | number[]} bytes
  */
 export function session_version_add(meta, bytes) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(meta, wasm.__wbindgen_export, wasm.__wbindgen_export2);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
-        const len1 = WASM_VECTOR_LEN;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(meta, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray8ToWasm0(bytes, wasm.__wbindgen_export);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         wasm.session_version_add(retptr, ptr0, len0, ptr1, len1);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
-            throw takeObject(r0);
+            throw takeFromExternrefTable0(r0);
         }
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -8827,14 +9359,14 @@ export function session_version_add(meta, bytes) {
  */
 export function session_version_bytes(id) {
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_version_bytes(retptr, id);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
         var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
         if (r3) {
-            throw takeObject(r2);
+            throw takeFromExternrefTable0(r2);
         }
         var v1 = getArrayU8FromWasm0(r0, r1).slice();
         wasm.__wbindgen_export3(r0, r1 * 1, 1);
@@ -8859,7 +9391,7 @@ export function session_versions() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_versions(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8894,7 +9426,7 @@ export function session_versions_manifest() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_versions_manifest(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8923,7 +9455,7 @@ export function session_view_options(sheet) {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.session_view_options(retptr, sheet);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -8979,7 +9511,7 @@ export function sheet_name_quoted(name) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(name, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.sheet_name_quoted(retptr, ptr0, len0);
@@ -9007,7 +9539,7 @@ export function theme_colors() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.theme_colors(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -9031,7 +9563,7 @@ export function validate_formula(text) {
     let deferred2_0;
     let deferred2_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.validate_formula(retptr, ptr0, len0);
@@ -9054,7 +9586,7 @@ export function version() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.version(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -9088,7 +9620,7 @@ export function writable_extensions() {
     let deferred1_0;
     let deferred1_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
         wasm.writable_extensions(retptr);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -9103,27 +9635,35 @@ export function writable_extensions() {
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
-        __wbg_Error_92b29b0548f8b746: function(arg0, arg1) {
+        __wbg_Error_208446807d0d1e30: function(arg0, arg1) {
             const ret = Error(getStringFromWasm0(arg0, arg1));
-            return addHeapObject(ret);
+            return ret;
         },
-        __wbg___wbindgen_string_get_b0ca35b86a603356: function(arg0, arg1) {
-            const obj = getObject(arg1);
+        __wbg___wbindgen_string_get_7ce8eee7fd327545: function(arg0, arg1) {
+            const obj = arg1;
             const ret = typeof(obj) === 'string' ? obj : undefined;
             var ptr1 = isLikeNone(ret) ? 0 : passStringToWasm0(ret, wasm.__wbindgen_export, wasm.__wbindgen_export2);
             var len1 = WASM_VECTOR_LEN;
-            getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
-            getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
         },
-        __wbg___wbindgen_throw_344f42d3211c4765: function(arg0, arg1) {
+        __wbg___wbindgen_throw_4c88d8bf264fd984: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
         },
-        __wbg_now_7847a1ec0542c479: function() {
+        __wbg_getRandomValues_2dd18d196cda08aa: function() { return handleError(function (arg0, arg1) {
+            globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
+        }, arguments); },
+        __wbg_now_6e54e3f06253662e: function() {
             const ret = performance.now();
             return ret;
         },
-        __wbindgen_object_drop_ref: function(arg0) {
-            takeObject(arg0);
+        __wbindgen_init_externref_table: function() {
+            const table = wasm.__wbindgen_externrefs;
+            table.set(0, undefined);
+            table.set(1024, undefined);
+            table.set(1025, null);
+            table.set(1026, true);
+            table.set(1027, false);
         },
     };
     return {
@@ -9132,19 +9672,10 @@ function __wbg_get_imports() {
     };
 }
 
-function addHeapObject(obj) {
-    if (heap_next === heap.length) heap.push(heap.length + 1);
-    const idx = heap_next;
-    heap_next = heap[idx];
-
-    heap[idx] = obj;
+function addToExternrefTable0(obj) {
+    const idx = wasm.__wbindgen_export5();
+    wasm.__wbindgen_externrefs.set(idx, obj);
     return idx;
-}
-
-function dropObject(idx) {
-    if (idx < 1028) return;
-    heap[idx] = heap_next;
-    heap_next = idx;
 }
 
 function getArrayU8FromWasm0(ptr, len) {
@@ -9161,7 +9692,8 @@ function getDataViewMemory0() {
 }
 
 function getStringFromWasm0(ptr, len) {
-    return decodeText(ptr >>> 0, len);
+    ptr = ptr >>> 0;
+    return decodeText(getUint8ArrayMemory0().subarray(ptr, ptr + len));
 }
 
 let cachedUint32ArrayMemory0 = null;
@@ -9180,12 +9712,14 @@ function getUint8ArrayMemory0() {
     return cachedUint8ArrayMemory0;
 }
 
-function getObject(idx) { return heap[idx]; }
-
-let heap = new Array(1024).fill(undefined);
-heap.push(undefined, null, true, false);
-
-let heap_next = heap.length;
+function handleError(f, args) {
+    try {
+        return f.apply(this, args);
+    } catch (e) {
+        const idx = addToExternrefTable0(e);
+        wasm.__wbindgen_export4(idx);
+    }
+}
 
 function isLikeNone(x) {
     return x === undefined || x === null;
@@ -9207,9 +9741,9 @@ function passArray8ToWasm0(arg, malloc) {
 
 function passArrayJsValueToWasm0(array, malloc) {
     const ptr = malloc(array.length * 4, 4) >>> 0;
-    const mem = getDataViewMemory0();
     for (let i = 0; i < array.length; i++) {
-        mem.setUint32(ptr + 4 * i, addHeapObject(array[i]), true);
+        const add = addToExternrefTable0(array[i]);
+        getDataViewMemory0().setUint32(ptr + 4 * i, add, true);
     }
     WASM_VECTOR_LEN = array.length;
     return ptr;
@@ -9252,24 +9786,24 @@ function passStringToWasm0(arg, malloc, realloc) {
     return ptr;
 }
 
-function takeObject(idx) {
-    const ret = getObject(idx);
-    dropObject(idx);
-    return ret;
+function takeFromExternrefTable0(idx) {
+    const value = wasm.__wbindgen_externrefs.get(idx);
+    wasm.__wbindgen_export6(idx);
+    return value;
 }
 
-let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
+let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
 cachedTextDecoder.decode();
 const MAX_SAFARI_DECODE_BYTES = 2146435072;
 let numBytesDecoded = 0;
-function decodeText(ptr, len) {
-    numBytesDecoded += len;
+function decodeText(bytes) {
+    numBytesDecoded += bytes.length;
     if (numBytesDecoded >= MAX_SAFARI_DECODE_BYTES) {
-        cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
+        cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
         cachedTextDecoder.decode();
-        numBytesDecoded = len;
+        numBytesDecoded = bytes.length;
     }
-    return cachedTextDecoder.decode(getUint8ArrayMemory0().subarray(ptr, ptr + len));
+    return cachedTextDecoder.decode(bytes);
 }
 
 const cachedTextEncoder = new TextEncoder();
@@ -9295,16 +9829,21 @@ function __wbg_finalize_init(instance, module) {
     cachedDataViewMemory0 = null;
     cachedUint32ArrayMemory0 = null;
     cachedUint8ArrayMemory0 = null;
+    wasm.__wbindgen_start();
     return wasm;
 }
 
 async function __wbg_load(module, imports) {
     if (typeof Response === 'function' && module instanceof Response) {
+        if (!module.ok) {
+            throw new Error(`failed to fetch Wasm: ${module.status} ${module.statusText} fetching '${module.url}'`);
+        }
+
         if (typeof WebAssembly.instantiateStreaming === 'function') {
             try {
                 return await WebAssembly.instantiateStreaming(module, imports);
             } catch (e) {
-                const validResponse = module.ok && expectedResponseType(module.type);
+                const validResponse = expectedResponseType(module.type);
 
                 if (validResponse && module.headers.get('Content-Type') !== 'application/wasm') {
                     console.warn("`WebAssembly.instantiateStreaming` failed because your server does not serve Wasm with `application/wasm` MIME type. Falling back to `WebAssembly.instantiate` which is slower. Original error:\n", e);
@@ -9353,9 +9892,17 @@ function initSync(module) {
     return __wbg_finalize_init(instance, module);
 }
 
+let __wbg_init_promise;
 async function __wbg_init(module_or_path) {
     if (wasm !== undefined) return wasm;
+    if (__wbg_init_promise === undefined) {
+        __wbg_init_promise = __wbg_init_once(module_or_path);
+        __wbg_init_promise.catch(() => { __wbg_init_promise = undefined; });
+    }
+    return __wbg_init_promise;
+}
 
+async function __wbg_init_once(module_or_path) {
 
     if (module_or_path !== undefined) {
         if (Object.getPrototypeOf(module_or_path) === Object.prototype) {

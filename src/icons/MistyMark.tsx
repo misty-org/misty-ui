@@ -12,7 +12,7 @@ type MistyMarkProps = Omit<SVGProps<SVGSVGElement>, "width" | "height"> & {
  *
  * `<MistyMark size={16} />` or `<MistyMark className="size-5" />`
  */
-export function MistyMark({ size, className, ...props }: MistyMarkProps) {
+export function MistyMark({ size, className, style, ...props }: MistyMarkProps) {
   return (
     <svg
       viewBox="36 36 440 440"
@@ -22,10 +22,14 @@ export function MistyMark({ size, className, ...props }: MistyMarkProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      width={size}
-      height={size}
+      width={typeof size === "number" ? size : undefined}
+      height={typeof size === "number" ? size : undefined}
       className={className}
-      style={{ flexShrink: 0 }}
+      style={{
+        flexShrink: 0,
+        ...(typeof size === "string" && { width: size, height: size }),
+        ...style,
+      }}
       {...props}
     >
       <path d="M183.7 400.5A60 60 0 0 1 65.5 386V126A60 60 0 0 1 171.6 87.6L317.1 262.3A73 73 0 1 1 204.9 262.3L227.9 234.6" />

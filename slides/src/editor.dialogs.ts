@@ -55,7 +55,7 @@ export function closeModal(): void {
 /// PowerPoint" (OpenCalc's docs/95 rule 8): what happened, then the engine's
 /// own message with its code.
 export function errorDialog(what: string, detail?: string): void {
-  showModal("OpenPresent", (body) => {
+  showModal("Misty Slides", (body) => {
     body.appendChild(el("p", "op-confirm-text", what));
     if (detail) body.appendChild(el("p", "op-muted", detail));
     const actions = el("div", "op-confirm-actions");
@@ -118,7 +118,7 @@ export function shortcutsDialog(): void {
 }
 
 export function aboutDialog(version: string): void {
-  showModal("About OpenPresent", (body) => {
+  showModal("About Misty Slides", (body) => {
     body.appendChild(el("p", null, "An open-source presentation editor compatible with PowerPoint. This build opens .pptx files and shows their slides; editing arrives in later releases."));
     body.appendChild(el("p", "op-muted", `Engine ${version || "not loaded yet"}. Everything runs in this browser; your presentation is never uploaded.`));
   });

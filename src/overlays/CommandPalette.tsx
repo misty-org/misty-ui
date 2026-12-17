@@ -61,7 +61,7 @@ function CommandPaletteTab({
       type="button"
       role="tab"
       className={cn(
-        "h-7 rounded-md px-2.5 text-meta text-cream-muted hover:text-cream",
+        "h-7 rounded-(--ui-control-radius) px-(--ui-control-inset) text-meta text-cream-muted hover:text-cream",
         "aria-selected:bg-control-hover aria-selected:text-cream-bright",
         className,
       )}
@@ -98,7 +98,7 @@ type CommandPaletteItemProps = React.ComponentPropsWithoutRef<
 };
 
 /**
- * One row of the palette: 45px, the meta role, with large corners; the row cmdk has picked takes
+ * One row of the palette: 45px, the meta role, with the standard control corners; the row cmdk has picked takes
  * the control wash and the bright text.
  */
 function CommandPaletteItem({
@@ -111,7 +111,7 @@ function CommandPaletteItem({
     <CommandPrimitive.Item
       ref={ref}
       className={cn(
-        "flex cursor-pointer items-center gap-2.5 rounded-lg px-3",
+        "flex cursor-pointer items-center gap-(--ui-row-gap) rounded-(--ui-control-radius) px-(--ui-control-inset)",
         "text-meta leading-(--text-body--line-height) text-cream",
         twoLines ? "min-h-13 py-2" : "h-10",
         "data-[selected=true]:bg-control-hover data-[selected=true]:text-cream-bright",
@@ -195,7 +195,7 @@ function CommandPalettePreviewHeader({
     <div className="flex min-w-0 flex-col gap-1">
       <div className="flex min-w-0 items-center gap-2.5 text-title font-semibold text-cream-bright">
         {mark ? (
-          <span className="grid size-4 flex-none place-items-center overflow-hidden [&_img]:size-full [&_img]:object-contain">
+          <span className="grid size-(--ui-icon) flex-none place-items-center overflow-hidden [&_img]:size-full [&_img]:object-contain">
             {mark}
           </span>
         ) : null}
@@ -262,3 +262,4 @@ export {
   CommandPaletteTab,
 };
 export type { CommandPaletteItemProps };
+export {CommandPaletteScopes,CommandPaletteLens,CommandPaletteDestinations} from "./CommandPaletteTools";

@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { cssLengthPx } from "../../lib/ui_scale";
 
 const drawAllUpTo = 100;
 const firstDraw = 60;
@@ -49,15 +50,17 @@ function scrollParent(element: HTMLElement) {
 
 /** Pixels in one step of the spacing scale (`--spacing`), for grids sized in steps. */
 export function spacingPixels(element: HTMLElement) {
-  const raw = getComputedStyle(element).getPropertyValue("--spacing").trim();
-  const value = parseFloat(raw);
-  if (!Number.isFinite(value)) return 4.5;
-  if (raw.endsWith("rem"))
-    return (
-      value *
-      parseFloat(getComputedStyle(document.documentElement).fontSize || "16")
-    );
-  return value;
+  const step = cssLengthPx(getComputedStyle(element).getPropertyValue("--spacing"));
+  return step > 0 ? step : 4.5;
+}
+
+/** First paint uses the same grid as the host. Drawn rows then supply their
+ * actual stride, including local zoom, borders and wrapped text. */
+export function useCollectionStep() {
+  const [step] = useState(() =>
+    typeof document === "undefined" ? 4.5 : spacingPixels(document.documentElement),
+  );
+  return step;
 }
 
 /** Tiles in a row of `repeat(auto-fill, minmax(min, 1fr))` at this width, as the grid lays them. */

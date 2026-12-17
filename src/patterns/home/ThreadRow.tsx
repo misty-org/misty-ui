@@ -21,6 +21,8 @@ export interface ThreadRowProps {
    * to two lines.
    */
   line?: string;
+  /** For compact project folders, keep the agent and channel alongside the title. */
+  inlineDetail?: string;
   /** Something in it the person hasn't read: the title turns bright. */
   unread?: boolean;
   /** The one state at its end (working, waiting, results, failed…), as a `StateMark`. */
@@ -33,10 +35,14 @@ export interface ThreadRowProps {
   selected?: boolean;
   /** Opens the thread. */
   onOpen?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  /** The effective keyboard hint when the list’s jump modifier is held. */
+  jumpHint?: ReactNode;
   /** Its actions as menu rows, from a ⋯ that takes the end mark's place on hover and a right-click. */
   menu?: ReactNode | (() => ReactNode);
   /** The ⋯'s name. Defaults to "Actions for {title}". */
   menuLabel?: string;
+  /** Keep actions visible beside status in a management list without relying on hover. */
+  showActions?: boolean;
   /** On a touch screen, the actions a sideways swipe reveals (Pin, Mark as read). */
   swipe?: SwipeActions;
   /** Layout only. */
@@ -72,14 +78,17 @@ export function ThreadRow({
   face,
   title,
   line,
+  inlineDetail,
   unread = false,
   state,
   stateLabel,
   at,
   selected = false,
   onOpen,
+  jumpHint,
   menu,
   menuLabel,
+  showActions = false,
   swipe,
   className,
 }: ThreadRowProps) {
@@ -106,7 +115,9 @@ export function ThreadRow({
         onClick={onOpen}
         disabled={!onOpen}
         aria-current={selected ? "true" : undefined}
-        aria-label={line ? `${title}, ${line}` : undefined}
+        aria-label={
+          line || inlineDetail ? `${title}, ${line || inlineDetail}` : undefined
+        }
         data-slot="thread-row-open"
         className={cn(
           "flex min-w-0 flex-1 cursor-pointer items-center gap-2 self-stretch text-left outline-none disabled:cursor-default",
@@ -116,28 +127,45 @@ export function ThreadRow({
         <span className="flex shrink-0">{face}</span>
         <span className="flex min-w-0 flex-1 flex-col">
           <OverflowFadeText
-            className={cn("min-w-0", unread || selected ? "text-cream-bright" : "text-cream")}
+            className={cn(
+              "min-w-0",
+              unread || selected ? "text-cream-bright" : "text-cream",
+            )}
           >
             {title}
           </OverflowFadeText>
           {line ? (
-            <OverflowFadeText className="min-w-0 text-meta text-cream-muted">{line}</OverflowFadeText>
+            <OverflowFadeText className="min-w-0 text-meta text-cream-muted">
+              {line}
+            </OverflowFadeText>
           ) : null}
         </span>
+        {!line && inlineDetail && (
+          <OverflowFadeText className="min-w-0 max-w-2/5 text-meta text-cream-muted">
+            {inlineDetail}
+          </OverflowFadeText>
+        )}
       </button>
+      {jumpHint}
       {hasMark || hasMenu ? (
         <span
           data-slot="thread-row-end"
-          className="relative grid h-6 min-w-6 shrink-0 place-items-center [&>*]:col-start-1 [&>*]:row-start-1"
+          className={cn(
+            "relative h-6 min-w-6 shrink-0",
+            showActions
+              ? "flex items-center gap-1"
+              : "grid place-items-center [&>*]:col-start-1 [&>*]:row-start-1",
+          )}
         >
           {hasMark ? (
             <span
               className={cn(
                 "flex items-center justify-end",
-                hasMenu && [
-                  "group-hover/row:invisible group-focus-within/row:invisible",
-                  "group-has-[[data-state=open]]/row:invisible group-has-[[data-context-open]]/row:invisible",
-                ],
+                hasMenu &&
+                  !showActions && [
+                    "group-hover/row:invisible group-focus-within/row:invisible",
+                    "group-has-[[data-state=open]]/row:invisible group-has-[[data-context-open]]/row:invisible",
+                  ],
               )}
             >
               {state ? (
@@ -150,12 +178,18 @@ export function ThreadRow({
           {hasMenu ? (
             <span
               className={cn(
-                "flex items-center justify-end opacity-0 transition-opacity",
+                "flex items-center justify-end transition-opacity",
+                !showActions && "opacity-0",
                 "group-hover/row:opacity-100 group-focus-within/row:opacity-100",
                 "has-[[data-state=open]]:opacity-100 has-[[data-context-open]]:opacity-100",
               )}
             >
-              <RowActions label={menuLabel ?? `Actions for ${title}`}>{menu}</RowActions>
+              <RowActions
+                label={menuLabel ?? `Actions for ${title}`}
+                className={showActions ? "opacity-100" : undefined}
+              >
+                {menu}
+              </RowActions>
             </span>
           ) : null}
         </span>
@@ -177,7 +211,13 @@ export function ThreadRow({
  * in the sidebar and `MemberAgents` sets agents under their member. Put it right after the parent
  * row; its rows are `ThreadRow`s. With no rows it draws nothing.
  */
-export function ThreadBranch({ label, children }: { label?: string; children?: ReactNode }) {
+export function ThreadBranch({
+  label,
+  children,
+}: {
+  label?: string;
+  children?: ReactNode;
+}) {
   const rows = Children.toArray(children).filter(Boolean);
   if (!rows.length) return null;
   return (

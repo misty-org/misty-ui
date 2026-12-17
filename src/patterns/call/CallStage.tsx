@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent } from "../../overlays/DropdownMenu";
 import { MenuTrigger } from "../../overlays/MenuTrigger";
 import { Popover, PopoverContent, PopoverTrigger } from "../../overlays/Popover";
 import { Tooltip } from "../../overlays/Tooltip";
+import { RailDeviceMenu, useAudioRail } from "./RailAudioControls";
 
 /** How many columns the tiles take, by how many people are in the call. */
 function columns(count: number): string {
@@ -440,10 +441,13 @@ export function CallControl({
   menuOpen,
   onMenuOpenChange,
 }: CallControlProps) {
+  const rail = useAudioRail();
   const variant = off ? "primary" : quiet ? "quiet" : "secondary";
   const button = (
     <IconButton
       label={label}
+      hint={rail && menu ? `${label} · Right-click for ${(menuLabel ?? "devices").toLowerCase()}` : undefined}
+      aria-keyshortcuts={rail && menu ? "Shift+F10" : undefined}
       variant={variant}
       aria-pressed={off}
       disabled={disabled}
@@ -453,6 +457,9 @@ export function CallControl({
     </IconButton>
   );
   if (!menu) return button;
+  if (rail) return disabled ? button : (
+    <RailDeviceMenu label={menuLabel ?? label} menu={menu}>{button}</RailDeviceMenu>
+  );
   return (
     <SplitButton label={label}>
       {button}
@@ -549,7 +556,12 @@ export function LobbyFaces({
     : people;
   const more = count - shown.length;
   return (
-    <span data-slot="lobby-faces" className={cn("flex items-center -space-x-2", className)}>
+    <span data-slot="lobby-faces" className={cn(
+      "flex items-center -space-x-2",
+      "@max-[21rem]/lobby:[&_[data-slot=avatar]]:size-10!",
+      "@max-[21rem]/lobby:[&_[data-slot=avatar-fallback]]:text-control!",
+      className,
+    )}>
       {shown.map((person) => (
         <Tooltip key={person.id} content={person.name}>
           <span className="flex rounded-full ring-2 ring-charcoal-bg animate-[misty-face-in_500ms_ease-out_both] motion-reduce:animate-none">
@@ -560,7 +572,7 @@ export function LobbyFaces({
       {more > 0 ? (
         <span
           data-size={size}
-          className="relative z-10 flex h-10 min-w-10 data-[size=xl]:h-18 data-[size=xl]:min-w-18 items-center justify-center rounded-full bg-charcoal-card px-3 ring-2 ring-charcoal-bg">
+          className="relative z-10 flex h-10 min-w-10 data-[size=xl]:h-18 data-[size=xl]:min-w-18 items-center justify-center rounded-full bg-charcoal-card px-3 ring-2 ring-charcoal-bg @max-[21rem]/lobby:h-10! @max-[21rem]/lobby:min-w-10! @max-[21rem]/lobby:px-1">
           <Text size="meta" tone="muted" weight="medium" bare>
             +{more}
           </Text>
@@ -600,17 +612,20 @@ export function CallLobby({ preview, faces, title, line, controls, action, class
     <div
       data-slot="call-lobby"
       className={cn(
-        "flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto",
-        touch ? "px-4 pb-4" : "p-6",
+        "@container/lobby flex min-h-0 min-w-0 w-full flex-1 flex-col items-center overflow-y-auto",
+        touch ? "px-4 pb-4" : "px-3 py-6",
         className,
       )}
     >
-      <div className="my-auto flex w-full max-w-md flex-col items-center gap-3 text-center">
+      <div className={cn(
+        "my-auto flex w-full max-w-md flex-col items-center gap-3 text-center",
+        !touch && "@xs/lobby:px-3",
+      )}>
         {preview ? <div className="grid aspect-video w-full mb-3 [&>*]:h-full">{preview}</div> : null}
         {faces}
         {title ? (
           <h2 className="m-0 min-w-0 max-w-full">
-            <Text size="display" weight="semibold" tone="bright" wrap>
+            <Text size="display" weight="semibold" tone="bright" wrap className="@max-[21rem]/lobby:text-title">
               {title}
             </Text>
           </h2>
@@ -618,7 +633,7 @@ export function CallLobby({ preview, faces, title, line, controls, action, class
         <Text size="body" tone="muted" wrap>
           {line}
         </Text>
-        <div className="mt-3 flex w-full items-center justify-center gap-2">
+        <div className="mt-3 flex w-full flex-wrap items-center justify-center gap-2">
           {controls}
           <div className={touch ? "grid flex-1" : "grid"}>{action}</div>
         </div>

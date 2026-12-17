@@ -2,8 +2,8 @@ import { Slot, Slottable } from "@radix-ui/react-slot";
 import * as React from "react";
 
 import { cn } from "../class_names";
-import { controlFrame } from "./control_frame";
-import { useCompactControls, useFooterControls } from "./RowContext";
+import { controlFrame, fieldInset } from "./control_frame";
+import { useCompactControls, useFooterControls, useOnRow } from "./RowContext";
 import { useTouch } from "../lib/FormFactor";
 import { usePressFeedback, usePressRef } from "../touch/press";
 
@@ -17,7 +17,7 @@ import { usePressFeedback, usePressRef } from "../touch/press";
  */
 export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 
-/** The three heights: sm 27, md 36 (the default), lg 40.5, which belongs to dialogs and empty states. */
+/** Heights are six steps for row tools, eight by default and nine for large actions. */
 export type ButtonSize = "sm" | "md" | "lg";
 
 /**
@@ -52,21 +52,21 @@ export type ButtonIcon = IconComponent | React.ReactNode;
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** Defaults to secondary. */
   variant?: ButtonLook | null;
-  /** Defaults to md (36). */
+  /** Defaults to md (eight steps). */
   size?: ButtonSize | null;
   justify?: ButtonJustify | null;
   /**
-   * The 18px glyph before the label, for a button that moves around the app or shows something
+   * The leading glyph before the label, for a button that moves around the app or shows something
    * (a toolbar's tool, a status bar's item). Never on a button that submits or commits
    * something (Continue, Save, Send, Sign in, Install, Delete): that one is its words alone.
    */
   icon?: ButtonIcon;
-  /** The 18px glyph after the label, such as a chevron. Never on a button that submits. */
+  /** The trailing glyph after the label, such as a chevron. Never on a button that submits. */
   iconEnd?: ButtonIcon;
   /**
    * A short muted second line under the label, for one of a row of choices that says what
    * follows from it (a review grade and when the card comes back). The button stacks the two
-   * lines, 54px tall and at least 108px wide; every choice in the row has one.
+   * lines, twelve steps tall and at least twenty-four steps wide; every choice in the row has one.
    */
   caption?: React.ReactNode;
   /**
@@ -95,7 +95,7 @@ const baseClass = cn(
   "bg-clip-padding text-control font-medium whitespace-nowrap",
   "cursor-pointer transition-none outline-none select-none",
   "disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed",
-  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "[&_svg]:pointer-events-none [&_svg]:shrink-0",
 );
 
 const primaryClass = cn(
@@ -149,18 +149,20 @@ const variantClass: Record<ButtonLook, string> = {
 const sizeClass: Record<ButtonSize, string> = {
   sm: cn(
     controlFrame.sm,
-    "gap-1 px-2",
+    fieldInset.sm,
+    "gap-1 [&>svg.lucide:not([class*='size-'])]:size-(--ui-icon-compact)",
     "has-data-[icon=inline-start]:pl-1.5 has-data-[icon=inline-end]:pr-1.5",
   ),
   md: cn(
     controlFrame.md,
-    "gap-1.5 px-2.5",
-    "has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-end]:pr-2",
+    fieldInset.md,
+    "gap-(--ui-control-gap)",
+    "has-data-[icon=inline-start]:pl-(--ui-icon-inset) has-data-[icon=inline-end]:pr-(--ui-icon-inset)",
   ),
   lg: cn(
     controlFrame.lg,
-    "gap-1.5 px-3.5",
-    "has-data-[icon=inline-start]:pl-2.5 has-data-[icon=inline-end]:pr-2.5",
+    "gap-(--ui-control-gap) px-[calc(var(--ui-control-inset)+var(--spacing))]",
+    "has-data-[icon=inline-start]:pl-(--ui-control-inset) has-data-[icon=inline-end]:pr-(--ui-control-inset)",
   ),
 };
 
@@ -255,6 +257,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         children
       );
     const resolvedVariant = variant ?? "secondary";
+    const onRow = useOnRow();
     const compact = useCompactControls();
     const inFooter = useFooterControls();
     const touch = useTouch();
@@ -273,6 +276,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Comp
         data-slot="button"
+        data-row-control={onRow ? "" : undefined}
         data-touch-hit={touch ? "" : undefined}
         data-variant={resolvedVariant}
         data-size={resolvedSize}

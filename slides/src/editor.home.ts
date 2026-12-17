@@ -137,7 +137,7 @@ async function apply(
       any = any || r.value;
     }
   } catch (e: unknown) {
-    errorDialog(`OpenPresent could not apply ${label.toLowerCase()}.`, errMsg(e));
+    errorDialog(`Misty Slides could not apply ${label.toLowerCase()}.`, errMsg(e));
   }
   shownKey = "";
   if (any) { await slides.redrawSlide(index); status(label); } else status(`${label}: nothing changed`);

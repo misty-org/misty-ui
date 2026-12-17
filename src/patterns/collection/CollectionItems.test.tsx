@@ -12,6 +12,7 @@ beforeAll(() => {
 
 afterEach(async () => {
   cleanup();
+  document.documentElement.style.removeProperty("--spacing");
   vi.restoreAllMocks();
   localStorage.clear();
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -306,16 +307,32 @@ it("draws only the rows in view of a long list, and scrolls to one it is asked t
   expect(scrollBy.mock.calls[0][1]).toBeGreaterThan(0);
 });
 
-it("follows the page's scrolling, drawing the rows that come into view", async () => {
+it.each([
+  ["icons", 34 * 4.4],
+  ["stage", 126 + 18 * 4.4],
+  ["preview", 67 * 4.4],
+] as const)("uses the desktop grid for unmeasured %s rows", async (layout, stride) => {
+  document.documentElement.style.setProperty("--spacing", "0.275rem");
+  const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+  // One item per row. No measurable children until after the first reveal.
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 0));
+  const items = Array.from({ length: 300 }, (_, index) => item(String(index).padStart(3, "0")));
+  render(<CollectionItems view="grid" gridLayout={layout} items={items} reveal="250" />);
+  await frame();
+  expect(scrollBy.mock.calls[0][1]).toBeCloseTo(251 * stride - window.innerHeight);
+});
+
+it.each([36, 32, 35.2])("follows scrolling at a %fpx row height before a second row is measured", async (height) => {
+  document.documentElement.style.setProperty("--spacing", height / 8 + "px");
   let top = 0;
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-    return this.tagName === "TBODY" ? new DOMRect(0, top, 800, 300 * 36) : new DOMRect(0, 0, 800, 36);
+    return this.tagName === "TBODY" ? new DOMRect(0, top, 800, 300 * height) : new DOMRect(0, 0, 800, height);
   });
   const items = Array.from({ length: 300 }, (_, index) => item(`row-${index}`));
   render(<CollectionItems items={items} />);
   await frame();
   expect(names()[0]).toBe("row-0");
-  top = -36 * 200;
+  top = -height * 200;
   act(() => {
     window.dispatchEvent(new Event("scroll"));
   });

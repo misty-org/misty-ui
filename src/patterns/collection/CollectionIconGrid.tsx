@@ -6,6 +6,7 @@ import { CollectionItemActions } from "./CollectionItemActions";
 import {
   autoFillCount,
   childStride,
+  useCollectionStep,
   useRevealItem,
   useVirtualItems,
 } from "./collection_virtual";
@@ -28,8 +29,8 @@ const tileWidth: Record<CollectionZoom, string> = {
 /** The same narrowest widths, in steps of the spacing scale, for counting tiles in a row. */
 const tileSteps: Record<CollectionZoom, number> = { 0: 22, 1: 26, 2: 34 };
 
-/** A tile's height with the gap under it, before a drawn one is measured. */
-const tileEstimate: Record<CollectionZoom, number> = { 0: 124, 1: 151, 2: 187 };
+/** Picture, two meta lines, padding and both gaps, in steps. */
+const tileHeight: Record<CollectionZoom, number> = { 0: 28, 1: 34, 2: 42 };
 
 /** The picture's box at each zoom: an icon fills it, a thumbnail is cropped to it. */
 const pictureBox: Record<CollectionZoom, string> = {
@@ -64,9 +65,10 @@ export function CollectionIconGrid({
   onPerRow?: (perRow: number) => void;
 }) {
   const picked = new Set(selectedIds);
+  const step = useCollectionStep();
   const virtual = useVirtualItems({
     count: items.length,
-    estimate: tileEstimate[zoom],
+    estimate: tileHeight[zoom] * step,
     perRow: (width, element) => autoFillCount(width, element, tileSteps[zoom]),
     measure: childStride,
   });

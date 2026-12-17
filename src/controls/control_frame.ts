@@ -6,19 +6,20 @@
  * Controls take their frame from here and nowhere else (the control-frame architecture test), and
  * features never set a control's height or corners (the field-restyle and button-restyle UI rules).
  *
- * sm 27 for inline controls inside rows and chips, md 36 for every bar and form (the default),
- * lg 40.5 for a page's one call to action.
+ * Desktop uses --ui-control-size for single-line controls. Nested actions
+ * keep the same icon with half the inset in desktop_controls.css.
+ * Touch and standalone hosts retain the size-specific frames below.
  */
 export const controlFrame = {
-  sm: "h-6 rounded-md",
-  md: "h-8 rounded-lg",
-  lg: "h-9 rounded-lg",
+  sm: "misty-control-frame h-6 rounded-md",
+  md: "misty-control-frame h-8 rounded-lg",
+  lg: "misty-control-frame h-9 rounded-lg",
 } as const;
 
 export type ControlFrameSize = keyof typeof controlFrame;
 
 /** How far a field's text, or its leading icon, sits in from the frame's edge. */
 export const fieldInset = {
-  sm: "px-2",
-  md: "px-2.5",
+  sm: "px-(--ui-icon-inset)",
+  md: "px-(--ui-control-inset)",
 } as const;

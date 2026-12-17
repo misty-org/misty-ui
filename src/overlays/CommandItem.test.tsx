@@ -66,3 +66,24 @@ it("fades a suggestion's detail after its label", () => {
   expect(detail.textContent).toBe("Drafts and edits long text");
   expect(detail.className).toContain("max-w-1/2");
 });
+
+it("reveals a keyboard selection inside a long menu without chasing the pointer", () => {
+  const list = (follow: boolean) => (
+    <SuggestionList followSelection={follow}>
+      <SuggestionItem selected icon={Bot} label="Reviewer" detail="Codex" />
+    </SuggestionList>
+  );
+  const { rerender } = render(list(false));
+  const parent = screen.getByRole("listbox");
+  const row = screen.getByRole("option");
+  Object.defineProperties(parent, { clientHeight: { value: 90 }, scrollHeight: { value: 300 } });
+  vi.spyOn(parent, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 10, 220, 90));
+  const bounds = vi.spyOn(row, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 90, 220, 30));
+  rerender(list(false));
+  expect(parent.scrollTop).toBe(0);
+  rerender(list(true));
+  expect(parent.scrollTop).toBe(20);
+  bounds.mockReturnValue(new DOMRect(0, 0, 220, 30));
+  rerender(list(true));
+  expect(parent.scrollTop).toBe(10);
+});

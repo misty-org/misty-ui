@@ -82,7 +82,7 @@ export function collab_flush(): string;
  * enters the undo history, and nothing becomes outstanding work — a draft is
  * presence (ADR-011), and the whole point is that losing it costs nothing.
  */
-export function collab_presence(sheet: number, selection: Uint32Array, draft_row: number, draft_col: number, draft_text?: string | null): string;
+export function collab_presence(sheet: number, selection: Uint32Array | number[], draft_row: number, draft_col: number, draft_text?: string | null): string;
 
 /**
  * Apply an operation from another participant, arriving at `revision`.
@@ -175,7 +175,7 @@ export function default_row_px(): number;
  *
  * If the bytes are not an admissible package, or the import was stopped.
  */
-export function describe_xlsx(bytes: Uint8Array): string;
+export function describe_xlsx(bytes: Uint8Array | number[]): string;
 
 /**
  * Evaluate a single self-contained formula (e.g. `=1+2*3`, `=SUM(1,2,3)`).
@@ -328,7 +328,7 @@ export function protocol_version(): number;
  * a 404 page should be told, rather than finding out from a thumbnail full of
  * boxes.
  */
-export function register_font(bytes: Uint8Array): boolean;
+export function register_font(bytes: Uint8Array | number[]): boolean;
 
 /**
  * Register one CJK font slice, as fetched: `variant` is its directory
@@ -341,7 +341,7 @@ export function register_font(bytes: Uint8Array): boolean;
  * truncated download), or a registry past its size cap — each refused rather
  * than stored.
  */
-export function register_font_slice(variant: string, bytes: Uint8Array): number;
+export function register_font_slice(variant: string, bytes: Uint8Array | number[]): number;
 
 /**
  * How many fonts have been supplied at runtime.
@@ -361,7 +361,7 @@ export function registered_font_count(): number;
  * If the bytes are not an admissible package, if the render fails, or if the
  * import was stopped.
  */
-export function render_xlsx(bytes: Uint8Array, width_px: number, height_px: number, dpi: number): Uint8Array;
+export function render_xlsx(bytes: Uint8Array | number[], width_px: number, height_px: number, dpi: number): Uint8Array;
 
 /**
  * The sheet the file was left open on — OOXML's `tabSelected` — or 0.
@@ -581,7 +581,7 @@ export function session_cells(sheet: number, first_row: number, first_col: numbe
  * pairs cannot duplicate or reorder a cell), then the empty positions a
  * conditional format paints.
  */
-export function session_cells_bands(sheet: number, rows: Uint32Array, cols: Uint32Array): string;
+export function session_cells_bands(sheet: number, rows: Uint32Array | number[], cols: Uint32Array | number[]): string;
 
 /**
  * Every centre-across-selection run in rows `r0..=r1` that reaches columns
@@ -794,7 +794,7 @@ export function session_clip_copy(sheet: number, r0: number, c0: number, r1: num
  * one grid, as Go To Special ▸ Visible cells only leaves. Copy only: Excel
  * refuses to cut a multiple selection, and so does the host.
  */
-export function session_clip_copy_grid(sheet: number, rows: Uint32Array, cols: Uint32Array): void;
+export function session_clip_copy_grid(sheet: number, rows: Uint32Array | number[], cols: Uint32Array | number[]): void;
 
 export function session_clip_has(): boolean;
 
@@ -959,7 +959,7 @@ export function session_copy_html(sheet: number, r0: number, c0: number, r1: num
  * [`session_copy_html`] over exactly the rows and columns given; see
  * [`session_copy_tsv_grid`].
  */
-export function session_copy_html_grid(sheet: number, rows: Uint32Array, cols: Uint32Array): string;
+export function session_copy_html_grid(sheet: number, rows: Uint32Array | number[], cols: Uint32Array | number[]): string;
 
 /**
  * Copy one cell's whole style onto a range, leaving values and formulas alone
@@ -983,7 +983,7 @@ export function session_copy_tsv(sheet: number, r0: number, c0: number, r1: numb
  * a multi-area selection whose areas form one grid, such as Go To Special ▸
  * Visible cells only leaves. Nothing is skipped: the caller chose the cells.
  */
-export function session_copy_tsv_grid(sheet: number, rows: Uint32Array, cols: Uint32Array): string;
+export function session_copy_tsv_grid(sheet: number, rows: Uint32Array | number[], cols: Uint32Array | number[]): string;
 
 /**
  * Create a chart over a data range — Excel's Insert ▸ Chart.
@@ -1515,7 +1515,7 @@ export function session_insert_rows(sheet: number, at: number, count: number): v
  * If the bytes are not a snapshot this engine can read — including one written
  * by a different `SCHEMA_VERSION`, which is refused rather than half-loaded.
  */
-export function session_load_snapshot(bytes: Uint8Array): void;
+export function session_load_snapshot(bytes: Uint8Array | number[]): void;
 
 /**
  * Whether the macro with this guid asks to run on open.
@@ -1644,7 +1644,7 @@ export function session_new(): void;
  *
  * If the bytes are not a package this build admits, or the open was stopped.
  */
-export function session_open(bytes: Uint8Array): void;
+export function session_open(bytes: Uint8Array | number[]): void;
 
 /**
  * Open bytes whose format is named by a filename extension.
@@ -1669,7 +1669,7 @@ export function session_open(bytes: Uint8Array): void;
  * If `ext` is not a format this build can open, if the bytes are not that
  * format, or if the open was stopped ([`session_set_time_budget_ms`]).
  */
-export function session_open_as(ext: string, bytes: Uint8Array): void;
+export function session_open_as(ext: string, bytes: Uint8Array | number[]): void;
 
 /**
  * Open delimited text (CSV/TSV/PSV) into the editor session. `delimiter` is the
@@ -1680,7 +1680,7 @@ export function session_open_as(ext: string, bytes: Uint8Array): void;
  * and so what makes [`session_save`] write one back instead of a package with
  * a `.csv` name on it (`WOPI-05`).
  */
-export function session_open_delimited(bytes: Uint8Array, delimiter: number): void;
+export function session_open_delimited(bytes: Uint8Array | number[], delimiter: number): void;
 
 /**
  * The session's import report, as JSON for [`session_receive_finish_opened`]:
@@ -1981,7 +1981,7 @@ export function session_receive_finish_copy(ext: string): void;
  * If no complete transfer was received, `ext` is not an openable format, or
  * `report` is not a report.
  */
-export function session_receive_finish_opened(ext: string, report: string, source: Uint8Array): void;
+export function session_receive_finish_opened(ext: string, report: string, source: Uint8Array | number[]): void;
 
 /**
  * Read one part. Returns the formulas plus cells received so far.
@@ -1992,7 +1992,7 @@ export function session_receive_finish_opened(ext: string, report: string, sourc
  * of order, over a limit, naming something the workbook lacks). A refusal
  * ends the transfer; the session is not touched.
  */
-export function session_receive_part(part: Uint8Array): number;
+export function session_receive_part(part: Uint8Array | number[]): number;
 
 /**
  * Redo the last undone edit.
@@ -2889,7 +2889,7 @@ export function session_sort_range(sheet: number, r0: number, c0: number, r1: nu
  * one below it; this deliberately knows nothing about headers, because whether
  * the first row is one is a question about the *sheet*, not the sort.
  */
-export function session_sort_range_multi(sheet: number, r0: number, c0: number, r1: number, c1: number, key_cols: Uint32Array, ascending: Uint8Array): void;
+export function session_sort_range_multi(sheet: number, r0: number, c0: number, r1: number, c1: number, key_cols: Uint32Array | number[], ascending: Uint8Array | number[]): void;
 
 /**
  * Go To Special over a range: JSON `[{r0,c0,r1,c1}, …]`, the matching cells
@@ -3203,7 +3203,7 @@ export function session_vba_modules(): string;
  *
  * If there is no session, or the metadata is not a version.
  */
-export function session_version_add(meta: string, bytes: Uint8Array): void;
+export function session_version_add(meta: string, bytes: Uint8Array | number[]): void;
 
 /**
  * One version's snapshot bytes, for the host to write to its own store.
@@ -3329,12 +3329,16 @@ export interface InitOutput {
     readonly collab_acknowledge: (a: number, b: number) => void;
     readonly collab_active: () => number;
     readonly collab_begin: (a: number, b: number) => void;
+    readonly collab_end: () => void;
     readonly collab_flush: (a: number) => void;
     readonly collab_presence: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
     readonly collab_receive: (a: number, b: number, c: number, d: number) => void;
     readonly collab_resend: (a: number) => void;
     readonly collab_resume: (a: number, b: number) => number;
+    readonly collab_revision: () => number;
     readonly collab_unacknowledged: () => number;
+    readonly default_col_px: () => number;
+    readonly default_row_px: () => number;
     readonly describe_xlsx: (a: number, b: number, c: number) => void;
     readonly eval_formula: (a: number, b: number, c: number) => void;
     readonly font_css_stack: (a: number, b: number, c: number) => void;
@@ -3350,9 +3354,12 @@ export interface InitOutput {
     readonly general_fit: (a: number, b: number, c: number) => void;
     readonly missing_font_scripts: (a: number, b: number, c: number) => void;
     readonly openable_extensions: (a: number) => void;
+    readonly protocol_version: () => number;
     readonly register_font: (a: number, b: number) => number;
     readonly register_font_slice: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly registered_font_count: () => number;
     readonly render_xlsx: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+    readonly session_active_sheet: () => number;
     readonly session_add_cf: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number) => void;
     readonly session_add_cf_styled: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number) => void;
     readonly session_add_sheet: (a: number) => void;
@@ -3377,6 +3384,7 @@ export interface InitOutput {
     readonly session_cells_bands: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly session_center_across_runs: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly session_cf_rules: (a: number, b: number) => void;
+    readonly session_cf_stats_computed: () => number;
     readonly session_chart_at: (a: number, b: number, c: number, d: number) => void;
     readonly session_chart_defs: (a: number, b: number) => void;
     readonly session_chart_frames: (a: number, b: number) => void;
@@ -3388,11 +3396,14 @@ export interface InitOutput {
     readonly session_clear_filter: (a: number, b: number) => void;
     readonly session_clear_filter_rules: (a: number, b: number) => void;
     readonly session_clear_formats: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+    readonly session_clear_history: () => void;
     readonly session_clear_personal_view: (a: number, b: number) => void;
     readonly session_clear_print_area: (a: number, b: number) => void;
     readonly session_clear_range: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly session_clear_row_height: (a: number, b: number, c: number) => void;
+    readonly session_clear_time_budget: () => void;
     readonly session_clear_validation: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+    readonly session_clip_clear: () => void;
     readonly session_clip_copy: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly session_clip_copy_grid: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly session_clip_has: () => number;
@@ -3435,6 +3446,7 @@ export interface InitOutput {
     readonly session_doc_properties: (a: number) => void;
     readonly session_duplicate_sheet: (a: number, b: number) => void;
     readonly session_edge: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+    readonly session_edits_applied: () => number;
     readonly session_evaluate: (a: number, b: number, c: number, d: number) => void;
     readonly session_export_pdf: (a: number, b: number) => void;
     readonly session_export_pdf_font_needs: (a: number, b: number) => void;
@@ -3451,6 +3463,7 @@ export interface InitOutput {
     readonly session_format: (a: number) => void;
     readonly session_format_content_type: (a: number) => void;
     readonly session_frozen: (a: number, b: number) => void;
+    readonly session_generation: () => number;
     readonly session_goal_seek: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly session_gridlines_hidden: (a: number) => number;
     readonly session_group: (a: number, b: number, c: number, d: number, e: number) => void;
@@ -3485,6 +3498,7 @@ export interface InitOutput {
     readonly session_name_version: (a: number, b: number, c: number) => number;
     readonly session_names: (a: number) => void;
     readonly session_needs_recalculation: () => number;
+    readonly session_new: () => void;
     readonly session_open: (a: number, b: number, c: number) => void;
     readonly session_open_as: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly session_open_delimited: (a: number, b: number, c: number, d: number) => void;
@@ -3510,6 +3524,8 @@ export interface InitOutput {
     readonly session_range_stats: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly session_read_only: () => number;
     readonly session_recalculate: (a: number) => void;
+    readonly session_receive_begin: () => void;
+    readonly session_receive_cancel: () => void;
     readonly session_receive_finish_copy: (a: number, b: number, c: number) => void;
     readonly session_receive_finish_opened: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly session_receive_part: (a: number, b: number, c: number) => void;
@@ -3638,9 +3654,12 @@ export interface InitOutput {
     readonly session_totals_functions: (a: number, b: number, c: number, d: number) => void;
     readonly session_trace: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly session_transfer_begin: (a: number) => void;
+    readonly session_transfer_cancel: () => void;
     readonly session_transfer_next: (a: number, b: number) => void;
+    readonly session_transfer_sent: () => number;
     readonly session_undo: (a: number) => void;
     readonly session_undo_label: (a: number) => void;
+    readonly session_undo_mark: () => number;
     readonly session_ungroup: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly session_unhide_cols: (a: number, b: number, c: number, d: number) => void;
     readonly session_unhide_rows: (a: number, b: number, c: number, d: number) => void;
@@ -3658,36 +3677,23 @@ export interface InitOutput {
     readonly session_versions_bytes: () => number;
     readonly session_versions_manifest: (a: number) => void;
     readonly session_view_options: (a: number, b: number) => void;
+    readonly session_volatile_now: () => number;
     readonly set_cjk_default_region: (a: number, b: number) => number;
     readonly sheet_name_quoted: (a: number, b: number, c: number) => void;
     readonly theme_colors: (a: number) => void;
     readonly validate_formula: (a: number, b: number, c: number) => void;
     readonly version: (a: number) => void;
     readonly writable_extensions: (a: number) => void;
-    readonly default_col_px: () => number;
-    readonly default_row_px: () => number;
-    readonly protocol_version: () => number;
-    readonly collab_end: () => void;
-    readonly collab_revision: () => number;
-    readonly registered_font_count: () => number;
-    readonly session_active_sheet: () => number;
-    readonly session_cf_stats_computed: () => number;
-    readonly session_clear_history: () => void;
-    readonly session_clear_time_budget: () => void;
-    readonly session_clip_clear: () => void;
-    readonly session_edits_applied: () => number;
-    readonly session_generation: () => number;
-    readonly session_new: () => void;
-    readonly session_receive_begin: () => void;
-    readonly session_receive_cancel: () => void;
-    readonly session_transfer_cancel: () => void;
-    readonly session_transfer_sent: () => number;
-    readonly session_undo_mark: () => number;
-    readonly session_volatile_now: () => number;
     readonly __wbindgen_export: (a: number, b: number) => number;
     readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
-    readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
     readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export4: (a: number) => void;
+    readonly __wbindgen_export5: () => number;
+    readonly __wbindgen_externrefs: WebAssembly.Table;
+    readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
+    readonly __wbindgen_export6: (a: number) => void;
+    readonly __wbindgen_export7: (a: number, b: number) => void;
+    readonly __wbindgen_start: () => void;
 }
 
 export type SyncInitInput = BufferSource | WebAssembly.Module;

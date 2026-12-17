@@ -4,20 +4,41 @@ import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { MenuIconSlot, type MenuIcon } from "./MenuItem";
 import { menuItemClass, menuLabelTextClass, menuListClass, popupSurfaceClass } from "./popup_styles";
 
+type SuggestionListProps = React.ComponentPropsWithoutRef<"div"> & {
+  /** Reveal keyboard selections without moving the composer or following the pointer. */
+  followSelection?: boolean;
+};
+
 /**
  * The popup under a combobox field (composer mentions, search boxes). Focus stays in the field,
  * so rows are options highlighted by `selected` rather than focusable menu items.
  */
-const SuggestionList = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<"div">>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      role="listbox"
-      data-slot="suggestion-list"
-      className={cn("overflow-hidden", popupSurfaceClass, menuListClass, className)}
-      {...props}
-    />
-  ),
+const SuggestionList = React.forwardRef<HTMLDivElement, SuggestionListProps>(
+  ({ className, followSelection, children, ...props }, ref) => {
+    const list = React.useRef<HTMLDivElement>(null);
+    React.useImperativeHandle(ref, () => list.current!, []);
+    React.useLayoutEffect(() => {
+      const parent = list.current;
+      if (!followSelection || !parent || parent.scrollHeight <= parent.clientHeight) return;
+      const option = parent.querySelector('[role="option"][aria-selected="true"]');
+      if (!option) return;
+      const bounds = parent.getBoundingClientRect();
+      const selected = option.getBoundingClientRect();
+      if (selected.top < bounds.top) parent.scrollTop -= bounds.top - selected.top;
+      else if (selected.bottom > bounds.bottom) parent.scrollTop += selected.bottom - bounds.bottom;
+    }, [children, followSelection]);
+    return (
+      <div
+        ref={list}
+        role="listbox"
+        data-slot="suggestion-list"
+        className={cn("overflow-hidden", popupSurfaceClass, menuListClass, className)}
+        {...props}
+      >
+        {children}
+      </div>
+    );
+  },
 );
 SuggestionList.displayName = "SuggestionList";
 

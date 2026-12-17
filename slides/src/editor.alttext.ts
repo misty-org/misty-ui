@@ -57,7 +57,7 @@ async function commit(): Promise<void> {
     if (r.undo) selection.noteUndoState(r.undo);
     if (box && target && target.node === node) { box.dataset.saved = text; typed = false; }
   } catch (e) {
-    errorDialog("OpenPresent could not set the alt text.", errorMessage(e));
+    errorDialog("Misty Slides could not set the alt text.", errorMessage(e));
   }
 }
 

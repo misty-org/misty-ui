@@ -126,7 +126,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
       {...props}
     >
       {children}
-      <ChevronRight className="ml-auto text-cream-muted" />
+      <ChevronRight className="ml-auto size-(--ui-icon-detail) text-cream-muted" />
     </DropdownMenuPrimitive.SubTrigger>
   ),
 );

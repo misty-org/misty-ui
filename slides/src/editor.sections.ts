@@ -118,7 +118,7 @@ async function edit(what: string, fn: string, args: unknown[]): Promise<void> {
     await call(fn, args);
     await refresh();
   } catch (e) {
-    errorDialog(`OpenPresent could not ${what}.`, errorMessage(e));
+    errorDialog(`Misty Slides could not ${what}.`, errorMessage(e));
   }
 }
 

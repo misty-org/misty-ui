@@ -190,7 +190,7 @@ function field(
       status(`Slide ${index + 1} updated`);
     } catch (e: unknown) {
       f.value = saved;
-      errorDialog("OpenPresent could not change that text.", e instanceof Error ? e.message : String(e));
+      errorDialog("Misty Slides could not change that text.", e instanceof Error ? e.message : String(e));
     }
   });
   return f;

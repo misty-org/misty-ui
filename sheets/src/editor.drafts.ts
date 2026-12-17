@@ -749,7 +749,7 @@ function unreadableReason(meta: DraftMeta | null | undefined): string {
   // find a newer OpenCalc when the file is truncated sends them nowhere.
   if (typeof meta.unreadable === "string" && meta.unreadable) return meta.unreadable;
   if (typeof meta.schema !== "number") return "written in a form this version does not recognise";
-  if (meta.schema > SCHEMA) return `written by a newer version of OpenCalc (draft format ${meta.schema}, this build reads ${SCHEMA})`;
+  if (meta.schema > SCHEMA) return `written by a newer version of Misty Sheets (draft format ${meta.schema}, this build reads ${SCHEMA})`;
   return "";
 }
 

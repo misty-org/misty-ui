@@ -1,0 +1,154 @@
+/* Orca's avatar column and tight two-line card, scoped to Workbench. */
+[data-workbench-bot-group] {
+  /* The entire bot group shares one wash through the fold control. */
+  --row-tools-ground: transparent;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border-radius: var(--ui-control-radius);
+  position: relative;
+  container-type: inline-size;
+}
+[data-workbench-bot-group]:is(:hover, :focus-within, :has([data-state="open"], [data-context-open])) {
+  background: var(--misty-theme-hover);
+}
+[data-workbench-bot-group][data-current] {
+  background: var(--misty-theme-active);
+}
+[data-workbench-list] [data-workbench-bot-group] button[data-nav-row][data-face] {
+  background-color: transparent;
+}
+/* The list sets the gutter once. A session can add folding and menu
+   controls after the title, but its leading track is the same as a profile. */
+[data-workbench-list]
+  [data-workbench-row]
+  button[data-nav-row]:has(> [data-bot-row]) {
+  height: auto;
+  min-height: calc(var(--spacing) * 12);
+  border-radius: var(--ui-control-radius);
+  border: 1px solid transparent;
+  padding-block: calc(var(--spacing) * 1.25);
+  padding-inline-start: var(--ui-control-inset);
+  transition: opacity 200ms;
+}
+[data-workbench-bot-group] [data-bot-fold] {
+  display: grid;
+  min-width: 28px;
+  flex-shrink: 0;
+  border-radius: var(--ui-control-radius);
+  place-items: center;
+  color: var(--misty-theme-text-muted);
+}
+[data-workbench-bot-group] [data-bot-fold]:is(:hover, :focus-visible) {
+  background: var(--misty-theme-active);
+}
+[data-bot-fold] svg {
+  transition: transform 150ms;
+}
+[data-bot-fold][aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+@media (hover: hover) {
+  [data-workbench-bot-group]:not(:hover, :focus-within, :has([data-state="open"], [data-context-open]))
+    [data-bot-fold][aria-expanded="true"]
+    svg {
+    opacity: 0;
+  }
+}
+@container (width < 240px) {
+  [data-workbench-bot-group] [data-bot-fold] {
+    min-width: 24px;
+  }
+  [data-workbench-bot-group] button[data-nav-row][data-face]:has(~ [data-reveal="cover"]) {
+    padding-inline-end: 2px;
+  }
+}
+[data-bot-row] {
+  --bot-muted: var(--misty-theme-text-muted);
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: var(--ui-row-gap);
+  color: var(--misty-theme-text-bright);
+}
+[data-bot-row][data-unavailable] {
+  opacity: 0.6;
+}
+[data-bot-avatar] {
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+  width: var(--ui-agent-face-size, calc(var(--spacing) * 7));
+  height: var(--ui-agent-face-size, calc(var(--spacing) * 7));
+}
+[data-bot-avatar] > :first-child {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--ui-control-radius);
+  overflow: hidden;
+}
+[data-bot-badge] {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  border-radius: 50%;
+  background: var(--misty-theme-sidebar);
+}
+[data-bot-copy] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  flex: 1;
+}
+[data-bot-heading] {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ui-row-gap);
+}
+[data-bot-title],
+[data-bot-line] {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+[data-bot-title] {
+  font-size: var(--text-control);
+  line-height: calc(var(--spacing) * 5);
+  font-weight: 500;
+  color: var(--misty-theme-text);
+}
+[data-bot-age] {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: var(--text-micro);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--bot-muted);
+}
+[data-bot-line] {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 400;
+  color: var(--bot-muted);
+}
+[data-bot-row][data-unread] [data-bot-title] {
+  font-weight: 600;
+  color: var(--misty-theme-text-bright);
+}
+[data-bot-row][data-unread] [data-bot-line] {
+  color: var(--misty-theme-text-bright);
+}
+[data-workbench-bot-group]:is(:hover, :focus-within, :has([data-state="open"], [data-context-open]))
+  [data-bot-age] {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bot-fold] svg {
+    transition: none;
+  }
+}

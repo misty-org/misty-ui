@@ -65,6 +65,13 @@ describe("parseShortcut", () => {
 });
 
 describe("shortcutFromEvent", () => {
+  it("recognizes the physical Space key in a native input-source chord", () => {
+    const event = press({ code: "Space", key: " ", ctrlKey: true });
+    expect(shortcutFromEvent(event)).toBe("Ctrl+Space");
+    expect(shortcutMatchesEvent("Ctrl+Space", event)).toBe(true);
+    expect(isReservedShortcut("Cmd+Space", "macos")).toBeTruthy();
+  });
+
   const press = (init: KeyboardEventInit) => new KeyboardEvent("keydown", init);
 
   it("records what was pressed, by its physical key", () => {

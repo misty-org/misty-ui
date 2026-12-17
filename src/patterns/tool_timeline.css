@@ -31,6 +31,8 @@
 }
 .misty-turn-fold-chevron,
 .misty-tool-row-chevron {
+  width: var(--ui-icon-detail);
+  height: var(--ui-icon-detail);
   flex: none;
   color: var(--color-cream-muted);
   transition:
@@ -114,6 +116,12 @@
 }
 .misty-tool-list .misty-tool-row-meta {
   padding-left: calc(var(--spacing) * 2);
+}
+.misty-tool-list:has(.misty-tool-run-label) {
+  container-type: inline-size;
+}
+.misty-tool-run-label {
+  max-inline-size: min(32cqi, 18rem);
 }
 .misty-tool-list .misty-tool-row[data-expandable]:hover {
   background: var(--color-row-hover);
@@ -345,10 +353,17 @@
 .misty-turn-task[data-state="working"] {
   color: var(--color-cream);
 }
+/* Match the title's first line even when a note makes the row taller. */
 .misty-turn-task-mark {
-  display: flex;
+  display: grid;
   flex: none;
-  padding-top: calc(var(--spacing) * 2);
+  place-items: center;
+  width: var(--ui-icon);
+  height: calc(var(--text-control--line-height) + var(--spacing) * 3);
+}
+.misty-turn-task-mark > svg.lucide {
+  width: var(--ui-icon-detail);
+  height: var(--ui-icon-detail);
 }
 .misty-turn-task[data-state="failed"] .misty-turn-task-mark {
   color: var(--tone-failed);

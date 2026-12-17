@@ -10,7 +10,7 @@ export function OcNetNotice() {
         <button ref={useElementRef("oc-net-notice-x")} className="oc-modal-x" id="oc-net-notice-x" aria-label="Close">
           <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#fi-dismiss" /></svg>
         </button>
-        <h2 ref={useElementRef("oc-net-notice-title")} className="oc-modal-title" id="oc-net-notice-title">OpenCalc Security Notice</h2>
+        <h2 ref={useElementRef("oc-net-notice-title")} className="oc-modal-title" id="oc-net-notice-title">Misty Sheets Security Notice</h2>
         <div ref={useElementRef("oc-net-notice-body")} className="oc-modal-body" id="oc-net-notice-body" />
       </div>
     </div>
