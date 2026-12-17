@@ -866,6 +866,12 @@
       "doc": "All destinations in display order, including unpinned ones."
     },
     {
+      "name": "socialItems",
+      "type": "readonly AppRailItem[]",
+      "optional": true,
+      "doc": "Space-scoped social destinations rendered below a divider (with space picker above them)."
+    },
+    {
       "name": "pinned",
       "type": "readonly string[]",
       "optional": false,
@@ -19004,6 +19010,12 @@
       "doc": ""
     },
     {
+      "name": "hideViewSwitch",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "session",
       "type": "{ label: string; full: string; muted?: boolean | undefined; }",
       "optional": true,
@@ -22638,6 +22650,12 @@
       "doc": ""
     },
     {
+      "name": "staleWorktrees",
+      "type": "readonly StaleWorktreeItem[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "now",
       "type": "number",
       "optional": false,
@@ -22650,6 +22668,18 @@
       "doc": ""
     },
     {
+      "name": "run",
+      "type": "readonly MaintenanceRunRow[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "running",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "onRefresh",
       "type": "() => void",
       "optional": false,
@@ -22659,6 +22689,24 @@
       "name": "onOpen",
       "type": "(id: string) => void",
       "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onRun",
+      "type": "(items: readonly MaintenanceSelectionItem[]) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onClearRun",
+      "type": "() => void",
+      "optional": true,
       "doc": ""
     },
     {

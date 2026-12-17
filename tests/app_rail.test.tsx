@@ -469,3 +469,31 @@ it("folds pins before the bottom controls and always keeps the account available
   key(await screen.findByRole("menuitem", { name: "Reveal current" }), "Enter");
   expect(open).toHaveBeenCalledTimes(1);
 });
+
+it("renders the space picker and social items below a divider when socialItems are provided", () => {
+  const select = vi.fn();
+  render(
+    <AppRail
+      side="left"
+      space={<IconButton label="Switch Space">Sp</IconButton>}
+      items={[
+        { id: "work", label: "Work", icon: <span>W</span>, onSelect: () => select("work") },
+      ]}
+      socialItems={[
+        { id: "chats", label: "Chats", icon: <span>C</span>, onSelect: () => select("chats") },
+        { id: "library", label: "Library", icon: <span>L</span>, onSelect: () => select("library") },
+      ]}
+      pinned={["work"]}
+      onPinnedChange={vi.fn()}
+    />,
+  );
+  const rail = screen.getByRole("toolbar");
+  const separator = rail.querySelector('[data-rail-divider]');
+  expect(separator).toBeTruthy();
+  const socialSection = rail.querySelector('[data-rail-section="social"]');
+  expect(socialSection?.contains(button("Switch Space"))).toBe(true);
+  expect(socialSection?.contains(button("Chats"))).toBe(true);
+  expect(socialSection?.contains(button("Library"))).toBe(true);
+  fireEvent.click(button("Chats"));
+  expect(select).toHaveBeenCalledWith("chats");
+});

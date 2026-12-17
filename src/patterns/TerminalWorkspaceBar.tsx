@@ -183,6 +183,7 @@ export function TerminalWorkspaceBar({
   onChange,
   onChooseComputer,
   choiceInTitle = false,
+  hideViewSwitch = false,
   session,
   workbenchAction,
   children,
@@ -190,6 +191,7 @@ export function TerminalWorkspaceBar({
   titleSlot?: HTMLElement | null;
   onChooseComputer?: () => void;
   choiceInTitle?: boolean;
+  hideViewSwitch?: boolean;
   /** Full project and computer context, shown on the name only. */
   session?: { label: string; full: string; muted?: boolean };
   workbenchAction?: ReactNode;
@@ -220,9 +222,11 @@ export function TerminalWorkspaceBar({
   if (titleSlot && value === "herdr")
     return createPortal(
       <>
-        <IconButton label="Switch to Shells" onClick={() => onChange("shells")}>
-          <SquareTerminal />
-        </IconButton>
+        {!hideViewSwitch && (
+          <IconButton label="Switch to Shells" onClick={() => onChange("shells")}>
+            <SquareTerminal />
+          </IconButton>
+        )}
         {workbenchAction}
         {children}
       </>,
@@ -245,7 +249,7 @@ export function TerminalWorkspaceBar({
         data-compact={compact || undefined}
         className="@container/terminal flex h-10 w-full min-w-0 shrink-0 items-center gap-1 bg-charcoal-bg px-1 text-cream data-[compact]:gap-0.5 data-[compact]:px-0.5"
       >
-        {!choiceInTitle && (
+        {!choiceInTitle && !hideViewSwitch && (
           <TerminalWorkspaceChoice
             value={value}
             onChange={onChange}

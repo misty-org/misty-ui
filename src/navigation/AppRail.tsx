@@ -63,6 +63,8 @@ export type AppRailProps = {
   moreOptions?: React.ReactNode;
   /** All destinations in display order, including unpinned ones. */
   items: readonly AppRailItem[];
+  /** Space-scoped social destinations rendered below a divider (with space picker above them). */
+  socialItems?: readonly AppRailItem[];
   /** IDs to show while space permits. Resizing never changes this preference. */
   pinned: readonly string[];
   onPinnedChange: (next: string[]) => void;
@@ -129,6 +131,7 @@ export function AppRail({
   end,
   moreOptions,
   items,
+  socialItems = [],
   pinned,
   onPinnedChange,
   bottomItems = [],
@@ -181,9 +184,10 @@ export function AppRail({
     return () => observer.disconnect();
   }, [!!end]);
 
+  const hasSocial = socialItems.length > 0;
   const reserved = end ? Math.max(slotPx, footHeight) : 0;
   const capacity = appRailSlotCapacity(height - reserved, slotPx);
-  const fixed = Number(!!start) + Number(!!space) + 1;
+  const fixed = Number(!!start) + Number(!!space) + 1 + socialItems.length;
   const shownBottom = bottomItems.slice(0, Math.max(0, capacity - fixed));
   const pinnedItems = items.filter((item) => pinned.includes(item.id));
   // Orca reserves start, account and More. Here the account may have several
@@ -350,7 +354,7 @@ export function AppRail({
         className="scrollbar-none flex h-full min-h-0 shrink-0 flex-col items-center overflow-y-auto"
       >
         {start && <div data-rail-control="mode">{start}</div>}
-        {space && <div data-rail-control="space">{space}</div>}
+        {!hasSocial && space && <div data-rail-control="space">{space}</div>}
         {visible.map((item) => (
           <div key={item.id} data-rail-control={item.id}>
             <RailContextMenu trigger={destination(item)}>
@@ -452,6 +456,25 @@ export function AppRail({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+        {hasSocial && (
+          <div
+            data-rail-section="social"
+            className="flex w-full shrink-0 flex-col items-center"
+          >
+            <div
+              role="separator"
+              aria-orientation="horizontal"
+              data-rail-divider=""
+              className="my-1 h-px w-6 shrink-0 bg-[var(--rail-edge)]"
+            />
+            {space && <div data-rail-control="space">{space}</div>}
+            {socialItems.map((item) => (
+              <div key={item.id} data-rail-control={item.id}>
+                {destination(item)}
+              </div>
+            ))}
+          </div>
+        )}
         <div className="mt-auto flex shrink-0 flex-col items-center">
           {shownBottom.map((item) => (
             <div key={item.id} data-rail-control={item.id}>
