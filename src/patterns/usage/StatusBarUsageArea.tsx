@@ -40,6 +40,8 @@ export interface StatusBarUsageAreaProps {
   onRefresh: () => void;
   onManage?: () => void;
   onDashboard?: () => void;
+  /** Opens Network settings when a provider fails to reach a configured proxy. */
+  onNetworkSettings?: () => void;
   busy?: boolean;
   error?: string;
 }

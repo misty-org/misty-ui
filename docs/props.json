@@ -5698,6 +5698,12 @@
       "type": "(kind: DeviceHubAction, value?: string | undefined) => void",
       "optional": false,
       "doc": ""
+    },
+    {
+      "name": "onInstallServeSim",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
     }
   ],
   "DeviceHub": [
@@ -5808,6 +5814,12 @@
       "type": "(device: HubDevice, action: DeviceHubAction, value?: string | undefined) => void",
       "optional": false,
       "doc": ""
+    },
+    {
+      "name": "onInstallServeSim",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Optional installer callback for the macOS iOS simulator helper (serve-sim)."
     }
   ],
   "Dialog": [],
@@ -16549,6 +16561,12 @@
       "doc": ""
     },
     {
+      "name": "onInstallServeSim",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Optional installer callback for the macOS iOS simulator helper (serve-sim)."
+    },
+    {
       "name": "simulator",
       "type": "SimulatorContext",
       "optional": false,
@@ -17536,6 +17554,12 @@
       "type": "() => void",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "onNetworkSettings",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Opens Network settings when a provider fails to reach a configured proxy."
     },
     {
       "name": "busy",

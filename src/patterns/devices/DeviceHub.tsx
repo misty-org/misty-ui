@@ -73,6 +73,8 @@ export interface DeviceHubProps {
     action: DeviceHubAction,
     value?: string,
   ) => void;
+  /** Optional installer callback for the macOS iOS simulator helper (serve-sim). */
+  onInstallServeSim?: () => void;
 }
 
 // Keep platform sections in the same order as T3, with running targets first.
@@ -190,7 +192,12 @@ function DeviceWorkspace(
         </SettingsRow>
       </SettingsSection>
       <DeviceHubScreen {...props} preview={preview} send={send} />
-      <DeviceCommands device={device} busy={busy} send={send} />
+      <DeviceCommands
+        device={device}
+        busy={busy}
+        send={send}
+        onInstallServeSim={props.onInstallServeSim}
+      />
     </>
   );
 }
@@ -199,10 +206,12 @@ export function DeviceCommands({
   device,
   busy,
   send,
+  onInstallServeSim,
 }: {
   device: HubDevice;
   busy: boolean;
   send: (kind: DeviceHubAction, value?: string) => void;
+  onInstallServeSim?: () => void;
 }) {
   const pixelInput = device.touch === "pixels";
   return (
@@ -239,7 +248,19 @@ export function DeviceCommands({
           <SettingsRow
             label="Touch input unavailable"
             description={device.touchHint}
-          />
+          >
+            {device.platform === "ios" &&
+              !device.physical &&
+              onInstallServeSim && (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={onInstallServeSim}
+                >
+                  Install serve-sim
+                </Button>
+              )}
+          </SettingsRow>
         ) : (
           <>
             <ActionForm

@@ -150,6 +150,7 @@ export function UsageRosterPanel({
   error,
   onManage,
   onDashboard,
+  onNetworkSettings,
 }: RosterProps) {
   return (
     <div className="flex min-h-0 flex-col gap-3">
@@ -243,6 +244,18 @@ export function UsageRosterPanel({
           ))
         )}
       </div>
+      {onNetworkSettings && (
+        <PopoverClose asChild>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={Settings}
+            onClick={onNetworkSettings}
+          >
+            Network settings
+          </Button>
+        </PopoverClose>
+      )}
       {onDashboard && (
         <PopoverClose asChild>
           <Button icon={ChartNoAxesCombined} variant="secondary" onClick={onDashboard}>

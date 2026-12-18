@@ -332,7 +332,9 @@ function Viewer(props: Props & { device: HubDevice }) {
                 <Text size="meta" tone="muted" wrap>
                   {props.onStream
                     ? device.platform === "ios"
-                      ? "Preview this simulator locally for up to two minutes. Leaving this pane pauses the preview."
+                      ? device.canNavigate
+                        ? "Live preview runs locally via serve-sim. Leaving this pane pauses the preview."
+                        : "Preview this simulator locally for up to two minutes. Leaving this pane pauses the preview."
                       : "Live preview runs locally for up to two minutes. Scroll, drag, tap or hold to control the emulator. Leaving this pane pauses the preview."
                     : "Preview refreshes still frames on this computer while this pane has focus."}
                 </Text>
@@ -349,6 +351,15 @@ function Viewer(props: Props & { device: HubDevice }) {
                 >
                   Preview simulator
                 </Button>
+                {device.platform === "ios" && props.onInstallServeSim && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy || !!props.refreshing || preview.running}
+                    onClick={props.onInstallServeSim}
+                  >
+                    Install serve-sim
+                  </Button>
+                )}
               </div>
             )}
           </div>
@@ -356,11 +367,22 @@ function Viewer(props: Props & { device: HubDevice }) {
             <div className="min-w-0 shrink-0 p-3 @2xl:w-80 @2xl:overflow-y-auto">
               <RowGroupStack>
                 {!device.canNavigate && (
-                  <Text size="meta" tone="muted" wrap>
-                    {device.platform === "ios"
-                      ? "Home and rotation require serve-sim on this Mac. Refresh simulators after installing it."
-                      : "Update Misty and refresh simulators for Home and rotation."}
-                  </Text>
+                  <>
+                    <Text size="meta" tone="muted" wrap>
+                      {device.platform === "ios"
+                        ? "Home and rotation require serve-sim on this Mac. Refresh simulators after installing it."
+                        : "Update Misty and refresh simulators for Home and rotation."}
+                    </Text>
+                    {device.platform === "ios" && props.onInstallServeSim && (
+                      <Button
+                        variant="secondary"
+                        disabled={busy}
+                        onClick={props.onInstallServeSim}
+                      >
+                        Install serve-sim
+                      </Button>
+                    )}
+                  </>
                 )}
                 <DeviceCommands device={device} busy={busy} send={send} />
               </RowGroupStack>

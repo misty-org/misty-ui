@@ -60,7 +60,9 @@ export function DeviceHubScreen(
             description={
               props.onStream
                 ? device.platform === "ios"
-                  ? "Preview this simulator for up to two minutes. Leaving this view pauses the preview."
+                  ? device.canNavigate
+                    ? "Live preview runs locally via serve-sim. Leaving this view pauses the preview."
+                    : "Preview this simulator for up to two minutes. Leaving this view pauses the preview."
                   : "Scroll, tap, hold or drag to control the local emulator. Preview pauses after two minutes or when you leave."
                 : "Refresh still frames automatically while this pane has focus."
             }
