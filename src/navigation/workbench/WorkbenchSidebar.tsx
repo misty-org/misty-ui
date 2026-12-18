@@ -148,7 +148,13 @@ function WorkspaceRow({
     <div
       className="group/row relative flex min-w-0 items-center"
       data-workbench-row=""
-      data-worktree-card-surface={row.workspaceCard ? "true" : undefined}
+      data-worktree-card-surface={
+        row.workspaceCard
+          ? row.workspaceCard.showStatus === false
+            ? "compact"
+            : "true"
+          : undefined
+      }
     >
       <Tooltip
         content={
@@ -230,7 +236,9 @@ function WorkspaceRow({
           )}
         </NavRow>
       </Tooltip>
-      {row.workspaceCard && <WorkspaceStatusLane {...row.workspaceCard} />}
+      {row.workspaceCard && row.workspaceCard.showStatus !== false && (
+        <WorkspaceStatusLane {...row.workspaceCard} />
+      )}
       {row.projectPin && (
         <IconButton
           className={cn(

@@ -129,6 +129,8 @@
   height: auto;
   min-height: calc(var(--spacing) * 12);
   padding-block: 6px;
+}
+[data-workbench-list] [data-workbench-row][data-worktree-card-surface="true"] > button:first-child {
   padding-inline-start: 32px;
 }
 [data-workbench-list] [data-worktree-card-v2] svg {

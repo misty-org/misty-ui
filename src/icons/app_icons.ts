@@ -1,5 +1,4 @@
 import {
-  Activity,
   Bot,
   Brain,
   FileDiff,
@@ -9,6 +8,7 @@ import {
   Volume2,
   FolderOpen,
   Globe2,
+  LayoutDashboard,
   MessagesSquare,
   SquareTerminal,
   Compass,
@@ -114,8 +114,8 @@ export function devicePlatform(platform: string): DevicePlatform {
  * and the Activity popup's rows that open a pane.
  */
 export const chatToolIcons = {
-  /** The Activity popup: where the agent works, what it is connected to, made and changed. */
-  activity: Activity,
+  /** The Overview popup: where the agent works, what it is connected to, made and changed. */
+  activity: LayoutDashboard,
   /** What the agent changed, file by file. */
   changes: FileDiff,
   /** The agent's own browser. */

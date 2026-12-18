@@ -30,6 +30,7 @@ export type WorkspaceCardSession = Pick<
 export interface WorkspaceCardProps {
   title: string;
   status: WorkspaceStatus;
+  showStatus?: boolean;
   project?: string;
   branch?: string;
   parent?: string;
@@ -108,10 +109,12 @@ export function WorkspaceCardBody({
   project,
   branch,
   status,
+  showStatus = true,
   sessions,
   onOpenSession,
 }: WorkspaceCardProps) {
   const label = workspaceStatus(status).label;
+  const subtitle = branch || project || (showStatus ? label : undefined);
   const active = sessions?.filter((row) => row.state === "working").length;
   const needs = sessions?.filter((row) => row.state === "blocked").length;
   const activity = needs ? "Needs input" : active ? "Working" : undefined;
@@ -132,33 +135,37 @@ export function WorkspaceCardBody({
         )}
         {!onOpenSession && <WorktreeCardAgentMarkStack sessions={sessions} />}
       </span>
-      <span className="flex min-w-0 items-center gap-1 text-cream-muted">
-        {branch ? (
-          <GitBranch aria-hidden className="size-(--ui-icon-detail) shrink-0" />
-        ) : project ? (
-          <FolderGit2
-            aria-hidden
-            className="size-(--ui-icon-detail) shrink-0"
-          />
-        ) : null}
-        <Text size="caption" tone="muted" full className="min-w-0 flex-1">
-          {branch || project || label}
-        </Text>
-        {activity ? (
-          <Text size="caption" tone={needs ? "waiting" : "working"}>
-            {activity}
-          </Text>
-        ) : branch && project && branch !== project ? (
-          <Text
-            size="caption"
-            tone="muted"
-            full
-            className="hidden min-w-0 max-w-[42%] @[255px]/list:block"
-          >
-            {project}
-          </Text>
-        ) : null}
-      </span>
+      {(subtitle || activity) && (
+        <span className="flex min-w-0 items-center gap-1 text-cream-muted">
+          {branch ? (
+            <GitBranch aria-hidden className="size-(--ui-icon-detail) shrink-0" />
+          ) : project ? (
+            <FolderGit2
+              aria-hidden
+              className="size-(--ui-icon-detail) shrink-0"
+            />
+          ) : null}
+          {subtitle && (
+            <Text size="caption" tone="muted" full className="min-w-0 flex-1">
+              {subtitle}
+            </Text>
+          )}
+          {activity ? (
+            <Text size="caption" tone={needs ? "waiting" : "working"}>
+              {activity}
+            </Text>
+          ) : branch && project && branch !== project ? (
+            <Text
+              size="caption"
+              tone="muted"
+              full
+              className="hidden min-w-0 max-w-[42%] @[255px]/list:block"
+            >
+              {project}
+            </Text>
+          ) : null}
+        </span>
+      )}
     </span>
   );
 }
