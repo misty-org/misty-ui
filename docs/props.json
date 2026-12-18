@@ -12588,6 +12588,36 @@
       "doc": ""
     },
     {
+      "name": "filter",
+      "type": "PluginCatalogFilter",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "defaultFilter",
+      "type": "PluginCatalogFilter",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onFilterChange",
+      "type": "(next: PluginCatalogFilter) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "hideHeader",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "hideFilterBar",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "onRefresh",
       "type": "() => void",
       "optional": false,

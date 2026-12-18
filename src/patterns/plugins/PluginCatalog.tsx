@@ -42,11 +42,16 @@ export type PluginCardEntry = {
   actionLabel?: string;
   statusLabel?: string;
 };
-type PluginCatalogFilter = "all" | "installed" | "available" | "updates";
+export type PluginCatalogFilter = "all" | "installed" | "available" | "updates";
 export interface PluginCatalogProps {
   entries: readonly PluginCardEntry[];
   busy?: boolean;
   error?: string;
+  filter?: PluginCatalogFilter;
+  defaultFilter?: PluginCatalogFilter;
+  onFilterChange?: (next: PluginCatalogFilter) => void;
+  hideHeader?: boolean;
+  hideFilterBar?: boolean;
   onRefresh: () => void;
   onBrowse?: () => void;
   catalogBusy?: boolean;
@@ -115,6 +120,11 @@ export function PluginCatalog({
   entries,
   busy,
   error,
+  filter: controlledFilter,
+  defaultFilter,
+  onFilterChange,
+  hideHeader = false,
+  hideFilterBar = false,
   onRefresh,
   onBrowse,
   catalogBusy,
@@ -122,7 +132,12 @@ export function PluginCatalog({
   onImportFolder,
   onOpen,
 }: PluginCatalogProps) {
-  const [filter, setFilter] = useState<PluginCatalogFilter>("all");
+  const [internalFilter, setInternalFilter] = useState<PluginCatalogFilter>(defaultFilter ?? "all");
+  const filter = controlledFilter ?? internalFilter;
+  const setFilter = (next: PluginCatalogFilter) => {
+    if (controlledFilter === undefined) setInternalFilter(next);
+    onFilterChange?.(next);
+  };
   const [search, setSearch] = useState("");
   const [source, setSource] = useState("");
   const picker = useRef<HTMLInputElement>(null);
@@ -158,17 +173,23 @@ export function PluginCatalog({
       className="@container/plugin-list mx-auto flex w-full max-w-6xl flex-col gap-4 p-5"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <Text
-          as="h1"
-          size="title"
-          weight="semibold"
-          tone="bright"
-          className="mr-auto"
-        >
-          Plugins
-        </Text>
+        {!hideHeader && (
+          <Text
+            as="h1"
+            size="title"
+            weight="semibold"
+            tone="bright"
+            className="mr-auto"
+          >
+            Plugins
+          </Text>
+        )}
         {onBrowse && (
-          <Button disabled={busy} onClick={onBrowse}>
+          <Button
+            disabled={busy}
+            className={hideHeader ? "ml-auto" : undefined}
+            onClick={onBrowse}
+          >
             <Globe aria-hidden />
             Browse catalog
           </Button>
@@ -210,19 +231,21 @@ export function PluginCatalog({
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <ChoiceGroup<PluginCatalogFilter>
-          label="Plugin filter"
-          value={selected}
-          onChange={setFilter}
-          options={[
-            { value: "all", label: "All" },
-            { value: "installed", label: `Installed ${installedCount}` },
-            { value: "available", label: "Not installed" },
-            ...(updateCount
-              ? [{ value: "updates" as const, label: `Updates ${updateCount}` }]
-              : []),
-          ]}
-        />
+        {!hideFilterBar && (
+          <ChoiceGroup<PluginCatalogFilter>
+            label="Plugin filter"
+            value={selected}
+            onChange={setFilter}
+            options={[
+              { value: "all", label: "All" },
+              { value: "installed", label: `Installed ${installedCount}` },
+              { value: "available", label: "Not installed" },
+              ...(updateCount
+                ? [{ value: "updates" as const, label: `Updates ${updateCount}` }]
+                : []),
+            ]}
+          />
+        )}
         <SearchField
           containerClassName="min-w-40 grow"
           value={search}
