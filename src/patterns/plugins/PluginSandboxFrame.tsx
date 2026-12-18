@@ -9,6 +9,7 @@ export interface PluginFrameHandle {
 export interface PluginSandboxFrameProps {
   title: string;
   mode: "isolated" | "iframe";
+  hidden?: boolean;
   requiredFrame?: "any" | "isolated";
   isolatedAvailable?: boolean;
   sandboxUrl?: string;
@@ -22,6 +23,7 @@ export interface PluginSandboxFrameProps {
 export function PluginSandboxFrame({
   title,
   mode,
+  hidden = false,
   requiredFrame = "any",
   isolatedAvailable = false,
   sandboxUrl,
@@ -63,7 +65,7 @@ export function PluginSandboxFrame({
   }, [effectiveMode, sandboxUrl, onThemeChange]);
 
   useEffect(() => {
-    if (effectiveMode !== "isolated" || !containerRef.current || !onBoundsChange) return;
+    if (effectiveMode !== "isolated" || hidden || !containerRef.current || !onBoundsChange) return;
     const el = containerRef.current;
     const report = () => {
       const r = el.getBoundingClientRect();
@@ -78,7 +80,7 @@ export function PluginSandboxFrame({
       ro.disconnect();
       window.removeEventListener("resize", report);
     };
-  }, [effectiveMode, onBoundsChange]);
+  }, [effectiveMode, hidden, onBoundsChange]);
 
   useEffect(() => {
     if (effectiveMode !== "iframe") return;
@@ -118,6 +120,7 @@ export function PluginSandboxFrame({
   }
 
   if (effectiveMode === "isolated") {
+    if (hidden) return null;
     return (
       <div
         ref={containerRef}
@@ -129,7 +132,14 @@ export function PluginSandboxFrame({
   }
 
   return (
-    <div className="relative min-h-48 flex-1 w-full">
+    <div
+      aria-hidden={hidden || undefined}
+      className={
+        hidden
+          ? "pointer-events-none fixed -left-[9999px] -top-[9999px] h-px w-px overflow-hidden opacity-0"
+          : "relative min-h-48 flex-1 w-full"
+      }
+    >
       <iframe
         ref={iframeRef}
         title={title}
