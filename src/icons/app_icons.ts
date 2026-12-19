@@ -7,8 +7,8 @@ import {
   Hash,
   Volume2,
   FolderOpen,
+  Gauge,
   Globe2,
-  LayoutDashboard,
   MessagesSquare,
   SquareTerminal,
   Compass,
@@ -17,7 +17,6 @@ import {
   LibraryBig,
   Layers,
   MessageCircle,
-  Users,
   Search,
   Laptop,
   CircleUser,
@@ -67,8 +66,6 @@ export const spaceIcons = {
   docs: FileText,
   /** A Direct chat between two people in a Space, in tabs and pickers. */
   dm: MessageCircle,
-  /** Friends, opened from Profile. */
-  friends: Users,
 } satisfies Record<string, LucideIcon>;
 
 /** Operating system logos for device pickers and computer lists. */
@@ -115,7 +112,7 @@ export function devicePlatform(platform: string): DevicePlatform {
  */
 export const chatToolIcons = {
   /** The Overview popup: where the agent works, what it is connected to, made and changed. */
-  activity: LayoutDashboard,
+  activity: Gauge,
   /** What the agent changed, file by file. */
   changes: FileDiff,
   /** The agent's own browser. */

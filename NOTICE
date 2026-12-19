@@ -231,9 +231,8 @@ and src/shared/{clipboard/clipboard-text,text/utf8-byte-limits}.ts. Misty's
 viewport code and editor binding use the local draft lifecycle.
 WorkspaceReviewNote adapts Orca src/renderer/src/components/editor/markdown-preview/
 review/MarkdownPreviewAnnotationComposer.tsx and review-note-delivery/NotesSendMenu.tsx.
-BrowserReloadControl and BrowserElementPicker adapt Orca
-src/renderer/src/components/browser-pane/assemble-chrome/toolbar/browser-reload-control.tsx
-and annotate/{browser-guest-grab-banner,browser-page-annotation-tray}.tsx.
+BrowserReloadControl adapts Orca
+src/renderer/src/components/browser-pane/assemble-chrome/toolbar/browser-reload-control.tsx.
 BotItemReview adapts Orca src/renderer/src/components/bots/items/
 {BotItemsList,BotItemPane,BotItemStepper,BotItemCommentBox}.tsx and
 src/shared/bots/bot-item-walk.ts.
@@ -242,8 +241,7 @@ assemble-chrome/find/{BrowserFind.tsx,use-browser-page-find-shortcuts.ts}
 and src/renderer/src/lib/text-search/find-query-bounds.ts.
 BrowserHistoryDialog adapts components/browser-pane/history/{BrowserHistoryDialog,
 browser-history-row-removal,browser-history-view-rows}.
-BrowserNewTab and BrowserDisplayActions adapt components/browser-pane/new-tab/
-{BrowserNewTabPage,browser-new-tab-tile}, browser-pane/assemble-chrome/toolbar/
+BrowserDisplayActions adapts browser-pane/assemble-chrome/toolbar/
 browser-toolbar-page-display-items and components/settings/browser/BrowserDefaultZoomSetting.
 WorkspaceBrowserFrame and BrowserAddressField adapt the toolbar, keyboard
 navigation and history rows from src/renderer/src/components/browser-pane/

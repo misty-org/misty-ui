@@ -37,6 +37,17 @@
     "render": "color",
     "source": "The brand's own artwork"
   },
+  "amp-color": {
+    "name": "Amp",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:amp"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
   "anthropic": {
     "name": "Anthropic",
     "kinds": [
@@ -79,6 +90,14 @@
     ],
     "render": "color",
     "source": "The brand's own artwork"
+  },
+  "atlassian": {
+    "name": "Atlassian",
+    "kinds": [
+      "brand"
+    ],
+    "render": "theme",
+    "source": "simple-icons (CC0)"
   },
   "aws": {
     "name": "AWS",
@@ -190,6 +209,14 @@
     ],
     "source": "The brand's own artwork"
   },
+  "canva": {
+    "name": "Canva",
+    "kinds": [
+      "brand"
+    ],
+    "render": "theme",
+    "source": "simple-icons (CC0)"
+  },
   "canvas": {
     "name": "Canvas",
     "kinds": [
@@ -241,9 +268,21 @@
     ],
     "render": "color",
     "aliases": [
-      "engine:claude"
+      "engine:claude",
+      "engine:claude-agent-teams"
     ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
+  },
+  "cline": {
+    "name": "Cline",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:cline"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
   },
   "cloudflare-color": {
     "name": "Cloudflare",
@@ -261,16 +300,27 @@
     "render": "color",
     "source": "The brand's own artwork"
   },
-  "codex": {
-    "name": "Codex",
+  "codebuddy-color": {
+    "name": "CodeBuddy",
     "kinds": [
       "engine"
     ],
     "render": "color",
     "aliases": [
+      "engine:codebuddy"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
+  "codex": {
+    "name": "Codex",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
       "engine:codex"
     ],
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
+    "source": "The brand's own artwork"
   },
   "cohere": {
     "name": "Cohere",
@@ -279,6 +329,17 @@
     ],
     "render": "color",
     "source": "The brand's own artwork"
+  },
+  "commandcode": {
+    "name": "Command Code",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:command-code"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
   },
   "composio": {
     "name": "Composio",
@@ -294,10 +355,14 @@
   "copilot-color": {
     "name": "GitHub Copilot",
     "kinds": [
-      "provider"
+      "provider",
+      "engine"
     ],
     "render": "color",
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0",
+    "aliases": [
+      "engine:copilot"
+    ]
   },
   "crunchyroll": {
     "name": "Crunchyroll",
@@ -306,6 +371,17 @@
     ],
     "render": "color",
     "source": "The brand's own artwork"
+  },
+  "cursor": {
+    "name": "Cursor",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:cursor"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
   },
   "deepseek": {
     "name": "DeepSeek",
@@ -318,10 +394,25 @@
   "deepseek-color": {
     "name": "DeepSeek",
     "kinds": [
-      "provider"
+      "provider",
+      "engine"
     ],
     "render": "color",
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0",
+    "aliases": [
+      "engine:dsh"
+    ]
+  },
+  "devin-color": {
+    "name": "Devin",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:devin"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
   },
   "discord": {
     "name": "Discord",
@@ -552,6 +643,17 @@
     ],
     "source": "The brand's own artwork"
   },
+  "goose": {
+    "name": "Goose",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:goose"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
   "grok": {
     "name": "Grok",
     "kinds": [
@@ -581,6 +683,17 @@
       "hdfs"
     ],
     "source": "The brand's own artwork"
+  },
+  "hermesagent": {
+    "name": "Hermes",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:hermes"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
   },
   "huawei": {
     "name": "Huawei",
@@ -663,13 +776,47 @@
     "render": "color",
     "source": "The brand's own artwork"
   },
+  "kilocode": {
+    "name": "Kilocode",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:kilo"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
   "kimi": {
     "name": "Kimi",
     "kinds": [
-      "provider"
+      "provider",
+      "engine"
     ],
     "render": "theme",
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0",
+    "aliases": [
+      "engine:kimi"
+    ]
+  },
+  "kiro-color": {
+    "name": "Kiro",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:kiro"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
+  "lark": {
+    "name": "Lark",
+    "kinds": [
+      "brand"
+    ],
+    "render": "color",
+    "source": "homarr-labs/dashboard-icons (Apache-2.0)"
   },
   "linear": {
     "name": "Linear",
@@ -814,10 +961,14 @@
   "minimax-color": {
     "name": "MiniMax",
     "kinds": [
-      "provider"
+      "provider",
+      "engine"
     ],
     "render": "color",
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0",
+    "aliases": [
+      "engine:minimax-code"
+    ]
   },
   "mistral": {
     "name": "Mistral AI",
@@ -833,10 +984,14 @@
   "mistral-color": {
     "name": "Mistral",
     "kinds": [
-      "provider"
+      "provider",
+      "engine"
     ],
     "render": "color",
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0",
+    "aliases": [
+      "engine:mistral-vibe"
+    ]
   },
   "moonshot": {
     "name": "MoonshotAI",
@@ -845,6 +1000,17 @@
     ],
     "render": "theme",
     "source": "The brand's own artwork"
+  },
+  "muse-color": {
+    "name": "Muse",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:muse"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
   },
   "netflix": {
     "name": "Netflix",
@@ -894,6 +1060,17 @@
     "render": "theme",
     "source": "The brand's own artwork"
   },
+  "omp": {
+    "name": "OMP",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:omp"
+    ],
+    "source": "The brand's own artwork (omp.sh)"
+  },
   "onedrive": {
     "name": "Onedrive",
     "kinds": [
@@ -913,13 +1090,29 @@
     "render": "theme",
     "source": "The brand's own artwork"
   },
+  "openclaw-color": {
+    "name": "OpenClaw",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:openclaw"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
   "opencode": {
     "name": "OpenCode",
     "kinds": [
-      "provider"
+      "provider",
+      "engine"
     ],
     "render": "theme",
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0",
+    "aliases": [
+      "engine:opencode",
+      "engine:opencode2"
+    ]
   },
   "openrouter": {
     "name": "OpenRouter",
@@ -977,6 +1170,17 @@
     ],
     "source": "The brand's own artwork"
   },
+  "pi": {
+    "name": "Pi",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:pi"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
   "poolside": {
     "name": "Poolside",
     "kinds": [
@@ -984,6 +1188,14 @@
     ],
     "render": "color",
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
+  },
+  "posthog": {
+    "name": "PostHog",
+    "kinds": [
+      "brand"
+    ],
+    "render": "theme",
+    "source": "simple-icons (CC0)"
   },
   "prime-video": {
     "name": "Prime Video",
@@ -1006,6 +1218,30 @@
       "protondrive"
     ],
     "source": "The brand's own artwork"
+  },
+  "qoder-color": {
+    "name": "Qoder",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:qoder",
+      "engine:qoder-cn"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
+  "qwen-color": {
+    "name": "Qwen",
+    "kinds": [
+      "provider",
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:qwen-code"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
   },
   "reddit": {
     "name": "Reddit",
@@ -1038,6 +1274,14 @@
     ],
     "render": "color",
     "source": "The brand's own artwork"
+  },
+  "sentry": {
+    "name": "Sentry",
+    "kinds": [
+      "brand"
+    ],
+    "render": "theme",
+    "source": "simple-icons (CC0)"
   },
   "serpapi": {
     "name": "Serpapi",
@@ -1109,6 +1353,14 @@
     "render": "color",
     "source": "The brand's own artwork"
   },
+  "telegram": {
+    "name": "Telegram",
+    "kinds": [
+      "brand"
+    ],
+    "render": "theme",
+    "source": "simple-icons (CC0)"
+  },
   "tencent": {
     "name": "Tencent",
     "kinds": [
@@ -1133,6 +1385,17 @@
     "render": "color",
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
   },
+  "trae-color": {
+    "name": "Trae",
+    "kinds": [
+      "engine"
+    ],
+    "render": "plate-light",
+    "aliases": [
+      "engine:trae"
+    ],
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
   "trello": {
     "name": "Trello",
     "kinds": [
@@ -1140,6 +1403,14 @@
     ],
     "render": "color",
     "source": "The brand's own artwork"
+  },
+  "twilio": {
+    "name": "Twilio",
+    "kinds": [
+      "brand"
+    ],
+    "render": "theme",
+    "source": "simple-icons (CC0)"
   },
   "twitch": {
     "name": "Twitch",
@@ -1172,6 +1443,14 @@
     ],
     "render": "color",
     "source": "The brand's own artwork"
+  },
+  "whatsapp": {
+    "name": "WhatsApp",
+    "kinds": [
+      "brand"
+    ],
+    "render": "theme",
+    "source": "simple-icons (CC0)"
   },
   "wrike": {
     "name": "Wrike",
@@ -1211,10 +1490,14 @@
   "xiaomimimo": {
     "name": "Xiaomi MiMo",
     "kinds": [
-      "provider"
+      "provider",
+      "engine"
     ],
     "render": "theme",
-    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
+    "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0",
+    "aliases": [
+      "engine:mimo-code"
+    ]
   },
   "yahoo": {
     "name": "Yahoo!",
@@ -1254,10 +1537,14 @@
   "zai": {
     "name": "Z.ai",
     "kinds": [
-      "brand"
+      "brand",
+      "engine"
     ],
     "render": "theme",
-    "source": "The brand's own artwork"
+    "source": "The brand's own artwork",
+    "aliases": [
+      "engine:zcode"
+    ]
   },
   "zhipu-color": {
     "name": "Zhipu",
