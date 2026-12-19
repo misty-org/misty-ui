@@ -49,7 +49,7 @@ export function FramedBar(props: {
       className={cn(
         "flex min-w-0 shrink-0 items-center gap-(--ui-row-gap) px-(--ui-bar-inset)",
         "[--window-toolbar-base-left:calc(var(--spacing)*3)] [--window-toolbar-base-right:calc(var(--spacing)*3)]",
-        size === "tools" ? "h-10" : "h-(--ui-header)",
+        size === "tools" ? "h-[min(calc(var(--spacing)*10),var(--ui-header))]" : "h-(--ui-header)",
         className,
       )}
     >

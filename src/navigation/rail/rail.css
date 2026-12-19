@@ -1,4 +1,4 @@
-/* Orca AppRailButton, AppRailFrame and AppRailHideHandle. The docked
+/* Orca AppRailButton and AppRailFrame. The docked
    column may collapse to zero. Its contents always keep their own size. */
 :root {
   --app-rail-size: 3.25rem;
@@ -182,75 +182,19 @@
 [data-app-rail-frame="right"] [data-app-rail-surface]::before {
   right: -8px;
 }
-[data-app-rail-hide-handle] {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  width: 10px;
-  height: 96px;
-  pointer-events: none;
-  z-index: 2;
-}
-[data-app-rail-frame="left"] [data-app-rail-hide-handle] {
-  right: 0;
-}
-[data-app-rail-frame="right"] [data-app-rail-hide-handle] {
-  left: 0;
-}
-[data-app-rail-surface]:hover [data-app-rail-hide-handle] {
-  pointer-events: auto;
-}
-[data-app-rail-hide-handle] > span {
-  display: grid;
-  position: absolute;
-  width: 5px;
-  height: 40px;
-  border-radius: 999px;
-  overflow: hidden;
-  pointer-events: none;
-  place-items: center;
-  opacity: 0;
-  color: var(--rail-foreground);
-  background: var(--misty-theme-border-strong);
-  transition: opacity 0.2s ease;
-}
-[data-app-rail-frame="left"] [data-app-rail-hide-handle] > span {
-  left: 100%;
-  transform: translateX(-50%);
-}
-[data-app-rail-frame="right"] [data-app-rail-hide-handle] > span {
-  right: 100%;
-  transform: translateX(50%);
-}
-[data-app-rail-surface]:hover [data-app-rail-hide-handle] > span {
-  opacity: 1;
-}
-[data-app-rail-hide-handle] > span > svg {
-  opacity: 0;
-}
-[data-app-rail-hide-handle]:hover > span {
-  width: 18px;
-  background: var(--rail-background);
-  box-shadow: 0 0 0 1px var(--rail-edge);
-}
-[data-app-rail-hide-handle]:hover > span > svg {
-  opacity: 1;
-}
 @media (prefers-reduced-motion: reduce) {
-  [data-app-rail-auto-hide] [data-app-rail-surface],
-  [data-app-rail-hide-handle] > span {
+  [data-app-rail-auto-hide] [data-app-rail-surface] {
     transition: none;
   }
 }
 /* Release the docked column and keep the title seam aligned for both drawer sides. */
-[data-slot="app-workspace-shell"][data-shell-mode="workbench"]:has(
-    [data-app-rail-auto-hide]
-  ) {
+[data-slot="app-workspace-shell"]:is(
+    [data-shell-mode="workbench"],
+    [data-shell-mode="terminal"]
+  ):has([data-app-rail-auto-hide]) {
   --app-rail-width: 0px;
 }
-[data-shell-mode="workbench"]
+:is([data-shell-mode="workbench"], [data-shell-mode="terminal"])
   .misty-sidebar-drawer:has([data-app-rail-auto-hide]) {
   --rail-w: 0px;
 }

@@ -7,18 +7,11 @@ import {
   FolderOpen,
   FolderSearch,
   GitBranch,
-  SquareTerminal,
 } from "lucide-react";
 import { MenuItem, MenuSeparator, MenuSubmenu } from "../../overlays/MenuItem";
 
 export type WorkspaceCardAction =
-  | "agent"
-  | "terminal"
-  | "files"
-  | "review"
-  | "reveal"
-  | "copy-path"
-  | "copy-branch";
+  "agent" | "files" | "review" | "reveal" | "copy-path" | "copy-branch";
 
 export function WorkspaceCardActions({
   linked,
@@ -32,11 +25,6 @@ export function WorkspaceCardActions({
   return (
     <>
       <MenuSeparator />
-      <MenuItem
-        icon={SquareTerminal}
-        label={linked ? "New workspace terminal" : "New private terminal"}
-        onSelect={() => onAction("terminal")}
-      />
       {linked && (
         <>
           <MenuItem

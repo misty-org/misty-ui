@@ -2,17 +2,21 @@
    Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE. */
 /* The title strip and pane masks inherit Misty's window height, seams and radius. */
 [data-slot="app-workspace-shell"] {
-  --sidebar-min: calc(var(--spacing) * 50);
+  --sidebar-min: calc(var(--spacing) * 45);
 }
-[data-slot="app-workspace-shell"][data-shell-mode="workbench"] {
+[data-slot="app-workspace-shell"]:is(
+    [data-shell-mode="workbench"],
+    [data-shell-mode="terminal"]
+  ) {
   --workbench-list-max: max(200px, calc(100vw - 320px));
-  --sidebar-min: min(256px, var(--workbench-list-max));
+  --sidebar-min: min(230px, var(--workbench-list-max));
   --workbench-list-width: min(
     max(var(--sidebar-min), var(--shell-side-tabs, 280px)),
     var(--workbench-list-max)
   );
 }
-[data-shell-mode="workbench"] .misty-sidebar-drawer {
+:is([data-shell-mode="workbench"], [data-shell-mode="terminal"])
+  .misty-sidebar-drawer {
   --sidebar-w: var(--workbench-list-width);
 }
 [data-slot="app-workspace-shell"][data-shell-mode]

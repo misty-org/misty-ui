@@ -113,7 +113,7 @@ function columnBounds(column: FramedPageColumn): Bounds {
 }
 
 const motion =
-  "duration-[var(--shell-motion-duration,300ms)] ease-[var(--shell-motion-easing,ease-in-out)]";
+  "duration-[var(--shell-motion-duration,150ms)] ease-[var(--shell-motion-easing,cubic-bezier(0.16,1,0.3,1))]";
 
 function FramedColumn(props: {
   side: "start" | "end";

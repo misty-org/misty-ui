@@ -116,6 +116,19 @@ describe("planActionBar", () => {
       engine: "folded",
     });
   });
+
+  it('keeps items marked overflow: "always" folded even when plenty of room is available', () => {
+    const withOverflow = [
+      ...items.slice(0, 2),
+      { id: "secondary", priority: 10, full: 80, icon: 32, overflow: "always" as const },
+    ];
+    const plan = planActionBar({ available: 600, items: withOverflow, more, end: 0 });
+    expect(plan.placements).toEqual({
+      attach: "full",
+      model: "full",
+      secondary: "folded",
+    });
+  });
 });
 
 describe("ActionBar", () => {

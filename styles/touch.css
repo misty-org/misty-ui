@@ -27,6 +27,30 @@
   min-height: var(--touch-row);
 }
 
+/* A touch dialog is a continuous surface. Keep the desktop rules off its form. */
+[data-slot="bottom-sheet"]:not([data-sheet]) > [data-slot="bottom-sheet-scroll"] {
+  > [data-slot="dialog-header"] {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  > [data-slot="dialog-footer"] {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  > [data-slot="dialog-body"] [data-slot="input"][data-variant="default"]:not([aria-invalid="true"]) {
+    min-height: max(44px, var(--touch-hit));
+    font-size: max(16px, 1rem);
+    border-color: transparent;
+    background-color: color-mix(in srgb, var(--color-cream) 6%, transparent);
+
+    &:focus {
+      background-color: color-mix(in srgb, var(--color-cream) 10%, transparent);
+    }
+  }
+}
+
 [data-slot="bottom-sheet-scroll"] {
   padding-bottom: max(var(--sheet-pad, 0px), calc(var(--inset-bottom) - var(--keyboard-h)));
 }

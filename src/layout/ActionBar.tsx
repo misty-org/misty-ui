@@ -74,6 +74,8 @@ export type ActionBarItem = {
    * separator once they fold.
    */
   group?: string;
+  /** When "always", the item is always placed inside the ⋯ overflow menu. */
+  overflow?: "always";
 };
 
 export type ActionBarProps = {
@@ -100,7 +102,9 @@ const startsGroup = (items: ReadonlyArray<ActionBarItem>, index: number) =>
 const controlPx: Record<ActionBarSize, number> = { sm: 24, md: 32 };
 
 const allFull = (items: ReadonlyArray<ActionBarItem>): ActionBarPlan => ({
-  placements: Object.fromEntries(items.map((item) => [item.id, "full" as const])),
+  placements: Object.fromEntries(
+    items.map((item) => [item.id, item.overflow === "always" ? ("folded" as const) : ("full" as const)]),
+  ),
   shrinkWidth: null,
   overflowing: false,
 });
@@ -269,15 +273,21 @@ export function ActionBar({
         priority: item.priority,
         shrink: item.shrink,
         minWidth: uiPx(item.minWidth ?? defaultMinWidth),
+        overflow: item.overflow,
         full: (measured.get(`${item.id}:full`) ?? 0) + step,
         icon: (measured.get(`${item.id}:icon`) ?? control) + step,
       };
     });
     const shrinkId = current.find((item) => item.shrink)?.id;
+    const visibleMeasures = measures.filter((item) => item.overflow !== "always");
+    const hasAlwaysFolded = visibleMeasures.length < measures.length;
+    const naturalCount =
+      visibleMeasures.length + (hasAlwaysFolded ? 1 : 0) + (endRef.current ? 1 : 0);
     const natural =
-      measures.reduce((sum, item) => sum + item.full, 0) +
+      visibleMeasures.reduce((sum, item) => sum + item.full, 0) +
+      (hasAlwaysFolded ? control : 0) +
       endWidth +
-      Math.max(0, current.length + (endRef.current ? 1 : 0) - 1) * gap;
+      Math.max(0, naturalCount - 1) * gap;
     const rounded = Math.ceil(natural);
     let changed = false;
     if (shownNatural.current !== rounded) {

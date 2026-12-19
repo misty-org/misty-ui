@@ -14,6 +14,8 @@ export type ActionBarMeasure = {
   icon: number;
   /** The shrink item's narrowest width. */
   minWidth?: number;
+  /** When "always", the item starts folded into the ⋯ overflow menu. */
+  overflow?: "always";
 };
 
 export type ActionBarPlan = {
@@ -56,9 +58,9 @@ export function planActionBar(input: {
   const { available, items, more, end } = input;
   const gap = input.gap ?? gapPx;
   const placements: Record<string, ActionBarPlacement> = {};
-  for (const item of items) placements[item.id] = "full";
-  const shrinkItem = items.find((item) => item.shrink);
-  const order = actionBarGiveWayOrder(items);
+  for (const item of items) placements[item.id] = item.overflow === "always" ? "folded" : "full";
+  const shrinkItem = items.find((item) => item.shrink && item.overflow !== "always");
+  const order = actionBarGiveWayOrder(items.filter((item) => item.overflow !== "always"));
 
   const fixedWidth = () => {
     let width = 0;

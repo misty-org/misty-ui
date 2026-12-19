@@ -12,6 +12,8 @@ import { TabReselectContext } from "./tab_reselect";
 export type TabBarItemProps = {
   /** Which tab it is, as the bar's `value` names it. */
   value: string;
+  /** Top destinations stay available when a detail page hides the floating bar. */
+  placement?: "top" | "bottom";
   /** Its name, which a screen reader says. */
   label: string;
   /** Its subject's glyph. */
@@ -91,6 +93,9 @@ export type TabBarProps = {
   onValueChange?: (value: string) => void;
   /** Its accessible name. */
   label?: string;
+  topLabel?: string;
+  /** Non-interactive content centered between the two top destinations. */
+  topCenter?: React.ReactNode;
   /** The tabs, as `TabBarItem`s. */
   children: React.ReactNode;
   className?: string;
@@ -112,6 +117,8 @@ export function TabBar({
   defaultValue,
   onValueChange,
   label,
+  topLabel,
+  topCenter,
   children,
   className,
 }: TabBarProps) {
@@ -167,12 +174,79 @@ export function TabBar({
     return hider;
   };
 
+  const topItems = items.filter((item) => item.props.placement === "top");
+  const bottomItems = items.filter((item) => item.props.placement !== "top");
+  const renderTab = (item: React.ReactElement<TabBarItemProps>) => {
+    const top = item.props.placement === "top";
+    const selected = item.props.value === open;
+    return (
+      <Pressable
+        key={item.props.value}
+        role="tab"
+        aria-selected={selected}
+        data-slot="tab-bar-item"
+        aria-label={item.props.label}
+        data-touch-hit=""
+        className={cn(
+          "flex min-w-0 items-center justify-center",
+          top ? "size-11 text-cream active:opacity-60" : "flex-1 rounded-full",
+          !top &&
+            (selected
+              ? "bg-(--color-row-active) text-cream-bright"
+              : "text-cream-muted"),
+        )}
+        onClick={() => {
+          if (selected) {
+            reselects.current.get(item.props.value)?.();
+            return;
+          }
+          setOpen(item.props.value);
+        }}
+      >
+        <span className="relative flex size-(--ui-icon) items-center justify-center">
+          {renderIcon(item.props.icon, top ? "size-5" : "size-(--ui-icon)")}
+          {item.props.count || item.props.state ? (
+            <IndicatorDot
+              count={item.props.count}
+              state={item.props.count ? undefined : item.props.state}
+              ring="card"
+              className="-top-1 -right-2"
+            />
+          ) : null}
+        </span>
+      </Pressable>
+    );
+  };
+
   return (
     <div
       data-slot="tab-bar-layout"
       className={cn("relative flex h-full w-full flex-col", className)}
     >
-      <div className="relative min-h-0 flex-1">
+      {topItems.length > 0 && (
+        <div
+          role="tablist"
+          aria-label={topLabel}
+          data-slot="top-tab-bar"
+          className="relative flex shrink-0 items-center justify-between pt-(--inset-top) pr-[calc(var(--inset-right)+var(--spacing)*2)] pl-[calc(var(--inset-left)+var(--spacing)*2)]"
+        >
+          {topItems.map(renderTab)}
+          {topCenter && (
+            <span
+              data-slot="top-tab-center"
+              className="pointer-events-none absolute left-1/2 flex -translate-x-1/2"
+            >
+              {topCenter}
+            </span>
+          )}
+        </div>
+      )}
+      <div
+        className={cn(
+          "relative min-h-0 flex-1",
+          topItems.length > 0 && "[--inset-top:0px]",
+        )}
+      >
         {items.map((item) => (
           <Pane
             key={item.props.value}
@@ -193,47 +267,11 @@ export function TabBar({
         className={cn(
           "absolute layer-chrome flex items-stretch gap-1 rounded-full p-1 border-(length:--hairline) border-charcoal-border bg-charcoal-card",
           "h-(--touch-bar) right-[calc(var(--inset-right)+var(--spacing)*8)] left-[calc(var(--inset-left)+var(--spacing)*8)]",
+          topItems.length > 0 && "mx-auto max-w-60",
           "bottom-[max(var(--inset-bottom),calc(var(--spacing)*2))]",
         )}
       >
-        {items.map((item) => {
-          const selected = item.props.value === open;
-          return (
-            <Pressable
-              key={item.props.value}
-              role="tab"
-              aria-selected={selected}
-              data-slot="tab-bar-item"
-              aria-label={item.props.label}
-              data-touch-hit=""
-              className={cn(
-                "flex min-w-0 flex-1 items-center justify-center rounded-full",
-                selected
-                  ? "bg-(--color-row-active) text-cream-bright"
-                  : "text-cream-muted",
-              )}
-              onClick={() => {
-                if (selected) {
-                  reselects.current.get(item.props.value)?.();
-                  return;
-                }
-                setOpen(item.props.value);
-              }}
-            >
-              <span className="relative flex size-(--ui-icon) items-center justify-center">
-                {renderIcon(item.props.icon, "size-(--ui-icon)")}
-                {item.props.count || item.props.state ? (
-                  <IndicatorDot
-                    count={item.props.count}
-                    state={item.props.count ? undefined : item.props.state}
-                    ring="card"
-                    className="-top-1 -right-2"
-                  />
-                ) : null}
-              </span>
-            </Pressable>
-          );
-        })}
+        {bottomItems.map(renderTab)}
       </div>
     </div>
   );

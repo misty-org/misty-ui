@@ -1,5 +1,6 @@
 // Adapted from Orca's Sidebar, SidebarSectionHeader and worktree-list.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
+import { NavRowCount } from "../NavRow";
 import { Tooltip } from "../../overlays/Tooltip";
 import {
   WorkspaceCardBody,
@@ -17,7 +18,6 @@ import {
   ArrowUp,
   ChevronsDownUp,
   ChevronsUpDown,
-  Crosshair,
   CircleX,
   ListFilter,
   Pin,
@@ -70,6 +70,7 @@ export type WorkbenchRow = {
   depth?: number;
   foldable?: { open: boolean; onToggle(): void };
   statusDot?: "running" | "waiting" | "done" | "idle";
+  count?: number;
   trailingBadge?: ReactNode;
   onOpen(event: MouseEvent<HTMLButtonElement>): void;
   actions?: () => ReactNode;
@@ -174,7 +175,13 @@ function WorkspaceRow({
           }
           current={row.current}
           className={cn("min-w-0 flex-1", row.projectPin && "pr-16")}
-          style={row.depth ? { paddingLeft: `calc(var(--ui-control-inset) + ${row.depth * 14}px)` } : undefined}
+          style={
+            row.depth
+              ? {
+                  paddingLeft: `calc(var(--ui-control-inset) + ${row.depth * 14}px)`,
+                }
+              : undefined
+          }
           onClick={row.onOpen}
           aria-label={row.detail ? `${row.title}, ${row.detail}` : row.title}
         >
@@ -183,31 +190,11 @@ function WorkspaceRow({
           ) : (
             (row.face ?? (
               <>
-                {row.foldable && (
-                  <span
-                    role="button"
-                    tabIndex={-1}
-                    aria-label={row.foldable.open ? `Collapse ${row.title}` : `Expand ${row.title}`}
-                    aria-expanded={row.foldable.open}
-                    className="grid size-4 shrink-0 place-items-center text-cream-muted hover:text-cream"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      row.foldable?.onToggle();
-                    }}
-                  >
-                    {row.foldable.open ? (
-                      <ChevronDown className="size-3.5" aria-hidden="true" />
-                    ) : (
-                      <ChevronRight className="size-3.5" aria-hidden="true" />
-                    )}
-                  </span>
-                )}
                 <span className="grid size-(--ui-icon) shrink-0 place-items-center [&_svg]:size-(--ui-icon)">
                   {row.icon}
                 </span>
-                <NavRowLabel className="min-w-0 flex-1">
-                  {row.title}
-                </NavRowLabel>
+                <NavRowLabel className="min-w-0">{row.title}</NavRowLabel>
+                {row.count !== undefined && <NavRowCount count={row.count} />}
                 {row.statusDot && (
                   <span
                     data-status-dot={row.statusDot}
@@ -230,6 +217,29 @@ function WorkspaceRow({
                   >
                     {row.detail}
                   </Text>
+                )}
+                {row.foldable && (
+                  <span
+                    role="button"
+                    tabIndex={-1}
+                    aria-label={
+                      row.foldable.open
+                        ? `Collapse ${row.title}`
+                        : `Expand ${row.title}`
+                    }
+                    aria-expanded={row.foldable.open}
+                    className="ml-auto grid size-4 shrink-0 place-items-center text-cream-muted hover:text-cream"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      row.foldable?.onToggle();
+                    }}
+                  >
+                    {row.foldable.open ? (
+                      <ChevronDown className="size-3.5" aria-hidden="true" />
+                    ) : (
+                      <ChevronRight className="size-3.5" aria-hidden="true" />
+                    )}
+                  </span>
                 )}
               </>
             ))
@@ -306,9 +316,9 @@ function WorkspaceRow({
 }
 
 /**
- * The Workbench list with a pinned section, search, section folding, natural and
- * recent order, and a shortcut back to the current row. Providers supply the
- * destinations and the actions that apply to each one.
+ * The Workbench list with a pinned section, search, section folding, and
+ * natural and recent order. Providers supply the destinations and the actions
+ * that apply to each one.
  */
 export function WorkbenchSidebar({
   sections,
@@ -440,31 +450,6 @@ export function WorkbenchSidebar({
     row?.focus({ preventScroll: true });
     row?.scrollIntoView?.({ block: "nearest" });
   }, [focusRequest]);
-  const reveal = () => {
-    setQuery("");
-    const onlyTab =
-      sections.find((g) => g.id === "tabs" && g.rows.some((r) => r.current)) &&
-      !sections.some((g) => g.id !== "tabs" && g.rows.some((r) => r.current));
-    setFilter(onlyTab ? "tabs" : "all");
-    const active = sections.flatMap((group) =>
-      group.rows
-        .filter((r) => r.current)
-        .map((r) => (state.pinned.includes(r.id) ? "pinned" : group.id)),
-    );
-    onChange({
-      ...state,
-      collapsed: state.collapsed.filter((id) => !active.includes(id)),
-    });
-    requestAnimationFrame(() => {
-      // A bot and one of its expanded threads can both be current.
-      const row =
-        root.current?.querySelector<HTMLElement>(
-          '[data-slot="nav-branch"] [aria-current="page"]',
-        ) ?? root.current?.querySelector<HTMLElement>('[aria-current="page"]');
-      row?.scrollIntoView?.({ block: "nearest" });
-      row?.focus({ preventScroll: true });
-    });
-  };
   const closed = visible.every((group) => state.collapsed.includes(group.id));
   return (
     <section
@@ -517,7 +502,7 @@ export function WorkbenchSidebar({
       }}
     >
       <div
-        className="group/search relative mx-2 mb-1 flex shrink-0 items-center"
+        className="group/search relative mx-2 mb-2 flex shrink-0 items-center gap-1"
         data-workbench-search=""
       >
         <SearchField
@@ -573,13 +558,6 @@ export function WorkbenchSidebar({
               />
             </DropdownMenuContent>
           </DropdownMenu>
-          <IconButton
-            data-workbench-reveal=""
-            label="Reveal current"
-            onClick={reveal}
-          >
-            <Crosshair />
-          </IconButton>
           {menu}
         </div>
       </div>
@@ -655,7 +633,7 @@ function SidebarSectionHeader({
   return (
     <div
       data-sidebar-section-header={sectionId}
-      className="group/sidebar-header mt-2 flex h-8 min-w-0 shrink-0 items-center justify-between gap-1.5 px-2"
+      className="group/sidebar-header mt-2.5 flex h-7 min-w-0 shrink-0 items-center justify-between gap-1.5 px-2"
     >
       <div className="group/section-header relative flex h-full min-w-0 flex-1 items-center gap-1">
         <Pressable
@@ -678,21 +656,17 @@ function SidebarSectionHeader({
         >
           {group.title}
         </Text>
+        {!open && <NavRowCount count={group.rows.length} />}
         {!disabled && (
           <ChevronDown
             aria-hidden
             className={cn(
-              "pointer-events-none size-(--ui-icon-detail) text-cream-muted",
+              "pointer-events-none ml-auto size-(--ui-icon-detail) shrink-0 text-cream-muted",
               open
                 ? "opacity-0 group-hover/sidebar-header:opacity-100 peer-focus-visible:opacity-100"
                 : "-rotate-90",
             )}
           />
-        )}
-        {!open && (
-          <Text size="caption" tone="muted">
-            {group.rows.length}
-          </Text>
         )}
       </div>
       {group.tools && (
@@ -742,7 +716,7 @@ function WorkbenchSections({
             {!group.rows.length &&
               group.empty &&
               (typeof group.empty === "string" ? (
-                <Text size="meta" tone="muted" className="px-2" wrap>
+                <Text size="meta" tone="muted" className="px-4 py-1.5" wrap>
                   {group.empty}
                 </Text>
               ) : (

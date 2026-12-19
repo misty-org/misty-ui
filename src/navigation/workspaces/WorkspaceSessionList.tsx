@@ -66,13 +66,14 @@ export function WorkspaceSessionList({
   const [target, setTarget] = useState<Session>();
   return (
     <>
-      <div className="flex items-center justify-between gap-1 pl-2">
-        <Text tone="muted" size="meta">
+      <div className="flex h-8 min-w-0 items-center justify-between gap-2">
+        <Text as="h3" bare size="control" tone="muted" className="m-0 flex-none">
           Running sessions
         </Text>
         <IconButton
           label="Refresh running sessions"
           size="sm"
+          className="-mr-1"
           disabled={busy}
           onClick={onRefresh}
         >
@@ -88,7 +89,7 @@ export function WorkspaceSessionList({
         return (
           <div
             key={session.id}
-            className="group/row flex min-w-0 items-center gap-1"
+            className="group/row -mx-2 flex min-w-0 items-center gap-1"
           >
             <Tooltip
               content={[
@@ -98,7 +99,7 @@ export function WorkspaceSessionList({
               ].join(", ")}
             >
               <NavRow
-                className="min-w-0 flex-1"
+                className="min-w-0 flex-1 px-2"
                 disabled={busy}
                 aria-label={action + " " + session.label + ", " + activity}
                 onClick={() => onResume(session)}

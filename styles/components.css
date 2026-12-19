@@ -153,15 +153,21 @@
 }
 
 @utility hairline-outline {
-  outline-style: solid;
-  outline-width: var(--hairline);
-  outline-offset: calc(-1 * var(--hairline));
+  /* Touch surfaces use their fill. Keep edges that communicate state. */
+  &:not(:where([data-form-factor="touch"] *)),
+  &:is([data-selected], [aria-selected="true"], [aria-pressed="true"], [aria-invalid="true"]) {
+    outline-style: solid;
+    outline-width: var(--hairline);
+    outline-offset: calc(-1 * var(--hairline));
+  }
 }
 
 @utility popup-edge {
-  border: 1px solid transparent;
-  outline: 1px solid color-mix(in srgb, currentColor 24%, transparent) !important;
-  outline-offset: -1px !important;
+  &:not(:where([data-form-factor="touch"] *)) {
+    border: 1px solid transparent;
+    outline: 1px solid color-mix(in srgb, currentColor 24%, transparent) !important;
+    outline-offset: -1px !important;
+  }
 }
 
 @utility scrollbar-none {

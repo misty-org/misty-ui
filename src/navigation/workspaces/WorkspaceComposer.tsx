@@ -8,7 +8,6 @@ import {
   FolderSearch,
   PanelsTopLeft,
   Shuffle,
-  SquareTerminal,
 } from "lucide-react";
 import { WorkspaceAgentMark } from "./WorkspaceAgentMark";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
@@ -260,7 +259,6 @@ export function WorkspaceComposer({
                     disabled={busy}
                     aria-expanded={advancedOpen}
                     onClick={() => setAdvancedOpen(!advancedOpen)}
-                    className="-ml-2"
                   >
                     Advanced
                     <ChevronDown
@@ -292,7 +290,7 @@ export function WorkspaceComposer({
             {!location && (
               <Text size="meta" tone="muted" wrap>
                 This workspace stays on this computer. You can open a folder or
-                start a terminal later.
+                open Terminal from the Toolkit later.
               </Text>
             )}
           </div>
@@ -327,11 +325,6 @@ function destinations(
       value: "workspace",
       label: "Open workspace",
       icon: PanelsTopLeft,
-    },
-    {
-      value: "terminal",
-      label: start.linked ? "Open workspace terminal" : "Open private terminal",
-      icon: SquareTerminal,
     },
     {
       value: "files",

@@ -1,3 +1,4 @@
+/* Menu roles also appear inside touch sheets, where the sheet already provides the surface. */
 :root
   :is(
     [data-slot="dialog-content"],
@@ -11,7 +12,7 @@
     [data-slot="workspace-overlay-panel"],
     [role="menu"],
     [data-popup-surface]
-  ) {
+  ):not(:where([data-form-factor="touch"] *, [data-slot="action-sheet-page"])) {
   border: 1px solid transparent;
   outline: 1px solid color-mix(in srgb, currentColor 24%, transparent) !important;
   outline-offset: -1px !important;

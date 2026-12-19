@@ -201,7 +201,7 @@ export function NavRowLabel({
 export function NavList({
   className,
   ...props
-}: HTMLAttributes<HTMLDivElement>) {
+}: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       data-slot="nav-list"
@@ -250,9 +250,25 @@ export function NavBranch({
   );
 }
 
+export function NavRowCount({ count }: { count: number }) {
+  return (
+    <span
+      data-slot="nav-row-count"
+      className={cn(
+        "shrink-0 text-caption tabular-nums",
+        count ? "opacity-70" : "opacity-50",
+      )}
+    >
+      {count}
+    </span>
+  );
+}
+
 export interface NavGroupHeadingProps extends HTMLAttributes<HTMLDivElement> {
   /** The group's name. Without it the heading holds its `children` alone (a placeholder). */
   name?: ReactNode;
+  /** Optional count rendered directly beside the heading label. */
+  count?: number;
   /** A group that folds away: its name is a button, with a chevron. */
   collapsible?: { open: boolean; onToggle(): void };
   tone?: NavRowTone;
@@ -266,6 +282,7 @@ export interface NavGroupHeadingProps extends HTMLAttributes<HTMLDivElement> {
  */
 export function NavGroupHeading({
   name,
+  count,
   collapsible,
   tone = "chrome",
   className,
@@ -273,37 +290,40 @@ export function NavGroupHeading({
   ref,
   ...props
 }: NavGroupHeadingProps) {
-  const nameClass = cn(
-    "flex min-w-0 items-center gap-1 rounded-md text-meta font-medium",
-    tone === "chrome"
-      ? "hover:text-[var(--workspace-tab-text)] focus-visible:text-[var(--workspace-tab-text)]"
-      : "hover:text-cream focus-visible:text-cream",
+  const nameClass =
+    "flex min-w-0 items-center gap-1.5 rounded-md text-meta font-medium";
+  const label = (
+    <>
+      <span className="truncate">{name}</span>
+      {count !== undefined && <NavRowCount count={count} />}
+    </>
   );
-  const label = collapsible ? (
-    <Pressable
-      type="button"
-      className={nameClass}
-      aria-expanded={collapsible.open}
-      onClick={collapsible.onToggle}
-    >
-      {name}
-      <FoldChevron open={collapsible.open} />
-    </Pressable>
-  ) : name !== undefined ? (
-    <span className={nameClass}>{name}</span>
-  ) : null;
   return (
     <div
       ref={ref}
       data-slot="nav-group-heading"
       {...props}
       className={cn(
-        "flex h-8 items-center justify-between gap-1 pl-2 opacity-80 transition-opacity hover:opacity-100",
+        "flex h-8 items-center justify-between gap-1 pl-(--ui-icon-inset) opacity-80",
         tone === "chrome" ? chromeMuted : "text-cream-muted",
         className,
       )}
     >
-      {label}
+      {collapsible ? (
+        <Pressable
+          type="button"
+          className={cn(nameClass, "h-full flex-1")}
+          aria-label={typeof name === "string" ? name : undefined}
+          aria-description={count !== undefined ? String(count) : undefined}
+          aria-expanded={collapsible.open}
+          onClick={collapsible.onToggle}
+        >
+          {label}
+          <FoldChevron className="ml-auto" open={collapsible.open} />
+        </Pressable>
+      ) : (
+        <span className={nameClass}>{label}</span>
+      )}
       {children}
     </div>
   );

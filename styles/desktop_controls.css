@@ -114,6 +114,35 @@
     border-radius: var(--ui-control-radius);
   }
 
+  [data-slot="split-button"]
+    > :is(:first-child, :last-child):not(:where([data-form-factor="touch"] *)) {
+    height: var(--ui-control-size);
+    border-radius: var(--ui-control-radius);
+  }
+
+  [data-slot="split-button"]
+    > [data-slot="button"]:first-child:not(:where([data-form-factor="touch"] *)) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  [data-slot="split-button"]
+    > [data-icon-button]:first-child:not(:where([data-form-factor="touch"] *)) {
+    width: var(--ui-control-size);
+    padding: 0;
+    justify-content: center;
+  }
+
+  [data-slot="split-button"]
+    > [data-slot="button"]:last-child:not(:where([data-form-factor="touch"] *)) {
+    width: var(--ui-control-glyph);
+    min-width: var(--ui-control-glyph);
+    padding: 0;
+    justify-content: center;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
   [data-slot="button"]:not([data-variant="overlay"], :where([data-form-factor="touch"] *)) {
     border-width: 0;
   }
@@ -135,6 +164,7 @@
     [data-slot="search-field"] [data-icon-button],
     [data-search-actions] [data-icon-button],
     [data-wash="row"] [data-icon-button],
+    [data-browser-tab-close] [data-icon-button],
     :is([data-slot="button"], [role="tab"], [role="menuitem"]) [data-icon-button]
   ):not(:where([data-form-factor="touch"] *)) {
     width: var(--ui-control-size-small);

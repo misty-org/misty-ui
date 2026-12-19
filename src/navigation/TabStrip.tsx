@@ -117,12 +117,14 @@ export interface TabStripProps {
    * group the tab lands in: one it was let go inside of, or null when it was let go outside any.
    */
   onReorder?(id: string, index: number, group?: string | null): void;
-  /** A control right after the last tab that scrolls with them, such as a New tab button. */
+  /** After the last tab, such as a New tab button. In an inline toolbar it stays in reach. */
   after?: ReactNode;
   /** Controls at the row's far end that never scroll away. */
   end?: ReactNode;
   /** Compact content-fitted tabs for narrow side panels instead of full browser-width tabs. */
   compact?: boolean;
+  /** A strip inside an existing toolbar. Share its gutters and available width. */
+  inline?: boolean;
   /** Whether to draw a bottom hairline under the strip. Set false inside FramedPageColumn.header. Default true. */
   bordered?: boolean;
   /**
@@ -685,12 +687,11 @@ export function TabStrip(props: TabStripProps) {
       data-window-tab-strip={props.windowEdge || undefined}
       className={cn(
         "flex h-(--tab-row) flex-none items-center gap-1",
-        props.windowEdge
-          ? "relative z-[var(--stack-above-2)] [--tab-row:var(--ui-window-header)] bg-[var(--misty-window-chrome,var(--misty-theme-workspace))] pt-[var(--pane-seam-top,0px)] pr-[max(var(--pane-seam-right,0px),var(--pane-seam-top,0px))] pl-[max(var(--pane-seam-left,0px),var(--pane-seam-top,0px))]"
-          : cn(
-              "[--tab-row:var(--ui-header)] px-3",
-              bordered && "border-b",
-            ),
+        props.inline
+          ? "min-w-0 flex-1 [--tab-row:var(--ui-header)]"
+          : props.windowEdge
+            ? "relative z-[var(--stack-above-2)] [--tab-row:var(--ui-window-header)] bg-[var(--misty-window-chrome,var(--misty-theme-workspace))] pt-[var(--pane-seam-top,0px)] pr-[max(var(--pane-seam-right,0px),var(--pane-seam-top,0px))] pl-[max(var(--pane-seam-left,0px),var(--pane-seam-top,0px))]"
+            : cn("[--tab-row:var(--ui-header)] px-3", bordered && "border-b"),
       )}
     >
       <SidewaysScroll
@@ -715,7 +716,7 @@ export function TabStrip(props: TabStripProps) {
             aria-label={props.label}
             className={cn(
               "flex min-w-0 flex-[0_1_auto] items-center gap-1",
-              !props.after && "snap-end",
+              (!props.after || props.inline) && "snap-end",
             )}
             style={
               props.compact
@@ -732,10 +733,11 @@ export function TabStrip(props: TabStripProps) {
             )}
           </div>
         ) : null}
-        {props.after ? (
+        {props.after && !props.inline ? (
           <div className="flex flex-none snap-end items-center">{props.after}</div>
         ) : null}
       </SidewaysScroll>
+      {props.inline && props.after ? <div className="flex flex-none">{props.after}</div> : null}
       {overflowing || props.end ? (
         <div data-tab-tools="" className="ml-auto flex flex-none items-center gap-1">
           {overflowing ? (

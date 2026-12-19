@@ -29,6 +29,7 @@
   --ui-control-size-small: calc(var(--ui-control-glyph) + 2 * var(--ui-control-inset-small));
   --ui-tab-close-size: var(--ui-control-size-small);
   --ui-bar-height: calc(var(--ui-control-size) + 2 * var(--ui-control-inset));
+  --ui-header: var(--ui-bar-height);
   --ui-bottom-bar: var(--ui-bar-height);
   --ui-bottom-bar-standard: var(--ui-bar-height);
   --ui-menu-height: var(--ui-control-size);
@@ -65,6 +66,7 @@
   --ui-icon-compact: 1.125rem;
   --ui-icon-detail: 0.984375rem;
   --ui-icon-leading: 1.3125rem;
+  --ui-header: calc(var(--spacing) * 12);
   --ui-bottom-bar: calc(var(--spacing) * 8);
   --ui-bottom-bar-standard: calc(var(--spacing) * 10);
   --ui-menu-height: calc(var(--spacing) * 7.5);

@@ -111,15 +111,19 @@
    bar. Keep the individual sidebar and split masks square at all internal joins. */
 [data-slot="app-workspace-shell"][data-shell-side="left"] > [data-shell-edge] {
   --pane-corner-bottom-left: var(--pane-corner-top-left);
+  --pane-corner-bottom-right: var(--pane-corner-top-right);
 }
 [data-slot="app-workspace-shell"][data-shell-side="right"] > [data-shell-edge] {
   --pane-corner-bottom-right: var(--pane-corner-top-right);
+  --pane-corner-bottom-left: var(--pane-corner-top-left);
 }
 [data-slot="app-workspace-shell"] > [data-shell-edge]::after {
   bottom: 0;
 }
 [data-slot="app-workspace-shell"] > [data-slot="status-bar-surface"] {
   border-top: 0;
+  padding-left: var(--pane-seam-left, var(--ui-bar-inset));
+  padding-right: var(--pane-seam-right, var(--ui-bar-inset));
 }
 /* With the terminal toolbar in the title row, the first cell otherwise
    starts under the outer frame mask. Reserve space before fitting the grid,
