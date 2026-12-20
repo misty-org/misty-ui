@@ -11,7 +11,6 @@ import {
   type RefObject,
 } from "react";
 import { ArrowUp, Check, Mic, X, type LucideIcon } from "lucide-react";
-import { useKeepFloatingTerminalTriggerClear } from "./floating_terminal/trigger_keep_clear";
 import { Textarea } from "../controls/Textarea";
 import { Text } from "../display/Text";
 import { IconButton, type IconButtonProps } from "../controls/IconButton";
@@ -177,7 +176,6 @@ export function ComposerDock({
   ...props
 }: ComponentProps<"section">) {
   const ref = useRef<HTMLElement>(null);
-  useKeepFloatingTerminalTriggerClear(ref);
   const [away, setAway] = useState(false);
   const [newBelow, setNewBelow] = useState(0);
   const scrollerRef = useRef<HTMLElement | null>(null);
@@ -335,10 +333,10 @@ export function ComposerDock({
 
 /**
  * The scroller a `ComposerDock` floats over: room under its last message and its scrollbar for the
- * card. The dock's fade strip above the card is left out, so the last message sits close to the card.
+ * card, keeping a clear gap between the last message and the composer's top edge.
  */
 export const composerScrollClass =
-  "misty-scrollbar-composer pb-[calc(var(--composer-dock-h)-var(--spacing)*6)]";
+  "misty-scrollbar-composer pb-[calc(var(--composer-dock-h)-var(--spacing)*2)]";
 
 /**
  * The message box every chat uses. Layout only: feature adapters keep drafts, uploads, mentions
@@ -590,14 +588,12 @@ export function MessageComposerSend({
     const el = buttonRef.current;
     if (!el) return;
     const onTouchStart = (event: TouchEvent) => {
-      if (el.disabled) return;
+      // Ordinary buttons need the browser's click after a completed tap.
+      // Only form submission bypasses that click and needs duplicate suppression.
+      if (el.disabled || el.type !== "submit" || !el.form) return;
       event.preventDefault();
       lastTouchSubmitRef.current = Date.now();
-      if (el.type === "submit" && el.form) {
-        el.form.requestSubmit(el);
-      } else {
-        el.click();
-      }
+      el.form.requestSubmit(el);
     };
     el.addEventListener("touchstart", onTouchStart, { passive: false });
     return () => {

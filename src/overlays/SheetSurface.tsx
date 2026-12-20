@@ -157,6 +157,7 @@ export function SheetSurface({
   const mover = React.useRef<Mover | null>(null);
   const scrim = React.useRef<Mover | null>(null);
   const detent = React.useRef(Math.min(Math.max(0, initialDetent), detents.length - 1));
+  const releaseSpeed = React.useRef(0);
   const start = React.useRef<{ from: number; target: EventTarget | null }>({
     from: 0,
     target: null,
@@ -236,10 +237,12 @@ export function SheetSurface({
     }
     setLeaving(true);
     const { height } = geometry();
+    const velocity = { y: releaseSpeed.current };
+    releaseSpeed.current = 0;
     const done = mover.current
-      ? mover.current.animate({ y: height }, { spring: "sheet" })
+      ? mover.current.animate({ y: height }, { spring: "snappy", velocity })
       : Promise.resolve();
-    void scrim.current?.animate({ opacity: 0 }, { spring: "sheet" });
+    void scrim.current?.animate({ opacity: 0 }, { spring: "snappy" });
     let live = true;
     void done.then(() => {
       if (live) root?.exited();
@@ -352,11 +355,12 @@ export function SheetSurface({
       const y = mover.current?.get().y ?? 0;
       const landing = y + (cancelled ? 0 : project(vy, 0.99));
       const choices = offsets.map((offset, index) => ({ offset, index }));
-      if (dismissible) choices.push({ offset: height, index: -1 });
+      if (dismissible && !cancelled) choices.push({ offset: height, index: -1 });
       const nearest = choices.reduce((best, one) =>
         Math.abs(one.offset - landing) < Math.abs(best.offset - landing) ? one : best,
       );
       if (nearest.index === -1) {
+        releaseSpeed.current = Math.max(0, vy);
         close();
         return;
       }
@@ -421,7 +425,7 @@ export function SheetSurface({
           }}
           className={cn(
             "group/sheet pointer-events-auto absolute inset-x-0 bottom-0 flex flex-col overflow-hidden",
-            "rounded-t-xl popup-edge text-body text-cream outline-none",
+            "rounded-t-[1.5rem] text-body text-cream outline-none",
             fill === "page" ? "bg-charcoal-bg" : "bg-charcoal-card",
             tallest === null && "max-h-full",
             leaving && "pointer-events-none",
@@ -436,9 +440,9 @@ export function SheetSurface({
           <div
             data-slot="bottom-sheet-grab"
             aria-hidden
-            className="flex h-5 shrink-0 touch-none items-center justify-center"
+            className="flex h-6 shrink-0 touch-none items-center justify-center"
           >
-            <span className="h-1 w-9 rounded-full bg-charcoal-border-strong" />
+            <span className="h-1 w-9 rounded-full bg-cream/25" />
           </div>
           <div
             data-slot="bottom-sheet-scroll"

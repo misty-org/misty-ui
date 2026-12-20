@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../class_names";
 import { Button } from "../controls/Button";
@@ -26,6 +27,8 @@ export type EmptyStateProps = {
   title?: string;
   /** A glyph over the words, in a round well, for a side pane's quiet note. */
   icon?: LucideIcon;
+  /** The subject's real face or mark (such as a `BotIcon` or `AgentFace`), in place of a fallback `icon`. */
+  mark?: ReactNode;
   /** The muted line under the title. Drawn only with `explain`, or when there is no title. */
   line?: string;
   /**
@@ -45,12 +48,13 @@ export type EmptyStateProps = {
 function PaneState({
   title,
   icon: Icon,
+  mark,
   line,
   explain = false,
   action,
   inline = false,
   role,
-}: Pick<EmptyStateProps, "title" | "icon" | "line" | "explain" | "action" | "inline"> & {
+}: Pick<EmptyStateProps, "title" | "icon" | "mark" | "line" | "explain" | "action" | "inline"> & {
   role?: "alert";
 }) {
   const shownLine = explain || !title ? line : undefined;
@@ -65,7 +69,11 @@ function PaneState({
       )}
     >
       <div className="flex max-w-sm flex-col items-center text-center">
-        {Icon ? (
+        {mark ? (
+          <span aria-hidden="true" className="mb-3 flex items-center justify-center">
+            {mark}
+          </span>
+        ) : Icon ? (
           <span
             aria-hidden="true"
             className="mb-3 grid size-10 place-items-center rounded-xl border border-charcoal-border bg-charcoal-card text-cream-muted"

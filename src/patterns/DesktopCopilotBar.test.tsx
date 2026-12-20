@@ -47,7 +47,7 @@ describe("DesktopCopilotBar", () => {
   it("shows stop button while busy and instant badge when done", () => {
     const onStop = vi.fn();
     const { rerender } = renderBar({ busy: true, status: "Drawing on screen…", onStop });
-    fireEvent.click(screen.getByRole("button", { name: "Stop desktop copilot" }));
+    fireEvent.click(screen.getByRole("button", { name: "Stop buddy" }));
     expect(onStop).toHaveBeenCalledTimes(1);
 
     rerender(

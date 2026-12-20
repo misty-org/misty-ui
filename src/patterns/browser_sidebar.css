@@ -1,0 +1,164 @@
+[data-browser-sidebar] {
+  --browser-ground: var(--color-charcoal-sidebar);
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--browser-ground);
+}
+
+/* Head: the sidebar's toggle on the left, back, forward and reload on the right. */
+[data-browser-head] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--ui-bar-height);
+}
+[data-browser-head] > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-browser-sidebar] > [data-browser-address]:first-child {
+  margin-top: 10px;
+}
+
+[data-browser-favorite] :is(img, svg) {
+  width: var(--ui-icon);
+  height: var(--ui-icon);
+}
+
+[data-browser-tabs] {
+  scrollbar-width: none;
+}
+[data-browser-new-tab] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--browser-ground);
+}
+[data-browser-new-tab]:is(:hover, :focus-visible) {
+  background: linear-gradient(var(--row-hover), var(--row-hover)), var(--browser-ground);
+}
+[data-browser-tab-icon] :is(img, svg) {
+  width: var(--ui-icon);
+  height: var(--ui-icon);
+}
+
+/* The close button takes no room until the row is hovered; the title fades out before it. */
+[data-browser-tab-close] {
+  position: absolute;
+  inset-block: 0;
+  right: var(--ui-control-inset-small);
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-browser-tab]:is(:hover, :focus-within, [data-active]) [data-browser-tab-close] {
+  opacity: 1;
+  pointer-events: auto;
+}
+[data-browser-tab-close] > button {
+  color: var(--workspace-tab-muted);
+}
+[data-browser-tab-close] > button:hover {
+  color: var(--workspace-tab-text);
+}
+[data-browser-tab]:is(:hover, :focus-within, [data-active]) [data-browser-tab-title] {
+  mask-image: linear-gradient(to right, black calc(100% - 44px), transparent calc(100% - 20px));
+}
+
+/* A group is its filled label, with its tabs hanging beneath it like a tree. */
+[data-browser-group] {
+  display: flex;
+  max-width: calc(100% - 4px);
+  flex: none;
+  align-self: flex-start;
+  align-items: center;
+  margin: 8px 0 2px 2px;
+}
+[data-browser-group] > button {
+  display: flex;
+  height: 24px;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  padding: 0 var(--ui-control-inset);
+  border-radius: var(--ui-control-radius);
+  background: var(--browser-group);
+  font-size: var(--text-meta);
+  font-weight: 500;
+  color: var(--tone-group-ink);
+}
+[data-browser-group] > button[data-unnamed] {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+}
+[data-browser-group] > button:is(:hover, :focus-visible) {
+  filter: brightness(1.08);
+}
+[data-browser-tab][data-member] {
+  margin-left: 22px;
+}
+[data-browser-tab][data-member]::before,
+[data-browser-tab][data-member]::after {
+  position: absolute;
+  left: -14px;
+  width: 14px;
+  content: "";
+  pointer-events: none;
+}
+[data-browser-tab][data-member]::before {
+  top: -2px;
+  height: 17px;
+  border-bottom: 1px solid var(--browser-group);
+  border-left: 1px solid var(--browser-group);
+}
+[data-browser-tab][data-member][data-first]::before {
+  top: -3px;
+  height: 18px;
+}
+[data-browser-tab][data-member]:not([data-last])::after {
+  top: 15px;
+  bottom: 0;
+  border-left: 1px solid var(--browser-group);
+}
+[data-browser-tab][data-member][data-last] {
+  margin-bottom: 6px;
+}
+[data-browser-tab][data-member][data-last]::before {
+  border-bottom-left-radius: 4px;
+}
+
+[data-browser-foot] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0 8px;
+}
+[data-browser-foot]:empty {
+  display: none;
+}
+
+[data-browser-swatch] {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--tone-group-ink);
+}
+[data-browser-swatch] svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}

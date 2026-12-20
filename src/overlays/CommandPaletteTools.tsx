@@ -1,4 +1,5 @@
 // Adapted from Orca's worktree-jump palette surface. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
+import { useTouch } from "../lib/FormFactor";
 import { Search } from "lucide-react";
 import { Button, type ButtonProps } from "../controls/Button";
 import { Kbd } from "../display/Kbd";
@@ -24,25 +25,36 @@ export function CommandPaletteScopes({
   current: string | null;
   onSelect(prefix: string): void;
 }) {
+  const touch = useTouch();
   return (
     <SidewaysScroll
       role="group"
       aria-label="Search filters"
-      className="shrink-0 px-3 py-1.5"
+      className={touch ? "shrink-0 px-3" : "shrink-0 px-3 py-1.5"}
     >
-      <div className="flex items-center gap-1">
+      <div
+        className={
+          touch
+            ? "flex min-w-full items-center justify-between"
+            : "flex items-center gap-1"
+        }
+      >
         {items.map(({ prefix, label }) => (
           <Button
             key={prefix}
             size="sm"
-            variant={current === prefix ? "secondary" : "quiet"}
+            variant={!touch && current === prefix ? "secondary" : "quiet"}
             aria-label={label}
             aria-pressed={current === prefix}
-            className="shrink-0"
+            className={
+              touch
+                ? "min-h-10 shrink-0 rounded-none px-1 text-caption aria-pressed:bg-transparent aria-pressed:text-cream-bright aria-pressed:shadow-[inset_0_-2px_currentColor]"
+                : "shrink-0"
+            }
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onSelect(prefix)}
           >
-            <Kbd size="micro">{prefix}</Kbd>
+            {!touch && <Kbd size="micro">{prefix}</Kbd>}
             {label}
           </Button>
         ))}
@@ -59,18 +71,29 @@ export function CommandPaletteDestinations({
   items: readonly { id: string; label: string; icon: ButtonProps["icon"] }[];
   onSelect(id: string): void;
 }) {
+  const touch = useTouch();
   return (
     <div role="group" aria-label="Apps" className="@container/palette">
-      <div className="grid grid-cols-2 gap-1 px-1 pb-1 @lg/palette:grid-cols-4">
+      <div
+        className={
+          touch
+            ? "grid grid-cols-4 gap-1 px-1 pt-1"
+            : "grid grid-cols-2 gap-1 px-1 pb-1 @lg/palette:grid-cols-4"
+        }
+      >
         {items.map((item) => (
           <Button
             key={item.id}
             icon={item.icon}
-            variant="secondary"
-            className="min-w-0 justify-start"
+            variant={touch ? "quiet" : "secondary"}
+            className={
+              touch
+                ? "h-16 min-w-0 flex-col justify-center gap-1.5 rounded-xl bg-cream/5 px-0 text-cream [&_svg]:size-5"
+                : "min-w-0 justify-start"
+            }
             onClick={() => onSelect(item.id)}
           >
-            <Text size="control" className="min-w-0">
+            <Text size={touch ? "caption" : "control"} className="min-w-0">
               {item.label}
             </Text>
           </Button>

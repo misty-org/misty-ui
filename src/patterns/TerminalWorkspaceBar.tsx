@@ -247,7 +247,7 @@ export function TerminalWorkspaceBar({
         ref={bar}
         data-slot="terminal-workspace-bar"
         data-compact={compact || undefined}
-        className="@container/terminal flex h-10 w-full min-w-0 shrink-0 items-center gap-1 bg-charcoal-bg px-1 text-cream data-[compact]:gap-0.5 data-[compact]:px-0.5"
+        className="@container/terminal flex h-10 w-full min-w-0 shrink-0 items-center gap-1 border-b-[length:var(--hairline)] border-[var(--workbench-divider)] bg-pane px-2 text-[var(--workbench-foreground)] data-[compact]:gap-0.5 data-[compact]:px-1"
       >
         {!choiceInTitle && !hideViewSwitch && (
           <TerminalWorkspaceChoice

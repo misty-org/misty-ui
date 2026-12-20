@@ -45,6 +45,70 @@ describe("ScreenAnnotationLayer", () => {
     expect(container.textContent).toContain("Save settings");
     expect(container.textContent).toContain("Click the blue Save button to confirm.");
   });
+  it("renders math equations, sanitized inline svg, clip rects, and screen-edge glow", () => {
+    const { container } = render(
+      <ScreenAnnotationLayer
+        glow={{ active: true, waiting: false }}
+        renderMath={(latex) => `<span class="katex-mock">${latex}</span>`}
+        items={[
+          {
+            id: 10,
+            kind: "math",
+            x: 100,
+            y: 120,
+            latex: "E = mc^2",
+            text: "Mass-energy",
+            clipRect: { x: 40, y: 40, width: 800, height: 600 },
+          },
+          {
+            id: 11,
+            kind: "svg",
+            x: 200,
+            y: 220,
+            width: 180,
+            height: 120,
+            svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>',
+            text: "Unit circle",
+          },
+        ]}
+      />,
+    );
+
+    expect(container.querySelector('[data-slot="buddy-edge-glow"]')).toBeTruthy();
+    expect(container.querySelector('[data-annotation-kind="math"]')?.innerHTML).toContain(
+      "katex-mock",
+    );
+    expect(container.querySelector('[data-annotation-kind="svg"] svg circle')).toBeTruthy();
+    expect(container.textContent).toContain("Mass-energy");
+    expect(container.textContent).toContain("Unit circle");
+  });
+  it("renders interactive Draw-to-Ask canvas, user strokes, and toolbar", () => {
+    const { container } = render(
+      <ScreenAnnotationLayer
+        drawMode
+        items={[]}
+        userStrokes={[
+          {
+            id: "s1",
+            color: "amber",
+            points: [
+              { x: 100, y: 120 },
+              { x: 180, y: 160 },
+              { x: 140, y: 220 },
+            ],
+          },
+        ]}
+        onUndoStroke={() => undefined}
+        onClearStrokes={() => undefined}
+        onSubmitDrawing={() => undefined}
+        onExitDrawMode={() => undefined}
+      />,
+    );
+
+    expect(container.querySelector('[data-slot="buddy-user-canvas"] path')).toBeTruthy();
+    expect(container.querySelector('[data-slot="buddy-draw-toolbar"]')).toBeTruthy();
+    expect(container.textContent).toContain("Ask Buddy");
+  });
 });
 
 describe("CompanionCursor", () => {

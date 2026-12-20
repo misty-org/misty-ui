@@ -8,7 +8,7 @@ import type { ItemTone } from "../icons/item_tones";
 const badgeVariants = cva(
   [
     "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden",
-    "whitespace-nowrap rounded-sm border border-transparent px-1.5 text-caption font-medium",
+    "whitespace-nowrap rounded-sm border border-transparent px-1.5 text-caption font-normal",
     "[&>svg]:pointer-events-none [&>svg]:size-3",
   ],
   {

@@ -4,8 +4,8 @@ import { controlFrame } from "./control_frame";
 import { Pressable, type PressableProps } from "./Pressable";
 
 /**
- * How a Segment looks: `track` sits in a SegmentTrack and the chosen one lifts out of it;
- * `outline` stands alone in a row of outlined choices and the chosen one fills.
+ * How a Segment looks: `track` sits cleanly on the bar with no outer container, highlighting only
+ * the chosen item; `outline` stands alone in a row of outlined choices and the chosen one fills.
  */
 export type SegmentLook = "track" | "outline";
 
@@ -19,8 +19,9 @@ const lookClass: Record<SegmentLook, string> = {
   track: cn(
     controlFrame.md,
     "gap-(--ui-control-gap) px-(--ui-bar-inset) text-meta font-medium",
-    "aria-checked:bg-charcoal-hover aria-checked:shadow-[0_1px_0.125rem_rgb(0_0_0/25%)]",
-    "aria-selected:bg-charcoal-hover aria-selected:shadow-[0_1px_0.125rem_rgb(0_0_0/25%)]",
+    "hover:bg-control-hover",
+    "aria-checked:bg-control-active",
+    "aria-selected:bg-control-active",
   ),
   outline: cn(
     "h-7 gap-1 rounded-md border border-charcoal-border px-(--ui-control-inset) text-caption",
@@ -63,12 +64,12 @@ export const Segment = React.forwardRef<HTMLButtonElement, SegmentProps>(
 );
 Segment.displayName = "Segment";
 
-/** The faint track a row of `track` Segments sits in. Give it the group's role and name. */
+/** Grouping row for `Segment` items with no outer container wash. Give it the group's role and name. */
 export function SegmentTrack({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       data-slot="segment-track"
-      className={cn("flex flex-none gap-0.5 rounded-xl bg-row-hover p-0.5", className)}
+      className={cn("flex flex-none gap-0.5", className)}
       {...props}
     />
   );

@@ -1,3 +1,10 @@
+/* Skip layout and paint for off-screen diff files so switching tabs and
+   scrolling large working-tree diffs stays fast. */
+[data-diff-file] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
 /* A tree can leave less room than the review's outer container suggests.
    Keep the path and all review actions reachable at normal control sizes. */
 @container review-patches (width < 26rem) {

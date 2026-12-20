@@ -21,10 +21,17 @@ import { cn } from "../class_names";
 export function SplitButton({
   label,
   children,
+  joined = false,
   className,
 }: {
   label: string;
   children: ReactNode;
+  /**
+   * Two flush halves sharing the outer control radius, separated by a 1px transparent gap so each
+   * half owns its own hover wash (as Discord's microphone and headphones do). Give the parts the
+   * `quiet` variant, so they are bare until the pointer is over one.
+   */
+  joined?: boolean;
   /** Layout only. */
   className?: string;
 }) {
@@ -33,13 +40,16 @@ export function SplitButton({
       role="group"
       aria-label={label}
       data-slot="split-button"
+      data-joined={joined ? "" : undefined}
       className={cn(
         "inline-flex flex-none items-center",
-        "[&>*:first-child]:rounded-r-none [&>*:first-child]:pr-1",
+        joined && "gap-px",
+        "[&>*:first-child]:rounded-e-none [&>*:first-child]:pr-1",
         "[&>[data-icon-button]:first-child]:w-8 [&>[data-icon-button]:first-child]:px-0",
         "[&>[data-icon-button]:first-child]:justify-center",
-        "[&>*:last-child]:w-6 [&>*:last-child]:min-w-6 [&>*:last-child]:rounded-l-none",
+        "[&>*:last-child]:w-[1.125rem] [&>*:last-child]:min-w-[1.125rem] [&>*:last-child]:rounded-s-none",
         "[&>*:last-child]:justify-center [&>*:last-child]:p-0",
+        "[&>*:last-child:hover_svg]:text-cream-bright [&>*:last-child[data-state=open]_svg]:text-cream-bright",
         className,
       )}
     >

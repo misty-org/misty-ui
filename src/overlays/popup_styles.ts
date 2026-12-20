@@ -54,11 +54,12 @@ export const popoverContentClass = `layer-popover ${popupSurfaceClass} ${popupMo
  * The popover widths, the same three menus use, so popups across Misty line up. `trigger` matches
  * the field that opens it (a combobox), and never goes under `sm`.
  */
-export type PopoverSize = "sm" | "md" | "lg" | "trigger";
+export type PopoverSize = "sm" | "md" | "lg" | "xl" | "trigger";
 export const popoverSizeClass: Record<PopoverSize, string> = {
   sm: "w-64",
   md: "w-72",
   lg: "w-80",
+  xl: "w-96",
   trigger: "w-(--radix-popover-trigger-width) min-w-64",
 };
 

@@ -413,6 +413,10 @@ export interface CallControlProps {
   /** The device menu open or shut, for opening it from elsewhere (a notice's action). */
   menuOpen?: boolean;
   onMenuOpenChange?: (open: boolean) => void;
+  /** Which side of the control its device menu opens on. Default "top", above a call bar. */
+  menuSide?: "top" | "bottom";
+  /** Discord-style split control: both halves are bare at rest and only the one under the pointer fills, with a 1px gap between them; off keeps a soft fill on the main half rather than primary. */
+  joined?: boolean;
 }
 
 /**
@@ -440,9 +444,11 @@ export function CallControl({
   menu,
   menuOpen,
   onMenuOpenChange,
+  menuSide = "top",
+  joined = false,
 }: CallControlProps) {
   const rail = useAudioRail();
-  const variant = off ? "primary" : quiet ? "quiet" : "secondary";
+  const variant = joined ? "quiet" : off ? "primary" : quiet ? "quiet" : "secondary";
   const button = (
     <IconButton
       label={label}
@@ -461,11 +467,11 @@ export function CallControl({
     <RailDeviceMenu label={menuLabel ?? label} menu={menu}>{button}</RailDeviceMenu>
   );
   return (
-    <SplitButton label={label}>
+    <SplitButton label={label} joined={joined}>
       {button}
       <DropdownMenu open={menuOpen} onOpenChange={onMenuOpenChange}>
         <MenuTrigger iconOnly chevron variant={variant} label={menuLabel ?? label} />
-        <DropdownMenuContent side="top" align="center" width="lg">
+        <DropdownMenuContent side={menuSide} align="center" width="lg">
           {menu}
         </DropdownMenuContent>
       </DropdownMenu>

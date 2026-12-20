@@ -26,7 +26,7 @@ import {
 
 /** A card's narrowest width, in steps of the spacing scale. */
 const cardSteps = 45;
-const stageTracks = `repeat(auto-fill, min(100%, calc(var(--spacing) * ${cardSteps})))`;
+const stageTracks = `repeat(auto-fill, minmax(min(100%, calc(var(--spacing) * ${cardSteps})), 1fr))`;
 
 function CollectionGrid({
   children,

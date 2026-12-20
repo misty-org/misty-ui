@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Button, type ButtonIcon, type ButtonProps } from "../controls/Button";
 import { IconButton, type IconButtonProps } from "../controls/IconButton";
+import { controlFrame, fieldInset } from "../controls/control_frame";
 import { Pressable } from "../controls/Pressable";
 import { cn } from "../class_names";
 import { Text } from "../display/Text";
@@ -131,6 +132,7 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
     }
     if (heading) {
       const { justify: _justify, ...rest } = props;
+      const frameSize = size ?? "md";
       const trigger = (
         <Trigger asChild>
           <Pressable
@@ -142,7 +144,9 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
             className={cn(
               "inline-flex w-fit max-w-full min-w-0 flex-none items-center text-left",
               "data-[state=open]:bg-control-active",
-              mark ? "h-9 gap-(--ui-row-gap) rounded-md pr-(--ui-icon-inset) pl-1" : "h-7.5 gap-1 rounded-md px-(--ui-control-inset)",
+              mark
+                ? "h-9 gap-(--ui-row-gap) rounded-md pr-(--ui-icon-inset) pl-1"
+                : cn(controlFrame[frameSize], fieldInset[frameSize]),
               // Let the wash extend into the bar inset without taking width from the title.
               heading === "page" && "-mx-(--ui-control-inset) max-w-[calc(100%+var(--ui-control-inset)*2)]",
               className,
@@ -154,7 +158,12 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
                 {mark}
               </span>
             ) : null}
-            <span className="flex min-w-0 items-center gap-1">
+            <span
+              className={cn(
+                "flex min-w-0 items-center",
+                frameSize === "sm" ? "gap-1" : "gap-(--ui-control-gap)",
+              )}
+            >
               <Text
                 tone={heading === "page" ? undefined : "bright"}
                 size={heading === "page" ? "page" : "control"}

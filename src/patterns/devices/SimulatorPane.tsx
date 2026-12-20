@@ -39,7 +39,8 @@ import { DeviceSnapshot } from "./DeviceSnapshot";
 export interface SimulatorContext {
   workspaceName: string;
   active: boolean;
-  onReturn: () => void;
+  /** Draws a way back, for a page of its own. A panel has its own close. */
+  onReturn?: () => void;
 }
 type Props = DeviceHubProps & { simulator: SimulatorContext };
 
@@ -412,12 +413,14 @@ export function SimulatorPane(props: Props) {
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
       <div className="flex min-w-0 items-center gap-2 px-2 py-1">
-        <IconButton
-          label="Return to workspace"
-          onClick={props.simulator.onReturn}
-        >
-          <ArrowLeft />
-        </IconButton>
+        {props.simulator.onReturn && (
+          <IconButton
+            label="Return to workspace"
+            onClick={props.simulator.onReturn}
+          >
+            <ArrowLeft />
+          </IconButton>
+        )}
         <Text className="min-w-0 flex-1" tone="muted" size="meta">
           Simulator in {props.simulator.workspaceName}
         </Text>

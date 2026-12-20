@@ -107,9 +107,9 @@ describe("ModelPicker", () => {
     await openModels();
     const options = screen.getAllByRole("option");
     expect(options.map((option) => option.textContent)).toEqual([
-      "Opus",
-      "Haiku",
-      "Legacy",
+      "OpusMost capable",
+      "Haikuhaiku",
+      "Legacylegacy",
     ]);
     fireEvent.click(screen.getByRole("option", { name: /Haiku/ }));
     expect(onPick).toHaveBeenCalledWith("haiku", "");
@@ -125,7 +125,7 @@ describe("ModelPicker", () => {
     await waitFor(() =>
       expect(
         screen.getAllByRole("option").map((option) => option.textContent),
-      ).toEqual(["Haiku"]),
+      ).toEqual(["Haikuhaiku"]),
     );
     fireEvent.change(search, { target: { value: "zzzz" } });
     expect(await screen.findByText("No models match")).toBeTruthy();
@@ -205,7 +205,7 @@ it("filters by provider, clears a stale search and preserves explicit comparison
   await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
   expect((search as HTMLInputElement).value).toBe("");
   expect(toggle).not.toHaveBeenCalled();
-  fireEvent.click(await screen.findByRole("option", { name: "Ash" }));
+  fireEvent.click(await screen.findByRole("option", { name: /Ash/ }));
   expect(toggle).toHaveBeenCalledExactlyOnceWith("agent2/x");
   expect(onPick).not.toHaveBeenCalled();
 });

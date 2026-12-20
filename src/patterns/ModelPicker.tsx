@@ -348,6 +348,14 @@ function ModelList(
                               ...(model.keywords ?? []),
                             ]}
                             label={model.label}
+                            description={
+                              model.detail && model.detail !== model.label
+                                ? model.detail
+                                : model.value !== "default" &&
+                                    model.value !== model.label
+                                  ? model.value
+                                  : undefined
+                            }
                             checked={
                               props.selectedModels?.includes(model.value) ??
                               model.value === props.value

@@ -40,17 +40,13 @@ export type ChoiceGroupProps<T extends string> = {
   /** Stretch the options to fill the row in equal parts; long labels then fade. */
   fill?: boolean;
   /**
-   * The track's look: `outline` (default) is the search field's own fill with no edge, the options
-   * set 2.25px in from it with a button's padding and the chosen one in the pressed wash, so it sits
-   * in a bar beside a search field and icon buttons as one of them. `well` is a faint wash with no
-   * inset and 2.25px between the options, the chosen option a stronger wash filling its whole height
-   * with the track's own corners, and every icon in the text color, for a few icon-only choices
-   * that stand apart from a bar's buttons. `bare` has no track at all: each option is a tab of its own at the control's full
-   * height, muted until hovered, the chosen one on the pressed wash, for a page's views in its bar
-   * (List, Board, Calendar, Timeline) with their icons beside their words. `tabs` is a full-width
-   * strip of pull tabs resting on a bottom hairline: the chosen tab rises out of the page with
-   * rounded top corners and a top-and-sides hairline that opens into the work below it, as GitHub
-   * Projects' view tabs do. `grid` places bare choices in two columns for a narrow panel.
+   * The track's look: `bare` (default) has no outer container or track at all: each option sits
+   * directly on the bar, muted until hovered, and only the chosen one gets the active highlight.
+   * `outline` and `well` keep their spacing and icon-only sizing without drawing a container box
+   * around the group. `tabs` is a full-width strip of pull tabs resting on a bottom hairline: the
+   * chosen tab rises out of the page with rounded top corners and a top-and-sides hairline that
+   * opens into the work below it, as GitHub Projects' view tabs do. `grid` places bare choices in
+   * two columns for a narrow panel.
    */
   track?: "outline" | "well" | "bare" | "tabs" | "grid";
   /** Layout only: margins or alignment. */
@@ -139,11 +135,11 @@ export function ChoiceGroup<T extends string>({
   size = "md",
   disabled,
   fill = false,
-  track = "outline",
+  track = "bare",
   className,
 }: ChoiceGroupProps<T>) {
   const touch = useTouch();
-  const sliding = touch && (track === "outline" || track === "well");
+  const sliding = touch && (track === "bare" || track === "outline" || track === "well");
   const rootRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLSpanElement>(null);
   const placed = useRef<ThumbPlace | null>(null);
@@ -225,8 +221,6 @@ export function ChoiceGroup<T extends string>({
         track === "tabs" && "w-full items-end gap-0.5 border-b border-charcoal-border px-3",
         track !== "grid" && track !== "tabs" && [
           "items-stretch gap-0.5",
-          track === "well" && "bg-row-hover",
-          track === "outline" && "bg-cream/5 p-0.5",
           trackSize[size],
           fill ? "w-full" : "w-fit",
         ],

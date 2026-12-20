@@ -72,14 +72,14 @@ function iconOnly(item: ActionBarItem): ActionBarItem {
 }
 
 /**
- * The open chat's own bar, for a channel or an agent's chat: its icon (or the agent's face) and
- * name, an agent chat's open `thread` after it ("Scout – Pricing audit"), an optional topic, then
+ * The open chat's own bar, for a Space channel or a direct conversation: its icon (or face) and
+ * name, an open `thread` after it ("Scout – Pricing audit"), an optional topic, then
  * its controls. It is a FramedBar (54px, one gutter, no fill or line of its own), so it goes in a
  * FramedPage's `toolbar`, across the whole page: the side column (members, a person's profile, a
- * thread, an agent's side panel) starts under it, as Discord's member list sits under
+ * thread, or a side panel) starts under it, as Discord's member list sits under
  * its channel's bar. Each pane draws its own, so a split never loses a chat's controls. `actions`
- * are every control that may fold, one set in one order for every channel, text, voice or agent:
- * Threads, Notifications, Pinned and Members (a chat's calls before them), then an agent channel's
+ * are every control that may fold, one set in one order for every conversation:
+ * Threads, Notifications, Pinned and Members (a chat's calls before them), then
  * Activity and Toolkit, then a ⋯ of the rest, icons only with the label as the tooltip; `end` is
  * what stays last and never folds, the message search. The name fades first; then the actions
  * give way into a ⋯ menu, lowest priority first. It never wraps. The person drags the icons into
@@ -88,6 +88,8 @@ function iconOnly(item: ActionBarItem): ActionBarItem {
  * leads with Back whenever there is a page under it, and its icons stay where they are.
  */
 export function ChannelHeader(props: {
+  /** In-row conversation navigation in place of the static title. */
+  navigation?: ReactNode;
   icon?: LucideIcon;
   /** An agent's face for its chat, in place of an icon. */
   leading?: ReactNode;
@@ -139,36 +141,40 @@ export function ChannelHeader(props: {
                   <Icon aria-hidden="true" />
                 </Text>
               ) : null)}
-            <Text
-              as="h1"
-              size="control"
-              weight="semibold"
-              tone="bright"
-              full
-              className={props.topic || props.thread ? "min-w-0 shrink sm:shrink-0" : "min-w-0 sm:min-w-32 flex-1"}
-            >
-              {props.name}
-            </Text>
-            {props.thread ? (
+            {props.navigation ?? (
               <>
-                <Text bare size="control" tone="muted" aria-hidden="true" className="shrink-0">
-                  –
-                </Text>
-                <OverflowFadeText
-                  className={cn("min-w-0 text-control text-cream", props.topic ? "shrink" : "flex-1")}
+                <Text
+                  as="h1"
+                  size="control"
+                  weight="semibold"
+                  tone="bright"
+                  full
+                  className={props.topic || props.thread ? "min-w-0 shrink sm:shrink-0" : "min-w-0 sm:min-w-32 flex-1"}
                 >
-                  {props.thread}
-                </OverflowFadeText>
+                  {props.name}
+                </Text>
+                {props.thread ? (
+                  <>
+                    <Text bare size="control" tone="muted" aria-hidden="true" className="shrink-0">
+                      –
+                    </Text>
+                    <OverflowFadeText
+                      className={cn("min-w-0 text-control text-cream", props.topic ? "shrink" : "flex-1")}
+                    >
+                      {props.thread}
+                    </OverflowFadeText>
+                  </>
+                ) : null}
+                {props.topic ? (
+                  <>
+                    <ToolbarDivider />
+                    <OverflowFadeText className="min-w-0 flex-1 text-meta text-cream-muted">
+                      {props.topic}
+                    </OverflowFadeText>
+                  </>
+                ) : null}
               </>
-            ) : null}
-            {props.topic ? (
-              <>
-                <ToolbarDivider />
-                <OverflowFadeText className="min-w-0 flex-1 text-meta text-cream-muted">
-                  {props.topic}
-                </OverflowFadeText>
-              </>
-            ) : null}
+            )}
           </>
         }
       >
@@ -192,10 +198,10 @@ export function ChannelHeader(props: {
 }
 
 /**
- * The top of a channel's history, once the very first message is in view: its icon, bare and
- * large (a PlaceholderIcon), a welcome and where this channel begins. An agent's chat opens the
- * same way with the agent's face as its `mark` (an xl AgentFace) and its name as the title, and may
- * offer a few buttons under the line (`actions`). Every welcome is centered, the icon or face over its title as every profile's is.
+ * The top of a conversation's history, once the very first message is in view: its icon, bare and
+ * large (a PlaceholderIcon), a welcome and where this conversation begins. A Workspace or Bot
+ * conversation opens the same way with its `mark` (such as a `lg` AgentFace or `size-10` BotIcon) and name as the title,
+ * and may offer a few buttons under the line (`actions`). Every welcome is centered, the icon or face over its title as every profile's is.
  */
 export function ChannelWelcome(props: {
   icon?: LucideIcon;

@@ -48,6 +48,8 @@ export function TerminalViewSwitch({
 }
 
 export type TerminalChatViewProps = {
+  /** The workspace header already provides the title and terminal switch. */
+  embedded?: boolean;
   title: string;
   agent: string;
   messages: readonly { role: "user" | "assistant"; text: string }[];
@@ -57,6 +59,7 @@ export type TerminalChatViewProps = {
 
 /** A local, read-only transcript. Terminal output is never interpreted as HTML or as commands. */
 export function TerminalChatView({
+  embedded,
   title,
   agent,
   messages,
@@ -72,30 +75,48 @@ export function TerminalChatView({
       aria-label="Saved agent chat"
       className="flex h-full min-h-0 min-w-0 flex-col"
     >
-      <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-2 px-3 py-2">
-        {/* Wrap the resume button onto its own row before it squeezes the transcript heading. */}
-        <div className="min-w-0 grow basis-40">
-          <Text size="control" weight="semibold" tone="bright" full={title}>
-            {title}
-          </Text>
-          <Text size="meta" tone="muted" wrap>
-            Saved in Misty. Continue in the terminal for live output.
-          </Text>
+      {embedded ? (
+        <span className="sr-only">
+          {title}. Saved in Misty. Select Terminal for live output.
+        </span>
+      ) : (
+        <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-2 px-3 py-2">
+          {/* Wrap the resume button onto its own row before it squeezes the transcript heading. */}
+          <div className="min-w-0 grow basis-40">
+            <Text size="control" weight="semibold" tone="bright" full={title}>
+              {title}
+            </Text>
+            <Text size="meta" tone="muted" wrap>
+              Saved in Misty. Continue in the terminal for live output.
+            </Text>
+          </div>
+          <Button
+            variant="secondary"
+            icon={SquareTerminal}
+            onClick={onTerminal}
+          >
+            Back to terminal
+          </Button>
         </div>
-        <Button variant="secondary" icon={SquareTerminal} onClick={onTerminal}>
-          Back to terminal
-        </Button>
-      </div>
+      )}
       <div
         ref={list}
         className="misty-scrollbar-stable min-h-0 min-w-0 flex-1 select-text overflow-y-auto px-3 py-2"
       >
         <ol className="mx-auto flex max-w-3xl flex-col gap-4">
           {messages.map(({ role, text }, index) => (
-            <li key={index} className="flex min-w-0 flex-col gap-1">
+            <li
+              key={index}
+              className={
+                role === "user"
+                  ? "flex min-w-0 max-w-full flex-col gap-1 self-end"
+                  : "flex min-w-0 flex-col gap-1"
+              }
+            >
               <Text
                 size="meta"
                 weight="semibold"
+                className={role === "user" ? "self-end" : undefined}
                 tone={role === "user" ? "muted" : "bright"}
               >
                 {role === "user" ? "You" : agent}

@@ -15,10 +15,15 @@ import {
 } from "lucide-react";
 import {
   memo,
+  startTransition,
+  useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { useReviewTour, type ReviewGuideOptions } from "./GuideTour";
 import { PRInlineNote } from "./PRInlineNote";
@@ -74,6 +79,167 @@ type Props = Partial<DiffDisplay> & {
   missing?: number;
   guide?: ReviewGuideOptions;
 };
+
+/**
+ * Drip-feeds heavy `<DiffView>` mounts one file per animation frame so switching
+ * to Changes or scrolling through large diffs never blocks user input.
+ */
+function useDiffRenderQueue(resetKey: string) {
+  const canObserve = typeof IntersectionObserver !== "undefined";
+  const [ready, setReady] = useState<Set<string>>(() => new Set());
+  const queueRef = useRef<string[]>([]);
+  const queuedRef = useRef<Set<string>>(new Set());
+  const readyRef = useRef<Set<string>>(new Set());
+  const rafRef = useRef<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancel = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    cancel();
+    queueRef.current = [];
+    queuedRef.current.clear();
+    readyRef.current = new Set();
+    setReady(new Set());
+    return cancel;
+  }, [resetKey, cancel]);
+
+  const scheduleNext = useCallback(() => {
+    if (rafRef.current !== null || timerRef.current !== null) return;
+    if (queueRef.current.length === 0) return;
+    const step = () => {
+      rafRef.current = null;
+      timerRef.current = null;
+      const next = queueRef.current.shift();
+      if (!next) return;
+      queuedRef.current.delete(next);
+      if (!readyRef.current.has(next)) {
+        readyRef.current.add(next);
+        startTransition(() => {
+          setReady((prev) => {
+            if (prev.has(next)) return prev;
+            const copy = new Set(prev);
+            copy.add(next);
+            return copy;
+          });
+        });
+      }
+      if (queueRef.current.length > 0) {
+        // Yield a macrotask between files so clicks and tab switches run first.
+        timerRef.current = setTimeout(() => {
+          timerRef.current = null;
+          rafRef.current = requestAnimationFrame(step);
+        }, 0);
+      }
+    };
+    rafRef.current = requestAnimationFrame(step);
+  }, []);
+
+  const request = useCallback(
+    (path: string, priority = false) => {
+      if (!canObserve || readyRef.current.has(path)) return;
+      if (queuedRef.current.has(path)) {
+        if (priority) {
+          queueRef.current = [path, ...queueRef.current.filter((p) => p !== path)];
+        }
+        return;
+      }
+      queuedRef.current.add(path);
+      if (priority) queueRef.current.unshift(path);
+      else queueRef.current.push(path);
+      scheduleNext();
+    },
+    [canObserve, scheduleNext],
+  );
+
+  const isReady = useCallback(
+    (path: string) => !canObserve || ready.has(path),
+    [canObserve, ready],
+  );
+
+  return { isReady, request };
+}
+
+/** Mounts diff bodies asynchronously one-by-one as they enter the scroll viewport. */
+const LazySectionBody = memo(function LazySectionBody({
+  ready,
+  onVisible,
+  root,
+  file,
+  layout,
+  wrap,
+  hideWhitespace,
+  colorScheme,
+  review,
+  onTarget,
+}: {
+  ready: boolean;
+  onVisible(path: string): void;
+  root: RefObject<HTMLDivElement | null>;
+  file: FileChange;
+  layout: Layout;
+  wrap: boolean;
+  hideWhitespace: boolean;
+  colorScheme?: DiffDisplay["colorScheme"];
+  review?: PRFileReview;
+  onTarget(target: PRLineTarget): void;
+}) {
+  const canObserve = typeof IntersectionObserver !== "undefined";
+  const hostRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (ready || !canObserve) return;
+    const node = hostRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        onVisible(file.path);
+      },
+      { root: root.current, rootMargin: "300px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ready, canObserve, root, onVisible, file.path]);
+
+  if (!ready) {
+    const estimated = Math.min(Math.max((file.added + file.removed) * 20, 72), 420);
+    return (
+      <div
+        ref={hostRef}
+        style={{ minHeight: estimated }}
+        className="flex items-start px-4 py-3"
+        aria-hidden="true"
+      >
+        <Text size="meta" tone="muted">
+          Loading diff…
+        </Text>
+      </div>
+    );
+  }
+
+  return (
+    <SectionBody
+      file={file}
+      layout={layout}
+      wrap={wrap}
+      hideWhitespace={hideWhitespace}
+      colorScheme={colorScheme}
+      review={review}
+      onTarget={onTarget}
+    />
+  );
+});
 
 const SectionBody = memo(function SectionBody({
   file,
@@ -197,6 +363,18 @@ function CombinedDiffBody({
   const removed =
     deletions ?? files.reduce((sum, file) => sum + file.removed, 0);
   const count = files.length + missing;
+  const queueKey = useMemo(
+    () => `${viewStateKey ?? ""}\0${files.length}\0${files[0]?.path ?? ""}`,
+    [viewStateKey, files],
+  );
+  const diffQueue = useDiffRenderQueue(queueKey);
+  const onFileVisible = useCallback(
+    (path: string) => diffQueue.request(path),
+    [diffQueue.request],
+  );
+  useEffect(() => {
+    if (settings.selected) diffQueue.request(settings.selected, true);
+  }, [settings.selected, diffQueue.request]);
 
   function action(
     id: string,
@@ -446,7 +624,10 @@ function CombinedDiffBody({
                       }
                     />
                     {open && (
-                      <SectionBody
+                      <LazySectionBody
+                        ready={diffQueue.isReady(file.path)}
+                        onVisible={onFileVisible}
+                        root={scroll}
                         file={file}
                         layout={layout}
                         wrap={diffWordWrap}

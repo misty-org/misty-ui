@@ -31,6 +31,7 @@ export function ChannelMessage({
   timeFull,
   dateTime,
   shortTime,
+  outgoing,
   grouped = false,
   reply,
   tools,
@@ -59,6 +60,7 @@ export function ChannelMessage({
   dateTime: string;
   /** The time alone ("3:45 PM"), shown in the face's column of a grouped message on hover. */
   shortTime?: string;
+  outgoing?: boolean;
   grouped?: boolean;
   /** A ChannelReply over the message, when it answers another. */
   reply?: ReactNode;
@@ -79,6 +81,7 @@ export function ChannelMessage({
     <div
       role="article"
       data-message=""
+      data-outgoing={outgoing || undefined}
       data-active={active || undefined}
       tabIndex={-1}
       aria-label={`Message from ${name}`}
@@ -208,10 +211,11 @@ export function ChannelReply(props: {
   color?: string;
   text?: string;
   missing?: "earlier" | "deleted";
+  outgoing?: boolean;
   onOpen(): void;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-1.5 pb-0.5 pl-5">
+    <div data-outgoing={props.outgoing || undefined} className="flex min-w-0 items-center gap-1.5 pb-0.5 pl-5">
       <Text bare tone="muted" className="flex w-9 shrink-0 justify-end">
         <CornerUpLeft aria-hidden="true" className="-scale-x-100" />
       </Text>

@@ -102,7 +102,7 @@ type PopoverContentProps = Omit<
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>,
   "className"
 > & {
-  /** sm 288, md 324 (the default), lg 360, or the trigger's own width. */
+  /** sm 288, md 324 (the default), lg 360, xl 432, or the trigger's own width. */
   size?: PopoverSize;
   /** What it holds: a `panel` (the default), menu-like rows (`list`), or edge to edge (`flush`). */
   kind?: PopoverKind;

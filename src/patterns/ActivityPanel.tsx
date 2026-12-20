@@ -169,12 +169,11 @@ export function ActivityRow(props: {
         bare
         size="control"
         tone="default"
-        className="group/row relative -mx-2 flex min-w-0 items-center gap-1"
+        className={`group/row relative -mx-2 flex min-w-0 items-center gap-1 rounded-md transition-colors${props.onOpen ? " hover:bg-control-hover" : ""}${props.menu && !props.end ? " pr-1" : ""}`}
       >
         {props.onOpen ? (
           <Pressable
             type="button"
-            wash="control"
             className={activityRowClass}
             aria-expanded={props.expanded}
             onClick={props.onOpen}

@@ -22,6 +22,7 @@ import { Switch } from "../controls/Switch";
 import { Badge } from "../display/Badge";
 import { Text } from "../display/Text";
 import { Spinner } from "../feedback/Spinner";
+import { Mark } from "../icons/Mark";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import type { CompanionMood } from "../overlays/CompanionCursor";
 import {
@@ -103,6 +104,8 @@ export interface DesktopCopilotBarProps {
   missingScreenRecording?: boolean;
   missingAccessibility?: boolean;
   onOpenPermissionSettings?: (kind: "screenRecording" | "accessibility") => void;
+  /** Optional guided drag-to-Settings onboarding trigger. */
+  onOpenSetup?: () => void;
   className?: string;
 }
 
@@ -183,6 +186,7 @@ export function DesktopCopilotBar({
   missingScreenRecording = false,
   missingAccessibility = false,
   onOpenPermissionSettings,
+  onOpenSetup,
   className,
 }: DesktopCopilotBarProps) {
   const [showConfig, setShowConfig] = React.useState(false);
@@ -220,13 +224,18 @@ export function DesktopCopilotBar({
       data-mood={companionMood}
       className={cn("flex w-full flex-col gap-2 p-2 select-none", className)}
     >
-      {hasPermissionsBanner && onOpenPermissionSettings ? (
+      {hasPermissionsBanner && (onOpenPermissionSettings || onOpenSetup) ? (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-tone-amber/30 bg-charcoal-workspace/95 px-3 py-2 shadow-lg backdrop-blur-md">
           <Text bare size="caption" tone="muted" className="min-w-0 truncate">
             Allow macOS permissions to see and control your screen.
           </Text>
           <div className="flex shrink-0 items-center gap-1.5">
-            {missingScreenRecording ? (
+            {onOpenSetup ? (
+              <Button variant="primary" size="sm" onClick={onOpenSetup}>
+                Set up
+              </Button>
+            ) : null}
+            {!onOpenSetup && missingScreenRecording && onOpenPermissionSettings ? (
               <Button
                 variant="secondary"
                 onClick={() => onOpenPermissionSettings("screenRecording")}
@@ -234,7 +243,7 @@ export function DesktopCopilotBar({
                 Screen Recording
               </Button>
             ) : null}
-            {missingAccessibility ? (
+            {!onOpenSetup && missingAccessibility && onOpenPermissionSettings ? (
               <Button
                 variant="secondary"
                 onClick={() => onOpenPermissionSettings("accessibility")}
@@ -259,7 +268,7 @@ export function DesktopCopilotBar({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <OptionSelect
-                aria-label="Freefall mode"
+                aria-label="Buddy mode"
                 className="w-36"
                 value={mode}
                 onValueChange={(next) => onModeChange(next as FreefallMode)}
@@ -273,7 +282,7 @@ export function DesktopCopilotBar({
                     disabled: !driveConsent,
                     reason: driveConsent
                       ? undefined
-                      : "Enable Allow Drive mode in Settings → Agents → Desktop Copilot first.",
+                      : "Enable Allow Drive mode in Settings → Agents → Buddy first.",
                   },
                 ]}
               />
@@ -284,6 +293,7 @@ export function DesktopCopilotBar({
                 onValueChange={onEngineChange}
                 options={engines.map((engine) => ({
                   value: engine.id,
+                  icon: <Mark of={`engine:${engine.id}`} label={engine.name} aria-hidden />,
                   label: engine.installed ? engine.name : `${engine.name} (not installed)`,
                   disabled: !engine.installed,
                   reason: engine.installed ? undefined : `Install ${engine.name} CLI to use it here.`,
@@ -357,7 +367,7 @@ export function DesktopCopilotBar({
             <div className="flex min-w-0 items-center gap-2">
               {busy ? <Spinner size="sm" /> : null}
               <OverflowFadeText className="text-caption font-medium text-cream-muted">
-                {error ? "Could not finish" : status || activeEngine?.name || "Desktop Copilot"}
+                {error ? "Could not finish" : status || activeEngine?.name || "Buddy"}
               </OverflowFadeText>
               {lastRoute && latencyLabel && !busy && !error ? (
                 <button
@@ -410,7 +420,7 @@ export function DesktopCopilotBar({
       >
         <div
           role="presentation"
-          title="Drag Desktop Copilot"
+          title="Drag Buddy"
           onMouseDown={onDragHandleMouseDown}
           className="flex h-8 w-5 shrink-0 cursor-grab items-center justify-center text-cream-muted active:cursor-grabbing"
         >
@@ -431,7 +441,7 @@ export function DesktopCopilotBar({
                   ? "Preview an action without clicking…"
                   : "Talk or type a command… (Esc ×2 stops all)"
           }
-          aria-label="Desktop Copilot command"
+          aria-label="Buddy command"
           className="h-8 min-w-0 flex-1 bg-transparent px-1 text-control text-cream-bright placeholder:text-cream-muted focus:outline-none"
         />
 
@@ -444,7 +454,7 @@ export function DesktopCopilotBar({
             <ArrowUp />
           </IconButton>
         ) : busy ? (
-          <IconButton variant="danger" label="Stop desktop copilot" onClick={onStop}>
+          <IconButton variant="danger" label="Stop buddy" onClick={onStop}>
             <Square />
           </IconButton>
         ) : (
@@ -456,7 +466,7 @@ export function DesktopCopilotBar({
                 ? listening
                   ? "Stop voice capture and run"
                   : "Speak a desktop command locally"
-                : "Configure your local Whisper server in Settings → Agents → Desktop Copilot"
+                : "Configure your local Whisper server in the Buddy menu or Settings → Agents → Buddy"
             }
             onClick={onVoiceToggle}
           >
@@ -465,14 +475,14 @@ export function DesktopCopilotBar({
         )}
 
         <IconButton
-          label="Copilot options"
+          label="Buddy options"
           aria-expanded={showConfig}
           onClick={() => setShowConfig((open) => !open)}
         >
           <SlidersHorizontal />
         </IconButton>
 
-        <IconButton label="Hide Desktop Copilot" onClick={onHide}>
+        <IconButton label="Hide Buddy" onClick={onHide}>
           <X />
         </IconButton>
       </form>

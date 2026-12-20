@@ -192,9 +192,9 @@ function PresenceShape({ presence }: { presence: MemberPresence }) {
     presence === "idle" ? (
       <circle cx="2.6" cy="2.6" r="3.6" fill="black" />
     ) : presence === "dnd" ? (
-      <rect x="2" y="3.85" width="6" height="2.3" rx="1.15" fill="black" />
+      <rect x="2.2" y="4.35" width="5.6" height="1.3" rx="0.65" fill="black" />
     ) : presence === "invisible" ? (
-      <circle cx="5" cy="5" r="2.35" fill="black" />
+      <circle cx="5" cy="5" r="3.4" fill="black" />
     ) : null;
   return (
     <svg viewBox="0 0 10 10" aria-hidden="true" className="block size-full">

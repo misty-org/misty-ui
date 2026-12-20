@@ -8,6 +8,17 @@ import { ComposerStatusRow, MessageComposer, MessageComposerSend } from "./Messa
 
 afterEach(cleanup);
 
+it("allows one browser click after a touch on a standalone Send button", () => {
+  const onSend = vi.fn();
+  render(<MessageComposerSend label="Send" onClick={onSend} />);
+  const send = screen.getByRole("button", { name: "Send" });
+  expect(fireEvent.touchStart(send, { cancelable: true })).toBe(true);
+  expect(onSend).not.toHaveBeenCalled();
+  fireEvent.touchEnd(send);
+  fireEvent.click(send);
+  expect(onSend).toHaveBeenCalledTimes(1);
+});
+
 it("backs the typing dots and label with one surface only while active", () => {
   const { rerender } = render(<TypingLine label="main is typing…" />);
   const status = screen.getByRole("status");

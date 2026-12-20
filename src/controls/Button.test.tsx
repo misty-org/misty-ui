@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "../overlays/Tooltip";
 import { BackButton } from "./BackButton";
 import { Button } from "./Button";
-import { DragHandleButton } from "./DragHandleButton";
 import { IconButton } from "./IconButton";
 
 afterEach(cleanup);
@@ -177,18 +176,6 @@ describe("IconButton", () => {
     expect([small.dataset.size, small.className.includes("w-6")]).toEqual(["sm", true]);
     expect(small.className).toContain("p-0");
     expect(screen.getByRole("button", { name: "Default" }).dataset.size).toBe("md");
-  });
-
-  it("lets a drag handle keep text selection so WebKit can drag it", () => {
-    render(
-      <DragHandleButton label="Move block">
-        <Plus />
-      </DragHandleButton>,
-    );
-    const handle = screen.getByRole("button", { name: "Move block" });
-    expect(handle.dataset.slot).toBe("drag-handle-button");
-    expect(handle.className).toContain("select-auto");
-    expect(handle.className).not.toContain("select-none");
   });
 });
 

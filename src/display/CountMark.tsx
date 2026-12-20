@@ -9,7 +9,7 @@ export function countText(count: number): string {
 /** The quiet tag a count is drawn in, shared by CountMark and IndicatorDot's count. */
 export const countTagClass = cn(
   "inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-sm px-1",
-  "bg-control-active text-cream text-micro leading-none font-semibold tabular-nums",
+  "bg-control-active text-cream text-micro leading-none font-normal tabular-nums",
 );
 
 /**
