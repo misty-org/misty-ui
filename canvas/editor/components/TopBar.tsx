@@ -24,8 +24,8 @@ export interface TopBarProps {
   meta: Meta;
   parent: string;
   hostName: string;
-  /** Edited since the app last saved. */
-  unsaved: boolean;
+  /** Edited since the app last saved; absent when the app does not say. */
+  unsaved?: boolean;
   peers: Peer[];
   following: string | null;
   openThreads: number;
@@ -89,7 +89,7 @@ export function TopBar(props: TopBarProps) {
         </span>
         <span className="cname">{meta.title || "Untitled"}</span>
       </div>
-      <StatusButton unsaved={props.unsaved} hostName={props.hostName} onClick={open("status")} />
+      {props.unsaved === undefined ? null : <StatusButton unsaved={props.unsaved} hostName={props.hostName} onClick={open("status")} />}
       <div className="avs" aria-label="People here">
         {visible.map((p) => (
           <button

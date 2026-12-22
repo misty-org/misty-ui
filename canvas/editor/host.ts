@@ -40,6 +40,8 @@ export interface EmbedOptions {
   hostName: string;
   host: CanvasHostApi;
   importFormats?: ImportFormat[];
+  /** Whether edits are still waiting to be saved. The app saves, so only it knows; absent shows no saving status. */
+  unsaved?: boolean;
 }
 
 /** Who has which canvas open, and the app around it. */

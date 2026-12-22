@@ -90,7 +90,7 @@ export function checkUrl(raw: unknown, opts: CheckUrlOptions = {}): CheckUrlResu
   if (host === "localhost" || LOCAL_SUFFIXES.some((s) => host.endsWith(s))) {
     return { ok: false, reason: "local-network names cannot be reached" };
   }
-  const own = [opts.pageOrigin, ...(opts.collabOrigins || [])].map(hostOf).filter((h): h is string => Boolean(h));
+  const own = [opts.pageOrigin].map(hostOf).filter((h): h is string => Boolean(h));
   if (own.includes(host)) return { ok: false, reason: "Misty Sheets's own servers cannot be reached from a workbook" };
   const site = `https://${host}`;
   // The request goes to the normalised host, so what was checked is what is

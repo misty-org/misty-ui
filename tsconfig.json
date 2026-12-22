@@ -24,6 +24,10 @@
     "src",
     "site",
     "scripts",
-    "tests"
+    "tests",
+    "canvas",
+    "docs",
+    "sheets",
+    "slides"
   ]
 }

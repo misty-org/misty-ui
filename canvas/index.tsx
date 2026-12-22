@@ -86,5 +86,5 @@ export function CanvasEditor(props: EmbedOptions) {
       setApiHandler(null);
     };
   }, [connect]);
-  return <Workspace key={`${fileId}:${role}`} session={session} collab={collab} />;
+  return <Workspace key={`${fileId}:${role}`} session={session} collab={collab} unsaved={props.unsaved} />;
 }

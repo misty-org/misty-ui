@@ -78,7 +78,7 @@ function compactBelow(): number {
   return 45 * (Number.isFinite(fs) && fs > 0 ? fs : 16);
 }
 
-export function Workspace({ session, collab }: { session: Session; collab: Collab }) {
+export function Workspace({ session, collab, unsaved }: { session: Session; collab: Collab; unsaved?: boolean }) {
   const { doc, awareness } = collab;
   const hostName = session.hostName;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -94,7 +94,6 @@ export function Workspace({ session, collab }: { session: Session; collab: Colla
     }, 0);
     return () => window.clearTimeout(t);
   }, []);
-  const [unsaved, setUnsaved] = useState(false);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [screen, setScreen] = useState<"editor" | "gallery">("editor");
   const [side, setSide] = useState<"comments" | "history" | "links" | "graph" | null>(null);
@@ -192,7 +191,7 @@ export function Workspace({ session, collab }: { session: Session; collab: Colla
 
   const searchUsers = useCallback((q: string): Promise<CanvasUser[]> => people.search(q), [people]);
 
-  // ---------- unsaved changes, and who edited last ----------
+  // ---------- who edited last ----------
   useEffect(() => {
     const onUpdate = (_u: Uint8Array, origin: unknown) => {
       // The app applies other people's changes without an origin.
@@ -202,7 +201,6 @@ export function Workspace({ session, collab }: { session: Session; collab: Colla
         return;
       }
       setLastEditBy(null);
-      setUnsaved(true);
     };
     doc.on("update", onUpdate);
     return () => doc.off("update", onUpdate);

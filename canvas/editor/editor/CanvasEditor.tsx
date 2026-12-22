@@ -3,7 +3,7 @@
 
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
-import { canvasExtensions } from "./extensions";
+import { canvasExtensions, pasteStore } from "./extensions";
 import { renderContent } from "./firstrender";
 import { isChangeOrigin } from "@tiptap/extension-collaboration";
 import type * as Y from "yjs";
