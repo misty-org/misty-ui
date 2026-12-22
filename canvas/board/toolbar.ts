@@ -55,7 +55,7 @@ export function fitRail(boardRem: number, count: number, compact: boolean, extra
 
 export function readToolsLeft(): boolean {
   try {
-    return (localStorage.getItem(TOOLS_LEFT_KEY) ?? localStorage.getItem("oc.board.toolsLeft")) === "1";
+    return localStorage.getItem(TOOLS_LEFT_KEY) === "1";
   } catch {
     return false;
   }
@@ -63,7 +63,7 @@ export function readToolsLeft(): boolean {
 export function writeToolsLeft(on: boolean) {
   try {
     if (on) localStorage.setItem(TOOLS_LEFT_KEY, "1");
-    else { localStorage.removeItem(TOOLS_LEFT_KEY); localStorage.removeItem("oc.board.toolsLeft"); }
+    else localStorage.removeItem(TOOLS_LEFT_KEY);
   } catch {
     /* private window: the setting lasts for this page */
   }

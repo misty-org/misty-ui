@@ -10,7 +10,6 @@ import { SheetsModal } from "./SheetsModal";
 import { SheetsNetNotice } from "./SheetsNetNotice";
 import { TbOpen } from "./TbOpen";
 import { TbDeleteSheet } from "./TbDeleteSheet";
-import { SheetsRecovery } from "./SheetsRecovery";
 import { SheetsMacroBar } from "./SheetsMacroBar";
 import { SheetsCfBar } from "./SheetsCfBar";
 import { SheetsNetBar } from "./SheetsNetBar";
@@ -32,7 +31,6 @@ export function EditorMarkup() {
       <SheetsNetNotice />
       <TbOpen />
       <TbDeleteSheet />
-      <SheetsRecovery />
       <SheetsMacroBar />
       <SheetsCfBar />
       <SheetsNetBar />

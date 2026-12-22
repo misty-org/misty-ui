@@ -153,7 +153,7 @@ function isShapeItem(v: unknown): v is ShapeCatalogItem {
 
 function recent(): ShapeCatalogItem[] {
   try {
-    const v: unknown = JSON.parse((localStorage.getItem(RECENT_KEY) ?? localStorage.getItem("op.shapes.recent")) || "[]");
+    const v: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
     return Array.isArray(v) ? v.filter(isShapeItem).slice(0, RECENT_MAX) : [];
   } catch {
     return [];

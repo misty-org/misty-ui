@@ -20,7 +20,7 @@
 // disabled, saying so, and arrives working with its own slice.
 
 import { register, run, all as allCommands, registeredIds } from "./commands";
-import { start as startRibbon, queueSync, openBackstage, closeBackstage, icon, setContextual } from "./ribbon";
+import { start as startRibbon, queueSync, openBackstage, icon, setContextual } from "./ribbon";
 import { TABS, FILE_RAIL, LABELS, TEMPLATES, modelCommandIds, type RibbonItem, type RibbonRowItem } from "./ribbon.model";
 import * as menus from "./editor.menus";
 import * as panes from "./editor.panes";
@@ -44,8 +44,6 @@ import * as keys from "./editor.keys";
 import { initDialogs, aboutDialog, reportDialog, shortcutsDialog, errorDialog, showModal, closeModal } from "./editor.dialogs";
 import * as presence from "./editor.presence";
 import { registerFileCommands, initFile } from "./editor.file";
-import { initDrafts } from "./editor.drafts";
-import { initRecent, remember } from "./editor.recent";
 import * as views from "./editor.views";
 import * as arrange from "./editor.arrange";
 import * as find from "./editor.find";
@@ -156,7 +154,6 @@ function pump(): void {
 
 /// The engine's edit counter in its latest answer (`PAR-01`); `NaN` before any.
 let lastEditsNow = Number.NaN;
-export function editsNow(): number { return lastEditsNow; }
 
 function startWorker(): void {
   if (worker) return;
@@ -386,7 +383,6 @@ async function produce(
   msg: EngineRequest,
   name: string,
   type: string,
-  onDone?: () => void,
 ): Promise<void> {
   if (busy || !state.deck) return;
   busy = true;
@@ -398,7 +394,6 @@ async function produce(
     if (!raw) throw new Error("no bytes returned");
     const written = await download(new Uint8Array(raw), name, type);
     status(written === null ? `${what} cancelled` : `${what}: ${written}`);
-    if (written !== null) onDone?.();
   } catch (e: unknown) {
     status(`${what} failed`);
     errorDialog(`Misty Slides could not finish: ${what.toLowerCase()}.`, e instanceof Error ? e.message : String(e));
@@ -425,7 +420,6 @@ export async function saveDeck(): Promise<void> {
         format: "pptx",
       });
       status(`Saving: ${name}`);
-      document.dispatchEvent(new CustomEvent("misty-slides-saved"));
     } catch (e: unknown) {
       status("Saving failed");
       errorDialog("Misty Slides could not finish: saving.", e instanceof Error ? e.message : String(e));
@@ -435,9 +429,6 @@ export async function saveDeck(): Promise<void> {
     }
     return;
   }
-  // A completed save tells autosave its draft is spent (`SAVE-01`).
-  return produce("Saving", { op: "save" }, name, "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    () => document.dispatchEvent(new CustomEvent("misty-slides-saved")));
 }
 
 export function exportPdf(): Promise<void> {
@@ -681,14 +672,8 @@ export function stopCoreEditor(): void {
 
 export async function bootCoreEditor(root: SlidesRoot, host: SlidesHost): Promise<void> {
   startWorker();
-  /// What the desktop app's bridge calls (`desktop/src/main.rs`, `VS-03`): a file
-  /// the operating system handed over opens through the same `openDeck`.
-  (globalThis as unknown as {
-    mistySlidesEditor?: { openDeck: typeof openDeck; newDeck: typeof newDeck; runCommand: typeof run };
-  }).mistySlidesEditor = { openDeck, newDeck, runCommand: run };
-
   try {
-    const t = (localStorage.getItem("misty.slides.theme") ?? localStorage.getItem("op.theme"));
+    const t = localStorage.getItem("misty.slides.theme");
     if (t && t !== "auto") setRootData("html", "theme", t);
   } catch { /* private mode */ }
   selection.init();
@@ -713,14 +698,7 @@ export async function bootCoreEditor(root: SlidesRoot, host: SlidesHost): Promis
   slides.init();
   notes.init();      // the notes pane, editable (`UX-011`)
   text.init();
-  // A deck opened from this device is kept for File > Open's Recent list (`PAR-19`):
-  // copied first, as opening hands the bytes to the engine.
-  initFiles({ onOpen: async (name, bytes) => {
-    const kept = new Uint8Array(bytes.slice(0));
-    await openDeck(name, bytes);
-    if (!slidesHost() && state.deck?.name === name) void remember(name, kept);
-  } });
-  if (!slidesHost()) initRecent(closeBackstage);
+  initFiles({ onOpen: openDeck });
   initFile();
   buildStatusBar();
   bindKeys();
@@ -764,9 +742,6 @@ export async function bootCoreEditor(root: SlidesRoot, host: SlidesHost): Promis
         mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         format: "pptx",
       }))
-      .then(() => {
-        document.dispatchEvent(new CustomEvent("misty-slides-saved"));
-      })
       .catch((err: unknown) => {
         console.error("[slides] host save failed", err);
       });
@@ -777,11 +752,4 @@ export async function bootCoreEditor(root: SlidesRoot, host: SlidesHost): Promis
     const name = state.deck?.name || host.document?.name || "Presentation.pptx";
     await openDeck(name, bytes);
   });
-
-  if (!slidesHost()) {
-    presence.joinFromLink();
-    // Autosave and the recovery bar (`SAVE-01`): after the first deck, so a draft from an
-    // earlier session is offered beside it, never applied by itself.
-    void initDrafts();
-  }
 }

@@ -84,7 +84,6 @@ export type WorkerRequest =
   | { id: number; op: "collab"; fn: string; args?: unknown[] }
   | { id: number; op: "file"; fn: string; args?: unknown[] }
   | { id: number; op: "save-as"; ext?: string; dropMacros?: boolean }
-  | { id: number; op: "edits" }
   | { id: number; op: "report"; index: number };
 
 export interface WorkerSuccessResponse {
@@ -133,8 +132,7 @@ const workerSelf = self as unknown as WorkerScope;
 
 // The File tab (`FILE-01`, `editor.file.js`): `{ id, op: "file", fn, args }` calls one of
 // these by name and answers `{ value, undo, edits }`; File > Info's properties are edits
-// with an undo step each. `{ op: "save-as", ext, dropMacros }` answers the bytes, and
-// `{ op: "edits" }` the edit counter autosave polls (`SAVE-01`).
+// with an undo step each. `{ op: "save-as", ext, dropMacros }` answers the bytes.
 const FILE: Record<string, Function> = { document_info, set_document_property, set_custom_property, remove_custom_property };
 
 // Co-editing (`COL-04`): what `collab.js` asks of the engine.
@@ -475,8 +473,6 @@ workerSelf.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     } else if (msg.op === "save-as") {
       const bytes = save_deck_as(String(msg.ext || ""), Boolean(msg.dropMacros));
       reply({ id, ok: true, bytes: bytes.buffer }, [bytes.buffer]);
-    } else if (msg.op === "edits") {
-      reply({ id, ok: true, edits: edits_applied() });
     } else if (msg.op === "report") {
       reply({ id, ok: true, lines: slide_report(msg.index) });
     } else {

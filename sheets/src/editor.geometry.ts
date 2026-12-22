@@ -115,10 +115,6 @@ export interface HiddenMarkHit {
   mark: HiddenMark;
 }
 
-export interface SeriesValues {
-  values: (number | null)[];
-}
-
 export interface FontSizeItem {
   fs?: number;
 }
@@ -129,19 +125,6 @@ export function anchoredRect(o: AnchoredObject): PixelRect {
   const x1 = fscreenXEnd(o.c1) + emuToPx(o.tx || 0);
   const y1 = fscreenYEnd(o.r1) + emuToPx(o.ty || 0);
   return { x: x0, y: y0, w: Math.max(8, x1 - x0), h: Math.max(8, y1 - y0) };
-}
-
-export function valueExtent(series: SeriesValues[]): { lo: number; hi: number } {
-  let lo = 0, hi = 0;
-  for (const s of series) {
-    for (const v of s.values) {
-      if (v === null) continue;
-      lo = Math.min(lo, v);
-      hi = Math.max(hi, v);
-    }
-  }
-  if (lo === hi) hi = lo + 1;
-  return { lo, hi };
 }
 
 export function selRect(): CellRange {
@@ -223,10 +206,6 @@ export function rowAtPx(px: number): number {
   const floor = lo > 0 ? growthRows[lo - 1] : 0;
   return Math.max(floor, answer);
 }
-
-export function screenX(col: number): number { return wasm.session_col_offset_px(state.sheet, col) - state.scrollX + HW; }
-
-export function screenY(row: number): number { return rowOffsetPx(row) - state.scrollY + HH; }
 
 export function fscreenX(col: number): number {
   const x = colXAt(col);
@@ -452,9 +431,6 @@ export function usedBounds(): UsedBounds {
   return { ...boundsValue };
 }
 
-/// How many times the used range was actually asked of the engine (`PERF-22`).
-export function usedBoundsStatsForTest(): { scans: number } { return { scans: boundsScans }; }
-
 export function hiddenMarkAt(px: number, py: number): HiddenMarkHit | null {
   if (py < HH && px >= HW) {
     const m = hiddenColMarks.find((g) => g.x >= HW && Math.abs(px - g.x) <= 5);
@@ -569,9 +545,4 @@ export function updateResize(px: number, py: number): void {
     } catch { /* a protected sheet refuses; the drag simply shows nothing */ }
   }
   draw();
-}
-
-export function relayout(): void {
-  invalidateGrowth();
-  resize();
 }

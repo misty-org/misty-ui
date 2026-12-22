@@ -43,7 +43,7 @@ function valid(x: unknown): RecentRec {
 
 export function loadRecent(scope: string, store: Pick<Storage, "getItem"> | null = safeStorage()): RecentRec {
   try {
-    const raw = store?.getItem(storageKey(scope)) ?? store?.getItem(`oc.insert.v1:${scope}`);
+    const raw = store?.getItem(storageKey(scope));
     return raw ? valid(JSON.parse(raw)) : emptyRec();
   } catch {
     return emptyRec();

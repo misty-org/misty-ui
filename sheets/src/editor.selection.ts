@@ -10,8 +10,7 @@
 
 import { query, queryAll } from "./dom_root";
 import { chromeSlice, currentScope, elementOf, maybeCurrentScope } from "./scope";
-import { setRootClass } from "./root_state";
-import { command as registryCommand, isRegistered, registeredIds, setPolicy } from "./commands";
+import { command as registryCommand, isRegistered, setPolicy } from "./commands";
 import type { CommandPolicy } from "./commands";
 import { asOneUndoStep } from "./editor.formatting";
 import {
@@ -24,11 +23,9 @@ import {
   acEl,
   acState,
   activeEl,
-  applyPersonalFilter,
   beginEdit,
   calcMode,
   canvas,
-  capabilityForbids,
   cellFont,
   cjkFontsLoaded,
   cjkFontsReady,
@@ -39,7 +36,6 @@ import {
   colXAt,
   completeCellValue,
   completedValue,
-  commandRules,
   confirmModal,
   messageBox,
   messageBoxUp,
@@ -55,7 +51,6 @@ import {
   ensureVisible,
   enterStep,
   errText,
-  extend,
   extending,
   fInput,
   filterHidden,
@@ -67,9 +62,6 @@ import {
   fscreenXEnd,
   fscreenY,
   fscreenYEnd,
-  getCapabilities,
-  hiddenColMarks,
-  hiddenRowMarks,
   hideAutocomplete,
   inline,
   invalidateGrowth,
@@ -85,7 +77,6 @@ import {
   readOnly,
   refSpans,
   renderTabs,
-  resetView,
   rowHAt,
   rowYAt,
   selRect,
@@ -172,34 +163,6 @@ export interface SortKey {
   asc: boolean;
 }
 
-export interface MenuSeparatorEntry {
-  kind: "separator";
-}
-
-export interface MenuItemEntry {
-  kind: "item";
-  id: string | undefined;
-  label: string;
-  accelerator: string | null;
-  enabled: boolean;
-  checked: boolean | undefined;
-}
-
-export interface MenuSubmenuEntry {
-  kind: "submenu";
-  id: string | undefined;
-  label: string;
-  items: MenuEntry[];
-}
-
-export type MenuEntry = MenuSeparatorEntry | MenuItemEntry | MenuSubmenuEntry;
-
-export interface TopMenuModel {
-  id: string | undefined;
-  label: string;
-  items: MenuEntry[];
-}
-
 export interface FnToken {
   start: number;
   text: string;
@@ -209,45 +172,6 @@ export interface CallAtCaret {
   name: string | null;
   arg: number;
   at: number;
-}
-
-export interface ScrollStateSnapshot {
-  scrollX: number;
-  scrollY: number;
-  row: number;
-  col: number;
-  zoom: number;
-  rectW: number;
-  rectH: number;
-  bodyX0: number;
-  bodyY0: number;
-}
-
-export interface CellBox {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-export interface PersonalViewSnapshot {
-  sheet: number;
-  hasView: boolean;
-  rowHeights: number[];
-  visibleRows: number[];
-  sharedHidden: number;
-}
-
-export interface GridHandlesSnapshot {
-  hiddenCols: Array<{ x: number; from: number; to: number }>;
-  hiddenRows: Array<{ y: number; from: number; to: number }>;
-  freezeHandles: {
-    col: { x: number; y: number } | null;
-    row: { x: number; y: number } | null;
-  };
-  freeze: { fc: number; fr: number };
-  selKind: string;
-  zoom: number;
 }
 
 interface RangeStatsRaw {
@@ -285,29 +209,13 @@ interface ResolvedLocationRaw {
   c1: number;
 }
 
-interface CheckableMenuButton extends HTMLButtonElement {
-  _check?: () => boolean;
-}
-
 interface InlineEditorWithFontCache extends HTMLTextAreaElement {
   _fontKey?: string;
   _fontRaw?: RawCellFormat;
 }
 
-interface MistySheetsNativeMenuBridge {
-  publishMenu?: () => void;
-}
-
-function nativeMenuBridge(): MistySheetsNativeMenuBridge | undefined {
-  return (window as unknown as { __mistySheetsNative?: MistySheetsNativeMenuBridge }).__mistySheetsNative;
-}
-
 function isDisabledEl(node: HTMLElement): boolean {
   return "disabled" in node && Boolean((node as HTMLButtonElement).disabled);
-}
-
-function setDisabledEl(node: HTMLElement, value: boolean): void {
-  if ("disabled" in node) (node as HTMLButtonElement).disabled = value;
 }
 
 /// The selection's statistics, or `null` for a single cell — which Excel's bar
@@ -1185,11 +1093,6 @@ export function autofitColumn(col: number, again = false): void {
 /// Columns whose autofit is waiting on a CJK face, for the browser gate.
 const autofitPending = new Set<string>();
 
-/// Whether an autofit is still waiting on a font to re-measure.
-export function autofitPendingForTest(): number {
-  return autofitPending.size;
-}
-
 /// Columns this editor widened on entry, as `"sheet:col"` → the width it set.
 /// Such a column is still Excel's to widen (a later, longer entry grows it
 /// again); any other explicit width is the user's and is left alone. Checked
@@ -1650,148 +1553,11 @@ export function commandId(path: string, label: string): string {
   return path ? `${path}.${slug}` : slug;
 }
 
-/// Every command id this mount currently offers.
-///
-/// **Rule-hidden commands are left out, and `runCommand` refuses them**, so the
-/// menu and the API cannot disagree. A mode that takes `File ▸ Download` off
-/// the menu and still runs it from `runCommand("file.download.csv-csv")` has
-/// not taken it away at all — it has moved it somewhere the user cannot see and
-/// a script still can, which is worse than leaving it visible.
-///
-/// The filter is `.misty-sheets-cmd-hidden`, the class `applyCommandRules()` stamps —
-/// **not** the `hidden` attribute. Four controls are authored hidden and are
-/// still perfectly runnable: `#tb-open` is the `<input type=file>` that
-/// `File ▸ Open` clicks, `#tb-delete-sheet` is the control behind
-/// `toolbar.delete-sheet` (whose *visible* route is the tab's context menu),
-/// and `#tb-more` with its flyout are the narrow-window overflow. Filtering on
-/// `hidden` would drop those from a standalone editor that has hidden nothing.
-/// Whether `runCommand(id)` has something to run: a menu or toolbar node, or
-/// a registered command (UX-SHELL-06).
-export function commandIsRunnable(id: string): boolean {
-  return !!queryAll(`[data-misty-sheets-command="${CSS.escape(String(id))}"]`)[0] || isRegistered(String(id));
-}
-
-export function listCommands(): string[] {
-  return queryAll<HTMLElement>("[data-misty-sheets-command]")
-    .filter((n) => !n.classList.contains("misty-sheets-cmd-hidden"))
-    .map((n) => n.dataset.mistySheetsCommand)
-    .filter((id): id is string => id !== undefined)
-    .concat(registeredIds().filter((id) => !commandPolicy(id).hidden))
-    .filter((v, i, a) => a.indexOf(v) === i)
-    .sort();
-}
-
-// The menu, in a shape an operating system can draw.
-//
-// A desktop app should behave like a desktop app, which means the OS draws the
-// menu bar — not an HTML strip inside the window. That needs the File/Edit/View
-// tree in a form a native menu builder can read, and it must not be a second
-// copy of it: two definitions of the same menu drift, and the one that drifts
-// is always the one nobody is looking at.
-//
-// So this is derived from the **live DOM**, not from the `MENUS` literal the
-// DOM is built from. The DOM is what `runCommand` dispatches against, and
-// `applyCommandRules()` hides items in read-only mode — a model read from the
-// literal would describe a menu the app does not currently have, and every
-// disabled or hidden entry would be wrong. Same reasoning as the engine trace
-// using a Proxy rather than 229 hand-written wrappers.
-//
-// Every leaf carries the id `runCommand` takes, so the native side holds ids
-// and nothing else: no closures, no duplicated labels, no second dispatch path.
-export function menuModel(): TopMenuModel[] {
-  const labelOf = (node: HTMLElement): string =>
-    node.querySelector(".mi-label")?.textContent?.trim() ||
-    node.dataset.mistySheetsLabel ||
-    (node.textContent ?? "").trim();
-  const isEnabled = (node: HTMLElement): boolean =>
-    !isDisabledEl(node) &&
-    node.getAttribute("aria-disabled") !== "true" &&
-    !node.hidden &&
-    !node.classList.contains("misty-sheets-cmd-hidden");
-  const panelFor = (id: string | undefined, cls: string): HTMLElement | null =>
-    id ? query<HTMLElement>(`${cls}[data-misty-sheets-for="${CSS.escape(id)}"]`) : null;
-
-  // A native menu is a menu, so it gets the same treatment the HTML one does:
-  // a command the rules **hid** is absent from it, not present and greyed.
-  // `runCommand` now refuses a hidden id, so carrying one across would give the
-  // operating system an entry that throws — the exact failure `TAURI-004`
-  // avoided by deriving this from the live DOM instead of the `MENUS` literal.
-  // Disabled is still carried: greyed-because-there-is-nothing-to-undo is a
-  // state, where hidden-in-this-mode is a command that does not exist here.
-  const ruleHidden = (node: HTMLElement): boolean => node.classList.contains("misty-sheets-cmd-hidden");
-
-  const itemsOf = (container: HTMLElement | null): MenuEntry[] => {
-    const out: MenuEntry[] = [];
-    if (!container) return out;
-    for (const child of container.children) {
-      if (!(child instanceof HTMLElement)) continue;
-      if (child.classList.contains("menu-sep")) {
-        // Carried, because a native menu without separators is a wall of verbs.
-        out.push({ kind: "separator" });
-        continue;
-      }
-      if (child.tagName !== "BUTTON" || ruleHidden(child)) continue;
-      const node = child as CheckableMenuButton;
-      const id = node.dataset.mistySheetsCommand;
-      const sub = panelFor(id, ".menu-sub");
-      if (sub) {
-        out.push({ kind: "submenu", id, label: labelOf(node), items: itemsOf(sub) });
-        continue;
-      }
-      out.push({
-        kind: "item",
-        id,
-        label: labelOf(node),
-        // The shortcut the menu already displays, so the native menu shows the
-        // same one rather than inventing a second convention.
-        accelerator: node.querySelector(".mi-key")?.textContent?.trim() || null,
-        enabled: isEnabled(node),
-        checked: typeof node._check === "function" ? !!node._check() : undefined,
-      });
-    }
-    // Removing items leaves the separators that used to divide them: a leading
-    // one, a trailing one, or two in a row, each of which draws a rule against
-    // nothing. Collapsed here rather than in the Rust, because this is the file
-    // that knows an item went. A menu with nothing hidden is untouched by this.
-    const tidy: MenuEntry[] = [];
-    for (const entry of out) {
-      if (entry.kind === "separator" &&
-          (!tidy.length || tidy[tidy.length - 1].kind === "separator")) continue;
-      tidy.push(entry);
-    }
-    while (tidy.length && tidy[tidy.length - 1].kind === "separator") tidy.pop();
-    return tidy;
-  };
-
-  return queryAll<HTMLElement>("#menubar .menu-top")
-    // The overflow "⋯" is a bar affordance, not a menu — a native bar has no
-    // width limit and nothing to overflow into.
-    .filter((b) => b.dataset.mistySheetsCommand && !ruleHidden(b))
-    .map((b) => ({
-      id: b.dataset.mistySheetsCommand,
-      label: b.dataset.mistySheetsLabel || (b.textContent ?? "").trim(),
-      items: itemsOf(panelFor(b.dataset.mistySheetsCommand, ".menu-drop")),
-    }));
-}
-
-// Hand the menu bar to the host. The nodes stay in the document — `runCommand`
-// dispatches by clicking them, and a detached or disabled bar would give the
-// native menu entries that throw.
-export function setNativeChrome(on: boolean): void {
-  setRootClass("html", "misty-sheets-chrome-native", !!on);
-}
-
-/// What the rules say about one command id: hidden (the host's list, the
-/// mode's capabilities, read-only's whitelist) or disabled (the host's list).
+/// What the rules say about one command id: hidden by read-only's whitelist.
 /// The same predicate `applyCommandRules()` stamps onto DOM nodes, so a
 /// registered command with no node is held to exactly the same promise.
 export function commandPolicy(id: string): CommandPolicy {
-  const viewer = getCapabilities().readOnly === true;
-  const hidden =
-    commandRules.hidden.includes(id) ||
-    capabilityForbids(id) ||
-    (viewer && !isReadOnlySafe(id));
-  return { hidden, disabled: !hidden && commandRules.disabled.includes(id) };
+  return { hidden: readOnly() && !isReadOnlySafe(id) };
 }
 
 export function initCommandPolicy(): void {
@@ -1804,7 +1570,6 @@ export function runCommand(id: string): boolean {
     // A command with no menu node (UX-SHELL-06): same refusals, same order.
     const p = commandPolicy(String(id));
     if (p.hidden) throw new Error(`the command "${id}" is not available in this mode`);
-    if (p.disabled) throw new Error(`the command "${id}" is disabled`);
     const c = registryCommand(String(id));
     // A command that hides itself when the document lacks what it acts on
     // (Visual Basic without a VBA project) is refused the same way.
@@ -1832,9 +1597,7 @@ export function runCommand(id: string): boolean {
 
 export function applyCommandRules(): void {
   setPolicy(commandPolicy);
-  // `getCapabilities().readOnly` is already the engine's answer *or* the mode's
-  // — see its definition — so this is one read, not two conventions.
-  const viewer = getCapabilities().readOnly === true;
+  const viewer = readOnly();
   // **These rules restore what they changed, and nothing else.**
   //
   // This used to be `node.hidden = on` and `node.disabled = dim` outright,
@@ -1863,20 +1626,6 @@ export function applyCommandRules(): void {
       node.classList.remove("misty-sheets-cmd-hidden");
     }
   };
-  const dimmed = (node: HTMLElement, on: boolean): void => {
-    if (on) {
-      if (!node.classList.contains("misty-sheets-cmd-disabled")) {
-        node.dataset.mistySheetsWasDisabled = isDisabledEl(node) ? "1" : "";
-      }
-      setDisabledEl(node, true);
-      node.classList.add("misty-sheets-cmd-disabled");
-    } else if (node.classList.contains("misty-sheets-cmd-disabled")) {
-      setDisabledEl(node, node.dataset.mistySheetsWasDisabled === "1");
-      delete node.dataset.mistySheetsWasDisabled;
-      node.classList.remove("misty-sheets-cmd-disabled");
-    }
-  };
-
   for (const node of queryAll<HTMLElement>("[data-misty-sheets-command]")) {
     // A top-level menu button is not a command in its own right — `file` is a
     // heading, not something anyone can run. Deciding it by the whitelist hid
@@ -1884,18 +1633,8 @@ export function applyCommandRules(): void {
     // whether anything inside it survived.
     if (node.classList.contains("menu-top")) continue;
     const id = node.dataset.mistySheetsCommand ?? "";
-    // Three sources, and **no name check anywhere in this loop**: the host's
-    // own list, the mode's capabilities (`CAPABILITY_COMMANDS` in
-    // `editor.core.js` says which id each capability governs), and read-only's
-    // whitelist. A command is hidden because something declared it so, which is
-    // what makes the set of commands a mode offers readable from the tables
-    // rather than from the code that consumes them.
-    const off =
-      commandRules.hidden.includes(id) ||
-      capabilityForbids(id) ||
-      (viewer && !isReadOnlySafe(id));
+    const off = viewer && !isReadOnlySafe(id);
     hide(node, off);
-    dimmed(node, !off && commandRules.disabled.includes(id));
   }
 
   // A submenu whose every item went, and then the menu that opens it: an empty
@@ -1944,12 +1683,6 @@ export function applyCommandRules(): void {
   // make — it is the honest consequence of there being nothing in it.
   const toolbar = query<HTMLElement>(".toolbar");
   if (toolbar) toolbar.classList.toggle("misty-sheets-cmd-hidden", !anyGroup);
-  // The desktop shell builds its native menu bar from this DOM, so a rule
-  // change that hides a command has to be republished or the bar keeps
-  // offering it. Here rather than at the two callers for the reason the rest
-  // of this function is here: it is the one place the rules are applied, and a
-  // caller added later is covered without anybody remembering.
-  nativeMenuBridge()?.publishMenu?.();
   // The shell redraws from the rules too — including registered commands,
   // which have no node for an observer to watch (UX-SHELL-06).
   document.dispatchEvent(new Event("misty-sheets:command-rules"));
@@ -2563,138 +2296,9 @@ export function autofillToNeighbour(): void {
   draw();
 }
 
-/// A new workbook is blank (UX-SHELL-04). The demo sheet is opt-in, with
-/// `?sample=demo`, for demos and for the specs written against it.
-export function seed(sample = false): void {
-  if (!sample) {
-    wasm.session_clear_history();
-    markSaved();
-    select(0, 0);
-    return;
-  }
-  const set = (r: number, c: number, v: string): void => { wasm.session_set_cell(0, r, c, v); };
-  set(0, 0, "Item"); set(0, 1, "Qty"); set(0, 2, "Price"); set(0, 3, "Total");
-  set(1, 0, "Widget"); set(1, 1, "3"); set(1, 2, "4.50"); set(1, 3, "=B2*C2");
-  set(2, 0, "Gadget"); set(2, 1, "5"); set(2, 2, "2"); set(2, 3, "=B3*C3");
-  set(3, 0, "Gizmo"); set(3, 1, "2"); set(3, 2, "9.99"); set(3, 3, "=B4*C4");
-  set(4, 0, "Total"); set(4, 3, "=SUM(D2:D4)");
-  // A styled header row + a highlighted total. One fill whatever the OS theme:
-  // it is document content, and a document must not change with the viewer.
-  const headerFill = "e8eef7";
-  for (let c = 0; c < 4; c++) wasm.session_set_style(0, 0, c, true, headerFill);
-  wasm.session_set_style(0, 4, 3, true, "");
-  wasm.session_set_style(0, 4, 0, true, "");
-  // The seeded sheet is the document, not something the user did to it.
-  // Without this, holding Ctrl+Z takes the demo apart cell by cell and leaves
-  // an empty grid — and Undo starts out enabled on a document nobody has
-  // touched, which is its own small lie.
+/// A new workbook is blank (UX-SHELL-04).
+export function seed(): void {
   wasm.session_clear_history();
-  // The document the user was handed is the baseline: the seeding writes above
-  // are edits as far as the engine is concerned, and without this a demo sheet
-  // nobody touched would warn on close.
   markSaved();
   select(0, 0);
-}
-
-export function resetToOrigin(): void {
-  resetView();
-}
-
-export function autofitColumnForTest(col: number): void {
-  autofitColumn(col);
-}
-
-export function autofitRowForTest(row: number): void {
-  autofitRow(row);
-}
-
-export function scrollStateForTest(): ScrollStateSnapshot {
-  // **The raw inputs, not the viewport `ensureVisible` computed from them.**
-  //
-  // The defect this guards was a unit conversion *inside* that calculation, so
-  // a hook that handed back its result would agree with the bug and assert
-  // nothing. The test derives the viewport itself from the rectangle, the zoom
-  // and the frozen origin — three things it can read independently — and checks
-  // the scroll offset against that (`UX-GRID-02`).
-  const rect = wrap.getBoundingClientRect();
-  const f = state.freeze || { fc: 0, fr: 0, bodyX0: HW, bodyY0: HH };
-  return {
-    scrollX: state.scrollX,
-    scrollY: state.scrollY,
-    row: state.sel.row,
-    col: state.sel.col,
-    zoom: state.zoom || 1,
-    rectW: rect.width,
-    rectH: rect.height,
-    bodyX0: f.bodyX0,
-    bodyY0: f.bodyY0,
-  };
-}
-
-export function selectForTest(row: number, col: number): void {
-  select(row, col);
-}
-
-// Shift+click without a mouse: grow the selection from wherever it is to
-// (row, col), leaving the active cell — and so the toolbar's representative
-// cell — where `selectForTest` put it. A test cannot otherwise build the
-// multi-cell selection that the "is this selection uniform?" mirror is about.
-export function extendSelectionForTest(row: number, col: number): void {
-  extend(row, col);
-}
-
-export function selectionRectForTest(): CellRange {
-  return effectiveRange();
-}
-
-/// Where a cell is on the canvas, in CSS pixels (`UX-SEL-06`).
-///
-/// A test that wants to know what a cell *looks like* has to read the canvas,
-/// and to read the canvas it has to know where the cell is. Computing that in
-/// the test would mean recomputing the layout the renderer just did — and
-/// agreeing with it by construction, which is how a rendering test passes
-/// against a rendering bug.
-export function cellBoxForTest(row: number, col: number): CellBox | null {
-  const x = colXAt(col);
-  const y = rowYAt(row);
-  if (x === undefined || y === undefined) return null;
-  return { x, y, w: colWAt(col), h: rowHAt(row) };
-}
-
-export function wasmApi(): typeof wasm {
-  return wasm;
-}
-
-export function personalViewForTest(): PersonalViewSnapshot {
-  const heights = JSON.parse(wasm.session_row_px(state.sheet, 0, 8)) as number[];
-  return {
-    sheet: state.sheet,
-    hasView: wasm.session_has_personal_view(state.sheet),
-    // A row whose height is 0 is hidden, whichever set hid it.
-    rowHeights: heights,
-    visibleRows: heights.map((h, i) => (h > 0 ? i : -1)).filter((i) => i >= 0),
-    // The shared half, which co-editors also see.
-    sharedHidden: filterHidden,
-  };
-}
-
-export function personalFilterForTest(col: number, values: string[]): void {
-  applyPersonalFilter(col, values);
-  afterFilterChange();
-}
-
-export function gridHandlesForTest(): GridHandlesSnapshot {
-  return {
-    hiddenCols: hiddenColMarks.map((m: { x: number; from: number; to: number }) => ({ x: m.x, from: m.from, to: m.to })),
-    hiddenRows: hiddenRowMarks.map((m: { y: number; from: number; to: number }) => ({ y: m.y, from: m.from, to: m.to })),
-    freezeHandles: {
-      col: state.freeze.fc === 0 ? { x: HW - 3, y: HH * 0.4 } : null,
-      row: state.freeze.fr === 0 ? { x: HW * 0.4, y: HH - 3 } : null,
-    },
-    freeze: { fc: state.freeze.fc, fr: state.freeze.fr },
-    // Select-all is a *kind*, not a span — it does not widen the range, so a
-    // test cannot see it by measuring one.
-    selKind: state.selKind,
-    zoom: state.zoom,
-  };
 }

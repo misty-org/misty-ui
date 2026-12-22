@@ -3973,10 +3973,6 @@ export function headerMenu(axis: "col" | "row", x: number, y: number, fromKeyboa
   menuKeyboard(menu, fromKeyboard);
 }
 
-export function openColumnFilterForTest(col: number): void {
-  openColumnFilter(col, 100, 100);
-}
-
 /// File → Properties: what the document says about itself.
 ///
 /// `DocumentProperties` has been in the model, imported from `docProps/core.xml`

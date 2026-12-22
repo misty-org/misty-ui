@@ -21,22 +21,6 @@ import {
   wasm,
 } from "./editor.core";
 
-interface MistySheetsNative {
-  save(bytes: Uint8Array, ext: string, adopt: boolean): Promise<string | null>;
-  clipboardRead?(): Promise<string | null>;
-  clipboardWrite?(tsv: string, html: string): Promise<void>;
-  setEditing?(editing: boolean): Promise<void>;
-  setDocument?(name: string | null, dirty: boolean): Promise<void>;
-  open?(): Promise<{ name: string; bytes: Uint8Array } | null>;
-  pickFile?(): Promise<{ name?: string; bytes: Uint8Array } | null>;
-}
-
-declare global {
-  interface Window {
-    __mistySheetsNative?: MistySheetsNative;
-  }
-}
-
 export interface CellRange {
   r0: number;
   c0: number;
@@ -49,10 +33,6 @@ export interface SelectionGrid {
   cols: number[];
 }
 
-export interface DownloadOptions {
-  adopt?: boolean;
-}
-
 const HTML_ENTITIES: Record<string, string> = {
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 };
@@ -63,52 +43,13 @@ export function htmlText(raw: unknown): string {
 
 /// Hand a produced file to whatever can put it somewhere.
 ///
-/// The five save formats all funnel through here, which is why the desktop
-/// shell is intercepted at this one point rather than at each caller: a route
-/// added later gets the native save panel without anybody remembering to wire
-/// it. In a browser tab there is no `__mistySheetsNative` and this is the anchor
-/// download it has always been.
-///
-/// Bytes cross to the shell, never a path — the shell owns where the file
-/// goes, and nothing in the page can ask the host process to write to a place
-/// of its choosing.
-/// Returns a promise for the native path, so a caller that must know whether
-/// the bytes actually landed can wait for it. The browser path is synchronous
-/// and resolves immediately; `Promise.resolve` keeps one shape for both.
-///
-/// `options.adopt` is the desktop shell's question and nothing else's: does the
-/// file the user picks in the panel *become* the file this window commits to?
-/// A `Ctrl+S` on a document that has never been saved acquires a target that
-/// way and passes `true`; `File ▸ Download ▸ CSV` writes a copy and does not,
-/// because a one-sheet export is not where the workbook lives now
-/// (`docs/83` §2, `SAVE-02`). Absent — every existing caller — it is `false`,
-/// which is the behaviour those callers already had.
+/// Every download funnels through here: an anchor download, which resolves at
+/// once to the file's name.
 export function download(
   data: string | Uint8Array,
   name: string,
   type: string,
-  options?: DownloadOptions,
 ): Promise<string | null> {
-  const native = window.__mistySheetsNative;
-  if (native) {
-    const dot = name.lastIndexOf(".");
-    const ext = dot === -1 ? "" : name.slice(dot + 1);
-    const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
-    // **Returned, not swallowed.** This was deliberately un-awaited, on the
-    // reasoning that `download` is synchronous for every caller and making it
-    // async risks a forgotten `await` dropping a save. That reasoning had it
-    // backwards: the caller does not merely *report* the save, it calls
-    // `markSaved()` — so an un-awaited failure left the document marked saved
-    // when nothing had been written. A cancelled panel, a failed write, or the
-    // boot window where the shell still refuses everything all cleared the
-    // dirty bullet and disarmed the close warning, with the error only in the
-    // console (`SAVE-01`).
-    //
-    // The promise resolves to the written file's name, or `null` when the user
-    // cancelled — so a caller can tell "did not happen" from "went wrong", and
-    // one that ignores it behaves exactly as before.
-    return native.save(bytes, ext, !!(options && options.adopt));
-  }
   const part: BlobPart = typeof data === "string" ? data : new Uint8Array(data);
   const blob = new Blob([part], { type });
   const a = document.createElement("a");
@@ -219,17 +160,6 @@ export async function clipboardHtml(event?: ClipboardEvent | null): Promise<stri
 export async function doPaste(event?: ClipboardEvent | null): Promise<void> {
   try {
     let osText = event?.clipboardData?.getData("text/plain") ?? "";
-    // The desktop shell reads through the platform (`TAURI-019`), because
-    // `navigator.clipboard.readText()` is refused in that webview. Without it
-    // `osText` stayed `""`, which this function reads as "the OS clipboard is
-    // unreadable, use our own snapshot" — so a paste from Excel silently
-    // pasted whatever Misty Sheets had copied last, which is worse than failing.
-    if (!osText) {
-      const native = window.__mistySheetsNative;
-      if (native && native.clipboardRead) {
-        try { osText = (await native.clipboardRead()) || ""; } catch {}
-      }
-    }
     if (!osText) { try { osText = await navigator.clipboard.readText(); } catch {} }
     // Internal rich paste when the OS clipboard is unchanged from our copy (or
     // unreadable but we hold a snapshot); else paste the external text.

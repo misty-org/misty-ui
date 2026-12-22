@@ -28,13 +28,11 @@
 // undoes a click at once.
 //
 // The deck stays in the engine. This module asks the worker for pictures, the
-// show plan and the notes, and keeps no model. The notes, document text, reach
-// the presenter window through `textContent` only (`presenter.js`).
+// show plan, and keeps no model.
 
 import { state, request, status, changed } from "./editor.core";
 import { editorSignal } from "./dom_root";
 import { currentScope, elementOf } from "./scope";
-import type { PresenterApi, PresenterBridge, PresenterView } from "./presenter";
 
 export interface TransitionFrames {
   over: Keyframe[];
@@ -93,23 +91,13 @@ interface ShowState {
   timer?: number;
 }
 
-interface PresenterWindow extends Window {
-  mistySlidesPresenter?: PresenterApi;
-}
-
-interface ShowGlobal {
-  mistySlidesShow?: PresenterBridge;
-}
-
 const MAX_WIDTH = 4096;
 const SHOW_PRIORITY = 6;
-const PRESENTER_PRIORITY = 4;
 
 /// The show in progress, or `null`. `index` past the last slide is the black
 /// "end of slide show" screen.
 let show: ShowState | null = null;
 let token = 0;
-let presenter: PresenterWindow | null = null;   // the Presenter View window, while it is open
 
 const dpr = (): number => Math.min(window.devicePixelRatio || 1, 3);
 const aspect = (): number => (state.deck ? state.deck.height / state.deck.width : 9 / 16);
@@ -216,7 +204,6 @@ async function draw(fade: boolean): Promise<void> {
     if (show.baseUrl) URL.revokeObjectURL(show.baseUrl);
     show.baseUrl = null;
     clearLayer(base);
-    void updatePresenter();
     return;
   }
   const index = show.index;
@@ -289,7 +276,6 @@ async function draw(fade: boolean): Promise<void> {
     autoStart();
   }
   arm(p.ms);
-  void updatePresenter();
 }
 
 /// Advance Slide After (`UX-004`): once the slide's time has passed, play its next
@@ -549,7 +535,6 @@ async function playClick(): Promise<void> {
   show.playing = false;
   if (t !== token) return;
   anim.at++;
-  void updatePresenter();
   const nextClick = anim.clicks[anim.at];
   if (nextClick && nextClick[0][0].start !== 0) void playClick();
 }
@@ -575,7 +560,6 @@ function setBlank(colour: "black" | "white" | null): void {
     box.classList.toggle("is-black", colour === "black");
     box.classList.toggle("is-white", colour === "white");
   }
-  void updatePresenter();
 }
 
 /* ── Moving ─────────────────────────────────────────────────────────────── */
@@ -610,8 +594,7 @@ function jump(n: number): void {
 /// slide that is not hidden; from the current slide, that slide even if hidden.
 export async function start(from: number, { presenterView = false }: StartShowOptions = {}): Promise<void> {
   if (!state.deck || show) return;
-  // Opened before anything is awaited, so the browser counts it as the user's click.
-  if (presenterView) openPresenter();
+  if (presenterView) status("Presenter View is not available in this window — use Full Screen Slide Show (F5).");
   const box = elementOf(currentScope(), "show");
   if (!box) return;
   show = { plan: [], index: 0, baseUrl: null, overUrl: null, blank: null, typed: "", standIns: new Set(), started: Date.now(), from, anim: null, playing: false, entering: "start", width: 0 };
@@ -644,7 +627,6 @@ export function end(): void {
   for (const img of layers()) clearLayer(img);
   for (const u of new Set(urls)) if (u) URL.revokeObjectURL(u);
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-  closePresenter();
   onEnd(Math.max(0, last));
   changed();
   // What the show stood in for, so it is never silent (`VS-07`).
@@ -658,7 +640,7 @@ let onEnd: (index: number) => void = () => {};
 const NEXT = new Set(["ArrowRight", "ArrowDown", "PageDown", " ", "n", "N"]);
 const BACK = new Set(["ArrowLeft", "ArrowUp", "PageUp", "Backspace", "p", "P"]);
 
-/// One key, from the show itself or the presenter window. True if it was the show's.
+/// One key from the show. True if it was the show's.
 export function key(e: { key: string }): boolean {
   if (!show) return false;
   const k = e.key;
@@ -687,73 +669,11 @@ function click(forward: boolean): void {
   if (forward) next(); else previous();
 }
 
-/* ── Presenter View ─────────────────────────────────────────────────────── */
-
-let presenterUrls: string[] = [];
-
-function openPresenter(): void {
-  status("Presenter View is not available in this window — use Full Screen Slide Show (F5).");
-}
-
-function closePresenter(): void {
-  for (const u of presenterUrls.splice(0)) URL.revokeObjectURL(u);
-  if (presenter && !presenter.closed) presenter.close();
-  presenter = null;
-}
-
-let presenterToken = 0;
-
-/// Bring the presenter window up to date: current and next slide, notes, count.
-async function updatePresenter(): Promise<void> {
-  const api = presenter && !presenter.closed ? presenter.mistySlidesPresenter : null;
-  if (!api || !show) return;
-  const t = ++presenterToken;
-  const n = show.plan.length;
-  const i = show.index;
-  const nextIndex = i < n ? step(i, 1) : n;
-  const view: PresenterView = {
-    started: show.started,
-    index: i,
-    count: n,
-    ended: i >= n,
-    blank: show.blank,
-    effect: i < n && show.plan[i].transition && !show.plan[i].asIs ? show.plan[i].effect : "",
-    full: false,
-    current: null,
-    next: null,
-    nextLabel: nextIndex < n ? `Slide ${nextIndex + 1}` : "End of slide show",
-    notes: "",
-  };
-  api.update(view);   // the count and timer at once; pictures and notes follow
-  const [current, upcoming, notes] = await Promise.all([
-    i < n ? picture(i, 960 * dpr(), PRESENTER_PRIORITY) : null,
-    nextIndex < n ? picture(nextIndex, 480 * dpr(), PRESENTER_PRIORITY) : null,
-    i < n ? request({ op: "notes", index: i }, { priority: PRESENTER_PRIORITY }).then((r) => (typeof r.notes === "string" ? r.notes : ""), () => "") : "",
-  ]);
-  const fresh = [current, upcoming].filter((u): u is string => Boolean(u));
-  if (t !== presenterToken || !presenter || presenter.closed || !show) { for (const u of fresh) URL.revokeObjectURL(u); return; }
-  const old = presenterUrls;
-  presenterUrls = fresh;
-  presenter.mistySlidesPresenter?.update({ ...view, full: true, current, next: upcoming, notes });
-  // Kept one update longer than shown, so the window never shows a revoked picture.
-  window.setTimeout(() => { for (const u of old) URL.revokeObjectURL(u); }, 1000);
-}
-
-/// What `presenter.js` calls on the window that opened it.
-const presenterBridge: PresenterBridge = {
-  ready() { void updatePresenter(); },
-  key(k) { key({ key: k }); },
-  next() { click(true); },
-  previous() { click(false); },
-  end() { end(); },
-};
-
 /* ── Wiring ─────────────────────────────────────────────────────────────── */
 
 /// `after(index)` is called with the slide last shown when the show ends.
 export function init(after: (index: number) => void): void {
   onEnd = after;
-  (globalThis as unknown as ShowGlobal).mistySlidesShow = presenterBridge;
   const box = elementOf(currentScope(), "show");
   if (box) {
     box.addEventListener("click", () => click(true));
@@ -766,14 +686,11 @@ export function init(after: (index: number) => void): void {
   }
   const signal = editorSignal();
   // Leaving full screen with the browser's own Escape ends the show too.
-  // With Presenter View open, moving to its window may leave full screen; the show goes on.
   document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement && show && !(presenter && !presenter.closed)) end();
+    if (!document.fullscreenElement && show) end();
   }, { signal });
   window.addEventListener("resize", () => { if (show && show.plan.length) { show.entering = "keep"; void draw(false); } }, { signal });
-  window.addEventListener("pagehide", closePresenter, { signal });
   signal.addEventListener("abort", () => {
     if (show) end();
-    else closePresenter();
   }, { once: true });
 }

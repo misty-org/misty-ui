@@ -130,7 +130,7 @@ export const LAST_KEY = "misty.canvas.board.style";
 export type LastStyle = Partial<{ stroke: string; fill: string; sticky: string; sw: number; dash: string; op: number; font: string }>;
 export function readLast(): LastStyle {
   try {
-    const v = JSON.parse((localStorage.getItem(LAST_KEY) ?? localStorage.getItem("oc.board.style")) ?? "{}") as unknown;
+    const v = JSON.parse(localStorage.getItem(LAST_KEY) ?? "{}") as unknown;
     return v && typeof v === "object" ? (v as LastStyle) : {};
   } catch {
     return {};

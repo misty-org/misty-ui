@@ -84,11 +84,6 @@ const commandsState = (): CommandsState => {
   const s = maybeCurrentScope();
   return s ? localCommands(s) : fallbackCommands;
 };
-
-/// The editor's command rules, installed by `editor.selection.js` so this
-/// module needs no import back into the editor: `(id) => {hidden, disabled}`.
-export function setPolicy(fn: (id: string) => CommandPolicy): void { commandsState().policy = fn; }
-export function isRegistered(id: string): boolean { return commandsState().registered.has(id); }
 export function registeredIds(): string[] { return [...commandsState().registered.keys()]; }
 
 /// Register a command that has no DOM node. `spec`: `{ label, run, shortcut?,
@@ -96,9 +91,6 @@ export function registeredIds(): string[] { return [...commandsState().registere
 export function register(id: string, spec: CommandSpec): void {
   commandsState().registered.set(id, { id, ...spec });
 }
-
-/// The `Document` or `ShadowRoot` the editor's menus and toolbar live in.
-export function setRoot(r: ParentNode | null): void { commandsState().root = r; }
 const scope = (): ParentNode | null => commandsState().root || (hasSlidesRoot() ? htmlEl() : null);
 
 function nodeFor(id: string): HTMLElement | null {
@@ -138,8 +130,6 @@ export function command(id: string): Command | null {
     },
   };
 }
-
-export function has(id: string): boolean { return !!command(id); }
 
 /// Run a command. Returns false when the command is absent or disabled.
 export function run(id: string): boolean {

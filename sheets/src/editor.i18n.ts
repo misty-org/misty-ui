@@ -9,13 +9,11 @@
 // without touching a single body.
 
 import { queryAll } from "./dom_root";
-import { currentScope, elementOf } from "./scope";
 import {
   locale,
   menuMnemonics,
   messages,
   renderPresence,
-  setLocale,
   sigEl,
   status,
   tipEl,
@@ -46,48 +44,6 @@ export function friendlyFormulaError(err: string): string {
 
 export function t(key: string, fallback: string): string {
   return messages.get(locale)?.[key] ?? fallback;
-}
-
-export function setMessages(forLocale: string, map: Record<string, string>): void {
-  messages.set(forLocale, { ...(messages.get(forLocale) ?? {}), ...map });
-  relabel();
-}
-
-export function setLocalePicker(on: boolean): void {
-  const box = elementOf(currentScope(), "locale-picker");
-  if (box) box.hidden = !on;
-  syncLocalePicker();
-}
-
-export function syncLocalePicker(): void {
-  const select = elementOf<HTMLSelectElement>(currentScope(), "locale-select");
-  if (!select) return;
-  const locales = availableLocales();
-  if (select.options.length !== locales.length) {
-    select.textContent = "";
-    for (const code of locales) {
-      const option = document.createElement("option");
-      option.value = code;
-      // The language's own name where the platform knows it, because a picker
-      // that lists "German" to a German speaker is a picker for someone else.
-      let label = code;
-      try {
-        label = new Intl.DisplayNames([code], { type: "language" }).of(code.split("-")[0]) ?? code;
-      } catch { /* an unknown tag keeps its code, which is still choosable */ }
-      option.textContent = label;
-      select.append(option);
-    }
-    select.onchange = () => setLocale(select.value);
-  }
-  select.value = locale;
-}
-
-export function getLocale(): string {
-  return locale;
-}
-
-export function availableLocales(): string[] {
-  return ["en-US", ...[...messages.keys()].filter((l) => l !== "en-US")].sort();
 }
 
 export function relabelMenubar(): void {

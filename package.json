@@ -18,6 +18,10 @@
       "types": "./canvas/index.tsx",
       "default": "./canvas/index.tsx"
     },
+    "./canvas/engine": {
+      "types": "./canvas/engine.ts",
+      "default": "./canvas/engine.ts"
+    },
     "./docs": {
       "types": "./docs/index.tsx",
       "default": "./docs/index.tsx"

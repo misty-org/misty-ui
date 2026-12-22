@@ -113,7 +113,3 @@ export function handle(e: KeyboardEvent): boolean {
   return true;
 }
 
-/// Every bound key and its command id, for the Keyboard Shortcuts list.
-export function bindings(): [string, string][] {
-  return [...SHORTCUTS].map(([k, v]) => [k, typeof v === "function" ? `${v(true)} / ${v(false)}` : v]);
-}

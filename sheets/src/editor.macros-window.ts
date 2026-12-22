@@ -28,15 +28,7 @@ import { currentScope, elementOf } from "./scope";
 import { modalFrame, messageBox } from "./editor.dialogs";
 import { runMacro } from "./editor.macros";
 import { customFunctionErrors, customFunctionInfo, customFunctionsSettledForTest, trustCustomFunctions } from "./editor.custom-functions";
-import {
-  canvas,
-  el,
-  errText,
-  getCapabilities,
-  status,
-  statusError,
-  wasm,
-} from "./editor.core";
+import { canvas, el, errText, status, statusError, wasm } from "./editor.core";
 
 interface MacroRecord {
   guid: string;
@@ -109,7 +101,7 @@ function nextName(macros: readonly { name: string }[], word = "Macro"): string {
 function editable(): boolean {
   let readOnly = false;
   try { readOnly = !!wasm.session_read_only(); } catch {}
-  return !readOnly && !getCapabilities().readOnly;
+  return !readOnly;
 }
 
 /// Open the Macros window.
@@ -515,8 +507,6 @@ function hideBar(): void {
 
 /// Whether this editor may offer to run a workbook's macros at all.
 function mayRunMacros(): boolean {
-  const caps = getCapabilities();
-  if (caps.readOnly || caps.canRunMacros === false) return false;
   let readOnly = false;
   try { readOnly = !!wasm.session_read_only(); } catch {}
   return !readOnly;
@@ -575,9 +565,4 @@ export function offerAutostartMacros(name?: string | null): void {
     hideBar();
     canvas.focus();
   });
-}
-
-/// Test hook: forget this tab's answers, as a new tab would.
-export function forgetMacroAnswersForTest(): void {
-  answers.clear();
 }

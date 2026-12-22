@@ -21,11 +21,9 @@ import { command, run, all as allCommands } from "./commands";
 import {
   TABS,
   FILE_RAIL,
-  OPTIONS_COMMANDS,
   DESCRIPTIONS,
   QAT_KEYTIPS,
   TOP_KEYTIPS,
-  menuIds,
   type RibbonButtonOptions,
   type RibbonCheck,
   type RibbonCombo,
@@ -115,14 +113,8 @@ const LABELS_KEY = "misty.sheets.ribbon.labels";
 // Excel's captions and dialog launchers, without a word under every icon.
 const LABELS_DEFAULT = "captions";
 
-/// One shell (UX-SHELL-08). The toolbar and Sheets chromes are retired; these
-/// stay exported because the page bootstrap and the embed API call them.
-export function chosenChrome(): string { return "ribbon"; }
-export function setChrome(_mode?: string): void { /* one shell: nothing to choose */ }
-export function ribbonRequested(): boolean { return true; }
-
 const store = {
-  get(k: string, d: string): string { try { return (localStorage.getItem(k) ?? localStorage.getItem(k.replace(/^misty[.]sheets[.]/, "oc."))) || d; } catch { return d; } },
+  get(k: string, d: string): string { try { return localStorage.getItem(k) || d; } catch { return d; } },
   set(k: string, v: string): void { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 
@@ -132,11 +124,7 @@ let spriteText: Promise<string> | null = null;
 /// The sprite's markup, fetched once per page whatever the number of editors.
 function spriteSource(): Promise<string> {
   if (spriteText) return spriteText;
-  // Carries this module's own stamp, so a deploy that changes the sprite is a
-  // new URL rather than one a browser may still hold — including a cached 404.
   const sprite = new URL("../icons.fluent.svg", import.meta.url);
-  const stamp = new URL(import.meta.url).searchParams.get("v");
-  if (stamp) sprite.searchParams.set("v", stamp);
   spriteText = fetch(sprite)
     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`sprite ${r.status}`))))
     .catch((e) => { console.warn("[shell] icon sprite failed to load", e); spriteText = null; return ""; });
@@ -277,7 +265,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     else host.classList.toggle(name, on);
   };
   const activeEl = (): Element | null => ("activeElement" in root ? root.activeElement : null) || document.activeElement;
-  const ed = (): RibbonEditorApi | undefined => editor || (window as Window & { mistySheetsEditor?: RibbonEditorApi }).mistySheetsEditor;
+  const ed = (): RibbonEditorApi | undefined => editor;
   /// The node an event really started on. A listener on `document` sees an
   /// event from inside a shadow root retargeted to the host element, so
   /// `e.target` cannot say whether a click landed inside a popover.
@@ -916,7 +904,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     // document lives: write the file when there is one, otherwise download it in
     // the format it was opened in, otherwise as .xlsx. Hidden only when the mode
     // allows none of them.
-    const SAVE_ROUTES = ["file.save", "file.download.same-format-as-opened", "file.download.excel-xlsx"];
+    const SAVE_ROUTES = ["file.download.same-format-as-opened", "file.download.excel-xlsx"];
     const saveRoute = () => SAVE_ROUTES.find((id) => { const c = command(id); return c && !(c.hidden && c.hidden()); });
     const save = h("button", "rb-btn rb-s");
     save.type = "button";
@@ -1779,7 +1767,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
 /// Build the shell for one editor. `root` is the `Document` or the embed's
 /// `ShadowRoot`; `host` carries the chrome classes (defaults: `<html>` for the
 /// page, the shadow root's host otherwise); `editor` is the editor's module
-/// namespace for its events (defaults to `window.mistySheetsEditor`, the page's).
+/// namespace for its events.
 export async function start({ root, host, editor }: RibbonStartOptions = {}): Promise<RibbonElement | null> {
   const resolvedRoot: RibbonRoot = root ?? htmlEl();
   let s = shells.get(resolvedRoot);
@@ -1806,18 +1794,3 @@ export function stop(root?: RibbonRoot): void {
 }
 
 export function toggle(on: boolean, opts?: RibbonStartOptions): void { if (on) void start(opts); else stop(opts?.root); }
-
-/// For gates: what the ribbon names and the registry cannot run.
-export function missingCommandsForTest(): string[] {
-  const out: string[] = [];
-  const walk = (it: RibbonItem): void => {
-    if (it.kind === "rows") { it.rows.forEach((r) => r.forEach(walk)); return; }
-    if (it.kind === "heading") return;
-    if (!("menu" in it && it.menu) && !command(it.id)) out.push(it.id);
-    if ("menu" in it && it.menu) menuIds(it.menu, (m) => { if (!command(m)) out.push(m); });
-  };
-  for (const t of TABS) for (const g of t.groups) { g.items.forEach(walk); if (g.launcher && !command(g.launcher)) out.push(g.launcher); }
-  for (const r of FILE_RAIL) for (const sec of r.sections || []) for (const it of sec.items) if (!command(it.id)) out.push(it.id);
-  for (const c of OPTIONS_COMMANDS) if (!command(c)) out.push(c);
-  return [...new Set(out)];
-}

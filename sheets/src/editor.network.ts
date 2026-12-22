@@ -43,21 +43,12 @@ import { editorSignal } from "./dom_root";
 import { currentScope, elementOf } from "./scope";
 import { NET_LIMITS, checkRequest, checkUrl } from "./macro.net-policy";
 import type { CheckRequestResult, RawNetRequest } from "./macro.net-policy";
-import { draw, el, getCapabilities, status, wasm } from "./editor.core";
+import { draw, el, status, wasm } from "./editor.core";
 import { documentName } from "./editor.sheets";
 
 export type NetworkPolicyResult =
-  | { ok: true; allowlist: unknown[] | null }
+  | { ok: true }
   | { ok: false; reason: string };
-
-export interface NetworkGrantInfo {
-  doc: string;
-  site: string;
-  kind: string;
-  who: string;
-  workbook: string;
-  at: string;
-}
 
 interface StoredGrant {
   doc: string;
@@ -121,14 +112,10 @@ export function noteCollabEndpoint(url: unknown): void {
 
 /// Whether a workbook may use the network at all here, and the host's list.
 export function networkPolicy(): NetworkPolicyResult {
-  const caps = getCapabilities();
-  if (caps.canRunMacros === false) return { ok: false, reason: "macros are not allowed here" };
-  if (caps.readOnly) return { ok: false, reason: "the workbook is open read-only" };
   let readOnly = false;
   try { readOnly = !!wasm.session_read_only(); } catch {}
   if (readOnly) return { ok: false, reason: "the workbook is open read-only" };
-  if (caps.canUseNetwork === false) return { ok: false, reason: "this host does not allow network access" };
-  return { ok: true, allowlist: Array.isArray(caps.networkAllowlist) ? caps.networkAllowlist : null };
+  return { ok: true };
 }
 
 // ---- The document id ---------------------------------------------------------
@@ -240,19 +227,6 @@ function pruneGrants(doc: string, kind: string, guid: string | undefined, hash: 
   const list = readGrants();
   const kept = list.filter((g) => !(g.doc === doc && g.kind === kind && (g.guid || "") === (guid || "") && g.hash !== hash));
   if (kept.length !== list.length) writeGrants(kept);
-}
-
-/// For the Trust Center: `[{doc, site, kind, who, workbook, at}]`.
-export function listNetworkGrants(): NetworkGrantInfo[] {
-  return readGrants().map(({ doc, site, kind, who, workbook, at }) => ({ doc, site, kind, who, workbook: workbook || "", at: at || "" }));
-}
-
-export function removeNetworkGrant(index: number): boolean {
-  const list = readGrants();
-  if (index < 0 || index >= list.length) return false;
-  list.splice(index, 1);
-  writeGrants(list);
-  return true;
 }
 
 // ---- Rate and concurrency ------------------------------------------------------
@@ -504,7 +478,7 @@ async function admit(
   if (!policy.ok) throw blocked(policy.reason);
   const who = ctx.label(String(m.asker ?? ""));
   if (!who) throw blocked("the request did not come from this workbook's code");
-  const target = checkUrl(m.request?.url, { pageOrigin: location.origin, collabOrigins: [...collabOrigins], allowlist: policy.allowlist });
+  const target = checkUrl(m.request?.url, { pageOrigin: location.origin, collabOrigins: [...collabOrigins] });
   if (!target.ok) throw blocked(target.reason);
   const req = checkRequest(m.request);
   if (!req.ok) throw blocked(req.reason);
@@ -768,13 +742,3 @@ export async function openTrustCenter(): Promise<void> {
 }
 
 // ---- Test hooks -----------------------------------------------------------------
-
-/// Forget this tab's answers and the page-only grants, as a new tab would.
-export function resetNetworkForTest(): void {
-  for (const key of [...order]) answer(key, false);
-  disabled.clear();
-  recent.clear();
-  memoryGrants = [];
-  closeNotice();
-  renderBar();
-}

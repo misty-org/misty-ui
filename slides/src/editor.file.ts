@@ -494,13 +494,11 @@ async function saveAsType(name: string, ext: DeckExtension, dropMacros: boolean,
     if (hostSave) {
       await hostSave({ bytes, name, mimeType: TYPES[ext][1], format: ext });
       status(`Saved: ${name}`);
-      document.dispatchEvent(new CustomEvent("misty-slides-saved"));
     } else {
       const written = await download(bytes, name, TYPES[ext][1]);
       if (written === null) { status("Save As cancelled"); return; }
       rename(name);
       status(`Saved: ${written}`);
-      document.dispatchEvent(new CustomEvent("misty-slides-saved"));
     }
   } catch (e: unknown) {
     status("Save As failed");

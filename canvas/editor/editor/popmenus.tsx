@@ -12,7 +12,7 @@ import { Popover } from "../components/overlay";
 import { insertRef } from "../live/state";
 import { readableOn } from "../lib/color";
 import { dismissSuggest, type SuggestState } from "./suggest";
-import { initialsOf, pasteStore, type PasteOffer } from "./CanvasEditor";
+import { initialsOf, pasteStore, type PasteOffer } from "./extensions";
 
 export function MentionMenu({ s }: { s: SuggestState }) {
   const listRef = useRef<HTMLDivElement>(null);

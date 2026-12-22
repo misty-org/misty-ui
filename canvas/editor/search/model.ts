@@ -86,7 +86,7 @@ export function savedLabel(iso: string | undefined, now = Date.now()): string {
 const RECENT = "misty-canvas:search:recent";
 export function recents(): string[] {
   try {
-    const v = JSON.parse((localStorage.getItem(RECENT) ?? localStorage.getItem("oc:search:recent")) || "[]") as unknown;
+    const v = JSON.parse(localStorage.getItem(RECENT) || "[]") as unknown;
     return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 5) : [];
   } catch {
     return [];

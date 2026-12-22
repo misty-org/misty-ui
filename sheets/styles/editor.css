@@ -129,8 +129,6 @@
   /* Misty Sheets green (owner, 2026-10-14: "green screams spreadsheet"). Our own
      emerald, deliberately not Excel's #217346/#107C41. */
   --misty-sheets-accent-color: #0e7a55;
-  --misty-sheets-accent-hover-color: #0b6446;
-  --misty-sheets-accent-contrast-color: #ffffff;
   /* A filled accent surface (primary buttons, the open File page, Share) and
      its text: white at about 5.4:1 in both themes. */
   --misty-sheets-accent-fill-color: #0e7a55;
@@ -198,8 +196,6 @@
   --misty-sheets-popover-background-color: #171b21;
   --misty-sheets-gridline-color: #333b46;
   --misty-sheets-accent-color: #3ccb8f;
-  --misty-sheets-accent-hover-color: #6bdaab;
-  --misty-sheets-accent-contrast-color: #0b0d12;
   --misty-sheets-accent-fill-color: #0e7a55;
   --misty-sheets-selection-color: rgba(60, 203, 143, .16);
   --misty-sheets-find-highlight-color: rgba(245, 158, 11, .34);
@@ -245,8 +241,6 @@
     --misty-sheets-popover-background-color: #171b21;
     --misty-sheets-gridline-color: #333b46;
     --misty-sheets-accent-color: #3ccb8f;
-    --misty-sheets-accent-hover-color: #6bdaab;
-    --misty-sheets-accent-contrast-color: #0b0d12;
     --misty-sheets-accent-fill-color: #0e7a55;
     --misty-sheets-selection-color: rgba(60, 203, 143, .16);
   --misty-sheets-find-highlight-color: rgba(245, 158, 11, .34);
@@ -300,67 +294,11 @@
    bar out of the frame. */
 .misty-sheets-html .editor-body { height: 100%; }
 
-/* Chrome the host can turn off.
- *
- * An embedded editor is *their* product, not ours: the brand mark, the alpha
- * badge, the file button and the settings gear belong to this project's demo
- * page and have no business in someone else's application. So the header is
- * off by default when embedded and every other region is nameable, rather than
- * a host having to reach into the shadow root and hide things by selector —
- * which would break the moment the markup moved.
- *
- * `display: none` rather than removal: the editor's own code still binds these
- * elements at mount, and a missing node would be a null dereference in a code
- * path that has nothing to do with chrome. */
-.misty-sheets-html.misty-sheets-hide-header .app-header,
-.misty-sheets-html.misty-sheets-hide-toolbar .toolbar,
-.misty-sheets-html.misty-sheets-hide-formulabar .formula-bar,
-.misty-sheets-html.misty-sheets-hide-statusbar .bottom-bar { display: none; }
-/* The tabs have their own row since `XL-UX-033`; hiding them leaves the
-   horizontal scrollbar the whole row, which is what Excel does when "Show sheet
-   tabs" is off. The splitter goes with the tabs it sizes. */
-.misty-sheets-html.misty-sheets-hide-tabs .sheet-tabs,
-.misty-sheets-html.misty-sheets-hide-tabs .sheet-bar-split { display: none; }
-/* **The menu bar hides its items, not itself** — because the roster lives
-   inside it (COL-33 put it there so it would not fold away with the page
-   header) and `display: none` on the bar takes the whole subtree with it. A
-   host that hid the menus lost the ability to see who else was in the document,
-   which is not a menu (`UX-CHROME-01`).
-   The bar's own box is neutralised as well, so with nobody else present — the
-   roster carries `hidden` until there is a session — it collapses to nothing
-   and a hidden menu bar is genuinely gone. With somebody present it is a thin
-   strip carrying only the faces. */
-.misty-sheets-html.misty-sheets-hide-menubar .menubar > *:not(.presence) { display: none; }
-.misty-sheets-html.misty-sheets-hide-menubar .menubar {
-  height: auto; min-height: 0; padding: 0; background: none; border-bottom: 0;
-}
-.misty-sheets-html.misty-sheets-hide-localepicker .locale-picker { display: none; }
-/* `?mode=embedded` — the third chrome.
- *
- * `<misty-sheets-sheet>` already hides the header when it embeds this editor, on
- * the grounds quoted above: an embedded editor is the host's product. A host
- * that iframes `editor.html` with `?mode=embedded` is in exactly that position
- * and was getting the brand mark, the alpha badge, the Open button and the
- * settings gear anyway. This is that same decision, reached from the mode
- * rather than from an element wrapper — the region rule it reuses is the one
- * directly above, not a second way of saying the same thing.
- *
- * It is a *separate selector* from `.misty-sheets-hide-header` rather than the mode
- * adding that class, so `?hide=` stays the host's explicit list and the mode
- * stays the mode: a host can read either off the root and know which asked. */
-.misty-sheets-html.misty-sheets-chrome-embedded .app-header { display: none; }
-.misty-sheets-html .locale-picker select {
-  font: inherit; font-size: 12px; padding: 2px 6px; border-radius: 6px;
-  border: 1px solid var(--misty-sheets-control-border-color); background: var(--misty-sheets-bg, transparent);
-  color: var(--misty-sheets-muted-text-color);
-}
-
-/* A command the host hid, or read-only removed. `hidden` alone loses to the
+/* A command read-only removed. `hidden` alone loses to the
    `display:flex` these controls carry. */
 .misty-sheets-html [data-misty-sheets-command].misty-sheets-cmd-hidden,
 .misty-sheets-html .tb-group.misty-sheets-cmd-hidden,
 .misty-sheets-html .toolbar.misty-sheets-cmd-hidden { display: none !important; }
-.misty-sheets-html [data-misty-sheets-command].misty-sheets-cmd-disabled { opacity: .45; pointer-events: none; }
 
 .misty-sheets-html .app-header {
   display: flex;
@@ -673,7 +611,6 @@
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }
 .misty-sheets-html .misty-sheets-recovery-row + .misty-sheets-recovery-row { margin-top: 6px; }
-.misty-sheets-html .misty-sheets-recovery-note { color: var(--misty-sheets-muted-text-color); }
 /* `margin-left: auto` rather than a spacer element: the buttons ride the right
    edge on a wide window and wrap under the sentence on a narrow one, which is
    what `editor.narrow-screens` asks of every band in this column. */
@@ -837,12 +774,12 @@
  * than a decision about it, and `editor.native-chrome` asserts the 28px floor
  * outright. The radius is the design's: 8px is a pill, and OnlyOffice sets
  * `--border-radius-button-toolbar: 1px`. */
-.misty-sheets-html .toolbar .tb-btn, .misty-sheets-html .tb-file {
+.misty-sheets-html .toolbar .tb-btn {
   width: 28px; height: 28px; padding: 0; border: 0; border-radius: 3px;
   display: inline-flex; align-items: center; justify-content: center;
   background: transparent; color: var(--misty-sheets-icon-color); cursor: pointer; transition: background .1s, color .1s, box-shadow .1s;
 }
-.misty-sheets-html .toolbar .tb-btn:hover, .misty-sheets-html .tb-file:hover { background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); box-shadow: var(--misty-sheets-control-shadow); }
+.misty-sheets-html .toolbar .tb-btn:hover { background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); box-shadow: var(--misty-sheets-control-shadow); }
 .misty-sheets-html .toolbar .tb-btn:disabled { color: var(--misty-sheets-disabled-color); background: transparent; box-shadow: none; cursor: default; }
 .misty-sheets-html .toolbar .tb-btn.on, .misty-sheets-html .toolbar .tb-btn[aria-pressed="true"], .misty-sheets-html .tb-toggle[aria-pressed="true"] {
   background: var(--misty-sheets-background-color); color: var(--misty-sheets-accent-color); box-shadow: var(--misty-sheets-control-shadow);
@@ -993,7 +930,6 @@
 /* A greyed row — Excel's Paste Special… with nothing copied (XL-UX-034). */
 .misty-sheets-html .popmenu button:disabled,
 .misty-sheets-html .popmenu button:disabled:hover { color: var(--misty-sheets-disabled-color); background: transparent; cursor: default; }
-.misty-sheets-html .tb-file input { display: none; }
 /* The only statement of grouping there is (`UX-CHR-05`). Its `margin: 0 2px`
    is folded into the bar's own 6px gap rather than added on top of it: the
    budget is `6px rule 6px`, and the margin was 28px of the toolbar's width
@@ -1001,14 +937,6 @@
    mis-measured the bar by exactly that amount. */
 .misty-sheets-html .tb-sep { width: 1px; height: 20px; background: var(--misty-sheets-border-color); margin: 0; flex: 0 0 auto; }
 
-/* Swatch popover (font color, fill color). */
-.misty-sheets-html .swatch-menu { flex-direction: row; flex-wrap: wrap; width: 152px; gap: 6px; padding: 8px; }
-.misty-sheets-html .swatch-menu button {
-  width: 24px; height: 24px; padding: 0; border-radius: 6px; border: 1px solid var(--misty-sheets-border-color);
-  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-}
-.misty-sheets-html .swatch-menu button:hover { outline: 2px solid var(--misty-sheets-accent-color); outline-offset: 1px; }
-.misty-sheets-html .swatch-menu .no-fill { background: var(--misty-sheets-background-color); color: var(--misty-sheets-muted-text-color); }
 .misty-sheets-html .popmenu button.danger { color: var(--misty-sheets-danger-color); }
 .misty-sheets-html .menu-sep { height: 1px; background: var(--misty-sheets-border-color); margin: 3px 2px; }
 .misty-sheets-html .ctx-menu { position: fixed; min-width: 168px; }
@@ -1295,24 +1223,9 @@
   font-size: 11.5px; color: var(--misty-sheets-faint-text-color); white-space: nowrap;
 }
 .misty-sheets-html .bottom-status .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--misty-sheets-success-color); }
-/* Autosave, when it is not running (`SAVE-03`, `docs/83` §5.5). Coloured as a
-   warning and not as fine print, for the reason `.share-warning` gives: a
-   notice a user's eye slides over is not a notice, and this one says their work
-   is no longer being kept. Hidden entirely while autosave works — an indicator
-   that is always on screen is one nobody reads. */
-.misty-sheets-html .autosave-state {
-  display: inline-flex; align-items: center; flex: 0 0 auto;
-  padding: 2px 8px; border-radius: 7px;
-  border: 1px solid var(--misty-sheets-danger-color);
-  background: color-mix(in srgb, var(--misty-sheets-danger-color) 9%, transparent);
-  font-size: 11.5px; color: var(--misty-sheets-text-color); white-space: nowrap;
-}
-.misty-sheets-html .autosave-state[hidden] { display: none; }
 /* Zoom, at the far right of the status bar — Excel's and Sheets' position.
    After `.bottom-status`, which carries `margin-left: auto`, so this rides the
-   right edge without a second auto margin fighting the first. Desktop chrome
-   hides `.bottom-status` and moves the margin here instead; see
-   `.misty-sheets-chrome-native .bottom-bar .zoom-widget`. */
+   right edge without a second auto margin fighting the first. */
 .misty-sheets-html .zoom-widget {
   display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
   padding-left: 10px; margin-left: 4px; border-left: 1px solid var(--misty-sheets-border-color);
@@ -1489,15 +1402,6 @@
 .misty-sheets-html .filter-join label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 /* Data-validation dropdown + editor. */
 .misty-sheets-html .dv-menu { max-height: 280px; overflow-y: auto; min-width: 120px; }
-.misty-sheets-html .dv-set { min-width: 240px; padding: 8px; }
-.misty-sheets-html .dv-input { width: 100%; margin: 4px 0 2px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--misty-sheets-border-color); background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); font-size: 13px; }
-.misty-sheets-html .dv-input:focus { outline: none; border-color: var(--misty-sheets-accent-color); }
-/* Conditional-format form. */
-.misty-sheets-html .cf-set { min-width: 288px; padding: 8px; }
-.misty-sheets-html .cf-row { display: flex; gap: 6px; margin: 4px 0 8px; }
-.misty-sheets-html .cf-op { flex: 1; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--misty-sheets-border-color); background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); font-size: 13px; }
-.misty-sheets-html .cf-a, .misty-sheets-html .cf-b { width: 70px; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--misty-sheets-border-color); background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); font-size: 13px; }
-.misty-sheets-html .cf-a:focus, .misty-sheets-html .cf-b:focus { outline: none; border-color: var(--misty-sheets-accent-color); }
 .misty-sheets-html .swatch-row .swatch.on { outline: 2px solid var(--misty-sheets-accent-color); outline-offset: 1px; }
 /* Cell comment tooltip + editor. */
 .misty-sheets-html .comment-tip {
@@ -1525,9 +1429,6 @@
   border-radius: 0; max-width: 11.25rem; padding: 0.1875rem 0.3125rem; font-size: 0.75rem; line-height: 1.35;
   background: var(--misty-sheets-note-fill-color); color: var(--misty-sheets-note-text-color); border-color: var(--misty-sheets-note-border-color);
 }
-.misty-sheets-html .cmt-set { min-width: 240px; padding: 8px; }
-.misty-sheets-html .cmt-input { width: 100%; margin: 4px 0 2px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--misty-sheets-border-color); background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); font: inherit; font-size: 13px; resize: vertical; }
-.misty-sheets-html .cmt-input:focus { outline: none; border-color: var(--misty-sheets-accent-color); }
 /* Formula function autocomplete. */
 /* Fixed, not absolute: the same menu is anchored under the in-cell editor
    (inside the grid wrapper) and under the formula bar (outside it), so its
@@ -1608,12 +1509,7 @@
 .misty-sheets-html .panel-swatches .swatch.on { border-color: var(--misty-sheets-text-color); }
 .misty-sheets-html .panel-actions { display: flex; gap: 8px; margin-top: 2px; }
 .misty-sheets-html .panel-actions button { flex: 1 1 auto; height: 34px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--misty-sheets-control-border-color); }
-.misty-sheets-html .panel-btn-primary { background: var(--misty-sheets-accent-fill-color); color: #fff; border-color: var(--misty-sheets-accent-fill-color); }
-.misty-sheets-html .panel-btn-primary:hover { filter: brightness(1.05); }
-.misty-sheets-html .panel-btn-ghost { background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); }
-.misty-sheets-html .panel-btn-ghost:hover { background: var(--misty-sheets-surface-color); }
 .misty-sheets-html .panel-hint { font-size: 11.5px; color: var(--misty-sheets-faint-text-color); line-height: 1.4; }
-
 
 /* The cell a custom conditional-format formula is written for. It is the whole
    difference between `=$D2>100` and `=D2>100`, so it is stated rather than
@@ -2011,7 +1907,7 @@
   --misty-sheets-table-header-color: rgba(47, 109, 246, 0.16);
   --misty-sheets-table-band-color: rgba(127, 140, 170, 0.09);
 }
-.misty-sheets-html[data-theme="dark"], .misty-sheets-html[data-theme="dark"], .misty-sheets-html .theme-dark {
+.misty-sheets-html[data-theme="dark"], .misty-sheets-html[data-theme="dark"] {
   --misty-sheets-table-header-color: rgba(96, 145, 255, 0.20);
   --misty-sheets-table-band-color: rgba(148, 163, 184, 0.10);
 }
@@ -2267,139 +2163,6 @@
    viewport zoom instead of the sheet's. */
 .misty-sheets-html #grid { touch-action: none; }
 
-/* --- Desktop chrome (`chrome: "native"`, `UX-DESK-01`) ---------------------- */
-/*
- * **Measured against what this is competing with, not against taste.** Excel,
- * LibreOffice Calc and OnlyOffice Desktop Editors were looked at first, and
- * they agree on five things this editor was doing the opposite of:
- *
- *  1. **No branding strip.** Not one of the three puts a logo, a product name
- *     or a version badge anywhere in the document window. LibreOffice's
- *     documented stack is title bar → menu bar → toolbars → formula bar → grid
- *     → status bar, and the product name appears only in Help ▸ About. Ours put
- *     a 53px strip carrying a logo, "Misty Sheets", an *Alpha* pill and
- *     "engine v0.0.0" directly under a title bar that already says
- *     `figures.xlsx — Misty Sheets`, so the product name was on screen twice and
- *     the document's name was in the window nowhere. That strip is the single
- *     loudest "this is a web page in a window" tell, and it is what goes.
- *  2. **Document state belongs at the bottom.** Excel's status bar carries the
- *     mode indicator, the selection statistics and zoom; LibreOffice's carries
- *     sheet position, the *modified* flag and zoom; OnlyOffice's carries the
- *     background-save state. Excel's AutoSave toggle inside the title-bar band
- *     is the only top-placed document state in the whole set, and it is inside
- *     the OS chrome rather than a strip below it. So `#tb-status` is not hidden
- *     with the header — it is **moved into the status bar** by
- *     `placeNativeChrome()`, one node in two places rather than two nodes that
- *     can disagree.
- *  3. **Bands are dense — and dense is not small.** A menu bar is ~20–24px
- *     (24pt on macOS, `SM_CYMENU` on Windows); LibreOffice's toolbar icons are
- *     16/24/32 with 24 the default. The one genuinely tall band in the set —
- *     Excel's ribbon — ships with three documented ways to collapse it. Our
- *     49px toolbar of 30px pills with 10px gutters is a web control strip.
- *     The first cut of the native metric went past dense into *smaller than
- *     anything it sits beside* — 26px buttons, under LibreOffice's ~26–30 and
- *     well under OnlyOffice's 32–36 — and the numbers below are the corrected
- *     ones. The argument for the correction, and the measurement that showed
- *     the type had never shrunk at all, are on the metrics block itself.
- *  4. **Settings is a dialog reached from a menu.** File ▸ Options (Excel),
- *     Tools ▸ Options… (LibreOffice), File ▸ Advanced Settings (OnlyOffice).
- *     None of the three has a gear in a corner. See `.settings-panel` above.
- *  5. **Nothing reassures the user about the network.** "Local only · nothing
- *     uploaded" is a promise a *web* page has to make. In an application the
- *     user installed it is noise in the one band that has to stay readable.
- *
- * What is deliberately *not* here: a second stylesheet, and any rule that
- * changes what a control does. Every selector below is `.misty-sheets-chrome-native`
- * plus a metric, so the desktop and the page are one editor with two densities
- * and `?chrome=native` off gives back byte-identical web chrome. */
-
-/* The operating system is drawing the menu. The bar's nodes stay in the
-   document — runCommand dispatches by clicking them, and the drops live in the
-   overlay host anyway — but the strip itself gives its height to the sheet,
-   which is the only reason hiding it is an improvement rather than a loss.
-
-   **Two classes, and the second one is the point** (`UX-CHR-02`). This used to
-   be `.misty-sheets-chrome-native` alone, so it fired on `?chrome=native` in an ordinary
-   browser — where nothing draws a menu in its place. The result was a window
-   with no File menu, no View menu and, since the appearance control then lived
-   in the gear inside the branding strip this file also hides, no route to the
-   theme at all. `.misty-sheets-native-menu` is stamped by `applyModeChrome()` only once
-   the shell has proved it exists; asking for desktop chrome is not proof.
-   Everything below this line is a *metric* and needs no such evidence. */
-.misty-sheets-html.misty-sheets-chrome-native.misty-sheets-native-menu #menubar { display: none; }
-
-/* (1) The branding strip. `#settings-panel` used to live inside this and no
-   longer does, which is the whole reason this line is possible — see the
-   comment on `.settings-panel`. `#tb-status` and `#presence` are moved out by
-   `placeNativeChrome()` before this hides what is left. */
-.misty-sheets-html.misty-sheets-chrome-native .app-header { display: none; }
-
-/* And the caret that collapses it. **Found by looking, once `UX-CHR-02` put the
-   menu bar back on screen in this chrome**: `#hdr-collapse` lives in the menu
-   bar, so while that bar was also hidden nobody could see that the caret had
-   nothing left to do. Measured — the header is already 0px tall here, and
-   clicking it moved the grid by exactly nothing while relabelling itself "Show
-   the page header" for a header this chrome does not have. Same defect as the
-   branding strip's Open button on the row above: a control that is listed and
-   visible and cannot act. */
-.misty-sheets-html.misty-sheets-chrome-native #hdr-collapse { display: none; }
-
-/* (2) The status bar carries the engine/document line in **every** chrome now
-   (`UX-CHR-03`): `#tb-status` is authored in `.bottom-bar` in `editor.html` and
-   styled by `.tb-status` above, so there is nothing left for this chrome to
-   correct. What was here — dropping the 320px `max-width` so an error message
-   is not truncated — became the base rule when the branding strip it was
-   competing with stopped existing. */
-/* (5) A web page's reassurance about the network. */
-.misty-sheets-html.misty-sheets-chrome-native .bottom-status { display: none; }
-/* `.bottom-status` is what carried the `margin-left: auto` that splits this bar
-   into a left group and a right one, and an auto margin cannot survive its own
-   `display: none` — without this the zoom control slides into the middle of the
-   bar. It moves to the zoom widget, which is last and is never hidden.
-   **Not** a spacer element: `.bottom-bar` is a `gap: 10px` flex row, so an extra
-   child costs an extra 10px of gap, and on a 390px phone that widened the
-   document past the viewport (`editor.narrow-screens`, `editor.touch-targets`).
-   The empty span looked free and was not. */
-.misty-sheets-html.misty-sheets-chrome-native .bottom-bar .zoom-widget { margin-left: auto; }
-/* Relocated here by `placeNativeChrome()`; it is a chip in a menu bar there and
-   a status-bar item here, which is where OnlyOffice puts connection state.
-   **`margin-left: 0` is the load-bearing half.** `.presence` carries
-   `margin-left: auto` for the menu bar, and the note beside that rule already
-   says what two auto margins in one bar do: the free space is split and the
-   roster strands itself mid-bar. It did exactly that here — roster at x=601 in
-   a 1280px status bar, adjacent to nothing — and no assertion in the suite
-   could see it. Zoom is the only claimant. */
-.misty-sheets-html.misty-sheets-chrome-native .bottom-bar .presence { margin-left: 0; }
-/* There was a `height: 20px` here. `.presence-btn` is **22px in the page**, so
-   that override made the roster chip smaller in a desktop window than in a
-   browser tab — the third instance of the same slip as the sheet tabs, and one
-   more control shrunk past the thing it was being compared against. Removed
-   rather than restated at 22: a rule that sets a property to the value it
-   already has is a rule the next reader has to check. */
-
-/* (3) Native metrics — **there are none any more** (`UX-CHR-05`).
- *
- * Fourteen selectors lived here, restating every band and control of the
- * toolbar, the formula bar and the status bar at a tighter size for the
- * desktop. They were the measured set — `UX-DESK-01` argued them against
- * LibreOffice (~26-30px toolbar buttons), OnlyOffice (32-36) and Excel, and
- * corrected its own first pass upward for having gone below all three — and the
- * web set was simply the loose one. So the measured numbers moved into the base
- * rules and this block went, rather than the other way round.
- *
- * **Two metric sets is the defect, not the sizes.** They drift, and had: a
- * `height: 20px` on the roster chip and a 24px sheet tab both made a desktop
- * control *smaller* than the page's own, which is the opposite of density, and
- * neither was visible from either side alone. `editor.chrome-composition`
- * asserts the two chromes measure equal, band for band and control for control,
- * so a third number cannot appear here without a test noticing.
- *
- * What is left in this file for `.misty-sheets-chrome-native` is *regions and policy* —
- * who draws the menu bar, whether a document strip is needed, and whether a
- * browser tab's reassurance about the network belongs in an installed
- * application — which is what `docs/88` §7 means by one composition and three
- * mounts. */
-
 /* --- Column stats ---------------------------------------------------------- */
 /* Dense on purpose: this is a panel somebody reads at a glance while clicking
    through columns, not a report. Label left, figure right, aligned so the
@@ -2482,7 +2245,7 @@
   /* Toolbar, 48px tall; its buttons were 28. Widening them cannot push the
      page sideways: `.toolbar` is its own overflow-x scroller and `reflowToolbar`
      folds whatever stops fitting into `⋯`. */
-  .misty-sheets-html .toolbar .tb-btn, .misty-sheets-html .tb-file { width: 44px; height: 44px; }
+  .misty-sheets-html .toolbar .tb-btn { width: 44px; height: 44px; }
 
   /* The menu bar's 30px is all there is without spending the grid's height, so
      this only lifts the collapse toggle over the 24px floor. */
@@ -2939,8 +2702,6 @@
 .misty-sheets-html .misty-sheets-fr-selects { display: grid; grid-template-columns: auto 132px; gap: 6px 10px; align-items: center; }
 .misty-sheets-html .misty-sheets-fr-checks { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
 .misty-sheets-html .misty-sheets-fr-options-row { display: flex; justify-content: flex-end; }
-.misty-sheets-html .misty-sheets-fr-msg { margin-top: 10px; font-size: 12px; line-height: 1.35; color: var(--misty-sheets-text-color); }
-.misty-sheets-html .misty-sheets-fr-msg[hidden] { display: none; }
 .misty-sheets-html .misty-sheets-fr-actions { margin-top: 12px; }
 .misty-sheets-html .misty-sheets-fr-actions .misty-sheets-btn { min-width: 0; padding: 0 12px; }
 .misty-sheets-html .misty-sheets-fr-actions .misty-sheets-btn[hidden] { display: none; }

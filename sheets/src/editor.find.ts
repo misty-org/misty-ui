@@ -353,10 +353,6 @@ export function openFind(): void { openDialog("find"); }
 // Excel's Ctrl+H: the same dialog on its Replace tab.
 export function openReplace(): void { openDialog("replace"); }
 
-export function closeFind(): void {
-  if (fr.teardown) fr.teardown(true);
-}
-
 function buildDialog(): void {
   const modalEl = elementOf(currentScope(), "misty-sheets-modal");
   const bodyEl = elementOf(currentScope(), "misty-sheets-modal-body");

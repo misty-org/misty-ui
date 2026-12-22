@@ -7,7 +7,7 @@ const KEY = "misty.canvas.board.exportBg";
 
 export function readExportBg(): ExportBg {
   try {
-    const v = (localStorage.getItem(KEY) ?? localStorage.getItem("oc.board.exportBg"));
+    const v = localStorage.getItem(KEY);
     return v === "transparent" || v === "dark" || v === "light" ? v : "light";
   } catch {
     return "light";

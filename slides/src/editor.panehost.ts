@@ -115,8 +115,6 @@ function build(): void {
 /// Register a pane: `{ title, build(body, opts), refresh?(), closed?() }`.
 export function registerPane(id: string, spec: PaneSpec): void { registry.set(id, spec); }
 
-/// The open pane's id, or null.
-export const activePane = (): string | null => active;
 export const isOpen = (id: string): boolean => active === id;
 
 /// Open pane `id`, replacing whatever pane is open, as PowerPoint switches its task

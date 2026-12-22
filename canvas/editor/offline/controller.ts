@@ -266,7 +266,7 @@ export class Controller {
   private remember(on: boolean) {
     try {
       if (on) localStorage.setItem("misty-canvas:offline-launch", JSON.stringify({ t: this.s.ticket, h: this.s.host.id, u: this.s.user.id, f: this.s.file.id }));
-      else { localStorage.removeItem("misty-canvas:offline-launch"); localStorage.removeItem("oc:offline-launch"); }
+      else localStorage.removeItem("misty-canvas:offline-launch");
     } catch {
       /* storage blocked: a reload offline shows the error screen */
     }
@@ -588,7 +588,6 @@ export class Controller {
       if (!data) continue;
       try {
         const up = await bridge.upload(new File([data as BlobPart], u.name, { type: u.mime }), () => undefined);
-        rewritePending(this.doc, "oc-pending:" + u.id, up.url);
         rewritePending(this.doc, "misty-pending:" + u.id, up.url);
         await this.dev.dropUpload(u.id);
         patchView({ uploads: { count: list.length, bytes: list.reduce((n, x) => n + x.size, 0), sent: ++sent } });

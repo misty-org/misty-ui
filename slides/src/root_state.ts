@@ -34,10 +34,6 @@ export function setRootData(target: RootTarget, key: string, value: string | nul
   setRootAttribute(target, `data-${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`, value, scope);
 }
 
-export function setRootStyle(target: RootTarget, property: string, value: string, scope: SlidesScope = currentScope()): void {
-  update(target, (state) => ((state.styles[property] ?? "") === value ? null : { ...state, styles: { ...state.styles, [property]: value } }), scope);
-}
-
 function apply(element: HTMLElement, next: RootState, previous: RootState): void {
   for (const [name, on] of Object.entries(next.classes)) if (previous.classes[name] !== on) element.classList.toggle(name, on);
   for (const [name, value] of Object.entries(next.attributes)) {

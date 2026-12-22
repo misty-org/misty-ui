@@ -147,7 +147,7 @@ function Splash() {
 /** OFF-03: the kept canvas a ticket opened (ids only), so a reload without a network finds it. */
 function keptFor(ticket: string): { h: string; u: string; f: string } | null {
   try {
-    const v = JSON.parse((localStorage.getItem("misty-canvas:offline-launch") ?? localStorage.getItem("oc:offline-launch")) ?? "null");
+    const v = JSON.parse(localStorage.getItem("misty-canvas:offline-launch") ?? "null");
     return v && v.t === ticket ? v : null;
   } catch {
     return null;
@@ -323,7 +323,7 @@ export function Workspace({ session, collab, demo, onReboot }: { session: Sessio
   const [active, setActive] = useState<string | null>(null);
   const [wide, setWide] = useState(() => {
     try {
-      return (localStorage.getItem("misty-canvas:wide") ?? localStorage.getItem("oc:wide")) === "1";
+      return localStorage.getItem("misty-canvas:wide") === "1";
     } catch {
       return false;
     }

@@ -594,7 +594,7 @@ export function ImageView({ node, updateAttributes, editor, selected, getPos }: 
             </button>
           )}
         </div>
-        {typeof src === "string" && (src.startsWith("misty-pending:") || src.startsWith("oc-pending:")) ? (
+        {typeof src === "string" && src.startsWith("misty-pending:") ? (
           // OFF-05, prototype 1b/4a: an image added offline says where its bytes are.
           <figcaption className={"fpending" + (pendingMine ? "" : " r")} contentEditable={false}>
             <Ic name={pendingMine ? "hard-drive" : "loader-circle"} size={14} />

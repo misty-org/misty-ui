@@ -2,7 +2,6 @@
 // Copyright 2026 CasualOffice
 
 import { createContext, useCallback, useContext } from "react";
-import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { mountedSheetsRoot } from "./dom_root";
@@ -126,8 +125,4 @@ export function useElementRef<T extends HTMLElement = HTMLElement>(name: string)
 
 export function elementOf<T extends HTMLElement = HTMLElement>(scope: SheetsScope, name: string): T | null {
   return (scope.elements.get(name) as T | undefined) ?? scope.html.querySelector<T>(`#${CSS.escape(name)}`);
-}
-
-export function commit(write: () => void): void {
-  flushSync(write);
 }

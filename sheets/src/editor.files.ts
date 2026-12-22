@@ -95,17 +95,6 @@ type SaveWorkerMsg =
 let forceMainThread = false;
 let active: FileJob | null = null;
 
-/// For tests: run every open and save on the page's thread, as before this
-/// module existed.
-export function setFileWorkersForTest(on: boolean): void {
-  forceMainThread = !on;
-}
-
-/// Whether a file job is running.
-export function fileJobActive(): boolean {
-  return active !== null;
-}
-
 /// Stop the running job, if any. What Esc does.
 export function cancelFileJob(): void {
   if (active) active.cancel();

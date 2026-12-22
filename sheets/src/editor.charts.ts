@@ -18,7 +18,6 @@ import {
   errText,
   invalidateGrowth,
   panelChart,
-  state,
   status,
   statusError,
   wasm,
@@ -57,10 +56,6 @@ export function chartDragRect(): ChartFrameRect | null {
   if (top) { y += dy; h -= dy; }
   if (bottom) { h += dy; }
   return { x, y, w: Math.max(24, w), h: Math.max(24, h) };
-}
-
-export function chartAt(row: number, col: number): unknown {
-  try { return JSON.parse(wasm.session_chart_at(state.sheet, row, col)); } catch { return null; }
 }
 
 export interface ChartSeriesDef {

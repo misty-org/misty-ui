@@ -12,37 +12,17 @@
 import { editorSignal } from "./dom_root";
 import { currentScope, elementOf } from "./scope";
 
-interface MistySlidesNative {
-  save?: (data: Uint8Array, ext: string, name: string) => Promise<string | null> | string | null;
-  open?: () => Promise<{ name: string; bytes: ArrayBuffer } | null>;
-}
-
 export interface InitFilesOptions {
   onOpen: (name: string, bytes: ArrayBuffer) => void | Promise<void>;
-}
-
-function getNative(): MistySlidesNative | undefined {
-  return (globalThis as unknown as { __mistySlidesNative?: MistySlidesNative }).__mistySlidesNative;
 }
 
 let onOpen: ((name: string, bytes: ArrayBuffer) => void | Promise<void>) | null = null;
 
 /// Hand a produced file to whatever can put it somewhere (`VS-04`).
 ///
-/// Copied from Misty Sheets's `download` in `webapp/editor.clipboard.js` at `b23c67c`
-/// (webapp/README.md), with its native hook renamed: Save and every Export funnel
-/// through here, so the desktop shell intercepts at this one point. When the
-/// shell has installed `window.__mistySlidesNative`, the bytes and the extension
-/// cross to it, never a path, and its `save` decides where the file goes; its
-/// promise resolves to the written name, or `null` if the user cancelled. In a
-/// browser tab it is an anchor download, and resolves at once.
+/// Every Export and Download a Copy funnels through here as an anchor download, which
+/// resolves at once to the name written.
 export function download(data: Uint8Array, name: string, type: string): Promise<string | null> {
-  const native = getNative();
-  if (native && typeof native.save === "function") {
-    const dot = name.lastIndexOf(".");
-    const ext = dot === -1 ? "" : name.slice(dot + 1);
-    return Promise.resolve(native.save(data, ext, name));
-  }
   const blob = new Blob([new Uint8Array(data)], { type });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -53,16 +33,8 @@ export function download(data: Uint8Array, name: string, type: string): Promise<
   return Promise.resolve(name);
 }
 
-/// Show the file picker: the platform's own Open panel in the desktop app
-/// (`desktop/src/main.rs`, `VS-03`), the browser's picker otherwise.
+/// Show the file picker.
 export function openFilePicker(): void {
-  const native = getNative();
-  if (native && native.open) {
-    native.open()
-      .then((o) => o && onOpen && onOpen(o.name, o.bytes))
-      .catch((e: unknown) => console.error("[misty-slides] open", e));
-    return;
-  }
   const input = elementOf<HTMLInputElement>(currentScope(), "file-input");
   if (!input) return;
   input.value = "";

@@ -68,7 +68,7 @@ export type Api = ReturnType<typeof api>;
 const RECENT = "misty.canvas.links.recent";
 export function recentCanvases(): Hit[] {
   try {
-    const v = JSON.parse((localStorage.getItem(RECENT) ?? localStorage.getItem("oc.links.recent")) || "[]");
+    const v = JSON.parse(localStorage.getItem(RECENT) || "[]");
     return Array.isArray(v) ? v.filter((h) => h && typeof h.fileId === "string").slice(0, 6) : [];
   } catch {
     return [];

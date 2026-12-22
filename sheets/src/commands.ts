@@ -33,7 +33,6 @@ import { defineLocal, maybeCurrentScope } from "./scope";
 
 export interface CommandPolicy {
   hidden: boolean;
-  disabled: boolean;
 }
 
 export interface CommandComboOption {
@@ -78,13 +77,11 @@ type RegisteredCommand = CommandSpec & { id: string };
 interface CommandStore {
   registered: Map<string, RegisteredCommand>;
   policy: (id: string) => CommandPolicy;
-  root: ParentNode | null;
 }
 
 const createCommandStore = (): CommandStore => ({
   registered: new Map<string, RegisteredCommand>(),
-  policy: () => ({ hidden: false, disabled: false }),
-  root: null,
+  policy: () => ({ hidden: false }),
 });
 
 const localCommands = defineLocal<CommandStore>("commands", createCommandStore);
@@ -96,10 +93,9 @@ function store(): CommandStore {
 }
 
 /// The editor's command rules, installed by `editor.selection.js` so this
-/// module needs no import back into the editor: `(id) => {hidden, disabled}`.
+/// module needs no import back into the editor: `(id) => {hidden}`.
 export function setPolicy(fn: (id: string) => CommandPolicy): void { store().policy = fn; }
 export function isRegistered(id: string): boolean { return store().registered.has(id); }
-export function registeredIds(): string[] { return [...store().registered.keys()]; }
 
 /// Register a command that has no DOM node. `spec`: `{ label, run, shortcut?,
 /// enabled?: () => boolean, checked?: () => boolean, hidden?: () => boolean }`.
@@ -110,9 +106,7 @@ export function register(id: string, spec: CommandSpec): void {
   store().registered.set(id, Object.defineProperties({ id }, Object.getOwnPropertyDescriptors(spec)) as RegisteredCommand);
 }
 
-/// The `Document` or `ShadowRoot` the editor's menus and toolbar live in.
-export function setRoot(r: ParentNode | null): void { store().root = r; }
-const scope = (): ParentNode | null => store().root || (hasSheetsRoot() ? htmlEl() : null);
+const scope = (): ParentNode | null => hasSheetsRoot() ? htmlEl() : null;
 
 function nodeFor(id: string): HTMLElement | null {
   const r = scope();
@@ -134,7 +128,7 @@ export function command(id: string): Command | null {
       // A rule (`policy`) or the command itself (`spec.hidden`: a verb that is
       // only there when the document has the thing it acts on) can hide it.
       hidden: () => s.policy(id).hidden || (r.hidden ? r.hidden() : false),
-      enabled: () => { const p = s.policy(id); return !p.hidden && !p.disabled && !(r.hidden && r.hidden()) && (r.enabled ? r.enabled() : true); },
+      enabled: () => { const p = s.policy(id); return !p.hidden && !(r.hidden && r.hidden()) && (r.enabled ? r.enabled() : true); },
     };
   }
   const n = nodeFor(id);
@@ -155,8 +149,6 @@ export function command(id: string): Command | null {
     },
   };
 }
-
-export function has(id: string): boolean { return !!command(id); }
 
 /// Run a command. Returns false when the command is absent or disabled.
 export function run(id: string): boolean {

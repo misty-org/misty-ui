@@ -38,7 +38,7 @@ const PENDING_SVG = new URL("./pending.svg", import.meta.url).href;
 export function resolveAsset(src: string): string;
 export function resolveAsset(src: string | null | undefined): string | null | undefined;
 export function resolveAsset(src: string | null | undefined) {
-  if (src && (src.startsWith("misty-pending:") || src.startsWith("oc-pending:"))) return pendingPreviews.get(src) ?? PENDING_SVG;
+  if (src && src.startsWith("misty-pending:")) return pendingPreviews.get(src) ?? PENDING_SVG;
   if (src && resolver) return resolver(src) ?? src;
   if (!src || !ticket || !src.startsWith("/v1/assets/") || /[?&]ticket=/.test(src)) return src;
   return `${src}${src.includes("?") ? "&" : "?"}ticket=${encodeURIComponent(ticket)}`;

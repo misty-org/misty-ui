@@ -591,24 +591,7 @@ export function collabDraft(): CollabDraft | null {
 //      one ordinary insert beside one ordinary formula, which is why one held
 //      the feature shut and the other does not.
 //
-// # Why nothing here auto-connects
-//
-// `?collab=` and `?doc=` **prefill** the fields and never start a session. An
-// editor that opened a WebSocket to a URL-supplied host on load would be an
-// automatic network fetch decided by whoever handed the user the link, which
-// `AGENTS.md` §"Engineering priorities" 3 rules out. The endpoint is shown, and
-// a human presses the button.
-//
-// The token is deliberately **not** read from the URL and never put into the
-// invite link. It is a credential; a credential on a URL is a credential in
-// browser history, in the referrer, and in whatever the link was pasted into.
-// The host mints one per user — that is what `tokenFor` does in the collab gate
-// — so the link carries the document and the recipient brings their own.
-
-/// Host-supplied defaults for the Share dialog: `{ url, token, document }`.
-///
-/// A host that already knows its endpoint and can mint a token sets these once
-/// and the user never types anything. Every field is optional.
+/// What the Share dialog last used: `{ url, token, document }`.
 let shareDefaults: ShareDefaults = {};
 
 /// Set them. Returns what is now held, with the token reported as present
@@ -738,18 +721,15 @@ function shareStart(close: () => void): HTMLElement {
   );
   box.appendChild(warn);
 
-  const params = new URL(location.href).searchParams;
   box.appendChild(shareField(
     "share-url", "Collaboration server",
-    shareDefaults.url || params.get("collab") || "",
+    shareDefaults.url || "",
     "wss://collab.example.com/collab",
   ));
   box.appendChild(shareField(
     "share-doc", "Document",
-    shareDefaults.document || params.get("doc") || newDocumentKey(),
+    shareDefaults.document || newDocumentKey(),
   ));
-  // Not prefilled from the URL, on purpose — see the note at the top of this
-  // section. A host that can mint one sets it through `setShareDefaults`.
   box.appendChild(shareField(
     "share-token", "Access token",
     shareDefaults.token || "",

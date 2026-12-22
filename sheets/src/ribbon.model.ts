@@ -650,7 +650,6 @@ export const FILE_RAIL: FileRailEntry[] = [
     ] },
   ] },
   { id: "save", label: "Save a Copy", icon: "save", sections: [
-    { items: [I("file.save", "save", "Save", "Save to the file this workbook was opened from")] },
     { title: "Save a copy as", items: [
       I("file.download.excel-xlsx", "table", "Excel Workbook", ".xlsx — opens in Excel and most spreadsheet apps"),
       I("file.download.excel-macro-enabled-xlsm", "table", "Excel Macro-Enabled Workbook", ".xlsm — keeps the workbook's macros"),
@@ -670,40 +669,3 @@ export const FILE_RAIL: FileRailEntry[] = [
   ] },
   { id: "options", label: "Options", icon: "settings" },
 ];
-
-/// Commands the Options page uses (for the completeness gate).
-export const OPTIONS_COMMANDS: readonly string[] = ["view.theme.auto", "view.theme.light", "view.theme.dark", "file.trust-center", "tools.settings"];
-
-/// Every command id a menu names, through its submenus: `visit(id)` for each
-/// command entry and each `{ of }` list.
-export function menuIds(menu: RibbonMenuEntry[], visit: (id: string) => void): void {
-  for (const m of menu) {
-    if (m === "-") continue;
-    if (typeof m === "string") visit(m);
-    else if ("of" in m) visit(m.of);
-    else if ("menu" in m) menuIds(m.menu, visit);
-  }
-}
-
-/// Every command id the model names, for the registry-completeness gate.
-export function modelCommandIds(): string[] {
-  const ids = new Set<string>();
-  const walk = (it: RibbonItem): void => {
-    if (it.kind === "rows") { for (const row of it.rows) row.forEach(walk); return; }
-    if (it.kind === "heading") return;
-    ids.add(it.id);
-    if ("menu" in it && it.menu) menuIds(it.menu, (m) => ids.add(m));
-  };
-  for (const tab of TABS) for (const g of tab.groups) {
-    g.items.forEach(walk);
-    if (g.launcher) ids.add(g.launcher);
-  }
-  for (const r of FILE_RAIL) for (const sec of r.sections || []) for (const it of sec.items) ids.add(it.id);
-  for (const c of OPTIONS_COMMANDS) ids.add(c);
-  ids.add("file.new");
-  // Group-level wrappers that are not commands themselves: the button only
-  // drops its menu.
-  for (const id of ["cells.insert", "cells.delete", "cells.format", "data.ungroup",
-    "page.margins", "page.orientation", "page.size", "page.print-area", "page.breaks", "formulas.more-functions"]) ids.delete(id);
-  return [...ids];
-}

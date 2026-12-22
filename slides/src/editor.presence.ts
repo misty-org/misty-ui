@@ -462,7 +462,7 @@ function nameField(value: string): HTMLLabelElement {
 /// The name this tab goes by: its own if given (two tabs can be two people), else
 /// the one this browser last used.
 function storedName(): string {
-  try { return (sessionStorage.getItem("misty.slides.name") ?? sessionStorage.getItem("op.name")) || (localStorage.getItem("misty.slides.name") ?? localStorage.getItem("op.name")) || ""; } catch { return ""; }
+  try { return sessionStorage.getItem("misty.slides.name") || localStorage.getItem("misty.slides.name") || ""; } catch { return ""; }
 }
 
 function shareDialog(): void {
@@ -520,19 +520,7 @@ function shareDialog(): void {
   });
 }
 
-/// A page opened from an invite link joins its room.
-export function joinFromLink(): void {
-  const key = new URL(location.href).searchParams.get("room");
-  if (!key || !/^[A-Za-z0-9-]{8,64}$/.test(key)) return;
-  start(key, storedName() || "Guest");
-}
-
 export function sharing(): boolean { return !!session; }
-
-/// Who else is here and where, as last heard: for the status and for tests.
-export function participants(): ParticipantInfo[] {
-  return Array.from(roster, ([client, p]) => ({ client, ...p }));
-}
 
 export function init(): void {
   register("file.share", { label: "Share", enabled: () => !!state.deck, checked: () => !!session, run: shareDialog });

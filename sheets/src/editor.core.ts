@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 import initWasm, * as wasmModule from "../pkg/misty_sheets_wasm";
-import { bodyEl, editorSignal, hasSheetsRoot, htmlEl, query as domQuery, queryAll as domQueryAll, setSheetsRoot, type SheetsRoot } from "./dom_root";
+import { editorSignal, hasSheetsRoot, htmlEl, type SheetsRoot } from "./dom_root";
 import { chromeSlice, currentScope, elementOf, maybeCurrentScope } from "./scope";
-import { setRootClass, setRootStyle } from "./root_state";
 import { setSheetsHost, sheetsHost, type SheetsHost } from "./sheets_host";
-import { initPaintFontListener, type CellPaintItem, type CellRun, type CollaboratorDraft, type CollaboratorInfo, type FilterRegionInfo, type ImageAnchor, type TableOutline } from "./editor.paint";
+import { initPaintFontListener, type CellPaintItem, type FilterRegionInfo, type TableOutline } from "./editor.paint";
 import { initCommandPolicy } from "./editor.selection";
 import { initDialogs } from "./editor.dialogs";
 import { start as startRibbon, stop as stopRibbon } from "./ribbon";
@@ -13,8 +12,8 @@ import type { CollabDocumentEvent, CollabHandle, CollabPresenceEvent, CollabStat
 import type { ThemeColorLink } from "./editor.formatting";
 import type { FnInfoEntry } from "./fn-info";
 import type { FormulaBarSizer } from "./editor.formula-bar";
-import type { HiddenColMark, HiddenMark, HiddenRowMark } from "./editor.geometry";
-import type { PivotAreaKey, PivotDefinition } from "./editor.pivot";
+import type { HiddenColMark, HiddenRowMark } from "./editor.geometry";
+import type { PivotAreaKey } from "./editor.pivot";
 import type { ChartFrameRect } from "./editor.charts";
 import type { FindMatch } from "./editor.find";
 import type { CommentThread } from "./editor.sheets";
@@ -56,21 +55,6 @@ export interface ClipMarchState { sheet: number; r0: number; c0: number; r1: num
 export interface PainterState { row: number; col: number; sticky: boolean; }
 export interface EditHomeState { sheet: number; row: number; col: number; }
 export interface LastFillState { src: CellRect; dst: CellRect; sheet?: number; }
-export interface SheetViewState { scrollX: number; scrollY: number; sel: CellCoord; anchor: CellCoord; selKind: string; }
-export interface CapabilitiesState {
-  canOpen: boolean;
-  canSaveAs: boolean;
-  canPrint: boolean;
-  canShare: boolean;
-  canRunMacros: boolean;
-  canUseNetwork: boolean;
-  networkAllowlist: readonly string[] | null;
-  ownsFile: boolean;
-  chrome: string;
-  readOnly: boolean;
-  mode: string;
-}
-export interface CommandRulesState { hidden: (string | RegExp)[]; disabled: (string | RegExp)[]; }
 export interface EditorState {
   sheet: number;
   scrollX: number;
@@ -108,64 +92,17 @@ export interface GeoState {
 // Misty Sheets canvas grid editor. The WASM engine owns the workbook, computes the
 // layout + display text, and recalculates; this file draws the grid and text on
 // a canvas and routes edits back to the engine.
-// The glue + wasm binary are loaded in main() with a build tag on the URL so a
-// rebuilt engine is never shadowed by a stale browser cache.
-//
-// The tag is this file's own cache-buster, which the dev server stamps from the
-// file's mtime. It was a hand-pinned constant, which meant a rebuilt engine
-// kept the same module URL and Chrome went on serving the previous glue from
-// its module map — `no-store` does not evict an ES module that is already
-// resolved. The same mistake cost an afternoon of testing a fix that had never
-// reached the browser; deriving the tag rather than remembering to bump it is
-// what stops it recurring.
-// Supplied by `editor.boot.js`, which is the file the page names and so the
-// only one whose URL carries the tag. Falling back to this module's own
-// query keeps it working if it is ever loaded directly.
-// Exported because a draft records which build wrote it (`editor.drafts.js`):
-// a recovery bar that cannot say what produced an entry cannot refuse one from
-// a version it was not written to read.
-declare global {
-  // eslint-disable-next-line no-var
-  var __mistySheetsBuild: string | undefined;
-  interface Window {
-    __TAURI__?: unknown;
-    __mistySheetsInvalidateNfReadout?: () => void;
-    mistySheetsEditor?: unknown;
-  }
-}
-
-export const BUILD =
-  globalThis.__mistySheetsBuild ||
-  new URL(import.meta.url).searchParams.get("v") ||
-  "dev";
 // The topic modules `MNT-005` split this file into.
 //
 // This file keeps the shared mutable state and the 74 functions that write it;
 // everything that only *reads* moved out, so no function body had to change.
 // The imports below are what this file still calls; the re-exports keep the
-// module's public surface — `window.mistySheetsEditor` is this namespace — exactly
-// what it was.
-import { register as registerCommand, run as runRegisteredCommand, setRoot as setCommandRoot } from "./commands";
+// module's public surface.
+import { register as registerCommand, run as runRegisteredCommand } from "./commands";
 import { paintList } from "./editor.paintlist";
 import { registerRibbonCommands } from "./editor.ribbon-commands";
-import {
-  applyChart,
-  chartAt,
-  chartDragRect,
-  chartHandlePoints,
-  currentChart,
-  refreshChartPanel,
-} from "./editor.charts";
-import {
-  clipboardHtml,
-  decodeTextBytes,
-  doCopy,
-  doCut,
-  doPaste,
-  doPasteMode,
-  download,
-  htmlText,
-} from "./editor.clipboard";
+import { applyChart, chartDragRect, chartHandlePoints, currentChart, refreshChartPanel } from "./editor.charts";
+import { doCopy, doCut, doPaste, doPasteMode, download, htmlText } from "./editor.clipboard";
 import {
   buildCfPanel,
   documentPropertiesDialog,
@@ -176,13 +113,10 @@ import {
   cellMenu,
   cellStyleGallery,
   closeSheetMenu,
-  conditionDialog,
   confirmModal,
   messageBox,
-  messageBoxUp,
   PIVOT_CELL_TEXT,
   PROTECTED_SHEET_TEXT,
-  selectBoxes,
   sheetRef,
   customFormatDialog,
   deleteSheetWithConfirm,
@@ -195,7 +129,6 @@ import {
   hyperlinkDialog,
   manageCfRules,
   openColumnFilter,
-  openColumnFilterForTest,
   openNameBoxList,
   openNameManager,
   nameDialog,
@@ -204,12 +137,10 @@ import {
   openValidationMenu,
   panelActions,
   panelLabel,
-  panelRangeReadout,
   pasteSpecialDialog,
   positionMenu,
   refreshTablePanel,
   refreshValidationPrompt,
-  reportImportIssues,
   sheetMenu,
   sizeDialog,
   sortDialog,
@@ -217,27 +148,13 @@ import {
   textToColumnsDialog,
   togglePanel,
 } from "./editor.dialogs";
-import {
-  closeFind,
-  colFromLetters,
-  colFromName,
-  colName,
-  findStep,
-  gotoName,
-  navTarget,
-  openFind,
-  openReplace,
-  parseA1Cell,
-  parseNameRange,
-} from "./editor.find";
+import { colName, findStep, gotoName, navTarget, openFind, openReplace } from "./editor.find";
 import {
   adjustDecimals,
   applyPainter,
-  applyTableStyle,
   armPainter,
   bdIcon,
   clearFormats,
-  formatSel,
   hideFillOptions,
   mergeInSel,
   mergeVariant,
@@ -258,10 +175,8 @@ import {
   toggleBold,
   toggleBorder,
   toggleItalic,
-  toggleMerge,
   toggleStrike,
   toggleUnderline,
-  toggleWrap,
   updateFill,
 } from "./editor.formatting";
 import {
@@ -282,59 +197,41 @@ import {
   freezeHit,
   fscreenX,
   fscreenY,
-  fzOffset,
   hiddenMarkAt,
   mergeAt,
   outlineToggleAt,
-  relayout,
   resize,
   rowAtPx,
   rowAtY,
   rowOffsetPx,
-  screenX,
-  screenY,
   selRect,
   sheetNameAt,
-  snapLeading,
   spanX,
   spanY,
   unhideMark,
   updateGridCounts,
   updateResize,
   usedBounds,
-  valueExtent,
 } from "./editor.geometry";
 import {
-  availableLocales,
   errText,
-  fmtNum,
-  friendlyFormulaError,
-  friendlyOpenError,
-  getLocale,
   hideSignatureTip,
   hideTip,
   relabel,
   relabelMenubar,
-  setLocalePicker,
-  setMessages,
-  setTip,
   showTip,
   statusError,
-  syncLocalePicker,
   t,
   tipify,
 } from "./editor.i18n";
 import {
   applyAccent,
   applyTheme,
-  borderWidth,
   cellFg,
   cellFont,
   cellLineH,
-  contrastInk,
   currentTheme,
   drawChartSelection,
-  drawCollaboratorDraft,
   drawCollaborators,
   drawEdge,
   drawFilterRegion,
@@ -343,32 +240,19 @@ import {
   drawMoveDropIndicator,
   drawMoveGhost,
   drawTableOutlines,
-  moveGhostForTest,
   drawFreezeHandles,
   drawImages,
   drawRuns,
   drawStretched,
   drawTraceArrows,
   fontStack,
-  growthBefore,
-  imageFor,
-  measureRowHeight,
   neededRowHeight,
   paintRefTokens,
   quadClip,
-  refreshTheme,
-  registerSuppliedFonts,
   ensureExportFonts,
-  cjkFontsLoaded,
-  cjkFontsReady,
-  hasCjk,
-  runFont,
   runsWidth,
   textWidth,
-  textWidthStatsForTest,
-  resetTextWidthStatsForTest,
   textY,
-  tintColor,
   wrapLines,
   fitGeneral,
 } from "./editor.paint";
@@ -382,8 +266,6 @@ import {
   pivotDrop,
   pivotDropIndex,
   pivotFieldIsNumeric,
-  pivotInsert,
-  pivotItemPicker,
   pivotPlacement,
   refreshAllPivots,
   refreshPivotHere,
@@ -391,29 +273,12 @@ import {
 } from "./editor.pivot";
 import {
   adoptCollabDocument,
-  clearKeepWaiting,
   collabDraft,
-  collaborators,
-  jumpToParticipant,
   mirrorEdit,
-  mirrorFor,
-  offerKeepWaiting,
-  participantChannels,
-  participantColor,
-  participantFace,
-  participantInitials,
-  participantInk,
-  participantName,
-  presenceCell,
-  presenceItems,
-  presenceRow,
-  presenceWhere,
   relativeTime,
   renderPresence,
   setShareDefaults,
   shareDialog,
-  syncMirrorBox,
-  wasStopped,
   wirePresence,
 } from "./editor.presence";
 import {
@@ -424,16 +289,12 @@ import {
   afterFilterChange,
   allRanges,
   applyCommandRules,
-  applySort,
   autoSum,
   autofillToNeighbour,
   autofitColumn,
-  autofitColumnForTest,
-  autofitPendingForTest,
   undoMark,
   widenForEntry,
   autofitRow,
-  autofitRowForTest,
   callAtCaret,
   cancelEdit,
   clearSelection,
@@ -448,47 +309,28 @@ import {
   doRedo,
   doUndo,
   el,
-  emit,
   emitStateEvents,
   endInline,
   fillWithin,
   followHyperlink,
-  gridHandlesForTest,
-  inStringLiteral,
   insertLines,
   insertRef,
-  commandIsRunnable,
-  listCommands,
-  looksLikeHeader,
-  off,
   on,
-  parseColor,
-  personalFilterForTest,
-  personalViewForTest,
   placeImeHost,
   positionInline,
   refAcceptable,
   refreshFormulaBar,
   removeDuplicates,
   renderAutocomplete,
-  resetToOrigin,
   runCommand,
-  menuModel,
-  setNativeChrome,
-  scrollStateForTest,
   seed,
   selectAll,
   selectedBands,
   selectColsSpan,
   selectColumn,
-  selectForTest,
   selectRow,
   selectRowsSpan,
-  cellBoxForTest,
-  selectionRectForTest,
-  resolveSortTarget,
   sortRange,
-  sortTarget,
   startInline,
   stepFrom,
   stepWithin,
@@ -498,28 +340,19 @@ import {
   updateCellMode,
   updateNameBox,
   updateStats,
-  wasmApi,
 } from "./editor.selection";
 import {
-  applyPersonalFilter,
   calcMode,
   clearAll,
   clearMyView,
-  clearMyViewForTest,
   commentAuthor,
   commentStamp,
   commitFreezeDrag,
-  doSave,
   isDirty,
   markSaved,
-  savedAtEditsForDraft,
-  doSaveDelimited,
-  doSaveNative,
   moveTab,
-  needsRecalc,
   openBytes,
   openBytesAsync,
-  openWasCancelled,
   documentName,
   setDocumentName,
   printSheet,
@@ -528,11 +361,9 @@ import {
   readThread,
   recalculateNow,
   renameSheet,
-  resetView,
   newDocument,
   downloadItems,
   saveAs,
-  saveSheetView,
   setCalculationMode,
   setCellProtection,
   setCommentAuthor,
@@ -541,469 +372,125 @@ import {
   setReadOnly,
   setViewOption,
   setZoom,
-  setZoomForTest,
   sheetProtectedNow,
   switchSheet,
-  toggleSheetProtected,
   viewOptions,
   wireZoom,
 } from "./editor.sheets";
 
-// Browser drafts and crash recovery (`SAVE-03`). Imported for `initDrafts()`,
-// which `main()` calls; the rest is re-exported because `window.mistySheetsEditor`
-// **is** this namespace, so a host or a test that cannot see the draft state
-// cannot check that autosave is running — and an autosave nobody can observe is
-// how one stops without anybody noticing.
-import { initDrafts } from "./editor.drafts";
-import { forgetVersions, loadVersions, persistVersions } from "./editor.versions";
 import { dropStaleStatusMessage, holdStatus, wireStatusBar } from "./editor.statusbar";
-export { holdStatus } from "./editor.statusbar";
-
-/// Re-read this document's versions from storage (`HIST-03`).
-///
-/// Boot does this once, and a test that changes documents in one tab needs it
-/// again — as would a host that swaps the open document without a reload, which
-/// is what `setDocumentName` amounts to. Exported rather than inlined into the
-/// test so the reload path a user gets and the one a test exercises are the
-/// same function.
-export function reloadVersionsForTest() {
-  return loadVersions(wasm);
-}
 // The macro engine (`MACRO-01`, docs/99): a sandboxed worker runs the macro
 // against a copy of the workbook, and the editor replays what it did as one
-// undo step. Re-exported so a host — and the Macros window to come — reaches it
-// on `window.mistySheetsEditor` like every other verb.
-export { MACRO_MAX_OPS, MACRO_TIME_LIMIT_MS, runMacro, runMacroForTest } from "./editor.macros";
+// undo step.
 // Open and save off the page's thread (`PERF-16`): whether one is running, Esc's
 // verb, and the switch a test uses to run both on this thread as before.
-export { cancelFileJob, fileJobActive, setFileWorkersForTest } from "./editor.files";
 // The Macros window and the autostart offer (`MACRO-02`): View ▸ Macros,
 // Developer ▸ Macros and Alt+F8 open the window; a workbook's autostart macros
 // are offered on open and never run without the person choosing Run.
-import { forgetMacroAnswersForTest, offerAutostartMacros, openMacrosWindow } from "./editor.macros-window";
+import { openMacrosWindow } from "./editor.macros-window";
 import { openVbaViewer } from "./editor.vba-viewer";
 import { caretPoint, initFormulaBarSizer, keepCaretInView } from "./editor.formula-bar";
-export { forgetMacroAnswersForTest, offerAutostartMacros, openMacrosWindow };
 // Network access only after the person allows it (`MACRO-13`, docs/99 §5a):
 // the grants this device holds, listed in File ▸ Options ▸ Trust Center.
 import { noteCollabEndpoint, openTrustCenter } from "./editor.network";
-export { listNetworkGrants, openTrustCenter, removeNetworkGrant, resetNetworkForTest } from "./editor.network";
 // Custom worksheet functions (`MACRO-04`): after every frame, a cheap look at
 // whether the engine is waiting on a custom function's answer, or the
 // workbook's function sources changed, and the sandbox is put to work.
 import { customFunctionInfo, customFunctionsTick } from "./editor.custom-functions";
-export {
-  CUSTOM_FUNCTION_TIME_LIMIT_MS,
-  customFunctionErrors,
-  customFunctionInfo,
-  customFunctionsSettledForTest,
-  setCustomFunctionLimitForTest,
-  trustCustomFunctions,
-} from "./editor.custom-functions";
-export {
-  autosaveFault,
-  breakDraftStoreForTest,
-  draftPolicy,
-  draftSlotForTest,
-  draftStateForTest,
-  initDrafts,
-  lastDraftReason,
-  listDrafts,
-  refreshRecoveryBar,
-  restartDraftSchedulerForTest,
-  setDraftPolicyForTest,
-} from "./editor.drafts";
 
+export { chartDragRect, chartHandlePoints } from "./editor.charts";
+export { decodeTextBytes, doCopy, doCut, doPaste, doPasteMode, download } from "./editor.clipboard";
 export {
-  applyChart,
-  chartAt,
-  chartDragRect,
-  chartHandlePoints,
-  currentChart,
-  refreshChartPanel,
-} from "./editor.charts";
-export {
-  clipboardHtml,
-  decodeTextBytes,
-  doCopy,
-  doCut,
-  doPaste,
-  doPasteMode,
-  download,
-  htmlText,
-} from "./editor.clipboard";
-export {
-  buildCfPanel,
-  documentPropertiesDialog,
-  buildColorMenu,
-  buildDvPanel,
-  buildPagePanel,
-  buildTablePanel,
-  cellMenu,
-  cellStyleGallery,
   closeSheetMenu,
-  conditionDialog,
   confirmModal,
   messageBox,
   messageBoxUp,
   selectBoxes,
   sheetRef,
-  customFormatDialog,
-  deleteSheetWithConfirm,
-  formatCellsDialog,
-  insertDeleteDialog,
-  goToDialog,
-  goToSpecialDialog,
-  goalSeekDialog,
-  headerMenu,
-  hyperlinkDialog,
   manageCfRules,
-  openColumnFilter,
-  openColumnFilterForTest,
-  openNameBoxList,
-  openNameManager,
-  nameDialog,
-  protectSheetCommand,
   modalFrame,
-  openValidationMenu,
-  panelActions,
-  panelLabel,
-  panelRangeReadout,
-  pasteSpecialDialog,
   positionMenu,
   refreshTablePanel,
-  refreshValidationPrompt,
   reportImportIssues,
-  sheetMenu,
-  sizeDialog,
-  sortDialog,
-  tableDialog,
-  textToColumnsDialog,
-  togglePanel,
 } from "./editor.dialogs";
+export { colName, gotoName, parseNameRange } from "./editor.find";
+export { applyTableStyle, formatSel, setNumberFormat } from "./editor.formatting";
 export {
-  closeFind,
-  colFromLetters,
-  colFromName,
-  colName,
-  findStep,
-  gotoName,
-  navTarget,
-  openFind,
-  openReplace,
-  parseA1Cell,
-  parseNameRange,
-} from "./editor.find";
-export {
-  adjustDecimals,
-  applyPainter,
-  applyTableStyle,
-  armPainter,
-  bdIcon,
-  clearFormats,
-  formatSel,
-  hideFillOptions,
-  mergeInSel,
-  mergeVariant,
-  setAlign,
-  setBorder,
-  setFill,
-  setFontColor,
-  setFontName,
-  setFontSize,
-  setIndent,
-  setNumberFormat,
-  setRotation,
-  setTextOverflow,
-  setValign,
-  setVertAlign,
-  showFillOptions,
-  stepFontSize,
-  toggleBold,
-  toggleBorder,
-  toggleItalic,
-  toggleMerge,
-  toggleStrike,
-  toggleUnderline,
-  toggleWrap,
-  updateFill,
-} from "./editor.formatting";
-export {
-  anchorPoint,
   anchoredRect,
-  boundaryAt,
   cellAt,
   cellPx,
-  clampScroll,
   colAtX,
-  colWidthOf,
-  edgeVelocity,
   effectiveRange,
   ensureVisible,
-  filterButtonAt,
-  freezeHandleAt,
-  freezeHit,
   fscreenX,
   fscreenY,
-  fzOffset,
-  hiddenMarkAt,
   mergeAt,
-  outlineToggleAt,
-  relayout,
   resize,
-  rowAtPx,
   rowAtY,
   rowOffsetPx,
-  screenX,
-  screenY,
   selRect,
   sheetNameAt,
-  snapLeading,
   spanX,
   spanY,
-  unhideMark,
-  updateGridCounts,
-  updateResize,
   usedBounds,
-  usedBoundsStatsForTest,
-  valueExtent,
 } from "./editor.geometry";
+export { errText, fmtNum, friendlyFormulaError, friendlyOpenError, setTip, statusError, t } from "./editor.i18n";
 export {
-  availableLocales,
-  errText,
-  fmtNum,
-  friendlyFormulaError,
-  friendlyOpenError,
-  getLocale,
-  hideSignatureTip,
-  hideTip,
-  relabel,
-  relabelMenubar,
-  setLocalePicker,
-  setMessages,
-  setTip,
-  showTip,
-  statusError,
-  syncLocalePicker,
-  t,
-  tipify,
-} from "./editor.i18n";
-export {
-  applyAccent,
-  applyTheme,
-  borderWidth,
-  cellFg,
   cellFont,
-  cellLineH,
-  contrastInk,
-  currentTheme,
-  drawChartSelection,
-  drawCollaboratorDraft,
-  drawCollaborators,
-  drawEdge,
-  drawFilterRegion,
-  drawFreezeDividers,
-  drawFreezeHandles,
-  drawImages,
-  moveGhostForTest,
-  drawRuns,
-  drawStretched,
-  drawTraceArrows,
-  fontStack,
   growthBefore,
-  imageFor,
   measureRowHeight,
-  neededRowHeight,
-  paintRefTokens,
-  quadClip,
-  refreshTheme,
-  registerSuppliedFonts,
-  ensureExportFonts,
   cjkFontsLoaded,
   cjkFontsReady,
-  hasCjk,
-  runFont,
-  runsWidth,
   textWidth,
-  textWidthStatsForTest,
-  resetTextWidthStatsForTest,
-  textY,
   tintColor,
-  wrapLines,
 } from "./editor.paint";
 export {
-  applyPivot,
-  currentPivot,
-  pivotAdd,
-  pivotAt,
-  pivotBlocks,
-  pivotChip,
-  pivotDrop,
-  pivotDropIndex,
-  pivotFieldIsNumeric,
-  pivotInsert,
-  pivotItemPicker,
-  pivotPlacement,
-  refreshAllPivots,
-  refreshPivotHere,
-  refreshPivotPanel,
-} from "./editor.pivot";
-export {
-  adoptCollabDocument,
   clearKeepWaiting,
-  collabDraft,
-  collaborators,
-  jumpToParticipant,
   mirrorEdit,
   mirrorFor,
   offerKeepWaiting,
-  participantChannels,
   participantColor,
-  participantFace,
-  participantInitials,
-  participantInk,
-  participantName,
-  presenceCell,
-  presenceItems,
-  presenceRow,
-  presenceWhere,
-  relativeTime,
   renderPresence,
-  setShareDefaults,
-  shareDialog,
   syncMirrorBox,
   wasStopped,
-  wirePresence,
 } from "./editor.presence";
 export {
-  acceptAutocomplete,
-  addColumnRange,
-  addRange,
-  addRowRange,
   afterFilterChange,
   allRanges,
   applyCommandRules,
   applySort,
   autoSum,
-  autofillToNeighbour,
-  autofitColumn,
-  autofitColumnForTest,
-  autofitPendingForTest,
   undoMark,
   widenForEntry,
-  autofitRow,
-  autofitRowForTest,
-  callAtCaret,
-  cancelEdit,
   clearSelection,
-  commandId,
-  commit,
-  commitToSelection,
-  ctrlA,
-  currentFnToken,
   currentTable,
-  cycleAnchors,
-  deleteLines,
-  doRedo,
-  doUndo,
   el,
-  emit,
-  emitStateEvents,
   endInline,
-  extendSelectionForTest,
-  fillWithin,
-  followHyperlink,
-  gridHandlesForTest,
-  inStringLiteral,
-  insertLines,
-  insertRef,
-  commandIsRunnable,
-  listCommands,
   looksLikeHeader,
-  off,
-  on,
   parseColor,
-  personalFilterForTest,
-  personalViewForTest,
-  positionInline,
-  refAcceptable,
   refreshFormulaBar,
-  removeDuplicates,
-  renderAutocomplete,
-  resetToOrigin,
-  runCommand,
-  menuModel,
-  setNativeChrome,
-  scrollStateForTest,
-  seed,
-  selectAll,
-  selectColsSpan,
-  selectColumn,
-  selectForTest,
-  selectRow,
-  selectRowsSpan,
-  cellBoxForTest,
-  selectionRectForTest,
   resolveSortTarget,
   sortRange,
-  sortTarget,
-  startInline,
-  stepFrom,
-  stepWithin,
-  toggleFilter,
   tryEdit,
   updateCellMode,
   updateNameBox,
-  updateStats,
-  wasmApi,
 } from "./editor.selection";
 export {
   applyPersonalFilter,
   calcMode,
-  clearAll,
-  clearMyView,
-  clearMyViewForTest,
-  commentAuthor,
-  commentStamp,
-  commitFreezeDrag,
-  doSave,
-  isDirty,
   markSaved,
-  savedAtEditsForDraft,
-  doSaveDelimited,
-  doSaveNative,
-  moveTab,
   needsRecalc,
-  openBytes,
-  openBytesAsync,
-  openWasCancelled,
   documentName,
-  setDocumentName,
   printSheet,
   readOnly,
-  readOutline,
   readThread,
   recalculateNow,
   renameSheet,
   resetView,
-  newDocument,
-  downloadItems,
-  saveAs,
-  saveSheetView,
-  setCalculationMode,
-  setCellProtection,
-  setCommentAuthor,
-  setEndMode,
   setFreeze,
   setReadOnly,
-  setViewOption,
   setZoom,
-  setZoomForTest,
-  sheetProtectedNow,
   switchSheet,
-  toggleSheetProtected,
-  viewOptions,
-  wireZoom,
 } from "./editor.sheets";
 
 export let init: typeof initWasm = initWasm;
@@ -1032,703 +519,20 @@ export async function warmSheetsEngine(): Promise<void> {
   await sheetsWasmPromise;
 }
 
-// --- White-labelling --------------------------------------------------------
-//
-// An integrator reselling a spreadsheet editor cannot ship one with somebody
-// else's name in the toolbar, which is why every product in this market has it.
-// Both of these come off the page's own URL so an embedding host sets them
-// without a build: the WOPI adapter appends them when it points its iframe here
-// (docs/74), and an SDK embedder can do the same.
-//
-// Bounded and escaped at the edge. `BRAND` reaches innerHTML in the About
-// dialog, and `ACCENT` reaches a CSS custom property — a colour that is allowed
-// to be arbitrary text can close the declaration and start another.
-function getUrlParams(): URLSearchParams {
-  try {
-    return typeof location !== "undefined" ? new URL(location.href).searchParams : new URLSearchParams();
-  } catch {
-    return new URLSearchParams();
-  }
-}
-const PARAMS = new URLSearchParams();
-const BRAND = "Sheets";
-const CHROME_REGIONS = [
-  "header", "menubar", "toolbar", "formulabar", "tabs", "statusbar", "localepicker",
-];
-const HIDDEN_CHROME: string[] = [];
-
-function applyUrlChromeOptions(): void {
-  const params = getUrlParams();
-  const accent = /^#[0-9a-f]{3,8}$|^[a-z]{3,20}$/i.test(params.get("accent") || "")
-    ? params.get("accent")
-    : null;
-  if (accent) {
-    setRootStyle("html", "--misty-sheets-accent-color", accent);
-    setRootStyle("html", "--misty-sheets-accent-fill-color", `color-mix(in srgb, ${accent}, #000 25%)`);
-  }
-  const hidden = (params.get("hide") || "")
-    .split(",")
-    .map((name) => name.trim().toLowerCase())
-    .filter((name) => CHROME_REGIONS.includes(name));
-  for (const region of hidden) {
-    setRootClass("html", `misty-sheets-hide-${region}`, true);
-  }
-}
-
-// --- Modes, as capabilities --------------------------------------------------
-//
-// There used to be one chrome and one flag. The same editor booted three ways
-// — page, desktop window, someone else's iframe — presented an identical 195
-// commands, `File ▸ Open` and six Download entries in every one of them, and
-// the only thing gating anything anywhere was `readOnly()`. `?embed=1` was
-// read by nothing at all.
-//
-// That is not a cosmetic gap. An **embedded** editor sits inside a page whose
-// document belongs to the *host*: `File ▸ Open` there replaces the host's
-// document from inside the host's own UI, and Download hands out a copy the
-// host never authorised. Under WOPI the host additionally owns save and
-// versioning, so the editor's own Save is not a convenience — it is a second
-// writer disagreeing with the first.
-//
-// So a mode is **a set of capabilities**, not a name with an `if` for each
-// place that cares. A capability is a question about what this deployment is
-// allowed to do; a preset is a named composition of answers; and
-// `applyCommandRules()` is the single place that turns them into chrome. There
-// is deliberately no second dispatch path and no second menu definition —
-// `TAURI-004` establishes that there is one menu model with two presentations,
-// and a mode is a third presentation of the same model, not a third model.
-//
-/// The axes. Every one is a *permission*, phrased so that `true` is the
-/// permissive answer.
-///
-/// The standalone editor is all-`true`, which keeps the property that made this
-/// table worth having: "the default changes nothing" is checkable by looking
-/// rather than by remembering.
-///
-/// - `canOpen`   — may the editor replace the document it is showing? Covers
-///                 `File ▸ New` as well as `File ▸ Open`: both discard what is
-///                 on screen and put something else there, which is the thing
-///                 a host cannot allow, and calling only one of them "open"
-///                 would leave the other as a hole in the same wall.
-/// - `canSaveAs` — may the user take a copy out (the Download submenu, Ctrl+S)?
-/// - `canPrint`  — may the user put it on paper?
-/// - `ownsFile`  — does the **host** own the document? This is not a fourth
-///                 permission but a statement about who the file belongs to,
-///                 and the other three are read in its light (below).
-/// - `chrome`    — `"web"` (our page, our header and menu bar), `"native"`
-///                 (the OS draws the menu bar — `TAURI-004`), `"embedded"`
-///                 (we are inside somebody else's product, so our branding
-///                 strip is duplication rather than chrome).
-/// - `readOnly`  — the workbook cannot be edited. The *engine* is what enforces
-///                 this (`session_read_only`); the capability is how a preset
-///                 asks for it, and boot hands it to the engine so the two
-///                 cannot drift.
-/// - `canShare`  — may the user start a collaborative session (`File ▸ Share…`)?
-///                 Held `false` in every preset until `COL-46` closed — a
-///                 `$`-anchored formula rebased across a concurrent insert
-///                 landed as `$E$1` on one replica and `$D$1` on the other with
-///                 no error raised, and a Share button that walks two people
-///                 into a silent divergence is worse than no button. `COL-46`
-///                 is Done, so it is `true` in `standalone` and `desktop`.
-///                 **A host still owns the document**, so it stays `false` in
-///                 `embedded` and `wopi`: starting a session there is the
-///                 host's decision, not ours, and it can turn it on with
-///                 `setCapabilities({ canShare: true })`.
-///
-///                 `COL-50` is still open and the dialog names it: a range
-///                 formula meeting a concurrent insert **and** delete on the
-///                 same axis can still settle differently, because growing a
-///                 range and clamping one do not commute and each answer is the
-///                 one Excel gives for its own order. That needs a range
-///                 formula plus two concurrent structural edits, where `COL-46`
-///                 needed one ordinary insert beside one ordinary formula —
-///                 which is why one held the feature and the other does not.
-/// - `canRunMacros` — may the editor offer the workbook's macros (`MACRO-02`):
-///                 the Macros window, Alt+F8, and the offer to run autostart
-///                 macros on open? A macro is code the document brought with
-///                 it, so a host that owns the page decides: `true` in
-///                 `standalone` and `desktop`, `false` in `embedded`, `wopi`
-///                 and `viewer`, and a host turns it on with
-///                 `setCapabilities({ canRunMacros: true })`. Even where it is
-///                 on, nothing runs without the person choosing Run.
-/// - `canUseNetwork` — may a workbook's macros and custom functions ask to
-///                 reach the network (`MACRO-13`, docs/99 §5a)? Even where it
-///                 is on, nothing is fetched until the person chooses Enable
-///                 on the Security Notice, and never without `canRunMacros` or
-///                 read-only. `false` refuses every request without a prompt.
-///                 Follows `canRunMacros`: `true` in `standalone` and
-///                 `desktop`, `false` elsewhere.
-/// - `networkAllowlist` — `null`, or the only sites (`"api.example.com"` or
-///                 `"https://api.example.com"`) a workbook may even ask for;
-///                 any other is refused without a prompt.
-export const CAPABILITIES = ["canOpen", "canSaveAs", "canPrint", "canShare", "canRunMacros", "canUseNetwork", "networkAllowlist", "ownsFile", "chrome", "readOnly"] as const;
-
-const CHROMES = ["web", "native", "embedded"];
-
-/// Named compositions. A preset is the whole answer, not a patch on another
-/// preset: reading one tells you what that mode is without chasing a chain.
-const MODE_PRESETS: Record<string, Omit<CapabilitiesState, "mode">> = {
-  // Today's editor, and the default. Every permission granted, our own chrome.
-  standalone: { canOpen: true, canSaveAs: true, canPrint: true, canShare: true, canRunMacros: true, canUseNetwork: true, networkAllowlist: null, ownsFile: false, chrome: "web", readOnly: false },
-  // The desktop shell. Same document ownership as standalone — the user's own
-  // file, opened by the user — but the operating system draws the menu bar.
-  desktop: { canOpen: true, canSaveAs: true, canPrint: true, canShare: true, canRunMacros: true, canUseNetwork: true, networkAllowlist: null, ownsFile: false, chrome: "native", readOnly: false },
-  // Inside somebody else's page. The host owns the document *and* the chrome.
-  embedded: { canOpen: false, canSaveAs: false, canPrint: true, canShare: false, canRunMacros: false, canUseNetwork: false, networkAllowlist: null, ownsFile: true, chrome: "embedded", readOnly: false },
-  // A WOPI frame. The host owns the document — including save and versioning,
-  // which is why `canSaveAs` starts false — but the editor **is** the frame and
-  // draws its own chrome, the way Office Online does inside a WOPI host. The
-  // difference from `embedded` is one axis, which is the point of composing
-  // them rather than writing two mode branches.
-  wopi: { canOpen: false, canSaveAs: false, canPrint: true, canShare: false, canRunMacros: false, canUseNetwork: false, networkAllowlist: null, ownsFile: true, chrome: "web", readOnly: false },
-  // A published sheet. Read-only, and a copy is still allowed: a viewer that
-  // cannot print or export is a screenshot with extra steps, and `READ_ONLY_SAFE`
-  // has always let both through.
-  viewer: { canOpen: false, canSaveAs: true, canPrint: true, canShare: false, canRunMacros: false, canUseNetwork: false, networkAllowlist: null, ownsFile: false, chrome: "web", readOnly: true },
-};
-
-export const MODES = Object.keys(MODE_PRESETS);
-
-/// **The mode somebody asked for, or `null` when nobody did.**
-///
-/// Filtered against the known list rather than trusted, for the same reason
-/// `?hide=` is: it arrives on a URL, so anybody who can hand somebody a link
-/// chooses it. An unknown value is not a mode, so it reads as nobody having
-/// asked, and the default below decides.
-///
-/// `?chrome=native` is kept as an alias for `?mode=desktop`. `desktop/src/main.rs`
-/// appends it and `editor.native-chrome.spec.mjs` asserts it; a URL contract a
-/// shipped host already uses is not something to break for tidiness.
-///
-/// "Was this chosen?" is a different question from "what is it?", and both
-/// `askedMode()` and `setMountRoot()` have to ask the first one: an explicit
-/// `?mode=` is a ceiling somebody set deliberately, and a default must never
-/// overwrite it (`UX-EMBED-02`).
-function explicitMode() {
-  const asked = (PARAMS.get("mode") || "").trim().toLowerCase();
-  if (MODES.includes(asked)) return asked;
-  if (PARAMS.get("chrome") === "native") return "desktop";
-  return null;
-}
-
-/// Whether this document is inside somebody else's page.
-///
-/// The frame half of the embedding question, answerable at module-eval time —
-/// which it has to be, because `capabilityModeName` is initialised from
-/// `askedMode()` on the next line but one. The shadow-root half cannot be:
-/// `<misty-sheets-sheet>` calls `setMountRoot()` *after* this module has finished
-/// evaluating, so that case is caught there instead.
-function insideAnotherPage() {
-  try {
-    return window.top !== window;
-  } catch {
-    // A cross-origin parent throws on access, which is itself the answer — and
-    // the answer is "yes", so the throw must not be read as "no".
-    return true;
-  }
-}
-
-/// The mode this page was booted in: what was asked for, or what the mount says.
-function askedMode() {
-  const asked = explicitMode();
-  if (asked) return asked;
-  // **An embed that says nothing is an embed, not a standalone editor.**
-  //
-  // Measured before this line existed: a framed `editor.html` and an
-  // `<misty-sheets-sheet>` both resolved to `standalone`, so both were
-  // byte-identical to our own page — `canOpen` true, so `File ▸ New` and
-  // `File ▸ Open` were listed *and runnable* and a visitor could replace the
-  // host's document from inside the host's own page; `canSaveAs` true, so
-  // eight download entries the host never authorised; `canShare` true, in
-  // somebody else's product, when starting a session is the host's decision;
-  // and `chrome: "web"`, so our branding strip sat inside their page.
-  //
-  // Restrictive-by-default is the opposite of the `?mode=nonsense` rule above,
-  // and deliberately so: a typo on *our* page must not take a user's Save
-  // away, but a document that belongs to a host must not be handed out on the
-  // strength of the host having said nothing. An embedder who does want the
-  // wider set asks for it — this changes the default, not the ceiling.
-  return insideAnotherPage() ? "embedded" : "standalone";
-}
-
-/// Host overrides, applied on top of the preset. Empty until a host calls
-/// `setCapabilities`.
-let capabilityOverrides: Partial<CapabilitiesState> = {};
-let capabilityModeName: string = askedMode();
-
-/// Preset + overrides, with `ownsFile` read last.
-///
-/// **`ownsFile` forces `canOpen` off and cannot be overridden back on.** There
-/// is no host use for "the document is mine, and also let the user swap it for
-/// another one from inside my page" — a host that wants a different document
-/// loads a different document. `canSaveAs` is deliberately *not* forced the
-/// same way: "download a copy" is a genuine permission a host grants per user
-/// (WOPI has a flag for exactly it), so a host may turn it back on, and doing
-/// so is that host authorising it rather than the editor assuming.
-function resolveCapabilities(): CapabilitiesState {
-  const preset = MODE_PRESETS[capabilityModeName] || MODE_PRESETS.standalone;
-  const caps: CapabilitiesState = { ...preset, ...capabilityOverrides, mode: capabilityModeName };
-  if (!CHROMES.includes(caps.chrome)) caps.chrome = preset.chrome;
-  if (caps.ownsFile) caps.canOpen = false;
-  return Object.freeze(caps);
-}
-
-let capabilities: CapabilitiesState = resolveCapabilities();
-
-/// The resolved set, for a host — and for a test, which is the only way to
-/// assert a mode without reading back the chrome it produced.
-///
-/// `readOnly` is **the engine's answer or the mode's, whichever is restrictive**.
-/// The engine is the only thing that can actually refuse an edit, and a host may
-/// put a session into read-only directly through `setReadOnly` without touching
-/// a mode at all; a capability set that reported `readOnly: false` for such a
-/// session would be describing an editor that does not exist. The other way
-/// round matters too — between `resolveCapabilities()` and boot handing
-/// `readOnly` to the engine there is a window where the mode is the only thing
-/// that knows, and the menu must already be right in it.
-export function getCapabilities() {
-  let engineReadOnly = false;
-  try { engineReadOnly = readOnly(); } catch { engineReadOnly = false; }
-  if (engineReadOnly === capabilities.readOnly) return capabilities;
-  return Object.freeze({ ...capabilities, readOnly: capabilities.readOnly || engineReadOnly });
-}
-
-/// Override individual capabilities, or switch mode outright with `{ mode }`.
-///
-/// The host surface is `window.mistySheetsEditor`, which is this module namespace,
-/// so this *is* the existing surface rather than a new one beside it. Partial
-/// on purpose: a host that wants Download back in an embedded editor says
-/// `{ canSaveAs: true }` and does not have to restate the other five.
-export function setCapabilities(partial: Partial<CapabilitiesState> | null | undefined): CapabilitiesState {
-  const wasReadOnly = capabilities.readOnly;
-  if (partial && typeof partial === "object") {
-    if (typeof partial.mode === "string" && MODES.includes(partial.mode)) {
-      capabilityModeName = partial.mode;
-      // A new mode is a new baseline; carrying the previous mode's overrides
-      // into it is how a host ends up in a state no preset describes.
-      capabilityOverrides = {};
-    }
-    for (const key of CAPABILITIES) {
-      if (partial[key] === undefined) continue;
-      if (key === "networkAllowlist") {
-        // A list the host can no longer change behind our back, or none. A
-        // value that is neither is not a list, and is not read as "no list"
-        // either: it is ignored, so a typo cannot widen the set.
-        const v = partial[key];
-        if (v === null) capabilityOverrides[key] = null;
-        else if (Array.isArray(v)) capabilityOverrides[key] = Object.freeze(v.map((s) => String(s)));
-        continue;
-      }
-      if (key === "chrome") {
-        if (typeof partial.chrome === "string") capabilityOverrides.chrome = partial.chrome;
-      } else {
-        const val = partial[key];
-        if (typeof val === "boolean") capabilityOverrides[key] = val;
-      }
-    }
-  }
-  capabilities = resolveCapabilities();
-  applyModeChrome();
-  // A `readOnly` capability that only changed the menu would be a viewer you
-  // could still type into — the engine is what refuses an edit. Pushed **only
-  // when this call moved it**, because `setReadOnly(false)` on every unrelated
-  // capability change would silently unlock a session a host had locked
-  // directly, which is the same class of quiet override in the other direction.
-  // `setReadOnly` applies the rules itself, so the branches do not double up.
-  if (capabilities.readOnly !== wasReadOnly) setReadOnly(capabilities.readOnly);
-  else applyCommandRules();
-  return getCapabilities();
-}
-
-/// Chrome that is decided by the mode rather than by a command.
-///
-/// `setNativeChrome` is `TAURI-004`'s, unchanged — the native bar is handed
-/// over by adding a class to the root and the nodes stay in the document.
-/// `misty-sheets-chrome-embedded` is its sibling for the third presentation.
-///
-/// **`misty-sheets-chrome-embedded` is stamped on this mount, not on the page.**
-///
-/// It used to go on `document.documentElement` unconditionally, which was
-/// harmless only while the embedded chrome was unreachable from a shadow-root
-/// mount. Now that an `<misty-sheets-sheet>` resolves to `embedded` by default
-/// (`UX-EMBED-02`), that `<html>` is the *host's*: the class would cross the
-/// shadow boundary in the one direction the boundary exists to prevent and
-/// hide the host's own `.app-header`. `.editor-body` is `<body>` for a page
-/// mount and the shell element for a shadow mount, and it is an ancestor of
-/// `.app-header` in both, so `.misty-sheets-chrome-embedded .app-header` still bites
-/// without the stylesheet changing.
-/// **Hiding a menu requires evidence that another menu exists** (`UX-CHR-02`).
-///
-/// `?chrome=native` is a *request*, and it arrives on a URL — anybody who can
-/// hand somebody a link chooses it. `UX-DESK-01` treated it as proof, so
-/// `.misty-sheets-chrome-native #menubar { display: none }` fired in an ordinary browser
-/// too: the branding strip went, the menu bar went, and **nothing drew a menu
-/// in their place.** No File menu, no View menu, and — because the only theme
-/// control at the time was a `<select>` inside the gear that lived in the
-/// hidden strip — no way to change the theme at all. A user was stranded by a
-/// query string.
-///
-/// Nothing in the browser suite could see it, which is why it shipped: those
-/// tests run in a browser, where `?chrome=native` changes CSS and no native bar
-/// exists to notice the absence of. The tests now install the shell's bridge to
-/// say "a native menu exists", which is the only way to tell the two apart.
-///
-/// Three signals, in the order they can arrive, and any one is enough:
-///
-/// - **`window.__TAURI__`** — Tauri installs its API bundle at document start
-///   (`withGlobalTauri` in `desktop/tauri.conf.json`), so this is true before
-///   this module evaluates. It is the only one that arrives early enough to
-///   avoid a frame with both bars, which is the whole reason to check it.
-/// - **`window.__mistySheetsNative`** — the shell's own bridge, and the object
-///   `applyCommandRules()` already calls `publishMenu()` on. The same
-///   `BOOTSTRAP` that installs it publishes the menu, so its presence *is* the
-///   native bar. It is injected on `PageLoadEvent::Finished` — after this
-///   editor has booted — so it cannot be the only check.
-/// - **`misty-sheets-native-ready`** — dispatched by that bootstrap once the menu
-///   has been published. The backstop: a shell that changes how it installs
-///   itself still lands here.
-///
-/// Latching rather than re-asking: once a native menu has been drawn it does
-/// not un-draw, and a `setCapabilities` call in between must not make the bar
-/// reappear underneath it.
-let nativeMenuSeen = false;
-
-function nativeMenuIsDrawn() {
-  if (nativeMenuSeen) return true;
-  if (typeof window !== "undefined" && (window.__mistySheetsNative || window.__TAURI__)) {
-    nativeMenuSeen = true;
-  }
-  return nativeMenuSeen;
-}
-
-export function applyModeChrome() {
-  const native = capabilities.chrome === "native";
-  setNativeChrome(native);
-  placeNativeChrome(native);
-  // **The two halves of desktop chrome, separated.** Density and the branding
-  // strip need no native bar to be correct — the strip holds identity and the
-  // gear, `placeNativeChrome()` has already moved the status line and the
-  // roster somewhere visible, and Settings is reachable from the menus. The
-  // *menu bar* is the one region whose removal takes a capability away with
-  // nothing replacing it, so it alone waits for the evidence.
-  const root = document.documentElement;
-  const menuGone = native && nativeMenuIsDrawn();
-  const changed = root.classList.contains("misty-sheets-native-menu") !== menuGone;
-  root.classList.toggle("misty-sheets-native-menu", menuGone);
-  const scope = mistySheetsRoot === document ? document.documentElement : qs(".editor-body");
-  scope?.classList.toggle("misty-sheets-chrome-embedded", capabilities.chrome === "embedded");
-  applyModeLabels();
-  // The bar's height is the sheet's the moment the bar goes, and that moment is
-  // now sometimes *after* boot — the shell's bridge arrives on page-load-finish.
-  // Without this the canvas keeps the size it was laid out at and the grid ends
-  // 30px short of the window it is supposed to fill. Guarded because the first
-  // `applyModeChrome()` of a boot runs before the canvas is bound.
-  if (changed) { try { resize(); } catch {} }
-}
-
-// The backstop signal, armed once. `applyModeChrome()` is idempotent, so
-// re-running it on an event that may never come costs nothing.
-function installNativeReadyListener(): void {
-  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
-    window.addEventListener("misty-sheets-native-ready", () => {
-      nativeMenuSeen = true;
-      try { applyModeChrome(); } catch {}
-    }, { once: true, signal: editorSignal() });
-  }
-}
-
-/// **Wording that belongs to the chrome, not to the command** (`TAURI-009`).
-///
-/// Reported on the desktop build: a desktop application offers *"Download ▸
-/// Excel"* where every desktop application on every platform says *Save As*.
-/// Downloading is what a browser does — a file lands in a folder the user did
-/// not choose and the document has no home to go back to; a desktop app writes
-/// a file. Both sentences are true, in different shells, of the same command.
-///
-/// So the **id does not move.** `commandId()` derives it from the English label
-/// at build time, and those ids are a published dispatch surface — the desktop
-/// shell's native menu holds `file.download.excel-xlsx` and nothing else, hosts
-/// name them in `setCommandRules`, and `CAPABILITY_COMMANDS` matches them with
-/// `/^file\.download/`. Renaming the *menu* must not rename the *command*, or
-/// `canSaveAs` silently stops governing the six entries it exists to govern.
-/// Only `data-misty-sheets-label` and the visible text change.
-///
-/// `data-misty-sheets-label` rather than the rendered text alone, because `relabel()`
-/// re-derives every label from it on a locale change and would otherwise put
-/// the web wording back in a native window. The web wording is parked in
-/// `data-misty-sheets-label-web` the first time this runs, so leaving desktop chrome
-/// restores it — `setCapabilities({ mode })` is a host surface and every other
-/// part of this move is reversible.
-const NATIVE_LABELS = {
-  // The submenu itself. Its contents are conversions the engine says it can
-  // write, and "export" is what every desktop office application calls that.
-  "file.download": "Export",
-  // The one entry that is not a conversion: it writes the document back in the
-  // kind of file it came from, without adopting the result as the window's save
-  // target. Excel calls exactly that "Save a Copy".
-  "file.download.same-format-as-opened": "Save a copy…",
-};
-
-function applyModeLabels() {
-  const native = capabilities.chrome === "native";
-  for (const [id, nativeLabel] of Object.entries(NATIVE_LABELS)) {
-    const node = qs(`[data-misty-sheets-command="${CSS.escape(id)}"]`);
-    if (!node) continue; // the menu bar is built after the first boot call
-    if (node.dataset.mistySheetsLabelWeb === undefined) node.dataset.mistySheetsLabelWeb = node.dataset.mistySheetsLabel ?? "";
-    const label = native ? nativeLabel : node.dataset.mistySheetsLabelWeb;
-    node.dataset.mistySheetsLabel = label;
-    // The same lookup `relabel()` does, so a catalogue entry for this command
-    // still wins and this is not a second translation path.
-    const text = t(`command.${id}`, label);
-    const slot = node.querySelector(".mi-label");
-    if (slot) slot.textContent = text;
-    else node.textContent = text;
-  }
-}
-
-/// Where each node's markup put it, so a mode change can put it back.
-///
-/// Keyed by the node, holding the parent and the *next sibling* rather than an
-/// index: an index is wrong the moment anything else in that parent moves, and
-/// `buildMenuBar()` inserts eight buttons into the menu bar after boot.
-const chromeHome = new WeakMap<Element, { parent: HTMLElement | null; next: Element | null }>();
-
-/// Send a node home, remembering where home was the first time it is asked.
-function homeChrome(node: Element): void {
-  const home = chromeHome.get(node);
-  if (!home || !home.parent) return;
-  // `insertBefore(node, null)` appends, which is exactly right for a node that
-  // was the last child — and `next` is `null` in precisely that case.
-  if (node.parentElement !== home.parent || node.nextElementSibling !== home.next) {
-    home.parent.insertBefore(node, home.next);
-  }
-}
-
-/// Move a node, recording where it came from the first time.
-function moveChrome(node: Element, into: Element, before: Element | null): void {
-  if (!chromeHome.has(node)) {
-    chromeHome.set(node, { parent: node.parentElement, next: node.nextElementSibling });
-  }
-  if (node.parentElement !== into || node.nextElementSibling !== (before || null)) {
-    into.insertBefore(node, before || null);
-  }
-}
-
-/// **Desktop chrome moves two things rather than hiding them** (`UX-DESK-01`).
-///
-/// The rest of the native presentation is `editor.css`'s — one class, a set of
-/// metrics, and `display: none` on the branding strip. Two nodes cannot be done
-/// that way, because hiding them would take a capability away rather than
-/// relocate it, and both live inside a region desktop chrome removes:
-///
-/// - **`#tb-status`** *used* to be moved here. It is the engine version, the
-///   open/save progress line and every error the editor reports, and it sat in
-///   the branding strip — so desktop chrome, which drops that strip, had to
-///   relocate it or lose it. `UX-CHR-03` deleted the *product* strip's contents
-///   outright and authored `#tb-status` into `.bottom-bar` in `editor.html`,
-///   where Excel, LibreOffice and OnlyOffice all keep document state, for every
-///   chrome. Nothing in that argument was ever desktop-only; it was above the
-///   menu bar because the branding strip was. So this function no longer names
-///   it: a node that is already where every mode wants it needs no mode to
-///   move it.
-/// - **`#presence`** is the collaborator roster, and `COL-33` put it in the
-///   menu bar *specifically* so it would not fold away with the page header —
-///   then `.misty-sheets-chrome-native #menubar { display: none }` folded the menu bar
-///   away instead, and took it. Desktop mode has `canShare: true`, so this was
-///   a session whose participants the desktop user could not see.
-///
-/// Reversible, because `setCapabilities({ mode })` can turn native chrome off
-/// again and a one-way move would leave the page's own header permanently
-/// missing its status line.
-function placeNativeChrome(on: boolean): void {
-  const bottom = qs(".bottom-bar");
-  const presence = elementOf(currentScope(), "presence");
-  if (!bottom) return;
-  for (const node of [presence]) {
-    if (!node) continue;
-    // Before the language picker, which is the last item of the status bar's
-    // left-hand group. `?? null` rather than a second lookup: `insertBefore`
-    // with a null reference appends, which is where they belong if the picker
-    // ever goes.
-    if (on) moveChrome(node, bottom, elementOf(currentScope(), "locale-picker"));
-    else homeChrome(node);
-  }
-}
-
-/// Which capability governs which command ids.
-///
-/// **Regexes over ids, matching `READ_ONLY_SAFE` exactly** — the mechanism
-/// `applyCommandRules()` already uses — rather than a name check inside the
-/// sweep. That is what makes "hidden because a capability says so" true by
-/// construction: there is one table, and a reader can see every command a mode
-/// takes away without reading the loop.
-///
-/// Ids come from the English label path (`File ▸ Download ▸ CSV (.csv)` →
-/// `file.download.csv-csv`), so `/^file\.download/` covers the submenu opener
-/// and all five entries under it — the six the audit counted.
-const CAPABILITY_COMMANDS: Partial<Record<keyof CapabilitiesState, RegExp[]>> = {
-  // `toolbar.open` is the hidden `<input type=file>` the menu item clicks.
-  // Hiding the menu item alone would leave the input runnable through
-  // `runCommand`, which is the whole point of listing it here.
-  //
-  // `header.open` used to be a third entry: the branding strip's folder button.
-  // The button is gone (`UX-CHR-01`) and so is the id — `listCommands()` reads
-  // the live DOM, so there is nothing left for a pattern here to match.
-  canOpen: [/^file\.new$/, /^file\.open$/, /^toolbar\.open$/],
-  // `file.save` joins the six Download entries rather than getting a capability
-  // of its own: it is the same permission — may this user take the document out
-  // of the editor — asked by the command that writes it back to its own file.
-  // A mode that hid the submenu and left Save listed would have taken nothing
-  // away, which is the failure this table exists to prevent.
-  canSaveAs: [/^file\.download/, /^file\.save$/],
-  canPrint: [/^file\.print$/],
-  // `File ▸ Share…`. Off in every preset while `COL-46` is open, so the command
-  // is absent from `listCommands()` *and* refused by `runCommand` — the rule
-  // this table exists to keep: a command taken off the menu and still runnable
-  // from a script has not been taken away, it has been hidden from the one
-  // party who could have declined it.
-  canShare: [/^file\.share$/],
-  // The Macros window, by every route (`MACRO-02`).
-  canRunMacros: [/^view\.macros$/, /^developer\.macros$/],
-};
-
-/// Commands that exist in **one chrome only** (`TAURI-009`).
-///
-/// Deliberately not a capability. A capability is a permission a host grants —
-/// "may this user take a copy out" — and a host can turn one on. This is a fact
-/// about the shell the editor is running in, and no host setting changes it:
-/// `File ▸ Save` commits the document to the file the shell holds
-/// (`docs/83` §2), and in a browser tab there is no such file. `Ctrl+S` there
-/// writes a copy into the downloads folder, which the Download submenu already
-/// says out loud — a second entry saying "Save" for the same act would be the
-/// desktop vocabulary leaking into the web build, which is `TAURI-009`'s own
-/// complaint pointing the other way.
-///
-/// Routed through `capabilityForbids` rather than a class set by hand, because
-/// `applyCommandRules()` restores anything it did not itself hide: a
-/// `misty-sheets-cmd-hidden` added from outside that function is removed on its next
-/// pass. One gate, one table, and `listCommands()`/`menuModel()`/`runCommand`
-/// all agree by construction.
-const CHROME_ONLY = {
-  native: [/^file\.save$/],
-};
-
-/// True when some capability of this mode, or the chrome it runs in, forbids
-/// the command.
-export function capabilityForbids(id: string): boolean {
-  for (const [cap, patterns] of Object.entries(CAPABILITY_COMMANDS) as [keyof CapabilitiesState, RegExp[]][]) {
-    if (capabilities[cap] === false && patterns.some((re) => re.test(id))) return true;
-  }
-  for (const [chrome, patterns] of Object.entries(CHROME_ONLY)) {
-    if (capabilities.chrome !== chrome && patterns.some((re) => re.test(id))) return true;
-  }
-  return false;
-}
-
-/// Which capability forbade it, for a message and for the host's event.
-function forbiddenBy(id: string): string | null {
-  for (const [cap, patterns] of Object.entries(CAPABILITY_COMMANDS) as [keyof CapabilitiesState, RegExp[]][]) {
-    if (capabilities[cap] === false && patterns.some((re) => re.test(id))) return cap;
-  }
-  return null;
-}
-
-/// Refuse a command the mode does not have, **out loud and to the host**.
-///
-/// Two audiences, and both are needed. The user gets a sentence, because a
-/// keystroke that silently does nothing reads as a broken editor rather than as
-/// a deliberate boundary. The *host* gets `commandRefused` on the existing
-/// event surface, and that is the half that makes `ownsFile` more than a
-/// prohibition: under WOPI the host owns save, so Ctrl+S is not a mistake to
-/// swallow — it is the user asking for a save the host is the one who can
-/// perform. A host with no listener loses nothing; `emit` is a no-op then.
-///
-/// Returns `true`, so a caller reads as `if (refuse(id)) return;`.
-function refuse(id: string, message: string): boolean {
-  const capability = forbiddenBy(id);
-  emit("commandRefused", { id, capability, ownsFile: capabilities.ownsFile, mode: capabilities.mode });
-  statusError(message);
-  return true;
-}
-
 // --- Mount root -------------------------------------------------------------
 //
-// Every DOM lookup goes through here rather than through `document`, so the
-// same editor runs as a page *and* inside a shadow root. That is what lets a
-// host embed it without its own stylesheet reaching in: a shadow boundary is
-// the only thing in the platform that actually stops CSS, and it also means the
-// editor's own selectors cannot leak out onto the host's page.
-//
-// `document` is still right for three things and they are left alone:
-// `createElement` (nodes are not scoped), listeners that must catch events
-// anywhere on the page (a mouse-up after the pointer leaves the grid), and the
-// clipboard. Anything that *finds* an element in our markup, or parents a
-// floating layer over it, uses these.
-let mistySheetsRoot: Document | HTMLElement | ShadowRoot = undefined as unknown as HTMLElement;
+// Every DOM lookup goes through here rather than through `document`: the
+// editor renders inside the app's own page.
+let mistySheetsRoot: HTMLElement = undefined as unknown as HTMLElement;
 /// The node floating layers (menus, tooltips, submenus) attach to.
-///
-/// Inside a shadow root that is the root itself: appending to `document.body`
-/// would put the menu outside the boundary, where our stylesheet does not reach
-/// and the host's does — so it would come out unstyled and inherit theirs.
-export let mistySheetsOverlayHost: HTMLElement | ShadowRoot = undefined as unknown as HTMLElement;
-/// The element carrying `data-theme` and the accent override.
-///
-/// The page's `<html>` when running as a page; the host element when embedded,
-/// so a theme switch inside one embedded editor does not restyle the page
-/// around it — or a second editor beside it.
+export let mistySheetsOverlayHost: HTMLElement = undefined as unknown as HTMLElement;
+/// The element carrying `data-theme` and the accent override, so a theme
+/// switch inside the editor does not restyle the page around it.
 export let mistySheetsThemeHost: HTMLElement = undefined as unknown as HTMLElement;
-
-/// Point the editor at a mount root. Called by the embed wrapper before `main`.
-///
-/// **A root that is not the document decides the mode as well as the DOM.**
-/// `askedMode()` cannot see this case: it runs while this module is still
-/// evaluating, and `<misty-sheets-sheet>` calls this afterwards — so a shadow-root
-/// embed reached `resolveCapabilities()` as `standalone` and got every
-/// permission there is (`UX-EMBED-02`). An explicit `?mode=` still wins, for
-/// the same reason it does in `askedMode()`: this changes the default, not the
-/// ceiling.
-export function setMountRoot(root: Document | ShadowRoot): void {
-  mistySheetsRoot = root;
-  // The command registry finds menu and toolbar nodes in this root, not in the
-  // page's document, which cannot see into a shadow root.
-  setCommandRoot(root);
-  mistySheetsOverlayHost = root instanceof Document ? document.body : root;
-  mistySheetsThemeHost = root instanceof Document ? document.documentElement : root.host as HTMLElement;
-  if (root !== document && explicitMode() === null) {
-    capabilityModeName = "embedded";
-    capabilities = resolveCapabilities();
-  }
-}
-
-/// Whether this editor **is** the page, rather than a part of somebody else's.
-///
-/// Two ways it is not, and they are the two ways this project is embedded: a
-/// shadow root (`<misty-sheets-sheet>`, which calls `setMountRoot` before `main`)
-/// and a frame (the landing page's demo, and any host that iframes
-/// `editor.html`).
-///
-/// Added for `editor.drafts.js`, and the reason is a privacy rule rather than a
-/// layout one. `docs/83` §3.3 refuses a local draft wherever the document is
-/// somebody else's — "a host's document must not leave a copy in the user's
-/// browser storage as a side effect of being opened". The `ownsFile` capability
-/// says that when a host sets it, but the presets are chosen by `?mode=`, and
-/// **an embed that says nothing gets `standalone`**. So the capability alone
-/// would have every `<misty-sheets-sheet>` on the web quietly writing its host's
-/// document into the visitor's IndexedDB.
-export function editorIsThePage() {
-  if (mistySheetsRoot !== document) return false;
-  try {
-    return window.top === window;
-  } catch {
-    // A cross-origin parent throws on access, which is itself the answer.
-    return false;
-  }
-}
 
 export const qs = <T extends HTMLElement = HTMLElement>(sel: string): T | null => mistySheetsRoot.querySelector<T>(sel);
 export const qsa = <T extends HTMLElement = HTMLElement>(sel: string): NodeListOf<T> => mistySheetsRoot.querySelectorAll<T>(sel);
-/// The focused element *within this mount*. A shadow root reports its own.
-export const activeEl = (): Element | null => ("activeElement" in mistySheetsRoot ? mistySheetsRoot.activeElement : document.activeElement);
+export const activeEl = (): Element | null => document.activeElement;
 
 
 // Header strip sizes. Zero when the sheet hides its headers (OOXML's
@@ -1791,7 +595,6 @@ export let outlineToggles: OutlineToggle[] = []; // [{x,y,w,h,index,columns}] re
 /// Where the select-all triangle was drawn, so a test clicks the mark rather
 /// than a coordinate it computed the same way the renderer did.
 let cornerMarkBox: ScreenRect | null = null;
-export function cornerMark() { return cornerMarkBox; }
 // Re-read the active sheet's header visibility. Called at the top of measure(),
 // so every frame lays out against the current setting.
 function syncHeaderMetrics() {
@@ -1928,7 +731,6 @@ export const CHART_HANDLE = 4;
 // sheet whose series name whole columns. A byte count is the thing that was
 // wrong; a wall-clock assertion on it would be flaky.
 let chartPayloadBytes = 0;
-export const chartPayloadBytesForTest = () => chartPayloadBytes;
 
 // Every chart on the sheet, at its anchored cells.
 //
@@ -2000,28 +802,15 @@ function drawCharts(withQuad: (row: number, col: number, fn: () => void) => void
 // Drawn after every chart so it is never painted over by a chart stacked on
 // top of the selected one.
 
-/// The eight resize handles, corners first so a corner wins where two overlap.
-
 // The rectangle a drag is currently proposing, in pixels.
 
 // One chart: frame, title, then whichever picture its kind calls for.
-
-/// Reserve the legend's side of the frame, shrinking `plot` to what is left.
-///
-/// Returns the rectangle the legend gets, or `null` when the frame is too small
-/// to give it one — a legend that leaves no room for the plot has cost more
-/// than it explains.
-
-/// Swatch and name per series, stacked down the side or run across the foot.
 
 // Series colours, taken from the workbook's theme accents so a chart matches
 // the file it came from rather than a palette invented here.
 
 // The value range a chart's axis has to cover, always including zero so a bar's
 // length is proportional to its value.
-
-
-
 
 
 // Category labels under the plot, thinned to whatever fits: overlapping labels
@@ -2093,7 +882,7 @@ export let status!: HTMLElement;
 /// editor would paint its canvas from the *host page's* tokens while its chrome
 /// used ours.
 const css = (name: string): string =>
-  getComputedStyle(mistySheetsRoot instanceof Document ? document.body : ("host" in mistySheetsRoot ? mistySheetsRoot.host : mistySheetsRoot))
+  getComputedStyle(mistySheetsRoot)
     .getPropertyValue(name)
     .trim();
 export let colors: Record<string, string> = {};
@@ -2157,7 +946,6 @@ let dragTab = -1; // index of the sheet tab being dragged (reorder)
 // each occurrence separately was the bulk of a rebuild. Cleared on zoom, which
 // is the only thing that changes the metrics without changing the key.
 export let heightMemo = new Map<string, number | null>();
-
 
 
 // --- Auto-height growth, document-wide ------------------------------------
@@ -2714,19 +1502,6 @@ export const firstBodyRow = () => geo.rowIdx[state.freeze.fr] ?? state.firstRow;
 // preference, not a property of the document.
 const HEADER_COLLAPSE_KEY = "misty.sheets.headerCollapsed";
 let headerCollapsed = false;
-/// Is this cell inside the current selection — the anchor range or any banked
-/// range of a multi-range selection (`UX-SEL-06`)?
-///
-/// A whole-column or whole-row selection is expressed as a rect spanning the
-/// sheet, so this needs no special case for either.
-function cellIsSelected(r: number, c: number): boolean {
-  const a = selRect();
-  if (r >= a.r0 && r <= a.r1 && c >= a.c0 && c <= a.c1) return true;
-  for (const rg of state.ranges) {
-    if (r >= rg.r0 && r <= rg.r1 && c >= rg.c0 && c <= rg.c1) return true;
-  }
-  return false;
-}
 
 function setHeaderCollapsed(collapsed: boolean): void {
   headerCollapsed = collapsed;
@@ -4049,7 +2824,6 @@ export const FREEZE_HANDLE = 7; // px thickness of a corner grab handle
 // a real spreadsheet's status bar.
 
 
-
 // --- Enter / Tab navigation ------------------------------------------------
 //
 // Two Excel behaviours that both need somewhere to remember a little context.
@@ -4113,17 +2887,6 @@ function tabStep(back = false): void {
   select(to.row, to.col);
   tabOrigin = origin; // `select` cleared it; this run is still going
 }
-
-/// Step one cell from (row, col) in the direction (dr, dc), treating a merge as
-/// the single cell it looks like.
-///
-/// `select` snaps any coordinate inside a merge back to the merge's top-left
-/// anchor, which is right for a click and wrong for a step: arrowing right out
-/// of B2:D2 computed (1,2), `select` snapped it back to (1,1), and the selection
-/// **never moved**. Left and up worked, because the anchor *is* the top-left, so
-/// the failure was asymmetric — which is why it read as a frozen keyboard rather
-/// than as a merge rule. Excel treats a merge as one cell: you leave from its
-/// far edge and land on the first cell past it.
 
 export function select(row: number, col: number): void {
   let r = Math.max(0, row);
@@ -4201,31 +2964,6 @@ function endExtendOnShiftUp() {
 // Scroll the body just enough to show a cell — the active one by default, or
 // any cell (arrow-key point mode follows the cell it is pointing at, which is
 // not the selection).
-/// Round a scroll offset up to the next whole column / row boundary.
-///
-/// Scrolling a cell into view by the *bare minimum* puts its far edge against
-/// the far edge of the viewport, which leaves the **leading** edge somewhere in
-/// the middle of whatever column or row happens to be there. The remainder is a
-/// different size for every target, so arrowing across a sheet makes the first
-/// visible column look like it is growing and shrinking — the grid appears to be
-/// resizing itself rather than scrolling, and scrolling back makes it "expand"
-/// again (UX-GRID-02). Excel never shows a partial leading column: it scrolls
-/// until that column is whole, and so does this.
-///
-/// Snapping *up* only ever scrolls further in the direction already being
-/// travelled, so the cell that prompted the scroll stays on screen. `limit` is
-/// its own leading edge — itself a boundary — and is both the furthest this may
-/// go and the answer when the cell is wider or taller than the viewport, where
-/// no aligned offset can show it and showing it wins over aligning.
-///
-/// Rows go through `rowAtPx`/`rowOffsetPx` rather than the engine directly,
-/// because a row grown by wrapped or rotated text is taller than the engine
-/// thinks and those two are the pair that knows it.
-/// `px` and `limit` are body-space (what `state.scrollX`/`scrollY` hold), while
-/// the engine indexes absolute sheet pixels — hence `frozen`, the width or
-/// height of the frozen band, added on the way in and taken off on the way out.
-/// Getting that conversion wrong would misalign only on sheets with a frozen
-/// pane, which is exactly the sort of thing that survives a demo.
 
 /// How the engine says a data bar is drawn.
 ///
@@ -4244,12 +2982,6 @@ function dataBarStyle(): { padX: number; padY: number; alpha: number; defaultCol
   }
   return dataBarStyleCache!;
 }
-
-/// Arm or disarm End mode, and say so.
-///
-/// Announced in the status bar because an armed mode with no indicator is a
-/// keystroke that behaves differently for reasons the user cannot see — Excel
-/// shows "End Mode" for exactly that reason.
 
 // --- Touch range selection ------------------------------------------------
 //
@@ -4399,18 +3131,6 @@ function endHandleDrag() {
   // screen saying which cell the next keystroke would land in.
   extending = false;
   draw();
-}
-
-/// The handles as a test can see them: where they are, and what they are for.
-export function touchHandlesForTest() {
-  return {
-    on: touchHandlesOn(),
-    tl: touchHandles.tl ? { ...touchHandles.tl } : null,
-    br: touchHandles.br ? { ...touchHandles.br } : null,
-    grab: TOUCH_HANDLE_GRAB,
-    dragging: handleDrag ? handleDrag.corner : null,
-    active: { row: state.sel.row, col: state.sel.col },
-  };
 }
 
 // --- Edge auto-scroll while drag-selecting --------------------------------
@@ -4788,7 +3508,6 @@ export function setPainter(next: PainterState | null): void {
 // caller can decide whether the click was consumed.
 
 
-
 // Sort the current selection's rows by the active cell's column. A single-cell
 // selection sorts its current region, and a selection with data beside it asks
 // Excel's Sort Warning first (`resolveSortTarget`, XL-UX-175). Ascending
@@ -4954,9 +3673,6 @@ const LEGEND_POSITIONS = [
 ];
 
 
-
-
-
 export function buildChartPanel(body: HTMLElement): void {
   const c = currentChart();
   if (!c) {
@@ -4966,7 +3682,7 @@ export function buildChartPanel(body: HTMLElement): void {
   if (c.imported) {
     body.appendChild(el("div", "panel-note",
       "From the file. Changing anything here replaces the chart definition Excel "
-      + `saved, and the formatting ${BRAND} does not model goes with it.`));
+      + `saved, and the formatting Sheets does not model goes with it.`));
   }
 
   panelLabel(body, "Type");
@@ -5086,25 +3802,6 @@ export function buildChartPanel(body: HTMLElement): void {
   });
 }
 
-// Where each chart was last painted, in canvas pixels, plus which one is
-// selected.
-//
-// Exposed because a chart is drawn on a canvas and has no DOM node: without
-// this there is no way for an automated check — or a screen reader shim, or a
-// screenshot differ — to say *where* a chart is, and verifying drag and resize
-// means guessing at coordinates and reading the answer off a screenshot. It is
-// a read-only view of state the renderer already computed.
-export function getChartFramesSnapshot() {
-  const sel = chartSel;
-  return {
-    frames: chartFrames.map((f) => ({ ...f })),
-    selected: sel && sel.sheet === state.sheet ? sel.index : null,
-    handles: sel
-      ? chartHandlePoints(chartFrames.find((f) => f.index === sel.index) || { x: 0, y: 0, w: 0, h: 0 })
-      : [],
-  };
-}
-
 // A press on a chart or one of its handles. Returns whether it was consumed.
 function chartMouseDown(px: number, py: number): boolean {
   // A handle on the already-selected chart wins over the frame under it: the
@@ -5175,9 +3872,6 @@ function chartMouseUp() {
   applyChart(def);
 }
 
-/// The cell a pixel lands in and how far into it, which is exactly what a
-/// drawing anchor stores.
-
 // Insert ▸ Chart: build one over the block under the cursor.
 //
 // The range is read the way Excel reads it — a text first row is headers, a
@@ -5244,7 +3938,6 @@ export const PIVOT_SORTS = [
 // editor checks before letting anything be typed there.
 
 
-
 // Send the whole definition. `p` is the object `session_pivots` handed out,
 // mutated in place by whichever control was touched.
 
@@ -5280,7 +3973,7 @@ export function buildPivotPanel(body: HTMLElement): void {
   body.appendChild(src);
   if (p.imported) {
     body.appendChild(el("div", "panel-note",
-      `From the file. Refreshing rewrites it in ${BRAND}'s layout and replaces `
+      `From the file. Refreshing rewrites it in Sheets's layout and replaces `
       + "the definition Excel saved."));
   }
 
@@ -5391,7 +4084,6 @@ export function buildPivotPanel(body: HTMLElement): void {
 // Region above Product is a different report from the other way round.
 
 
-
 // A field carries what its new area needs and drops what it does not: an
 // aggregate is meaningless on the row axis, and a sort order is meaningless on
 // a measure.
@@ -5456,40 +4148,14 @@ async function pivotDialog() {
 export let locale = "en-US";
 export const messages = new Map();
 
-/// Look a message up, falling back to the English text it was keyed from.
-
-/// Install a catalogue. Merges, so a host can override three strings without
-/// restating the language.
-
-export function setLocale(next?: string | null): void {
-  locale = next || "en-US";
-  syncLocalePicker();
-  relabel();
-}
-
-/// Show or hide the footer language control, and fill it.
 
 
 
-/// The locales a catalogue has been supplied for, plus the built-in one.
+
 
 /// Which menu each Alt mnemonic opens. Rebuilt whenever the labels change,
 /// because a translated menu bar has different letters free.
 export const menuMnemonics = new Map();
-
-/// Label the top-level menu bar and assign its Alt mnemonics.
-///
-/// Not always the first letter: File and Format both start with F, so the
-/// naive rule left Format unreachable *and* advertising a shortcut belonging to
-/// File. Take the first character not already claimed — which is how Windows
-/// menus have always assigned these, and which has to be recomputed per
-/// language rather than baked in at build time.
-
-/// Re-render every label that came from a catalogue.
-///
-/// Cheaper and far less error-prone than rebuilding the menus: each labelled
-/// node remembers its English source in a data attribute, so relabelling is a
-/// pass over the DOM rather than a teardown.
 
 // --- Events ------------------------------------------------------------------
 //
@@ -5507,24 +4173,10 @@ export const menuMnemonics = new Map();
 
 export const listeners = new Map();
 
-/// Subscribe. Returns an unsubscribe function, so a caller need not keep the
-/// handler around to remove it later.
 
-
-/// Emit, returning false if a `before*` handler cancelled.
-///
-/// A throwing handler must not take the editor down with it: a host's bug in a
-/// change listener would otherwise make the grid unusable, which is a far worse
-/// failure than the one they wrote.
 
 /// The last state reported, so a change is only announced when it changed.
 export const lastReported = { selection: "", dirty: null, calc: "", undo: "" };
-
-/// Emit whatever has changed since the previous frame.
-///
-/// Polled from `draw()` rather than fired at each mutation site: there are
-/// dozens of those and one of them will always be forgotten, whereas the paint
-/// is the one place everything already funnels through.
 
 // --- Commands ---------------------------------------------------------------
 //
@@ -5581,51 +4233,11 @@ const READ_ONLY_SAFE = [
 
 export const isReadOnlySafe = (id: string): boolean => READ_ONLY_SAFE.some((re) => re.test(id));
 
-/// Host-supplied `{ hidden: [], disabled: [] }`.
-export let commandRules: CommandRulesState = { hidden: [], disabled: [] };
-
-/// Every command id present in this mount, for a host that wants to discover
-/// them rather than read a list in the docs that can go stale.
-
-/// Run a command by id.
-///
-/// The SDK could **list** commands and **hide or disable** them, and never run
-/// one — so a host with its own toolbar could discover our commands, suppress
-/// ours, and had no way to put one on its own button. That is the case an
-/// embedder actually has: a product that already owns its chrome (`SDK-010`).
-///
-/// A command *is* its control, so running one is activating that control rather
-/// than a second dispatch table beside the first. Two tables drift, and the
-/// drift shows up as a menu item that works and a host button that does
-/// nothing.
-///
-/// Refuses an unknown id rather than doing nothing quietly: a host that
-/// mistypes learns at the call, not from a user reporting a dead button.
-/// Refuses a *disabled* one too, because `commands({ disabled })` is a promise
-/// the host made to itself and honouring it only in the menu would be no
-/// promise at all.
-
-/// Hide or disable commands by id.
-export function setCommandRules(rules?: Partial<CommandRulesState> | null): void {
-  commandRules = {
-    hidden: rules?.hidden ?? [],
-    disabled: rules?.disabled ?? [],
-  };
-  applyCommandRules();
-}
-
-/// Apply the host's rules *and* read-only, which hides every editing command.
-///
-/// Hidden rather than disabled for read-only: a viewer is not a broken editor,
-/// and a menu of greyed-out things a user can never enable is worse than a
-/// short menu. A host that would rather grey them can say so per command.
-
 // --- Calculation mode ------------------------------------------------------
 //
 // Excel's Formulas ▸ Calculation Options. A workbook saved with calculation
 // turned off opens that way, so this is not a preference the editor invents —
 // it is state the file carries and the user has to be able to see and change.
-
 
 
 // --- Stopping a long job (`SEC-017`) ---------------------------------------
@@ -5646,46 +4258,12 @@ export let openBudgetMs = 10_000;
 /// The same for a full recalculation (F9), which is the other long job.
 export let recalcBudgetMs = 5_000;
 
-/// Set both limits, for the browser gate.
-///
-/// Exported because the only honest test of a cancellation is one that provokes
-/// it, and provoking a ten-second limit for real would mean a ten-second test
-/// and a workbook big enough to need one. A negative value means no limit.
-export function setTimeBudgetsForTest(openMs: number, recalcMs: number): void {
-  openBudgetMs = openMs;
-  recalcBudgetMs = recalcMs;
-}
-
-/// Whether an engine error is "this job was stopped" rather than "this file is
-/// bad".
-///
-/// Matched on the stable diagnostic code (docs/20) rather than the prose: the
-/// sentence is allowed to be reworded, the code is not.
-
-/// Take away any outstanding "Keep waiting" offer.
-
-/// Offer to re-run `again` with no limit at all.
-///
-/// A limit the user cannot overrule is not a limit, it is a refusal: a workbook
-/// that genuinely takes twenty seconds is still that user's workbook, and this
-/// is the whole of the "cancel" affordance a single-threaded host can honestly
-/// offer — the choice comes *after* the stop, because nothing the user does can
-/// arrive during one.
-///
-/// The button is a sibling of the status text rather than a child of it: the
-/// status bar is one ellipsised line with a `max-width`, so a control inside it
-/// is a control clipped out of reach.
-
 // F9: recompute everything, and reseed first so RAND rerolls — Excel does the
 // same. Not an undoable edit and it does not dirty the document: the values it
 // produces are the ones the formulas already imply.
 //
 // `budgetMs` is how long it may run; a negative one means no limit, which is
 // what "Keep waiting" retries with.
-
-/// Whether the session refuses edits.
-
-/// Open the workbook for reading only, or release it.
 
 // Whether an edit is waiting on a manual calculation, for the status bar —
 // Excel writes "Calculate" there and it is the only cue that what is on screen
@@ -5791,11 +4369,6 @@ function buildHistoryPanel(body: HTMLElement): void {
     keep.addEventListener("click", () => {
       try {
         const r = JSON.parse(wasm.session_capture_version("named", nameBox.value, Date.now()));
-        // Written to storage on the same action that created it, rather than on
-        // a timer: a version the user asked for and a reload lost would be
-        // worse than no version, because they would believe they had it. The
-        // ring's evictions travel with it — storage deletes nothing else.
-        persistVersions(wasm, r.evicted || []).catch(() => {});
         // `stored: false` is not a failure — the store resolves a capture of an
         // unchanged document to the version already holding that state, and
         // saying so is more honest than writing a duplicate.
@@ -5860,9 +4433,6 @@ function buildHistoryPanel(body: HTMLElement): void {
           // One `Operation::Batch` of ordinary edits: it travels to
           // collaborators as edits and costs exactly one undo step, because a
           // batch has one combined inverse.
-          // The restore captured the present as a version before it landed;
-          // that one is the way back, so it has to reach storage too.
-          persistVersions(wasm).catch(() => {});
           status.textContent = `restored — ${done.cellsChanged} cell(s) changed, undo will put it back`;
           draw();
           renderTabs();
@@ -5875,10 +4445,6 @@ function buildHistoryPanel(body: HTMLElement): void {
       hide.title = "Remove from this list. The version is kept.";
       hide.addEventListener("click", () => {
         wasm.session_hide_version(v.id);
-        // Hiding is a display choice, and losing it on reload would un-hide
-        // everything the user had tidied away — which is why the manifest
-        // carries hidden entries rather than omitting them.
-        persistVersions(wasm).catch(() => {});
         render();
       });
       row.appendChild(hide);
@@ -6091,7 +4657,6 @@ function refreshPanel() {
     }
   }
 }
-
 
 
 // Who new comments and replies are signed as. There is no account to read a
@@ -6622,23 +5187,6 @@ export async function clipToOS(s: CellRect, cut: boolean, grid: SelectionGrid | 
   // Write a formatted HTML table alongside the plain-text TSV so external apps
   // (Excel, Sheets, mail, docs) receive styling; fall back to text-only when
   // ClipboardItem isn't available or is blocked.
-  // **The desktop shell writes through the platform** (`TAURI-019`).
-  //
-  // `navigator.clipboard` answers `NotAllowedError` in that webview in both
-  // directions, with user activation present — probed in the running shell, so
-  // this is not the missing-gesture case the same error usually means. Every
-  // copy out of the desktop build therefore reached no other application at
-  // all. Checked before the browser path rather than after it, because the
-  // browser path does not *throw* there in a way worth falling back from: it
-  // rejects, and by then the branch that could have worked has been skipped.
-  const nativeClip = window.__mistySheetsNative;
-  if (nativeClip && nativeClip.clipboardWrite) {
-    try {
-      const html = copyHtml();
-      await nativeClip.clipboardWrite(tsv, html);
-      return true;
-    } catch { return false; }
-  }
   try {
     const html = copyHtml();
     if (navigator.clipboard.write && typeof ClipboardItem !== "undefined") {
@@ -6816,8 +5364,6 @@ export function cellsFromClipboardHtml(html: string) {
   return cells.length ? cells : null;
 }
 
-/// Read the clipboard's HTML flavour, if the browser will give it to us.
-
 
 // Place the in-cell editor over the cell being edited. Called on every redraw
 // as well as on open: it is a DOM element over the canvas, so without this it
@@ -6870,13 +5416,6 @@ let gridKeyEvent: KeyboardEvent | null = null;
 /// key an active IME swallows, whatever `key` claims).
 export const imeOwnsKey = (e: KeyboardEvent): boolean => e.isComposing || e.keyCode === 229;
 
-/// Whether the grid holds the keyboard — the canvas, or the IME host on its
-/// behalf. What `document.activeElement === canvas` used to mean.
-export function gridHasKeyboard() {
-  const a = activeEl();
-  return a === canvas || (imeArmed && a === inline && !editSurface);
-}
-
 function armImeHost() {
   if (!wasm || state.editing || editSurface || !inline || lastPointerTouch) return;
   if (typeof matchMedia === "function" && matchMedia("(hover: none) and (pointer: coarse)").matches) return;
@@ -6903,91 +5442,6 @@ function disarmImeHost() {
   if (editSurface !== inline) inline.style.display = "none";
 }
 
-/// Tell the desktop shell whether a cell is open for editing (`TAURI-012`).
-///
-/// **A native menu accelerator is consumed before the webview sees the key.**
-/// In a browser, `Cmd+T` mid-formula reaches this module's key handler and
-/// cycles the reference's anchors, which is what Excel's own Mac table says it
-/// should. In a desktop window the menu ate it first and opened a modal over a
-/// half-typed formula — so the shell build was *worse* than the browser one.
-///
-/// The shell cannot know what a keystroke means; only this module knows whether
-/// a cell is open. So it says, and the shell releases the colliding chords for
-/// as long as the edit lasts.
-///
-/// A no-op in a browser, where `window.__mistySheetsNative` is absent and the key
-/// already arrives here — which is the behaviour being restored.
-let lastEditingReported: boolean | null = null;
-function pushEditing(editing: boolean): void {
-  if (editing === lastEditingReported) return;
-  lastEditingReported = editing;
-  const native = window.__mistySheetsNative;
-  if (native && native.setEditing) native.setEditing(editing).catch(() => {});
-}
-
-// **A cell is not the only place a person types** (`TAURI-018`).
-//
-// The shell releases the colliding accelerators while "an edit is open", and
-// for `TAURI-016` that meant a cell editor, because a cell editor was the case
-// in front of us. Every other text field in this application — Find, Replace,
-// the name box, rename, a note, the command palette, every dialog input — left
-// the shell believing nothing was being typed, so `Cmd/Ctrl+C` and `V` were
-// eaten by the native menu and ran the *document* command instead. Copy in a
-// note copied the selected cells; paste pasted them over the grid. In a
-// browser all of it worked, which is why it was reported from the desktop
-// build alone.
-//
-// So the question the shell is really asking is "is the user typing into a
-// text field", and `state.editing` answers a narrower one. Both are ORed here.
-let cellEditOpen = false;
-let textFieldFocused = false;
-
-/// Does this element take typed text?
-///
-/// Deliberately not "is an `<input>`": `find-case`, `find-whole` and
-/// `find-wildcards` are checkboxes and `zoom-slider` is a range, and releasing
-/// the clipboard chords while one of those has focus would put the bug back
-/// the other way round — `Cmd+C` over a focused checkbox would copy nothing.
-/// An `<input>` with no `type` defaults to text, so the empty string counts.
-function takesTypedText(el: Element | null): boolean {
-  if (!el) return false;
-  // The armed IME host is the grid's keyboard, not a text field: the shell's
-  // clipboard chords must still reach the grid (XL-FEAT-023).
-  if (el === inline && imeArmed && !editSurface) return false;
-  if (el instanceof HTMLElement && el.isContentEditable) return true;
-  const tag = (el.tagName || "").toLowerCase();
-  if (tag === "textarea") return true;
-  if (tag !== "input") return false;
-  return ["text", "search", "url", "tel", "email", "password", "number", ""]
-    .includes((el.getAttribute("type") || "").toLowerCase());
-}
-
-function reportEditing(editing: boolean): void {
-  cellEditOpen = editing;
-  pushEditing(cellEditOpen || textFieldFocused);
-}
-
-/// Recomputed from `document.activeElement` rather than from the event target,
-/// because `focusout` fires *before* the next `focusin` and its target is the
-/// element being left. Reading the event would report "no text field" for the
-/// instant between two text fields and rebuild the menu twice for a move that
-/// changed nothing.
-function syncFocusedField() {
-  const next = takesTypedText(document.activeElement);
-  if (next === textFieldFocused) return;
-  textFieldFocused = next;
-  pushEditing(cellEditOpen || textFieldFocused);
-}
-
-function installFocusSyncListeners(): void {
-  if (typeof document !== "undefined") {
-    document.addEventListener("focusin", syncFocusedField, { signal: editorSignal() });
-    // Deferred: at `focusout` time `document.activeElement` is still the element
-    // being left, or `body`. A timeout lets focus settle so a blur that lands on
-    // another text field never reports its way through `false`.
-    document.addEventListener("focusout", () => setTimeout(syncFocusedField, 0), { signal: editorSignal() });
-  }
-}
 // The cell's text when the edit began, for Escape to restore.
 export let editOriginal = "";
 // How the edit started: typing a fresh value ("Enter") or opening the existing
@@ -7104,7 +5558,6 @@ export function beginEdit(surface: HTMLTextAreaElement, initial?: string, caretA
     return;
   }
   editSurface = surface;
-  reportEditing(true);
   state.editing = true;
   // Where this edit will be written. Reference picking may walk to another
   // sheet, so the target cannot simply be "wherever the selection is now".
@@ -7169,7 +5622,6 @@ export function endEdit(refocus = true) {
   editSurface = null;
   // The next edit reads the cell's font afresh: it may have changed between.
   inline._fontKey = null;
-  reportEditing(false);
   state.editing = false;
   // The range-finder outlines are painted into the canvas, so dropping them
   // needs a repaint — otherwise they linger over the grid after the edit ends.
@@ -7447,29 +5899,6 @@ let a11ySettle: ReturnType<typeof setTimeout> | number = 0;
 let a11yRebuilds = 0;
 let a11yFreshAt = 0;
 let movingUntil = 0;
-export const a11yRebuildCountForTest = () => a11yRebuilds;
-/// The staleness ceiling, so the gate asserts the contract rather than a second
-/// copy of the number.
-export const a11yMaxStaleMsForTest = () => A11Y_MAX_STALE_MS;
-
-/// What a frame actually fetched, against what it can show.
-///
-/// The `PERF-D-01` measurement could see that frame cost tracked *visible
-/// columns* and not sheet size, but not why. It was this: `colCap`/`rowCap`
-/// are floored by `MIN_LINE`, so a view of ordinary-width columns asked the
-/// engine for roughly eight times the lines it could draw. A wall-clock
-/// assertion on that would be flaky; the count is the thing that was wrong and
-/// the thing worth pinning.
-export function frameWindowForTest() {
-  return {
-    colIdx: geo.colIdx.length,
-    rowIdx: geo.rowIdx.length,
-    cols: geo.cols,
-    rows: geo.rows,
-    geoItems: geoItems.length,
-    spillCols: geoItems.filter((it) => geo.colOf.get(it.c) === undefined).map((it) => it.c),
-  };
-}
 /// Called by the scroll paths: the view is moving, so the mirror can wait.
 export function viewIsMoving() { movingUntil = performance.now() + 90; }
 
@@ -7630,7 +6059,6 @@ function fillSelection(mode: string): void {
 // guess between copying and continuing a series, and this is how you tell it it
 // guessed wrong — without which the only recourse is undo and a different drag.
 export let lastFill: LastFillState | null = null;
-
 
 
 // Paste Special (Ctrl+Alt+V): what to paste, and what to do with it when it
@@ -8333,21 +6761,6 @@ export function renderTabs(): void {
 // special, Insert, Delete, Hide, Clear, Sort) fold into submenus so the menu
 // stays short; the heavier editors (validation / conditional format / notes)
 // live in the side panel, reached from the toolbar.
-/// Whether a cell shift needs confirming before it runs.
-///
-/// **A probe that cannot answer means "warn", not "proceed".** This began at
-/// `false` inside a swallowing `catch`, so a probe that threw asserted the
-/// *safe* answer and the confirmation was skipped for precisely the shift that
-/// was about to break formulas — the one case where the warning is the only
-/// thing standing between the user and silent corruption (`UX-SHIFT-01`).
-///
-/// The cost of the two answers is not symmetric, which is the whole argument:
-/// guessing "risky" wrongly costs one extra dialog, and guessing "safe" wrongly
-/// costs formulas that now point at different cells with nothing on screen to
-/// say so.
-///
-/// Takes the probe as a callback so the failing case is reachable from a test
-/// without a wasm module that can be made to throw on demand.
 
 
 // Ask for a row height / column width in pixels, seeded with the current one.
@@ -9704,12 +8117,8 @@ function wireEvents() {
       if (k === "`") { setViewOption("formulas"); e.preventDefault(); return; }
       // Print the sheet, not the app: the grid is a canvas, so the browser's
       // own print of this page would produce one clipped screenshot.
-      // Same rule as Ctrl+S, same table: `canPrint` governs `file.print`, and
-      // the chord is that command however it is reached.
       if (k === "p") {
         e.preventDefault();
-        if (capabilityForbids("file.print")
-          && refuse("file.print", "printing is not available in this mode")) return;
         printSheet();
         return;
       }
@@ -9877,17 +8286,8 @@ function wireEvents() {
       // conversion chosen by accident is how a `.csv` comes back as a package
       // under its own name. Ctrl+S is the save nobody opens a menu for, and it
       // was the one doing the converting.
-      // Ctrl+S answers to the same capability the Download submenu does, read
-      // from the same table. A mode that takes six menu entries away and leaves
-      // the chord that does the seventh has taken nothing away — and Ctrl+S is
-      // precisely the one nobody opens a menu for. Refused out loud rather than
-      // ignored: a chord that silently does nothing reads as a broken editor,
-      // and under WOPI the honest answer is that saving belongs to the host.
       if (k === "s") {
         e.preventDefault();
-        if (capabilityForbids("file.download") && refuse("file.download", capabilities.ownsFile
-          ? "saving is the host application's — this editor does not own the document"
-          : "downloading is not available in this mode")) return;
         await saveAs("native");
         return;
       }
@@ -10089,7 +8489,7 @@ function wireEvents() {
   // handlers are not this editor's to silence.
   window.addEventListener("keydown", (e) => {
     if (!imeOwnsKey(e)) return;
-    if (mistySheetsRoot !== document && !e.composedPath().includes(mistySheetsRoot)) return;
+    if (!e.composedPath().includes(mistySheetsRoot)) return;
     e.stopImmediatePropagation();
   }, { capture: true, signal: editorSignal() });
   // Every route that gives the grid its keyboard ends in `canvas.focus()` or a
@@ -10486,7 +8886,6 @@ function wireEvents() {
   // every frame including every scroll frame; without this it would add a wasm
   // call and a `JSON.parse` to a path with a 60fps budget.
   let nfSeen: string | null = null;
-  window.__mistySheetsInvalidateNfReadout = () => { nfSeen = null; };
   updateNumberFormatReadout = function updateNumberFormatReadout() {
     const label = elementOf(currentScope(), "tb-numfmt-label");
     if (!label || !wasm) return;
@@ -10734,8 +9133,6 @@ function wireEvents() {
       if (stateEl) stateEl.textContent = displayState;
       const scope = maybeCurrentScope();
       if (scope) chromeSlice.set(scope, { docName: displayName, docState: displayState });
-      const native = window.__mistySheetsNative;
-      if (native?.setDocument) native.setDocument(name, dirty).catch(() => {});
     };
     publish();
     const publishTimer = setInterval(publish, 250);
@@ -10795,60 +9192,10 @@ function wireEvents() {
     }
   }
 
-  // The desktop shell replaces the webview's file picker with the platform's.
-  //
-  // Capture phase on `#tb-open`, because every route to File ▸ Open ends in a
-  // click on it — the menu item, the header button at :7070, the toolbar. One
-  // listener here covers all of them, and a route added later is covered too.
-  // In a browser tab `__mistySheetsNative` is absent and the input *is* the
-  // picker, so this does nothing.
-  elementOf(currentScope(), "tb-open")?.addEventListener("click", (e) => {
-    const native = window.__mistySheetsNative;
-    if (!native?.open) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    // The same gate the `change` handler applies, for the same reason: this is
-    // the point where a file becomes the document, and a mode where the host
-    // owns the file has to be refused here or hiding the button is decoration.
-    if (capabilityForbids("file.open")) {
-      refuse("file.open", "opening a file is the host application's — this editor does not own the document");
-      return;
-    }
-    (async () => {
-      const picked = await native.open!();
-      if (!picked) return; // cancelled: the document is untouched
-      if (isDirty() && !(await confirmModal(
-        "Open another workbook?",
-        "This workbook has changes that have not been saved. Opening another discards them, and undo will not bring them back.",
-        "Discard and open",
-      ))) {
-        return;
-      }
-      status.textContent = `opening ${picked.name}…`;
-      await new Promise((r) => setTimeout(r, 0));
-      if (await openBytesAsync(picked.bytes, picked.name)) {
-        markSaved();
-        native.setDocument?.(picked.name, false);
-      }
-    })().catch((err) => statusError(errText(err)));
-  }, true);
-
   elementOf<HTMLInputElement>(currentScope(), "tb-open")?.addEventListener("change", async (e) => {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    // The gate, not just the button. Hiding `File ▸ Open` and the header button
-    // takes the command out of the *chrome*; this is the one place a file
-    // actually becomes the document, and a mode where the host owns the file
-    // has to be refused here or the hiding is decoration. It matters because
-    // this is a `<input type=file>` sitting in the host's own page: a stale
-    // reference, an extension, or the host's own code reaching in could still
-    // click it, and the result would be the host's document replaced.
-    if (capabilityForbids("file.open")) {
-      input.value = "";
-      refuse("file.open", "opening a file is the host application's — this editor does not own the document");
-      return false;
-    }
     // A large file takes a moment to parse; say so rather than appearing to
     // have ignored the click.
     status.textContent = `opening ${file.name}…`;
@@ -11059,7 +9406,7 @@ function wireEvents() {
         setHeaderCollapsed(!headerCollapsed);
       });
       let saved = false;
-      try { saved = (localStorage.getItem(HEADER_COLLAPSE_KEY) ?? localStorage.getItem("oc.headerCollapsed")) === "1"; } catch {}
+      try { saved = localStorage.getItem(HEADER_COLLAPSE_KEY) === "1"; } catch {}
       if (saved) setHeaderCollapsed(true);
     }
   }
@@ -11169,9 +9516,9 @@ function wireEvents() {
     function showAbout() {
       let engine = "";
       try { engine = wasm ? String(wasm.version()) : ""; } catch {}
-      showModal(`About ${BRAND}`,
-        `<p>${htmlText(BRAND)} — a deterministic, embeddable spreadsheet engine for <code>.xlsx</code>, CSV, TSV and PSV.</p>
-         <p style="margin-top:10px;color:var(--misty-sheets-muted-text-color)">Engine <b>v${htmlText(engine)}</b> · Alpha · <a href="./index.html">Home</a></p>`);
+      showModal("About Sheets",
+        `<p>Sheets — a deterministic, embeddable spreadsheet engine for <code>.xlsx</code>, CSV, TSV and PSV.</p>
+         <p style="margin-top:10px;color:var(--misty-sheets-muted-text-color)">Engine <b>v${htmlText(engine)}</b> · Alpha</p>`);
     }
 
     type MenuActionTuple = [string, (() => unknown) | null, (string | null)?, (() => boolean)?];
@@ -11192,30 +9539,9 @@ function wireEvents() {
           // Without it `Ctrl+S` on a brand-new workbook writes over the file
           // that was open before it — the document on screen saved into
           // somebody else's file, which is the worst shape a save bug takes.
-          // The desktop shell also drops the target when it sees `file.new`
-          // go past, but that is a second definition of one fact and this is
-          // the one that holds in a browser tab too.
           stopMarch(); wasm.session_new(); newDocument(); imageCache.clear(); state.sheet = 0; seed(); renderTabs();
-          // A new workbook is a different document and must not inherit
-          // the previous one's versions (`HIST-03`). Forgetting is done
-          // *after* `newDocument()` clears the name, so it removes the
-          // bucket the new document will use rather than the old one's —
-          // which would have deleted the history of the file just closed.
-          forgetVersions().catch(() => {});
         }],
         ["Open…", clickEl("#tb-open")],
-        // **The save nobody opens a menu for, finally in the menu**
-        // (`TAURI-009`). `Ctrl+S` has committed the document to its own file
-        // since `SAVE-02`, and it was reachable by that chord alone: a desktop
-        // application whose File menu offers no Save is one a user assumes
-        // cannot save.
-        //
-        // Native chrome only, and `CHROME_ONLY` is the gate. In a browser tab
-        // this same call writes a copy into the downloads folder — there is no
-        // file to commit to — and the Download submenu below already says that
-        // in the right words. Two entries doing one thing under two names is
-        // the confusion this row is about, pointing the other way.
-        ["Save", () => saveAs("native"), "Ctrl+S"],
         // Built from `writable_extensions()` rather than written out here, the
         // same way Open is built from `openable_extensions()`. A format the
         // engine learns then appears without anyone remembering — `.ods` and
@@ -11226,24 +9552,7 @@ function wireEvents() {
         // place, and the entry that gives back the kind of file that was
         // opened must not quietly become that.
         //
-        // "Download" is the *web* wording and the id is derived from it; in
-        // desktop chrome the same node reads "Export" and its first entry reads
-        // "Save a copy…" (`NATIVE_LABELS`, `TAURI-009`). The id stays
-        // `file.download.*` in both, because that is what the native menu, the
-        // host command rules and `canSaveAs` all dispatch on.
         { sub: "Download", items: downloadItems() },
-        // The only route into the collaboration server that is not a host
-        // writing JavaScript. Hidden while `COL-46` is open — `canShare` is
-        // `false` in every mode preset — so this line is present and
-        // unreachable by design rather than by omission. §Share in
-        // `editor.presence.js` has the reasoning; `CAPABILITY_COMMANDS` has the
-        // gate.
-        //
-        // Inside the New/Open/Download group rather than after the separator,
-        // so that hiding it leaves the File menu byte-for-byte the one that is
-        // there today. A hidden item between two separators would draw two
-        // rules against nothing — `menuModel()` collapses those for the native
-        // menu, and nothing collapses them for the HTML one.
         ["Share…", () => shareDialog()],
         "sep",
         ["Page setup…", () => openPanel("page")],
@@ -11516,7 +9825,7 @@ function wireEvents() {
       ]],
       ["Help", [
         ["Keyboard shortcuts", showShortcuts],
-        [`About ${BRAND}`, showAbout],
+        ["About Sheets", showAbout],
       ]],
     ];
 
@@ -11834,7 +10143,6 @@ function wireEvents() {
 }
 
 
-
 /// Open the Settings panel from anywhere — assigned by [`wireSettings`].
 ///
 /// The menu items used to reach it by un-collapsing the app header and then
@@ -11963,10 +10271,10 @@ function wireSettings(): void {
   // came up light because nobody had opened a menu yet would be the whole
   // feature lost. `applyTheme` is what records the choice `currentTheme()`
   // reports, so the tick in that menu is right on the first open.
-  applyTheme((localStorage.getItem("misty-sheets-theme") ?? localStorage.getItem("oc-theme")) || "auto");
-  const accent = (localStorage.getItem("misty-sheets-accent") ?? localStorage.getItem("oc-accent"));
+  applyTheme(localStorage.getItem("misty-sheets-theme") || "auto");
+  const accent = localStorage.getItem("misty-sheets-accent");
   if (accent) applyAccent(accent);
-  const savedScroll = parseFloat((localStorage.getItem("misty-sheets-scroll") ?? localStorage.getItem("oc-scroll")) ?? "");
+  const savedScroll = parseFloat(localStorage.getItem("misty-sheets-scroll") ?? "");
   setScroll(Number.isFinite(savedScroll) ? savedScroll : DEFAULT_SCROLL_DAMP, false);
 }
 
@@ -12019,79 +10327,6 @@ function bindElements(): void {
   ctx = canvas.getContext("2d")!;
 }
 
-
-/// Load a workbook from bytes, whatever the host got them from.
-///
-/// Extracted from the file-input handler so an embedded editor opens a
-/// workbook by the same path a picked file does — two implementations of
-/// "open" is two places for the post-load bookkeeping below to be forgotten.
-///
-/// `budgetMs` is how long the engine may hold the thread before the open is
-/// stopped; a negative one means "no limit", which is what "Keep waiting"
-/// retries with.
-
-/// Re-read the theme tokens and repaint.
-///
-/// The canvas caches them: it paints thousands of cells a frame and cannot ask
-/// for a computed style per cell. So a host changing `--misty-sheets-accent-color` restyles the
-/// chrome instantly and would leave the grid on the old colours until something
-/// else forced a repaint — this is what closes that gap.
-
-/// Scroll to the top-left and select A1.
-///
-/// What a thumbnail means: a preview scrolled to row 14 of someone else's
-/// workbook is not a preview of it.
-
-/// Re-measure and repaint after the element's box changed.
-///
-/// Hiding a chrome region gives the grid more room, and the canvas is sized in
-/// device pixels from a measured box — so without this the grid keeps the old
-/// height and leaves a gap where the toolbar used to be.
-
-/// Autofit a column, for the browser gate. See [`autofitRowForTest`].
-
-/// Autofit a row, for the browser gate.
-///
-/// Exported because the alternative was asserting nothing about autofit: it is
-/// reached by double-clicking a row boundary, which a test can only simulate by
-/// guessing at pixel coordinates on a canvas — and a test that guesses wrong
-/// passes for the wrong reason.
-
-/// Where the body is scrolled to, and where the selection is, for the browser
-/// gate.
-///
-/// Exported because the property worth asserting — that the leading edge sits on
-/// a whole column and a whole row — is invisible from outside: the grid is a
-/// canvas, so a test can only see it by sampling pixels and deciding what a
-/// column boundary looks like, which is a test of the sampling. The number the
-/// renderer actually uses is the claim.
-
-/// Set the magnification, for the browser gate.
-///
-/// Routed through the editor's own `setZoom` rather than assigning
-/// `state.zoom`, so the gate exercises what the menu does — including whatever
-/// clamping and repaint that entails.
-
-/// Move the selection, for the browser gate — the keyboard path, without the
-/// keyboard.
-///
-/// `ensureVisible` is what decides the scroll offset, and it is reached by
-/// arrowing off the edge of the viewport. Synthesising that needs the canvas
-/// focused and the right number of key events for the window size, which is a
-/// test that measures the harness.
-/// Routed through the editor's own `select`, not a copy of it: a test that
-/// reimplements the path it is testing agrees with itself.
-
-/// The selected rectangle, for the browser gate.
-///
-/// `scrollStateForTest` reports the *active cell*, which is all a step needs;
-/// an extend has to be asserted on the rectangle, because the bug it guards
-/// against is precisely a selection collapsing to one cell while the active cell
-/// looks right.
-
-/// The raw engine bindings, for a host that needs something the element does
-/// not wrap. Deliberately the same object the editor itself uses: a second
-/// session would be a second workbook.
 
 // --- Collaboration ----------------------------------------------------------
 //
@@ -12317,8 +10552,6 @@ function forgetCollabAnnouncement(): void {
   collabAnnounceTimer = null;
 }
 
-/// The other participants, as a host would show them.
-
 // --- The participant roster (COL-33) ----------------------------------------
 //
 // `drawCollaborators` puts a cursor where somebody is standing, which answers
@@ -12352,47 +10585,6 @@ export const PRESENCE_FACES = 3;
 /// Whether the roster popup is open.
 export let presenceOpen = false;
 
-/// A participant's display name, never empty.
-///
-/// `someone` matches what the cursor tag draws for a nameless participant, so
-/// the list and the grid agree about who that is.
-
-/// One or two letters for a face, from a name that may be anything at all.
-///
-/// `Array.from` rather than `name[0]`: a name starting with an emoji or any
-/// astral-plane character has a first *code unit* that is half a surrogate
-/// pair, and half a pair renders as a replacement box.
-
-/// The r/g/b of a colour `participantColor` has already vouched for, or null.
-
-/// Black or white on a participant's colour, whichever can be read.
-///
-/// Computed rather than assumed, because the palette is the server's and a
-/// deployment may replace it: white initials on `#FDD835` are invisible, and an
-/// unreadable name is the exact failure this control exists to fix.
-
-/// A coloured initial for the stack and for each row of the list.
-
-/// A cell reference from a presence entry, or null.
-///
-/// Every field is validated rather than trusted. Presence comes from another
-/// client by way of the server, which bounds it but does not promise it is
-/// sensible, and `A1(undefined, undefined)` is a label reading "undefined".
-
-/// Where a participant is, as a person would say it: `Budget!D8`.
-
-/// One row of the roster: who, where, and whether they are mid-word.
-
-/// Rebuild the face stack and the roster from the live roster map.
-///
-/// Called on every presence message, which during a burst of typing is roughly
-/// six a second. That is why the open list restores focus and scroll position
-/// afterwards: somebody arrow-keying down the roster while a peer types would
-/// otherwise have the focus thrown back to the page under them, and a list that
-/// jumps to the top every time somebody presses a key cannot be read.
-
-/// The focusable rows of the open roster, in the order they are shown.
-
 export function openPresence() {
   const menu = elementOf(currentScope(), "presence-menu");
   const btn = elementOf(currentScope(), "presence-btn");
@@ -12417,70 +10609,6 @@ export function closePresence(refocus = false) {
   }
 }
 
-/// Take this user to what a participant has selected.
-///
-/// Being told somebody is in P47 and having to go and find P47 is half a
-/// feature, and it is the half the roster would otherwise be.
-///
-/// It moves the **view**, never this user's selection. Your active cell is
-/// where your next keystroke lands, and a control that quietly moved it would
-/// be a control that quietly types your work somewhere else. Their cursor is
-/// already painted by `drawCollaborators`, so arriving is enough to see them.
-///
-/// Nothing here writes to the document, the history or the outgoing log.
-/// Switching sheets does announce *this* client's own presence — the same
-/// message `switchSheet` already sends when a tab is clicked, from the same
-/// code, because this client really did move.
-
-/// Wire the roster control. Called once, from `wireEvents`.
-
-/// Take on what the transport just did to the model.
-
-/// Paint the other participants — their selection, what they are typing, and a
-/// name tag — each in their own colour.
-///
-/// The roster was already being kept — presence arrives, `collabRoster` is
-/// updated and `draw()` is called — and then nothing read it. Co-editing worked
-/// and looked exactly like editing alone, which is the failure this fixes: the
-/// point of seeing somebody else's cursor is knowing not to type there.
-///
-/// Colour and name both come from the server, which takes them from the token.
-/// A client naming itself is the one place a claimed identity would be believed.
-/// A participant's colour as canvas will actually accept it.
-///
-/// The server's palette is bare hex — `0891B2`, no `#` — and an invalid
-/// `strokeStyle` is **silently ignored** by canvas rather than throwing, so
-/// every cursor would have quietly inherited whatever colour was set last. Every
-/// participant in the accent colour looks like a working feature, which is the
-/// kind of wrong that never gets reported.
-
-
-/// Paint what a participant is typing, in the cell they are typing it into.
-///
-/// The point of COL-35, in one function: until this existed, somebody else's
-/// work appeared only when they pressed Enter, so two people could fill the same
-/// cell and neither found out until one of them lost.
-///
-/// Drawn as their in-cell editor would look on their screen — an opaque box in
-/// their colour over whatever the cell currently holds — because that is what it
-/// is. A wash over the old value would leave two overlapping strings and read as
-/// a rendering fault.
-///
-/// **The text is untrusted.** It came from another participant, through the
-/// server, which bounds its length and does not otherwise vouch for it. It goes
-/// to `fillText` on the canvas and never near markup: SEC-001 is the rule, and
-/// this is the newest path in the editor that carries somebody else's text.
-
-/// What this participant is part-way through typing, for the others to watch.
-///
-/// Null unless a cell editor is open on *this* sheet. The draft belongs to
-/// `editHome` rather than to the selection, because writing a formula walks the
-/// selection off to pick references — and a peer would otherwise watch the text
-/// hop around the grid with it.
-///
-/// The cross-sheet case reports nothing rather than guessing: a presence message
-/// names one sheet, and a draft on the sheet you are not looking at is not
-/// something a grid can draw. It comes back the moment the author does.
 
 /// Tell the others where this participant is looking and what they are typing,
 /// when either has changed.
@@ -12519,32 +10647,6 @@ export function announceCollabSelection() {
   collabSession.present(state.sheet, [r.r0, r.c0, r.r1, r.c1], draft);
 }
 
-/// Distinguishes this module instance's engine from any other on the page.
-///
-/// The editor is a module with module-scope state — one `wasm` binding, one
-/// `state`, one geometry cache — so a second element mounting the *same* module
-/// would share and race all of it. Each element therefore imports its own copy
-/// of this module and its own copy of the wasm glue, which is what this key
-/// varies. See `docs/55` §4b for what that costs.
-let instanceKey = "";
-
-/// Fetch and register the faces a host offers, when it says it offers some.
-///
-/// **Opt-in, and it has to be.** The obvious version probes `/api/fonts` on
-/// every boot and treats a 404 as "no font service" — which works, and logs
-/// `Failed to load resource: 404` to the console of every deployment that does
-/// not run one, which is most of them. A `fetch` rejection can be caught; the
-/// browser logging a failed request cannot. A diagnostic that cries wolf on
-/// every boot is worse than no diagnostic, so nothing is fetched unless asked.
-///
-/// Ask with `?fonts` on the editor URL — bare for the conventional
-/// `/api/fonts`, or `?fonts=/some/other/path` for anything else.
-///
-/// Failures past that point are logged and never fatal: having been told the
-/// service is there, a face that will not load is worth a line, because the
-/// realistic cause is a fetch that returned an error page and the symptom
-/// otherwise shows up much later looking like a renderer bug.
-
 async function main() {
   bindElements();
   // The document lives in wasm memory and nowhere else — no autosave, no draft.
@@ -12559,20 +10661,9 @@ async function main() {
     e.preventDefault();
     e.returnValue = "";
   }, { signal: editorSignal() });
-  applyUrlChromeOptions();
-  installNativeReadyListener();
-  installFocusSyncListeners();
   initPaintFontListener();
   initCommandPolicy();
   initDialogs();
-  // The mode's chrome, before first paint rather than after it — hiding a bar
-  // later shows it for a frame and then takes the space back under the user.
-  // A desktop shell draws the menu bar itself; an embedded editor drops our
-  // branding strip, because inside somebody else's page it is theirs.
-  //
-  // `?chrome=native` still resolves here, via `askedMode()`, so the shipped
-  // desktop host keeps the URL it already appends.
-  try { applyModeChrome(); } catch {}
   init = initWasm;
   wasm = wasmModule;
   // Resolved against **this module**, not the page. A bare relative string is
@@ -12583,27 +10674,12 @@ async function main() {
   // asset and still have it found.
   await warmSheetsEngine();
 
-  // A handle for a host that embeds this page rather than importing the module
-  // itself — an iframe's exports cannot be reached from the parent frame, and a
-  // host has no way to name the cache-busted specifier this module was loaded
-  // under. Importing `import.meta.url` returns this same instance from the
-  // module cache rather than building a second one.
-
-
-  // Faces the deployment supplies, registered before anything can be rendered
-  // to a PNG. Best-effort on purpose: a host that offers no `/api/fonts` is the
-  // normal case, and the editor itself never needs them — the browser draws
-  // every cell a user looks at with its own faces. This is for `render_png`,
-  // where a missing face is a picture full of boxes.
-  await registerSuppliedFonts();
   // Which region's glyphs a Han character in a Latin-font cell is drawn with —
   // Excel takes it from the system locale; a browser's nearest is its
   // language. Anything that is not Chinese or Korean keeps the engine's
-  // default, Japanese (`XL-FEAT-140`). `?cjk=sc` overrides, for a deployment
-  // or a test that must not depend on the viewer.
+  // default, Japanese (`XL-FEAT-140`).
   try {
-    const asked = new URL(location.href).searchParams.get("cjk");
-    wasm.set_cjk_default_region(asked || navigator.language || "");
+    wasm.set_cjk_default_region(navigator.language || "");
   } catch {}
 
   COL_W = wasm.default_col_px();
@@ -12614,20 +10690,6 @@ async function main() {
   // handed the engine a clock.
   syncClock(true);
   wireEvents();
-  // **Again, because `wireEvents()` re-homes one of the nodes it moved.**
-  //
-  // The first call is before the wasm import, so the mode's chrome is decided
-  // before the first paint rather than shown and then taken away. But
-  // `wirePresence()` ends with `bar.insertBefore(box, hdr-collapse)` —
-  // deliberately, so the roster survives `buildMenuBar()` appending File…Help
-  // after it — and that put the collaborator roster straight back into the menu
-  // bar desktop chrome hides. Measured, not assumed: `#tb-status` relocated and
-  // `#presence` did not, and nothing about reading either function said why.
-  //
-  // Idempotent, so this is a re-assertion rather than a second policy: every
-  // move in `placeNativeChrome()` is a no-op when the node is already where the
-  // mode wants it.
-  try { applyModeChrome(); } catch {}
   // Toolbar controls get command ids from their element ids (`tb-bold` →
   // `toolbar.bold`), so a host hides a button by name rather than by reaching
   // into the shadow root with a selector that will move.
@@ -12703,8 +10765,6 @@ async function main() {
         // Fallback to snapshot sync if wire cannot be applied incrementally.
       }
     });
-  } else {
-    seed(getUrlParams().get("sample") === "demo");
   }
   renderTabs();
   resize();
@@ -12714,16 +10774,8 @@ async function main() {
   // Customize Status Bar, the lock indicators, message expiry and the tab-row
   // splitter (`XL-UX-030`, `032`, `033`).
   wireStatusBar();
-  // The mode's commands, once the menus exist and the toolbar has reflowed —
-  // both are built by `wireEvents()` above, and `applyCommandRules()` reads the
-  // live DOM rather than the `MENUS` literal (`TAURI-004`).
-  //
-  // A `readOnly` preset is handed to the **engine**, which is the only thing
-  // that can actually refuse an edit; `setReadOnly` then applies the rules
-  // itself. Everything else takes the plain call. In `standalone` — every
-  // capability true, `readOnly` false — this hides nothing and disables
-  // nothing, which is the whole of "the default changes nothing".
-  if (getCapabilities().readOnly) setReadOnly(true);
+  // The command rules, once the menus exist and the toolbar has reflowed.
+  if (readOnly()) setReadOnly(true);
   else applyCommandRules();
 
   // Start the ribbon shell (`UX-SHELL-08`) and watch `.grid-wrap` so the canvas
@@ -12804,34 +10856,17 @@ async function main() {
     canvas.focus({ preventScroll: true });
   }
 
-  // Drafts, last: it reads the store, may put a bar on screen, and — when the
-  // page was opened with `?draft=` — replaces the seeded document with the
-  // recovered one. All three want an editor that already exists.
-  //
-  // **Awaited, and its failure is not fatal.** `initDrafts` catches its own
-  // storage failures and reports them as a standing indicator rather than
-  // throwing; this `catch` is the belt for anything it did not anticipate,
-  // because a browser that will not store a draft must still open the editor.
-  // A crash-recovery feature that stops the editor booting has recovered
-  // nothing.
   // **Before the first paint, so a file that opens with `TODAY()` in it shows
   // today** (`CALC-VOL-01`). Without this the first thing a user sees is a date
   // formula reading 1899-12-30, corrected only by an edit they had no reason to
   // make.
   syncVolatileClock();
-  if (!sheetsHost()) {
-    await initDrafts().catch((err) => console.error("[misty-sheets] drafts", err));
-    loadVersions(wasm)
-      .then((n) => { if (n) status.textContent = `${n} saved version${n === 1 ? "" : "s"} restored`; })
-      .catch((err) => console.error("[misty-sheets] versions", err));
-  }
 }
 
 export async function bootCoreEditor(root: SheetsRoot, host: SheetsHost): Promise<void> {
   mistySheetsRoot = root.html;
   mistySheetsOverlayHost = root.body;
   mistySheetsThemeHost = root.html;
-  setCommandRoot(root.html);
   setSheetsHost(host);
   return main();
 }
@@ -12843,38 +10878,5 @@ export function stopCoreEditor(): void {
   try { closePanel(); } catch {}
 }
 
-/// Start the editor against the current mount root.
-///
-/// Exported so an embed wrapper can point the editor at a shadow root first;
-/// the page host below starts it immediately, as it always did.
-export async function start(key = "") {
-  instanceKey = key ? `&i=${encodeURIComponent(key)}` : "";
-  return main();
-}
-
-// A page mount starts itself. An embedded one imports this module, calls
-// `setMountRoot`, and then `start` — by which time this has already run against
-// a document with no `#grid` in it, so it is skipped.
-// Boot is invoked explicitly via bootEditor() in main.ts (no work at import time).
-
-/// Where the grid's clickable chrome is, in canvas pixels, for the browser gate.
-///
-/// Returns the geometry a *user* aims at — the hidden-band handles and the two
-/// corner freeze handles — so a test clicks the same pixels rather than
-/// re-deriving them from assumptions about header widths. The alternative is a
-/// test that hunts for a five-pixel target and goes flaky the first time a
-/// default changes.
-// The personal-view state a browser test needs (COL-32). Row visibility is
-// asked of the *engine*, not of the DOM, because a row hidden by a personal
-// view collapses to zero pixels and "did not render" is indistinguishable from
-// "rendered somewhere else".
-
-// Apply a personal filter without driving the dropdown, so a test can assert
-// the *policy* (nothing relayed, nothing saved, subtotal unmoved) rather than
-// the menu's markup.
-
-// Clearing, and opening a column's dropdown, from a test. Both go through the
-// same functions the menu and the header button call, so a test cannot pass
-// against a path a user never takes.
 
 

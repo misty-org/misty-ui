@@ -74,7 +74,7 @@ function loadPrefs(): Record<string, boolean> {
   const out: Record<string, boolean> = {};
   for (const it of STATUS_ITEMS) out[it.key] = it.on;
   try {
-    const saved = JSON.parse((localStorage.getItem(PREF_KEY) ?? localStorage.getItem("oc-status-bar")) || "{}") as Record<string, unknown>;
+    const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "{}") as Record<string, unknown>;
     for (const it of STATUS_ITEMS) if (typeof saved[it.key] === "boolean") out[it.key] = saved[it.key] as boolean;
   } catch {}
   return out;

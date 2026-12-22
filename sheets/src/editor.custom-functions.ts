@@ -33,14 +33,7 @@
 // engine bounds how many calls wait at once, and the answers it keeps.
 
 import { currentScope, elementOf } from "./scope";
-import {
-  draw,
-  el,
-  getCapabilities,
-  status,
-  statusError,
-  wasm,
-} from "./editor.core";
+import { draw, el, status, statusError, wasm } from "./editor.core";
 import { CallClock, serveNetwork } from "./editor.network";
 
 export interface CustomFunctionsStatus {
@@ -144,8 +137,6 @@ function librarySources(): CustomFunctionSource[] {
 
 /// Whether this editor may run a workbook's code at all.
 export function mayRunCustomFunctions(): boolean {
-  const caps = getCapabilities();
-  if (caps.readOnly || caps.canRunMacros === false) return false;
   let readOnly = false;
   try { readOnly = !!wasm.session_read_only(); } catch {}
   return !readOnly;
@@ -435,11 +426,6 @@ function offer(instance: number | string): void {
 }
 
 // ---- Test hooks -------------------------------------------------------------
-
-/// Shorten the per-call limit, as a test of the cut-off needs.
-export function setCustomFunctionLimitForTest(ms: unknown): void {
-  cf.limitMs = Number(ms) > 0 ? Number(ms) : CUSTOM_FUNCTION_TIME_LIMIT_MS;
-}
 
 /// Resolves once nothing is registering, pumping or waiting.
 export async function customFunctionsSettledForTest(timeoutMs = 20_000): Promise<boolean> {

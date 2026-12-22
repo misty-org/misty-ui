@@ -311,9 +311,3 @@ export async function runMacro(source: unknown, opts: MacroRunOptions = {}): Pro
     running = false;
   }
 }
-
-/// The hook the browser suite drives (`window.mistySheetsEditor.runMacroForTest`).
-/// The same path as `runMacro`; named for what it is for.
-export function runMacroForTest(source: unknown, opts?: MacroRunOptions): Promise<MacroRunResult> {
-  return runMacro(source, opts);
-}

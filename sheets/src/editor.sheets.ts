@@ -96,22 +96,6 @@ export interface SavedAt {
 
 export type DownloadMenuItem = [string, () => Promise<void>];
 
-interface SaveTargetOutcome {
-  status?: string;
-  name?: string;
-  kind?: string;
-  why?: string;
-}
-
-interface MistySheetsNativeBridge {
-  saveTarget?: (bytes: Uint8Array, force: boolean) => Promise<SaveTargetOutcome | null | undefined>;
-  clearSaveTarget?: () => Promise<void>;
-}
-
-function nativeBridge(): MistySheetsNativeBridge | undefined {
-  return (window as unknown as { __mistySheetsNative?: MistySheetsNativeBridge }).__mistySheetsNative;
-}
-
 type WriteRequest =
   | { native: true; ext?: undefined; delim?: undefined; sheet?: undefined }
   | { native?: false; ext: string; delim?: undefined; sheet?: undefined }
@@ -301,11 +285,6 @@ function stepTabs(dir: number): void {
 function syncSheetNav(): void {
   if (!navRail || !tabsEl || !navPrev || !navNext) return;
 
-  // A host can hide the tab strip (`.misty-sheets-hide-tabs`); the rail belongs to the
-  // strip, so it goes with it. Read from the layout rather than from the class,
-  // because the class is on an ancestor this module does not own — and a
-  // `display: none` strip reports no client rects, which is also what makes the
-  // `ResizeObserver` below the thing that notices a host toggling it.
   const shown = tabsEl.getClientRects().length > 0;
   navRail.style.display = shown ? "flex" : "none";
 
@@ -463,12 +442,6 @@ export function sheetProtectedNow(): boolean {
   } catch { return false; }
 }
 
-export function toggleSheetProtected(): void {
-  const now = sheetProtectedNow();
-  tryEdit(() => wasm.session_set_sheet_protected(state.sheet, !now));
-  status.textContent = now ? "sheet unprotected" : "sheet protected — locked cells refuse edits";
-}
-
 export function viewOptions(): ViewOptions {
   try { return JSON.parse(wasm.session_view_options(state.sheet)) as ViewOptions; }
   catch { return { formulas: false, zeros: true }; }
@@ -615,7 +588,7 @@ export function printSheet(): void {
 }
 
 export function commentAuthor(): string {
-  try { return (localStorage.getItem("misty-sheets-comment-author") ?? localStorage.getItem("oc-comment-author")) || ""; } catch { return ""; }
+  try { return localStorage.getItem("misty-sheets-comment-author") || ""; } catch { return ""; }
 }
 
 export function setCommentAuthor(name: string): void {
@@ -709,17 +682,6 @@ async function writeBytes(what: WriteRequest, name: string): Promise<WrittenByte
 /// Whether anything has changed since the last save or load.
 export function isDirty(): boolean {
   return editsApplied() !== savedAtEdits;
-}
-
-/// The counter at the last save or load — the *baseline*, not the verdict.
-///
-/// `isDirty()` collapses this to a boolean, and a boolean is not enough for a
-/// draft. A recovery bar has to state how far ahead of the last save the draft
-/// is (`docs/83` §4.3), and it has to leave a draft level with the last save
-/// unoffered — neither of which "true" can express. So the number is exported
-/// for `editor.drafts.js` and read nowhere else.
-export function savedAtEditsForDraft(): number {
-  return savedAtEdits;
 }
 
 // --- What this build can write ----------------------------------------------
@@ -835,20 +797,8 @@ export async function doSaveFormat(ext: string): Promise<boolean> {
     return false;
   }
   markSaved(out);
-  status.textContent = nativeBridge()
-    ? `wrote a copy — ${written}`
-    : `downloaded .${ext}`;
+  status.textContent = `downloaded .${ext}`;
   return true;
-}
-
-/// The raw `.xlsx` path, kept because it is part of the host surface.
-///
-/// It used to call `session_save()` with no loss report at all, which is how an
-/// `.xlsm` came back as an `.xlsx` with its macros silently gone (`IO-08`). It
-/// is now the generic path with `xlsx` filled in, so there is one place the
-/// question is asked.
-export function doSave(): Promise<boolean> {
-  return doSaveFormat("xlsx");
 }
 
 export async function doSaveDelimited(delim: number, ext: string): Promise<boolean> {
@@ -902,77 +852,6 @@ export async function doSaveDelimited(delim: number, ext: string): Promise<boole
   return true;
 }
 
-// --- The save target --------------------------------------------------------
-//
-// `docs/83` §2: **a document has one save target; `Ctrl+S` commits the document
-// to that target and never creates a second document.** Phase A (`SAVE-02`)
-// implements the `file` target — a path the desktop shell holds because a
-// platform panel returned it.
-//
-// Before this, `Ctrl+S` in the desktop shell raised a Save As panel every time,
-// so a user accumulated `misty-sheets (1).xlsx`, `misty-sheets (2).xlsx` beside the file
-// they had opened, and the file they had opened was never updated. Downloading
-// is not saving; `File ▸ Download` keeps doing what the keystroke used to.
-//
-// The shell decides nothing here beyond *where*: it holds the path, compares it
-// against what it looked like when the document was opened, and writes through
-// a temporary file and a rename so that a failed save never leaves the user
-// with neither the old file nor the new one.
-
-/// Commit `bytes` to the window's save target.
-///
-/// Three answers, because they are three different things for the caller to do:
-/// `true` the bytes landed, `false` they did not and the user has been told,
-/// and `"no-target"` — this document has never been saved, so the caller
-/// *acquires* a target through the panel rather than downloading.
-async function commitToTarget(
-  bytes: Uint8Array,
-  force = false,
-  saved?: SavedAt,
-): Promise<boolean | "no-target"> {
-  const native = nativeBridge();
-  if (!native || !native.saveTarget) return "no-target";
-  let outcome: SaveTargetOutcome | null | undefined;
-  try {
-    outcome = await native.saveTarget(bytes, force);
-  } catch (e) {
-    statusError(`could not save: ${errText(e)}`);
-    return false;
-  }
-  const status_ = outcome && outcome.status;
-  if (status_ === "written") {
-    // **Only now.** `SAVE-01`'s lesson, and the reason this is awaited at all:
-    // the document is marked saved by the completion of a write, never by the
-    // start of one.
-    markSaved(saved);
-    status.textContent = `saved ${outcome?.name ?? ""}`;
-    return true;
-  }
-  if (status_ === "refused") {
-    // A file that changed underneath us is a question, not a report — another
-    // window, a sync client, or another application, and all three present
-    // identically (`docs/83` §5.3–5.4). Detection rather than a lock file: a
-    // stale lock strands a document nobody can then open.
-    if (outcome?.kind === "changed" && !force) {
-      const ok = await confirmModal(
-        `${outcome.name} changed on disk`,
-        `Something else has written to ${outcome.name} since this window opened it — another window, another application, or a sync client. Saving now replaces what is there with this window's version, and what is there now cannot be brought back from here.`,
-        "Overwrite",
-      );
-      if (!ok) {
-        statusError(`not saved — ${outcome.name} changed on disk. File ▸ Download writes a copy under another name.`);
-        return false;
-      }
-      return await commitToTarget(bytes, true, saved);
-    }
-    statusError(`could not save: ${outcome?.why ?? ""}`);
-    return false;
-  }
-  // `no-target`, and anything a future shell answers that this build does not
-  // know: acquire a target rather than claim a save that did not happen.
-  return "no-target";
-}
-
 /// The document's own format, to its own file.
 ///
 /// `intent` is which command asked. `"save"` is `Ctrl+S` and commits to the
@@ -991,7 +870,6 @@ export async function doSaveNative(intent: "save" | "download" = "save"): Promis
     );
     if (!ok) return false;
   }
-  const native = nativeBridge();
   // The bytes, once, before either destination: written off the page's
   // thread, and `null` when Esc stopped the save — nothing is written then.
   let out: WrittenBytes | null;
@@ -1019,18 +897,9 @@ export async function doSaveNative(intent: "save" | "download" = "save"): Promis
     status.textContent = "Saved";
     return true;
   }
-  if (intent === "save" && native && native.saveTarget) {
-    const done = await commitToTarget(out.bytes, false, out);
-    // Anything but "no-target" is an answer; only a document that has never
-    // been saved falls through to the panel below.
-    if (done !== "no-target") return done;
-  }
   // **`markSaved()` only after the bytes have landed.** It used to run
-  // immediately after `download()`, which returns before the desktop shell has
-  // even raised its panel — so a cancelled save, a failed write, or the boot
-  // window where the shell still refuses everything cleared the dirty bullet
-  // and disarmed the close warning while nothing had been written. The user
-  // was told their work was safe and could then close the window (`SAVE-01`).
+  // immediately after `download()`, so a failed write cleared the dirty bullet
+  // and disarmed the close warning while nothing had been written (`SAVE-01`).
   //
   // `null` means the user cancelled, which is not a failure and not a save:
   // the document stays dirty and nothing is reported, because they know what
@@ -1041,10 +910,6 @@ export async function doSaveNative(intent: "save" | "download" = "save"): Promis
       out.bytes,
       `misty-sheets.${ext}`,
       wasm.session_format_content_type(),
-      // Acquiring a target, not writing a copy: the file the user names in this
-      // panel is where the document lives from now on, so the next Ctrl+S goes
-      // straight there. A Download passes nothing and moves nothing.
-      { adopt: intent === "save" },
     );
   } catch (e) {
     statusError(`could not save: ${errText(e)}`);
@@ -1055,40 +920,16 @@ export async function doSaveNative(intent: "save" | "download" = "save"): Promis
     return false;
   }
   markSaved(out);
-  // **A download is not a save, and the status must not claim otherwise.**
-  // In a browser tab this put a file in the downloads folder and the document
-  // has no home to go back to; only a host that owns a file has actually
-  // *saved* anything. `docs/83` turns on that distinction, so the word here
-  // has to keep it — and on the desktop the distinction is now between the
-  // file the window commits to and a copy written beside it.
-  if (!nativeBridge()) status.textContent = `downloaded .${ext}`;
-  else status.textContent = intent === "save" ? `saved ${written}` : `wrote a copy — ${written}`;
-  // A `Ctrl+S` that acquired a target is where the document lives now, so the
-  // title bar has to say so — the shell adopted that path in the same call. A
-  // Download did not, and neither did a browser tab: a file in the downloads
-  // folder is a copy, and renaming the document to it would be the claim
-  // `docs/83` §2 exists to stop.
-  if (intent === "save" && nativeBridge()) openedName = written;
+  // A download is not a save, and the status must not claim otherwise.
+  status.textContent = `downloaded .${ext}`;
   return true;
 }
 
 /// The window is showing a different document now.
 ///
-/// `File ▸ New` replaces the session outright, and the shell has to be told:
-/// without this the next `Ctrl+S` writes a blank workbook over the file the
-/// window was showing a moment ago. `docs/83` §3.2 names missing this clear as
-/// the way a new document overwrites the last one.
-///
-/// The document name goes with it. It was already stale after a New — the
-/// desktop title bar kept naming a file that was no longer open — and a stale
-/// name is now also the thing the shell matches a save target against.
 export function newDocument(): void {
   openedName = null;
   documentGeneration += 1;
-  const native = nativeBridge();
-  if (native && native.clearSaveTarget) {
-    native.clearSaveTarget().catch((err) => console.error("[misty-sheets] clearSaveTarget", err));
-  }
 }
 
 /// The one entry point every save route goes through.
@@ -1365,9 +1206,6 @@ export function openBytes(
 /// file could not be read", and a recovered draft is marked unreadable on it;
 /// a cancelled open says nothing about the file.
 let lastOpenCancelled = false;
-export function openWasCancelled(): boolean {
-  return lastOpenCancelled;
-}
 
 /// Open `raw` as `name` **without freezing the editor** (`PERF-16`): the file
 /// is read in a worker under the same bounds and time budget, and installed
@@ -1439,12 +1277,4 @@ export async function openBytesAsync(
   // painted when asked.
   await yieldFrame();
   return finishOpen(raw, name, prep.isText, err, () => openBytesAsync(raw, name, -1), !err);
-}
-
-export function setZoomForTest(z: number): void {
-  setZoom(z);
-}
-
-export function clearMyViewForTest(): void {
-  clearMyView();
 }

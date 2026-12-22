@@ -115,14 +115,14 @@ interface View { tx: number; ty: number; z: number }
 const SNAP_KEY = "misty.canvas.board.snap";
 function readSnap(): boolean {
   try {
-    return (localStorage.getItem(SNAP_KEY) ?? localStorage.getItem("oc.board.snap")) !== "0";
+    return localStorage.getItem(SNAP_KEY) !== "0";
   } catch {
     return true;
   }
 }
 function writeSnap(on: boolean) {
   try {
-    if (on) { localStorage.removeItem(SNAP_KEY); localStorage.removeItem("oc.board.snap"); }
+    if (on) localStorage.removeItem(SNAP_KEY);
     else localStorage.setItem(SNAP_KEY, "0");
   } catch {
     /* private window: the setting lasts for this page */

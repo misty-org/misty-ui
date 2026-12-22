@@ -294,8 +294,6 @@ const COLOR_SCALES: readonly (readonly [string, string, readonly string[]])[] = 
   ["green-yellow", "Green - Yellow Color Scale", [YELLOW, GREEN]],
   ["yellow-green", "Yellow - Green Color Scale", [GREEN, YELLOW]],
 ];
-export const CF_DATA_BAR_IDS = DATA_BARS.map(([k]) => `format.cf.data-bar.${k}`);
-export const CF_COLOR_SCALE_IDS = COLOR_SCALES.map(([k]) => `format.cf.color-scale.${k}`);
 
 /* ── Page Layout (XL-UX-040) ────────────────────────────────────────────── */
 

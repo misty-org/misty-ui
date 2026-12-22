@@ -19,7 +19,6 @@ export function BottomBar() {
         Local only
         <span className="bottom-status-more">· nothing uploaded</span>
       </span>
-      <span ref={useElementRef<HTMLSpanElement>("autosave-state")} className="autosave-state" id="autosave-state" hidden />
       <span className="bar-spacer" />
       <button ref={useElementRef<HTMLButtonElement>("notes-toggle")} className="bar-btn bar-text" id="notes-toggle" type="button" aria-pressed={notesOpen} title="Notes"><span>Notes</span></button>
       <button ref={useElementRef<HTMLButtonElement>("comments-toggle")} className="bar-btn bar-text" id="comments-toggle" type="button" data-cmd="review.show-comments" title="Comments"><span>Comments</span></button>

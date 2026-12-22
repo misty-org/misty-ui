@@ -112,8 +112,6 @@ export function setAlign(al: string): void { formatSel((s) => wasm.session_set_a
 
 export function setValign(va: string): void { formatSel((s) => wasm.session_set_valign(state.sheet, s.r0, s.c0, s.r1, s.c1, va)); }
 
-export function toggleWrap(): void { formatSel((s) => wasm.session_toggle_wrap(state.sheet, s.r0, s.c0, s.r1, s.c1)); }
-
 export function setVertAlign(which: string): void { formatSel((s) => wasm.session_toggle_vert_align(state.sheet, s.r0, s.c0, s.r1, s.c1, which)); }
 
 export function armPainter(sticky: boolean): void {

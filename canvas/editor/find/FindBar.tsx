@@ -25,7 +25,7 @@ const MAX_TICKS = 400;
 
 function loadOptions(): Options {
   try {
-    const v = JSON.parse((localStorage.getItem(STORE) ?? localStorage.getItem("oc:find")) || "null") as Partial<Options> | null;
+    const v = JSON.parse(localStorage.getItem(STORE) || "null") as Partial<Options> | null;
     if (v) return { ...DEFAULT_OPTIONS, ...v, scope: { ...DEFAULT_OPTIONS.scope, ...(v.scope ?? {}) } };
   } catch {
     /* private mode */

@@ -471,13 +471,6 @@
 }
 .misty-slides-html.misty-slides-chrome-ribbon .rb-tip.rb-tip-dim { opacity: 0.25; }
 
-/* File > Open and New: Recent (`PAR-19`). */
-.misty-slides-html .misty-slides-recent-row { display: flex; align-items: center; gap: 4px; padding-right: 8px; }
-.misty-slides-html .misty-slides-recent-row + .misty-slides-recent-row { border-top: 1px solid var(--misty-slides-border-color); }
-.misty-slides-html .misty-slides-recent-row .rb-page-item { flex: 1; min-width: 0; }
-.misty-slides-html .misty-slides-recent-act { border: 1px solid var(--misty-slides-border-color); background: transparent; color: var(--misty-slides-text-color); font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
-.misty-slides-html .misty-slides-recent-act:hover { background: var(--misty-slides-surface-color); }
-.misty-slides-html .misty-slides-recent-empty { color: var(--misty-slides-muted-text-color); font-size: 13px; }
 /* File > New: a template tile shows its theme's accents (`PAR-18`). */
 .misty-slides-html .rb-tile-art .dz-swatches { width: 70%; }
 

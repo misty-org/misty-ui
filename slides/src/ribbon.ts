@@ -45,7 +45,7 @@ const LABELS_KEY = "misty.slides.ribbon.labels.v2"; // gitleaks:allow
 const LABELS_DEFAULT = "full";
 
 const store = {
-  get(k: string, d: string): string { try { return (localStorage.getItem(k) ?? localStorage.getItem(k.replace(/^misty[.]slides[.]/, "op."))) || d; } catch { return d; } },
+  get(k: string, d: string): string { try { return localStorage.getItem(k) || d; } catch { return d; } },
   set(k: string, v: string): void { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 

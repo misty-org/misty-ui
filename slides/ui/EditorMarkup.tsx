@@ -3,7 +3,6 @@
 
 import { SkipLink } from "./SkipLink";
 import { AppHeader } from "./AppHeader";
-import { SlidesRecovery } from "./SlidesRecovery";
 import { Workspace } from "./Workspace";
 import { BottomBar } from "./BottomBar";
 import { FileInput } from "./FileInput";
@@ -16,7 +15,6 @@ export function EditorMarkup() {
     <>
       <SkipLink />
       <AppHeader />
-      <SlidesRecovery />
       <Workspace />
       <BottomBar />
       <FileInput />

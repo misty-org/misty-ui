@@ -34,7 +34,6 @@ const LOCAL_SUFFIXES = [".local", ".localhost", ".internal", ".lan", ".home.arpa
 export interface CheckUrlOptions {
   pageOrigin?: string | null;
   collabOrigins?: readonly (string | null | undefined)[] | null;
-  allowlist?: readonly unknown[] | null;
 }
 
 export type CheckUrlResult =
@@ -67,20 +66,6 @@ export function isIpLiteral(hostname: unknown): boolean {
   return /^\d{1,3}(\.\d{1,3}){3}$/.test(h);
 }
 
-/// A host as a site entry on an allowlist: a bare host, or an origin. Anything
-/// else is not a site and matches nothing.
-function siteHost(entry: unknown): string | null {
-  const s = String(entry ?? "").trim();
-  if (!s) return null;
-  try {
-    const u = new URL(s.includes("://") ? s : `https://${s}`);
-    if (u.protocol !== "https:") return null;
-    return normalHost(u.hostname);
-  } catch {
-    return null;
-  }
-}
-
 function hostOf(origin: unknown): string | null {
   if (!origin) return null;
   try { return normalHost(new URL(String(origin)).hostname); } catch { return null; }
@@ -89,8 +74,7 @@ function hostOf(origin: unknown): string | null {
 /// Is `raw` an address a script may ask for?
 ///
 /// `opts.pageOrigin` — Misty Sheets's own origin; `opts.collabOrigins` — every
-/// collaboration server this tab has used; `opts.allowlist` — the host's list
-/// of sites, or `null` for none. Answers `{ ok: true, url, site }` where `site`
+/// collaboration server this tab has used. Answers `{ ok: true, url, site }` where `site`
 /// is `https://host` (what the consent prompt names), or `{ ok: false, reason }`.
 export function checkUrl(raw: unknown, opts: CheckUrlOptions = {}): CheckUrlResult {
   const text = String(raw ?? "");
@@ -111,10 +95,6 @@ export function checkUrl(raw: unknown, opts: CheckUrlOptions = {}): CheckUrlResu
   }
   const own = [opts.pageOrigin, ...(opts.collabOrigins || [])].map(hostOf).filter((h): h is string => Boolean(h));
   if (own.includes(host)) return { ok: false, reason: "Misty Sheets's own servers cannot be reached from a workbook" };
-  if (Array.isArray(opts.allowlist)) {
-    const allowed = opts.allowlist.map(siteHost).filter((h): h is string => Boolean(h));
-    if (!allowed.includes(host)) return { ok: false, reason: "this site is not on the host's list" };
-  }
   const site = `https://${host}`;
   // The request goes to the normalised host, so what was checked is what is
   // fetched.

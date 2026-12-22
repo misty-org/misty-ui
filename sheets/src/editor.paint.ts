@@ -272,14 +272,6 @@ export function drawChartSelection(): void {
 }
 
 
-
-
-
-
-
-
-
-
 export function cellFg(it: CellPaintItem): string {
   if (it.fc) return "#" + it.fc;
   // A cell's own fill came from the *file*, so it is the same colour in either
@@ -831,16 +823,6 @@ export function fitGeneral(font: string, value: number, text: string, room: numb
   return found;
 }
 
-/// What the cache did, for the frame-budget gate.
-export function textWidthStatsForTest(): { hits: number; misses: number; size: number } {
-  return { ...textWidthStats, size: textWidthCache.size };
-}
-
-export function resetTextWidthStatsForTest(): void {
-  textWidthStats.hits = 0;
-  textWidthStats.misses = 0;
-}
-
 export function drawMoveDropIndicator(v: PaintViewport): void {
   const d = state.moveDrag;
   if (!d) return;
@@ -865,15 +847,6 @@ export function drawMoveDropIndicator(v: PaintViewport): void {
 
 /// What the last frame actually lifted; null when it lifted nothing.
 let lastGhost: MoveGhostRect | null = null;
-
-/// The ghost the last frame drew, for the browser gate.
-///
-/// Set at the *end* of `drawMoveGhost`, after the copy has been issued — so it
-/// reports a ghost that was drawn, not merely a drag that is in progress. Null
-/// whenever nothing was lifted, a band scrolled out of view included.
-export function moveGhostForTest(): MoveGhostRect | null {
-  return lastGhost;
-}
 
 /// The band the user is dragging, lifted off the sheet and tracking the pointer.
 ///
@@ -1259,7 +1232,7 @@ let themeChoice: string | null = null;
 
 export function currentTheme(): string {
   if (themeChoice === null) {
-    themeChoice = (localStorage.getItem("misty-sheets-theme") ?? localStorage.getItem("oc-theme")) || "auto";
+    themeChoice = localStorage.getItem("misty-sheets-theme") || "auto";
   }
   return themeChoice;
 }
@@ -1282,12 +1255,6 @@ export function applyAccent(color: string): void {
     b.setAttribute("aria-current", b.dataset.c === color ? "true" : "false");
   }
   readColors();
-  draw();
-}
-
-export function refreshTheme(): void {
-  readColors();
-  invalidateGrowth();
   draw();
 }
 
@@ -1397,37 +1364,4 @@ export function drawCollaboratorDraft(
     ctx.fillRect(caret, dy.y + 3, 1.5, Math.max(2, dy.h - 6));
     ctx.restore();
   });
-}
-
-export async function registerSuppliedFonts(): Promise<void> {
-  const asked = new URL(location.href).searchParams.get("fonts");
-  if (asked === null) return;
-  const service = asked === "" ? "/api/fonts" : asked;
-  try {
-    const response = await fetch(service, { headers: { accept: "application/json" } });
-    if (!response.ok) {
-      console.warn(`[misty-sheets] font service ${service} answered ${response.status}`);
-      return;
-    }
-    // URLs, taken as given and resolved against this page. The service decides
-    // where its faces live; this only fetches them.
-    const { fonts = [] } = (await response.json()) as { fonts?: string[] };
-    for (const url of fonts) {
-      try {
-        const face = await fetch(new URL(url, location.href));
-        if (!face.ok) {
-          console.warn(`[misty-sheets] ${url} answered ${face.status}; not registered`);
-          continue;
-        }
-        const bytes = new Uint8Array(await face.arrayBuffer());
-        if (!wasm.register_font(bytes)) {
-          console.warn(`[misty-sheets] ${url} is not a readable font face; ignored`);
-        }
-      } catch (why) {
-        console.warn(`[misty-sheets] could not register ${url}:`, why);
-      }
-    }
-  } catch (why) {
-    console.warn(`[misty-sheets] font service ${service} unreachable:`, why);
-  }
 }

@@ -23,8 +23,7 @@
 }
 .misty-slides-html .app-header,
 .misty-slides-html .misty-slides-ribbon,
-.misty-slides-html .workspace,
-.misty-slides-html .status-bar {
+.misty-slides-html .workspace {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -66,17 +65,9 @@
   --misty-slides-stage-color: #e6e8ea;
   /* Misty Slides cyan (`DEC-03`). Not PowerPoint's orange-red, not Misty Sheets's green. */
   --misty-slides-accent-color: #0e7490;
-  --misty-slides-accent-hover-color: #0b5f76;
-  --misty-slides-accent-contrast-color: #ffffff;
   --misty-slides-accent-fill-color: #0e7490;
-  --misty-slides-danger-color: #e5484d;
-  --misty-slides-tooltip-background-color: #1f2430;
-  --misty-slides-tooltip-text-color: #ffffff;
-  --misty-slides-control-shadow: 0 1px 2px rgba(11, 13, 18, .08);
   --misty-slides-popover-shadow: 0 1px 2px rgba(11, 13, 18, .06), 0 14px 34px rgba(11, 13, 18, .14);
   --misty-slides-slide-shadow: 0 1px 3px rgba(11, 13, 18, .18), 0 6px 18px rgba(11, 13, 18, .10);
-  --misty-slides-elevation-raised: var(--misty-slides-control-shadow);
-  --misty-slides-elevation-overlay: var(--misty-slides-popover-shadow);
   --misty-slides-accent-ring: color-mix(in srgb, var(--misty-slides-accent-color) 32%, transparent);
   --misty-slides-accent-soft: color-mix(in srgb, var(--misty-slides-accent-color) 18%, transparent);
 }
@@ -94,13 +85,7 @@
   --misty-slides-popover-background-color: #171b21;
   --misty-slides-stage-color: #090b0e;
   --misty-slides-accent-color: #4fc3dc;
-  --misty-slides-accent-hover-color: #82d6e8;
-  --misty-slides-accent-contrast-color: #0b0d12;
   --misty-slides-accent-fill-color: #0e7490;
-  --misty-slides-danger-color: #ff6b6b;
-  --misty-slides-tooltip-background-color: #eef1f6;
-  --misty-slides-tooltip-text-color: #10131a;
-  --misty-slides-control-shadow: 0 1px 2px rgba(0, 0, 0, .4);
   --misty-slides-popover-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px rgba(0, 0, 0, .55);
   --misty-slides-slide-shadow: 0 1px 3px rgba(0, 0, 0, .6);
   --misty-slides-accent-ring: color-mix(in srgb, var(--misty-slides-accent-color) 32%, transparent);
@@ -121,13 +106,7 @@
     --misty-slides-popover-background-color: #171b21;
     --misty-slides-stage-color: #090b0e;
     --misty-slides-accent-color: #4fc3dc;
-    --misty-slides-accent-hover-color: #82d6e8;
-    --misty-slides-accent-contrast-color: #0b0d12;
     --misty-slides-accent-fill-color: #0e7490;
-    --misty-slides-danger-color: #ff6b6b;
-    --misty-slides-tooltip-background-color: #eef1f6;
-    --misty-slides-tooltip-text-color: #10131a;
-    --misty-slides-control-shadow: 0 1px 2px rgba(0, 0, 0, .4);
     --misty-slides-popover-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px rgba(0, 0, 0, .55);
     --misty-slides-slide-shadow: 0 1px 3px rgba(0, 0, 0, .6);
     --misty-slides-accent-ring: color-mix(in srgb, var(--misty-slides-accent-color) 32%, transparent);
@@ -763,14 +742,6 @@
 .misty-slides-html .misty-slides-custom-empty { padding: 8px; font-size: 13px; }
 .misty-slides-html .misty-slides-saveas { display: grid; grid-template-columns: max-content minmax(240px, 1fr); gap: 8px 12px; align-items: center; }
 .misty-slides-html .misty-slides-saveas > p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 12.5px; }
-
-/* Autosave's recovery bar (`SAVE-01`), and its standing state in the status bar. */
-.misty-slides-html .misty-slides-recovery { padding: 6px 16px; background: color-mix(in srgb, var(--misty-slides-accent-color) 10%, var(--misty-slides-background-color)); border-bottom: 1px solid var(--misty-slides-border-color); font-size: 13px; }
-.misty-slides-html .misty-slides-recovery[hidden] { display: none; }
-.misty-slides-html .misty-slides-recovery-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
-.misty-slides-html .misty-slides-recovery-note { color: var(--misty-slides-muted-text-color); }
-.misty-slides-html .misty-slides-recovery-actions { display: inline-flex; gap: 6px; margin-left: auto; }
-.misty-slides-html .autosave-state { color: var(--misty-slides-danger-color); font-size: 12px; margin-left: 8px; }
 
 /* File > Print: only the slides print, one a page, landscape, edge to edge. */
 .misty-slides-html .print-sheet { display: none; }
