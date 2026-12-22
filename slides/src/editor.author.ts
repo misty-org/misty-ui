@@ -19,7 +19,7 @@ const KEY = "misty-slides.author";
 
 function read(): AuthorIdentity | null {
   try {
-    const v: unknown = JSON.parse((localStorage.getItem(KEY) ?? localStorage.getItem("openpresent.author")) || "null");
+    const v: unknown = JSON.parse(localStorage.getItem(KEY) || "null");
     if (
       typeof v === "object" &&
       v !== null &&

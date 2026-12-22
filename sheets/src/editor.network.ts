@@ -208,7 +208,7 @@ function validGrant(g: unknown): g is StoredGrant {
 
 function readGrants(): StoredGrant[] {
   try {
-    const raw = (localStorage.getItem(GRANTS_KEY) ?? localStorage.getItem("opencalc.network-grants.v1"));
+    const raw = localStorage.getItem(GRANTS_KEY);
     if (raw !== null) {
       const list: unknown = JSON.parse(raw);
       if (Array.isArray(list)) return list.filter(validGrant);

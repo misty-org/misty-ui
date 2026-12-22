@@ -54,7 +54,7 @@ function h<K extends keyof HTMLElementTagNameMap>(
 
 function savedWidth(): number {
   let w = 300;
-  try { w = Number((localStorage.getItem(WIDTH_KEY) ?? localStorage.getItem("openpresent.paneWidth"))) || 300; } catch { /* storage off: the default */ }
+  try { w = Number(localStorage.getItem(WIDTH_KEY)) || 300; } catch { /* storage off: the default */ }
   return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, w));
 }
 
