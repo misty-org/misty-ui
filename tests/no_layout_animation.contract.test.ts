@@ -11,7 +11,6 @@ const layout =
   /^(?:width|height|min-width|min-height|max-width|max-height|top|left|right|bottom|inset|inset-inline|inset-block|margin(?:-\w+)?|padding(?:-\w+)?|grid-template-rows|grid-template-columns|flex-basis|all)$/;
 
 const frozen = [
-  "src/display/RailTick.tsx: width",
   "src/layout/FramedPage.tsx: width",
   "src/navigation/SpaceRail.tsx: height",
   "src/navigation/SpaceRail.tsx: padding",

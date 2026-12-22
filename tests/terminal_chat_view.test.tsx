@@ -32,10 +32,27 @@ it("renders only text and has no composer or automatic input", () => {
       onTerminal={resume}
     />,
   );
+  const [mine, reply] = screen.getAllByRole("listitem");
+  expect(mine?.classList.contains("self-end")).toBe(true);
+  expect(reply?.classList.contains("self-end")).toBe(false);
   expect(screen.getByText("<button>Review</button>")).toBeTruthy();
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(screen.queryByRole("button", { name: "Review" })).toBeNull();
   expect(resume).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Back to terminal" }));
   expect(resume).toHaveBeenCalledOnce();
+});
+
+it("leaves navigation to the workspace header in an embedded transcript", () => {
+  render(
+    <TerminalChatView
+      embedded
+      title="Review"
+      agent="Codex"
+      messages={[{ role: "assistant", text: "Ready" }]}
+      onTerminal={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("Ready")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Back to terminal" })).toBeNull();
 });

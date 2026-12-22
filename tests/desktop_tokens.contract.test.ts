@@ -29,6 +29,8 @@ describe("desktop density", () => {
     expect(desktop).toContain("--ui-control-size: calc(var(--ui-control-glyph) + 2 * var(--ui-control-inset))");
     for (const role of ["menu", "nav"])
       expect(desktop).toContain(`--ui-${role}-height: var(--ui-control-size);`);
+    expect(desktop).toContain("--ui-header: var(--ui-bar-height);");
+    expect(touch).toContain("--ui-header: calc(var(--spacing) * 12);");
     expect(desktop).not.toMatch(/\b(font-size|zoom|transform):/);
   });
 

@@ -90,7 +90,7 @@ it("folds accents and matches reordered word prefixes without typos", () => {
   key(input, "Escape");
   expect(button("Repo 2")).toBeTruthy();
 });
-it("uses natural order, wraps keyboard navigation, and reveals the current row", async () => {
+it("uses natural order and wraps keyboard navigation", () => {
   const open = vi.fn();
   render(<Demo open={open} />);
   const input = screen.getByLabelText("Search workspaces and tabs");
@@ -102,9 +102,7 @@ it("uses natural order, wraps keyboard navigation, and reveals the current row",
   expect(document.activeElement).toBe(button("Émile"));
   fireEvent.click(button("Émile"));
   expect(open).toHaveBeenCalledTimes(1);
-  fireEvent.change(input, { target: { value: "missing" } });
-  fireEvent.click(button("Reveal current"));
-  await waitFor(() => expect(document.activeElement).toBe(button("Repo 2")));
+  expect(screen.queryByRole("button", { name: "Reveal current" })).toBeNull();
 });
 it("pins a row once and restores its section on unpin", async () => {
   render(<Demo />);
@@ -121,7 +119,7 @@ it("pins a row once and restores its section on unpin", async () => {
   expect(button("Repo 2")).toBeTruthy();
 });
 
-it("navigates expanded threads and reveals the current thread without stealing tool keys", async () => {
+it("navigates expanded threads without stealing tool keys", () => {
   render(
     <WorkbenchSidebar
       state={{ sort: "default", collapsed: [], pinned: [] }}
@@ -179,8 +177,6 @@ it("navigates expanded threads and reveals the current thread without stealing t
   button("Agent settings").focus();
   key(button("Agent settings"), "Home");
   expect(document.activeElement).toBe(button("Agent settings"));
-  fireEvent.click(button("Reveal current"));
-  await waitFor(() => expect(document.activeElement).toBe(button("Review")));
 });
 it("retains active order while the pointer is inside and accepts arrivals and departures", () => {
   const { rerender } = render(<Demo sort="recent" />);
@@ -247,7 +243,7 @@ function SplitSidebar() {
     />
   );
 }
-it("keeps tabs reachable from search and reveal without repeating them in the bots list", async () => {
+it("keeps tabs reachable from search and section filter without repeating them in the bots list", async () => {
   render(<SplitSidebar />);
   expect(screen.queryByText("Open tabs")).toBeNull();
   expect(screen.getByText("Local bot")).toBeTruthy();
@@ -258,10 +254,9 @@ it("keeps tabs reachable from search and reveal without repeating them in the bo
   expect(screen.queryByText("Setup")).toBeNull();
   key(query, "Escape");
   expect(screen.queryByText("Team notes")).toBeNull();
-  fireEvent.click(button("Reveal current"));
-  await waitFor(() =>
-    expect(document.activeElement).toBe(button("Team notes")),
-  );
+  key(button("Filter and sort"), "Enter");
+  key(await screen.findByRole("menuitemradio", { name: "Open tabs" }), "Enter");
+  await waitFor(() => expect(button("Team notes")).toBeTruthy());
   fireEvent.click(button("Clear section filter"));
   expect(button("Main")).toBeTruthy();
 });
@@ -287,10 +282,9 @@ it("collapses, resizes and resets the Bots divider while keeping workspaces visi
 });
 it("falls back to all sections after removing a filtered section", async () => {
   const view = render(<SplitSidebar />);
-  fireEvent.click(button("Reveal current"));
-  await waitFor(() =>
-    expect(document.activeElement).toBe(button("Team notes")),
-  );
+  key(button("Filter and sort"), "Enter");
+  key(await screen.findByRole("menuitemradio", { name: "Open tabs" }), "Enter");
+  await waitFor(() => expect(button("Team notes")).toBeTruthy());
   view.rerender(
     <WorkbenchSidebar
       sections={[

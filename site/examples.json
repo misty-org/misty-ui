@@ -62,13 +62,6 @@
     "wide": false,
     "order": 5
   },
-  "controls/DragHandleButton": {
-    "name": "DragHandleButton",
-    "file": "controls/DragHandleButton.tsx",
-    "about": "",
-    "wide": false,
-    "order": 6
-  },
   "controls/FaceEdit": {
     "name": "FaceEdit",
     "file": "controls/FaceEdit.tsx",
@@ -131,12 +124,6 @@
     "about": "Each wash, under the pointer.",
     "wide": false,
     "order": 8
-  },
-  "controls/ResizeGrip": {
-    "name": "ResizeGrip",
-    "file": "controls/ResizeGrip.tsx",
-    "about": "The handle that sizes a block in a document: along its foot for a height, in its corner for a width.",
-    "order": 60
   },
   "controls/RowTools": {
     "name": "RowTools",
@@ -410,13 +397,6 @@
     "wide": false,
     "order": 21
   },
-  "display/RailTick": {
-    "name": "RailTick",
-    "file": "display/RailTick.tsx",
-    "about": "",
-    "wide": false,
-    "order": 20
-  },
   "display/RoleName": {
     "name": "RoleName · RoleDot · RoleMention",
     "file": "display/RoleName.tsx",
@@ -514,13 +494,6 @@
     "about": "",
     "wide": false,
     "order": 1
-  },
-  "feedback/LoadingScreen": {
-    "name": "LoadingScreen",
-    "file": "feedback/LoadingScreen.tsx",
-    "about": "Inline it is the spinner; full screen it is the startup splash.",
-    "wide": false,
-    "order": 12
   },
   "feedback/LockedPane": {
     "name": "LockedPane",
@@ -705,7 +678,7 @@
   "layout/Disclosure": {
     "name": "Disclosure",
     "file": "layout/Disclosure.tsx",
-    "about": "Sections on one group fill, and a row in a sidebar.",
+    "about": "Collapsible sections and sidebar rows.",
     "wide": false,
     "order": 10
   },
@@ -811,13 +784,6 @@
     "wide": false,
     "order": 20
   },
-  "layout/ScrollArea": {
-    "name": "ScrollArea",
-    "file": "layout/ScrollArea.tsx",
-    "about": "",
-    "wide": false,
-    "order": 11
-  },
   "layout/SectionHeading": {
     "name": "SectionHeading",
     "file": "layout/SectionHeading.tsx",
@@ -900,13 +866,6 @@
     "about": "",
     "wide": false,
     "order": 10
-  },
-  "overlays/AnchorAt": {
-    "name": "AnchorAt",
-    "file": "overlays/AnchorAt.tsx",
-    "about": "",
-    "wide": false,
-    "order": 90
   },
   "overlays/BottomSheet": {
     "name": "BottomSheet",
@@ -1046,27 +1005,6 @@
     "wide": true,
     "order": 40
   },
-  "patterns/AppLauncher": {
-    "name": "AppLauncher",
-    "file": "patterns/home/AppLauncher.tsx",
-    "about": "",
-    "wide": false,
-    "order": 8
-  },
-  "patterns/AppTile": {
-    "name": "AppTile · AddAppTile · AgentTile · SpaceTile",
-    "file": "patterns/home/AppTile.tsx",
-    "about": "",
-    "wide": false,
-    "order": 7
-  },
-  "patterns/BlockDocument": {
-    "name": "BlockDocument",
-    "file": "patterns/document/BlockDocument.tsx",
-    "about": "",
-    "wide": true,
-    "order": 60
-  },
   "patterns/CallDockCard": {
     "name": "CallDockCard",
     "file": "patterns/call/CallDockCard.tsx",
@@ -1080,13 +1018,6 @@
     "about": "",
     "wide": true,
     "order": 40
-  },
-  "patterns/CanvasBar": {
-    "name": "CanvasBar",
-    "file": "patterns/CanvasBar.tsx",
-    "about": "",
-    "wide": false,
-    "order": 21
   },
   "patterns/ChannelMessage": {
     "name": "ChannelMessage · ChannelMessageText · ChannelReply · ChannelReactions · ReactionChip · AddReactionButton · ThreadRepliesButton",
@@ -1171,26 +1102,12 @@
     "about": "",
     "order": 17
   },
-  "patterns/FilterBar": {
-    "name": "FilterBar",
-    "file": "patterns/FilterBar.tsx",
-    "about": "",
-    "wide": true,
-    "order": 23
-  },
   "patterns/FindBar": {
     "name": "FindBar",
     "file": "patterns/FindBar.tsx",
     "about": "",
     "wide": true,
     "order": 16
-  },
-  "patterns/FloatingTerminalPanel": {
-    "name": "FloatingTerminalPanel",
-    "file": "patterns/floating_terminal/FloatingTerminalPanel.tsx",
-    "about": "Move and resize the terminal or double-click its title to maximize it.",
-    "wide": true,
-    "order": 20
   },
   "patterns/FormatBar": {
     "name": "FormatBar",
@@ -1239,13 +1156,6 @@
     "file": "patterns/review/ForgeStatus.tsx",
     "about": "Show the current review state beside its title.",
     "order": 31
-  },
-  "patterns/ItemCard": {
-    "name": "ItemCard",
-    "file": "patterns/home/ItemCard.tsx",
-    "about": "",
-    "wide": false,
-    "order": 4
   },
   "patterns/MediaPlayerCard": {
     "name": "MediaPlayerCard",
@@ -1430,44 +1340,12 @@
     "wide": false,
     "order": 41
   },
-  "patterns/ShapeSelection": {
-    "name": "ShapeSelection",
-    "file": "patterns/ShapeSelection.tsx",
-    "about": "",
-    "wide": false,
-    "order": 20
-  },
-  "patterns/SheetGridMarks": {
-    "name": "SheetSelectionBox",
-    "file": "patterns/sheet/SheetGridMarks.tsx",
-    "about": "The marks over a spreadsheet's grid: the active cell, a picked range, the fill handle, a found cell, a comment and the frozen edge.",
-    "order": 123
-  },
   "patterns/Shelf": {
     "name": "Shelf · ShelfItem",
     "file": "patterns/Shelf.tsx",
     "about": "Rows of things to connect, as the App Store's: a heading with See all, then items in up to three columns, each ending in its one action.",
     "wide": true,
     "order": 0
-  },
-  "patterns/SitePage": {
-    "name": "SitePage",
-    "file": "patterns/site/SiteKit.tsx",
-    "about": "A page of a site made in Sites, built from the site kit's blocks.",
-    "order": 120
-  },
-  "patterns/SlideCanvas": {
-    "name": "SlideCanvas",
-    "file": "patterns/site/SlideKit.tsx",
-    "about": "One slide at its own size, scaled to fit, holding text, shapes and pictures.",
-    "order": 121
-  },
-  "patterns/StarterPrompts": {
-    "name": "StarterPrompts",
-    "file": "patterns/StarterPrompts.tsx",
-    "about": "",
-    "wide": true,
-    "order": 11
   },
   "patterns/StatusBarUsageArea": {
     "name": "StatusBarUsageArea",
@@ -1517,13 +1395,6 @@
     "wide": true,
     "order": 22
   },
-  "patterns/TaskWeek": {
-    "name": "TaskWeek",
-    "file": "patterns/tasks/TaskWeek.tsx",
-    "about": "A week of the person's tasks around today, as a home opens.",
-    "wide": true,
-    "order": 45
-  },
   "patterns/TerminalChatView": {
     "name": "TerminalChatView",
     "file": "patterns/TerminalChatView.tsx",
@@ -1544,12 +1415,6 @@
     "about": "Agent threads on a home, and a channel with its open threads under it.",
     "wide": false,
     "order": 126
-  },
-  "patterns/TimelinePeerHead": {
-    "name": "TimelinePeerHead",
-    "file": "patterns/timeline/TimelinePeers.tsx",
-    "about": "Someone else's playhead and picked clip on a video timeline, in their tone.",
-    "order": 125
   },
   "patterns/TurnFold": {
     "name": "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · ToolNote · TurnTasks · TurnStatus · TurnChanges",
@@ -1591,13 +1456,6 @@
     "about": "Lazily browse the current workspace and jump to files by path.",
     "wide": true,
     "order": 27
-  },
-  "patterns/WorkspaceInspector": {
-    "name": "WorkspaceInspector",
-    "file": "navigation/workspaces/WorkspaceInspector.tsx",
-    "about": "Find a terminal’s local development links and inspect the connections available to you.",
-    "wide": true,
-    "order": 24
   },
   "patterns/WorkspaceJumpPalette": {
     "name": "WorkspaceJumpPalette",

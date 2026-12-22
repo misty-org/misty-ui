@@ -341,14 +341,6 @@
       "doc": ""
     }
   ],
-  "AddAppTile": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "AddReactionButton": [
     {
       "name": "type",
@@ -555,32 +547,6 @@
       "doc": "Layout only."
     }
   ],
-  "AgentTile": [
-    {
-      "name": "face",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "The agent's own avatar at the launcher size (63px)."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "line",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "state",
-      "type": "\"waiting\" | \"working\"",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "AgentWorkCover": [
     {
       "name": "agents",
@@ -696,88 +662,6 @@
   "AlertDialogFooter": [],
   "AlertDialogHeader": [],
   "AlertDialogTitle": [],
-  "AnchorAt": [
-    {
-      "name": "rect",
-      "type": "AnchorRect",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "AppLauncher": [
-    {
-      "name": "open",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onOpenChange",
-      "type": "(open: boolean) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "query",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onQueryChange",
-      "type": "(query: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onSubmit",
-      "type": "() => void",
-      "optional": true,
-      "doc": "Enter in the search: open the first app that matches."
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "The tiles: AppTiles, then an AddAppTile for someone who may add apps."
-    },
-    {
-      "name": "categories",
-      "type": "AppLauncherCategory[]",
-      "optional": true,
-      "doc": "The categories to narrow to, as chips under the search; shown only with two or more."
-    },
-    {
-      "name": "category",
-      "type": "string",
-      "optional": true,
-      "doc": "The category the grid is narrowed to, or none for every app."
-    },
-    {
-      "name": "onCategoryChange",
-      "type": "(category: string | undefined) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "empty",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Nothing matches the search."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": true,
-      "doc": "What it launches: its title and the search's placeholder (\"Apps\", \"Spaces\")."
-    },
-    {
-      "name": "emptyLabel",
-      "type": "string",
-      "optional": true,
-      "doc": "The line shown when nothing matches (\"No apps match\")."
-    }
-  ],
   "AppLogoImage": [
     {
       "name": "src",
@@ -866,12 +750,6 @@
       "doc": "All destinations in display order, including unpinned ones."
     },
     {
-      "name": "socialItems",
-      "type": "readonly AppRailItem[]",
-      "optional": true,
-      "doc": "Space-scoped social destinations rendered below a divider (with space picker above them)."
-    },
-    {
       "name": "pinned",
       "type": "readonly string[]",
       "optional": false,
@@ -910,26 +788,6 @@
       "type": "{ actions: { decision: Decision; label: string; description: string | undefined; warnin…",
       "optional": false,
       "doc": ""
-    }
-  ],
-  "AppTile": [
-    {
-      "name": "mark",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "The app's logo, as it comes from its maker (`AppLogoImage`)."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "badge",
-      "type": "number",
-      "optional": true,
-      "doc": "What waits in the app (unread, due), as a count at the logo's corner."
     }
   ],
   "AppWorkspaceShell": [
@@ -1225,6 +1083,20 @@
       "name": "onClose",
       "type": "() => void",
       "optional": false,
+      "doc": ""
+    }
+  ],
+  "AudioLinesIcon": [
+    {
+      "name": "animated",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "off",
+      "type": "boolean",
+      "optional": true,
       "doc": ""
     }
   ],
@@ -1584,58 +1456,6 @@
       "doc": "A colored mark whose color says what it is, such as a file's kind or a status: the tone's text over a faint fill and subtle border of it, in place of the variant's."
     }
   ],
-  "BlockDocument": [
-    {
-      "name": "wide",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "appRoot",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": "Layout only."
-    },
-    {
-      "name": "onMouseDown",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "BlockDocumentHeader": [
-    {
-      "name": "icon",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "meta",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "BotGroupComposer": [
     {
       "name": "members",
@@ -1928,6 +1748,44 @@
       "doc": ""
     }
   ],
+  "BotIcon": [
+    {
+      "name": "state",
+      "type": "BotIconState",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "animated",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "seed",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "variant",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "BotItemReview": [
     {
       "name": "items",
@@ -2176,35 +2034,41 @@
       "doc": ""
     }
   ],
-  "BrowserElementPicker": [
+  "BrowserDownloadsPopover": [
     {
-      "name": "mode",
-      "type": "BrowserPickMode",
+      "name": "downloads",
+      "type": "readonly BrowserDownloadItem[]",
       "optional": false,
       "doc": ""
     },
     {
-      "name": "selector",
-      "type": "string",
+      "name": "onPause",
+      "type": "(id: string) => void",
       "optional": true,
       "doc": ""
     },
     {
-      "name": "onCopy",
-      "type": "(note: string) => Promise<void>",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onSendToChat",
-      "type": "(note: string) => Promise<void>",
+      "name": "onResume",
+      "type": "(id: string) => void",
       "optional": true,
       "doc": ""
     },
     {
       "name": "onCancel",
+      "type": "(id: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onReveal",
+      "type": "(path: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onClearCompleted",
       "type": "() => void",
-      "optional": false,
+      "optional": true,
       "doc": ""
     }
   ],
@@ -2242,50 +2106,6 @@
       "doc": ""
     }
   ],
-  "BrowserNewTab": [
-    {
-      "name": "engine",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "sites",
-      "type": "readonly { title: string; url: string; host: string; }[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onOpen",
-      "type": "(url: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onRemove",
-      "type": "(url: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onUndo",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onHistory",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onSettings",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "BrowserPageIdentity": [
     {
       "name": "profile",
@@ -2303,52 +2123,6 @@
       "name": "privateName",
       "type": "string",
       "optional": true,
-      "doc": ""
-    }
-  ],
-  "BrowserPickMenu": [
-    {
-      "name": "onStart",
-      "type": "(mode: BrowserPickMode) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "BrowserProfilesDialog": [
-    {
-      "name": "current",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "hasPage",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "inUse",
-      "type": "(id: string) => boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onProfiles",
-      "type": "(action: Action) => Promise<Profile[]>",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onSelect",
-      "type": "(profile: Profile | undefined, newTab: boolean) => Promise<void>",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "optional": false,
       "doc": ""
     }
   ],
@@ -2384,27 +2158,429 @@
       "doc": ""
     }
   ],
-  "BrowserTabActions": [
+  "BrowserSearchPanel": [
     {
-      "name": "pinned",
+      "name": "open",
       "type": "boolean",
       "optional": false,
       "doc": ""
     },
     {
-      "name": "sound",
-      "type": "TabStripSound",
+      "name": "anchor",
+      "type": "BrowserSearchAnchor",
+      "optional": true,
+      "doc": "Leave it out to open in the middle of the window."
+    },
+    {
+      "name": "engine",
+      "type": "string",
+      "optional": false,
+      "doc": "The search engine's name."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onKeyDown",
+      "type": "(event: KeyboardEvent<HTMLInputElement>) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "rows",
+      "type": "readonly BrowserSearchRow[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "selected",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "(index: number) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onChoose",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onRemove",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "BrowserSidebarAddress": [
+    {
+      "name": "anchorRef",
+      "type": "RefObject<HTMLDivElement | null> | ((instance: HTMLDivElement | null) => void | (() => …",
       "optional": true,
       "doc": ""
     },
     {
-      "name": "onTogglePin",
+      "name": "site",
+      "type": "string",
+      "optional": false,
+      "doc": "Empty while no page is open."
+    },
+    {
+      "name": "onOpen",
       "type": "() => void",
       "optional": false,
       "doc": ""
     },
     {
-      "name": "onDuplicate",
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Site information and the browser menu."
+    }
+  ],
+  "BrowserSidebarFavorites": [
+    {
+      "name": "favorites",
+      "type": "readonly BrowserSidebarFavorite[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onMove",
+      "type": "(ids: string[]) => void",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "BrowserSidebarFrame": [
+    {
+      "name": "toggle",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional button that hides the sidebar when not hosted in the window title bar."
+    },
+    {
+      "name": "travel",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional back, forward and reload controls when not hosted in the window title bar."
+    },
+    {
+      "name": "foot",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "data-browser-shortcuts",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "BrowserSidebarTabs": [
+    {
+      "name": "tabs",
+      "type": "readonly BrowserSidebarTab[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "groups",
+      "type": "readonly BrowserSidebarGroup[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "active",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onClose",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onMove",
+      "type": "(id: string, place: BrowserTabPlace) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onNew",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onToggleGroup",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onEditGroup",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": "A right-click on a group's label."
+    }
+  ],
+  "BuddyNotchIsland": [
+    {
+      "name": "hasNotch",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "safeTop",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onValueChange",
+      "type": "(value: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onSubmit",
+      "type": "(prompt: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "listening",
+      "type": "boolean",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "dictating",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "answer",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "caption",
+      "type": "BuddyCaptionState",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "companionMood",
+      "type": "CompanionMood",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "mode",
+      "type": "FreefallMode",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onModeChange",
+      "type": "(mode: FreefallMode) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "pendingConfirmation",
+      "type": "FreefallConfirmationRequest",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onConfirmAction",
+      "type": "(id: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onCancelAction",
+      "type": "(id: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "proactiveCards",
+      "type": "readonly BuddyProactiveCardItem[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onConfirmProactive",
+      "type": "(id: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onDismissProactive",
+      "type": "(id: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onVoiceToggle",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onStop",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "drawMode",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onToggleDrawMode",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onClearAnnotations",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onDismissResponse",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onHide",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "shortcutLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "BuddyRichCard": [
+    {
+      "name": "kind",
+      "type": "\"image\" | \"diagram\" | \"scene3d\"",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "caption",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onDragHandleMouseDown",
+      "type": "(event: MouseEvent<HTMLDivElement, MouseEvent>) => void",
+      "optional": true,
+      "doc": "Drag handle callback wired to native window dragging (`startDragging`)."
+    },
+    {
+      "name": "sketch",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Diagram-only sketch/clean toggle."
+    },
+    {
+      "name": "onToggleSketch",
       "type": "() => void",
       "optional": true,
       "doc": ""
@@ -2413,23 +2589,59 @@
       "name": "onCopy",
       "type": "() => void",
       "optional": true,
+      "doc": "Copy payload action (mermaid source / image)."
+    },
+    {
+      "name": "copied",
+      "type": "boolean",
+      "optional": true,
       "doc": ""
     },
     {
-      "name": "onOpenExternally",
-      "type": "() => void",
+      "name": "explodeEnabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": "3D-only explode slider control."
+    },
+    {
+      "name": "explodeValue",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onExplodeChange",
+      "type": "(value: number) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "selectedPart",
+      "type": "{ id: string; label: string; description?: string | undefined; }",
+      "optional": true,
+      "doc": "3D-only selected part click-to-ask bar."
+    },
+    {
+      "name": "onAskPart",
+      "type": "(part: { id: string; label: string; description?: string | undefined; }) => void",
       "optional": true,
       "doc": ""
     },
     {
       "name": "onClose",
       "type": "() => void",
-      "optional": true,
+      "optional": false,
+      "doc": "Close & destroy window so idle RAM stays near zero."
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
       "doc": ""
     },
     {
-      "name": "onCloseOthers",
-      "type": "() => void",
+      "name": "className",
+      "type": "string",
       "optional": true,
       "doc": ""
     }
@@ -2582,6 +2794,18 @@
       "type": "(open: boolean) => void",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "menuSide",
+      "type": "\"top\" | \"bottom\"",
+      "optional": true,
+      "doc": "Which side of the control its device menu opens on. Default \"top\", above a call bar."
+    },
+    {
+      "name": "joined",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Discord-style split control: both halves are bare at rest and only the one under the pointer fills, with a 1px gap between them; off keeps a soft fill on the main half rather than primary."
     }
   ],
   "CallDockCard": [
@@ -2854,64 +3078,6 @@
       "doc": "Layout only."
     }
   ],
-  "CanvasBar": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "What the bar holds, for screen readers: \"Board tools\", \"Zoom\"."
-    },
-    {
-      "name": "orientation",
-      "type": "\"horizontal\" | \"vertical\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "role",
-      "type": "\"group\" | \"toolbar\"",
-      "optional": true,
-      "doc": "`toolbar` (the default) for controls, `group` for a few that belong together."
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": "Layout only: where the bar sits over the canvas."
-    },
-    {
-      "name": "style",
-      "type": "CSSProperties",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onKeyDown",
-      "type": "KeyboardEventHandler<HTMLDivElement>",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onPointerDown",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "CanvasBarGap": [
-    {
-      "name": "orientation",
-      "type": "\"horizontal\" | \"vertical\"",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "Card": [
     {
       "name": "size",
@@ -2943,6 +3109,12 @@
     }
   ],
   "ChannelHeader": [
+    {
+      "name": "navigation",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "In-row conversation navigation in place of the static title."
+    },
     {
       "name": "icon",
       "type": "LucideIcon",
@@ -3040,6 +3212,12 @@
       "type": "string",
       "optional": true,
       "doc": "The time alone (\"3:45 PM\"), shown in the face's column of a grouped message on hover."
+    },
+    {
+      "name": "outgoing",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
     },
     {
       "name": "grouped",
@@ -3174,6 +3352,12 @@
       "doc": ""
     },
     {
+      "name": "outgoing",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "onOpen",
       "type": "() => void",
       "optional": false,
@@ -3260,7 +3444,7 @@
       "name": "track",
       "type": "\"grid\" | \"outline\" | \"well\" | \"bare\" | \"tabs\"",
       "optional": true,
-      "doc": "The track's look: `outline` (default) is the search field's own fill with no edge, the options set 2.25px in from it with a button's padding and the chosen one in the pressed wash, so it sits in a bar beside a search field and icon buttons as one of them. `well` is a faint wash with no inset and 2.25px between the options, the chosen option a stronger wash filling its whole height with the track's own corners, and every icon in the text color, for a few icon-only choices that stand apart from a bar's buttons. `bare` has no track at all: each option is a tab of its own at the control's full height, muted until hovered, the chosen one on the pressed wash, for a page's views in its bar (List, Board, Calendar, Timeline) with their icons beside their words. `tabs` is a full-width strip of pull tabs resting on a bottom hairline: the chosen tab rises out of the page with rounded top corners and a top-and-sides hairline that opens into the work below it, as GitHub Projects' view tabs do. `grid` places bare choices in two columns for a narrow panel."
+      "doc": "The track's look: `bare` (default) has no outer container or track at all: each option sits directly on the bar, muted until hovered, and only the chosen one gets the active highlight. `outline` and `well` keep their spacing and icon-only sizing without drawing a container box around the group. `tabs` is a full-width strip of pull tabs resting on a bottom hairline: the chosen tab rises out of the page with rounded top corners and a top-and-sides hairline that opens into the work below it, as GitHub Projects' view tabs do. `grid` places bare choices in two columns for a narrow panel."
     },
     {
       "name": "className",
@@ -5674,6 +5858,12 @@
       "doc": ""
     },
     {
+      "name": "onOpenSetup",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Optional guided drag-to-Settings onboarding trigger."
+    },
+    {
       "name": "className",
       "type": "string",
       "optional": true,
@@ -6148,7 +6338,6 @@
       "doc": "Whether what it shows is open: the chevron turns down."
     }
   ],
-  "DisclosureList": [],
   "DocsCallout": [
     {
       "name": "kind",
@@ -6663,212 +6852,6 @@
       "doc": ""
     }
   ],
-  "DocumentChromeToggle": [
-    {
-      "name": "mode",
-      "type": "DocumentChromeMode",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onChange",
-      "type": "(mode: DocumentChromeMode) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "DocumentColorPicker": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "mode",
-      "type": "\"text\" | \"highlight\"",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "activeValue",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "trigger",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onSelect",
-      "type": "(value: string) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "DocumentColorSwatchBar": [
-    {
-      "name": "color",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "DocumentFloatingRail": [
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "DocumentFontPicker": [
-    {
-      "name": "activeFont",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "mixed",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "fonts",
-      "type": "readonly string[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onSelect",
-      "type": "(family: string) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "DocumentMenuContent": [
-    {
-      "name": "width",
-      "type": "MenuWidth",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "kind",
-      "type": "\"card\" | \"list\"",
-      "optional": true,
-      "doc": "`list` (the default) is a menu of rows. `card` is a menu laid out as a card, 324px wide with no padding of its own, for a header over its rows: the profile card (`ProfileCard`)."
-    }
-  ],
-  "DocumentPaperDesk": [
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "DocumentPaperInput": [
-    {
-      "name": "inputRef",
-      "type": "RefObject<HTMLTextAreaElement | null>",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "DocumentRibbonBand": [
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "DocumentRibbonGroup": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "DocumentRibbonTabStrip": [
-    {
-      "name": "tabs",
-      "type": "readonly { id: T; label: string; }[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "active",
-      "type": "T",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onSelect",
-      "type": "(id: T) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "DocumentStylePicker": [
-    {
-      "name": "activeStyle",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "styles",
-      "type": "string[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onSelect",
-      "type": "(name: string) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "DocumentToolbarPill": [
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "DraftWorkspaceDialog": [
     {
       "name": "action",
@@ -6985,102 +6968,48 @@
       "doc": ""
     }
   ],
-  "DragHandleButton": [
+  "DraggableAppTile": [
     {
-      "name": "type",
-      "type": "\"button\" | \"submit\" | \"reset\"",
-      "optional": true,
-      "doc": "Defaults to \"button\": a form's submit button says `type=\"submit\"`."
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "The icon inherits the size of its control."
-    },
-    {
-      "name": "size",
-      "type": "IconButtonSize",
-      "optional": true,
-      "doc": "Defaults to md (eight steps)."
-    },
-    {
-      "name": "caption",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "A short muted second line under the label, for one of a row of choices that says what follows from it (a review grade and when the card comes back). The button stacks the two lines, twelve steps tall and at least twenty-four steps wide; every choice in the row has one."
-    },
-    {
-      "name": "label",
+      "name": "appName",
       "type": "string",
       "optional": false,
-      "doc": "What it does, in sentence case: its accessible name and its tooltip."
+      "doc": "Display name of the running app bundle or binary (e.g. \"Misty\" or \"Misty-test\")."
     },
     {
-      "name": "variant",
-      "type": "ButtonLook",
-      "optional": true,
-      "doc": "Defaults to quiet."
-    },
-    {
-      "name": "justify",
-      "type": "ButtonJustify",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "shrink",
+      "name": "isAppBundle",
       "type": "boolean",
       "optional": true,
-      "doc": "Gives way first when its bar runs short: it narrows below its label, which fades out at the cut (an `OverflowFadeText` label), as a breadcrumb's folder does."
-    },
-    {
-      "name": "snug",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Hugs a picture at its start (a Space's mark, a person's face), as a breadcrumb's place does: the picture sits near the button's edge, so the button's edge lines up with the page's gutter."
-    },
-    {
-      "name": "widthOf",
-      "type": "readonly string[]",
-      "optional": true,
-      "doc": "Every label the button shows as its state changes (Invite, then Sent): it keeps the width of the widest, so it never jumps and a column of them stays even. Not with `asChild`."
+      "doc": "Whether the running executable is enclosed in a macOS `.app` bundle."
     },
     {
       "name": "hint",
       "type": "string",
       "optional": true,
-      "doc": "The tooltip's text when it says more than the label: what a check does, or why a toggle can't change here. The label stays the accessible name."
+      "doc": "Short helper line under the name."
     },
     {
-      "name": "shortcut",
+      "name": "appPath",
       "type": "string",
       "optional": true,
-      "doc": "The command's shortcut as it reads, such as \"⌘N\", shown after the label while hints are on."
+      "doc": "Optional path shown in tooltip / title."
     },
     {
-      "name": "tooltipSide",
-      "type": "TooltipSide",
-      "optional": true,
-      "doc": "Which side of the button the tooltip opens on. Defaults to top, flipping when there's no room."
+      "name": "onDragStartNative",
+      "type": "() => void",
+      "optional": false,
+      "doc": "Starts the native OS file-URL drag session on left mousedown."
     },
     {
-      "name": "tooltipControl",
-      "type": "{ open: boolean; onOpenChange(open: boolean): void; }",
+      "name": "disabled",
+      "type": "boolean",
       "optional": true,
-      "doc": "For menus that return keyboard focus without a fresh hover or Tab."
+      "doc": ""
     },
     {
-      "name": "count",
-      "type": "number",
+      "name": "className",
+      "type": "string",
       "optional": true,
-      "doc": "A count over the icon's corner, such as a view's changed files; nothing at zero."
-    },
-    {
-      "name": "state",
-      "type": "\"results\" | \"waiting\" | \"working\"",
-      "optional": true,
-      "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads (`results`). Never with `count`; the label says what the dot means."
+      "doc": ""
     }
   ],
   "DropdownMenu": [],
@@ -7220,6 +7149,12 @@
       "doc": "A glyph over the words, in a round well, for a side pane's quiet note."
     },
     {
+      "name": "mark",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "The subject's real face or mark (such as a `BotIcon` or `AgentFace`), in place of a fallback `icon`."
+    },
+    {
       "name": "line",
       "type": "string",
       "optional": true,
@@ -7244,6 +7179,62 @@
       "doc": "Sits in the flow instead of filling the pane: inside a dialog, a list or a section, with its own room above and below. Don't wrap it in a sized box."
     }
   ],
+  "EnvironmentFieldRow": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "value",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "source",
+      "type": "EnvironmentProvenance",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "presetName",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "overridden",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "applyTiming",
+      "type": "EnvironmentApplyTiming",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "blockedReason",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "control",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onReset",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "ErrorState": [
     {
       "name": "title",
@@ -7256,6 +7247,12 @@
       "type": "LucideIcon",
       "optional": true,
       "doc": "A glyph over the words, in a round well, for a side pane's quiet note."
+    },
+    {
+      "name": "mark",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "The subject's real face or mark (such as a `BotIcon` or `AgentFace`), in place of a fallback `icon`."
     },
     {
       "name": "line",
@@ -7547,76 +7544,6 @@
     }
   ],
   "FileInput": [],
-  "FilterBar": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onClear",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "FilterChip": [
-    {
-      "name": "icon",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "subject",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "operator",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "operators",
-      "type": "readonly FilterOperator[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onOperator",
-      "type": "(value: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "value",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "picker",
-      "type": "(trigger: ReactElement<unknown, string | JSXElementConstructor<any>>) => ReactNode",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onRemove",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "FindBar": [
     {
       "name": "label",
@@ -7875,68 +7802,6 @@
       "type": "string",
       "optional": true,
       "doc": "A selector for something in the container it keeps clear of at the top, such as a header floating over the container's top edge."
-    }
-  ],
-  "FloatingTerminalPanel": [
-    {
-      "name": "open",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onOpenChange",
-      "type": "(open: boolean) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "trigger",
-      "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
-      "optional": true,
-      "doc": "Omit for keyboard-only access when the status bar is hidden."
-    },
-    {
-      "name": "toggle",
-      "type": "FloatingTerminalToggleOptions",
-      "optional": true,
-      "doc": "Opt into the dockable status-bar button and its context menu."
-    },
-    {
-      "name": "workspace",
-      "type": "TerminalWorkspaceChoiceProps",
-      "optional": true,
-      "doc": "Show the client switcher in the title row without adding another toolbar."
-    },
-    {
-      "name": "maximizeShortcut",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "layout",
-      "type": "FloatingTerminalLayout",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onLayoutChange",
-      "type": "(layout: FloatingTerminalLayout | undefined) => void",
-      "optional": false,
-      "doc": "Store geometry only after a gesture, and independently for each window and Space."
-    },
-    {
-      "name": "onExpand",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
     }
   ],
   "FoldChevron": [
@@ -9009,6 +8874,354 @@
       "doc": ""
     }
   ],
+  "HubEntryRow": [
+    {
+      "name": "id",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "meta",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "mark",
+      "type": "string",
+      "optional": true,
+      "doc": "Official mark id/alias resolved by `@misty/ui`'s `Mark` library (`marks.json`)."
+    },
+    {
+      "name": "fallbackIcon",
+      "type": "HubFallbackKind",
+      "optional": true,
+      "doc": "Fallback Lucide icon when no official mark exists for this item."
+    },
+    {
+      "name": "preview",
+      "type": "readonly PluginArtPalette[]",
+      "optional": true,
+      "doc": "Optional 2x2 palette preview for theme packs."
+    },
+    {
+      "name": "icon",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Custom leading icon node if not using Mark/preview."
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "installed",
+      "type": "boolean",
+      "optional": true,
+      "doc": "True when installed/connected/discovered."
+    },
+    {
+      "name": "live",
+      "type": "boolean",
+      "optional": true,
+      "doc": "True when currently enabled/running/connected (drives soft live pulse dot)."
+    },
+    {
+      "name": "statusLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "hasUpdate",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "actionLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "actionVariant",
+      "type": "\"primary\" | \"secondary\" | \"quiet\"",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "actionDisabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "optional": true,
+      "doc": "Stagger index for subtle entrance fade."
+    },
+    {
+      "name": "onSelect",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onAction",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "HubFallbackGlyph": [
+    {
+      "name": "kind",
+      "type": "HubFallbackKind",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "HubFilterChips": [
+    {
+      "name": "options",
+      "type": "readonly { value: T; label: string; }[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "value",
+      "type": "T",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: T) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "HubInspector": [
+    {
+      "name": "itemKey",
+      "type": "string",
+      "optional": false,
+      "doc": "Key used to trigger subtle crossfade when switching selected items."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "mark",
+      "type": "string",
+      "optional": true,
+      "doc": "Official mark id/alias resolved by `@misty/ui`'s `Mark` library (`marks.json`)."
+    },
+    {
+      "name": "fallbackIcon",
+      "type": "HubFallbackKind",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "preview",
+      "type": "readonly PluginArtPalette[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "icon",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "details",
+      "type": "readonly HubInspectorDetail[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional rich slot for OAuth flows, BYO token forms, scope checkboxes, or plugin settings."
+    },
+    {
+      "name": "footerStart",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Left-hand footer slot (destructive or fallback action such as Remove / Cancel)."
+    },
+    {
+      "name": "footerEnd",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Right-hand footer slot (positive action such as Install / Connect / Update)."
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "HubRegistryLayout": [
+    {
+      "name": "subHeader",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Compact filter row above the registry list (chips, section label, refresh)."
+    },
+    {
+      "name": "banner",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional inline banner above the list (e.g., Space bundle recommendation, errors)."
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": "Main registry rows."
+    },
+    {
+      "name": "inspector",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Right-side precision inspector content (persistent pane when wide, slide-over Sheet when narrow)."
+    },
+    {
+      "name": "mobileInspectorOpen",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Controls the slide-over Sheet when an item is selected in a narrow container."
+    },
+    {
+      "name": "mobileInspectorTitle",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onMobileInspectorOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "HubSection": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "action",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "IconButton": [
     {
       "name": "type",
@@ -9318,7 +9531,7 @@
     },
     {
       "name": "layout",
-      "type": "\"rows\" | \"cards\" | \"chips\" | \"tiles\"",
+      "type": "\"rows\" | \"cards\" | \"tiles\" | \"chips\"",
       "optional": true,
       "doc": ""
     },
@@ -9540,74 +9753,6 @@
       "name": "state",
       "type": "string",
       "optional": false,
-      "doc": ""
-    }
-  ],
-  "ItemCard": [
-    {
-      "name": "cover",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "The preview, filling the cover."
-    },
-    {
-      "name": "coverBadge",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Over the cover's top start: something live, such as who has it open."
-    },
-    {
-      "name": "glyph",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "The kind's glyph, before the title."
-    },
-    {
-      "name": "title",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "meta",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "One quiet line under the title."
-    },
-    {
-      "name": "footer",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Under that: who made it, or what's being done with it now."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "What the card is, for assistive tech: its kind and title."
-    },
-    {
-      "name": "selected",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onClick",
-      "type": "(event: MouseEvent<Element, MouseEvent>) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
       "doc": ""
     }
   ],
@@ -9935,38 +10080,6 @@
     {
       "name": "face",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "LoadingScreen": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "fullScreen",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "leaving",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onLeft",
-      "type": "() => void",
       "optional": true,
       "doc": ""
     }
@@ -11597,6 +11710,12 @@
       "doc": "The group's name. Without it the heading holds its `children` alone (a placeholder)."
     },
     {
+      "name": "count",
+      "type": "number",
+      "optional": true,
+      "doc": "Optional count rendered directly beside the heading label."
+    },
+    {
       "name": "collapsible",
       "type": "{ open: boolean; onToggle(): void; }",
       "optional": true,
@@ -11615,7 +11734,14 @@
       "doc": ""
     }
   ],
-  "NavList": [],
+  "NavList": [
+    {
+      "name": "ref",
+      "type": "RefObject<HTMLDivElement | null> | ((instance: HTMLDivElement | null) => void | (() => …",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "NavRow": [
     {
       "name": "current",
@@ -11681,6 +11807,14 @@
       "name": "ref",
       "type": "RefObject<HTMLButtonElement | null> | ((instance: HTMLButtonElement | null) => void | (…",
       "optional": true,
+      "doc": ""
+    }
+  ],
+  "NavRowCount": [
+    {
+      "name": "count",
+      "type": "number",
+      "optional": false,
       "doc": ""
     }
   ],
@@ -12175,26 +12309,6 @@
       "type": "string",
       "optional": true,
       "doc": "Layout only: margins or placement."
-    }
-  ],
-  "PeerBar": [
-    {
-      "name": "top",
-      "type": "number",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "height",
-      "type": "number",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "color",
-      "type": "string",
-      "optional": false,
-      "doc": ""
     }
   ],
   "PermissionChoice": [
@@ -12964,6 +13078,20 @@
       "doc": ""
     }
   ],
+  "PluginSettingsSection": [
+    {
+      "name": "settings",
+      "type": "readonly PluginSettingField[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "PluginStatusBarItems": [
     {
       "name": "alignment",
@@ -13020,7 +13148,7 @@
       "name": "size",
       "type": "PopoverSize",
       "optional": true,
-      "doc": "sm 288, md 324 (the default), lg 360, or the trigger's own width."
+      "doc": "sm 288, md 324 (the default), lg 360, xl 432, or the trigger's own width."
     },
     {
       "name": "kind",
@@ -14606,52 +14734,6 @@
       "doc": "Microphone and headphone toggles. Their device choices stay on right-click."
     }
   ],
-  "RailModeMenu": [
-    {
-      "name": "mode",
-      "type": "\"workbench\" | \"terminal\" | \"humans\"",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "side",
-      "type": "\"right\" | \"left\"",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onModeChange",
-      "type": "(next: \"workbench\" | \"terminal\" | \"humans\") => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "labels",
-      "type": "Record<\"workbench\" | \"terminal\" | \"humans\", string>",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "RailTick": [
-    {
-      "name": "state",
-      "type": "RailTickState",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "length",
-      "type": "number",
-      "optional": false,
-      "doc": "Its length in pixels; ticks grow toward the pointer, so the caller works it out."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": "Layout only: placement in the rail."
-    }
-  ],
   "ReactionChip": [
     {
       "name": "emoji",
@@ -14751,32 +14833,6 @@
       "name": "onClose",
       "type": "() => void",
       "optional": false,
-      "doc": ""
-    }
-  ],
-  "ResizeGrip": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "placement",
-      "type": "\"bottom\" | \"corner\"",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onPointerDown",
-      "type": "(event: PointerEvent<HTMLButtonElement>) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onKeyDown",
-      "type": "(event: KeyboardEvent<HTMLButtonElement>) => void",
-      "optional": true,
       "doc": ""
     }
   ],
@@ -14902,74 +14958,6 @@
     {
       "name": "label",
       "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "RightSidebar": [
-    {
-      "name": "open",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "width",
-      "type": "number",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "minWidth",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "maxWidth",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "panels",
-      "type": "readonly RightSidebarPanel[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "activePanelId",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onSelectPanel",
-      "type": "(id: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onOpenChange",
-      "type": "(open: boolean) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onWidthChange",
-      "type": "(width: number) => void",
       "optional": false,
       "doc": ""
     },
@@ -15197,7 +15185,61 @@
       "name": "items",
       "type": "readonly ScreenAnnotationItem[]",
       "optional": false,
-      "doc": "Active Freefall drawings, labels, highlights, circles, arrows, steps, and cards."
+      "doc": "Active Buddy drawings, labels, highlights, circles, arrows, steps, cards, math, and SVGs."
+    },
+    {
+      "name": "glow",
+      "type": "ScreenAnnotationGlow",
+      "optional": true,
+      "doc": "Optional cross-platform screen-edge active glow (GPU-composited opacity/box-shadow)."
+    },
+    {
+      "name": "renderMath",
+      "type": "(latex: string) => string",
+      "optional": true,
+      "doc": "Optional pure HTML renderer for LaTeX strings (e.g. `katex.renderToString` with `trust: false`)."
+    },
+    {
+      "name": "drawMode",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Interactive User Draw-to-Ask canvas mode (turns screen into live sketch/circle canvas)."
+    },
+    {
+      "name": "userStrokes",
+      "type": "readonly UserStroke[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onStrokeComplete",
+      "type": "(stroke: UserStroke) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onUndoStroke",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onClearStrokes",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onSubmitDrawing",
+      "type": "(prompt?: string | undefined) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onExitDrawMode",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
     },
     {
       "name": "className",
@@ -15206,7 +15248,6 @@
       "doc": ""
     }
   ],
-  "ScrollArea": [],
   "SearchablePicker": [
     {
       "name": "disabled",
@@ -15788,191 +15829,7 @@
       "doc": ""
     }
   ],
-  "ShapeSelection": [
-    {
-      "name": "outline",
-      "type": "readonly { x: number; y: number; }[]",
-      "optional": false,
-      "doc": "The selection's edge, as points in the parent's pixels."
-    },
-    {
-      "name": "handles",
-      "type": "readonly SelectionHandle[]",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "tone",
-      "type": "ItemTone",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "dashed",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onHandlePointerDown",
-      "type": "(id: string, event: PointerEvent<SVGRectElement>) => void",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "Sheet": [],
-  "SheetCellBox": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "bold",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "italic",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "strike",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "align",
-      "type": "\"center\" | \"right\" | \"left\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "wrap",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "numeric",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "inRange",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "error",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "borders",
-      "type": "{ top?: boolean | undefined; right?: boolean | undefined; bottom?: boolean | undefined;…",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SheetCellButton": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "pressed",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onClick",
-      "type": "(event: MouseEvent<HTMLButtonElement, MouseEvent>) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SheetCellEditor": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "value",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onChange",
-      "type": "(value: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onKeyDown",
-      "type": "(event: KeyboardEvent<HTMLInputElement>) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onBlur",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "inputRef",
-      "type": "RefObject<HTMLInputElement | null> | ((instance: HTMLInputElement | null) => void | (()…",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SheetCommentMark": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "SheetContent": [
     {
       "name": "showCloseButton",
@@ -16011,163 +15868,7 @@
       "doc": ""
     }
   ],
-  "SheetCorner": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onPointerDown",
-      "type": "(event: PointerEvent<HTMLDivElement>) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "SheetDescription": [],
-  "SheetFillHandle": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onPointerDown",
-      "type": "(event: PointerEvent<HTMLDivElement>) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SheetGridLine": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "tone",
-      "type": "\"drop\" | \"frozen\"",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SheetHeaderBox": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "lit",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onPointerDown",
-      "type": "(event: PointerEvent<HTMLDivElement>) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onContextMenu",
-      "type": "(event: MouseEvent<HTMLDivElement, MouseEvent>) => void",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SheetPeerCell": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "color",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SheetRangeKnob": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onPointerDown",
-      "type": "(event: PointerEvent<HTMLDivElement>) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SheetResizeSeam": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "axis",
-      "type": "\"x\" | \"y\"",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onPointerDown",
-      "type": "(event: PointerEvent<HTMLDivElement>) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onDoubleClick",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SheetSelectionBox": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "kind",
-      "type": "SheetSelectionKind",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SheetTabDot": [
-    {
-      "name": "color",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "SheetTitle": [],
   "Shelf": [
     {
@@ -16603,224 +16304,6 @@
       "doc": ""
     }
   ],
-  "SiteCallToAction": [
-    {
-      "name": "title",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "text",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "href",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SiteFeatures": [
-    {
-      "name": "title",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "text",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "items",
-      "type": "{ title: string; text: string; }[]",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SiteFooter": [
-    {
-      "name": "title",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "text",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "links",
-      "type": "{ label: string; href: string; }[]",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SiteHero": [
-    {
-      "name": "eyebrow",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "text",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "primaryLabel",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "primaryHref",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "secondaryLabel",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "secondaryHref",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "layout",
-      "type": "\"start\" | \"centered\"",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SiteImage": [
-    {
-      "name": "src",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "alt",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "caption",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SiteNav": [
-    {
-      "name": "title",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "links",
-      "type": "{ label: string; href: string; }[]",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SitePage": [
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SitePricing": [
-    {
-      "name": "title",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "text",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "plans",
-      "type": "{ name: string; price: string; detail?: string | undefined; points?: string | undefined…",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "SiteQuote": [
-    {
-      "name": "quote",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "role",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SiteText": [
-    {
-      "name": "title",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "text",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "SkillCatalog": [
     {
       "name": "skills",
@@ -16897,87 +16380,7 @@
       "doc": ""
     }
   ],
-  "SlideCanvas": [
-    {
-      "name": "theme",
-      "type": "SlideTheme",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "scale",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SlideImage": [
-    {
-      "name": "src",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "alt",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "fit",
-      "type": "\"cover\" | \"contain\"",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "Slider": [],
-  "SlideShape": [
-    {
-      "name": "kind",
-      "type": "\"ellipse\" | \"rect\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "fill",
-      "type": "\"soft\" | \"outline\" | \"solid\"",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "SlideText": [
-    {
-      "name": "text",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "style",
-      "type": "SlideTextStyle",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "align",
-      "type": "\"center\" | \"right\" | \"left\"",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "SnapShotAccess": [
     {
       "name": "check",
@@ -17276,38 +16679,6 @@
       "doc": ""
     }
   ],
-  "SpaceTile": [
-    {
-      "name": "mark",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "The Space's picture at the launcher size."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "count",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "state",
-      "type": "\"results\" | \"waiting\" | \"working\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "selected",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "Spinner": [
     {
       "name": "label",
@@ -17334,6 +16705,12 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
       "doc": ""
+    },
+    {
+      "name": "joined",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Two flush halves sharing the outer control radius, separated by a 1px transparent gap so each half owns its own hover wash (as Discord's microphone and headphones do). Give the parts the `quiet` variant, so they are bare until the pointer is over one."
     },
     {
       "name": "className",
@@ -17420,44 +16797,6 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": ""
-    }
-  ],
-  "StarterPrompts": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "The list's accessible name."
-    },
-    {
-      "name": "prompts",
-      "type": "readonly StarterPrompt[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onPick",
-      "type": "(prompt: StarterPrompt) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "variant",
-      "type": "\"rows\" | \"chips\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "align",
-      "type": "\"center\" | \"start\"",
-      "optional": true,
-      "doc": "rows only: centered under the heading (default), or at the start of the line."
     }
   ],
   "StateMark": [
@@ -17929,6 +17268,18 @@
       "doc": "Its accessible name."
     },
     {
+      "name": "topLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "topCenter",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Non-interactive content centered between the two top destinations."
+    },
+    {
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
@@ -17947,6 +17298,12 @@
       "type": "string",
       "optional": false,
       "doc": "Which tab it is, as the bar's `value` names it."
+    },
+    {
+      "name": "placement",
+      "type": "\"top\" | \"bottom\"",
+      "optional": true,
+      "doc": "Top destinations stay available when a detail page hides the floating bar."
     },
     {
       "name": "label",
@@ -17990,6 +17347,20 @@
       "name": "label",
       "type": "string",
       "optional": true,
+      "doc": ""
+    }
+  ],
+  "TabGroupSwatches": [
+    {
+      "name": "value",
+      "type": "\"green\" | \"red\" | \"blue\" | \"orange\" | \"pink\" | \"grey\" | \"yellow\" | \"purple\" | \"cyan\"",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(color: \"green\" | \"red\" | \"blue\" | \"orange\" | \"pink\" | \"grey\" | \"yellow\" | \"purple\" | \"…",
+      "optional": false,
       "doc": ""
     }
   ],
@@ -18053,7 +17424,7 @@
       "name": "after",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "A control right after the last tab that scrolls with them, such as a New tab button."
+      "doc": "After the last tab, such as a New tab button. In an inline toolbar it stays in reach."
     },
     {
       "name": "end",
@@ -18066,6 +17437,12 @@
       "type": "boolean",
       "optional": true,
       "doc": "Compact content-fitted tabs for narrow side panels instead of full browser-width tabs."
+    },
+    {
+      "name": "inline",
+      "type": "boolean",
+      "optional": true,
+      "doc": "A strip inside an existing toolbar. Share its gutters and available width."
     },
     {
       "name": "bordered",
@@ -18468,6 +17845,110 @@
       "doc": ""
     }
   ],
+  "TaskDispatchDialog": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "taskKey",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "taskTitle",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "humanAssigneeName",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "initialMode",
+      "type": "TaskDispatchMode",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "workspaces",
+      "type": "readonly TaskDispatchOption[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "initialWorkspaceId",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "checkoutsByWorkspace",
+      "type": "Record<string, readonly TaskDispatchOption[]>",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "lastCheckoutByWorkspace",
+      "type": "Record<string, string>",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "existingSessions",
+      "type": "readonly TaskDispatchOption[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "agents",
+      "type": "readonly TaskDispatchOption[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "devices",
+      "type": "readonly TaskDispatchOption[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "initialDeviceId",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onConfirm",
+      "type": "(payload: TaskDispatchConfirmPayload) => void",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "TaskDue": [
     {
       "name": "due",
@@ -18842,33 +18323,13 @@
       "doc": ""
     }
   ],
-  "TaskWeek": [
-    {
-      "name": "days",
-      "type": "readonly TaskWeekDay[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "most",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onOpen",
-      "type": "(taskId: string) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "TerminalChatView": [
+    {
+      "name": "embedded",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The workspace header already provides the title and terminal switch."
+    },
     {
       "name": "title",
       "type": "string",
@@ -19680,52 +19141,6 @@
     {
       "name": "items",
       "type": "readonly TimelineMinimapItem[]",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "TimelinePeerClip": [
-    {
-      "name": "box",
-      "type": "CSSProperties",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "color",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "TimelinePeerHead": [
-    {
-      "name": "left",
-      "type": "number",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "height",
-      "type": "number",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "color",
-      "type": "string",
       "optional": false,
       "doc": ""
     }
@@ -21600,62 +21015,6 @@
       "doc": ""
     }
   ],
-  "WorkspaceAgentPicker": [
-    {
-      "name": "agents",
-      "type": "readonly LocalAgent<T>[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "folder",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "loading",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "discovering",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "busy",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "error",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onStart",
-      "type": "(engine: T) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onManage",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onCancel",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "WorkspaceBoard": [
     {
       "name": "entries",
@@ -22016,6 +21375,32 @@
     {
       "name": "onChange",
       "type": "(root: string) => void",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "WorkspaceCommandBar": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "Visible prompt or current context inside the centered command bar."
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "Accessible name if different from `label`."
+    },
+    {
+      "name": "shortcut",
+      "type": "string",
+      "optional": true,
+      "doc": "Formatted shortcut hint (e.g. \"⌘K\"), omitted when empty."
+    },
+    {
+      "name": "onOpen",
+      "type": "() => void",
       "optional": false,
       "doc": ""
     }
@@ -22646,92 +22031,6 @@
       "doc": ""
     }
   ],
-  "WorkspaceInspector": [
-    {
-      "name": "tab",
-      "type": "InspectorTab",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onTabChange",
-      "type": "(tab: InspectorTab) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "active",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "terminals",
-      "type": "readonly InspectorTerminal[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "busy",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "error",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "connections",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onRefresh",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onReveal",
-      "type": "(id: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onCopy",
-      "type": "(id: string, origin: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onOpen",
-      "type": "(id: string, origin: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "previewAction",
-      "type": "(id: string, origin: string) => (() => void) | undefined",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "inline",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "WorkspaceJumpPalette": [
     {
       "name": "entries",
@@ -23202,10 +22501,28 @@
       "doc": ""
     },
     {
+      "name": "center",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Centered command/search control; replaces the inline search icon button when provided."
+    },
+    {
       "name": "onSearch",
       "type": "() => void",
-      "optional": false,
+      "optional": true,
       "doc": ""
+    },
+    {
+      "name": "searchShortcut",
+      "type": "string",
+      "optional": true,
+      "doc": "Formatted shortcut for the search icon button (e.g. \"⌘K\")."
+    },
+    {
+      "name": "walkers",
+      "type": "readonly string[]",
+      "optional": true,
+      "doc": "Mark ids (such as `engine:claude`) that walk along the bar's bottom edge between its controls, behind every control."
     },
     {
       "name": "children",

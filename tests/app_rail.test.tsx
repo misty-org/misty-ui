@@ -364,8 +364,8 @@ function WorkbenchRail({
       }
       bottomItems={[
         {
-          id: "current",
-          label: "Reveal current",
+          id: "shortcuts",
+          label: "Shortcuts",
           icon: <span aria-hidden>R</span>,
           onSelect: open,
         },
@@ -425,8 +425,6 @@ it.each(["left", "right"] as const)(
       key(document.body, "Tab");
       act(() => account.focus());
       expect(mode()).toBe("peeking");
-      fireEvent.click(button("Keep rail open"));
-      expect(mode()).toBeNull();
     } finally {
       vi.useRealTimers();
     }
@@ -460,40 +458,39 @@ it("folds pins before the bottom controls and always keeps the account available
   bounds.mockReturnValue(new DOMRect(0, 0, 48, 192));
   fireEvent.resize(window);
   expect(screen.queryByRole("button", { name: "Documents" })).toBeNull();
-  expect(button("Reveal current")).toBeTruthy();
+  expect(button("Shortcuts")).toBeTruthy();
   bounds.mockReturnValue(new DOMRect(0, 0, 48, 144));
   fireEvent.resize(window);
-  expect(screen.queryByRole("button", { name: "Reveal current" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Shortcuts" })).toBeNull();
   expect(button("Profile")).toBeTruthy();
   key(button("More"), "Enter");
-  key(await screen.findByRole("menuitem", { name: "Reveal current" }), "Enter");
+  key(await screen.findByRole("menuitem", { name: "Shortcuts" }), "Enter");
   expect(open).toHaveBeenCalledTimes(1);
 });
 
-it("renders the space picker and social items below a divider when socialItems are provided", () => {
+it("renders all pinned destinations in one flat list with More last and no divider", () => {
   const select = vi.fn();
+  const labels = ["Work", "Tasks", "Hub", "Chats", "Library"];
   render(
     <AppRail
       side="left"
-      space={<IconButton label="Switch Space">Sp</IconButton>}
-      items={[
-        { id: "work", label: "Work", icon: <span>W</span>, onSelect: () => select("work") },
-      ]}
-      socialItems={[
-        { id: "chats", label: "Chats", icon: <span>C</span>, onSelect: () => select("chats") },
-        { id: "library", label: "Library", icon: <span>L</span>, onSelect: () => select("library") },
-      ]}
-      pinned={["work"]}
+      end={<IconButton label="Account">A</IconButton>}
+      items={labels.map((label) => ({
+        id: label.toLowerCase(),
+        label,
+        icon: <span>{label[0]}</span>,
+        onSelect: () => select(label),
+      }))}
+      pinned={labels.map((label) => label.toLowerCase())}
       onPinnedChange={vi.fn()}
     />,
   );
   const rail = screen.getByRole("toolbar");
-  const separator = rail.querySelector('[data-rail-divider]');
-  expect(separator).toBeTruthy();
-  const socialSection = rail.querySelector('[data-rail-section="social"]');
-  expect(socialSection?.contains(button("Switch Space"))).toBe(true);
-  expect(socialSection?.contains(button("Chats"))).toBe(true);
-  expect(socialSection?.contains(button("Library"))).toBe(true);
+  expect(rail.querySelector("[data-rail-divider]")).toBeNull();
+  const ordered = Array.from(rail.querySelectorAll("[data-rail-control]")).map(
+    (node) => node.getAttribute("data-rail-control"),
+  );
+  expect(ordered).toEqual(["work", "tasks", "hub", "chats", "library", "more"]);
   fireEvent.click(button("Chats"));
-  expect(select).toHaveBeenCalledWith("chats");
+  expect(select).toHaveBeenCalledWith("Chats");
 });

@@ -1,16 +1,16 @@
-import { Disclosure, DisclosureList, Text } from "../../../src";
+import { Disclosure, Text } from "../../../src";
 
-export const meta = { name: "Disclosure", file: "layout/Disclosure.tsx", about: "Sections on one group fill, and a row in a sidebar.", wide: false, order: 10 };
+export const meta = { name: "Disclosure", file: "layout/Disclosure.tsx", about: "Collapsible sections and sidebar rows.", wide: false, order: 10 };
 
 export default function Example() {
   return (
     <div className="grid w-96 gap-6">
-      <DisclosureList>
+      <div className="flex flex-col gap-0.5">
         <Disclosure title="Can I host it myself?" defaultOpen>
           Yes, with every feature.
         </Disclosure>
         <Disclosure title="Where do agents run?">On your own computer.</Disclosure>
-      </DisclosureList>
+      </div>
       <Disclosure kind="row" title="Getting started" defaultOpen>
         <Text size="control" tone="muted">
           Quickstart
