@@ -190,9 +190,6 @@ export function withGroups(shapes: Shape[], ids: string[]): string[] {
   return [...out];
 }
 
-/** Approximate width of text in Geist at `size` px (used for wrapping and text boxes). */
-export const textWidth = (t: string, size: number) => t.length * size * 0.56;
-
 /** Greedy word wrap to `max` px (long words are broken). Keeps explicit line breaks. */
 export function wrapText(text: string, max: number, size: number): string[] {
   const out: string[] = [];

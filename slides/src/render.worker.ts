@@ -42,8 +42,6 @@ import init, {
   render_slide_png_hiding,
   insert_table, table_shape, table_cell_text, set_table_cell_text, edit_table, table_styles,
   table_style, set_table_style, insert_chart, chart_data, set_chart_data,
-  collab_begin, collab_end, collab_flush, collab_acknowledge, collab_unacknowledged,
-  collab_receive, collab_replay, collab_map_offset, collab_presence, protocol_version,
   text_run_state, text_set_run, text_grow, text_set_paragraphs, text_slice, text_paste_rich, text_change_case, text_set_font,
   slide_outline, text_replace_all,
   font_families, font_css_stack, font_face_bytes,
@@ -81,7 +79,6 @@ export type WorkerRequest =
   | { id: number; op: "notes"; index: number }
   | { id: number; op: "icons"; size?: number }
   | { id: number; op: "build"; fn: string; args?: unknown[] }
-  | { id: number; op: "collab"; fn: string; args?: unknown[] }
   | { id: number; op: "file"; fn: string; args?: unknown[] }
   | { id: number; op: "save-as"; ext?: string; dropMacros?: boolean }
   | { id: number; op: "report"; index: number };
@@ -135,11 +132,6 @@ const workerSelf = self as unknown as WorkerScope;
 // with an undo step each. `{ op: "save-as", ext, dropMacros }` answers the bytes.
 const FILE: Record<string, Function> = { document_info, set_document_property, set_custom_property, remove_custom_property };
 
-// Co-editing (`COL-04`): what `collab.js` asks of the engine.
-const COLLAB: Record<string, Function> = {
-  collab_begin, collab_end, collab_flush, collab_acknowledge, collab_unacknowledged,
-  collab_receive, collab_replay, collab_map_offset, collab_presence, protocol_version,
-};
 
 // Design (`VS-12`): `{ id, op: "design", fn, args }` calls one of these by name and
 // answers `{ value, undo, size }`; `{ op: "themes" }` lists the built-in themes.
@@ -459,13 +451,6 @@ workerSelf.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       // expects and which a `u32` argument refuses: New Slide failed on every deck
       // with slides (`PAR-16`). Every such value fits a double.
       if (typeof value === "bigint") value = Number(value);
-      reply({ id, ok: true, value, count: slide_count(), undo: Array.from(undo_state()) });
-    } else if (msg.op === "collab") {
-      const args = Array.isArray(msg.args) ? msg.args.slice() : [];
-      if (msg.fn === "collab_presence") args[1] = new Uint32Array((args[1] as Iterable<number>) || []);
-      if (msg.fn === "collab_begin" || msg.fn === "collab_acknowledge") args[0] = BigInt(args[0] as number | bigint | string);
-      if (msg.fn === "collab_begin" || msg.fn === "collab_acknowledge" || msg.fn === "collab_receive") args[1] = BigInt(args[1] as number | bigint | string);
-      const value = viewToArray(invoke(COLLAB, msg.fn, args));
       reply({ id, ok: true, value, count: slide_count(), undo: Array.from(undo_state()) });
     } else if (msg.op === "file") {
       const value = invoke(FILE, msg.fn, Array.isArray(msg.args) ? msg.args : []);

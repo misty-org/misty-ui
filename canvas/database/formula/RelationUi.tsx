@@ -5,8 +5,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as Y from "yjs";
-import { Check, Plus, Radio } from "lucide-react";
-import type { BlockEnv } from "../../ui/index";
+import { Check, Plus } from "lucide-react";
 import { addRow, databasesRoot, readDb } from "../model";
 import { titleField } from "../query";
 import type { DbField, DbSnapshot, RollDef, RollFn } from "../types";
@@ -20,21 +19,18 @@ const dbsOf = (doc: Y.Doc) =>
 
 const rowsWord = (n: number) => `${n.toLocaleString("en-US")} row${n === 1 ? "" : "s"}`;
 
-export function RelationSetup({ doc, db, f, env, onAdd, onCancel }: {
+export function RelationSetup({ doc, db, f, onAdd, onCancel }: {
   doc: Y.Doc;
   db: DbSnapshot;
   f: DbField;
-  env: BlockEnv;
-  onAdd: (p: { name: string; target: { db: string; file?: string }; two: boolean }) => void;
+  onAdd: (p: { name: string; target: string; two: boolean }) => void;
   onCancel: () => void;
 }) {
   const local = useMemo(() => dbsOf(doc).filter((d) => d.id !== db.id), [doc, db.id]);
-  const live = env.liveDbs?.() ?? [];
   const [name, setName] = useState(f.name === "Relation" || !f.name ? "" : f.name);
-  const [target, setTarget] = useState<{ db: string; file?: string } | null>(local[0] ? { db: local[0].id } : null);
+  const [target, setTarget] = useState<string | null>(local[0]?.id ?? null);
   const [two, setTwo] = useState(true);
-  const isLive = !!target?.file;
-  const tName = target ? (isLive ? live.find((l) => l.dbId === target.db && l.fileId === target.file)?.name : local.find((d) => d.id === target.db)?.name) : "";
+  const tName = local.find((d) => d.id === target)?.name ?? "";
   return (
     <div className="mcdb-setup" role="group" aria-label="New relation field">
       <div className="mcdb-fx-h">New relation field</div>
@@ -46,27 +42,21 @@ export function RelationSetup({ doc, db, f, env, onAdd, onCancel }: {
       <div role="radiogroup" aria-label="Related database" className="dbs">
         <div className="grp">On this canvas</div>
         {local.length ? local.map((d) => (
-          <button key={d.id} type="button" role="radio" aria-checked={target?.db === d.id && !target.file} onClick={() => setTarget({ db: d.id })}>
+          <button key={d.id} type="button" role="radio" aria-checked={target === d.id} onClick={() => setTarget(d.id)}>
             {d.name || "Untitled"}<span className="sub">{rowsWord(d.rows.length)}</span>
           </button>
         )) : <p className="note">No other database on this canvas yet.</p>}
-        <div className="grp">Live blocks from other canvases</div>
-        {live.length ? live.map((l) => (
-          <button key={l.fileId + l.dbId} type="button" role="radio" aria-checked={target?.db === l.dbId && target.file === l.fileId} onClick={() => (setTarget({ db: l.dbId, file: l.fileId }), setTwo(false))}>
-            <Ic i={Radio} s={13} />{l.name}<span className="sub">{l.source}</span>
-          </button>
-        )) : <p className="note">To link a database in another canvas, add a live block of it to this canvas first.</p>}
       </div>
       <div className="seg" role="radiogroup" aria-label="Direction">
         <button type="button" role="radio" aria-checked={!two} onClick={() => setTwo(false)}>One-way</button>
-        <button type="button" role="radio" aria-checked={two} disabled={isLive} onClick={() => setTwo(true)}>Two-way</button>
+        <button type="button" role="radio" aria-checked={two} onClick={() => setTwo(true)}>Two-way</button>
       </div>
       <p className="note">
-        {isLive ? "Across canvases links are one-way: the other canvas is never changed, and readers without access see “No access”." : two ? `Adds ${db.name || "this database"} to ${tName || "the target"}. Editing either side updates both.` : `Only ${db.name || "this database"} shows the link.`}
+        {two ? `Adds ${db.name || "this database"} to ${tName || "the target"}. Editing either side updates both.` : `Only ${db.name || "this database"} shows the link.`}
       </p>
       <div className="mcdb-fx-ft">
         <button type="button" className="mcdb-btn sm" onClick={onCancel}>Cancel</button>
-        <button type="button" className="mcdb-btn sm primary" disabled={!target} onClick={() => target && onAdd({ name: name.trim() || tName || "Related", target, two: two && !isLive })}>Add field</button>
+        <button type="button" className="mcdb-btn sm primary" disabled={!target} onClick={() => target && onAdd({ name: name.trim() || tName || "Related", target, two })}>Add field</button>
       </div>
     </div>
   );
@@ -85,10 +75,10 @@ export function RelationPicker({ doc, f, value, rowTitle, onChange, onDone, edit
   const [q, setQ] = useState("");
   const inp = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => inp.current?.focus({ preventScroll: true }), []);
-  const m = f.rel && !f.rel.file ? databasesRoot(doc).get(f.rel.db) : null;
+  const m = f.rel ? databasesRoot(doc).get(f.rel.db) : null;
   const target = m instanceof Y.Map ? readDb(f.rel!.db, m) : null;
   if (!target) {
-    return <div className="mcdb-rp"><p className="mcdb-hint" style={{ padding: ".75rem" }}>{f.rel?.file ? "Rows of another canvas are picked in its live block." : "The linked database was deleted. Links are kept for 30 days."}</p></div>;
+    return <div className="mcdb-rp"><p className="mcdb-hint" style={{ padding: ".75rem" }}>The linked database was deleted. Links are kept for 30 days.</p></div>;
   }
   const tf = titleField(target);
   const sub = target.fields.find((x) => x.id !== tf?.id && (x.type === "date" || x.type === "status" || x.type === "select"));
@@ -154,7 +144,7 @@ export function RollupSetup({ doc, db, f, engine, related, onSave, onCancel }: {
   const rels = db.fields.filter((x) => x.type === "relation");
   const [rel, setRel] = useState(f.roll?.rel ?? rels[0]?.id ?? "");
   const relF = rels.find((x) => x.id === rel);
-  const m = relF?.rel && !relF.rel.file ? databasesRoot(doc).get(relF.rel.db) : null;
+  const m = relF?.rel ? databasesRoot(doc).get(relF.rel.db) : null;
   const target = m instanceof Y.Map ? readDb(relF!.rel!.db, m) : null;
   const tfields = target?.fields ?? [];
   const [fid, setFid] = useState(f.roll?.f ?? tfields.find((x) => x.type === "checkbox")?.id ?? tfields[0]?.id ?? "");

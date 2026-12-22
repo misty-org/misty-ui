@@ -30,13 +30,6 @@ import * as keys from "./editor.keys";
 import { editorSignal } from "./dom_root";
 import { currentScope, elementOf } from "./scope";
 
-export interface CaretState {
-  part: number;
-  node: number;
-  anchor: number;
-  focus: number;
-}
-
 export interface RichPaste {
   texts: string[];
   looks: Int32Array | number[];
@@ -98,22 +91,6 @@ export const editing = (): boolean => selection.editing;
 /// Whether a text box is open or being opened: a key typed in the moment after a
 /// click into text is the box's, not the shape's (`UX-015`).
 export const ownsKeys = (): boolean => selection.editing || opening > 0 || held !== null;
-
-/// Where the caret is, for presence (`COL-04`): the shape and both ends, or null.
-export function caretState(): CaretState | null {
-  const o = obj();
-  if (!selection.editing || !o) return null;
-  const [part, node] = o;
-  return { part, node, anchor: selection.anchor, focus: selection.focus };
-}
-
-/// Move the caret's ends after another participant's edit moved the text under
-/// them (`COL-04`), then draw it again.
-export function remap(anchor: number, focus: number): void {
-  if (!selection.editing) return;
-  select({ anchor, focus });
-  refresh();
-}
 
 async function call<T = unknown>(fn: string, ...args: unknown[]): Promise<T> {
   const r = (await request({ op: "text", fn, args }, { priority: TEXT_PRIORITY })) as { undo?: unknown; value: T };

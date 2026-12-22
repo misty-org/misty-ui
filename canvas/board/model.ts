@@ -98,8 +98,8 @@ export function safeLink(v: string): string | null {
   }
 }
 
-export type BoardPreset = "blank" | "flow" | "brainstorm" | "mindmap" | "journey" | "moodboard" | "flowchart";
-export const BOARD_PRESETS: BoardPreset[] = ["blank", "flow", "brainstorm", "mindmap", "journey", "moodboard", "flowchart"];
+export type BoardPreset = "blank" | "brainstorm" | "mindmap" | "journey" | "moodboard" | "flowchart";
+export const BOARD_PRESETS: BoardPreset[] = ["blank", "brainstorm", "mindmap", "journey", "moodboard", "flowchart"];
 
 /** Transaction origin for local board mutations without a per-view undo origin. */
 export const BOARD_ORIGIN = { source: "./index" };
@@ -123,16 +123,7 @@ function presetShapes(kind: BoardPreset): Omit<Shape, "id">[] {
   const dm = (x: number, y: number, w: number, h: number, text = "") => sh.push({ type: "diamond", x, y, w, h, text });
   const tx = (x: number, y: number, text: string, size = 18) => sh.push({ type: "text", x, y, text, size });
   const ar = (pts: Pt[]) => sh.push({ type: "arrow", pts });
-  if (kind === "flow") {
-    rc(30, 40, 250, 170, "Host app", true);
-    st(56, 84, "Signs launch\ntoken (JWT)", "y", 190, 96);
-    ar([[280, 132], [340, 132]]);
-    st(340, 84, "Room on owner\nnode + WAL", "b");
-    ar([[490, 132], [550, 132]]);
-    st(550, 84, "Autosave →\nPUT /files/:id", "p");
-    ar([[625, 194], [625, 250], [160, 250], [160, 214]]);
-    tx(300, 284, "Every edit merges live. Saves go back to the host.", 14);
-  } else if (kind === "brainstorm") {
+  if (kind === "brainstorm") {
     tx(30, 40, "Went well", 20);
     tx(270, 40, "To improve", 20);
     tx(510, 40, "Ideas", 20);
@@ -374,31 +365,6 @@ export function deleteShape(doc: Y.Doc, boardId: string, sid: string, origin?: u
     const order = orderOf(m);
     const arr = order.toArray();
     for (let i = arr.length - 1; i >= 0; i--) if (arr[i] === sid) order.delete(i, 1);
-  }, origin);
-}
-
-export function duplicateShape(doc: Y.Doc, boardId: string, s: Shape, dx = 24, dy = 24, origin?: unknown): string {
-  const n: Shape = JSON.parse(JSON.stringify(s));
-  n.id = nid("s");
-  // A copy of a bound connector is a free arrow at the same (offset) place.
-  delete n.start;
-  delete n.end;
-  if (n.pts) n.pts = n.pts.map((p) => [p[0] + dx, p[1] + dy]);
-  else {
-    n.x = (n.x ?? 0) + dx;
-    n.y = (n.y ?? 0) + dy;
-  }
-  return addShape(doc, boardId, n, origin);
-}
-
-/** Bring a shape to the front (end of `order`). */
-export function bringToFront(doc: Y.Doc, boardId: string, sid: string, origin?: unknown) {
-  tx(doc, boardId, (m) => {
-    const order = orderOf(m);
-    const arr = order.toArray();
-    if (arr[arr.length - 1] === sid) return;
-    for (let i = arr.length - 1; i >= 0; i--) if (arr[i] === sid) order.delete(i, 1);
-    order.push([sid]);
   }, origin);
 }
 

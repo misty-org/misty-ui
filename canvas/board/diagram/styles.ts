@@ -101,9 +101,6 @@ export const DIAGRAM_CSS = `
 .mcdg-tp{display:flex;flex-direction:column;flex:1;min-height:0}
 .mcdg-lh-plain{display:flex;align-items:center;gap:.375rem;padding:.5rem .5rem .25rem;font-size:.8125rem;color:var(--fg)}
 .mcdg-lh{display:flex;align-items:center;gap:.25rem}
-.mcdg-beta{position:relative;flex:none;font-size:.625rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:.0625rem .375rem;border-radius:.25rem;background:var(--purple-bg);color:var(--purple-fg);cursor:help}
-.mcdg-tip{display:none;position:absolute;right:0;top:calc(100% + .375rem);width:14rem;padding:.5rem .625rem;border-radius:.5rem;background:var(--pop);box-shadow:var(--sh-pop);color:var(--fg);font-size:.75rem;font-weight:400;text-transform:none;letter-spacing:0;line-height:1.4;z-index:5}
-.mcdg-beta:hover .mcdg-tip,.mcdg-beta:focus .mcdg-tip{display:block}
 .mcdg-lfoot{position:relative;padding:.375rem .5rem;border-top:1px solid var(--line)}
 .mcdg-lchoose{display:flex;align-items:center;gap:.375rem;width:100%;height:2rem;padding:0 .5rem;border:0;border-radius:.5rem;background:none;font-size:.8125rem;color:var(--fg)}
 .mcdg-lchoose:hover{background:var(--hover)}
@@ -113,7 +110,6 @@ export const DIAGRAM_CSS = `
 .mcdg-chk{display:flex;align-items:center;gap:.5rem;min-height:2rem;padding:0 .25rem;border-radius:.375rem;font-size:.8125rem;cursor:pointer}
 .mcdg-chk:hover{background:var(--hover)}
 .mcdg-chk input{margin:0;accent-color:var(--accent)}
-.mcdg-beta-s{margin-left:auto}
 .mcdg-pad{padding:.5rem .75rem}
 .mcdg-left.mcdg-rail{width:3rem;align-items:center;gap:.125rem;padding:.5rem 0;position:relative;overflow:visible}
 .mcdg-rsep{width:1.5rem;height:1px;background:var(--line);margin:.25rem 0}

@@ -92,16 +92,11 @@ export async function instantiate(bytes: BufferSource): Promise<SheetEngine> {
 
 let loading: Promise<SheetEngine> | null = null;
 
-/** Where the WASM bytes come from; tests (no fetch of file URLs) set their own. */
-let source = (): Promise<ArrayBuffer> =>
+const source = (): Promise<ArrayBuffer> =>
   fetch(new URL("./misty_canvas_sheet.wasm", import.meta.url)).then((r) => {
     if (!r.ok) throw new Error(`sheet engine: HTTP ${r.status}`);
     return r.arrayBuffer();
   });
-export function setEngineSource(fn: () => Promise<ArrayBuffer>) {
-  source = fn;
-  loading = null;
-}
 
 /** Loads the engine once; a failed load can be retried (the promise is dropped). */
 export function loadSheetEngine(): Promise<SheetEngine> {

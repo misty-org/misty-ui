@@ -3,21 +3,19 @@
 
 // How formula, rollup and relation values show (prototype 1d, 1e, 2d, 3b): error cells with the
 // code and the reason on hover or focus, a dash when empty, lists as chips, booleans as a
-// read-only check, relation chips with the related titles or "No access".
+// read-only check, relation chips with the related titles.
 
 import { createContext, useContext, type ReactNode } from "react";
-import { Check, Lock, Radio } from "lucide-react";
+import { Check } from "lucide-react";
 import { fmtDate } from "../query";
 import type { DbField, DbRow } from "../types";
-import { Ic } from "../ui";
 import { isErr, type ComputeOut, type FValue } from "./engine";
 
-/** What value cells need beyond the row: related titles, access, engine state. */
+/** What value cells need beyond the row: related titles, engine state. */
 export interface AdvInfo {
   out: ComputeOut | null;
   /** Title of a related row (`undefined` when that row is not there). */
   title: (f: DbField, id: string) => string | undefined;
-  noAccess: (f: DbField) => boolean;
   /** Target database gone (links kept 30 days). */
   gone: (f: DbField) => boolean;
 }
@@ -52,18 +50,10 @@ export function computedValue(f: DbField, v: FValue | undefined): ReactNode {
   return String(v);
 }
 
-/** Relation chips: related titles, the live icon across canvases, "No access" without counts. */
+/** Relation chips: related titles. */
 export function RelationChips({ f, v }: { f: DbField; v: unknown }) {
   const adv = useAdv();
   const ids = Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
-  if (adv?.noAccess(f)) {
-    return (
-      <span className="mcdb-pill mcdb-noacc">
-        <Ic i={Lock} s={11} />
-        No access
-      </span>
-    );
-  }
   if (!ids.length) return <Dash />;
   if (adv?.gone(f)) return <span className="mcdb-pill mcdb-gone" title="The linked database was deleted. Links are kept for 30 days.">{ids.length} kept</span>;
   const shown = ids.slice(0, 3);
@@ -71,7 +61,6 @@ export function RelationChips({ f, v }: { f: DbField; v: unknown }) {
     <>
       {shown.map((id) => (
         <span key={id} className="mcdb-pill mcdb-rel">
-          {f.rel?.file ? <Ic i={Radio} s={11} /> : null}
           {adv?.title(f, id) ?? "Untitled"}
         </span>
       ))}

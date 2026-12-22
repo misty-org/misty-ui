@@ -13,7 +13,6 @@ import {
   locale,
   menuMnemonics,
   messages,
-  renderPresence,
   sigEl,
   status,
   tipEl,
@@ -75,7 +74,6 @@ export function relabel(): void {
   // The roster's own strings come from the catalogue too, and it is built in
   // JS rather than carried in the markup, so a language change has to rebuild
   // it. A no-op outside a session.
-  renderPresence();
   for (const node of queryAll<HTMLElement>("[data-misty-sheets-label]")) {
     if (node.classList.contains("menu-top")) continue; // handled above
     const id = node.dataset.mistySheetsCommand;

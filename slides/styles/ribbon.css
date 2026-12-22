@@ -54,14 +54,6 @@
 }
 .misty-slides-html .rb-search-input::-webkit-search-cancel-button { display: none; }
 
-.misty-slides-html .rb-share {
-  height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
-  border: 0; border-radius: 6px; background: var(--rb-accent-fill); color: var(--rb-on-accent);
-  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-}
-.misty-slides-html .rb-share[hidden] { display: none; }
-.misty-slides-html .rb-share:hover { background: color-mix(in srgb, var(--misty-slides-accent-color), #000 35%); }
-.misty-slides-html .rb-share:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: 2px; }
 
 /* ── Tab strip ─────────────────────────────────────────────────────────── */
 
@@ -70,8 +62,6 @@
 .misty-slides-html.misty-slides-chrome-ribbon .rb-tabs {
   height: 34px; display: flex; align-items: flex-end; gap: 2px; padding: 0 12px;
 }
-/* The roster, when a host has hidden the title bar it normally sits in. */
-.misty-slides-html.misty-slides-chrome-ribbon .rb-tabs > .presence { align-self: center; flex: none; }
 .misty-slides-html.misty-slides-chrome-ribbon .rb-tablist { display: flex; align-items: flex-end; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .misty-slides-html.misty-slides-chrome-ribbon .rb-tablist::-webkit-scrollbar { display: none; }
 .misty-slides-html.misty-slides-chrome-ribbon .rb-file,
@@ -304,9 +294,6 @@
 .misty-slides-html .rb-present { display: inline-flex; }
 .misty-slides-html .rb-present-main { border-radius: 6px 0 0 6px; border-right: 0; font-weight: 600; }
 .misty-slides-html .rb-present-drop { border-radius: 0 6px 6px 0; padding: 0 6px; }
-.misty-slides-html .rb-tabs-end .rb-share { border: 0; }
-.misty-slides-html .rb-tabs-end .rb-share:hover:not(:disabled) { background: color-mix(in srgb, var(--misty-slides-accent-color), #000 35%); }
-.misty-slides-html .rb-tabs-end .rb-share:disabled { background: var(--rb-accent-fill); color: var(--rb-on-accent); opacity: .55; }
 @media (max-width: 1100px) { .misty-slides-html .rb-end-label { display: none; } .misty-slides-html .rb-present-main .rb-end-label { display: inline; } }
 @media (max-width: 760px) { .misty-slides-html .rb-tabs-end .rb-mode, .misty-slides-html .rb-tabs-end .rb-end-btn:first-child { display: none; } }
 
@@ -451,7 +438,6 @@
 
 /* Phones: the band scrolls sideways rather than overflowing the page. */
 @media (max-width: 600px) {
-  .misty-slides-html .rb-search, .misty-slides-html .rb-share span { display: none; }
   .misty-slides-html.misty-slides-chrome-ribbon .rb-panel { overflow-x: auto; scrollbar-width: none; }
   .misty-slides-html.misty-slides-chrome-ribbon .rb-panel::-webkit-scrollbar { display: none; }
 }

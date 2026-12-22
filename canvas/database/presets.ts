@@ -21,7 +21,6 @@ export type DbPreset =
   | "onboarding"
   | "kanban";
 
-export const DB_PRESETS: DbPreset[] = ["blank", "tasks", "bugs", "deals", "hiring", "okrs", "content", "reading", "feedback", "roadmap", "actions", "habits", "events", "onboarding", "kanban"];
 
 /**
  * Sample people referenced by preset rows. Person values are user ids; when the host's

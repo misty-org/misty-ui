@@ -240,12 +240,6 @@ export function resolveArrow(s: Shape, byId: ShapeLookup, onElbow?: ElbowHook): 
   return [r1(a), r1(b)];
 }
 
-/** Shapes with every arrow's `pts` replaced by its resolved geometry (for bounds, export, hit boxes). */
-export function withResolvedArrows(shapes: Shape[]): Shape[] {
-  const byId = new Map(shapes.map((s) => [s.id, s]));
-  return shapes.map((s) => (s.type === "arrow" && (s.start || s.end || s.route || s.via) ? { ...s, pts: resolveArrow(s, byId) } : s));
-}
-
 /**
  * ADR-047 point 3: an `avoid` connector's stored route (`pts`, written by the commit-time sync)
  * while it still starts and ends where its plain elbow would and every leg is axis-aligned;
@@ -263,7 +257,7 @@ export function storedRoute(s: Shape): ElbowHook | undefined {
   };
 }
 
-/** `withResolvedArrows` for exporters: `avoid` connectors keep a current stored route (`storedRoute`). */
+/** Shapes with every arrow's `pts` replaced by its resolved geometry, for exports: `avoid` connectors keep a current stored route (`storedRoute`). */
 export function exportResolvedArrows(shapes: Shape[]): Shape[] {
   const byId = new Map(shapes.map((s) => [s.id, s]));
   return shapes.map((s) => (s.type === "arrow" && (s.start || s.end || s.route || s.via) ? { ...s, pts: resolveArrow(s, byId, storedRoute(s)) } : s));

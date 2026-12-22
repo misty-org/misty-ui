@@ -238,10 +238,8 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   const [sel, setSelState] = useState<string[]>([]);
   const [view, setView] = useState<View>({ tx: 0, ty: 0, z: 1 });
   const [size, setSize] = useState<[number, number]>([0, 0]);
-  // FTY-04: a whiteboard file's root board is full screen from the start and stays there.
-  const app = !!env.app;
-  const [full, setFull] = useState(app);
-  const [active, setActive] = useState(app);
+  const [full, setFull] = useState(false);
+  const [active, setActive] = useState(false);
   // Diagram mode (DGM-14 S1): per person, per board; React state only, never in the document.
   const [dgm, setDgm] = useState<null | "open" | "closing">(null);
   const big = full || dgm !== null;
@@ -1247,7 +1245,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       const html = e.clipboardData?.getData?.("text/html") ?? "";
       const text = e.clipboardData?.getData?.("text/plain") ?? "";
       let list: Shape[] | null = null;
-      const m = html.match(new RegExp(`(?:${CLIP_ATTR}|data-oc-board)="([^"]*)"`));
+      const m = html.match(new RegExp(`${CLIP_ATTR}="([^"]*)"`));
       if (m) {
         try {
           const parsed = JSON.parse(decodeURIComponent(m[1]));
@@ -2084,7 +2082,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       return;
     }
     // Shift+D: open this board as a diagram (1b).
-    if (e.shiftKey && !mod && !e.altKey && k === "d" && !dgm && env.diagramming !== false) {
+    if (e.shiftKey && !mod && !e.altKey && k === "d" && !dgm) {
       e.preventDefault();
       void openDiagram();
       return;
@@ -2322,7 +2320,6 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
 
   /* ---- full screen ---- */
   const exitFull = () => {
-    if (app) return;
     setFull(false);
     if (compact) setActive(false);
   };
@@ -2364,10 +2361,6 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     if (S.current.dgm !== "closing") return;
     refocus.current = true;
     setDgm(null);
-    if (app) {
-      setFull(true);
-      return;
-    }
     if (compact) setActive(false);
     env.toast("Back in the document");
   };
@@ -3096,7 +3089,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
             </button>
           </>
         ) : null}
-        {(W >= 560 || !W) && env.diagramming !== false ? (
+        {W >= 560 || !W ? (
           <button ref={dgmBtn} className="mcbd-dbtn" title="Open as a diagram (Shift+D). Full screen, with shape libraries, ports and auto-layout" aria-keyshortcuts="Shift+D" onClick={() => void openDiagram()}>
             <Workflow size={15} strokeWidth={SW} />
             Diagram
@@ -3105,11 +3098,9 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
         <button className="mcbd-ib" title="Board options" aria-label="Board options" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
           <Ellipsis size={16} strokeWidth={SW} />
         </button>
-        {app ? null : (
-          <button className="mcbd-ib" title={full ? "Exit full screen (Esc)" : "Full screen"} aria-label={full ? "Exit full screen" : "Full screen"} onClick={() => (full ? exitFull() : (setFull(true), setActive(true)))}>
-            {full ? <Minimize2 size={16} strokeWidth={SW} /> : <Maximize2 size={16} strokeWidth={SW} />}
-          </button>
-        )}
+        <button className="mcbd-ib" title={full ? "Exit full screen (Esc)" : "Full screen"} aria-label={full ? "Exit full screen" : "Full screen"} onClick={() => (full ? exitFull() : (setFull(true), setActive(true)))}>
+          {full ? <Minimize2 size={16} strokeWidth={SW} /> : <Maximize2 size={16} strokeWidth={SW} />}
+        </button>
       </div>
 
       {menu ? (
@@ -3127,14 +3118,14 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
                 <span className="mcbd-msep" />
               </>
             ) : null}
-            {!dgm && env.diagramming !== false ? (
+            {!dgm ? (
               <button role="menuitem" className="mcbd-mi" aria-keyshortcuts="Shift+D" onClick={() => void openDiagram()}>
                 <Workflow size={16} strokeWidth={SW} />
                 Open as diagram
                 <kbd className="mcbd-kbd" aria-hidden="true">⇧D</kbd>
               </button>
             ) : null}
-            {!dgm && env.diagramming !== false ? <span className="mcbd-msep" /> : null}
+            {!dgm ? <span className="mcbd-msep" /> : null}
             {edit ? (
               <button role="menuitem" className="mcbd-mi" onClick={() => { setMenu(false); fileRef.current?.click(); }}>
                 <ImagePlus size={16} strokeWidth={SW} />
@@ -3283,7 +3274,6 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
             onClosed={diagramClosed}
             onBack={closeDiagram}
             peers={peers}
-            maxDocBytes={env.maxDocBytes}
             selected={sel.map((id) => byId.get(id)).filter((s): s is Shape => !!s)}
             shapes={shapes}
             undo={{ can: !!um?.undoStack.length, run: () => undo() }}

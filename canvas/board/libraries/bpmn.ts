@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // BPMN basics (DGM-14.7), from the public OMG BPMN 2.0 notation, drawn by us. Off by default:
-// listed in the panel only after `setLibraryEnabled("bpmn", true)`; its kinds always draw.
+// the panel does not list it; its kinds always draw.
 import { CYLINDER } from "./basic";
 import { at, G, join, type LibraryData } from "./geo";
 
@@ -37,10 +37,5 @@ export const BPMN: LibraryData = {
     { name: "pool", label: "Pool", base: "rect", keywords: ["participant", "organisation", "organization", "swimlane", "container"], container: true, look: { path: join(R(0, 0, 100, 100), L(0, 12, 100, 12)), w: 640, h: 260, text: "Pool", box: [0, 0, 100, 12] } },
     { name: "lane", label: "Lane", base: "rect", keywords: ["swimlane", "role", "department", "actor", "container"], container: true, look: { path: join(R(0, 0, 100, 100), L(0, 16, 22, 16), L(22, 0, 22, 16)), w: 600, h: 140, text: "Lane", box: [0, 0, 22, 16] } },
     { name: "group", label: "Group", base: "rect", keywords: ["group", "category", "dashed", "container"], container: true, look: { path: G.DR(0, 0, 100, 100, 3, 2.5), w: 300, h: 200, text: "Group", box: [0, 0, 100, 14] } },
-  ],
-  connectors: [
-    { id: "sequence-flow", label: "Sequence flow", keywords: ["flow", "next", "arrow"], route: "elbow", ends: ["none", "arrow"] },
-    { id: "message-flow", label: "Message flow", keywords: ["message", "dashed", "communication"], route: "elbow", dashed: true, ends: ["circle", "open-arrow"] },
-    { id: "association", label: "Association", keywords: ["dotted", "annotation", "link"], route: "straight", dashed: true, ends: ["none", "none"] },
   ],
 };

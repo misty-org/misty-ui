@@ -145,11 +145,6 @@ export function registerShape(d: ShapeDescriptor): Readonly<ShapeDescriptor> {
   return out;
 }
 
-/** Remove a registered kind (stencil unloaded). Core kinds stay. */
-export function unregisterShape(kind: string): boolean {
-  return !kind.startsWith("core:") && registry.delete(kind);
-}
-
 export function registeredKinds(): string[] {
   return [...registry.keys()];
 }

@@ -148,7 +148,6 @@
 .misty-slides-html .doc-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
 .misty-slides-html .doc-state { color: var(--misty-slides-muted-text-color); font-size: 12px; white-space: nowrap; }
 .misty-slides-html .header-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.misty-slides-html .rb-share:disabled { opacity: .55; cursor: default; }
 
 /* ── Workspace ──────────────────────────────────────────────────────────── */
 
@@ -594,28 +593,8 @@
 .misty-slides-html .shp-style:hover, .misty-slides-html .shp-style:focus-visible { border-color: var(--misty-slides-swatch-hover-color); outline: none; }
 .misty-slides-html .shp-style-thumb { display: flex; align-items: center; justify-content: center; height: 34px; box-sizing: border-box; border-radius: 2px; font-size: 13px; }
 
-/* Co-editing (`COL-04`): who is here, and others' marks over the slide. */
-.misty-slides-html .bottom-status[hidden], .misty-slides-html .presence-people[hidden] { display: none; }
-.misty-slides-html .presence-people { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 0; border-radius: 14px; background: none; cursor: pointer; }
-.misty-slides-html .presence-people:hover { background: var(--misty-slides-surface-color); }
-.misty-slides-html .presence-people:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: 1px; }
-.misty-slides-html .people-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font: 600 10px/1 system-ui, sans-serif; border: 2px solid var(--misty-slides-background-color); box-sizing: border-box; flex: none; }
-.misty-slides-html .people-state { font-size: 11px; color: var(--misty-slides-muted-text-color); margin-left: 4px; }
-.misty-slides-html .people-list { position: fixed; z-index: 50; min-width: 200px; padding: 4px; background: var(--misty-slides-popover-background-color); border: 1px solid var(--misty-slides-control-border-color); border-radius: 4px; box-shadow: var(--misty-slides-popover-shadow); display: flex; flex-direction: column; }
-.misty-slides-html .people-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border: 0; background: none; font: inherit; font-size: 13px; color: inherit; text-align: left; cursor: pointer; border-radius: 3px; }
-.misty-slides-html .people-row:hover:not(:disabled) { background: var(--misty-slides-surface-color); }
-.misty-slides-html .people-row:disabled { cursor: default; color: inherit; }
-.misty-slides-html .people-row-name { flex: 1; }
-.misty-slides-html .people-row-where { font-size: 11px; color: var(--misty-slides-muted-text-color); }
 .misty-slides-html .thumb-person { position: absolute; top: 2px; right: 2px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; pointer-events: none; }
 .misty-slides-html .thumb-person-name { padding: 0 4px; border-radius: 3px; font: 10px/14px system-ui, sans-serif; color: #fff; white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
-.misty-slides-html .presence-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.misty-slides-html .presence-outline { fill: none; }
-.misty-slides-html .presence-selection { opacity: .25; }
-.misty-slides-html .presence-names { position: absolute; inset: 0; pointer-events: none; }
-.misty-slides-html .presence-name { position: absolute; transform: translateY(-100%); padding: 0 4px; border-radius: 3px 3px 3px 0; font: 11px/16px system-ui, sans-serif; color: #fff; white-space: nowrap; }
-.misty-slides-html .share-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
-.misty-slides-html .share-field input { font: inherit; padding: 4px 6px; }
 
 /* Picture Format's crop handles (`UX-003`): black bars on the sides and corners, as
  * PowerPoint draws them, over a dashed frame. */

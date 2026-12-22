@@ -33,7 +33,6 @@ const LOCAL_SUFFIXES = [".local", ".localhost", ".internal", ".lan", ".home.arpa
 
 export interface CheckUrlOptions {
   pageOrigin?: string | null;
-  collabOrigins?: readonly (string | null | undefined)[] | null;
 }
 
 export type CheckUrlResult =
@@ -73,9 +72,7 @@ function hostOf(origin: unknown): string | null {
 
 /// Is `raw` an address a script may ask for?
 ///
-/// `opts.pageOrigin` — Misty Sheets's own origin; `opts.collabOrigins` — every
-/// collaboration server this tab has used. Answers `{ ok: true, url, site }` where `site`
-/// is `https://host` (what the consent prompt names), or `{ ok: false, reason }`.
+/// `opts.pageOrigin` — the app's own origin. Answers `{ ok: true, url, site }` where `site` is `https://host` (what the consent prompt names), or `{ ok: false, reason }`.
 export function checkUrl(raw: unknown, opts: CheckUrlOptions = {}): CheckUrlResult {
   const text = String(raw ?? "");
   if (text.length > NET_LIMITS.maxUrlLength) return { ok: false, reason: "the address is too long" };

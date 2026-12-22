@@ -4,16 +4,13 @@
 // Size budget (DGM-14 S9, prototype 9a-9c; ADR-045 §7). A board may use a quarter of the document
 // limit. The client measures the board's encoded size (its content encoded as a Yjs update, without
 // history) after edits settle; amber from 80 %, red over 100 %. A soft limit: nothing is blocked,
-// only the document limit (enforced by the server) stops saving.
-//
-// The session does not carry `max_doc_bytes` today (it is server config, `MISTY_CANVAS_MAX_DOC_MB`), so the
-// shell takes it as an optional prop and falls back to the server default, 20 MB.
+// only the document limit stops saving.
 import { useEffect, useRef, useState } from "react";
 import * as Y from "yjs";
 import { Gauge, X } from "lucide-react";
 import { bbox, getBoardMap, readShapes } from "../model";
 
-export const DEFAULT_MAX_DOC_BYTES = 20 * 1024 * 1024;
+export const DOC_LIMIT = 20 * 1024 * 1024;
 export const BOARD_SHARE = 0.25;
 export const WARN_AT = 0.8;
 const MB = 1024 * 1024;
@@ -123,10 +120,9 @@ export interface BudgetUi {
 }
 
 /** Everything S9 adds to the shell: top-bar chip, banner, the Size section and the dialog. */
-export function useBudget(doc: Y.Doc, boardId: string, maxDocBytes: number | undefined, select?: (ids: string[]) => void): BudgetUi {
+export function useBudget(doc: Y.Doc, boardId: string, select?: (ids: string[]) => void): BudgetUi {
   ensureBudgetStyles();
-  const docLimit = maxDocBytes && maxDocBytes > 0 ? maxDocBytes : DEFAULT_MAX_DOC_BYTES;
-  const limit = Math.floor(docLimit * BOARD_SHARE);
+  const limit = Math.floor(DOC_LIMIT * BOARD_SHARE);
   const u = useUsage(doc, boardId);
   const level = levelOf(u.bytes, limit);
   const [dismissed, setDismissed] = useState(false);
@@ -144,7 +140,7 @@ export function useBudget(doc: Y.Doc, boardId: string, maxDocBytes: number | und
       <div className="mcdg-ban over" role="alert">
         <Gauge size={16} strokeWidth={SW} aria-hidden="true" />
         <span className="mcdg-bt">
-          <b>This diagram is over its size limit:</b> {of}. You can keep working, but the whole document stops saving at {mb(docLimit)}. Move part of it to another board, or remove what you don’t need.
+          <b>This diagram is over its size limit:</b> {of}. You can keep working, but the whole document stops saving at {mb(DOC_LIMIT)}. Move part of it to another board, or remove what you don’t need.
         </span>
         <button type="button" className="mcdg-bb" onClick={() => setOpen(true)}>See what uses space</button>
       </div>
@@ -171,16 +167,16 @@ export function useBudget(doc: Y.Doc, boardId: string, maxDocBytes: number | und
         <span style={{ width: `${Math.min(100, pct)}%` }} />
       </div>
       <p className="mcdg-hint">
-        {n(u.shapes)} shapes and {n(u.connectors)} connectors. {level === "over" ? `Over the quarter of the document’s ${mb(docLimit)} that one diagram may use.` : `A diagram can use up to a quarter of the document’s ${mb(docLimit)}.`}
+        {n(u.shapes)} shapes and {n(u.connectors)} connectors. {level === "over" ? `Over the quarter of the document’s ${mb(DOC_LIMIT)} that one diagram may use.` : `A diagram can use up to a quarter of the document’s ${mb(DOC_LIMIT)}.`}
       </p>
       <button type="button" className="mcdg-link" onClick={() => setOpen(true)}>See what uses space</button>
     </section>
   );
-  const dialog = open ? <SpaceDialog u={u} limit={limit} docLimit={docLimit} onClose={() => setOpen(false)} select={select} /> : null;
+  const dialog = open ? <SpaceDialog u={u} limit={limit} onClose={() => setOpen(false)} select={select} /> : null;
   return { chip, banner, section, dialog };
 }
 
-function SpaceDialog({ u, limit, docLimit, onClose, select }: { u: Usage; limit: number; docLimit: number; onClose: () => void; select?: (ids: string[]) => void }) {
+function SpaceDialog({ u, limit, onClose, select }: { u: Usage; limit: number; onClose: () => void; select?: (ids: string[]) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const back = useRef<Element | null>(null);
   useEffect(() => {
@@ -247,7 +243,7 @@ function SpaceDialog({ u, limit, docLimit, onClose, select }: { u: Usage; limit:
             </ul>
           </>
         ) : null}
-        <p className="mcdg-hint">The whole document: {mb(u.docBytes)} of {mb(docLimit)}. Undo history is not counted.</p>
+        <p className="mcdg-hint">The whole document: {mb(u.docBytes)} of {mb(DOC_LIMIT)}. Undo history is not counted.</p>
       </div>
     </div>
   );

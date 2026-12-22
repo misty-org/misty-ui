@@ -42,7 +42,6 @@ import {
   offerKeepWaiting,
   openBudgetMs,
   recalcBudgetMs,
-  renderPresence,
   renderTabs,
   reportImportIssues,
   resize,
@@ -56,8 +55,6 @@ import {
   stopMarch,
   syncClock,
   clockReading,
-  // A live binding: `editor.core.js` assigns it at mount, and this module reads
-  // it only after boot has called `wireZoom()`.
   tabsEl,
   tryEdit,
   wasStopped,
@@ -997,9 +994,6 @@ export function switchSheet(i: number, keepEdit = false): void {
     resetView(); // first visit to this sheet starts at A1
   }
   renderTabs();
-  // Which participants are "elsewhere" is relative to the sheet on screen, so
-  // the roster is re-read whenever that changes.
-  renderPresence();
 }
 
 export function moveTab(from: number, to: number): void {

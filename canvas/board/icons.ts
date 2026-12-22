@@ -55,8 +55,6 @@ if (!registeredKinds().includes(ICON_KIND)) {
   registerShape({ kind: ICON_KIND, base: "rect", version: 1, label: "Icon", bindable: true, library: "icons", look: { w: ICON_SIZE, h: ICON_SIZE } });
 }
 
-export const isIconNode = (s: Pick<Shape, "type"> & Partial<Shape>) => kindOf(s) === ICON_KIND;
-
 /** The icon shape's props, read defensively (any writer may have put anything there). */
 export function iconProps(s: Partial<Shape>): { icon?: string; labelPos: LabelPos } {
   const p = s.props && typeof s.props === "object" ? (s.props as Record<string, unknown>) : {};

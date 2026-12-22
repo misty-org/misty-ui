@@ -2,17 +2,17 @@
 // Copyright 2026 CasualOffice
 
 // Shapes panel (DGM-14 S2, frames 2a-2h): libraries from the registry, recent, search, click or
-// drag to add, connector presets, BPMN behind a host flag, the collapsed rail with flyouts, and the
+// drag to add, connector presets, the collapsed rail with flyouts, and the
 // Shapes / Outline tabs. Every tile is registry data (libraries.ts); nothing here defines a shape.
 // The Icons library (DGM-17, frames 1a-1e): built-in generic icons (icons.ts), searched with the
 // shapes; a product we ship no logo for gets Add your own icon and generic alternatives.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as RKE, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKE, type ReactNode } from "react";
 import {
   Boxes, ChartColumn, ChevronRight, GitBranch, House, MoveRight, Server, TriangleAlert, Zap, GitFork, History, LayoutTemplate, Library as LibraryIcon, ListTree, Network, PanelLeftClose, PanelLeftOpen, Search, Settings2, ImagePlus, Shapes as ShapesIcon, Square, Table, Upload, Users, Workflow, X, type LucideIcon,
 } from "lucide-react";
 import { HEADS } from "../heads";
-import { KIND_MIME, LIBRARIES } from "../libraries";
-import { librariesVersion, loadLibrary, panelLibraries, PRESET, presetOf, subscribeLibraries, type PanelLibrary } from "../panel";
+import { KIND_MIME } from "../libraries";
+import { panelLibraries, PRESET, presetOf, type PanelLibrary } from "../panel";
 import { descriptorOf, type ResolvedDescriptor } from "../registry";
 import { AllIcons, LucideResults, useLucideIndex } from "./AllIcons";
 import { lucidePaths, searchLucide } from "../lucide";
@@ -34,11 +34,6 @@ const OPEN_KEY = "misty-canvas-diagram-libraries-open";
 const RECENT_KEY = "misty-canvas-diagram-recent";
 const RAIL_KEY = "misty-canvas-diagram-rail";
 const RECENT_MAX = 6;
-
-/** Host / administrator switches for the panel (BPMN is off unless the host turns it on, 2f). */
-export interface PanelFlags {
-  bpmn?: boolean;
-}
 
 const descOf = (kind: string) => descriptorOf({ type: "rect", kind });
 const isPreset = (k: string) => k.startsWith(PRESET);
@@ -64,15 +59,10 @@ function save(key: string, v: unknown) {
   }
 }
 
-/** The libraries this person sees: BPMN only when the host's flag is on. */
-/** The libraries this person may use: BPMN only when the host's flag is on (2f). */
-export const availableLibraries = (flags: PanelFlags = {}) =>
-  panelLibraries().filter((l) => !l.flag || flags[l.flag] || LIBRARIES.some((x) => x.id === l.id));
+/** The libraries a person may use (BPMN is not offered, 2f). */
+export const availableLibraries = () => panelLibraries().filter((l) => !l.flag);
 /** Those, minus the ones this person hid with the Libraries chooser. */
-export const shownLibraries = (flags: PanelFlags = {}, hidden: readonly string[] = []) => availableLibraries(flags).filter((l) => !hidden.includes(l.id));
-
-/** Re-render when a library is registered or loaded. */
-const useLibrariesVersion = () => useSyncExternalStore(subscribeLibraries, librariesVersion, librariesVersion);
+export const shownLibraries = (hidden: readonly string[] = []) => availableLibraries().filter((l) => !hidden.includes(l.id));
 
 export interface Hit {
   kind: string;
@@ -328,21 +318,10 @@ function onGridKey(e: RKE<HTMLElement>) {
   tiles[Math.max(0, Math.min(tiles.length - 1, i + step))]?.focus();
 }
 
-function BetaTag({ id }: { id: string }) {
-  return (
-    <span className="mcdg-beta" tabIndex={0} aria-describedby={`${id}-beta`}>
-      Beta
-      <span role="tooltip" id={`${id}-beta`} className="mcdg-tip">
-        Beta: these shapes may still change. Diagrams you make with them keep working, and other apps draw them as plain boxes.
-      </span>
-    </span>
-  );
-}
-
 /** What the panel shows: everything, or one part of it (a flyout from the rail). */
 type Only = { library: string } | "search" | "recent" | "icons";
 
-export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape; flags?: PanelFlags; only?: Only; autoFocus?: boolean }) {
+export function ShapesPanel({ onAdd, only, autoFocus }: { onAdd: AddShape; only?: Only; autoFocus?: boolean }) {
   const docCtx = useDocIcons();
   const onAddOwnIcon = docCtx.api && docCtx.edit && docCtx.openAdd ? () => docCtx.openAdd!() : undefined;
   const place = (id: string) => docCtx.place?.(id);
@@ -352,10 +331,7 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
   const [hidden, setHiddenState] = useState(() => load<string[]>(HIDDEN_KEY, []).filter((k) => typeof k === "string"));
   const [chooser, setChooser] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const version = useLibrariesVersion();
-  const bpmn = !!flags?.bpmn;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const libs = useMemo(() => shownLibraries(flags, hidden), [version, bpmn, hidden]);
+  const libs = useMemo(() => shownLibraries(hidden), [hidden]);
   // The first library is open until the person chooses otherwise.
   const isOpen = (id: string) => open[id] ?? id === libs[0]?.id;
   const index = useMemo(() => searchIndex(libs), [libs]);
@@ -381,12 +357,6 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
       save(HIDDEN_KEY, n);
       return n;
     });
-  // Libraries kept in their own chunk load when they're opened, or when someone searches.
-  const searchingNow = q.trim().length > 0;
-  useEffect(() => {
-    for (const l of libs) if (l.load && (searchingNow || isOpen(l.id) || (typeof only === "object" && only.library === l.id))) void loadLibrary(l);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [libs, searchingNow, open, only]);
   const add = (kind: string) => {
     onAdd(kind);
     // Recent: your last six from any library, newest first (2a).
@@ -615,20 +585,15 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
                   <ChevronRight size={14} strokeWidth={SW} className="mcdg-chev" aria-hidden="true" />
                   <I size={14} strokeWidth={SW} aria-hidden="true" />
                   <span>{l.name}</span>
-                  <span className="mcdg-cnt">{list.length || l.count || 0}</span>
+                  <span className="mcdg-cnt">{list.length}</span>
                 </button>
-                {l.beta ? <BetaTag id={`mcdg-${l.id}`} /> : null}
               </h3>
               {on ? (
-                list.length ? (
-                  <div className="mcdg-tiles">
-                    {list.map((k) => (
-                      <Tile key={k} kind={k} onAdd={add} />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mcdg-hint mcdg-pad" role="status">Loading shapes…</p>
-                )
+                <div className="mcdg-tiles">
+                  {list.map((k) => (
+                    <Tile key={k} kind={k} onAdd={add} />
+                  ))}
+                </div>
               ) : null}
             </section>
           );
@@ -678,15 +643,14 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
           </button>
           {chooser ? (
             <div className="mcdg-chooser" role="dialog" aria-label="Libraries" onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), e.nativeEvent.stopImmediatePropagation(), setChooser(false))}>
-              <p className="mcdg-hint">Show these libraries. Your administrator decides which are installed.</p>
-              {availableLibraries(flags).map((l) => {
+              <p className="mcdg-hint">Show these libraries.</p>
+              {availableLibraries().map((l) => {
                 const I = ICONS[l.icon] ?? Boxes;
                 return (
                   <label key={l.id} className="mcdg-chk">
                     <input type="checkbox" checked={!hidden.includes(l.id)} onChange={(e) => setHidden(l.id, !e.target.checked)} />
                     <I size={14} strokeWidth={SW} aria-hidden="true" />
                     <span>{l.name}</span>
-                    {l.beta ? <span className="mcdg-beta mcdg-beta-s">Beta</span> : null}
                   </label>
                 );
               })}
@@ -708,7 +672,7 @@ type Tab = "shapes" | "outline";
  * (view only, 10c). The shapes side folds to a rail of library icons (2h) whose buttons open
  * flyouts; the rail also reaches search, recent and the outline.
  */
-export function LeftPanel({ tab, onTab, shapes, outline, onAdd, flags }: { tab: Tab; onTab: (t: Tab) => void; shapes: boolean; outline: ReactNode; onAdd: AddShape; flags?: PanelFlags }) {
+export function LeftPanel({ tab, onTab, shapes, outline, onAdd }: { tab: Tab; onTab: (t: Tab) => void; shapes: boolean; outline: ReactNode; onAdd: AddShape }) {
   const [rail, setRailState] = useState(() => load<boolean>(RAIL_KEY, false));
   const [fly, setFly] = useState<Only | null>(null);
   const flyRef = useRef<HTMLDivElement>(null);
@@ -749,7 +713,7 @@ export function LeftPanel({ tab, onTab, shapes, outline, onAdd, flags }: { tab: 
   }
 
   if (rail) {
-    const libs = shownLibraries(flags, load<string[]>(HIDDEN_KEY, []));
+    const libs = shownLibraries(load<string[]>(HIDDEN_KEY, []));
     const same = (o: Only) => JSON.stringify(o) === JSON.stringify(fly);
     const railBtn = (label: string, I: LucideIcon, o: Only | null, run?: () => void) => (
       <button key={label} type="button" className="mcdg-ib" aria-label={label} title={label} aria-expanded={o ? same(o) : undefined} aria-haspopup={o ? "dialog" : undefined} onClick={run ?? (() => setFly(o && !same(o) ? o : null))}>
@@ -770,7 +734,7 @@ export function LeftPanel({ tab, onTab, shapes, outline, onAdd, flags }: { tab: 
         {fly ? (
           <div ref={flyRef} className="mcdg-fly" role="dialog" aria-label={flyName}>
             <h2 className="mcdg-flyh">{flyName}</h2>
-            <ShapesPanel key={JSON.stringify(fly)} only={fly} flags={flags} autoFocus onAdd={(k, icon, paths) => (onAdd(k, icon, paths), setFly(null))} />
+            <ShapesPanel key={JSON.stringify(fly)} only={fly} autoFocus onAdd={(k, icon, paths) => (onAdd(k, icon, paths), setFly(null))} />
           </div>
         ) : null}
       </aside>
@@ -802,7 +766,7 @@ export function LeftPanel({ tab, onTab, shapes, outline, onAdd, flags }: { tab: 
         ) : null}
       </div>
       <div role="tabpanel" id={`mcdg-tp-${tab}`} aria-labelledby={`mcdg-tab-${tab}`} className="mcdg-tp">
-        {tab === "shapes" ? <ShapesPanel onAdd={onAdd} flags={flags} /> : outline}
+        {tab === "shapes" ? <ShapesPanel onAdd={onAdd} /> : outline}
       </div>
     </aside>
   );

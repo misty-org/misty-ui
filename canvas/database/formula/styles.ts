@@ -10,7 +10,7 @@ export const ADV_CSS = `
 .mcdb-fbool{display:inline-grid;place-items:center;width:1rem;height:1rem;border-radius:.25rem;border:1px solid var(--line-2);color:var(--accent-fg)}
 .mcdb-fbool.on{background:var(--accent);border-color:var(--accent)}
 .mcdb-rel{background:var(--hover);color:var(--fg)}
-.mcdb-noacc,.mcdb-gone{background:var(--sunk);color:var(--fg-3)}
+.mcdb-gone{background:var(--sunk);color:var(--fg-3)}
 .mcdb-more{font-size:.75rem;color:var(--fg-3)}
 .mcdb-skip{margin-left:.375rem;font-size:.6875rem;color:var(--fg-3);font-weight:400}
 .mcdb-comp{display:flex;align-items:center;gap:.25rem;min-width:0;overflow:hidden;padding:0 .5rem;height:100%}

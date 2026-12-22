@@ -34,19 +34,6 @@ export function setRollup(doc: Y.Doc, dbId: string, fid: string, roll: RollDef) 
   tx(doc, dbId, (m) => fieldY(m, fid)?.set("roll", { ...roll }));
 }
 
-/** Rewrites `prop("old")` in every formula of the database after a rename (engine-backed). */
-export function renameInFormulas(doc: Y.Doc, dbId: string, rename: (src: string) => string) {
-  tx(doc, dbId, (m) =>
-    fieldsOf(m).forEach((f) => {
-      const src = f.get("formula");
-      if (typeof src === "string") {
-        const next = rename(src);
-        if (next !== src) f.set("formula", next);
-      }
-    }),
-  );
-}
-
 /**
  * Adds a relation field to `dbId` pointing at `target` (same canvas). Two-way (the default on
  * one canvas, prototype 2a) also adds the reverse field in the target, in one transaction.
@@ -94,7 +81,7 @@ export function setRelation(doc: Y.Doc, dbId: string, rowId: string, f: DbField,
     const before = ids(row.get(f.id));
     row.set(f.id, next.slice());
     const rel = f.rel;
-    if (!rel?.two || !rel.back || rel.file) return;
+    if (!rel?.two || !rel.back) return;
     const dst = databasesRoot(doc).get(rel.db);
     if (!(dst instanceof Y.Map)) return;
     const rows = rowsOf(dst);
@@ -114,7 +101,7 @@ export function setRelation(doc: Y.Doc, dbId: string, rowId: string, f: DbField,
 /** Deleting one side of a two-way relation keeps the other side as one-way (prototype 2c). */
 export function unpairBack(doc: Y.Doc, f: DbField) {
   const rel = f.rel;
-  if (!rel?.two || !rel.back || rel.file) return;
+  if (!rel?.two || !rel.back) return;
   tx(doc, rel.db, (m) => {
     const fy = fieldY(m, rel.back!);
     const r = fy?.get("rel");
@@ -133,7 +120,7 @@ export function sweepGone(doc: Y.Doc, dbId: string, today: string): "none" | "ma
   const m = databasesRoot(doc).get(dbId);
   if (!(m instanceof Y.Map)) return "none";
   let out: "none" | "marked" | "cleared" | "restored" = "none";
-  const fields = readDb(dbId, m).fields.filter((f) => f.type === "relation" && f.rel && !f.rel.file);
+  const fields = readDb(dbId, m).fields.filter((f) => f.type === "relation" && f.rel);
   if (!fields.length) return out;
   tx(doc, dbId, (mm) => {
     for (const f of fields) {

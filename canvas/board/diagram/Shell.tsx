@@ -70,8 +70,6 @@ export interface DiagramShellProps {
   /** Canvas viewport and selection (auto-layout preview and scope, S6). */
   view?: LayoutView;
   selection?: string[];
-  /** The document limit (`max_doc_bytes`) when the session carries it; else 20 MB (S9). */
-  maxDocBytes?: number;
   /** The export dialog (7f/7g), opened from the board options menu. */
   exporting?: boolean;
   onExportClose?: () => void;
@@ -173,7 +171,7 @@ export default function DiagramShell(p: DiagramShellProps) {
   const connectorStyle = () => (p.prefs.connector === "straight" ? {} : p.prefs.connector === "avoid" ? { route: "elbow" as const, routing: "avoid" as const } : { route: "elbow" as const });
   const keys = useDiagramKeys({ doc, boardId, canvas: cv, edit, origin: p.origin, connectorStyle, onSay: say, onOutline: () => setOutline((v) => !v) });
 
-  const budget = useBudget(doc, boardId, p.maxDocBytes, cv?.select);
+  const budget = useBudget(doc, boardId, cv?.select);
   const folded = phone ? [] : foldedNames(fold);
   const hides = (n: (typeof folded)[number]) => folded.includes(n);
   // The folded controls, for the board options menu (fresh handlers through a ref).
@@ -281,7 +279,6 @@ export default function DiagramShell(p: DiagramShellProps) {
           shapes={edit && !!p.onAddShape}
           outline={cv && (outline || (edit && !!p.onAddShape)) ? <Outline doc={doc} boardId={boardId} canvas={cv} edit={edit} origin={p.origin} onSay={say} /> : null}
           onAdd={(k, icon, paths) => p.onAddShape?.(k, icon, paths)}
-          flags={env.diagram}
         />
         <main className="mcdg-mid">
           {p.children}

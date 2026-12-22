@@ -123,11 +123,6 @@ export function bindingTo(s: Shape, portId: string): Binding {
   return isLegacyPort(portId) ? { shapeId: s.id, anchor: portId } : { shapeId: s.id, anchor: anchorFor(s, portId), port: portId };
 }
 
-/** The port a binding refers to: its `port` when set, else its legacy anchor. */
-export function bindingPort(b: Binding): string {
-  return typeof b.port === "string" && b.port ? b.port : b.anchor;
-}
-
 /** The port nearest to a point (ties go to the earlier port: legacy anchors first). */
 export function nearestPort(s: Shape, p: Pt): Port {
   let best: Port = LEGACY_PORTS[4], bd = Infinity;

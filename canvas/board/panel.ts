@@ -2,14 +2,13 @@
 // Copyright 2026 CasualOffice
 
 // What the shapes panel shows (DGM-14 S2), on top of the library content in libraries.ts (owned
-// separately): connector presets, the BPMN flag and Beta mark, libraries that join later (the
-// Icons library, DGM-17), lazily loaded libraries, and the size and text of a new shape.
+// separately): connector presets, the BPMN flag, and the size and text of
+// a new shape.
 // Data only; nothing here draws.
 import type { Shape } from "./model";
 import { CONTAINER } from "./kinds";
 import { ALL_LIBRARIES, toLibrary, type Library } from "./libraries";
 import type { ShapeDescriptor } from "./registry";
-import { createStore } from "zustand/vanilla";
 
 /** A preset's tile id prefix: `preset:<id>` (never a registered kind). */
 export const PRESET = "preset:";
@@ -29,17 +28,8 @@ export interface ConnectorPreset {
 export interface PanelLibrary extends Library {
   /** Connector preset ids, shown after the shapes. */
   connectors?: string[];
-  /** Shown only when the host turns this flag on (BPMN, 2f). */
+  /** Not listed in the panel (BPMN, 2f). */
   flag?: "bpmn";
-  /** Marked "Beta" with an explanation (2f). */
-  beta?: boolean;
-  /** Number of tiles before `load` has run (a library kept in its own chunk). */
-  count?: number;
-  /**
-   * Registers the library's kinds (registerShape) and returns them in panel order; called the
-   * first time the library is opened or someone searches. Until then the panel shows `count`.
-   */
-  load?: () => Promise<string[]>;
 }
 
 const PRESET_DATA: ConnectorPreset[] = [
@@ -61,59 +51,17 @@ const PRESET_BY_ID = new Map(PRESETS.map((p) => [p.id, p]));
 /** A connector preset by id (`preset:<id>` or `<id>`). */
 export const presetOf = (id: string): ConnectorPreset | undefined => PRESET_BY_ID.get(id.startsWith(PRESET) ? id.slice(PRESET.length) : id);
 
-/** Libraries added after the content (the Icons library, DGM-17), with their place. */
-const extra: { lib: PanelLibrary; before?: string }[] = [];
-const librariesStore = createStore<{ version: number }>()(() => ({ version: 0 }));
-const bump = () => librariesStore.setState((s) => ({ version: s.version + 1 }));
-/** Panel libraries change (one registered or loaded): for `useSyncExternalStore`. */
-export const subscribeLibraries = (f: () => void) => librariesStore.subscribe(() => f());
-export const librariesVersion = () => librariesStore.getState().version;
-
-/**
- * Add a library to the panel: the Icons library (DGM-17) joins here. Placed before `before` (a
- * library id), else at the end. A library kept in its own chunk gives `count` and `load`.
- */
-export function registerLibrary(lib: PanelLibrary, before?: string) {
-  if (panelLibraries().some((l) => l.id === lib.id)) throw new Error(`library ${lib.id} is already registered`);
-  extra.push({ lib: { ...lib, kinds: [...lib.kinds] }, before });
-  bump();
-}
-
-/** Load a library's data if it has a loader that hasn't run (lazy chunks). */
-const loading = new Map<string, Promise<void>>();
-const loaded = new Map<string, string[]>();
-export function loadLibrary(l: PanelLibrary): Promise<void> {
-  if (!l.load) return Promise.resolve();
-  let p = loading.get(l.id);
-  if (!p) {
-    p = l.load().then(
-      (kinds) => {
-        loaded.set(l.id, [...kinds]);
-        bump();
-      },
-      () => void loading.delete(l.id), // try again next time it is opened
-    );
-    loading.set(l.id, p);
-  }
-  return p;
-}
-
 /** Every library in panel order, with its presets and flags. */
 export function panelLibraries(): PanelLibrary[] {
-  // Every library, flagged ones included (BPMN): the panel decides what to show from the host's
-  // flag or the code switch (`setLibraryEnabled`), see `availableLibraries`.
+  // Every library, flagged ones included (BPMN): `availableLibraries` leaves them out.
   const out: PanelLibrary[] = ALL_LIBRARIES.map((d) => ({
-    ...(d.flag ? { flag: "bpmn" as const, beta: true } : {}),
+    ...(d.flag ? { flag: "bpmn" as const } : {}),
     ...toLibrary(d),
   }));
-  for (const { lib, before } of extra) {
-    const i = before ? out.findIndex((x) => x.id === before) : -1;
-    out.splice(i < 0 ? out.length : i, 0, lib);
-  }
   const ids = new Set(out.map((l) => l.id));
-  return out.map((l) => (loaded.has(l.id) ? { ...l, kinds: loaded.get(l.id)! } : l)).map((l) => {
+  return out.map((l) => {
     const mine = PRESETS.filter((p) => p.library.find((id) => ids.has(id)) === l.id).map((p) => p.id);
-    return mine.length ? { ...l, connectors: [...(l.connectors ?? []), ...mine.filter((id) => !l.connectors?.includes(id))] } : l;
+    return mine.length ? { ...l, connectors: mine } : l;
   });
 }
 

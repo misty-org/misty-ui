@@ -20,24 +20,14 @@ export type Item = Omit<ShapeDescriptor, "kind" | "version" | "library"> & { nam
  * a client that doesn't draw a marker draws the plain connector with the same route and dash
  * (ADR-045 §5).
  */
-export interface ConnectorPreset {
-  id: string;
-  label: string;
-  keywords?: string[];
-  route?: "straight" | "elbow";
-  dashed?: boolean;
-  ends?: [string, string];
-}
-
 export interface LibraryData {
   id: string;
   name: string;
   /** Lucide icon name for the panel header. */
   icon: string;
   items: Item[];
-  /** Off by default: listed in the panel only after `setLibraryEnabled(id, true)` (BPMN). */
+  /** Not listed in the panel (BPMN). */
   flag?: boolean;
-  connectors?: ConnectorPreset[];
 }
 
 /** A number for path data: at most two decimals, never exponent notation. */

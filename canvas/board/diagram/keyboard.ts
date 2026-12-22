@@ -212,7 +212,4 @@ export const SHORTCUTS: [string, [string, string[]][]][] = [
   ["Connect", [["Start a connector", ["C"]], ["Pick a side", ["←", "↑"]], ["Next target", ["Tab"]], ["Connect", ["↵"]]]],
 ];
 
-export function boxOf(s: Shape) {
-  return bbox(s);
-}
 export { isFrame };

@@ -69,14 +69,6 @@
 }
 .misty-sheets-html .rb-search-input::-webkit-search-cancel-button { display: none; }
 
-.misty-sheets-html .rb-share {
-  height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
-  border: 0; border-radius: 6px; background: var(--rb-accent-fill); color: var(--rb-on-accent);
-  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-}
-.misty-sheets-html .rb-share[hidden] { display: none; }
-.misty-sheets-html .rb-share:hover { background: color-mix(in srgb, var(--misty-sheets-accent-color), #000 35%); }
-.misty-sheets-html .rb-share:focus-visible { outline: 2px solid var(--misty-sheets-accent-color); outline-offset: 2px; }
 
 /* ── Tab strip ─────────────────────────────────────────────────────────── */
 
@@ -85,8 +77,6 @@
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-tabs {
   height: 34px; display: flex; align-items: flex-end; gap: 2px; padding: 0 12px;
 }
-/* The roster, when a host has hidden the title bar it normally sits in. */
-.misty-sheets-html.misty-sheets-chrome-ribbon .rb-tabs > .presence { align-self: center; flex: none; }
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-tablist { display: flex; align-items: flex-end; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-tablist::-webkit-scrollbar { display: none; }
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-file,
@@ -416,7 +406,6 @@
 
 /* Phones: the band scrolls sideways rather than overflowing the page. */
 @media (max-width: 600px) {
-  .misty-sheets-html .rb-search, .misty-sheets-html .rb-share span { display: none; }
   .misty-sheets-html.misty-sheets-chrome-ribbon .rb-panel { overflow-x: auto; scrollbar-width: none; }
   .misty-sheets-html.misty-sheets-chrome-ribbon .rb-panel::-webkit-scrollbar { display: none; }
 }
@@ -469,12 +458,6 @@
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-btn.rb-swatch[data-cmd="toolbar.fontcolor"]::after { background: var(--rb-swatch, var(--misty-sheets-text-color)); }
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-btn.rb-swatch[data-cmd="toolbar.border"]::after { background: var(--rb-swatch, currentColor); }
 
-/* ── Embedded: the shell is the element's, not the window's ──────────────
- *
- * `misty-sheets-phone` is set from the element's own width when embedded, so the rules
- * the page takes from `max-width: 600px` are restated on the class. On the
- * page the class and the query agree, so this changes nothing there. */
-.misty-sheets-html.misty-sheets-phone .rb-search, .misty-sheets-html.misty-sheets-phone .rb-share span { display: none; }
 .misty-sheets-html.misty-sheets-phone .rb-backstage { flex-direction: column; }
 .misty-sheets-html.misty-sheets-phone .rb-rail { width: auto; flex-direction: row; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: 1px solid var(--misty-sheets-border-color); }
 .misty-sheets-html.misty-sheets-phone .rb-back { margin: 0 4px 0 0; flex: none; }

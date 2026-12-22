@@ -50,12 +50,6 @@ function put(cells: Y.Map<Y.Map<unknown>>, key: string, text: string) {
   cells.set(key, n);
 }
 
-/** The database a live view follows, or null. */
-export function linkOf(doc: Y.Doc, block: string): string | null {
-  const l = blockMap(doc, block)?.get("link");
-  return l instanceof Y.Map ? (String(l.get("db") ?? "") || null) : null;
-}
-
 /**
  * A new Spreadsheet block named `name`. With `link`, a live view of that database (`values` is
  * ignored); without, the `values` (header first) as plain inputs. Returns the block id.

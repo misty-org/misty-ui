@@ -1006,18 +1006,4 @@ export function TimelineSettings({ ctx }: { ctx: TlCtx }) {
   );
 }
 
-/** Rows' dates as the exports and the API read them: Start, End and Blocked by (frame 7). */
-export function timelineTable(db: DbSnapshot, rows: DbRow[], prefs: TimelinePrefs): string[][] {
-  const p = resolve(db, prefs);
-  const t = (id: string) => titleOf(db, rows.find((r) => r.id === id) ?? { id, v: {} });
-  const es = edges(rows, p.dep);
-  return [
-    ["Task", "Start", "End", "Blocked by"],
-    ...rows.map((r) => {
-      const sp = spanOf(r, p);
-      return [titleOf(db, r), sp ? iso(sp.s) : "", sp ? iso(sp.e) : "", es.filter(([, b]) => b === r.id).map(([a]) => t(a)).join(", ")];
-    }),
-  ];
-}
-
 export { day, diffDays };

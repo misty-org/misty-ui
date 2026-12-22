@@ -22,11 +22,6 @@ export const MINDMAP: LibraryData = {
     { name: "idea", label: "Idea cloud", base: "rect", keywords: ["cloud", "thought", "brainstorm", "idea"], look: { path: CLOUD, w: 150, h: 90, tone: "green", text: "Idea", box: [16, 30, 70, 50] } },
     { name: "callout", label: "Callout topic", base: "rect", keywords: ["comment", "note", "speech", "callout", "aside"], look: { path: "M10 0H90A10 14 0 0 1 100 14V61A10 14 0 0 1 90 75H50L24 100L32 75H10A10 14 0 0 1 0 61V14A10 14 0 0 1 10 0Z", w: 140, h: 70, tone: "pink", text: "Note", box: [0, 0, 100, 75] } },
   ],
-  connectors: [
-    { id: "branch", label: "Branch", keywords: ["link", "child", "curve"], route: "straight", ends: ["none", "none"] },
-    { id: "branch-elbow", label: "Elbow branch", keywords: ["tree", "orthogonal", "link"], route: "elbow", ends: ["none", "none"] },
-    { id: "relation", label: "Relation", keywords: ["cross link", "dashed", "related"], route: "straight", dashed: true, ends: ["none", "arrow"] },
-  ],
 };
 
 export const ORG: LibraryData = {
@@ -40,9 +35,5 @@ export const ORG: LibraryData = {
     { name: "assistant", label: "Assistant", base: "rect", keywords: ["assistant", "support", "staff", "aide", "helper"], look: { path: join(R(0, 0, 100, 100), role.L(14, 70, 14, 0)), w: 180, h: 70, text: "Assistant", box: role.box(14, 0, 166, 70) } },
     { name: "vacancy", label: "Open position", base: "rect", keywords: ["vacancy", "hiring", "open role", "tbd", "empty", "dashed"], look: { path: role.DR(0, 0, 180, 70, 7, 5), w: 180, h: 70, text: "Open position" } },
     { name: "department", label: "Department", base: "rect", keywords: ["division", "business unit", "org", "container"], container: true, look: { path: join(R(0, 0, 100, 100), L(0, 14, 100, 14)), w: 420, h: 260, text: "Department", box: [0, 0, 100, 14] } },
-  ],
-  connectors: [
-    { id: "reports-to", label: "Reports to", keywords: ["manager", "line", "hierarchy"], route: "elbow", ends: ["none", "none"] },
-    { id: "dotted-line", label: "Dotted line", keywords: ["matrix", "indirect", "dashed"], route: "elbow", dashed: true, ends: ["none", "none"] },
   ],
 };

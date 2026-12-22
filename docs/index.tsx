@@ -49,6 +49,7 @@ export function DocsEditor({ host }: { host: DocsHost }) {
         save: (file) => latest.current.save?.(file),
         changed: () => latest.current.changed?.(),
         bindSave: (save) => latest.current.bindSave?.(save),
+        bindRemoteBytes: (apply) => latest.current.bindRemoteBytes?.(apply),
       },
     });
   }, [scope]);

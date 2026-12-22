@@ -8,7 +8,6 @@ import { initPaintFontListener, type CellPaintItem, type FilterRegionInfo, type 
 import { initCommandPolicy } from "./editor.selection";
 import { initDialogs } from "./editor.dialogs";
 import { start as startRibbon, stop as stopRibbon } from "./ribbon";
-import type { CollabDocumentEvent, CollabHandle, CollabPresenceEvent, CollabStatusEvent } from "./collab";
 import type { ThemeColorLink } from "./editor.formatting";
 import type { FnInfoEntry } from "./fn-info";
 import type { FormulaBarSizer } from "./editor.formula-bar";
@@ -232,7 +231,6 @@ import {
   cellLineH,
   currentTheme,
   drawChartSelection,
-  drawCollaborators,
   drawEdge,
   drawFilterRegion,
   FILTER_ARROW_W,
@@ -272,15 +270,9 @@ import {
   refreshPivotPanel,
 } from "./editor.pivot";
 import {
-  adoptCollabDocument,
-  collabDraft,
   mirrorEdit,
   relativeTime,
-  renderPresence,
-  setShareDefaults,
-  shareDialog,
-  wirePresence,
-} from "./editor.presence";
+} from "./editor.mirror";
 import {
   acceptAutocomplete,
   addColumnRange,
@@ -378,7 +370,7 @@ import {
   wireZoom,
 } from "./editor.sheets";
 
-import { dropStaleStatusMessage, holdStatus, wireStatusBar } from "./editor.statusbar";
+import { dropStaleStatusMessage, wireStatusBar } from "./editor.statusbar";
 // The macro engine (`MACRO-01`, docs/99): a sandboxed worker runs the macro
 // against a copy of the workbook, and the editor replays what it did as one
 // undo step.
@@ -392,7 +384,7 @@ import { openVbaViewer } from "./editor.vba-viewer";
 import { caretPoint, initFormulaBarSizer, keepCaretInView } from "./editor.formula-bar";
 // Network access only after the person allows it (`MACRO-13`, docs/99 §5a):
 // the grants this device holds, listed in File ▸ Options ▸ Trust Center.
-import { noteCollabEndpoint, openTrustCenter } from "./editor.network";
+import { openTrustCenter } from "./editor.network";
 // Custom worksheet functions (`MACRO-04`): after every frame, a cheap look at
 // whether the engine is waiting on a custom function's answer, or the
 // workbook's function sources changed, and the sandbox is put to work.
@@ -449,11 +441,9 @@ export {
   mirrorEdit,
   mirrorFor,
   offerKeepWaiting,
-  participantColor,
-  renderPresence,
   syncMirrorBox,
   wasStopped,
-} from "./editor.presence";
+} from "./editor.mirror";
 export {
   afterFilterChange,
   allRanges,
@@ -2463,11 +2453,6 @@ export function draw() {
     ctx.setLineDash([]);
   }
 
-  // Other participants, drawn after the local selection so a cursor landing on
-  // the same cell is still visible, and before the overlays below so it never
-  // hides a control the user can click.
-  drawCollaborators(v, perQuad);
-
   // Fill handle at the selection's bottom-right corner (cell selections only).
   fillHandleRect = null;
   if (state.selKind === "cells" && !state.fill) {
@@ -2773,7 +2758,6 @@ export function draw() {
   dropStaleStatusMessage();
   updateScrollbars(v);
   updateStats();
-  announceCollabSelection();
   if (wasm) refreshFormulaBar();
   if (wasm && activePanel) refreshPanel();
   // Last, so a host's listener sees the state the frame just painted rather
@@ -5607,11 +5591,6 @@ export function beginEdit(surface: HTMLTextAreaElement, initial?: string, caretA
   // rather than waiting for the first keystroke.
   updateRefSpans();
   updateCellMode();
-  // The others learn about this edit at its first character rather than at its
-  // first *change*: typing a letter on the grid sets the value programmatically,
-  // which fires no `input` event, so the opening keystroke would otherwise be
-  // the one nobody else ever saw.
-  announceCollabSelection();
 }
 
 
@@ -5645,11 +5624,6 @@ export function endEdit(refocus = true) {
   fInput.classList.remove("invalid");
   if (refocus && was) canvas.focus();
   updateCellMode();
-  // However the edit ended — committed, escaped, or handed to another cell —
-  // this participant is no longer typing, and the others are told so by a
-  // presence entry with no draft in it. There is no separate "stopped" message
-  // to lose, which is what makes an abandoned edit cost nothing to clean up.
-  announceCollabSelection();
   if (hadSpans) draw();
 }
 // Kept as the name the rest of the editor already calls.
@@ -9553,7 +9527,6 @@ function wireEvents() {
         // opened must not quietly become that.
         //
         { sub: "Download", items: downloadItems() },
-        ["Share…", () => shareDialog()],
         "sep",
         ["Page setup…", () => openPanel("page")],
         // Excel inserts both a row and a column break at the active cell, and
@@ -10138,7 +10111,6 @@ function wireEvents() {
   }, { signal: editorSignal() });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); draw(); }, { signal: editorSignal() });
 
-  wirePresence();
   wireSettings();
 }
 
@@ -10328,325 +10300,6 @@ function bindElements(): void {
 }
 
 
-// --- Collaboration ----------------------------------------------------------
-//
-// The transport lives in `collab.js` and knows nothing about a grid. This is
-// the other half: what the editor does when a document arrives, when somebody
-// else's edit lands, and when a participant moves.
-//
-// The join is *here*, rather than left to the host, for one concrete reason.
-// The engine is a module-scope binding imported under a cache-busting
-// specifier, and each mounted element imports its own copy — so a host that
-// imported the glue itself would get a second, uninitialised instance and every
-// call would throw from inside the generated bindings. Handing the host a
-// `collaborate()` that closes over *this* editor's engine removes a decision
-// nobody can make correctly from outside.
-
-/// The live session, or null.
-export let collabSession: CollabHandle | null = null;
-
-/// Everyone else, by client id. What draws a remote cursor, and what a host
-/// reads to render a participant list.
-export const collabRoster = new Map();
-
-/// What was last announced — sheet, selection and draft — so presence is sent
-/// when it changes and not on every frame. `draw()` polls this the way
-/// `emitStateEvents` does, for the same reason: there are dozens of places the
-/// selection changes and one of them will always be forgotten.
-let collabAnnounced = "";
-
-/// The floor between two presence messages, and the trailing timer that makes
-/// the floor safe.
-///
-/// A draft changes on every keystroke, and a message per keystroke is a message
-/// per keystroke for every other participant to receive, parse and repaint. A
-/// touch-typist runs at about eight a second, so this collapses a burst into
-/// roughly six a second while leaving the *first* keystroke immediate — a
-/// leading edge, because the interesting moment for everyone else is the one
-/// where somebody starts typing in a cell.
-///
-/// The trailing timer is not optional. Throttling by dropping would drop the
-/// **last** keystroke of a burst, which is the one that stays on screen: peers
-/// would sit looking at "=SUM(A1:A9" for as long as the author admired their
-/// finished formula.
-const PRESENCE_THROTTLE_MS = 150;
-let collabAnnounceTimer: ReturnType<typeof setTimeout> | null = null;
-let collabAnnouncedAt = 0;
-
-/// Whether a reconnect discarded work this client had not sent yet.
-///
-/// Sticky on purpose. Every other collaboration status describes a condition
-/// that will pass; this one describes cells that are gone, and the "live" the
-/// reconnect would otherwise emit a moment later erases the only notice the
-/// user ever gets. The transport withholds "live" until an edit made *after*
-/// the loss has been acknowledged, so this clears when editing demonstrably
-/// works again rather than when the socket merely reopens.
-let collabLostUnsent = false;
-
-/// Join a collaborative session.
-///
-/// `url` is the server's WebSocket endpoint and `token` the host-signed token
-/// that says who this is and what they may do. Returns the session handle, or
-/// throws if one is already open — joining twice would leave two transports
-/// submitting the same edits under different client ids.
-export async function collaborate({ url = "", token = "", document: documentKey = "", onStatus, onDocument, onPresence }: {
-  url?: string;
-  token?: string;
-  document?: string;
-  onStatus?: (event: CollabStatusEvent) => void;
-  onDocument?: (event: CollabDocumentEvent) => void;
-  onPresence?: (event: CollabPresenceEvent) => void;
-} = {}): Promise<CollabHandle> {
-  if (collabSession) throw new Error("already in a collaborative session");
-  // What the Share dialog needs in order to say what is being shared, recorded
-  // **here** rather than in the dialog, because this is the one function every
-  // route goes through: a host calling `collaborate()` from its own UI would
-  // otherwise leave `File ▸ Share…` offering an invite link with an empty
-  // `doc=`. The transport's handle does not carry the key back — it returns
-  // `{ present, close, flush, latency, ping, reconnect }` — so this is the only
-  // place that knows it.
-  //
-  // The **token is deliberately not recorded**: it is a credential, and putting
-  // it here would prefill it into a DOM input on the next Share dialog. See
-  // §Share in `editor.presence.js`.
-  setShareDefaults({ url, document: documentKey });
-  // A workbook's code may never reach the collaboration server as this person
-  // (`MACRO-13`).
-  noteCollabEndpoint(url);
-  const { collaborate: connect } = await import(`./collab`);
-  // The one place this sentence is written (`COL-58`). Two files writing one
-  // status line is how a status line decays, so the wording lives here and
-  // both call sites below go through it.
-  //
-  //   * `desynced`   — same server; this client threw away its own state.
-  //   * `unresumed`  — a different server, which had never heard of it.
-  //   * `null`       — the cause has not arrived yet; say only the half that
-  //                    is true of both, rather than guessing one.
-  const lostNotice = (why: "desynced" | "unresumed" | null): string => {
-    const gone = "edits you made while disconnected were not saved";
-    if (why === "desynced") return `lost the shared history — ${gone}`;
-    if (why === "unresumed") return `reconnected to a different server — ${gone}`;
-    return gone;
-  };
-
-  collabSession = connect({
-    url,
-    token,
-    document: documentKey,
-    wasm,
-    // The same budget a local recalculation gets. A peer's edit is not entitled
-    // to more of this tab than the person sitting at it (`COL-43`).
-    recalcBudgetMs,
-    onStatus: (event) => {
-      // The status line is the only place the editor says this out loud, and
-      // "reconnecting" is the one a user needs to see before they wonder why
-      // their typing stopped mattering.
-      //
-      // `lost` outranks the rest and **sticks**: it is the one state that
-      // reports work already gone rather than a condition that will pass, so
-      // letting the next "collaborating" overwrite it turns a data-loss notice
-      // into a flicker. It clears when the user next edits successfully, which
-      // is the point at which they have demonstrably read the grid.
-      if (event.state === "lost") {
-        collabLostUnsent = true;
-        // **The cause is not in this event, and this line used to claim one.**
-        //
-        // `COL-58`: it read "reconnected to a *different server*", which is
-        // false for a desync — there the client reconnected to the same server
-        // and abandoned its own state. The transport is deliberate about this
-        // split (`collab.js`): the status detail answers *what* went, which is
-        // the same either way, and the cause rides on the document event. So
-        // what is written here is the half that is true in both cases, and
-        // `onDocument` below replaces it with the specific sentence in the same
-        // tick. Written rather than skipped so a `lost` that somehow arrives
-        // without its document event still says something.
-        holdStatus(lostNotice(null));
-      } else if (event.state === "desynced") {
-        // `COL-57`: there was no branch here at all, so between the desync and
-        // the welcome — a few hundred milliseconds — the bar went on reading
-        // "reconnecting…", which is not what is happening. `COL-56` makes the
-        // *delivered* behaviour correct because `rejoin()` routes through the
-        // sticky `lost` path afterwards, but that is the state after the window
-        // rather than during it, and a host reading the transport's status got
-        // nothing for it.
-        holdStatus("recovering the shared history…");
-      } else if (event.state === "live") {
-        collabLostUnsent = false;
-        holdStatus("collaborating");
-      } else if (collabLostUnsent) {
-        // Held. Anything else this transport wants to say can wait: the
-        // transport does not send "live" again until an edit made *after* the
-        // loss has been acknowledged, so this clears when editing demonstrably
-        // works, not merely when the socket comes back.
-      } else if (event.state === "reconnecting") holdStatus("reconnecting…");
-      // These are states of the connection, not messages: `holdStatus` keeps
-      // them through a selection change (`XL-UX-032`).
-      else if (event.state === "refused") holdStatus(`not saved: ${event.detail}`);
-      else if (event.state === "stopped") holdStatus(`disconnected: ${event.detail}`);
-
-      // **A session the transport has finished with is finished here too.**
-      //
-      // `stopped` is terminal — the transport has closed the socket and will
-      // not reconnect, because reconnecting would be refused for the same
-      // reason. But only an explicit `stopCollaborating()` used to clear
-      // `collabSession`, so the editor went on believing it was in a session
-      // that no longer existed, and the next `collaborate()` threw "already in
-      // a collaborative session".
-      //
-      // The result: a token that expired, or any other refusal, could only be
-      // recovered from by reloading the page — which throws away whatever the
-      // user had locally. Observed live: a refused join left the editor unable
-      // to rejoin the same document with a valid token seconds later.
-      if (event.state === "stopped") {
-        collabSession = null;
-        collabRoster.clear();
-        forgetCollabAnnouncement();
-        renderPresence();
-        draw();
-      }
-      onStatus?.(event);
-    },
-    onDocument: (event) => {
-      // The cause arrives here, not on the status event (`COL-58`). It lands in
-      // the same tick as the `lost` status above, so the neutral sentence
-      // written there is replaced before a frame is painted — nobody sees two.
-      if (event.reason === "lost" && collabLostUnsent) {
-        holdStatus(lostNotice(event.why ?? null));
-      }
-      adoptCollabDocument(event);
-      onDocument?.(event);
-    },
-    onPresence: (event) => {
-      if (event.kind === "gone") collabRoster.delete(event.client);
-      else collabRoster.set(event.client, event);
-      renderPresence();
-      draw();
-      onPresence?.(event);
-    },
-  });
-  // Shown as soon as there is a session, before anybody else has moved: "only
-  // you" is an answer to "who is collaborating", and an absent control is not.
-  renderPresence();
-  return collabSession;
-}
-
-/// Leave, if in a session. Safe to call when not.
-export function stopCollaborating() {
-  collabSession?.close();
-  collabSession = null;
-  collabRoster.clear();
-  forgetCollabAnnouncement();
-  renderPresence();
-}
-
-/// Forget what was last announced, and cancel anything queued to announce.
-///
-/// Both halves matter when a session ends. The key has to go or the *next*
-/// session's first selection looks unchanged and is never sent; the timer has
-/// to go or it fires into a closed session, and — worse — a draft queued from
-/// the old session would be the first thing the new one said.
-function forgetCollabAnnouncement(): void {
-  collabAnnounced = "";
-  collabAnnouncedAt = 0;
-  if (collabAnnounceTimer !== null) clearTimeout(collabAnnounceTimer);
-  collabAnnounceTimer = null;
-}
-
-// --- The participant roster (COL-33) ----------------------------------------
-//
-// `drawCollaborators` puts a cursor where somebody is standing, which answers
-// "who is in this cell" and nothing else. It cannot answer "who is in this
-// document" — a cursor two thousand rows down or on another sheet is drawn
-// nowhere — and that is what was reported against the running demo: *"i can't
-// see here which profiles are collaborating... i see the name"*. The name was
-// the only evidence anybody else existed, and only if you happened to be
-// looking at their cell.
-//
-// So: a face stack in the menu bar that opens a roster of who is here, what
-// they are doing, and a click that takes you to them.
-//
-// **Every string in here is somebody else's text.** A name arrives in the
-// token, which an integrator minted from whatever their user typed; a sheet
-// name comes out of a workbook, which is a file somebody uploaded. SEC-001 is
-// the rule that neither may build DOM in this origin, so this constructs nodes
-// and assigns `textContent`. There is no markup in this section, and there is
-// no interpolation into a selector either — a client id with a quote in it
-// would otherwise throw out of `querySelector` and take the roster with it.
-//
-// Nothing below touches the document, the history or the outgoing log.
-
-/// How many faces the stack shows before the rest become "+n".
-///
-/// Three, because the stack shares a 30px bar with eight menus and the collapse
-/// caret, and every extra face is 13px taken from them. Everybody is in the
-/// list; the stack is a summary of it, not the roster.
-export const PRESENCE_FACES = 3;
-
-/// Whether the roster popup is open.
-export let presenceOpen = false;
-
-export function openPresence() {
-  const menu = elementOf(currentScope(), "presence-menu");
-  const btn = elementOf(currentScope(), "presence-btn");
-  if (!menu || !btn || !collabSession) return;
-  presenceOpen = true;
-  renderPresence(); // current as of the moment it opens, not of the last event
-  menu.hidden = false;
-  btn.setAttribute("aria-expanded", "true");
-}
-
-/// Close the roster. `refocus` returns focus to the button, which is what
-/// Escape must do — closing a menu that had focus and dropping focus on the
-/// floor strands a keyboard user at the top of the document.
-export function closePresence(refocus = false) {
-  const menu = elementOf(currentScope(), "presence-menu");
-  const btn = elementOf(currentScope(), "presence-btn");
-  presenceOpen = false;
-  if (menu) menu.hidden = true;
-  if (btn) {
-    btn.setAttribute("aria-expanded", "false");
-    if (refocus) btn.focus();
-  }
-}
-
-
-/// Tell the others where this participant is looking and what they are typing,
-/// when either has changed.
-///
-/// Called from `draw()` — which covers every way a selection can move — and
-/// directly from the editing path, which `draw()` does not cover: a keystroke
-/// changes the text without changing anything the grid repaints.
-///
-/// Presence is ephemeral and never transformed (ADR-011), so sending it late
-/// costs nothing and losing one costs nothing either. That is what lets this be
-/// throttled at all.
-export function announceCollabSelection() {
-  if (!collabSession) return;
-  const r = selRect();
-  const draft = collabDraft();
-  const key = `${state.sheet}:${r.r0},${r.c0},${r.r1},${r.c1}|${
-    draft ? `${draft.at[0]},${draft.at[1]}:${draft.text}` : ""
-  }`;
-  if (key === collabAnnounced) return;
-
-  const since = Date.now() - collabAnnouncedAt;
-  if (since < PRESENCE_THROTTLE_MS) {
-    // Too soon. Come back at the end of the window and read the state *then*,
-    // rather than sending this one late — by then the user will have typed
-    // more, and what everybody wants to see is where they got to.
-    if (!collabAnnounceTimer) {
-      collabAnnounceTimer = setTimeout(() => {
-        collabAnnounceTimer = null;
-        announceCollabSelection();
-      }, PRESENCE_THROTTLE_MS - since);
-    }
-    return;
-  }
-  collabAnnounced = key;
-  collabAnnouncedAt = Date.now();
-  collabSession.present(state.sheet, [r.r0, r.c0, r.r1, r.c1], draft);
-}
-
 async function main() {
   bindElements();
   // The document lives in wasm memory and nowhere else — no autosave, no draft.
@@ -10751,19 +10404,6 @@ async function main() {
       state.scrollY = prevScrollY;
       renderTabs();
       draw();
-    });
-    host.bindRemoteOp?.((wire: string, revision: number) => {
-      if (!wasm || !wire) return;
-      try {
-        if (!wasm.collab_active()) {
-          wasm.collab_begin(Math.floor(Math.random() * 0x7fffffff) + 1, 0);
-        }
-        wasm.collab_receive(wire, revision);
-        renderTabs();
-        draw();
-      } catch {
-        // Fallback to snapshot sync if wire cannot be applied incrementally.
-      }
     });
   }
   renderTabs();
@@ -10874,7 +10514,6 @@ export async function bootCoreEditor(root: SheetsRoot, host: SheetsHost): Promis
 export function stopCoreEditor(): void {
   stopRibbon();
   stopMarch();
-  stopCollaborating();
   try { closePanel(); } catch {}
 }
 

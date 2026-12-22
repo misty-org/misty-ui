@@ -42,7 +42,6 @@ import * as home from "./editor.home";
 import * as clipboard from "./editor.clipboard";
 import * as keys from "./editor.keys";
 import { initDialogs, aboutDialog, reportDialog, shortcutsDialog, errorDialog, showModal, closeModal } from "./editor.dialogs";
-import * as presence from "./editor.presence";
 import { registerFileCommands, initFile } from "./editor.file";
 import * as views from "./editor.views";
 import * as arrange from "./editor.arrange";
@@ -344,19 +343,8 @@ async function load(name: string, msg: EngineRequest, transfer: Transferable[], 
   }
 }
 
-/// Open the bytes a shared room started from (`COL-04`): the room's own reading,
-/// shown as a new deck. The name stays.
-export async function reopen(bytes: Uint8Array): Promise<void> {
-  const buf = bytes.slice().buffer;
-  const r = await request({ op: "open", bytes: buf }, { transfer: [buf], priority: 10 });
-  state.deck = { name: state.deck?.name || "Shared presentation.pptx", count: r.count ?? 0, width: r.width ?? 0, height: r.height ?? 0 };
-  state.current = 0;
-  slides.load();
-  changed();
-}
-
 /// The deck's bytes as they stand, through the one writer.
-export async function deckBytes(): Promise<Uint8Array> {
+async function deckBytes(): Promise<Uint8Array> {
   const r = await request({ op: "save" }, { priority: 10 });
   if (!r.bytes) throw new Error("no bytes returned");
   return new Uint8Array(r.bytes);
@@ -693,7 +681,6 @@ export async function bootCoreEditor(root: SlidesRoot, host: SlidesHost): Promis
   insert.init();     // Insert > Symbol, WordArt, Link (`UX-006`)
   sections.init();   // Home > Section (`UX-006`)
   registerCommands();
-  presence.init();
   initDialogs(request);
   slides.init();
   notes.init();      // the notes pane, editable (`UX-011`)

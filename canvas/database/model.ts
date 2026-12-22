@@ -609,24 +609,6 @@ export function setOptions(doc: Y.Doc, dbId: string, fid: string, options: DbOpt
 }
 
 /**
- * Move a field to position `to` (0-based, in the final list). Yjs can't move a nested type,
- * so the field map is re-created at the new index with the same id, name, type and options.
- */
-export function moveField(doc: Y.Doc, dbId: string, fid: string, to: number) {
-  tx(doc, dbId, (m) => {
-    const arr = fieldsOf(m);
-    const list = arr.toArray();
-    const from = list.findIndex((f) => f instanceof Y.Map && f.get("id") === fid);
-    if (from < 0) return;
-    const f = readFields(m).find((x) => x.id === fid)!;
-    const at = Math.max(0, Math.min(to, list.length - 1));
-    if (at === from) return;
-    arr.delete(from, 1);
-    arr.insert(at, [fieldToY(f)]);
-  });
-}
-
-/**
  * Write a block of text values (rows × columns, as pasted from a spreadsheet) starting at
  * `rowIds[0]` / `fieldIds[0]`. Values are converted for each field's type; rows are added
  * after the last given row when the block is taller. Returns the ids of rows written.

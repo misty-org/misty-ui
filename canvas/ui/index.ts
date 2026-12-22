@@ -14,7 +14,7 @@ export * from "./people";
 export interface CanvasUser {
   id: string;
   name: string;
-  /** CSS colour, assigned by the server from the session grant. */
+  /** CSS colour, assigned by the app. */
   color: string;
   avatar?: string;
   /** Host-chosen second line (team, title, handle) that tells same-named people apart. */
@@ -56,7 +56,7 @@ export interface BlockEnv {
    * fall back to an inline data: URL (capped at 2 MB).
    */
   upload?: (file: File) => Promise<{ url: string }>;
-  /** Maps a stored asset URL to one this viewer can load (adds the session ticket to room-served `/v1/assets/…`). */
+  /** Maps a stored asset URL to one this viewer can load. */
   resolveAsset?: (src: string) => string;
   /**
    * Optional: the editor's undo manager. When given, a block adds its own Yjs type to the
@@ -66,47 +66,18 @@ export interface BlockEnv {
    */
   undoManager?: import("yjs").UndoManager;
   /**
-   * Optional (AUTO-06, frame 1c): the database header's "Automate" button. `automations` counts
-   * the rules that watch a database; `automate` opens their menu at the button. Absent: no button
-   * (viewers, hosts without automation).
-   */
-  automations?: (dbId: string) => number;
-  automate?: (dbId: string, anchor: HTMLElement) => void;
-  /**
-   * FTY-03..05 (docs/05 §2f): this block is the root of a spreadsheet, whiteboard or database
-   * file in app mode. It fills the page from the start and offers no way back to a document view.
-   */
-  app?: boolean;
-  /** The document limit from the session (`maxDocBytes`); boards budget 25 % of it (DGM-14 S9). */
-  maxDocBytes?: number;
-  /** EDP-01: `false` hides the board's Diagram button, menu entry and Shift+D (default on). */
-  diagramming?: boolean;
-  /**
-   * Optional: diagram-mode switches the host or its administrator controls (DGM-14). `bpmn`
-   * shows the BPMN shape library (off by default, 2f). BPMN shapes in a document always draw.
-   */
-  diagram?: { bpmn?: boolean };
-  /**
-   * Optional (DGM-14.6): a board as draw.io or Mermaid, converted by the server
+   * Optional (DGM-14.6): a board as draw.io or Mermaid, converted by the app
    * (`GET /v1/export/board/:id.:ext?report=1`), with the "what changes" report. `ids` limits it to
-   * a selection. Absent without a server (`#demo`): those formats are not offered.
+   * a selection. Absent: those formats are not offered.
    */
   exportBoard?: (boardId: string, format: "drawio" | "mmd", ids: string[] | null) => Promise<{ text: string; report: DiagramExportReport }>;
   /** Optional (DGM-14.6): opens the import dialog adding a diagram file to this board. */
   importToBoard?: (boardId: string) => void;
   /**
-   * Optional (DGM-17, ADR-057): Add your own icon. The server cleans the file
-   * (`POST /v1/icons`) and writes it into the document's `icons` root, which clients can't
-   * write. Absent (no server): Add your own icon is offered but disabled.
+   * Optional (DGM-17, ADR-057): Add your own icon. The app cleans the file
+   * (`POST /v1/icons`) and writes it into the document's `icons` root. Absent: Add your own icon is offered but disabled.
    */
   icons?: IconApi;
-  /** ADR-078, `[host.flags] formulas`: formula, relation and rollup fields can be added. */
-  formulas?: boolean;
-  /**
-   * Optional (ADR-078, prototype 2d): databases in other canvases that have a live block on this
-   * canvas, for relations across canvases.
-   */
-  liveDbs?: () => { fileId: string; dbId: string; name: string; source: string }[];
   /**
    * Optional (SHEET-06, frames 4h and 8a), editors only: blocks placed on the canvas after this
    * one. A sheet range as a linked chart or as a new database; a database as a chart or as a
@@ -122,12 +93,9 @@ export interface BlockEnv {
   };
   /**
    * Optional (BRD-21, board UX decision 1): "Copy link to shape". The editor gives each board its
-   * own: it copies the link to this block with `&shape=<shapeId>` and tells the host
-   * (`UI_BlockLink` with `shapeId`, docs/05 §4). Absent: the menu does not offer it.
+   * own: it copies the link to this block with `&shape=<shapeId>`. Absent: the menu does not offer it.
    */
   linkToShape?: (shapeId: string) => void;
-  /** Optional: what this reader may see of such a database; `"noAccess"` without access. */
-  liveDb?: (fileId: string, dbId: string) => { fields: { id: string; name: string; type: string }[]; rows: { id: string; v: Record<string, unknown> }[] } | "noAccess" | null;
 }
 
 /** What the server's cleaner says about a file (`POST /v1/icons?dryRun=1`). */

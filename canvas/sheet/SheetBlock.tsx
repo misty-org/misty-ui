@@ -146,7 +146,7 @@ export interface AwarenessLike {
 }
 
 /** The chart block's view, given by the editor (loaded on demand) so charts float over the sheet (4h). */
-export type SheetChartView = ComponentType<{ attrs: never; set: (patch: Record<string, unknown>) => void; doc: Y.Doc; dbDoc: Y.Doc | null; env: BlockEnv }>;
+export type SheetChartView = ComponentType<{ attrs: never; set: (patch: Record<string, unknown>) => void; doc: Y.Doc; env: BlockEnv }>;
 
 interface Props {
   doc: Y.Doc;
@@ -361,9 +361,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   const view = useMemo(() => (sheet ? readView(doc, blockId, sheet) : null), [doc, blockId, sheet, version]);
   const [sel, setSel] = useState<Sel>(at(0, 0));
   const [edit, setEdit] = useState<Edit | null>(null);
-  // FTY-03: a spreadsheet file's root sheet is full screen from the start and stays there.
-  const app = !!env.app;
-  const [full, setFull] = useState(app);
+  const [full, setFull] = useState(false);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [note, setNote] = useState<{ text: string; values?: () => void } | null>(null);
   const [fillTo, setFillTo] = useState<Rect | null>(null);
@@ -1426,7 +1424,6 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
 
   /* ---- full screen ---- */
   const toggleFull = () => {
-    if (app) return;
     if (edit) commit();
     setFull((f) => {
       if (f) {
@@ -2306,7 +2303,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
                     </div>
                   ) : null}
                   <Suspense fallback={<div className="mcsh-load">Loading chart…</div>}>
-                    <ChartView attrs={ch.attrs as never} set={(patch) => putChart(ch.id, { attrs: { ...ch.attrs, ...patch } })} doc={doc} dbDoc={null} env={env} />
+                    <ChartView attrs={ch.attrs as never} set={(patch) => putChart(ch.id, { attrs: { ...ch.attrs, ...patch } })} doc={doc} env={env} />
                   </Suspense>
                 </div>
               );
@@ -2336,17 +2333,13 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
         <div className="mcsh" aria-hidden="true"><div className="mcsh-load">Open in full screen</div></div>
         {createPortal(
           <div className="mcsh-full" role="dialog" aria-modal="true" aria-label={`Spreadsheet, ${view.name}`} data-sheet-block={blockId}>
-            {/* WSUX-27 (13c): a spreadsheet file is the grid under the host's header, with no title row;
-                view-only keeps a slim row that says so. */}
-            {app && canEdit ? null : (
-              <div className="mcsh-h" style={{ minHeight: app ? "2.25rem" : "3.25rem", gap: ".625rem", padding: "0 .75rem" }}>
-                {app ? null : <button className="mcsh-btn" onClick={toggleFull} title="Close (Ctrl Shift E)"><X size={15} />Close</button>}
-                {app ? null : <span className="mcsh-hi"><SheetIcon size={15} /></span>}
-                {app ? null : <span className="mcsh-tt">Spreadsheet</span>}
-                <span className="mcsh-grow" />
-                {canEdit ? null : <span className="mcsh-tbt"><Lock size={13} /> View only</span>}
-              </div>
-            )}
+            <div className="mcsh-h" style={{ minHeight: "3.25rem", gap: ".625rem", padding: "0 .75rem" }}>
+              <button className="mcsh-btn" onClick={toggleFull} title="Close (Ctrl Shift E)"><X size={15} />Close</button>
+              <span className="mcsh-hi"><SheetIcon size={15} /></span>
+              <span className="mcsh-tt">Spreadsheet</span>
+              <span className="mcsh-grow" />
+              {canEdit ? null : <span className="mcsh-tbt"><Lock size={13} /> View only</span>}
+            </div>
             {phone ? null : toolbar}
             {fxBar}
             {findBar}
@@ -2377,11 +2370,9 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
             <ChartColumn size={15} />
           </button>
         ) : null}
-        {app ? null : (
-          <button className="mcsh-ib hot" aria-label="Open full screen" title="Open full screen (Ctrl Shift E)" onClick={toggleFull}>
-            <Maximize2 size={15} />
-          </button>
-        )}
+        <button className="mcsh-ib hot" aria-label="Open full screen" title="Open full screen (Ctrl Shift E)" onClick={toggleFull}>
+          <Maximize2 size={15} />
+        </button>
       </div>
       {fxBar}
       {findBar}

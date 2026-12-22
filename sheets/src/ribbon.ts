@@ -978,32 +978,6 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     }
   }
 
-  /// Who else is here. The roster's markup lives in the menu bar, which this
-  /// shell parks off-screen — left there, nobody could see a co-editor. It sits
-  /// beside Share in the title bar, as in Excel; a host that hides the title bar
-  /// (`hide: header`, embedded mode) still gets it, at the end of the tab row,
-  /// because who you are working with is not chrome (`UX-CHROME-01`).
-  /// Moved, not copied: `renderPresence` keeps its node, and `stop()` puts it
-  /// back where it came from.
-  function seatPresence(strip: HTMLDivElement): void {
-    const presence = findEl("presence");
-    if (!presence) return;
-    const home = presence.parentNode, next = presence.nextSibling;
-    if (home) cleanups.push(() => home.insertBefore(presence, next));
-    const seat = () => {
-      // Desktop chrome already gives it a visible home in the status bar; two
-      // movers would take turns pulling it back and forth.
-      if (presence.closest(".bottom-bar")) return;
-      const header = $(".app-header");
-      const right = header?.querySelector<HTMLElement>(".header-right");
-      const shown = Boolean(header && right && getComputedStyle(header).display !== "none");
-      const target = shown && right ? right : strip;
-      if (presence.parentNode !== target) target[shown ? "prepend" : "append"](presence);
-    };
-    seat();
-    sync.add(seat);
-  }
-
   function buildBackstage(): HTMLDivElement {
     const bs = h("div", "rb-backstage");
     bs.hidden = true;
@@ -1735,7 +1709,6 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
       t.addEventListener("click", () => { currentTab = t.id.replace("rb-tab-", ""); mobile?._paint?.(); });
     }
     sync.add(() => mobile?._paint?.());
-    seatPresence(strip);
 
     select(TABS[0].id);
     return ribbonEl;

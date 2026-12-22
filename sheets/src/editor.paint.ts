@@ -29,7 +29,6 @@ import {
   clearHeightMemo,
   colWAt,
   colXAt,
-  collabRoster,
   colors,
   ctx,
   draw,
@@ -43,7 +42,6 @@ import {
   invalidateGrowth,
   mirrorFor,
   offCanvas,
-  participantColor,
   readColors,
   refMirrors,
   refSpans,
@@ -167,19 +165,6 @@ export interface FilterRegionInfo {
   r1: number;
   c1: number;
   cols: Set<number>;
-}
-
-export interface CollaboratorDraft {
-  at?: [number, number];
-  text?: string;
-}
-
-export interface CollaboratorInfo {
-  sheet: number;
-  color: number | string;
-  name?: string;
-  selection?: number[];
-  editing?: CollaboratorDraft | null;
 }
 
 export interface CjkVariant {
@@ -1258,110 +1243,3 @@ export function applyAccent(color: string): void {
   draw();
 }
 
-export function drawCollaborators(v: PaintViewport, perQuad: PerQuadFn): void {
-  if (!collabRoster.size) return;
-  for (const who of collabRoster.values()) {
-    // Only this sheet. A cursor on another tab is real and is not here.
-    if (who.sheet !== state.sheet) continue;
-    const color = participantColor(who.color);
-    // Before the selection, and not inside its visibility test: while a formula
-    // is being written the selection walks off to pick references, so the cell
-    // being typed into can be on screen when the cursor is not. The draft is the
-    // part somebody needs to see.
-    drawCollaboratorDraft(who, color, v, perQuad);
-
-    const sel = who.selection;
-    if (!Array.isArray(sel) || sel.length !== 4) continue;
-    const [r0, c0, r1, c1] = sel;
-    const sx = spanX(Math.min(c0, c1), Math.max(c0, c1), v);
-    const sy = spanY(Math.min(r0, r1), Math.max(r0, r1), v);
-    // Scrolled out of view, or collapsed to nothing by the pane clamp.
-    if (sx.w <= 0 || sy.h <= 0) continue;
-
-    perQuad(() => {
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(sx.x + 1, sy.y + 1, Math.max(1, sx.w - 1), Math.max(1, sy.h - 1));
-      // A wash, so a range reads as theirs without hiding the values in it.
-      ctx.globalAlpha = 0.12;
-      ctx.fillStyle = color;
-      ctx.fillRect(sx.x + 1, sy.y + 1, Math.max(1, sx.w - 1), Math.max(1, sy.h - 1));
-      ctx.restore();
-    });
-
-    const name = typeof who.name === "string" && who.name ? who.name : "someone";
-    perQuad(() => {
-      ctx.save();
-      // Both of these leak from cell drawing, which sets them per cell. The
-      // label came out centred on its own left edge — "Guest 21" rendered as
-      // "st 21", the rest of it painted white-on-white outside the tag — and
-      // nothing about the code said so. Only the screenshot did.
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.font = "11px system-ui, sans-serif";
-      const tw = Math.ceil(textWidth(ctx.font, name));
-      const tagW = tw + 8;
-      const tagH = 15;
-      // Above the range, and below it when that would leave the grid — a label
-      // clipped off the top of the canvas names nobody.
-      const above = sy.y - tagH >= HH;
-      const ty = above ? sy.y - tagH : sy.y + sy.h;
-      // Clamped so a range running off the right edge keeps its label on screen.
-      const tx = Math.max(HW, Math.min(sx.x, v.w - tagW));
-      ctx.fillStyle = color;
-      ctx.fillRect(tx, ty, tagW, tagH);
-      ctx.fillStyle = "#fff";
-      ctx.fillText(name, tx + 4, ty + tagH / 2 + 0.5);
-      ctx.restore();
-    });
-  }
-}
-
-export function drawCollaboratorDraft(
-  who: CollaboratorInfo,
-  color: string,
-  v: PaintViewport,
-  perQuad: PerQuadFn,
-): void {
-  const draft = who.editing;
-  if (!draft || !Array.isArray(draft.at) || draft.at.length !== 2) return;
-  const [row, col] = draft.at;
-  const dx = spanX(col, col, v);
-  const dy = spanY(row, row, v);
-  // Scrolled out of view, or hidden, or clamped away by a frozen pane.
-  if (dx.w <= 0 || dy.h <= 0) return;
-  const text = typeof draft.text === "string" ? draft.text : "";
-
-  perQuad(() => {
-    ctx.save();
-    // Opaque, so the committed value underneath does not show through and
-    // double up with the draft over it.
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(dx.x, dy.y, dx.w, dy.h);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(dx.x + 1, dy.y + 1, Math.max(1, dx.w - 2), Math.max(1, dy.h - 2));
-
-    // Clipped to the cell. A long formula must not spill across the neighbours
-    // the way a committed overflowing value may — those cells belong to other
-    // people's values, and this text is not committed to anything.
-    ctx.beginPath();
-    ctx.rect(dx.x + 2, dy.y + 2, Math.max(0, dx.w - 4), Math.max(0, dy.h - 4));
-    ctx.clip();
-    ctx.fillStyle = colors.fg;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.font = "12px system-ui, sans-serif";
-    // The first line only. A draft with a hard line break in it is legitimate
-    // (Alt+Enter) and a preview an inch tall is not.
-    const line = text.split("\n")[0];
-    ctx.fillText(line, dx.x + 4, dy.y + dy.h / 2);
-    // A caret at the end of it, so an empty draft still reads as "somebody is
-    // in here typing" rather than as a blank cell with a border.
-    const caret = Math.min(dx.x + 4 + Math.ceil(ctx.measureText(line).width) + 1, dx.x + dx.w - 3);
-    ctx.fillStyle = color;
-    ctx.fillRect(caret, dy.y + 3, 1.5, Math.max(2, dy.h - 6));
-    ctx.restore();
-  });
-}

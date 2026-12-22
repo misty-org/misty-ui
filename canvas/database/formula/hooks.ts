@@ -74,36 +74,30 @@ function useRelatedVersion(doc: Y.Doc, ids: string[]): number {
 }
 
 export interface Related {
-  [key: string]: { fields: { id: string; name: string; type: string }[]; rows: { id: string; v: Record<string, unknown> }[] } | { noAccess: true };
+  [key: string]: { fields: { id: string; name: string; type: string }[]; rows: { id: string; v: Record<string, unknown> }[] };
 }
 
-/** `related` for the engine: same-canvas databases from the doc, others from live blocks. */
-export function relatedOf(doc: Y.Doc, db: DbSnapshot, env: BlockEnv): Related {
+/** `related` for the engine: the databases this one links to. */
+export function relatedOf(doc: Y.Doc, db: DbSnapshot): Related {
   const out: Related = {};
   for (const f of db.fields) {
     if (f.type !== "relation" || !f.rel) continue;
-    if (f.rel.file) {
-      const key = `${f.rel.file}/${f.rel.db}`;
-      const live = env.liveDb?.(f.rel.file, f.rel.db) ?? null;
-      out[key] = live && live !== "noAccess" ? live : { noAccess: true };
-    } else {
-      const d = engineDb(doc, f.rel.db);
-      if (d) out[f.rel.db] = d;
-    }
+    const d = engineDb(doc, f.rel.db);
+    if (d) out[f.rel.db] = d;
   }
   return out;
 }
 
 /** Engine output for the database, recomputed when it or a related database changes. */
 export function useComputed(doc: Y.Doc, db: DbSnapshot, env: BlockEnv, engine: Engine | null): ComputeOut | null {
-  const relIds = useMemo(() => db.fields.filter((f) => f.type === "relation" && f.rel && !f.rel.file).map((f) => f.rel!.db), [db.fields]);
+  const relIds = useMemo(() => db.fields.filter((f) => f.type === "relation" && f.rel).map((f) => f.rel!.db), [db.fields]);
   const ver = useRelatedVersion(doc, relIds);
   return useMemo(() => {
     if (!engine || !needsEngine(db.fields)) return null;
     const people: Record<string, string> = {};
     for (const u of env.users) people[u.id] = u.name;
     try {
-      return engine.compute({ today: isoDate(new Date()), fields: db.fields, rows: db.rows, related: relatedOf(doc, db, env), people });
+      return engine.compute({ today: isoDate(new Date()), fields: db.fields, rows: db.rows, related: relatedOf(doc, db), people });
     } catch {
       return null;
     }

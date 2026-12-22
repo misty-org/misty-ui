@@ -510,7 +510,6 @@ function buildTabRowEnd(strip: HTMLElement): void {
     main.title = tip("Present from the current slide (Shift+F5)", c);
   });
   end.appendChild(present);
-  end.appendChild(plain("file.share", "share", "Share", "rb-share"));
   strip.appendChild(end);
 }
 

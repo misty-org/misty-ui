@@ -53,8 +53,6 @@ export interface DbField {
 
 export interface RelDef {
   db: string;
-  /** Another canvas: the live block's file id (one-way, read under that file's ACL). */
-  file?: string;
   /** Two-way: `back` is the paired relation field in the target database. */
   two?: boolean;
   back?: string;

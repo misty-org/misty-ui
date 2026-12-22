@@ -109,7 +109,7 @@ export function resolve(db: DbSnapshot, p: TimelinePrefs = {}): Required<Pick<Ti
   const dur = has(p.dur) ? p.dur : undefined;
   const end = has(p.end) ? p.end : dur ? undefined : dates.find((f) => f.id !== start)?.id;
   const durAuto = dur ?? (!end ? db.fields.find((f) => f.type === "number" && /dur|days/i.test(f.name))?.id : undefined);
-  const dep = has(p.dep) ? p.dep : db.fields.find((f) => f.type === "relation" && f.rel?.db === db.id && !f.rel.file && /block/i.test(f.name) && !/^blocks$/i.test(f.name))?.id;
+  const dep = has(p.dep) ? p.dep : db.fields.find((f) => f.type === "relation" && f.rel?.db === db.id && /block/i.test(f.name) && !/^blocks$/i.test(f.name))?.id;
   return {
     ...p,
     start,

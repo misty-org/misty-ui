@@ -7,7 +7,7 @@ import * as Y from "yjs";
 import {
   ArrowDown, ArrowLeft, ArrowLeftToLine, ArrowRight, ArrowRightToLine, ArrowUp, ArrowUpDown, Calendar, CalendarDays, CalendarRange, Check, ChevronDown, ChevronLeft, ChevronRight,
   ChartColumn, ChevronUp, Columns3, Copy, Sheet, Download, Ellipsis, ExternalLink, GripVertical, Inbox, LayoutGrid, ListChecks, ListFilter, PanelRightOpen, Plus, Search,
-  EyeOff, Info, Pencil, RotateCw, SlidersHorizontal, SquareKanban, Sun, ChartGantt, UsersRound, Table, Trash2, TriangleAlert, Upload, X, Zap, type LucideIcon,
+  EyeOff, Info, Pencil, RotateCw, SlidersHorizontal, SquareKanban, Sun, ChartGantt, UsersRound, Table, Trash2, TriangleAlert, Upload, X, type LucideIcon,
 } from "lucide-react";
 import type { BlockEnv, CanvasUser, Tone } from "../ui/index";
 import { CsvImportDialog } from "./CsvImportDialog";
@@ -255,20 +255,18 @@ function AdvDb({ doc, db, env }: { doc: Y.Doc; db: DbSnapshot; env: BlockEnv }) 
     [db, out],
   );
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const related = useMemo(() => (needed ? relatedOf(doc, db, env) : {}), [needed, doc, db, env, out]);
+  const related = useMemo(() => (needed ? relatedOf(doc, db) : {}), [needed, doc, db, env, out]);
   const info = useMemo<AdvInfo>(() => {
     const titles = new Map<string, Map<string, string>>();
     for (const [k, d] of Object.entries(related)) {
-      if ("noAccess" in d) continue;
       const tf = d.fields.find((x) => x.type === "title") ?? d.fields[0];
       titles.set(k, new Map(d.rows.map((r) => [r.id, String(r.v[tf?.id ?? ""] ?? "") || "Untitled"])));
     }
-    const key = (f: DbField) => (f.rel?.file ? `${f.rel.file}/${f.rel.db}` : (f.rel?.db ?? ""));
+    const key = (f: DbField) => f.rel?.db ?? "";
     return {
       out,
       title: (f, id) => titles.get(key(f))?.get(id),
-      noAccess: (f) => !!f.rel?.file && (!related[key(f)] || "noAccess" in related[key(f)]),
-      gone: (f) => !!f.rel && !f.rel.file && !related[key(f)],
+      gone: (f) => !!f.rel && !related[key(f)],
     };
   }, [related, out]);
   const adv = useMemo<AdvCtx>(() => ({ eng, request, related, fieldErr: (fid) => out?.fields[fid]?.error }), [eng, request, related, out]);
@@ -564,13 +562,6 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
               {label}
             </button>
           ))}
-          {edit && env.automate ? (
-            <button className="mcdb-tab mcdb-auto" aria-haspopup="menu" onClick={(e) => env.automate!(dbId, e.currentTarget)}>
-              <Ic i={Zap} s={14} />
-              Automate
-              {env.automations?.(dbId) ? <span className="mcdb-autoc">{env.automations(dbId)}</span> : null}
-            </button>
-          ) : null}
         </div>
         <div className="mcdb-tools">
           <input
@@ -2516,12 +2507,10 @@ function PopBody({ pop, ctx, close, setPop, onImport, onExport, onCopyMd, onShee
           doc={doc}
           db={db}
           f={f}
-          env={env}
           onCancel={close}
           onAdd={({ name, target, two }) => {
             renameField(doc, db.id, f.id, name);
-            if (target.file) makeAdvanced(doc, db.id, f.id, "relation", { rel: { db: target.db, file: target.file } });
-            else addRelation(doc, db.id, f.id, target.db, { two, backName: db.name || "Related" });
+            addRelation(doc, db.id, f.id, target, { two, backName: db.name || "Related" });
             close();
           }}
         />
@@ -2882,7 +2871,7 @@ function NewFieldBody({ ctx, fid, isNew, done, onAdvanced }: { ctx: Ctx; fid: st
     [],
   );
   if (!f) return null;
-  const types = [...FIELD_TYPES.filter((t) => t !== "title"), ...(ctx.env.formulas && onAdvanced ? ADV_TYPES : [])];
+  const types = [...FIELD_TYPES.filter((t) => t !== "title"), ...(onAdvanced ? ADV_TYPES : [])];
   const pick = (t: FieldType) => {
     // Formula, relation and rollup fields are set up in their own panel (ADR-078).
     if (ADV_TYPES.includes(t)) {
@@ -3270,7 +3259,7 @@ function CellEditor({ ctx, f, r, close }: { ctx: Ctx; f: DbField; r: DbRow; clos
   if (f.type === "relation") {
     const tf = db.fields.find((x) => x.type === "title");
     const ids = Array.isArray(v) ? (v as string[]) : [];
-    return <RelationPicker doc={doc} f={f} value={ids} rowTitle={String(r.v[tf?.id ?? ""] ?? "") || "Untitled"} edit={ctx.edit && !f.rel?.file} onChange={(next) => setRelation(doc, db.id, r.id, f, next)} onDone={close} />;
+    return <RelationPicker doc={doc} f={f} value={ids} rowTitle={String(r.v[tf?.id ?? ""] ?? "") || "Untitled"} edit={ctx.edit} onChange={(next) => setRelation(doc, db.id, r.id, f, next)} onDone={close} />;
   }
   if (COMPUTED_TYPES.includes(f.type)) return null;
 

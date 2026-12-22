@@ -98,18 +98,6 @@ interface PendingConsent {
 
 // ---- Host policy -------------------------------------------------------------
 
-/// Collaboration servers this tab has talked to, by origin.
-const collabOrigins = new Set<string>();
-
-/// `collaborate()` records its endpoint here, so a workbook cannot reach the
-/// collaboration server as the person.
-export function noteCollabEndpoint(url: unknown): void {
-  try {
-    const u = new URL(String(url), location.href);
-    collabOrigins.add(`https://${u.hostname}`);
-  } catch {}
-}
-
 /// Whether a workbook may use the network at all here, and the host's list.
 export function networkPolicy(): NetworkPolicyResult {
   let readOnly = false;
@@ -478,7 +466,7 @@ async function admit(
   if (!policy.ok) throw blocked(policy.reason);
   const who = ctx.label(String(m.asker ?? ""));
   if (!who) throw blocked("the request did not come from this workbook's code");
-  const target = checkUrl(m.request?.url, { pageOrigin: location.origin, collabOrigins: [...collabOrigins] });
+  const target = checkUrl(m.request?.url, { pageOrigin: location.origin });
   if (!target.ok) throw blocked(target.reason);
   const req = checkRequest(m.request);
   if (!req.ok) throw blocked(req.reason);
