@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Links and backlinks (LINK-04, ADR-081): the pure parts of the editor side. The server's
-// answers, URL patterns for pasted host links, the links a document holds, and the grouping
-// the "Linked from" panel shows (prototype docs/prototypes/v05-approved/links-backlinks.html).
+// Links and backlinks (LINK-04, ADR-081): the pure parts of the editor side. The app's
+// answers, the links a document holds, and the grouping "Linked from" panel shows (prototype docs/prototypes/v05-approved/links-backlinks.html).
 
 export interface Excerpt {
   before: string;
@@ -15,7 +14,7 @@ export interface BacklinkRef {
   block: string;
   toBlock: string | null;
   toRow: string | null;
-  kind: "link" | "embed" | "relation";
+  kind: "link" | "relation";
   section: string | null;
   excerpt: Excerpt | null;
 }
@@ -39,15 +38,6 @@ export interface Backlinks {
   next: string | null;
 }
 
-export interface Mention {
-  fileId: string;
-  title: string;
-  path?: string | null;
-  blockId?: string | null;
-  snippet?: string | null;
-  name: string;
-}
-
 export interface Target {
   id: string;
   kind: string;
@@ -65,39 +55,6 @@ export interface Preview {
   updatedBy?: string | null;
   block?: string | null;
   lines?: string[];
-}
-
-/** A host URL template (`https://host/f/{fileId}#{blockId}`) as a matcher. */
-export function matchHostUrl(patterns: readonly string[], url: string): { fileId: string; blockId?: string } | null {
-  const u = url.trim();
-  if (!/^https?:\/\//.test(u) || u.length > 4096 || /\s/.test(u)) return null;
-  for (const p of patterns) {
-    const parts = p.split(/(\{fileId\}|\{blockId\})/);
-    let re = "^";
-    const names: string[] = [];
-    parts.forEach((part, i) => {
-      if (part === "{fileId}" || part === "{blockId}") {
-        names.push(part === "{fileId}" ? "fileId" : "blockId");
-        re += i === parts.length - 2 && parts[i + 1] === "" ? "([^/?#]+)" : "([^/?#]+?)";
-      } else re += part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    });
-    re += "(?:[?#].*)?$";
-    const m = new RegExp(re).exec(u);
-    if (!m) continue;
-    const out: { fileId: string; blockId?: string } = { fileId: "" };
-    names.forEach((n, i) => {
-      let v = m[i + 1];
-      try {
-        v = decodeURIComponent(v);
-      } catch {
-        /* keep as is */
-      }
-      if (n === "fileId") out.fileId = v;
-      else out.blockId = v;
-    });
-    if (out.fileId) return out;
-  }
-  return null;
 }
 
 /** The heading anchor the server uses for a heading without an id (`h:phase-2-enforce-sso`). */
@@ -157,7 +114,7 @@ export function when(at: string | number | null | undefined, now = Date.now()): 
   return d.toLocaleDateString("en-US", opts);
 }
 
-export type KindFilter = "all" | "link" | "embed" | "relation";
+export type KindFilter = "all" | "link" | "relation";
 
 /** The refs of a group that the filters keep (kind and, when set, the target block). */
 export function visibleRefs(b: Backlink, kind: KindFilter, block: string | null): BacklinkRef[] {
@@ -172,7 +129,6 @@ export function refWhere(r: BacklinkRef, blockName: (id: string) => string | und
     const n = blockName(r.toBlock);
     if (n) parts.push(`to ${n}`);
   }
-  if (r.kind === "embed") parts.push("live block");
   if (r.kind === "relation") parts.push("relation");
   return parts.join(" · ");
 }

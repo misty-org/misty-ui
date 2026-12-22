@@ -5,11 +5,11 @@
 // docs/prototypes/v05-approved/knowledge-graph.html: the local graph beside the canvas with a
 // depth slider (1b), the full graph with filters, search, preview, selection and pins (1a, 2a,
 // 2b, 3a), the sortable list (4a), the keyboard and screen reader model (4b), the phone with the
-// list first (5a-5c), and the empty, off, loading and too-large states (6a-6d). A lazy chunk:
+// list first (5a-5c), and the empty, loading and too-large states (6a-6d). A lazy chunk:
 // nothing here is in the editor's initial JS (GRAPH-A4). Everything drawn is what the server
 // answered for this person; a canvas they cannot open is never drawn, counted or bridged.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, AtSign, ChevronLeft, Crosshair, Download, Filter, Info, Layers, Link2, List, Maximize, Pin, Share2, Unlink, X } from "lucide-react";
+import { ArrowUpRight, AtSign, ChevronLeft, Crosshair, Download, Filter, Info, Layers, Link2, List, Maximize, Pin, Share2, X } from "lucide-react";
 import { fetchGraph, type GraphError } from "./api";
 import { defaults, loadPins, savePins, spaceTones, view as makeView, type Filters, type GraphData, type View } from "./model";
 import { FilterPanel, GraphCanvas, GraphList, NodeCard, PhoneList, Seg, spaceCounts, Switch, target, useRows } from "./parts";
@@ -18,7 +18,6 @@ import "./graph.css";
 
 export interface GraphRootProps {
   mode: "local" | "full";
-  ticket: string;
   fileId: string;
   title: string;
   userId: string;
@@ -43,7 +42,7 @@ export default function GraphRoot(p: GraphRootProps) {
 type Load = { s: "loading"; slow: boolean } | { s: "ready"; data: GraphData; now: number } | { s: "error"; e: GraphError };
 
 /** Answers kept for the panel's life: a deeper or block-carrying answer serves shallower views. */
-function useGraph(ticket: string, full: boolean, depth: number, blocks: boolean) {
+function useGraph(full: boolean, depth: number, blocks: boolean) {
   const cache = useRef<{ depth: number; blocks: boolean; data: GraphData; now: number }[]>([]);
   const [load, setLoad] = useState<Load>({ s: "loading", slow: false });
   const [tick, setTick] = useState(0);
@@ -53,7 +52,7 @@ function useGraph(ticket: string, full: boolean, depth: number, blocks: boolean)
     const ac = new AbortController();
     setLoad({ s: "loading", slow: false });
     const slow = window.setTimeout(() => setLoad((l) => (l.s === "loading" ? { s: "loading", slow: true } : l)), 3000);
-    fetchGraph(ticket, { full, depth, blocks, signal: ac.signal })
+    fetchGraph({ full, depth, blocks, signal: ac.signal })
       .then((data) => {
         const now = Date.now();
         cache.current.push({ depth, blocks, data, now });
@@ -64,7 +63,7 @@ function useGraph(ticket: string, full: boolean, depth: number, blocks: boolean)
       })
       .finally(() => window.clearTimeout(slow));
     return () => (ac.abort(), window.clearTimeout(slow));
-  }, [ticket, full, depth, blocks, tick]);
+  }, [full, depth, blocks, tick]);
   return { load, retry: () => setTick((t) => t + 1) };
 }
 
@@ -96,38 +95,15 @@ function Loading({ hostName, slow }: { hostName: string; slow: boolean }) {
   );
 }
 
-function Problem({ e, hostName, retry, toast }: { e: GraphError; hostName: string; retry(): void; toast?: (t: string) => void }) {
-  if (e.code === "LINKS_OFF")
-    return (
-      <div className="gr-est">
-        <div>
-          <div className="gr-eic">
-            <Unlink size={20} aria-hidden="true" />
-          </div>
-          <h4>The graph needs links turned on</h4>
-          <p>{hostName} has not turned on the link index, so this app cannot see which canvases link to each other. Ask your admin to turn on links.</p>
-          <button
-            type="button"
-            className="gr-btn"
-            onClick={() => {
-              const note = `Please turn on links in ${hostName}: set [host.flags] links = true for this host, so the knowledge graph and "Linked from" work.`;
-              void navigator.clipboard?.writeText(note).then(() => toast?.("Note copied"), () => toast?.("Could not copy the note"));
-            }}
-          >
-            Copy a note for your admin
-          </button>
-        </div>
-      </div>
-    );
-  const busy = e.code === "RATE_LIMITED";
+function Problem({ e, hostName, retry }: { e: GraphError; hostName: string; retry(): void }) {
   return (
     <div className="gr-est" role="alert">
       <div>
         <div className="gr-eic">
           <Info size={20} aria-hidden="true" />
         </div>
-        <h4>{busy ? "Too many graphs at once" : "The graph did not load"}</h4>
-        <p>{busy ? `Try again in ${e.retryAfter || 30} seconds.` : e.code === "ROLE_FORBIDDEN" ? "You can no longer open this canvas." : `${hostName} did not answer. Try again.`}</p>
+        <h4>The graph did not load</h4>
+        <p>{e.code === "ROLE_FORBIDDEN" ? "You can no longer open this canvas." : `${hostName} did not answer. Try again.`}</p>
         <button type="button" className="gr-btn" onClick={retry}>
           Try again
         </button>
@@ -216,7 +192,7 @@ function LocalGraph(p: GraphRootProps) {
   const [blocks, setBlocks] = useState(false);
   const [mode, setMode] = useState<"graph" | "list">(p.compact ? "list" : "graph");
   const [sheet, setSheet] = useState<string | null>(null);
-  const { load, retry } = useGraph(p.ticket, false, depth, blocks);
+  const { load, retry } = useGraph(false, depth, blocks);
   const [pins, setPins] = usePins(p.userId, "local:" + p.fileId);
   const f: Filters = useMemo(() => ({ ...defaults(), blocks }), [blocks]);
   const ready = load.s === "ready" ? load : null;
@@ -240,7 +216,7 @@ function LocalGraph(p: GraphRootProps) {
         </button>
       </div>
       {load.s === "error" ? (
-        <Problem e={load.e} hostName={p.hostName} retry={retry} toast={p.toast} />
+        <Problem e={load.e} hostName={p.hostName} retry={retry} />
       ) : (
         <>
           <div className="gr-lp">
@@ -327,7 +303,7 @@ function FullGraph(p: GraphRootProps) {
   const [root, setRoot] = useState<{ id: string; depth: number } | null>(null);
   const [filters, setFilters] = useState(false);
   const [sheet, setSheet] = useState<string | null>(null);
-  const { load, retry } = useGraph(p.ticket, true, 1, f.blocks);
+  const { load, retry } = useGraph(true, 1, f.blocks);
   const [pins, setPins] = usePins(p.userId, "full");
   const ready = load.s === "ready" ? load : null;
   const tones = useMemo(() => spaceTones(ready?.data.nodes ?? []), [ready]);
@@ -377,7 +353,7 @@ function FullGraph(p: GraphRootProps) {
     load.s === "loading" ? (
       <Loading hostName={p.hostName} slow={load.slow} />
     ) : load.s === "error" ? (
-      <Problem e={load.e} hostName={p.hostName} retry={retry} toast={p.toast} />
+      <Problem e={load.e} hostName={p.hostName} retry={retry} />
     ) : v && ready ? (
       !canv ? (
         <div className="gr-est">

@@ -20,10 +20,6 @@ import { useStore } from "../lib/store";
 import { startComment } from "./blockmenu";
 import { blockMenuStore, insertBelow } from "./blockops";
 import { linkStore, openLinkEditor } from "./linkstate";
-import { aiStore, aiUiStore, openAssistant } from "../lib/assistant";
-import { profileStore } from "./profile";
-import { installedBlocks } from "../ext/model";
-import { nothingToInsert, profileCtx } from "./insert/model";
 
 // ---------- block gutter: + and grip, with the block menu ----------
 
@@ -48,8 +44,6 @@ export function Gutter({ editor }: { editor: Editor }) {
     return { placement: "left-start" as const, strategy: "absolute" as const, middleware: [offset({ mainAxis: 0, crossAxis: 3 }), atWideEdge] };
   }, [editor]);
   const menu = useStore(blockMenuStore);
-  // INS-01 (5d): with nothing but Text to insert, no "+".
-  const plus = !nothingToInsert(profileCtx(useStore(profileStore), installedBlocks()));
   // Keep the handle on its block while the menu is open; release it after.
   useEffect(() => {
     editor.commands.setMeta("lockDragHandle", !!menu);
@@ -58,7 +52,7 @@ export function Gutter({ editor }: { editor: Editor }) {
   return (
     <DragHandle editor={editor} computePositionConfig={pos} onNodeChange={({ node, pos }) => (cur.current = { node, pos })}>
       <div className="gut">
-        {plus ? <button
+        <button
           title="Insert below"
           aria-label="Insert block below"
           onMouseDown={(e) => e.preventDefault()}
@@ -69,7 +63,7 @@ export function Gutter({ editor }: { editor: Editor }) {
           }}
         >
           <Ic name="plus" size={15} />
-        </button> : null}
+        </button>
         <button
           className="grip"
           title={`Drag to move, click for options (${keyLabel("Mod-/")})`}
@@ -107,7 +101,6 @@ export function SelectionToolbar({ editor, role, onComment }: { editor: Editor; 
   });
   const [colors, setColors] = useState<HTMLElement | null>(null);
   const linkOpen = !!useStore(linkStore);
-  const ai = useStore(aiStore).on;
   const edit = role === "edit";
   const btn = (key: Exclude<keyof typeof st, "color">, icon: string, label: string, keys: string | null, run: () => void) => {
     const full = keys ? `${label} (${keyLabel(keys)})` : label;
@@ -125,7 +118,7 @@ export function SelectionToolbar({ editor, role, onComment }: { editor: Editor; 
       options={{ placement: "top", offset: 8, flip: true }}
       shouldShow={({ editor: e, state, from, to }) => {
         if (from === to || state.selection instanceof NodeSelection) return false;
-        if (!e.isFocused || linkOpen || aiUiStore.get()) return false;
+        if (!e.isFocused || linkOpen) return false;
         const $f = state.selection.$from;
         if ($f.parent.type.spec.code) return false;
         return true;
@@ -172,16 +165,6 @@ export function SelectionToolbar({ editor, role, onComment }: { editor: Editor; 
         <button className="ib" title="Comment" aria-label="Comment" onClick={() => startComment(editor, role, onComment)}>
           <Ic name="message-square-plus" />
         </button>
-        {ai ? (
-          <>
-            <span className="vs" />
-            <button className="ai-ask" onClick={openAssistant} aria-keyshortcuts={isMac ? "Meta+J" : "Control+J"}>
-              <Ic name="sparkles" />
-              Ask Assistant
-              <span className="ai-kbd" aria-hidden="true">{isMac ? "⌘J" : "Ctrl+J"}</span>
-            </button>
-          </>
-        ) : null}
       </div>
       {colors ? (
         <Popover anchor={colors} onClose={() => setColors(null)} title="Text colour" kind="dialog" autoFocus={false} noSheet>

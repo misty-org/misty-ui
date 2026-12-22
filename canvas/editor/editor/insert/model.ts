@@ -3,108 +3,32 @@
 
 // The insert menu model (INS-01, ADR-062, docs/prototypes/insert-menu-approved): what the "/"
 // menu, the phone sheet and the gallery offer, in which bands, and how keys move through it.
-// Pure: no editor, no DOM. One engine for every surface; the host's editor profile (EDP-01,
-// profile.ts) decides what is offered, through the shared filter `blockAllowed`.
-import type { BlockPackage } from "../../ext/model";
-import { blockVisibleInMenus } from "../../ext/discovery";
-import { blockAllowed, type EditorProfile } from "../profile";
-import { BLOCKS, CATS, CORE_TO_ENTRY, DEFAULT_CHIPS, DEFAULT_QUICK, ORG_HEAD, PROFILE_DEFAULTS, STOP, type BlockDef, type Cat, type CatId, type Variant } from "./catalogue";
+// Pure: no editor, no DOM. One engine for every surface.
+import { BLOCKS, CATS, DEFAULT_CHIPS, DEFAULT_QUICK, STOP, type BlockDef, type Cat, type CatId, type Variant } from "./catalogue";
 import { RECENT_SHOWN, ranked, type RecentRec } from "./recent";
 
 export interface Ctx {
-  profile: EditorProfile | null;
-  /** The assistant is on for this person (docs/24). */
-  ai: boolean;
-  /** The host lets this person import. */
+  /** The app lets this person import. */
   imp: boolean;
-  /** The SDK blocks this host enables (the session's `blocks`). */
-  pkgs: BlockPackage[];
-  /** LIVE-03: the host's live block picker may be offered (`live.insert`, not inside a live block). */
-  live?: boolean;
-  /** The "/" was typed in a live block's own editor (LIVE-03): no live block (the depth rule)
-   *  and nothing that acts on the embedding canvas (assistant, import, uploads, SDK blocks, the
-   *  gallery), whatever the host allows. */
-  nested?: boolean;
   rec: RecentRec;
   now: number;
 }
 
-/** A profile with this many blocks or fewer gets one flat list (5a). */
-export const FLAT_MAX = 8;
 export const QUICK_MAX = 5;
 
-// ---------- what this profile offers ----------
+// ---------- what is offered ----------
 
-/** An SDK block as a catalogue entry: in its `discovery.category`, and always under Extensions. */
-export function sdkBlock(pkg: BlockPackage): BlockDef & { ext: BlockPackage } {
-  const d = pkg.discovery;
-  const cat = CATS.find((c) => c.disc === d?.category && c.id !== "ext")?.id ?? "ext";
-  const kw = [...new Set([...(d?.keywords ?? []), ...(pkg.keywords ?? [])].map((k) => k.toLowerCase()))];
-  return {
-    key: "ext:" + pkg.type,
-    icon: "puzzle",
-    title: d?.label ?? pkg.title,
-    desc: [pkg.publisher, pkg.description].filter(Boolean).join(" · "),
-    cat,
-    // The manifest's keywords double as its intent phrases ("plan sprint"): no second field.
-    names: [pkg.type.toLowerCase(), ...(pkg.publisher ? [pkg.publisher.toLowerCase()] : []), ...kw],
-    intents: kw,
-    why: pkg.description ?? pkg.title,
-    needs: [],
-    ext: pkg,
-  };
-}
+export const variantsOf = (b: BlockDef): Variant[] => b.variants ?? [];
 
-export type Block = BlockDef & { ext?: BlockPackage };
+/** Every block (and action) this person may insert, in catalogue order. */
+export const offered = (ctx: Ctx): BlockDef[] => BLOCKS.filter((b) => b.action !== "import" || ctx.imp);
 
-function sdkAllowed(pkg: BlockPackage, p: EditorProfile | null): boolean {
-  if (!p) return blockVisibleInMenus(pkg);
-  if (p.blocks.includes(pkg.type)) return true;
-  if (p.blocks.some((b) => !b.startsWith("core."))) return false;
-  return blockVisibleInMenus({ discovery: pkg.discovery && Array.isArray(pkg.discovery.profiles) ? pkg.discovery : null }, p.profile);
-}
-
-const needOk = (needs: string[], p: EditorProfile | null) => needs.some((b) => blockAllowed(b, p));
-
-export function variantsOf(b: Block, ctx: Ctx): Variant[] {
-  return (b.variants ?? []).filter((v) => needOk(v.needs, ctx.profile));
-}
-
-/** Every block (and action) this person may insert, in catalogue order, SDK blocks last. */
-/** Entries a live block's own editor never offers: their uploads, imports and data belong
- *  to the embedding canvas's session. */
-export const NESTED_OFF = new Set(["live", "import", "assistant", "csv", "file", "image"]);
-
-export function offered(ctx: Ctx): Block[] {
-  const own = BLOCKS.filter((b) => {
-    if (ctx.nested && NESTED_OFF.has(b.key)) return false;
-    if (b.action === "assistant" && !ctx.ai) return false;
-    if (b.action === "import" && !ctx.imp) return false;
-    if (b.action === "live") return !!ctx.live;
-    if (b.variants) return variantsOf(b, ctx).length > 0;
-    return needOk(b.needs, ctx.profile);
-  });
-  if (ctx.nested) return own;
-  return [...own, ...ctx.pkgs.filter((p) => sdkAllowed(p, ctx.profile)).map(sdkBlock)];
-}
-
-/** Blocks, not actions: what the flat-list rule and the category counts count. */
-export const blocksOnly = (ctx: Ctx) => offered(ctx).filter((b) => !b.action);
-
-/** For surfaces outside the menu (gutter "+", phone "+"): what the profile alone allows. */
-export const profileCtx = (profile: EditorProfile | null, pkgs: BlockPackage[]): Ctx => ({ profile, ai: false, imp: false, pkgs, rec: { recent: [], variant: {} }, now: 0 });
-
-/** "Nothing to insert" (5d): only Text. No menu, no gutter "+", no phone "+". */
-export const nothingToInsert = (ctx: Ctx) => blocksOnly(ctx).every((b) => b.key === "text");
-
-export const isFlat = (ctx: Ctx) => blocksOnly(ctx).length <= FLAT_MAX;
-
-/** The variant a row shows: remembered, else the profile's default, else the block's. */
-export function currentVariant(b: Block, ctx: Ctx): Variant | undefined {
-  const vs = variantsOf(b, ctx);
+/** The variant a row shows: remembered, else the block's default. */
+export function currentVariant(b: BlockDef, ctx: Ctx): Variant | undefined {
+  const vs = variantsOf(b);
   if (!vs.length) return undefined;
   const pick = (id?: string) => (id ? vs.find((v) => v.id === id) : undefined);
-  return pick(ctx.rec.variant[b.key]) ?? pick(ctx.profile ? PROFILE_DEFAULTS[ctx.profile.profile]?.[b.key] : undefined) ?? pick(b.def) ?? vs[0];
+  return pick(ctx.rec.variant[b.key]) ?? pick(b.def) ?? vs[0];
 }
 
 // ---------- rows ----------
@@ -112,9 +36,9 @@ export function currentVariant(b: Block, ctx: Ctx): Variant | undefined {
 export interface Row {
   /** Unique within a view. */
   key: string;
-  block: Block;
+  block: BlockDef;
   variant?: Variant;
-  /** A variant fixed by the host's quick_insert ("list:checklist"): Tab does not change it. */
+  /** The variant is fixed (a Recent entry, a card): Tab does not change it. */
   fixed?: boolean;
   /** The intent result's "why" line, and the query words it matched (bold). */
   why?: string;
@@ -123,7 +47,7 @@ export interface Row {
   note?: string;
 }
 
-const rowOf = (b: Block, ctx: Ctx, variant?: Variant, more: Partial<Row> = {}): Row => {
+const rowOf = (b: BlockDef, ctx: Ctx, variant?: Variant, more: Partial<Row> = {}): Row => {
   const v = variant ?? currentVariant(b, ctx);
   return { key: b.key + (v ? ":" + v.id : ""), block: b, variant: v, ...more };
 };
@@ -131,31 +55,11 @@ const rowOf = (b: Block, ctx: Ctx, variant?: Variant, more: Partial<Row> = {}): 
 /** Label for screen readers and tests: "Heading, Heading 2". */
 export const rowLabel = (r: Row) => (r.variant ? `${r.block.title}, ${r.variant.label}` : r.block.title);
 
-/** Quick insert tiles (1a): the host's `quick_insert`, else the defaults, filled to five. */
+/** Quick insert tiles (1a), filled to five. */
 export function quickRows(ctx: Ctx): Row[] {
-  const all = offered(ctx);
-  const byKey = new Map(all.map((b) => [b.key, b]));
-  const out: Row[] = [];
-  const add = (key: string, variant?: string) => {
-    const b = byKey.get(key);
-    if (!b || b.action || out.length >= QUICK_MAX) return;
-    const v = variant ? variantsOf(b, ctx).find((x) => x.id === variant) : undefined;
-    if (variant && !v) return;
-    const r = rowOf(b, ctx, v, { fixed: !!v });
-    if (!out.some((o) => o.key === r.key)) out.push(r);
-  };
-  const host = ctx.profile?.quickInsert ?? [];
-  if (host.length) {
-    for (const id of host) {
-      const e = CORE_TO_ENTRY[id];
-      if (e) add(e[0], e[1]);
-      else add("ext:" + id);
-    }
-    return out;
-  }
-  for (const k of DEFAULT_QUICK) add(k);
-  for (const b of all) add(b.key);
-  return out;
+  const all = offered(ctx).filter((b) => !b.action);
+  const first = DEFAULT_QUICK.map((k) => all.find((b) => b.key === k)).filter((b): b is BlockDef => !!b);
+  return [...new Set([...first, ...all])].slice(0, QUICK_MAX).map((b) => rowOf(b, ctx, undefined, { fixed: false }));
 }
 
 /** Recent (4a): variant level, at most four, nothing that is already a quick tile. */
@@ -165,7 +69,7 @@ export function recentRows(ctx: Ctx, quick = quickRows(ctx)): Row[] {
   for (const e of ranked(ctx.rec.recent, ctx.now)) {
     const b = byKey.get(e.block);
     if (!b || b.action) continue;
-    const vs = variantsOf(b, ctx);
+    const vs = variantsOf(b);
     const v = e.variant ? vs.find((x) => x.id === e.variant) : undefined;
     if (e.variant && !v) continue;
     if (!e.variant && vs.length) continue;
@@ -177,39 +81,10 @@ export function recentRows(ctx: Ctx, quick = quickRows(ctx)): Row[] {
   return out;
 }
 
-/** The goal chips: the host's, the built-in ones, or none (`intents = false`). */
-export function chips(ctx: Ctx): string[] {
-  if (ctx.profile?.intents === false) return [];
-  return ctx.profile?.chips?.length ? ctx.profile.chips : DEFAULT_CHIPS;
-}
+/** The blocks of a category, in catalogue order. */
+export const catBlocks = (cat: CatId, ctx: Ctx): BlockDef[] => offered(ctx).filter((b) => b.cat === cat);
 
-/** The blocks of a category, in catalogue order; SDK blocks after the built-in ones. */
-export function catBlocks(cat: CatId, ctx: Ctx): { own: Block[]; org: Block[] } {
-  const all = offered(ctx).filter((b) => b.action !== "assistant");
-  if (cat === "ext") return { own: [], org: all.filter((b) => b.ext) };
-  return { own: all.filter((b) => !b.ext && b.cat === cat), org: all.filter((b) => b.ext && b.cat === cat) };
-}
-
-export function catCount(cat: CatId, ctx: Ctx): number {
-  const { own, org } = catBlocks(cat, ctx);
-  return own.filter((b) => !b.action).length + org.length;
-}
-
-/** The five categories with what this person can insert; empty ones are absent (1e). */
-export const cats = (ctx: Ctx): Cat[] => CATS.filter((c) => catCount(c.id, ctx) > 0);
-
-/** The flat list (5a): the host's order (`quick_insert`), then the rest in catalogue order. */
-export function flatRows(ctx: Ctx): Row[] {
-  const blocks = blocksOnly(ctx);
-  const out: Row[] = [];
-  for (const id of ctx.profile?.quickInsert ?? []) {
-    const e = CORE_TO_ENTRY[id];
-    const b = blocks.find((x) => x.key === (e ? e[0] : "ext:" + id));
-    if (b && !out.some((o) => o.block === b)) out.push(rowOf(b, ctx, e?.[1] ? variantsOf(b, ctx).find((v) => v.id === e[1]) : undefined));
-  }
-  for (const b of blocks) if (!out.some((o) => o.block === b)) out.push(rowOf(b, ctx));
-  return out;
-}
+export const catCount = (cat: CatId, ctx: Ctx): number => catBlocks(cat, ctx).filter((b) => !b.action).length;
 
 // ---------- search (2d, 3a-3d, 6a) ----------
 
@@ -234,7 +109,7 @@ export const queryWords = (q: string) => words(q).filter((w) => !STOP.has(w));
 const wordMatches = (q: string, w: string) => w === q || stem(w) === stem(q) || (q.length >= 3 && w.startsWith(q));
 
 /** Name tiers, best first: title prefix, title word prefix, alias or variant, title contains. */
-function nameTier(q: string, b: Block, v?: Variant): number {
+function nameTier(q: string, b: BlockDef, v?: Variant): number {
   const t = b.title.toLowerCase();
   if (t.startsWith(q)) return 0;
   if (t.split(/\s+/).some((w) => w.startsWith(q))) return 1;
@@ -250,7 +125,7 @@ const INTENT_PART = 5;
 const DESC = 6;
 
 /** Intent words: every non-stop word matches a word (or stem) of one entry (3d). */
-function intentMatch(qw: string[], b: Block, v?: Variant): { tier: number; matched: string[] } | null {
+function intentMatch(qw: string[], b: BlockDef, v?: Variant): { tier: number; matched: string[] } | null {
   if (!qw.length) return null;
   const phrases = [...(v?.intents ?? []), ...b.intents];
   let best: string[] = [];
@@ -293,7 +168,7 @@ export function search(query: string, ctx: Ctx): Results {
   const qw = queryWords(q);
   const hits: Hit[] = [];
   offered(ctx).forEach((b, order) => {
-    const vs = variantsOf(b, ctx);
+    const vs = variantsOf(b);
     // Names: one row per block, on its best-matching variant.
     let best: { tier: number; v?: Variant } | null = null;
     const bt = nameTier(q, b);
@@ -332,13 +207,13 @@ export function search(query: string, ctx: Ctx): Results {
   const rest = phrase || !named.length ? named : [...named, ...intent];
   const byCat = new Map<string, Row[]>();
   for (const h of rest) {
-    const c = h.row.block.ext && h.row.block.cat === "ext" ? "ext" : h.row.block.cat;
+    const c = h.row.block.cat;
     if (!byCat.has(c)) byCat.set(c, []);
     if (!byCat.get(c)!.some((r) => r.key === h.row.key)) byCat.get(c)!.push(h.row);
   }
   for (const [c, rows] of byCat) {
     const cat = CATS.find((x) => x.id === c)!;
-    groups.push({ head: c === "ext" ? ORG_HEAD : cat.title, icon: c === "ext" ? "building-2" : undefined, rows });
+    groups.push({ head: cat.title, rows });
   }
   if (groups.length) return { groups };
   return { groups, didYouMean: didYouMean(q, ctx) };
@@ -360,13 +235,13 @@ export function editDistance(a: string, b: string): number {
   return d[a.length][b.length];
 }
 
-/** The closest block or variant name within two letters, among what this profile offers. */
+/** The closest block or variant name within two letters, among what is offered. */
 export function didYouMean(q: string, ctx: Ctx): Row | undefined {
   if (q.length < 3) return undefined;
   let best: { d: number; row: Row } | undefined;
   for (const b of offered(ctx)) {
     const cands: [string, Variant | undefined][] = [[b.title.toLowerCase(), undefined], ...b.names.map((n) => [n, undefined] as [string, undefined])];
-    for (const v of variantsOf(b, ctx)) for (const n of [v.label.toLowerCase(), ...v.names]) cands.push([n, v]);
+    for (const v of variantsOf(b)) for (const n of [v.label.toLowerCase(), ...v.names]) cands.push([n, v]);
     for (const [n, v] of cands) {
       if (n.length < 3) continue;
       const d = editDistance(q, n);
@@ -392,7 +267,7 @@ export type Item =
   | { kind: "quick" | "recent" | "row" | "card"; id: string; row: Row }
   | { kind: "chip"; id: string; text: string }
   | { kind: "cat"; id: string; cat: Cat; count: number }
-  | { kind: "browse" | "ask" | "back"; id: string };
+  | { kind: "browse"; id: string };
 
 export interface Band {
   /** Heading before the band. */
@@ -407,31 +282,28 @@ export interface Band {
 export type Frame = { kind: "cat"; cat: CatId } | { kind: "step"; block: string; variant?: string };
 
 export interface View {
-  kind: "root" | "flat" | "search" | "cat" | "step";
+  kind: "root" | "search" | "cat" | "step";
   bands: Band[];
   title?: string;
   cat?: Cat;
-  block?: Block;
+  block?: BlockDef;
   results?: Results;
 }
 
 const slug = (s: string) => s.replace(/[^a-zA-Z0-9_-]/g, "_");
 
-/** "Browse all blocks" (the gallery) is for the full workspace only (5a). */
-export const browseAll = (ctx: Ctx) => !ctx.nested && (ctx.profile?.profile ?? "full") === "full";
+/** The goal chips and "Browse all blocks" (the gallery). */
+const goals = (): Band => ({ head: "Start from a goal", headIcon: "lightbulb", label: "Start from a goal", kind: "chips", items: DEFAULT_CHIPS.map((t, i) => ({ kind: "chip", id: "misty-insert-c-" + i, text: t })) });
+const browse = (): Band => ({ kind: "bar", items: [{ kind: "browse", id: "misty-insert-browse" }] });
 
-export function rootView(ctx: Ctx, compact = false): View {
-  if (isFlat(ctx)) return { kind: "flat", bands: flatRows(ctx).map((r) => ({ kind: "row", items: [{ kind: "row", id: "misty-insert-f-" + slug(r.key), row: r }] })) };
+export function rootView(ctx: Ctx): View {
   const quick = quickRows(ctx);
   const bands: Band[] = [{ head: "Quick insert", label: "Quick insert", kind: "tiles", items: quick.map((r) => ({ kind: "quick", id: "misty-insert-q-" + slug(r.key), row: r })) }];
   const recent = recentRows(ctx, quick);
   if (recent.length) bands.push({ head: "Recent", headIcon: "history", label: "Recent", kind: "chips", items: recent.map((r) => ({ kind: "recent", id: "misty-insert-r-" + slug(r.key), row: r })) });
-  const ch = chips(ctx);
-  if (ch.length) bands.push({ head: "Start from a goal", headIcon: "lightbulb", label: "Start from a goal", kind: "chips", items: ch.map((t, i) => ({ kind: "chip", id: "misty-insert-c-" + i, text: t })) });
-  cats(ctx).forEach((c, i) => bands.push({ head: i === 0 ? "Explore" : undefined, label: "Explore", kind: "row", items: [{ kind: "cat", id: "misty-insert-k-" + c.id, cat: c, count: catCount(c.id, ctx) }] }));
-  const bar: Item[] = browseAll(ctx) ? [{ kind: "browse", id: "misty-insert-browse" }] : [];
-  if (ctx.ai && !ctx.nested && !compact) bar.push({ kind: "ask", id: "misty-insert-ask" });
-  if (bar.length) bands.push({ kind: "bar", items: bar });
+  bands.push(goals());
+  CATS.forEach((c, i) => bands.push({ head: i === 0 ? "Explore" : undefined, label: "Explore", kind: "row", items: [{ kind: "cat", id: "misty-insert-k-" + c.id, cat: c, count: catCount(c.id, ctx) }] }));
+  bands.push(browse());
   return { kind: "root", bands };
 }
 
@@ -442,25 +314,20 @@ export function searchView(query: string, ctx: Ctx): View {
     g.rows.forEach((r, i) => bands.push({ head: i === 0 ? g.head : undefined, headIcon: i === 0 ? g.icon : undefined, label: g.head, kind: "row", items: [{ kind: "row", id: "misty-insert-s-" + slug(r.key) + "-" + bands.length, row: r }] }));
   if (!res.groups.length) {
     if (res.didYouMean) bands.push({ head: "Did you mean", label: "Did you mean", kind: "row", items: [{ kind: "row", id: "misty-insert-dym", row: res.didYouMean }] });
-    const ch = isFlat(ctx) ? [] : chips(ctx);
-    if (ch.length) bands.push({ head: "Start from a goal", headIcon: "lightbulb", label: "Start from a goal", kind: "chips", items: ch.map((t, i) => ({ kind: "chip", id: "misty-insert-c-" + i, text: t })) });
-    const bar: Item[] = [...(browseAll(ctx) ? [{ kind: "browse" as const, id: "misty-insert-browse" }] : []), ...(ctx.ai && !ctx.nested ? [{ kind: "ask" as const, id: "misty-insert-ask" }] : [])];
-    if (!isFlat(ctx) && bar.length) bands.push({ kind: "bar", items: bar });
+    bands.push(goals(), browse());
   }
   return { kind: "search", bands, results: res };
 }
 
 export function catView(id: CatId, ctx: Ctx): View {
   const cat = CATS.find((c) => c.id === id)!;
-  const { own, org } = catBlocks(id, ctx);
-  const bands: Band[] = own.map((b) => ({ label: cat.title, kind: "row" as const, items: [{ kind: "row" as const, id: "misty-insert-x-" + slug(b.key), row: rowOf(b, ctx) }] }));
-  org.forEach((b, i) => bands.push({ head: i === 0 ? ORG_HEAD : undefined, headIcon: i === 0 ? "building-2" : undefined, label: ORG_HEAD, kind: "row", items: [{ kind: "row", id: "misty-insert-x-" + slug(b.key), row: rowOf(b, ctx) }] }));
+  const bands: Band[] = catBlocks(id, ctx).map((b) => ({ label: cat.title, kind: "row" as const, items: [{ kind: "row" as const, id: "misty-insert-x-" + slug(b.key), row: rowOf(b, ctx) }] }));
   return { kind: "cat", bands, cat, title: cat.title };
 }
 
 /** A block's variants: cards two to a row (desktop step, phone step), or a list (phone, seg). */
-export function stepView(b: Block, ctx: Ctx, compact = false): View {
-  const vs = variantsOf(b, ctx);
+export function stepView(b: BlockDef, compact = false): View {
+  const vs = variantsOf(b);
   const card = (v: Variant): Item => ({ kind: "card", id: "misty-insert-v-" + slug(b.key) + "-" + v.id, row: { key: b.key + ":" + v.id, block: b, variant: v, fixed: true } });
   const bands: Band[] = [];
   if (b.mode === "step") for (let i = 0; i < vs.length; i += 2) bands.push({ kind: "cards", label: b.title, items: vs.slice(i, i + 2).map(card) });
@@ -483,10 +350,10 @@ export const initialNav = (query = ""): Nav => ({ query, stack: [], saved: [], b
 
 export function viewOf(nav: Nav, ctx: Ctx, compact = false, depth = nav.stack.length): View {
   const f = nav.stack[depth - 1];
-  if (!f) return nav.query ? searchView(nav.query, ctx) : rootView(ctx, compact);
+  if (!f) return nav.query ? searchView(nav.query, ctx) : rootView(ctx);
   if (f.kind === "cat") return catView(f.cat, ctx);
   const b = offered(ctx).find((x) => x.key === f.block)!;
-  return stepView(b, ctx, compact);
+  return stepView(b, compact);
 }
 
 export function activeItem(nav: Nav, view: View): Item | undefined {
@@ -500,7 +367,7 @@ export function rowFor(item: Item, nav: Nav, ctx: Ctx): Row | undefined {
   const r = item.row;
   const id = nav.vsel[item.id];
   if (!id || r.fixed) return r;
-  const v = variantsOf(r.block, ctx).find((x) => x.id === id);
+  const v = variantsOf(r.block).find((x) => x.id === id);
   return v ? { ...r, variant: v } : r;
 }
 
@@ -508,7 +375,6 @@ export type Action =
   | { t: "insert"; row: Row; keep?: boolean }
   | { t: "fill"; text: string }
   | { t: "browse" }
-  | { t: "ask" }
   | { t: "close" }
   | { t: "announce"; text: string };
 
@@ -581,7 +447,7 @@ export function menuKey(nav: Nav, key: string, mods: { shift?: boolean; mod?: bo
       return { nav, handled: false };
     case "Tab": {
       if (!item || !("row" in item) || item.row.fixed || item.row.block.mode !== "seg" || compact) return { nav, handled: true };
-      const vs = variantsOf(item.row.block, ctx);
+      const vs = variantsOf(item.row.block);
       const cur = rowFor(item, nav, ctx)?.variant?.id;
       const i = vs.findIndex((v) => v.id === cur);
       const v = vs[(i + (mods.shift ? -1 : 1) + vs.length) % vs.length];
@@ -592,8 +458,6 @@ export function menuKey(nav: Nav, key: string, mods: { shift?: boolean; mod?: bo
       if (item.kind === "cat") return { nav: open(nav, deeper(item)!, ctx, compact), handled: true };
       if (item.kind === "chip") return { nav, handled: true, action: { t: "fill", text: item.text.toLowerCase() } };
       if (item.kind === "browse") return { nav, handled: true, action: { t: "browse" } };
-      if (item.kind === "ask") return { nav, handled: true, action: { t: "ask" } };
-      if (item.kind === "back") return { nav: back(nav), handled: true };
       // Phone: a block with variants opens them as a step (7c), but a search result already
       // shows the variant it matched, and a tap inserts it (7e).
       if (compact && view.kind !== "search" && deeper(item, compact) && item.kind === "row") return { nav: open(nav, deeper(item, compact)!, ctx, compact), handled: true };
@@ -627,10 +491,6 @@ export function itemLabel(item: Item, nav: Nav, ctx: Ctx): string {
       return `${item.cat.title}, ${item.count} blocks`;
     case "browse":
       return "Browse all blocks";
-    case "ask":
-      return "Ask the assistant";
-    case "back":
-      return "Back";
     default: {
       const r = rowFor(item, nav, ctx)!;
       return item.kind === "card" ? r.variant!.label : rowLabel(r);

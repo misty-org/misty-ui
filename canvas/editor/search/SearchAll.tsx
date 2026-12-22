@@ -17,7 +17,6 @@ const SLOW_MS = 2000;
 const GIVE_UP_MS = 9000;
 
 export interface SearchAllProps {
-  ticket: string;
   hostName: string;
   /** The canvas open now: a result in it just scrolls. */
   fileId: string;
@@ -46,7 +45,6 @@ function Snip({ text, q }: { text: string; q: string }) {
 
 export function SearchAll(p: SearchAllProps) {
   const [q, setQ] = useState("");
-  const [scope, setScope] = useState<string | null>(null);
   const [st, setSt] = useState<St>({ kind: "idle" });
   const [active, setActive] = useState(0);
   const [again, setAgain] = useState(0);
@@ -76,8 +74,7 @@ export function SearchAll(p: SearchAllProps) {
       slow = window.setTimeout(() => setSt((s) => (s.kind === "loading" ? { ...s, slow: true } : s)), SLOW_MS);
       const giveUp = window.setTimeout(() => ac.abort("timeout"), GIVE_UP_MS);
       try {
-        const u = new URLSearchParams({ ticket: p.ticket, q: t });
-        if (scope) u.set("scope", scope);
+        const u = new URLSearchParams({ q: t });
         const r = await apiFetch(`/v1/search?${u}`, { signal: ac.signal, cache: "no-store" });
         if (r.status === 504) return setSt({ kind: "timeout" });
         if (!r.ok) {
@@ -101,12 +98,11 @@ export function SearchAll(p: SearchAllProps) {
       window.clearTimeout(slow);
       ac.abort();
     };
-  }, [q, scope, again, p.ticket, p.hostName]);
+  }, [q, again, p.hostName]);
 
   const answer = st.kind === "done" ? st.answer : st.kind === "loading" ? st.prev : undefined;
   const groups = useMemo(() => (answer ? group(answer.items) : []), [answer]);
   const flat = useMemo(() => groups.flatMap((g) => g.hits), [groups]);
-  const scopes = answer?.scopes ?? [];
 
   useEffect(() => {
     listRef.current?.querySelector(`#sa-hit-${active}`)?.scrollIntoView({ block: "nearest" });
@@ -181,13 +177,11 @@ export function SearchAll(p: SearchAllProps) {
       </div>
     );
   } else if (answer && !flat.length && st.kind === "done") {
-    const widen = scope && scopes[0] && scope !== scopes[0].id;
     body = (
       <div className="sa-empty">
         <span className="sa-ei"><SearchX size={20} aria-hidden="true" /></span>
         <h4>No canvases match “{q.trim()}”</h4>
-        <p>Try fewer words{widen ? `, or search ${scopes[0].label.toLowerCase()} instead of ${scopes.find((s) => s.id === scope)?.label ?? "this scope"}` : ""}. A canvas edited in the last minute may not be searchable yet.</p>
-        {widen ? <button type="button" className="btn" onClick={() => setScope(scopes[0].id)}>Search {scopes[0].label.toLowerCase()}</button> : null}
+        <p>Try fewer words. A canvas edited in the last minute may not be searchable yet.</p>
       </div>
     );
   } else {
@@ -263,18 +257,6 @@ export function SearchAll(p: SearchAllProps) {
           {!p.compact ? <button type="button" className="sa-x" aria-label="Close" onClick={p.onClose}><X size={16} aria-hidden="true" /></button> : null}
         </div>
         {busy && st.slow ? <div className="sa-prog" role="progressbar" aria-label="Searching"><i /></div> : null}
-        {scopes.length > 1 ? (
-          <div className="sa-sc" role="radiogroup" aria-label="Where to search">
-            {scopes.map((s, i) => {
-              const on = (scope ?? scopes[0].id) === s.id || (!scope && i === 0);
-              return (
-                <button key={s.id} type="button" role="radio" aria-checked={on} className={"sa-chip" + (on ? " on" : "")} onClick={() => setScope(s.id)}>
-                  {s.label}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
         <div className="sa-b" aria-busy={busy}>{body}</div>
         <span className="sa-sr" aria-live="polite">{st.kind === "done" ? (flat.length ? `${flat.length} results` : "No results") : ""}</span>
         {footer}

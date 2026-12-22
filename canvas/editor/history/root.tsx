@@ -3,38 +3,35 @@
 
 // Version history (VH-01d, VH-02b), to the approved frames (docs/prototypes/version-history-
 // approved): the panel (1b/1c), naming (2a/2b), the read-only preview (3a), Show changes and
-// Compare with (4a-4d), restore with a 30 s Undo (5a/5b, 6a), view-only (7a), hosts without
-// history (8a-8c) and the phone layout (9a-9d). A lazy chunk: nothing here is in the initial JS.
+// Compare with (4a-4d), restore with a 30 s Undo (5a/5b, 6a), view-only (7a) and the
+// phone layout (9a-9d). A lazy chunk: nothing here is in the initial JS.
 import "./history.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Y from "yjs";
 import { Awareness } from "y-protocols/awareness";
 import type { Editor } from "@tiptap/react";
 import type { CanvasUser, Role } from "../../ui/index";
-import { ArrowLeft, ArrowLeftRight, ChevronUp, ExternalLink, GitCompareArrows, History, List, Minus, Move, Pencil, Plus, Tag } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ChevronUp, GitCompareArrows, History, List, Minus, Move, Pencil, Plus, Tag } from "lucide-react";
 import { ICONS, Ic } from "../icons";
 import { CanvasEditor } from "../editor/CanvasEditor";
 import { DocHeader } from "../components/DocHeader";
 import { Avatar, Modal, ModalHead, Popover } from "../components/overlay";
 import { BridgeCtx, type Bridge } from "../lib/bridge";
-import { postToHost } from "../lib/host";
 import { useMeta } from "../lib/meta";
 import type { Peer } from "../lib/presence";
-import type { Session } from "../lib/session";
 import { toast } from "../lib/store";
-import type { TemporaryWording } from "../lib/wording";
 import { diff as fetchDiff, HistoryError, listVersions, nameVersion, restoreVersion, undoRestore, versionState, type HistoryList } from "./api";
 import { changeList, type Change, type Diff } from "./changes";
 import { changesPlugin, inPageOrder, markDom, setTextChanges, targetOf } from "./decorate";
 import { clock, groupVersions, stamp, versionBefore, versionLabel, type Item, type Version } from "./group";
 
 Object.assign(ICONS, {
-  "arrow-left": ArrowLeft, "arrow-left-right": ArrowLeftRight, "chevron-up": ChevronUp, "external-link": ExternalLink,
+  "arrow-left": ArrowLeft, "arrow-left-right": ArrowLeftRight, "chevron-up": ChevronUp, 
   "git-compare-arrows": GitCompareArrows, history: History, list: List, minus: Minus, move: Move, pencil: Pencil, plus: Plus, tag: Tag,
 });
 
 export interface HistoryProps {
-  session: Session;
+  hostName: string;
   bridge: Bridge;
   liveDoc: Y.Doc;
   me: CanvasUser;
@@ -42,17 +39,10 @@ export interface HistoryProps {
   person(id: string): CanvasUser;
   compact: boolean;
   role: Role;
-  temporary: boolean;
-  words: TemporaryWording;
-  /** Bumped when the room saved or someone restored: the list refreshes. */
-  tick: number;
-  /** The newest saved version this editor was told about (the `saved` control). */
-  known?: string | null;
   /** Bumped by the menu's "Name this version": the naming popover opens. */
   nameReq: number;
   onClose(): void;
   onPreview(on: boolean): void;
-  onDownload(): void;
 }
 
 type Base = { k: "before" } | { k: "current" } | { k: "v"; v: Version };
@@ -67,16 +57,11 @@ export function namesOf(names: string[]): string {
 }
 
 export default function HistoryRoot(p: HistoryProps) {
-  const { session } = p;
-  const ticket = session.ticket;
-  const host = session.historyHostName || session.host.name;
-  const mode = p.temporary ? "temporary" : session.history ?? "none";
-  const edit = p.role === "edit" && !p.temporary;
-  const canName = edit && mode === "full" && session.perms.commitMessage !== false;
-  const canRestore = edit && mode === "full" && session.perms.restore !== false;
-  const others = p.peers.filter((x) => !x.me && !x.agent && x.role === "edit");
+  const host = p.hostName;
+  const edit = p.role === "edit";
+  const others = p.peers.filter((x) => !x.me && x.role === "edit");
 
-  const [list, setList] = useState<{ s: "loading" } | { s: "error"; message: string; off?: boolean } | { s: "ready"; data: HistoryList }>({ s: "loading" });
+  const [list, setList] = useState<{ s: "loading" } | { s: "error"; message: string } | { s: "ready"; data: HistoryList }>({ s: "loading" });
   const [filter, setFilter] = useState<"all" | "named">("all");
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [full, setFull] = useState<Set<string>>(new Set());
@@ -89,36 +74,29 @@ export default function HistoryRoot(p: HistoryProps) {
   const [fresh, setFresh] = useState<string | null>(null);
   const nameBtn = useRef<HTMLButtonElement>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
-  const knownRef = useRef(p.known);
-  knownRef.current = p.known;
 
   // ---------- the list ----------
   const load = useCallback(
     async (more?: string) => {
       try {
-        const d = await listVersions(ticket, more, knownRef.current);
+        const d = await listVersions(more);
         setList((prev) => (more && prev.s === "ready" ? { s: "ready", data: { ...d, versions: [...prev.data.versions, ...d.versions] } } : { s: "ready", data: d }));
       } catch (e) {
-        const he = e instanceof HistoryError ? e : null;
-        setList({ s: "error", message: he?.message ?? "The versions couldn't load.", off: he?.code === "HISTORY_OFF" });
+        setList({ s: "error", message: e instanceof HistoryError ? e.message : "The versions couldn't load." });
       }
     },
-    [ticket],
+    [],
   );
-  useEffect(() => {
-    if (mode !== "full") return;
-    const t = window.setTimeout(() => void load(), p.tick ? 600 : 0);
-    return () => window.clearTimeout(t);
-  }, [mode, load, p.tick]);
+  useEffect(() => void load(), [load]);
   useEffect(() => headRef.current?.focus({ preventScroll: true }), []);
   useEffect(() => {
-    if (p.nameReq && canName) setNaming(true);
-  }, [p.nameReq, canName]);
+    if (p.nameReq && edit) setNaming(true);
+  }, [p.nameReq, edit]);
 
   const versions = useMemo(() => (list.s === "ready" ? list.data.versions : []), [list]);
   const shown = useMemo(() => (filter === "named" ? versions.filter((v) => v.kind === "named") : versions), [versions, filter]);
   const days = useMemo(() => groupVersions(shown), [shown]);
-  const source = list.s === "ready" ? list.data.source : session.historySource ?? null;
+  const source = list.s === "ready" ? list.data.source : null;
 
   // ---------- preview and changes ----------
   const preview = sel !== null;
@@ -142,7 +120,7 @@ export default function HistoryRoot(p: HistoryProps) {
       setState({ s: "ready", bytes: Y.encodeStateAsUpdate(p.liveDoc), current: true });
       return;
     }
-    versionState(ticket, sel.version).then(
+    versionState(sel.version).then(
       (bytes) => !off && setState({ s: "ready", bytes, current: false }),
       (e: unknown) => !off && setState({ s: "error", message: e instanceof Error ? e.message : "This version couldn't open." }),
     );
@@ -150,14 +128,14 @@ export default function HistoryRoot(p: HistoryProps) {
       off = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sel?.version, showCurrent, ticket]);
+  }, [sel?.version, showCurrent]);
 
   useEffect(() => {
     if (!sel || !changes || !baseV) return setDz({ s: "off" });
     let off = false;
     setDz({ s: "loading" });
     const [from, to] = baseV === "current" ? [sel.version, "current"] : [baseV.version, sel.version];
-    fetchDiff(ticket, from, to).then(
+    fetchDiff(from, to).then(
       (d) => !off && setDz({ s: "ready", d, from: baseV === "current" ? stamp(Date.parse(sel.at)) : stamp(Date.parse(baseV.at)), to: baseV === "current" ? "now" : stamp(Date.parse(sel.at)) }),
       (e: unknown) => !off && setDz({ s: "error", message: e instanceof Error ? e.message : "The changes couldn't load." }),
     );
@@ -165,7 +143,7 @@ export default function HistoryRoot(p: HistoryProps) {
       off = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sel?.version, changes, baseV === "current" ? "current" : baseV?.version, ticket]);
+  }, [sel?.version, changes, baseV === "current" ? "current" : baseV?.version]);
 
   const back = useCallback(() => {
     setSel(null);
@@ -198,7 +176,7 @@ export default function HistoryRoot(p: HistoryProps) {
   // ---------- naming and restore ----------
   const doName = async (name: string) => {
     try {
-      const r = await nameVersion(ticket, name);
+      const r = await nameVersion(name);
       setNaming(false);
       setFilter("all");
       toast(`Saved as “${r.name ?? name}”`, { icon: "check" });
@@ -213,7 +191,7 @@ export default function HistoryRoot(p: HistoryProps) {
     const label = versionLabel(sel);
     setConfirm(false);
     try {
-      const r = await restoreVersion(ticket, sel.version, label);
+      const r = await restoreVersion(sel.version, label);
       back();
       setFresh(r.version ?? null);
       void load();
@@ -223,7 +201,7 @@ export default function HistoryRoot(p: HistoryProps) {
         action: {
           label: "Undo",
           run: () =>
-            void undoRestore(ticket, r.restoreId).then(
+            void undoRestore(r.restoreId).then(
               () => {
                 toast("Restore undone", { icon: "rotate-ccw" });
                 void load();
@@ -350,39 +328,7 @@ export default function HistoryRoot(p: HistoryProps) {
   );
 
   let body: React.ReactNode;
-  if (mode === "temporary")
-    body = empty(
-      "clock",
-      "gray",
-      p.words.historyTitle,
-      p.words.historySub,
-      session.perms.download !== false || session.perms.export !== false ? (
-        <button className="btn" onClick={p.onDownload}>
-          <Ic name="download" size={15} />
-          Download a copy
-        </button>
-      ) : undefined,
-    );
-  else if (mode === "link")
-    body = empty(
-      "history",
-      "blue",
-      `${host} keeps the versions`,
-      `Every save of this canvas is a version in ${host}. Open its Versions tab to see or restore them.`,
-      <button
-        className="btn"
-        onClick={() => {
-          if (session.historyPostMessage || !session.historyUrl) postToHost("UI_FileVersions", {});
-          else window.open(session.historyUrl, "_blank", "noopener,noreferrer");
-        }}
-      >
-        <Ic name="external-link" size={15} />
-        Open Versions in {host}
-      </button>,
-    );
-  else if (mode !== "full" || (list.s === "error" && list.off))
-    body = empty("history", "gray", "Version history isn’t available here", `${host} keeps this canvas. If it keeps earlier versions, you’ll find them there.`);
-  else if (list.s === "loading") body = <div className="vh-note" aria-busy="true">Loading versions…</div>;
+  if (list.s === "loading") body = <div className="vh-note" aria-busy="true">Loading versions…</div>;
   else if (list.s === "error")
     body = (
       <div className="vh-note" role="alert">
@@ -405,7 +351,7 @@ export default function HistoryRoot(p: HistoryProps) {
               Named
             </button>
           </div>
-          {canName && !p.compact ? (
+          {edit && !p.compact ? (
             <button className="btn sm" ref={nameBtn} onClick={() => setNaming(true)} aria-haspopup="dialog">
               <Ic name="tag" size={14} />
               Name this version
@@ -480,7 +426,7 @@ export default function HistoryRoot(p: HistoryProps) {
           {p.compact ? null : <Ic name="history" size={16} />}
           Version history
         </h2>
-        {p.compact && canName && list.s === "ready" ? (
+        {p.compact && edit && list.s === "ready" ? (
           <button className="btn sm" ref={nameBtn} onClick={() => setNaming(true)} aria-haspopup="dialog">
             <Ic name="tag" size={14} />
             Name
@@ -511,7 +457,7 @@ export default function HistoryRoot(p: HistoryProps) {
           baseV={baseV}
           setBase={setBase}
           versions={versions}
-          canRestore={canRestore}
+          canRestore={edit}
           onBack={back}
           onRestore={() => setConfirm(true)}
           onPickFromList={() => setPicking(true)}

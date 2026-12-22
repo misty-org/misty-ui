@@ -6,16 +6,12 @@
 // (InsertMenu.tsx) draws from the same state. Loaded with the late plugins, never at first paint.
 import type { Editor, Range } from "@tiptap/core";
 import { createStore } from "../../lib/store";
-import { aiStore, openAssistant } from "../../lib/assistant";
 import { importStore } from "../../lib/importflag";
-import { galleryStore, installedBlocks } from "../../ext/model";
-import { getInsertScope, profileStore } from "../profile";
 import { insertBelowCaret } from "../blockops";
 import { dismissSuggest, suggestStore } from "../suggest";
 import { announce, autoClosed, initialNav, menuKey, type Action, type Ctx, type Nav, type Row } from "./model";
 import { clearRecent, loadRecent, recordUse, saveRecent, type RecentRec } from "./recent";
 import { runRow } from "./run";
-import { liveCfg, nestedEditors, pickerGone } from "../../live/state";
 
 export const navStore = createStore<Nav>(initialNav());
 /** What a screen reader hears next (a polite live region in the menu). */
@@ -23,25 +19,21 @@ export const liveStore = createStore("");
 /** The phone layout (bottom sheet, variants as a step). Set by the menu. */
 export const compactStore = createStore(false);
 
-let recScope: string | null = null;
+/** "Browse all blocks": the insert gallery. */
+export const galleryStore = createStore(false);
+
+let loaded = false;
 export const recentStore = createStore<RecentRec>({ recent: [], variant: {} });
 function rec(): RecentRec {
-  const scope = getInsertScope();
-  if (scope !== recScope) {
-    recScope = scope;
-    recentStore.set(loadRecent(scope));
+  if (!loaded) {
+    loaded = true;
+    recentStore.set(loadRecent());
   }
   return recentStore.get();
 }
 
-/** What the menu offers in `editor` (default: the one the open menu was typed in). Inside a
- *  live block's own editor it is `nested`: no live block (depth 1), nothing that acts on the
- *  embedding canvas. */
-export function insertCtx(editor?: Editor | null): Ctx {
-  const ed = editor ?? suggestStore.get()?.editor;
-  const nested = !!ed && nestedEditors.has(ed);
-  return { profile: profileStore.get(), ai: aiStore.get().on, imp: importStore.get().formats.length > 0, live: liveCfg.get().insert && !pickerGone.get(), nested, pkgs: installedBlocks(), rec: rec(), now: Date.now() };
-}
+/** What the menu offers now. */
+export const insertCtx = (): Ctx => ({ imp: importStore.get().formats.length > 0, rec: rec(), now: Date.now() });
 
 /** The nav for the current query (a new query starts again at the top). */
 export function currentNav(): Nav {
@@ -61,14 +53,14 @@ export function setNav(n: Nav): void {
 export function clearRecentList(): void {
   const r = clearRecent(rec());
   recentStore.set(r);
-  saveRecent(getInsertScope(), r);
+  saveRecent(r);
 }
 
 function remember(row: Row) {
   if (row.block.action) return;
   const r = recordUse(rec(), row.block.key, row.variant?.id, Date.now());
   recentStore.set(r);
-  saveRecent(getInsertScope(), r);
+  saveRecent(r);
 }
 
 /** The gallery: insert at the selection and count it like a menu insert. */
@@ -98,13 +90,7 @@ export function act(a: Action | undefined): void {
       return;
     case "browse":
       withRange((e, r) => e.chain().focus().deleteRange(r).run());
-      galleryStore.set({ open: true });
-      return;
-    case "ask":
-      withRange((e, r) => {
-        e.chain().focus().deleteRange(r).run();
-        openAssistant();
-      });
+      galleryStore.set(true);
       return;
     case "close":
       dismissSuggest();

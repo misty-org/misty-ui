@@ -2,22 +2,17 @@
 // Copyright 2026 CasualOffice
 
 // People on this canvas (docs/21 revision 2, ADR-026). The mention list is the people with
-// access to this canvas: the server's `/v1/members` (members callback > token `members` > the
-// saved `people` map). The list is the same for every viewer, everyone sees real names, and
-// e-mail is never read or shown. A mentioned id that is no longer a member keeps its snapshot
-// label and is marked "No longer has access".
+// access to this canvas, from the app. The list is the same for every viewer, everyone sees real
+// names, and e-mail is never read or shown. A mentioned id that is no longer a member keeps its
+// snapshot label and is marked "No longer has access".
 import type * as Y from "yjs";
 import { USER_PALETTE, duplicateNames, foldName, initialsById, type CanvasUser } from "../../ui/index";
 import { createStore, type Store } from "./store";
 
 export interface PeopleConfig {
-  /** Session ticket for `/v1/members`; absent in `#demo`. */
-  ticket?: string;
-  /** An embedding app's member lookup, in place of the server's `/v1/members`. */
+  /** The app's member lookup (`""` lists everyone). */
   members?: (q: string) => Promise<CanvasUser[] | null>;
   me: CanvasUser;
-  /** Demo/offline members (no server). */
-  local?: CanvasUser[];
 }
 
 const SEARCH_TTL = 30_000;
@@ -30,7 +25,7 @@ export function colorOf(id: string): string {
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
-/** A user object from the server (`/v1/members`, the `people` root). Any e-mail is dropped. */
+/** A user object from the app or the `people` root. Any e-mail is dropped. */
 export function toUser(v: Record<string, unknown>): CanvasUser | null {
   const id = str(v.id);
   if (!id) return null;
@@ -57,11 +52,10 @@ export class People {
   private off: (() => void) | null = null;
 
   constructor(readonly cfg: PeopleConfig, doc?: Y.Doc) {
-    this.loaded = !cfg.ticket && !cfg.members;
-    for (const u of cfg.local ?? []) this.members.set(u.id, u);
+    this.loaded = !cfg.members;
     this.members.set(cfg.me.id, cfg.me);
     if (doc) this.watchDoc(doc);
-    if (cfg.ticket || cfg.members) void this.load();
+    if (cfg.members) void this.load();
   }
 
   private changed() {
@@ -79,29 +73,20 @@ export class People {
 
   private async fetchMembers(q: string): Promise<CanvasUser[] | null> {
     try {
-      if (this.cfg.members) {
-        const list = await this.cfg.members(q);
-        return list ? list.map((u) => toUser(u as unknown as Record<string, unknown>)).filter((u): u is CanvasUser => !!u) : null;
-      }
-      const r = await fetch(`/v1/members?ticket=${encodeURIComponent(this.cfg.ticket!)}&q=${encodeURIComponent(q)}`);
-      if (!r.ok) return null;
-      const j = (await r.json()) as { members?: Record<string, unknown>[] };
-      return (j.members ?? []).map(toUser).filter((u): u is CanvasUser => !!u);
+      const list = await this.cfg.members?.(q);
+      return list ? list.map((u) => toUser(u as unknown as Record<string, unknown>)).filter((u): u is CanvasUser => !!u) : null;
     } catch {
       return null;
     }
   }
 
-  /** The canvas's members: once per open, and again when the server says the list changed
-   *  (a revoke). Replaces the previous list, so someone who lost access drops out. */
-  async load() {
-    if (!this.cfg.ticket && !this.cfg.members) return;
+  /** The canvas's members, once per open. */
+  private async load() {
     const list = await this.fetchMembers("");
     if (list) {
       const next = new Map<string, CanvasUser>([[this.cfg.me.id, this.cfg.me]]);
       for (const u of list) next.set(u.id, u.id === this.cfg.me.id ? { ...this.cfg.me, ...u, color: this.cfg.me.color } : u);
       this.members = next;
-      this.searchCache.clear();
       this.loaded = true;
     }
     this.changed();
@@ -199,7 +184,7 @@ export class People {
   }
 
   private async hostSearch(q: string): Promise<CanvasUser[]> {
-    if ((!this.cfg.ticket && !this.cfg.members) || !q) return [];
+    if (!this.cfg.members || !q) return [];
     const hit = this.searchCache.get(q);
     if (hit && Date.now() - hit.at < SEARCH_TTL) return hit.list;
     const list = (await this.fetchMembers(q)) ?? [];

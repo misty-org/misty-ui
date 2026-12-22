@@ -10,7 +10,7 @@ import type { Editor } from "@tiptap/react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Ic } from "../../icons";
 import { safeHref, safeImageSrc } from "../../lib/urls";
-import { fileKind, fmtSize, kindIcon, openUrl, previewUrl, type FileKind } from "./kind";
+import { fileKind, fmtSize, kindIcon, openUrl, type FileKind } from "./kind";
 import { openPdf, renderPage } from "./pdf";
 
 const MAX_PAGES = 2000;
@@ -138,8 +138,7 @@ function useWidth(el: HTMLElement | null): number {
 // ---------- card thumbnail and extras ----------
 
 /** Small first-page / image thumbnail for the card; reports the PDF's page count. */
-export function Thumb({ kind, url, name, onPages }: { kind: FileKind; url: string; name: string; onPages?(n: number): void }) {
-  const src = previewUrl(url);
+export function Thumb({ kind, url: src, name, onPages }: { kind: FileKind; url: string; name: string; onPages?(n: number): void }) {
   if (kind === "image") {
     const s = safeImageSrc(src);
     return s ? <img className="fthumb" src={s} alt="" draggable={false} /> : null;
@@ -169,8 +168,7 @@ function PdfThumb({ src, onPages }: { src: string; name: string; onPages?(n: num
 }
 
 /** Below the card row: the first lines of a text file, or native media controls. */
-export function CardExtra({ kind, url, name }: { kind: FileKind; url: string; name: string }) {
-  const src = previewUrl(url);
+export function CardExtra({ kind, url: src, name }: { kind: FileKind; url: string; name: string }) {
   if (kind === "video") return <video className="fmedia" src={safeHref(src)} controls preload="metadata" aria-label={name} />;
   if (kind === "audio") return <audio className="fmedia audio" src={safeHref(src)} controls preload="metadata" aria-label={name} />;
   if (kind === "text") return <TextLines src={src} lines={TEXT_LINES} name={name} />;
@@ -243,7 +241,7 @@ export function InlinePdf(props: {
   bindGoto?(fn: (page: number) => void): void;
   menu: React.ReactNode;
 }) {
-  const src = previewUrl(props.url);
+  const src = props.url;
   const pdf = usePdf(src);
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const inner = useWidth(scroller);
@@ -489,7 +487,7 @@ function Viewer(o: ViewerOptions) {
     setPage(1);
     setZoom(1);
   };
-  const pdf = usePdf(item.kind === "pdf" ? previewUrl(item.url) : "");
+  const pdf = usePdf(item.kind === "pdf" ? item.url : "");
   const pages = item.kind === "pdf" ? pdf.pages : 0;
   const goPage = (n: number) => {
     if (!pages) return;
@@ -633,14 +631,14 @@ function Viewer(o: ViewerOptions) {
         ) : item.kind === "image" ? (
           <ZoomImage key={item.url} src={item.url} alt={item.caption || item.name} zoom={zoom} setZoom={setZoom} />
         ) : item.kind === "video" ? (
-          <video className="vmedia" src={safeHref(previewUrl(item.url))} controls autoPlay={false} aria-label={item.name} />
+          <video className="vmedia" src={safeHref(item.url)} controls autoPlay={false} aria-label={item.name} />
         ) : item.kind === "audio" ? (
           <div className="vaudio">
             <Ic name="file-audio" size={40} />
-            <audio src={safeHref(previewUrl(item.url))} controls aria-label={item.name} />
+            <audio src={safeHref(item.url)} controls aria-label={item.name} />
           </div>
         ) : item.kind === "text" ? (
-          <FullText src={previewUrl(item.url)} name={item.name} />
+          <FullText src={item.url} name={item.name} />
         ) : (
           <NoPreview item={item} href={o.canDownload ? href : undefined} reason="There's no preview for this kind of file." />
         )}
@@ -696,7 +694,7 @@ function ZoomImage({ src, alt, zoom, setZoom }: { src: string; alt: string; zoom
   useEffect(() => {
     if (zoom <= 1) setPan({ x: 0, y: 0 });
   }, [zoom]);
-  const s = safeImageSrc(previewUrl(src));
+  const s = safeImageSrc(src);
   if (!s) return <p className="vnone">This image can't be shown here.</p>;
   const dist = () => {
     const [a, b] = [...pts.current.values()];

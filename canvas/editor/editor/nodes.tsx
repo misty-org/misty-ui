@@ -3,13 +3,12 @@
 
 // Custom Tiptap nodes per docs/15 §4. Node and attribute names are part of the
 // file format: never rename them.
-import { useIsAppRoot } from "../lib/appmode";
 import { InputRule, Mark, Node, mergeAttributes, type Editor } from "@tiptap/core";
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import Image from "@tiptap/extension-image";
 import CodeBlock from "@tiptap/extension-code-block";
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import type * as Y from "yjs";
 import { Ic } from "../icons";
 import { useBridge, bridge, type Bridge } from "../lib/bridge";
@@ -24,7 +23,6 @@ import { gridTemplate } from "./columns";
 import { FILE_EVENT } from "./files/kind";
 import { newBlockId } from "./blockId";
 import { copyLinkTo } from "./blockLink";
-export type { ImageAlign } from "./atomviews";
 
 type AtomViews = typeof import("./atomviews");
 let atomViews: AtomViews | null = null;
@@ -320,14 +318,6 @@ export const Embed = Node.create({
 
 // ---------- file attachment ----------
 
-export { fmtSize } from "./files/kind";
-
-
-
-
-
-
-
 /** Transient attr: the local upload id while bytes are in flight. Never part of exports. */
 const uploadAttr = { upload: { default: null, rendered: false, keepOnSplit: false } };
 
@@ -574,67 +564,26 @@ function useContentOwnsDrag<T extends HTMLElement>() {
   return ref;
 }
 
-/** PSYNC-03: within one screen of the viewport (the part loads before it is seen). */
-function useNearView(ref: RefObject<HTMLElement | null>) {
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return setNear(true);
-    const io = new IntersectionObserver((es) => setNear(es.some((e) => e.isIntersecting)), { rootMargin: "100% 0px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref]);
-  return near;
-}
-
-/** PSYNC-03 (ADR-076): the document a database or board view edits. In a split room the block
- *  is a part: loaded when it comes within a screen of the viewport, released when it leaves
- *  (the client keeps it two more minutes). `null` doc: still loading (show the placeholder). */
-function usePartDoc(b: Bridge, id: string, ref: RefObject<HTMLElement | null>) {
-  const parts = b.parts ?? null;
-  const [, bump] = useReducer((n: number) => n + 1, 0);
-  useEffect(() => parts?.onChange(bump), [parts]);
-  const near = useNearView(ref);
-  const isPart = !!parts?.isPart(id);
-  useEffect(() => {
-    if (!parts || !isPart || !near) return;
-    parts.acquire(id);
-    bump();
-    return () => parts.release(id);
-  }, [parts, isPart, near, id]);
-  const doc = isPart ? parts!.doc(id) : b.doc;
-  const ready = !isPart || parts!.isSynced(id);
-  const env = useMemo(() => {
-    const um = isPart && doc ? parts!.undoFor(doc) : null;
-    return um ? { ...b.env, undoManager: um } : b.env;
-  }, [b.env, parts, isPart, doc]);
-  return { doc: ready ? doc : null, env, header: isPart ? parts!.headers.get(id) : undefined };
-}
-
 function DatabaseView({ node }: ReactNodeViewProps) {
   const b = useBridge();
   const fadeRef = useEdgeFade();
   const dragRef = useContentOwnsDrag<HTMLDivElement>();
-  const boxRef = useRef<HTMLDivElement | null>(null);
   const ref = (el: HTMLDivElement | null) => {
     dragRef.current = el;
     fadeRef.current = el;
-    boxRef.current = el;
   };
   const dbId = String(node.attrs.dbId);
-  const part = usePartDoc(b, dbId, boxRef);
-  const m = (part.doc ?? b.doc).getMap("databases").get(dbId) as Y.Map<unknown> | undefined;
-  const rows = (m?.get("order") as Y.Array<unknown> | undefined)?.length ?? part.header?.count ?? 3;
+  const m = b.doc.getMap("databases").get(dbId) as Y.Map<unknown> | undefined;
+  const rows = (m?.get("order") as Y.Array<unknown> | undefined)?.length ?? 3;
   const view = String(m?.get("view") ?? "table");
   const fields = (m?.get("fields") as Y.Array<unknown> | undefined)?.length;
-  const name = (m?.get("name") as string | undefined) ?? part.header?.name;
+  const name = m?.get("name") as string | undefined;
   const { Comp: DatabaseBlock, failed, wrap } = useRetryingLazy(loadDbBlock);
-  const appDb = useIsAppRoot(dbId);
   const ph = <BlockPlaceholder info={{ kind: "db", name, count: rows, fields, view }} failed={failed} />;
   return (
-    <NodeViewWrapper className={"stubhost wideblock" + (appDb ? " app-root" : "")} data-db={node.attrs.dbId}>
+    <NodeViewWrapper className="stubhost wideblock" data-db={node.attrs.dbId}>
       <div contentEditable={false} ref={ref}>
-        {part.doc ? wrap(<Suspense fallback={ph}><DatabaseBlock doc={part.doc} dbId={dbId} env={appDb ? { ...part.env, app: true } : part.env} /></Suspense>, ph) : ph}
+        {wrap(<Suspense fallback={ph}><DatabaseBlock doc={b.doc} dbId={dbId} env={b.env} /></Suspense>, ph)}
       </div>
     </NodeViewWrapper>
   );
@@ -655,13 +604,12 @@ function BoardView({ node, editor, getPos }: ReactNodeViewProps) {
   const b = useBridge();
   const ref = useContentOwnsDrag<HTMLDivElement>();
   const boardId = String(node.attrs.boardId);
-  const base = usePartDoc(b, boardId, ref);
   // BRD-21 (board UX decision 1): "Copy link to shape" links to this block with the shape named.
   const pos = useRef(getPos);
   pos.current = getPos;
   const env = useMemo(
     () => ({
-      ...base.env,
+      ...b.env,
       linkToShape: (shapeId: string) => {
         const at = pos.current();
         const n = typeof at === "number" ? editor.state.doc.nodeAt(at) : null;
@@ -674,16 +622,14 @@ function BoardView({ node, editor, getPos }: ReactNodeViewProps) {
         copyLinkTo(id, shapeId);
       },
     }),
-    [base.env, editor],
+    [b.env, editor],
   );
-  const part = { ...base, env };
   const { Comp: BoardBlock, failed, wrap } = useRetryingLazy(loadBoardBlock);
-  const appBoard = useIsAppRoot(boardId);
-  const ph = <BlockPlaceholder info={{ kind: "board", name: part.header?.name, count: part.header?.count }} failed={failed} />;
+  const ph = <BlockPlaceholder info={{ kind: "board" }} failed={failed} />;
   return (
     <NodeViewWrapper className="stubhost wideblock" data-board={node.attrs.boardId}>
       <div contentEditable={false} ref={ref}>
-        {part.doc ? wrap(<Suspense fallback={ph}><BoardBlock key={appBoard ? "app" : "doc"} doc={part.doc} boardId={boardId} env={appBoard ? { ...part.env, app: true } : part.env} awareness={b.awareness} /></Suspense>, ph) : ph}
+        {wrap(<Suspense fallback={ph}><BoardBlock doc={b.doc} boardId={boardId} env={env} awareness={b.awareness} /></Suspense>, ph)}
       </div>
     </NodeViewWrapper>
   );
@@ -717,20 +663,16 @@ function SpreadsheetView({ node }: ReactNodeViewProps) {
   const b = useBridge();
   const ref = useContentOwnsDrag<HTMLDivElement>();
   const sheetId = String(node.attrs.sheetId);
-  // v0.4.1: in a split room the spreadsheet is a part (`sheets/<id>`), loaded near the screen.
-  const part = usePartDoc(b, sheetId, ref);
   // SHEET-06 (8a): a live view of a database keeps in step with it (the link is in the sheet).
-  const linkMap = (part.doc?.getMap("sheets").get(sheetId) as Y.Map<unknown> | undefined)?.get("link") as Y.Map<unknown> | undefined;
+  const linkMap = (b.doc.getMap("sheets").get(sheetId) as Y.Map<unknown> | undefined)?.get("link") as Y.Map<unknown> | undefined;
   const linkDb = String(linkMap?.get("db") ?? "");
-  const dbPart = usePartDoc(b, linkDb, ref);
   const { Comp: SheetBlock, failed, wrap } = useRetryingLazy(loadSheetBlock);
-  const appSheet = useIsAppRoot(sheetId);
   const ph = <BlockPlaceholder info={{ kind: "sheet" }} failed={failed} />;
   return (
     <NodeViewWrapper className="stubhost wideblock" data-sheet={sheetId}>
       <div contentEditable={false} ref={ref}>
-        {linkDb && part.doc ? <Suspense fallback={null}><SheetLinkLazy doc={part.doc} block={sheetId} dbDoc={dbPart.doc} dbId={linkDb} env={part.env} leader={() => isLeader(b)} /></Suspense> : null}
-        {part.doc ? wrap(<Suspense fallback={ph}><SheetBlock key={appSheet ? "app" : "doc"} doc={part.doc} blockId={sheetId} env={appSheet ? { ...part.env, app: true } : part.env} awareness={b.awareness ?? undefined} chart={ChartLazy} /></Suspense>, ph) : ph}
+        {linkDb ? <Suspense fallback={null}><SheetLinkLazy doc={b.doc} block={sheetId} dbId={linkDb} env={b.env} leader={() => isLeader(b)} /></Suspense> : null}
+        {wrap(<Suspense fallback={ph}><SheetBlock doc={b.doc} blockId={sheetId} env={b.env} awareness={b.awareness} chart={ChartLazy} /></Suspense>, ph)}
       </div>
     </NodeViewWrapper>
   );
@@ -746,16 +688,12 @@ function ChartView({ node, updateAttributes }: ReactNodeViewProps) {
   const b = useBridge();
   const ref = useContentOwnsDrag<HTMLDivElement>();
   const a = node.attrs as import("./chart/data").ChartAttrs;
-  const part = usePartDoc(b, a.src === "db" ? a.dbId : "", ref);
-  // v0.4.1: a chart of a spreadsheet reads the sheet's part (null while it loads).
-  const sheetPart = usePartDoc(b, a.src === "sheet" ? a.sheetId : "", ref);
-  const parts = b.parts?.split ? b.parts.list() : undefined;
   const { Comp: ChartBlock, failed, wrap } = useRetryingLazy(loadChartBlock);
   const ph = <BlockPlaceholder info={{ kind: "chart", name: a.title || "Chart" }} failed={failed} />;
   return (
     <NodeViewWrapper className="stubhost" data-chart="">
       <div contentEditable={false} ref={ref}>
-        {wrap(<Suspense fallback={ph}><ChartBlock attrs={a} set={updateAttributes} doc={b.doc} dbDoc={part.doc} sheetDoc={sheetPart.doc} parts={parts} env={part.env} /></Suspense>, ph)}
+        {wrap(<Suspense fallback={ph}><ChartBlock attrs={a} set={updateAttributes} doc={b.doc} env={b.env} /></Suspense>, ph)}
       </div>
     </NodeViewWrapper>
   );

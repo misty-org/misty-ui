@@ -5,11 +5,11 @@
 // canvas". A drop zone for Markdown, HTML or CSV; a CSV gets a preview with a detected, changeable
 // type per column and where to insert; then a done state. Lazy: never in the initial bundle.
 // Diagram files (DGM-15, approved frames docs/prototypes/diagram-approved 7a-7e): draw.io and
-// Excalidraw get a server dry run first (counts and every item that won't convert exactly), a
+// Excalidraw get a dry run first (counts and every item that won't convert exactly), a
 // refusal screen when the file can't be read, and the same done state with "Undo import".
 //
-// The server imports (`POST /v1/import?format=&ticket=&blockId=&types=`) and is authoritative; the
-// types detected here are for the preview only. `#demo` parses and inserts in this browser.
+// The app imports (`POST /v1/import?format=&blockId=&types=`) and is authoritative; the types
+// detected here are for the preview only.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Editor } from "@tiptap/core";
 import * as Y from "yjs";
@@ -18,7 +18,7 @@ import { Ic } from "../icons";
 import { Modal } from "./overlay";
 import { loadDatabase } from "../editor/blockdata";
 import { topBlockAt } from "../editor/blockops";
-import { blockDoc, blockMap } from "../lib/blocks";
+import { blockMap } from "../lib/blocks";
 import { ensureBlockIdAt } from "../editor/blockId";
 import { DIAGRAM_FORMATS, SHEET_FORMATS, type ImportFormat } from "../lib/importflag";
 import { apiFetch } from "../lib/api_fetch";
@@ -50,7 +50,6 @@ const levelIcon = (i: ReportItem) => REPORT_ICON[i.code] ?? (i.level === "warn" 
 function removeShapes(doc: Y.Doc, boardId: string, ids: string[]) {
   const b = blockMap(doc, "boards", boardId);
   if (!b) return;
-  doc = blockDoc(doc, boardId);
   const want = new Set(ids);
   doc.transact(() => {
     const shapes = b.get("shapes");
@@ -82,7 +81,7 @@ const formatOf = (f: File): ImportFormat | null =>
   /\.(drawio|xml)$/i.test(f.name) ? "drawio" : /\.excalidraw$/i.test(f.name) ? "excalidraw" :
   /\.csv$/i.test(f.name) || f.type === "text/csv" ? "csv" : /\.html?$/i.test(f.name) || f.type === "text/html" ? "html" : /\.(md|markdown)$/i.test(f.name) || f.type === "text/markdown" ? "md" : null;
 
-export function ImportInto({ editor, doc, ticket, formats: all, demo, onClose, boardId = null }: { editor: Editor; doc: Y.Doc; ticket: string | null; formats: ImportFormat[]; demo: boolean; onClose(): void; /** Diagram mode (DGM-14.6): add to this board; diagram files only. */ boardId?: string | null }) {
+export function ImportInto({ editor, doc, formats: all, onClose, boardId = null }: { editor: Editor; doc: Y.Doc; formats: ImportFormat[]; onClose(): void; /** Diagram mode (DGM-14.6): add to this board; diagram files only. */ boardId?: string | null }) {
   const formats = boardId ? all.filter((x) => DIAGRAM_FORMATS.includes(x)) : all;
   const [step, setStep] = useState<Step>({ s: "pick" });
   const [err, setErr] = useState("");
@@ -108,19 +107,7 @@ export function ImportInto({ editor, doc, ticket, formats: all, demo, onClose, b
     const t = target();
     const sheet = SHEET_FORMATS.includes(format);
     try {
-      if (demo) {
-        if (format === "csv") {
-          const { importCsvToDatabase } = await loadDatabase();
-          const id = importCsvToDatabase(doc, text, name, { types });
-          editor.chain().insertContentAt(t.pos, [{ type: "database", attrs: { dbId: id } }]).run();
-          return setStep({ s: "done", text: `Imported a database with ${count(text)} rows` });
-        }
-        const html = format === "md" ? ((await import("marked")).marked.parse(text, { async: false }) as string) : text;
-        const before = editor.state.doc.childCount;
-        editor.chain().insertContentAt(t.pos, html).run();
-        return setStep({ s: "done", text: blocksText(Math.max(1, editor.state.doc.childCount - before)) });
-      }
-      const q = new URLSearchParams({ format, ticket: ticket ?? "" });
+      const q = new URLSearchParams({ format });
       if (t.blockId) q.set("blockId", t.blockId);
       if (format === "csv") {
         q.set("name", name);
@@ -147,7 +134,7 @@ export function ImportInto({ editor, doc, ticket, formats: all, demo, onClose, b
     setErr("");
     setStep(prev ? { s: "diagram", d: prev, busy: true } : { s: "busy" });
     try {
-      const q = new URLSearchParams({ format, ticket: ticket ?? "", dryRun: "1", page: String(page) });
+      const q = new URLSearchParams({ format, dryRun: "1", page: String(page) });
       const r = await apiFetch(`/v1/import?${q}`, { method: "POST", body: file, headers: { "Content-Type": "application/octet-stream" } });
       const j = (await r.json().catch(() => ({}))) as { report?: Report; error?: { message?: string } };
       if (!r.ok || !j.report) return setStep({ s: "refused", name, text: j.error?.message || "It couldn't be read." });
@@ -162,7 +149,7 @@ export function ImportInto({ editor, doc, ticket, formats: all, demo, onClose, b
     setErr("");
     const t = target();
     try {
-      const q = new URLSearchParams({ format: d.format, ticket: ticket ?? "", page: String(d.report.page) });
+      const q = new URLSearchParams({ format: d.format, page: String(d.report.page) });
       if (boardId) q.set("boardId", boardId);
       else if (t.blockId) q.set("blockId", t.blockId);
       if (!boardId && t.blockId) await new Promise((r) => setTimeout(r, 120));
@@ -218,7 +205,6 @@ export function ImportInto({ editor, doc, ticket, formats: all, demo, onClose, b
           <Ic name="upload" />
           <div className="imp-t">
             <strong>{boardId ? "Import into this diagram" : "Import into this canvas"}</strong>
-            {demo ? <span className="imp-demo">Demo: parsed in this browser, no import server</span> : null}
           </div>
           <button className="ib" aria-label="Close" onClick={onClose}>
             <Ic name="x" />

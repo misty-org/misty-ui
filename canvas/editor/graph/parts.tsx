@@ -11,7 +11,6 @@ import { BUCKETS, ago, canvasOf, colourOf, linksIn, listRows, neighbours, NO_SPA
 
 export const KINDS: [LinkKind, string, string][] = [
   ["link", "Links", "Link"],
-  ["embed", "Live blocks", "Live block"],
   ["relation", "Relations", "Relation"],
 ];
 

@@ -3,7 +3,7 @@
 
 // What an attachment is and where its bytes can be read from (FILE-01). Tiny and eager:
 // the file card uses it at first paint; everything that renders previews is lazy.
-import { getAssetTicket, resolveAsset } from "../../lib/assets";
+import { resolveAsset } from "../../lib/assets";
 
 export type FileKind = "pdf" | "image" | "text" | "video" | "audio" | "other";
 export type FileDisplay = "card" | "preview";
@@ -28,27 +28,6 @@ export function fileDisplay(attr: unknown, kind: FileKind): FileDisplay {
 
 /** Whether the bytes can be shown in this browser at all (there is a URL to read). */
 export const hasBytes = (url: string) => !!url && !/^javascript:/i.test(url);
-
-/**
- * A same-origin URL for the bytes, for pdf.js, text and media previews. Room assets and
- * same-origin / data / blob URLs are used as they are; the host's files go through
- * `GET /v1/assets/fetch` (the browser can't read another origin, docs/05 §5). Downloads and
- * "Open in new tab" keep the original link ({@link openUrl}).
- */
-export function previewUrl(url: string): string {
-  if (!url) return url;
-  if (/^(data|blob):/i.test(url) || url.startsWith("/v1/assets/")) return resolveAsset(url);
-  let abs: URL;
-  try {
-    abs = new URL(url, window.location.href);
-  } catch {
-    return url;
-  }
-  if (abs.origin === window.location.origin) return abs.toString();
-  const t = getAssetTicket();
-  if (!t || !/^https?:$/.test(abs.protocol)) return url;
-  return `/v1/assets/fetch?ticket=${encodeURIComponent(t)}&url=${encodeURIComponent(abs.toString())}`;
-}
 
 /** The link a person opens or downloads. */
 export const openUrl = (url: string) => resolveAsset(url);

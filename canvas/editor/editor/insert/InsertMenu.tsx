@@ -5,18 +5,17 @@
 // second steps beside it; phone bottom sheet with drill-in steps, and results docked above the
 // keyboard while typing. Focus stays in the text; keys go through controller.ts (frame 6b) and the
 // active item is announced in a live region. Lazy: it loads when "/" is first typed.
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Editor } from "@tiptap/react";
 import { Ic } from "../../icons";
 import { useStore } from "../../lib/store";
 import { useShell } from "../../components/overlay";
 import { placePopover } from "../../lib/place";
-import { ExtIcon } from "../../ext/ExtIcon";
 import { dismissSuggest, suggestStore, type SuggestState } from "../suggest";
 import { act, clearRecentList, compactStore, currentNav, insertCtx, liveStore, navStore, recentStore, setNav } from "./controller";
 import { activeItem, autoClosed, back, deeper, initialNav, rowFor, variantsOf, viewOf, type Band, type Ctx, type Item, type Nav, type Row, type View } from "./model";
-import { ORG_HEAD, type Variant } from "./catalogue";
+import type { Variant } from "./catalogue";
 import "../../styles/insert.css";
 
 const kb = (k: string) => <kbd key={k}>{k}</kbd>;
@@ -58,11 +57,11 @@ interface P {
 
 function Tile({ row, size = 17 }: { row: Row; size?: number }) {
   const b = row.block;
-  return <span className={"tile" + (b.ext ? " ext" : "")}>{b.ext ? <ExtIcon pkg={b.ext} size={size} /> : <Ic name={b.icon} size={size} />}</span>;
+  return <span className="tile"><Ic name={b.icon} size={size} /></span>;
 }
 
 function Seg({ row, sel, onPick }: { row: Row; sel?: Variant; onPick(v: Variant): void }) {
-  const vs = variantsOf(row.block, insertCtx());
+  const vs = variantsOf(row.block);
   const tones = vs.some((v) => v.tone);
   return (
     <span className={"seg" + (tones ? " tones" : "")} aria-hidden="true">
@@ -112,7 +111,7 @@ function desc(row: Row, phone = false): ReactNode {
   if (row.why)
     return (
       <>
-        {v ? v.label : b.ext ? b.ext.publisher ?? b.desc : b.desc}{" "}
+        {v ? v.label : b.desc}{" "}
         <span className="why">
           · <Why text={row.why} matched={row.matched} />
         </span>
@@ -222,10 +221,6 @@ function DeskMenu({ s, ctx, nav, root }: P) {
           return act({ t: "fill", text: item.text.toLowerCase() });
         case "browse":
           return act({ t: "browse" });
-        case "ask":
-          return act({ t: "ask" });
-        case "back":
-          return go(back(nav));
         default: {
           const row = rowFor(item, n, ctx);
           if (row) act({ t: "insert", row });
@@ -263,10 +258,6 @@ function DeskMenu({ s, ctx, nav, root }: P) {
     <div className="mq">
       <b>What do you want to insert?</b>
       <span>Type to search</span>
-    </div>
-  ) : base.kind === "flat" && !s.query ? (
-    <div className="mq">
-      <b>Insert</b>
     </div>
   ) : null;
 
@@ -446,7 +437,7 @@ function BandGroup(p: BandsProps & { bands: Band[]; on(it: Item): boolean }) {
           const cap = row.fixed && row.variant ? row.variant.label : row.block.key === "table" ? "Table" : row.block.key === "board" ? "Whiteboard" : row.block.title;
           return (
             <Tag {...optProps(it, "qi", row.variant && !row.fixed ? `${row.block.title}, ${row.variant.label}` : cap)}>
-              <span className={"qt" + (row.block.ext ? " ext" : "")}>{row.block.ext ? <ExtIcon pkg={row.block.ext} size={19} /> : <Ic name={row.fixed && row.variant ? row.variant.icon : row.block.icon} size={19} />}</span>
+              <span className="qt"><Ic name={row.fixed && row.variant ? row.variant.icon : row.block.icon} size={19} /></span>
               <span>{cap}</span>
             </Tag>
           );
@@ -461,8 +452,8 @@ function BandGroup(p: BandsProps & { bands: Band[]; on(it: Item): boolean }) {
           const row = rowFor(it, p.nav, p.ctx)!;
           const t = row.variant ? row.variant.label : row.block.title;
           return (
-            <Tag {...optProps(it, "rc" + (row.block.ext ? " ext" : ""), row.variant ? `${row.block.title}, ${t}` : t)}>
-              {row.block.ext ? <ExtIcon pkg={row.block.ext} size={14} /> : <Ic name={row.variant?.icon ?? row.block.icon} size={14} />}
+            <Tag {...optProps(it, "rc", row.variant ? `${row.block.title}, ${t}` : t)}>
+              <Ic name={row.variant?.icon ?? row.block.icon} size={14} />
               {t}
             </Tag>
           );
@@ -474,19 +465,12 @@ function BandGroup(p: BandsProps & { bands: Band[]; on(it: Item): boolean }) {
       <>
         <div className="msep" />
         <div className="mbar">
-          {items.map((it) =>
-            it.kind === "browse" ? (
-              <Tag {...optProps(it, "mb", "Browse all blocks")}>
-                <Ic name="layout-grid" size={15} />
-                Browse all blocks
-              </Tag>
-            ) : (
-              <Tag {...optProps(it, "mb ai", "Ask the assistant")}>
-                <Ic name="sparkles" size={15} />
-                Ask the assistant
-              </Tag>
-            ),
-          )}
+          {items.map((it) => (
+            <Tag {...optProps(it, "mb", "Browse all blocks")}>
+              <Ic name="layout-grid" size={15} />
+              Browse all blocks
+            </Tag>
+          ))}
         </div>
       </>
     );
@@ -739,7 +723,7 @@ function PhoneMenu({ s, ctx, nav, root }: P) {
 
   const step = nav.stack[nav.stack.length - 1];
   const title = view.kind === "cat" ? view.title : view.kind === "step" ? view.title : "Insert";
-  const sub = view.kind === "step" ? `Choose a ${view.block?.segLabel}` : view.kind === "flat" && ctx.profile ? undefined : undefined;
+  const sub = view.kind === "step" ? `Choose a ${view.block?.segLabel}` : undefined;
   return createPortal(
     <>
       <div className="scrim light" onPointerDown={(e) => (e.preventDefault(), close())} />
@@ -757,7 +741,7 @@ function PhoneMenu({ s, ctx, nav, root }: P) {
             <Ic name="x" size={18} />
           </button>
         </div>
-        {!step && view.kind !== "flat" ? (
+        {!step ? (
           <label className="pin mx-pin">
             <Ic name="search" size={16} />
             <input
@@ -771,7 +755,7 @@ function PhoneMenu({ s, ctx, nav, root }: P) {
             />
           </label>
         ) : null}
-        {view.kind === "flat" ? <FlatGrid view={view} onClick={click} /> : view.bands.length ? bands : <NoMatch q={s.query} />}
+        {view.bands.length ? bands : <NoMatch q={s.query} />}
         {view.kind === "step" && view.block?.key === "database" ? <p className="sn">Every database can show all six views later; this picks the first one.</p> : null}
       </div>
     </>,
@@ -787,28 +771,3 @@ function NoMatch({ q }: { q: string }) {
     </div>
   );
 }
-
-/** The meeting profile on a phone (7f): large tiles with their variants already set. */
-function FlatGrid({ view, onClick }: { view: View; onClick(it: Item): void }) {
-  return (
-    <div className="mx-g">
-      {view.bands.map((b) =>
-        b.items.map((it) => {
-          if (!("row" in it)) return null;
-          const r = it.row;
-          const t = r.variant && r.block.mode === "seg" && r.block.key !== "heading" ? r.variant.label : r.block.title;
-          return (
-            <Fragment key={it.id}>
-              <button type="button" className="gb" aria-label={r.variant ? `${r.block.title}, ${r.variant.label}` : r.block.title} onClick={() => onClick({ ...it, row: { ...r, fixed: true } })}>
-                {r.block.ext ? <ExtIcon pkg={r.block.ext} size={22} /> : <Ic name={r.variant?.icon ?? r.block.icon} size={22} />}
-                <span>{t}</span>
-              </button>
-            </Fragment>
-          );
-        }),
-      )}
-    </div>
-  );
-}
-
-export { ORG_HEAD };

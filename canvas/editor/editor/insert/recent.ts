@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Recent and remembered variants (INS-01, approved frames 4a-4b): one small record in this
-// browser's localStorage per host and person. Never sent anywhere. Every access is in try/catch:
+// browser's localStorage. Never sent anywhere. Every access is in try/catch:
 // a private window or blocked storage just means no Recent band.
 
 export interface RecentEntry {
@@ -27,7 +27,7 @@ const HALF_AFTER_DAYS = 14;
 
 export const emptyRec = (): RecentRec => ({ recent: [], variant: {} });
 
-export const storageKey = (scope: string) => `misty.canvas.insert.v1:${scope}`;
+const KEY = "misty.canvas.insert.v1:local";
 
 const day = (now: number) => new Date(now).toISOString().slice(0, 10);
 
@@ -41,28 +41,20 @@ function valid(x: unknown): RecentRec {
   return { recent, variant };
 }
 
-export function loadRecent(scope: string, store: Pick<Storage, "getItem"> | null = safeStorage()): RecentRec {
+export function loadRecent(): RecentRec {
   try {
-    const raw = store?.getItem(storageKey(scope));
+    const raw = localStorage.getItem(KEY);
     return raw ? valid(JSON.parse(raw)) : emptyRec();
   } catch {
     return emptyRec();
   }
 }
 
-export function saveRecent(scope: string, rec: RecentRec, store: Pick<Storage, "setItem"> | null = safeStorage()): void {
+export function saveRecent(rec: RecentRec): void {
   try {
-    store?.setItem(storageKey(scope), JSON.stringify(rec));
+    localStorage.setItem(KEY, JSON.stringify(rec));
   } catch {
     /* blocked or full: the menu works the same */
-  }
-}
-
-function safeStorage(): Storage | null {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage;
-  } catch {
-    return null;
   }
 }
 

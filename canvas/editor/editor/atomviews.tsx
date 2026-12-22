@@ -13,7 +13,7 @@ import { useBridge, bridge } from "../lib/bridge";
 import { EMBED_ALLOW, EMBED_SANDBOX, hostOf, providerLabel, resolveEmbed } from "../lib/embeds";
 import { toast, useStore } from "../lib/store";
 import { cancelUpload, retryUpload, uploadInto, uploadNow, uploadStore, type UploadState } from "../lib/uploads";
-import { assetVersion, pendingPreviews, pendingSizes, resolveAsset } from "../lib/assets";
+import { assetVersion, resolveAsset } from "../lib/assets";
 import { Popover } from "../components/overlay";
 import { safeHref, safeImageSrc } from "../lib/urls";
 import { cardImageSrc, previewAttrs, unfurlFor } from "../lib/unfurl";
@@ -204,7 +204,7 @@ export function FileView({ node, updateAttributes, editor, getPos, selected }: R
   const gotoRef = useRef<((p: number) => void) | null>(null);
   const role = b.env?.role ?? (editor.isEditable ? "edit" : "view");
   const editable = editor.isEditable;
-  const canDownload = b.session?.perms?.download !== false;
+  const canDownload = !!b.session?.host.exportFile;
   const ready = hasBytes(url) && !up;
   const pos = () => (typeof getPos === "function" ? getPos() : undefined);
 
@@ -445,7 +445,7 @@ export function ImageView({ node, updateAttributes, editor, selected, getPos }: 
     if (at === undefined) return;
     void FilePreview().then((m) => {
       const items = m.collectItems(editor, "image");
-      m.openViewer({ items, index: Math.max(0, items.findIndex((i) => i.pos === at)), canDownload: bridge.session?.perms?.download !== false, opener });
+      m.openViewer({ items, index: Math.max(0, items.findIndex((i) => i.pos === at)), canDownload: !!bridge.session?.host.exportFile, opener });
     });
   };
   const { src, alt, caption } = node.attrs as { src: string; alt: string; caption: string };
@@ -470,7 +470,6 @@ export function ImageView({ node, updateAttributes, editor, selected, getPos }: 
     }
   };
   const shown = up?.preview ?? src;
-  const pendingMine = pendingPreviews.has(src) || (!!node.attrs.pendingBy && node.attrs.pendingBy === b.session?.user?.id);
   const width = clampWidth(node.attrs.width);
   const align = (["left", "center", "right"].includes(String(node.attrs.align)) ? node.attrs.align : "center") as ImageAlign;
   const figRef = useRef<HTMLElement>(null);
@@ -594,13 +593,6 @@ export function ImageView({ node, updateAttributes, editor, selected, getPos }: 
             </button>
           )}
         </div>
-        {typeof src === "string" && src.startsWith("misty-pending:") ? (
-          // OFF-05, prototype 1b/4a: an image added offline says where its bytes are.
-          <figcaption className={"fpending" + (pendingMine ? "" : " r")} contentEditable={false}>
-            <Ic name={pendingMine ? "hard-drive" : "loader-circle"} size={14} />
-            {pendingMine ? ["Waiting to upload", fmtSize(pendingSizes.get(src) ?? 0), "kept on this device"].filter(Boolean).join(" · ") : "Uploading from the device it was added on…"}
-          </figcaption>
-        ) : null}
         <CaptionInput value={caption} editable={editor.isEditable} onChange={(v) => updateAttributes({ caption: v })} />
       </figure>
     </NodeViewWrapper>

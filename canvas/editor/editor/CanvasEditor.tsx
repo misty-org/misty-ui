@@ -4,7 +4,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import { canvasExtensions } from "./extensions";
-import { withInputRules } from "./profile";
 import { renderContent } from "./firstrender";
 import { isChangeOrigin } from "@tiptap/extension-collaboration";
 import type * as Y from "yjs";
@@ -14,10 +13,8 @@ import { Ic } from "../icons";
 import { useStore } from "../lib/store";
 import { loadBoard, loadDatabase } from "./blockdata";
 import { useShell } from "../components/overlay";
-import { makeStore } from "../live/state";
-const MakeLive = lazy(() => import("../live/make"));
-import { galleryStore } from "../ext/model";
-const BlockGallery = lazy(() => import("../ext/Gallery"));
+import { galleryStore } from "./insert/controller";
+const BlockGallery = lazy(() => import("./insert/BlockGallery"));
 const InsertMenu = lazy(() => import("./insert/InsertMenu"));
 // WEB-08 budget: the @mention list and the paste-link menus load when first shown (and are
 // fetched right after first paint, with the late plugins).
@@ -49,10 +46,6 @@ export interface EditorProps {
   onComment(threadId: string): void;
   /** Quick starts shown under an empty canvas (templates, database, whiteboard, import). */
   emptyState?: EmptyAction[];
-  /** LIVE-03: the editor of a live file inside a live block. No menus, gutter, @mentions or
-   *  pasting and dropping of files: those act on the canvas (their stores are the page's). The
-   *  "/" insert menu is offered, without live blocks and canvas actions (`insertCtx`). */
-  nested?: boolean;
 }
 
 export interface EmptyAction {
@@ -74,7 +67,7 @@ export function CanvasEditor(p: EditorProps) {
       immediatelyRender: true,
       shouldRerenderOnTransaction: false,
       editorProps: { attributes: { class: "misty-canvas-prose", spellcheck: "true", "aria-label": "Canvas" } },
-      ...withInputRules(canvasExtensions({ doc: p.doc, awareness: p.awareness, role: p.role, me: p.me, nested: p.nested })),
+      extensions: canvasExtensions({ doc: p.doc, awareness: p.awareness, role: p.role, me: p.me }),
     },
     [p.doc],
   );
@@ -84,8 +77,6 @@ export function CanvasEditor(p: EditorProps) {
   }, [editor, editable]);
 
   // Slash menu, @mentions, autolink and link-on-paste: plugins only, right after first paint.
-  // A live block's own editor gets the "/" menu only (LIVE-03; the menu is the page's, drawn
-  // by the canvas editor, and filtered for it in `insertCtx`).
   useEffect(() => {
     let off = false;
     const t = window.setTimeout(() => {
@@ -105,7 +96,7 @@ export function CanvasEditor(p: EditorProps) {
                 note: accessNote(u) ?? undefined,
                 dup: !!people?.isDuplicate(u.name),
               }));
-            }, p.nested);
+            });
         })
         .catch(() => undefined);
     }, 0);
@@ -147,14 +138,13 @@ export function CanvasEditor(p: EditorProps) {
   }, [editor, p.awareness]);
 
   // Table tools follow the caret into a table (WEB-02).
-  useEffect(() => (p.nested ? undefined : trackTable(editor)), [editor, p.nested]);
+  useEffect(() => trackTable(editor), [editor]);
 
-  const make = useStore(makeStore);
   const menu = useStore(blockMenuStore);
   const link = useStore(linkStore);
   const table = useStore(tableStore);
   useEffect(() => {
-    // Read-only now (role change, conflict): close editing popovers.
+    // Read-only now: close editing popovers.
     if (!editable) {
       blockMenuStore.set(null);
       linkStore.set(null);
@@ -167,21 +157,9 @@ export function CanvasEditor(p: EditorProps) {
     if (editor) renderContent(editor);
   }, [editor]);
 
-  if (p.nested)
-    return (
-      <>
-        <EditorContent editor={editor} />
-        <PeerBars editor={editor} awareness={p.awareness} />
-      </>
-    );
   return (
     <>
       <EditorContent editor={editor} />
-      {make && make.editor === editor ? (
-        <Suspense fallback={null}>
-          <MakeLive editor={editor} pos={make.pos} blockId={make.blockId} />
-        </Suspense>
-      ) : null}
       {editable && p.emptyState ? <EmptyState editor={editor} actions={p.emptyState} /> : null}
       <Suspense fallback={null}>
         {editable && !compact ? <Gutter editor={editor} /> : null}
@@ -230,11 +208,10 @@ function SuggestMenu({ editor }: { editor: Editor }) {
 
 /** The insert gallery (frames 6e-6f), opened from the / menu and the phone insert sheet. */
 function GalleryHost({ editor }: { editor: Editor }) {
-  const g = useStore(galleryStore);
-  if (!g.open) return null;
+  if (!useStore(galleryStore)) return null;
   return (
     <Suspense fallback={null}>
-      <BlockGallery editor={editor} category={g.category} onClose={() => galleryStore.set({ open: false })} />
+      <BlockGallery editor={editor} onClose={() => galleryStore.set(false)} />
     </Suspense>
   );
 }

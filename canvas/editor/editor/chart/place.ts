@@ -43,9 +43,9 @@ export async function rangeToDatabase(editor: Editor, doc: Y.Doc, r: SheetRange,
 const NOT_LINKED = new Set(["formula", "rollup", "relation"]);
 
 /** A database as the spreadsheet link reads it (cells as text, as the table shows them). */
-export async function linkedSnapshot(dbDoc: Y.Doc, dbId: string, users: CanvasUser[]): Promise<(LinkedDb & { name: string }) | null> {
+export async function linkedSnapshot(doc: Y.Doc, dbId: string, users: CanvasUser[]): Promise<(LinkedDb & { name: string }) | null> {
   const d = await loadDatabase();
-  const m = d.getDbMap(dbDoc, dbId);
+  const m = d.getDbMap(doc, dbId);
   if (!m) return null;
   const db = d.readDb(dbId, m);
   const fields = db.fields.filter((f) => !NOT_LINKED.has(f.type));
@@ -57,8 +57,8 @@ export async function linkedSnapshot(dbDoc: Y.Doc, dbId: string, users: CanvasUs
 }
 
 /** 8a: a live view of the database, or a copy of its values, placed after it. */
-export async function openAsSheet(editor: Editor, dbDoc: Y.Doc, doc: Y.Doc, dbId: string, mode: "view" | "convert", users: CanvasUser[]) {
-  const [s, snap] = await Promise.all([loadSheet(), linkedSnapshot(dbDoc, dbId, users)]);
+export async function openAsSheet(editor: Editor, doc: Y.Doc, dbId: string, mode: "view" | "convert", users: CanvasUser[]) {
+  const [s, snap] = await Promise.all([loadSheet(), linkedSnapshot(doc, dbId, users)]);
   if (!snap) return;
   const name = snap.name || "Database";
   const block =

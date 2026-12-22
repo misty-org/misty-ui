@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The SPA's history calls (docs/15 §6, VH-01b). The editor never calls the host.
+// The editor's history calls (docs/15 §6, VH-01b), answered by the app.
 import type { Diff } from "./changes";
 import type { Version } from "./group";
 import { apiFetch } from "../lib/api_fetch";
@@ -23,8 +23,6 @@ export class HistoryError extends Error {
     super(message);
   }
 }
-
-const q = (ticket: string, extra: Record<string, string> = {}) => new URLSearchParams({ ticket, ...extra }).toString();
 
 async function call(url: string, init?: RequestInit): Promise<Response> {
   let r: Response;
@@ -53,36 +51,32 @@ const MESSAGES: Record<string, string> = {
   DIFF_TOO_LARGE: "These versions differ too much to show the changes.",
   NOTHING_TO_UNDO: "This restore can't be undone any more: someone has edited the restored parts.",
   UNDO_EXPIRED: "The time to undo this restore has passed.",
-  HISTORY_FORBIDDEN: "You can't see this canvas's history.",
-  HISTORY_OFF: "This canvas keeps no history here.",
   NAME_INVALID: "A name is 1 to 120 characters.",
-  CONFLICT: "The canvas is handling a save conflict. Try again in a moment.",
 };
 
-/** `known`: the newest save this editor was told about; a list the server cached before it is fetched again. */
-export async function listVersions(ticket: string, cursor?: string, known?: string | null): Promise<HistoryList> {
-  return (await call(`/v1/history?${q(ticket, { ...(cursor ? { cursor } : {}), ...(known ? { known } : {}) })}`, { headers: { Accept: "application/json" } })).json();
+export async function listVersions(cursor?: string): Promise<HistoryList> {
+  return (await call(`/v1/history${cursor ? "?" + new URLSearchParams({ cursor }) : ""}`, { headers: { Accept: "application/json" } })).json();
 }
 
 /** The version's Yjs state (a v1 update), for the read-only preview. */
-export async function versionState(ticket: string, v: string): Promise<Uint8Array> {
-  return new Uint8Array(await (await call(`/v1/history/${encodeURIComponent(v)}?${q(ticket)}`)).arrayBuffer());
+export async function versionState(v: string): Promise<Uint8Array> {
+  return new Uint8Array(await (await call(`/v1/history/${encodeURIComponent(v)}`)).arrayBuffer());
 }
 
-export async function diff(ticket: string, from: string, to: string): Promise<Diff> {
-  return (await call(`/v1/history/diff?${q(ticket, { from, to })}`, { headers: { Accept: "application/json" } })).json();
+export async function diff(from: string, to: string): Promise<Diff> {
+  return (await call(`/v1/history/diff?${new URLSearchParams({ from, to })}`, { headers: { Accept: "application/json" } })).json();
 }
 
 const post = (url: string, body?: unknown) => call(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body ?? {}) });
 
-export async function nameVersion(ticket: string, name: string): Promise<{ name: string; version?: string | null }> {
-  return (await post(`/v1/history/name?${q(ticket)}`, { name })).json();
+export async function nameVersion(name: string): Promise<{ name: string; version?: string | null }> {
+  return (await post(`/v1/history/name`, { name })).json();
 }
 
-export async function restoreVersion(ticket: string, v: string, label: string): Promise<{ restoreId: string; name: string; version?: string | null; changed?: number }> {
-  return (await post(`/v1/history/${encodeURIComponent(v)}/restore?${q(ticket)}`, { label })).json();
+export async function restoreVersion(v: string, label: string): Promise<{ restoreId: string; name: string; version?: string | null; changed?: number }> {
+  return (await post(`/v1/history/${encodeURIComponent(v)}/restore`, { label })).json();
 }
 
-export async function undoRestore(ticket: string, restoreId: string): Promise<void> {
-  await post(`/v1/history/restore/undo?${q(ticket, { restoreId })}`);
+export async function undoRestore(restoreId: string): Promise<void> {
+  await post(`/v1/history/restore/undo?${new URLSearchParams({ restoreId })}`);
 }

@@ -19,8 +19,7 @@ import Suggestion from "@tiptap/suggestion";
 import { LINK_OPTIONS } from "./link";
 import { suggestRender, suggestStore, type SuggestState } from "./suggest";
 import type { Editor as CoreEditor, Range } from "@tiptap/core";
-import { insertCtx, insertKey } from "./insert/controller";
-import { nothingToInsert } from "./insert/model";
+import { insertKey } from "./insert/controller";
 
 /** What the insert menu hands the "/" plugin: anything that inserts at the typed range. */
 interface InsertRun {
@@ -70,7 +69,7 @@ function linkPlugins(editor: Editor): Plugin[] {
 }
 
 /** A suggestion whose open menu survives a reconfigure. Code that loads after first paint
- *  registers plugins of its own (links: three, the assistant, tables, code highlighting); each
+ *  registers plugins of its own (links: three, tables, code highlighting); each
  *  `registerPlugin` destroys every plugin view, and the suggestion view's `destroy` closes its
  *  menu and aborts the item fetch. The plugin state survives (still active, same query), so the
  *  new view sees no change and the menu stays closed until the query changes: "Owner @Ravi"
@@ -110,7 +109,7 @@ function keepOpen(plugin: Plugin, key: PluginKey, kind: SuggestState["kind"]): P
 
 function slashPlugin(editor: Editor): Plugin {
   // INS-01: the insert menu (insert/) draws its own bands and results from the query; goal
-  // phrases have spaces ("/track tasks"). With only Text to insert there is no menu (5d).
+  // phrases have spaces ("/track tasks").
   const key = new PluginKey("slash");
   return keepOpen(slashSuggestion(editor, key), key, "slash");
 }
@@ -123,7 +122,7 @@ function slashSuggestion(editor: Editor, key: PluginKey): Plugin {
     allowSpaces: true,
     allow: ({ state, range }) => {
       const $f = state.doc.resolve(range.from);
-      return $f.parent.type.name === "paragraph" && !$f.node(1)?.type.spec.code && !nothingToInsert(insertCtx(editor));
+      return $f.parent.type.name === "paragraph" && !$f.node(1)?.type.spec.code;
     },
     items: () => [],
     command: ({ editor, range, props }) => props.run(editor, range),
@@ -174,16 +173,14 @@ function mentionSuggestion(editor: Editor, search: (q: string) => Promise<Mentio
 
 const installed = new WeakSet<Editor>();
 
-/** `nested`: a live block's own editor gets the "/" menu (filtered, see `insertCtx`) and the
- *  cursors; no @mentions (the people and notifications are the embedding canvas's). */
-export function installLate(editor: Editor, search: (q: string) => Promise<MentionItem[]>, nested = false) {
+export function installLate(editor: Editor, search: (q: string) => Promise<MentionItem[]>) {
   if (editor.isDestroyed || installed.has(editor)) return;
   installed.add(editor);
   const cursors = [dropCursor({ color: "currentColor", width: 3, class: "ProseMirror-dropcursor" }), gapCursor()];
   // Suggestion plugins go first, as their extensions' priority put them before: their
   // keydown (Enter / arrows in an open menu) must win over the base keymap.
-  const first = nested ? [slashPlugin(editor)] : [slashPlugin(editor), mentionPlugin(editor, search)];
-  const last = nested ? cursors : [...linkPlugins(editor), ...cursors];
+  const first = [slashPlugin(editor), mentionPlugin(editor, search)];
+  const last = [...linkPlugins(editor), ...cursors];
   // One reconfigure: each one destroys and recreates every plugin view, and a suggestion view
   // destroyed while its menu is open closes the menu for good (the "@Ra" typed before these
   // plugins arrived stays active with the same query, so nothing reopens it).

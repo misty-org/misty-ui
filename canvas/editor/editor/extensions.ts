@@ -15,17 +15,11 @@ import { yCursorPlugin } from "@tiptap/y-tiptap";
 import type { Awareness } from "y-protocols/awareness";
 import type * as Y from "yjs";
 import { nameWithDetail, type CanvasUser, type Role } from "../../ui/index";
-import { ExtBlock } from "../ext/node";
-import { caretFilter } from "../lib/assistant";
 import { bridge } from "../lib/bridge";
 import { readableOn } from "../lib/color";
-import { postToHost } from "../lib/host";
 import { peopleRef } from "../lib/people";
 import { createStore } from "../lib/store";
 import { insertUploads } from "../lib/uploads";
-import { BlockRef, LiveBlock } from "../live/node";
-import { liveCfg, parseBlockLink, type BlockLink } from "../live/state";
-import { OfflineMarks } from "../offline/marks";
 import { BASE_EXTENSIONS } from "./base";
 import { BlockId } from "./blockId";
 import { duplicateBlock, moveBlock, openBlockMenuAtCaret, topBlockAt } from "./blockops";
@@ -37,10 +31,16 @@ import { DateMention, TextColorMark } from "./inline";
 import { mentionNode } from "./link";
 import { openLinkActions, openLinkEditor } from "./linkstate";
 import { Board, Bookmark, Callout, CanvasCodeBlock, CanvasImage, Chart, Column, Columns, CommentMark, Database, Embed, FileAttachment, Spreadsheet, Toggle, ToggleContent, ToggleSummary } from "./nodes";
-import { PartsUndo } from "./partsundo";
 import { TableNodes } from "./table";
 
-/** Carets with the agent-safe awareness filter (lib/assistant.ts caretFilter). */
+/** Carets only for awareness states that have a real ProseMirror selection: y-tiptap would throw on
+ *  a cursor with no anchor or head. */
+function caretFilter(myClientId: number, clientId: number, state: Record<string, unknown> | undefined): boolean {
+  if (myClientId === clientId) return false;
+  const c = state?.cursor as { anchor?: unknown; head?: unknown } | null | undefined;
+  return !!c && c.anchor != null && c.head != null;
+}
+
 const CollaborationCaret = CollaborationCaretBase.extend({
   addProseMirrorPlugins() {
     const [listener] = this.parent?.() ?? [];
@@ -69,8 +69,6 @@ export function caretCaption(u: { id?: string; name?: string; detail?: string })
 // ---------- paste a URL → offer link / card / embed ----------
 
 export interface PasteOffer {
-  /** A link to a live file or to a block of a canvas (1d). */
-  block?: BlockLink;
   url: string;
   from: number;
   to: number;
@@ -88,17 +86,6 @@ const PasteUrl = Extension.create({
         props: {
           handlePaste(view, event) {
             const text = event.clipboardData?.getData("text/plain")?.trim() ?? "";
-            const html = event.clipboardData?.getData("text/html") ?? null;
-            // 1d: a block link asks Live block / Reference / Link.
-            const block = liveCfg.get().enabled && view.state.selection.empty ? parseBlockLink(text, html, liveCfg.get().link) : null;
-            if (block && text && !/\s/.test(text) && !view.state.selection.$from.parent.type.spec.code) {
-              const { from } = view.state.selection;
-              editor.chain().insertContent({ type: "text", text, marks: /^https?:\/\//.test(text) ? [{ type: "link", attrs: { href: text } }] : [] }).run();
-              const to = from + text.length;
-              const c = view.coordsAtPos(to);
-              pasteStore.set({ url: text, from, to, block, rect: new DOMRect(c.left, c.top, 1, c.bottom - c.top) });
-              return true;
-            }
             if (!/^https?:\/\/\S+$/.test(text) || !view.state.selection.empty) return false;
             const { from } = view.state.selection;
             if (view.state.selection.$from.parent.type.spec.code) return false;
@@ -147,7 +134,7 @@ const FileDrop = Extension.create({
   },
 });
 
-// ---------- keyboard: ⌘K link, ⌘/ block menu, ⌘D duplicate, ⌘⇧↑/↓ move; clicks on links and mentions ----------
+// ---------- keyboard: ⌘K link, ⌘/ block menu, ⌘D duplicate, ⌘⇧↑/↓ move; clicks on links ----------
 
 const EditorKeys = Extension.create({
   name: "mistyCanvasKeys",
@@ -179,21 +166,12 @@ const EditorKeys = Extension.create({
         props: {
           handleClick(view, pos, event) {
             const t = event.target as HTMLElement | null;
-            const mention = t?.closest?.(".mention[data-id]");
-            if (mention) {
-              postToHost("UI_Mention_Click", { id: mention.getAttribute("data-id") });
-              return false;
-            }
             const a = t?.closest?.("a[href]");
             if (!a || !view.dom.contains(a)) return false;
             const href = a.getAttribute("href") ?? "";
-            if (!editor.isEditable) {
-              // Read-only: the browser follows the link (target=_blank); tell the host too.
-              postToHost("UI_Link_Click", { url: href });
-              return false;
-            }
+            // Read-only: the browser follows the link (target=_blank).
+            if (!editor.isEditable) return false;
             if (event.metaKey || event.ctrlKey) {
-              postToHost("UI_Link_Click", { url: href });
               window.open(href, "_blank", "noopener,noreferrer");
               return true;
             }
@@ -227,8 +205,6 @@ export interface CanvasExtensionOptions {
   awareness: Awareness;
   role: Role;
   me: Pick<CanvasUser, "id" | "name" | "color">;
-  /** An editor inside another: no pasting or dropping of files, no link offers, no editor keys. */
-  nested?: boolean;
 }
 
 export function canvasExtensions(c: CanvasExtensionOptions): AnyExtension[] {
@@ -236,9 +212,7 @@ export function canvasExtensions(c: CanvasExtensionOptions): AnyExtension[] {
     ...BASE_EXTENSIONS,
     CanvasCodeBlock,
     BlockId,
-    OfflineMarks,
     Collaboration.configure({ document: c.doc, field: "content", ySyncOptions: deferFirstRender() }),
-    PartsUndo,
     CollaborationCaret.configure({
       provider: { awareness: c.awareness },
       user: { id: c.me.id, name: c.me.name, color: c.me.color, role: c.role },
@@ -291,10 +265,9 @@ export function canvasExtensions(c: CanvasExtensionOptions): AnyExtension[] {
     Board,
     Spreadsheet,
     Chart,
-    ExtBlock,
-    LiveBlock,
-    BlockRef,
     CommentMark,
-    ...(c.nested ? [] : [FileDrop, PasteUrl, EditorKeys]),
+    FileDrop,
+    PasteUrl,
+    EditorKeys,
   ];
 }

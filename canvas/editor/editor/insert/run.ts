@@ -7,16 +7,15 @@
 import type { Editor, JSONContent, Range } from "@tiptap/core";
 import { bridge, docOf } from "../../lib/bridge";
 import { loadBoard, loadDatabase } from "../blockdata";
-import { columnsJSON, insertBlock, insertExtBlock, SLASH } from "../slash";
+import { columnsJSON, insertBlock, SLASH } from "../slash";
 import type { Row } from "./model";
-import { pickLiveBlock } from "../../live/state";
 
 const slash = (id: string) => SLASH.find((x) => x.id === id)!;
 
 const LEGACY: Record<string, string> = {
   text: "p", "heading:1": "h1", "heading:2": "h2", "heading:3": "h3", "list:bulleted": "bul", "list:numbered": "num", "list:checklist": "todo",
   quote: "quote", code: "code", link: "link", file: "file", table: "table", date: "date", csv: "csv", import: "import", board: "board", spreadsheet: "sheet", chart: "chart",
-  image: "image", embed: "embed", "columns:2": "cols", "columns:3": "cols3", toggle: "toggle", divider: "divider", assistant: "assistant",
+  image: "image", embed: "embed", "columns:2": "cols", "columns:3": "cols3", toggle: "toggle", divider: "divider",
 };
 
 const CALLOUT: Record<string, { tone: string; icon: string }> = {
@@ -55,8 +54,6 @@ export function later(editor: Editor, range: Range | null, make: () => Promise<J
 /** Inserts a row's block with its shown variant where the "/" was (or at the selection). */
 export function runRow(editor: Editor, range: Range | null, row: Row): void {
   const b = row.block;
-  if (b.ext) return insertExtBlock(editor, range, b.ext);
-  if (b.key === "live") return pickLiveBlock(editor, range);
   const key = b.key + (row.variant ? ":" + row.variant.id : "");
   const legacy = LEGACY[key] ?? LEGACY[b.key];
   if (legacy) return slash(legacy).run(editor, range);

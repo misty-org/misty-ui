@@ -9,7 +9,6 @@ import { Ic } from "../icons";
 import { bookmarkNode, hostOf, resolveEmbed } from "../lib/embeds";
 import { markPending } from "../lib/unfurl";
 import { Popover } from "../components/overlay";
-import { insertRef } from "../live/state";
 import { readableOn } from "../lib/color";
 import { dismissSuggest, type SuggestState } from "./suggest";
 import { initialsOf, pasteStore, type PasteOffer } from "./extensions";
@@ -76,7 +75,6 @@ export function MentionMenu({ s }: { s: SuggestState }) {
 
 export function PasteOfferMenu({ editor, o }: { editor: Editor; o: PasteOffer }) {
   const close = () => pasteStore.set(null);
-  if (o.block) return <PasteBlock editor={editor} o={o} />;
   const embed = resolveEmbed(o.url);
   const replace = (node: object) => {
     close();
@@ -106,67 +104,6 @@ export function PasteOfferMenu({ editor, o }: { editor: Editor; o: PasteOffer })
         <button className="mi" disabled={!embed} title={embed ? undefined : "Only YouTube, Vimeo, Loom, Figma and Maps can be embedded"} onClick={() => embed && replace({ type: "embed", attrs: { provider: embed.provider, url: o.url, title: hostOf(o.url) } })}>
           <Ic name="circle-play" />
           Embed
-        </button>
-      </div>
-    </Popover>
-  );
-}
-
-/** 1d: a pasted block link becomes a live block, a reference or stays a link. */
-function PasteBlock({ editor, o }: { editor: Editor; o: PasteOffer }) {
-  const close = () => pasteStore.set(null);
-  const l = o.block!;
-  // A link to a block of an ordinary canvas cannot become a live block (1d).
-  const liveOk = !l.blockId || !!l.live;
-  const refOk = !!l.blockId;
-  const first = liveOk && (l.live || !l.blockId) ? "live" : refOk ? "ref" : "link";
-  const take = (what: "live" | "ref" | "link") => {
-    close();
-    if (what === "link") return;
-    const $p = editor.state.doc.resolve(o.from);
-    const blockEmpty = editor.state.doc.textBetween($p.before(1), $p.after(1)).trim() === o.url;
-    const range = blockEmpty ? { from: $p.before(1), to: $p.after(1) } : { from: o.from, to: o.to };
-    insertRef(editor, what === "ref" ? { fileId: l.fileId, refBlockId: l.blockId } : { fileId: l.fileId }, range);
-  };
-  const takeRef = useRef(take);
-  takeRef.current = take;
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && !e.isComposing) {
-        e.preventDefault();
-        e.stopPropagation();
-        takeRef.current(first);
-      }
-    };
-    window.addEventListener("keydown", k, true);
-    return () => window.removeEventListener("keydown", k, true);
-  }, [first]);
-  return (
-    <Popover anchor={o.rect} onClose={close} title="Paste link" minWidth={260} autoFocus={false} className="lb-paste">
-      <div onMouseDown={(e) => e.preventDefault()}>
-        <div className="mh">Paste as</div>
-        <button className="mi" disabled={!liveOk} onClick={() => take("live")}>
-          <Ic name="radio" />
-          <span className="pl">
-            <span>Live block</span>
-            <span className="p2">{liveOk ? "Edit it here; changes show everywhere" : "Make it live in its canvas first"}</span>
-          </span>
-          {first === "live" ? <span className="mk">↵</span> : null}
-        </button>
-        <button className="mi" disabled={!refOk} onClick={() => take("ref")}>
-          <Ic name="link-2" />
-          <span className="pl">
-            <span>Reference</span>
-            <span className="p2">{refOk ? "Read only, updates when the source changes" : "Copy a link to one block for a reference"}</span>
-          </span>
-          {first === "ref" ? <span className="mk">↵</span> : null}
-        </button>
-        <button className="mi" onClick={() => take("link")}>
-          <Ic name="link" />
-          <span className="pl">
-            <span>Link</span>
-            <span className="p2">Just the address</span>
-          </span>
         </button>
       </div>
     </Popover>

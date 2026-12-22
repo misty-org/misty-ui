@@ -5,7 +5,7 @@
 // answer of `GET /v1/graph`. Everything here is what the server already checked for this person;
 // a canvas they cannot open was never sent, so nothing here can count or bridge one.
 
-export type LinkKind = "link" | "embed" | "relation";
+export type LinkKind = "link" | "relation";
 export interface ApiNode {
   id: string;
   kind: "canvas" | "block";
@@ -45,7 +45,7 @@ export interface Filters {
   search: string;
   colour: Colour;
 }
-export const defaults = (): Filters => ({ spaces: null, kinds: new Set(["link", "embed", "relation"]), blocks: false, orphans: true, within: 0, search: "", colour: "space" });
+export const defaults = (): Filters => ({ spaces: null, kinds: new Set(["link", "relation"]), blocks: false, orphans: true, within: 0, search: "", colour: "space" });
 
 export interface VNode extends ApiNode {
   title: string;

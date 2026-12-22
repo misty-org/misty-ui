@@ -15,7 +15,6 @@ export interface Hit {
 }
 export interface Answer {
   items: Hit[];
-  scopes: { id: string; label: string }[];
   partial: boolean;
   next: string | null;
 }
@@ -107,7 +106,6 @@ export function parseAnswer(v: unknown): Answer {
   const o = (v ?? {}) as Partial<Answer>;
   return {
     items: Array.isArray(o.items) ? o.items.filter((h) => h && typeof h.fileId === "string") : [],
-    scopes: Array.isArray(o.scopes) ? o.scopes : [],
     partial: o.partial === true,
     next: typeof o.next === "string" ? o.next : null,
   };

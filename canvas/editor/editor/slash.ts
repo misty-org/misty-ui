@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Slash menu items (grouped, with tiles and markdown shortcuts) and block actions.
+// What the insert menu's commands do, and "Turn into".
 import type { Editor, JSONContent, Range } from "@tiptap/core";
 import { insertUploads } from "../lib/uploads";
 import { datePickStore, isoDate } from "./inline";
@@ -10,27 +10,10 @@ import { loadBoard, loadDatabase, loadSheet } from "./blockdata";
 import { bridge, docOf } from "../lib/bridge";
 import { bookmarkNode, hostOf, resolveEmbed } from "../lib/embeds";
 import { markPending } from "../lib/unfurl";
-import { aiStore, openAssistant } from "../lib/assistant";
-import { importStore, openImport } from "../lib/importflag";
-import { insertable, intentOf } from "./profile";
-import { focusOnReady, installedBlocks, type BlockPackage } from "../ext/model";
-import { blockVisibleInMenus } from "../ext/discovery";
-import { initialAttrs } from "../ext/runtime";
-import { newBlockId } from "./blockId";
-
-/** The / menu group of SDK blocks (BSDK-03, decision 6). */
-export const ORG_GROUP = "From your organisation";
+import { openImport } from "../lib/importflag";
 
 export interface SlashItem {
-  group: "Basic" | "Data" | "Media" | "Layout" | typeof ORG_GROUP;
-  /** An SDK block package (its manifest icon is drawn instead of `icon`). */
-  ext?: BlockPackage;
   id: string;
-  icon: string;
-  title: string;
-  desc: string;
-  md?: string;
-  keywords?: string;
   run(editor: Editor, range: Range | null): void;
 }
 
@@ -56,15 +39,15 @@ const setBlock = (editor: Editor, range: Range | null, fn: (c: ReturnType<Editor
 };
 
 export const SLASH: SlashItem[] = [
-  { group: "Basic", id: "p", icon: "type", title: "Text", desc: "Just start writing", run: (e, r) => setBlock(e, r, (c) => c.setParagraph()) },
-  { group: "Basic", id: "h1", icon: "heading-1", title: "Heading 1", desc: "Big section heading", md: "#", run: (e, r) => setBlock(e, r, (c) => c.setHeading({ level: 1 })) },
-  { group: "Basic", id: "h2", icon: "heading-2", title: "Heading 2", desc: "Medium heading", md: "##", run: (e, r) => setBlock(e, r, (c) => c.setHeading({ level: 2 })) },
-  { group: "Basic", id: "h3", icon: "heading-3", title: "Heading 3", desc: "Small heading", md: "###", run: (e, r) => setBlock(e, r, (c) => c.setHeading({ level: 3 })) },
-  { group: "Basic", id: "todo", icon: "list-todo", title: "Checklist", desc: "Track tasks", md: "[]", keywords: "todo task", run: (e, r) => setBlock(e, r, (c) => c.toggleTaskList()) },
-  { group: "Basic", id: "bul", icon: "list", title: "Bulleted list", desc: "Simple list", md: "-", run: (e, r) => setBlock(e, r, (c) => c.toggleBulletList()) },
-  { group: "Basic", id: "num", icon: "list-ordered", title: "Numbered list", desc: "Ordered steps", md: "1.", run: (e, r) => setBlock(e, r, (c) => c.toggleOrderedList()) },
+  { id: "p", run: (e, r) => setBlock(e, r, (c) => c.setParagraph()) },
+  { id: "h1", run: (e, r) => setBlock(e, r, (c) => c.setHeading({ level: 1 })) },
+  { id: "h2", run: (e, r) => setBlock(e, r, (c) => c.setHeading({ level: 2 })) },
+  { id: "h3", run: (e, r) => setBlock(e, r, (c) => c.setHeading({ level: 3 })) },
+  { id: "todo", run: (e, r) => setBlock(e, r, (c) => c.toggleTaskList()) },
+  { id: "bul", run: (e, r) => setBlock(e, r, (c) => c.toggleBulletList()) },
+  { id: "num", run: (e, r) => setBlock(e, r, (c) => c.toggleOrderedList()) },
   {
-    group: "Basic", id: "toggle", icon: "chevrons-down-up", title: "Toggle", desc: "Hide details inside", md: ">>",
+    id: "toggle",
     run: (e, r) => {
       insertBlock(e, r, { type: "toggle", attrs: { open: true }, content: [{ type: "toggleSummary" }, { type: "toggleContent", content: [{ type: "paragraph" }] }] });
       // insertContent leaves the cursor in the body; start typing in the summary instead.
@@ -76,27 +59,22 @@ export const SLASH: SlashItem[] = [
         }
     },
   },
-  { group: "Basic", id: "quote", icon: "text-quote", title: "Quote", desc: "Pull a quote", md: ">", run: (e, r) => setBlock(e, r, (c) => c.setParagraph().toggleBlockquote()) },
-  { group: "Basic", id: "callout", icon: "info", title: "Callout", desc: "Make it stand out", run: (e, r) => setBlock(e, r, (c) => c.setParagraph().wrapIn("callout", { tone: "blue", icon: "lightbulb" })) },
-  { group: "Basic", id: "divider", icon: "minus", title: "Divider", desc: "Separate sections", md: "---", keywords: "hr rule", run: (e, r) => setBlock(e, r, (c) => c.setHorizontalRule()) },
+  { id: "quote", run: (e, r) => setBlock(e, r, (c) => c.setParagraph().toggleBlockquote()) },
+  { id: "divider", run: (e, r) => setBlock(e, r, (c) => c.setHorizontalRule()) },
   {
-    group: "Data", id: "db", icon: "database", title: "Database", desc: "Table, board, calendar, gallery", keywords: "table kanban",
-    run: (e, r) => insertLater(e, r, async () => [{ type: "database", attrs: { dbId: (await loadDatabase()).createDatabase(docOf(e), "blank") } }, { type: "paragraph" }]),
-  },
-  {
-    group: "Data", id: "csv", icon: "file-spreadsheet", title: "Import CSV", desc: "Turn a CSV into a database", keywords: "spreadsheet",
+    id: "csv",
     run: (e, r) => {
       if (r) e.chain().focus().deleteRange(r).run();
       bridge.importCsv((csv) => insertLater(e, null, async () => [{ type: "database", attrs: { dbId: (await loadDatabase()).importCsvToDatabase(docOf(e), csv) } }, { type: "paragraph" }]));
     },
   },
   {
-    group: "Data", id: "sheet", icon: "sheet", title: "Spreadsheet", desc: "Cells, formulas and sheets, like Excel", keywords: "excel sheets grid formula calc",
+    id: "sheet",
     run: (e, r) => insertLater(e, r, async () => [{ type: "spreadsheet", attrs: { sheetId: (await loadSheet()).createSheetBlock(docOf(e))[0] } }, { type: "paragraph" }]),
   },
   // SHEET-06 (4h): a linked chart; its panel picks a sheet range or a database.
-  { group: "Data", id: "chart", icon: "chart-column", title: "Chart", desc: "Bar, line, area, pie or scatter, linked to a sheet or database", keywords: "graph plot visualize", run: (e, r) => insertBlock(e, r, [{ type: "chart", attrs: { kind: "bar" } }, { type: "paragraph" }]) },
-  { group: "Data", id: "table", icon: "table", title: "Simple table", desc: "Rows and columns", run: (e, r) => {
+  { id: "chart", run: (e, r) => insertBlock(e, r, [{ type: "chart", attrs: { kind: "bar" } }, { type: "paragraph" }]) },
+  { id: "table", run: (e, r) => {
       insertBlock(e, r, [tableJSON(3, 3), { type: "paragraph" }]);
       // Start typing in the first header cell, not on the line below the table.
       let at = -1;
@@ -107,18 +85,18 @@ export const SLASH: SlashItem[] = [
     },
   },
   {
-    group: "Media", id: "image", icon: "image", title: "Image", desc: "Upload or paste", keywords: "photo picture",
+    id: "image",
     run: (e, r) => insertBlock(e, r, [{ type: "image", attrs: { src: "", alt: "", caption: "" } }, { type: "paragraph" }]),
   },
   {
-    group: "Media", id: "file", icon: "paperclip", title: "File", desc: "Attach any file", keywords: "upload pdf attachment",
+    id: "file",
     run: (e, r) => {
       if (r) e.chain().focus().deleteRange(r).run();
       bridge.pickFile("*/*", (f) => insertUploads(e, [f], undefined, "file"));
     },
   },
   {
-    group: "Media", id: "date", icon: "calendar", title: "Date", desc: "A date chip, like @today", keywords: "today tomorrow due deadline calendar",
+    id: "date",
     run: (e, r) => {
       const at = r ? r.from : e.state.selection.from;
       const ch = e.chain().focus();
@@ -128,7 +106,7 @@ export const SLASH: SlashItem[] = [
     },
   },
   {
-    group: "Media", id: "link", icon: "link-2", title: "Link preview", desc: "Card for a URL", keywords: "bookmark url",
+    id: "link",
     run: (e, r) => {
       if (r) e.chain().focus().deleteRange(r).run();
       bridge.promptUrl("bookmark", (url) => {
@@ -138,7 +116,7 @@ export const SLASH: SlashItem[] = [
     },
   },
   {
-    group: "Media", id: "embed", icon: "circle-play", title: "Embed", desc: "YouTube, Figma, Loom, Maps", keywords: "video vimeo iframe",
+    id: "embed",
     run: (e, r) => {
       if (r) e.chain().focus().deleteRange(r).run();
       bridge.promptUrl("embed", (url) => {
@@ -147,13 +125,13 @@ export const SLASH: SlashItem[] = [
       });
     },
   },
-  { group: "Media", id: "code", icon: "code-xml", title: "Code", desc: "With syntax highlighting", md: "```", run: (e, r) => setBlock(e, r, (c) => c.setCodeBlock()) },
+  { id: "code", run: (e, r) => setBlock(e, r, (c) => c.setCodeBlock()) },
   {
-    group: "Layout", id: "board", icon: "shapes", title: "Whiteboard", desc: "Sketch inside the canvas", keywords: "draw diagram",
+    id: "board",
     run: (e, r) => insertLater(e, r, async () => [{ type: "board", attrs: { boardId: (await loadBoard()).createBoard(docOf(e), "blank") } }, { type: "paragraph" }]),
   },
-  { group: "Layout", id: "cols", icon: "columns-2", title: "Two columns", desc: "Side by side", keywords: "layout split", run: (e, r) => insertBlock(e, r, columnsJSON(2)) },
-  { group: "Layout", id: "cols3", icon: "columns-3", title: "Three columns", desc: "Three across", keywords: "layout split", run: (e, r) => insertBlock(e, r, columnsJSON(3)) },
+  { id: "cols", run: (e, r) => insertBlock(e, r, columnsJSON(2)) },
+  { id: "cols3", run: (e, r) => insertBlock(e, r, columnsJSON(3)) },
 ];
 
 /** `n` empty columns, caret in the first. */
@@ -161,94 +139,13 @@ export function columnsJSON(n: number): JSONContent {
   return { type: "columns", content: Array.from({ length: n }, () => ({ type: "column", content: [{ type: "paragraph" }] })) };
 }
 
-// FC-10 (prototype Import.dc.html): only when the host's import flag is on for this person.
 SLASH.push({
-  group: "Data", id: "import", icon: "upload", title: "Import…", desc: "Markdown, HTML or CSV into this canvas", keywords: "import upload markdown html csv file",
+  id: "import",
   run: (e, r) => {
     if (r) e.chain().focus().deleteRange(r).run();
     openImport();
   },
 });
-
-// Last, so it never displaces the block types people use most.
-SLASH.push({
-  group: "Basic", id: "assistant", icon: "sparkles", title: "Assistant", desc: "Ask the assistant to write or organise", keywords: "ai ask",
-  run: (e, r) => {
-    if (r) e.chain().focus().deleteRange(r).run();
-    openAssistant();
-  },
-});
-
-/**
- * Matches, best first: title starts with the query, a title word starts with it,
- * the title contains it, then description / keywords / markdown hint.
- * ("/table" must offer "Simple table" before "Database".)
- */
-export function filterSlash(q: string): SlashItem[] {
-  const s = q.toLowerCase().trim();
-  // `/assistant` only when the assistant is on for this person (docs/24 §10.2).
-  const ai = aiStore.get().on;
-  const imp = importStore.get().formats.length > 0;
-  // EDP-01: the host's editor profile (the shared insertion filter, profile.ts). SDK blocks come
-  // last, in `[host.blocks]` order; no group at all when there are none (6c).
-  const all = [...SLASH, ...orgItems()].filter((x) => (x.id !== "assistant" || ai) && (x.id !== "import" || imp) && insertable(x));
-  if (!s) return all;
-  const rank = (x: SlashItem) => {
-    const t = x.title.toLowerCase();
-    if (t.startsWith(s)) return 0;
-    if (t.split(/\s+/).some((w) => w.startsWith(s))) return 1;
-    if (t.includes(s)) return 2;
-    if (x.ext && x.ext.type.toLowerCase().includes(s)) return 3;
-    const meta = (x.desc + " " + (x.keywords ?? "") + " " + (x.md ?? "") + " " + intentOf(x.id)).toLowerCase();
-    if (meta.includes(s)) return 3;
-    // Intent phrases ("track tasks", "draw architecture"): every word starts a metadata word.
-    const words = (t + " " + meta).split(/\s+/);
-    if (s.split(/\s+/).every((q) => words.some((w) => w.startsWith(q)))) return 4;
-    return -1;
-  };
-  return all.map((x, i) => ({ x, r: rank(x), i }))
-    .filter((e) => e.r >= 0)
-    .sort((a, b) => a.r - b.r || a.i - b.i)
-    .map((e) => e.x);
-}
-
-// ---------- SDK blocks (BSDK-03, frames 6a-6g) ----------
-
-/** Inserts an SDK block where the / was (or at the selection), selected, with focus going into
- *  its frame as soon as it is ready (6g). Its attrs start from the schema's defaults. */
-export function insertExtBlock(editor: Editor, range: Range | null, pkg: BlockPackage) {
-  const id = newBlockId();
-  focusOnReady.add(id);
-  const node: JSONContent = {
-    type: "extBlock",
-    attrs: { blockId: id, type: pkg.type, v: pkg.v, attrs: initialAttrs(pkg.attrs), dataId: null, fallback: { title: pkg.title } },
-    content: pkg.content === "none" ? [] : [{ type: "paragraph" }],
-  };
-  insertBlock(editor, range, node);
-  let at = -1;
-  editor.state.doc.descendants((n, pos) => {
-    if (at < 0 && n.type.name === "extBlock" && n.attrs.blockId === id) at = pos;
-    return at < 0;
-  });
-  if (at >= 0) editor.chain().setNodeSelection(at).run();
-}
-
-/** One / menu item per installed SDK block: manifest icon, title, "publisher · description";
- *  search also matches the type, the publisher and the manifest's keywords (6a, 6b). */
-export function orgItems(): SlashItem[] {
-  return installedBlocks()
-    .filter((pkg) => blockVisibleInMenus(pkg))
-    .map((pkg) => ({
-    group: ORG_GROUP,
-    id: "ext:" + pkg.type,
-    icon: "puzzle",
-    title: pkg.discovery?.label ?? pkg.title,
-    desc: [pkg.publisher, pkg.description].filter(Boolean).join(" · "),
-    keywords: [pkg.type, pkg.publisher ?? "", ...(pkg.discovery?.keywords ?? pkg.keywords ?? []), pkg.discovery?.category ?? ""].join(" "),
-    ext: pkg,
-    run: (e, r) => insertExtBlock(e, r, pkg),
-  }));
-}
 
 // ---------- turn into ----------
 

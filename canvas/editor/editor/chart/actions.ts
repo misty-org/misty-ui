@@ -9,7 +9,7 @@ import type { BlockEnv, CanvasUser } from "../../../ui/index";
 
 const place = () => import("./place");
 
-export function blockActions(editor: Editor, doc: Y.Doc, dbDoc: (id: string) => Y.Doc, users: () => CanvasUser[], fail: (m: string) => void): Pick<BlockEnv, "sheetActions" | "dbActions"> {
+export function blockActions(editor: Editor, doc: Y.Doc, users: () => CanvasUser[], fail: (m: string) => void): Pick<BlockEnv, "sheetActions" | "dbActions"> {
   const run = (f: (m: typeof import("./place")) => unknown) => void place().then(f).catch(() => fail("That block couldn't load. Check your connection and try again."));
   return {
     sheetActions: {
@@ -18,7 +18,7 @@ export function blockActions(editor: Editor, doc: Y.Doc, dbDoc: (id: string) => 
     },
     dbActions: {
       chart: (id) => run((m) => m.chartFromDb(editor, id)),
-      openAsSheet: (id, mode) => run((m) => m.openAsSheet(editor, dbDoc(id), doc, id, mode, users())),
+      openAsSheet: (id, mode) => run((m) => m.openAsSheet(editor, doc, id, mode, users())),
     },
   };
 }

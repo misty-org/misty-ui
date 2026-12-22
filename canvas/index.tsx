@@ -11,9 +11,8 @@ import { setApiHandler } from "./editor/lib/api_fetch";
 import { setLocalHost, sendToEditor } from "./editor/lib/host";
 import { setUnfurler } from "./editor/lib/unfurl";
 
-export type { CanvasHostApi, EmbedOptions } from "./editor/host";
+export type { CanvasHostApi, EmbedOptions, ExportFormat } from "./editor/host";
 export type { Uploaded } from "./editor/lib/bridge";
-export type { ExportFormat } from "./editor/lib/exports";
 export type { ImportFormat } from "./editor/lib/importflag";
 export type { Preview } from "./editor/lib/unfurl";
 export type { CanvasUser, Role } from "./ui/index";
@@ -37,7 +36,7 @@ export function CanvasEditor(props: EmbedOptions) {
     }),
     [!!props.host.exportFile, !!props.host.members, !!props.host.unfurl],
   );
-  const { doc, awareness, role, isNew, hostName } = props;
+  const { doc, awareness, role, hostName } = props;
   const { id: userId, name: userName, color: userColor, avatar } = props.user;
   const { id: fileId, name: fileName } = props.file;
   const formats = (props.importFormats ?? []).join(",");
@@ -46,7 +45,6 @@ export function CanvasEditor(props: EmbedOptions) {
       doc,
       awareness,
       role,
-      isNew,
       hostName,
       host,
       user: { id: userId, name: userName, color: userColor, avatar },
@@ -54,14 +52,14 @@ export function CanvasEditor(props: EmbedOptions) {
       importFormats: props.importFormats,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [doc, awareness, role, isNew, hostName, host, userId, userName, userColor, avatar, fileId, fileName, formats],
+    [doc, awareness, role, hostName, host, userId, userName, userColor, avatar, fileId, fileName, formats],
   );
   const latestOptions = useRef(options);
   latestOptions.current = options;
   const session = useMemo(
     () => embedSession(latestOptions.current),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [doc, awareness, role, isNew, hostName, host, userId, userName, userColor, avatar, fileId, formats],
+    [doc, awareness, role, hostName, host, userId, userName, userColor, avatar, fileId, formats],
   );
   const collab = useMemo(
     () => embedCollab(latestOptions.current),
@@ -88,5 +86,5 @@ export function CanvasEditor(props: EmbedOptions) {
       setApiHandler(null);
     };
   }, [connect]);
-  return <Workspace key={`${fileId}:${role}`} session={session} collab={collab} demo={null} onReboot={() => undefined} />;
+  return <Workspace key={`${fileId}:${role}`} session={session} collab={collab} />;
 }

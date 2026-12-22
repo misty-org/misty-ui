@@ -10,30 +10,17 @@ export interface Meta {
   icon: string;
   tone: Tone;
   template: string;
-  /** LINK-05: the canvas's other names (unlinked mentions, the `[[` picker through search). */
-  aliases?: string[];
-  /** FTY-02 (docs/05 §2f): the file's type when it is a spreadsheet, whiteboard or database. */
-  app?: string;
 }
 
 export const metaMap = (doc: Y.Doc) => doc.getMap<unknown>("meta");
-
-const aliasesOf = (v: unknown): string[] | undefined => {
-  const list = Array.isArray(v) ? v : v && typeof (v as { toArray?: unknown }).toArray === "function" ? (v as { toArray(): unknown[] }).toArray() : null;
-  if (!list) return undefined;
-  const out = [...new Set(list.filter((x): x is string => typeof x === "string").map((x) => x.trim().slice(0, 100)).filter(Boolean))].slice(0, 8);
-  return out.length ? out : undefined;
-};
 
 function read(doc: Y.Doc): Meta {
   const m = metaMap(doc);
   return {
     title: String(m.get("title") ?? ""),
-    app: typeof m.get("app") === "string" ? (m.get("app") as string) : undefined,
     icon: String(m.get("icon") ?? "file-text"),
     tone: (m.get("tone") as Tone) ?? "gray",
     template: String(m.get("template") ?? ""),
-    aliases: aliasesOf(m.get("aliases")),
   };
 }
 

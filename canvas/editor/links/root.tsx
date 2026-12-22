@@ -3,35 +3,30 @@
 
 // Links and backlinks in the editor (LINK-01/04/05, ADR-081), to the approved prototype
 // docs/prototypes/v05-approved/links-backlinks.html: the `[[` picker and `#` block targets
-// (1a), "Linked from" chips on blocks (1b), "Linked from" and unlinked mentions at the end of
+// (1a), "Linked from" chips on blocks (1b), "Linked from" at the end of
 // the canvas (2a) and in the side panel (2b), the hover preview (3a), link states (3b), phone
 // (4a-4c), empty states (5a) and the keyboard model (6). A lazy chunk: nothing here is in the
 // editor's initial JS (WEB-08 budget). Everything shown is what the server answered for this
 // person; canvases they cannot open are never listed or counted.
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, ChevronRight, CornerDownLeft, FileText, Hash, Link2, Lock, Rows3, Table2, Trash2, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronRight, CornerDownLeft, FileText, Hash, Lock, Rows3, Table2, Trash2, X } from "lucide-react";
 import type { Editor, Range } from "@tiptap/core";
 import { Plugin, PluginKey, NodeSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import Suggestion from "@tiptap/suggestion";
 import { createStore, useStore } from "../lib/store";
 import { linkInfo, linkKey, type LinkInfo } from "../editor/canvaslink";
-import { api, recentCanvases, rememberCanvas, type Api, type Hit } from "./api";
-import { blockKeys, linksIn, matchHostUrl, refWhere, sortGroups, visibleRefs, when, type Backlink, type Backlinks, type KindFilter, type Mention, type Preview, type Target } from "./model";
+import { api, recentCanvases, rememberCanvas, type Hit } from "./api";
+import { blockKeys, linksIn, refWhere, sortGroups, visibleRefs, when, type Backlink, type Backlinks, type KindFilter, type Preview, type Target } from "./model";
 import "./links.css";
 
 export interface LinksRootProps {
   editor: Editor;
-  ticket: string;
   fileId: string;
   title: string;
-  /** LINK-05: other names of this canvas (`meta.aliases`). */
-  aliases?: string[];
   canEdit: boolean;
   compact: boolean;
-  mentions: boolean;
-  patterns: string[];
   /** The side panel is open on "Linked from". */
   side: boolean;
   setSide(open: boolean): void;
@@ -39,7 +34,7 @@ export interface LinksRootProps {
   /** Another canvas (the host navigates), or this one at a block. */
   open(fileId: string, blockId: string | null, newTab: boolean): void;
   scrollToBlock(blockId: string): void;
-  /** The side panel's Comments tab (2b); absent when comments are off. */
+  /** The side panel's Comments tab (2b); absent for a viewer with no threads. */
   onComments?: () => void;
 }
 
@@ -102,8 +97,8 @@ function pickerPlugin(editor: Editor): Plugin {
   });
 }
 
-/** Clicks, the 400 ms hover, Space and Enter on a selected link, long-press on phones, pasted
- *  host URLs (3a, 4b, 6). */
+/** Clicks, the 400 ms hover, Space and Enter on a selected link, long-press on phones
+ *  (3a, 4b, 6). */
 function keysPlugin(editor: Editor, p: () => LinksRootProps): Plugin {
   let hover: number | undefined;
   let press: number | undefined;
@@ -157,28 +152,6 @@ function keysPlugin(editor: Editor, p: () => LinksRootProps): Plugin {
           return true;
         }
         return false;
-      },
-      handlePaste: (view, e) => {
-        const text = e.clipboardData?.getData("text/plain")?.trim() ?? "";
-        const hit = text && matchHostUrl(p().patterns, text);
-        if (!hit || !view.state.schema.nodes.canvasLink) return false;
-        const node = view.state.schema.nodes.canvasLink.create({ fileId: hit.fileId, targetBlockId: hit.blockId ?? null, label: text });
-        view.dispatch(view.state.tr.replaceSelectionWith(node, false).scrollIntoView());
-        // The label is for exports and older editors: the host's title, once known.
-        void api(p().ticket)
-          .resolve([{ fileId: hit.fileId, block: hit.blockId }])
-          .then((r) => {
-            const it = r.items[0];
-            if (!it?.title || it.state !== "ok") return;
-            const label = it.block ? `${it.title} › ${it.block}` : it.title;
-            const { tr, doc } = editor.state;
-            doc.descendants((n, pos) => {
-              if (n.type.name === "canvasLink" && n.attrs.fileId === hit.fileId && n.attrs.label === text) tr.setNodeMarkup(pos, undefined, { ...n.attrs, label });
-            });
-            if (tr.docChanged) editor.view.dispatch(tr);
-          })
-          .catch(() => undefined);
-        return true;
       },
     },
   });
@@ -239,7 +212,7 @@ function chipsPlugin(): Plugin {
 
 type Row = { kind: "canvas"; hit: Hit; group: string } | { kind: "target"; t: Target };
 
-function Picker({ editor, a, compact, fileId, title }: { editor: Editor; a: Api; compact: boolean; fileId: string; title: string }) {
+function Picker({ editor, compact, fileId, title }: { editor: Editor; compact: boolean; fileId: string; title: string }) {
   const st = useStore(picker);
   const [hits, setHits] = useState<Hit[]>([]);
   const [targets, setTargets] = useState<{ fileId: string; items: Target[] } | null>(null);
@@ -256,7 +229,7 @@ function Picker({ editor, a, compact, fileId, title }: { editor: Editor; a: Api;
     let off = false;
     const t = window.setTimeout(() => {
       if (!canvasQ) return setHits([]);
-      a.search(canvasQ)
+      api.search(canvasQ)
         .then((r) => {
           if (off) return;
           const seen = new Set<string>();
@@ -268,17 +241,17 @@ function Picker({ editor, a, compact, fileId, title }: { editor: Editor; a: Api;
       off = true;
       window.clearTimeout(t);
     };
-  }, [canvasQ, !!st, chosen, a, fileId]);
+  }, [canvasQ, !!st, chosen, fileId]);
 
   useEffect(() => {
     if (!chosen) return setTargets(null);
     let off = false;
     const id = chosen.fileId === fileId ? fileId : chosen.fileId;
-    a.targets(id)
+    api.targets(id)
       .then((r) => !off && setTargets({ fileId: id, items: r.items }))
       .catch(() => !off && setTargets({ fileId: id, items: [] }));
     return () => void (off = true);
-  }, [chosen?.fileId, a, fileId]);
+  }, [chosen?.fileId, fileId]);
 
   const rows: Row[] = useMemo(() => {
     if (chosen && targets) {
@@ -427,7 +400,7 @@ function Picker({ editor, a, compact, fileId, title }: { editor: Editor; a: Api;
 
 // ---------- hover preview (3a, 3b, 4b) ----------
 
-function PreviewCard({ a, p, editor }: { a: Api; p: LinksRootProps; editor: Editor }) {
+function PreviewCard({ p, editor }: { p: LinksRootProps; editor: Editor }) {
   const at = useStore(previewAt);
   const [pv, setPv] = useState<Preview | null>(null);
   const inside = useRef(false);
@@ -436,11 +409,11 @@ function PreviewCard({ a, p, editor }: { a: Api; p: LinksRootProps; editor: Edit
     if (!at) return setPv(null);
     let off = false;
     setPv(null);
-    a.preview(at.fileId, at.block)
+    api.preview(at.fileId, at.block)
       .then((v) => !off && setPv(v))
       .catch(() => !off && setPv({ fileId: at.fileId, state: "none" }));
     return () => void (off = true);
-  }, [at?.fileId, at?.block, a]);
+  }, [at?.fileId, at?.block]);
   useEffect(() => {
     if (!at) return;
     const key = (e: KeyboardEvent) => e.key === "Escape" && (previewAt.set(null), editor.commands.focus());
@@ -513,11 +486,6 @@ function PreviewCard({ a, p, editor }: { a: Api; p: LinksRootProps; editor: Edit
               <button type="button" className="lk-btn" onClick={() => (close(), p.open(at.fileId, st === "missing" ? null : at.block, true))}>
                 <ArrowUpRight size={14} aria-hidden="true" /> Open beside
               </button>
-              {at.sheet ? (
-                <button type="button" className="lk-btn" onClick={() => void navigator.clipboard?.writeText(hostUrl(p.patterns, at.fileId, at.block)).then(() => p.toast("Link copied", { icon: "link" }))}>
-                  <Link2 size={14} aria-hidden="true" /> Copy link
-                </button>
-              ) : null}
             </div>
           </>
         )}
@@ -526,12 +494,7 @@ function PreviewCard({ a, p, editor }: { a: Api; p: LinksRootProps; editor: Edit
   );
 }
 
-function hostUrl(patterns: string[], fileId: string, block: string | null): string {
-  const t = patterns.find((x) => (block ? x.includes("{blockId}") : !x.includes("{blockId}"))) ?? patterns[0] ?? "";
-  return t.replace("{fileId}", encodeURIComponent(fileId)).replace("{blockId}", encodeURIComponent(block ?? ""));
-}
-
-// ---------- Linked from (2a, 2b, 4a, 5a) and unlinked mentions (2a, 5b) ----------
+// ---------- Linked from (2a, 2b, 4a, 5a) ----------
 
 function blockNames(editor: Editor): Map<string, string> {
   const m = new Map<string, string>();
@@ -579,20 +542,15 @@ function BacklinkList({ data, error, p, names, inSide, onMore }: ListProps) {
         <p>
           No canvas you can open links here yet. Type <kbd>[[</kbd> in another canvas to link this one, or copy a link to any block.
         </p>
-        {p.patterns.length ? (
-          <button type="button" className="lk-btn" onClick={() => void navigator.clipboard?.writeText(hostUrl(p.patterns, p.fileId, null)).then(() => p.toast("Link copied", { icon: "link" }))}>
-            <Link2 size={14} aria-hidden="true" /> Copy link to this canvas
-          </button>
-        ) : null}
       </div>
     );
   const blocks = Object.keys(data.blocks);
   return (
     <>
       <div className="lk-filters" role="group" aria-label="Filter">
-        {(["all", "link", "embed", "relation"] as KindFilter[]).map((k) => (
+        {(["all", "link", "relation"] as KindFilter[]).map((k) => (
           <button key={k} type="button" className={`lk-f${kind === k ? " on" : ""}`} aria-pressed={kind === k} onClick={() => setKind(k)}>
-            {k === "all" ? "All" : k === "link" ? "Links" : k === "embed" ? "Live blocks" : "Relations"}
+            {k === "all" ? "All" : k === "link" ? "Links" : "Relations"}
           </button>
         ))}
         <span className="lk-grow" />
@@ -670,100 +628,13 @@ function BacklinkList({ data, error, p, names, inSide, onMore }: ListProps) {
   );
 }
 
-function Mentions({ a, p }: { a: Api; p: LinksRootProps }) {
-  const [items, setItems] = useState<Mention[] | null>(null);
-  const [open, setOpen] = useState(false);
-  const [refused, setRefused] = useState<Record<string, string>>({});
-  const live = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    let off = false;
-    a.mentions([p.title, ...(p.aliases ?? [])])
-      .then((r) => !off && setItems(r.available ? r.items : []))
-      .catch(() => !off && setItems([]));
-    return () => void (off = true);
-  }, [a, p.title, (p.aliases ?? []).join("|")]);
-  useEffect(() => setOpen((o) => o || (items !== null && items.length > 0 && items.length <= 5)), [items]);
-  if (!items || !items.length) return null;
-  const say = (t: string) => live.current && (live.current.textContent = t);
-  const link = async (m: Mention, quiet = false) => {
-    try {
-      const done = await a.link(m);
-      setItems((l) => (l ?? []).filter((x) => x.fileId !== m.fileId));
-      say(`Linked in ${m.title}`);
-      if (!quiet)
-        p.toast(`Linked in ${m.title}`, {
-          icon: "link",
-          ms: 8000,
-          action: {
-            label: "Undo",
-            run: () =>
-              void a
-                .unlink(done.fileId, done.blockId)
-                .then(() => (setItems((l) => [...(l ?? []), m]), say(`Link in ${m.title} undone`)))
-                .catch(() => p.toast("Could not undo: the block changed since", { icon: "triangle-alert" })),
-          },
-        });
-      return true;
-    } catch (e) {
-      const status = (e as { status?: number }).status;
-      setRefused((r) => ({ ...r, [m.fileId]: status === 403 ? "You can't edit that canvas" : "The mention is not there any more" }));
-      return false;
-    }
-  };
-  const linkAll = async () => {
-    let n = 0;
-    for (const m of items) if (!refused[m.fileId] && (await link(m, true))) n++;
-    p.toast(n ? `Linked in ${n} canvas${n === 1 ? "" : "es"}` : "Nothing linked: you can't edit those canvases", { icon: "link" });
-  };
-  return (
-    <section className="lk-men" aria-labelledby="lk-men-h">
-      <div className="lk-sh">
-        <button type="button" id="lk-men-h" className="lk-sh-b" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />} Unlinked mentions <span className="lk-count">{items.length}</span>
-        </button>
-        <span className="lk-grow" />
-        {open && p.canEdit ? (
-          <button type="button" className="lk-btn" onClick={() => void linkAll()}>
-            Link all
-          </button>
-        ) : null}
-      </div>
-      {open ? (
-        <ul className="lk-groups">
-          {items.map((m) => (
-            <li key={m.fileId} className="lk-g lk-mi">
-              <div className="lk-mi-t">
-                <FileText size={15} aria-hidden="true" />
-                <span className="lk-gt">{m.title}</span>
-                <span className="lk-grow" />
-                {refused[m.fileId] ? (
-                  <span className="lk-cant" title={refused[m.fileId]}>
-                    Can't edit
-                  </span>
-                ) : (
-                  <button type="button" className="lk-btn" aria-label={`Link the mention in ${m.title}`} onClick={() => void link(m)}>
-                    Link
-                  </button>
-                )}
-              </div>
-              {m.snippet ? <p className="lk-ex">{m.snippet}</p> : null}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <span ref={live} className="lk-sr" aria-live="polite" />
-    </section>
-  );
-}
-
-function useBacklinks(a: Api, block: string | null, enabled = true) {
+function useBacklinks(block: string | null, enabled = true) {
   const [data, setData] = useState<Backlinks | null>(null);
   const [error, setError] = useState(false);
-  const [tick, setTick] = useState(0);
   useEffect(() => {
     if (!enabled) return;
     let off = false;
-    a.backlinks({ block })
+    api.backlinks({ block })
       .then((d) => {
         if (off) return;
         setData(d);
@@ -774,22 +645,21 @@ function useBacklinks(a: Api, block: string | null, enabled = true) {
       })
       .catch(() => !off && setError(true));
     return () => void (off = true);
-  }, [a, block, tick, enabled]);
+  }, [block, enabled]);
   const more = () => {
     if (!data?.next) return;
-    void a.backlinks({ block, cursor: data.next }).then((d) => setData((o) => (o ? { ...d, items: [...o.items, ...d.items] } : d)));
+    void api.backlinks({ block, cursor: data.next }).then((d) => setData((o) => (o ? { ...d, items: [...o.items, ...d.items] } : d)));
   };
-  return { data, error, more, reload: () => setTick((t) => t + 1) };
+  return { data, error, more };
 }
 
 export default function LinksRoot(p: LinksRootProps) {
   const { editor } = p;
-  const a = useMemo(() => api(p.ticket), [p.ticket]);
   const pRef = useRef(p);
   pRef.current = p;
   const block = useStore(blockFilter);
-  const all = useBacklinks(a, null);
-  const side = useBacklinks(a, block, p.side);
+  const all = useBacklinks(null);
+  const side = useBacklinks(block, p.side);
   const [names, setNames] = useState(() => blockNames(editor));
 
   // Plugins: the picker first (its keys win in an open menu), then keys and chips.
@@ -821,7 +691,7 @@ export default function LinksRoot(p: LinksRootProps) {
       if (!want.length) return;
       want.forEach((x) => asked.add(linkKey(x.fileId, x.block)));
       for (let i = 0; i < want.length; i += 100)
-        void a
+        void api
           .resolve(want.slice(i, i + 100))
           .then((r) => {
             const m = new Map(linkInfo.get());
@@ -841,7 +711,7 @@ export default function LinksRoot(p: LinksRootProps) {
       editor.off("transaction", on);
       window.clearTimeout(t);
     };
-  }, [editor, a]);
+  }, [editor]);
 
   // Chip clicks open the side panel on that block (1b → 2b).
   useEffect(() => {
@@ -876,7 +746,6 @@ export default function LinksRoot(p: LinksRootProps) {
             {all.data && total ? <span className="lk-count">{p.compact ? total : `${total} canvas${total === 1 ? "" : "es"}`}</span> : null}
           </div>
           <BacklinkList data={all.data} error={all.error} p={p} names={names} inSide={false} onMore={all.more} />
-          {p.mentions ? <Mentions a={a} p={p} /> : null}
         </section>,
         host,
       )
@@ -886,8 +755,8 @@ export default function LinksRoot(p: LinksRootProps) {
   return (
     <>
       {end}
-      <Picker editor={editor} a={a} compact={p.compact} fileId={p.fileId} title={p.title} />
-      <PreviewCard a={a} p={p} editor={editor} />
+      <Picker editor={editor} compact={p.compact} fileId={p.fileId} title={p.title} />
+      <PreviewCard p={p} editor={editor} />
       {p.side ? (
         <aside className={`side lk-side${p.compact ? " sheet" : ""}`} aria-label="Linked from">
           <div className="shd">

@@ -8,7 +8,7 @@ import type * as Y from "yjs";
 import type { Awareness } from "y-protocols/awareness";
 import type { BlockEnv } from "../../ui/index";
 import { createContext, useContext } from "react";
-import type { Session } from "./session";
+import type { Session } from "../host";
 
 export interface Uploaded {
   url: string;
@@ -19,8 +19,6 @@ export interface Uploaded {
 
 export interface Bridge {
   doc: Y.Doc;
-  /** PSYNC-03: a split room's parts (databases and boards as their own documents). */
-  parts?: import("./parts").PartsClient | null;
   awareness: Awareness;
   env: BlockEnv;
   session: Session;
@@ -30,7 +28,7 @@ export interface Bridge {
   promptUrl(kind: "bookmark" | "embed", onUrl: (url: string) => void): void;
   /** Opens a native file picker. */
   pickFile(accept: string, onFile: (f: File) => void): void;
-  /** Uploads through `POST /v1/assets?ticket=`; `onProgress` gets 0..1. */
+  /** Uploads through the app; `onProgress` gets 0..1. */
   upload(f: File, onProgress?: (p: number) => void): Promise<Uploaded>;
   openThread(threadId: string): void;
   /** Tell the host page about a link click (it decides navigation). */
@@ -43,8 +41,7 @@ export function setBridge(b: Bridge) {
   Object.assign(bridge, b);
 }
 
-/** The Y.Doc an editor edits: a live block's own editor edits the live file's document, not
- *  the canvas's, so new databases and boards go there (LIVE-03). */
+/** The Y.Doc an editor edits (a version preview has its own). */
 export function docOf(editor: { extensionManager?: { extensions: readonly { name: string; options: unknown }[] } } | null | undefined): Y.Doc {
   const ext = editor?.extensionManager?.extensions.find((x) => x.name === "collaboration");
   return (ext?.options as { document?: Y.Doc } | undefined)?.document ?? bridge.doc;

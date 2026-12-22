@@ -15,8 +15,7 @@ const flashKey = new PluginKey<DecorationSet>("blockFlash");
 export const BLOCK_ID_TYPES = [
   "paragraph", "heading", "bulletList", "orderedList", "listItem", "taskList", "taskItem",
   "blockquote", "codeBlock", "horizontalRule", "image", "table", "callout", "toggle",
-  "database", "board", "bookmark", "embed", "fileAttachment", "columns", "extBlock",
-  "liveBlock", "blockRef",
+  "database", "board", "bookmark", "embed", "fileAttachment", "columns",
 ];
 
 const assignKey = new PluginKey("blockIdAssign");

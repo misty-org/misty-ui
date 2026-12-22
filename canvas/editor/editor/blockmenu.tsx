@@ -16,13 +16,10 @@ import { toast } from "../lib/store";
 import { Popover, type Anchor } from "../components/overlay";
 import { deleteBlock, duplicateBlock, indexAt, moveBlock } from "./blockops";
 import { TURN, kindOfNode, turnInto } from "./slash";
-import { featureOn, insertable } from "./profile";
 import { fileActions } from "./files/actions";
 import { newBlockId } from "./blockId";
 import { addColumn, MAX_COLUMNS, MIN_COLUMNS, setColumnTitles } from "./columns";
 import { FILE_EVENT, fileDisplay, fileKind, hasBytes } from "./files/kind";
-import { EXT_ACTION, blockTitle, type ExtAttrs } from "../ext/model";
-import { canOfferMake, makeStore } from "../live/state";
 import { copyLinkTo } from "./blockLink";
 
 // ---------- comments from the editor ----------
@@ -30,8 +27,6 @@ import { copyLinkTo } from "./blockLink";
 export function startComment(editor: Editor, role: Role, onComment: (id: string) => void, range?: { from: number; to: number }) {
   const { from, to } = range ?? editor.state.selection;
   const quote = editor.state.doc.textBetween(from, to, " ").trim();
-  // EDP-01: `[host.editor.features] comments = false`: no new threads (existing ones stay).
-  if (!featureOn("comments")) return toast("Comments are off here", { icon: "message-square-plus" });
   if (!quote) return toast("Select some text to comment on", { icon: "message-square-plus" });
   const id = newThreadId();
   createThread(bridge.doc, id, quote);
@@ -102,7 +97,7 @@ export function BlockMenu({ editor, anchor, node, pos, onClose, onComment }: { e
       {texty ? (
         <>
           <div className="mh">Turn into</div>
-          {TURN.filter(([id]) => id === kind || insertable({ id })).map(([id, icon, label]) => (
+          {TURN.map(([id, icon, label]) => (
             <button key={id} className="mi" onClick={() => run(() => (selectInside(), turnInto(editor, id)))} aria-current={kind === id ? "true" : undefined}>
               <Ic name={icon} />
               {label}
@@ -141,7 +136,7 @@ export function BlockMenu({ editor, anchor, node, pos, onClose, onComment }: { e
             display: fileDisplay(node.attrs.display, fileKind(node.attrs.mime, node.attrs.name)),
             role: bridge.env?.role ?? "edit",
             editable: editor.isEditable,
-            canDownload: bridge.session?.perms?.download !== false,
+            canDownload: !!bridge.session?.host.exportFile,
             hasFile: hasBytes(node.attrs.url) && !node.attrs.upload,
             inBlockMenu: true,
           }).map((a) => (
@@ -187,20 +182,6 @@ export function BlockMenu({ editor, anchor, node, pos, onClose, onComment }: { e
           <div className="msep" />
         </>
       ) : null}
-      {node.type.name === "extBlock" ? (
-        <>
-          <div className="mh">{blockTitle(node.attrs as ExtAttrs)}</div>
-          <button className="mi" onClick={() => run(() => (editor.view.nodeDOM(pos) as HTMLElement | null)?.dispatchEvent(new CustomEvent(EXT_ACTION, { detail: "about" })))}>
-            <Ic name="info" />
-            About this block
-          </button>
-          <button className="mi" onClick={() => run(() => (editor.view.nodeDOM(pos) as HTMLElement | null)?.dispatchEvent(new CustomEvent(EXT_ACTION, { detail: "reload" })))}>
-            <Ic name="rotate-ccw" />
-            Reload block
-          </button>
-          <div className="msep" />
-        </>
-      ) : null}
       <button className="mi" onClick={() => run(() => duplicateBlock(editor, pos, node))}>
         <Ic name="copy" />
         Duplicate
@@ -212,8 +193,6 @@ export function BlockMenu({ editor, anchor, node, pos, onClose, onComment }: { e
           run(() => {
             const id = ensureBlockId(editor, pos, node);
             if (!id) return toast("This block can't be linked", { icon: "link" });
-            // The host owns URLs (docs/05 §4): it gets the block id (`UI_BlockLink`) and builds
-            // its own link; `Action_ScrollToBlock` brings a reader back here.
             copyLinkTo(id);
           })
         }
@@ -221,12 +200,6 @@ export function BlockMenu({ editor, anchor, node, pos, onClose, onComment }: { e
         <Ic name="link" />
         Copy link to block
       </button>
-      {canOfferMake(editor) && !["liveBlock", "blockRef", "extBlock"].includes(node.type.name) ? (
-        <button className="mi" onClick={() => run(() => makeStore.set({ editor, pos, blockId: ensureBlockId(editor, pos, node) }))}>
-          <Ic name="radio" />
-          Make live…
-        </button>
-      ) : null}
       <button
         className="mi"
         onClick={() =>
@@ -234,16 +207,7 @@ export function BlockMenu({ editor, anchor, node, pos, onClose, onComment }: { e
             const from = pos + 1;
             const to = pos + node.nodeSize - 1;
             if (node.isTextblock || texty) startComment(editor, "edit", onComment, { from, to });
-            else if (node.type.name === "extBlock") {
-              // Decision 5: a thread on the whole block. Its quote is the block's title and the
-              // first line of its saved copy, so it reads well if the block later fails to load.
-              const a = node.attrs as ExtAttrs;
-              const bid = ensureBlockId(editor, pos, node);
-              const first = (a.fallback?.text || a.fallback?.markdown || "").split("\n")[0].replace(/\\(.)/g, "$1").trim();
-              const id = newThreadId();
-              createThread(bridge.doc, id, first ? `${blockTitle(a)}: ${first}` : blockTitle(a), bid ?? undefined);
-              onComment(id);
-            } else {
+            else {
               const id = newThreadId();
               createThread(bridge.doc, id, node.type.name === "database" ? "Database" : node.type.name === "board" ? "Whiteboard" : node.textContent || "Block");
               onComment(id);
@@ -254,21 +218,6 @@ export function BlockMenu({ editor, anchor, node, pos, onClose, onComment }: { e
         <Ic name="message-square-plus" />
         Comment
       </button>
-      {node.type.name === "taskList" && bridge.session?.automation?.enabled && bridge.session.automation.canEdit && bridge.env?.role === "edit" ? (
-        <button
-          className="mi"
-          onClick={() =>
-            run(() => {
-              // AUTO-06 frame 1c: a rule that starts when an item of this checklist is checked.
-              const block = ensureBlockId(editor, pos, node);
-              window.dispatchEvent(new CustomEvent("misty-canvas:automate", { detail: { trigger: { kind: "checklist.checked", ...(block ? { block } : {}) } } }));
-            })
-          }
-        >
-          <Ic name="zap" />
-          When this is checked…
-        </button>
-      ) : null}
       <button className="mi" disabled={idx <= 0} onClick={() => run(() => moveBlock(editor, pos, node, -1))}>
         <Ic name="arrow-up" />
         Move up
