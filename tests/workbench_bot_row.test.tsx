@@ -29,7 +29,7 @@ it("keeps read state visible while a different thread works and separates activa
   fireEvent.click(screen.getByText("Review changes"));
   expect(open).toHaveBeenCalledOnce();
 });
-it("keeps Orca's compact time boundaries", () => {
+it("keeps compact time boundaries", () => {
   expect([0, 60000, 3600000, 86400000].map((age) => formatShortTimeAgo(0, age))).toEqual([
     "now",
     "1m",

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { manifestSummary, projectManifest } from "./skill_manifest";
 
 describe("skill metadata", () => {
-  it("reads Orca's folded and single-quoted fields and sequences without interpreting hooks", () => {
+  it("reads folded and single-quoted fields and sequences without interpreting hooks", () => {
     const source = [
       "---",
       "description: >2-",

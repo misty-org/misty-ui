@@ -1,4 +1,3 @@
-// From Orca components/emulator-pane/frame/emulator-device-frame-layout.ts.
 // MIT © 2026 Lovecast Inc. Frames from this host already have upright pixels.
 export type DeviceFrameKind = "phone" | "tablet";
 

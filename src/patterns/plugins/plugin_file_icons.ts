@@ -1,4 +1,3 @@
-// From Orca file-type-icons.ts, MIT, see NOTICE.
 export type ActivePluginIconTheme = Record<
   | "icons"
   | "fileNames"

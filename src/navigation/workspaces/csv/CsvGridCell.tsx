@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/grid/{CsvGridCell,CsvCellValue}.tsx.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { InlineLink } from "../../../controls/InlineLink";
 import { Textarea } from "../../../controls/Textarea";

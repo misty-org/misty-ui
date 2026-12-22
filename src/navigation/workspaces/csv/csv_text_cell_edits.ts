@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/document/csv-text-cell-edits.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { measureUtf8ByteLength } from "./utf8_byte_limits";
 import { assertCsvTableEditBytes } from "./csv_table_edit_budget";

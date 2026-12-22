@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/csv-preview-error.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 const CSV_PREVIEW_ERROR_MESSAGES = {
   "too-many-cells": "CSV contains too many cells to preview safely.",

@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/document/csv-serialization.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export function serializeCsvCell(
   value: string,

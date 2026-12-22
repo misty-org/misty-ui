@@ -1,4 +1,3 @@
-// Ported from Orca terminal-quick-command-search.ts and terminal-quick-commands.ts.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE. Revision 298e0587.
 export type TerminalQuickCommand = Readonly<{
   id: string;

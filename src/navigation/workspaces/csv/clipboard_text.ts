@@ -1,4 +1,3 @@
-// Ported from Orca shared/clipboard/clipboard-text.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { measureUtf8ByteLength } from "./utf8_byte_limits";
 import { CsvPreviewError } from "./csv_preview_error";

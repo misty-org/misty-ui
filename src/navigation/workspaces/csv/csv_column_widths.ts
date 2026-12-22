@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/grid/columns/csv-column-width-preferences.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { CSV_MAX_COLUMNS } from "./csv_byte_index";
 import {

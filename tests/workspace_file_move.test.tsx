@@ -159,7 +159,7 @@ it("opens a destination review on drop and never opens a file or writes before c
   );
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
-it("expands a hovered folder after Orca’s dwell and uses a file’s parent as its drop target", async () => {
+it("expands a hovered folder after its dwell and uses a file’s parent as its drop target", async () => {
   const { first, submit, list } = await setup();
   const folder = button("Expand dest");
   vi.useFakeTimers();

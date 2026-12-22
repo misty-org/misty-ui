@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/editing/csv-grid-keyboard.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import type { KeyboardEvent } from "react";
 import type { CsvCellSelection } from "./csv_cell_selection";

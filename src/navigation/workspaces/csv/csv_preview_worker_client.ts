@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/preview/worker/csv-preview-worker-client.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import type {
   CsvWorkerCommand,

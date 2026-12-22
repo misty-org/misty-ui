@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/grid/csv-cell-selection.test.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { describe, expect, it } from "vitest";
 import { remapCsvSelectionAfterColumnMove } from "../src/navigation/workspaces/csv/csv_cell_selection";

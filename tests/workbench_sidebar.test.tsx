@@ -446,7 +446,7 @@ it("keeps the worktree status lane, live agents and navigation independent in a 
   expect(open).toHaveBeenCalledOnce();
 });
 
-it("clears sidebar filters from Orca's empty worktree state", () => {
+it("clears sidebar filters from the empty worktree state", () => {
   render(<Demo />);
   const query = screen.getByLabelText("Search workspaces and tabs");
   fireEvent.change(query, { target: { value: "cannot-match" } });

@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/preview/csv-paged-preview.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { CsvPreviewWorkerClient } from "./csv_preview_worker_client";
 const MAX_FILE_RANGE_READ_BYTES = 256 * 1024;

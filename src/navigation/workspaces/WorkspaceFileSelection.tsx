@@ -1,4 +1,3 @@
-// Port of Orca 298e0587 useFileExplorerSelection, useFileExplorerKeys and
 // file-explorer-keyboard-navigation. MIT, Copyright (c) 2026 Lovecast Inc.
 import {
   useLayoutEffect,

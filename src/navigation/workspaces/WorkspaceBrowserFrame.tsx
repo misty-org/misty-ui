@@ -1,5 +1,3 @@
-// Ported from Orca browser-pane/assemble-chrome/toolbar/browser-chrome-toolbar
-// and shared/browser/guest-lifecycle/browser-viewport-presets.
 // MIT, Copyright (c) 2026 Lovecast Inc.
 import {
   Copy,

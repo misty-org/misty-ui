@@ -1,4 +1,3 @@
-// From T3 Code 3230a8a3, packages/client-runtime/src/pullRequestStack.ts
 // and pullRequestDetail.logic.ts. MIT, Copyright (c) 2026 T3 Tools Inc.
 import type { GitHubPRMergeMethod } from "./pull-request-merge-methods";
 

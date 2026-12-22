@@ -26,7 +26,7 @@ const commits = [
   entry("root", []),
 ];
 afterEach(cleanup);
-it("preserves comma-bearing branch names, tags, and merge lanes in the Orca renderer", () => {
+it("preserves comma-bearing branch names, tags, and merge lanes in the graph renderer", () => {
   const onSelect = vi.fn();
   const { container } = render(
     <GitCommitGraph commits={commits} selected="tip" onSelect={onSelect} />,

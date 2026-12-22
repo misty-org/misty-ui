@@ -1,4 +1,3 @@
-// From Orca 298e0587 file-explorer-selection.ts and file-explorer-batch-deletion.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export type FileExplorerSelectionState = {
   activePath: string | null;

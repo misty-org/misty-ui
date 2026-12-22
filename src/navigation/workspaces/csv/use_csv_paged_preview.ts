@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/preview/useCsvPagedPreview.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CsvPagedPreview, type CsvFilePreview } from "./csv_paged_preview";

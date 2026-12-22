@@ -1,4 +1,3 @@
-// From Orca git-history-log-parser.ts. MIT, see NOTICE.
 import type { GitHistoryItemRef } from "./git-history-types";
 export function parseGitDecorationRefs(
   raw: string,

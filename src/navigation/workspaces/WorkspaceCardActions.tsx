@@ -1,4 +1,3 @@
-// Derived from Orca's sidebar/workspace-actions/context-menu/WorktreeContextMenuPopup
 // and WorktreeContextMenuSubMenus. MIT, Copyright (c) 2026 Lovecast Inc.
 import {
   Bot,

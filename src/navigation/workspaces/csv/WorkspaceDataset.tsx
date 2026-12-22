@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/{CsvViewer,csv-delimiter-picker}.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import {
   useCallback,
@@ -241,7 +240,6 @@ function DatasetTable(props: TableProps) {
   return <EditableTable {...props} grid={grid} />;
 }
 
-// Ported from Orca preview/CsvPagedViewer.tsx. Large tables use a separate
 // read-only renderer and never construct the editable document from a prefix.
 function CsvPagedTable({
   file,

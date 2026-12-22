@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/grid/csv-cell-selection.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export type CsvCellPosition = { row: number; column: number };
 export type CsvCellSelection = {

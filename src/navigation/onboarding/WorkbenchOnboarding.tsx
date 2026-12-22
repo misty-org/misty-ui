@@ -1,5 +1,3 @@
-// Port of Orca's SetupGuideSidebarEntry, SetupGuideSidebarEntryBody,
-// SetupGuideProgressRing, SetupGuideModal and SidebarBotsEmptyState.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useRef, useState, type ReactNode } from "react";
 import { CheckCircle2, Circle, EyeOff, Plus } from "lucide-react";

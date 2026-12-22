@@ -101,7 +101,7 @@ it("preserves an existing project during rename without exposing its id when una
     projectId: "web",
   });
 });
-it("uses Orca's next tier after every base name is reserved", () => {
+it("uses the next tier after every base name is reserved", () => {
   const pool = [
     ...MARINE_CREATURE_NAMES_PRIMARY,
     ...MARINE_CREATURE_NAMES_SECONDARY,

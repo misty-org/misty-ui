@@ -22,7 +22,7 @@ const summary: CommentReactionSummary = {
   ],
 };
 const button = (name: string) => screen.getByRole("button", { name });
-it("keeps Orca’s eight choices in order and requests confirmation before a GitHub reaction", async () => {
+it("keeps the eight reaction choices in order and requests confirmation before a GitHub reaction", async () => {
   const onAction = vi.fn().mockResolvedValue(true);
   render(
     <TooltipProvider>

@@ -62,7 +62,7 @@ it("groups current and recently opened simulators ahead of other stopped simulat
   expect(screen.queryByText("iPhone 16")).toBeNull();
   expect(props.onAction).not.toHaveBeenCalled();
 });
-it("fits Orca's portrait, landscape and tablet frames into narrow panes", () => {
+it("fits portrait, landscape and tablet frames into narrow panes", () => {
   expect(resolveDeviceFrameKind("iPad Pro", 0.5)).toBe("tablet");
   expect(resolveDeviceFrameKind("iPhone", 1.2)).toBe("phone");
   for (const ratio of [9 / 19, 19 / 9, 4 / 3, 3 / 4]) {

@@ -104,7 +104,7 @@ it("moves focused and selected cards between lanes, preserves focus, and reorder
   expect(lane("Todo").getByText("Empty")).toBeTruthy();
   expect(document.activeElement).toBe(button("Launch"));
 });
-it("clamps shared lane widths and adjusts every resize grip by Orca's keyboard steps", () => {
+it("clamps shared lane widths and adjusts every resize grip by keyboard steps", () => {
   const { resize } = openBoard();
   const grips = screen.getAllByRole("separator", { name: /Resize workspace/ });
   expect(grips).toHaveLength(4);

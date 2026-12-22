@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/grid/csv-grid-interaction.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import type { ClipboardEvent, KeyboardEvent } from "react";
 import type { CsvCellPosition, CsvCellSelection } from "./csv_cell_selection";

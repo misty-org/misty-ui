@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/document/csv-parse.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { CsvPreviewError } from "./csv_preview_error";
 

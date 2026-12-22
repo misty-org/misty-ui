@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/grid/columns/CsvColumnResizeHandle.tsx.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { useEffect, useRef } from "react";
 import {

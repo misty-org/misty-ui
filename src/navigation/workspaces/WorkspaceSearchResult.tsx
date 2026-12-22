@@ -1,4 +1,3 @@
-// Ported from Orca file-explorer/combined-search/{CombinedSearchRowView,
 // use-name-match-row-actions}. MIT, Copyright (c) 2026 Lovecast Inc.
 import { Copy, FolderSearch2, Link2, FileSymlink } from "lucide-react";
 import type { ReactNode } from "react";

@@ -1,4 +1,3 @@
-// Port of Orca components/bots/BotSidebarRow, BotRow and BotRowActivityLine.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useSyncExternalStore, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";

@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/preview/worker/csv-preview-worker-protocol.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import type { CsvIndex } from "./csv_byte_index";
 import type { CsvPreviewErrorCode } from "./csv_preview_error";

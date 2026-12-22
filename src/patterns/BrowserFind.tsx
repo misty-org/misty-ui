@@ -1,4 +1,3 @@
-// Ported from Orca browser-pane/assemble-chrome/find/BrowserFind.tsx and
 // lib/text-search/find-query-bounds. MIT, Copyright (c) 2026 Lovecast Inc.
 // The native child sits above the web app. Reserve a row instead of covering it.
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";

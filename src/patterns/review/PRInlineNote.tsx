@@ -1,4 +1,3 @@
-// From Orca 298e0587, pull-request-page/files/inline-comments.ts and
 // conversation/comment-group.tsx. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { MessagesSquare } from "lucide-react";
 import { Button } from "../../controls/Button";

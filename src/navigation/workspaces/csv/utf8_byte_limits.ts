@@ -1,4 +1,3 @@
-// Ported from Orca shared/text/utf8-byte-limits.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export type Utf8ByteLengthMeasurement = {
   byteLength: number;

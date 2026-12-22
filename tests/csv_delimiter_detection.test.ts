@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/document/csv-delimiter-detection.test.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { expect, it } from "vitest";
 import { detectCsvDelimiter } from "../src/navigation/workspaces/csv/csv_delimiter_detection";

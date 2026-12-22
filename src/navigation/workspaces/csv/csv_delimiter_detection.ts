@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/document/csv-delimiter-detection.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export const CSV_DELIMITER_SNIFF_SCAN_CODE_UNITS = 64 * 1024;
 

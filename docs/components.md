@@ -228,7 +228,6 @@ using a component for the first time; its props are the contract.
 | `NavList` | The rows of one navigation list, with the same 2.25px between them everywhere: close enough that the list reads as one column, and still apart, so a hovered row's wash never runs into the open one's. | navigation/NavRow.tsx |
 | `NavBranch` | Rows that belong to the row above them, set in under it beside one straight hairline, as a docs sidebar's pages sit under their section: the line runs down from under the parent's mark, past every row, ending with the last one, with no elbows or branches. Put it right after the parent row, and give each child `NavRow` `nested` (or `nested="face"`, matching `under`). `under="face"` runs the line under a face (a thread under its agent) rather than a glyph. Each row opens a page of its own; a section of the open page is never one, since the page scrolls. The rows keep NavList's 2.25px between them, and the branch keeps the same 2.25px from its parent row wherever it is placed: as the parent's sibling in a NavList, or wrapped with it in an element of its own (a row that drags with its branch). | navigation/NavRow.tsx |
 | `NavGroupHeading` | The heading over a group of sidebar rows (Text Channels, Agents), its name in title case: 31.5px, the caption role at medium weight, in the chrome's quiet text, brightening under the pointer. | navigation/NavRow.tsx |
-| `SidebarSearchBar` | A pinned search bar for sidebars, matching the Studio sidebar's search surface and density. Sits above a scrollable navigation list with optional trailing filter actions. | navigation/SidebarSearchBar.tsx |
 | `WorkbenchSidebar` | The Workbench list with a pinned section, search, section folding, and natural and recent order. Providers supply the destinations and the actions that apply to each one. | navigation/workbench/WorkbenchSidebar.tsx |
 | `AppRail` | A vertical toolbar with evenly spaced controls for the window's destinations. Arrow keys move through both fixed triggers and visible pins. More lists every destination and keeps Customize open for several changes. The caller owns navigation, pin storage and any sidebar behavior. | navigation/AppRail.tsx |
 | `SpaceRail` | The window's vertical rail at its edge: an optional place at the top (`start`) set off by a short hairline (`SpaceRailDivider`), then the person's Spaces and Space groups scrolling in the middle (`children`, ending in New Space), and an optional foot (`end`). It paints no fill or border of its own so it reads as part of the window's chrome beside the sidebar, and stays put while the sidebar is hidden. Each entry is a `SpaceRailItem` or `SpaceRailGroup`. | navigation/SpaceRail.tsx |
@@ -295,7 +294,6 @@ using a component for the first time; its props are the contract.
 | `ProfileCardGroup` | A group of the card's rows (MenuItem, MenuSubmenu): a RowGroup set into the card, apart from the next group by a step: the person's own (Edit profile, Status), the account's, then help and signing out. A group that can grow long (the Spaces or projects to switch between) is `scroll`: it keeps its place in the card and scrolls inside once it reaches 324px. | patterns/people/ProfileCard.tsx |
 | `SettingsSection` | A section of a settings page: its label over one RowGroup of SettingsRows, as the profile card groups its rows. No card edge and no line between rows; sections sit 22.5px apart in a RowGroupStack. Leave `title` off where the page's own title already names the only section. A section whose rows all render nothing (a setting this computer doesn't have) hides, heading and all, so a page never shows an empty fill under a label. Other attributes pass on to the section, so a settings page can mark it for its navigation. | patterns/SettingsRow.tsx |
 | `SettingsRow` | One setting in a SettingsSection: 45px, its label in the control role at the default tone, an optional muted description under it, and its control at the end. On a narrow pane the control drops under the label. `sub` sets a dependent row in a step; `disabled` dims it while it doesn't apply. With `menu` the row gets a ⋯ at its end, shown on hover, for a row that stands for a thing (a session) rather than a setting. The row passes other attributes on, so a settings page can mark it for search. | patterns/SettingsRow.tsx |
-| `ArchivedThreads` | Search all authorized archived threads. Only mount the first chunk until the reader asks for older rows. A search always includes every chunk. | patterns/ArchivedThreads.tsx |
 | `ThreadInactivityDays` | _No doc comment yet._ | patterns/ThreadSnooze.tsx |
 | `ThreadSnoozeOptions` | Device preference editor. Only the menu is sorted, so changing a wake time does not move a row underneath an active keyboard or pointer. | patterns/ThreadSnooze.tsx |
 | `PersonProfile` | A person's profile in a column of its own, opened from their face in a channel or the member list, laid out like the profile card: their banner edge to edge with their face large (a `PresenceFace` with `face="xl"`) centered and set half into it on a plate of the column's color; with no banner there is no fill standing in for one, and the face leads the column, under a bar-high row whose ⋯ shares the work header's center line. Their name and their own status line sit centered under the face, then `PersonProfileSection`s about them. `menu` puts a ⋯ at the top's corner with what can be done about the person (Block); `actions` puts what can be done with them (Message, calls) in a row under their name: the first action fills the row's width and the rest keep theirs. It fills the column it is given (a FramedPage's end column), on that column's fill. A group's people are a `MemberList` instead. | patterns/channel/PersonProfile.tsx |
@@ -328,17 +326,11 @@ using a component for the first time; its props are the contract.
 | `CommentReactions` | _No doc comment yet._ | patterns/review/CommentReactions.tsx |
 | `CombinedDiffViewer` | The same review controls for a working tree, commit or pull request. | patterns/review/CombinedDiffViewer.tsx |
 | `PRPrivateNotes` | _No doc comment yet._ | patterns/review/PRPrivateNotes.tsx |
-| `PrivateThreadLinksDialog` | _No doc comment yet._ | patterns/review/PrivateThreadLinksDialog.tsx |
 | `WorkingTreeFiles` | Changes grouped by stage. A directory action applies only to the displayed set of paths. | patterns/review/WorkingTreeFiles.tsx |
 | `SkippedConflictNotice` | _No doc comment yet._ | patterns/review/GitConflictReview.tsx |
 | `ConflictSection` | _No doc comment yet._ | patterns/review/GitConflictReview.tsx |
 | `GitConflictReview` | _No doc comment yet._ | patterns/review/GitConflictReview.tsx |
 | `GitConflictDialog` | _No doc comment yet._ | patterns/review/GitConflictDialog.tsx |
-| `BotGroupMembersDialog` | _No doc comment yet._ | patterns/bot_rooms/BotGroupMembersDialog.tsx |
-| `BotGroupHistoryDialog` | _No doc comment yet._ | patterns/bot_rooms/BotGroupHistoryDialog.tsx |
-| `BotGroupRoom` | _No doc comment yet._ | patterns/bot_rooms/BotGroupRoom.tsx |
-| `BotGroupTurn` | _No doc comment yet._ | patterns/bot_rooms/BotGroupRoom.tsx |
-| `BotGroupComposer` | _No doc comment yet._ | patterns/bot_rooms/BotGroupRoom.tsx |
 | `WorkingTreeToolbar` | Keep branch identity readable while actions collapse into the shared overflow menu. | patterns/review/WorkingTreeToolbar.tsx |
 | `PublishRepositoryDialog` | _No doc comment yet._ | patterns/review/PublishRepositoryDialog.tsx |
 | `CommitHistoryMore` | Keep the existing log visible while paging or retrying an older page. | patterns/review/CommitControls.tsx |
@@ -349,13 +341,7 @@ using a component for the first time; its props are the contract.
 | `GitCommitActionDialog` | Review one exact local commit. The owner rechecks the checkout before applying the action. | patterns/review/GitCommitActionDialog.tsx |
 | `GitSequencerBar` | The callbacks request review. GitCommitActionDialog confirms the selected operation. | patterns/review/GitSequencerBar.tsx |
 | `GitBranchPicker` | A lazy, searchable list of local and already fetched remote refs. | patterns/review/GitBranchPicker.tsx |
-| `AutomationTemplatePicker` | Start from a reviewable template. The host still owns the channel and computer. | patterns/automations/AutomationSchedulePicker.tsx |
-| `AutomationSchedulePicker` | _No doc comment yet._ | patterns/automations/AutomationSchedulePicker.tsx |
-| `AutomationScheduleDetails` | The last dispatch status is independent of the agent's eventual result. | patterns/automations/AutomationScheduleDetails.tsx |
-| `AutomationRunHistory` | Each request has its own private thread. A missing or withdrawn request can still have an attempt time, even when there's no thread to open. | patterns/automations/AutomationRunHistory.tsx |
-| `AutomationRunsDashboard` | _No doc comment yet._ | patterns/automations/AutomationRunsDashboard.tsx |
 | `WorkflowDefinitions` | _No doc comment yet._ | patterns/automations/WorkflowDefinitions.tsx |
-| `WebhookTriggers` | _No doc comment yet._ | patterns/automations/WebhookTriggers.tsx |
 | `WorkflowInbox` | Keep an answered row where it was during this session, but only while its run remains visible to this reader. Reuse live details and actions. | patterns/automations/WorkflowInbox.tsx |
 | `WorkflowTimeLimit` | _No doc comment yet._ Parts: `WorkflowTimeLimitPicker`. | patterns/automations/WorkflowTimeLimit.tsx |
 | `WorkflowResultPreview` | Show the exact branch mapping before the user starts a parallel run. | patterns/automations/WorkflowOutput.tsx |
@@ -410,7 +396,6 @@ using a component for the first time; its props are the contract.
 | `FormatButton` | One format in a FormatBar: a 27px icon button named by `label` (its tooltip, with `shortcut`), pressed while the picked text already has the format. | patterns/FormatBar.tsx |
 | `ModelPicker` | The model and how hard it thinks, as two buttons side by side (after OpenChamber's): the model opens a search over the models, one name per row and a radio bullet on the current one; a model picked runs at the level last used with it. The level is its own button and menu, shown only for a model that takes levels. | patterns/ModelPicker.tsx |
 | `StepPage` | A page of a few steps on the window's surface, such as first-run setup: one calm column in the middle of the window, the step's glyph standing bare over its centered heading, then its content; along the bottom, under a hairline, Back at the start, the steps' progress in the middle (only when there is more than one) and the buttons that move on at the end. The column scrolls when the step is taller than the window; the bar stays put. | patterns/StepPage.tsx |
-| `SetupFolderAccess` | Review just the selected folders, then choose which personal agents may use them. | patterns/SetupFolderAccess.tsx |
 | `HeroPage` | A page that greets, such as the first-run welcome: a large heading with its tagline and the page's buttons in the middle of the window, and a line of small print along the bottom. The heading grows with the window. | patterns/HeroPage.tsx |
 | `WorkbenchLanding` | An empty pane centers the brand and registered actions. Auto margins let short panes scroll. | patterns/WorkbenchLanding.tsx |
 | `WorkspaceComposer` | Name a local workspace. The optional project is a reference, with no folder permissions. | navigation/workspaces/WorkspaceComposer.tsx |
@@ -435,7 +420,6 @@ using a component for the first time; its props are the contract.
 | `WorkspaceBranchChoice` | _No doc comment yet._ | navigation/workspaces/WorkspaceBranchChoice.tsx |
 | `WorkspaceCheckoutScope` | Select the checkout for review and Git actions in a conversation with multiple roots. | navigation/workspaces/WorkspaceCheckoutScope.tsx |
 | `WorkspaceSessionList` | _No doc comment yet._ | navigation/workspaces/WorkspaceSessionList.tsx |
-| `ProjectSessionImportDialog` | _No doc comment yet._ | navigation/workspaces/ProjectSessionImportDialog.tsx |
 | `ProjectSourcePicker` | Choose a source with type-to-filter, arrow navigation, and an Enter hint on the active row. | navigation/workspaces/ProjectSourcePicker.tsx |
 | `WorkspaceJumpPalette` | Switch by last visit, find workspaces by project or status, or restore an archive. | navigation/workspaces/WorkspaceJumpPalette.tsx |
 | `WorkspaceBoard` | Organize local Workbench cards while leaving every project and its files in place. | navigation/workspaces/WorkspaceBoard.tsx |
@@ -476,7 +460,6 @@ using a component for the first time; its props are the contract.
 | `ActivityItem` | One thing that happened, in a home's activity column, as Kaneo's home lists them: the face of who did it, then a line naming them (bright) and what they did (muted), what they wrote on a faint bubble when it was a comment (three lines at most), and a quiet line with what it happened to (a task's key and title, a press opening it) and when, the time at the line's end with the full moment in its tooltip. Stack them in a list, 18px apart. A chat's messages are `ChannelMessage`; a task's own history is its activity rows. With `menu` it keeps what can be done about it (a saved version's Download and Restore) in a ⋯ at its first line's end, shown on hover, and the same menu on a right-click. | patterns/home/ActivityItem.tsx |
 | `ThreadRow` | One agent thread in a list on a home, as T3 Code lists them: its agent's face (an `AgentFace` at `xs`), its title (bright while something in it is unread), one quiet line under it (`line`: where it is, who runs it and on which computer), and one mark at its end: its state as a `StateMark` (waiting on the person, working, new results, failed), else the time it last moved. With a `menu`, a ⋯ takes that mark's place on hover and focus and the same menu opens on a right-click. 36px, or 54px with its line. A channel on a home is the same row with the channel's name and its most pressing state, its open threads under it in a `ThreadBranch`. Not for the sidebar, whose rows are `NavRow`s, nor for a plain list of things, which is `ListRow`. On a touch screen its `swipe` actions sit behind a sideways swipe. | patterns/home/ThreadRow.tsx |
 | `ThreadBranch` | The threads that belong to the row above them (a channel's open threads under its `ThreadRow` on a home): set in under it beside one straight hairline that runs down from under the parent's face, past every row, ending with the last one, as a `NavBranch` sets a thread under its agent in the sidebar and `MemberAgents` sets agents under their member. Put it right after the parent row; its rows are `ThreadRow`s. With no rows it draws nothing. | patterns/home/ThreadRow.tsx |
-| `ThreadShelf` | Folding hides only the rows. A closed group keeps its highest-priority status in the header, and a common wake time is shown just once. | patterns/home/ThreadShelf.tsx |
 | `ComputerRow` | One computer on a home: its platform's glyph (`deviceIcons`), its name, one quiet line about it (whether it is the person's main computer, how many runs it holds, that it is asleep) and, at its end, the `online` StateMark while it is connected, nothing while it is asleep. An asleep computer dims as an offline person's `PersonRow` does. What runs on it goes under it as its `children`, beside one straight hairline from under its glyph, as `MemberAgents` sets agents under their member. With a `menu`, a ⋯ takes the mark's place on hover and the same menu opens on a right-click. 36px, or 54px with its line. A list of the person's own devices to manage (Settings' sessions) is a `SettingsRow` instead. | patterns/home/ComputerRow.tsx |
 | `DiffFileHeader` | The header row over a file's diff: its path (the folder muted, the name in the text color, fading when long), the lines it added and removed in their Git colors, then its own controls. A hairline closes it. DiffView draws it; use it alone over a file shown some other way, or as the row a file's diff folds under in a list of changes: with `onToggle` its path is a button led by a FoldChevron that shows or hides the diff under it (`open`), as the chat's Changes pane lists what an agent changed. | patterns/DiffView.tsx |
 | `DiffView` | Misty's one diff view, built on `@pierre/diffs` (diffs.com, Apache-2.0) and themed to Misty: a file's changes as a unified diff, or side by side once the pane has room (`layout`), from the file before and after or from a unified patch (`input`). The code is monochrome; only added and removed lines take their Git tones. Each hunk ends in the caller's `hunkActions` (Revert) as Misty's Buttons. It draws no frame and no scroller: put it in the pane that holds it, one per file, under a DiffFileList or its own `DiffFileHeader`. A short diff inside a chat's step is `CodeDiff`. | patterns/DiffView.tsx |
@@ -488,14 +471,9 @@ using a component for the first time; its props are the contract.
 | `ContextUsage` | How full an engine's context window is and with what, as Claude Code's session panel shows it: "24% used" with the tokens over the window muted at its end ("242.2k / 1m"), a bar with each part as a segment in its own color, then one line per part (a small square of its color, its name, its tokens muted and its share of the window). With no `parts` (an engine that doesn't say) the bar is one neutral fill, amber from `high` and red from `full`, and no lines follow. Its colors are the one place besides tab groups where the tab groups' palette is used, since the parts are only told apart by color. `format` writes a count of tokens. Rows that belong with it (when it compacts) follow it as `ActivityRow`s. Only inside an `ActivitySection`; a thin bar of how full one thing is, anywhere else, is a `Meter`. | patterns/ActivityPanel.tsx |
 | `ActivityDetailsMenu` | Arrange the visible sections without losing a way to restore them, even if all are hidden. | patterns/ActivityDetails.tsx |
 | `ActivityMachineLoad` | Aggregate readings for the named computer. A missing reading never appears as 0%. | patterns/ActivityDetails.tsx |
-| `ComparisonFileConsent` | Review the destinations again whenever a user selects a different clone. | patterns/ComparisonFileConsent.tsx |
-| `ComposerAdvanceDialog` | _No doc comment yet._ | patterns/ComposerAdvanceDialog.tsx |
-| `ComposerDeviceDialog` | _No doc comment yet._ | patterns/ComposerAdvanceDialog.tsx |
-| `RecentThreadSwitcher` | _No doc comment yet._ | patterns/RecentThreadSwitcher.tsx |
 | `ConfigurationGroup` | A grouped set of configuration fields or drill-in links parted by a hairline separator. | patterns/ConfigurationPanel.tsx |
 | `ConfigurationLink` | A drill-in configuration row with a leading icon, label, optional muted summary value, and chevron. | patterns/ConfigurationPanel.tsx |
 | `ConfigurationField` | A key-value configuration row: aligned OptionSelect when editable, plain muted text when read-only. | patterns/ConfigurationPanel.tsx |
-| `SessionMcpDialog` | _No doc comment yet._ | patterns/SessionMcpDialog.tsx |
 | `ComposerDock` | TypingLine stays in flow so the measured dock height reserves its row in the message scroller, even between typing updates. Only NewMessagesLine floats in the transparent strip above the dock. It finds the scroller with `composerScrollClass`, shows "Jump to latest" once that is scrolled well up, and counts `[data-message]` elements added while it is, so no chat wires its own. It goes right after the chat's scroller in their column, and the scroller takes `composerScrollClass`, so its last message scrolls clear of the card and its scrollbar stops above it. The dock writes its height to its parent as `--composer-dock-h`, which both read. Not for a page that only shows a placeholder composer, which sits in `composerDockClass` alone. On a touch screen it rides the keyboard, moved by a spring on the compositor, and keeps the newest message in view as the keyboard comes and goes when the person was reading the end. | patterns/MessageComposer.tsx |
 | `MessageComposer` | The message box every chat uses. Layout only: feature adapters keep drafts, uploads, mentions and sending. The text grows with its content, the bar under it gives way instead of wrapping, and the path line sits under the box. | patterns/MessageComposer.tsx |
 | `MessageComposerSend` | The send button every composer shares, the height of every other control in the composer's row (controls in one row share one height); a running agent can put its Stop button (the same size) there instead. | patterns/MessageComposer.tsx |
@@ -508,16 +486,12 @@ using a component for the first time; its props are the contract.
 | `usePointerDrag` | Starts a drag from a pointerdown, or from a pointermove with the primary button held, so a control can first decide what a gesture is (a pull versus a reorder) and hand off. | hooks/use_pointer_reorder.ts |
 | `usePointerReorder` | _No doc comment yet._ | hooks/use_pointer_reorder.ts |
 | `useNow` | The current time, for anything shown relative to it. React re-renders on state, and time passing is no state change, so a "3m" computed from `Date.now()` during render stays "3m" until something else happens to re-render it. This is that missing event: one local clock for the whole app (never a request to anything), moving on each step while the window is visible and catching up as soon as it is seen again. Every component on the same step re-renders together. | hooks/use_now.ts |
-| `TimelineMinimap` | A conversation index for a column with a composer scroller and a ComposerDock. Each prompt needs a matching data-message-id inside the scroller. Marks preview a turn on hover or focus. Arrow keys, Home and End choose a turn before Enter jumps to it. | patterns/timeline/TimelineMinimap.tsx |
 | `LibraryTypeIcon` | _No doc comment yet._ | patterns/collection/LibraryShelf.tsx |
 | `LibraryCreateShelf` | _No doc comment yet._ | patterns/collection/LibraryShelf.tsx |
 | `LibraryVisualPreview` | _No doc comment yet._ | patterns/collection/LibraryShelf.tsx |
 | `LibrarySection` | _No doc comment yet._ | patterns/collection/LibraryShelf.tsx |
 | `LibraryRecentShelf` | _No doc comment yet._ | patterns/collection/LibraryShelf.tsx |
 | `ArtifactHtmlPreview` | _No doc comment yet._ | patterns/collection/ArtifactHtmlPreview.tsx |
-| `ArtifactLinkLifetime` | _No doc comment yet._ | patterns/collection/ArtifactPublishedLink.tsx |
-| `ArtifactCopyLink` | _No doc comment yet._ | patterns/collection/ArtifactPublishedLink.tsx |
-| `ArtifactPublishedLink` | _No doc comment yet._ | patterns/collection/ArtifactPublishedLink.tsx |
 | `ArtifactSelectionDialog` | _No doc comment yet._ | patterns/collection/ArtifactSelectionDialog.tsx |
 | `InsertMenu` | What a block document's "/" menu holds, as opencanvas's insert menu lays it out: a heading, then bands of choices one under another (`InsertGroup`s of `InsertTile`s, `InsertChip`s, `InsertRow`s or `InsertCard`s) scrolling together, then `InsertFoot`'s key hints. It goes in a `Popover kind="flush"` anchored at the caret (and the second step or a category's blocks in another beside it). Focus stays in the text: every choice is an option highlighted by `selected`, pressed with the pointer, never focused, and the editor moves the highlight with its keys. `label` names the list. | patterns/InsertMenu.tsx |
 | `InsertGroup` | One band of an `InsertMenu` under its muted heading (Quick insert, Recent, Start from a goal, Explore, a category of search results), with its glyph when it has one and one quiet action at its end (Clear), then what it holds: `layout` lays tiles in a row, chips in a wrapping line, cards two to a row, or rows one under another. | patterns/InsertMenu.tsx |
@@ -563,17 +537,10 @@ using a component for the first time; its props are the contract.
 | `useHideTabBar` | Puts the phone's `TabBar` away while the caller is mounted, for a page that takes the whole screen (an editor, whose own bars sit at the bottom). Outside a TabBar, or with `active` off, it does nothing. The page keeps its own way back. | navigation/tab_bar_hide.ts |
 | `PlanExportActions` | _No doc comment yet._ | patterns/ProposedPlan.tsx |
 | `ProposedPlan` | Keep approval controls outside the clipped preview and the scrolling document. | patterns/ProposedPlan.tsx |
-| `ComposerStashMenu` | A thread-local stash. Restoring appends to the editable draft without submitting it. | patterns/ComposerStashMenu.tsx |
 | `ComposerDraftAttachment` | A staged file in MessageComposer. The owner retains and revokes its local preview URL. | patterns/ComposerDraftAttachment.tsx |
 | `ComposerReferenceChip` | A readable prompt reference. It never opens an attachment or grants access. | patterns/ComposerDraftAttachment.tsx |
-| `ComposerMenuNote` | A wrapping explanation for the adjacent Add menu actions. | patterns/ComposerFileReview.tsx |
-| `ComposerFileNotice` | Includes the delivery boundary even in a narrow split or side chat. | patterns/ComposerFileReview.tsx |
-| `ComposerFileReview` | Confirms a separate, unsynced file turn and keeps its output open for review and copying. | patterns/ComposerFileReview.tsx |
-| `WindowSnapShotPicker` | _No doc comment yet._ | patterns/WindowSnapShotPicker.tsx |
 | `SnapShotAccess` | _No doc comment yet._ | patterns/SnapShotAccess.tsx |
 | `GuestLinksDialog` | _No doc comment yet._ | patterns/GuestLinksDialog.tsx |
-| `GuestCommentFiles` | _No doc comment yet._ | patterns/GuestCommentTray.tsx |
-| `GuestCommentTray` | _No doc comment yet._ | patterns/GuestCommentTray.tsx |
 | `ComposerFollowUp` | Both actions remain available. The send arrow and Enter follow the selected default. | patterns/ComposerFollowUp.tsx |
 | `ComposerAnnouncement` | A quiet live region for new activity in the visible conversation. | patterns/ComposerFollowUp.tsx |
 | `ComposerImageGallery` | Preview local images in a composer draft or read-only message. The caller owns the URLs. | patterns/attachments/ComposerImageGallery.tsx |
@@ -590,10 +557,8 @@ using a component for the first time; its props are the contract.
 | `TurnReviewDialog` | Read the edits captured by a completed turn, independent of the working tree. | patterns/TurnReviewDialog.tsx |
 | `CoordinatorRuns` | Local run history. A decision answers the coordinator and never accepts a CLI permission. | patterns/CoordinatorRuns.tsx |
 | `SubagentPaneHeader` | A single task's navigation. The surrounding pane owns width and close. | patterns/SubagentPaneHeader.tsx |
-| `WorkflowBranches` | Workflow steps belong to branch threads. A stop always names the current turn, since a submitted step alone cannot establish whether it is active. | patterns/WorkflowBranches.tsx |
 | `ConnectAgentDialog` | Review a one-time request from another app. A close never approves access. | patterns/ConnectAgentDialog.tsx |
 | `OnePasswordReference` | _No doc comment yet._ | patterns/OnePasswordReference.tsx |
-| `SecretRequestCard` | _No doc comment yet._ | patterns/SecretRequestCard.tsx |
 | `WorkbenchItems` | Searchable list with independent filters and sortable date and name columns. Rows either open a destination or expand to show the supplied detail controls. | navigation/workbench/WorkbenchItems.tsx |
 | `TrackerBack` | Returns from a project review to the inbox with its search and page intact. | navigation/workbench/TrackerInbox.tsx |
 | `TrackerInbox` | Searches issues or pull requests across projects and groups results by the signed-in person’s involvement. | navigation/workbench/TrackerInbox.tsx |
@@ -605,7 +570,6 @@ using a component for the first time; its props are the contract.
 | `WorkbenchFirstBot` | The first launch shows three overlapping mascot tiles. Subsequent launches keep the New bot action. | navigation/onboarding/WorkbenchOnboarding.tsx |
 | `WorkbenchBotRow` | Non-interactive contents of a Bots row. The owning navigation button supplies its activation and context menu so the same markup works for profiles and sessions. | navigation/bots/WorkbenchBotRow.tsx |
 | `WorkbenchBotGroup` | A collapsible thread strip separate from the row's own activation target and menus. | navigation/bots/WorkbenchBotRow.tsx |
-| `BotItemReview` | _No doc comment yet._ | navigation/bots/BotItemReview.tsx |
 | `WorkbenchMentionActions` | _No doc comment yet._ | patterns/channel/PrivateHandoff.tsx |
 | `PrivateHandoff` | The local work surface has no send action. A reply always returns to a human composer. | patterns/channel/PrivateHandoff.tsx |
 | `BuddyNotchIsland` | Unified Buddy Notch / Top-Center Island shell (`@misty/ui`). Hugs the MacBook camera housing when `hasNotch` is true and falls back cleanly to a top-center pill on Windows and non-notch displays. Hosts live voice captions, proactive yellow notepad plan cards with explicit **`Confirm`**, and quick mode/input controls. | patterns/BuddyNotchIsland.tsx |
@@ -614,21 +578,10 @@ using a component for the first time; its props are the contract.
 | `DeviceCommands` | _No doc comment yet._ | patterns/devices/DeviceHub.tsx |
 | `DeviceHub` | Local discovery and one explicitly opened device. No implicit boot or capture. | patterns/devices/DeviceHub.tsx |
 | `SimulatorPane` | _No doc comment yet._ | patterns/devices/SimulatorPane.tsx |
-| `PromptLinkReview` | External links only provide draft text. Choosing a destination and sending are separate deliberate actions, even if a single agent is available. | patterns/PromptLinkReview.tsx |
-| `LocalPromptDraft` | _No doc comment yet._ | patterns/LocalPromptDraft.tsx |
-| `LocalDraftList` | _No doc comment yet._ | patterns/LocalPromptDraft.tsx |
-| `LocalDraftHandoff` | _No doc comment yet._ | patterns/LocalPromptDraft.tsx |
-| `PrivateThreadDialog` | _No doc comment yet._ | patterns/PrivateThreadDialog.tsx |
-| `ThreadWorkspaceDialog` | Review the exact working folder for the next local CLI session. | patterns/ThreadWorkspaceDialog.tsx |
-| `ThreadProjectDialog` | Confirm a Personal project by name without making a private folder a checkout. | patterns/ThreadProjectDialog.tsx |
 | `ThemeEditorDialog` | _No doc comment yet._ | patterns/ThemeEditorDialog.tsx |
 | `FavoriteEditorDialog` | _No doc comment yet._ | patterns/FavoriteEditorDialog.tsx |
-| `QueuedSteeringDialog` | _No doc comment yet._ | patterns/QueuedSteeringDialog.tsx |
-| `DraftWorkspaceDialog` | _No doc comment yet._ | patterns/DraftWorkspaceDialog.tsx |
 | `TerminalQuickCommands` | _No doc comment yet._ | patterns/TerminalQuickCommands.tsx |
 | `TerminalQuickPrompt` | _No doc comment yet._ | patterns/TerminalQuickCommands.tsx |
-| `EnvironmentFieldRow` | _No doc comment yet._ | patterns/EnvironmentFieldRow.tsx |
-| `TaskDispatchDialog` | _No doc comment yet._ | patterns/TaskDispatchDialog.tsx |
 | `HubFallbackGlyph` | _No doc comment yet._ | patterns/hub/HubEntryRow.tsx |
 | `HubEntryRow` | Uniform, scannable registry row for Misty's Hub across Extensions, Connectors, Skills, MCP, and the global Installed view. Uses official `@misty/ui` `Mark` artwork with neutral surfaces — never synthetic neon tiles. | patterns/hub/HubEntryRow.tsx |
 | `HubInspector` | Precision right-side inspector pane for Hub entries. Follows DESIGN.md: square internal 1px seam, official `@misty/ui` `Mark` artwork, positive action always on the right, and subtle fade on switch. | patterns/hub/HubInspector.tsx |

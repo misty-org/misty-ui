@@ -1,4 +1,3 @@
-// Ported from Orca browser-pane/history/browser-history-view-rows.ts and
 // BrowserHistoryDialog.tsx. MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export type BrowserHistoryClearRange = "hour" | "today" | "all";
 export interface BrowserHistoryVisit {

@@ -1,4 +1,3 @@
-// Ported from Orca components/editor/csv/document/csv-text-document.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { measureUtf8ByteLength } from "./utf8_byte_limits";
 import { parseCsv } from "./csv_parse";
