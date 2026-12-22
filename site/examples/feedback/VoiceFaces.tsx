@@ -1,8 +1,8 @@
 import { Volume2 } from "lucide-react";
-import { Avatar, AvatarFallback, NavList, NavRow, NavRowLabel, Surface, VoicePerson } from "../../../src";
+import { Avatar, AvatarFallback, NavList, NavRow, NavRowLabel, Surface, VoiceFaces } from "../../../src";
 
 export const meta = {
-  name: "VoicePerson",
+  name: "VoiceFaces",
   file: "navigation/VoicePerson.tsx",
   about: "",
   wide: false,
@@ -15,7 +15,7 @@ const face = (initials: string) => (
   </Avatar>
 );
 
-export default function VoicePersonExample() {
+export default function VoiceFacesExample() {
   return (
     <Surface tone="sidebar" className="w-64 p-2">
       <NavList>
@@ -24,10 +24,14 @@ export default function VoicePersonExample() {
           <NavRowLabel bright className="flex-1">
             General
           </NavRowLabel>
+          <VoiceFaces
+            people={[
+              { name: "Ana", avatar: face("AN"), speaking: true },
+              { name: "Ben", avatar: face("BE") },
+              { name: "Cy", avatar: face("CY") },
+            ]}
+          />
         </NavRow>
-        <VoicePerson avatar={face("AN")} name="Ana" speaking />
-        <VoicePerson avatar={face("BE")} name="Ben" />
-        <VoicePerson avatar={face("CY")} name="Cy" muted />
       </NavList>
     </Surface>
   );

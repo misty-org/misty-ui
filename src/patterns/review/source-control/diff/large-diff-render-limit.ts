@@ -31,20 +31,6 @@ export type LargeDiffRenderLimit =
       }
     }
 
-export function countLinesEmptyAsZero(content: string): number {
-  if (content.length === 0) {
-    return 0
-  }
-
-  let lineCount = 1
-  for (let index = 0; index < content.length; index += 1) {
-    if (content.charCodeAt(index) === 10) {
-      lineCount += 1
-    }
-  }
-  return lineCount
-}
-
 type BoundedLineCount = {
   count: number
   exceeded: boolean
@@ -69,16 +55,6 @@ export function countLinesEmptyAsZeroUpToLimit(
     }
   }
   return { count: lineCount, exceeded: false }
-}
-
-export function countLinesLikeSplit(content: string): number {
-  let lineCount = 1
-  for (let index = 0; index < content.length; index += 1) {
-    if (content.charCodeAt(index) === 10) {
-      lineCount += 1
-    }
-  }
-  return lineCount
 }
 
 type LargeDiffRenderLimitInput = {

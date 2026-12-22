@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMover, crossfadeDuration } from "./motion";
-import { durations, easingAt, easings, tweenPath } from "./spring";
+import { easingAt, easings, tweenPath } from "./spring";
 
 afterEach(() => {
   delete document.documentElement.dataset.reduceMotion;

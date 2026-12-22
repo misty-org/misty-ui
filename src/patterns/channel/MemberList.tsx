@@ -1,4 +1,4 @@
-import { Children, useId, type ComponentProps, type ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
 
 import { cn } from "../../class_names";
@@ -8,7 +8,6 @@ import { SearchField } from "../../controls/SearchField";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import type { AvatarSize } from "../../display/Avatar";
 import { RoleName } from "../../display/RoleName";
-import { StateMark } from "../../display/StateMark";
 import { Text } from "../../display/Text";
 import { PaneLoading } from "../../feedback/PaneLoading";
 
@@ -342,66 +341,6 @@ export function MemberRow({
           </span>
         ) : null}
       </span>
-    </Pressable>
-  );
-}
-
-/**
- * A member's agents at work in this Space, right under that member's `MemberRow` in the member
- * list: its `MemberAgentRow`s set in beside one straight hairline that runs down from under the
- * member's face (a default-size Avatar, as the member list's are), past every row, ending with the
- * last one, as a `NavBranch` sets a thread under its agent. Only the agents working, waiting on their person or holding results show; with none it
- * draws nothing. Put it right after the member's row.
- */
-export function MemberAgents({ children }: { children?: ReactNode }) {
-  const rows = Children.toArray(children).filter(Boolean);
-  if (!rows.length) return null;
-  return (
-    <div
-      role="group"
-      className="ms-6.5 grid gap-0.5 border-s-[length:var(--hairline)] border-charcoal-border ps-1.5"
-    >
-      {rows}
-    </div>
-  );
-}
-
-/**
- * One of a member's agents in `MemberAgents`: its face (an `AgentFace` at `xs`), its name over a
- * quiet line saying what it is doing now ("Writing the launch plan"), and its state at the row's
- * end as a `StateMark` (working, waiting on its person, or holding results). With `onOpen` the row
- * washes under the pointer and opens the agent; otherwise it only shows.
- */
-export function MemberAgentRow({
-  face,
-  name,
-  state,
-  doing,
-  onOpen,
-}: {
-  face: ReactNode;
-  name: string;
-  state: "working" | "waiting" | "results";
-  doing?: string;
-  onOpen?: () => void;
-}) {
-  const content = (
-    <>
-      <span className="inline-flex shrink-0">{face}</span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <OverflowFadeText className="min-w-0 text-control">{name}</OverflowFadeText>
-        {doing ? (
-          <OverflowFadeText className="min-w-0 text-meta text-cream-muted">{doing}</OverflowFadeText>
-        ) : null}
-      </span>
-      <StateMark kind={state} />
-    </>
-  );
-  const rowClass = "flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-1 text-left";
-  if (!onOpen) return <div className={rowClass}>{content}</div>;
-  return (
-    <Pressable type="button" wash="row" onClick={onOpen} className={rowClass}>
-      {content}
     </Pressable>
   );
 }

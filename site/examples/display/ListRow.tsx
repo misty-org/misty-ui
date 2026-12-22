@@ -9,8 +9,6 @@ export const meta = {
   order: 2,
 };
 
-const row = "flex flex-wrap items-center gap-3";
-
 const hour = 60 * 60 * 1000;
 
 export default function Example() {

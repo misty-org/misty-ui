@@ -15,7 +15,7 @@ const EXPORTS: { fmt: ExportFormat; icon: string; label: string }[] = [
   { fmt: "html", icon: "code-xml", label: "Web page" },
   { fmt: "docx", icon: "file-type", label: "Word" },
   { fmt: "pdf", icon: "printer", label: "PDF" },
-  { fmt: "ocanvas", icon: "pen-tool", label: "Canvas file" },
+  { fmt: "mistycanvas", icon: "pen-tool", label: "Canvas file" },
   { fmt: "json", icon: "file-down", label: "JSON" },
 ];
 

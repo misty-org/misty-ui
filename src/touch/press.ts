@@ -26,7 +26,6 @@ const rippleGrow = 225;
 const rippleFade = 150;
 const leaveMargin = gestureSlop;
 
-const held = new WeakSet<Element>();
 const ripples = new WeakMap<Element, HTMLElement>();
 
 function platformOf(element: Element, fallback: TouchPlatform | null): TouchPlatform | null {
@@ -94,25 +93,8 @@ function show(element: HTMLElement, platform: TouchPlatform | null, x: number, y
 }
 
 function clear(element: HTMLElement) {
-  if (held.has(element)) return;
   element.removeAttribute("data-pressed");
   fadeRipple(element);
-}
-
-/**
- * Keeps the pressed look on what was pressed (the nearest `[data-press]` around `target`) after the
- * press itself has ended or another gesture took it: a row held by its long-press menu on Android,
- * or the row that pushed a page until the page comes back. Returns what lets it go, which fades it.
- */
-export function holdPressed(target: Element | null): () => void {
-  const element = target?.closest<HTMLElement>("[data-press]");
-  if (!element) return () => {};
-  held.add(element);
-  element.setAttribute("data-pressed", "");
-  return () => {
-    held.delete(element);
-    clear(element);
-  };
 }
 
 /**

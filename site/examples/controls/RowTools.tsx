@@ -9,8 +9,6 @@ export const meta = {
   order: 9,
 };
 
-const row = "flex flex-wrap items-center gap-3";
-
 export default function Example() {
   return (
     <div className="group/row flex h-8 items-center gap-2 rounded-md px-2 hover:bg-[var(--color-row-hover)]">

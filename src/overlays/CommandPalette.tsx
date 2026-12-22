@@ -2,7 +2,6 @@ import { Command as CommandPrimitive } from "cmdk";
 import * as React from "react";
 
 import { cn } from "../class_names";
-import { Pressable } from "../controls/Pressable";
 import { useTouch } from "../lib/FormFactor";
 
 /**
@@ -45,30 +44,6 @@ const CommandPaletteInput = React.forwardRef<
   />
 ));
 CommandPaletteInput.displayName = "CommandPaletteInput";
-
-/**
- * One of the palette's type tabs (All, Chats, Docs…): 31.5px, the meta role, muted until hovered;
- * the picked one (`aria-selected`) takes the control wash and the bright text.
- */
-function CommandPaletteTab({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof Pressable> & {
-  ref?: React.Ref<HTMLButtonElement>;
-}) {
-  return (
-    <Pressable
-      type="button"
-      role="tab"
-      className={cn(
-        "h-7 rounded-(--ui-control-radius) px-(--ui-control-inset) text-meta text-cream-muted hover:text-cream",
-        "aria-selected:bg-control-hover aria-selected:text-cream-bright",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
 
 /** The palette's list: it scrolls, and its group headings are muted captions. */
 const CommandPaletteList = React.forwardRef<
@@ -259,7 +234,6 @@ export {
   CommandPalette,
   CommandPaletteGroup,
   CommandPaletteMatch,
-  CommandPaletteTab,
 };
 export type { CommandPaletteItemProps };
 export {CommandPaletteScopes,CommandPaletteLens,CommandPaletteDestinations} from "./CommandPaletteTools";

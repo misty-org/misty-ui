@@ -161,7 +161,6 @@ export function useKeyboardInset(enabled = true): number {
   return useDeviceFrame(enabled).keyboard;
 }
 
-let keyboardCurve: ((progress: number) => number) | undefined;
 
 /**
  * Keeps `--keyboard-h` current in a plain browser, where no phone shell reports the keyboard: from

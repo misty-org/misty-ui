@@ -50,19 +50,6 @@ function resolveNodeColor(
   )
 }
 
-function findLastIndex<T>(items: readonly T[], predicate: (item: T) => boolean): number {
-  for (let index = items.length - 1; index >= 0; index -= 1) {
-    if (predicate(items[index] as T)) {
-      return index
-    }
-  }
-  return -1
-}
-
-function findLastNodeIndex(nodes: readonly GitHistoryGraphNode[], id: string): number {
-  return findLastIndex(nodes, (node) => node.id === id)
-}
-
 export function getGitHistoryLabelColor(
   historyItem: GitHistoryItem,
   colorMap: Map<string, GitHistoryGraphColorId | undefined>
@@ -250,13 +237,6 @@ export function getGitHistoryItemLaneIndex(viewModel: GitHistoryItemViewModel): 
     (node) => node.id === viewModel.historyItem.id
   )
   return inputIndex !== -1 ? inputIndex : viewModel.inputSwimlanes.length
-}
-
-export function getGitHistoryMergeParentLaneIndex(
-  viewModel: GitHistoryItemViewModel,
-  parentId: string
-): number {
-  return findLastNodeIndex(viewModel.outputSwimlanes, parentId)
 }
 
 export function buildDefaultGitHistoryColorMap(input: {

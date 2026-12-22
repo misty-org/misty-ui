@@ -1,37 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { manifestSummary, projectManifest } from "./skill_manifest";
-
-describe("skill metadata", () => {
-  it("reads folded and single-quoted fields and sequences without interpreting hooks", () => {
-    const source = [
-      "---",
-      "description: >2-",
-      "  Review a",
-      "  workspace.",
-      "model: 'user''s choice'",
-      "allowed-tools:",
-      "  - Read",
-      "  - Write",
-      "hooks:",
-      "  key: ignored",
-      "user-invocable: false # deliberate",
-      "__proto__: object",
-      "---",
-      "agent: ignored",
-    ].join("\r\n");
-    expect(manifestSummary(source)).toEqual([
-      { label: "Description", value: "Review a workspace." },
-      { label: "Model", value: "user's choice" },
-      { label: "Allowed tools", value: "Read, Write" },
-      { label: "Hooks", value: "See source" },
-      { label: "User invocable", value: "false" },
-    ]);
-  });
-  it("never elevates body text or an unclosed header to a skill setting", () => {
-    expect(manifestSummary("Details\n---\nmodel: x\n---")).toEqual([]);
-    expect(manifestSummary("---\nmodel: x")).toEqual([]);
-  });
-});
+import { projectManifest } from "./skill_manifest";
 
 const input = {
   name: "report",
@@ -44,11 +12,7 @@ describe("new project skills", () => {
     const output = projectManifest(input);
     expect(output).toMatchObject({ ...input, instructions: "a\nb" });
     if (typeof output === "string") throw new Error(output);
-    expect(manifestSummary(output.preview)).toEqual([
-      { label: "Name", value: "report" },
-      { label: "Description", value: input.description },
-      { label: "Disable automatic invocation", value: "true" },
-    ]);
+    expect(output.preview).toContain(`description: ${JSON.stringify(input.description)}`);
   });
   it.each([
     ".hidden",

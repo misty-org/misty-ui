@@ -28,7 +28,6 @@ import {
 } from "./workspace_maintenance";
 
 export {
-  defaultMaintenanceAction,
   describeMaintenance,
   type MaintenanceAction,
   type MaintenanceEntry,
@@ -141,7 +140,7 @@ export function WorkspaceMaintenance(props: Props) {
   const attached = props.rows.filter(
     (r) =>
       typeof r.sessions === "object" &&
-      r.sessions.shells + r.sessions.agents + r.sessions.clients > 0,
+      r.sessions.shells + r.sessions.agents > 0,
   ).length;
 
   const eligible = all.filter((r) => r.defaultAction !== null);

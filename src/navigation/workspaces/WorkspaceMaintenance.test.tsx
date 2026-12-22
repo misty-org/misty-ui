@@ -42,7 +42,7 @@ function makeRow(
     git: cleanWorktree,
     drafts: 0,
     chatDraft: false,
-    sessions: { shells: 0, agents: 0, clients: 0 },
+    sessions: { shells: 0, agents: 0 },
     ports: 0,
     ...overrides,
   };

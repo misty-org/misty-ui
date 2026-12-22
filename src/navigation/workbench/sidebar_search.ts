@@ -115,15 +115,6 @@ export function matchIndexed(
   return mergeBotSearchRanges(ranges);
 }
 
-/** Where `query` matches `text`, in `text`'s own offsets; null when it doesn't. */
-export function matchBotSearchText(
-  text: string,
-  query: string,
-): BotSearchRange[] | null {
-  const parsed = parseBotSearchQuery(query);
-  return parsed ? matchIndexed(indexText(text), parsed) : null;
-}
-
 /** Sorted, with overlapping or touching ranges joined, for marking. */
 export function mergeBotSearchRanges(
   ranges: readonly BotSearchRange[],

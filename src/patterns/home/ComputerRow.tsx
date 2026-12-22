@@ -28,8 +28,8 @@ export interface ComputerRowProps {
   /** The ⋯'s name. Defaults to "Actions for {name}". */
   menuLabel?: string;
   /**
-   * What runs on it, set in under it beside one straight hairline from under its glyph: its runs
-   * as `MemberAgentRow`s, its worktrees as `ListRow`s, its terminals.
+   * What runs on it, set in under it beside one straight hairline from under its glyph: its runs,
+   * worktrees and terminals as `ListRow`s.
    */
   children?: ReactNode;
   /** Layout only. */
@@ -41,8 +41,7 @@ export interface ComputerRowProps {
  * (whether it is the person's main computer, how many runs it holds, that it is asleep) and, at
  * its end, the `online` StateMark while it is connected, nothing while it is asleep. An asleep
  * computer dims as an offline person's `PersonRow` does. What runs on it goes under it as its
- * `children`, beside one straight hairline from under its glyph, as `MemberAgents` sets agents
- * under their member. With a `menu`, a ⋯ takes the mark's place on hover and the same menu opens
+ * `children`, beside one straight hairline from under its glyph. With a `menu`, a ⋯ takes the mark's place on hover and the same menu opens
  * on a right-click. 36px, or 54px with its line. A list of the person's own devices to manage
  * (Settings' sessions) is a `SettingsRow` instead.
  */

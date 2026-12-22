@@ -2,7 +2,6 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as React from "react";
 
 import { cn } from "../class_names";
-import { FooterControls } from "../controls/RowContext";
 import { useControllable } from "../lib/controllable";
 import { SheetRoot, SheetSurface, type SheetDetent } from "./SheetSurface";
 
@@ -93,31 +92,4 @@ const BottomSheetTitle = React.forwardRef<
 ));
 BottomSheetTitle.displayName = "BottomSheetTitle";
 
-/** What a sheet holds, between its header and footer; the sheet scrolls it. */
-function BottomSheetBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      data-slot="bottom-sheet-body"
-      className={cn("flex min-w-0 flex-col gap-2 px-4 pb-4", className)}
-      {...props}
-    />
-  );
-}
-
-/**
- * A sheet's buttons, one under another across its width at the footer's size, the primary last so
- * it sits under the thumb.
- */
-function BottomSheetFooter({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      data-slot="bottom-sheet-footer"
-      className={cn("mt-auto flex shrink-0 flex-col items-stretch gap-2 px-4 pb-4", className)}
-      {...props}
-    >
-      <FooterControls>{children}</FooterControls>
-    </div>
-  );
-}
-
-export { BottomSheet, BottomSheetBody, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle };
+export { BottomSheet, BottomSheetHeader, BottomSheetTitle };

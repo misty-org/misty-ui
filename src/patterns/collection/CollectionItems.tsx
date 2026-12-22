@@ -1,6 +1,4 @@
 import {
-  useContext,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -11,10 +9,6 @@ import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { SectionHeading } from "../../layout/SectionHeading";
 import { CollectionCreator, CollectionItemsGrid } from "./CollectionCards";
 import { CollectionIconGrid, type CollectionZoom } from "./CollectionIconGrid";
-import {
-  CollectionColumnsContext,
-  useHiddenColumns,
-} from "./CollectionColumns";
 import { collectionMemory, rememberCollection } from "./collection_memory";
 import {
   CollectionItemsTable,
@@ -113,7 +107,7 @@ export function CollectionItems({
   selectedIds?: string[];
   onSelect?: (event: MouseEvent, id: string, onOpen: () => void) => void;
   /**
-   * Keeps the header sort, the hidden columns and the widths the columns were dragged to in
+   * Keeps the header sort and the widths the columns were dragged to in
    * `misty.db` under this key; without it they last for the page.
    */
   remember?: string;
@@ -178,7 +172,7 @@ export function CollectionItems({
       rememberCollection(remember, { tableSort: next ?? undefined });
     else setLocalSort(next);
   };
-  let activeSort = sort?.scope === scope ? sort : null;
+  const activeSort = sort?.scope === scope ? sort : null;
   if (!controlled && !remember && sort && sort.scope !== scope) setSort(null);
   const baseColumns: CollectionColumn[] = columns ?? [
     {
@@ -238,28 +232,7 @@ export function CollectionItems({
     },
     ...metadataColumns,
   ];
-  const register = useContext(CollectionColumnsContext)?.register;
-  const schemaKey = JSON.stringify(
-    allColumns.map(({ key, label }) => ({ key, label })),
-  );
-  const schemaId = columnSetId ?? schemaKey;
-  useEffect(() => {
-    if (view !== "list") return;
-    register?.({ id: schemaId, columns: JSON.parse(schemaKey), remember });
-    return () => register?.(null);
-  }, [register, schemaId, schemaKey, view, remember]);
-  const [hidden] = useHiddenColumns(schemaId, remember);
-  if (activeSort && hidden.includes(activeSort.key)) {
-    if (remember || controlled) activeSort = null;
-    else setSort(null);
-  }
-  const visibleColumns = allColumns.filter(
-    (column) => !hidden.includes(column.key),
-  );
-  const visibleMetadataColumns = metadataColumns.filter(
-    (column) => !hidden.includes(column.key),
-  );
-  const selectedColumn = visibleColumns.find(
+  const selectedColumn = allColumns.find(
     (column) => column.key === activeSort?.key,
   );
   const sorted = useRef<{
@@ -344,8 +317,8 @@ export function CollectionItems({
   return (
     <CollectionItemsTable
       items={orderedItems}
-      columns={visibleColumns}
-      metadataColumns={visibleMetadataColumns}
+      columns={allColumns}
+      metadataColumns={metadataColumns}
       hasActions={hasActions}
       stickyActions={stickyActions}
       icons={listIcons}

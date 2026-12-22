@@ -1,9 +1,8 @@
 import React from "react";
-import { ArrowDownAZ, BookOpen, Clock, FileText, Plus } from "lucide-react";
+import { ArrowDownAZ, BookOpen, Clock, FileText } from "lucide-react";
 import {
   CollectionFilterMenu,
-  CollectionControls,
-  CollectionHeading,
+  PageHeader,
   CollectionItems,
   CollectionPage,
   CollectionSearch,
@@ -13,7 +12,7 @@ import {
 } from "../../../src";
 
 export const meta = {
-  name: "CollectionPage · CollectionHeading · CollectionSearch · CollectionControls · CollectionFilterMenu · CollectionSortMenu · CollectionViewToggle · CollectionItems",
+  name: "CollectionPage · CollectionSearch · CollectionFilterMenu · CollectionSortMenu · CollectionViewToggle · CollectionItems",
   file: "patterns/collection/*",
   about: "A whole collection page; narrow the box to watch the bar give way.",
   wide: true,
@@ -69,10 +68,7 @@ function CollectionDemo() {
   return (
     <ResizableBox className="h-120">
       <CollectionPage>
-        <CollectionHeading
-          title="Library"
-          actions={[{ id: "new", icon: Plus, label: "New note", priority: 1, variant: "primary" }]}
-        />
+        <PageHeader title="Library" />
         <div className="grid gap-3 p-4">
           <CollectionSearch
             aria-label="Find in the library"
@@ -81,48 +77,42 @@ function CollectionDemo() {
             onChange={(event) => setQuery(event.target.value)}
             onClear={() => setQuery("")}
           />
-          <CollectionControls
-            filterControl={
-              <CollectionFilterMenu
-                label="Filter"
-                active={kind !== "any"}
-                onReset={() => setKind("any")}
-                groups={[
-                  {
-                    label: "Made by",
-                    value: kind,
-                    defaultValue: "any",
-                    onChange: setKind,
-                    options: [
-                      { value: "any", label: "Anyone" },
-                      { value: "me", label: "Me" },
-                      { value: "agents", label: "Agents" },
-                    ],
-                  },
-                ]}
-              />
-            }
-            actions={
-              <>
-                <CollectionSortMenu
-                  value={sort}
-                  onChange={setSort}
-                  direction={direction}
-                  onDirectionChange={setDirection}
-                  options={[
-                    {
-                      value: "recent",
-                      label: "Date changed",
-                      icon: Clock,
-                      directions: ["Newest first", "Oldest first"],
-                    },
-                    { value: "name", label: "Name", icon: ArrowDownAZ, directions: ["A to Z", "Z to A"] },
-                  ]}
-                />
-                <CollectionViewToggle value={view} onChange={setView} />
-              </>
-            }
+          <div className="flex items-center gap-1">
+            <CollectionFilterMenu
+            label="Filter"
+            active={kind !== "any"}
+            onReset={() => setKind("any")}
+            groups={[
+              {
+                label: "Made by",
+                value: kind,
+                defaultValue: "any",
+                onChange: setKind,
+                options: [
+                  { value: "any", label: "Anyone" },
+                  { value: "me", label: "Me" },
+                  { value: "agents", label: "Agents" },
+                ],
+              },
+            ]}
           />
+            <CollectionSortMenu
+              value={sort}
+              onChange={setSort}
+              direction={direction}
+              onDirectionChange={setDirection}
+              options={[
+                {
+                  value: "recent",
+                  label: "Date changed",
+                  icon: Clock,
+                  directions: ["Newest first", "Oldest first"],
+                },
+                { value: "name", label: "Name", icon: ArrowDownAZ, directions: ["A to Z", "Z to A"] },
+              ]}
+            />
+            <CollectionViewToggle value={view} onChange={setView} />
+          </div>
           <CollectionItems items={items} view={view} creatorLabel="Created by" listIcons />
         </div>
       </CollectionPage>

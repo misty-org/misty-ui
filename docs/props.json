@@ -1218,8 +1218,6 @@
       "doc": ""
     }
   ],
-  "BottomSheetBody": [],
-  "BottomSheetFooter": [],
   "BottomSheetHeader": [],
   "BottomSheetTitle": [],
   "BrowserAddressField": [
@@ -1632,236 +1630,6 @@
       "type": "(id: string) => void",
       "optional": false,
       "doc": "A right-click on a group's label."
-    }
-  ],
-  "BuddyBar": [
-    {
-      "name": "value",
-      "type": "string",
-      "optional": false,
-      "doc": "Current draft prompt text."
-    },
-    {
-      "name": "onValueChange",
-      "type": "(value: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onSubmit",
-      "type": "(prompt: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "busy",
-      "type": "boolean",
-      "optional": false,
-      "doc": "Live execution state."
-    },
-    {
-      "name": "listening",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "status",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "answer",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "error",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "companionMood",
-      "type": "CompanionMood",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "lastRoute",
-      "type": "string",
-      "optional": true,
-      "doc": "Route & timing metadata for the last completed turn (\"local\" or \"engine\")."
-    },
-    {
-      "name": "lastLatencyMs",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "timings",
-      "type": "BuddyTurnTimings",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "lastClocks",
-      "type": "SixClocksMetrics",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "pendingConfirmation",
-      "type": "BuddyConfirmationRequest",
-      "optional": true,
-      "doc": "Active Buddy confirmation countdown request, if paused on a risky action."
-    },
-    {
-      "name": "onConfirmAction",
-      "type": "(id: string) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onCancelAction",
-      "type": "(id: string) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "engineId",
-      "type": "string",
-      "optional": false,
-      "doc": "Local CLI engine selection and Buddy's four modes."
-    },
-    {
-      "name": "engines",
-      "type": "readonly BuddyEngineChoice[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "mode",
-      "type": "BuddyMode",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "driveConsent",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "privateMode",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "speakReplies",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onEngineChange",
-      "type": "(engineId: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onModeChange",
-      "type": "(mode: BuddyMode) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onPrivateModeChange",
-      "type": "(enabled: boolean) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onSpeakRepliesChange",
-      "type": "(enabled: boolean) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "voiceAvailable",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Voice and screen controls."
-    },
-    {
-      "name": "onVoiceToggle",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onStop",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onClearAnnotations",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onDismissResponse",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onHide",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onDragHandleMouseDown",
-      "type": "(event: MouseEvent<HTMLDivElement, MouseEvent>) => void",
-      "optional": true,
-      "doc": "Optional native window drag handler bound to the bar's grip handle."
-    },
-    {
-      "name": "missingScreenRecording",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Optional missing macOS permission callouts."
-    },
-    {
-      "name": "missingAccessibility",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onOpenPermissionSettings",
-      "type": "(kind: \"screenRecording\" | \"accessibility\") => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onOpenSetup",
-      "type": "() => void",
-      "optional": true,
-      "doc": "Optional guided drag-to-Settings onboarding trigger."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
     }
   ],
   "BuddyConfirmationPill": [
@@ -2533,7 +2301,7 @@
       "name": "speaking",
       "type": "boolean",
       "optional": true,
-      "doc": "Talking now: a ring in the done tone, as `VoicePerson` draws it in the sidebar."
+      "doc": "Talking now: a ring in the done tone, as `VoiceFaces` draws it in the sidebar."
     },
     {
       "name": "muted",
@@ -3202,26 +2970,6 @@
       "doc": ""
     }
   ],
-  "CollectionControls": [
-    {
-      "name": "actions",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Controls at the far end, after a divider, such as CollectionViewToggle."
-    },
-    {
-      "name": "filterControl",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "The collection's filter menu, such as `useCollectionRefinement().control`."
-    },
-    {
-      "name": "utilities",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "More utilities beside the filter menu and column chooser."
-    }
-  ],
   "CollectionFilterMenu": [
     {
       "name": "label",
@@ -3246,32 +2994,6 @@
       "type": "() => void",
       "optional": false,
       "doc": ""
-    }
-  ],
-  "CollectionHeading": [
-    {
-      "name": "title",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "The page's name, or a node that stands for it, such as a Space switcher menu. Left out, the band is only the page's controls at its end, still closed by its hairline."
-    },
-    {
-      "name": "actions",
-      "type": "readonly ActionBarItem[]",
-      "optional": true,
-      "doc": "The page's actions. They give way like any ActionBar once the title has faded."
-    },
-    {
-      "name": "actionsLabel",
-      "type": "string",
-      "optional": true,
-      "doc": "Accessible name of the actions toolbar. Default \"Page actions\"."
-    },
-    {
-      "name": "end",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Always shown after the actions and never folds, such as the collection's search field."
     }
   ],
   "CollectionItems": [
@@ -3375,7 +3097,7 @@
       "name": "remember",
       "type": "string",
       "optional": true,
-      "doc": "Keeps the header sort, the hidden columns and the widths the columns were dragged to in `misty.db` under this key; without it they last for the page."
+      "doc": "Keeps the header sort and the widths the columns were dragged to in `misty.db` under this key; without it they last for the page."
     },
     {
       "name": "sort",
@@ -3831,32 +3553,6 @@
       "doc": ""
     }
   ],
-  "CommandPaletteTab": [
-    {
-      "name": "selected",
-      "type": "boolean",
-      "optional": true,
-      "doc": "The item shown now in a list of them (the step whose picture is on screen): it keeps its wash's pressed fill, hovered or not. For `row`, `control` and `panel` washes."
-    },
-    {
-      "name": "wash",
-      "type": "PressableWash",
-      "optional": true,
-      "doc": "The shared hover look. Without it the content draws its own."
-    },
-    {
-      "name": "press",
-      "type": "\"none\" | PressKind",
-      "optional": true,
-      "doc": "How it answers a finger on a touch screen: a row's pressed wash (`row`), a control's (`control`), or nothing (`none`, where what holds it answers instead). Left out, it follows `wash`: `row` for the row wash, `control` for the others, nothing without one."
-    },
-    {
-      "name": "ref",
-      "type": "RefObject<HTMLButtonElement | null> | ((instance: HTMLButtonElement | null) => void | (…",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "CommandSeparator": [],
   "CommentReactions": [
     {
@@ -4248,7 +3944,7 @@
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "What runs on it, set in under it beside one straight hairline from under its glyph: its runs as `MemberAgentRow`s, its worktrees as `ListRow`s, its terminals."
+      "doc": "What runs on it, set in under it beside one straight hairline from under its glyph: its runs, worktrees and terminals as `ListRow`s."
     },
     {
       "name": "className",
@@ -4828,7 +4524,6 @@
   ],
   "Dialog": [],
   "DialogBody": [],
-  "DialogClose": [],
   "DialogContent": [
     {
       "name": "container",
@@ -8298,46 +7993,6 @@
     {
       "name": "className",
       "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "MemberAgentRow": [
-    {
-      "name": "face",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "state",
-      "type": "\"results\" | \"waiting\" | \"working\"",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "doing",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onOpen",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "MemberAgents": [
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": ""
     }
@@ -14369,32 +14024,6 @@
       "doc": ""
     }
   ],
-  "TerminalProjectActions": [
-    {
-      "name": "project",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "busy",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onShell",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onTerminal",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "TerminalQuickPrompt": [
     {
       "name": "entry",
@@ -14436,88 +14065,6 @@
       "name": "onDismiss",
       "type": "() => void",
       "optional": false,
-      "doc": ""
-    }
-  ],
-  "TerminalWorkspaceBar": [
-    {
-      "name": "value",
-      "type": "TerminalWorkspace",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onChange",
-      "type": "(value: TerminalWorkspace) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "titleSlot",
-      "type": "HTMLElement",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onChooseComputer",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "choiceInTitle",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "hideViewSwitch",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "session",
-      "type": "{ label: string; full: string; muted?: boolean | undefined; }",
-      "optional": true,
-      "doc": "Full project and computer context, shown on the name only."
-    },
-    {
-      "name": "workbenchAction",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "TerminalWorkspaceChoice": [
-    {
-      "name": "value",
-      "type": "TerminalWorkspace",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onChange",
-      "type": "(value: TerminalWorkspace) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "compact",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "size",
-      "type": "\"sm\" | \"md\"",
-      "optional": true,
       "doc": ""
     }
   ],
@@ -14653,26 +14200,6 @@
       "doc": ""
     }
   ],
-  "ThreadInactivityDays": [
-    {
-      "name": "value",
-      "type": "number",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "disabled",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onChange",
-      "type": "(value: number) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "ThreadRepliesButton": [
     {
       "name": "count",
@@ -14683,32 +14210,6 @@
     {
       "name": "onOpen",
       "type": "() => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "ThreadSnoozeOptions": [
-    {
-      "name": "value",
-      "type": "readonly ThreadSnoozeSetting[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "defaults",
-      "type": "readonly ThreadSnoozeSetting[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "disabled",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onChange",
-      "type": "(value: ThreadSnoozeSetting[]) => void",
       "optional": false,
       "doc": ""
     }
@@ -14812,14 +14313,6 @@
       "name": "id",
       "type": "string",
       "optional": true,
-      "doc": ""
-    }
-  ],
-  "ToolNote": [
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
       "doc": ""
     }
   ],
@@ -15630,44 +15123,6 @@
       "name": "onSelect",
       "type": "() => void",
       "optional": false,
-      "doc": ""
-    }
-  ],
-  "VoicePerson": [
-    {
-      "name": "avatar",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "Their face, at 22.5px (an `Avatar size=\"xs\"`)."
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "speaking",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Talking now: a ring in the done tone circles their face."
-    },
-    {
-      "name": "muted",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Muted by themself: their name stays quiet."
-    },
-    {
-      "name": "tone",
-      "type": "NavRowTone",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
       "doc": ""
     }
   ],

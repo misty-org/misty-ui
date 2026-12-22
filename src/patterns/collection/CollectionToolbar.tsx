@@ -1,10 +1,7 @@
 import {
   forwardRef,
-  useContext,
   type ComponentProps,
-  type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
 import {
   ArrowDown,
   ArrowUp,
@@ -16,9 +13,7 @@ import {
 } from "lucide-react";
 import { IconButton } from "../../controls/IconButton";
 import { SearchField } from "../../controls/SearchField";
-import { ActionBar, type ActionBarItem, type IconSource } from "../../layout/ActionBar";
-import { PageHeader } from "../../layout/PageHeader";
-import { Separator, ToolbarDivider } from "../../layout/Separator";
+import { type IconSource } from "../../layout/ActionBar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,52 +21,6 @@ import {
 } from "../../overlays/DropdownMenu";
 import { MenuRadioGroup, MenuRadioItem, MenuSeparator } from "../../overlays/MenuItem";
 import { cn } from "../../class_names";
-import {
-  CollectionColumnChooser,
-  CollectionColumnsContext,
-  CollectionHeadingSlotContext,
-} from "./CollectionColumns";
-
-type CollectionHeadingProps = {
-  /**
-   * The page's name, or a node that stands for it, such as a Space switcher menu. Left out, the
-   * band is only the page's controls at its end, still closed by its hairline.
-   */
-  title?: ReactNode;
-  /** The page's actions. They give way like any ActionBar once the title has faded. */
-  actions?: ReadonlyArray<ActionBarItem>;
-  /** Accessible name of the actions toolbar. Default "Page actions". */
-  actionsLabel?: string;
-  /** Always shown after the actions and never folds, such as the collection's search field. */
-  end?: ReactNode;
-};
-
-/**
- * A collection page's top band: a PageHeader, as tall as every other page's bar and closed by the
- * same hairline. Inside a CollectionPage it draws in the band above the page's scroller, so it
- * spans the pane like every other page's bar and a scrollbar never narrows it. The title fades
- * first, then the actions give way; it never wraps. The title may be a node, such as a Space
- * switcher, with the same bar items beside it. Without a title it is only the page's controls at
- * its end, for a page the sidebar already names, under the same hairline. With nothing to show it
- * draws nothing, hairline included.
- *
- * ```tsx
- * <CollectionHeading title="Library" end={<CollectionSearch … />}
- *   actions={[{ id: "upload", icon: Upload, label: "Upload", priority: 2, onSelect: upload }]} />
- * ```
- */
-export function CollectionHeading({ title, actions, actionsLabel, end }: CollectionHeadingProps) {
-  const page = useContext(CollectionHeadingSlotContext);
-  const shown = (title !== undefined && title !== null) || Boolean(actions?.length || end);
-  const header = shown ? (
-    <>
-      <PageHeader title={title} actions={actions} actionsLabel={actionsLabel} end={end} />
-      <Separator />
-    </>
-  ) : null;
-  if (!page) return header;
-  return page.slot ? createPortal(header, page.slot) : null;
-}
 
 export const CollectionSearch = forwardRef<HTMLInputElement, ComponentProps<typeof SearchField>>(
   ({ containerClassName, ...props }, ref) => (
@@ -79,47 +28,6 @@ export const CollectionSearch = forwardRef<HTMLInputElement, ComponentProps<type
   ),
 );
 CollectionSearch.displayName = "CollectionSearch";
-
-/**
- * A collection's control row: its utilities (filter menu, column chooser, sort, refresh) and
- * actions (view toggle) at the end. It holds no section tabs: a collection's groups are stacked
- * shelves or headed groups on the page, and a page's sections are headed groups down the page,
- * never a row of chips. It is one ActionBar, so it never wraps.
- */
-export function CollectionControls({
-  actions,
-  filterControl,
-  utilities,
-}: {
-  /** Controls at the far end, after a divider, such as CollectionViewToggle. */
-  actions?: ReactNode;
-  /** The collection's filter menu, such as `useCollectionRefinement().control`. */
-  filterControl?: ReactNode;
-  /** More utilities beside the filter menu and column chooser. */
-  utilities?: ReactNode;
-}) {
-  const columnContext = useContext(CollectionColumnsContext);
-  const hasUtilities = Boolean(filterControl || utilities || columnContext?.schema);
-  if (!hasUtilities && !actions) return null;
-  const end = (
-    <>
-      {hasUtilities && (
-        <div className="flex items-center gap-1">
-          {filterControl}
-          <CollectionColumnChooser />
-          {utilities}
-        </div>
-      )}
-      {hasUtilities && actions && <ToolbarDivider />}
-      {actions}
-    </>
-  );
-  return (
-    <div className="min-w-0 shrink-0">
-      <ActionBar label="Collection controls" items={[]} end={end} />
-    </div>
-  );
-}
 
 /** One way a collection can be drawn, for `CollectionViewToggle`'s `views`. */
 export type CollectionViewChoice<T extends string = string> = {

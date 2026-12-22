@@ -1,5 +1,4 @@
 export type BranchSwitchTarget = { kind: 'local' | 'remote' | 'new'; name: string }
-export type BranchSwitchCreation = { kind: 'new' } | { kind: 'remote'; startPoint: string }
 
 export function isBranchNameValid(name: string): boolean {
   return (

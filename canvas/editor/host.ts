@@ -8,7 +8,7 @@ import type { Uploaded } from "./lib/bridge";
 import type { ImportFormat } from "./lib/importflag";
 import type { Preview } from "./lib/unfurl";
 
-export type ExportFormat = "md" | "html" | "ocanvas" | "json" | "docx" | "pdf";
+export type ExportFormat = "md" | "html" | "mistycanvas" | "json" | "docx" | "pdf";
 
 /** What an app gives the editor it renders in its own page. */
 export interface CanvasHostApi {

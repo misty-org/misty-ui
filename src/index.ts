@@ -168,7 +168,6 @@ export * from "./patterns/people/PersonRow";
 export * from "./patterns/people/FaceStack";
 export * from "./patterns/people/ProfileCard";
 export * from "./patterns/SettingsRow";
-export * from "./patterns/ThreadSnooze";
 export * from "./patterns/channel/PersonProfile";
 export * from "./patterns/channel/ChannelMessage";
 export * from "./patterns/channel/conversation_contract";
@@ -302,8 +301,6 @@ export * from "./gestures";
 export * from "./touch/device_frame";
 export {
   BottomSheet,
-  BottomSheetBody,
-  BottomSheetFooter,
   BottomSheetHeader,
   BottomSheetTitle,
   type BottomSheetDetent,

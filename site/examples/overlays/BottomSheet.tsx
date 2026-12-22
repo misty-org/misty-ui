@@ -1,8 +1,6 @@
 import React from "react";
 import {
   BottomSheet,
-  BottomSheetBody,
-  BottomSheetFooter,
   BottomSheetHeader,
   BottomSheetTitle,
   Button,
@@ -27,19 +25,19 @@ function BottomSheetDemo() {
         <BottomSheetHeader>
           <BottomSheetTitle>Harbor</BottomSheetTitle>
         </BottomSheetHeader>
-        <BottomSheetBody>
+        <div className="px-4 pb-4">
           <Text size="body" tone="muted" wrap>
             Drag the bar up to see all of it, or down to close it.
           </Text>
-        </BottomSheetBody>
-        <BottomSheetFooter>
+        </div>
+        <div className="flex justify-end gap-2 px-4 pb-4">
           <Button variant="quiet" onClick={() => setOpen(false)}>
             Cancel
           </Button>
           <Button variant="primary" onClick={() => setOpen(false)}>
             Join
           </Button>
-        </BottomSheetFooter>
+        </div>
       </BottomSheet>
     </FormFactorProvider>
   );

@@ -117,7 +117,7 @@ export interface CallTileProps {
    * shared screen or anyone else's camera.
    */
   mirror?: boolean;
-  /** Talking now: a ring in the done tone, as `VoicePerson` draws it in the sidebar. */
+  /** Talking now: a ring in the done tone, as `VoiceFaces` draws it in the sidebar. */
   speaking?: boolean;
   /** Their microphone is off: a crossed-out microphone by the name. */
   muted?: boolean;

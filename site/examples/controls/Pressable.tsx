@@ -8,8 +8,6 @@ export const meta = {
   order: 8,
 };
 
-const row = "flex flex-wrap items-center gap-3";
-
 export default function Example() {
   return (
     <div className="grid grid-cols-2 gap-2">

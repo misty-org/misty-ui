@@ -31,10 +31,6 @@ export function reviewLines(patch: string, left: boolean) {
   return lines;
 }
 
-export function getPRReviewCommentLineNumbersFromPatch(patch?: string) {
-  return [...reviewLines(patch ?? "", false).keys()];
-}
-
 export function reviewExcerpt(
   lines: ReturnType<typeof reviewLines>,
   first: number,

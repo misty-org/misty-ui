@@ -125,23 +125,6 @@
   padding-left: var(--pane-seam-left, var(--ui-bar-inset));
   padding-right: var(--pane-seam-right, var(--ui-bar-inset));
 }
-/* With the terminal toolbar in the title row, the first cell otherwise
-   starts under the outer frame mask. Reserve space before fitting the grid,
-   keeping xterm's screen, cursor and mouse coordinates on the same origin. */
-[data-misty-terminal][data-terminal-portaled] {
-  background-color: var(--misty-terminal-background, var(--misty-theme-bg));
-}
-[data-misty-terminal][data-terminal-portaled] > [data-terminal-stage] {
-  margin: var(--ui-control-inset);
-}
-/* At high zoom a two-line title bar can leave just four terminal rows.
-   Keep the clearance at the curved top and release the square bottom. */
-@media (max-height: 240px) {
-  [data-misty-terminal][data-terminal-portaled] > [data-terminal-stage] {
-    margin-bottom: 0;
-  }
-}
-
 /* The bar and the frame follow the docked rail, independently of the
    sidebar width. An auto-hidden rail releases its column on both rows. */
 [data-shell-side="left"] > :is([data-shell-edge], [data-slot="status-bar-surface"]) {

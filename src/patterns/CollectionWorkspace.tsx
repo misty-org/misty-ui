@@ -1,9 +1,7 @@
 /** Shared geometry and controls for collection workspaces. */
 export { CollectionPage } from "./collection/CollectionColumns";
 export {
-  CollectionHeading,
   CollectionSearch,
-  CollectionControls,
   CollectionSortMenu,
   CollectionViewToggle,
 } from "./collection/CollectionToolbar";

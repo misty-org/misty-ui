@@ -4,7 +4,6 @@ import {
   ToolBody,
   ToolLines,
   ToolList,
-  ToolNote,
   ToolPath,
   ToolRow,
   TurnChanges,
@@ -74,13 +73,11 @@ describe("ToolRow", () => {
       <>
         <ToolRow name="Ran" target="npm test" state="waiting" open onToggle={onToggle} pictures={[{ src: "p.png", label: "Shot" }]} />
         <ToolBody>output</ToolBody>
-        <ToolNote>Then I fixed it.</ToolNote>
       </>,
     );
     expect(screen.getByRole("button", { name: /waiting for you/ }).getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByRole("button", { name: "Open Shot" })).toBeTruthy();
     expect(screen.getByText("output")).toBeTruthy();
-    expect(screen.getByText("Then I fixed it.")).toBeTruthy();
   });
 });
 

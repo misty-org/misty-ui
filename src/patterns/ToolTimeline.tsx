@@ -24,7 +24,6 @@ import "./tool_timeline.css";
  *   <li><ToolRow name="Edited" target={<ToolPath path="src/auth/session.ts" />} /></li>
  *   <li><ToolRow name="Ran" target="npm test" meta="12s" open={o} onToggle={t} controls="out" /></li>
  * </ToolList>
- * <ToolNote>The test clock didn't reach the window. Fixing the comparison.</ToolNote>
  * ```
  */
 
@@ -271,11 +270,6 @@ export function ToolLines(props: { added?: number; removed?: number }) {
  */
 export function ToolBody(props: { children: ReactNode }) {
   return <div className="misty-tool-body">{props.children}</div>;
-}
-
-/** What the agent wrote between steps: quiet prose between two tables. */
-export function ToolNote({ children }: { children: ReactNode }) {
-  return <div className="misty-tool-note">{children}</div>;
 }
 
 /**

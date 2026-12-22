@@ -3,7 +3,7 @@ import { useRef, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { usePan } from "../gestures/recognizers";
 import { FormFactorProvider, type TouchPlatform } from "../lib/FormFactor";
-import { holdPressed, pressDelay, usePressFeedback, type PressKind } from "./press";
+import { pressDelay, usePressFeedback, type PressKind } from "./press";
 
 afterEach(() => {
   cleanup();
@@ -199,22 +199,5 @@ describe("press feedback", () => {
     pointer("pointerdown", view.getByTestId("label"));
     expect(view.getByTestId("row").querySelector("[data-slot=press-ripple]")).toBeNull();
     pointer("pointerup", view.getByTestId("label"));
-  });
-
-  it("keeps the pressed look while held, past another recognizer taking the touch", async () => {
-    const view = touch(<Row pan />);
-    const row = sized(view.getByTestId("row"));
-    const label = view.getByTestId("label");
-    pointer("pointerdown", label, 10, 10);
-    pointer("pointermove", label, 40, 11);
-    const release = holdPressed(label);
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(row.hasAttribute("data-pressed")).toBe(true);
-    pointer("pointerup", label, 40, 11);
-    expect(row.hasAttribute("data-pressed")).toBe(true);
-    release();
-    expect(row.hasAttribute("data-pressed")).toBe(false);
   });
 });

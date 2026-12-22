@@ -38,26 +38,6 @@ export function Prose({ children, size, className }: ProseProps) {
   );
 }
 
-/**
- * For the element around rendered text (MistyMarkdown on its own, not inside Prose) whose
- * numbered citations link to sources on the same page, written `[2]` and pointing at
- * `#…source-2`: each of those links is a small numbered chip that opens its source.
- *
- * ```tsx
- * <div className={citationChipsClass}><MistyMarkdown>{answer}</MistyMarkdown></div>
- * ```
- */
-export const citationChipsClass = [
-  "[&_a[href^='#'][href*='source-']]:mx-px [&_a[href^='#'][href*='source-']]:inline-block",
-  "[&_a[href^='#'][href*='source-']]:min-w-4.5 [&_a[href^='#'][href*='source-']]:px-1.25",
-  "[&_a[href^='#'][href*='source-']]:rounded-md [&_a[href^='#'][href*='source-']]:bg-control-hover",
-  "[&_a[href^='#'][href*='source-']]:text-center [&_a[href^='#'][href*='source-']]:text-micro",
-  "[&_a[href^='#'][href*='source-']]:leading-4.25 [&_a[href^='#'][href*='source-']]:text-cream",
-  "[&_a[href^='#'][href*='source-']]:no-underline [&_a[href^='#'][href*='source-']]:align-[1px]",
-  "[&_a[href^='#'][href*='source-']:hover]:bg-control-active",
-  "[&_a[href^='#'][href*='source-']:hover]:text-cream-bright",
-].join(" ");
-
 /** A table that scrolls sideways inside the prose instead of stretching it, with hairline rules. */
 export function ProseTable({ children }: { children?: React.ReactNode }) {
   return (

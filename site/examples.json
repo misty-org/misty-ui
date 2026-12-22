@@ -535,8 +535,8 @@
     "wide": true,
     "order": 13
   },
-  "feedback/VoicePerson": {
-    "name": "VoicePerson",
+  "feedback/VoiceFaces": {
+    "name": "VoiceFaces",
     "file": "navigation/VoicePerson.tsx",
     "about": "",
     "wide": false,
@@ -957,7 +957,7 @@
     "order": 5
   },
   "patterns/CollectionPage": {
-    "name": "CollectionPage · CollectionHeading · CollectionSearch · CollectionControls · CollectionFilterMenu · CollectionSortMenu · CollectionViewToggle · CollectionItems",
+    "name": "CollectionPage · CollectionSearch · CollectionFilterMenu · CollectionSortMenu · CollectionViewToggle · CollectionItems",
     "file": "patterns/collection/*",
     "about": "A whole collection page; narrow the box to watch the bar give way.",
     "wide": true,
@@ -1051,12 +1051,6 @@
     "about": "",
     "wide": false,
     "order": 18
-  },
-  "patterns/MemberAgents": {
-    "name": "MemberAgents · MemberAgentRow",
-    "file": "patterns/channel/MemberList.tsx",
-    "about": "A member's agents at work in this Space, set in under their row in the member list.",
-    "order": 14
   },
   "patterns/MessageActions": {
     "name": "MessageActions",
@@ -1236,7 +1230,7 @@
     "order": 22
   },
   "patterns/TurnFold": {
-    "name": "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · ToolNote · TurnTasks · TurnStatus · TurnChanges",
+    "name": "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · TurnTasks · TurnStatus · TurnChanges",
     "file": "patterns/ToolTimeline.tsx",
     "about": "",
     "wide": true,

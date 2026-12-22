@@ -1,13 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { List, Pencil, Plus, Trash2 } from "lucide-react";
+import { List, Pencil, Trash2 } from "lucide-react";
 import { afterEach, expect, it, vi } from "vitest";
 import { MenuItem } from "../overlays/MenuItem";
 import { RenameItemDialog } from "./RenameItemDialog";
 import {
-  CollectionHeading,
   CollectionItems,
-  CollectionControls,
-  CollectionPage,
   CollectionSortMenu,
   CollectionViewToggle,
 } from "./CollectionWorkspace";
@@ -178,73 +175,6 @@ it("sorts incoming rows and discards header sorting when the menu ordering chang
   expect(screen.getAllByRole("row")[1].textContent).toContain("Z");
 });
 
-it("chooses columns independently per collection, preserves empty schemas, and resets defaults", () => {
-  const ui = (id = "notes", empty = false) => (
-    <CollectionPage>
-      <CollectionControls />
-      <CollectionItems
-        columnSetId={id}
-        fields={["Size", "Created"]}
-        items={
-          empty
-            ? []
-            : [
-                {
-                  id: "a",
-                  title: "A",
-                  category: "Note",
-                  updated: "—",
-                  icon: null,
-                  onOpen: vi.fn(),
-                  metadata: { Size: "10 KB", Created: "Oct 1" },
-                  sortValues: { Size: 10000 },
-                },
-                {
-                  id: "b",
-                  title: "B",
-                  category: "Note",
-                  updated: "—",
-                  icon: null,
-                  onOpen: vi.fn(),
-                  metadata: { Size: "2 KB", Created: "Sep 30" },
-                  sortValues: { Size: 2000 },
-                },
-              ]
-        }
-      />
-    </CollectionPage>
-  );
-  const rendered = render(ui());
-  fireEvent.click(screen.getByRole("button", { name: "Size" }));
-  expect(screen.getAllByRole("row")[1].textContent).toContain("B");
-  const open = () =>
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Choose columns" }), {
-      button: 0,
-      ctrlKey: false,
-    });
-  open();
-  expect(screen.getByRole("menuitemcheckbox", { name: "Name" }).getAttribute("aria-disabled")).toBe(
-    "true",
-  );
-  const size = screen.getByRole("menuitemcheckbox", { name: "Size" });
-  expect(size.querySelector("[data-slot=menu-bullet-dot]")).toBeTruthy();
-  fireEvent.click(size);
-  expect(screen.queryByRole("columnheader", { name: "Size" })).toBeNull();
-  expect(screen.getByRole("menuitemcheckbox", { name: "Size" }).getAttribute("aria-checked")).toBe(
-    "false",
-  );
-  fireEvent.keyDown(size, { key: "Escape" });
-  expect(screen.getAllByRole("row")[1].textContent).toContain("A");
-  rendered.rerender(ui("drawings"));
-  expect(screen.getByRole("columnheader", { name: "Size" })).toBeTruthy();
-  rendered.rerender(ui("notes", true));
-  expect(screen.queryByRole("columnheader", { name: "Size" })).toBeNull();
-  open();
-  fireEvent.click(screen.getByRole("menuitem", { name: "Reset columns" }));
-  expect(screen.getByRole("columnheader", { name: "Size" })).toBeTruthy();
-  expect(screen.getByRole("columnheader", { name: "Created" })).toBeTruthy();
-});
-
 it.each(["list", "grid"] as const)(
   "gives each %s item one menu, from its ⋯ and from a right-click",
   (view) => {
@@ -354,38 +284,6 @@ it("lets compact cards take two lines for their titles", () => {
     />,
   );
   expect(container.querySelector(".fade-end-2, [class*='max-h-[2lh]']")).toBeTruthy();
-});
-
-it("heads a page with a PageHeader that never wraps, keeping loose controls at its end", () => {
-  const create = vi.fn();
-  const ui = render(
-    <CollectionHeading
-      title="Journal"
-      actions={[{ id: "new", icon: Plus, label: "New note", priority: 1, onSelect: create }]}
-      end={<input aria-label="Search notes" />}
-    />,
-  );
-  expect(screen.getByRole("heading", { level: 1, name: "Journal" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "New note" }));
-  expect(create).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole("textbox", { name: "Search notes" })).toBeTruthy();
-  ui.rerender(<CollectionHeading title={<span>Space switcher</span>} />);
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Space switcher");
-  expect(document.querySelector(".flex-wrap")).toBeNull();
-});
-
-it("keeps the utilities and actions on one bar that never wraps, with no section tabs", () => {
-  render(
-    <CollectionControls
-      utilities={<button type="button">Refresh</button>}
-      actions={<CollectionViewToggle value="list" onChange={() => {}} />}
-    />,
-  );
-  const bar = screen.getByRole("toolbar", { name: "Collection controls" });
-  expect(within(bar).getByRole("group", { name: "View layout" })).toBeTruthy();
-  expect(within(bar).queryByRole("button", { pressed: true, name: "All" })).toBeNull();
-  expect(document.querySelector(".flex-wrap")).toBeNull();
-  expect(document.querySelector("[title]")).toBeNull();
 });
 
 it("chooses grid or list as bare pressed icons and keeps the board a separate button", () => {

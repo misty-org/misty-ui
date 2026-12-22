@@ -5,7 +5,6 @@ import {
   ToolBody,
   ToolLines,
   ToolList,
-  ToolNote,
   ToolPath,
   ToolRow,
   TurnChanges,
@@ -15,34 +14,12 @@ import {
 } from "../../../src";
 
 export const meta = {
-  name: "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · ToolNote · TurnTasks · TurnStatus · TurnChanges",
+  name: "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · TurnTasks · TurnStatus · TurnChanges",
   file: "patterns/ToolTimeline.tsx",
   about: "",
   wide: true,
   order: 13,
 };
-
-const catalog = [
-  {
-    title: "Anthropologist",
-    maker: "agency-agents",
-    tag: "Academic",
-    description:
-      "Expert in cultural systems, rituals, kinship and ethnographic method: builds societies that feel lived-in.",
-  },
-  {
-    title: "UI Designer",
-    maker: "agency-agents",
-    tag: "Design",
-    description: "Visual design systems, component libraries and pixel-perfect interfaces.",
-  },
-  {
-    title: "Statistician",
-    maker: "agency-agents",
-    tag: "Academic",
-    description: "Quantitative research methods, experimental design and statistical inference.",
-  },
-];
 
 const screen = (fill: string) =>
   `data:image/svg+xml,${encodeURIComponent(
@@ -89,9 +66,6 @@ function TimelineDemo() {
             <li>
               <ToolRow name="Ran" target="npm test" meta="exit 1" state="failed" />
             </li>
-          </ToolList>
-          <ToolNote>The snapshot still had the shadow. Updating it.</ToolNote>
-          <ToolList label="Steps">
             <li>
               <ToolRow name="Ran" target="npm run design:catalog" state="running" />
             </li>

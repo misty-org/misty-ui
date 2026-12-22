@@ -319,8 +319,3 @@ export function SwipeTray({ children }: { children: React.ReactNode }) {
   if (tray === null) return null;
   return createPortal(<RowControls>{children}</RowControls>, tray);
 }
-
-/** Whether a `SwipeRow` holds what is drawn here, so its row's own buttons go to its tray. */
-export function useInSwipeRow(): boolean {
-  return React.useContext(SwipeTrayContext) !== undefined;
-}

@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Command,
   CommandPaletteInput,
@@ -9,7 +8,6 @@ import {
   CommandPalettePreviewHeader,
   CommandPalettePreviewQuote,
   CommandPaletteSplit,
-  CommandPaletteTab,
   FormFactorProvider,
   Kbd,
   PropertyList,
@@ -25,18 +23,10 @@ export const meta = {
 };
 
 function CommandPaletteDemo() {
-  const [tab, setTab] = React.useState("all");
   return (
     <Surface tone="card" edge="hairline" radius="xl" className="grid gap-2 overflow-hidden p-2">
       <Command>
         <CommandPaletteInput placeholder="Search anything, or type an address" />
-        <div className="flex gap-1">
-          {["all", "chats", "docs"].map((id) => (
-            <CommandPaletteTab key={id} aria-selected={tab === id} onClick={() => setTab(id)}>
-              {id[0].toUpperCase() + id.slice(1)}
-            </CommandPaletteTab>
-          ))}
-        </div>
         <CommandPaletteSplit
           preview={
             <>

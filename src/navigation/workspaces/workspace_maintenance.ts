@@ -51,7 +51,7 @@ export interface MaintenanceEntry {
   drafts: number;
   chatDraft: boolean;
   sessions:
-    { shells: number; agents: number; clients: number } | "pending" | "unknown";
+    { shells: number; agents: number } | "pending" | "unknown";
   ports?: number | "pending" | "unknown";
   hasChildren?: boolean;
 }
@@ -99,8 +99,7 @@ export function describeMaintenance(row: MaintenanceEntry, now: number) {
   if (typeof sessions === "object") {
     if (sessions.agents) reasons.push(count(sessions.agents, "agent terminal"));
     if (sessions.shells) reasons.push(count(sessions.shells, "running shell"));
-    if (sessions.clients) reasons.push(count(sessions.clients, "Terminal"));
-    if (sessions.agents + sessions.shells + sessions.clients > 0)
+    if (sessions.agents + sessions.shells > 0)
       blockers.push("Active terminal sessions");
   } else if (sessions === "unknown") {
     reasons.push("Session status unavailable");
@@ -178,7 +177,7 @@ export function describeMaintenance(row: MaintenanceEntry, now: number) {
   const portsSafe = row.ports === undefined || row.ports === 0;
   const sessionsSafe =
     typeof sessions === "object" &&
-    sessions.agents + sessions.shells + sessions.clients === 0;
+    sessions.agents + sessions.shells === 0;
   const canArchive =
     !entry.archived &&
     !row.active &&
@@ -205,13 +204,6 @@ export function describeMaintenance(row: MaintenanceEntry, now: number) {
     canArchive,
     defaultAction,
   };
-}
-
-export function defaultMaintenanceAction(
-  row: MaintenanceEntry,
-  now: number,
-): MaintenanceAction | null {
-  return describeMaintenance(row, now).defaultAction;
 }
 
 export function count(n: number, unit: string) {

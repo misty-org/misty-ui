@@ -167,9 +167,6 @@ export const easings = {
 
 export type EasingName = keyof typeof easings;
 
-/** Material 3's durations in ms that Android's tweens take: `medium2` for a page, `long2` for a long move. */
-export const durations = { medium2: 300, long2: 500 } as const;
-
 /** How far along an easing is at `progress` (0 to 1), solved for its curve's x as CSS does. */
 export function easingAt(easing: Easing, progress: number): number {
   const [x1, y1, x2, y2] = easing;

@@ -9,9 +9,15 @@ src/icons/marks.json (`source`).
 
 lobe-icons (https://github.com/lobehub/lobe-icons)
   The engine and provider marks whose `source` names lobe-icons are taken from
-  @lobehub/icons-static-svg 1.102.0, unchanged but for their file format, in each brand's colored
+  @lobehub/icons-static-svg 1.102.0 and 1.107.0, unchanged but for their file format, in each brand's colored
   version where there is one.
   MIT License, Copyright (c) 2023 LobeHub
+
+Dashboard Icons (https://github.com/homarr-labs/dashboard-icons)
+  The Lark mark. Apache License 2.0, in canvas/LICENSE.
+
+Simple Icons (https://github.com/simple-icons/simple-icons)
+  The marks whose `source` names simple-icons. CC0 1.0.
 
 Font Awesome Free (https://fontawesome.com/)
   Apple, Android, Linux and Windows icons by Fonticons, Inc., used unchanged.
@@ -23,18 +29,8 @@ Twemoji (https://github.com/jdecked/twemoji)
   The emoji drawings in assets/twemoji/ are Twemoji's, by Twitter, Inc and other contributors,
   maintained by jdecked, as optimized by @twemoji/svg 15.0.0 and copied in unchanged by
   scripts/twemoji.ts. Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
-  @twemoji/parser, which finds emoji in text, is MIT licensed, Copyright (c) Twitter, Inc and
-  other contributors.
 
 Third-party code
-
-@pierre/diffs (https://diffs.com, https://github.com/pierrecomputer/pierre)
-  DiffView renders diffs with @pierre/diffs 1.6.4, used as published, themed through its own
-  CSS variables. Apache License 2.0, by The Pierre Computer Company.
-
-uqr (https://github.com/unjs/uqr)
-  QrCode encodes its code with uqr 0.1.3, used as published. MIT License, Copyright (c) Project
-  Nayuki and Copyright (c) 2023 Anthony Fu.
 
 Interface components
   Parts of src/ and styles/ are adapted from these projects and changed for Misty, under the MIT
@@ -42,7 +38,7 @@ Interface components
   Orca (https://github.com/stablyai/orca), Copyright (c) 2026 Lovecast Inc.
   T3 Code (https://github.com/pingdotgg/t3code), Copyright (c) 2026 T3 Tools Inc.
   Fluent UI System Icons (https://github.com/microsoft/fluentui-system-icons), Copyright (c) 2020
-  Microsoft Corporation, in the Docs, Sheets and Slides toolbars.
+  Microsoft Corporation, in the Sheets and Slides toolbars.
 
   MIT License
 
@@ -78,7 +74,7 @@ Fonts and data
       Tinos and Cousine; Copyright (c) 2012 Red Hat, Inc., Reserved Font Name Liberation
     Roboto (docs/assets/fonts/script), Copyright 2011 The Roboto Project Authors
     Noto Sans and Noto Serif, Copyright 2022 The Noto Project Authors
-    Noto Sans CJK and Noto Serif CJK subsets, Copyright 2014-2021 Adobe
+    Noto Sans CJK subset, Copyright 2014-2021 Adobe
   Under the Apache License 2.0:
     Roboto (office-fonts), Copyright 2015 Google Inc.
     Caladea, Copyright (c) 2012 Huerta Tipografia
