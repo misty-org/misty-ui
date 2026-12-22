@@ -1,4 +1,3 @@
-// Adapted from Orca git-graph-row and git-graph-details. MIT, see NOTICE.
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { GitCommitMenu, type GitCommitActions } from "./GitCommitMenu";
 import { GitBranch, Tag } from "lucide-react";

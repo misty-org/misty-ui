@@ -1,4 +1,3 @@
-// Adapted from Orca PluginCatalogLayout, PluginListToolbar and PluginCard.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { ThemeArt, type PluginArtPalette } from "./PluginCardArt";
 import {

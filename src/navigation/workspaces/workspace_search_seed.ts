@@ -1,4 +1,3 @@
-// Adapted from Orca right-sidebar/file-explorer/content-search/file-search-include-pattern.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export type WorkspaceSearchSeed = { query: string } | { include: string };
 

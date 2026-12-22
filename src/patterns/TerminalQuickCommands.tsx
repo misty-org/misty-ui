@@ -1,4 +1,3 @@
-// Adapted from Orca TabBarQuickCommandsMenuContent.tsx and TabBarQuickCommandsMenu.tsx.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE. Revision 298e0587.
 import { useRef, useState, type ClipboardEvent } from "react";
 import { Button } from "../controls/Button";

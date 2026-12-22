@@ -1,4 +1,3 @@
-// Adapted from Orca's github/PRViewedCheckbox.tsx and pull-request-page/files/viewed-toggle.tsx.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { Check, LoaderCircle } from "lucide-react";
 import { useRef, useState } from "react";

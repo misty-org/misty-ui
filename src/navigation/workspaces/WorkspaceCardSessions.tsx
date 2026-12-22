@@ -1,4 +1,3 @@
-// Adapted from Orca sidebar/workspace-card/activity/worktree-card-compact-agents,
 // worktree-card-compact-agent-row and AgentRowMenuItems. MIT, Copyright (c) 2026 Lovecast Inc.
 import { Tooltip } from "../../overlays/Tooltip";
 import {

@@ -1,4 +1,3 @@
-// Adapted from Orca editor/conflict-review/ConflictComponents.tsx.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, TriangleAlert } from "lucide-react";

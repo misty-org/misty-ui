@@ -1,4 +1,3 @@
-// Adapted from Orca status-bar/workspace-storage/WorkspaceSpaceCompactPanel
 // and WorkspaceSpaceManagerPanel. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useState } from "react";
 import {

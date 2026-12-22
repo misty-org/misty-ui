@@ -1,4 +1,3 @@
-// Adapted from T3 Code's UsageProviderChart (3230a8a3).
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { useMemo, useState } from "react";
 import { Text } from "../../display/Text";

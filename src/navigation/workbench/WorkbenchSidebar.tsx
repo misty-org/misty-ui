@@ -1,4 +1,3 @@
-// Adapted from Orca's Sidebar, SidebarSectionHeader and worktree-list.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { NavRowCount } from "../NavRow";
 import { Tooltip } from "../../overlays/Tooltip";

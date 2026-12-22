@@ -1,4 +1,3 @@
-// Adapted from Orca GitGraphCommitConfirmStrip and git-graph-commit-action-copy.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useState } from "react";
 import { Button } from "../../controls/Button";

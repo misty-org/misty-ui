@@ -1,5 +1,3 @@
-// Adapted from T3 Code apps/web/src/composer-logic.ts,
-// ComposerPrimaryActions.tsx and composerDispatch.ts, 3230a8a3.
 // MIT © 2026 T3 Tools Inc. See NOTICE.
 import { CornerUpRight, ListEnd } from "lucide-react";
 import { IconButton } from "../controls/IconButton";

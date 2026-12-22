@@ -1,4 +1,3 @@
-// Adapted from Orca plugin-icon-themes.ts, MIT, see NOTICE.
 import { useLayoutEffect, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "../../class_names";
 import { sanitizePluginIconSvg } from "./plugin-icon-svg";

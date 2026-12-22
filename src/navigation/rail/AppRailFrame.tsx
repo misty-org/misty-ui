@@ -1,4 +1,3 @@
-// Adapted from Orca AppRailFrame and AppRailEdgeLip.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useRef, type ReactNode } from "react";
 import { useAppRailAutoHide } from "./use_app_rail_auto_hide";

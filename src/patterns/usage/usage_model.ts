@@ -1,4 +1,3 @@
-// Adapted from Orca's usage-headline-sections and usage-percentage-display.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import type { ReactNode } from "react";
 

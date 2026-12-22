@@ -1,5 +1,3 @@
-// Adapted from Orca shared/orchestration/dock/worker-dock and
-// native-chat/tools/tasks/dock/use-worker-dock-owner-actions at 298e0587.
 // MIT © 2026 Lovecast Inc. See NOTICE.
 import { useRef, useState } from "react";
 import { Button } from "../controls/Button";

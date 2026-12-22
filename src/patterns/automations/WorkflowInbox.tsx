@@ -1,4 +1,3 @@
-// Adapted from T3 Code WorkflowInbox (3230a8a3).
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { useRef, useState, type KeyboardEvent } from "react";
 import { WorkflowTimeLimit } from "./WorkflowTimeLimit";

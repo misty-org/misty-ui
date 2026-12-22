@@ -1,4 +1,3 @@
-// Adapted from Orca branch-picker-rows.ts. MIT, see NOTICE.
 import {
   isBranchNameValid,
   type BranchSwitchTarget,

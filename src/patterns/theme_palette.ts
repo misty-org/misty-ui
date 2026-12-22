@@ -1,4 +1,3 @@
-// Adapted from T3 Code apps/web/src/themePalette.ts (3230a8a3).
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE. Keep the donor's
 // contrast solver and expose only opaque sRGB values for desktop chrome.
 type ThemeRgbColor = { r: number; g: number; b: number };

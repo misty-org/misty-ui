@@ -1,4 +1,3 @@
-// Adapted from Orca components/skills/catalog/{SkillRow,SkillDetailDialog}.tsx at 298e0587.
 // MIT © 2026 Lovecast Inc. See NOTICE.
 import { ClipboardCopy, Ellipsis, FileText, FolderOpen } from "lucide-react";
 import { useRef, type KeyboardEvent } from "react";

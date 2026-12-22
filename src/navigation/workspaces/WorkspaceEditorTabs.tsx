@@ -1,4 +1,3 @@
-// Adapted from Orca tab-bar/editor-tabs/EditorFileTabContextMenu and
 // EditorFileTabCloseButton. MIT, Copyright (c) 2026 Lovecast Inc.
 import {
   Copy,

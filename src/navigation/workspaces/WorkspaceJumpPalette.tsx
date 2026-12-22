@@ -1,4 +1,3 @@
-// Adapted from Orca's worktree-jump-palette-surface and empty-query routing.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useState } from "react";
 import { WorktreeCardAgentMarkStack } from "./WorkspaceCard";

@@ -1,4 +1,3 @@
-// Adapted from Orca components/skills/catalog/{skills-filter,skill-agent-filter}.ts at 298e0587.
 // MIT © 2026 Lovecast Inc. See NOTICE.
 export const sourceLabels = {
   home: "Home",

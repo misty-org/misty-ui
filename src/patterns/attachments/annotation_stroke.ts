@@ -1,4 +1,3 @@
-// Adapted from T3 Code apps/web/src/lib/annotationStroke.ts at 3230a8a3.
 // MIT © 2026 T3 Tools Inc. See NOTICE.
 export interface PreviewAnnotationPoint {
   x: number;

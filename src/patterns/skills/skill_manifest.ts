@@ -1,4 +1,3 @@
-// Adapted from Orca shared/skills/discovery/skill-metadata.ts at 298e0587.
 // MIT © 2026 Lovecast Inc. See NOTICE.
 type FrontmatterValue = string | string[];
 

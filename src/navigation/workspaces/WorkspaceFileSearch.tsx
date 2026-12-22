@@ -1,5 +1,3 @@
-// Adapted from Orca right-sidebar/file-explorer/combined-search/{CombinedSearchStrip,
-// CombinedSearchResults,CombinedSearchRowView} and content-search/SearchQueryRow.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import {
   useEffect,

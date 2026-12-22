@@ -1,6 +1,3 @@
-// Adapted from Orca new-workspace/composer/NewWorkspaceComposerCard,
-// NewWorkspaceComposerAgentSection, NewWorkspaceComposerProjectSection,
-// NewWorkspaceComposerAdvancedSection and the suggested-name flow.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useState, type ReactNode } from "react";
 import {

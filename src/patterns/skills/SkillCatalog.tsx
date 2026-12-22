@@ -1,4 +1,3 @@
-// Adapted from Orca components/skills/{SkillsPage,catalog/SkillsList,catalog/SkillsFilterToolbar}
 // and components/rail-page/{RailPageHeader,RailPageToolbar} at 298e0587. MIT © 2026 Lovecast Inc.
 import { useRef, useState, type KeyboardEvent } from "react";
 import {

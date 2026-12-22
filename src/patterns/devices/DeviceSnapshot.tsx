@@ -1,4 +1,3 @@
-// Adapted from T3 Code apps/web/src/components/device/{DeviceStreamView.tsx,
 // deviceFrameLayout.ts} at 3230a8a3. MIT © 2026 T3 Tools Inc.
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { Text } from "../../display/Text";

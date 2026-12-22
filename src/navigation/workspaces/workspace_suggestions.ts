@@ -1,4 +1,3 @@
-// Adapted from Orca's worktree-name-suggestion and retired-name-registry.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { MARINE_CREATURE_NAMES_PRIMARY } from "./marine_creatures_primary";
 import { MARINE_CREATURE_NAMES_SECONDARY } from "./marine_creatures_secondary";

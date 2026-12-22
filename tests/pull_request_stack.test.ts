@@ -1,4 +1,3 @@
-// Adapted from T3 Code client-runtime pullRequestStack.test.ts and web
 // pullRequestDetail.logic.test.ts. MIT, Copyright (c) 2026 T3 Tools Inc.
 import { describe, expect, it } from "vitest";
 import {

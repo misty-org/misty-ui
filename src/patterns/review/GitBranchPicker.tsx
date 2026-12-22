@@ -1,4 +1,3 @@
-// Adapted from Orca's source-control/branches/BranchPicker.tsx. MIT, see NOTICE.
 import { useEffect, useMemo, useState } from "react";
 import { GitBranch } from "lucide-react";
 import { CopyButton } from "../../controls/CopyButton";

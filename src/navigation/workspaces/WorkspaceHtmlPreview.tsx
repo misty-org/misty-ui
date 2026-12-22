@@ -1,4 +1,3 @@
-// Adapted from Orca browser-pane/workspace-doc/{HtmlDocPreview,use-doc-preview-zoom}
 // and shared/browser/site-settings/browser-page-zoom. MIT, Copyright (c) 2026 Lovecast Inc.
 import { useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";

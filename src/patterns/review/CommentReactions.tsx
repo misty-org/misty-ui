@@ -1,4 +1,3 @@
-// Adapted from Orca 298e0587 components/github/CommentReactions.tsx and
 // pr-comment-reactions.ts. MIT © 2026 Lovecast Inc. See NOTICE.
 import { useRef, useState } from "react";
 import { SmilePlus } from "lucide-react";

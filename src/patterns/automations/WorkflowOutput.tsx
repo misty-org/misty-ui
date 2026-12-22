@@ -1,4 +1,3 @@
-// Adapted from T3 Code WorkflowRunFeed ResultLines (3230a8a3).
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { useLayoutEffect, useRef, useState } from "react";
 import { WorkflowTiming, type WorkflowStepTiming } from "./WorkflowTiming";

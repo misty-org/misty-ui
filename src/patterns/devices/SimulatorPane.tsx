@@ -1,4 +1,3 @@
-// Adapted from Orca components/emulator-pane/EmulatorPane.tsx and devices/
 // emulator-{pane-toolbar,device-picker,device-picker-groups}. MIT © 2026 Lovecast Inc.
 import { useEffect, useState } from "react";
 import {

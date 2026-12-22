@@ -1,4 +1,3 @@
-// Adapted from T3 Code threadDetailsItems.ts and ThreadDetailsMachineLoad.tsx (3230a8a3, MIT).
 // Copyright (c) 2026 T3 Tools Inc. See NOTICE.
 import { ChevronDown, ChevronUp, ListFilter, RotateCcw } from "lucide-react";
 import { Fragment, type Ref } from "react";

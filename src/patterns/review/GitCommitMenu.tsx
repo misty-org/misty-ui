@@ -1,5 +1,3 @@
-// Adapted from Orca source-control/sync/git-history-commit-context-menu
-// and editor/git-graph/git-graph-commit-action-controls.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import type { ReactElement } from "react";
 import {

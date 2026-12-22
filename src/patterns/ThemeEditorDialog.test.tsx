@@ -1,4 +1,3 @@
-// Contrast fixtures adapted from T3 Code themePalette.test.ts at 3230a8a3.
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { cleanup, render, fireEvent, screen } from "@testing-library/react";
 import { afterEach, it, expect, vi } from "vitest";

@@ -1,4 +1,3 @@
-// Adapted from Orca's Linear API key and Jira connect dialogs. MIT, see NOTICE.
 import { useRef, useState } from "react";
 import {
   ExternalIssueEditor,

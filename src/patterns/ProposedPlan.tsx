@@ -1,4 +1,3 @@
-// Adapted from T3 Code apps/web/src/components/chat/ProposedPlanCard.tsx at 3230a8a3.
 // MIT © 2026 T3 Tools Inc.
 import { Copy, Download, Ellipsis, Save } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";

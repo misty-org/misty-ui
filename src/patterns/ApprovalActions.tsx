@@ -1,4 +1,3 @@
-// Adapted from T3 Code ComposerPendingApprovalActions.tsx (3230a8a3, MIT).
 // Copyright (c) 2026 T3 Tools Inc. See NOTICE.
 import { Ellipsis, TriangleAlert } from "lucide-react";
 import { Button } from "../controls/Button";

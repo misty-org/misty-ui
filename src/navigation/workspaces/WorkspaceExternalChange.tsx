@@ -1,4 +1,3 @@
-// Adapted from Orca editor/external-changes/{ExternalFileChangeBanner,
 // ExternalFileChangeCompareDialog}. MIT, Copyright (c) 2026 Lovecast Inc.
 import { Button } from "../../controls/Button";
 import { Text } from "../../display/Text";

@@ -1,4 +1,3 @@
-// Adapted from Orca right-sidebar/file-explorer/panel/FileExplorerToolbar,
 // FileExplorerRow and tree/FileExplorerFilesTreePane. MIT, Copyright (c) 2026 Lovecast Inc.
 import {
   WorkspaceFileSearchPane,

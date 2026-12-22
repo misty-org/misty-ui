@@ -1,4 +1,3 @@
-// Adapted from T3 Code, apps/web/src/components/chat/SideThreadPane.tsx
 // (3230a8a3, MIT, Copyright (c) 2026 T3 Tools Inc.).
 import { ArrowLeft, CornerUpLeft } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";

@@ -1,4 +1,3 @@
-// Adapted from T3 Code apps/web/src/reviewCommentContext.ts, packages/shared/src/
 // diffExcerpt.ts and reviewCommentFormat.ts at 3230a8a3. MIT © 2026 T3 Tools Inc.
 import type { FileDiffMetadata } from "@pierre/diffs";
 

@@ -1,4 +1,3 @@
-// Adapted from Orca's gh-edit-section-labels, gh-edit-section-assignees
 // and gh-edit-section-top-columns (MIT © 2026 Lovecast Inc.). Each toggle
 // prepares one change and only explicit confirmation sends it to the selected provider.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";

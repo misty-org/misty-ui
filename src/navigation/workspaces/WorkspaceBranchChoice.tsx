@@ -1,4 +1,3 @@
-// Adapted from Orca new-workspace/branch-selection/ComposerBaseRefPicker,
 // ComposerBranchChoice and repo/CreateFromPicker. MIT, Copyright (c) 2026 Lovecast Inc.
 import { GitBranch } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";

@@ -1,4 +1,3 @@
-// Adapted from Orca editor/commands/editor-shortcuts.ts for the same
 // line changes as Misty's DiffView. MIT, Copyright (c) 2026 Lovecast Inc.
 import { parseDiffFromFile } from "@pierre/diffs";
 

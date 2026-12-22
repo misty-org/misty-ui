@@ -1,4 +1,3 @@
-// Adapted from T3 Code's OpenSourceLicenses (3230a8a3).
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { ChevronDown, ChevronRight, ExternalLink, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";

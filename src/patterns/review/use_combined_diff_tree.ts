@@ -1,4 +1,3 @@
-// Adapted from Orca's use-combined-diff-file-tree-resize and file tree navigation.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useLayoutEffect, useState, type KeyboardEvent } from "react";
 import { designPx, uiPx } from "../../lib/ui_scale";

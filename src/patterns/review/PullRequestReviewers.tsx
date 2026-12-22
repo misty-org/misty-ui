@@ -1,4 +1,3 @@
-// Adapted from Orca pr-reviewers-panel, pr-reviewer-display and
 // use-gitlab-review-actions. MIT, Copyright (c) 2026 Lovecast Inc., see NOTICE.
 // T3 Code PullRequestReviewerPicker and pullRequestReviewers (3230a8a3).
 // MIT, Copyright (c) 2026 T3 Tools Inc., see NOTICE.

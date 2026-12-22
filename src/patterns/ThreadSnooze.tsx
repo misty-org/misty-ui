@@ -1,4 +1,3 @@
-// Adapted from T3 Code's SnoozePresetsSettings and AutoSettleDaysInput.
 // MIT © 2026 T3 Tools Inc., 3230a8a3.
 import { useState } from "react";
 import { Plus, X } from "lucide-react";

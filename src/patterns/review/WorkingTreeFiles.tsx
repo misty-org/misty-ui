@@ -1,4 +1,3 @@
-// Adapted from Orca combined-diff-file-tree-row.tsx with Misty controls.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useMemo, useState, type ReactNode } from "react";
 import {

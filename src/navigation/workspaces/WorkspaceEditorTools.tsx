@@ -1,4 +1,3 @@
-// Adapted from Orca's editor navigation and find actions for Misty's CodeMirror surface.
 // MIT, Copyright (c) 2026 Lovecast Inc.
 import "./workspace_document_links.css";
 import {

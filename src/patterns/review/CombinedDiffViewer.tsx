@@ -1,4 +1,3 @@
-// Adapted from Orca's combined-diff-toolbar.tsx and pull-request-page/files/toolbar.tsx.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import {
   Map as MapIcon,

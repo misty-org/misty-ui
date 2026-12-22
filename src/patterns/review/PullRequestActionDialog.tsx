@@ -1,4 +1,3 @@
-// Adapted from Orca's PRActionsMergeMenu and pull-request-page/actions.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useEffect, useRef, useState } from "react";
 import {

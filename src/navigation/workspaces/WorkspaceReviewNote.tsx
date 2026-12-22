@@ -1,4 +1,3 @@
-// Adapted from Orca editor/markdown-preview/review/MarkdownPreviewAnnotationComposer
 // and review-note-delivery/NotesSendMenu. MIT, Copyright (c) 2026 Lovecast Inc.
 import type { Ref } from "react";
 import { Button } from "../../controls/Button";

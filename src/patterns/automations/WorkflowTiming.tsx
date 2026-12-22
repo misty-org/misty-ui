@@ -1,4 +1,3 @@
-// Adapted from T3 Code buildWorkflowFeed in packages/client-runtime/src/workflows.ts.
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { Text } from "../../display/Text";
 

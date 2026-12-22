@@ -1,5 +1,3 @@
-// Adapted from Orca editor/monaco/monaco-conflict-decorations.ts and
-// editor/conflict-review/ConflictComponents.tsx. MIT, see NOTICE.
 // Copyright (c) 2026 Lovecast Inc.
 export type ConflictNavigationDirection = "previous" | "next";
 

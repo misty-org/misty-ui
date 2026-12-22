@@ -1,4 +1,3 @@
-// Adapted from Orca components/editor/csv/editing/clipboard/useCsvClipboard.
 // MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { useLayoutEffect, useRef, type ClipboardEvent } from "react";
 import type { CsvCellSelection } from "./csv_cell_selection";

@@ -1,5 +1,3 @@
-// Adapted from Orca right-sidebar/checks-panel/logs/check-job-log-tail.tsx
-// and github-item-dialog/inspect-pull-request/checks-tab-actions.ts.
 // MIT, Copyright (c) 2026 Lovecast Inc., see NOTICE.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { RotateCw, RefreshCw } from "lucide-react";

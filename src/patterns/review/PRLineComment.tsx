@@ -1,4 +1,3 @@
-// Adapted from Orca's pull-request-page/files/line-comment.ts and DiffCommentDraftCard.tsx.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useMemo, useRef, useState } from "react";
 import type { SelectedLineRange } from "@pierre/diffs";

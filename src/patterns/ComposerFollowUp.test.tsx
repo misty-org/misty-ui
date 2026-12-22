@@ -1,4 +1,3 @@
-// Keyboard cases adapted from T3 Code composer-logic.test.ts (3230a8a3, MIT).
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { composerSubmissionIntentForKey } from "./ComposerFollowUp";

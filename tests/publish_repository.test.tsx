@@ -1,4 +1,3 @@
-// Adapted from T3 Code GitActionsControl.logic.test.ts and
 // SourceControlRepositoryService.test.ts. MIT, Copyright (c) 2026 T3 Tools Inc.
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

@@ -1,4 +1,3 @@
-// Adapted from Orca's sidebar/worktree-list/drag/worktree-manual-order.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 function appendWorktreeIds(target: string[], ids: readonly string[]): void {
   // Large workspace fleets can exceed V8’s push(...ids) argument limit.

@@ -1,4 +1,3 @@
-// Adapted from T3 Code SavedViewsMenu.tsx and client-runtime/savedViews.ts.
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { useState } from "react";
 import {

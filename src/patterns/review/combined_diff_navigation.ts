@@ -1,5 +1,3 @@
-// Adapted from Orca's pull-request-page/files/{active-section,view-restore},
-// editor/combined-diff/{remember-view,scroll-viewport} and editor-view-state-cache.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useLayoutEffect, useRef, useState } from "react";
 import { type PRFileReview, usePRViewedFold } from "./PRViewedCheckbox";

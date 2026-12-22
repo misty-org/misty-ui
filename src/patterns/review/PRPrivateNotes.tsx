@@ -1,4 +1,3 @@
-// Adapted from Orca editor/diff/review/DiffNotesSendMenu.tsx and editor/
 // review-note-delivery/notes-copy-clear.tsx. MIT, Copyright (c) 2026 Lovecast Inc.
 import { useImperativeHandle, useState, type Ref } from "react";
 import { Copy, NotebookPen, Trash2 } from "lucide-react";

@@ -1,4 +1,3 @@
-// Adapted from T3 Code's UsageModelDialog, usageBreakdown and usagePriceForm (3230a8a3).
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { useState } from "react";
 import { Button } from "../../controls/Button";

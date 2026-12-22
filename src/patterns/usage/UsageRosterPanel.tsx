@@ -1,4 +1,3 @@
-// Adapted from Orca's UsageRosterPanel and ProviderDetailsMenu.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useState } from "react";
 import { ArrowLeft, ChartNoAxesCombined, ChevronRight, RefreshCw, Settings } from "lucide-react";

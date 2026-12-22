@@ -1,4 +1,3 @@
-// Adapted from T3 Code apps/web/src/components/auth/ConnectAgentSurface.tsx
 // and ConnectAgentSurface.logic.ts, 3230a8a3. MIT © 2026 T3 Tools Inc.
 import { useState } from "react";
 import { Button } from "../controls/Button";

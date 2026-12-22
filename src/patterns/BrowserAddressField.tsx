@@ -1,4 +1,3 @@
-// Address previews, Escape and row removal adapted from Orca's browser-pane
 // address bar. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { History, PanelsTopLeft, X } from "lucide-react";
 import {

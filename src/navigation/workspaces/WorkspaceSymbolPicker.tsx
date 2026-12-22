@@ -1,4 +1,3 @@
-// Adapted from Orca file-actions/quick-open/use-quick-open-workspace-symbols.
 // MIT, Copyright (c) 2026 Lovecast Inc.
 import { useRef } from "react";
 import { CodeXml, Braces, Box, Variable, TextQuote } from "lucide-react";

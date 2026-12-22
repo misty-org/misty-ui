@@ -1,5 +1,3 @@
-// Adapted from Orca sidebar/workspace-card/surface/worktree-card-surface,
-// worktree-card-status-lane and activity/WorktreeCardAgentMarkStack.
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { Tooltip } from "../../overlays/Tooltip";
 import { Bot, FolderGit2, GitBranch, SquareTerminal } from "lucide-react";

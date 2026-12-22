@@ -1,4 +1,3 @@
-// Adapted from T3 Code 3230a8a3 GuideTour.tsx, GuideRail.tsx and guideRunStore.ts.
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { ChevronDown, ChevronUp, Check } from "lucide-react";
 import { useState, useRef, useMemo, useEffect } from "react";

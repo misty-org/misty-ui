@@ -1,4 +1,3 @@
-// Adapted from T3 Code PullRequestStackMenu and PullRequestStackLayers.
 // MIT, Copyright (c) 2026 T3 Tools Inc. See NOTICE.
 import { useEffect, useRef, useState } from "react";
 import {

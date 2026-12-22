@@ -1,4 +1,3 @@
-// Adapted from Orca browser-pane/history/BrowserHistoryDialog.tsx and
 // browser-history-row-removal.ts. MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { History, X } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";

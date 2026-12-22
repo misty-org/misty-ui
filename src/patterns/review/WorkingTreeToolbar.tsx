@@ -1,5 +1,3 @@
-// Adapted from Orca's source-control/panel/{header-toolbar,branch-context-row,
-// file-filter-controls,header-review-actions,header-overflow-menu}. MIT, see NOTICE.
 import type { ReactNode } from "react";
 import {
   ArrowDownToLine,

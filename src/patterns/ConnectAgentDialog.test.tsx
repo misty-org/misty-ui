@@ -1,4 +1,3 @@
-// Access selection cases adapted from T3 Code ConnectAgentSurface.logic.test.ts.
 // MIT © 2026 T3 Tools Inc. See NOTICE.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";

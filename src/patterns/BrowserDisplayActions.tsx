@@ -1,4 +1,3 @@
-// Adapted from Orca browser-pane/assemble-chrome and BrowserDefaultZoomSetting.
 // MIT, Copyright (c) 2026 Lovecast Inc., see NOTICE.
 import {
   MonitorSmartphone,

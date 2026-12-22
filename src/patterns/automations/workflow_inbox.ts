@@ -1,4 +1,3 @@
-// Adapted from T3 Code workflowInbox.logic.ts (3230a8a3).
 // Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 export interface WorkflowInboxRow {
   key: string;
@@ -98,7 +97,6 @@ export function workflowInboxStep(
   return openRows[next]?.key ?? null;
 }
 
-// Adapted from buildWorkflowFeed in T3 Code packages/client-runtime/src/workflows.ts
 // at 3230a8a3. Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 // Only the queue is known here. Group by declared branch, never inferred time.
 export function workflowBranchFeed<T extends { branch?: number }>(

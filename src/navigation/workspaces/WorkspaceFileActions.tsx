@@ -1,4 +1,3 @@
-// Adapted from Orca's file-explorer-row-context-menu.tsx, FileExplorerBackgroundMenu.tsx
 // and useFileExplorerInlineInput.ts. MIT, Copyright (c) 2026 Lovecast Inc.
 import { useState } from "react";
 import {

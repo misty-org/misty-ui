@@ -1,4 +1,3 @@
-// Adapted from Orca useFileExplorerKeys and file-explorer-keyboard-navigation.
 // MIT © 2026 Lovecast Inc. See NOTICE.
 import type { KeyboardEvent, RefObject } from "react";
 import { notify } from "../../feedback/Notices";

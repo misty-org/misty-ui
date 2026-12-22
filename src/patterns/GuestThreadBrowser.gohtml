@@ -112,7 +112,7 @@
     (() => {
       "use strict";
       const el = id => document.getElementById(id);
-      // Adapted from T3 GuestPage.takeGuestEntry. Keep secrets in memory only.
+      // Keep secrets in memory only.
       function takeGuestEntry() {
         let credential = "";
         try {
@@ -178,7 +178,6 @@
         node.textContent = value;
         return node;
       }
-      // Adapted from T3 Code GuestPage.GuestComposer (3230a8a3, MIT).
       // Stage a whole batch atomically. Guest file text stays inert, even in previews.
       function preview() {
         const list = el("attached");

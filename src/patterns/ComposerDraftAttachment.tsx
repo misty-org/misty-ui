@@ -1,4 +1,3 @@
-// Adapted from T3 Code apps/web/src/components/chat/{ComposerAttachmentStrip,ComposerImageThumbnail}.tsx
 // at 3230a8a3. MIT © 2026 T3 Tools Inc.
 import { FileText, Image, RotateCw, X } from "lucide-react";
 import { useState } from "react";
