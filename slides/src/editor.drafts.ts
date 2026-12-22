@@ -73,7 +73,6 @@ const POLICY = Object.freeze({ quiesceMs: 5_000, ceilingMs: 60_000, everyEdits: 
 
 /* ── The store ─────────────────────────────────────────────────────────── */
 
-import { officeDatabaseName } from "../../src/lib/office_database";
 
 const DB_NAME = "misty-slides-drafts";
 const DB_VERSION = 1;
@@ -83,10 +82,9 @@ const SCHEMA = 1;
 let storageFault = "";
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-async function openStore(): Promise<IDBDatabase> {
-  const name = await officeDatabaseName(indexedDB, DB_NAME, "openpresent-drafts");
+function openStore(): Promise<IDBDatabase> {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open(name, DB_VERSION);
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "id" });

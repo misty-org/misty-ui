@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export type FileExplorerSelectionState = {
   activePath: string | null;
   anchorPath: string | null;

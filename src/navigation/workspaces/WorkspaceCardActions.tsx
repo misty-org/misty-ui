@@ -1,4 +1,3 @@
-// and WorktreeContextMenuSubMenus. MIT, Copyright (c) 2026 Lovecast Inc.
 import {
   Bot,
   Copy,

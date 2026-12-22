@@ -1,4 +1,3 @@
-// MIT © 2026 T3 Tools Inc. See NOTICE.
 import {
   createContext,
   useImperativeHandle,

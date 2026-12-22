@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { Tooltip } from "../../overlays/Tooltip";
 import { Bot, FolderGit2, GitBranch, SquareTerminal } from "lucide-react";
 import { IconButton } from "../../controls/IconButton";

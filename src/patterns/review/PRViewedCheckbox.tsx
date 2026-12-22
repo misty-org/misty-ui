@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { Check, LoaderCircle } from "lucide-react";
 import { useRef, useState } from "react";
 import { cn } from "../../class_names";

@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export const CSV_DELIMITER_SNIFF_SCAN_CODE_UNITS = 64 * 1024;
 
 const LINE_FEED_CODE_UNIT = 10;

@@ -452,7 +452,6 @@ export function createDrafts(ed: EditorDraftsEd) {
     const storage = safeSessionStorage();
     try {
       storage?.removeItem("misty-docs.draftSlot");
-      storage?.removeItem("opendoc.draftSlot");
     } catch {
       /* storage is optional; a session-only slot still works */
     }

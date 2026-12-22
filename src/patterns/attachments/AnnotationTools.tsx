@@ -1,4 +1,3 @@
-// MIT © 2026 T3 Tools Inc. See NOTICE.
 import { Eraser, MoveUpRight, Pencil, Type, Undo2 } from "lucide-react";
 import type { Ref } from "react";
 import { Button } from "../../controls/Button";

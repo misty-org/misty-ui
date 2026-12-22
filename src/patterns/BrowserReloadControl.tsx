@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { RefreshCw, RotateCw, X } from "lucide-react";
 import { useState } from "react";
 import { IconButton } from "../controls/IconButton";

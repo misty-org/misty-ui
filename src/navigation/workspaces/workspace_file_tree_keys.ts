@@ -1,4 +1,3 @@
-// MIT © 2026 Lovecast Inc. See NOTICE.
 import type { KeyboardEvent, RefObject } from "react";
 import { notify } from "../../feedback/Notices";
 import type { ExplorerSelection } from "./WorkspaceFileSelection";

@@ -207,7 +207,7 @@ export interface DocsCodeTab {
  * One piece of code with nothing to choose is a `CodeBlock` with a `header`.
  *
  * ```tsx
- * <DocsCodeTabs group="package-manager" tabs={[{ label: "npm", code: "npm i @misty/sdk", language: "bash" }, …]} />
+ * <DocsCodeTabs group="package-manager" tabs={[{ label: "npm", code: "npm i @misty/ui", language: "bash" }, …]} />
  * ```
  */
 export function DocsCodeTabs({ tabs, group, label = "Code" }: { tabs: DocsCodeTab[]; group?: string; label?: string }) {

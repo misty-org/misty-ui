@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 const CSV_PREVIEW_ERROR_MESSAGES = {
   "too-many-cells": "CSV contains too many cells to preview safely.",
   "record-too-large": "CSV record is too large to preview safely.",

@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export function serializeCsvCell(
   value: string,
   delimiter: string,

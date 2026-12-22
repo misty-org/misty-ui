@@ -1,4 +1,3 @@
-// and shared/browser/site-settings/browser-page-zoom. MIT, Copyright (c) 2026 Lovecast Inc.
 import { useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "../../controls/Button";

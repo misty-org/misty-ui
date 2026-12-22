@@ -1,4 +1,3 @@
-// pullRequestDetail.logic.test.ts. MIT, Copyright (c) 2026 T3 Tools Inc.
 import { describe, expect, it } from "vitest";
 import {
   allowsSinglePullRequestMerge,

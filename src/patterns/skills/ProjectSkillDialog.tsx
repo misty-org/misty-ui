@@ -1,4 +1,3 @@
-// MIT © 2026 Lovecast Inc. See NOTICE.
 import { useRef, useState } from "react";
 import { Button } from "../../controls/Button";
 import { Input } from "../../controls/Input";

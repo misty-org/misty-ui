@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { Eye, EyeOff, Folder, FolderOpen, List, ListTree } from "lucide-react";
 import {
   useCombinedDiffTree,

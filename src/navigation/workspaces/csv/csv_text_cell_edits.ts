@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { measureUtf8ByteLength } from "./utf8_byte_limits";
 import { assertCsvTableEditBytes } from "./csv_table_edit_budget";
 import { CSV_RECORD_BYTES } from "./csv_byte_index";

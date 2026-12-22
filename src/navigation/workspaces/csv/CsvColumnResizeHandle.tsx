@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { useEffect, useRef } from "react";
 import {
   CSV_MIN_COLUMN_WIDTH,

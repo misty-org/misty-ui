@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useMemo, useState, type ReactNode } from "react";
 import {
   Check,

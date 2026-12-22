@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 T3 Tools Inc. See NOTICE.
 import { useLayoutEffect, useRef, useState } from "react";
 import { Globe, Lock } from "lucide-react";
 import { Button } from "../../controls/Button";

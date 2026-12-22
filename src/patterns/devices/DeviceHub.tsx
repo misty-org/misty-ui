@@ -1,4 +1,3 @@
-// MIT © 2026 T3 Tools Inc.
 import {
   ArrowLeft,
   Play,

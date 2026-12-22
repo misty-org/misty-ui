@@ -87,7 +87,6 @@ export interface ProofStoreOptions {
   name?: string;
 }
 
-import { officeDatabaseName } from "../../src/lib/office_database";
 
 export const PROOF_DB_NAME = "misty-docs-proofing";
 
@@ -142,7 +141,6 @@ function upgrade(database: IDBDatabase) {
 
 async function openDatabase(indexedDB: IDBFactory | null | undefined, name: string): Promise<IDBDatabase> {
   if (!indexedDB) throw new Error("this browser has no IndexedDB");
-  if (name === PROOF_DB_NAME) name = await officeDatabaseName(indexedDB, name, "opendoc-proofing");
   return new Promise<IDBDatabase>((resolve, reject) => {
     const rq = indexedDB.open(name, PROOF_DB_VERSION);
     rq.onupgradeneeded = () => upgrade(rq.result);

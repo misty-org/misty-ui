@@ -62,17 +62,15 @@ interface DeflatedBytes {
   codec: string;
 }
 
-import { officeDatabaseName } from "../../src/lib/office_database";
 
 const DB_NAME = "misty-sheets-versions";
 const DB_VERSION = 1;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-async function openStore(): Promise<IDBDatabase> {
-  const name = await officeDatabaseName(indexedDB, DB_NAME, "opencalc-versions");
+function openStore(): Promise<IDBDatabase> {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open(name, DB_VERSION);
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "key" });

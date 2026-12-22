@@ -1,4 +1,3 @@
-// MIT © 2026 Lovecast Inc. See NOTICE.
 type FrontmatterValue = string | string[];
 
 // Captures the optional indentation indicator, which YAML allows before or after the chomping one.

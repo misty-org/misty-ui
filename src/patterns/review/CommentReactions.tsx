@@ -1,4 +1,3 @@
-// pr-comment-reactions.ts. MIT © 2026 Lovecast Inc. See NOTICE.
 import { useRef, useState } from "react";
 import { SmilePlus } from "lucide-react";
 import { Button } from "../../controls/Button";

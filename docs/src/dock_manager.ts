@@ -104,7 +104,7 @@ export function survivorOf(visible: HTMLElement[], opened: Set<HTMLElement>, foc
 
 function loadWidth(side: DockSide, view: Window): number | null {
   try {
-    const raw = view.localStorage?.getItem(KEY(side)) ?? view.localStorage?.getItem(`opendoc.dock.${side}.width`);
+    const raw = view.localStorage?.getItem(KEY(side));
     return raw === null || raw === undefined ? null : clampDockWidth(raw);
   } catch {
     return null;
@@ -113,7 +113,7 @@ function loadWidth(side: DockSide, view: Window): number | null {
 
 function saveWidth(side: DockSide, width: number | null, view: Window): void {
   try {
-    if (width === null) { view.localStorage?.removeItem(KEY(side)); view.localStorage?.removeItem(`opendoc.dock.${side}.width`); }
+    if (width === null) view.localStorage?.removeItem(KEY(side));
     else view.localStorage?.setItem(KEY(side), String(width));
   } catch {
     /* storage refused: the width lasts as long as the page */

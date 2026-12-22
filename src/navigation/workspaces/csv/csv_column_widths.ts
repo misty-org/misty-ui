@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { CSV_MAX_COLUMNS } from "./csv_byte_index";
 import {
   CSV_MAX_COLUMN_WIDTH,

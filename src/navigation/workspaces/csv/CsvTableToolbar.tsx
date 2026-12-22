@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { Button } from "../../../controls/Button";
 import { Input } from "../../../controls/Input";
 import { Text } from "../../../display/Text";

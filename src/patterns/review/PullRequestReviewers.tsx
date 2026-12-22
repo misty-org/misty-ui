@@ -1,5 +1,3 @@
-// use-gitlab-review-actions. MIT, Copyright (c) 2026 Lovecast Inc., see NOTICE.
-// MIT, Copyright (c) 2026 T3 Tools Inc., see NOTICE.
 import {
   type RefObject,
   useEffect,

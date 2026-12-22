@@ -60,7 +60,7 @@ export function validateItemText(patch: ItemEdit) {
     return "Use a description of at most 65,536 characters without null bytes.";
 }
 
-// The donor strips these prefixes only when someone marks an MR ready.
+// Strip these prefixes only when someone marks an MR ready.
 // Metadata edits must not change its draft status as a side effect.
 const draftPrefix =
   /^(?:(?:draft|wip)\s*:\s*|(?:draft|wip)\s+-\s+|\[(?:draft|wip)\]\s*|\((?:draft|wip)\)\s*)/i;

@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import type { ReactNode } from "react";
 
 export type UsageDisplay = "used" | "remaining";

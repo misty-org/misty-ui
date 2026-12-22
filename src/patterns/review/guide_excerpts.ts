@@ -1,4 +1,3 @@
-// Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { parsePatchFiles, type FileDiffMetadata } from "@pierre/diffs";
 import type { GuideExcerpt, GuideFile } from "./review_guide";
 

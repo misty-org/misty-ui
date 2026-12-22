@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc.
 export type ConflictNavigationDirection = "previous" | "next";
 
 export function getNextConflictNavigationIndex({

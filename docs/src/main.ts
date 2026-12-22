@@ -3386,7 +3386,7 @@ function createEditor(options: BootOptions) {
   // query. A throw here (storage blocked) leaves the default, ribbon.
   (function () {
     let mode = "ribbon";
-    try { if ((localStorage.getItem("misty-docs.chromeMode") ?? localStorage.getItem("opendoc.chromeMode")) === "compact") mode = "compact"; } catch {}
+    try { if (localStorage.getItem("misty-docs.chromeMode") === "compact") mode = "compact"; } catch {}
     if (typeof window.matchMedia === "function" && matchMedia("(max-width: 38.75em)").matches) mode = "phone";
     setRootAttribute("html", "data-chrome", mode, editorScope);
     setRootClass("html", "engine-pending", true, editorScope);

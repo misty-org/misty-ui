@@ -1,4 +1,3 @@
-// MIT © 2026 T3 Tools Inc. See NOTICE.
 import { CornerUpRight,ListEnd } from "lucide-react";
 import { IconButton } from "../controls/IconButton";
 import { MessageComposerSend } from "./MessageComposer";

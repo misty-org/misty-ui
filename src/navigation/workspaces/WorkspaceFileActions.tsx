@@ -1,4 +1,3 @@
-// and useFileExplorerInlineInput.ts. MIT, Copyright (c) 2026 Lovecast Inc.
 import { useState } from "react";
 import {
   Copy,

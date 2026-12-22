@@ -1,4 +1,3 @@
-// order-empty-query-worktrees. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { Circle, CircleCheck, CircleDot, CircleDashed } from "lucide-react";
 import { compareSidebarText } from "../workbench/text_order";
 

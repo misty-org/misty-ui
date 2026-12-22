@@ -1,4 +1,3 @@
-// MIT © 2026 Lovecast Inc. and T3 Tools Inc.
 import { useRef, useState } from "react";
 import { Button } from "../../controls/Button";
 import { Textarea } from "../../controls/Textarea";

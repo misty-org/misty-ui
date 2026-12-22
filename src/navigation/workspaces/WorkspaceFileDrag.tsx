@@ -1,6 +1,5 @@
-// MoveDrop}. MIT © 2026 Lovecast Inc. Misty's pointer gesture owns capture,
-// preview, edge scroll, Escape, window blur and suppressing the trailing click.
-// This keeps native OS file drops separate. No path goes into DataTransfer.
+// Misty's pointer gesture owns capture, preview, edge scroll, Escape, window blur and suppressing
+// the trailing click. This keeps native OS file drops separate. No path goes into DataTransfer.
 import {
   useId,
   useLayoutEffect,

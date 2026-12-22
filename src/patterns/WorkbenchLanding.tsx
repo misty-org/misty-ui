@@ -45,7 +45,7 @@ export type WorkbenchLandingProps = {
   shortcuts?: readonly WorkbenchLandingShortcut[];
 };
 
-// at 298e0587. Keep the host's effective bindings, including unassigned chords.
+// Keep the host's effective bindings, including unassigned chords.
 function LandingBrand({ workspaceName }: { workspaceName?: string }) {
   return (
     <>

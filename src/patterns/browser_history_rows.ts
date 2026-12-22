@@ -1,4 +1,3 @@
-// BrowserHistoryDialog.tsx. MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export type BrowserHistoryClearRange = "hour" | "today" | "all";
 export interface BrowserHistoryVisit {
   url: string;

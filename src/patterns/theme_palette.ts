@@ -1,5 +1,4 @@
-// Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE. Keep the donor's
-// contrast solver and expose only opaque sRGB values for desktop chrome.
+// Expose only opaque sRGB values for desktop chrome.
 type ThemeRgbColor = { r: number; g: number; b: number };
 export type ChromeMode = "dark" | "light";
 export type ChromeColors = { canvas: string; accent: string };

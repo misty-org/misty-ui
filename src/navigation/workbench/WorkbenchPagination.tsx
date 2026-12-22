@@ -1,4 +1,3 @@
-// and AutomationListToolbar. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../../controls/Button";
 import { IconButton } from "../../controls/IconButton";

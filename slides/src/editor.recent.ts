@@ -31,7 +31,6 @@ interface RecentBytesRecord {
   bytes: Uint8Array;
 }
 
-import { officeDatabaseName } from "../../src/lib/office_database";
 
 const DB_NAME = "misty-slides-recent";
 const DB_VERSION = 1;
@@ -42,10 +41,9 @@ export const MAX_RECENT_BYTES = 50 * 1024 * 1024;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-async function openStore(): Promise<IDBDatabase> {
-  const name = await officeDatabaseName(indexedDB, DB_NAME, "openpresent-recent");
+function openStore(): Promise<IDBDatabase> {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open(name, DB_VERSION);
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "id" });

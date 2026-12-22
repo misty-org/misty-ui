@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import {
   FolderOpen,

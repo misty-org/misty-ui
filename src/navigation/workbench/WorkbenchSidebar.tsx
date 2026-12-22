@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { type WorkspaceCardProps } from "../workspaces/WorkspaceCard";
 import { type MouseEvent, type ReactNode } from "react";
 

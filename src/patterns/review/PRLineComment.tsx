@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useMemo, useRef, useState } from "react";
 import type { SelectedLineRange } from "@pierre/diffs";
 import { MessageSquarePlus, NotebookPen } from "lucide-react";

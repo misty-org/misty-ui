@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import {
   CsvByteIndex,
   CSV_MAX_COLUMNS,

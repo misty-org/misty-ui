@@ -1,4 +1,4 @@
-// MIT © 2026 Lovecast Inc. Frames from this host already have upright pixels.
+// Frames from this host already have upright pixels.
 export type DeviceFrameKind = "phone" | "tablet";
 
 export type PaneSize = {

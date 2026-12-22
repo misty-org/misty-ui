@@ -1,4 +1,3 @@
-// and pullRequestDetail.logic.ts. MIT, Copyright (c) 2026 T3 Tools Inc.
 import type { GitHubPRMergeMethod } from "./pull-request-merge-methods";
 
 export type StackMergeMethod = GitHubPRMergeMethod;

@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc.
 import { useRef } from "react";
 import { CodeXml, Braces, Box, Variable, TextQuote } from "lucide-react";
 import { Text } from "../../display/Text";

@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { describe, expect, it } from "vitest";
 import { parseCsv } from "../src/navigation/workspaces/csv/csv_parse";
 import { detectCsvDelimiter } from "../src/navigation/workspaces/csv/csv_delimiter_detection";

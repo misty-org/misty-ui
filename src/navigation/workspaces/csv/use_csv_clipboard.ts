@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { useLayoutEffect, useRef, type ClipboardEvent } from "react";
 import type { CsvCellSelection } from "./csv_cell_selection";
 import type { CsvTextDocument, CsvTableMutation } from "./csv_text_document";

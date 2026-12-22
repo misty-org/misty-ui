@@ -1,4 +1,3 @@
-// at 3230a8a3. MIT © 2026 T3 Tools Inc. See NOTICE.
 import {
   ChevronLeft,
   ChevronRight,

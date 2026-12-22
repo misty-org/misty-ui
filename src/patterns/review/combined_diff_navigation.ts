@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useLayoutEffect, useRef, useState } from "react";
 import { type PRFileReview, usePRViewedFold } from "./PRViewedCheckbox";
 import { COMBINED_DIFF_FILE_TREE_DEFAULT_WIDTH } from "./source-control/diff/combined-diff-file-tree-width";

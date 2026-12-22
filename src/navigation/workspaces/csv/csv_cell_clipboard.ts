@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import {
   CLIPBOARD_TEXT_WRITE_MAX_BYTES,
   assertClipboardTextWithinLimit,

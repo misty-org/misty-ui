@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { expect, it } from "vitest";
 import { CSV_RECORD_BYTES } from "../src/navigation/workspaces/csv/csv_byte_index";
 import {

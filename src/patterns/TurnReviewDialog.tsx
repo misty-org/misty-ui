@@ -1,4 +1,3 @@
-// MIT © 2026 T3 Tools Inc.
 import { FileCode2 } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../controls/Button";

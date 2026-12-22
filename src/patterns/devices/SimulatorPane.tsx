@@ -1,4 +1,3 @@
-// emulator-{pane-toolbar,device-picker,device-picker-groups}. MIT © 2026 Lovecast Inc.
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,

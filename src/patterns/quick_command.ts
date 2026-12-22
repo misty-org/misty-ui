@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE. Revision 298e0587.
 export type TerminalQuickCommand = Readonly<{
   id: string;
   label: string;

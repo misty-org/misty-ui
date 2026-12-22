@@ -1,4 +1,3 @@
-// T3 device/DeviceStreamView.tsx and DeviceWorkspace.tsx. MIT © 2026 T3 Tools Inc.
 import { Camera, Download, Pause, Play, RefreshCw, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Button } from "../../controls/Button";

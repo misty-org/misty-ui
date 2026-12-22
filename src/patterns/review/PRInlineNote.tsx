@@ -1,4 +1,3 @@
-// conversation/comment-group.tsx. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { MessagesSquare } from "lucide-react";
 import { Button } from "../../controls/Button";
 import { Text } from "../../display/Text";

@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { CsvPreviewError } from "./csv_preview_error";
 
 export type CsvParseResult = { rows: string[][]; maxColumns: number };

@@ -1,4 +1,3 @@
-// Copyright (c) 2026 T3 Tools Inc. See NOTICE.
 import { Ellipsis, TriangleAlert } from "lucide-react";
 import { Button } from "../controls/Button";
 import { IconButton } from "../controls/IconButton";

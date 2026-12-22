@@ -191,7 +191,6 @@ export function setDraftPolicyForTest(partial?: Partial<DraftPolicy>): DraftPoli
 // at all, being synchronous, string-only and ~5 MB against a measured ~1 GB
 // quota.
 
-import { officeDatabaseName } from "../../src/lib/office_database";
 
 const DB_NAME = "misty-sheets-drafts";
 const DB_VERSION = 1;
@@ -211,10 +210,9 @@ let storageFault = "";
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-async function openStore(): Promise<IDBDatabase> {
-  const name = await officeDatabaseName(indexedDB, DB_NAME, "opencalc-drafts");
+function openStore(): Promise<IDBDatabase> {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open(name, DB_VERSION);
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "id" });

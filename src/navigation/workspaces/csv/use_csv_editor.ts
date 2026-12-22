@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { csvGridKeyDown } from "./csv_grid_keyboard";
 import type { CsvGridInteraction } from "./csv_grid_interaction";

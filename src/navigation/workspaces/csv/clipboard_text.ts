@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { measureUtf8ByteLength } from "./utf8_byte_limits";
 import { CsvPreviewError } from "./csv_preview_error";
 export const CLIPBOARD_TEXT_READ_MAX_BYTES = 16 * 1024 * 1024;

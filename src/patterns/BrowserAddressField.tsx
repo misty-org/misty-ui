@@ -1,4 +1,3 @@
-// address bar. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { History, PanelsTopLeft, X } from "lucide-react";
 import {
   useId,

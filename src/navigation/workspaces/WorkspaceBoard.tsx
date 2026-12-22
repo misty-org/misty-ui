@@ -1,4 +1,3 @@
-// WorkspaceKanbanCard and workspace-board-sheet-bounds. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import {
   useCallback,
   useId,

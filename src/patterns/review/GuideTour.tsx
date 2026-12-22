@@ -1,4 +1,3 @@
-// Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { ChevronDown, ChevronUp, Check } from "lucide-react";
 import { useState, useRef, useMemo, useEffect } from "react";
 import { Button } from "../../controls/Button";

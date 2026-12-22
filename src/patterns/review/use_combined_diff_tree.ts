@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useLayoutEffect, useState, type KeyboardEvent } from "react";
 import { designPx, uiPx } from "../../lib/ui_scale";
 import { useSidebarResize } from "../../navigation/workbench/use_sidebar_resize";

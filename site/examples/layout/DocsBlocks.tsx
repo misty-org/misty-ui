@@ -24,9 +24,9 @@ export const meta = {
 };
 
 const install = [
-  { label: "npm", code: "npm install @misty/sdk yjs y-protocols lib0", language: "bash" as const },
-  { label: "pnpm", code: "pnpm add @misty/sdk yjs y-protocols lib0", language: "bash" as const },
-  { label: "bun", code: "bun add @misty/sdk yjs y-protocols lib0", language: "bash" as const },
+  { label: "npm", code: "npm install @misty/ui yjs y-protocols lib0", language: "bash" as const },
+  { label: "pnpm", code: "pnpm add @misty/ui yjs y-protocols lib0", language: "bash" as const },
+  { label: "bun", code: "bun add @misty/ui yjs y-protocols lib0", language: "bash" as const },
 ];
 
 export default function Example() {

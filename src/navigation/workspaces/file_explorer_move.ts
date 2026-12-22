@@ -1,4 +1,3 @@
-// file-explorer-batch-deletion. MIT © 2026 Lovecast Inc. See NOTICE.
 import {
   selectDeletionRoots,
   type WorkspaceFileChoice,

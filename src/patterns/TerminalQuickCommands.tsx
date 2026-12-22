@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE. Revision 298e0587.
 import { useState } from "react";
 import { Button } from "../controls/Button";
 import { Checkbox } from "../controls/Checkbox";

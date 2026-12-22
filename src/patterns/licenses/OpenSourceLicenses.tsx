@@ -1,4 +1,3 @@
-// Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { ChevronDown, ChevronRight, ExternalLink, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "../../controls/Button";

@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 T3 Tools Inc. See NOTICE.
 export type PublishProvider = "github" | "gitlab";
 export type RepositoryPublishHost = {
   provider: PublishProvider;

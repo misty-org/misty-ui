@@ -1,4 +1,3 @@
-// MIT © 2026 Lovecast Inc. See NOTICE.
 const sourceLabels = {
   home: "Home",
   repo: "Workspace",

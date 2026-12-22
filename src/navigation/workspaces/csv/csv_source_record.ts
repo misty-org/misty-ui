@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { parseCsv } from "./csv_parse";
 import type { CsvTextDocument } from "./csv_text_document";
 

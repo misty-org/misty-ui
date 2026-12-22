@@ -1,4 +1,3 @@
-// comments/reply-form.tsx. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import {
   GithubCommentEditor,
   type GithubCommentEdit,

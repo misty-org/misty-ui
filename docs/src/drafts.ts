@@ -27,7 +27,6 @@
 
 import { editorSignal } from "./dom_root";
 
-import { officeDatabaseName } from "../../src/lib/office_database";
 
 export const DRAFT_DB_NAME = "misty-docs-drafts";
 
@@ -124,7 +123,7 @@ const DOCX_FORMAT = "org.openxmlformats.wordprocessingml.document";
  *
  *  Everything else — DOCX, ODT, RTF — is a full-fidelity container, so its
  *  draft is byte-for-byte what Save would have produced. */
-const PROMOTED_SOURCE_FORMATS = new Set(["text.plain", "org.misty.normalized-json", "org.casualoffice.normalized-json"]);
+const PROMOTED_SOURCE_FORMATS = new Set(["text.plain", "org.misty.normalized-json"]);
 
 /** The format a draft of a `sourceFormat` document is written in. */
 export function draftFormatFor(sourceFormat: string | null | undefined): string {
@@ -220,7 +219,7 @@ export function bindDraftFlushOnExit(
  *  throws. A slot id that cannot be persisted still works for this page load. */
 export function draftSlotId(storage: Storage | null | undefined, randomId: () => string = defaultRandomId): string {
   try {
-    const existing = storage?.getItem(SLOT_STORAGE_KEY) ?? storage?.getItem("opendoc.draftSlot");
+    const existing = storage?.getItem(SLOT_STORAGE_KEY);
     if (existing) return existing;
   } catch {
     return randomId();
@@ -652,7 +651,6 @@ export function openDraftDatabase(indexedDB: IDBFactory | undefined = globalThis
  *  everywhere here: so the rules run in node with no browser. */
 async function openDatabase(indexedDB: IDBFactory | undefined, name: string): Promise<IDBDatabase> {
   if (!indexedDB) throw new Error("this browser has no IndexedDB");
-  if (name === DRAFT_DB_NAME) name = await officeDatabaseName(indexedDB, name, "opendoc-drafts");
   return new Promise<IDBDatabase>((resolve, reject) => {
     const rq = indexedDB.open(name, DRAFT_DB_VERSION);
     rq.onupgradeneeded = () => upgradeDraftDatabase(rq.result);

@@ -1,4 +1,3 @@
-// EditorFileTabCloseButton. MIT, Copyright (c) 2026 Lovecast Inc.
 import {
   Copy,
   CopyX,

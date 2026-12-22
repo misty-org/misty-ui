@@ -1,4 +1,3 @@
-// diffExcerpt.ts and reviewCommentFormat.ts at 3230a8a3. MIT © 2026 T3 Tools Inc.
 import type { FileDiffMetadata } from "@pierre/diffs";
 
 export interface DiffExcerptLine {

@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc., see NOTICE.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { RotateCw, RefreshCw } from "lucide-react";
 import { Button } from "../../controls/Button";

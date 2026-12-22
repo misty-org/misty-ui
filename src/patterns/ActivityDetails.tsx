@@ -1,4 +1,3 @@
-// Copyright (c) 2026 T3 Tools Inc. See NOTICE.
 import { ChevronDown, ChevronUp, ListFilter, RotateCcw } from "lucide-react";
 import { Fragment, type Ref } from "react";
 import { Button } from "../controls/Button";

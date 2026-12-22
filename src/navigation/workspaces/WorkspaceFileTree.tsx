@@ -1,4 +1,3 @@
-// FileExplorerRow and tree/FileExplorerFilesTreePane. MIT, Copyright (c) 2026 Lovecast Inc.
 import {
   WorkspaceFileSearchPane,
   type WorkspaceFileSearch,

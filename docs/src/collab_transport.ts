@@ -330,7 +330,7 @@ function errorField(error: unknown, field: string): unknown {
 export function resumeKey(storage: ResumeKeyStorage | null | undefined, mint: () => string): string {
   const NAME = "misty-docs.collab.resumeKey";
   try {
-    const held = storage?.getItem(NAME) ?? storage?.getItem("opendoc.collab.resumeKey");
+    const held = storage?.getItem(NAME);
     if (typeof held === "string" && held !== "") return held;
   } catch {
     // Blocked site data. Fall through and mint one that lives for this load.

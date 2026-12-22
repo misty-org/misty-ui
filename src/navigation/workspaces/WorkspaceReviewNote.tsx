@@ -1,4 +1,3 @@
-// and review-note-delivery/NotesSendMenu. MIT, Copyright (c) 2026 Lovecast Inc.
 import type { Ref } from "react";
 import { Button } from "../../controls/Button";
 import { Checkbox } from "../../controls/Checkbox";

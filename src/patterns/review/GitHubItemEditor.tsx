@@ -1,4 +1,3 @@
-// gh-edit-close-as-duplicate and github-item-dialog-issue-header (MIT © 2026 Lovecast Inc.).
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../controls/Button";
 import { ChoiceGroup } from "../../controls/ChoiceGroup";

@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 export type CsvCellPosition = { row: number; column: number };
 export type CsvCellSelection = {
   anchor: CsvCellPosition;

@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useRef,useState,type ReactNode } from "react";
 import { CheckCircle2,Circle,EyeOff } from "lucide-react";
 import { Button } from "../../controls/Button";

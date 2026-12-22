@@ -1,4 +1,3 @@
-// workspace-cleanup-policy. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import type { WorkspaceEntry } from "./workspace_model";
 
 export interface StaleWorktreeItem {

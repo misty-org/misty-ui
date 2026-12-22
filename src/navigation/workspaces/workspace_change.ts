@@ -1,4 +1,3 @@
-// line changes as Misty's DiffView. MIT, Copyright (c) 2026 Lovecast Inc.
 import { parseDiffFromFile } from "@pierre/diffs";
 
 export type WorkspaceChange = {

@@ -1,4 +1,3 @@
-// file-explorer-keyboard-navigation. MIT, Copyright (c) 2026 Lovecast Inc.
 import {
   useLayoutEffect,
   useRef,

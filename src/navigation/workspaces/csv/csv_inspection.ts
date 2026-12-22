@@ -1,4 +1,3 @@
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 const NUMERIC_COLLATION: Intl.CollatorOptions = { numeric: true };
 export type CsvInspectionSort = {
   column: number;
