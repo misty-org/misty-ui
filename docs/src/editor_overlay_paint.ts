@@ -41,7 +41,6 @@ export interface EditorOverlayPaintEd {
   place(rect: ArrayLike<number>, className: string): HTMLElement | null;
   runNodeEdit(op: () => EditResult): unknown;
   focusEditorSurface(): void;
-  chromeShows(region: string): boolean;
   positionEditorTextInput(focus: OverlayPaintPosition): void;
   caretIsImplicit(): boolean;
   scaleOf(page: OverlayPaintPage): { rect: DOMRect; sx: number; sy: number };
@@ -88,9 +87,6 @@ export function createOverlayPaint(ed: EditorOverlayPaintEd) {
 
   /** Paints the caret or highlight for `sel` from engine geometry. */
   function paintSelection({ anchor, focus }: OverlayPaintSelection) {
-    // A container with no `caret` region paints neither. The insertion point still
-    // EXISTS — the engine has to have one — it is just not shown or movable here.
-    if (!ed.chromeShows("caret")) return;
     // Keep the editable proxy on the caret so an IME candidate window and the iOS
     // autocorrect bar anchor where the user is actually typing (docs/105 UX-001).
     ed.positionEditorTextInput(focus);

@@ -33,7 +33,6 @@ import { definePopover } from "./popover_manager";
 import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
 import {
   CONTROL_KINDS,
-  DATE_FORMATS,
   clickOpensChooser,
   dateInputFromIso,
   fillModeOf,

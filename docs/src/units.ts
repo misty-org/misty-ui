@@ -20,16 +20,6 @@ export const TWIPS_PER_INCH = 1440;
  *  and twips on the painting side; this is the only factor between them. */
 export const EMU_PER_TWIP = 635;
 
-/** Two decimal places, for a readout a person reads while dragging. */
-export function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
-/** Twips → EMUs, for the object ops that take EMUs. */
-export function twipsToEmu(twips: number): number {
-  return twips * EMU_PER_TWIP;
-}
-
 /** Twips → the shortest inches text that still round-trips at 2 dp: `1440` →
  *  `"1"`, `2160` → `"1.5"`, `360` → `"0.25"`. Zero is the empty string,
  *  because a ruler/indent field showing "0" reads as a value someone set. */

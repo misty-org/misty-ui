@@ -18,7 +18,6 @@
 // selected (OL-03).
 import { defineModal, modalIsOpen } from "./modal";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
-import { hostConfig } from "./capabilities";
 import { t } from "./i18n";
 import {
   PictureUrlError,
@@ -91,7 +90,7 @@ export interface PictureUrlDialog {
 export function createPictureUrlDialog(ed: PictureUrlDialogEditor, io: PictureUrlDialogIo = {}): PictureUrlDialog {
   const scope = currentScope();
   const input = () => elementOf<HTMLInputElement>(scope, "pictureUrlInput");
-  const policy = io.policy ?? resolveRemoteImagePolicy(hostConfig().remoteImages);
+  const policy = io.policy ?? resolveRemoteImagePolicy(null);
   /** The download in flight, or null. */
   let inFlight: AbortController | null = null;
 

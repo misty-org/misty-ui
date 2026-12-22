@@ -55,29 +55,12 @@
 // `code`; the dialog turns a code into a sentence (`pictureUrl.error.<code>`).
 import { INSERTABLE_IMAGE_TYPES } from "./picture_replace";
 
-/** The editor-address parameter the host's decision travels in. */
-export const REMOTE_IMAGES_PARAM = "remoteImages";
-
 /** The largest picture fetched, in bytes. Larger than any photo a document
  *  needs at print resolution; small enough that the read cannot exhaust a tab. */
 export const MAX_PICTURE_URL_BYTES = 20 * 1024 * 1024;
 
 /** The longest address accepted: what every browser handles, and no more. */
 export const MAX_PICTURE_URL_LENGTH = 2048;
-
-/** Why a fetch did not produce a picture. One sentence per code in the catalogue. */
-export const PICTURE_URL_ERRORS = Object.freeze([
-  "invalid", // not an http(s) address
-  "credentials", // user:password@ in the address
-  "denied", // the host's policy refuses remote pictures
-  "network", // the request failed outright: offline, DNS, or CORS
-  "http", // the server answered with an error status
-  "notImage", // the response is not an image, by header or by bytes
-  "unsupported", // an image, but not a format the engine places (e.g. SVG)
-  "tooLarge", // over MAX_PICTURE_URL_BYTES
-  "empty", // no bytes
-  "aborted", // the person cancelled
-]);
 
 export interface PictureUrlErrorDetail {
   status?: number;

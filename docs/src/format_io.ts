@@ -222,39 +222,8 @@ export function isKnownFormat(formatId: string): boolean {
   return Object.hasOwn(FORMAT_CATALOG, formatId);
 }
 
-export function ensureDocumentExtension(name: string, fallbackExtension: string): string {
-  return DOCUMENT_EXTENSION.test(name) ? name : `${name}.${fallbackExtension}`;
-}
-
 export function downloadNameForFormat(name: string, extension: string): string {
   return DOCUMENT_EXTENSION.test(name)
     ? name.replace(DOCUMENT_EXTENSION, `.${extension}`)
     : `${name}.${extension}`;
-}
-
-export function compatibilityOccurrenceCount(reportJson: string): number {
-  const report = JSON.parse(reportJson) as { entries?: unknown } | null;
-  if (!report || !Array.isArray(report.entries)) {
-    throw new Error("compatibility report has no entries array");
-  }
-  return (report.entries as unknown[]).reduce<number>((total, entry) => {
-    const occurrences = Number((entry as { occurrences?: unknown } | null | undefined)?.occurrences);
-    return (
-      total +
-      (Number.isSafeInteger(occurrences) && occurrences > 0 ? occurrences : 0)
-    );
-  }, 0);
-}
-
-/** Occurrences in an IMPORT report, which may legitimately not exist.
- *
- *  A blank document was never imported, and some formats report nothing, so the
- *  engine hands back an empty string rather than an empty report. That is not an
- *  error and must not stop a document opening. A report that exists but is
- *  malformed still throws, because that is a real defect and silently reporting
- *  "0 findings" would be the worst possible answer — it claims a clean import.
- */
-export function importFindingCount(reportJson: string | null | undefined): number {
-  if (!reportJson) return 0;
-  return compatibilityOccurrenceCount(reportJson);
 }

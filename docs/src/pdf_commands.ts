@@ -43,11 +43,9 @@
 // recognition, Keep exact page layout and Convert to flowing document; the
 // first scanned page the open reads starts it loading (`preload`).
 import { t } from "./i18n";
-import { hostParams } from "./capabilities";
 import type { PdfImportOutcome, PdfImportRunOptions } from "./pdf_import";
 
 export const CONVERT_COMMAND = "file.pdf.convertToFlowing";
-export const RECOGNISE_COMMAND = "file.pdf.recogniseText";
 export const KEEP_LAYOUT_COMMAND = "file.pdf.keepExactLayout";
 /** View ▸ Page display ▸ PDF layout, the palette and the status-bar chip
  *  (`pdf_layout_chip.mjs`): the SWITCH between the two layouts a PDF opens in,
@@ -83,29 +81,8 @@ export function layoutSwitchRefusal(doc: PdfLayoutSource | null | undefined, tar
   return "";
 }
 
-/** The layout the host opens PDFs in (`?pdfLayout=`, matched in any case
- *  like every host option, `capabilities.mjs`'s `hostParams`): `"fixed"`
- *  when it asks to keep the exact page layout, else `"flowing"`. Pure. */
-export function hostPdfLayout(search: string | null | undefined): "fixed" | "flowing" {
-  try {
-    return String(hostParams(search ?? "").get("pdflayout") ?? "").toLowerCase() === "fixed" ? "fixed" : "flowing";
-  } catch {
-    return "flowing";
-  }
-}
-
 /** The DOCX format id a converted document saves as by default. */
 const DOCX = "org.openxmlformats.wordprocessingml.document";
-
-/** What OCR did when this session's PDF was imported, or null. */
-export function ocrSummaryOf(doc: { readonly pdfOcrSummaryJson?: string } | null | undefined): unknown {
-  try {
-    const json = doc?.pdfOcrSummaryJson;
-    return json ? JSON.parse(json) : null;
-  } catch {
-    return null;
-  }
-}
 
 /** A session's PDF facts, as the refusals read them. */
 export interface PdfSessionState {
@@ -349,5 +326,3 @@ export function createPdfCommands(ed: PdfCommandsEditor, io: PdfCommandsIo) {
     },
   };
 }
-
-export type PdfCommands = ReturnType<typeof createPdfCommands>;

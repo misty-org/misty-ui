@@ -30,18 +30,12 @@
 // No DOM, no engine, no store. `t()` is DOM-free (`i18n.mjs`).
 
 import { d, n, t } from "./i18n";
-import {
-  HISTORY_STATUS,
-  VERSION_KIND,
-  historyStatusCodes,
-  historyStatusKind,
-} from "./version_history";
+import { HISTORY_STATUS, VERSION_KIND, historyStatusKind } from "./version_history";
 
-/** A timeline row as this module reads it: a device `version_meta` row or a shared one. */
+/** A timeline row as this module reads it: a `version_meta` row. */
 export interface VersionRow {
   versionId: string;
   formatId: string;
-  origin?: string;
   sharedId?: string;
   checkpointId?: string;
   contentId?: string;
@@ -113,7 +107,6 @@ export interface RetentionSummary {
 
 export interface HistoryAvailability {
   hasDocument: boolean;
-  hostAllows: boolean;
   autosaveOn: boolean;
   historyOn: boolean;
   storeReason?: string;
@@ -154,18 +147,6 @@ const STATUS_TEXT: Readonly<Record<string, () => string>> = Object.freeze({
   [HISTORY_STATUS.UNKNOWN_VERSION]: () => t("history.status.unknownVersion"),
   [HISTORY_STATUS.UNKNOWN_OPERATION]: () => t("history.status.unknownOperation"),
 });
-
-/** The codes this module can describe, for the completeness guard. O(codes). */
-export function describedStatusCodes(): string[] {
-  return Object.keys(STATUS_TEXT);
-}
-
-/** Every `history.status.*` key the catalogue must declare, derived from the
- *  codes rather than typed out a second time — a hand-maintained list is a
- *  second place to update and the first one to rot (SKILL §8). O(codes). */
-export function historyStatusKeys(): string[] {
-  return historyStatusCodes().map((code) => `history.status.${code.slice("history.".length)}`);
-}
 
 /**
  * The sentence for a store result.
@@ -222,11 +203,6 @@ const KIND_TEXT: Readonly<Record<string, () => string>> = Object.freeze({
  *  closed, but a row is untrusted input on reopen (`docs/140` §14). O(1). */
 export function versionKindLabel(kind: string | undefined): string {
   return (KIND_TEXT[String(kind)] ?? KIND_TEXT[VERSION_KIND.AUTO])();
-}
-
-/** The kinds this module can describe, for the completeness guard. */
-export function describedKinds(): string[] {
-  return Object.keys(KIND_TEXT);
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -514,17 +490,13 @@ export function retentionSummary(
  * Its whole job is that the entry point is never a dead control: SKILL §10 and
  * `docs/139` §12 both require the editor to SAY when private browsing, a host
  * policy, a preference or a refused store makes durable history unavailable.
- * The order is most-specific-first, because a framed editor that has also
- * turned the preference off should read as the host's decision rather than as
- * the user's — the host's is the one the user cannot change from here.
- *
  * O(1).
  *
- * @param {{hasDocument: boolean, hostAllows: boolean, autosaveOn: boolean,
+ * @param {{hasDocument: boolean, autosaveOn: boolean,
  *          historyOn: boolean, storeReason?: string}} state
  */
 export function historyUnavailableReason(state: HistoryAvailability | null | undefined): string {
-  if (!state?.hostAllows) return t("versionHistory.disabled.embedded");
+  if (!state) return t("versionHistory.disabled.noDocument");
   if (state.storeReason) return state.storeReason;
   if (!state.historyOn) return t("versionHistory.disabled.setting");
   if (!state.autosaveOn) return t("versionHistory.disabled.autosave");

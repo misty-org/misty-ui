@@ -91,10 +91,6 @@ export function setCatalogue(tag: string, entries: Catalogue | null | undefined)
   catalogues.set(tag, entries ?? {});
 }
 
-export function hasCatalogue(tag: string): boolean {
-  return catalogues.has(tag);
-}
-
 /** Switches the active locale. Registering the catalogue is the caller's job,
  *  so that a locale can be made active the instant its JSON lands without this
  *  module knowing how it was fetched. */
@@ -110,25 +106,6 @@ export function activeLocale(): string {
 /** Every-locale overrides live under this tag. Not a valid BCP-47 tag by
  *  construction, so it can never collide with a locale a host also overrode. */
 export const EVERY_LOCALE = "*";
-
-/**
- * Installs a host's string overrides, replacing any previous set.
- *
- * `{ "*": {key: string}, "de": {…} }`. Called once at boot by the loader, and
- * directly by tests. `null` clears them, which is what a host that stops
- * white-labelling gets rather than a stale product name.
- *
- * Complexity: O(locales the host overrode). Nothing here walks a document, and
- * the maps are read by reference rather than copied per lookup.
- *
- * @param {Record<string, Record<string, string>>|null} byLocale
- */
-export function setOverrides(byLocale: Readonly<Record<string, Catalogue | null | undefined>> | null | undefined): void {
-  overrides.clear();
-  for (const [tag, entries] of Object.entries(byLocale ?? {})) {
-    if (entries && typeof entries === "object") overrides.set(tag, entries);
-  }
-}
 
 /** Whether any host override is installed — for a caller that wants to say so
  *  rather than guess, and for a guard that must prove the condition it created. */
@@ -267,14 +244,4 @@ export function d(value: Date | number | undefined, options: Intl.DateTimeFormat
 /** "A, B and C" — and the languages that punctuate it differently. */
 export function list(items: Iterable<string>, options: Intl.ListFormatOptions = { style: "long", type: "conjunction" }): string {
   return new Intl.ListFormat(active, options).format(items);
-}
-
-/** Test seam: forget every catalogue and every host override, and go back to
- *  English. Overrides are cleared here too: a test that installed a white-label
- *  and did not clear it would white-label every test after it, and a shared
- *  module's leaked state is the hardest kind of green-for-the-wrong-reason. */
-export function resetI18n(): void {
-  catalogues.clear();
-  overrides.clear();
-  active = FALLBACK_LOCALE;
 }

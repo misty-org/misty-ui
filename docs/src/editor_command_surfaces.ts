@@ -8,7 +8,6 @@
 import { createAccessibilityChecker } from "./accessibility_checker";
 import { createPageBorders } from "./page_borders";
 import { t } from "./i18n";
-import { reviewDecisionRefusal } from "./review_authority";
 import { breakSurfaceRows } from "./break_commands";
 import { contentControlSurfaceRows } from "./content_controls";
 import { noteSurfaceRows } from "./note_commands";
@@ -54,7 +53,6 @@ export interface EditorCommandSurfacesEd extends EditorCommandSurfacesButtons, N
   reviewMode: string;
   showingChanges: boolean;
   activeReviewCommentId: string | null;
-  HOST_CAPS: { has(name: string): boolean };
   settings: { spellCheck?: boolean; grammarCheck?: boolean };
   reviewSidebar: HTMLElement;
   objectInsert: { openPictureFromUrl(): unknown };
@@ -82,7 +80,6 @@ export interface EditorCommandSurfacesEd extends EditorCommandSurfacesButtons, N
   wordCount: { open(): unknown };
   proofing: { openLanguages(): unknown };
   documentProtection: { isActive(): boolean; open(): unknown };
-  accessChrome: { open(): unknown };
   runEdit(thunk: () => EditResult, options?: object): Promise<boolean>;
   setStatus(text: string, kind?: string): void;
   drawSelection(): void;
@@ -480,10 +477,10 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     { command: "view.showChanges", buttons: () => [ed.reviewShowChangesBtn], run: () => ed.toggleShowChanges(), pressed: () => ed.showingChanges },
     { command: "review.previous", buttons: () => [ed.reviewPrevBtn], run: () => ed.navigateReview(-1) },
     { command: "review.next", buttons: () => [ed.reviewNextBtn], run: () => ed.navigateReview(1) },
-    { command: "review.acceptNext", buttons: () => [ed.reviewAcceptBtn], refusal: () => reviewDecisionRefusal("review.acceptNext", ed.HOST_CAPS), run: () => ed.decideReviewAndAdvance(true) },
-    { command: "review.rejectNext", buttons: () => [ed.reviewRejectBtn], refusal: () => reviewDecisionRefusal("review.rejectNext", ed.HOST_CAPS), run: () => ed.decideReviewAndAdvance(false) },
-    { command: "review.acceptAll", buttons: () => [ed.reviewAcceptAllBtn], refusal: () => reviewDecisionRefusal("review.acceptAll", ed.HOST_CAPS), run: () => void ed.decideAllReviewChanges(true) },
-    { command: "review.rejectAll", buttons: () => [ed.reviewRejectAllBtn], refusal: () => reviewDecisionRefusal("review.rejectAll", ed.HOST_CAPS), run: () => void ed.decideAllReviewChanges(false) },
+    { command: "review.acceptNext", buttons: () => [ed.reviewAcceptBtn], run: () => ed.decideReviewAndAdvance(true) },
+    { command: "review.rejectNext", buttons: () => [ed.reviewRejectBtn], run: () => ed.decideReviewAndAdvance(false) },
+    { command: "review.acceptAll", buttons: () => [ed.reviewAcceptAllBtn], run: () => void ed.decideAllReviewChanges(true) },
+    { command: "review.rejectAll", buttons: () => [ed.reviewRejectAllBtn], run: () => void ed.decideAllReviewChanges(false) },
     // Three faces, and the third is on the INSERT band: ONLYOFFICE carries Comment
     // on both Insert and Collaboration, and Word's Insert tab has a Comments group
     // of its own. Commenting was already in this editor's Insert MENU (Google
@@ -529,12 +526,6 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     // Protect button is a state too — so a document that arrives protected shows the
     // button pressed before anyone opens anything.
     { command: "review.restrictEditing", buttons: () => [elementOf(ed.scope, "reviewProtectBtn")].filter(Boolean), requires: "doc", reasonKey: "command.needsDocument", pressed: () => ed.documentProtection.isActive(), run: () => ed.documentProtection.open() },
-    // Manage access. `requires: "doc"` because there is nothing to manage access TO
-    // without one; whether the button is PRESENT at all is `accessChrome.reflect`'s
-    // answer and not this table's, because absence is a permission decision and
-    // this table only knows about enablement. Same group as Restrict Editing, which
-    // is Word's own grouping of the two authority questions.
-    { command: "review.manageAccess", buttons: () => [elementOf(ed.scope, "reviewManageAccessBtn")].filter(Boolean), requires: "doc", reasonKey: "command.needsDocument", run: () => ed.accessChrome.open() },
   ];
 
   function insertCommandEnabled(commandId: string, context: { hasRange?: boolean } = {}): boolean {

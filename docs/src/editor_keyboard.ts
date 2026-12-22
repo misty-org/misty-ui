@@ -3,6 +3,7 @@
 // The editor's keydown dispatch: object grammar, crop, navigation, editing keys
 // and chords, in the order they claim a key. Moved out of `main.js` unchanged
 // (docs/177); it reaches the rest of the editor only through the context `ed`.
+import { refusalSentence } from "./protection_refusals";
 import { handleCropKey, objectNudge } from "./object_keys";
 import type { CropKeyIo } from "./object_keys";
 import { capabilityRefusal } from "./object_refusal";
@@ -44,7 +45,6 @@ export interface EditorKeyboardEd {
   runningEditBand: unknown;
   reviewMode: string;
   readonly EDITOR_KEYBOARD_PLATFORM: string;
-  readonly SESSION: { sentenceFor(code: string): string };
   readonly cropKeyIo: CropKeyIo;
   readonly objectTextDrag: { cancel(): boolean };
   readonly keyboardObjectMove: { onKey(event: KeyboardEvent): boolean };
@@ -167,7 +167,7 @@ export function createKeyboard(ed: EditorKeyboardEd) {
           if (key === "Delete" || key === "Backspace") {
             e.preventDefault();
             if (ed.objectSelection.canDelete) ed.deleteSelectedObject(); // one undoable delete; gated
-            else ed.setStatus(capabilityRefusal(ed.objectSelection as { capabilityReasons?: Record<string, string> }, "canDelete", ed.SESSION.sentenceFor), "error");
+            else ed.setStatus(capabilityRefusal(ed.objectSelection as { capabilityReasons?: Record<string, string> }, "canDelete", refusalSentence), "error");
             return;
           }
           // Arrow keys nudge a FLOATING object's position (Word/Docs): Shift a larger

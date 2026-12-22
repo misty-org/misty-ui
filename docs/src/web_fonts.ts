@@ -120,25 +120,11 @@ export interface FontResponse {
 }
 
 export type FontFetch = (url: string) => Promise<FontResponse>;
-
-/** Pinned upstream revisions. Used to build `mirror` URLs for the faces that
- *  are not committed, and kept here so the provisioning tool and the manifest
- *  cannot drift apart.
- *
- * `GOOGLE_FONTS_REVISION` no longer builds a mirror — the named Latin faces it
- * used to point at are committed now — but it is the provenance of those files
- * and is kept so a re-fetch is reproducible. */
-export const GOOGLE_FONTS_REVISION = "7ff85c87f93ea6cca5f41c69f2e4edcb90240f26";
 export const NOTO_EMOJI_REVISION = "8998f5dd683424a73e2314a8c1f1e359c19e8742";
 export const NOTO_CJK_REVISION = "f8d157532fbfaeda587e826d4cd5b21a49186f7c";
-export const NOTO_DISTRIBUTION_REVISION =
-  "eaa1a5cf8cb83ea73941197e492d659e51bb11dd";
 
 const NOTO_EMOJI = `https://cdn.jsdelivr.net/gh/googlefonts/noto-emoji@${NOTO_EMOJI_REVISION}/fonts`;
 const NOTO_CJK = `https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@${NOTO_CJK_REVISION}/Sans/OTF`;
-
-const BUNDLED_FACE = scriptFontUrl("NotoSans-Variable.ttf");
-export const FONT_ORIGIN = BUNDLED_FACE === null ? "" : BUNDLED_FACE.slice(0, BUNDLED_FACE.lastIndexOf("/") + 1);
 
 /** Whether this deployment has provisioned the non-committed faces into
  *  `assets/fonts/script/`, declared by the host as either `true` (all of them)
@@ -533,60 +519,6 @@ export function allManifestFaces(): ManifestFace[] {
 /** The URL this face is served from on our own origin. */
 export function localUrlFor(face: { file: string }): string | null {
   return scriptFontUrl(face.file);
-}
-
-/** The cost of each provisioning group, **derived from the manifest** so the
- *  "bundled base stays small" decision can be re-made with real numbers.
- *
- * Hand-writing these was wrong the first time it was tried here: the mirrored
- * total was typed as 59,065,736 against an actual 64,057,148, and nothing would
- * have caught it. Counts in this repository are derived, not maintained.
- *
- * None of these bytes are in the bundle. Every face in the manifest is fetched
- * on demand — the named Latin faces once per editor load, the script fallbacks
- * only when `missingCoverage()` reports a scalar that needs one — so these are
- * repository and deployed-origin weight, never first-paint weight.
- */
-export function selfHostingBytes(): Readonly<{
-  committed: number;
-  mirrored: number;
-  committedFaces: number;
-  mirroredFaces: number;
-  total: number;
-}> {
-  let committed = 0;
-  let mirrored = 0;
-  let committedFaces = 0;
-  let mirroredFaces = 0;
-  for (const face of allManifestFaces()) {
-    if (face.local) {
-      committed += face.bytes;
-      committedFaces += 1;
-    } else {
-      mirrored += face.bytes;
-      mirroredFaces += 1;
-    }
-  }
-  return Object.freeze({
-    committed,
-    mirrored,
-    committedFaces,
-    mirroredFaces,
-    total: committed + mirrored,
-  });
-}
-
-/** What a reader waits on before the editor has finished settling, whatever
- *  their document contains: the bytes of the eagerly-fetched named faces.
- *
- * Derived, not written down, for the same reason as `selfHostingBytes` — and
- * separate from it because the two answer different questions. `committed` is
- * repository and deployed-origin weight, paid once per clone and per deploy;
- * this is paid by **every reader on every editor load**, and it is the number a
- * seventh eager face would move. `tests/web_fonts.test.mjs` holds a ceiling on
- * it so adding one is a decision rather than a diff. */
-export function eagerBytes(): number {
-  return NAMED_WEB_FONT_FACES.reduce((sum, face) => sum + face.bytes, 0);
 }
 
 /** Every URL a face may legitimately be served from → its manifest entry, so a

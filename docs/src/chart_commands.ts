@@ -174,27 +174,6 @@ export const CHART_TYPE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "scatter-smooth": "chart.kind.scatterSmooth",
 });
 
-/** Each type's icon in the self-hosted Material Symbols font. */
-export const CHART_TYPE_ICONS: Readonly<Record<string, string>> = Object.freeze({
-  column: "bar_chart",
-  "column-stacked": "stacked_bar_chart",
-  "column-percent": "stacked_bar_chart",
-  line: "show_chart",
-  "line-markers": "timeline",
-  "line-stacked": "stacked_line_chart",
-  "line-percent": "stacked_line_chart",
-  pie: "pie_chart",
-  doughnut: "donut_large",
-  bar: "align_horizontal_left",
-  "bar-stacked": "align_horizontal_left",
-  "bar-percent": "align_horizontal_left",
-  area: "area_chart",
-  "area-stacked": "area_chart",
-  "area-percent": "area_chart",
-  scatter: "scatter_plot",
-  "scatter-smooth": "scatter_plot",
-});
-
 /** Legend positions and their keys — one list, `chart_data.mjs`'s. */
 export const LEGEND_KEYS = LEGEND_LABEL_KEYS;
 

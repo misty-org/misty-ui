@@ -117,12 +117,6 @@ export function parseDictionary(text: string | null | undefined): SpellDictionar
   return { common, all };
 }
 
-/** An empty dictionary — what the checker holds before a fetch resolves, so
- *  every caller has the same shape to work against. */
-export function emptyDictionary(): SpellDictionary {
-  return { common: new Set<string>(), all: new Set<string>() };
-}
-
 // ---- Tokenizing ------------------------------------------------------------
 
 /** THE apostrophe, as one character class, spelled once.

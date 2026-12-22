@@ -15,8 +15,7 @@ import { createFormattingMarks } from "./formatting_marks";
 import { createMeasurementUnits } from "./measurement_units";
 import { createDocumentProtection } from "./document_protection";
 import { bindRadioGroup } from "./radio_group";
-import { createAccessChrome } from "./access_chrome";
-import type { AccessChromeIo } from "./access_chrome";
+import { createAccessBadge } from "./access_badge";
 import { revealOnSettings } from "./surface_reveal";
 import type { SettingsSurface } from "./surface_reveal";
 import { createWordCount } from "./word_count";
@@ -39,12 +38,6 @@ export interface EditorDocToolsEd {
   pageWindow: { first: number; last: number };
   pagesEl: HTMLElement;
   SETTINGS_SURFACE: SettingsSurface;
-  SESSION: {
-    grant: ReturnType<AccessChromeIo["getGrant"]>;
-    refusalFor(command: string): string;
-  };
-  collab: ReturnType<AccessChromeIo["getTransport"]>;
-  HOST_CAPS: Set<string>;
   readOnlyReason: string;
   currentSourceFormat: string;
   pageSetup: { reflectUnits?(): void };
@@ -105,24 +98,14 @@ export function createDocTools(ed: EditorDocToolsEd) {
       });
     },
   });
-  /** "Who may do what", in one handle — `access_chrome.mjs`, which composes the
-   *  rights dialog and the persistent access indicator over the same four
-   *  authorities. One call here rather than two modules wired separately, because a
-   *  permission resolved at two call sites is a permission two call sites can
-   *  disagree about. Constructed after `documentProtection` because it reads that
-   *  module's state, which is the DOCUMENT's own authority. */
-  const accessChrome = createAccessChrome({
-    getDoc: () => ed.doc,
-    getTransport: () => ed.collab,
-    getGrant: () => ed.SESSION.grant,
-    getProtection: () => documentProtection.state(),
-    getCapabilities: () => ed.HOST_CAPS,
-    getReadOnlyReason: () => ed.readOnlyReason,
-    registerModal,
-    fallbackFocus: () => ed.pagesEl,
-    setStatus: ed.setStatus,
-    t: (key, values) => t(key, values),
+  const accessBadge = createAccessBadge({
+    badge: elementOf(ed.scope, "accessBadge"),
+    level: elementOf(ed.scope, "accessBadgeLevel"),
+    source: elementOf(ed.scope, "accessBadgeSource"),
+    t,
   });
+  /** Repaints the persistent access indicator. O(1): every input is a field read. */
+  const reflectAccess = () => accessBadge({ readOnlyReason: ed.readOnlyReason, protection: documentProtection.state() });
   const documentProtection = createDocumentProtection({
     getDoc: () => ed.doc,
     runEdit: ed.runEdit,
@@ -130,7 +113,6 @@ export function createDocTools(ed: EditorDocToolsEd) {
     fallbackFocus: () => ed.pagesEl,
     bindRadioGroup,
     setStatus: ed.setStatus,
-    participantRefusal: () => ed.SESSION.refusalFor("review.restrictEditing"),
     onChanged: () => ed.updateToolbar(),
   });
   // Review ▸ Compare's seams (ADR-061, ADR-065), inline because this module has no
@@ -139,7 +121,7 @@ export function createDocTools(ed: EditorDocToolsEd) {
   const redlineOf = (io: RedlineRequest) => buildRedline({ ...io, engine: { begin: beginVersionDiff, slice: defaultDiffSlice, open } as unknown as RedlineEngine<WasmDocument & RedlineView>, yieldToHost: yieldFrame });
   /** Takes the reader to one change on a redline (ADR-065): the selection and the scroll, focus left on the control they stepped with. */
   const showChange = (a: CompareAnchor) => { ed.selection = { anchor: { node: a.node, offset: Number(a.start) || 0 }, focus: { node: a.node, offset: Number(a.end) || Number(a.start) || 0 } }; ed.drawSelection(); if (ed.scrollModelRectIntoView(ed.selectionModelRect(), "center")) ed.paintOverlayLayer(); };
-  const comparePanel = bindComparePanel({ doc: () => ed.doc, currentBytes: () => comparableBytes(ed.doc, ed.currentSourceFormat), redline: redlineOf, showView: (view) => (view ? ed.showVersionPreview(view, { markup: true, reason: t("compare.viewReadOnly") }) : ed.showVersionPreview(null)), beforeView: () => ed.versionHistory.closePreview(), yieldToHost: yieldFrame, setStatus: (text, kind) => ed.setStatus(text, kind), allowed: () => ed.HOST_CAPS.has("open"), refusedReason: t("capability.notGranted"), blockedReason: () => (ed.blockMutationInViewing() ? mutationBlockedMessage({ editingUnavailableReason: ed.readOnlyReason }) : ""), readOnlyReason: () => ed.readOnlyReason, landed: async (res) => { await ed.applyEditResult(res); await ed.setShowingChanges(true); ed.scheduleReviewMarginRender(); }, navigate: showChange });
+  const comparePanel = bindComparePanel({ doc: () => ed.doc, currentBytes: () => comparableBytes(ed.doc, ed.currentSourceFormat), redline: redlineOf, showView: (view) => (view ? ed.showVersionPreview(view, { markup: true, reason: t("compare.viewReadOnly") }) : ed.showVersionPreview(null)), beforeView: () => ed.versionHistory.closePreview(), yieldToHost: yieldFrame, setStatus: (text, kind) => ed.setStatus(text, kind), blockedReason: () => (ed.blockMutationInViewing() ? mutationBlockedMessage({ editingUnavailableReason: ed.readOnlyReason }) : ""), readOnlyReason: () => ed.readOnlyReason, landed: async (res) => { await ed.applyEditResult(res); await ed.setShowingChanges(true); ed.scheduleReviewMarginRender(); }, navigate: showChange });
 
   // The band's structural controls, declared in `table_band.mjs` (`109` UX-005).
   // Its Select handler used to be a second copy of `selectTableContext`.
@@ -158,7 +140,7 @@ export function createDocTools(ed: EditorDocToolsEd) {
     setStatus: (text, kind) => ed.setStatus(text, kind),
   });
   return {
-    accessChrome, comparePanel, documentProtection, formattingMarks, measurement, redlineOf,
+    comparePanel, documentProtection, formattingMarks, measurement, redlineOf, reflectAccess,
     showChange, wordCount,
   };
 }

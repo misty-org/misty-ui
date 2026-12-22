@@ -103,7 +103,7 @@ function buildPrintStyle(wIn: number, hIn: number, namedRules = ""): HTMLStyleEl
   style.textContent = `
 #printContainer { display: none; }
 @media print {
-  html, body, .od-html, .od-root { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  html, body, .misty-docs-html, .misty-docs-root { margin: 0 !important; padding: 0 !important; background: #fff !important; }
   body *:not(#printContainer):not(#printContainer *):not(:has(#printContainer)) { display: none !important; }
   body :has(#printContainer) { display: block !important; position: static !important; inset: auto !important; width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: visible !important; transform: none !important; contain: none !important; background: #fff !important; }
   #printContainer { display: block !important; }

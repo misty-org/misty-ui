@@ -121,12 +121,6 @@ export const FORMATTING_MARKS: readonly FormattingMark[] = Object.freeze([
   Object.freeze({ key: "pageBreak", labelKey: "formattingMarks.pageBreak" }),
 ]);
 
-/** Every command id this control owns: the ¶ toggle and the five switches. */
-export const FORMATTING_MARK_COMMANDS = Object.freeze([
-  "view.formattingMarks",
-  ...FORMATTING_MARKS.map((mark) => `view.formattingMarks.${mark.key}`),
-]);
-
 /** Where the preference is kept, and what it is before anyone has chosen.
  *
  *  Marks OFF on a first run, which is Word's default and Docs' and ONLYOFFICE's:

@@ -23,8 +23,6 @@
 import { reflectControl } from "./control_state";
 import { currentScope, defineSlice, elementOf, type DocsScope } from "./scope";
 
-export type ZoomMode = "custom" | "fit-width" | "fit-page";
-
 export interface ZoomState {
   mode: string;
   factor: number;
@@ -37,16 +35,6 @@ export interface ViewZoomDeps {
   zoomState(): ZoomState;
   root?: Pick<ParentNode, "querySelectorAll">;
 }
-
-/** The zoom actions the band can name, and what each one asks the editor for.
- *  Keys are the `data-zoom-action` values in `editor.html`. */
-export const ZOOM_ACTIONS = Object.freeze([
-  "out",
-  "in",
-  "fit-width",
-  "fit-page",
-  "actual",
-]);
 
 /** True when `action` is the operation currently in effect, so the button can
  *  say so. The steppers are verbs rather than states and are never pressed;

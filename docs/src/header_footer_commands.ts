@@ -113,13 +113,6 @@ export const BAND_COMMANDS: readonly BandCommand[] = Object.freeze([
   Object.freeze({ command: "layout.footer.remove", band: "footer", action: "remove" }),
 ]);
 
-/** Every command id this module declares, for the host contract and the guards. */
-export const HEADER_FOOTER_COMMAND_IDS = Object.freeze([
-  ...BAND_COMMANDS.map((row) => row.command),
-  ...PAGE_NUMBER_POSITIONS.map((row) => row.command),
-  PAGE_OF_TOTAL.command,
-]);
-
 /** The engine's `runningLinkState` answer, parsed. `null` when there is no
  *  document or the answer cannot be read; `linked: null` on the first section's
  *  pages, which have no previous section. */

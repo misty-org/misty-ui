@@ -68,7 +68,7 @@ function effectiveBackground(element: HTMLElement): ResolvedColor | null {
     const color = resolveColor(getComputedStyle(node).backgroundColor);
     if (color && color.a === 1) return color;
   }
-  const body = element.closest<HTMLElement>(".od-root");
+  const body = element.closest<HTMLElement>(".misty-docs-root");
   return body ? resolveColor(getComputedStyle(body).backgroundColor) : null;
 }
 

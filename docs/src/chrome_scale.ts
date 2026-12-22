@@ -25,23 +25,12 @@ import { currentScope } from "./scope";
 // the page gap and the overlays are CSS px, and the editor's zoom control is
 // what scales them.
 
-/** The root font size in CSS px, read live. 16 when there is nothing to read
- *  (no DOM, or a value that is not a number), which is the default root.
- *  @param {Document} [doc] */
-export function rootFontPx(doc?: Document): number {
-  return fontPxOf(doc ? doc.documentElement : currentScope().html);
-}
-
 function fontPxOf(root: HTMLElement | null): number {
   const view = root ? root.ownerDocument.defaultView : null;
   if (!root || typeof view?.getComputedStyle !== "function") return 16;
   const px = parseFloat(view.getComputedStyle(root).fontSize);
   return Number.isFinite(px) && px > 0 ? px : 16;
 }
-
-/** A length given in rem, in CSS px at the live root.
- *  @param {number} rem @param {Document} [doc] */
-export const remToPx = (rem: number, doc?: Document): number => rem * rootFontPx(doc);
 
 /** Calls `fn` whenever the root font size changes, or the display resolution
  *  does (zoom, a move to another screen). The first, synchronous observation a

@@ -60,7 +60,6 @@ export interface FormRolesIo {
   openRestrictEditing(): void;
   select(node: string, offset: number): void;
   setStatus(text: string, kind?: string): void;
-  participantRefusal(): string;
   changed(): void;
   fallbackFocus: ModalOptions["fallbackFocus"];
   kindLabel(kind: string): string;
@@ -172,7 +171,6 @@ export const formRoleNameRef = (key: number): string => `formRoleName:${key}`;
  * @param {() => void} io.openRestrictEditing
  * @param {(node: string, offset: number) => void} io.select
  * @param {(text: string, kind?: string) => void} io.setStatus
- * @param {() => string} io.participantRefusal
  * @param {() => void} io.changed after the roles change (the controls' state moved)
  * @param {() => Element|null} io.fallbackFocus
  * @param {(kind: string) => string} io.kindLabel
@@ -234,11 +232,6 @@ export function createFormRoles(io: FormRolesIo, scope: DocsScope = currentScope
     const doc = io.getDoc();
     if (!doc) {
       io.setStatus(t("command.needsDocument"), "error");
-      return;
-    }
-    const refusal = io.participantRefusal();
-    if (refusal) {
-      io.setStatus(refusal, "error");
       return;
     }
     let password: boolean = false;
@@ -322,11 +315,6 @@ export function createFormRoles(io: FormRolesIo, scope: DocsScope = currentScope
     const doc = io.getDoc();
     if (!doc) {
       io.setStatus(t("command.needsDocument"), "error");
-      return;
-    }
-    const refusal = io.participantRefusal();
-    if (refusal) {
-      io.setStatus(refusal, "error");
       return;
     }
     opened = read();

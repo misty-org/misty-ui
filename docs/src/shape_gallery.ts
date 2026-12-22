@@ -11,65 +11,7 @@
 // different and worse control.
 //
 // Cost: O(presets) to render, a fixed 22, once per open.
-import { SHAPE_GROUPS, shapePreviewShape } from "./shape_catalogue";
-import type { ShapePreset } from "./shape_catalogue";
-import type { ReactElement } from "react";
-import { Fragment, jsx } from "react/jsx-runtime";
-
-/** One preset's preview, as a real SVG node built from the catalogue outline.
- *  Never `innerHTML`: a preview built by string concatenation is an injection
- *  site that happens to be safe today. */
-function previewFor(shape: ShapePreset): ReactElement {
-  const spec = shapePreviewShape(shape.outline, 20);
-  return jsx("svg", {
-    viewBox: "0 0 20 20",
-    className: "shape-cell-preview",
-    "aria-hidden": "true",
-    focusable: "false",
-    children: jsx(spec.tag, Object.fromEntries(Object.entries(spec.attrs).map(([name, value]) => [name, String(value)]))),
-  });
-}
-
-export interface ShapeGalleryIo {
-  t: (key: string) => string;
-  onPick: (token: string) => void;
-}
-
-/**
- * The whole catalogue, as the gallery's content: each group's heading over its
- * grid of cells, in keyboard order.
- *
- * @param {{t: (key: string) => string, onPick: (token: string) => void}} io
- * @returns the popover's content
- */
-export function renderShapeGallery(io: ShapeGalleryIo): ReactElement {
-  const parts: ReactElement[] = [];
-  for (const group of SHAPE_GROUPS) {
-    parts.push(jsx("div", { className: "menu-heading shape-group-heading", id: `shapeGroup-${group.id}`, children: io.t(group.key) }, `${group.id}:heading`));
-    const cells = group.shapes.map((shape) => {
-      const label = io.t(shape.key);
-      // Word shows the name as a tooltip on a picture-only cell. A tooltip is
-      // not an accessible name, so the cell carries both — and the name is
-      // localised, which is why it is a key rather than the OOXML token.
-      return jsx(
-        "button",
-        {
-          type: "button",
-          className: "shape-cell",
-          role: "menuitem",
-          "data-shape-geometry": shape.token,
-          title: label,
-          "aria-label": label,
-          onClick: () => io.onPick(shape.token),
-          children: previewFor(shape),
-        },
-        shape.token,
-      );
-    });
-    parts.push(jsx("div", { className: "shape-grid", role: "group", "aria-labelledby": `shapeGroup-${group.id}`, children: cells }, `${group.id}:grid`));
-  }
-  return jsx(Fragment, { children: parts });
-}
+import { SHAPE_GROUPS } from "./shape_catalogue";
 
 /**
  * The cell the arrow keys move to.

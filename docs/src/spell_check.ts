@@ -55,7 +55,6 @@ import {
   unsupportedLanguageMessage,
 } from "./spelling";
 import {
-  MAX_SUGGESTIONS,
   PROOF_MESSAGE,
   PROOF_PROTOCOL_VERSION,
   createProofResponder,
@@ -134,7 +133,6 @@ export const PROOF_REPLY_GRACE_MS = 3000;
  *  keeps a long scrolling session from growing it. */
 const MAX_TRACKED_REVISIONS = 4000;
 
-export { MAX_SUGGESTIONS };
 
 export interface SpellCaret {
   node: string;

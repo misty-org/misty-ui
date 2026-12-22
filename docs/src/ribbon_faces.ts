@@ -277,20 +277,3 @@ export function stampRibbonFaces(root: RibbonFaceRoot, faces: RibbonFaceTable = 
   }
   return unresolved;
 }
-
-/** Every command id the tables name, for a guard that wants to check them
- *  against the live registry without re-walking the DOM. */
-export function declaredCommandIds(faces: RibbonFaceTable = RIBBON_FACES): string[] {
-  return Object.values(faces)
-    .flat()
-    .filter((entry) => entry.command)
-    .map((entry) => entry.command as string);
-}
-
-/** Every family prefix the tables name. */
-export function declaredFamilies(faces: RibbonFaceTable = RIBBON_FACES): string[] {
-  return Object.values(faces)
-    .flat()
-    .filter((entry) => entry.family)
-    .map((entry) => entry.family as string);
-}

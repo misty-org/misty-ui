@@ -172,8 +172,6 @@ export interface ComparePanelIo {
   beforeView?: () => Promise<void>;
   yieldToHost: () => Promise<void>;
   setStatus: (text: string, kind?: string) => void;
-  allowed: () => boolean;
-  refusedReason: string;
   landed?: (res: EditResult) => Promise<void>;
   blockedReason?: () => string;
   readOnlyReason?: () => string;
@@ -295,7 +293,6 @@ function measure(name: string, from: string): void {
  *  comparison against one of them is a reference error rather than a branch that
  *  silently never runs. */
 export const PARSING = "parsing";
-export const WORKING = "working";
 export const COMPLETE = "complete";
 export const CANCELLED = "cancelled";
 
@@ -513,14 +510,8 @@ export const FINDING_KEY: Readonly<Record<string, string | undefined>> = Object.
  *  fed to that seam (`applyAsRevisions`), never consulted beside it.
  *
  *  It is scoped to the four codes THIS surface can produce, exactly as
- *  `FINDING_KEY` is scoped to the finding codes this surface can produce. The
- *  general table, `session_access.mjs`'s `REFUSAL_KEYS`, covers three families —
- *  `session.*`, `document.protected-*` and `ODC-7xxx` — and its derived guard
- *  reads `access.rs`, `protection.rs` and `docs/20`, none of which mint a
- *  `compare.*` code; the engine has ~130 coded refusals and those three families
- *  are 9 of them. Adding compare's four there would put one surface's nouns in
- *  another surface's module and leave the other ~120 no better off. A code
- *  neither table knows still falls through to the engine's own sentence, which is
+ *  `FINDING_KEY` is scoped to the finding codes this surface can produce. A code
+ *  this table does not know still falls through to the engine's own sentence, which is
  *  more specific than anything a generic replacement could say.
  *
  *  `review.author-required` is defence in depth: `applyAsRevisions` never passes
@@ -730,8 +721,6 @@ export const compareHooks = defineLocal("compare", () => ({
  *   export would be of the preview.
  * @param {() => Promise<void>} io.yieldToHost
  * @param {(text: string, kind?: string) => void} io.setStatus
- * @param {() => boolean} io.allowed whether the host granted what this needs.
- * @param {string} io.refusedReason what to say when it did not.
  * @param {(res: object) => Promise<void>} [io.landed] ADR-061's seam for
  *   "Keep as tracked changes": repaint, markup on, gutter. Absent (a composition
  *   without review chrome), Keep is not offered.
@@ -786,7 +775,7 @@ export function bindComparePanel(io: ComparePanelIo): ComparePanel {
   function renderChooser(): void {
     // Said up front: the differences are SHOWN, and nothing is written into this
     // document unless the reader keeps them.
-    render({ kind: "chooser", disabled: !io.allowed(), title: io.allowed() ? null : io.refusedReason });
+    render({ kind: "chooser", disabled: false, title: null });
   }
 
   function renderProgress(progress: CompareProgress): void {
@@ -1057,12 +1046,6 @@ export function bindComparePanel(io: ComparePanelIo): ComparePanel {
   hooks.chooseFile = () => elementOf<HTMLInputElement>(scope, "compareFile")?.click();
   hooks.fileChosen = async (file) => {
     if (!file) return;
-    // Gated twice on purpose: the chooser is disabled with its reason, and a
-    // file that arrives anyway is refused here rather than silently read.
-    if (!io.allowed()) {
-      io.setStatus(io.refusedReason, "error");
-      return;
-    }
     await compareWith(new Uint8Array(await file.arrayBuffer()), file.name);
   };
   hooks.cancel = () => {

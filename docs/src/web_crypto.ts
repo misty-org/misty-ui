@@ -11,19 +11,6 @@
 // first choice wherever it exists. Pure apart from the injected `crypto`, so
 // both paths are tested in node (`tests/web_crypto.test.mjs`).
 
-/** A version-4 UUID: `crypto.randomUUID` when the page may call it, else the
- *  same format from `crypto.getRandomValues`. O(1). */
-export function randomUuid(cryptoObj: Partial<Pick<Crypto, "randomUUID" | "getRandomValues">> | undefined = globalThis.crypto): string {
-  if (typeof cryptoObj?.randomUUID === "function") return cryptoObj.randomUUID();
-  const bytes = new Uint8Array(16);
-  if (typeof cryptoObj?.getRandomValues === "function") cryptoObj.getRandomValues(bytes);
-  else for (let i = 0; i < 16; i += 1) bytes[i] = Math.floor(Math.random() * 256);
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
-
 const K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
   0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,

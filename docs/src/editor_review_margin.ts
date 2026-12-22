@@ -3,11 +3,8 @@
 // The review margin: revision rectangles, the review mode and its controls,
 // comment cards and their virtualized window. Moved out of `main.js` unchanged
 // (docs/177); it reaches the rest of the editor only through the context `ed`.
-import { mayDecideReview, reviewDecisionRefusal } from "./review_authority";
-import type { ReviewCapabilities } from "./review_authority";
 import { t } from "./i18n";
-import { reflectReviewModeAccess } from "./capabilities";
-import type { ReviewModeParticipant } from "./capabilities";
+import { reflectReviewModeAccess } from "./review_mode_access";
 import { orderedSelectionEnds } from "./caret_navigation";
 import { reviewCardSignature, reviewCommentIsReplyTo, reviewStackHeight, stackReviewCards } from "./review_layout";
 import type { ReviewCardSignatureItem } from "./review_layout";
@@ -15,8 +12,6 @@ import { attachComposerKeys, autoGrowTextarea, createCommentAffordance, reviewCa
 import { commentEditButton, commentEditor, commentQuoteElement, commentNeedsClamp, fillCommentText } from "./review_comment_card";
 import type { CommentEditState, CommentQuote, CommentQuotes } from "./review_comment_card";
 import { showUndoSnackbar } from "./undo_snackbar";
-import { attachCommentMentions } from "./mention_composer";
-import type { CommentMentionsEd } from "./mention_composer";
 import { formatReviewDate, reviewAuthorColor, reviewAuthorKey, reviewCardAriaLabel, reviewChangeTypeLabel, reviewCommentTooltip, reviewFormattingDescription, reviewRevisionTooltip } from "./review_labels";
 import type { ReviewFormattingChange } from "./review_labels";
 import type { ReviewTracking } from "./review_tracking";
@@ -135,7 +130,6 @@ export interface EditorReviewMarginEd {
   reviewMode: string;
   reviewFilter: string;
   readOnlyReason: string | null;
-  readonly containerCanEdit: boolean;
   showingChanges: boolean;
   reviewSidebarPreference: boolean | null;
   activeReviewItemId: string | null;
@@ -148,9 +142,6 @@ export interface EditorReviewMarginEd {
   reviewWindowFrame: number;
   readonly bandOffset: number;
   readonly REVIEW_WINDOW_OVERSCAN: number;
-  readonly HOST_CAPS: ReviewCapabilities;
-  readonly SESSION: { modeAuthority?: ReviewModeParticipant | null };
-  readonly hostSession?: { executing?: boolean } | null;
   readonly pages: object[];
   readonly reviewColumnStartMemo: Map<string, number>;
   readonly reviewCardCache: Map<string, ReviewCardEntry>;
@@ -266,15 +257,11 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     // A document the engine will not let anyone edit cannot offer Editing or
     // Suggesting: the buttons are disabled WITH the reason, not left live. And the
     // banner's "Switch to editing" is withdrawn rather than disabled — an offer
-    // that can never be taken is a dead control. Ahead of the `doc` guard: a
-    // container's grant is knowable with no document open.
+    // that can never be taken is a dead control.
     reflectReviewModeAccess({
       buttons: ed.reviewModeButtons,
       bannerEdit: ed.viewingBannerEdit,
-      capabilities: ed.HOST_CAPS,
       readOnlyReason: ed.readOnlyReason,
-      withheldReason: t("capability.embedded"),
-      participant: ed.SESSION.modeAuthority,
     });
     ed.reviewDisplay.reflect(); // enabled with a document, and the mode it derives
     if (!ed.doc) return;
@@ -282,19 +269,14 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     try { count = (JSON.parse(ed.doc.listRevisions()) ?? []).length; } catch { count = 0; }
     if (ed.reviewPrevious) ed.reviewPrevious.disabled = count === 0;
     if (ed.reviewNext) ed.reviewNext.disabled = count === 0;
-    // HF-199: the container's own answer on deciding, with its reason on the
-    // control — the sidebar's two buttons are a third face of Accept/Reject all.
-    const refusal = reviewDecisionRefusal("review.acceptAll", ed.HOST_CAPS);
-    const canDecide = count > 0 && ed.reviewMode !== "viewing" && !refusal;
+    const canDecide = count > 0 && ed.reviewMode !== "viewing";
     for (const button of [ed.reviewAcceptAll, ed.reviewRejectAll]) {
       if (!button) continue;
       button.disabled = !canDecide;
-      if (refusal) button.title = refusal;
     }
     // The comments bar's ⋯ offers Accept all / Reject all only while there is
     // something to decide (PROPOSAL D-11, audit REVIEW-04): with no suggestion
-    // the two rows are absent, not two grey buttons that look live. A refusal
-    // by the container keeps them, disabled with the reason on their title.
+    // the two rows are absent, not two grey buttons that look live.
     if (ed.reviewBulkActions) ed.reviewBulkActions.hidden = count === 0 || ed.reviewMode === "viewing";
   }
 
@@ -323,7 +305,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     // The banners announce a MODE, so they show only where a mode can change: in a
     // container granted neither `edit` nor `comment` the mode IS the container, and
     // composition is silent (`docs/126`).
-    ed.reflectReviewBanners(ed.containerCanEdit ? ed.reviewMode : "", ed.readOnlyReason);
+    ed.reflectReviewBanners(ed.reviewMode, ed.readOnlyReason);
     // The banner's "Switch to editing" offer is `updateReviewControls`'s, below,
     // so the mode rows and the banner cannot disagree about whether editing is possible.
     ed.reflectChrome(); // every edge — `readOnlyReason`, a preview's two, and the MODE
@@ -344,7 +326,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     if (ed.reviewMode === "suggesting" && !ed.showingChanges) {
       void ed.setShowingChanges(true);
     }
-    ed.reviewTracking.apply({ doc: ed.doc, mode: ed.reviewMode, byUser: restoreFocus && !ed.hostSession?.executing, caret: ed.selection?.focus, runEdit: ed.runEdit }); // HF-131; HF-283: a host's switch is not the reader's
+    ed.reviewTracking.apply({ doc: ed.doc, mode: ed.reviewMode, byUser: restoreFocus, caret: ed.selection?.focus, runEdit: ed.runEdit }); // HF-131
     updateReviewControls();
     ed.drawSelection();
     // Toolbar controls must not retain focus after changing mode: clipboard,
@@ -646,10 +628,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     // when the column is not. Deliberately NOT also gated on `reviewSheetMode()`
     // — at the sheet's widths the page is already wider than the window, so
     // `commentAffordanceSpot` refuses on the geometry first. See its note.
-    // …and only where this container annotates at all: the margin button is
-    // `review.comment`'s second face, and a preview is a picture of a document
-    // rather than a place to say something about one.
-    commentAffordance.sync(!show && ed.HOST_CAPS.has("comment"), ed.bandOffset);
+    commentAffordance.sync(!show, ed.bandOffset);
     ed.reviewBtn.setAttribute("aria-pressed", String(show));
     ed.railReview.setAttribute("aria-pressed", String(show));
     if (!show) {
@@ -760,18 +739,12 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
         actions.className = "review-composer-actions";
         const cancel = reviewCardButton("Cancel", () => { ed.reviewComposerState = null; ed.closeReviewPopover(); ed.focusEditorSurface(); });
         cancel.dataset.testid = "review-comment-cancel";
-        // `@` asks the host's directory, when there is one (`docs/175` §7). Attached
-        // BEFORE the composer keys, so Enter picks a name while the list is open.
-        const mentioning = attachCommentMentions(ed as CommentMentionsEd, textarea, t);
         const submit = reviewCardButton("Comment", async () => {
           const text = textarea.value.trim();
           if (!text || !ed.reviewComposerState?.range) return;
           const { start, end } = ed.reviewComposerState.range;
           const metadata = ed.currentReviewTimestamp();
-          await mentioning.post(text, {
-            plain: (doc) => doc.addComment(start.node, start.offset, end.node, end.offset, text, undefined, undefined, metadata.date),
-            mentioning: (doc, spans) => doc.addCommentMentioning(start.node, start.offset, end.node, end.offset, text, spans, undefined, undefined, metadata.date),
-          });
+          await ed.runEdit(() => ed.doc!.addComment(start.node, start.offset, end.node, end.offset, text, undefined, undefined, metadata.date), { keepView: true });
           ed.reviewComposerState = null;
           ed.reviewSidebarPreference = true;
           ed.announceReview("Comment added");
@@ -974,10 +947,8 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
         }
       } else if (!["move_from", "move_to"].includes(item.data.kind as string) || item.data.movePair) {
         const changeLabel = (reviewChangeTypeLabel(item.data.kind) || "change").toLowerCase();
-        const decisionRefusal = reviewDecisionRefusal("review.accept", ed.HOST_CAPS);
         actions.append(
           reviewCardButton("Accept", async () => {
-            if (!mayDecideReview(ed.HOST_CAPS, ed.setStatus)) return;
             await ed.runEdit(() => item.data.movePair
               ? ed.doc!.decideMovePair(
                 item.data.movePair.fromStart,
@@ -992,7 +963,6 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
             ed.focusEditorSurface();
           }, false, `Accept this ${changeLabel}`),
           reviewCardButton("Reject", async () => {
-            if (!mayDecideReview(ed.HOST_CAPS, ed.setStatus)) return;
             await ed.runEdit(() => item.data.movePair
               ? ed.doc!.decideMovePair(
                 item.data.movePair.fromStart,
@@ -1007,15 +977,6 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
             ed.focusEditorSurface();
           }, true, `Reject this ${changeLabel}`),
         );
-        // HF-199: a container that may not edit may not decide. The buttons stay
-        // visible and say why, rather than vanishing, so the card still reads as
-        // a decision somebody else will make.
-        if (decisionRefusal) {
-          for (const button of actions.querySelectorAll<HTMLButtonElement>(".review-margin-action")) {
-            button.disabled = true;
-            button.title = decisionRefusal;
-          }
-        }
       }
       const focus = () => {
         const expanding = ed.activeReviewItemId !== itemId;
@@ -1180,16 +1141,11 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
             resize();
             syncActions();
           };
-          // Before the composer keys, as in the new-comment composer.
-          const mentioning = attachCommentMentions(ed as CommentMentionsEd, textarea, t);
           const submit = reviewCardButton("Reply", async () => {
             const text = textarea.value.trim();
             if (!text) return;
             const metadata = ed.currentReviewTimestamp();
-            await mentioning.post(text, {
-              plain: (doc) => doc.replyToComment(item.data.id, text, undefined, undefined, metadata.date),
-              mentioning: (doc, spans) => doc.replyMentioning(item.data.id, text, spans, undefined, undefined, metadata.date),
-            });
+            await ed.runEdit(() => ed.doc!.replyToComment(item.data.id, text, undefined, undefined, metadata.date), { keepView: true });
             ed.announceReview("Reply added");
             ed.drawSelection();
             ed.focusEditorSurface();

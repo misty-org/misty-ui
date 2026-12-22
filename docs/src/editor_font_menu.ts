@@ -39,8 +39,6 @@ export interface EditorFontMenuEd {
   readonly pendingFormat: { sizeHalfPoints?: number | null; [key: string]: unknown } | null;
   readonly currentFontFamily: string;
   readonly fontMenuInput: HTMLInputElement;
-  readonly fontMenuList: HTMLElement;
-  readonly fontMenuEmpty: HTMLElement;
   readonly fontFamilyBtn: HTMLElement;
   readonly fontMenu: HTMLElement;
   readonly fontSizeSel: HTMLInputElement | HTMLSelectElement;

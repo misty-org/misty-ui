@@ -57,35 +57,6 @@ export function documentStateBadge(state: string): DocumentStateBadge & { state:
   return { state: known ? state : "opened", ...badge };
 }
 
-/**
- * The browser tab's title for the open document.
- *
- * The convention is the platform's, not an invention: the document name FIRST
- * (a tab strip truncates from the right, so anything before the name is what
- * survives and the name is what the user is scanning for), then the app, then a
- * leading `•` when there is unsaved work — the web's equivalent of Word's
- * title-bar asterisk and the dot Docs shows while saving.
- *
- * With no document open there is no name to show, so the page's own static
- * title stands; that is `fallback`.
- */
-export interface DocumentTabTitleOptions {
-  name?: string | null;
-  dirty?: boolean;
-  fallback?: string;
-  product?: string;
-}
-
-export function documentTabTitle({ name, dirty = false, fallback = "Misty Docs", product = "Misty Docs" }: DocumentTabTitleOptions): string {
-  if (!name) return fallback;
-  // `product` is an INPUT, and empty means "no product name at all" — a host who
-  // white-labelled, or who set `tabTitle: "document"` because the tab is theirs.
-  // It was a hardcoded literal, which is `docs/125` §2 F4's second half: the
-  // HOST's browser tab carried our brand, and a test asserted that it did.
-  const suffix = product ? ` — ${product}` : "";
-  return `${dirty ? "• " : ""}${name}${suffix}`;
-}
-
 /** Whether a message needs the transient on-screen channel — the toast — as
  *  well as the status line.
  *

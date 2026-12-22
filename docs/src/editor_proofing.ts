@@ -52,13 +52,10 @@ export interface EditorProofingEd {
   readonly pageWindow: { first: number; last: number };
   readonly selection: EditorProofingSelection | null;
   readonly settings: Record<string, unknown>;
-  readonly spellCheckToggle: HTMLElement | null;
-  readonly grammarCheckToggle: HTMLElement | null;
   readonly reviewMode: string;
   readonly pagesEl: HTMLElement;
   readonly objectSelection: EditorProofingObjectSelection | null;
   readonly objectCropSession: { node: string } | null;
-  readonly hostSession?: { noteSelection(): void } | null;
   readonly tableChrome: {
     invalidate(): void;
     paintCaretColumnHandles(pages: EditorProofingPage[], cellRect: Int32Array): void;
@@ -72,10 +69,6 @@ export interface EditorProofingEd {
   readonly findSession: { paint(): void };
   readonly touchSelection: { paint(pages: EditorProofingPage[]): void };
   readonly tableGutter: { paint(pages: EditorProofingPage[]): void };
-  readonly remotePresence: {
-    paint(place: EditorProofingEd["place"]): void;
-    changed(): void;
-  };
   readonly foldView: { syncBodyChevron(): void };
   readonly rulerView: { syncToCaret(): void };
   readonly objectArrange: { multiSelect(): Iterable<{ node: string }> };
@@ -194,7 +187,6 @@ export function createProofing(ed: EditorProofingEd) {
     // Outside the `selection` branch: a strip is armed by the POINTER, and being
     // over a table is not a reason to require a caret.
     ed.tableGutter.paint(ed.pages);
-    ed.remotePresence.paint(ed.place);
     // The overlay is where the table insert markers and the selection live:
     // the floating-chrome arbiter settles against what was just painted.
     noteFloatingChange(proofingScope);
@@ -213,8 +205,6 @@ export function createProofing(ed: EditorProofingEd) {
     if (ed.tableRange.mirrorChanged()) ed.scheduleChromeRefresh({ a11y: true });
     ed.rulerView.syncToCaret();
     ed.positionSelToolbar();
-    ed.hostSession?.noteSelection();
-    ed.remotePresence.changed();
   }
 
   function paintTableSelection() {

@@ -106,7 +106,6 @@ export function PanelReview() {
       <div className="rgroup" data-group="review-protect">
         <div className="rgroup-ctl">
           <ReviewButton id="reviewProtectBtn" icon="lock" titleKey="protect.tip" labelKey="panelReview.restrictEditing.label" haspopup="dialog" pressed={false} />
-          <ReviewButton id="reviewManageAccessBtn" icon="manage_accounts" titleKey="rights.tip" labelKey="panelReview.manageAccess.label" haspopup="dialog" hidden />
         </div>
         <span className="rgroup-label">{t("panelReview.protect")}</span>
       </div>

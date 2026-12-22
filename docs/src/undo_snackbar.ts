@@ -37,11 +37,6 @@ import { currentScope, defineLocal, defineSlice, elementOf, type DocsScope } fro
  *  reach the button (Material's 4-10s band), short enough not to linger. */
 export const UNDO_SNACKBAR_MS = 6000;
 
-export interface SnackbarRoot {
-  getElementById(id: string): HTMLElement | null;
-  readonly activeElement: Element | null;
-}
-
 export interface UndoSnackbarOptions {
   survivesEdits?: boolean;
   version?: (() => unknown) | null;
@@ -100,11 +95,6 @@ export function withdrawUndoSnackbarOnEdit(
   if (replaced) return hideUndoSnackbar(scope);
   if (offer.survivesEdits) return;
   if (unreadable || stale(offer)) hideUndoSnackbar(scope);
-}
-
-/** Whether an offer is on screen. For tests and the edit path. */
-export function undoSnackbarShown(scope: DocsScope = currentScope()): boolean {
-  return undoSnackbarSlice.get(scope).shown && !!snackbarLocal(scope).offer;
 }
 
 /** The Undo button's press: hides the offer, then runs its step back if its moment has not passed. */

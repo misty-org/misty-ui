@@ -15,6 +15,7 @@
 // Every one of them is reachable from the palette (`paletteRows`) and from a
 // menu (`command_taxonomy.mjs`); Print selection is on the text context menu as
 // well, where ONLYOFFICE puts it, and Alt+X is a chord (`keymap.mjs`).
+import { refusalSentence } from "./protection_refusals";
 import { t } from "./i18n";
 import { importFormatForName } from "./format_io";
 import { editRefusalMessage } from "./edit_errors";
@@ -70,8 +71,6 @@ export interface EditorViewTextEd {
   pages: { wTwip?: number }[] | null | undefined;
   zoomFactor: number;
   reviewMode: string;
-  HOST_CAPS: Set<string>;
-  SESSION?: { sentenceFor?: (code: string) => string } | null;
   reflowView?: { isOn?(): boolean } | null;
   spellChecker?: {
     personalWords(): Iterable<string>;
@@ -109,19 +108,6 @@ export function rowWidthFor(viewportWidth: number) {
 export function insertFormatFor(name: string): string {
   return importFormatForName(name) ?? "";
 }
-
-/** The command ids `paletteRows` declares, in its order. A test reads the
- *  palette's own source for ids, and these rows are built here, so the list is
- *  exported for it (`keymap.test.mjs` binds Alt+X to one of them) and
- *  `editor_view_text.test.mjs` holds `paletteRows` to exactly these. */
-export const VIEW_TEXT_COMMAND_IDS = Object.freeze([
-  "view.darkDocument",
-  "view.multiplePages",
-  "file.printSelection",
-  "tools.personalDictionary",
-  "insert.symbolByCode",
-  "insert.textFromFile",
-]);
 
 /** What the Personal dictionary dialog renders: its words (null until it first opens), its status line and its typed word. */
 export const dictionarySlice = defineSlice("dictionary", () => ({
@@ -223,7 +209,7 @@ export function createViewTextExtras(ed: EditorViewTextEd) {
     try {
       copy = ed.doc.selectionDocument(selection.anchor.node, selection.anchor.offset, selection.focus.node, selection.focus.offset);
     } catch (err) {
-      ed.setStatus(editRefusalMessage(err, { routeRefusal: ed.SESSION?.sentenceFor }), "error");
+      ed.setStatus(editRefusalMessage(err, { routeRefusal: refusalSentence }), "error");
       return;
     }
     try {
@@ -355,7 +341,7 @@ export function createViewTextExtras(ed: EditorViewTextEd) {
     return [
       { id: "view.darkDocument", label: t(preference.darkDocument ? "darkDocument.commandOn" : "darkDocument.commandOff"), group: "View", kw: "dark document page night invert black background reading mode theme", noDoc: true, run: () => setDarkDocument(!preference.darkDocument) },
       { id: "view.multiplePages", label: t(preference.multiplePages ? "multiplePages.commandOn" : "multiplePages.commandOff"), group: "View", kw: "multiple pages side by side two pages spread zoom out across overview", enabled: !ed.reflowView?.isOn?.(), disabledReason: t("multiplePages.reflow"), run: () => setMultiplePages(!preference.multiplePages) },
-      { id: "file.printSelection", label: t("printSelection.command"), group: "File", kw: "print selection selected text only part", enabled: ed.HOST_CAPS.has("print") && !!ed.doc && !!ed.hasRange(), disabledReason: ed.HOST_CAPS.has("print") ? t("printSelection.needsRange") : t("capability.notGranted"), run: () => void printSelection() },
+      { id: "file.printSelection", label: t("printSelection.command"), group: "File", kw: "print selection selected text only part", enabled: !!ed.doc && !!ed.hasRange(), disabledReason: t("printSelection.needsRange"), run: () => void printSelection() },
       { id: "tools.personalDictionary", label: t("dictionaryDialog.command"), group: "Tools", kw: "personal custom dictionary words added remove delete clear spelling edit word list", noDoc: true, run: () => openDictionary() },
       { id: "insert.symbolByCode", label: t("unicodeToggle.command"), group: "Insert", kw: "unicode code point hex alt x character convert symbol", enabled: caret && ed.reviewMode !== "viewing", disabledReason: t("paragraph.caretRequired"), run: () => void toggleUnicode() },
       { id: "insert.textFromFile", label: t("insertFile.command"), group: "Insert", kw: "insert text from file document merge combine object docx odt markdown txt", enabled: caret && ed.reviewMode !== "viewing", disabledReason: t("paragraph.caretRequired"), run: () => insertFromFile() },

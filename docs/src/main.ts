@@ -21,12 +21,9 @@ import {
 } from "./ribbon_surface";
 import { createStyleAdvanced } from "./style_advanced";
 import { createListAdvanced } from "./list_advanced";
-import { previewPx } from "./style_picker";
 import { styleDisplayName } from "./style_names";
-import { applyPreviewInk, installStylePreview } from "./style_preview";
+import { installStylePreview } from "./style_preview";
 import { INSERT_REASON_KEYS, listNumberingStates, reflectEnablement } from "./control_reasons";
-import { attachHostBridge } from "./host_bridge";
-import { createHostSession } from "./host_session";
 import {
   buildPageBand,
   pageBandPitch,
@@ -34,9 +31,7 @@ import {
 import { keyboardPlatform } from "./keyboard";
 import { chordTitle } from "./keymap";
 import { modalIsOpen, registerModal } from "./modal";
-import { objectBarPosition } from "./object_guides";
 // Own lines (anti-conflict): the two direct-manipulation geometry gestures.
-import { positionPayload, readGroupability, rotationPlan } from "./object_arrange";
 import { t } from "./i18n";
 import { authoredTitle } from "./localize";
 import { localizeShortcutGlyphs, localizeShortcutText } from "./shortcut_labels";
@@ -44,28 +39,17 @@ import { installPopoverManager, onButton, registerPopover } from "./popover_mana
 import { reflectOpenPopovers } from "./popover_manager";
 import { createViewZoom, nextZoomStep } from "./view_zoom";
 import { createPhoneChrome } from "./phone_chrome";
-import { DEFAULT_SETTINGS, installSettingsDefaults } from "./settings_defaults";
-import { editingModeFor, hostCapabilities, hostChrome, hostConfig } from "./capabilities";
+import { PRODUCT_DEFAULTS } from "./settings_defaults";
 // Own line (anti-conflict): the chart's tab, panel, data dialog and commands.
-import { createCollaborationShell } from "./collab_shell";
 import { createReviewTracking } from "./review_tracking";
-import { sessionAccess } from "./session_access"; // the ROOM's grant, a different authority from the container's
+import { refusalSentence } from "./protection_refusals";
 // One line, deliberately: main.js is on a line ratchet (`module_seams`).
-import { sameModelPosition } from "./caret_navigation";
 import { createCommentEditState, createCommentQuotes } from "./review_comment_card";
-import {
-  TWIPS_PER_INCH,
-  round2,
-  twipsToDialogInches,
-} from "./units";
+import { TWIPS_PER_INCH, twipsToDialogInches } from "./units";
 import {
   isObjectSelectionStatus,
   statusClassName,
 } from "./status_policy";
-import {
-  renderExportPane,
-  renderFilePageInfo,
-} from "./command_menu";
 import {
   showSettingsPane,
 } from "./file_pane";
@@ -148,7 +132,7 @@ import type { createCompactToolbar } from "./compact_toolbar";
 import type { offerableDrafts } from "./drafts";
 import { clearDocsHost, setDocsHost, type DocsHost } from "./docs_host";
 import { bootSlice, type DocsScope } from "./scope";
-import { rootSlice, setRootAttribute, setRootClass, setRootData, setRootStyle } from "./root_state";
+import { rootSlice, setRootAttribute, setRootClass, setRootStyle } from "./root_state";
 import { installFooterStatusLine, installFooterWiring } from "./footer_wiring";
 import { installViewportWiring } from "./viewport_wiring";
 import { installDocumentChromeOpenWiring, installDocumentChromeWiring } from "./document_chrome_wiring";
@@ -158,7 +142,6 @@ import { installSelToolbarWiring } from "./sel_toolbar_wiring";
 import { installParagraphPropertiesWiring, paraPanelStylesSlice } from "./paragraph_properties_wiring";
 import { installPanelTableWiring } from "./panel_table_wiring";
 import { installTablePropertiesWiring } from "./table_properties_wiring";
-import { installSplitCellDialogWiring } from "./split_cell_dialog_wiring";
 import { installPanelInsertWiring } from "./panel_insert_wiring";
 import { installPanelLayoutWiring } from "./panel_layout_wiring";
 import { installPanelReferencesWiring } from "./panel_references_wiring";
@@ -242,9 +225,6 @@ export interface PageWindow {
   last: number;
 }
 
-type HostSession = ReturnType<typeof createHostSession>;
-type CollabShell = ReturnType<typeof createCollaborationShell>;
-type CollabTransport = Parameters<Parameters<typeof createCollaborationShell>[0]["setTransport"]>[0];
 type FindApi = ReturnType<typeof createFind>;
 type RibbonApi = ReturnType<typeof createRibbon>;
 type ReviewMarginApi = ReturnType<typeof createReviewMargin>;
@@ -308,13 +288,9 @@ function createEditor(options: BootOptions) {
 
   interface EditorContext {
     readonly scope: DocsScope;
-    readonly AUTOSAVE_ALLOWED_HERE: typeof AUTOSAVE_ALLOWED_HERE;
     readonly BASE_DPI: number;
     readonly BREAK_IO: typeof BREAK_IO;
     readonly EDITOR_KEYBOARD_PLATFORM: typeof EDITOR_KEYBOARD_PLATFORM;
-    readonly HOST_CAPS: typeof HOST_CAPS;
-    readonly HOST_CHROME: typeof HOST_CHROME;
-    readonly HOST_MODE: typeof HOST_MODE;
     readonly INSERT_SURFACE: typeof INSERT_SURFACE;
     readonly LAYOUT_SURFACE: typeof LAYOUT_SURFACE;
     readonly NO_TABLE_STYLE: typeof NO_TABLE_STYLE;
@@ -323,7 +299,6 @@ function createEditor(options: BootOptions) {
     readonly REVIEW_SURFACE: typeof REVIEW_SURFACE;
     readonly REVIEW_TEXTLESS_KINDS: typeof REVIEW_TEXTLESS_KINDS;
     readonly REVIEW_WINDOW_OVERSCAN: number;
-    readonly SESSION: typeof SESSION;
     readonly SETTINGS_SURFACE: typeof SETTINGS_SURFACE;
     readonly SHAPE_MENU_COLORS: typeof SHAPE_MENU_COLORS;
     readonly TWIPS_PER_POINT: typeof TWIPS_PER_POINT;
@@ -331,7 +306,6 @@ function createEditor(options: BootOptions) {
     readonly UNDERLINE_STYLE_LABELS: typeof UNDERLINE_STYLE_LABELS;
     readonly ZOOM_MAX: number;
     readonly ZOOM_MIN: number;
-    readonly accessChrome: typeof accessChrome;
     activatingRestore: typeof activatingRestore;
     activeLink: typeof activeLink;
     activeReviewCommentId: typeof activeReviewCommentId;
@@ -386,7 +360,6 @@ function createEditor(options: BootOptions) {
     readonly changeCaseMenu: typeof homeUi.changeCaseMenu;
     readonly chartSurface: typeof chartSurface;
     readonly checkListBtn: typeof homeUi.checkListBtn;
-    readonly chromeShows: typeof chromeShows;
     readonly clearAllDrafts: typeof clearAllDrafts;
     readonly clearFindParagraphCache: typeof clearFindParagraphCache;
     readonly clearFormattingBtn: typeof homeUi.clearFormattingBtn;
@@ -403,8 +376,6 @@ function createEditor(options: BootOptions) {
     readonly cmdInput: typeof cmdInput;
     readonly cmdList: typeof cmdList;
     readonly cmdPalette: typeof cmdPalette;
-    readonly collab: typeof collab;
-    readonly collabFeatureCommands: typeof collabFeatureCommands;
     readonly commentEdit: typeof commentEdit;
     readonly commentQuotes: typeof commentQuotes;
     readonly commitComposedText: typeof commitComposedText;
@@ -419,7 +390,6 @@ function createEditor(options: BootOptions) {
     readonly computeFitZoom: typeof computeFitZoom;
     readonly confirmDiscardIfEdited: typeof confirmDiscardIfEdited;
     readonly confirmModal: typeof confirmModal;
-    readonly containerCanEdit: typeof containerCanEdit;
     readonly contextAt: typeof contextAt;
     readonly continueListBtn: typeof homeUi.continueListBtn;
     readonly copySelection: typeof copySelection;
@@ -518,7 +488,6 @@ function createEditor(options: BootOptions) {
     readonly highlightCaret: typeof homeUi.highlightCaret;
     readonly highlightMenu: typeof homeUi.highlightMenu;
     readonly highlightPopover: typeof highlightPopover;
-    readonly hostSession: typeof hostSession;
     implicitCaretAt: typeof implicitCaretAt;
     readonly indentDecBtn: typeof homeUi.indentDecBtn;
     readonly indentIncBtn: typeof homeUi.indentIncBtn;
@@ -551,7 +520,6 @@ function createEditor(options: BootOptions) {
     readonly insertShapeObject: typeof insertShapeObject;
     readonly insertSymbolBtn: typeof insertUi.insertSymbolBtn;
     readonly insertTableBtn: typeof insertUi.insertTableBtn;
-    readonly insertTableMenu: typeof insertUi.insertTableMenu;
     readonly insertTextBoxBtn: typeof insertUi.insertTextBoxBtn;
     readonly insertTextBoxObject: typeof insertTextBoxObject;
     readonly insideGroupSelection: typeof insideGroupSelection;
@@ -576,7 +544,6 @@ function createEditor(options: BootOptions) {
     readonly layoutSpacingFieldsBtn: typeof layoutUi.layoutSpacingFieldsBtn;
     readonly layoutUngroupBtn: typeof layoutUi.layoutUngroupBtn;
     readonly layoutWrapBtn: typeof layoutUi.layoutWrapBtn;
-    readonly leaveSharedDocument: typeof leaveSharedDocument;
     readonly lineNumbersBtn: typeof layoutUi.lineNumbersBtn;
     readonly linkAt: typeof linkAt;
     readonly linkChip: typeof linkChipUi.linkChip;
@@ -649,7 +616,6 @@ function createEditor(options: BootOptions) {
     pdfCommands: typeof pdfCommands;
     headerFooterBand: typeof headerFooterBand;
     readonly pagesEl: typeof viewportUi.pagesEl;
-    readonly pagesPanel: typeof pagesPanelUi.pagesPanel;
     readonly pagesPanelView: typeof pagesPanelView;
     readonly paintChecklistMarkers: typeof paintChecklistMarkers;
     readonly paintFormatFromGesture: typeof paintFormatFromGesture;
@@ -736,7 +702,6 @@ function createEditor(options: BootOptions) {
     readonly refusedObjectDrag: typeof refusedObjectDrag;
     readonly regionCycle: typeof regionCycle;
     readonly releasePageCanvas: typeof releasePageCanvas;
-    readonly remotePresence: typeof remotePresence;
     readonly renderAll: typeof renderAll;
     readonly renderCommands: typeof renderCommands;
     readonly renderFilePage: typeof renderFilePage;
@@ -831,12 +796,6 @@ function createEditor(options: BootOptions) {
     readonly searchTrigger: typeof searchTrigger;
     readonly selComment: typeof selToolbarUi.selComment;
     readonly selEndpoints: typeof selEndpoints;
-    readonly selHighlightBar: typeof selToolbarUi.selHighlightBar;
-    readonly selHighlightBtn: typeof selToolbarUi.selHighlightBtn;
-    readonly selHighlightMenu: typeof selToolbarUi.selHighlightMenu;
-    readonly selTextColorBar: typeof selToolbarUi.selTextColorBar;
-    readonly selTextColorBtn: typeof selToolbarUi.selTextColorBtn;
-    readonly selTextColorMenu: typeof selToolbarUi.selTextColorMenu;
     readonly selectAll: typeof selectAll;
     readonly selectObject: typeof selectObject;
     readonly selectRibbonTab: typeof ribbonTabsUi.selectRibbonTab;
@@ -864,8 +823,6 @@ function createEditor(options: BootOptions) {
     readonly shapeDrawMode: typeof shapeDrawMode;
     readonly shapeFillBtn: typeof shapeFillBtn;
     readonly shapeOutlineBtn: typeof shapeOutlineBtn;
-    readonly sharedRestoreRefusal: typeof sharedRestoreRefusal;
-    readonly sharedHistory: typeof sharedHistory;
     readonly showChange: typeof showChange;
     readonly showContextMenu: typeof showContextMenu;
     readonly showDraftRecovery: typeof showDraftRecovery;
@@ -879,13 +836,6 @@ function createEditor(options: BootOptions) {
     readonly spellCheckToggle: typeof spellCheckToggle;
     readonly spellChecker: typeof spellChecker;
     readonly splitCellBtn: typeof tablePanelUi.splitCellBtn;
-    readonly splitCellCancel: typeof splitCellUi.splitCellCancel;
-    readonly splitCellClose: typeof splitCellUi.splitCellClose;
-    readonly splitCellColumns: typeof splitCellUi.splitCellColumns;
-    readonly splitCellConfirm: typeof splitCellUi.splitCellConfirm;
-    readonly splitCellDialog: typeof splitCellUi.splitCellDialog;
-    readonly splitCellRows: typeof splitCellUi.splitCellRows;
-    readonly startCollaboration: typeof startCollaboration;
     readonly startDrafts: typeof startDrafts;
     readonly startObjectMove: typeof startObjectMove;
     readonly statusChannel: typeof footerUi.statusChannel;
@@ -906,35 +856,19 @@ function createEditor(options: BootOptions) {
     readonly syncSelectionToCellRange: typeof syncSelectionToCellRange;
     readonly syncStylesGalleryActive: typeof syncStylesGalleryActive;
     readonly tabStopsDialog: typeof tabStopsDialog;
-    readonly tableAlign: typeof tablePropsUi.tableAlign;
     readonly tableBtn: typeof tablePanelUi.tableBtn;
-    readonly tableCaption: typeof tablePropsUi.tableCaption;
-    readonly tableCellMargin: typeof tablePropsUi.tableCellMargin;
-    readonly tableCellSpacing: typeof tablePropsUi.tableCellSpacing;
     readonly tableChrome: typeof tableChrome;
-    readonly tableColumnWidth: typeof tablePropsUi.tableColumnWidth;
-    readonly tableColumnWidthNote: typeof tablePropsUi.tableColumnWidthNote;
-    readonly tableDescription: typeof tablePropsUi.tableDescription;
-    readonly tableFixedLayout: typeof tablePropsUi.tableFixedLayout;
     readonly tableFmtMenu: typeof tablePanelUi.tableFmtMenu;
-    readonly tableFormula: typeof tablePropsUi.tableFormula;
-    readonly tableFormulaApply: typeof tablePropsUi.tableFormulaApply;
     readonly tableGutter: typeof tableGutter;
-    readonly tableHeaderRow: typeof tablePropsUi.tableHeaderRow;
-    readonly tableIndent: typeof tablePropsUi.tableIndent;
     readonly tablePopover: typeof tablePopover;
     readonly tablePropertiesBtn: typeof tablePanelUi.tablePropertiesBtn;
-    readonly tablePropertiesContext: typeof tablePropsUi.tablePropertiesContext;
     readonly tablePropertiesPanel: typeof tablePropsUi.tablePropertiesPanel;
     readonly tableRange: typeof tableRange;
     readonly tableRibbon: typeof tablePanelUi.tableRibbon;
-    readonly tableRowHeight: typeof tablePropsUi.tableRowHeight;
-    readonly tableRowHeightRule: typeof tablePropsUi.tableRowHeightRule;
     readonly tableStyleBtn: typeof tablePanelUi.tableStyleBtn;
     readonly tableStyleMenu: typeof tablePanelUi.tableStyleMenu;
     tableStylePopover: typeof tableStylePopover;
     readonly tableToolCommands: typeof tableToolCommands;
-    readonly tableWidth: typeof tablePropsUi.tableWidth;
     readonly takeDraftSnapshot: typeof takeDraftSnapshot;
     readonly textColorApplyBtn: typeof homeUi.textColorApplyBtn;
     readonly textColorBar: typeof homeUi.textColorBar;
@@ -999,13 +933,9 @@ function createEditor(options: BootOptions) {
 
   const ed: EditorContext = {
     get scope() { return editorScope; },
-    get AUTOSAVE_ALLOWED_HERE() { return AUTOSAVE_ALLOWED_HERE; },
     get BASE_DPI() { return BASE_DPI; },
     get BREAK_IO() { return BREAK_IO; },
     get EDITOR_KEYBOARD_PLATFORM() { return EDITOR_KEYBOARD_PLATFORM; },
-    get HOST_CAPS() { return HOST_CAPS; },
-    get HOST_CHROME() { return HOST_CHROME; },
-    get HOST_MODE() { return HOST_MODE; },
     get INSERT_SURFACE() { return INSERT_SURFACE; },
     get LAYOUT_SURFACE() { return LAYOUT_SURFACE; },
     get NO_TABLE_STYLE() { return NO_TABLE_STYLE; },
@@ -1014,7 +944,6 @@ function createEditor(options: BootOptions) {
     get REVIEW_SURFACE() { return REVIEW_SURFACE; },
     get REVIEW_TEXTLESS_KINDS() { return REVIEW_TEXTLESS_KINDS; },
     get REVIEW_WINDOW_OVERSCAN() { return REVIEW_WINDOW_OVERSCAN; },
-    get SESSION() { return SESSION; },
     get SETTINGS_SURFACE() { return SETTINGS_SURFACE; },
     get SHAPE_MENU_COLORS() { return SHAPE_MENU_COLORS; },
     get TWIPS_PER_POINT() { return TWIPS_PER_POINT; },
@@ -1022,7 +951,6 @@ function createEditor(options: BootOptions) {
     get UNDERLINE_STYLE_LABELS() { return UNDERLINE_STYLE_LABELS; },
     get ZOOM_MAX() { return ZOOM_MAX; },
     get ZOOM_MIN() { return ZOOM_MIN; },
-    get accessChrome() { return accessChrome; },
     get activatingRestore() { return activatingRestore; }, set activatingRestore(v: typeof activatingRestore) { activatingRestore = v; },
     get activeLink() { return activeLink; }, set activeLink(v: typeof activeLink) { activeLink = v; },
     get activeReviewCommentId() { return activeReviewCommentId; }, set activeReviewCommentId(v: typeof activeReviewCommentId) { activeReviewCommentId = v; },
@@ -1075,7 +1003,6 @@ function createEditor(options: BootOptions) {
     get changeCaseMenu() { return homeUi.changeCaseMenu; },
     get chartSurface() { return chartSurface; },
     get checkListBtn() { return homeUi.checkListBtn; },
-    get chromeShows() { return chromeShows; },
     get clearAllDrafts() { return clearAllDrafts; },
     get clearFindParagraphCache() { return clearFindParagraphCache; },
     get clearFormattingBtn() { return homeUi.clearFormattingBtn; },
@@ -1092,8 +1019,6 @@ function createEditor(options: BootOptions) {
     get cmdInput() { return cmdInput; },
     get cmdList() { return cmdList; },
     get cmdPalette() { return cmdPalette; },
-    get collab() { return collab; },
-    get collabFeatureCommands() { return collabFeatureCommands; },
     get commentEdit() { return commentEdit; },
     get commentQuotes() { return commentQuotes; },
     get commitComposedText() { return commitComposedText; },
@@ -1105,7 +1030,6 @@ function createEditor(options: BootOptions) {
     get computeFitZoom() { return computeFitZoom; },
     get confirmDiscardIfEdited() { return confirmDiscardIfEdited; },
     get confirmModal() { return confirmModal; },
-    get containerCanEdit() { return containerCanEdit; },
     get contextAt() { return contextAt; },
     get continueListBtn() { return homeUi.continueListBtn; },
     get copySelection() { return copySelection; },
@@ -1204,7 +1128,6 @@ function createEditor(options: BootOptions) {
     get highlightCaret() { return homeUi.highlightCaret; },
     get highlightMenu() { return homeUi.highlightMenu; },
     get highlightPopover() { return highlightPopover; },
-    get hostSession() { return hostSession; },
     get implicitCaretAt() { return implicitCaretAt; }, set implicitCaretAt(v: typeof implicitCaretAt) { implicitCaretAt = v; },
     get indentDecBtn() { return homeUi.indentDecBtn; },
     get indentIncBtn() { return homeUi.indentIncBtn; },
@@ -1237,7 +1160,6 @@ function createEditor(options: BootOptions) {
     get insertShapeObject() { return insertShapeObject; },
     get insertSymbolBtn() { return insertUi.insertSymbolBtn; },
     get insertTableBtn() { return insertUi.insertTableBtn; },
-    get insertTableMenu() { return insertUi.insertTableMenu; },
     get insertTextBoxBtn() { return insertUi.insertTextBoxBtn; },
     get insertTextBoxObject() { return insertTextBoxObject; },
     get insideGroupSelection() { return insideGroupSelection; },
@@ -1262,7 +1184,6 @@ function createEditor(options: BootOptions) {
     get layoutSpacingFieldsBtn() { return layoutUi.layoutSpacingFieldsBtn; },
     get layoutUngroupBtn() { return layoutUi.layoutUngroupBtn; },
     get layoutWrapBtn() { return layoutUi.layoutWrapBtn; },
-    get leaveSharedDocument() { return leaveSharedDocument; },
     get lineNumbersBtn() { return layoutUi.lineNumbersBtn; },
     get linkAt() { return linkAt; },
     get linkChip() { return linkChipUi.linkChip; },
@@ -1335,7 +1256,6 @@ function createEditor(options: BootOptions) {
     get pdfCommands() { return pdfCommands; }, set pdfCommands(v: typeof pdfCommands) { pdfCommands = v; },
     get headerFooterBand() { return headerFooterBand; }, set headerFooterBand(v: typeof headerFooterBand) { headerFooterBand = v; },
     get pagesEl() { return viewportUi.pagesEl; },
-    get pagesPanel() { return pagesPanelUi.pagesPanel; },
     get pagesPanelView() { return pagesPanelView; },
     get paintChecklistMarkers() { return paintChecklistMarkers; },
     get paintFormatFromGesture() { return paintFormatFromGesture; },
@@ -1422,7 +1342,6 @@ function createEditor(options: BootOptions) {
     get refusedObjectDrag() { return refusedObjectDrag; },
     get regionCycle() { return regionCycle; },
     get releasePageCanvas() { return releasePageCanvas; },
-    get remotePresence() { return remotePresence; },
     get renderAll() { return renderAll; },
     get renderCommands() { return renderCommands; },
     get renderFilePage() { return renderFilePage; },
@@ -1516,12 +1435,6 @@ function createEditor(options: BootOptions) {
     get searchTrigger() { return searchTrigger; },
     get selComment() { return selToolbarUi.selComment; },
     get selEndpoints() { return selEndpoints; },
-    get selHighlightBar() { return selToolbarUi.selHighlightBar; },
-    get selHighlightBtn() { return selToolbarUi.selHighlightBtn; },
-    get selHighlightMenu() { return selToolbarUi.selHighlightMenu; },
-    get selTextColorBar() { return selToolbarUi.selTextColorBar; },
-    get selTextColorBtn() { return selToolbarUi.selTextColorBtn; },
-    get selTextColorMenu() { return selToolbarUi.selTextColorMenu; },
     get selectAll() { return selectAll; },
     get selectObject() { return selectObject; },
     get selectRibbonTab() { return ribbonTabsUi.selectRibbonTab; },
@@ -1549,7 +1462,6 @@ function createEditor(options: BootOptions) {
     get shapeDrawMode() { return shapeDrawMode; },
     get shapeFillBtn() { return shapeFillBtn; },
     get shapeOutlineBtn() { return shapeOutlineBtn; },
-    get sharedRestoreRefusal() { return sharedRestoreRefusal; }, get sharedHistory() { return sharedHistory; },
     get showChange() { return showChange; },
     get showContextMenu() { return showContextMenu; },
     get showDraftRecovery() { return showDraftRecovery; },
@@ -1563,13 +1475,6 @@ function createEditor(options: BootOptions) {
     get spellCheckToggle() { return spellCheckToggle; },
     get spellChecker() { return spellChecker; },
     get splitCellBtn() { return tablePanelUi.splitCellBtn; },
-    get splitCellCancel() { return splitCellUi.splitCellCancel; },
-    get splitCellClose() { return splitCellUi.splitCellClose; },
-    get splitCellColumns() { return splitCellUi.splitCellColumns; },
-    get splitCellConfirm() { return splitCellUi.splitCellConfirm; },
-    get splitCellDialog() { return splitCellUi.splitCellDialog; },
-    get splitCellRows() { return splitCellUi.splitCellRows; },
-    get startCollaboration() { return startCollaboration; },
     get startDrafts() { return startDrafts; },
     get startObjectMove() { return startObjectMove; },
     get statusChannel() { return footerUi.statusChannel; },
@@ -1590,35 +1495,19 @@ function createEditor(options: BootOptions) {
     get syncSelectionToCellRange() { return syncSelectionToCellRange; },
     get syncStylesGalleryActive() { return syncStylesGalleryActive; },
     get tabStopsDialog() { return tabStopsDialog; },
-    get tableAlign() { return tablePropsUi.tableAlign; },
     get tableBtn() { return tablePanelUi.tableBtn; },
-    get tableCaption() { return tablePropsUi.tableCaption; },
-    get tableCellMargin() { return tablePropsUi.tableCellMargin; },
-    get tableCellSpacing() { return tablePropsUi.tableCellSpacing; },
     get tableChrome() { return tableChrome; },
-    get tableColumnWidth() { return tablePropsUi.tableColumnWidth; },
-    get tableColumnWidthNote() { return tablePropsUi.tableColumnWidthNote; },
-    get tableDescription() { return tablePropsUi.tableDescription; },
-    get tableFixedLayout() { return tablePropsUi.tableFixedLayout; },
     get tableFmtMenu() { return tablePanelUi.tableFmtMenu; },
-    get tableFormula() { return tablePropsUi.tableFormula; },
-    get tableFormulaApply() { return tablePropsUi.tableFormulaApply; },
     get tableGutter() { return tableGutter; },
-    get tableHeaderRow() { return tablePropsUi.tableHeaderRow; },
-    get tableIndent() { return tablePropsUi.tableIndent; },
     get tablePopover() { return tablePopover; },
     get tablePropertiesBtn() { return tablePanelUi.tablePropertiesBtn; },
-    get tablePropertiesContext() { return tablePropsUi.tablePropertiesContext; },
     get tablePropertiesPanel() { return tablePropsUi.tablePropertiesPanel; },
     get tableRange() { return tableRange; },
     get tableRibbon() { return tablePanelUi.tableRibbon; },
-    get tableRowHeight() { return tablePropsUi.tableRowHeight; },
-    get tableRowHeightRule() { return tablePropsUi.tableRowHeightRule; },
     get tableStyleBtn() { return tablePanelUi.tableStyleBtn; },
     get tableStyleMenu() { return tablePanelUi.tableStyleMenu; },
     get tableStylePopover() { return tableStylePopover; }, set tableStylePopover(v: typeof tableStylePopover) { tableStylePopover = v; },
     get tableToolCommands() { return tableToolCommands; },
-    get tableWidth() { return tablePropsUi.tableWidth; },
     get takeDraftSnapshot() { return takeDraftSnapshot; },
     get textColorApplyBtn() { return homeUi.textColorApplyBtn; },
     get textColorBar() { return homeUi.textColorBar; },
@@ -1686,7 +1575,6 @@ function createEditor(options: BootOptions) {
   let paraPropsUi!: ReturnType<typeof installParagraphPropertiesWiring>;
   let tablePanelUi!: ReturnType<typeof installPanelTableWiring>;
   let tablePropsUi!: ReturnType<typeof installTablePropertiesWiring>;
-  let splitCellUi!: ReturnType<typeof installSplitCellDialogWiring>;
   let insertUi!: ReturnType<typeof installPanelInsertWiring>;
   let layoutUi!: ReturnType<typeof installPanelLayoutWiring>;
   let referencesUi!: ReturnType<typeof installPanelReferencesWiring>;
@@ -1733,22 +1621,6 @@ function createEditor(options: BootOptions) {
   let updateRibbonOverflow!: RibbonApi["updateRibbonOverflow"];
   let updateStyleFromSelection!: RibbonApi["updateStyleFromSelection"];
   let viewZoom!: ReturnType<typeof createViewZoom>;
-  // The host's grant, resolved once: a `readonly` embed is Viewing ON ARRIVAL,
-  // not an Editing page with disabled buttons. See `capabilities.mjs`.
-  let HOST_CAPS!: ReturnType<typeof hostCapabilities>;
-  /** Whether this CONTAINER may ever change the document — the host's grant, not
-   *  the review mode: a mode is reversible and explains itself, a grant is final
-   *  and is composed away silently. */
-  let containerCanEdit!: boolean;
-  let HOST_MODE!: ReturnType<typeof editingModeFor>;
-  /** The ROOM's grant — what THIS PARTICIPANT may do, as against what this container may. `session_access.mjs`. */
-  let SESSION!: ReturnType<typeof sessionAccess>;
-  /** Which chrome this container paints (`docs/126` phase 3), in both of its shapes:
-   *  the container's own, and the same container with its editing chrome composed
-   *  away. Resolved from the same URL the capability set came from, applied BEFORE
-   *  first paint, and a different question from the capability set — a withheld
-   *  region is a presentation decision, a withheld capability is a permission. */
-  let HOST_CHROME!: ReturnType<typeof hostChrome>;
   /** Composes the chrome for the document on screen: the reading chrome whenever it
    *  cannot be edited, the container's own otherwise.
    *
@@ -1769,33 +1641,12 @@ function createEditor(options: BootOptions) {
     applyRegions({
       body: {
         classList: { toggle: (name: string, on: boolean) => setRootClass("body", name, on, editorScope) },
-        dataset: { set chromeWithheld(value: string) { setRootData("body", "chromeWithheld", value, editorScope); } },
       },
       root: { getElementById: (id) => ribbonTabsUi.ribbonTabs.find((tab) => tab.id === id) ?? null },
-      regions: composedChrome(),
+      editing: !readOnlyReason && reviewMode !== "viewing",
       selectBand: (band) => ribbonTabsUi.selectRibbonTab(band),
     });
   }
-  /** The region set in force right now — the same object `reflectChrome` hands the
-   *  stylesheet, so a gesture and a rule cannot disagree. O(1). */
-  function composedChrome() {
-    return !readOnlyReason && reviewMode !== "viewing" ? HOST_CHROME.editing : HOST_CHROME.reading;
-  }
-  /** Whether this container paints `region` at all.
-   *
-   *  THE GATE, and the reason there is one: `display: none` takes a thing off the
-   *  screen without taking the GESTURE away. A withheld `objects` region that only
-   *  hid the outline would leave a click still selecting the image and Delete still
-   *  aimed at it — "present but unreachable" (`docs/99` §9.4). */
-  function chromeShows(region: string) {
-    return composedChrome().has(region);
-  }
-  /** The host contract (`docs/126` phase 2), built at the END of this file because
-   *  its command registry cannot exist until everything below is declared, and
-   *  declared HERE because the hooks that feed it are scattered up the file. Every
-   *  hook is `hostSession?.`: a status published during boot is not reported, which
-   *  is correct — no host has been handed the session yet. */
-  let hostSession!: HostSession | null;
   let reviewMode!: string;
   let reviewTracking!: ReturnType<typeof createReviewTracking>;
   /** Why this DOCUMENT cannot be edited at all, or "" when it can be.
@@ -1955,19 +1806,6 @@ function createEditor(options: BootOptions) {
   let doc!: WasmDocument | null;
   /** F6 / Shift+F6 between the window's regions (`region_focus.mjs`); early, because the registry reads it. */
   let regionCycle!: ReturnType<typeof createRegionCycle>;
-  /** The shared session's byte pipe, or `null` in the standalone mode (`152` §2a). */
-  let collab!: CollabTransport | null;
-  let remotePresence!: CollabShell["presence"];
-  let strip!: CollabShell["strip"];
-  let recovery!: CollabShell["recovery"];
-  let startCollaboration!: CollabShell["start"];
-  let collabFeatureCommands!: CollabShell["commands"];
-  let leaveSharedDocument!: CollabShell["beforeReplace"];
-  let sharedRestoreRefusal!: CollabShell["restoreRefusal"];
-  let sharedHistory!: CollabShell["sharedHistory"];
-
-  /** Arrivals paint one at a time: two must not interleave two `renderAll()`s. */
-  let arrivalPaint!: Promise<unknown>;
   /** Measures the rest of a document that opened on a prefix (`docs/116` §7). */
   let backgroundMeasure!: ReturnType<typeof createBackgroundMeasure> | null;
   /** Monotonic token so a slow render from a previous file/zoom is discarded. */
@@ -2142,11 +1980,6 @@ function createEditor(options: BootOptions) {
   }
 
   function eventTargetsEditor(event: Event) {
-    // A container with no `caret` region has no keyboard surface on the document
-    // either: arrows, typing and copy all funnel through this one predicate. A
-    // selection nobody can see that Shift+Arrow still extends and ⌘C still copies
-    // is the same "present but unreachable" failure in the opposite coat.
-    if (!chromeShows("caret")) return false;
     const active = document.activeElement;
     return (
       event.target === viewportUi.pagesEl ||
@@ -2171,10 +2004,6 @@ function createEditor(options: BootOptions) {
     footerUi.statusEl.textContent = text;
     footerUi.statusEl.className = statusClassName(kind);
     footerUi.statusChannel.publish(text, kind);
-    // The host contract listening on the one feedback channel: a refusal a person
-    // sees must also be a refusal a host can hear, or an embedding host re-issues
-    // it forever (`docs/126` phase 2).
-    hostSession?.noteStatus(text, kind);
     if (text && timeout > 0) {
       statusClearTimer = window.setTimeout(() => {
         footerUi.statusEl.textContent = "";
@@ -2640,7 +2469,6 @@ function createEditor(options: BootOptions) {
   let applyEditResult!: EditPipelineApi["applyEditResult"];
   let blockUntrackedInSuggesting!: EditPipelineApi["blockUntrackedInSuggesting"];
   let breakTypingSession!: EditPipelineApi["breakTypingSession"];
-  let paintArrival!: EditPipelineApi["paintArrival"];
   let typingSessionForKey!: EditPipelineApi["typingSessionForKey"];
   let imageText!: EditPipelineApi["imageText"];
   let prepareImageTextEdit!: EditPipelineApi["prepareImageTextEdit"];
@@ -2689,7 +2517,7 @@ function createEditor(options: BootOptions) {
       // simply no longer applies to this document. `apply_group` now restores
       // the pre-edit document and pushes the entry back before returning, so the
       // honest thing to say is that nothing changed (HF-045).
-      setStatus(editRefusalMessage(err, { editingUnavailableReason: readOnlyReason, routeRefusal: SESSION.sentenceFor }), "error");
+      setStatus(editRefusalMessage(err, { editingUnavailableReason: readOnlyReason, routeRefusal: refusalSentence }), "error");
       return false;
     }
     await applyEditResult(res, { keepView, keepSelection });
@@ -2727,7 +2555,7 @@ function createEditor(options: BootOptions) {
       res = thunk(...ends);
     } catch (err) {
       console.warn("edit ignored:", (err as { message?: unknown } | null)?.message ?? err);
-      setStatus(editRefusalMessage(err, { editingUnavailableReason: readOnlyReason, routeRefusal: SESSION.sentenceFor }), "error");
+      setStatus(editRefusalMessage(err, { editingUnavailableReason: readOnlyReason, routeRefusal: refusalSentence }), "error");
       return;
     }
     const dirty = res.dirtyPages;
@@ -2759,7 +2587,6 @@ function createEditor(options: BootOptions) {
   /** Reflects the selection in the toolbar: active states + which controls are
    *  enabled (run controls need a text range; paragraph controls need a caret). */
   function updateToolbar() { fontAdvanced.reflect();
-    strip.reflect();
     const hasSel = !!selection;
     const range = hasRange();
     const runState = selectionFormat();
@@ -2969,11 +2796,8 @@ function createEditor(options: BootOptions) {
     // Review: the whole band's sweep — its preconditions, its reasons, its pressed
     // states and the ROOM's grant — in `ribbon_surface.mjs` beside the Layout and
     // References one, with the rationale that used to sit here.
-    reflectReviewSurface(REVIEW_SURFACE, { hasDoc: !!doc, hasRange: !!range, hasComment: !!activeReviewCommentId, refusalFor: (c) => SESSION.refusalFor(c), authoredTitle: (b) => authoredTitle(b, EDITOR_KEYBOARD_PLATFORM) });
-    // AFTER the review sweep, because it decides whether Manage access is on screen
-    // at all and that outranks whether the sweep enabled it. O(1) — every input is a
-    // field read, so it costs nothing on the per-interaction path (`107` §4 B1).
-    accessChrome.reflect();
+    reflectReviewSurface(REVIEW_SURFACE, { hasDoc: !!doc, hasRange: !!range, hasComment: !!activeReviewCommentId, authoredTitle: (b) => authoredTitle(b, EDITOR_KEYBOARD_PLATFORM) });
+    reflectAccess();
     // The ¶ control owns both of its halves and its popover's five checkmarks, so
     // it reflects itself rather than being swept here: its state is the ENGINE's
     // `any`, not a local flag, and nothing else on the band knows how to read it.
@@ -3116,7 +2940,7 @@ function createEditor(options: BootOptions) {
       // used to put `err.message` straight on the status line, so the facade's own
       // vocabulary reached the reader — a failed cell-border change could announce
       // "column width requires a regular table" — and none of it was localised.
-      setStatus(editRefusalMessage(err, { editingUnavailableReason: readOnlyReason, routeRefusal: SESSION.sentenceFor }), "error");
+      setStatus(editRefusalMessage(err, { editingUnavailableReason: readOnlyReason, routeRefusal: refusalSentence }), "error");
       return false;
     }
     const dirty = res.dirtyPages;
@@ -3132,7 +2956,7 @@ function createEditor(options: BootOptions) {
     scheduleChromeRefresh({ outline: true });
     return true;
   }
-  let accessChrome!: DocToolsApi["accessChrome"];
+  let reflectAccess!: DocToolsApi["reflectAccess"];
   let comparePanel!: DocToolsApi["comparePanel"];
   let documentProtection!: DocToolsApi["documentProtection"];
   let formattingMarks!: DocToolsApi["formattingMarks"];
@@ -3298,7 +3122,6 @@ function createEditor(options: BootOptions) {
     setZoom(nextZoomStep(zoomFactor, dir, clampZoom));
   }
   // ---- Settings: theme + accent + reviewer identity, persisted (OSS-customizable) ----
-  let AUTOSAVE_ALLOWED_HERE!: DraftsApi["AUTOSAVE_ALLOWED_HERE"];
   let adoptDraftDocument!: DraftsApi["adoptDraftDocument"];
   let autosaveToggle!: DraftsApi["autosaveToggle"];
   let clearAllDrafts!: DraftsApi["clearAllDrafts"];
@@ -3320,7 +3143,7 @@ function createEditor(options: BootOptions) {
   let settings!: ReturnType<typeof loadSettings>;
 
   function loadSettings() {
-    return loadPrefObject("misty-docs.settings", DEFAULT_SETTINGS);
+    return loadPrefObject("misty-docs.settings", PRODUCT_DEFAULTS);
   }
 
   function saveSettings() {
@@ -3390,7 +3213,7 @@ function createEditor(options: BootOptions) {
     if (typeof window.matchMedia === "function" && matchMedia("(max-width: 38.75em)").matches) mode = "phone";
     setRootAttribute("html", "data-chrome", mode, editorScope);
     setRootClass("html", "engine-pending", true, editorScope);
-    if (!/[?&]blank=1(&|$)/.test(location.search)) setRootClass("html", "doc-expected", true, editorScope);
+    setRootClass("html", "doc-expected", true, editorScope);
   })();
   // The body's chrome classes, from the decision above, before a single body
   // element is parsed: every rule in style.css keyed on `body.ribbon-mode`,
@@ -3402,7 +3225,6 @@ function createEditor(options: BootOptions) {
     if (mode === "phone") setRootClass("body", "phone-mode", true, editorScope);
   })(rootSlice.get(editorScope).html.attributes["data-chrome"] ?? null);
 
-  installSettingsDefaults();
   installStylePreview();
   installPopoverManager();
 
@@ -3421,7 +3243,6 @@ function createEditor(options: BootOptions) {
   paraPropsUi = installParagraphPropertiesWiring();
   tablePanelUi = installPanelTableWiring();
   tablePropsUi = installTablePropertiesWiring();
-  splitCellUi = installSplitCellDialogWiring();
   insertUi = installPanelInsertWiring();
   layoutUi = installPanelLayoutWiring();
   referencesUi = installPanelReferencesWiring();
@@ -3453,13 +3274,7 @@ function createEditor(options: BootOptions) {
   reviewSidebarUi = installReviewSidebarWiring();
   headerModeUi = installHeaderModeWiring();
   bannersUi = installReviewBannersWiring();
-  HOST_CAPS = hostCapabilities();
-  containerCanEdit = HOST_CAPS.has("edit") || HOST_CAPS.has("comment");
-  HOST_MODE = editingModeFor(HOST_CAPS);
-  SESSION = sessionAccess(hostConfig(), (key) => t(key));
-  HOST_CHROME = hostChrome();
-  hostSession = null;
-  reviewMode = HOST_MODE;
+  reviewMode = "editing";
   reviewTracking = createReviewTracking(); // the document's Track Changes setting and the mode (HF-283)
   readOnlyReason = "";
   reflectChrome(); // before first paint, and `readOnlyReason` had to exist first
@@ -3499,18 +3314,6 @@ function createEditor(options: BootOptions) {
 
   doc = null;
   regionCycle = createRegionCycle({ root: options.root.html, focusEditor: () => focusEditorSurface(), documentOpen: () => !!doc, modalOpen: modalIsOpen });
-  collab = null;
-  ({ presence: remotePresence, strip, recovery,
-    start: startCollaboration, commands: collabFeatureCommands, beforeReplace: leaveSharedDocument, restoreRefusal: sharedRestoreRefusal, sharedHistory } = createCollaborationShell({
-    root: document, getDocument: () => doc!, getTransport: () => collab, setTransport: (pipe) => { collab = pipe; },
-    getSelection: () => selection, getSettings: () => settings, getName: () => currentName, hostConfig: () => ({ ...hostConfig(), room: hostConfig().room ?? "" }),
-    paintOverlay: () => paintOverlayLayer(), receiveAccess: (outcome) => accessChrome.received(outcome),
-    arrival: (outcome) => { arrivalPaint = arrivalPaint.then(() => paintArrival(outcome as unknown as Parameters<typeof paintArrival>[0])); },
-    repaintRecovered: renderAll, edited: () => noteDocumentEdited((doc as { revision?: number } | null)?.revision ?? currentRevision),
-    setSelection: (next) => { selection = next; }, status: setStatus, t,
-  }));
-
-  arrivalPaint = Promise.resolve();
   backgroundMeasure = null;
   renderToken = 0;
   pages = [];
@@ -3659,7 +3462,7 @@ function createEditor(options: BootOptions) {
   restoredFromDraft = false;
   documentEpoch = 0;
   ({
-    applyEditResult, blockUntrackedInSuggesting, breakTypingSession, paintArrival,
+    applyEditResult, blockUntrackedInSuggesting, breakTypingSession,
     typingSessionForKey, imageText, prepareImageTextEdit,
   } = createEditPipeline(ed));
   ({ navCaret, verticalGoal } = createCaretNav(ed));
@@ -3696,7 +3499,7 @@ function createEditor(options: BootOptions) {
   } = createParagraphInspector(ed));
   ({ tablePopover } = createTableFormat(ed));
   ({
-    accessChrome, comparePanel, documentProtection, formattingMarks, measurement, redlineOf,
+    comparePanel, documentProtection, formattingMarks, measurement, redlineOf, reflectAccess,
     showChange, wordCount,
   } = createDocTools(ed));
   ({
@@ -3769,7 +3572,7 @@ function createEditor(options: BootOptions) {
   ({ handleFile } = createFilePick(ed));
   ({ clampZoom, computeFitZoom, updateZoomDisplay, zoomMenu } = createZoom(ed));
   ({
-    AUTOSAVE_ALLOWED_HERE, adoptDraftDocument, autosaveToggle, clearAllDrafts, discardOwnDraft,
+    adoptDraftDocument, autosaveToggle, clearAllDrafts, discardOwnDraft,
     draftsClearBtn, grammarCheckToggle, handOverDraftBeforeOpen, noteDraftDirty, queueDraftWork,
     refreshDraftOffers, setDraftStatus, showDraftRecovery, spellCheckToggle, startDrafts,
     takeDraftSnapshot,
@@ -3793,22 +3596,6 @@ function createEditor(options: BootOptions) {
 
   createChromeModes(ed);
   startDockManager(ed);
-  // ---- The host contract: one session, two transports (`docs/126` phase 2) ----
-  // `window.misty-docs` is the in-process transport, and `attachHostBridge` puts THAT SAME OBJECT
-  // behind `postMessage`, so the two can never answer differently. Commands, events, refusals
-  // and gating come from `host_contract.mjs`; the registry is the PALETTE's, so the API reaches
-  // what a person can, and the gate runs before dispatch.
-  hostSession = createHostSession({
-    capabilities: HOST_CAPS,
-    registry: () => editorCommands({ surface: "palette" }),
-    withheldMessage: () => t("capability.notGranted"),
-    revision: () => (revisionUnreadable ? null : currentRevision),
-    dirty: () => documentIsDirty(),
-    selection: () => (selection ? { anchor: { ...selection.anchor }, focus: { ...selection.focus }, hasRange: hasRange() } : null),
-    document: () => ({ name: currentName, format: currentSourceFormat }),
-  });
-  const hostBridge = attachHostBridge({ session: hostSession, view: window });
-
   // The page's entry: `editor.html` loads this module for exactly this call.
   wireChrome(options.root.html);
   bootSlice.set(editorScope, { booted: true });
@@ -3826,7 +3613,6 @@ function createEditor(options: BootOptions) {
     reviewWindowFrame = 0;
     backgroundMeasure?.stop();
     backgroundMeasure = null;
-    hostBridge.detach();
     bootSlice.set(editorScope, { booted: false });
     editorScope.ed = null;
   } };

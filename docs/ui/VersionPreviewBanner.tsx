@@ -17,14 +17,8 @@ export function VersionPreviewBanner() {
   const showChangesDisabled = useSlice(versionPanelSlice, (s) => s.showChangesDisabled);
   const backHidden = useSlice(versionPanelSlice, (s) => s.backHidden);
   const restoreHidden = useSlice(versionPanelSlice, (s) => s.restoreHidden);
-  const restoreDisabled = useSlice(versionPanelSlice, (s) => s.restoreDisabled);
-  const restoreTitle = useSlice(versionPanelSlice, (s) => s.restoreTitle);
   const copyHidden = useSlice(versionPanelSlice, (s) => s.copyHidden);
-  const copyDisabled = useSlice(versionPanelSlice, (s) => s.copyDisabled);
-  const copyTitle = useSlice(versionPanelSlice, (s) => s.copyTitle);
   const downloadHidden = useSlice(versionPanelSlice, (s) => s.downloadHidden);
-  const downloadDisabled = useSlice(versionPanelSlice, (s) => s.downloadDisabled);
-  const downloadTitle = useSlice(versionPanelSlice, (s) => s.downloadTitle);
   const changesRef = useElementRef<HTMLSpanElement>("versionPreviewChanges");
   return (
     <div id="versionPreviewBanner" className="suggesting-banner version-preview-banner" hidden={!shown}>
@@ -44,15 +38,15 @@ export function VersionPreviewBanner() {
         <span id="versionPreviewShowChangesLabel">{t("versionPanel.showChanges")}</span>
       </label>
       {" "}
-      <button id="versionPreviewRestore" type="button" hidden={restoreHidden} disabled={restoreDisabled} title={restoreTitle ?? undefined} onClick={() => actions()?.restore()}>
+      <button id="versionPreviewRestore" type="button" hidden={restoreHidden} onClick={() => actions()?.restore()}>
         {t("versionPreviewBanner.restoreThisVersion")}
       </button>
       {" "}
-      <button id="versionPreviewCopy" type="button" hidden={copyHidden} disabled={copyDisabled} title={copyTitle ?? undefined} onClick={() => actions()?.copy()}>
+      <button id="versionPreviewCopy" type="button" hidden={copyHidden} onClick={() => actions()?.copy()}>
         {t("versionPreviewBanner.makeACopy")}
       </button>
       {" "}
-      <button id="versionPreviewDownload" type="button" hidden={downloadHidden} disabled={downloadDisabled} title={downloadTitle ?? undefined} onClick={() => actions()?.download()}>
+      <button id="versionPreviewDownload" type="button" hidden={downloadHidden} onClick={() => actions()?.download()}>
         {t("versionPreviewBanner.download")}
       </button>
       {" "}

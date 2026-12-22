@@ -187,15 +187,6 @@ export const DIRECTION_KEYS: Readonly<Record<string, string>> = Object.freeze(
 /** Text separators, in Word's dialog order. */
 export const SEPARATORS: readonly string[] = Object.freeze(["paragraph", "tab", "comma", "semicolon", "other"]);
 
-/** Autofit choices for Convert Text to Table. */
-export const AUTOFIT: readonly string[] = Object.freeze(["fixed", "contents", "window"]);
-
-/** The Insert Cells dialog's four choices, Word's order. */
-export const INSERT_SHIFTS: readonly string[] = Object.freeze(["right", "down", "row", "column"]);
-
-/** The Delete Cells dialog's four choices, Word's order. */
-export const DELETE_SHIFTS: readonly string[] = Object.freeze(["left", "up", "row", "column"]);
-
 /** The engine's own bounds for a new table (`misty_docs_command::table::MAX_NEW_TABLE`)
  *  and for a converted one (`table_tools::MAX_COLUMNS`, Word's 63). */
 export const MAX_NEW_ROWS = 50;

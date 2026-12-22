@@ -30,7 +30,7 @@
 
 import { bundledFace, setPdfSavePlanner } from "../pkg/misty_docs_wasm";
 
-const WASM = "../pkg-pdf/casual_doc_wasm_pdf_bg.wasm";
+const WASM = "../pkg-pdf/misty_docs_wasm_pdf_bg.wasm";
 
 export interface PdfImportJob {
   step(pages: number): string;
@@ -80,11 +80,6 @@ const pdfWasm = {
 /** Whether the PDF module is loaded. */
 export function pdfModuleLoaded(): boolean {
   return pdfWasm.loaded !== null;
-}
-
-/** The loaded module, or null. */
-export function loadedPdfModule(): PdfModule | null {
-  return pdfWasm.loaded;
 }
 
 /** The stamped URL of `path`, relative to this module. */
@@ -149,9 +144,9 @@ export async function loadPdfModule(io: PdfModuleLoadIo = {}): Promise<PdfModule
   const doFetch = io.fetch ?? ((url: URL, init: RequestInit) => fetch(url, init));
   pdfWasm.pending = (async () => {
     try {
-      const glue: PdfModule = await import("../pkg-pdf/casual_doc_wasm_pdf");
+      const glue: PdfModule = await import("../pkg-pdf/misty_docs_wasm_pdf");
       pdfWasm.fetches += 1;
-      const wasm = io.base === undefined ? new URL("../pkg-pdf/casual_doc_wasm_pdf_bg.wasm", import.meta.url) : WASM;
+      const wasm = io.base === undefined ? new URL("../pkg-pdf/misty_docs_wasm_pdf_bg.wasm", import.meta.url) : WASM;
       const response = await doFetch(stamped(wasm, base), { signal: io.signal });
       if (!response.ok) throw new Error(`the PDF module returned ${response.status}`);
       const bytes = await readWithProgress(response, io.onProgress);
@@ -213,9 +208,4 @@ export async function ensurePdfSavePlanner(): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-/** For the e2e and diagnostics: how many times the wasm was fetched. */
-export function pdfModuleFetches(): number {
-  return pdfWasm.fetches;
 }

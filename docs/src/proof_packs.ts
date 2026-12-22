@@ -50,7 +50,6 @@
 // right, and getting them wrong is a refusal rather than an activation.
 
 import { BASIC_PACK_VERSION } from "./proof_protocol";
-import { skipReason } from "./spelling";
 
 /** A refusal: the shape every entry point here returns when it says no. */
 export interface PackRefusal {
@@ -308,9 +307,6 @@ export const PACK_REFUSAL = Object.freeze({
   /** Nothing is installed for the locale a removal names. */
   notInstalled: "not-installed",
 } as const);
-
-/** The refusal codes, as a set, so a guard can assert a map over them is total. */
-export const PACK_REFUSAL_CODES = Object.freeze(Object.values(PACK_REFUSAL));
 
 /**
  * The eight steps of `docs/146` §6, in order, as the state machine's states.
@@ -673,20 +669,6 @@ export function activePackVersion({
     .map((pack) => `${pack!.packId as string}@${pack!.packVersion as string}`)
     .sort();
   return active.length ? `${base}.${assets}+${active.join("+")}` : `${base}.${assets}`;
-}
-
-/** Whether `word` is one a pack may legitimately carry.
- *
- *  A pack is a mechanism for accepting words, so the same rule the glossary
- *  generator follows applies with more force here: a token the checker would
- *  skip anyway needs no entry, and a token that is not word-shaped is a way to
- *  accept typos. Used by `tools/build-pack.mjs` AND by the artifact guard, so
- *  the generator and the test cannot disagree about it. */
-export function packWordAdmissible(word: unknown): boolean {
-  if (typeof word !== "string") return false;
-  if (word.length < 3 || word.length > 40) return false;
-  if (!/^\p{L}[\p{L}\p{M}'’-]*$/u.test(word)) return false;
-  return skipReason(word, { ignoreNumbers: true, ignoreUpper: false }) === "";
 }
 
 /**

@@ -174,26 +174,6 @@ export function isWholeWordAt(text: string, start: number, end: number): boolean
   return !word.test(text[start - 1] || "") && !word.test(text[end] || "");
 }
 
-/**
- * HTML-escapes a string for interpolation into markup.
- *
- * Pure and DOM-free, so it belongs beside the other text rules rather than in
- * the 18k-line module. Moved to bring `main.js` back under its ratchet after a
- * merge: two branches each lowered the ceiling from a shared base, and the
- * merge summed their additions, so the file ended two lines above a ceiling
- * neither branch had measured against.
- *
- * @param {unknown} text any value; stringified first.
- * @returns {string} the text with `& < > "` replaced by their entities.
- */
-export function escapeHtml(text: unknown): string {
-  return String(text)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
 export interface SmartQuoteTypedIo {
   enabled: boolean;
   offset: number;

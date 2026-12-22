@@ -76,10 +76,6 @@ export interface EditorFontColorEd {
   readonly underlineMenuBtn: HTMLElement;
   readonly underlineColorInput: HTMLInputElement;
   readonly textColorInput: HTMLInputElement;
-  readonly selTextColorBtn: HTMLElement;
-  readonly selTextColorMenu: HTMLElement;
-  readonly selHighlightBtn: HTMLElement;
-  readonly selHighlightMenu: HTMLElement;
   readonly UNDERLINE_STYLE_LABELS: Map<string, string>;
   readonly currentUnderlineMixed: boolean;
   readonly currentUnderlineStyle: string;

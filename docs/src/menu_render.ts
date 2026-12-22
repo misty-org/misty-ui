@@ -4,11 +4,7 @@
 // editor context menu and its submenu flyouts. Everything that needs the open
 // level stack — hover-to-open, activation, level teardown — arrives through the
 // `hooks` argument, so this module renders rows and owns no menu state.
-import { flushSync } from "react-dom";
-import { createRoot, type Root } from "react-dom/client";
-import { jsx } from "react/jsx-runtime";
 import { defineLocal, defineSlice } from "./scope";
-import { MenuRows, menuNoteId } from "../ui/kit/MenuRows";
 import type { ContextMenuCommand } from "./context_menu";
 
 // Compact, currentColor stroke icons for primary rows and submenu parents. The
@@ -76,37 +72,6 @@ export function menuItemAt(level: MenuLevel, index: number): HTMLButtonElement |
   return menuLevelItems(level).find(
     (item) => Number(item.dataset.menuIndex) === index,
   ) ?? null;
-}
-
-export function focusMenuIndex(level: MenuLevel, index: number, focus = true) {
-  level.index = index;
-  for (const item of menuLevelItems(level)) {
-    const active = Number(item.dataset.menuIndex) === index;
-    item.tabIndex = active ? 0 : -1;
-    item.classList.toggle("active", active);
-    if (active && focus) {
-      item.focus({ preventScroll: true });
-      item.scrollIntoView({ block: "nearest" });
-    }
-  }
-}
-
-const roots = new WeakMap<HTMLElement, Root>();
-
-/** One level of rows into a menu element a caller holds outside React: `MenuRows`, rendered into it before this
- *  returns, so the caller can measure and place it at once. Menus that render from a slice use `MenuRows`
- *  directly. */
-export function renderMenuLevel<E extends object = MenuEntry>(el: HTMLElement, entries: readonly E[], depth: number, hooks: MenuRenderHooks<E>) {
-  let root = roots.get(el);
-  if (!root) {
-    root = createRoot(el);
-    roots.set(el, root);
-  }
-  const rows = root;
-  flushSync(() => rows.render(jsx(MenuRows<E>, { entries, depth, index: -1, openIndex: -1, hooks })));
-  const note = menuNoteId(entries, depth);
-  if (note) el.setAttribute("aria-describedby", note);
-  else el.removeAttribute("aria-describedby");
 }
 
 /** One open level of a menu as a component renders it (`MenuRows`): its rows, the row the keyboard is on (-1 for

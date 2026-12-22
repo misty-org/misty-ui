@@ -3,7 +3,7 @@
 
 import { defineModal, type ModalController, type ModalOptions } from "./modal";
 import { onButton } from "./popover_manager";
-import { currentScope, defineLocal, elementOf, type DocsScope } from "./scope";
+import { defineLocal, elementOf, type DocsScope } from "./scope";
 
 /** The split cell dialog's own buttons, by the name each is rendered under: the handler `bindSplitCellDialog`
  *  gives it, which `SplitCellDialog` runs on its press. */
@@ -23,18 +23,5 @@ export function splitCellOnButton(scope: DocsScope): (el: Element, handler: (eve
     const own = OWN_BUTTONS.find((name) => elementOf(scope, name) === el);
     if (own) splitCellButtons(scope).set(own, handler);
     else onButton(el, handler);
-  };
-}
-
-export function installSplitCellDialogWiring() {
-  const scope = currentScope();
-  const el = <T extends HTMLElement>(name: string): T => elementOf<T>(scope, name)!;
-  return {
-    get splitCellDialog() { return el<HTMLElement>("modal:splitCell"); },
-    get splitCellClose() { return el<HTMLButtonElement>("splitCellClose"); },
-    get splitCellCancel() { return el<HTMLButtonElement>("splitCellCancel"); },
-    get splitCellConfirm() { return el<HTMLButtonElement>("splitCellConfirm"); },
-    get splitCellRows() { return el<HTMLInputElement>("splitCellRows"); },
-    get splitCellColumns() { return el<HTMLInputElement>("splitCellColumns"); },
   };
 }

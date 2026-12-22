@@ -17,7 +17,6 @@ import { VersionHistoryEntry, VersionPanel } from "./VersionPanel";
 import { Viewport } from "./Viewport";
 import { ChartPanel } from "./ChartPanel";
 import { DockHandles } from "./DockHandles";
-import { MentionLists } from "./MentionLists";
 import { useBootInert } from "../src/engine_boot";
 
 /** One of the rail's toggles: its pressed and enabled state from `controlSlice` once the module that owns it
@@ -83,7 +82,6 @@ export function Workarea() {
       <ObjectInspector />
       <ChartPanel />
       <DockHandles />
-      <MentionLists />
     </div>
   );
 }

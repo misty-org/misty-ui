@@ -72,7 +72,6 @@
 // a number per slice.
 import { openPdfImport, openPdfReflow } from "../pkg/misty_docs_wasm";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
-import { hostPdfLayout } from "./pdf_commands";
 import { loadPdfModule, pdfModuleLoaded } from "./pdf_module";
 import type { PdfImportJob, PdfModule, PdfModuleLoadIo } from "./pdf_module";
 import { n, t } from "./i18n";
@@ -80,8 +79,6 @@ import { idleSlices, runStagedImport } from "./pdf_import_scheduler";
 import type { IdleSliceScope } from "./pdf_import_scheduler";
 import { defineModal } from "./modal";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
-
-const ID = "pdfImportDialog";
 
 /** Marks the end of the reading phase, for the main-thread guards: tasks
  *  before it are the import's (slices on this thread, or nothing but progress
@@ -216,8 +213,6 @@ type NeededCMapsError = Error & { neededCMaps?: string[] };
  * @param {(pkg: Uint8Array) => object} [io.openReflow] the main module's
  *   `openPdfReflow`.
  * @param {() => string|null} [io.cmapSource] the host's CMap base URL, or null.
- * @param {() => "flowing"|"fixed"} [io.layout] the host's default layout
- *   (`hostPdfLayout` of the page's query).
  * @param {() => HTMLElement|null} [io.scrollTarget] what the wheel over the
  *   dialog's backdrop scrolls (the editor's viewport).
  */
@@ -228,7 +223,6 @@ export function createPdfImport(io: PdfImportIo = {}) {
   const openImport = io.open ?? openPdfImport;
   const openReflow = io.openReflow ?? openPdfReflow;
   const cmapSource = io.cmapSource ?? (() => null);
-  const hostLayout = io.layout ?? (() => hostPdfLayout(scope.location?.search ?? ""));
   const view = (patch: Partial<ReturnType<typeof pdfImportSlice.get>>) => pdfImportSlice.set(editor, patch);
   /** The import in flight, or null. One at a time: the dialog is modal. */
   let active: ActivePdfImport | null = null;
@@ -392,7 +386,7 @@ export function createPdfImport(io: PdfImportIo = {}) {
       abort: new AbortController(),
     };
     const mode = options.mode ?? "import";
-    commit(() => renderOpen(name, mode, options.layout ?? hostLayout()));
+    commit(() => renderOpen(name, mode, options.layout ?? "flowing"));
     modal.open();
     try {
       await painted();
@@ -466,5 +460,3 @@ export function createPdfImport(io: PdfImportIo = {}) {
     },
   };
 }
-
-export type PdfImportController = ReturnType<typeof createPdfImport>;

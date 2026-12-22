@@ -159,8 +159,6 @@ export interface ExportCommand {
  */
 export function exportCommands(
   exportAs: (format: string) => unknown,
-  allowed = true,
-  refusedReason = "",
   writableFormats: readonly string[] | null = null,
 ): ExportCommand[] {
   const writable = writableFormats === null ? null : new Set(writableFormats);
@@ -171,14 +169,8 @@ export function exportCommands(
       label: exportCommandLabel(format),
       group: "File",
       kw,
-      // Every export writes a FILE the visitor keeps, so all of them are the one
-      // `download` capability. Disabled WITH the reason rather than removed: a host
-      // that withheld downloads still wants the row to say so, and a reader who
-      // finds no Export at all cannot tell a permission from a missing feature.
-      enabled: allowed && hasWriter,
-      disabledReason: allowed
-        ? t("filePane.export.noWriter", { format: formatLabel(format) })
-        : refusedReason,
+      enabled: hasWriter,
+      disabledReason: t("filePane.export.noWriter", { format: formatLabel(format) }),
       run: () => exportAs(format),
     };
   });

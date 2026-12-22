@@ -36,12 +36,6 @@ export interface EditorEditPipelineObjectSelection {
   [field: string]: unknown;
 }
 
-export interface EditorEditPipelineArrival {
-  dirty?: Iterable<number>;
-  pageCount: number;
-  viewRevision: number | null | undefined;
-}
-
 export interface EditorEditPipelineEd {
   doc: WasmDocument | null;
   selection: EditorEditPipelineSelection | null;
@@ -112,15 +106,6 @@ export function createEditPipeline(ed: EditorEditPipelineEd) {
       // an unplaceable anchor: keep the collapsed caret
     }
     return caret;
-  }
-
-  /** Repaints what a remote arrival changed; the engine applied it, and the shell already
-   *  carried `selection` across it synchronously (`collabMapSelection`, `107` P-4). */
-  async function paintArrival({ dirty = [], pageCount, viewRevision }: EditorEditPipelineArrival) {
-    ed.noteDocumentEdited(viewRevision);
-    if (pageCount !== ed.pages.length) await ed.renderAll();
-    else { for (const i of dirty) ed.repaintPage(i); ed.drawSelection(); }
-    ed.scheduleChromeRefresh({ stats: true, outline: true });
   }
 
   async function applyEditResult(res: EditResult, { keepView = false, keepSelection = false }: { keepView?: boolean; keepSelection?: boolean } = {}) {
@@ -283,7 +268,6 @@ export function createEditPipeline(ed: EditorEditPipelineEd) {
   }
 
 
-
   /** The column a run of vertical caret moves is aiming at (HF-164). */
   // Editing the text in a picture (`docs/182` §20b): before a text edit or a
   // format at the caret, an unedited image-text line box is made editable
@@ -292,7 +276,7 @@ export function createEditPipeline(ed: EditorEditPipelineEd) {
   const prepareImageTextEdit = () => imageText.prepare();
 
   return {
-    applyEditResult, blockUntrackedInSuggesting, breakTypingSession, imageText, paintArrival,
+    applyEditResult, blockUntrackedInSuggesting, breakTypingSession, imageText,
     prepareImageTextEdit, typingSessionForKey,
   };
 }

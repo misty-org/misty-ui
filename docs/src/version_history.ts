@@ -381,11 +381,6 @@ export function historyStatusKind(code: string): "" | "error" {
   return INFORMATIONAL_CODES.has(code) ? "" : "error";
 }
 
-/** Every status code, for the completeness guard. O(codes). */
-export function historyStatusCodes(): string[] {
-  return Object.values(HISTORY_STATUS);
-}
-
 // ── Retention ────────────────────────────────────────────────────────────────
 
 const MINUTE = 60_000;
@@ -401,7 +396,7 @@ function clamp(value: unknown, low: number, high: number, fallback: number): num
  * The effective retention policy, from settings, clamped to the hard limits.
  *
  * O(1). Every value is read defensively because `settings` is
- * `{...DEFAULT_SETTINGS, ...JSON.parse(localStorage)}` — a stored preference is
+ * `{...PRODUCT_DEFAULTS, ...JSON.parse(localStorage)}` — a stored preference is
  * untrusted input, and `docs/140` §14 says so of every persisted string and
  * number in this subsystem.
  *
@@ -635,97 +630,6 @@ const ALWAYS_CAPTURE = new Map<string, string>([
   [CAPTURE_REASON.PRE_RESTORE, VERSION_KIND.PRE_RESTORE],
   [CAPTURE_REASON.RESTORE, VERSION_KIND.RESTORE],
   [CAPTURE_REASON.RECOVERY, VERSION_KIND.RECOVERY],
-]);
-
-/** Reasons whose capture is SUPPRESSED when the artifact is byte-identical to the
- *  lineage head.
- *
- *  The owner reversed `docs/139` §18 question 3 on 2026-09-28: "version should not
- *  be logged if nothing has changed". Opening a document logged an `import` row
- *  identical to the head, and saving an unmodified one logged a `saved` row beside
- *  it, so a timeline could fill with entries a reader cannot tell apart and cannot
- *  act on. ADR-038 decision 5 said the opposite and has been corrected rather than
- *  left contradicting the code.
- *
- *  It is a per-REASON decision because the reasons are not the same kind of thing:
- *
- *    OPEN, SAVE                     the owner's target. Both are IMPLICIT as far
- *                                   as version history goes — nobody pressed
- *                                   "keep a version" — so a row that says nothing
- *                                   new is noise. The one capture that carries
- *                                   real information, the import baseline of a
- *                                   document with no timeline yet, has no twin to
- *                                   be identical to and is never suppressed.
- *    QUIESCE, CEILING, HIDDEN,      autosave's own triggers. `shouldCapture`
- *    PAGEHIDE, RESTORED, RENAME     already refuses these on an unmoved revision
- *                                   watermark, but a watermark is not content: type
- *                                   a character and delete it and the revision has
- *                                   moved while the document has not. PAGEHIDE and
- *                                   RESTORED are here because `main.js` fires them
- *                                   and they were never registered at all; see
- *                                   `CAPTURE_REASON`.
- *    MANUAL                         moved here on 2026-10-04. The argument below
- *                                   is about somebody asking for a version BY
- *                                   NAME, and MANUAL's only caller is not that:
- *                                   it is `version_panel.mjs`'s pre-copy safety
- *                                   capture, fired because the user pressed "Make
- *                                   a copy". From the reader's side that is as
- *                                   implicit as a Save, the copy's own message is
- *                                   the sentence about what happened, and the row
- *                                   it used to leave behind is one of the rows the
- *                                   owner reported twice. The integrity argument
- *                                   for PRE_RESTORE does not transfer: no
- *                                   invariant is stated over a MANUAL record
- *                                   existing, and `makeCopy` already treats
- *                                   `UNCHANGED` as success.
- *
- *  And these are NOT suppressed, each for its own reason:
- *
- *    NAME                           an explicit user act. Somebody naming the
- *                                   current state expects the named entry to
- *                                   appear, and suppressing it would make the
- *                                   command look broken — the worse failure by
- *                                   far, and content addressing makes the
- *                                   duplicate cost one ~300-byte row. NOTE: this
- *                                   reason currently has no caller —
- *                                   `nameVersion` names a row that already
- *                                   exists rather than capturing a new one — so
- *                                   it is a classification kept correct for the
- *                                   day a "Name the current state" command wants
- *                                   it, not a live code path.
- *    PRE_RESTORE, RESTORE,          INTEGRITY captures, and the careful case.
- *    RECOVERY                       `docs/140` §9 makes the pre-restore capture a
- *                                   PRECONDITION of restore: the current state
- *                                   becomes a version before the head moves, and
- *                                   if that capture is refused the restore is
- *                                   refused with it, so that there is no state in
- *                                   which the work is in neither place. A
- *                                   suppression is not a refusal and the head
- *                                   would in fact already hold those bytes — but
- *                                   the invariant is stated over a RECORD existing
- *                                   and is relied on by the prepare/commit
- *                                   compare-and-set and by `resolvePendingRestores`
- *                                   at the next boot. Trading a documented
- *                                   integrity invariant for one row in the rare
- *                                   case of restoring without having edited is a
- *                                   bad trade, so these keep capturing. The path
- *                                   does not even opt in: `prepareRestore` calls
- *                                   `captureVersion` without `skipIfUnchanged`,
- *                                   whose default is off.
- *
- *  Every `CAPTURE_REASON` is in this set or in `KEEP_UNCHANGED`, and
- *  `version_history.test.mjs` fails if one is in both or neither — the same
- *  "classify it deliberately" guard `REFUSAL_CODES` has, for the same reason. */
-export const SUPPRESS_UNCHANGED = Object.freeze([
-  CAPTURE_REASON.QUIESCE,
-  CAPTURE_REASON.CEILING,
-  CAPTURE_REASON.HIDDEN,
-  CAPTURE_REASON.PAGEHIDE,
-  CAPTURE_REASON.RESTORED,
-  CAPTURE_REASON.RENAME,
-  CAPTURE_REASON.OPEN,
-  CAPTURE_REASON.SAVE,
-  CAPTURE_REASON.MANUAL,
 ]);
 
 /** The reasons that capture even when nothing changed. See `SUPPRESS_UNCHANGED`

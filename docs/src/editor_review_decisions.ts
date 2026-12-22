@@ -5,7 +5,6 @@
 // (Accept/Reject and Next). Moved out of `main.js` unchanged (docs/177); it
 // reaches the rest of the editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
-import { mayDecideReview, reviewDecisionRefusal } from "./review_authority";
 import { formatReviewDate, reviewAuthorColor, reviewAuthorDisplay, reviewAuthorKey, reviewChangeTypeLabel } from "./review_labels";
 import { reviewCurrentTargetIndex } from "./review_target";
 import { definePopover } from "./popover_manager";
@@ -87,7 +86,6 @@ export interface SavedReview {
 
 export interface EditorReviewDecisionsEd {
   doc: WasmDocument | null;
-  HOST_CAPS: { has(name: string): boolean };
   REVIEW_TEXTLESS_KINDS: Set<string | undefined>;
   reviewInlineCard: HTMLElement | null;
   reviewMode: string;
@@ -107,7 +105,6 @@ export interface EditorReviewDecisionsEd {
   reviewPrevious: HTMLElement;
   reviewNext: HTMLElement;
   suggestingBannerEdit: HTMLElement;
-  viewingBannerEdit: HTMLElement | null;
   selComment: HTMLElement;
   reviewFilters: Iterable<HTMLElement>;
   reviewModeButtons: Iterable<HTMLButtonElement>;
@@ -264,7 +261,7 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
           author: reviewAuthorDisplay(revision),
           meta: [reviewChangeTypeLabel(revision.kind), formatReviewDate(revision.date)].filter(Boolean).join(" · "),
           summary: reviewRevisionSummary(revision),
-          decide: ed.reviewMode !== "viewing" && !reviewDecisionRefusal("review.accept", ed.HOST_CAPS),
+          decide: ed.reviewMode !== "viewing",
           acceptText: "Accept",
           acceptLabel: `Accept this ${kindWord}`,
           rejectText: "Reject",
@@ -650,7 +647,6 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
    *  refused by `runEdit`, which reports that in its own words. */
   async function decideAllReviewChanges(accept: boolean) {
     if (!ed.doc) return;
-    if (!mayDecideReview(ed.HOST_CAPS, ed.setStatus)) return; // HF-199
     // One reading of "does this document carry a change", not two: this had its own
     // copy of `documentHasTrackedChanges`'s parse-and-count (SKILL §8).
     if (!ed.documentHasTrackedChanges()) {

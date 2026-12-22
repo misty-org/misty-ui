@@ -45,19 +45,15 @@ export const localeHooks = defineLocal("locale", () => ({
 }));
 
 export interface LocaleSources {
-  search?: string | null;
   saved?: string | null;
   browser?: readonly string[] | null;
 }
 
 /**
- * The locale the user asked for, in precedence order: an explicit `?lang=`
- * (so a bug report can name one), then their saved choice, then what the
- * browser prefers.
+ * The locale the user asked for: their saved choice, then what the browser prefers.
  */
-export function preferredLocale({ search, saved, browser }: LocaleSources): string {
-  const requested = new URLSearchParams(search ?? "").get("lang");
-  return bestLocale([requested, saved, ...(browser ?? [])].filter(Boolean));
+export function preferredLocale({ saved, browser }: LocaleSources): string {
+  return bestLocale([saved, ...(browser ?? [])].filter(Boolean));
 }
 
 export interface UseLocaleOptions {
@@ -114,10 +110,6 @@ export function buildLanguagePicker(scope: DocsScope, { saved, browser }: Locale
     pickerOptions: [automatic, ...LOCALES.map((locale) => ({ tag: locale.tag, text: locale.endonym, checked: false }))],
     pickerValue: saved ?? "",
   });
-}
-
-export interface LanguageMenuOptions extends LocaleSources {
-  choose?: (tag: string) => void;
 }
 
 /**
@@ -207,7 +199,6 @@ export function startLocalisation({
   stringsChanged(scope);
   if (hasOverrides()) localizeTree();
   const sources = (): LocaleSources => ({
-    search: location.search,
     saved: settings.language,
     browser: navigator.languages ?? [],
   });
@@ -230,11 +221,7 @@ export function startLocalisation({
     settings.language = value;
     localeSlice.set(scope, { pickerValue: value });
     saveSettings();
-    // The CHOICE wins, not the URL. `?lang=` is there so a bug report can name
-    // a locale, and on load it should; but once a person has picked one from
-    // the control in front of them, re-deriving the answer put the URL's locale
-    // straight back and the picker appeared to do nothing.
-    await apply(value || preferredLocale({ ...sources(), search: "" }));
+    await apply(value || preferredLocale(sources()));
     buildLanguagePicker(scope, sources());
   };
   // The footer control shows the LIST, in place, on the same manager the zoom
@@ -258,9 +245,4 @@ export function startLocalisation({
     buildLanguagePicker(scope, sources());
     return tag;
   });
-}
-
-/** Test seam: forget which catalogues have been fetched. */
-export function resetLoadedCatalogues() {
-  loaded.clear();
 }

@@ -166,7 +166,6 @@ export interface EditorPointerEd {
   pointInsideObject(node: string, page: PointerPage, x: number, y: number): boolean;
   objectCapabilities(object: ObjectHitPayload): { canMove?: boolean; [key: string]: unknown };
   objectReference(object: ObjectHitPayload, node: string): { root: string };
-  chromeShows(part: string): boolean;
   anchorAt(page: PointerPage, event: { clientX: number; clientY: number }): PointerPosition | null;
   focusEditorSurface(): void;
   resetPointerGesture(): void;
@@ -423,7 +422,7 @@ export function createPointer(ed: EditorPointerEd) {
     surface: ed.pagesEl,
     mount: scope.body,
     makeEl: (tag) => document.createElement(tag),
-    enabled: () => !!ed.doc && ed.chromeShows("caret"),
+    enabled: () => !!ed.doc,
     pageAt: (x, y) => ed.pageFromClientPoint(x, y),
     scaleOf: (page) => ed.scaleOf(page as PointerPage),
     anchorAt: (page, event) => ed.anchorAt(page as PointerPage, event),
@@ -441,11 +440,6 @@ export function createPointer(ed: EditorPointerEd) {
     unitClick = null; // every press decides afresh whether it started a unit selection
     unitPress = null;
     const clicks = event.detail || clickCounter.press(event.clientX, event.clientY, event.timeStamp);
-    // No caret region: a press neither places an insertion point nor starts a
-    // drag-selection. Scrolling and zooming are not gestures on the document.
-    // This precedes the shape gate deliberately — a container offered no caret is
-    // the page and nothing else, so it must not begin drawing one either.
-    if (!ed.chromeShows("caret")) return;
     // An armed shape owns the gesture: this press is the first corner of the
     // rectangle being drawn, not a caret placement.
     if (ed.shapeDrawMode.tryBeginDraw(page, event)) return;

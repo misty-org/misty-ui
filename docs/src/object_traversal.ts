@@ -102,20 +102,6 @@ export function groupClickAction(
 }
 
 /**
- * Whether a click should reach INTO the group it landed on.
- *
- * Retained as the yes/no form of `groupClickAction` for callers that only
- * need to know whether to resolve a descendant.
- */
-export function clickDescendsIntoGroup(
-  held: ObjectTraversalRef | null | undefined,
-  hit: ObjectTraversalHit | null | undefined,
-  pointerOnHeldChild: boolean,
-): boolean {
-  return groupClickAction(held, hit, pointerOnHeldChild) === "descend";
-}
-
-/**
  * Whether Escape should climb to the parent group rather than drop to the text
  * caret — true exactly when the selection is something inside a group.
  *

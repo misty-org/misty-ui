@@ -26,7 +26,6 @@
 // Pure: the caller passes what it knows, so the rule is tested in Node.
 
 export interface FocusOnOpenState {
-  framed: boolean;
   activeElement: Element | null;
   body: Element | null | undefined;
   editable: boolean;
@@ -34,7 +33,7 @@ export interface FocusOnOpenState {
 }
 
 /** Whether opening a document should focus the editing surface. */
-export function shouldFocusOnOpen({ framed, activeElement, body, editable, coarsePointer }: FocusOnOpenState): boolean {
-  if (framed || !editable || coarsePointer) return false;
+export function shouldFocusOnOpen({ activeElement, body, editable, coarsePointer }: FocusOnOpenState): boolean {
+  if (!editable || coarsePointer) return false;
   return !activeElement || activeElement === body || activeElement === body?.parentElement;
 }

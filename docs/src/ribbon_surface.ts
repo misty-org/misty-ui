@@ -40,7 +40,6 @@ export interface ReviewSurfaceRow {
   command: string;
   requires?: string;
   reasonKey?: string;
-  refusal?: () => string;
   buttons: () => Iterable<HTMLElement | null | undefined>;
   pressed?: () => unknown;
 }
@@ -49,7 +48,6 @@ export interface ReviewSurfaceState {
   hasDoc: boolean;
   hasRange: boolean;
   hasComment: boolean;
-  refusalFor: (command: string) => string;
   authoredTitle: (button: HTMLButtonElement) => string;
 }
 
@@ -113,13 +111,6 @@ export function ribbonSurfaceReason(entry: RibbonSurfaceEntry, state: Pick<Ribbo
  * state rather than a local flag, so the ribbon always agrees with the footer's
  * mode control.
  *
- * THREE AUTHORITIES, IN ORDER OF SPECIFICITY. A room's grant
- * (`session_access.mjs`) is permanent for this participant, so it is checked
- * FIRST and its sentence wins: telling a reviewer with no `manageProtection`
- * to "open a document first" would send them to fix something that is not
- * wrong. Then the document's presence, then the row's own transient
- * precondition — a selection, a comment under the caret.
- *
  * A disabled control always says why. The margin "+" beside the page said
  * nothing at all, which is the defect this shape closed.
  *
@@ -131,16 +122,11 @@ export function ribbonSurfaceReason(entry: RibbonSurfaceEntry, state: Pick<Ribbo
  * @param {boolean} state.hasDoc
  * @param {boolean} state.hasRange
  * @param {boolean} state.hasComment the caret is inside a commented range
- * @param {(command: string) => string} state.refusalFor the room's sentence for
- *        this command, or `""` when the participant's grant admits it
  * @param {(button: Element) => string} state.authoredTitle the title the markup
  *        authored, restored when a row becomes available again
  */
 export function reflectReviewSurface(rows: readonly ReviewSurfaceRow[], state: ReviewSurfaceState): void {
   for (const entry of rows) {
-    // The room first, then the container's own refusal where a row carries one
-    // (HF-199: deciding a tracked change needs the container's `edit`).
-    const room = state.refusalFor(entry.command) || (entry.refusal?.() ?? "");
     for (const button of entry.buttons()) {
       if (!button) continue;
       let disabled = (button as HTMLButtonElement).disabled;
@@ -150,13 +136,9 @@ export function reflectReviewSurface(rows: readonly ReviewSurfaceRow[], state: R
           (entry.requires === "range" && !state.hasRange) ||
           (entry.requires === "comment" && !state.hasComment);
       }
-      // Separately, and never folded into the expression above: `always` means a
-      // row that is live with no document — a preference — and a room's grant
-      // must be able to withhold one without the `!hasDoc` clause coming along.
-      if (room) disabled = true;
       const patch: ControlState = { disabled };
-      if (room || entry.reasonKey) {
-        patch.title = disabled ? room || t(entry.reasonKey as string) : state.authoredTitle(button as HTMLButtonElement);
+      if (entry.reasonKey) {
+        patch.title = disabled ? t(entry.reasonKey) : state.authoredTitle(button as HTMLButtonElement);
       }
       if (entry.pressed) patch.pressed = !!entry.pressed();
       reflectControl(button, patch);

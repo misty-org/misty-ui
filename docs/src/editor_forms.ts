@@ -29,7 +29,6 @@ export interface FormsContext {
   readonly currentRevision: number;
   readonly pagesEl: HTMLElement;
   documentProtection: { open(): unknown };
-  SESSION: { refusalFor(command: string): ReturnType<FormRolesIo["participantRefusal"]> };
   drawSelection(): void;
   scrollCaretIntoView(): void;
   updateToolbar(): void;
@@ -58,7 +57,6 @@ export function createForms(ed: FormsContext) {
     openRestrictEditing: () => ed.documentProtection.open(),
     select,
     setStatus: (text, kind) => ed.setStatus(text, kind),
-    participantRefusal: () => ed.SESSION.refusalFor("review.protectForm"),
     changed: () => {
       contentControls?.forget();
       ed.updateToolbar();

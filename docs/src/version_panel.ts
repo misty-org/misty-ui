@@ -145,8 +145,6 @@ import {
   versionRowText,
 } from "./version_policy";
 import type { VersionRow } from "./version_policy";
-import { HISTORY_SCOPE, ORIGIN, versionSections } from "./shared_versions";
-import { createSharedHistory } from "./version_shared_part";
 import { fillVersionGrid, optionId, renderVersionRow } from "./version_rows";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 import { bindCommand, controlSlice, type ControlState } from "./control_state";
@@ -156,10 +154,8 @@ type Retention = ReturnType<typeof resolveRetention>;
 type VersionMenuEntry = ContextMenuCommand;
 type MenuLevel = { entries: VersionMenuEntry[]; index: number };
 type MenuHooks = MenuRenderHooks<VersionMenuEntry>;
-type GridSection = Parameters<typeof fillVersionGrid>[1];
 type RowDeltas = ReturnType<typeof versionRowDeltas>;
 type ChangeEntries = ReturnType<typeof redlineEntries>;
-type SharedHistoryDeps = Parameters<typeof createSharedHistory>[0];
 type StoreOptions = NonNullable<Parameters<typeof openHistoryStore>[0]>;
 
 export interface HistoryResult {
@@ -282,8 +278,6 @@ export interface VersionHistoryDeps {
   snapshot(): VersionSnapshot | null;
   documentInfo(): VersionDocumentInfo;
   settings(): VersionSettings;
-  hostAllows(): boolean;
-  capabilities?(): Set<string> | null;
   publish(text: string, kind?: string): void;
   confirm(options: VersionConfirmOptions): Promise<boolean>;
   promptName(current: string): Promise<string | null>;
@@ -291,9 +285,6 @@ export interface VersionHistoryDeps {
   redline?: ((input: VersionRedlineInput) => Promise<VersionRedlineResult>) | null;
   navigateTo?(anchor: unknown): void;
   beforePreview?(): Promise<void>;
-  restoreRefusal?(): string;
-  shared?: SharedHistoryDeps["shared"];
-  promptSharedName?: SharedHistoryDeps["promptName"];
   storeOptions?: StoreOptions;
 }
 
@@ -344,16 +335,10 @@ export const versionPanelSlice = defineSlice("versionPanel", () => ({
   bannerText: "",
   backHidden: true,
   restoreHidden: false,
-  restoreDisabled: false,
-  restoreTitle: null as string | null,
   showDiff: true,
   showChangesDisabled: false,
   copyHidden: false,
-  copyDisabled: false,
-  copyTitle: null as string | null,
   downloadHidden: false,
-  downloadDisabled: false,
-  downloadTitle: null as string | null,
   rowMenu: null as VersionRowMenuView | null,
 }));
 
@@ -366,8 +351,6 @@ export interface VersionPanelActions {
   menuHooks: MenuHooks;
   namedOnly(on: boolean): void;
   clear(): void;
-  more(): void;
-  saveShared(): void;
   back(): void;
   showChanges(on: boolean): void;
   restore(): void;
@@ -422,16 +405,6 @@ export const VERSION_ENTRY_KEYS = ["viewVersionsBtn", "railVersions"] as const;
  *        with nothing in it — so that is a fallback, not an alternative.
  * @param {() => object} deps.documentInfo `{name, docKey, revision, engine, actor, hasDocument}`.
  * @param {() => object} deps.settings the live settings object.
- * @param {() => boolean} deps.hostAllows whether this page may keep local data at all.
- * @param {() => Set<string>|null} [deps.capabilities] the host's resolved capability
- *        set. `download` gates "Download this version" and `open` gates "Make a
- *        copy", because a copy is a DIFFERENT document arriving in the frame —
- *        which is the grant a framed `edit` role deliberately withholds so a
- *        visitor cannot swap the host's document out from inside the host's own
- *        chrome (`capabilities.mjs`). Neither is removed when withheld: the row
- *        ships disabled with the reason (SKILL §10). `null` means "no host policy
- *        was resolved", which happens in no shipped path — `main.js` always
- *        passes `HOST_CAPS` — and grants both rather than inventing a refusal.
  * @param {(text: string, kind?: string) => void} deps.publish the status channel.
  * @param {(options: object) => Promise<boolean>} deps.confirm the application's one yes/no card.
  * @param {(current: string) => Promise<string|null>} deps.promptName the name dialog.
@@ -446,8 +419,6 @@ export function createVersionHistory({
   snapshot,
   documentInfo,
   settings,
-  hostAllows,
-  capabilities = () => null,
   publish,
   confirm,
   promptName,
@@ -463,17 +434,6 @@ export function createVersionHistory({
   // Called before a preview takes the canvas, so another read-only view on it
   // (Review ▸ Compare's) can let go first: one borrowed canvas at a time.
   beforePreview = async () => {},
-  // Why Restore cannot run right now, or "" when it can. The host's answer, because only
-  // it knows whether the document is in a shared room — where a restore would replace the
-  // reader's copy alone and fork the document (ADR-068, `docs/109` HF-312).
-  restoreRefusal = () => "",
-  // The room's shared history (`docs/175` §11, HF-362): `{scope, source, current}` where
-  // `scope` is a `HISTORY_SCOPE`, `source` is `sharedVersionSource(provider, room)` or
-  // null, and `current()` is `{revision, bytes}` of the LIVE document as a
-  // `collabSnapshot()` package. Standalone by default, which is the panel unchanged.
-  shared = () => ({ scope: HISTORY_SCOPE.STANDALONE, source: null, current: null }),
-  // The name prompt, worded for a version everyone in the room will see.
-  promptSharedName = (current: string) => promptName(current),
   storeOptions = {},
 }: VersionHistoryDeps) {
   const scope = currentScope();
@@ -496,25 +456,6 @@ export function createVersionHistory({
       for (const key of VERSION_ENTRY_KEYS) byKey[key] = { ...byKey[key], ...patch };
       return { byKey };
     });
-  // The room's shared versions (`docs/175` §11): a grid of their own above this device's,
-  // never one list, with its pager, its controls and "Save a version for everyone" in
-  // `version_shared_part.mjs`. Every callback below is a hoisted declaration in this
-  // closure.
-  const room = createSharedHistory({
-    shared,
-    publish,
-    report: (result) => report(result),
-    allows: (capability) => allows(capability),
-    documentInfo,
-    promptName: promptSharedName,
-    restoreRefusal,
-    isOpen: () => isOpen(),
-    repaint: () => rerender(),
-    closePreview: () => closePreview(),
-    select: (versionId) => select(versionId, CELL_ENTRY),
-    canRedline: () => typeof redline === "function",
-  });
-
   /** The store, once. `null` until asked for; `storeReason` is non-empty once
    *  the browser has refused it, which is what the disabled entry point says. */
   let store: VersionStore | null = null;
@@ -572,7 +513,7 @@ export function createVersionHistory({
    *  history that is not being recorded is a promise the editor is not keeping. */
   async function ensureStore(): Promise<VersionStore | null> {
     if (store) return store;
-    if (!hostAllows() || storeReason) return null;
+    if (storeReason) return null;
     if (!opening) {
       opening = openHistoryStore(storeOptions).then(
         (opened): VersionStore => {
@@ -588,33 +529,17 @@ export function createVersionHistory({
     return opening;
   }
 
-  /** Whether the host granted a capability. An unresolved set grants it — see
-   *  the `capabilities` parameter. O(1). */
-  function allows(capability: string): boolean {
-    const granted = capabilities();
-    return !granted || granted.has(capability);
-  }
-
-  /** Whether the user's settings and the host's policy allow history at all. */
+  /** Whether the user's settings allow history at all. */
   function enabled() {
     const s = settings();
-    return hostAllows() && s.autosave !== false && s.versionHistory !== false;
+    return s.autosave !== false && s.versionHistory !== false;
   }
 
-  /** Why the entry point is disabled, or "". Never a silent absence (SKILL §10). In a
-   *  room whose host keeps versions the panel opens even with local capture off: the
-   *  room's history is the host's, not this browser's. */
+  /** Why the entry point is disabled, or "". Never a silent absence (SKILL §10). */
   function unavailableReason() {
-    return room.available() ? "" : deviceUnavailableReason();
-  }
-
-  /** Why THIS DEVICE's history is unavailable, or "": the footer's sentence in a room,
-   *  where the panel stays open for the room's versions even without local capture. */
-  function deviceUnavailableReason() {
     const s = settings();
     return historyUnavailableReason({
       hasDocument: Boolean(documentInfo().hasDocument),
-      hostAllows: hostAllows(),
       autosaveOn: s.autosave !== false,
       historyOn: s.versionHistory !== false,
       storeReason,
@@ -649,42 +574,20 @@ export function createVersionHistory({
     const grid = body();
     if (!grid) return;
     const namedOnly = view().namedOnly;
-    const historyScope = room.scope();
-    const sharedRows = room.rows();
     // What changed between each version and the one before it, for the whole
     // timeline at once. From the UNFILTERED list, so "since the previous version"
     // means the same thing with the named-only filter on as off — and O(rows)
     // once per repaint rather than per row, because a per-row lookup of the
-    // previous row would be the quadratic shape SKILL §8 names. Each origin
-    // against its own predecessors: a shared version's "previous" is the room's
-    // previous version, never something this browser captured.
+    // previous row would be the quadratic shape SKILL §8 names.
     deltas = versionRowDeltas(rows);
-    for (const [id, delta] of versionRowDeltas(sharedRows)) deltas.set(id, delta);
-    // Sections partition by ORIGIN (`versionSections`), so a shared row and a device
-    // row can never land in one grid (`docs/175` §11).
-    const sections = versionSections({
-      scope: historyScope,
-      rows: [...sharedRows, ...rows],
-      group: (list) => groupVersions(list, { now: Date.now(), namedOnly }),
-    });
-    const sharedPart = sections.find((section) => section.origin === ORIGIN.SHARED) ?? null;
-    const devicePart = sections.find((section) => section.origin === ORIGIN.DEVICE)!;
-    room.paintHeadings(sharedPart, devicePart, grid);
-    if (sharedPart && room.list) fillGrid(room.list, sharedPart, { namedOnly, empty: room.emptyText() });
-    fillGrid(grid, devicePart, { namedOnly, empty: t("versionHistory.empty") });
+    const groups = groupVersions(rows, { now: Date.now(), namedOnly });
+    fillVersionGrid(grid, { groups, count: rows.length }, { namedOnly, empty: t("versionHistory.empty"), renderRow });
     reflectSelection();
   }
 
-  /** One grid's rows (`version_rows.mjs`), wired to this panel's selection, preview
-   *  and row menu. O(rows in the section). */
-  function fillGrid(grid: HTMLElement, section: GridSection, options: { namedOnly: boolean; empty: string }) {
-    fillVersionGrid(grid, section, { ...options, renderRow });
-  }
-
-  function renderRow(row: VersionRow, sectionHeading: string) {
+  function renderRow(row: VersionRow) {
     return renderVersionRow(row, {
-      sectionHeading,
-      isHead: row.origin !== ORIGIN.SHARED && row.versionId === headVersionId,
+      isHead: row.versionId === headVersionId,
       delta: deltas.get(row.versionId) ?? null,
       open: () => {
         select(row.versionId, CELL_ENTRY);
@@ -741,12 +644,10 @@ export function createVersionHistory({
     reflectActions();
   }
 
-  /** The grids on screen, in reading order: the room's shared versions when shown, then
-   *  this device's. O(1). */
   function grids(): HTMLElement[] {
     const grid = body();
     const device = grid ? [grid] : [];
-    return room.shown() ? [room.list!, ...device] : device;
+    return device;
   }
 
   /** The DOM row for a version id, wherever it is. O(1). */
@@ -821,15 +722,9 @@ export function createVersionHistory({
     return grids().flatMap((grid) => [...grid.querySelectorAll<HTMLElement>(".version-item")].map((item) => item.dataset.versionId as string));
   }
 
-  /** A row record by version id: this device's or the room's. O(rows). */
+  /** A row record by version id. O(rows). */
   function findRow(versionId: string): VersionRow | null | undefined {
-    return rows.find((candidate) => candidate.versionId === versionId)
-      ?? room.find(versionId);
-  }
-
-  /** Whether a version id is one of the room's shared versions. O(1). */
-  function isShared(versionId: string): boolean {
-    return String(versionId).startsWith("shared:");
+    return rows.find((candidate) => candidate.versionId === versionId);
   }
 
   /**
@@ -846,19 +741,10 @@ export function createVersionHistory({
    * cannot be previewed (`openPreview` returns early), so whenever this bar is on
    * screen the version behind it is restorable.
    *
-   * Its Make a copy and Download do need one, and it is a HOST refusal rather
-   * than a state: both stay on the bar and go disabled with the reason, because
-   * a reader who finds no Download at all cannot tell a withheld permission from
-   * a missing feature — the same argument `exportCommands` already makes for the
-   * File menu's export rows.
-   *
    * O(1).
    */
   function reflectActions() {
     const previewing = Boolean(previewVersionId);
-    const refusal = restoreRefusal();
-    const copyGranted = allows("open");
-    const downloadGranted = allows("download");
     write({
       clearDisabled: rows.length === 0,
       clearTitle: rows.length > 0 ? null : t("versionHistory.empty"),
@@ -866,24 +752,15 @@ export function createVersionHistory({
       // The head previewed with its changes is the document already in place, so
       // there is nothing to restore.
       restoreHidden: !previewing || previewVersionId === headVersionId,
-      // Disabled WITH the reason while the document is shared (ADR-068), never hidden:
-      // a control that vanishes in a shared session reads as a bug.
-      restoreDisabled: Boolean(refusal),
-      restoreTitle: refusal || null,
       showDiff,
       showChangesDisabled: typeof redline !== "function",
       // The reason lives on the control, in the language in force, and is set
       // every time rather than captured once at boot — a snapshot taken before a
       // catalogue exists is always the English in the markup (`localize.mjs`).
       copyHidden: !previewing,
-      copyDisabled: !copyGranted,
-      copyTitle: copyGranted ? null : t("capability.notGranted"),
       downloadHidden: !previewing,
-      downloadDisabled: !downloadGranted,
-      downloadTitle: downloadGranted ? null : t("capability.notGranted"),
       bannerShown: previewing,
     });
-    room.reflect();
   }
 
   /** The panel's one transient sentence: why a capture wrote no row.
@@ -906,7 +783,7 @@ export function createVersionHistory({
   async function reflectSummary() {
     const ready = await ensureStore();
     if (!ready) {
-      write({ summary: deviceUnavailableReason(), detail: "", policy: "" });
+      write({ summary: unavailableReason(), detail: "", policy: "" });
       return;
     }
     // `expectVersions` is what turns a browser that dropped the origin's
@@ -927,7 +804,6 @@ export function createVersionHistory({
 
   /** Re-reads the timeline from the store and repaints. O(versions). */
   async function refresh() {
-    room.sync();
     const ready = await ensureStore();
     if (!ready || !lineageId) {
       rows = [];
@@ -945,15 +821,12 @@ export function createVersionHistory({
   // ── Preview ────────────────────────────────────────────────────────────────
 
   /**
-   * A version's bytes: a device checkpoint from the store (hash-verified there), or one
-   * of the room's from the host's `versionBytes` — a `collabSnapshot()` package the
-   * engine's `open` reads like any document. `{ok: true, bytes}`, or `{ok: false}` with
+   * A version's bytes, hash-verified by the store. `{ok: true, bytes}`, or `{ok: false}` with
    * what to say; never thrown, so every caller reports the same way. O(version bytes).
    */
   async function readBytes(row: VersionRow): Promise<VersionReadResult> {
-    if (row.origin === ORIGIN.SHARED) return room.bytes(row as VersionRow & { sharedId: string });
     const ready = await ensureStore();
-    if (!ready) return { ok: false, message: deviceUnavailableReason() || t("versionHistory.disabled.noDocument") };
+    if (!ready) return { ok: false, message: unavailableReason() || t("versionHistory.disabled.noDocument") };
     return ready.readCheckpoint(row.checkpointId) as Promise<VersionReadResult>;
   }
 
@@ -961,7 +834,7 @@ export function createVersionHistory({
    *  built. Never silent. O(1). */
   function sayRead(result: { ok?: boolean; status?: string; message?: string } | null | undefined) {
     if (result?.status) report(result);
-    else publish(result?.message || t("versionHistory.shared.malformed"), "error");
+    else if (result?.message) publish(result.message, "error");
   }
 
   function select(versionId: string, cell: number = activeCell) {
@@ -1036,15 +909,6 @@ export function createVersionHistory({
    * whole time and the PANEL was not; `compare_documents.mjs` is it now.)
    */
   function rowMenuEntries(row: VersionRow) {
-    // One of the room's versions: its own seven rows (`version_shared_part.mjs`).
-    if (row.origin === ORIGIN.SHARED) {
-      return room.menuEntries(row, {
-        keys: { name: NAME_KEY, delete: DELETE_KEY },
-        makeCopy: () => void queue(() => makeCopy(row.versionId)),
-        download: () => void queue(() => downloadVersion(row.versionId)),
-        showChanges: () => void queue(() => showChangesFor(row.versionId)),
-      });
-    }
     const id = row.versionId;
     const isHead = id === headVersionId;
     return [
@@ -1052,27 +916,22 @@ export function createVersionHistory({
         id: "version.restore",
         group: "restore",
         label: t("versionPanel.restoreThisVersion"),
-        enabled: !isHead && !restoreRefusal(),
-        disabledReason: isHead ? t("versionHistory.headNotRestorable") : restoreRefusal(),
+        enabled: !isHead,
+        disabledReason: t("versionHistory.headNotRestorable"),
         run: () => void queue(() => restore(id)),
       },
       {
         // Offered for EVERY row, the head included: "make a copy of the document
-        // as it is now" is a thing a reader wants, and it is the same act. Only
-        // the host can refuse it, and then it says so.
+        // as it is now" is a thing a reader wants, and it is the same act.
         id: "version.copy",
         group: "copy",
         label: t("versionPanel.makeACopy"),
-        enabled: allows("open"),
-        disabledReason: t("capability.notGranted"),
         run: () => void queue(() => makeCopy(id)),
       },
       {
         id: "version.download",
         group: "copy",
         label: t("versionPanel.downloadThisVersion"),
-        enabled: allows("download"),
-        disabledReason: t("capability.notGranted"),
         run: () => void queue(() => downloadVersion(id)),
       },
       {
@@ -1384,21 +1243,9 @@ export function createVersionHistory({
    * document-sized and none is on an interaction path.
    */
   async function restore(versionId: string) {
-    // One of the ROOM'S versions is never restored here, whatever reached this: it is a
-    // restore in a shared room, which ADR-068 refuses until it can travel as one
-    // transaction (HF-314). Said, with the reason, before any store is opened.
-    if (isShared(versionId)) {
-      return void publish(restoreRefusal() || t("versionHistory.restore.sharedRefused"), "warn");
-    }
     const ready = await ensureStore();
     const row = rows.find((candidate) => candidate.versionId === versionId);
     if (!ready || !row) return;
-    // Refused before anything is captured or confirmed: in a shared room a restore would
-    // replace this reader's copy alone and silently fork the document (ADR-068). The
-    // shortcut and the palette reach here too, so the refusal is at the action, not only
-    // on the controls.
-    const refusal = restoreRefusal();
-    if (refusal) return void publish(refusal, "warn");
     if (!(await confirmRestore(row))) return;
     // BACK TO THE LIVE DOCUMENT BEFORE TAKING THE SNAPSHOT, and this ordering is
     // load-bearing rather than tidy.
@@ -1551,9 +1398,6 @@ export function createVersionHistory({
    *
    *  O(versions). Called on an explicit act, never per render. */
   function predecessorOf(versionId: string): VersionRow | null {
-    // Within the row's OWN origin: a shared version's predecessor is the room's previous
-    // version, never a checkpoint this browser happened to take (`docs/175` §11).
-    if (isShared(versionId)) return room.predecessorOf(versionId);
     const list = rows;
     const index = list.findIndex((candidate) => candidate.versionId === versionId);
     if (index < 0) return null;
@@ -1580,7 +1424,6 @@ export function createVersionHistory({
   }
 
   async function downloadVersion(versionId: string) {
-    if (!allows("download")) return void publish(t("capability.notGranted"), "error");
     const row = findRow(versionId);
     if (!row) return;
     const loaded = await readBytes(row);
@@ -1627,7 +1470,6 @@ export function createVersionHistory({
    * pre-copy capture, once, on an explicit act.
    */
   async function makeCopy(versionId: string) {
-    if (!allows("open")) return void publish(t("capability.notGranted"), "error");
     const row = findRow(versionId);
     if (!row) return;
     const copyName = t("versionHistory.copy.name", { name: fileNameFor(row) });
@@ -1789,9 +1631,6 @@ export function createVersionHistory({
     // about the moment it was written, so it does not survive a reopen.
     clearNote();
     await refresh();
-    // The room's newest page, fresh on every open: other people save versions while
-    // the panel is shut. Not awaited: a slow host must not hold the keyboard out.
-    void room.first();
     // The grid's tab stop, not the grid: a grid manages focus with a roving
     // tabindex, and landing on the container would leave a screen reader
     // announcing a list with nothing in it.
@@ -1803,8 +1642,6 @@ export function createVersionHistory({
   async function close() {
     if (!isOpen()) return;
     closeRowMenu();
-    // A page still in flight is for a panel nobody is looking at.
-    room.cancel();
     await closePreview();
     commit(() => write({ open: false }));
     reflectEntries({ pressed: false });
@@ -1843,17 +1680,12 @@ export function createVersionHistory({
     } else if ((event.key === "F10" && event.shiftKey) || event.key === "ContextMenu") {
       if (selectedId) openRowMenu(selectedId);
     } else if (matchesShortcut(NAME_KEY, event)) {
-      // A room's version is named when it is saved; the key says so rather than
-      // doing nothing.
-      if (isShared(selectedId)) publish(t("versionHistory.shared.nameAtSave"), "warn");
-      else if (selectedId) void queue(() => nameVersion(selectedId));
+      if (selectedId) void queue(() => nameVersion(selectedId));
     } else if (matchesShortcut(DELETE_KEY, event)) {
       // The head is the document; deleting it is refused for the same reason its
       // menu row is disabled — and SAID, because a key that silently does
-      // nothing is the dead control `SKILL` §10 forbids. The room's versions are
-      // the host's to keep, and that is said too.
-      if (isShared(selectedId)) publish(t("versionHistory.shared.hostKeeps"), "warn");
-      else if (selectedId === headVersionId) publish(t("versionHistory.headNotDeletable"), "error");
+      // nothing is the dead control `SKILL` §10 forbids.
+      if (selectedId === headVersionId) publish(t("versionHistory.headNotDeletable"), "error");
       else if (selectedId) void queue(() => removeVersion(selectedId));
     } else if (event.key === "Escape") {
       void close();
@@ -1891,8 +1723,6 @@ export function createVersionHistory({
       renderList();
     },
     clear: () => void queue(() => clearHistory()),
-    more: () => void room.more(),
-    saveShared: () => void queue(() => room.save()),
     back: () => void closePreview(),
     showChanges: (on) => {
       showDiff = on;
@@ -1911,18 +1741,10 @@ export function createVersionHistory({
     open,
     close,
     toggle,
-    // In a room whose host keeps versions the panel opens even with local capture off:
-    // the room's history is the host's, not this browser's (`docs/175` §11).
-    available: () => enabled() || room.available(),
+    available: () => enabled(),
     unavailableReason,
     previewing: () => Boolean(previewVersionId),
     closePreview,
-    /** "Save a version for everyone", for the palette (the panel's button is the other
-     *  surface), and why it cannot run, or "". */
-    saveShared: () => queue(() => room.save()),
-    saveSharedRefusal: () => room.saveRefusal(),
-    /** "Save a version for everyone", for the palette (the panel's button is the other
-     *  surface). Refuses with the reason outside a room whose host can save. */
 
     /**
      * Joins a freshly opened document to its own timeline and records the import

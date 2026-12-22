@@ -86,11 +86,9 @@
 // Nothing here is drawn over a line of text, ever; the menu, the context menu
 // and the palette carry every gesture a lane that does not fit would have.
 
-import type { TableChromeEdge, TableChromeTable } from "./table_chrome_zones";
+import type { TableChromeTable } from "./table_chrome_zones";
 
 export type GutterAxis = "row" | "column";
-
-export type GutterTableEdge = TableChromeEdge;
 
 export type GutterTable = TableChromeTable;
 

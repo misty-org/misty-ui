@@ -11,14 +11,12 @@ import { t } from "./i18n";
 import { reviewAuthorColor, reviewAuthorKey } from "./review_labels";
 import { versionRowText } from "./version_policy";
 import type { VersionDelta, VersionGroup, VersionRow } from "./version_policy";
-import { ORIGIN } from "./shared_versions";
 
 /** A row either grid draws: a device `version_meta` row or a shared one. */
 export type TimelineRow = VersionRow;
 
 /** One section of the timeline as the grid fills it. */
 export interface VersionGridSection<R extends TimelineRow = TimelineRow> {
-  heading: string;
   count: number;
   groups: VersionGroup<R>[];
 }
@@ -30,7 +28,6 @@ export interface FillVersionGridOptions<R extends TimelineRow = TimelineRow> {
 }
 
 export interface VersionRowContext {
-  sectionHeading?: string;
   isHead: boolean;
   delta: VersionDelta | null;
   open: () => void;
@@ -61,7 +58,7 @@ function iconSpan(name: string, className = ""): HTMLSpanElement {
 
 /**
  * One section's day groups into its grid, or the sentence saying why it is empty.
- * `renderRow(row, heading)` builds each row. O(rows in the section).
+ * `renderRow(row)` builds each row. O(rows in the section).
  */
 export function fillVersionGrid<R extends TimelineRow>(
   grid: HTMLElement,
@@ -101,7 +98,7 @@ export function fillVersionGrid<R extends TimelineRow>(
     day.textContent = group.label;
     rowGroup.append(day);
     for (const row of group.rows) {
-      rowGroup.append(renderRow(row, section.heading));
+      rowGroup.append(renderRow(row));
     }
     grid.append(rowGroup);
   }
@@ -117,21 +114,17 @@ export function fillVersionGrid<R extends TimelineRow>(
  *
  * O(1) per row, and nothing here reads the document.
  *
- * @param {object} row a device or a shared timeline row.
- * @param {{sectionHeading: string, isHead: boolean, delta: object|null,
+ * @param {object} row a timeline row.
+ * @param {{isHead: boolean, delta: object|null,
  *          open: () => void, menu: () => void, contextMenu: (x: number, y: number) => void}} context
  */
 export function renderVersionRow(
   row: TimelineRow,
-  { sectionHeading = "", isHead, delta, open, menu, contextMenu }: VersionRowContext,
+  { isHead, delta, open, menu, contextMenu }: VersionRowContext,
 ): HTMLDivElement {
   const text = versionRowText(row, { isHead, delta });
-  // In a room the section is part of what a row IS — the room's, or this device's —
-  // so it is in the accessible name, as the day already is: the grid's own label is
-  // read on entry, not on every arrow press. Joined as `versionRowText` joins the rest.
-  if (sectionHeading) text.label = [text.label, sectionHeading].join(", ");
   const item = document.createElement("div");
-  item.className = row.origin === ORIGIN.SHARED ? "version-item version-item-shared" : "version-item";
+  item.className = "version-item";
   item.id = optionId(row.versionId);
   item.setAttribute("role", "row");
   item.setAttribute("aria-selected", "false");

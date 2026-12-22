@@ -3,6 +3,7 @@
 // Objects: selection, crop, resize, rotate, arrange, the inspector, group
 // traversal and the object context bar. Moved out of `main.js` unchanged
 // (docs/177); it reaches the rest of the editor only through the context `ed`.
+import { refusalSentence } from "./protection_refusals";
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { capabilityRefusal, createRefusedDrag, readCapabilityReasons } from "./object_refusal";
 import { createKeyboardObjectMove, createObjectTextDrag, type TextMoveSelection } from "./object_text_move";
@@ -105,7 +106,6 @@ export interface EditorObjectsEd {
   selection: { anchor: { node: string; offset: number }; focus: { node: string; offset: number } } | null;
   pendingFormat: unknown;
   tableRange: { clear(): void };
-  SESSION: { sentenceFor(code: string): string };
   EDITOR_KEYBOARD_PLATFORM: string | undefined;
   shapeFillBtn: HTMLElement;
   shapeOutlineBtn: HTMLElement;
@@ -139,7 +139,6 @@ export interface EditorObjectsEd {
   showContextMenu(x: number, y: number, options: { surface?: string; commands?: unknown }): void;
   selectRibbonTab(name: string): void;
   insertShapeObject(token: string, rect: unknown): Promise<unknown> | unknown;
-  chromeShows(part: string): boolean;
   scrollOverlayIntoView(el: Element | null): void;
   pointInsideObject(node: string, page: ObjectsPage, x: number, y: number): boolean;
   startObjectMove(event: PointerEvent | MouseEvent, page: ObjectsPage, node: string): void;
@@ -320,7 +319,7 @@ export function createObjects(ed: EditorObjectsEd) {
     leaveObject: () => { ed.objectSelection = null; ed.clearObjectStatus(); ed.drawSelection(); },
     refusal: (held: TextMoveSelection | Record<string, unknown>) => {
       const h = held as { anchored?: boolean; capabilityReasons?: Record<string, string> };
-      return capabilityRefusal(h, h.anchored ? "canMove" : "canMoveInText", ed.SESSION.sentenceFor);
+      return capabilityRefusal(h, h.anchored ? "canMove" : "canMoveInText", refusalSentence);
     },
   };
   const objectTextDrag = createObjectTextDrag(objectTextIo);
@@ -523,8 +522,6 @@ export function createObjects(ed: EditorObjectsEd) {
   }
 
   function selectObject(node: string, kind: string, anchor: { node: string; offset: number } | null, anchored = false, descriptor: object | null = null) {
-    // Handles nobody can see are still handles Delete is aimed at.
-    if (!ed.chromeShows("objects")) return;
     if (anchor) ed.selection = { anchor, focus: anchor };
     const ref = objectReference(descriptor, node);
     ed.objectSelection = {

@@ -7,7 +7,6 @@
 // editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { openAccessibilityCheck } from "./accessibility_checker";
-import { narrowDecisionsToContainer } from "./review_authority";
 import { exportCommands } from "./export_commands";
 import { mutationBlockedMessage } from "./edit_errors";
 import { buildObjectContextCommands } from "./object_context_menu";
@@ -18,8 +17,6 @@ import type { DocsScope } from "./scope";
 import { shortcutForCommand } from "./keymap";
 import { t } from "./i18n";
 import { openPopover } from "./popover_manager";
-import { hostCapabilities } from "./capabilities";
-import { collabCommands } from "./collab_chrome";
 import { flattenCommandTree, tableCommandLabel, tableMenuPlaceholders } from "./command_taxonomy";
 import { FIELD_KINDS } from "./field_kinds";
 import { insertChartTypeCommands } from "./chart_insert";
@@ -90,16 +87,12 @@ export interface EditorPaletteEd {
   activeReviewCommentId: string | null;
   ribbonViewCollapsed: boolean;
   draftOffers: unknown[];
-  AUTOSAVE_ALLOWED_HERE: boolean;
-  HOST_CAPS: ReadonlySet<string> & Parameters<typeof narrowDecisionsToContainer>[1];
-  HOST_CHROME: { editing: ReadonlySet<string> };
   EDITOR_KEYBOARD_PLATFORM: Parameters<typeof shortcutForCommand>[1];
   SETTINGS_SURFACE: Parameters<typeof revealOnSettings>[0];
   LAYOUT_SURFACE: EditorPaletteSurfaceEntry[];
   REFERENCE_SURFACE: EditorPaletteSurfaceEntry[];
   NO_TABLE_STYLE: string;
   UNDERLINE_STYLE_LABELS: Iterable<[string, string]>;
-  SESSION: { narrow<T extends EditorPaletteCommand>(commands: T[]): T[] };
   settings: { spellCheck?: boolean; grammarCheck?: boolean };
   fileEl: HTMLInputElement;
   superBtn: HTMLElement;
@@ -114,7 +107,6 @@ export interface EditorPaletteEd {
   numberGalleryMenu: HTMLElement | null;
   textColorPopover: Parameters<typeof openPopover>[0];
   highlightPopover: Parameters<typeof openPopover>[0];
-  collab: ReturnType<Parameters<typeof collabCommands>[0]["transport"]>;
   objectSelection: { mode?: string } | null;
   objectContextMenuHost: Parameters<typeof buildObjectContextCommands>[1];
   versionHistory: {
@@ -139,7 +131,6 @@ export interface EditorPaletteEd {
   measurement: EditorPaletteCommandSource;
   documentProtection: EditorPaletteCommandSource;
   reviewDisplay: EditorPaletteCommandSource;
-  accessChrome: EditorPaletteCommandSource;
   compatFindings: EditorPaletteCommandSource;
   regionCycle: EditorPaletteCommandSource;
   fontAdvanced: EditorPaletteCommandSource;
@@ -159,7 +150,6 @@ export interface EditorPaletteEd {
   wordCount: { open(): unknown };
   proofing: { openLanguages(): unknown };
   comparePanel: { open(): unknown };
-  collabFeatureCommands(): EditorPaletteCommand[];
   toggleFormat(kind: string): unknown;
   runToolbarEdit(
     thunk: (startNode: string, startOffset: number, endNode: string, endOffset: number) => EditResult,
@@ -266,10 +256,10 @@ export function createPalette(ed: EditorPaletteEd) {
       // No keyboard shortcut is claimed — ⌘N/Ctrl+N belongs to the browser window
       // and cannot be intercepted, and a shortcut hint the editor cannot honour
       // would be a lie printed in the palette.
-      { id: "file.new", label: "New blank document", group: "File", kw: "new blank empty create start untitled document", noDoc: true, enabled: hostCapabilities().has("new"), disabledReason: t("capability.embedded"), run: () => void ed.newBlankDocument() },
-      { id: "file.open", label: "Open…", group: "File", kw: "load docx odt json txt", noDoc: true, enabled: hostCapabilities().has("open"), disabledReason: t("capability.embedded"), run: () => ed.fileEl.click() },
-      { id: "file.save", label: "Save", group: "File", kw: "export download", enabled: ed.HOST_CAPS.has("save"), disabledReason: t("capability.notGranted"), run: () => ed.saveDocument() },
-      ...exportCommands(ed.exportDocumentAs, ed.HOST_CAPS.has("download"), t("capability.notGranted"), ed.doc ? ed.doc.availableExportFormats() : null),
+      { id: "file.new", label: "New blank document", group: "File", kw: "new blank empty create start untitled document", noDoc: true, run: () => void ed.newBlankDocument() },
+      { id: "file.open", label: "Open…", group: "File", kw: "load docx odt json txt", noDoc: true, run: () => ed.fileEl.click() },
+      { id: "file.save", label: "Save", group: "File", kw: "export download", run: () => ed.saveDocument() },
+      ...exportCommands(ed.exportDocumentAs, ed.doc ? ed.doc.availableExportFormats() : null),
       // Reachable with no document open, because the case it exists for is
       // arriving at a fresh tab after a crash (HF-011). Disabled WITH A REASON
       // when the store is empty — never a control that silently does nothing.
@@ -280,12 +270,10 @@ export function createPalette(ed: EditorPaletteEd) {
         kw: "draft autosave recover crash restore unsaved backup",
         noDoc: true,
         enabled: ed.draftOffers.length > 0,
-        disabledReason: ed.AUTOSAVE_ALLOWED_HERE
-          ? "No unsaved work to recover"
-          : "Autosave is off in an embedded editor",
+        disabledReason: "No unsaved work to recover",
         run: () => ed.showDraftRecovery(),
       },
-      { id: "file.print", label: "Print", group: "File", kw: "print pages paper hard copy pdf", enabled: ed.HOST_CAPS.has("print"), disabledReason: t("capability.notGranted"), run: () => void printDocument(ed.doc, ed.scope).finally(() => { void ed.renderAll(); ed.scheduleChromeRefresh({ stats: true, outline: true }); }) },
+      { id: "file.print", label: "Print", group: "File", kw: "print pages paper hard copy pdf", run: () => void printDocument(ed.doc, ed.scope).finally(() => { void ed.renderAll(); ed.scheduleChromeRefresh({ stats: true, outline: true }); }) },
       { id: "file.properties", label: "Document properties…", group: "File", kw: "metadata title author", run: () => ed.propertiesUi.toggle(true) },
       // Version history. `docs/139` §8.1's first entry point, and the primary one:
       // File is where Docs, ONLYOFFICE and Word all keep it, and a File row costs
@@ -295,38 +283,15 @@ export function createPalette(ed: EditorPaletteEd) {
       // autosave off, in a framed editor or with a store the browser refused, this
       // row is present and DISABLED WITH THE REASON — which is a different sentence
       // in each of those five cases, because the way out of each one is different.
-      //
-      // A WITHHELD REGION is the one case that is silent instead, and that is the
-      // distinction `docs/126` draws: "never, for you" is composition and says
-      // nothing, "not right now" is state and explains itself. Taking the row out
-      // of the REGISTRY rather than hiding a button is what makes the composition
-      // complete — the palette and the ⌘⌥⇧H chord read the registry, and neither
-      // belongs to a region CSS could reach.
-      ...(ed.HOST_CHROME.editing.has("history")
-        ? [
-            {
-              id: "file.versionHistory",
-              label: t("versionHistory.command"),
-              group: "File",
-              kw: "version history timeline earlier previous restore revert named checkpoint past revision",
-              enabled: !!ed.doc && ed.versionHistory.available(),
-              disabledReason: ed.versionHistory.unavailableReason(),
-              run: () => void ed.versionHistory.toggle(),
-            },
-            // The second surface of the panel's "Save a version for everyone"
-            // (`docs/175` §11): disabled with the reason outside a room whose host
-            // keeps versions, never absent.
-            {
-              id: "file.saveSharedVersion",
-              label: t("versionHistory.shared.save"),
-              group: "File",
-              kw: "save shared version everyone room checkpoint named history snapshot",
-              enabled: !ed.versionHistory.saveSharedRefusal(),
-              disabledReason: ed.versionHistory.saveSharedRefusal(),
-              run: () => void ed.versionHistory.saveShared(),
-            },
-          ]
-        : []),
+      {
+        id: "file.versionHistory",
+        label: t("versionHistory.command"),
+        group: "File",
+        kw: "version history timeline earlier previous restore revert named checkpoint past revision",
+        enabled: !!ed.doc && ed.versionHistory.available(),
+        disabledReason: ed.versionHistory.unavailableReason(),
+        run: () => void ed.versionHistory.toggle(),
+      },
       {
         id: "edit.undo",
         label: ed.doc?.undoLabel ? `Undo ${ed.doc.undoLabel}` : "Undo",
@@ -564,20 +529,14 @@ export function createPalette(ed: EditorPaletteEd) {
       // label is the catalogue's existing `pagesPanel.pages`, so this adds no
       // English literal to a file that is at an unrouted-string ceiling and no
       // key to eighteen catalogues that already answer this one.
-      ...(ed.HOST_CHROME.editing.has("rail")
-        ? [
-            { id: "view.outline", label: "Toggle outline", group: "View", kw: "headings navigation", run: () => ed.toggleOutline() },
-            { id: "view.pages", label: t("pagesPanel.pages"), group: "View", kw: "pages panel thumbnails navigator go to page jump browse", enabled: !ed.reflowView.withheldReason(), disabledReason: ed.reflowView.withheldReason(), run: () => ed.pagesPanelView.toggle() },
-          ]
-        : []),
+      { id: "view.outline", label: "Toggle outline", group: "View", kw: "headings navigation", run: () => ed.toggleOutline() },
+      { id: "view.pages", label: t("pagesPanel.pages"), group: "View", kw: "pages panel thumbnails navigator go to page jump browse", enabled: !ed.reflowView.withheldReason(), disabledReason: ed.reflowView.withheldReason(), run: () => ed.pagesPanelView.toggle() },
       { id: "view.showChanges", label: t("panelReview.showChanges.label"), group: "View", kw: "tracked changes markup deletions insertions review redline", run: () => ed.toggleShowChanges() },
       { id: "view.reflow", label: t(ed.reflowView.isOn() ? "reflow.commandOn" : "reflow.commandOff"), group: "View", kw: "reflow pageless continuous column mobile phone reader web layout wrap width", enabled: !ed.readOnlyReason, disabledReason: t("reflow.unavailable"), run: () => ed.reflowView.toggle() },
       ...ed.reflowView.commands(),
       // Fold at the caret, Collapse/Expand All and the level rungs, generated from
       // the module's one table so no two surfaces can offer different sets.
       ...ed.foldView.commands(),
-      ...collabCommands({ transport: () => ed.collab, t }),
-      ...ed.collabFeatureCommands(),
       // The ¶ toggle and its five switches, the measurement-unit preference, and
       // Restrict Editing. Each module generates its own rows from its own table, so
       // the palette, the menu and the control cannot offer different sets — and
@@ -586,7 +545,6 @@ export function createPalette(ed: EditorPaletteEd) {
       ...ed.measurement.commands(),
       ...ed.documentProtection.commands(),
       ...ed.reviewDisplay.commands(), // Display for review: Simple, All, No markup, Original
-      ...ed.accessChrome.commands(),
       { id: "view.zoomIn", label: "Zoom in", group: "View", kw: "", run: () => ed.stepZoom(1) },
       { id: "view.zoomOut", label: "Zoom out", group: "View", kw: "", run: () => ed.stepZoom(-1) },
       // Ribbon density (docs/104 HF-094). The choice was already real and already
@@ -637,8 +595,8 @@ export function createPalette(ed: EditorPaletteEd) {
       // Resolve/Delete must have a menu home, not only a ribbon button:
       // `docs/105` command-surface parity forbids a capability reachable from one
       // surface, and `review-surface.spec.mjs` enforces it.
-      { id: "review.comment.resolve", label: t("reviewComment.resolve"), group: "Review", kw: "resolve close comment thread done", enabled: !!ed.activeReviewCommentId && ed.HOST_CAPS.has("comment"), disabledReason: t("reviewComment.needsCaret"), run: () => void ed.reviewCommentActions.resolve() },
-      { id: "review.comment.delete", label: t("reviewComment.delete"), group: "Review", kw: "delete remove comment thread", enabled: !!ed.activeReviewCommentId && ed.HOST_CAPS.has("comment"), disabledReason: t("reviewComment.needsCaret"), run: () => void ed.reviewCommentActions.remove() },
+      { id: "review.comment.resolve", label: t("reviewComment.resolve"), group: "Review", kw: "resolve close comment thread done", enabled: !!ed.activeReviewCommentId, disabledReason: t("reviewComment.needsCaret"), run: () => void ed.reviewCommentActions.resolve() },
+      { id: "review.comment.delete", label: t("reviewComment.delete"), group: "Review", kw: "delete remove comment thread", enabled: !!ed.activeReviewCommentId, disabledReason: t("reviewComment.needsCaret"), run: () => void ed.reviewCommentActions.remove() },
       {
         id: "review.comment",
         label: "Add comment",
@@ -943,13 +901,7 @@ export function createPalette(ed: EditorPaletteEd) {
     // built when it opens; its state is the caret's box, kept per revision.
     if (context.surface === "palette") cmds.push(...ed.imageText.commands());
     for (const command of cmds) command.shortcut = shortcutForCommand(command.id ?? "", ed.EDITOR_KEYBOARD_PLATFORM);
-    // Narrowed to the ROOM's grant HERE, once, for every surface this registry
-    // feeds — palette, menu bar, compact bar, context menus — rather than by a
-    // clause in each governed row. A review command added later is governed by the
-    // id it already has instead of shipping ungated (`SKILL` §10: fix the pattern).
-    // Then to the CONTAINER's grant for deciding a tracked change, which the host
-    // contract has always required `edit` for (HF-199, `review_authority.mjs`).
-    return narrowDecisionsToContainer(ed.SESSION.narrow(cmds.filter((command) => ed.doc || command.noDoc)), ed.HOST_CAPS);
+    return cmds.filter((command) => ed.doc || command.noDoc);
   }
 
   return { cmdInput, cmdList, cmdPalette, editorCommands, searchTrigger };

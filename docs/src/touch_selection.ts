@@ -129,11 +129,6 @@ export interface TouchSelectionRange {
   focus: TouchSelectionPosition;
 }
 
-export interface TouchSelectionEnd {
-  at: TouchSelectionPosition;
-  rect: number[];
-}
-
 export interface TouchSelectionPage {
   overlay?: HTMLElement | null;
   canvas?: HTMLCanvasElement | null;

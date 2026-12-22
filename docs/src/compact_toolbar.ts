@@ -692,26 +692,6 @@ const ALIGN_KEY: Record<string, string> = {
   "paragraph.align.justify": "justify",
 };
 
-/** Every command id the bar declares, in order. The parity guard reads this:
- *  a declared id that the registry does not answer renders NOTHING, which is
- *  how `paragraph.bullets` and `paragraph.numbering` — context-menu ids that
- *  were never registry ids — sat in the table while the bar silently shipped
- *  without a bulleted or a numbered list button. */
-export function compactCommandIds(table: CompactToolbarGroup[] = COMPACT_TOOLBAR): string[] {
-  const ids: string[] = [];
-  for (const group of table) {
-    for (const item of group.items) {
-      if (item.kind === "menu") {
-        ids.push(...sectionCommandIds(item.sections));
-        continue; // its own `id` names the TRIGGER, not a command
-      }
-      if ("id" in item && item.id) ids.push(item.id);
-      if (item.kind === "align") ids.push(...item.ids);
-    }
-  }
-  return ids;
-}
-
 /**
  * Builds the compact bar and keeps it fitting.
  *

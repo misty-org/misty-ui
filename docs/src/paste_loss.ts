@@ -73,21 +73,6 @@ export function pasteLossMessage(kinds: readonly string[] | undefined | null): s
 }
 
 /**
- * The known families in `kinds`, de-duplicated and in declaration order.
- *
- * Separate from the sentence so a test can assert the ORDER and the filtering
- * without depending on a catalogue being installed.
- *
- * @param {readonly string[] | undefined | null} kinds
- * @returns {string[]}
- */
-export function pasteLossFamilies(kinds: readonly string[] | undefined | null): string[] {
-  if (!Array.isArray(kinds) || kinds.length === 0) return [];
-  const wanted = new Set(kinds);
-  return FAMILIES.filter((family) => wanted.has(family.key)).map((family) => family.key);
-}
-
-/**
  * The sentence for Insert ▸ Text from file when the inserted document carried
  * something that could not come across, or `null` when everything did. The same
  * family keys as a paste, and a different sentence: the reason is that the

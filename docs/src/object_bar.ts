@@ -51,27 +51,6 @@ import type { WasmDocument } from "../pkg/misty_docs_wasm";
 /** The chord that moves the keyboard from the document into the bar. */
 export const OBJECT_BAR_CHORD = { key: "F10", altKey: true };
 
-/** Builds one bar action button (icon + label). `pointerdown` is prevented so
- *  clicking it never deselects the object. */
-export function objectBarButton(icon: string, label: string, title: string, onClick: (event: MouseEvent) => void, danger = false): HTMLButtonElement {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = `object-bar-btn${danger ? " danger" : ""}`;
-  btn.title = title;
-  btn.setAttribute("aria-label", title);
-  const glyph = document.createElement("span");
-  glyph.className = "ms";
-  glyph.setAttribute("aria-hidden", "true");
-  glyph.textContent = icon;
-  btn.appendChild(glyph);
-  const text = document.createElement("span");
-  text.textContent = label;
-  btn.appendChild(text);
-  btn.addEventListener("pointerdown", (event) => event.preventDefault());
-  btn.addEventListener("click", onClick);
-  return btn;
-}
-
 /** Names the shared outline button for what it is on THIS object: Word calls a
  *  picture's outline its Picture Border, and the menu, the bar and the
  *  inspector must all say the same word (`docs/109` HF-254). */

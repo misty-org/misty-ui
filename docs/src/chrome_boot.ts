@@ -13,14 +13,9 @@
 //
 // Pure: no DOM, no storage. O(1).
 
-import { PHONE_MAX_WIDTH, mediaWidth } from "./phone_chrome";
 
 /** The persisted chrome choice. The inline head script spells it literally. */
 export const CHROME_MODE_PREF = "misty-docs.chromeMode";
-
-/** The media query at or below which the shell is a phone, as the head script
- *  must spell it (em, HF-413). */
-export const PHONE_QUERY = mediaWidth(PHONE_MAX_WIDTH);
 
 /** `ribbon` | `compact` | `phone` — the value of `html[data-chrome]`. A phone is
  *  compact chrome on the phone rung: it has one navigation axis and it is the

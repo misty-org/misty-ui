@@ -23,15 +23,6 @@ export interface MenuBand {
   submenu?: boolean;
 }
 
-export interface RibbonTab {
-  tab: string;
-  label?: string;
-  page?: boolean;
-  contextual?: boolean;
-}
-
-export type CommandOpens = "dialog" | "picker" | "pane";
-
 export interface CommandTreeEntry {
   id?: string;
   label: string;
@@ -105,7 +96,7 @@ export interface TableMenuPlaceholder {
 // ribbon group called something else would read as two products.
 export const FILE_SURFACE: MenuBand[] = [
   { nameKey: "menuGroup.newAndOpen", ids: ["file.new", "file.open", "file.recoverDrafts"] },
-  { nameKey: "menuGroup.save", ids: ["file.save", "collab.share"] },
+  { nameKey: "menuGroup.save", ids: ["file.save"] },
   // The nine export formats behind one row. Google Docs files exactly these
   // under Download; Word's backstage gives Export its own page. Ten rows of
   // which nine say "export as" is the shape that made this menu long, and Save
@@ -162,7 +153,7 @@ export const FILE_SURFACE: MenuBand[] = [
   // when it was written and is corrected there in this change.
   // Google Docs' File ▸ Version history ▸ (See version history, Name current
   // version): one row, so File stays within a screenful (menu-submenus).
-  { nameKey: "menuGroup.history", submenu: true, ids: ["file.versionHistory", "file.saveSharedVersion"] },
+  { nameKey: "menuGroup.history", submenu: true, ids: ["file.versionHistory"] },
   // ONLYOFFICE's "Advanced Settings" and "Help" are both File-page items. They
   // were the whole content of a `Tools` menu and a `Help` menu, which is two
   // more top-level names for five rows — and the two that fell off the end of
@@ -181,47 +172,9 @@ export const FILE_SURFACE: MenuBand[] = [
   { nameKey: "menuGroup.help", submenu: true, ids: ["help.commands", "help.shortcuts", "help.about"] },
 ];
 
-/**
- * The ribbon's tab strip, as ONE ordered list.
- *
- * Declared rather than left to emerge from the markup because ONLYOFFICE's own
- * order is an emergent property of seven `Mixtbar.addTab(tab, panel, after)`
- * calls with hard-coded indices into a sparse array — their order appears in no
- * single file and cannot be read off one. That is a trap, not a pattern to copy.
- * `menu_taxonomy.test.mjs` asserts `editor.html` renders exactly this sequence,
- * so the strip's order is reviewable in a diff.
- *
- * The order itself IS theirs, minus the tabs this editor has nothing to put on:
- * File, Home, Insert, Layout, References, Review, View, then contextual tabs at
- * the right-hand end. `page: true` marks the one tab that shows a page instead
- * of a band; `contextual: true` marks a tab that is disabled until its object is
- * selected.
- */
-export const RIBBON_TABS: RibbonTab[] = [
-  { tab: "file", label: "File", page: true },
-  { tab: "home", label: "Home" },
-  { tab: "insert", label: "Insert" },
-  { tab: "layout", label: "Layout" },
-  { tab: "references", label: "References" },
-  { tab: "review", label: "Review" },
-  { tab: "view", label: "View" },
-  { tab: "table", label: "Table", contextual: true },
-  // Named in the markup (`documentChrome.chart`), which is the label a reader
-  // sees in every locale; nothing reads a label here.
-  { tab: "chart", contextual: true },
-  // Exists only while a header or footer is open (docs/174 OL-08), like
-  // ONLYOFFICE's HeaderFooterTab and Word's Header & Footer tab.
-  { tab: "headerFooter", contextual: true },
-];
-
 /** The File roster as named bands, the shape both menu renderers take. */
 export function fileMenuSections(): MenuBand[] {
   return FILE_SURFACE;
-}
-
-/** Every command id the File surface offers, in page order. */
-export function fileSurfaceCommandIds(): string[] {
-  return FILE_SURFACE.flatMap((section) => section.ids);
 }
 
 /** One band: a catalogue key for its name, and the commands it holds.
@@ -808,7 +761,7 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
     // for. A band of its own would have cost a new `menuGroup.*` key in
     // nineteen catalogues to separate two rows nobody is looking for
     // separately.
-    band("menuGroup.protect", "review.restrictEditing", "review.protectForm", "forms.roles", "review.manageAccess", "collab.recover", "collab.downloadRetained"),
+    band("menuGroup.protect", "review.restrictEditing", "review.protectForm", "forms.roles"),
   ],
 };
 
@@ -894,57 +847,12 @@ export function tableMenuLabel(id: string): string | undefined {
   return key && has(key) ? t(key) : TABLE_MENU_LABELS.get(id);
 }
 
-/** The menu names the bar offers, in bar order. */
-export function appMenuNames(): string[] {
-  return Object.keys(APP_MENU_SECTIONS);
-}
-
-/** Every command id the named menu offers, flattened out of its named bands
- *  and in the order the popover renders them. An unknown menu name gives `[]`,
- *  which is what `renderAppMenu` already does with one. */
-export function menuCommandIds(name: string): string[] {
-  return sectionCommandIds(APP_MENU_SECTIONS[name] ?? []);
-}
-
 /** Every command id a list of bands holds, in render order. The one place that
  *  knows a band is `{nameKey, ids}` and not a bare array, so a surface that
  *  needs the flat roster — the compact toolbar's Table dropdown, the parity
  *  guards — never has to know either. */
 export function sectionCommandIds(sections: readonly { ids: readonly string[] }[]): string[] {
   return sections.flatMap((section) => section.ids);
-}
-
-/** Every band in every menu, tagged with the menu it belongs to. What the
- *  grouping guards walk: they ask about bands across the whole bar, and doing
- *  that by hand needed a nested loop in each of them. */
-export function allMenuSections(): (MenuBand & { menu: string })[] {
-  return appMenuNames().flatMap((menu) =>
-    (APP_MENU_SECTIONS[menu] ?? []).map((section) => ({ menu, ...section })),
-  );
-}
-
-/** Every command id the bar offers, across all menus, in bar order. */
-export function allMenuCommandIds(): string[] {
-  return appMenuNames().flatMap((name) => menuCommandIds(name));
-}
-
-/**
- * `id → [menu, ...]`, one entry per OCCURRENCE.
- *
- * Per occurrence rather than per menu on purpose: one command has one menu
- * home, and listing an id twice inside the SAME menu is the same defect as
- * listing it in two — the bar answers the same question twice and stops being
- * a map of where things live.
- */
-export function menuHomes(): Map<string, string[]> {
-  const homes = new Map<string, string[]>();
-  for (const name of appMenuNames()) {
-    for (const id of menuCommandIds(name)) {
-      if (!homes.has(id)) homes.set(id, []);
-      homes.get(id)?.push(name);
-    }
-  }
-  return homes;
 }
 
 /**
@@ -1018,58 +926,4 @@ export function tableMenuPlaceholders(disabledReason: string): TableMenuPlacehol
     run: () => {},
     };
   });
-}
-
-// ---- What a command OPENS, and the ellipsis that says so (audit DIALOGS-16) --
-//
-// Word and Google Docs end a command's label with "…" when it does not act at
-// once but opens a surface where you finish it: a dialog, or a picker (a
-// gallery, a grid, a popover asking for a value). A command that opens a PANE
-// beside the document does not take one: the pane is a place you go, not a
-// question asked before the command acts. The audit found both halves broken:
-// Page setup, Watermark, Table of contents, Insert caption, Cross-reference,
-// Keyboard shortcuts and Document properties opened dialogs with no "…", while
-// Paragraph properties and Table properties opened panes with one.
-//
-// The rule is DATA, declared per command: `command_ellipsis.test.mjs` reads every
-// label in the source and fails when a declared dialog or picker lacks "…", when
-// a pane or an immediate command has one, or when an entry here names a command
-// no surface labels. A command that opens a dialog is declared here in the commit
-// that adds it.
-export const COMMAND_OPENS = new Map<string, CommandOpens>([
-  // Dialogs.
-  ...[
-    "file.open", "file.recoverDrafts", "file.compatibilityReport", "file.properties",
-    "layout.pageSetup", "layout.margins", "layout.orientation", "layout.size", "layout.columns",
-    "layout.watermark", "layout.headerFooterSettings", "layout.tabStops",
-    "insert.tableDialog", "insert.textToTable", "insert.bookmark", "insert.field", "insert.dropCap",
-    "insert.imageFromUrl", "insert.textFromFile",
-    "reference.tableOfContents", "reference.caption", "reference.crossReference", "reference.updateFields",
-    "review.restrictEditing", "review.compare",
-    "tools.autoCorrectOptions", "tools.checkAccessibility", "tools.wordCount", "tools.languages",
-    "tools.personalDictionary", "format.language", "style.createFromSelection",
-    "help.shortcuts", "object.altText", "table.cellFormat", "table.borderStyle",
-  ].map((id): [string, CommandOpens] => [id, "dialog"]),
-  // Pickers: a gallery, grid or popover that asks for a value first.
-  ...[
-    "insert.table", "insert.image", "insert.shape", "insert.symbol", "insert.emoji",
-    "format.family", "format.size", "format.color", "format.highlight",
-    "view.zoom", "help.commands",
-    // Every route to a link opens the link popover first (`docs/184` D-13).
-    "insert.link", "link.add", "link.edit",
-  ].map((id): [string, CommandOpens] => [id, "picker"]),
-  // Panes: no ellipsis. Indentation and Paragraph spacing open the Paragraph
-  // properties pane on their own field, the same pane `paragraph.properties` opens.
-  ...[
-    "paragraph.properties", "layout.paragraph", "layout.indent", "layout.spacing",
-    "table.properties", "object.properties",
-    "chart.settings", "file.versionHistory",
-  ].map((id): [string, CommandOpens] => [id, "pane"]),
-]);
-
-/** Whether a label for `id` must end in "…" (Word/Docs: it opens a dialog or a
- *  picker), from `COMMAND_OPENS`. */
-export function labelTakesEllipsis(id: string): boolean {
-  const opens = COMMAND_OPENS.get(id);
-  return opens === "dialog" || opens === "picker";
 }

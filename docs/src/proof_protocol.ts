@@ -46,15 +46,7 @@
 //     conversion to the engine's UTF-8 byte offsets happens once, in the
 //     document adapter (`spell_check.mjs`), and nowhere else (`docs/146` §5).
 
-import {
-  findMisspellings,
-  isKnownWord,
-  parseDictionary,
-  parseGlossary,
-  suggestionsFor,
-  tokenizeWords,
-  skipReason,
-} from "./spelling";
+import { findMisspellings, parseDictionary, parseGlossary, suggestionsFor } from "./spelling";
 import { findGrammarIssues, grammarSupports } from "./grammar";
 
 /** A parsed word list: the common tier and everything. */
@@ -565,22 +557,5 @@ export function createProofResponder(): ProofResponder {
   };
 }
 
-/**
- * Whether a word would be flagged, for one paragraph, with no message passing.
- *
- * Exported for `document_profile.mjs` in Increment C and for the guards; it is
- * the same question `proofParagraph` asks, without the finding around it.
- */
-export function wouldFlag(
-  word: string,
-  dictionary: ProofDictionaryEntry | null | undefined,
-  resources: Parameters<typeof isKnownWord>[2],
-): boolean {
-  if (!dictionary || dictionary === UNAVAILABLE) return false;
-  if (skipReason(word)) return false;
-  return !isKnownWord(word, dictionary.all, resources);
-}
-
 /** Exported so a guard can assert the tokenizer the protocol uses is the one
  *  `spelling.mjs` defines, rather than a second copy. */
-export { tokenizeWords };

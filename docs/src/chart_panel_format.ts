@@ -18,7 +18,7 @@
 //
 // Cost: O(series + controls) DOM work per render, no engine reads of its own.
 import { CHART_TYPE_KEYS, DASH_KEYS, ERROR_BAR_DEFAULTS, ERROR_BAR_KEYS, TRENDLINE_KEYS } from "./chart_commands";
-import type { ChartAxisFormat, ChartFont, ChartFormat, ChartSeriesErrorBars, ChartSeriesFormat, ChartSeriesTrendline, ChartView } from "./chart_commands";
+import type { ChartAxisFormat, ChartFont, ChartFormat, ChartSeriesErrorBars, ChartSeriesTrendline, ChartView } from "./chart_commands";
 
 type KeyMap = Readonly<Record<string, string | undefined>>;
 
@@ -29,8 +29,6 @@ export type ChartPanelAxis = ChartAxisFormat;
 export type ChartPanelTrendline = ChartSeriesTrendline;
 
 export type ChartPanelErrorBars = ChartSeriesErrorBars;
-
-export type ChartPanelSeriesFormat = ChartSeriesFormat;
 
 export type ChartPanelFont = ChartFont;
 

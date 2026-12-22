@@ -38,7 +38,6 @@ export interface EditorParagraphInspectorReflector {
 export interface EditorParagraphInspectorEd extends PropertiesTabsEd {
   readonly doc: WasmDocument | null;
   readonly selection: EditorParagraphInspectorSelection | null;
-  readonly objectSelection: unknown;
   readonly revisionUnreadable: boolean;
   readonly TWIPS_PER_POINT: number;
   readonly scope: DocsScope;
@@ -46,7 +45,6 @@ export interface EditorParagraphInspectorEd extends PropertiesTabsEd {
   readonly listAdvanced: EditorParagraphInspectorReflector;
   readonly styleAdvanced: EditorParagraphInspectorReflector;
   readonly paragraphPropertiesPanel: HTMLElement;
-  readonly tablePropertiesPanel: HTMLElement | null | undefined;
   readonly paragraphPropertiesContext: HTMLElement;
   readonly paraPanelStyle: HTMLSelectElement;
   readonly paraPanelAlign: HTMLElement;

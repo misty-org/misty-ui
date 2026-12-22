@@ -1,4 +1,4 @@
-/* @ts-self-types="./casual_doc_wasm_pdf.d.ts" */
+/* @ts-self-types="./misty_docs_wasm_pdf.d.ts" */
 
 /**
  * A PDF import in progress.
@@ -395,7 +395,7 @@ export function pdfModuleVersion() {
  * The byte-preserving save's plan (`docs/182` §17a): `baseline` is the
  * package's baseline the main module kept, `document_json` the session's
  * document as `Document::to_json` wrote it. The answer is a
- * `casual-doc-pdf-wire` `SaveAnswer`'s bytes: write the original back, a
+ * `misty-docs-pdf-wire` `SaveAnswer`'s bytes: write the original back, a
  * refusal with its reason, or the pages to rewrite with their parts read
  * from `original`. O(document + original).
  * @param {Uint8Array} original
@@ -719,7 +719,7 @@ async function __wbg_init(module_or_path) {
     }
 
     if (module_or_path === undefined) {
-        module_or_path = new URL('casual_doc_wasm_pdf_bg.wasm', import.meta.url);
+        module_or_path = new URL('misty_docs_wasm_pdf_bg.wasm', import.meta.url);
     }
     const imports = __wbg_get_imports();
 

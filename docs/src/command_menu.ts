@@ -580,43 +580,6 @@ export function clearFileDetail(scope: DocsScope = currentScope()): void {
 }
 
 /**
- * Fills the File page's content pane with the document's own information.
- *
- * ONLYOFFICE's File page is never empty: `FileMenu.js:390` opens it on the
- * Save-As pane when the document can be downloaded and on the Info pane
- * otherwise, and `FileMenu.js:414` builds that Info pane from the document.
- * We have no Save-As pane yet, so this is their fallback — and it is here
- * rather than left blank because three quarters of an empty window reads as a
- * broken page however good the reason for it.
- *
- * It takes the figures rather than computing them: the status bar already owns
- * that arithmetic, and a second count is a second answer to "how long is this
- * document". `info.format` is likewise the format CATALOGUE's label ("DOCX"),
- * not the internal uniform type identifier the document carries — the caller
- * resolves it through the same `formatInfo()` the save-format picker reads, so
- * the page and the picker cannot name one format two different ways.
- */
-export interface FilePageInfo {
-  name?: string;
-  format?: string;
-  rows?: [string, unknown][];
-}
-
-export function renderFilePageInfo(scope: DocsScope | null, info: FilePageInfo | null | undefined): void {
-  if (!scope) return;
-  if (!info) {
-    fileDetailSlice.set(scope, { content: null });
-    return;
-  }
-  const rows: [string, string][] = [];
-  for (const [label, value] of info.rows ?? []) {
-    if (value === undefined || value === null || value === "") continue;
-    rows.push([label, String(value)]);
-  }
-  fileDetailSlice.set(scope, { content: { kind: "info", title: info.name || "Untitled document", sub: info.format || "", rows } });
-}
-
-/**
  * A category row on the File page's rail — one that SELECTS a pane instead of
  * running a command.
  *

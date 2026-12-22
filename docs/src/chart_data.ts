@@ -58,7 +58,6 @@ export const LEGEND_LABEL_KEYS: Readonly<Record<string, string>> = Object.freeze
   right: "chart.legend.right",
   topRight: "chart.legend.topRight",
 });
-export const LEGEND_CHOICES: readonly string[] = Object.freeze(Object.keys(LEGEND_LABEL_KEYS));
 
 /** A number as the engine accepts one: Rust's `f64` grammar, finite. Checked
  *  here only so the refusal can name the cell in the reader's language before

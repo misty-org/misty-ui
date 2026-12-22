@@ -44,22 +44,6 @@ export function installTablePropertiesWiring() {
   const scope = currentScope();
   const el = <T extends HTMLElement>(name: string): T => elementOf<T>(scope, name)!;
   return {
-    get tableAlign() { return el<HTMLElement>("tableAlign"); },
     get tablePropertiesPanel() { return el<HTMLElement>("tablePropertiesPanel"); },
-    get tablePropertiesContext() { return el<HTMLElement>("tablePropertiesContext"); },
-    get tableColumnWidthNote() { return el<HTMLElement>("tableColumnWidthNote"); },
-    get tableHeaderRow() { return el<HTMLInputElement>("tableHeaderRow"); },
-    get tableFixedLayout() { return el<HTMLInputElement>("tableFixedLayout"); },
-    get tableColumnWidth() { return el<HTMLInputElement>("tableColumnWidth"); },
-    get tableWidth() { return el<HTMLInputElement>("tableWidth"); },
-    get tableIndent() { return el<HTMLInputElement>("tableIndent"); },
-    get tableRowHeight() { return el<HTMLInputElement>("tableRowHeight"); },
-    get tableRowHeightRule() { return el<HTMLSelectElement>("tableRowHeightRule"); },
-    get tableCellMargin() { return el<HTMLInputElement>("tableCellMargin"); },
-    get tableCellSpacing() { return el<HTMLInputElement>("tableCellSpacing"); },
-    get tableCaption() { return el<HTMLInputElement>("tableCaption"); },
-    get tableDescription() { return el<HTMLInputElement>("tableDescription"); },
-    get tableFormula() { return el<HTMLInputElement>("tableFormula"); },
-    get tableFormulaApply() { return el<HTMLButtonElement>("tableFormulaApply"); },
   };
 }

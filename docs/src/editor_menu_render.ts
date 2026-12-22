@@ -22,14 +22,6 @@ export type MenuRenderEntry = ReturnType<typeof normalizeMenuEntries>[number];
 /** One command a menu is built from, as the context-menu policy takes it. */
 export type MenuRenderCommand = Parameters<typeof pruneContextMenu>[0][number];
 
-/** One open level of the menu: the root context menu, or a submenu flyout. */
-export interface MenuRenderLevel {
-  el: HTMLElement;
-  entries: MenuRenderEntry[];
-  index: number;
-  parentButton: HTMLElement | null;
-}
-
 export interface MenuRenderPosition {
   node: string;
   offset: number;
@@ -79,7 +71,6 @@ export interface EditorMenuRenderEd {
   buildContextCommands(context: MenuRenderContext): MenuRenderCommand[];
   setStatus(text: string, kind?: string): void;
   scaleOf(page: MenuRenderPage): { rect: DOMRect; sx: number; sy: number };
-  chromeShows(region: string): boolean;
   pageFromEvent(event: MouseEvent): MenuRenderPage | null;
   objectContextAtEvent(page: MenuRenderPage, event: MouseEvent): MenuRenderContext | null;
   selectObject(
@@ -302,18 +293,12 @@ export function createMenuRender(ed: EditorMenuRenderEd) {
   }
 
   ed.pagesEl.addEventListener("contextmenu", (event) => {
-    // No menu region, no menu — and no `preventDefault` either, so a container that
-    // is a picture gives the visitor the browser's own menu instead of nothing.
-    if (!ed.chromeShows("context")) return;
     const page = ed.pageFromEvent(event);
     if (!page || !ed.doc) return;
     // Object hit-test takes precedence (docs/85 §3.1): right-clicking a drawing /
     // image / text box selects it as a unit and shows its OBJECT menu, not the
     // paragraph-text menu.
-    // …and only where this container selects objects: without the `objects` region
-    // a right-click on an image is a right-click on the TEXT under it, not a
-    // gateway to alt text, crop and properties (what the owner saw in read-only).
-    const objectContext = ed.chromeShows("objects") ? ed.objectContextAtEvent(page, event) : null;
+    const objectContext = ed.objectContextAtEvent(page, event);
     if (objectContext) {
       event.preventDefault();
       ed.selectObject(

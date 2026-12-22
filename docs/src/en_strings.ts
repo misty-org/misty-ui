@@ -163,7 +163,6 @@ export const EN_STRINGS = Object.freeze({
   "settingsPanel.close.title": "Close",
   "settingsPanel.closeSettings.label": "Close settings",
   "settingsPanel.deleteSavedDrafts": "Delete saved drafts",
-  "settingsPanel.identitySetByHost": "Your name is set by the application you opened this in",
   "settingsPanel.initials": "Initials",
   "settingsPanel.keepLocalDraftUnsaved": "Keep a local draft of unsaved work",
   "settingsPanel.replaceAsYouType": "Replace text as you type",
@@ -377,57 +376,14 @@ export const EN_STRINGS = Object.freeze({
   "pageBordersDialog.top": "Top",
   "pageBordersDialog.wholeDocument": "Whole document",
   "pageBordersDialog.width": "Width",
-  "collab.retainedDocuments": "Retained local documents",
-  "collab.downloadDocument": "Download document {number}",
 
-  "collab.share": "Share",
-  "collab.shareLink": "Link to this shared document",
-  "collab.close": "Close",
-  "collab.participant": "Participant {number}",
   // The avatar strip (`presence_strip.mjs`, `docs/109` HF-330). Until a host
   // identity contract exists a participant is the relay's number, and the chrome
   // says so rather than letting "P2" pass for a name.
   // @mention (`docs/175` §7): the picker over the host's directory, and what the
   // host answered when told who was mentioned.
-  "mention.listLabel": "People matching “{query}”",
-  "mention.noMatch": "No one matches “{query}”",
   "pluginPanel.resize.label": "Resize the panel",
   "pluginPanel.resize.title": "Drag to resize. Double-click to reset.",
-  "mention.notified": "{names} will be told about this comment",
-  "mention.needsAccess": "{names} can’t open this document",
-  "mention.declined": "{names} won’t be told about this comment",
-  "collab.presence.label": "People in this document",
-  "collab.presence.initials": "P{number}",
-  "collab.presence.unnamed": "{name} — numbered by the room, because this host does not share names",
-  "collab.presence.unverified": "{name} — unverified: this name was given by the person, not confirmed by the host",
-  "collab.presence.duplicate": "{name} ({count})",
-  "collab.presence.you": "You ({name})",
-  "collab.presence.youAlone": "You",
-  "collab.presence.goTo": "{name}. Go to their cursor",
-  "collab.presence.more": "+{count}",
-  "collab.presence.moreLabel.one": "{count} more person in this document",
-  "collab.presence.moreLabel.other": "{count} more people in this document",
-  "collab.presence.everyone.one": "{count} person in this document",
-  "collab.presence.everyone.other": "{count} people in this document",
-  "collab.presence.joined": "{names} joined.",
-  "collab.presence.left": "{names} left.",
-  "collab.presence.noCaret": "{name} has no cursor on a laid-out page yet.",
-  "collab.shareCopied": "Share link copied.",
-  "collab.shareCopyManually": "Copy this link to invite someone.",
-  "collab.shareHostRequired": "Your host must configure document sharing.",
-  "collab.shareDocumentChanged": "The document changed while creating the room. Share again to include your latest edits.",
-  "collab.shareInvalid": "The host returned an invalid share link.",
-  "collab.recoveryNeeded": "Your changes are kept on this device while the latest shared copy is loaded.",
-  "collab.recoveryFailed": "The latest shared copy could not be loaded. Your changes are still kept on this device — retry from Review.",
-  "collab.recoveryNotNeeded": "This document has no shared recovery to retry.",
-  "collab.recoveryPending": "Shared document recovery is already in progress.",
-  "collab.noRetainedDocuments": "There are no retained local documents to download.",
-  "collab.snapshotInvalid": "The recovery snapshot is invalid or older than the required revision.",
-  "collab.recoveryRetained": "Replayed {replayed} local edits. {retained} uncertain edits remain in retained document backups; download them from Review.",
-  "collab.recoveryComplete": "Recovered the shared document and replayed {replayed} local edits.",
-  "collab.recover": "Retry shared document recovery",
-  "collab.downloadRetained": "Download retained local documents",
-  "collab.checkpointFailed": "The host could not save the latest collaboration checkpoint.",
 
   // ---- Menu band names ------------------------------------------------------
   //
@@ -506,7 +462,6 @@ export const EN_STRINGS = Object.freeze({
   // visitor was offered, which is where "never a dead control" applies. Word greys
   // a policy-managed setting and says who set it; a control that vanishes cannot
   // be told from a bug.
-  "branding.themeSetByHost": "The colour is set by the site that provides this editor.",
   "status.words.one": "{count} word",
   "status.words.other": "{count} words",
   "status.characters.one": "{count} character",
@@ -518,9 +473,6 @@ export const EN_STRINGS = Object.freeze({
   // Plural on the document's total, which is the noun the sentence ends on.
   "status.wordsOfTotal.one": "{selected} of {count} word",
   "status.wordsOfTotal.other": "{selected} of {count} words",
-  // Why Accept and Reject are unavailable in a container that may not edit
-  // (HF-199): deciding a tracked change writes the document, which is editing.
-  "review.decision.needsEdit": "Accepting or rejecting a change edits the document, and this editor may only comment here.",
   // Page borders (HF-193): the palette's label, and what the dialog says.
   "pageBorders.command": "Page borders…",
   "pageBorders.noSection": "This document has no page setup to carry a border.",
@@ -1270,9 +1222,6 @@ export const EN_STRINGS = Object.freeze({
   "imageText.restore.command": "Restore original text in picture",
   "imageText.reason.noBox": "Place the cursor in a line of text in a scanned page or picture",
   "imageText.reason.notEdited": "This line has not been edited",
-  "imageText.refused.notImageText": "This text is not over a picture",
-  "imageText.refused.pictureUnreadable": "The picture under this line cannot be read",
-  "imageText.refused.unknownMode": "Unknown way to erase the text",
   "findings.feature.pdfDecorations": "Underlines, highlights, shading and borders drawn as shapes put back on their text",
   "findings.feature.pdfVectorsPlaced": "Drawings placed as shapes",
   // A PDF opened as a flowing document, and the characters the reader made
@@ -1336,23 +1285,9 @@ export const EN_STRINGS = Object.freeze({
   "findings.pdfReflow.new": "This is a new document. The PDF it was rebuilt from is unchanged; open it again to return to its pages.",
   "findings.pdfReflow.inferred": "Headings, lists, tables, columns and footnotes were inferred from the page layout. Check them before you rely on them.",
   "findings.pdfReflow.source": "It was built from the PDF as it was opened: edits made to the PDF's pages are not in it.",
-  "pdfOcr.command": "Recognise text in scanned pages",
-  "pdfOcr.notPdf": "Text recognition applies to a document opened from a PDF.",
-  "pdfOcr.recognisingPage": "Recognising text on page {page} of {total}…",
-  "pdfOcr.noScans": "This PDF has no scanned pages to read.",
-  "pdfOcr.done": "The scanned pages of this PDF have already been read.",
-  "pdfOcr.noModels": "Text recognition is unavailable: this editor has no recognition models. The site that provides the editor can add them.",
-  "pdfOcr.consentTitle": "Download text recognition?",
-  "pdfOcr.consentMessage": "Reading the scanned pages needs recognition models: {size} MB, downloaded once from {host} and kept in this browser. The PDF itself stays on this device.",
-  "pdfOcr.consentConfirm": "Download and recognise",
-  "pdfOcr.consentCancel": "Not now",
   "pdfOcr.title": "Recognising text in {name}",
   "pdfOcr.intro": "Reading the scanned pages on this device. Nothing is uploaded.",
-  "pdfOcr.downloading": "Downloading recognition models…",
-  "pdfOcr.loading": "Preparing text recognition…",
   "pdfOcr.cancelLabel": "Cancel recognising text",
-  "pdfOcr.cancelled": "Text recognition was cancelled — the document is unchanged",
-  "pdfOcr.failed": "Text recognition failed: {reason}",
   "findings.pdf.ocrTitle": "Scanned pages",
   "findings.pdf.ocrPending": "Pages whose text is only a picture: {count}. Their text is not in the document yet.",
   "findings.pdf.ocrApplied": "The text of the scanned pages was recognised on this device ({provider}). Check it against the page before you rely on it.",
@@ -1465,7 +1400,6 @@ export const EN_STRINGS = Object.freeze({
   "findings.feature.legacyWordArt": "WordArt text in the older Word format",
   "findings.feature.legacyShapePath": "Shape outline in the older Word format",
   "findings.feature.shapeFill": "Shape fill (color, gradient, pattern or picture)",
-  "findings.feature.textBox": "Text box",
   "findings.feature.watermark": "Watermark",
   // Charts and embedded files.
   "findings.feature.chartTrendline": "Chart trendline",
@@ -1555,11 +1489,6 @@ export const EN_STRINGS = Object.freeze({
   "reviewComment.resolve": "Resolve comment",
   "reviewComment.delete": "Delete comment",
   "reviewComment.needsCaret": "Put the caret in a comment first",
-  // Why New/Open are unavailable when the editor is framed by a host
-  // application. A reason, not a silent absence — the UI floor forbids a
-  // control that is simply missing with no explanation.
-  "capability.embedded": "This editor is embedded in another application",
-  "capability.notGranted": "The host has not granted this",
   // The Outline panel's empty state. It moved into the catalogue when the panel's
   // rows moved to `outline_panel.mjs`: the module takes its vocabulary as input,
   // so this is the one place the sentence is written down.
@@ -1810,7 +1739,6 @@ export const EN_STRINGS = Object.freeze({
   "versionHistory.empty":
     "No versions yet. Versions are kept as you edit, and whenever you save.",
   "versionHistory.emptyNamed": "No named versions. Name a version to find it here later.",
-  "versionHistory.needsSelection": "Select a version in the list first",
   "versionHistory.headNotRestorable": "This is the current version — there is nothing to restore",
   "versionHistory.headNotDeletable": "This is the current version, so it can't be deleted",
   // CORRECTED 2026-10-01. This read "Comparing one version with another is not
@@ -1852,8 +1780,6 @@ export const EN_STRINGS = Object.freeze({
   "versionHistory.disabled.setting": "Version history is turned off for this editor.",
   "versionHistory.disabled.autosave":
     "Version history follows autosave, which is off. Turn autosave on in Settings.",
-  "versionHistory.disabled.embedded":
-    "Version history is off in an embedded editor — the page that embeds it owns storage.",
   "versionHistory.disabled.noStore": "This browser refused local storage ({message})",
 
   // Preview. The banner names WHEN, because a read-only canvas with no date on
@@ -1874,40 +1800,8 @@ export const EN_STRINGS = Object.freeze({
   "versionHistory.restore.cannotKeepCurrent":
     "The document on screen could not be kept as a version ({message}), so it was not replaced.",
   "versionHistory.restore.failed": "That version could not be restored: {message}",
-  // ADR-068: a restore in a shared room would change this reader's copy alone.
-  "versionHistory.restore.sharedRefused":
-    "This document is shared, so restoring a version would change your copy and not everyone else's. Make a copy of this version or download it instead",
   // Shared version history in a room (docs/175 §11, HF-362): the room's versions,
   // kept and authored by the host, beside this device's own capture.
-  "versionHistory.section.shared": "Shared versions",
-  "versionHistory.section.device": "On this device",
-  "versionHistory.section.deviceOnly": "Versions on this device only",
-  "versionHistory.shared.loading": "Loading shared versions…",
-  "versionHistory.shared.unavailable": "Shared versions could not be loaded",
-  "versionHistory.shared.empty": "No shared versions yet. Save a version for everyone to start this document's shared history.",
-  "versionHistory.shared.listFailed": "Shared versions could not be loaded: {message}",
-  "versionHistory.shared.limit": "Shared versions shown: {count}, the most this panel holds. Older versions stay with the host.",
-  "versionHistory.shared.retry": "Try again",
-  "versionHistory.shared.loadOlder": "Load older shared versions",
-  "versionHistory.shared.save": "Save a version for everyone",
-  "versionHistory.shared.saving": "Saving a version for everyone…",
-  "versionHistory.shared.saved": "Version saved for everyone in this document",
-  "versionHistory.shared.savedNamed": "“{name}” saved for everyone in this document",
-  "versionHistory.shared.saveFailed": "The version was not saved for everyone: {message}",
-  "versionHistory.shared.cannotSave": "This host does not save shared versions",
-  "versionHistory.shared.cannotRead": "This host does not provide the contents of shared versions",
-  "versionHistory.shared.malformed": "The host's answer about shared versions could not be read",
-  "versionHistory.shared.readFailed": "This shared version could not be opened: {message}",
-  "versionHistory.shared.left": "This document is no longer shared, so its shared versions cannot be opened",
-  "versionHistory.shared.hostKeeps": "The host keeps shared versions, so they cannot be kept or deleted from here",
-  "versionHistory.shared.nameAtSave": "A shared version is named when it is saved. Use Save a version for everyone",
-  "versionHistory.shared.loadOlderToCompare": "Load older shared versions to compare this one with the version before it",
-  "versionHistory.shared.nothingToSave": "There is no document to save",
-  "versionHistory.shared.noRoom": "Only a shared document whose host keeps versions can save a version for everyone",
-  "versionHistory.shared.prompt.title": "Save a version for everyone",
-  "versionHistory.shared.prompt.description": "Everyone in this document will see this version, under the name the host knows you by.",
-  "versionHistory.shared.prompt.note": "Saving a version changes nothing in the document. The name is optional.",
-  "versionHistory.shared.prompt.confirm": "Save version",
 
   "versionHistory.restored":
     "Restored the version from {when}. The document you replaced is still in the timeline.",
@@ -2520,52 +2414,6 @@ export const EN_STRINGS = Object.freeze({
   "notes.converted": "Notes converted",
   "notes.convertNeedsSelection": "Select the text whose notes you want to convert first",
 
-  // ---- A PARTICIPANT'S GRANT, AND THE ROOM'S REFUSALS ----------------------
-  //
-  // `session_access.mjs` routes two code families to these, and it is ONE table
-  // for both halves of the same question: the sentence a control carries while it
-  // is disabled, and the sentence shown when the engine or the relay refuses the
-  // gesture anyway. Two tables would drift, and a reader told two different
-  // things about one permission learns that neither is trustworthy.
-  //
-  // The five `session.*` keys are `misty_docs_edit::access::AccessRefusal`'s own
-  // classes. The engine writes an English fallback beside each code; these are
-  // the translated ones, and they are what a reader actually sees. They say what
-  // the participant MAY do rather than which operation was refused — naming the
-  // operation tells them what the chrome happened to send.
-  "session.readOnly": "You have read-only access to this document",
-  "session.commentsOnly": "You can add comments to this document, but not change it",
-  "session.suggestionsOnly": "You can comment and suggest changes, but not change the document directly",
-  "session.reviewOnly": "You can accept or reject other people's changes and add comments, but not change this document yourself",
-  "session.noProtectionChange": "You are not allowed to change how this document is protected",
-  // `AccessChangeRefusal`'s five, which answer the OTHER question the engine's
-  // access vocabulary asks: not "may this gesture touch the document" but "may
-  // this participant change the room". They are in this one table for the reason
-  // the block header gives, and `session.noAccessChange` is also what `ODC-7011`
-  // resolves to — the wire's answer is deliberately undetailed, and the sentence
-  // a reader sees must not differ depending on whether the chrome knew first.
-  //
-  // Four of the five are unreachable from an honest chrome: the surface is absent
-  // without `manageAccess`, it omits the reader's own row, and it offers no role
-  // outside the ceiling the relay reported. They are translated anyway, because
-  // "unreachable from our chrome" is not "unreachable", and an untranslated
-  // sentence is what a reader of eighteen languages would get the day it is.
-  "session.noAccessChange": "You are not allowed to change what other people may do with this document",
-  "session.ownAccessUnchangeable": "You cannot change your own access to this document",
-  "session.aboveGrantCeiling": "That is more than this person was given access to do",
-  "session.aboveOwnAccess": "You cannot give somebody access you do not have yourself",
-  "session.notAParticipant": "That person is not in this shared document",
-  // A grant this build could not read — an unknown capability name, or a
-  // participant number that is not one. The chrome narrows to read-only and SAYS
-  // SO, because silently granting less is a bug that looks like a working
-  // read-only mode (`misty-docs-wasm`'s own reasoning, one layer up).
-  "session.grantUnreadable": "This session's permissions could not be read, so the document is open read-only",
-  // The connection itself, which is the chrome's to report because the engine
-  // never sees one. An eviction IS a failed write, so there is no socket left to
-  // refuse down and no wire code to route — see `session_access.mjs`'s
-  // `CONNECTION_LOST`. It says only what is known: the connection is gone, so
-  // this copy may be behind. It deliberately does not guess at why.
-  "session.connectionLost": "The connection to this shared document was lost, so this copy may be behind",
   // The DOCUMENT's own `w:documentProtection`, which is the other authority and
   // asks the same of everyone (ADR-052). Reachable on a document opened from a
   // file with no room at all, and until these keys existed every one of them
@@ -2587,90 +2435,6 @@ export const EN_STRINGS = Object.freeze({
   // `every_protection_refusal_carries_a_distinct_routable_code_and_sentence`.
   "document.protectedFormatting": "This document is protected: its formatting can only be changed by applying one of its styles",
   "document.protectedStyleLocked": "This document is protected and that style is locked, so it cannot be applied",
-  // The `ODC-7xxx` collaboration family (`docs/20`), every row of it. Each says
-  // only WHY — never what became of the reader's work, because one code arrives
-  // by more than one route and each route does something different to it. The
-  // consequence is a separate clause, chosen from the outcome the engine actually
-  // returned (`session_access.mjs`'s `refusalConsequence`), so it cannot claim a
-  // loss that did not happen. RC-13: the `ODC-7006` sentence used to say "unsent
-  // changes were lost — reload to continue" while the engine kept every one of
-  // them, and reloading was the one thing that would have lost them.
-  // `collab_refusal_messages.test.mjs` fails a cause sentence that starts
-  // claiming an outcome again.
-  "collab.conflict": "A change from someone else could not be combined with yours",
-  "collab.protocolVersion": "This editor and the document's server use different versions",
-  "collab.notAuthorised": "This session is not authorised for this shared document",
-  "collab.readOnly": "You can read this shared document but not change it",
-  "collab.notSaving": "The shared session can no longer store changes",
-  "collab.tooFarBehind": "This copy fell too far behind the shared document to catch up by itself",
-  "collab.malformed": "A message between this editor and the shared session could not be read",
-  "collab.idCollision": "A change named something this document already has",
-  "collab.staleBase": "The document moved on while that change was on its way",
-  "collab.roomFull": "This document already has as many people in it as it allows",
-  // The CONSEQUENCE clauses. Each asserts exactly the facts `CONSEQUENCE_CLAIMS`
-  // lists for it, and `collab_refusal_outcomes.json` — driven through the real
-  // engine by `every_collaboration_refusal_does_what_the_fixture_says` — is what
-  // makes those facts true for every route that selects it.
-  "collab.outcome.recovering": "Your changes are kept on this device while the latest shared copy is loaded",
-  "collab.outcome.recoveryUnavailable": "Your changes are kept on this device, but this host cannot supply the latest shared copy — save a copy of your work",
-  "collab.outcome.stopped": "This copy is no longer shared, and your changes stay on this device — save a copy before you close it",
-  "collab.outcome.notShared": "That change stays on this device and was not shared, so this copy no longer matches everyone else's",
-  "collab.outcome.notApplied": "It was not applied, so this copy may no longer match everyone else's",
-  // Cause, then consequence. A template rather than concatenation, so a language
-  // that joins two clauses differently says so in its own catalogue.
-  "collab.refusal": "{cause}. {consequence}.",
-  // The three connection states `collab_transport.mjs` reports, which are a
-  // different question from the refusals above: a refusal explains one message,
-  // and these describe where the reader's typing is going right now. Each names
-  // the consequence rather than the mechanism — "not shared yet" is what a
-  // reader can act on, "the socket closed" is not. `reconnecting` covers a first
-  // connection that has not landed as well as a lost one, because to the reader
-  // they are the same fact.
-  "collab.connected": "Shared — your changes are reaching everyone in this document",
-  "collab.reconnect": "Reconnect",
-  "collab.standalone":
-    "This document is not shared, so there is nothing to reconnect to",
-  "collab.reconnecting": "Connection lost — reconnecting. Changes you make now are not shared yet",
-  "collab.stopped": "Not connected to this shared document — your changes are staying on this device",
-  // The sync chip (`collab_sync.mjs`, `docs/109` HF-313): what has become of the
-  // reader's last change, driven by the relay's acknowledgements rather than by
-  // whether the socket is open. `collab.connected` above is the acknowledged state.
-  "collab.syncPending": "Shared — sending your changes…",
-  "collab.syncSent": "Shared — waiting for the server to confirm your changes",
-  "collab.syncStuck":
-    "Shared — your latest changes have not been confirmed for {seconds} s. They are kept on this device and will be sent when the server answers",
-  "collab.leftShared": "You left the shared document. Changes you make now stay in this copy",
-  // Managing what OTHER people may do — the rights surface, which exists only in
-  // a shared session (`session_rights.mjs`). The ROLE names are the vocabulary
-  // `misty_docs_edit::access`'s presets already use, deliberately: a second set
-  // of words for one permission model is how two parts of a product come to
-  // disagree about what somebody is.
-  "rights.command": "Manage access…",
-  "rights.role.viewer": "Viewer",
-  "rights.role.commenter": "Commenter",
-  "rights.role.suggester": "Suggester",
-  "rights.role.reviewer": "Reviewer",
-  "rights.role.editor": "Editor",
-  "rights.role.owner": "Owner",
-  // A grant the host composed by hand rather than from a preset, which `143` §10
-  // exists to allow. Named rather than rounded to the nearest role: a person
-  // shown a role they do not hold has been told the wrong thing about their own
-  // access.
-  "rights.role.custom": "Custom",
-  // A NUMBER, because that is all the protocol carries — `Identity` is opaque to
-  // this engine and presence reports a participant number and nothing else.
-  // Inventing a display name would be inventing an identity system.
-  "rights.participant": "Participant {number}",
-  // Outside a room there is no other participant whose permissions could change,
-  // so the command ships DISABLED WITH THIS REASON rather than absent — the
-  // absent thing is a session, not a permission. The same shape as
-  // `collab.standalone`, which is the sibling case.
-  "rights.standalone": "This document is not shared, so there are no other people's permissions to change",
-  "rights.notSent": "Not connected to this shared document, so the access change was not sent",
-  // What the RELAY decided, reported when its answer arrives rather than when the
-  // request leaves. Announcing a success at the point of asking would be
-  // reporting the request and calling it the result.
-  "rights.applied": "{who} is now {role}",
   // The persistent access indicator (`access_badge.mjs`), which answers "what can
   // I do with this document" from first paint, in every mode — including the
   // standalone and embedded ones, where it is the only thing that says so.
@@ -2694,8 +2458,6 @@ export const EN_STRINGS = Object.freeze({
   // edit" is not.
   "access.source.engine": "this document cannot be edited here",
   "access.source.document": "set in the document itself",
-  "access.source.shared": "in this shared document",
-  "access.source.host": "set when this document was opened",
   "access.source.local": "on this device, where you are the only authority",
 
   // The chart panel (`chart_data.mjs`): a chart's data grid, its type, its
@@ -2909,28 +2671,6 @@ export const EN_STRINGS = Object.freeze({
   "listAdvanced.selectPicture": "Choose a picture first.",
   "styleAdvanced.keep": "Keep the current style",
   "break.inserted.blankPage": "Blank page inserted",
-  // `editor.ai`'s private preview (`ai_assistant.mjs`, `docs/181` §4.4): an in-page
-  // assistant's proposal, shown only to the person who asked until they decide.
-  "ai.panel.title": "Assistant suggestion",
-  "ai.panel.private": "Only you can see this until you accept it.",
-  "ai.panel.suggest": "Accepting adds these changes as suggestions by {author}.",
-  "ai.panel.direct": "Accepting changes the document directly, as {author}.",
-  "ai.panel.changes": "Proposed changes",
-  "ai.panel.newParagraph": "New paragraph",
-  "ai.panel.inserted": "Inserted:",
-  "ai.panel.deleted": "Deleted:",
-  "ai.panel.accept": "Accept",
-  "ai.panel.discard": "Discard",
-  "ai.panel.cannotApply": "This suggestion can’t be applied.",
-  "ai.accepted": "Assistant suggestion accepted",
-  "ai.discarded": "Assistant suggestion discarded",
-  "ai.refusal.access": "Your access to this document doesn’t allow this change.",
-  "ai.refusal.protected": "This document is protected against this change.",
-  "ai.refusal.anchor": "The text this change refers to could not be found.",
-  "ai.refusal.stale": "The document changed after this suggestion was prepared. Ask the assistant again.",
-  "ai.refusal.gone": "This suggestion is no longer open.",
-  "ai.refusal.noDocument": "Open a document first.",
-  "ai.refusal.generic": "This change can’t be applied.",
   // Picture from URL and Paste as picture (`picture_url_dialog.mjs`, `paste_picture.mjs`).
   "insert.imageFromUrl": "Picture from URL…",
   "insert.imageFromUrl.keywords": "image picture online web address link url download internet",
@@ -3046,271 +2786,7 @@ export const EN_STRINGS = Object.freeze({
   "insertFile.loss": "Inserted {name}, without {items} — those belong to the other document.",
   "paste.loss.sectionBreak": "section breaks",
   "paste.loss.embeddedObject": "embedded objects and charts",
-  // The AI provider contract and the plugin platform (`docs/183`).
-  "plugins.languagetool.name": "LanguageTool",
-  "plugins.languagetool.error.network": "{server} could not be reached.",
-  "plugins.languagetool.error.server": "The LanguageTool server answered with error {status}.",
-  "plugins.readability.name": "Readability",
-  "plugins.readability.score": "Reading ease: {ease} · Grade: {grade}",
-  "plugins.readability.note.long": "This sentence has {count} words. Consider splitting it.",
-  "plugins.readability.note.passive": "Passive voice (“{text}”). Consider saying who acts.",
-  "plugins.readability.note.filler": "“{text}” rarely adds meaning. Consider removing it.",
-  "plugins.actions.command": "AI actions on the selection",
-  "proofing.addin.category.spelling": "Spelling",
-  "proofing.addin.category.grammar": "Grammar",
-  "proofing.addin.category.punctuation": "Punctuation",
-  "proofing.addin.category.style": "Style",
-  "proofing.addin.category.long": "Hard-to-read sentence",
-  "proofing.addin.category.passive": "Passive voice",
-  "proofing.addin.category.filler": "Filler word",
-  "proofing.addin.count": "Writing issues: {count}",
-  "proofing.addin.countTitle": "Writing issues found by {names}. Click to go to the next one.",
-  "proofing.addin.next": "Next writing issue",
-  "proofing.addin.previous": "Previous writing issue",
-  "proofing.addin.open": "Show the writing issue at the cursor",
-  "proofing.addin.card": "Writing issue: {category}",
-  "proofing.addin.ignore": "Ignore",
-  "proofing.addin.addToDictionary": "Add to dictionary",
-  "proofing.addin.delete": "Delete",
-  "proofing.addin.replaceWith": "Replace with “{text}”",
-  "proofing.addin.removeText": "Delete “{text}”",
-  "proofing.addin.viewing": "Switch to Editing mode to correct this",
-  "proofing.addin.stale": "The text changed; nothing was replaced.",
-  "proofing.addin.applied": "Replaced with “{text}”",
-  "proofing.addin.removed": "Deleted “{text}”",
-  "proofing.addin.ignored": "Issue ignored",
-  "proofing.addin.none": "No writing issues",
-  "proofing.addin.noneHere": "No writing issue at the cursor",
-  "proofing.addin.moved": "Issue {index} of {total}: {category}. {message}",
-  "plugins.state.needsProvider": "Turns on when an AI provider is set up.",
-  "plugins.assistant.name": "Misty AI",
-  "plugins.assistant.panel": "Misty AI",
-  "plugins.assistant.command.ask": "Ask Misty AI",
-  "plugins.assistant.command.rewrite": "Rewrite",
-  "plugins.assistant.command.shorten": "Shorten",
-  "plugins.assistant.command.expand": "Expand",
-  "plugins.assistant.command.grammar": "Fix grammar",
-  "plugins.assistant.command.formal": "Make more formal",
-  "plugins.assistant.command.friendly": "Make friendlier",
-  "plugins.assistant.command.confident": "Make more confident",
-  "plugins.assistant.command.translate": "Translate…",
-  "plugins.assistant.command.summarise": "Summarise the document",
-  "plugins.assistant.command.review": "Review the document",
-  "plugins.assistant.command.draft": "Draft at the cursor…",
-  "plugins.assistant.disclosure.endpoint": "Text you send goes to {endpoint}.",
-  "plugins.assistant.disclosure.host": "Text you send goes to the AI service of the application you opened this in.",
-  "plugins.assistant.logLabel": "Conversation with Misty AI",
-  "plugins.assistant.empty": "Ask about this document, or choose an action below.",
-  "plugins.assistant.you": "You",
-  "plugins.assistant.ai": "Misty AI",
-  "plugins.assistant.prompt.label": "Message to Misty AI",
-  "plugins.assistant.prompt.placeholder": "Ask about this document…",
-  "plugins.assistant.prompt.draftPlaceholder": "Describe what to write at the cursor…",
-  "plugins.assistant.send": "Send",
-  "plugins.assistant.stop": "Stop",
-  "plugins.assistant.command.clear": "Clear history",
-  "plugins.assistant.cleared": "History cleared.",
-  "plugins.assistant.chip.summary": "Summarise",
-  "plugins.assistant.chip.keyPoints": "Key points",
-  "plugins.assistant.chip.draft": "Draft…",
-  "plugins.assistant.chip.review": "Review document",
-  "plugins.assistant.command.replies": "Reply to comments",
-  "plugins.assistant.replace": "Replace selection",
-  "plugins.assistant.comment": "Add as comment",
-  "plugins.assistant.apply": "Apply as suggestions",
-  "plugins.assistant.copy": "Copy",
-  "plugins.assistant.copied": "Copied",
-  "plugins.assistant.attached": "Selection: “{text}”",
-  "plugins.assistant.detach": "Ask without the selection",
-  "plugins.assistant.draftMode": "Draft at the cursor",
-  "plugins.assistant.draftCancel": "Ask a question instead",
-  "plugins.assistant.reviewSummary": "Comments: {comments}. Suggestions: {suggestions}.",
-  "plugins.assistant.diff.inserted": "Inserted:",
-  "plugins.assistant.diff.deleted": "Deleted:",
-  "plugins.assistant.working": "Writing…",
-  "plugins.assistant.reading": "Reading the document…",
-  "plugins.assistant.stopped": "Stopped.",
-  "plugins.assistant.proposed": "Your change is in the preview: accept or discard it there.",
-  "plugins.assistant.dropped": "Left out because they did not match the document: {count}.",
-  "plugins.assistant.citation": "Go to paragraph {n}",
-  "plugins.assistant.insert": "Insert at the cursor",
-  "plugins.assistant.caveat": "AI can make mistakes: check what it writes before you accept it.",
-  "plugins.assistant.workingOn": "{action}…",
-  "plugins.assistant.retry": "Try again",
-  "plugins.assistant.truncated": "The document is long, so the parts most relevant to this were read.",
-  "plugins.assistant.noSelection": "Select some text first.",
-  "plugins.assistant.noCaret": "Place the cursor in the document first.",
-  "plugins.assistant.unchanged": "There is nothing to change.",
-  "plugins.assistant.unparsable": "The answer could not be used. Try again.",
-  "plugins.assistant.translateTo": "Translate into",
-  "plugins.assistant.translateGo": "Translate",
-  "plugins.assistant.noComments": "There are no open comments.",
-  "plugins.assistant.draftReply": "Draft a reply",
-  "plugins.assistant.replyFor": "Reply to: “{text}”",
-  "plugins.assistant.historyNote": "History is kept for this document on this device.",
-  "plugins.assistant.error.generic": "The AI service could not answer ({code}).",
-  "plugins.assistant.error.auth": "The AI service refused the key. Check it in Settings.",
-  "plugins.assistant.error.rate": "The AI service is limiting requests. Try again shortly.",
-  "plugins.assistant.error.network": "The AI service could not be reached.",
-  "plugins.assistant.error.timeout": "The AI service did not answer in time.",
-  "plugins.assistant.error.budget": "This page’s AI allowance is used up. Reload the page to reset it.",
-  "plugins.assistant.error.tooLong": "This is too long for the model. Try a shorter selection.",
-  "plugins.assistant.error.refused": "The AI service declined to answer.",
-  "aiProvider.none": "No AI provider is set up, so no text is sent anywhere.",
-  "aiProvider.disclosure.endpoint": "Text you send to AI features goes to {endpoint}.",
-  "aiProvider.disclosure.host": "Text you send to AI features goes to the service of the application you opened this in.",
-  "aiProvider.disclosure.mcp": "Text you send to AI features goes to the model your AI app lends this editor.",
-  "aiProvider.disclosure.framed": "AI for this editor is managed by the application you opened it in.",
-  "aiProvider.disclosure.off": "AI features are turned off for this editor.",
-  "aiProvider.problem.url": "Enter the service’s endpoint URL.",
-  "aiProvider.problem.insecure": "The endpoint must start with https://, or be a server on this computer.",
-  "aiProvider.problem.model": "Enter the model name.",
-  "aiProvider.problem.key": "Enter the API key for this service.",
-  "aiProvider.key.saved": "A key is saved on this device. Leave the field empty to keep it.",
-  "aiProvider.key.local": "A model on this computer usually needs no key.",
-  "aiProvider.key.device": "The key is stored on this device only and sent only to this endpoint.",
-  "aiProvider.saved": "AI provider saved on this device.",
-  "aiProvider.savedPage": "This browser would not store it, so the AI provider is set for this page only.",
-  "aiProvider.forgotten": "The AI provider and its key were removed from this device.",
-  "aiProvider.testing": "Asking {endpoint}…",
-  "aiProvider.testOk": "Connected: {model} answered.",
-  "aiProvider.error.auth": "The service refused the key.",
-  "aiProvider.error.rate": "The service is limiting requests. Try again shortly.",
-  "aiProvider.error.network": "The service could not be reached. A server on this computer must allow this page’s address (CORS).",
-  "aiProvider.error.timeout": "The service did not answer in time.",
-  "aiProvider.error.tooLong": "The text is too long for this model.",
-  "aiProvider.error.server": "The service had a problem. Try again shortly.",
-  "aiProvider.error.budget": "This page’s AI allowance is used up. Reload the page to reset it.",
-  "aiProvider.error.unknown": "The service refused the request ({code}).",
-  "plugins.manage.command": "Manage add-ins…",
-  "plugins.commandLabel": "{plugin}: {command}",
-  "plugins.notRunning": "{name} is not running.",
-  "plugins.turnOnFirst": "Turn on {name} in Manage add-ins first.",
-  "plugins.notify": "{name}: {message}",
-  "plugins.navigated": "{name} was closed because it tried to leave its sandbox.",
-  "plugins.unavailable": "{name} could not be loaded.",
-  "plugins.panel.close": "Close {name}",
-  "plugins.panel.aiSettings": "AI provider settings…",
-  "plugins.grant.title": "Allow {name}?",
-  "plugins.grant.from": "From {publisher}, served by {origin}.",
-  "plugins.permission.read": "Read this document",
-  "plugins.permission.comment": "Propose comments",
-  "plugins.permission.suggest": "Propose changes as suggestions",
-  "plugins.permission.edit": "Change this document",
-  "plugins.permission.network": "Connect to: {origins}",
-  "plugins.permission.ai": "Use your AI provider (text goes to {endpoint})",
-  "plugins.permission.aiHost": "the service of the application you opened this in",
-  "plugins.permission.aiNone": "no provider is set up yet",
-  "plugins.permissionShort.read": "read",
-  "plugins.permissionShort.comment": "comment",
-  "plugins.permissionShort.suggest": "suggest",
-  "plugins.permissionShort.edit": "edit",
-  "plugins.permissionShort.network": "network",
-  "plugins.permissionShort.ai": "AI",
-  "plugins.permissionsList": "Asks to: {list}",
-  "plugins.permissionsNone": "Asks for no permissions.",
-  "plugins.source.firstParty": "By Misty · version {version}",
-  "plugins.source.host": "Chosen by your application · {origin} · version {version}",
-  "plugins.source.installed": "Installed by you · {origin} · version {version}",
-  "plugins.state.onByHost": "On, set by your application",
-  "plugins.state.offByHost": "Off, set by your application",
-  "plugins.remove": "Remove",
-  "plugins.forgetGrant": "Forget permissions",
-  "plugins.empty": "No add-ins are available yet.",
-  "plugins.noneHere": "Add-ins are not available in this editor.",
-  "plugins.menuEmpty": "No add-ins are turned on.",
-  "plugins.catalogueProblem": "Some add-ins could not be listed.",
-  "plugins.install.badUrl": "That is not a URL.",
-  "plugins.install.checking": "Checking the add-in…",
-  "plugins.install.refused": "This add-in cannot be installed: {reason}",
   // Misty AI as a live co-editor (`docs/183` §23).
-  "ai.turn.label": "Misty AI",
-  "ai.turn.writing": "Misty AI is writing…",
-  "ai.turn.done": "Misty AI finished writing.",
-  "ai.turn.stopped": "Stopped. What Misty AI wrote is kept.",
-  "ai.turn.mode.suggest": "As suggestions",
-  "ai.turn.mode.direct": "Direct edits",
-  "ai.turn.stop": "Stop",
-  "ai.turn.acceptAll": "Accept all",
-  "ai.turn.rejectAll": "Reject all",
-  "ai.turn.keep": "Keep",
-  "ai.turn.undoAll": "Undo all",
-  "ai.turn.accepted": "Misty AI’s changes are accepted.",
-  "ai.turn.rejected": "Misty AI’s changes are removed.",
-  "ai.turn.rolledBack": "Misty AI stopped and its edit was undone: {reason}",
-  "ai.violation.injection": "it repeated the document’s data markers.",
-  "ai.violation.plan": "it wrote instructions instead of text.",
-  "ai.violation.control": "it wrote control characters.",
-  "ai.violation.length": "it wrote far more than was asked.",
-  "ai.violation.access": "it is not allowed to change this document.",
-  "ai.violation.engine": "the document refused the change.",
-  "ai.violation.stale": "the text changed before Misty AI reached it.",
-  "ai.violation.unavailable": "this editor cannot take live edits.",
-  "ai.violation.gone": "that edit has already finished.",
-  "ai.violation.stopped": "it was stopped.",
-  "ai.turn.empty": "Misty AI returned nothing; your text is unchanged.",
-  "ai.violation.empty": "it returned nothing, so your text is unchanged.",
-  "ai.violation.incomplete": "its answer was cut off before it finished.",
-  "plugins.assistant.live.empty": "The AI returned nothing; your text is unchanged.",
-  "plugins.assistant.violation.stale": "the text changed before Misty AI reached it.",
-  "plugins.assistant.violation.empty": "it returned nothing, so your text is unchanged.",
-  "plugins.assistant.violation.incomplete": "its answer was cut off before it finished.",
-  "plugins.assistant.workingLocal": "Waiting for the local model… On a computer without a graphics card this can take a few minutes.",
-  "plugins.assistant.unparsableFormat": "The model did not answer in the structured form that was asked for, so nothing was changed. Try again; a larger model does this more reliably.",
-  "plugins.assistant.skipped": "Left as they were: tables and tables of contents in the selection ({count}).",
-  "plugins.assistant.truncatedLocal": "Only part of the document was read: a local model is assumed to hold about {tokens} tokens, so the answer may miss what is elsewhere.",
-  "ai.access.reason.viewer": "You can only view this document.",
-  "ai.access.reason.commenter": "You can comment on this document but not edit it.",
-  "ai.access.reason.protected": "The document is protected.",
-  "ai.access.reason.viewing": "The editor is in Viewing mode.",
-  "ai.access.reason.suggesting": "The editor is in Suggesting mode.",
-  "ai.access.reason.suggestOnly": "You may only suggest changes in this shared document.",
-  "ai.access.reason.host": "The application you opened this in allows suggestions only.",
-  "ai.access.badge.editing": "Editing",
-  "ai.access.badge.suggesting": "Suggesting",
-  "ai.access.badge.commenting": "Commenting",
-  "ai.access.badge.readonly": "Read-only",
-  "ai.editAs.nowSuggest": "Misty AI now edits as suggestions.",
-  "ai.editAs.nowDirect": "Misty AI now makes direct edits.",
-  "aiHelpWrite.label": "Help me write",
-  "aiProvider.editAs.note": "Suggestions are tracked changes you accept or reject. Direct edits change the text; one Undo takes back each answer.",
-  "aiProvider.editAs.capped": "Direct edits are not available here. {reason}",
-  "pdfOcr.stop": "Stop recognising text",
-  "plugins.panel.editAs": "Direct edits by Misty AI",
-  "plugins.assistant.prompt.tablePlaceholder": "Describe the table to make at the cursor…",
-  "plugins.assistant.chip.table": "Table…",
-  "plugins.assistant.chip.describeTable": "Describe this table",
-  "plugins.assistant.chip.turnIntoTable": "Turn into table",
-  "plugins.assistant.noTable": "Put the cursor in a table first.",
-  "plugins.assistant.applyDirect": "Apply",
-  "plugins.assistant.applyComments": "Add the comments",
-  "plugins.assistant.tableMode": "Table at the cursor",
-  "plugins.assistant.live.writing": "Misty AI is writing…",
-  "plugins.assistant.live.done": "Written in the document.",
-  "plugins.assistant.live.stopped": "Stopped. What was written is kept.",
-  "plugins.assistant.live.acceptAll": "Accept all",
-  "plugins.assistant.live.rejectAll": "Reject all",
-  "plugins.assistant.live.keep": "Keep",
-  "plugins.assistant.live.undoAll": "Undo all",
-  "plugins.assistant.live.accepted": "Accepted.",
-  "plugins.assistant.live.rejected": "Removed from the document.",
-  "plugins.assistant.live.rolledBack": "Stopped and undone: {reason}",
-  "plugins.assistant.live.refused": "Misty AI could not start: {reason}",
-  "plugins.assistant.live.stale": "The text changed. Select it again.",
-  "plugins.assistant.violation.injection": "it repeated the document’s data markers.",
-  "plugins.assistant.violation.plan": "it wrote instructions instead of text.",
-  "plugins.assistant.violation.control": "it wrote control characters.",
-  "plugins.assistant.violation.length": "it wrote far more than was asked.",
-  "plugins.assistant.violation.access": "it is not allowed to change this document.",
-  "plugins.assistant.violation.engine": "the document refused the change.",
-  "plugins.assistant.access.label": "Misty AI here: {mode}",
-  "plugins.assistant.access.cannotEdit": "{mode}: Misty AI cannot change the text here, but it can add this as a comment.",
-  "plugins.assistant.access.cannotComment": "{mode}: Misty AI cannot change this document. Copy the text instead.",
-  "plugins.assistant.replaceTable": "Replace table",
-  "plugins.assistant.replaceTableConfirm": "Replace the table? Press again to confirm.",
-  "plugins.assistant.describeTable": "Describe this table",
-  "plugins.assistant.command.table": "Turn into table",
-  "plugins.assistant.command.describeTable": "Describe this table",
   "propertiesTabs.paragraph": "Paragraph",
   "propertiesTabs.picture": "Picture",
   "propertiesTabs.table": "Table",
@@ -4223,7 +3699,6 @@ export const EN_STRINGS = Object.freeze({
   "panelReview.deleteComment.label": "Delete comment",
   "panelReview.deleteComment.title": "Delete the comment the caret is in",
   "panelReview.grammarCheck.label": "Grammar check",
-  "panelReview.manageAccess.label": "Manage access",
   "panelReview.nextCommentChange.label": "Next comment or change",
   "panelReview.nextCommentChange.title": "Next comment or change",
   "panelReview.previousCommentChange.label": "Previous comment or change",
@@ -4261,7 +3736,6 @@ export const EN_STRINGS = Object.freeze({
   "reviewGrammarCheckBtn.grammar": "Grammar",
   "reviewRejectBtn.reject": "Reject",
   "reviewTrackBtn.trackChanges": "Track changes",
-  "rights.tip": "Change what other people in this shared document may do",
   "settingsPanel.spelling": "Spelling",
   "suggestingBanner.suggestingEditsAreTracked": "Suggesting — edits are tracked for review.",
   "suggestingBanner.switchEditing": "Switch to editing",
@@ -4566,13 +4040,6 @@ export const EN_STRINGS = Object.freeze({
   "propertiesPanel.title": "Title",
   "propertiesPanel.totalEditingTime": "Total editing time",
   "propertiesPanel.version": "Version",
-  "rights.authority": "Access here lasts as long as each person stays connected. The permissions they were given when the document was opened are what they get again if they reconnect, and changing those is done where the document is shared from.",
-  "rights.close.label": "Close manage access",
-  "rights.descriptionShort": "What the others in this document may do.",
-  "rights.empty": "Nobody else has this document open, so there is nothing to change yet.",
-  "rights.note": "Everyone in the document is told.",
-  "rights.people": "People in this document",
-  "rights.title": "Manage access",
   "spacingMenu.lineSpacing": "Line spacing",
   "spacingMenu.lineSpacingMode.label": "Line spacing mode",
   "spacingMenu.lineSpacingOptions": "Line spacing options",

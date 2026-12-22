@@ -14,7 +14,7 @@
 // and a catalogue that fails to load degrades to English rather than to a
 // screen of key names.
 import { useMemo } from "react";
-import { activeLocale, d, direction, has, list, n, t, type TParams } from "./i18n";
+import { activeLocale, d, direction, has, list, n, t } from "./i18n";
 import { localizeShortcutText } from "./shortcut_labels";
 import { localeUrl } from "./asset_urls";
 import { defineSlice, maybeCurrentScope, type DocsScope, useSlice } from "./scope";
@@ -160,19 +160,4 @@ export interface DocumentStateBadge {
   icon: string;
   key?: string;
   text: string;
-}
-
-/** Paints the document-state pill in the language now in force.
- *
- *  `status_policy.mjs` names the states and stays catalogue-free, so it can be
- *  unit-tested without one; it carries the key beside the English and this
- *  resolves it. The pill is reassigned every time the document's saved-ness
- *  changes, which is long after the boot sweep — so it showed "Opened" in
- *  every language until the key existed. */
-export function paintDocumentState(badge: DocumentStateBadge, pill: HTMLElement, textEl: HTMLElement): void {
-  pill.dataset.state = badge.state;
-  pill.querySelector(".ms")!.textContent = badge.icon;
-  const words = badge.key && has(badge.key) ? t(badge.key) : badge.text;
-  textEl.textContent = words;
-  pill.title = words;
 }

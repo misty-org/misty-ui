@@ -10,7 +10,7 @@ import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { createVersionHistory } from "./version_panel";
 import { defineModal, type ModalController } from "./modal";
 import { t } from "./i18n";
-import { authorNameFor } from "./host_identity";
+import { authorNameFor } from "./author_name";
 import { defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
 
 type VersionHistoryDeps = Parameters<typeof createVersionHistory>[0];
@@ -62,11 +62,8 @@ export interface EditorVersionsEd {
   revisionUnreadable: boolean;
   currentRevision: number | null;
   settings: Parameters<typeof authorNameFor>[0];
-  AUTOSAVE_ALLOWED_HERE: boolean;
-  HOST_CAPS: Set<string>;
   statusChannel: { publish(text: string, kind?: string): void };
   comparePanel: { closeView(): void };
-  sharedRestoreRefusal: VersionHistoryDeps["restoreRefusal"];
   redlineOf: VersionHistoryDeps["redline"];
   showChange: VersionHistoryDeps["navigateTo"];
   setStatus(text: string, kind?: string): void;
@@ -78,16 +75,14 @@ export interface EditorVersionsEd {
   scheduleChromeRefresh(parts: { stats?: boolean; outline?: boolean; a11y?: boolean }): void;
   drawSelection(): void;
   updateToolbar(): void;
-  sharedHistory(): ReturnType<NonNullable<VersionHistoryDeps["shared"]>>;
   openBytes(bytes: Uint8Array, name: string): Promise<unknown>;
   setDocumentState(state: string): void;
   takeDraftSnapshot(): ReturnType<NonNullable<VersionHistoryDeps["snapshot"]>>;
   confirmModal(options: Parameters<NonNullable<VersionHistoryDeps["confirm"]>>[0]): ReturnType<NonNullable<VersionHistoryDeps["confirm"]>>;
 }
 
-/** What the version name dialog shows: the text being typed, and whether it is worded for a shared room's version
- *  (`docs/175` §11) rather than a local one. */
-export const versionNameSlice = defineSlice("versionName", () => ({ value: "", shared: false }));
+/** What the version name dialog shows: the text being typed. */
+export const versionNameSlice = defineSlice("versionName", () => ({ value: "" }));
 
 /** The dialog's own buttons, for the component: the trimmed text, or null to dismiss. */
 export const versionNameHooks = defineLocal("versionName", () => ({ finish: (_result: string | null): void => {} }));
@@ -106,7 +101,6 @@ function createVersionNamePrompt(scope: DocsScope, fallbackFocus: () => (Element
       const result = staged;
       resolveAsked = null;
       staged = null;
-      versionNameSlice.set(scope, { shared: false });
       if (resolve) resolve(result);
     },
   }, scope);
@@ -119,11 +113,11 @@ function createVersionNamePrompt(scope: DocsScope, fallbackFocus: () => (Element
   versionNameHooks(scope).finish = finish;
 
   return {
-    prompt(initial = "", shared = false) {
+    prompt(initial = "") {
       return new Promise<string | null>((resolve) => {
         resolveAsked = resolve;
         staged = null;
-        versionNameSlice.set(scope, { value: initial, shared });
+        versionNameSlice.set(scope, { value: initial });
         controller.open();
       });
     },
@@ -202,20 +196,7 @@ export function createVersions(ed: EditorVersionsEd) {
   }
 
 
-  /**
-   * The same name dialog, worded for a version everyone in the room will see
-   * (`docs/175` §11): its local wording ("kept until you delete it") is not true of a
-   * version the host keeps. The four lines are put back when it closes, so the local
-   * prompt is never left saying the shared one's words.
-   */
-  async function promptSharedName(current: Parameters<typeof versionNamePrompt.prompt>[0]) {
-    return await versionNamePrompt.prompt(current, true);
-  }
-
   const versionHistory = createVersionHistory({
-    // The room's shared history, when there is a room (`docs/175` §11, HF-362).
-    shared: () => ed.sharedHistory(),
-    promptSharedName,
     parse: (bytes: Uint8Array) => open(bytes),
     showPreview: (previewDoc: WasmDocument | null, _row: unknown, options?: VersionsPreviewOptions) => showVersionPreview(previewDoc, options),
     // Through the ORDINARY open path, so a restored document is indistinguishable
@@ -234,7 +215,7 @@ export function createVersions(ed: EditorVersionsEd) {
       ed.restoredFromDraft = true;
       ed.setDocumentState("edited");
       return true;
-    }, restoreRefusal: ed.sharedRestoreRefusal, // ADR-068: a shared room refuses, never forks
+    },
     snapshot: () => (ed.doc ? ed.takeDraftSnapshot() : null),
     documentInfo: () => ({
       name: ed.currentName,
@@ -249,8 +230,6 @@ export function createVersions(ed: EditorVersionsEd) {
       hasDocument: Boolean(ed.doc),
     }),
     settings: () => (ed.settings ?? {}) as ReturnType<NonNullable<VersionHistoryDeps["settings"]>>,
-    hostAllows: () => ed.AUTOSAVE_ALLOWED_HERE,
-    capabilities: () => ed.HOST_CAPS,
     publish: (text: string, kind?: string) => ed.statusChannel.publish(text, kind),
     confirm: (options: Parameters<NonNullable<VersionHistoryDeps["confirm"]>>[0]) => ed.confirmModal(options),
     promptName: (current: Parameters<typeof versionNamePrompt.prompt>[0]) => versionNamePrompt.prompt(current),

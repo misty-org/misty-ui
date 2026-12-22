@@ -2,14 +2,7 @@
 // Copyright 2026 CasualOffice
 
 import { t } from "./i18n";
-import {
-  SKIP_ROW,
-  categoryRow,
-  clearFileDetail,
-  renderExportPane,
-  renderFilePageInfo,
-  renderTemplatePane,
-} from "./command_menu";
+import { SKIP_ROW, categoryRow, clearFileDetail, renderExportPane, renderTemplatePane } from "./command_menu";
 import type { CategoryRowView, FileTemplate, MenuCommand, TemplateThumbnail } from "./command_menu";
 import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
 
@@ -313,11 +306,6 @@ export function showSettingsPane(scope: DocsScope = currentScope()): boolean {
 /** How the page re-renders itself after `showSettingsPane`. */
 export function setPaneRenderer(render: (() => void) | null, scope: DocsScope = currentScope()): void {
   filePaneLocal(scope).onPaneChange = render;
-}
-
-/** Which pane is showing, and how to change it. */
-export function currentFilePane(scope: DocsScope = currentScope()): string {
-  return filePaneLocal(scope).filePane;
 }
 
 export function setFilePane(next: string, scope: DocsScope = currentScope()): void {

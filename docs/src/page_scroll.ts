@@ -202,11 +202,6 @@ export function setPageGrid({ on, availableWidth = 0 }: PageGridOptions): void {
   pageGrid.availableWidth = Math.max(0, Number(availableWidth) || 0);
 }
 
-/** Whether the page grid is on. */
-export function pageGridOn(): boolean {
-  return pageGrid.on;
-}
-
 /** The band-local x of page `index`'s left edge: its grid column when pages
  *  sit side by side, else centred in the band as a single column always was.
  *  O(1). */

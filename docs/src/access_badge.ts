@@ -30,9 +30,7 @@
 // It is also, deliberately, **not a control**. It carries no `data-command` and
 // nothing happens when it is clicked. `SKILL` §10 forbids a dead control, and the
 // way not to ship one is not to ship a control: a viewer must see what they may
-// do and must NOT be offered a rights surface (the owner's decision — see
-// `session_rights.mjs`), and an indicator satisfies both at once where a button
-// would have to satisfy one by breaking the other.
+// do, and an indicator says so.
 //
 // ---- WHERE IT LIVES, AND WHY NOT THE OTHER HALF OF THE FOOTER -------------
 //
@@ -45,49 +43,27 @@
 //
 // ---- THE RULE: THE NARROWEST TRUE ANSWER ----------------------------------
 //
-// Three authorities can each restrict this reader, and they are the three the
-// engine already keeps apart:
+// Two authorities can restrict this reader:
 //
 //   * the ENGINE's own refusal (`editingUnavailableReason`) — a document it
 //     cannot edit at all;
-//   * the CONTAINER's grant (`capabilities.mjs`) — the host's embed role,
-//     resolved from the URL before first paint. "For SDK or single user, the
-//     role is pre-decided while loading the file", which is this one;
-//   * the PARTICIPANT's grant (`session_access.mjs`) — the room's, on the
-//     `Welcome`;
-//   * and the DOCUMENT's own policy (`w:documentProtection`), which asks the
-//     same of everyone.
+//   * the DOCUMENT's own policy (`w:documentProtection`), which asks the same
+//     of everyone.
 //
-// The badge reports the **narrowest** of them and names which one decided, and
-// those are two separate fields rather than one sentence, because they answer two
-// questions a reader asks in sequence: what can I do, and who said so. Naming the
-// wrong authority is the exact failure `AccessRefusal`'s `session.*` /
-// `document.*` split exists to prevent one layer down — "this document is
-// protected" sends a read-only guest to look at the wrong thing.
+// The badge reports the narrowest of them and names which one decided, in two
+// separate fields, because they answer two questions a reader asks in sequence:
+// what can I do, and who said so.
 //
 // Pure, apart from one binder at the bottom. Every sentence is a catalogue key.
-
-import { roleKey } from "./session_rights";
 
 export interface AccessProtection {
   active?: boolean;
   value?: string;
 }
 
-export interface AccessGrant {
-  shared?: boolean;
-  names?: readonly string[];
-}
-
-export interface AccessCapabilities {
-  has?: (name: string) => boolean;
-}
-
 export interface AccessAuthorities {
   readOnlyReason?: string;
   protection?: AccessProtection | null;
-  grant?: AccessGrant | null;
-  capabilities?: AccessCapabilities | null;
 }
 
 export interface AccessState {
@@ -103,8 +79,6 @@ export interface AccessBadgeIo {
   t: (key: string) => string;
 }
 
-type AccessLevel = "full" | "comment" | "read";
-
 /** Where a restriction came from → catalogue key for the badge's second half.
  *
  *  Ordered as [`accessState`] considers them: narrowest authority first. */
@@ -113,21 +87,11 @@ export const ACCESS_SOURCE_KEYS = Object.freeze({
   engine: "access.source.engine",
   /** `w:documentProtection` — a property of the FILE, asked of everyone. */
   document: "access.source.document",
-  /** The room's grant, verified by the relay. */
-  shared: "access.source.shared",
-  /** The host's embed grant, decided before first paint. */
-  host: "access.source.host",
-  /** No grant, no room, no restriction: the reader is the only authority. */
+  /** No restriction: the reader is the only authority. */
   local: "access.source.local",
 });
 
-/** The level the badge names when no role matches, because the question is not
- *  "which role" but "what can I do".
- *
- *  Kept apart from `session_rights.mjs`'s role vocabulary on purpose. A ROLE is
- *  something somebody was given in a room; these are what a reader can do with a
- *  document that has no room, and calling a standalone reader "Owner" would
- *  invent a grant nobody issued. */
+/** What the reader can do → catalogue key for the badge's first half. */
 export const ACCESS_LEVEL_KEYS = Object.freeze({
   full: "access.level.full",
   suggest: "access.level.suggest",
@@ -143,64 +107,16 @@ export const ACCESS_LEVEL_KEYS = Object.freeze({
   noFormatting: "access.level.noFormatting",
 });
 
-/** The container role, as `capabilities.mjs` grades it, reduced to a level — or
- *  `null` when no container grant was supplied at all.
- *
- *  Reads the capability set rather than the role NAME, because a host may
- *  withhold a capability from a named preset (`parseWithheld`) and the name would
- *  then overstate what is left.
- *
- *  **`null` for an absent grant, and NOT "read only", which is the fail-closed
- *  answer and is wrong here.** Fail-closed is the rule for a boundary, and this is
- *  not one — it is a statement, and the statement would be false: a reader on a
- *  page that supplied no container grant is not restricted by one, so reporting
- *  "Read only — set when this document was opened" names an authority that did not
- *  speak. That is the exact failure the `session.*` / `document.*` split exists to
- *  prevent, and it is worse than the overstatement it would be avoiding, because a
- *  reader who is told they may not edit does not try.
- *
- *  An object that is PRESENT and withholds `edit` is a different fact and does
- *  grade to a level — `{has: () => false}` is a host saying no, and it is reported.
- *
- *  O(1). */
-function containerLevel(capabilities: AccessCapabilities | null | undefined): AccessLevel | null {
-  if (typeof capabilities?.has !== "function") return null;
-  if (capabilities!.has!("edit") === true) return "full";
-  if (capabilities!.has!("comment") === true) return "comment";
-  return "read";
-}
-
 /**
  * What this reader may do, and which authority decided it.
  *
- * `levelKey` is always a key in [`ACCESS_LEVEL_KEYS`] or a role key from
- * `session_rights.mjs`; `sourceKey` is always a key in [`ACCESS_SOURCE_KEYS`];
- * `detail` is the engine's own sentence when it has one and `""` otherwise. All
- * three fields always present, so a caller destructuring cannot end up with
- * `undefined` where a sentence belongs.
- *
- * # The order of the branches is the rule
- *
- * Narrowest authority first, and each branch returns — so a read-only guest in a
- * protected document is told about their own access rather than about the file,
- * which is the one of the two they can do something about (ask somebody) and the
- * one that is true of them specifically.
- *
- * Complexity: O(1).
- *
- * @param {{
- *   readOnlyReason?: string,
- *   protection?: {active?: boolean, value?: string}|null,
- *   grant?: {shared?: boolean, names?: readonly string[]}|null,
- *   capabilities?: {has?: (name: string) => boolean}|null,
- * }} authorities
- * @returns {{levelKey: string, sourceKey: string, detail: string}}
+ * All three fields always present, so a caller destructuring cannot end up with
+ * `undefined` where a sentence belongs. Narrowest authority first, and each
+ * branch returns. O(1).
  */
 export function accessState({
   readOnlyReason = "",
   protection = null,
-  grant = null,
-  capabilities = null,
 }: AccessAuthorities = {}): AccessState {
   const frozen = (levelKey: string, sourceKey: string, detail = ""): AccessState =>
     Object.freeze({ levelKey, sourceKey, detail });
@@ -211,20 +127,7 @@ export function accessState({
   const refusal = String(readOnlyReason ?? "");
   if (refusal !== "") return frozen(ACCESS_LEVEL_KEYS.read, ACCESS_SOURCE_KEYS.engine, refusal);
 
-  // 2. The room, when there is one. A participant grant is a ROLE — somebody
-  //    issued it — so the badge names the role rather than a level, and
-  //    `rights.role.custom` is a real answer for a grant the host narrowed by
-  //    hand.
-  if (grant?.shared === true) {
-    return frozen(roleKey(grant.names ?? []), ACCESS_SOURCE_KEYS.shared);
-  }
-
-  // 3. The document's own policy, which is the case the toast used to carry. It
-  //    is checked AFTER the room, because in a room the participant's own grant
-  //    is the more specific statement about this reader; it is checked BEFORE the
-  //    container because a protected file restricts a reader whose host grant
-  //    says `edit`, and that is exactly the combination that opened in the full
-  //    editing chrome with nothing on screen.
+  // 2. The document's own policy.
   if (protection?.active === true) {
     const level = String(protection.value ?? "");
     if (level === "comments") {
@@ -253,20 +156,8 @@ export function accessState({
     return frozen(ACCESS_LEVEL_KEYS.read, ACCESS_SOURCE_KEYS.document);
   }
 
-  // 4. The container's grant — the host's, from the URL, before first paint.
-  //    `null` is "no container said anything", which falls through to (5); `full`
-  //    is a container that said yes, which is the same outcome by a different
-  //    route and falls through for the same reason — naming the host as the
-  //    authority for an unrestricted reader attributes a decision nobody made.
-  const level = containerLevel(capabilities);
-  if (level !== null && level !== "full") {
-    return frozen(ACCESS_LEVEL_KEYS[level], ACCESS_SOURCE_KEYS.host);
-  }
-
-  // 5. Nothing restricts anything. `Capabilities::local` says the reader on their
-  //    own machine is the only authority, and the badge says so rather than going
-  //    blank — an empty indicator is indistinguishable from a broken one, and the
-  //    owner asked for this state to be LEGIBLE rather than invisible.
+  // 3. Nothing restricts anything, and the badge says so rather than going
+  //    blank: an empty indicator is indistinguishable from a broken one.
   return frozen(ACCESS_LEVEL_KEYS.full, ACCESS_SOURCE_KEYS.local);
 }
 

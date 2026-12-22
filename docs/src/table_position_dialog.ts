@@ -119,12 +119,6 @@ export interface TablePosition {
 
 const TWIPS_PER_INCH = 1440;
 
-/** The positions each axis offers, in Word's order; `offset` is "a measurement". */
-export const H_ALIGNS: readonly string[] = Object.freeze(["left", "center", "right", "inside", "outside", "offset"]);
-export const V_ALIGNS: readonly string[] = Object.freeze(["top", "center", "bottom", "inside", "outside", "offset"]);
-export const H_RELATIVE: readonly string[] = Object.freeze(["column", "margin", "page"]);
-export const V_RELATIVE: readonly string[] = Object.freeze(["paragraph", "margin", "page"]);
-
 /** The bound the engine and the file format share (`ST_SignedTwipsMeasure`). */
 const MAX_INCHES = 22;
 

@@ -14,7 +14,6 @@ export function VersionNameDialog() {
   const overlay = useModalOverlay("versionName");
   const input = useElementRef<HTMLInputElement>("versionNameInput");
   const value = useSlice(versionNameSlice, (s) => s.value);
-  const shared = useSlice(versionNameSlice, (s) => s.shared);
   const finish = (result: string | null) => versionNameHooks(scope).finish(result);
   return (
     <div id="versionNameDialog" className="dialog-overlay" role="dialog" aria-modal="true" aria-labelledby="versionNameTitle" aria-describedby="versionNameDescription" {...overlay}>
@@ -22,8 +21,8 @@ export function VersionNameDialog() {
         <header className="dialog-head">
           <div className="dialog-heading">
             <div>
-              <h2 id="versionNameTitle">{t(shared ? "versionHistory.shared.prompt.title" : "versionNameDialog.nameThisVersion")}</h2>
-              <p id="versionNameDescription">{t(shared ? "versionHistory.shared.prompt.description" : "versionNameDialog.descriptionShort")}</p>
+              <h2 id="versionNameTitle">{t("versionNameDialog.nameThisVersion")}</h2>
+              <p id="versionNameDescription">{t("versionNameDialog.descriptionShort")}</p>
             </div>
           </div>
           <button id="versionNameClose" type="button" className="dialog-close" title={t("versionNameDialog.close.title")} aria-label={t("versionNameDialog.closeNameVersion.label")} onClick={() => finish(null)}>
@@ -48,7 +47,7 @@ export function VersionNameDialog() {
             />
           </label>
           <p id="versionNameNote" className="dialog-field-note">
-            {t(shared ? "versionHistory.shared.prompt.note" : "versionNameDialog.namingDoesNotChange")}
+            {t("versionNameDialog.namingDoesNotChange")}
           </p>
         </div>
         <footer className="dialog-foot">
@@ -57,7 +56,7 @@ export function VersionNameDialog() {
               {t("versionNameDialog.cancel")}
             </button>
             <button id="versionNameConfirm" type="button" className="dialog-button dialog-button-primary" onClick={() => finish(versionNameSlice.get(scope).value.trim())}>
-              {t(shared ? "versionHistory.shared.prompt.confirm" : "versionNameDialog.save")}
+              {t("versionNameDialog.save")}
             </button>
           </div>
         </footer>

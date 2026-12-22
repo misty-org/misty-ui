@@ -6,10 +6,9 @@ import { useT } from "../src/localize";
 import { useElementRef, useScope, useSlice } from "../src/scope";
 import { versionPanelActions, versionPanelSlice } from "../src/version_panel";
 import { MenuRows, menuNoteId } from "./kit/MenuRows";
-import { VersionSharedSection } from "./VersionSharedSection";
 
-/** `editor.html` line 4681: View ▸ Version history, from `versionPanelSlice` (`version_panel.ts`). The two grids'
- *  rows are `version_rows.ts`'s and the shared section's parts `version_shared_part.ts`'s. */
+/** `editor.html` line 4681: View ▸ Version history, from `versionPanelSlice` (`version_panel.ts`). The rows
+ *  are `version_rows.ts`'s. */
 export function VersionPanel() {
   const { t } = useT();
   const scope = useScope();
@@ -42,7 +41,6 @@ export function VersionPanel() {
           <span>{t("versionPanel.onlyNamedVersions")}</span>
         </label>
       </div>
-      <VersionSharedSection onGridKey={(e) => actions()?.gridKey(e)} onMore={() => actions()?.more()} onSave={() => actions()?.saveShared()} />
       <div ref={bodyRef} id="versionPanelBody" className="panel-body version-list" role="grid" tabIndex={0} aria-label={t("versionPanel.versionsOfThisDocument.label")} onKeyDown={(e) => actions()?.gridKey(e.nativeEvent)} />
       <div className="version-foot">
         <p id="versionPanelNote" className="version-foot-line version-foot-muted" aria-live="polite" hidden={!note}>

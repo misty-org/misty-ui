@@ -100,19 +100,14 @@ export function SettingsPanel() {
   const aboutVersion = useSlice(settingsSlice, (state) => state.aboutVersion);
   const theme = useSlice(settingsSlice, (state) => state.theme);
   const accent = useSlice(settingsSlice, (state) => state.accent);
-  const accentPinned = useSlice(settingsSlice, (state) => state.accentPinned);
   const customAccent = useSlice(settingsSlice, (state) => state.customAccent);
-  const pinReason = useSlice(settingsSlice, (state) => state.pinReason);
-  const identityFixed = useSlice(settingsSlice, (state) => state.identityFixed);
   const authorName = useSlice(settingsSlice, (state) => state.authorName);
   const authorInitials = useSlice(settingsSlice, (state) => state.authorInitials);
   const autosave = useSlice(settingsSlice, (state) => state.autosave);
-  const autosaveAllowed = useSlice(settingsSlice, (state) => state.autosaveAllowed);
   const spellCheck = useSlice(settingsSlice, (state) => state.spellCheck);
   const grammarCheck = useSlice(settingsSlice, (state) => state.grammarCheck);
   const hooks = () => settingsHooks(scope).hooks;
   const pageTitle = TABS.find((tab) => tab.page === page)?.label ?? TABS[0].label;
-  const identityWhy = identityFixed ? t("settingsPanel.identitySetByHost") : undefined;
 
   // A control revealed from another surface (`surface_reveal.mjs`: the status
   // bar's unit chip, a palette row) may sit on a page that is not showing. Its
@@ -255,10 +250,9 @@ export function SettingsPanel() {
                         className="acc"
                         data-accent={swatch.accent}
                         style={{ "--c": swatch.accent } as CSSProperties}
-                        title={accentPinned ? pinReason : t(`accentSwatches.${swatch.name}.title`)}
+                        title={t(`accentSwatches.${swatch.name}.title`)}
                         aria-label={t(`accentSwatches.${swatch.name}.label`)}
-                        aria-pressed={!accentPinned && swatch.accent.toLowerCase() === accent.toLowerCase()}
-                        disabled={accentPinned}
+                        aria-pressed={swatch.accent.toLowerCase() === accent.toLowerCase()}
                         onClick={() => hooks()?.pickAccent(swatch.accent)}
                       />
                     ))}
@@ -267,8 +261,6 @@ export function SettingsPanel() {
                         id="accentCustom"
                         type="color"
                         value={customAccent}
-                        disabled={accentPinned}
-                        title={accentPinned ? pinReason : undefined}
                         aria-label={t("accentSwatches.customAccentColor.label")}
                         onChange={(e) => hooks()?.pickAccent(e.currentTarget.value)}
                       />
@@ -283,10 +275,6 @@ export function SettingsPanel() {
                   </label>
                   {" "}
                   <small className="settings-help">{t("settingsD3.yourNameHelp")}</small>
-                  {" "}
-                  <small id="authorIdentityReason" className="settings-help" hidden={!identityFixed}>
-                    {t("settingsPanel.identitySetByHost")}
-                  </small>
                 </div>
                 <div className="settings-row-control">
                   <input
@@ -297,9 +285,6 @@ export function SettingsPanel() {
                     placeholder={t("settingsPanel.you.placeholder")}
                     autoComplete="off"
                     value={authorName}
-                    disabled={identityFixed}
-                    title={identityWhy}
-                    aria-describedby={identityFixed ? "authorIdentityReason" : undefined}
                     onChange={(e) => hooks()?.setAuthorName(e.currentTarget.value)}
                   />
                 </div>
@@ -319,9 +304,6 @@ export function SettingsPanel() {
                     placeholder="Auto"
                     autoComplete="off"
                     value={authorInitials}
-                    disabled={identityFixed}
-                    title={identityWhy}
-                    aria-describedby={identityFixed ? "authorIdentityReason" : undefined}
                     onChange={(e) => hooks()?.setAuthorInitials(e.currentTarget.value)}
                   />
                 </div>
@@ -451,8 +433,6 @@ export function SettingsPanel() {
                     role="switch"
                     aria-describedby="draftRetentionNote"
                     checked={autosave}
-                    disabled={!autosaveAllowed}
-                    title={autosaveAllowed ? "" : "Autosave is off in an embedded editor — the page that embeds it owns saving."}
                     onChange={(e) => hooks()?.setAutosave(e.currentTarget.checked)}
                   />
                 </div>
@@ -464,7 +444,7 @@ export function SettingsPanel() {
                   <small className="settings-help">{t("settingsD3.savedDraftsHelp")}</small>
                 </div>
                 <div className="settings-row-control">
-                  <button ref={useElementRef<HTMLButtonElement>("draftsClearBtn")} type="button" id="draftsClearBtn" className="dialog-button" disabled={!autosaveAllowed} onClick={() => hooks()?.clearDrafts()}>
+                  <button ref={useElementRef<HTMLButtonElement>("draftsClearBtn")} type="button" id="draftsClearBtn" className="dialog-button" onClick={() => hooks()?.clearDrafts()}>
                     {t("settingsPanel.deleteSavedDrafts")}
                   </button>
                 </div>

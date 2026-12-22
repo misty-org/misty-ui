@@ -35,12 +35,3 @@ export function announceSettings(reason: SettingsRefreshReason, doc?: SettingsRo
   }
   for (const handler of refreshHandlers(scope ?? currentScope())) handler(reason);
 }
-
-/** Runs `handler(reason)` on each announcement, from any route. */
-export function onSettingsRefresh(handler: (reason: SettingsRefreshReason) => unknown, doc?: SettingsRoot | null, scope?: DocsScope): void {
-  if (doc !== undefined) {
-    doc?.getElementById("settingsPanel")?.addEventListener(SETTINGS_REFRESH, (event) => handler((event as CustomEvent<{ reason?: SettingsRefreshReason } | null>).detail?.reason ?? "open"));
-    return;
-  }
-  refreshHandlers(scope ?? currentScope()).add(handler);
-}

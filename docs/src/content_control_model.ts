@@ -61,9 +61,6 @@ export const CONTROL_KINDS: readonly ControlKind[] = Object.freeze([
   Object.freeze({ kind: "date", command: "controls.insert.date", labelKey: "controls.kind.date", icon: "event", placeholderKey: "controls.placeholder.date", kw: "date picker calendar day content control form field" }),
 ]);
 
-/** Every insert command id, for the contract and the guards. */
-export const CONTROL_INSERT_COMMANDS = Object.freeze(CONTROL_KINDS.map((row) => row.command));
-
 /** The date formats the properties dialog offers, Word's list for English. */
 export const DATE_FORMATS: readonly string[] = Object.freeze([
   "M/d/yyyy",

@@ -10,15 +10,10 @@ import { findingTotals } from "./compat_findings";
 import { downloadNameForFormat } from "./format_io";
 import { ensurePdfSavePlanner, needsPdfSavePlanner } from "./pdf_module";
 
-export interface SaveHostSession {
-  noteWrite(intent: string, details: { format: string; name: string; bytes: number }): unknown;
-}
-
 export interface SaveContext {
   readonly doc: WasmDocument | null;
   readonly currentSourceFormat: string;
   readonly currentName: string;
-  readonly hostSession?: SaveHostSession | null;
   markDocumentSaved(): void;
   compatFindings: { show(reportJson: string, kind: string): unknown };
   setStatus(text: string, kind?: string): void;
@@ -67,7 +62,6 @@ export function createSave(ed: SaveContext) {
       const named = downloadNameForFormat(ed.currentName, extension);
       const host = intent === "save" ? docs : null;
       const saved = host?.save ? (void host.save({ bytes, name: named, mimeType, format: targetFormat }), named) : downloadBytes(bytes, mimeType, named, document);
-      ed.hostSession?.noteWrite(intent, { format: targetFormat, name: saved, bytes: bytes.length });
       ed.markDocumentSaved();
       ed.compatFindings.show(report, "export");
       ed.setStatus(

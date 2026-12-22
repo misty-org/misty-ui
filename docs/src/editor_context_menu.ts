@@ -5,8 +5,8 @@
 // revision or an object offers, built from the command registry. Moved out of
 // `main.js` unchanged (docs/177); it reaches the rest of the editor only
 // through the context `ed`.
+import { refusalSentence } from "./protection_refusals";
 import type { EditResult, ObjectHitPayload, WasmDocument } from "../pkg/misty_docs_wasm";
-import { mayDecideReview, reviewDecisionRefusal } from "./review_authority";
 import { buildObjectContextCommands, type ObjectMenuCommand } from "./object_context_menu";
 // Own line (anti-conflict): the right-click presentation of the object tree.
 import { compactObjectMenu } from "./object_context_menu";
@@ -151,11 +151,8 @@ export interface EditorContextMenuEd {
   pages: EditorContextMenuPage[];
   pagesEl: HTMLElement;
   reviewMode: string;
-  HOST_CAPS: Parameters<typeof mayDecideReview>[0];
   EDITOR_KEYBOARD_PLATFORM: Parameters<typeof shortcutForCommand>[1];
-  SESSION: { sentenceFor(raw: string): string };
   SHAPE_MENU_COLORS: string[];
-  containerCanEdit: boolean;
   readOnlyReason: string;
   tableBtn: HTMLElement;
   objectSelection: { node: string; mode?: string; ref: EditorObjectRef } | null;
@@ -354,7 +351,6 @@ export function createContextMenu(ed: EditorContextMenuEd) {
     if (!revision) return;
     // HF-199: every single-change decision passes here (context menu, inline
     // card, Accept/Reject ▸ Next, the palette's at-cursor rows).
-    if (!mayDecideReview(ed.HOST_CAPS, ed.setStatus)) return;
     return ed.runEdit(() =>
       revision.movePair?.fromStart && revision.movePair?.toStart
         ? ed.doc!.decideMovePair(
@@ -542,8 +538,7 @@ export function createContextMenu(ed: EditorContextMenuEd) {
           label: "Accept suggestion",
           group: "review",
           icon: "accept",
-          enabled: !reviewDecisionRefusal("review.accept", ed.HOST_CAPS),
-          disabledReason: reviewDecisionRefusal("review.accept", ed.HOST_CAPS),
+          enabled: true,
           run: () => decideContextRevision(context.revision, true),
         },
         {
@@ -552,8 +547,7 @@ export function createContextMenu(ed: EditorContextMenuEd) {
           group: "review",
           icon: "reject",
           danger: true,
-          enabled: !reviewDecisionRefusal("review.reject", ed.HOST_CAPS),
-          disabledReason: reviewDecisionRefusal("review.reject", ed.HOST_CAPS),
+          enabled: true,
           run: () => decideContextRevision(context.revision, false),
         },
       );
@@ -770,23 +764,6 @@ export function createContextMenu(ed: EditorContextMenuEd) {
       run: () => ed.toggleParagraphProperties(true),
     };
 
-    // A container that may NEVER change the document gets reading rows only: copy,
-    // select all, search, and the two ways of following a link. Not the editing menu
-    // greyed out — "never, for you" is composition and is silent (`docs/126`) — and
-    // the owner's report was exactly this: a read-only container still offering a
-    // table's structure commands and an image's properties. The review MODE is the
-    // other question, and still says "not right now" with a reason.
-    if (!ed.containerCanEdit) {
-      return [
-        ...commands.filter((row) => row?.id === "edit.copy"),
-        pick("edit.selectAll", { group: "clipboard" }),
-        pick("edit.find", { group: "clipboard" }),
-        // Printing reads the document, so a read-only container offers it too.
-        context.hasRange ? pick("file.printSelection", { group: "clipboard" }) : null,
-        ...annotate.filter((row) => row.id === "link.open" || row.id === "reference.goToHeading"),
-      ].filter((row): row is EditorContextCommand => Boolean(row));
-    }
-
     if (!inTable) {
       // Prose menu: annotations, then the text-arrangement rows.
       commands.push(...annotate);
@@ -896,7 +873,7 @@ export function createContextMenu(ed: EditorContextMenuEd) {
     nodes: () => ed.objectArrange.candidates(),
     runEdit: (thunk: () => EditResult, options?: EditorContextMenuRunEditOptions) => ed.runEdit(thunk, options),
     t,
-    explain: (raw: Parameters<typeof editRefusalMessage>[0]) => editRefusalMessage(raw, { routeRefusal: ed.SESSION.sentenceFor }),
+    explain: (raw: Parameters<typeof editRefusalMessage>[0]) => editRefusalMessage(raw, { routeRefusal: refusalSentence }),
     announce: (text: string) => ed.setStatus(text),
     modifier: formatShortcut("⌘"),
   });

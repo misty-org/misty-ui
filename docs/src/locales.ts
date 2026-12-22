@@ -72,7 +72,3 @@ const SCRIPT_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   "pt-pt": "pt-BR",
   pt: "pt-BR",
 });
-
-export function isShipped(tag: string): boolean {
-  return (TAGS as ReadonlySet<string>).has(tag);
-}

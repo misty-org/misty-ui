@@ -2,8 +2,6 @@
 // Copyright 2026 CasualOffice
 
 import { DocumentChrome } from "./DocumentChrome";
-import { CollabSyncChip } from "./CollabSyncChip";
-import { PresenceStrip } from "./PresenceStrip";
 import { ChromeModeSwitch } from "./ChromeModeSwitch";
 import { useControl } from "../src/control_state";
 import { useT } from "../src/localize";
@@ -47,12 +45,10 @@ export function Bar() {
               {stateWords ?? t("documentState.opened")}
             </span>
           </span>
-          <CollabSyncChip />
           {" "}
           <button ref={useElementRef<HTMLButtonElement>("compatibilityStatus")} id="compatibilityStatus" className="compatibility-status" type="button" aria-haspopup="dialog" aria-live="polite" hidden={!chip.shown} title={chip.title || undefined}>
             {chip.text}
           </button>
-          <PresenceStrip />
         </div>
         {" "}
         <div className="controls-app">

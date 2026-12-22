@@ -64,7 +64,7 @@
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
-import { PACK_REFUSAL, PACK_REFUSAL_CODES, PACK_SIZE_CEILING_BYTES } from "./proof_packs";
+import { PACK_REFUSAL, PACK_SIZE_CEILING_BYTES } from "./proof_packs";
 import type { PackRecord } from "./proof_packs";
 import type { Proofing } from "./proof_sdk";
 
@@ -157,13 +157,6 @@ export const PACK_REFUSAL_KEYS: Readonly<Record<string, string>> = Object.freeze
   [PACK_REFUSAL.notPublished]: "proofPack.refusal.notPublished",
   [PACK_REFUSAL.notInstalled]: "proofPack.refusal.notInstalled",
 });
-
-/** Which refusal codes have no sentence. Exported so the guard reports the gap
- *  rather than only failing, and so this file cannot be the thing that has to be
- *  read to find out. */
-export function refusalKeyGaps(): string[] {
-  return PACK_REFUSAL_CODES.filter((code) => !PACK_REFUSAL_KEYS[code]);
-}
 
 /** A refusal's translated sentence. A code with no entry still says SOMETHING —
  *  the code — because an unexplained failure is worse than an ugly one. */

@@ -149,16 +149,6 @@ export interface CaptionPreviewOptions {
   separator?: string;
 }
 
-/** Every distinct wording this mapping can ask for, so the catalogue's coverage
- *  is provable from the table rather than from reading the call site. */
-export function referenceToNameKeys(): string[] {
-  const keys = new Set<string>();
-  for (const names of Object.values(REFERENCE_TO_NAMES)) {
-    for (const name of Object.values(names)) keys.add(name);
-  }
-  return [...keys].sort();
-}
-
 /** `[{ referenceTo, name }]` for `kind`, in Word's order. `name` is the wording
  *  suffix the caller turns into a label; an unknown kind yields nothing rather
  *  than throwing, because the kind can come from document data. */

@@ -111,7 +111,7 @@ import {
   tableBands,
   targetPxFor,
 } from "./table_gutter_zones";
-import type { GutterAxis, GutterBand, GutterRect, GutterTable, GutterTarget } from "./table_gutter_zones";
+import type { GutterAxis, GutterBand, GutterTable, GutterTarget } from "./table_gutter_zones";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { editorSignal } from "./dom_root";
 

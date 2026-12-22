@@ -7,14 +7,11 @@
 // only through the context `ed`.
 import { refreshStylePreviews } from "./style_preview";
 import { defineModal } from "./modal";
-import { t } from "./i18n";
 import { startLocalisation } from "./locale_boot";
 import { localizeShortcutGlyphs } from "./shortcut_labels";
 import { registerPopover } from "./popover_manager";
-import { DEFAULT_SETTINGS } from "./settings_defaults";
+import { PRODUCT_DEFAULTS } from "./settings_defaults";
 import { setPaneRenderer, showSettingsPane } from "./file_pane";
-import { brandAccent } from "./appearance";
-import { activeAuthor, hostIdentity } from "./host_identity";
 import { engineVersion } from "../pkg/misty_docs_wasm";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { announceSettings } from "./settings_refresh";
@@ -44,14 +41,10 @@ export const settingsSlice = defineSlice("settings", () => ({
   aboutVersion: "—",
   theme: null as string | null,
   accent: "",
-  accentPinned: false,
   customAccent: "#3355c4",
-  pinReason: "",
-  identityFixed: false,
   authorName: "",
   authorInitials: "",
   autosave: true,
-  autosaveAllowed: true,
   spellCheck: true,
   grammarCheck: true,
 }));
@@ -83,7 +76,6 @@ export interface EditorSettingsEd {
   settings: SettingsEdSettings;
   filePageBody: HTMLElement | null;
   settingsBtn: HTMLButtonElement;
-  AUTOSAVE_ALLOWED_HERE: boolean;
   EDITOR_KEYBOARD_PLATFORM: string | undefined;
   versionHistory: { reflect(): void };
   reflowView: { setEnabled(): void };
@@ -110,65 +102,39 @@ export function createSettings(ed: EditorSettingsEd) {
     else commit(() => settingsSlice.set(scope, patch));
   };
 
-  // Who owns the accent: the deployment's `brand.json`, or the visitor. Read once,
-  // before the first `applySettings()`, because a brand resolved after the first
-  // paint was never resolved before it.
-  const ACCENT_PIN = brandAccent(scope.html);
-
-  /** Who is writing, onto the engine: the host identity when there is one (it is
-   *  then the ONLY identity, `docs/175` §3.1), else the Settings name, else "You". */
+  /** Who is writing, onto the engine: the Settings name, else "You". */
   function applyActiveAuthorToDocument() {
     if (!ed.doc) return;
-    const who = activeAuthor(ed.settings);
-    ed.doc.setActiveAuthor(who.name, who.initials, who.id);
-    // `people.xml` presenceInfo is OPT-IN (§6.2): only a host's `persist` puts an
-    // id into a saved file, and without it nothing is called at all.
-    if (who.persist && typeof ed.doc.setAuthorPersistence === "function") {
-      ed.doc.setAuthorPersistence(who.persist.providerId, who.persist.userId);
-    }
+    const name = String(ed.settings.authorName ?? "").trim();
+    const initials = String(ed.settings.authorInitials ?? "").trim();
+    ed.doc.setActiveAuthor(name || "You", initials || undefined, undefined);
   }
-  /** The two author fields: the visitor's, or the host's and disabled with why. */
+  /** The two author fields. */
   function reflectAuthorFields() {
-    const identity = hostIdentity.identity;
     settingsSlice.set(scope, {
-      identityFixed: Boolean(identity),
-      authorName: identity ? identity.name : String(ed.settings.authorName ?? ""),
-      authorInitials: identity ? (identity.initials ?? "") : String(ed.settings.authorInitials ?? ""),
+      authorName: String(ed.settings.authorName ?? ""),
+      authorInitials: String(ed.settings.authorInitials ?? ""),
     });
   }
-  // A host identity arrives by message after boot (`docs/175` §3.2).
-  hostIdentity.onChange(() => applySettings());
 
   /** Applies the current settings to the document root + reflects them in the panel. */
   function applySettings() {
     const theme = ed.settings.theme;
     const accent = ed.settings.accent;
     setRootAttribute("html", "data-theme", theme === "system" ? null : String(theme), scope);
-    if (!ACCENT_PIN.pinned) setRootStyle("html", "--accent", String(accent), scope);
+    setRootStyle("html", "--accent", String(accent), scope);
     // The gallery is built per document, but its legibility decisions were made
     // against whatever palette was live at the time.
     refreshStylePreviews();
 
-    // `<input type="color">` only accepts `#rrggbb`. A host palette is validated to
-    // hex by the generator, but a deployment could still carry something else, and a
-    // rejected value leaves the swatch showing the LAST accepted colour — which
-    // would be the visitor's. So an unusable value falls back to the stored one and
-    // the control still says it is not the visitor's to change.
-    const shown = ACCENT_PIN.pinned && /^#[0-9a-f]{6}$/i.test(ACCENT_PIN.accent) ? ACCENT_PIN.accent : String(accent);
     settingsSlice.set(scope, {
       theme: theme ?? null,
       accent: String(accent ?? ""),
-      accentPinned: ACCENT_PIN.pinned,
-      customAccent: shown,
-      pinReason: t("branding.themeSetByHost"),
+      customAccent: String(accent),
     });
     reflectAuthorFields();
-    // A control that cannot do anything says why, rather than sitting there
-    // looking operable (SKILL.md §10). In a host iframe autosave is off by
-    // policy, not by preference.
     settingsSlice.set(scope, {
       autosave: ed.settings.autosave !== false,
-      autosaveAllowed: ed.AUTOSAVE_ALLOWED_HERE,
     });
     // Version history rides on the autosave switch (ADR-038 / `docs/139` §18
     // question 2: one switch must not promise what the other has stopped doing),
@@ -300,7 +266,7 @@ export function createSettings(ed: EditorSettingsEd) {
     setSpellCheck: (on) => ed.setSpellCheckEnabled(on),
     setGrammarCheck: (on) => ed.setGrammarCheckEnabled(on),
     reset() {
-      ed.settings = { ...DEFAULT_SETTINGS };
+      ed.settings = { ...PRODUCT_DEFAULTS };
       ed.saveSettings();
       applySettings();
     },

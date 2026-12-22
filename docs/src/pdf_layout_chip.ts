@@ -23,7 +23,7 @@
 // and returns focus. Its label is written only when it is shown, after the
 // catalogue has landed (`chrome-raw-keys.spec.mjs`).
 import { t } from "./i18n";
-import { LAYOUT_EXACT_COMMAND, LAYOUT_FLOWING_COMMAND, pdfLayoutOf } from "./pdf_commands";
+import { pdfLayoutOf } from "./pdf_commands";
 import type { PdfCommandRow, PdfLayoutSource } from "./pdf_commands";
 import { closePopover, definePopover, popoverIsOpen } from "./popover_manager";
 import { currentScope, defineLocal, defineSlice } from "./scope";
@@ -116,6 +116,3 @@ export function createPdfLayoutChip(ed: PdfLayoutChipEditor, io?: PdfLayoutChipI
 
   return { reflect };
 }
-
-/** The ids the chip's rows carry, for the parity test. */
-export const PDF_LAYOUT_CHIP_COMMANDS = Object.freeze([LAYOUT_FLOWING_COMMAND, LAYOUT_EXACT_COMMAND]);

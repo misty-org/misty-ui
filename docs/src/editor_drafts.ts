@@ -37,7 +37,6 @@ export interface DraftSnapshot {
 export interface EditorDraftsEd {
   readonly scope: DocsScope;
   doc: WasmDocument | null;
-  HOST_CAPS: { has(capability: string): boolean };
   settings: { autosave?: boolean; [key: string]: unknown };
   statusChannel: { publish(message: string, kind?: string): void; announce(message: string): void };
   draftDocKey: string | null;
@@ -138,20 +137,9 @@ export function createDrafts(ed: EditorDraftsEd) {
     }
   }
 
-  /** Whether this page may keep drafts at all.
-   *
-   *  Off inside a frame: `home-embed.js` boots `editor.html?demo=1` in an iframe
-   *  on the marketing home page, and without this every visitor who typed in the
-   *  hero demo would leave a draft on the origin — which a later real session
-   *  would then be offered. `?autosave=1` lets a host opt back in, and
-   *  `?autosave=0` lets one opt out of the top-level case (docs/112 O-2). */
-  // One authority. This used to re-derive framing here, which is exactly why
-  // `capabilities.mjs` was not the single answer to "what may this page do".
-  const AUTOSAVE_ALLOWED_HERE = ed.HOST_CAPS.has("autosave");
-
   /** The user's switch. Defaults on; `settings` is read at call time. */
   function autosaveEnabled() {
-    return AUTOSAVE_ALLOWED_HERE && ed.settings.autosave !== false && !draftUnavailableReason;
+    return ed.settings.autosave !== false && !draftUnavailableReason;
   }
 
   /** Autosave has failed in a way the user should know about. It is never silent:
@@ -180,7 +168,7 @@ export function createDrafts(ed: EditorDraftsEd) {
    *  already said so. */
   async function ensureDraftStore(): Promise<DraftStore | null> {
     if (draftStore) return draftStore;
-    if (!AUTOSAVE_ALLOWED_HERE || draftUnavailableReason) return null;
+    if (draftUnavailableReason) return null;
     if (!draftStoreOpening) {
       draftStoreOpening = openDraftStore({}).then(
         (store) => {
@@ -676,7 +664,6 @@ export function createDrafts(ed: EditorDraftsEd) {
 
   /** Boot: scan the store and offer whatever a previous session left behind. */
   async function startDrafts() {
-    if (!AUTOSAVE_ALLOWED_HERE) return;
     if (ed.settings.autosave === false) {
       setDraftStatus("Autosave off", "off", "Autosave is off. Turn it back on in Settings ▸ Autosave.");
       return;
@@ -685,7 +672,7 @@ export function createDrafts(ed: EditorDraftsEd) {
   }
 
   return {
-    AUTOSAVE_ALLOWED_HERE, adoptDraftDocument, autosaveToggle, clearAllDrafts, discardOwnDraft,
+    adoptDraftDocument, autosaveToggle, clearAllDrafts, discardOwnDraft,
     draftsClearBtn, grammarCheckToggle, handOverDraftBeforeOpen, noteDraftDirty, queueDraftWork,
     refreshDraftOffers, setDraftStatus, showDraftRecovery, spellCheckToggle, startDrafts,
     takeDraftSnapshot,

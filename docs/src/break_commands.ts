@@ -95,9 +95,6 @@ export const BREAK_COMMANDS: readonly BreakCommand[] = Object.freeze([
   ),
 ]);
 
-/** Every break command id, for the guards and the host contract. */
-export const BREAK_COMMAND_IDS = Object.freeze(BREAK_COMMANDS.map((row) => row.command));
-
 /** The dropdown's ribbon face and the popover it opens, in `editor.html`.
  *
  *  Named here rather than passed in because this module is the only thing that

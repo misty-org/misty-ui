@@ -53,8 +53,8 @@ export function DocsEditor({ host }: { host: DocsHost }) {
     });
   }, [scope]);
   return (
-    <div ref={html} className="od-html">
-      <div ref={body} className="od-root">
+    <div ref={html} className="misty-docs-html">
+      <div ref={body} className="misty-docs-root">
         {scope ? (
           <ScopeContext.Provider value={scope}>
             <EditorMarkup />

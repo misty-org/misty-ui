@@ -94,15 +94,6 @@ export interface RenderOutlineOptions {
 }
 
 /**
- * The heading whose section holds the point (`page`, `y` in twips): the last
- * heading at or before it in reading order, or null before the first heading.
- * `places` is `{ node, page, y }` in document order. Pure.
- */
-export function outlineSectionAt(places: readonly OutlinePlace[], page: number, y: number): string | null {
-  return outlineSectionAtBy(places.length, (i) => places[i], page, y);
-}
-
-/**
  * `outlineSectionAt` over places read ON DEMAND: `placeOf(i)` gives heading
  * `i`'s `{ node, page, y }` (or null when it has no place on the pages, a
  * heading inside a folded range for example). Binary search, so it reads

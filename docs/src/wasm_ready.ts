@@ -23,7 +23,3 @@ export function ensureDocsWasm(options?: Parameters<typeof init>[0]): Promise<un
   }
   return initPromise;
 }
-
-export function isDocsWasmReady(): boolean {
-  return ready;
-}

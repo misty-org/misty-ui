@@ -5,7 +5,7 @@
 // the Insert table size grid. Moved out of `main.js` unchanged (docs/177); it
 // reaches the rest of the editor only through the context `ed`.
 import { registerModal } from "./modal";
-import { onButton, closeAllPopovers, closePopover, registerPopover } from "./popover_manager";
+import { onButton, closeAllPopovers, closePopover } from "./popover_manager";
 import { tablePropertiesPatch as tablePatch } from "./table_properties_patch";
 import { optionalInchesToTwips, signedInchesToTwips, twipsToDialogInches } from "./units";
 import { bindSplitCellDialog } from "./table_cell_chrome";

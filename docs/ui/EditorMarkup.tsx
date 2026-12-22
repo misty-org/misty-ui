@@ -95,7 +95,6 @@ import { ProofLanguagesDialog } from "./ProofLanguagesDialog";
 import { NoteSettingsDialog } from "./NoteSettingsDialog";
 import { ConvertNotesDialog } from "./ConvertNotesDialog";
 import { RestrictEditingDialog } from "./RestrictEditingDialog";
-import { SessionRightsDialog } from "./SessionRightsDialog";
 import { DropCapDialog } from "./DropCapDialog";
 import { TabStopsDialog } from "./TabStopsDialog";
 import { TocDialog } from "./TocDialog";
@@ -123,7 +122,6 @@ import { Footer } from "./Footer";
 import { StatusLiveRegion } from "./StatusLiveRegion";
 import { StatusAlertRegion } from "./StatusAlertRegion";
 import { StatusToast } from "./StatusToast";
-import { RetainedDocumentsDialog } from "./RetainedDocumentsDialog";
 
 /** Everything `editor.html` puts in `<body>`, in its order. */
 export function EditorMarkup() {
@@ -212,7 +210,6 @@ export function EditorMarkup() {
       <NoteSettingsDialog />
       <ConvertNotesDialog />
       <RestrictEditingDialog />
-      <SessionRightsDialog />
       <DropCapDialog />
       <TabStopsDialog />
       <TocDialog />
@@ -251,7 +248,6 @@ export function EditorMarkup() {
       <DiffNavigators />
       <VersionRowMenu />
       <KeyTipsLayer />
-      <RetainedDocumentsDialog />
     </>
   );
 }

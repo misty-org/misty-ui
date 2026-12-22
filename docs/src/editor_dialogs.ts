@@ -6,6 +6,7 @@
 // caption and cross-reference commands, and the Symbol / Emoji pickers.
 // Moved out of `main.js` unchanged (docs/177); it reaches the rest of the
 // editor only through the context `ed`.
+import { refusalSentence } from "./protection_refusals";
 import { engineVersion } from "../pkg/misty_docs_wasm";
 import { editRefusalMessage, readRevision } from "./edit_errors";
 import { createAboutDialog } from "./about_dialog";
@@ -24,12 +25,12 @@ import { t } from "./i18n";
 import { newestObject, placedObjectIds } from "./placed_objects";
 import { EMU_PER_TWIP } from "./units";
 import { fieldLabel, fieldResultText } from "./field_kinds";
-import { authorNameFor } from "./host_identity";
+import { authorNameFor } from "./author_name";
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import type { BookmarkManagerIo } from "./bookmark_manager";
 import type { PlacedObjectEntry } from "./placed_objects";
 import type { PictureReplaceIo } from "./picture_replace";
-import type { IdentitySettings } from "./host_identity";
+import type { IdentitySettings } from "./author_name";
 import type { ShortcutCommand } from "./shortcuts_reference";
 import { currentScope, defineLocal, elementOf } from "./scope";
 
@@ -54,7 +55,6 @@ export interface EditorDialogsEd {
   currentName: string;
   settings: IdentitySettings;
   reviewMode: string;
-  SESSION: { sentenceFor: (code: string) => string };
   editorCommands(opts: { surface: string }): ShortcutCommand[];
   blockMutationInViewing(): boolean;
   blockUntrackedInSuggesting(): boolean;
@@ -345,7 +345,7 @@ export function createDialogs(ed: EditorDialogsEd) {
         );
       } catch (err) {
         // The shape exists at its default size; saying so beats silence.
-        ed.setStatus(editRefusalMessage(err, { routeRefusal: ed.SESSION.sentenceFor }), "error");
+        ed.setStatus(editRefusalMessage(err, { routeRefusal: refusalSentence }), "error");
       }
     }
     const key = shapeNameKey(geometry);

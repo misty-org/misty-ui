@@ -21,13 +21,9 @@ export interface EditorDirtyEd {
   reviewMode: string;
   objectPresence: { forget(): void };
   spellChecker: { noteEdited(): void };
-  hostSession?: { noteChange(): void } | null;
-  remotePresence: { sync(): void };
-  collab?: { flush(): void } | null;
   reviewTracking: {
     follow(trackRevisions: boolean | undefined, mode: string, adopt: (mode: string) => unknown): void;
   };
-  SESSION: { modeAuthority?: { allows(mode: string): { allowed?: boolean } } | null };
   versionHistory: { capture(reason: string): unknown };
   clearFindParagraphCache(): void;
   setDocumentState(state: string): void;
@@ -100,13 +96,9 @@ export function createDirtyTracking(ed: EditorDirtyEd) {
     // Spelling's only contact with it, under the same constraint and for the
     // same reason: a keystroke must never touch the dictionary (docs/114 §3).
     ed.spellChecker.noteEdited();
-    // And the host's, under the same constraint: one revision integer, one boolean.
-    ed.hostSession?.noteChange();
     host?.changed?.();
-    ed.remotePresence.sync(); // Map each view change before a later arrival can replace its map.
-    ed.collab?.flush(); // Send local edits even when no remote presence changes.
-    // An edit that changed the document's Track Changes setting — an Undo, a co-author — moves the mode with it (HF-283).
-    ed.reviewTracking.follow(ed.doc?.trackRevisions, ed.reviewMode, (mode) => ed.SESSION.modeAuthority?.allows(mode).allowed !== false && ed.setReviewMode(mode, { restoreFocus: false }));
+    // An edit that changed the document's Track Changes setting — an Undo — moves the mode with it (HF-283).
+    ed.reviewTracking.follow(ed.doc?.trackRevisions, ed.reviewMode, (mode) => ed.setReviewMode(mode, { restoreFocus: false }));
   }
 
 

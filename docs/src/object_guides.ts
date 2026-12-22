@@ -297,32 +297,6 @@ function paintRotationHandle(
  */
 export const GRIP_REACH = 20;
 
-export function objectBarPosition(
-  object: { left: number; top: number; bottom: number },
-  view: { top: number; bottom: number },
-  barHeight: number,
-  gap = 8,
-  gripReach = GRIP_REACH,
-): { left: number; top: number } | null {
-  if (object.bottom <= view.top || object.top >= view.bottom) return null;
-  // The bar must clear the GRIP's target, not the object's edge. A north-facing
-  // grip is centred on the corner with a -5px margin and grows `--grip-grow`
-  // (15px) upward to make the 24px WCAG 2.5.8 target, so its hit zone starts
-  // 20px above the object — and an 8px gap put the bar squarely inside it. The
-  // top-left corner of a selected picture could then not be grabbed at all,
-  // because `elementFromPoint` answered with the bar.
-  const clearance = Math.max(gap, gripReach);
-  return {
-    left: Math.max(gap, object.left),
-    top: Math.round(
-      Math.max(
-        view.top + gap,
-        Math.min(object.top - barHeight - clearance, view.bottom - barHeight - gap),
-      ),
-    ),
-  };
-}
-
 /**
  * Puts a transparent move pad over a selected, movable object.
  *
