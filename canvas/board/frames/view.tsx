@@ -24,7 +24,7 @@ export function FrameView({ s, drop }: { s: Shape; drop?: boolean }) {
 export const FrameNames = memo(function FrameNames({ frames, z, selected }: { frames: Shape[]; z: number; selected: ReadonlySet<string> }) {
   if (!frames.length) return null;
   return (
-    <g className="ocbd-fnames">
+    <g className="mcbd-fnames">
       {frames.map((f) => {
         const name = frameName(f);
         const x = f.x ?? 0, y = f.y ?? 0;
@@ -59,7 +59,7 @@ export function FrameRename({ frame, view, onDone }: { frame: Shape; view: { tx:
   return (
     <input
       ref={ref}
-      className="ocbd-frename"
+      className="mcbd-frename"
       aria-label="Frame name"
       value={v}
       maxLength={80}

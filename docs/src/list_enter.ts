@@ -12,7 +12,7 @@
 // style-supplied included (`list_levels.rs`), which is why this used to do
 // nothing on Word's List Bullet items.
 
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface ListEnterEd {
   readonly doc: WasmDocument | null;

@@ -3,9 +3,9 @@
 // The measurement-unit preference: Word's *Measurement units*, ONLYOFFICE's
 // `cmbUnit` (`docs/153` `shell.measurement-units`).
 //
-// `SKILL` §9 rule 4 again. `casual_doc_layout::quantity` parses and formats cm,
+// `SKILL` §9 rule 4 again. `misty_docs_layout::quantity` parses and formats cm,
 // mm, in, pt and pica against the twip by EXACT integer arithmetic — `2.54 cm` is
-// 1440 twips, not a float that rounds to it — and `casual-doc-wasm` publishes the
+// 1440 twips, not a float that rounds to it — and `misty-docs-wasm` publishes the
 // whole of it across the JS boundary as five free functions. Nothing in `webapp/`
 // called any of them: every dialog field in the product was hard-coded inches, so
 // a reader outside the United States and Canada typed in a unit they do not use.
@@ -100,7 +100,7 @@ export const measurementUnitsLocal = defineLocal("measurementUnits", () => ({
 }));
 
 /** Where the chosen unit is kept. One key, one string. */
-export const UNIT_PREF_KEY = "opendoc.measurementUnit";
+export const UNIT_PREF_KEY = "misty-docs.measurementUnit";
 
 /** The label key for a unit id. Named rather than derived so a translator sees
  *  five declared strings instead of a template, and so an unknown id cannot
@@ -122,7 +122,7 @@ export function unitLabel(id: string): string {
 }
 
 /** The engine's refusals, by the words it ends them with
- *  (`casual_doc_layout::quantity::QuantityError`'s `Display`, after the
+ *  (`misty_docs_layout::quantity::QuantityError`'s `Display`, after the
  *  facade's `measurement: ` prefix), and the sentence a reader sees for each.
  *
  *  The engine's words are for a developer: "measurement: no number" reached the

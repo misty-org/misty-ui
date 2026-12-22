@@ -167,7 +167,7 @@ export function initFormulaBarSizer({ bar, input, button, workArea, onResize }: 
 
   function apply(n: number): void {
     const { lh, pad } = metrics(input);
-    bar.style.setProperty("--oc-fx-box-h", `${Math.round(n * lh + pad)}px`);
+    bar.style.setProperty("--misty-sheets-fx-box-h", `${Math.round(n * lh + pad)}px`);
   }
 
   function set(on: boolean): boolean {
@@ -180,7 +180,7 @@ export function initFormulaBarSizer({ bar, input, button, workArea, onResize }: 
     }
     if (on) apply(Math.min(lines, maxLines()));
     else {
-      bar.style.removeProperty("--oc-fx-box-h");
+      bar.style.removeProperty("--misty-sheets-fx-box-h");
       // Collapsed, the bar shows the value's first line, as Excel's does —
       // unless the caret is in it, in which case it shows the caret's line.
       if (document.activeElement !== input) input.scrollTop = 0;

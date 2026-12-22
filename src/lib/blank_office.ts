@@ -2,9 +2,9 @@
  *  native office engine (Misty's phone app). The engines load only when asked for. */
 export async function blankOfficeBytes(kind: "docs" | "sheets" | "slides"): Promise<Uint8Array> {
   if (kind === "slides") {
-    const engine = await import("../../slides/pkg/casual_slide_wasm");
+    const engine = await import("../../slides/pkg/misty_slides_wasm");
     await engine.default({
-      module_or_path: new URL("../../slides/pkg/casual_slide_wasm_bg.wasm", import.meta.url),
+      module_or_path: new URL("../../slides/pkg/misty_slides_wasm_bg.wasm", import.meta.url),
     });
     engine.open_blank();
     return engine.save_deck().slice();

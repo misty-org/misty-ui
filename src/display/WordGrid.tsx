@@ -15,7 +15,7 @@ const columnClass = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" } as 
 /**
  * Words to write down in order, such as a recovery key's 24: each after its muted number, running down
  * one column and on into the next, in the body role, so they read and copy as a list. It only shows
- * them; the caller offers Copy. A few sentences to read in order are a `NumberedList`.
+ * them; the caller offers Copy. A few sentences to read in order are a numbered list.
  *
  * ```tsx
  * <WordGrid words={phrase.split(" ")} />

@@ -8,7 +8,7 @@ import type { Editor } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 
-export const findKey = new PluginKey<DecorationSet>("ocFind");
+export const findKey = new PluginKey<DecorationSet>("mistyCanvasFind");
 
 export interface Marks {
   ranges: { from: number; to: number }[];
@@ -26,7 +26,7 @@ export function findPlugin() {
           const size = tr.doc.content.size;
           const decos = m.ranges
             .filter((r) => r.from >= 0 && r.to <= size && r.from < r.to)
-            .map((r, i) => Decoration.inline(r.from, r.to, { class: i === m.current ? "oc-find-hit cur" : "oc-find-hit" }));
+            .map((r, i) => Decoration.inline(r.from, r.to, { class: i === m.current ? "misty-canvas-find-hit cur" : "misty-canvas-find-hit" }));
           return DecorationSet.create(tr.doc, decos);
         }
         return tr.docChanged ? set.map(tr.mapping, tr.doc) : set;

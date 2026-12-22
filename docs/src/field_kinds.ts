@@ -12,7 +12,7 @@
 // PAGE and NUMPAGES recompute at pagination and carry no cached text; the
 // clock/context kinds (date/time/filename/author) cache an already-formatted
 // string, because the engine reads no clock and no filesystem (see the
-// `insertField` binding in `crates/casual-doc-wasm`). That split is the whole
+// `insertField` binding in `crates/misty-docs-wasm`). That split is the whole
 // reason a host-side formatter exists at all, so it lives next to the table that
 // declares it rather than in the 17k-line entry script.
 

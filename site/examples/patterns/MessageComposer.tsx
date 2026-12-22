@@ -6,7 +6,6 @@ import {
   Mic,
   Paperclip,
   RefreshCw,
-  Trash2,
 } from "lucide-react";
 import {
   Avatar,
@@ -16,13 +15,12 @@ import {
   ComposerStatusRow,
   IconButton,
   MessageComposer,
-  MessageComposerAction,
   MessageComposerSend,
   type CollectionItem,
 } from "../../../src";
 
 export const meta = {
-  name: "MessageComposer · MessageComposerSend · MessageComposerAction · ComposerStatusRow · ComposerAttachment",
+  name: "MessageComposer · MessageComposerSend · ComposerStatusRow · ComposerAttachment",
   file: "patterns/MessageComposer.tsx",
   about: "",
   wide: true,
@@ -117,11 +115,6 @@ function ComposerDemo() {
             Then draft the launch email from those notes
           </ComposerStatusRow>
           </>
-        }
-        end={
-          <MessageComposerAction label="Stop">
-            <Trash2 />
-          </MessageComposerAction>
         }
       />
     </div>

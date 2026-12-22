@@ -103,13 +103,13 @@ interface SaveTargetOutcome {
   why?: string;
 }
 
-interface OpenCalcNativeBridge {
+interface MistySheetsNativeBridge {
   saveTarget?: (bytes: Uint8Array, force: boolean) => Promise<SaveTargetOutcome | null | undefined>;
   clearSaveTarget?: () => Promise<void>;
 }
 
-function nativeBridge(): OpenCalcNativeBridge | undefined {
-  return (window as unknown as { __opencalcNative?: OpenCalcNativeBridge }).__opencalcNative;
+function nativeBridge(): MistySheetsNativeBridge | undefined {
+  return (window as unknown as { __mistySheetsNative?: MistySheetsNativeBridge }).__mistySheetsNative;
 }
 
 type WriteRequest =
@@ -301,7 +301,7 @@ function stepTabs(dir: number): void {
 function syncSheetNav(): void {
   if (!navRail || !tabsEl || !navPrev || !navNext) return;
 
-  // A host can hide the tab strip (`.oc-hide-tabs`); the rail belongs to the
+  // A host can hide the tab strip (`.misty-sheets-hide-tabs`); the rail belongs to the
   // strip, so it goes with it. Read from the layout rather than from the class,
   // because the class is on an ancestor this module does not own — and a
   // `display: none` strip reports no client rects, which is also what makes the
@@ -522,7 +522,7 @@ export function applyPersonalFilter(col: number, values: string[]): void {
       : "your view shows every row";
   } catch (why) {
     status.textContent = "could not apply your view";
-    console.error("[opencalc] personal filter", why);
+    console.error("[misty-sheets] personal filter", why);
   }
 }
 
@@ -533,7 +533,7 @@ export function clearMyView(): void {
     status.textContent = "your view cleared — showing every row";
     afterFilterChange();
   } catch (why) {
-    console.error("[opencalc] clear view", why);
+    console.error("[misty-sheets] clear view", why);
   }
 }
 
@@ -604,10 +604,10 @@ export function printSheet(): void {
   if (!html) { status.textContent = "nothing to print"; return; }
   const w = window.open("", "_blank");
   if (!w) { statusError("the browser blocked the print window"); return; }
-  // oc-safe-html: `session_print_html` builds the page in Rust and escapes
+  // misty-sheets-safe-html: `session_print_html` builds the page in Rust and escapes
   // every workbook string through `push_html_escaped`. The markup is the
   // engine's, not the file's.
-  // oc-safe-html: see the note above.
+  // misty-sheets-safe-html: see the note above.
   w.document.write(html);
   w.document.close();
   // Printing before the document has laid out gives a blank first page.
@@ -615,11 +615,11 @@ export function printSheet(): void {
 }
 
 export function commentAuthor(): string {
-  try { return localStorage.getItem("oc-comment-author") || ""; } catch { return ""; }
+  try { return (localStorage.getItem("misty-sheets-comment-author") ?? localStorage.getItem("oc-comment-author")) || ""; } catch { return ""; }
 }
 
 export function setCommentAuthor(name: string): void {
-  try { localStorage.setItem("oc-comment-author", name); } catch {}
+  try { localStorage.setItem("misty-sheets-comment-author", name); } catch {}
 }
 
 export function commentStamp(): string {
@@ -747,7 +747,7 @@ export function writableFormats(): string[] {
       .map((x) => String(x).replace(/^[."']+|["']+$/g, ""))
       .filter(Boolean);
   } catch (err) {
-    console.error("[opencalc] writable_extensions", err);
+    console.error("[misty-sheets] writable_extensions", err);
     return ["xlsx"];
   }
 }
@@ -817,12 +817,12 @@ export async function doSaveFormat(ext: string): Promise<boolean> {
   let written: string | null | undefined;
   let out: WrittenBytes | null;
   try {
-    out = await writeBytes({ ext }, `opencalc.${ext}`);
+    out = await writeBytes({ ext }, `misty-sheets.${ext}`);
     // Esc while saving: nothing was written and nothing is said.
     if (!out || !out.bytes) { status.textContent = ""; return false; }
     written = await download(
       out.bytes,
-      `opencalc.${ext}`,
+      `misty-sheets.${ext}`,
       wasm.format_content_type(ext),
     );
   } catch (e) {
@@ -882,7 +882,7 @@ export async function doSaveDelimited(delim: number, ext: string): Promise<boole
   }
   let out: WrittenBytes | null;
   try {
-    out = await writeBytes({ delim, sheet: state.sheet, ext }, `opencalc.${ext}`);
+    out = await writeBytes({ delim, sheet: state.sheet, ext }, `misty-sheets.${ext}`);
   } catch (e) {
     statusError(`could not save: ${errText(e)}`);
     return false;
@@ -894,7 +894,7 @@ export async function doSaveDelimited(delim: number, ext: string): Promise<boole
   //
   // The type comes from the engine: `text/csv` was written here for all three,
   // and it is the right answer for exactly one of them.
-  download("\ufeff" + text, "opencalc." + ext, wasm.format_content_type(ext));
+  download("\ufeff" + text, "misty-sheets." + ext, wasm.format_content_type(ext));
   // A delimited export holds one sheet and no formatting, so it is a save point
   // only in the sense that the user has the data — which is what the warning is
   // about. Marking it clean is the honest reading of "you have this on disk".
@@ -910,7 +910,7 @@ export async function doSaveDelimited(delim: number, ext: string): Promise<boole
 // platform panel returned it.
 //
 // Before this, `Ctrl+S` in the desktop shell raised a Save As panel every time,
-// so a user accumulated `opencalc (1).xlsx`, `opencalc (2).xlsx` beside the file
+// so a user accumulated `misty-sheets (1).xlsx`, `misty-sheets (2).xlsx` beside the file
 // they had opened, and the file they had opened was never updated. Downloading
 // is not saving; `File ▸ Download` keeps doing what the keystroke used to.
 //
@@ -996,7 +996,7 @@ export async function doSaveNative(intent: "save" | "download" = "save"): Promis
   // thread, and `null` when Esc stopped the save — nothing is written then.
   let out: WrittenBytes | null;
   try {
-    out = await writeBytes({ native: true }, openedName || `opencalc.${ext}`);
+    out = await writeBytes({ native: true }, openedName || `misty-sheets.${ext}`);
   } catch (e) {
     statusError(`could not save: ${errText(e)}`);
     return false;
@@ -1039,7 +1039,7 @@ export async function doSaveNative(intent: "save" | "download" = "save"): Promis
   try {
     written = await download(
       out.bytes,
-      `opencalc.${ext}`,
+      `misty-sheets.${ext}`,
       wasm.session_format_content_type(),
       // Acquiring a target, not writing a copy: the file the user names in this
       // panel is where the document lives from now on, so the next Ctrl+S goes
@@ -1087,7 +1087,7 @@ export function newDocument(): void {
   documentGeneration += 1;
   const native = nativeBridge();
   if (native && native.clearSaveTarget) {
-    native.clearSaveTarget().catch((err) => console.error("[opencalc] clearSaveTarget", err));
+    native.clearSaveTarget().catch((err) => console.error("[misty-sheets] clearSaveTarget", err));
   }
 }
 

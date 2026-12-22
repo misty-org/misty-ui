@@ -9,7 +9,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as Y from "yjs";
 import { CalendarDays, CalendarSearch, Diamond, GripVertical, Link2, Plus, Route, TriangleAlert, Users } from "lucide-react";
-import type { BlockEnv, OcUser } from "../../ui/index";
+import type { BlockEnv, CanvasUser } from "../../ui/index";
 import { addField, deleteRow, getDbMap, readDb, setCell, setPrefs, tx } from "../model";
 import { addRelation, setRelation } from "../formula/model";
 import type { CellValue, DbField, DbRow, DbSnapshot, ViewKind, ViewPrefs } from "../types";
@@ -57,7 +57,7 @@ export interface TlCtx {
   rows: DbRow[];
   prefs: ViewPrefs;
   view: ViewKind;
-  people: { resolve: (id: unknown) => OcUser | null; pickable: OcUser[] };
+  people: { resolve: (id: unknown) => CanvasUser | null; pickable: CanvasUser[] };
   setPeek: (rid: string | null) => void;
   um?: Y.UndoManager | null;
 }
@@ -384,13 +384,13 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
   /* ---- empty state (frame 6a) ---- */
   if (!p.start) {
     return (
-      <div className="ocdb-tl-empty" data-tl={db.id}>
+      <div className="mcdb-tl-empty" data-tl={db.id}>
         <Ic i={CalendarDays} s={28} />
         <h4>A timeline needs dates</h4>
         <p>Add Start and Due fields to this database to place rows on a timeline.</p>
         {edit ? (
           <button
-            className="ocdb-btn"
+            className="mcdb-btn"
             onClick={() => {
               const s = addField(doc, db.id, "date", "Start");
               const e = addField(doc, db.id, "date", "Due");
@@ -440,7 +440,7 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
     const y2 = yb + ROW_H / 2;
     const mid = Math.max(x1 + 0.5, Math.min(x2 - 0.5, x1 + 0.75));
     const cls = bad.has(`${a}>${b}`) ? "bad" : crit.has(a) && crit.has(b) ? "crit" : "";
-    return <path key={`${a}>${b}`} className={cls} d={`M${x1} ${y1} H${mid} V${y2} H${x2}`} markerEnd="url(#ocdb-tl-arrow)" />;
+    return <path key={`${a}>${b}`} className={cls} d={`M${x1} ${y1} H${mid} V${y2} H${x2}`} markerEnd="url(#mcdb-tl-arrow)" />;
   });
 
   /* ---- nothing in the shown range (frame 6b) ---- */
@@ -468,8 +468,8 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
     if (sp.ms)
       return (
         <div key={r.id}>
-          <div {...common} className="ocdb-tl-ms" style={{ left: `calc(${x(sp.s) + dr / 2}rem - .45rem)`, top: `${y + ROW_H / 2 - 0.45}rem` }} onPointerDown={(e) => onBarDown(e, r.id, "move")} />
-          <span className="ocdb-tl-msl" style={{ left: `${x(sp.s) + dr / 2 + 0.8}rem`, top: `${y + 0.55}rem` }} aria-hidden="true">
+          <div {...common} className="mcdb-tl-ms" style={{ left: `calc(${x(sp.s) + dr / 2}rem - .45rem)`, top: `${y + ROW_H / 2 - 0.45}rem` }} onPointerDown={(e) => onBarDown(e, r.id, "move")} />
+          <span className="mcdb-tl-msl" style={{ left: `${x(sp.s) + dr / 2 + 0.8}rem`, top: `${y + 0.55}rem` }} aria-hidden="true">
             {t}
           </span>
         </div>
@@ -478,7 +478,7 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
       <div
         key={r.id}
         {...common}
-        className={`ocdb-tl-bar ocdb-c-${optTone(colorF, colorF ? r.v[colorF.id] : undefined)}` + (crit.has(r.id) ? " crit" : "") + (late ? " late" : "") + (live?.id === r.id ? " drag" : "")}
+        className={`mcdb-tl-bar mcdb-c-${optTone(colorF, colorF ? r.v[colorF.id] : undefined)}` + (crit.has(r.id) ? " crit" : "") + (late ? " late" : "") + (live?.id === r.id ? " drag" : "")}
         style={{ left: `${x(sp.s)}rem`, width: `${Math.max(dr, x(sp.e + 1) - x(sp.s))}rem`, top: `${y + (ROW_H - 1.375) / 2}rem` }}
         onPointerDown={(e) => onBarDown(e, r.id, "move")}
       >
@@ -496,22 +496,22 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
   });
 
   const toolbar = (
-    <div className="ocdb-tl-tb">
-      <button className="ocdb-btn ghost sm" onClick={toToday}>Today</button>
-      <div className="ocdb-tl-seg" role="group" aria-label="Zoom">
+    <div className="mcdb-tl-tb">
+      <button className="mcdb-btn ghost sm" onClick={toToday}>Today</button>
+      <div className="mcdb-tl-seg" role="group" aria-label="Zoom">
         {ZOOMS.map(([z, n]) => (
           <button key={z} aria-pressed={zoom === z} onClick={() => setZoom(z)}>
             {n}
           </button>
         ))}
       </div>
-      <button className={"ocdb-btn ghost sm" + (p.crit ? " on" : "")} aria-pressed={p.crit} onClick={() => patchTl(ctx, { crit: !p.crit })}>
+      <button className={"mcdb-btn ghost sm" + (p.crit ? " on" : "")} aria-pressed={p.crit} onClick={() => patchTl(ctx, { crit: !p.crit })}>
         <Ic i={Route} s={14} />
         Critical path
       </button>
       <span style={{ flex: 1 }} />
       {edit && !depF ? (
-        <button className="ocdb-btn ghost sm" onClick={() => addDependencyField(ctx)}>
+        <button className="mcdb-btn ghost sm" onClick={() => addDependencyField(ctx)}>
           <Ic i={Link2} s={14} />
           Add dependency field
         </button>
@@ -520,18 +520,18 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
   );
 
   return (
-    <div className="ocdb-tl" data-tl={db.id}>
+    <div className="mcdb-tl" data-tl={db.id}>
       {toolbar}
-      <div className="ocdb-tl-gt">
-        <div className="ocdb-tl-l" role="grid" aria-label="Rows" aria-rowcount={flat.length}>
-          <div className="ocdb-tl-lh" role="row">
+      <div className="mcdb-tl-gt">
+        <div className="mcdb-tl-l" role="grid" aria-label="Rows" aria-rowcount={flat.length}>
+          <div className="mcdb-tl-lh" role="row">
             <span role="columnheader">{db.fields.find((f) => f.type === "title")?.name ?? "Name"}</span>
           </div>
           {groups.map((g) => (
             <div key={g.key} role="rowgroup">
-              {groupF ? <div className="ocdb-tl-grp" role="row"><span role="rowheader">{g.label}</span></div> : null}
+              {groupF ? <div className="mcdb-tl-grp" role="row"><span role="rowheader">{g.label}</span></div> : null}
               {g.rows.map((r) => (
-                <div key={r.id} className="ocdb-tl-row" role="row">
+                <div key={r.id} className="mcdb-tl-row" role="row">
                   <span role="gridcell" className="nm" tabIndex={-1} onClick={() => focusBar(r.id)}>
                     {spans.get(r.id)?.ms ? <Ic i={Diamond} s={12} /> : null}
                     {titleOf(db, r)}
@@ -541,19 +541,19 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
             </div>
           ))}
         </div>
-        <div className="ocdb-tl-r" ref={scroller} onScroll={measure}>
-          <div className="ocdb-tl-cv" style={{ width: `${width}rem` }}>
-            <div className="ocdb-tl-hd" aria-hidden="true">
+        <div className="mcdb-tl-r" ref={scroller} onScroll={measure}>
+          <div className="mcdb-tl-cv" style={{ width: `${width}rem` }}>
+            <div className="mcdb-tl-hd" aria-hidden="true">
               {months}
               {ticks}
             </div>
-            <div className="ocdb-tl-body" style={{ height: `${bodyH}rem` }}>
+            <div className="mcdb-tl-body" style={{ height: `${bodyH}rem` }}>
               {shade}
               {groupF ? groups.map((g) => <i key={"g" + g.key} className="g" style={{ top: `${yOf.get(g.rows[0].id)! - GRP_H}rem` }} />) : null}
               {t0 >= lo && t0 <= hi ? <i className="now" style={{ left: `${x(t0) + dr / 2}rem` }} aria-hidden="true" /> : null}
               <svg className="deps" aria-hidden="true" viewBox={`0 0 ${width} ${bodyH}`} preserveAspectRatio="none" style={{ width: `${width}rem`, height: `${bodyH}rem` }}>
                 <defs>
-                  <marker id="ocdb-tl-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth=".4" markerHeight=".4" markerUnits="userSpaceOnUse" orient="auto">
+                  <marker id="mcdb-tl-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth=".4" markerHeight=".4" markerUnits="userSpaceOnUse" orient="auto">
                     <path d="M0 0 L6 3 L0 6z" />
                   </marker>
                 </defs>
@@ -565,34 +565,34 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
           </div>
         </div>
         {gap && vis && !live ? (
-          <div className="ocdb-tl-gap" role="status">
+          <div className="mcdb-tl-gap" role="status">
             <Ic i={CalendarSearch} s={22} />
             <b>
               Nothing scheduled {short(vis[0])} – {short(vis[1])}
             </b>
             <span>{gap.next != null ? `The next task starts ${short(gap.next)}.` : `The last task ended ${short(gap.prev ?? t0)}.`}</span>
             <span className="acts">
-              <button className="ocdb-btn sm" onClick={() => jumpTo(gap.next ?? gap.prev ?? t0)}>
+              <button className="mcdb-btn sm" onClick={() => jumpTo(gap.next ?? gap.prev ?? t0)}>
                 Jump to {short(gap.next ?? gap.prev ?? t0)}
               </button>
-              <button className="ocdb-btn ghost sm" onClick={toToday}>Today</button>
+              <button className="mcdb-btn ghost sm" onClick={toToday}>Today</button>
             </span>
           </div>
         ) : null}
       </div>
       {!scheduled.length ? (
-        <div className="ocdb-tl-none">
+        <div className="mcdb-tl-none">
           <b>Nothing scheduled</b>
           <span>Give a row a start date, or drag one from No dates.</span>
         </div>
       ) : null}
       {p.tray && tray.length ? (
-        <div className="ocdb-tl-tray" aria-label="No dates">
+        <div className="mcdb-tl-tray" aria-label="No dates">
           <span>No dates ({tray.length}){edit ? " — drag onto the timeline to schedule:" : ":"}</span>
           {tray.map((r) => (
             <button
               key={r.id}
-              className="ocdb-tl-chip"
+              className="mcdb-tl-chip"
               title={edit ? "Drag onto the timeline, or click to schedule today" : undefined}
               onPointerDown={(e) => onChipDown(e, r.id)}
               onClick={(e) => {
@@ -610,17 +610,17 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
         </div>
       ) : null}
       {warn ? (
-        <div className="ocdb-tl-toast" role="alert">
+        <div className="mcdb-tl-toast" role="alert">
           <Ic i={TriangleAlert} s={15} className="ic" />
           <span>{warn.text}</span>
-          <button className="ocdb-btn sm" onClick={() => shiftDependents(warn)}>
+          <button className="mcdb-btn sm" onClick={() => shiftDependents(warn)}>
             Shift {warn.ids.length} {warn.ids.length === 1 ? "task" : "tasks"} by {warn.days} {warn.days === 1 ? "day" : "days"}
           </button>
-          <button className="ocdb-btn ghost sm" onClick={() => setWarn(null)}>Keep</button>
-          {ctx.um ? <button className="ocdb-btn ghost sm" onClick={() => (ctx.um!.undo(), setWarn(null))}>Undo</button> : null}
+          <button className="mcdb-btn ghost sm" onClick={() => setWarn(null)}>Keep</button>
+          {ctx.um ? <button className="mcdb-btn ghost sm" onClick={() => (ctx.um!.undo(), setWarn(null))}>Undo</button> : null}
         </div>
       ) : null}
-      <div className="ocdb-sr" aria-live="polite">{say}</div>
+      <div className="mcdb-sr" aria-live="polite">{say}</div>
       {menu ? (
         <Pop anchor={menu.anchor} compact={ctx.compact} title={title(menu.id)} onClose={() => setMenu(null)}>
           <BarMenu
@@ -649,7 +649,7 @@ const weekday6 = (d: number) => new Date(d * 86_400_000).getUTCDay() === 6;
 function BarMenu(props: { ctx: TlCtx; id: string; close: () => void; onPick: (a: Anchor) => void; onMilestone: () => void; onShift: () => void; onClear: () => void; onDelete: () => void }) {
   const { ctx, id, close } = props;
   const item = (label: string, run: () => void, kbd?: string, dan = false) => (
-    <button className={"ocdb-mi" + (dan ? " dan" : "")} role="menuitem" onClick={() => (close(), run())}>
+    <button className={"mcdb-mi" + (dan ? " dan" : "")} role="menuitem" onClick={() => (close(), run())}>
       {label}
       {kbd ? <kbd>{kbd}</kbd> : null}
     </button>
@@ -659,7 +659,7 @@ function BarMenu(props: { ctx: TlCtx; id: string; close: () => void; onPick: (a:
       {item("Open row", () => ctx.setPeek(id), "Enter")}
       {ctx.edit ? (
         <>
-          <button className="ocdb-mi" role="menuitem" onClick={(e) => props.onPick(e.currentTarget.getBoundingClientRect())}>
+          <button className="mcdb-mi" role="menuitem" onClick={(e) => props.onPick(e.currentTarget.getBoundingClientRect())}>
             Add dependency…<kbd>L</kbd>
           </button>
           {item("Make milestone", props.onMilestone, "M")}
@@ -677,11 +677,11 @@ function DepPicker({ rows, db, onPick }: { rows: DbRow[]; db: DbSnapshot; onPick
   const [q, setQ] = useState("");
   const list = rows.filter((r) => titleOf(db, r).toLowerCase().includes(q.toLowerCase())).slice(0, 30);
   return (
-    <div className="ocdb-tl-pick">
+    <div className="mcdb-tl-pick">
       <input autoFocus aria-label="Find a task" placeholder="Type to pick the task" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && list[0] && onPick(list[0].id)} />
       <div role="listbox" aria-label="Tasks">
         {list.map((r) => (
-          <button key={r.id} role="option" aria-selected={false} className="ocdb-mi" onClick={() => onPick(r.id)}>
+          <button key={r.id} role="option" aria-selected={false} className="mcdb-mi" onClick={() => onPick(r.id)}>
             {titleOf(db, r)}
           </button>
         ))}
@@ -716,14 +716,14 @@ export function TimelinePhone({ ctx }: { ctx: TlCtx }) {
     writeSpan(ctx, p, sheet, addDays(sp.s, d, p.work), addDays(sp.e, d, p.work));
   };
   return (
-    <div className="ocdb-tl-ph" data-tl={db.id}>
-      <div className="ocdb-tl-seg" role="group" aria-label="Group by">
+    <div className="mcdb-tl-ph" data-tl={db.id}>
+      <div className="mcdb-tl-seg" role="group" aria-label="Group by">
         <button aria-pressed={by === "week"} onClick={() => setBy("week")}>Weeks</button>
         <button aria-pressed={by === "month"} onClick={() => setBy("month")}>Months</button>
       </div>
       {weeks.map((w) => (
         <section key={w.at} aria-label={w.label}>
-          <div className="ocdb-tl-wk">
+          <div className="mcdb-tl-wk">
             <span>{w.label}</span>
             <span>{w.items.length}</span>
           </div>
@@ -735,7 +735,7 @@ export function TimelinePhone({ ctx }: { ctx: TlCtx }) {
             return (
               <button
                 key={s.id}
-                className="ocdb-tl-it"
+                className="mcdb-tl-it"
                 onClick={() => ctx.setPeek(s.id)}
                 onContextMenu={(e) => (e.preventDefault(), setSheet(s.id))}
                 onPointerDown={() => (press.current = setTimeout(() => setSheet(s.id), 500))}
@@ -755,20 +755,20 @@ export function TimelinePhone({ ctx }: { ctx: TlCtx }) {
           })}
         </section>
       ))}
-      {!weeks.length ? <p className="ocdb-tl-none">Nothing scheduled yet.</p> : null}
+      {!weeks.length ? <p className="mcdb-tl-none">Nothing scheduled yet.</p> : null}
       {sheet && sp ? (
         <Pop anchor={new DOMRect(0, 0, 0, 0)} compact title={titleOf(db, byId.get(sheet)!)} onClose={() => setSheet(null)}>
-          <p className="ocdb-hint" style={{ padding: "0 .625rem" }}>
+          <p className="mcdb-hint" style={{ padding: "0 .625rem" }}>
             {short(sp.s)} – {short(sp.e)} · {spanDays(sp.s, sp.e, p.work)} working days · blocks {es.filter(([a]) => a === sheet).length}
           </p>
           {edit ? (
-            <div className="ocdb-tl-nudge">
-              <button className="ocdb-btn" onClick={() => nudge(-1)}>− 1 day</button>
-              <button className="ocdb-btn" onClick={() => nudge(1)}>+ 1 day</button>
+            <div className="mcdb-tl-nudge">
+              <button className="mcdb-btn" onClick={() => nudge(-1)}>− 1 day</button>
+              <button className="mcdb-btn" onClick={() => nudge(1)}>+ 1 day</button>
             </div>
           ) : null}
-          <button className="ocdb-mi" onClick={() => (setSheet(null), ctx.setPeek(sheet))}>Open row</button>
-          {edit ? <button className="ocdb-mi" onClick={() => (setSheet(null), ctx.setPeek(sheet))}>Change dates…</button> : null}
+          <button className="mcdb-mi" onClick={() => (setSheet(null), ctx.setPeek(sheet))}>Open row</button>
+          {edit ? <button className="mcdb-mi" onClick={() => (setSheet(null), ctx.setPeek(sheet))}>Change dates…</button> : null}
         </Pop>
       ) : null}
     </div>
@@ -791,7 +791,7 @@ export function WorkloadView({ ctx }: { ctx: TlCtx }) {
   const whoF = db.fields.find((f) => f.id === p.who);
   if (!p.start || !whoF) {
     return (
-      <div className="ocdb-tl-empty">
+      <div className="mcdb-tl-empty">
         <Ic i={Users} s={28} />
         <h4>Workload needs dates and a person</h4>
         <p>Add a Start date and a Person field, then each person's tasks show against the weeks.</p>
@@ -839,18 +839,18 @@ export function WorkloadView({ ctx }: { ctx: TlCtx }) {
     window.addEventListener("pointerup", up);
   };
   return (
-    <div className="ocdb-wl" data-tl={db.id}>
-      <div className="ocdb-tl-tb">
-        <div className="ocdb-tl-seg" role="group" aria-label="Show">
+    <div className="mcdb-wl" data-tl={db.id}>
+      <div className="mcdb-tl-tb">
+        <div className="mcdb-tl-seg" role="group" aria-label="Show">
           <button aria-pressed={mode === "hours"} onClick={() => setMode("hours")}>Hours</button>
           <button aria-pressed={mode === "tasks"} onClick={() => setMode("tasks")}>Tasks</button>
         </div>
-        <span className="ocdb-wl-key">
+        <span className="mcdb-wl-key">
           <i className="lv1" />under 80% <i className="lv3" />80–100% <i className="lv4" />over
         </span>
       </div>
-      <table className="ocdb-wl-t">
-        <caption className="ocdb-sr">Workload by person and week{p.est ? "" : " (no Estimate field: counting tasks)"}</caption>
+      <table className="mcdb-wl-t">
+        <caption className="mcdb-sr">Workload by person and week{p.est ? "" : " (no Estimate field: counting tasks)"}</caption>
         <thead>
           <tr>
             <th scope="col">Person</th>
@@ -889,17 +889,17 @@ export function WorkloadView({ ctx }: { ctx: TlCtx }) {
         </tbody>
       </table>
       {!rowsOrder.length ? (
-        <p className="ocdb-tl-none" role="status">
+        <p className="mcdb-tl-none" role="status">
           <b>Nothing to plan yet.</b> Give tasks a {p.start ? "date" : "start date"} and a person to see each person's weeks here.
         </p>
       ) : null}
       {open && cellOf ? (
         <Pop anchor={open.anchor} compact={ctx.compact} title={`Week of ${short(weeks[open.w])}`} onClose={() => setOpen(null)}>
-          <ul className="ocdb-wl-list">
+          <ul className="mcdb-wl-list">
             {cellOf.rows.map((id) => (
               <li key={id}>
                 <button
-                  className={"ocdb-mi" + (edit && !ctx.compact ? " drag" : "")}
+                  className={"mcdb-mi" + (edit && !ctx.compact ? " drag" : "")}
                   title={edit && !ctx.compact ? "Drag onto someone's row to reassign" : undefined}
                   onPointerDown={(e) => !ctx.compact && onTaskDown(e, id)}
                   onClick={(e) => !e.currentTarget.dataset.dragged && (setOpen(null), ctx.setPeek(id))}
@@ -925,12 +925,12 @@ export function WorkloadView({ ctx }: { ctx: TlCtx }) {
         </Pop>
       ) : null}
       {drag ? (
-        <div className="ocdb-wl-ghost" aria-hidden="true" style={{ left: drag.x + 12, top: drag.y + 8 }}>
+        <div className="mcdb-wl-ghost" aria-hidden="true" style={{ left: drag.x + 12, top: drag.y + 8 }}>
           {drag.t}
           {drag.over != null ? <span> → {nameOf(drag.over)}</span> : null}
         </div>
       ) : null}
-      <div className="ocdb-sr" aria-live="polite">{say}</div>
+      <div className="mcdb-sr" aria-live="polite">{say}</div>
     </div>
   );
 }
@@ -942,7 +942,7 @@ export function TimelineSettings({ ctx }: { ctx: TlCtx }) {
   const p = resolve(db, tlPrefs(ctx));
   const set = (patch: Partial<TimelinePrefs>) => patchTl(ctx, patch);
   const sel = (label: string, value: string | undefined, types: DbField["type"][], onChange: (v: string | undefined) => void, none = "None") => (
-    <label className="ocdb-tl-fld">
+    <label className="mcdb-tl-fld">
       <span>{label}</span>
       <select value={value ?? ""} disabled={!edit} onChange={(e) => onChange(e.target.value || undefined)}>
         <option value="">{none}</option>
@@ -955,19 +955,19 @@ export function TimelineSettings({ ctx }: { ctx: TlCtx }) {
     </label>
   );
   const sw = (label: string, on: boolean, k: "work" | "shade" | "tray") => (
-    <label className="ocdb-tl-fld">
+    <label className="mcdb-tl-fld">
       <span>{label}</span>
       <input type="checkbox" checked={on} disabled={!edit} onChange={(e) => set({ [k]: e.target.checked })} />
     </label>
   );
   if (ctx.view === "workload")
     return (
-      <div className="ocdb-tl-set">
+      <div className="mcdb-tl-set">
         {sel("Person", p.who, ["person"], (v) => set({ who: v }))}
         {sel("Estimate (hours)", p.est, ["number"], (v) => set({ est: v }))}
-        <div className="ocdb-mh">Weekly capacity</div>
+        <div className="mcdb-mh">Weekly capacity</div>
         {ctx.people.pickable.map((u) => (
-          <label key={u.id} className="ocdb-tl-fld">
+          <label key={u.id} className="mcdb-tl-fld">
             <span>{u.name}</span>
             <input type="number" min={0} max={168} value={p.cap?.[u.id] ?? 40} disabled={!edit} onChange={(e) => set({ cap: { ...(p.cap ?? {}), [u.id]: Number(e.target.value) || 0 } })} />
           </label>
@@ -975,19 +975,19 @@ export function TimelineSettings({ ctx }: { ctx: TlCtx }) {
       </div>
     );
   return (
-    <div className="ocdb-tl-set">
+    <div className="mcdb-tl-set">
       {sel("Starts", p.start, ["date"], (v) => set({ start: v }))}
       {sel("Ends", p.end, ["date"], (v) => set({ end: v, dur: v ? undefined : p.dur }))}
       {sel("Or duration (days)", p.dur, ["number"], (v) => set({ dur: v, end: v ? undefined : p.end }))}
       {edit && !p.end && !p.dur ? (
-        <button className="ocdb-mi" onClick={() => set({ end: addField(ctx.doc, db.id, "date", "Due") })}>
+        <button className="mcdb-mi" onClick={() => set({ end: addField(ctx.doc, db.id, "date", "Due") })}>
           <Ic i={Plus} />
           Add Due field
         </button>
       ) : null}
       {sel("Dependencies", p.dep, ["relation"], (v) => set({ dep: v }))}
       {edit && !p.dep ? (
-        <button className="ocdb-mi" onClick={() => addDependencyField(ctx)}>
+        <button className="mcdb-mi" onClick={() => addDependencyField(ctx)}>
           <Ic i={Plus} />
           Add dependency field
         </button>

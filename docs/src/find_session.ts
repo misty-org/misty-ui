@@ -42,7 +42,7 @@
  *  dropped as stale and recomputed once the typing pauses.
  */
 
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface FindSessionPosition {
   node: string;

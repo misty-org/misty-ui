@@ -17,7 +17,7 @@
 // re-opened in this file:
 //
 // **The cadence is the collaboration server's, copied rather than invented**
-// (`server/casual-calc-collab-server/src/lifecycle.rs:32-43`): quiesce 5 s,
+// (`server/misty-sheets-collab-server/src/lifecycle.rs:32-43`): quiesce 5 s,
 // ceiling 60 s. It is not a preference — it is forced by what a save costs.
 // Measured for `docs/83` §4.2, `session_save()` blocks the main thread for
 // **424–436 ms at 300 k cells** against an **8 ms** IndexedDB write of the
@@ -39,7 +39,7 @@
 //
 // ### On `session_edits_applied()`, which is the only dirty signal there is
 //
-// It counts up and never down (`crates/casual-calc-wasm/src/history.rs:14`), so
+// It counts up and never down (`crates/misty-sheets-wasm/src/history.rs:14`), so
 // **undo does not wind it back** and `isDirty()` reports true for a document
 // undone to the state it was saved in. That is the safe direction and the
 // editor chose it deliberately, but it means an autosave keyed naively on
@@ -191,7 +191,9 @@ export function setDraftPolicyForTest(partial?: Partial<DraftPolicy>): DraftPoli
 // at all, being synchronous, string-only and ~5 MB against a measured ~1 GB
 // quota.
 
-const DB_NAME = "opencalc-drafts";
+import { officeDatabaseName } from "../../src/lib/office_database";
+
+const DB_NAME = "misty-sheets-drafts";
 const DB_VERSION = 1;
 
 /// The record shape's own version, and the answer to "a draft from a newer
@@ -209,20 +211,10 @@ let storageFault = "";
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-function openDb(): Promise<IDBDatabase> {
-  if (dbPromise) return dbPromise;
-  dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
-    let req: IDBOpenDBRequest;
-    try {
-      // Private browsing in some engines does not expose `indexedDB` at all,
-      // and Firefox's private mode throws from `open()` rather than returning
-      // a request that errors. Both are the same answer to the caller.
-      if (typeof indexedDB === "undefined" || !indexedDB) throw new Error("no IndexedDB in this browser");
-      req = indexedDB.open(DB_NAME, DB_VERSION);
-    } catch (e) {
-      reject(e);
-      return;
-    }
+async function openStore(): Promise<IDBDatabase> {
+  const name = await officeDatabaseName(indexedDB, DB_NAME, "opencalc-drafts");
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open(name, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "id" });
@@ -236,6 +228,11 @@ function openDb(): Promise<IDBDatabase> {
     // page.
     req.onblocked = () => reject(new Error("another tab is holding an older draft store open"));
   });
+}
+
+function openDb(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+  dbPromise = openStore();
   // A rejected promise cached forever would make one transient failure
   // permanent for the page; a rejected *open* is not transient, so it is.
   // What must not persist is the rejection handler being unobserved.
@@ -334,7 +331,7 @@ async function putDraft(meta: DraftMeta, bytes: Uint8Array): Promise<void> {
 // ignored. The bound is the quota, and running into it is §5.5's named,
 // standing state rather than a silent stop.
 
-const CHANNEL = "opencalc-drafts";
+const CHANNEL = "misty-sheets-drafts";
 /// How long to listen for other tabs before taking the lowest free slot. A
 /// `BroadcastChannel` message to a live tab is a same-process post, so this is
 /// two orders of magnitude more than it needs; the cost is paid once, off the
@@ -599,7 +596,7 @@ function tick(): void {
   // **The counter went down, so this is not the same document any more.**
   //
   // `session_edits_applied()` only ever counts up *within a session*
-  // (`crates/casual-calc-wasm/src/history.rs:14`), and `session_new()` and
+  // (`crates/misty-sheets-wasm/src/history.rs:14`), and `session_new()` and
   // `session_open_as()` both start a session at zero. So a fall is not an
   // anomaly to tolerate — it is the one unambiguous signal that File ▸ New or
   // File ▸ Open has replaced what is on screen.
@@ -746,7 +743,7 @@ function unreadableReason(meta: DraftMeta | null | undefined): string {
   // number, because `markUnreadable` raises the number to park the entry and
   // the two mean different things: "this build is too old for it" is not the
   // same sentence as "the bytes are cut short", and telling a user to go and
-  // find a newer OpenCalc when the file is truncated sends them nowhere.
+  // find a newer Misty Sheets when the file is truncated sends them nowhere.
   if (typeof meta.unreadable === "string" && meta.unreadable) return meta.unreadable;
   if (typeof meta.schema !== "number") return "written in a form this version does not recognise";
   if (meta.schema > SCHEMA) return `written by a newer version of Misty Sheets (draft format ${meta.schema}, this build reads ${SCHEMA})`;
@@ -771,7 +768,7 @@ function offerable(rows: DraftMeta[]): DraftMeta[] {
 const dismissed = new Set<string>();
 
 function bar(): HTMLElement | null {
-  return elementOf(currentScope(), "oc-recovery");
+  return elementOf(currentScope(), "misty-sheets-recovery");
 }
 
 /// Draw the bar from the store. Hidden when there is nothing to offer.
@@ -800,7 +797,7 @@ export async function refreshRecoveryBar(): Promise<DraftMeta[]> {
 
 function entryFor(meta: DraftMeta): HTMLDivElement {
   const row = document.createElement("div");
-  row.className = "oc-recovery-row";
+  row.className = "misty-sheets-recovery-row";
   row.dataset.draftId = meta.id;
 
   const strong = document.createElement("strong");
@@ -812,16 +809,16 @@ function entryFor(meta: DraftMeta): HTMLDivElement {
   // quoted a workbook.
   const ahead = typeof meta.ahead === "number" ? meta.ahead : 0;
   const detail = document.createElement("span");
-  detail.className = "oc-recovery-detail";
+  detail.className = "misty-sheets-recovery-detail";
   detail.textContent =
     ` — ${meta.name || "Untitled"}, ${timeLabel(meta.at)}, ${ahead} edit${ahead === 1 ? "" : "s"} ahead of the last save.`;
   row.append(detail);
 
   const note = document.createElement("span");
-  note.className = "oc-recovery-note";
+  note.className = "misty-sheets-recovery-note";
   const bad = unreadableReason(meta);
   // Said here rather than discovered afterwards. `History` derives only
-  // `Debug, Default` and carries no `Serialize` (`casual-calc-transaction`), so
+  // `Debug, Default` and carries no `Serialize` (`misty-sheets-transaction`), so
   // a snapshot cannot carry an undo stack even by accident — this is a
   // structural limit, and a user who finds it out by pressing Ctrl+Z has been
   // let down by the bar rather than by the engine.
@@ -829,7 +826,7 @@ function entryFor(meta: DraftMeta): HTMLDivElement {
   row.append(note);
 
   const actions = document.createElement("span");
-  actions.className = "oc-recovery-actions";
+  actions.className = "misty-sheets-recovery-actions";
 
   if (bad) {
     // §5.7 and the newer-build case share one answer: keep the entry, mark it,
@@ -837,23 +834,23 @@ function entryFor(meta: DraftMeta): HTMLDivElement {
     // recovery feature that silently discards the thing it failed to recover is
     // worse than no recovery feature.
     const take = document.createElement("button");
-    take.className = "oc-btn";
-    take.id = `oc-recovery-download-${meta.id}`;
+    take.className = "misty-sheets-btn";
+    take.id = `misty-sheets-recovery-download-${meta.id}`;
     take.textContent = "Download the file";
     take.addEventListener("click", () => { downloadDraft(meta).catch((e) => statusError(errText(e))); });
     actions.append(take);
   } else {
     const review = document.createElement("button");
-    review.className = "oc-btn primary";
-    review.id = `oc-recovery-review-${meta.id}`;
+    review.className = "misty-sheets-btn primary";
+    review.id = `misty-sheets-recovery-review-${meta.id}`;
     review.textContent = "Review";
     review.addEventListener("click", () => { reviewDraft(meta).catch((e) => statusError(errText(e))); });
     actions.append(review);
   }
 
   const discard = document.createElement("button");
-  discard.className = "oc-btn";
-  discard.id = `oc-recovery-discard-${meta.id}`;
+  discard.className = "misty-sheets-btn";
+  discard.id = `misty-sheets-recovery-discard-${meta.id}`;
   discard.textContent = "Discard";
   discard.addEventListener("click", () => { discardDraft(meta).catch((e) => statusError(errText(e))); });
   actions.append(discard);
@@ -863,8 +860,8 @@ function entryFor(meta: DraftMeta): HTMLDivElement {
   // again. A draft is never deleted because the user ignored it — only because
   // they said so, on an entry that named the document.
   const later = document.createElement("button");
-  later.className = "oc-btn";
-  later.id = `oc-recovery-later-${meta.id}`;
+  later.className = "misty-sheets-btn";
+  later.id = `misty-sheets-recovery-later-${meta.id}`;
   later.textContent = "Not now";
   later.addEventListener("click", () => {
     dismissed.add(meta.id);
@@ -995,7 +992,7 @@ export async function initDrafts(): Promise<DraftInitResult> {
   // The same refusal, for the case the capability cannot see. `ownsFile` is
   // what a host *says*; this is what is true whatever it says. An embed that
   // sets no mode resolves to `standalone` — every permission granted — so
-  // without this every `<opencalc-sheet>` and every framed `editor.html` would
+  // without this every `<misty-sheets-sheet>` and every framed `editor.html` would
   // write its host's document into the visitor's browser storage, which is the
   // exact side effect `docs/83` §3.3 forbids.
   if (!editorIsThePage()) { initialised = true; return { autosave: false, why: "this editor is part of another page" }; }

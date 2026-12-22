@@ -9,7 +9,7 @@
 // reverts only its own changes.
 import * as Y from "yjs";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from "y-protocols/awareness";
-import type { OcUser } from "../../ui/index";
+import type { CanvasUser } from "../../ui/index";
 import { loadDatabase } from "../editor/blockdata";
 import type { AiMsg, PlanStep } from "./model";
 import { SUGGESTIONS } from "./suggestions";
@@ -27,7 +27,7 @@ export interface DemoTask {
 }
 
 /** Turns note lines into tasks: owner from the people on the canvas, a due date, a short title. */
-export function tasksFrom(lines: string[], people: OcUser[]): { tasks: DemoTask[]; injected: string[] } {
+export function tasksFrom(lines: string[], people: CanvasUser[]): { tasks: DemoTask[]; injected: string[] } {
   const tasks: DemoTask[] = [];
   const injected: string[] = [];
   for (const raw of lines) {
@@ -64,8 +64,8 @@ export function tasksFrom(lines: string[], people: OcUser[]): { tasks: DemoTask[
 interface Ctx {
   doc: Y.Doc;
   awareness: Awareness;
-  me: OcUser;
-  people: () => OcUser[];
+  me: CanvasUser;
+  people: () => CanvasUser[];
   /** Tick length; tests pass 0. */
   tickMs?: number;
 }

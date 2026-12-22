@@ -17,7 +17,7 @@
 // module does not know ships DISABLED rather than live-and-inert: "never a dead
 // control" (SKILL.md §10). `table_band.test.mjs` fails if the markup and these
 // tables disagree in either direction.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 
 export type TableNodeAction = (doc: WasmDocument, node: string) => EditResult;

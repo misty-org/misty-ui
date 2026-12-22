@@ -9,7 +9,7 @@
 import * as Y from "yjs";
 import { createStore } from "../lib/store";
 
-/** Largest replay frame: under the server's 1 MB `OC_MAX_FRAME_KB`, with room for framing. */
+/** Largest replay frame: under the server's 1 MB `MISTY_CANVAS_MAX_FRAME_KB`, with room for framing. */
 export const MAX_CHUNK = 900 * 1024;
 /** Frames a second during a replay (the server allows 60 a second, typing and presence included). */
 export const REPLAY_PER_SEC = 20;
@@ -18,7 +18,7 @@ export const CHECKPOINT_MS = 10 * 60_000;
 export const CHECKPOINT_CHANGES = 200;
 
 /** Origin of updates applied from the device copy: they are not new local edits. */
-export const FROM_DEVICE = Symbol.for("oc-offline-device");
+export const FROM_DEVICE = Symbol.for("misty-canvas-offline-device");
 
 export interface PendingEntry {
   /** Position in the log (IndexedDB key for an offline copy). */

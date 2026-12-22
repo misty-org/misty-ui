@@ -4,12 +4,12 @@
 // Cut, Copy, Paste and Duplicate (`UX-003`); formatted paste from other applications
 // and Paste Special (`PAR-11`); copy and paste of whole slides (`PAR-10`).
 //
-// Copied in approach from OpenCalc's `webapp/editor.clipboard.js` at `b23c67c`
+// Copied in approach from Misty Sheets's `webapp/editor.clipboard.js` at `b23c67c`
 // (webapp/README.md, owner instruction 42): the engine keeps its own copy of what was
 // copied, which carries everything the system clipboard's plain text cannot, and the
 // page writes a plain-text stand-in to the system clipboard. A paste uses the
 // engine's copy while the system clipboard still holds that stand-in (or cannot be
-// read), and the system clipboard's text otherwise, as OpenCalc's `doPaste` decides
+// read), and the system clipboard's text otherwise, as Misty Sheets's `doPaste` decides
 // between `session_clip_paste` and `session_paste_tsv`. What changes for slides: the
 // copy is shapes, slides or text, not cells; text pasted from another application
 // while no box is open becomes a new text box, as PowerPoint's; and the engine's copy
@@ -20,7 +20,7 @@
 // async clipboard API for writing only. Paste from the ribbon uses the engine's copy,
 // since reading the system clipboard there would ask the user for permission.
 //
-// Formatted text (`PAR-11`): the clipboard's `text/html` is read as OpenCalc's
+// Formatted text (`PAR-11`): the clipboard's `text/html` is read as Misty Sheets's
 // `cellsFromClipboardHtml` (`webapp/editor.core.js` at `b23c67c`, docs/68 there) reads
 // it: `DOMParser` gives a document with no browsing context, so nothing in it runs or
 // fetches; its nodes are never put in the page; only text and the `style` attribute,
@@ -99,7 +99,7 @@ let plainNext = false;                    // Ctrl+Shift+V: the coming paste is t
 
 /// Whether keys and events belong to the slide editor, not a dialog or a field.
 function ours(target: EventTarget | null): boolean {
-  const modal = elementOf(currentScope(), "op-modal");
+  const modal = elementOf(currentScope(), "misty-slides-modal");
   if (!state.deck || (modal && !modal.hidden) || slides.showing()) return false;
   if (text.editing()) return true;
   const raw = target || document.activeElement;
@@ -306,7 +306,7 @@ async function pastePicture(file: File): Promise<void> {
 
 /* ── Formatted text from other applications (`PAR-11`) ──────────────────── */
 
-/// A colour as `RRGGBB`, from `#rgb`, `#rrggbb` or `rgb()`. OpenCalc's `hex` in
+/// A colour as `RRGGBB`, from `#rgb`, `#rrggbb` or `rgb()`. Misty Sheets's `hex` in
 /// `cellsFromClipboardHtml`: named colours are dropped rather than guessed.
 function hex(value: string | null | undefined): string | null {
   if (!value) return null;
@@ -320,7 +320,7 @@ function hex(value: string | null | undefined): string | null {
   return null;
 }
 
-/// An element's `style` attribute as declarations, read as text: OpenCalc's
+/// An element's `style` attribute as declarations, read as text: Misty Sheets's
 /// `declarations`. Never `getComputedStyle`, which needs the node in the page.
 function declarations(el: Element): Record<string, string> {
   const out: Record<string, string> = {};
@@ -596,5 +596,5 @@ export function init(): void {
       queueMicrotask(markExtra);
     }
   }, true);
-  document.addEventListener("op-slides-built", () => { extraSlides.clear(); }, { signal });
+  document.addEventListener("misty-slides-slides-built", () => { extraSlides.clear(); }, { signal });
 }

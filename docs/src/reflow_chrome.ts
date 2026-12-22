@@ -53,7 +53,7 @@
 // told about the view here, because this is the one place that knows whether
 // the band on screen is reflowed and at what scale.
 
-import type { StylePreview, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { StylePreview, WasmDocument } from "../pkg/misty_docs_wasm";
 import { reflectControl } from "./control_state";
 import { t } from "./i18n";
 import { PHONE_MAX_WIDTH, mediaWidth } from "./phone_chrome";
@@ -539,7 +539,7 @@ export function createReflowChrome({
       //
       // The sentences themselves are the ENGINE's English and are not routed
       // through `i18n` — a pre-existing gap recorded rather than hidden: they are
-      // built in `casual-doc-layout`, which has no catalogue. Only the two
+      // built in `misty-docs-layout`, which has no catalogue. Only the two
       // sentences this module owns are localised.
       {
         id: "view.reflowApproximations",

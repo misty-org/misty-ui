@@ -10,7 +10,7 @@
 // §4.3 and §14) and the same mount avatar policy, and both run `displayRoster`
 // over the same people — this tab included — so a duplicated name carries the
 // same "(2)" on a caret as on its chip.
-import type { WasmDocument, WasmRoster } from "../pkg/casual_doc_wasm";
+import type { WasmDocument, WasmRoster } from "../pkg/misty_docs_wasm";
 import { displayRoster, participantDisplay } from "./presence_strip";
 
 /** Outcomes that change who is in the room or where they are, and so repaint the
@@ -195,7 +195,7 @@ export type Presence = ReturnType<typeof createPresence>;
 
 /**
  * One participant's caret and name flag on a page overlay: the room's carets
- * and Casual AI's (`ai_coeditor.mjs`, a participant that is not a room member)
+ * and Misty AI's (`ai_coeditor.mjs`, a participant that is not a room member)
  * are drawn by this one function, so the AI's flag cannot drift from what a
  * person's looks like. `rect` is the engine's flat `[page, x, y, w, h]`; `view`
  * is `participantDisplay`'s. Returns the caret element, or null when its page is

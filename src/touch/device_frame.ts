@@ -1,6 +1,4 @@
-import { useEffect, useState } from "react";
-import type { MoverAnimation } from "../gestures/motion";
-import { keyboardSpring, springCurve } from "../gestures/spring";
+import { useEffect,useState } from "react";
 import { detectTouchPlatform } from "../lib/touch_platform";
 
 /** The type roles, each sized by the frame on a phone so text follows the system's text size. */
@@ -164,20 +162,6 @@ export function useKeyboardInset(enabled = true): number {
 }
 
 let keyboardCurve: ((progress: number) => number) | undefined;
-
-/**
- * How something that rides on the keyboard moves (a sheet, a composer, a notice): over the time the
- * keyboard says it takes, on iOS's keyboard spring or Android's emphasized easing, so it moves with
- * the keyboard rather than after it. Hand it to a `Mover`'s `animate` with the keyboard's height.
- */
-export function keyboardMotion(
-  frame: Pick<DeviceFrame, "keyboardMs" | "keyboardCurve">,
-): MoverAnimation {
-  const duration = frame.keyboardMs > 0 ? frame.keyboardMs : 250;
-  if (frame.keyboardCurve === "android") return { tween: { duration, easing: "emphasized" } };
-  keyboardCurve ??= springCurve(keyboardSpring);
-  return { tween: { duration, easing: keyboardCurve } };
-}
 
 /**
  * Keeps `--keyboard-h` current in a plain browser, where no phone shell reports the keyboard: from

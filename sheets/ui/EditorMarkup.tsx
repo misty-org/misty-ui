@@ -6,14 +6,14 @@ import { AppHeader } from "./AppHeader";
 import { SettingsScrim } from "./SettingsScrim";
 import { SettingsPanel } from "./SettingsPanel";
 import { Menubar } from "./Menubar";
-import { OcModal } from "./OcModal";
-import { OcNetNotice } from "./OcNetNotice";
+import { SheetsModal } from "./SheetsModal";
+import { SheetsNetNotice } from "./SheetsNetNotice";
 import { TbOpen } from "./TbOpen";
 import { TbDeleteSheet } from "./TbDeleteSheet";
-import { OcRecovery } from "./OcRecovery";
-import { OcMacroBar } from "./OcMacroBar";
-import { OcCfBar } from "./OcCfBar";
-import { OcNetBar } from "./OcNetBar";
+import { SheetsRecovery } from "./SheetsRecovery";
+import { SheetsMacroBar } from "./SheetsMacroBar";
+import { SheetsCfBar } from "./SheetsCfBar";
+import { SheetsNetBar } from "./SheetsNetBar";
 import { Toolbar } from "./Toolbar";
 import { FormulaBar } from "./FormulaBar";
 import { WorkArea } from "./WorkArea";
@@ -28,14 +28,14 @@ export function EditorMarkup() {
       <SettingsScrim />
       <SettingsPanel />
       <Menubar />
-      <OcModal />
-      <OcNetNotice />
+      <SheetsModal />
+      <SheetsNetNotice />
       <TbOpen />
       <TbDeleteSheet />
-      <OcRecovery />
-      <OcMacroBar />
-      <OcCfBar />
-      <OcNetBar />
+      <SheetsRecovery />
+      <SheetsMacroBar />
+      <SheetsCfBar />
+      <SheetsNetBar />
       <Toolbar />
       <FormulaBar />
       <WorkArea />

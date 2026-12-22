@@ -43,10 +43,10 @@ function Text({ label, value, edit, onCommit, placeholder, mono }: { label: stri
   const [v, setV] = useState(cur);
   useEffect(() => setV(cur), [cur]);
   return (
-    <label className="ocdg-fld ocpp-fld">
-      <span className="ocdg-lbl">{label}</span>
+    <label className="mcdg-fld mcpp-fld">
+      <span className="mcdg-lbl">{label}</span>
       <input
-        className={"ocdg-inp" + (mono ? " ocpp-mono" : "")}
+        className={"mcdg-inp" + (mono ? " mcpp-mono" : "")}
         value={v}
         readOnly={!edit}
         placeholder={value === MIXED ? MIX : placeholder}
@@ -71,10 +71,10 @@ function Area({ label, value, edit, onCommit }: { label: string; value: Shared<s
   useEffect(() => setV(cur), [cur]);
   const rows = Math.min(6, Math.max(2, v.split("\n").length));
   return (
-    <label className="ocdg-fld ocpp-fld">
-      <span className="ocdg-lbl">{label}</span>
+    <label className="mcdg-fld mcpp-fld">
+      <span className="mcdg-lbl">{label}</span>
       <textarea
-        className="ocdg-inp ocpp-ta"
+        className="mcdg-inp mcpp-ta"
         value={v}
         rows={rows}
         readOnly={!edit}
@@ -100,15 +100,15 @@ function Swatches({ sel, edit, onChange }: { sel: Shape[]; edit: boolean; onChan
   const sticky = sel.every((s) => s.type === "sticky");
   const value = shared(sel, (s) => s.fill ?? (s.type === "sticky" ? "y" : ""));
   return (
-    <div className="ocdg-fld ocpp-fld">
-      <span className="ocdg-lbl" aria-hidden="true">Colour</span>
-      <div className="ocpp-sws" role="radiogroup" aria-label="Colour">
+    <div className="mcdg-fld mcpp-fld">
+      <span className="mcdg-lbl" aria-hidden="true">Colour</span>
+      <div className="mcpp-sws" role="radiogroup" aria-label="Colour">
         {(sticky ? STICKY_SW : TONE_SW).map(([c, name]) => (
           <button
             key={c}
             type="button"
             role="radio"
-            className="ocpp-sw"
+            className="mcpp-sw"
             aria-label={name}
             title={name}
             aria-checked={value === c}
@@ -117,7 +117,7 @@ function Swatches({ sel, edit, onChange }: { sel: Shape[]; edit: boolean; onChan
             onClick={() => onChange(c)}
           />
         ))}
-        {value === MIXED ? <span className="ocpp-mxl">{MIX}</span> : null}
+        {value === MIXED ? <span className="mcpp-mxl">{MIX}</span> : null}
       </div>
     </div>
   );
@@ -125,9 +125,9 @@ function Swatches({ sel, edit, onChange }: { sel: Shape[]; edit: boolean; onChan
 
 function Select({ label, value, options, edit, onChange }: { label: string; value: Shared<string>; options: [string, string][]; edit: boolean; onChange: (v: string) => void }) {
   return (
-    <label className="ocdg-fld ocpp-fld">
-      <span className="ocdg-lbl">{label}</span>
-      <select className="ocdg-inp" value={value === MIXED ? "" : (value ?? options[0]![0])} disabled={!edit} onChange={(e) => onChange(e.target.value)}>
+    <label className="mcdg-fld mcpp-fld">
+      <span className="mcdg-lbl">{label}</span>
+      <select className="mcdg-inp" value={value === MIXED ? "" : (value ?? options[0]![0])} disabled={!edit} onChange={(e) => onChange(e.target.value)}>
         {value === MIXED ? <option value="">{MIX}</option> : null}
         {options.map(([v, l]) => (
           <option key={v} value={v}>{l}</option>
@@ -139,23 +139,23 @@ function Select({ label, value, options, edit, onChange }: { label: string; valu
 
 function Check({ label, hint, value, edit, onChange }: { label: string; hint?: string; value: Shared<boolean>; edit: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button type="button" role="switch" aria-checked={value === MIXED ? "mixed" : !!value} className="ocdg-sw" disabled={!edit} onClick={() => onChange(value !== true)}>
-      <span className="ocdg-swt">
+    <button type="button" role="switch" aria-checked={value === MIXED ? "mixed" : !!value} className="mcdg-sw" disabled={!edit} onClick={() => onChange(value !== true)}>
+      <span className="mcdg-swt">
         {label}
-        {hint ? <span className="ocdg-hint">{value === MIXED ? MIX : hint}</span> : null}
+        {hint ? <span className="mcdg-hint">{value === MIXED ? MIX : hint}</span> : null}
       </span>
-      <span className="ocdg-tgl" aria-hidden="true" />
+      <span className="mcdg-tgl" aria-hidden="true" />
     </button>
   );
 }
 
 function Sec({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
-  const id = "ocpp-" + title.toLowerCase().replace(/\W+/g, "-");
+  const id = "mcpp-" + title.toLowerCase().replace(/\W+/g, "-");
   return (
-    <section className="ocdg-sec" aria-labelledby={id}>
-      <h3 className="ocdg-sh" id={id}>
+    <section className="mcdg-sec" aria-labelledby={id}>
+      <h3 className="mcdg-sh" id={id}>
         {title}
-        {count != null ? <span className="ocpp-count">{count}</span> : null}
+        {count != null ? <span className="mcpp-count">{count}</span> : null}
       </h3>
       {children}
     </section>
@@ -180,11 +180,11 @@ function Rows<T extends object>({ label, items, edit, onChange, render, blank }:
   };
   return (
     <>
-      <ul className="ocpp-rows" aria-label={label}>
+      <ul className="mcpp-rows" aria-label={label}>
         {items.map((it, i) => (
           <li
             key={i}
-            className="ocpp-row"
+            className="mcpp-row"
             tabIndex={-1}
             aria-label={`${label} ${i + 1} of ${items.length}`}
             onKeyDown={(e) => key(e, i)}
@@ -196,13 +196,13 @@ function Rows<T extends object>({ label, items, edit, onChange, render, blank }:
             }}
           >
             {edit ? (
-              <span className="ocpp-grip" draggable onDragStart={(e) => (setDrag(i), e.dataTransfer?.setData("text/plain", String(i)))} onDragEnd={() => setDrag(null)} title="Drag to reorder (⌥↑ / ⌥↓)" aria-hidden="true">
+              <span className="mcpp-grip" draggable onDragStart={(e) => (setDrag(i), e.dataTransfer?.setData("text/plain", String(i)))} onDragEnd={() => setDrag(null)} title="Drag to reorder (⌥↑ / ⌥↓)" aria-hidden="true">
                 <GripVertical size={14} strokeWidth={SW} />
               </span>
             ) : null}
             {render(it, (patch) => onChange(items.map((x, j) => (j === i ? { ...x, ...patch } : x))))}
             {edit ? (
-              <button type="button" className="ocdg-ib ocpp-del" aria-label={`Remove ${label.toLowerCase()} ${i + 1}`} onClick={() => onChange(items.filter((_, j) => j !== i))}>
+              <button type="button" className="mcdg-ib mcpp-del" aria-label={`Remove ${label.toLowerCase()} ${i + 1}`} onClick={() => onChange(items.filter((_, j) => j !== i))}>
                 <Trash2 size={14} strokeWidth={SW} />
               </button>
             ) : null}
@@ -210,7 +210,7 @@ function Rows<T extends object>({ label, items, edit, onChange, render, blank }:
         ))}
       </ul>
       {edit ? (
-        <button type="button" className="ocpp-add" onClick={() => onChange([...items, { ...blank }])}>
+        <button type="button" className="mcpp-add" onClick={() => onChange([...items, { ...blank }])}>
           <Plus size={14} strokeWidth={SW} />
           Add {label.toLowerCase().replace(/s$/, "")}
         </button>
@@ -225,7 +225,7 @@ function Cell({ value, label, edit, onCommit, wide }: { value: string; label: st
   useEffect(() => setV(value), [value]);
   return (
     <input
-      className={"ocpp-cell" + (wide ? " w" : "")}
+      className={"mcpp-cell" + (wide ? " w" : "")}
       aria-label={label}
       value={v}
       readOnly={!edit}
@@ -253,10 +253,10 @@ export function Properties(p: PropertiesProps) {
   const unk = one ? unknownOf(one) : null;
   if (one && unk) {
     return (
-      <div className="ocdg-panel ocpp" data-panel={unk.what === "type" ? "unknown-type" : "missing-library"}>
-        <h2 className="ocdg-ph ocpp-h">
-          <span className="ocpp-kind">{unk.what === "type" ? "Unknown shape" : "From a library you don’t have"}</span>
-          <span className="ocpp-title">{nameOf(one)}</span>
+      <div className="mcdg-panel mcpp" data-panel={unk.what === "type" ? "unknown-type" : "missing-library"}>
+        <h2 className="mcdg-ph mcpp-h">
+          <span className="mcpp-kind">{unk.what === "type" ? "Unknown shape" : "From a library you don’t have"}</span>
+          <span className="mcpp-title">{nameOf(one)}</span>
         </h2>
         {p.notice}
         <PlaceholderPanel s={one} u={unk} />
@@ -264,7 +264,7 @@ export function Properties(p: PropertiesProps) {
           <Text label="Name" value={one.text ?? ""} edit={edit} onCommit={(text) => field({ text })} />
         </Sec>
         <Sec title="Position and size">
-          <div className="ocpp-xywh">
+          <div className="mcpp-xywh">
             {(["x", "y", "w", "h"] as const).map((k) => (
               <Text key={k} label={k.toUpperCase()} value={String(Math.round(one[k] ?? 0))} edit={edit} onCommit={(v) => Number.isFinite(Number(v)) && v.trim() !== "" && field({ [k]: k === "w" || k === "h" ? Math.max(8, Number(v)) : Number(v) })} />
             ))}
@@ -274,10 +274,10 @@ export function Properties(p: PropertiesProps) {
     );
   }
   return (
-    <div className="ocdg-panel ocpp" data-panel={panel === MIXED ? "mixed" : panel}>
-      <h2 className="ocdg-ph ocpp-h">
-        <span className="ocpp-kind">{panel === MIXED ? "Mixed selection" : heading}{lib && panel !== MIXED ? ` · ${lib}` : ""}</span>
-        <span className="ocpp-title">{title}</span>
+    <div className="mcdg-panel mcpp" data-panel={panel === MIXED ? "mixed" : panel}>
+      <h2 className="mcdg-ph mcpp-h">
+        <span className="mcpp-kind">{panel === MIXED ? "Mixed selection" : heading}{lib && panel !== MIXED ? ` · ${lib}` : ""}</span>
+        <span className="mcpp-title">{title}</span>
       </h2>
       {p.notice}
       {one?.type === "arrow" ? <OrphanNotice doc={doc} boardId={boardId} c={one} shapes={shapes} edit={edit} origin={origin} /> : null}
@@ -309,8 +309,8 @@ function CopyText({ sel }: { sel: Shape[] }) {
   const text = sel.map((s) => s.text ?? "").filter(Boolean).join("\n");
   if (!text) return null;
   return (
-    <section className="ocdg-sec">
-      <button type="button" className="ocpp-copy" onClick={() => void navigator.clipboard?.writeText(text).then(() => setDone(true), () => {})}>
+    <section className="mcdg-sec">
+      <button type="button" className="mcpp-copy" onClick={() => void navigator.clipboard?.writeText(text).then(() => setDone(true), () => {})}>
         <Copy size={14} strokeWidth={SW} aria-hidden="true" />
         {done ? "Copied" : "Copy text"}
       </button>
@@ -336,7 +336,7 @@ function UmlProps({ s, edit, prop, field }: { s: Shape; edit: boolean } & Write)
   const methods = listOf<Member>(propOf(s, "methods"));
   const member = (label: string) => (m: Member, set: (x: Partial<Member>) => void) => (
     <>
-      <select className="ocpp-vis" aria-label={`${label} visibility`} value={m.vis ?? "-"} disabled={!edit} onChange={(e) => set({ vis: e.target.value as Vis })}>
+      <select className="mcpp-vis" aria-label={`${label} visibility`} value={m.vis ?? "-"} disabled={!edit} onChange={(e) => set({ vis: e.target.value as Vis })}>
         {VIS.map((v) => (
           <option key={v} value={v} title={VIS_NAME[v]}>{v}</option>
         ))}
@@ -381,14 +381,14 @@ function ErdProps({ s, edit, prop, field, shapes, byId }: { s: Shape; edit: bool
           onChange={(v) => prop("columns", v)}
           render={(c, set) => (
             <>
-              <button type="button" className="ocpp-key" data-key={c.key || "none"} disabled={!edit} aria-label={`Key: ${c.key ? c.key.toUpperCase() : "none"}. Change`} onClick={() => set({ key: KEYS[(KEYS.indexOf(c.key ?? "") + 1) % 3]! })}>
+              <button type="button" className="mcpp-key" data-key={c.key || "none"} disabled={!edit} aria-label={`Key: ${c.key ? c.key.toUpperCase() : "none"}. Change`} onClick={() => set({ key: KEYS[(KEYS.indexOf(c.key ?? "") + 1) % 3]! })}>
                 {c.key ? c.key.toUpperCase() : "–"}
               </button>
               <Cell label="Column name" value={c.name ?? ""} edit={edit} onCommit={(name) => set({ name })} wide />
               <Cell label="Column type" value={c.type ?? ""} edit={edit} onCommit={(type) => set({ type })} />
-              <span className="ocpp-sub">
+              <span className="mcpp-sub">
                 {c.key === "fk" ? <Cell label="References" value={c.ref ?? ""} edit={edit} onCommit={(ref) => set({ ref: ref || undefined })} wide /> : null}
-                <label className="ocpp-cb">
+                <label className="mcpp-cb">
                   <input type="checkbox" checked={!!c.nullable} disabled={!edit || c.key === "pk"} onChange={(e) => set({ nullable: e.target.checked || undefined })} />
                   Can be empty
                 </label>
@@ -398,11 +398,11 @@ function ErdProps({ s, edit, prop, field, shapes, byId }: { s: Shape; edit: bool
         />
       </Sec>
       <Sec title="Relationships" count={rels.length}>
-        <ul className="ocpp-list">
+        <ul className="mcpp-list">
           {rels.map((c) => (
             <li key={c.id}>
               <span>{nameOf(byId(c.start?.shapeId === s.id ? (c.end?.shapeId ?? "") : (c.start?.shapeId ?? ""))) || "Not connected"}</span>
-              <span className="ocpp-dim">{relation(c, s.id)}</span>
+              <span className="mcpp-dim">{relation(c, s.id)}</span>
             </li>
           ))}
         </ul>
@@ -425,18 +425,18 @@ function NetworkProps({ sel, edit, prop, field, shapes, byId }: { sel: Shape[]; 
       <Sec title="Shape">
         {/* Changing the kind writes `kind` only: name, colour and connections (bindings by id) stay (4c). */}
         <Select label="Kind" value={shared(sel, (s) => s.kind)} options={NETWORK_KINDS} edit={edit} onChange={(kind) => kind && field({ kind })} />
-        <p className="ocdg-hint">Changing the kind keeps the name, colour and connections.</p>
+        <p className="mcdg-hint">Changing the kind keeps the name, colour and connections.</p>
         <Swatches sel={sel} edit={edit} onChange={(fill) => field({ fill })} />
       </Sec>
       {one ? (
         <Sec title="Connections" count={conns.length}>
-          <ul className="ocpp-list">
+          <ul className="mcpp-list">
             {conns.map((c) => {
               const out = c.start?.shapeId === one.id;
               return (
                 <li key={c.id}>
                   <span>{nameOf(byId((out ? c.end?.shapeId : c.start?.shapeId) ?? "")) || "Not connected"}</span>
-                  <span className="ocpp-dim">{out ? "out" : "in"}</span>
+                  <span className="mcpp-dim">{out ? "out" : "in"}</span>
                 </li>
               );
             })}
@@ -458,7 +458,7 @@ function ConnectorProps({ selected, edit, prop, field, byId }: PropertiesProps &
     <>
       {one ? (
         <Sec title="Ends">
-          <dl className="ocpp-ends">
+          <dl className="mcpp-ends">
             <dt>From</dt>
             <dd>{end(one.start)}</dd>
             <dt>To</dt>
@@ -470,7 +470,7 @@ function ConnectorProps({ selected, edit, prop, field, byId }: PropertiesProps &
         <Text label="Text" value={shared(sel, (c) => c.text ?? "")} edit={edit} placeholder="Add a label" onCommit={(text) => field({ text })} />
       </Sec>
       <Sec title="Route">
-        <div className="ocdg-seg" role="radiogroup" aria-label="Style">
+        <div className="mcdg-seg" role="radiogroup" aria-label="Style">
           {(["straight", "elbow"] as const).map((r) => (
             <button key={r} type="button" role="radio" aria-checked={route === r} disabled={!edit} onClick={() => field(r === "elbow" ? { route: r } : { route: r, routing: undefined })}>
               {r === "straight" ? "Straight" : "Elbow"}
@@ -488,7 +488,7 @@ function ConnectorProps({ selected, edit, prop, field, byId }: PropertiesProps &
         <Sec title="Line">
           <Select label="Start arrow" value={shared(sel, (c) => propOf<string>(c, "startArrow") ?? "none")} options={ARROWS} edit={edit} onChange={(v) => v && prop("startArrow", v)} />
           <Select label="End arrow" value={shared(sel, (c) => propOf<string>(c, "endArrow") ?? "arrow")} options={ARROWS} edit={edit} onChange={(v) => v && prop("endArrow", v)} />
-          <div className="ocdg-seg" role="radiogroup" aria-label="Pattern">
+          <div className="mcdg-seg" role="radiogroup" aria-label="Pattern">
             {(["solid", "dashed", "dotted"] as const).map((v) => {
               const cur = shared(sel, (c) => propOf<string>(c, "pattern") ?? (c.dashed ? "dashed" : "solid"));
               return (

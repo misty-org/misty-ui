@@ -43,7 +43,7 @@
 // command that writes routes to the one choke point, and the choke point refuses
 // with its own sentence. A flag here would put the reason for a refusal in two
 // places and would have to be kept in step with
-// `casual_doc_edit::protection::exempt_from_protection` by hand.
+// `misty_docs_edit::protection::exempt_from_protection` by hand.
 
 import { APPLE_PLATFORM, STANDARD_PLATFORM, formatShortcut, matchesShortcut } from "./keyboard";
 
@@ -281,7 +281,7 @@ export const KEYMAP: KeymapRow[] = [
   // Word count: Word's own chord on both platforms (HF-051). Not Google Docs'
   // ⌘⇧C, which is the format painter here as it is in Word.
   { chord: "⌘⇧G", command: "tools.wordCount", scope: APP_SCOPE },
-  // Casual AI's actions on the selection, or its panel with none (`docs/183` §13).
+  // Misty AI's actions on the selection, or its panel with none (`docs/183` §13).
   // ONLYOFFICE's own chord for its AI panel, Ctrl+/. NOT ⌘J (Notion's): that is
   // Justify here, as in Word, and NOT ⌘⇧J or ⌘⌥J, which Chrome takes for its
   // downloads and its console. The row exists only while an AI plugin runs, so

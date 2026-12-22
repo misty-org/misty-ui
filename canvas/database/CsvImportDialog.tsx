@@ -81,15 +81,15 @@ export function CsvImportDialog({ open, env, onClose, onImport, title }: CsvImpo
       onClose={onClose}
       footer={
         <>
-          <button className="ocdb-btn ghost" onClick={onClose}>Cancel</button>
-          <button className="ocdb-btn primary" onClick={submit} disabled={!ok}>
+          <button className="mcdb-btn ghost" onClick={onClose}>Cancel</button>
+          <button className="mcdb-btn primary" onClick={submit} disabled={!ok}>
             Import{ok ? ` ${data.length} ${data.length === 1 ? "row" : "rows"}` : ""}
           </button>
         </>
       }
     >
       <div
-        className={"ocdb-drop" + (over ? " over" : "")}
+        className={"mcdb-drop" + (over ? " over" : "")}
         onDragOver={(e) => {
           e.preventDefault();
           setOver(true);
@@ -111,12 +111,12 @@ export function CsvImportDialog({ open, env, onClose, onImport, title }: CsvImpo
         </div>
         <div style={{ fontSize: ".75rem" }}>Up to 10,000 rows. Commas or tabs.</div>
       </div>
-      <div className="ocdb-or">
+      <div className="mcdb-or">
         <span>Or paste it here</span>
-        <button className="ocdb-btn ghost sm" onClick={() => setText(SAMPLE_CSV)}>Use sample data</button>
+        <button className="mcdb-btn ghost sm" onClick={() => setText(SAMPLE_CSV)}>Use sample data</button>
       </div>
       <textarea
-        className="ocdb-pin"
+        className="mcdb-pin"
         value={text}
         onChange={(e) => {
           setErr("");
@@ -128,7 +128,7 @@ export function CsvImportDialog({ open, env, onClose, onImport, title }: CsvImpo
       />
       {parsed.length ? (
         <>
-          <div className="ocdb-prev">
+          <div className="mcdb-prev">
             <table>
               <thead>
                 <tr>
@@ -154,14 +154,14 @@ export function CsvImportDialog({ open, env, onClose, onImport, title }: CsvImpo
               </tbody>
             </table>
           </div>
-          <div className="ocdb-prevn">
+          <div className="mcdb-prevn">
             {data.length} {data.length === 1 ? "row" : "rows"} · {fields.length} {fields.length === 1 ? "field" : "fields"}
             {data.length > 5 ? " · showing the first 5" : ""}
           </div>
         </>
       ) : null}
       {err ? (
-        <div className="ocdb-err" role="alert">
+        <div className="mcdb-err" role="alert">
           <Ic i={Info} s={14} />
           {err}
         </div>

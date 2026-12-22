@@ -1,4 +1,4 @@
-import init, { open } from "../pkg/casual_doc_wasm";
+import init, { open } from "../pkg/misty_docs_wasm";
 
 const ready = init();
 

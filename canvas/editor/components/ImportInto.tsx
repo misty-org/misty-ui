@@ -27,7 +27,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const TYPE_LABEL: Partial<Record<FieldType, string>> = { text: "Text", title: "Text", number: "Number", date: "Date", checkbox: "Checkbox", url: "URL", person: "Person", tags: "Tags", status: "Status", progress: "Progress" };
 
 type Csv = { name: string; text: string; rows: string[][]; fields: DbField[]; types: FieldType[] };
-/** The server's dry-run report (`oc_model::diagram_import`). */
+/** The server's dry-run report (`misty_canvas_model::diagram_import`). */
 type ReportItem = { level: "warn" | "gray" | "ok"; code: string; title: string; detail?: string; count: number; examples: string[] };
 type Report = { pages: string[]; page: number; counts: { shapes: number; connectors: number; needLook: number }; items: ReportItem[] };
 type Diagram = { name: string; format: ImportFormat; file: Blob; report: Report };

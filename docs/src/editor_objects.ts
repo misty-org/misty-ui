@@ -3,7 +3,7 @@
 // Objects: selection, crop, resize, rotate, arrange, the inspector, group
 // traversal and the object context bar. Moved out of `main.js` unchanged
 // (docs/177); it reaches the rest of the editor only through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { capabilityRefusal, createRefusedDrag, readCapabilityReasons } from "./object_refusal";
 import { createKeyboardObjectMove, createObjectTextDrag, type TextMoveSelection } from "./object_text_move";
 import { canChangePicture } from "./picture_replace";

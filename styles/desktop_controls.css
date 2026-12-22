@@ -15,7 +15,6 @@
     [data-slot="nav-row"],
     [data-slot="list-row"],
     [data-slot="tree-row"],
-    [data-slot="logo-row"],
     [data-slot="settings-row"],
     [data-slot="menu-trigger-heading"],
     [data-slot="choice-group"],
@@ -44,12 +43,10 @@
     [data-slot="input"],
     [data-slot="segment"]:not([data-icon-only]),
     [data-slot="choice-group"] [role="radio"]:not([data-icon-only]),
-    [data-slot="ribbon"] [role="tab"],
     [data-slot="status-bar-surface"],
     [data-slot="select-trigger"],
     [data-slot="menu-trigger-heading"],
     [data-slot="choice-row"],
-    [data-slot="logo-row"],
     [data-slot="settings-row"]:not([data-sub]),
     [data-slot="shortcut-field-record"],
     [data-slot="toggle-pills"] > button
@@ -93,7 +90,6 @@
     .misty-control-frame:not(.flex-col, [data-slot="choice-group"]),
     [data-slot="choice-group"] [role="radio"],
     [data-slot="toggle-pills"] > button,
-    [data-slot="ribbon"] [role="tab"],
     [data-slot="segment"],
     [data-slot="strip-tab"],
     [data-slot="pull-tab"]

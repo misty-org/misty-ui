@@ -34,7 +34,7 @@
 // so does this. Installing a restriction takes an optional new password and its
 // confirmation (ONLYOFFICE's `inputPwd`/`repeatPwd`); changing or stopping one
 // that carries a password this editor can check asks for it first (Word's Stop
-// Protection). The verifier is Word's own — `casual-doc-wasm`
+// Protection). The verifier is Word's own — `misty-docs-wasm`
 // `review_protection.rs` writes the SHA-512, 100,000-spin, legacy-key-folded
 // hash Word 2013+ writes — so Word asks a reader for the same password.
 //
@@ -48,13 +48,13 @@
 //
 // ADR-059's hard part was that an operation which LIFTS a restriction would
 // otherwise be refused by the restriction it is lifting, and the engine answers it
-// with `casual_doc_edit::protection::exempt_from_protection`. The chrome has the
+// with `misty_docs_edit::protection::exempt_from_protection`. The chrome has the
 // same trap one layer up and it is answered the same way: the write goes through
 // `runEdit` WITHOUT `gate`. `blockUntrackedInSuggesting` exists to stop an
 // untracked CONTENT edit slipping past review; it is not an authority check, and a
 // policy change cannot be expressed as a tracked suggestion at all — so gating it
 // would rebuild, in `webapp/`, exactly the one-way door ADR-059 removed in
-// `casual-doc-edit`. Viewing mode still refuses, through `runEdit`'s own
+// `misty-docs-edit`. Viewing mode still refuses, through `runEdit`'s own
 // `blockMutationInViewing`, because a reader the HOST made a viewer is not being
 // asked about the document's policy.
 //
@@ -64,7 +64,7 @@
 // enforced at the operation either way, and forcing the mode without first making
 // the unprotect path mode-exempt is the one-way door again.
 import { t } from "./i18n";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { defineModal } from "./modal";
 import type { ModalController, ModalOptions } from "./modal";
 import type { RadioGroupHandle, RadioGroupOptions } from "./radio_group";

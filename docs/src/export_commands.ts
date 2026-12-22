@@ -13,7 +13,7 @@
 // interchange formats follow; normalized JSON is a debugging artifact and comes
 // last.
 //
-// The format ids are the engine's own, from `casual_doc_io::formats`. The
+// The format ids are the engine's own, from `misty_docs_io::formats`. The
 // menu taxonomy in `command_taxonomy.mjs` lists the same ids, and
 // `menu_taxonomy.test.mjs` asserts the two agree — so a row added here
 // without a home in the File menu fails the build rather than becoming a
@@ -52,7 +52,7 @@ export const EXPORT_COMMANDS = Object.freeze([
     kw: "export save as word template dotx starter",
     // The same OPC package as a DOCX with one content type changed, which is
     // why Word files it beside the document format rather than under a
-    // separate heading. It shipped in the engine (`casual-doc-io/src/dotx.rs`)
+    // separate heading. It shipped in the engine (`misty-docs-io/src/dotx.rs`)
     // and had no command at all, so the only place it surfaced was the Save-as
     // picker, as the raw string `org.openxmlformats.wordprocessingml.template`.
     format: "org.openxmlformats.wordprocessingml.template",
@@ -67,7 +67,7 @@ export const EXPORT_COMMANDS = Object.freeze([
     id: "file.export.rtf",
     icon: "article",
     kw: "export save as rich text format rtf",
-    // RTF is IMPORT ONLY: `crates/casual-doc-io/src/rtf.rs` declares
+    // RTF is IMPORT ONLY: `crates/misty-docs-io/src/rtf.rs` declares
     // `can_export: false` and registers no writer, so this id is absent from
     // `availableExportFormats()` and this row is DISABLED WITH THE REASON below
     // rather than offering a save that throws. It stays in the menu because a
@@ -100,7 +100,7 @@ export const EXPORT_COMMANDS = Object.freeze([
     id: "file.export.json",
     icon: "data_object",
     kw: "export save as json",
-    format: "org.casualoffice.normalized-json",
+    format: "org.misty.normalized-json",
   }),
 ]);
 

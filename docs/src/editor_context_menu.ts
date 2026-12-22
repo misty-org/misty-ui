@@ -5,7 +5,7 @@
 // revision or an object offers, built from the command registry. Moved out of
 // `main.js` unchanged (docs/177); it reaches the rest of the editor only
 // through the context `ed`.
-import type { EditResult, ObjectHitPayload, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, ObjectHitPayload, WasmDocument } from "../pkg/misty_docs_wasm";
 import { mayDecideReview, reviewDecisionRefusal } from "./review_authority";
 import { buildObjectContextCommands, type ObjectMenuCommand } from "./object_context_menu";
 // Own line (anti-conflict): the right-click presentation of the object tree.

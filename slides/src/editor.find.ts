@@ -132,7 +132,7 @@ function dialog(replace: boolean): void {
       last.matchCase = caseBox.checked;
     };
     const button = (label: string, primary: boolean, f: (n: HTMLElement) => void) => {
-      const b = h("button", primary ? "op-btn primary" : "op-btn", label);
+      const b = h("button", primary ? "misty-slides-btn primary" : "misty-slides-btn", label);
       b.type = "button";
       b.addEventListener("click", () => { read(); f(note); });
       return b;

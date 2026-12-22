@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Builds opencalc's engine for the page (`casual-calc-wasm`) into sheets/pkg.
-# Usage: scripts/build_engine.sh <path to an opencalc checkout at the ported commit>
+# Usage: scripts/build_engine.sh <path to packages/sheets>
 set -euo pipefail
 src="$(cd "$1" && pwd)"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,5 +14,5 @@ if [[ -z "$wbg" ]] || [[ "$("$wbg" --version)" != "wasm-bindgen $version" ]]; th
   fi
 fi
 (cd "$src" && CARGO_TARGET_DIR="$target" CARGO_PROFILE_RELEASE_OPT_LEVEL=z \
-  cargo build -p casual-calc-wasm --release --target wasm32-unknown-unknown --lib)
-"$wbg" --target web --out-dir "$here/pkg" "$target/wasm32-unknown-unknown/release/casual_calc_wasm.wasm"
+  cargo build --locked -p misty-sheets-wasm --release --target wasm32-unknown-unknown --lib)
+"$wbg" --target web --out-dir "$here/pkg" "$target/wasm32-unknown-unknown/release/misty_sheets_wasm.wasm"

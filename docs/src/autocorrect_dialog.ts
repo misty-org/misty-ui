@@ -24,7 +24,7 @@
 // Keyboard and screen reader: the lists are native `<select size>` list boxes
 // (arrow keys, type-ahead, announced as "list box, n items"), every control has
 // a visible label, and every change is said in the dialog's live note.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";

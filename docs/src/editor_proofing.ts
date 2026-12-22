@@ -5,7 +5,7 @@
 // chrome, the overlay layer it paints into, and drawSelection, which repaints
 // that layer. Moved out of `main.js` unchanged (docs/177); it reaches the rest
 // of the editor only through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { createProofingChrome } from "./proofing_chrome";
 import { registerModal } from "./modal";
 import { paintMovePad, paintResizeHandles } from "./object_guides";

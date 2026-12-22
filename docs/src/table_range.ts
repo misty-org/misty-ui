@@ -41,7 +41,7 @@
 // `invalidate()` from the one overlay repaint, the same lifetime rule
 // `table_chrome.mjs` uses for page geometry, because a repaint is the only thing
 // that can change what a range covers.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 export type TableRangePage = object;
 

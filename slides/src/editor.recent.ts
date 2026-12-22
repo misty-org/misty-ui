@@ -5,10 +5,10 @@
 //
 // A browser cannot reopen a file by its path, so a deck opened from this device is
 // kept, bytes and all, in this browser's own IndexedDB, and opens again from there:
-// nothing is uploaded and nothing here fetches. The store is OpenCalc's draft store's
+// nothing is uploaded and nothing here fetches. The store is Misty Sheets's draft store's
 // shape (`webapp/editor.drafts.js` at `b23c67c`, copied into our `editor.drafts.js`):
 // one object store for the list, one for the bytes, so listing never reads a deck.
-// OpenCalc has no recent list of its own to copy.
+// Misty Sheets has no recent list of its own to copy.
 //
 // The list keeps every pinned deck and the twelve most recent others, each at most
 // 50 MB; reopening a deck moves it to the top. Pin, Unpin and Remove act on one row.
@@ -31,7 +31,9 @@ interface RecentBytesRecord {
   bytes: Uint8Array;
 }
 
-const DB_NAME = "openpresent-recent";
+import { officeDatabaseName } from "../../src/lib/office_database";
+
+const DB_NAME = "misty-slides-recent";
 const DB_VERSION = 1;
 /// How many unpinned decks the list keeps.
 export const MAX_RECENT = 12;
@@ -40,17 +42,10 @@ export const MAX_RECENT_BYTES = 50 * 1024 * 1024;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-function openDb(): Promise<IDBDatabase> {
-  if (dbPromise) return dbPromise;
-  dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
-    let req: IDBOpenDBRequest;
-    try {
-      if (typeof indexedDB === "undefined" || !indexedDB) throw new Error("no IndexedDB in this browser");
-      req = indexedDB.open(DB_NAME, DB_VERSION);
-    } catch (e: unknown) {
-      reject(e);
-      return;
-    }
+async function openStore(): Promise<IDBDatabase> {
+  const name = await officeDatabaseName(indexedDB, DB_NAME, "openpresent-recent");
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open(name, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "id" });
@@ -59,6 +54,11 @@ function openDb(): Promise<IDBDatabase> {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error || new Error("IndexedDB would not open"));
   });
+}
+
+function openDb(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+  dbPromise = openStore();
   dbPromise.catch(() => { dbPromise = null; });
   return dbPromise;
 }
@@ -170,32 +170,32 @@ function when(ms: number): string {
 }
 
 async function draw(page: HTMLElement, close: () => void): Promise<void> {
-  let host = page.querySelector<HTMLElement>(".op-recent");
+  let host = page.querySelector<HTMLElement>(".misty-slides-recent");
   if (!host) {
-    host = h("div", "rb-section op-recent");
+    host = h("div", "rb-section misty-slides-recent");
     page.appendChild(host);
   }
   let rows: RecentMeta[];
   try { rows = await listRecent(); } catch { rows = []; }
   host.replaceChildren(h("h2", "rb-section-title", "Recent"));
   if (!rows.length) {
-    host.appendChild(h("p", "op-recent-empty", "Presentations you open appear here. They are kept in this browser only."));
+    host.appendChild(h("p", "misty-slides-recent-empty", "Presentations you open appear here. They are kept in this browser only."));
     return;
   }
   const list = h("div", "rb-page-list");
   for (const r of rows) {
-    const row = h("div", "op-recent-row");
-    const open = h("button", "rb-page-item op-recent-open");
+    const row = h("div", "misty-slides-recent-row");
+    const open = h("button", "rb-page-item misty-slides-recent-open");
     open.type = "button";
     const text = h("span", "rb-item-text");
     text.append(h("span", "rb-item-label", r.name), h("span", "rb-item-desc", `${when(r.at)}${r.pinned ? " · Pinned" : ""}`));
     open.append(icon("document", 20), text);
     open.addEventListener("click", () => { close(); void openRecent(r.id); });
-    const pin = h("button", "op-recent-act", r.pinned ? "Unpin" : "Pin");
+    const pin = h("button", "misty-slides-recent-act", r.pinned ? "Unpin" : "Pin");
     pin.type = "button";
     pin.setAttribute("aria-label", `${r.pinned ? "Unpin" : "Pin"} ${r.name}`);
     pin.addEventListener("click", async () => { await setPinned(r.id, !r.pinned); void draw(page, close); });
-    const del = h("button", "op-recent-act", "Remove");
+    const del = h("button", "misty-slides-recent-act", "Remove");
     del.type = "button";
     del.setAttribute("aria-label", `Remove ${r.name} from the list`);
     del.addEventListener("click", async () => { await removeRecent(r.id); void draw(page, close); });
@@ -207,7 +207,7 @@ async function draw(page: HTMLElement, close: () => void): Promise<void> {
 
 /// Draw the list whenever File > Open or New shows; `close` leaves the File page.
 export function initRecent(close: () => void): void {
-  document.addEventListener("op-backstage-page", (e: Event) => {
+  document.addEventListener("misty-slides-backstage-page", (e: Event) => {
     const detail = (e as CustomEvent<{ id?: string; page?: HTMLElement } | null>).detail || {};
     const { id, page } = detail;
     if ((id === "open" || id === "new") && page) void draw(page, close);

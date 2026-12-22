@@ -32,9 +32,9 @@ export interface ExportBoardDialogProps {
 
 function Seg<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <div className="ocbd-xf">
-      <span className="ocbd-xl" aria-hidden="true">{label}</span>
-      <div className="ocbd-xseg" role="radiogroup" aria-label={label}>
+    <div className="mcbd-xf">
+      <span className="mcbd-xl" aria-hidden="true">{label}</span>
+      <div className="mcbd-xseg" role="radiogroup" aria-label={label}>
         {options.map(([v, l]) => (
           <button key={String(v)} type="button" role="radio" aria-checked={v === value} tabIndex={v === value ? 0 : -1} onClick={() => onChange(v)}>
             {l}
@@ -96,10 +96,10 @@ export default function ExportBoardDialog({ doc, shapes, selection, scope: initi
   };
 
   return (
-    <div className="ocbd-xscrim" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="mcbd-xscrim" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={box}
-        className="ocbd-xd"
+        className="mcbd-xd"
         role="dialog"
         aria-modal="true"
         aria-label={`Export ${what}`}
@@ -117,24 +117,24 @@ export default function ExportBoardDialog({ doc, shapes, selection, scope: initi
           }
         }}
       >
-        <div className="ocbd-xh">
+        <div className="mcbd-xh">
           <Download size={16} strokeWidth={SW} aria-hidden="true" />
           <h3>Export {what}</h3>
-          <button type="button" className="ocbd-ib" aria-label="Close" onClick={onClose}>
+          <button type="button" className="mcbd-ib" aria-label="Close" onClick={onClose}>
             <X size={16} strokeWidth={SW} />
           </button>
         </div>
-        <div className="ocbd-xg">
-          <div className={`ocbd-xprev${c.bg === "transparent" ? " tr" : ""}${(c.bg === "transparent" ? c.ink : c.bg) === "dark" ? " dk" : ""}`}>
+        <div className="mcbd-xg">
+          <div className={`mcbd-xprev${c.bg === "transparent" ? " tr" : ""}${(c.bg === "transparent" ? c.ink : c.bg) === "dark" ? " dk" : ""}`}>
             {preview ? <img src={preview} alt={`Preview of the ${what}`} /> : null}
           </div>
-          <div className="ocbd-xfs">
+          <div className="mcbd-xfs">
             <Seg label="Format" value={c.fmt} options={[["png", "PNG"], ["svg", "SVG"]]} onChange={(fmt) => set({ fmt })} />
             <Seg label="Background" value={c.bg} options={[["transparent", "None"], ["light", "Light"], ["dark", "Dark"]]} onChange={(bg) => set({ bg })} />
             {c.bg === "transparent" ? <Seg label="Colours drawn for" value={c.ink} options={[["light", "Light page"], ["dark", "Dark page"]]} onChange={(ink) => set({ ink })} /> : null}
             {c.fmt === "png" ? <Seg label="Scale" value={c.scale} options={[[1, "1×"], [2, "2×"], [3, "3×"]]} onChange={(scale) => set({ scale })} /> : null}
-            <label className="ocbd-xf">
-              <span className="ocbd-xl">What</span>
+            <label className="mcbd-xf">
+              <span className="mcbd-xl">What</span>
               <select value={scope} onChange={(e) => setScope(e.target.value as ExportScope)}>
                 <option value="board">Whole board</option>
                 <option value="selection" disabled={!selection.length}>Selection{selection.length ? ` (${selection.length})` : ""}</option>
@@ -143,22 +143,22 @@ export default function ExportBoardDialog({ doc, shapes, selection, scope: initi
                 ))}
               </select>
             </label>
-            <p className="ocbd-xmeta">
+            <p className="mcbd-xmeta">
               {w} × {h} px · {list.length} shape{list.length === 1 ? "" : "s"}
             </p>
           </div>
         </div>
         {failed ? (
-          <p className="ocbd-xerr" role="alert">
+          <p className="mcbd-xerr" role="alert">
             This browser can’t copy images to the clipboard. Download the {c.fmt.toUpperCase()} instead.
           </p>
         ) : null}
-        <div className="ocbd-xa">
-          <button type="button" className="ocbd-xb" onClick={() => void copy()}>
+        <div className="mcbd-xa">
+          <button type="button" className="mcbd-xb" onClick={() => void copy()}>
             <Copy size={15} strokeWidth={SW} aria-hidden="true" />
             Copy {c.fmt.toUpperCase()}
           </button>
-          <button type="button" className="ocbd-xb pri" onClick={() => void save()}>
+          <button type="button" className="mcbd-xb pri" onClick={() => void save()}>
             <Download size={15} strokeWidth={SW} aria-hidden="true" />
             Download
           </button>
@@ -169,37 +169,37 @@ export default function ExportBoardDialog({ doc, shapes, selection, scope: initi
 }
 
 const CSS = `
-.ocbd-xscrim{position:absolute;inset:0;z-index:30;background:rgba(10,10,15,.32);display:grid;place-items:center;padding:1rem}
-.ocbd-xd{width:38rem;max-width:100%;max-height:calc(100% - 1rem);overflow:auto;background:var(--pop);color:var(--fg);border-radius:.875rem;box-shadow:var(--sh-pop);padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.875rem}
-.ocbd-xh{display:flex;align-items:center;gap:.5rem}
-.ocbd-xh h3{flex:1;margin:0;font-size:1rem;font-weight:600}
-.ocbd-xg{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1rem}
-.ocbd-xprev{border:1px solid var(--line-2);border-radius:.625rem;min-height:10rem;display:grid;place-items:center;padding:.75rem;background:#fff}
-.ocbd-xprev.dk{background:#141417}
-.ocbd-xprev.tr{background-color:#fff;background-image:linear-gradient(45deg,#eee 25%,transparent 25%),linear-gradient(-45deg,#eee 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eee 75%),linear-gradient(-45deg,transparent 75%,#eee 75%);background-size:1rem 1rem;background-position:0 0,0 .5rem,.5rem -.5rem,-.5rem 0}
-.ocbd-xprev.tr.dk{background-color:#2a2a30;background-image:linear-gradient(45deg,#33333a 25%,transparent 25%),linear-gradient(-45deg,#33333a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#33333a 75%),linear-gradient(-45deg,transparent 75%,#33333a 75%)}
-.ocbd-xprev img{max-width:100%;max-height:16rem;display:block}
-.ocbd-xfs{display:flex;flex-direction:column;gap:.75rem}
-.ocbd-xf{display:flex;flex-direction:column;gap:.3125rem}
-.ocbd-xl{font-size:.75rem;font-weight:600;color:var(--fg-2)}
-.ocbd-xseg{display:flex;background:var(--sunk);border-radius:.5rem;padding:.1875rem;gap:.125rem}
-.ocbd-xseg button{flex:1;min-height:2rem;border:0;border-radius:.375rem;background:none;color:var(--fg-2);font:inherit;font-size:.8125rem;cursor:pointer}
-.ocbd-xseg button[aria-checked=true]{background:var(--app);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:600}
-.ocbd-xf select{min-height:2.25rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--app);color:var(--fg);font:inherit;font-size:.8125rem;padding:0 .5rem}
-.ocbd-xmeta{margin:0;font-size:.75rem;color:var(--fg-3);font-variant-numeric:tabular-nums}
-.ocbd-xerr{margin:0;color:var(--red-fg);font-size:.8125rem}
-.ocbd-xa{display:flex;justify-content:flex-end;gap:.5rem}
-.ocbd-xb{display:inline-flex;align-items:center;gap:.375rem;min-height:2.25rem;padding:0 .875rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--app);color:var(--fg);font:inherit;font-size:.8125rem;font-weight:500;cursor:pointer}
-.ocbd-xb.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.ocbd-xseg button:focus-visible,.ocbd-xb:focus-visible,.ocbd-xf select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (max-width:40em){.ocbd-xg{grid-template-columns:1fr}.ocbd-xa .ocbd-xb{flex:1;justify-content:center}}
+.mcbd-xscrim{position:absolute;inset:0;z-index:30;background:rgba(10,10,15,.32);display:grid;place-items:center;padding:1rem}
+.mcbd-xd{width:38rem;max-width:100%;max-height:calc(100% - 1rem);overflow:auto;background:var(--pop);color:var(--fg);border-radius:.875rem;box-shadow:var(--sh-pop);padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.875rem}
+.mcbd-xh{display:flex;align-items:center;gap:.5rem}
+.mcbd-xh h3{flex:1;margin:0;font-size:1rem;font-weight:600}
+.mcbd-xg{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1rem}
+.mcbd-xprev{border:1px solid var(--line-2);border-radius:.625rem;min-height:10rem;display:grid;place-items:center;padding:.75rem;background:#fff}
+.mcbd-xprev.dk{background:#141417}
+.mcbd-xprev.tr{background-color:#fff;background-image:linear-gradient(45deg,#eee 25%,transparent 25%),linear-gradient(-45deg,#eee 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eee 75%),linear-gradient(-45deg,transparent 75%,#eee 75%);background-size:1rem 1rem;background-position:0 0,0 .5rem,.5rem -.5rem,-.5rem 0}
+.mcbd-xprev.tr.dk{background-color:#2a2a30;background-image:linear-gradient(45deg,#33333a 25%,transparent 25%),linear-gradient(-45deg,#33333a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#33333a 75%),linear-gradient(-45deg,transparent 75%,#33333a 75%)}
+.mcbd-xprev img{max-width:100%;max-height:16rem;display:block}
+.mcbd-xfs{display:flex;flex-direction:column;gap:.75rem}
+.mcbd-xf{display:flex;flex-direction:column;gap:.3125rem}
+.mcbd-xl{font-size:.75rem;font-weight:600;color:var(--fg-2)}
+.mcbd-xseg{display:flex;background:var(--sunk);border-radius:.5rem;padding:.1875rem;gap:.125rem}
+.mcbd-xseg button{flex:1;min-height:2rem;border:0;border-radius:.375rem;background:none;color:var(--fg-2);font:inherit;font-size:.8125rem;cursor:pointer}
+.mcbd-xseg button[aria-checked=true]{background:var(--app);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:600}
+.mcbd-xf select{min-height:2.25rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--app);color:var(--fg);font:inherit;font-size:.8125rem;padding:0 .5rem}
+.mcbd-xmeta{margin:0;font-size:.75rem;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.mcbd-xerr{margin:0;color:var(--red-fg);font-size:.8125rem}
+.mcbd-xa{display:flex;justify-content:flex-end;gap:.5rem}
+.mcbd-xb{display:inline-flex;align-items:center;gap:.375rem;min-height:2.25rem;padding:0 .875rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--app);color:var(--fg);font:inherit;font-size:.8125rem;font-weight:500;cursor:pointer}
+.mcbd-xb.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.mcbd-xseg button:focus-visible,.mcbd-xb:focus-visible,.mcbd-xf select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:40em){.mcbd-xg{grid-template-columns:1fr}.mcbd-xa .mcbd-xb{flex:1;justify-content:center}}
 `;
 let injected = false;
 function ensureStyles() {
   if (injected || typeof document === "undefined") return;
   injected = true;
   const s = document.createElement("style");
-  s.setAttribute("data-ocbd-export", "");
+  s.setAttribute("data-mcbd-export", "");
   s.textContent = CSS;
   document.head.appendChild(s);
 }

@@ -24,7 +24,7 @@
  *  grouped list the Chart tab's Change-type menu shows (`CHART_TYPE_GROUPS`),
  *  so a type that can be chosen after insert can be chosen at insert.
  */
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { CHART_TYPE_GROUPS, CHART_TYPE_KEYS } from "./chart_commands";
 import type { ChartTranslate } from "./chart_commands";
 

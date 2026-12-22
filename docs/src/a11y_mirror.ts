@@ -8,7 +8,7 @@
 // document — the page band windows what is painted (`docs/113` §8.6), this
 // windows what is read aloud. Keeping the two windows in two modules keeps
 // either one legible.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
 
 export interface A11yCellSelection {

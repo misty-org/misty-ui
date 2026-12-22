@@ -3,7 +3,7 @@
 
 // Co-editing in the editor (`COL-04`): Share, who is here, and where they are.
 //
-// Shaped after OpenCalc's `webapp/editor.presence.js` at `b23c67c` (webapp/README.md):
+// Shaped after Misty Sheets's `webapp/editor.presence.js` at `b23c67c` (webapp/README.md):
 // the Share dialog makes an invite link that carries the room, not a credential;
 // the roster and each participant's colour come from the server; another
 // participant's selection and caret are drawn over the slide in their colour and
@@ -462,14 +462,14 @@ function nameField(value: string): HTMLLabelElement {
 /// The name this tab goes by: its own if given (two tabs can be two people), else
 /// the one this browser last used.
 function storedName(): string {
-  try { return sessionStorage.getItem("op.name") || localStorage.getItem("op.name") || ""; } catch { return ""; }
+  try { return (sessionStorage.getItem("misty.slides.name") ?? sessionStorage.getItem("op.name")) || (localStorage.getItem("misty.slides.name") ?? localStorage.getItem("op.name")) || ""; } catch { return ""; }
 }
 
 function shareDialog(): void {
   showModal("Share", (body) => {
     if (session) {
       const others = roster.size;
-      body.appendChild(el("p", "op-confirm-text", others === 0
+      body.appendChild(el("p", "misty-slides-confirm-text", others === 0
         ? "Sharing. Nobody else has joined yet."
         : `Sharing with ${Array.from(roster.values(), (p) => p.name).join(", ")}.`));
       const wrap = el("label", "share-field");
@@ -481,16 +481,16 @@ function shareDialog(): void {
       link.value = inviteLink(room);
       wrap.appendChild(link);
       body.appendChild(wrap);
-      body.appendChild(el("p", "op-muted", "Anyone with the link can edit while someone is in the room. The presentation goes through the sharing server, not a third party."));
-      const actions = el("div", "op-confirm-actions");
-      const copy = el("button", "op-btn primary", "Copy link");
+      body.appendChild(el("p", "misty-slides-muted", "Anyone with the link can edit while someone is in the room. The presentation goes through the sharing server, not a third party."));
+      const actions = el("div", "misty-slides-confirm-actions");
+      const copy = el("button", "misty-slides-btn primary", "Copy link");
       copy.type = "button";
       copy.id = "share-copy";
       copy.addEventListener("click", async () => {
         try { await navigator.clipboard.writeText(link.value); copy.textContent = "Copied"; }
         catch { link.select(); copy.textContent = "Press Ctrl+C"; }
       });
-      const stopBtn = el("button", "op-btn", "Stop sharing");
+      const stopBtn = el("button", "misty-slides-btn", "Stop sharing");
       stopBtn.type = "button";
       stopBtn.id = "share-stop";
       stopBtn.addEventListener("click", () => { stop(); status("Stopped sharing"); closeModal(); });
@@ -498,21 +498,21 @@ function shareDialog(): void {
       body.appendChild(actions);
       return;
     }
-    body.appendChild(el("p", "op-confirm-text", "Edit this presentation with others at the same time. Starting makes a link to send them."));
+    body.appendChild(el("p", "misty-slides-confirm-text", "Edit this presentation with others at the same time. Starting makes a link to send them."));
     body.appendChild(nameField(storedName()));
-    const actions = el("div", "op-confirm-actions");
-    const go = el("button", "op-btn primary", "Start sharing");
+    const actions = el("div", "misty-slides-confirm-actions");
+    const go = el("button", "misty-slides-btn primary", "Start sharing");
     go.type = "button";
     go.id = "share-start";
     go.addEventListener("click", () => {
       const name = (elementOf<HTMLInputElement>(currentScope(), "share-name")?.value || "").trim() || "Guest";
-      try { localStorage.setItem("op.name", name); sessionStorage.setItem("op.name", name); } catch { /* private mode */ }
+      try { localStorage.setItem("misty.slides.name", name); sessionStorage.setItem("misty.slides.name", name); } catch { /* private mode */ }
       start(newRoomKey(), name);
       closeModal();
       // Show the link once the room is live.
       window.setTimeout(shareDialog, 600);
     });
-    const cancel = el("button", "op-btn", "Cancel");
+    const cancel = el("button", "misty-slides-btn", "Cancel");
     cancel.type = "button";
     cancel.addEventListener("click", closeModal);
     actions.append(go, cancel);
@@ -539,9 +539,9 @@ export function init(): void {
   peopleButton();
   const signal = editorSignal();
   // The thumbnail labels survive the pane being built again.
-  document.addEventListener("op-slides-built", () => markThumbs(), { signal });
+  document.addEventListener("misty-slides-slides-built", () => markThumbs(), { signal });
   // Others' marks follow the slide on the stage.
-  document.addEventListener("op-changed", () => { if (session) void drawPresence(); }, { signal });
+  document.addEventListener("misty-slides-changed", () => { if (session) void drawPresence(); }, { signal });
   signal.addEventListener("abort", () => {
     if (session) stop();
     closePeople();

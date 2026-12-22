@@ -3,11 +3,11 @@
 
 import { SkipLink } from "./SkipLink";
 import { AppHeader } from "./AppHeader";
-import { OpRecovery } from "./OpRecovery";
+import { SlidesRecovery } from "./SlidesRecovery";
 import { Workspace } from "./Workspace";
 import { BottomBar } from "./BottomBar";
 import { FileInput } from "./FileInput";
-import { OpModal } from "./OpModal";
+import { SlidesModal } from "./SlidesModal";
 import { Show } from "./Show";
 import { PrintSheet } from "./PrintSheet";
 
@@ -16,11 +16,11 @@ export function EditorMarkup() {
     <>
       <SkipLink />
       <AppHeader />
-      <OpRecovery />
+      <SlidesRecovery />
       <Workspace />
       <BottomBar />
       <FileInput />
-      <OpModal />
+      <SlidesModal />
       <Show />
       <PrintSheet />
     </>

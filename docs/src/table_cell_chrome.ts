@@ -16,7 +16,7 @@
 // popover writes cell properties and the dialog splits one cell. Table-scoped
 // controls (the properties inspector, the formula, autofit) are a different
 // subject and stay where they are.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { n } from "./i18n";
 import type { RadioGroupHandle, RadioGroupOptions } from "./radio_group";
 import type { ModalController, ModalOptions } from "./modal";
@@ -91,7 +91,7 @@ export const BORDER_WEIGHTS_EIGHTH_POINTS = Object.freeze([4, 8, 12, 18, 24, 36,
  *  `TableSettings.js:366` then selects `store.at(1)`, which is the 0.5 pt row. */
 export const DEFAULT_BORDER_WEIGHT_EIGHTH_POINTS = 4;
 
-/** The six line styles `casual_doc_layout::flow` can draw apart, in the order the
+/** The six line styles `misty_docs_layout::flow` can draw apart, in the order the
  *  control offers them.
  *
  *  Exactly these six, because exactly these six render differently: the three

@@ -7,7 +7,7 @@
 // placed, sized and cropped like any picture and can no longer be reflowed or
 // restyled by the document around it.
 //
-// THE ENGINE DRAWS IT (`casual-doc-wasm`'s `picture_insert`): the clipboard's
+// THE ENGINE DRAWS IT (`misty-docs-wasm`'s `picture_insert`): the clipboard's
 // runs are laid out at the width of the column the caret is in, with this
 // document's styles and fonts, painted by the same CPU renderer that paints
 // pages, and trimmed to their ink. The browser alternative — an HTML fragment
@@ -21,7 +21,7 @@
 // One undoable action: the rasterise call does not touch the document; the
 // insert is `insertImage`, through `insertImageFromBlob`, the path every other
 // picture takes (gated in Viewing and Suggesting, left selected afterwards).
-import type { PictureRaster, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { PictureRaster, WasmDocument } from "../pkg/misty_docs_wasm";
 import { extractMarker, htmlToRuns } from "./clipboard";
 import { t } from "./i18n";
 
@@ -52,7 +52,7 @@ export function textToRuns(text: string | null | undefined): PictureRun[] {
   return runs;
 }
 
-/** The runs an internal round-trip marker carries (an OpenDoc-to-OpenDoc copy),
+/** The runs an internal round-trip marker carries (a Misty Docs-to-Misty Docs copy),
  *  or null. The marker is either the runs array or `{ blocks, runs }`. */
 export function markerRuns(markerJson: string): PictureRun[] | null {
   let parsed: unknown = null;

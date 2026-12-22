@@ -27,7 +27,7 @@
 // hit test at the press, then every pointermove writes four numbers into one
 // preview node. O(1) per move, in a document of any size.
 
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { setRootData } from "./root_state";
 import { reflectControl } from "./control_state";
 import { currentScope, defineLocal, maybeCurrentScope, type DocsScope } from "./scope";

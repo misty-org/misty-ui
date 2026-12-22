@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 import { defineModal } from './modal';
 import type { ModalController } from './modal';
-import type { WasmDocument } from '../pkg/casual_doc_wasm';
+import type { WasmDocument } from '../pkg/misty_docs_wasm';
 import { currentScope, defineLocal, defineSlice } from './scope';
 
 export interface RecoveryRoot {
@@ -35,7 +35,7 @@ export function createRecoveryDownloader({ root, document }: RecoveryDownloaderD
     if (document() !== doc) { hooks.controller?.close(); return; }
     const link = root.createElement('a');
     link.href = URL.createObjectURL(new Blob([doc.collabRecoveryDocument(index) as BlobPart],{type:'application/json'}));
-    link.download = `opendoc-retained-edits-${index + 1}.json`; link.click();
+    link.download = `misty-docs-retained-edits-${index + 1}.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(link.href),1000);
   }
   return () => {

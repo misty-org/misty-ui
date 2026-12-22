@@ -44,7 +44,7 @@
 // (`docs/63`). One armed overlay child per gesture, never a handle per boundary
 // at rest (`docs/141` §4.4 rule 2).
 
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { armTableBoundary } from "./table_chrome_zones";
 import type { TableBoundary, TableChromeEdge, TableChromePayload, TableChromeTable } from "./table_chrome_zones";
 import { INSIDE_PX, TARGET_PX } from "./table_gutter_zones";

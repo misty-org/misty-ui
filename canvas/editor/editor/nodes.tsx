@@ -379,7 +379,7 @@ export const FileAttachment = Node.create({
 
 
 
-export const OcImage = Image.extend({
+export const CanvasImage = Image.extend({
   draggable: true,
   addAttributes() {
     return {
@@ -481,7 +481,7 @@ function CodeView({ node, updateAttributes, editor }: ReactNodeViewProps) {
   );
 }
 
-export const OcCodeBlock = CodeBlock.extend({
+export const CanvasCodeBlock = CodeBlock.extend({
   addNodeView() {
     return ReactNodeViewRenderer(CodeView);
   },
@@ -512,7 +512,7 @@ function useEdgeFade() {
     const measure = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        host.querySelectorAll<HTMLElement>(".ocdb-gw, .ocdb-kan, .ocdb-tabs").forEach((el) => {
+        host.querySelectorAll<HTMLElement>(".mcdb-gw, .mcdb-kan, .mcdb-tabs").forEach((el) => {
           const max = el.scrollWidth - el.clientWidth;
           const l = String(el.scrollLeft > 2);
           const r = String(max - el.scrollLeft > 2);
@@ -700,7 +700,7 @@ export const Board = Node.create({
   },
 });
 
-// ---------- spreadsheet (SHEET-04; @opencanvas/sheet, loaded on demand) ----------
+// ---------- spreadsheet (SHEET-04; @misty/canvas/sheet, loaded on demand) ----------
 
 const loadSheetBlock = () => loadSheet().then((m) => ({ default: m.SheetBlock }));
 

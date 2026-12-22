@@ -8,8 +8,6 @@ import {
 import type { ReactNode } from "react";
 import { cn } from "../class_names";
 import { IconButton } from "../controls/IconButton";
-import { Kbd } from "../display/Kbd";
-import { OverflowFadeText } from "./OverflowFadeText";
 import { ToolbarWalkers } from "./ToolbarWalkers";
 import { windowToolbarClass } from "./window_toolbar";
 import "../navigation/workbench/workbench.css";
@@ -39,50 +37,6 @@ export function SidebarToggle({
     >
       <Icon />
     </IconButton>
-  );
-}
-
-export interface WorkspaceCommandBarProps {
-  /** Visible prompt or current context inside the centered command bar. */
-  label?: string;
-  /** Accessible name if different from `label`. */
-  ariaLabel?: string;
-  /** Formatted shortcut hint (e.g. "⌘K"), omitted when empty. */
-  shortcut?: string;
-  onOpen: () => void;
-}
-
-/** Centered command/search pill for the desktop title bar. */
-export function WorkspaceCommandBar({
-  label = "Search",
-  ariaLabel,
-  shortcut,
-  onOpen,
-}: WorkspaceCommandBarProps) {
-  return (
-    <button
-      type="button"
-      data-workspace-command=""
-      aria-label={ariaLabel ?? label}
-      aria-haspopup="dialog"
-      onClick={onOpen}
-      className={cn(
-        "flex h-(--ui-control-size) min-w-0 items-center gap-(--ui-row-gap)",
-        "rounded-(--ui-control-radius) border border-charcoal-border px-2.5",
-        "text-control text-cream-muted transition-colors",
-        "hover:text-cream-bright focus-visible:text-cream-bright",
-      )}
-    >
-      <Search className="size-(--ui-icon) shrink-0 stroke-[1.75]" aria-hidden />
-      <span className="min-w-0 flex-1 text-left">
-        <OverflowFadeText>{label}</OverflowFadeText>
-      </span>
-      {shortcut ? (
-        <Kbd size="micro" outline={false}>
-          {shortcut}
-        </Kbd>
-      ) : null}
-    </button>
   );
 }
 

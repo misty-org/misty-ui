@@ -1,8 +1,8 @@
-import init, { register_font, render_xlsx, session_open_as, session_save_as } from "../pkg/casual_calc_wasm";
+import init, { register_font, render_xlsx, session_open_as, session_save_as } from "../pkg/misty_sheets_wasm";
 
 const faces = ["Carlito-Regular.ttf", "Carlito-Bold.ttf", "Caladea-Regular.ttf"];
 
-const ready = init({ module_or_path: new URL("../pkg/casual_calc_wasm_bg.wasm", import.meta.url) }).then(() =>
+const ready = init({ module_or_path: new URL("../pkg/misty_sheets_wasm_bg.wasm", import.meta.url) }).then(() =>
   Promise.all(
     faces.map(async (face) => {
       try {

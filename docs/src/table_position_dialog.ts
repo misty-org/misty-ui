@@ -33,7 +33,7 @@
 // table's `w:tblpPr` and `w:tblOverlap`, one undo step per change; the patch
 // carries ONLY what the reader changed, so a field the dialog cannot show (a
 // `w:tblpYSpec="inline"` from a file) survives an edit of the others.
-import type { WasmDocument, EditResult } from "../pkg/casual_doc_wasm";
+import type { WasmDocument, EditResult } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import { currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";

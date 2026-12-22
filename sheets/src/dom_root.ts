@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-/** The editor's own page inside the app's: `.oc-html` stands in for `<html>`, `.oc-root` for `<body>`,
+/** The editor's own page inside the app's: `.misty-sheets-html` stands in for `<html>`, `.misty-sheets-root` for `<body>`,
  *  so every lookup and every element the editor adds stays inside the editor that made it. */
 export interface SheetsRoot {
   html: HTMLElement;

@@ -19,7 +19,7 @@
 // is the same table with the host's `?prefs=` delta merged over it.
 //
 // ONE MERGE, HERE, so nothing downstream learns that host preferences exist.
-// `main.js` still calls `loadPrefObject("opendoc.settings", DEFAULT_SETTINGS)`
+// `main.js` still calls `loadPrefObject("misty-docs.settings", DEFAULT_SETTINGS)`
 // and is unchanged; the stored preferences of a visitor who has chosen for
 // themselves still win over both, because a host's opening position is not a
 // decision about someone else's eyes. That ordering is the whole difference

@@ -19,7 +19,7 @@ import { createReviewCommentActions } from "./review_comment_actions";
 import { tableTools } from "./table_tools";
 import { tableDrawMode } from "./table_draw_mode";
 import { tocSurfaceRows } from "./toc_commands";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import type { RibbonSurfaceEntry, RibbonSurfaceState } from "./ribbon_surface";
 import type { createObjectArrangeCommands } from "./object_arrange_commands";
 import type { createReferenceCommands } from "./reference_commands";

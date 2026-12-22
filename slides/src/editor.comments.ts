@@ -12,7 +12,7 @@
 // step, and a save writes the comment part. Markers on the slide show where each
 // thread is while the pane is open; a click on one picks its thread.
 //
-// Shaped after OpenCalc's notes panel (`buildNotePanel` in its `editor.core.js`): the
+// Shaped after Misty Sheets's notes panel (`buildNotePanel` in its `editor.core.js`): the
 // thread is read back from the engine after every change rather than patched in the
 // DOM, so the pane never drifts from what is stored, and a draft is never overwritten
 // by a redraw. Comment text, names and times reach the DOM through `textContent`.
@@ -171,7 +171,7 @@ function composer(
     if (!(await onPost(text))) ta.value = text;
     post.disabled = !ta.value.trim();
   };
-  const post = button("Post", "op-btn primary cm-post", () => { void send(); });
+  const post = button("Post", "misty-slides-btn primary cm-post", () => { void send(); });
   post.disabled = true;
   post.title = "Post (Ctrl+Enter)";
   ta.addEventListener("input", () => { post.disabled = !ta.value.trim(); });
@@ -181,7 +181,7 @@ function composer(
     else if (e.key === "Escape" && onCancel) { e.preventDefault(); onCancel(); }
   });
   row.appendChild(post);
-  if (onCancel) row.appendChild(button("Cancel", "op-btn", onCancel));
+  if (onCancel) row.appendChild(button("Cancel", "misty-slides-btn", onCancel));
   wrap.append(ta, row);
   return wrap;
 }
@@ -196,7 +196,7 @@ function namePrompt(after: () => void): HTMLDivElement {
   input.setAttribute("aria-label", "Your name");
   input.dataset.autofocus = "";
   input.maxLength = 255;
-  const ok = button("OK", "op-btn primary", () => { author.setName(input.value); after(); });
+  const ok = button("OK", "misty-slides-btn primary", () => { author.setName(input.value); after(); });
   input.addEventListener("keydown", (e: KeyboardEvent) => {
     e.stopPropagation();
     if (e.key === "Enter") { e.preventDefault(); ok.click(); }
@@ -219,8 +219,8 @@ function threadCard(t: CommentThread): HTMLElement {
   for (const r of t.replies) card.appendChild(entry(r, false, t));
   const tools = h("div", "cm-tools");
   tools.append(
-    button(t.resolved ? "Reopen" : "Resolve", "op-btn cm-resolve", (e) => { e.stopPropagation(); void resolve(t.id, !t.resolved); }, t.resolved ? "arrow_undo" : "checkmark"),
-    button("Delete thread", "op-btn cm-delete", (e) => { e.stopPropagation(); void remove(t.id, ""); }, "comment_dismiss"),
+    button(t.resolved ? "Reopen" : "Resolve", "misty-slides-btn cm-resolve", (e) => { e.stopPropagation(); void resolve(t.id, !t.resolved); }, t.resolved ? "arrow_undo" : "checkmark"),
+    button("Delete thread", "misty-slides-btn cm-delete", (e) => { e.stopPropagation(); void remove(t.id, ""); }, "comment_dismiss"),
   );
   card.appendChild(tools);
   if (!t.resolved) card.appendChild(composer("Reply", (text) => reply(t.id, text), null, false));
@@ -272,7 +272,7 @@ function renderTop(): void {
     top.appendChild(composer("Start a conversation. Use @ to mention someone.", (text) => create(text), () => { composing = null; renderTop(); renderList(); }, true));
     top.querySelector<HTMLElement>(".cm-input")?.focus({ preventScroll: true });
   } else {
-    top.appendChild(button("New", "op-btn primary cm-new", () => newComment(), "comment_add"));
+    top.appendChild(button("New", "misty-slides-btn primary cm-new", () => newComment(), "comment_add"));
   }
 }
 
@@ -439,12 +439,12 @@ export function init(): void {
   }, { signal });
   // Another slide, an undo or a redo: read again; the same JSON draws nothing.
   let pending = 0;
-  document.addEventListener("op-changed", () => {
+  document.addEventListener("misty-slides-changed", () => {
     if (!body) return;
     window.clearTimeout(pending);
     pending = window.setTimeout(() => { void read(readFor !== state.current); }, 60);
   }, { signal });
-  document.addEventListener("op-author-changed", () => { if (body) renderTop(); }, { signal });
+  document.addEventListener("misty-slides-author-changed", () => { if (body) renderTop(); }, { signal });
   signal.addEventListener("abort", () => {
     window.clearTimeout(pending);
     body = null;

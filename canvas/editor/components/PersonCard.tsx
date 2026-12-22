@@ -10,7 +10,7 @@ import { foldName, accessNote, secondLine, timeAgo } from "../../ui/index";
 import type { People } from "../lib/people";
 import { readableOn } from "../lib/color";
 
-const CARD_ID = "oc-person-card";
+const CARD_ID = "misty-canvas-person-card";
 const OPEN_MS = 350;
 const CLOSE_MS = 200;
 
@@ -25,7 +25,7 @@ function personEl(t: EventTarget | null): HTMLElement | null {
   if (!(t instanceof Element)) return null;
   const hit = t.closest<HTMLElement>("[data-person-id]");
   if (hit) return hit;
-  if (t instanceof HTMLElement && t.matches("[role=gridcell], td, [role=button].ocdb-card, .ocdb-card")) return t.querySelector<HTMLElement>("[data-person-id]");
+  if (t instanceof HTMLElement && t.matches("[role=gridcell], td, [role=button].mcdb-card, .mcdb-card")) return t.querySelector<HTMLElement>("[data-person-id]");
   return null;
 }
 

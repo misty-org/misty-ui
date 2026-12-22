@@ -10,10 +10,10 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ArrowUp, Check, Mic, X, type LucideIcon } from "lucide-react";
+import { ArrowUp,Check,Mic,X,type LucideIcon } from "lucide-react";
 import { Textarea } from "../controls/Textarea";
 import { Text } from "../display/Text";
-import { IconButton, type IconButtonProps } from "../controls/IconButton";
+import { IconButton,type IconButtonProps } from "../controls/IconButton";
 import { CompactControls } from "../controls/RowContext";
 import {
   ActionBar,
@@ -21,7 +21,7 @@ import {
   type ActionBarSize,
 } from "../layout/ActionBar";
 import { commitScrollPosition } from "../layout/observe_scroll_content";
-import { PathLine, type PathLineSegment } from "../layout/PathLine";
+import { PathLine,type PathLineSegment } from "../layout/PathLine";
 import { cn } from "../class_names";
 import { NewMessagesLine } from "./channel/ChannelLayout";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
@@ -138,10 +138,6 @@ export type MessageComposerProps = Omit<ComponentProps<"div">, "children"> & {
   /** Layout classes for the wrapper that holds the box and its path line, when there is one. */
   frameClassName?: string;
 };
-
-/** Bound the transcript to its pane so only the messages scroll above ComposerDock. */
-export const composerViewportClass =
-  "relative flex h-full min-h-0 flex-col overflow-hidden";
 
 /**
  * The foot of a chat's pane that holds its `dock` composer, with what goes just above it (who is
@@ -626,19 +622,6 @@ export function MessageComposerSend({
       <ArrowUp />
     </IconButton>
   );
-}
-
-/**
- * A button that takes the send button's place, such as Stop while a reply runs: a solid square
- * like Send, in a soft wash instead of Send's bright fill, so the slot keeps its size and shape.
- * The tools beside Send (voice input, mention, emoji) are plain quiet IconButtons, washed only
- * under the pointer.
- */
-export function MessageComposerAction({
-  className,
-  ...props
-}: Omit<IconButtonProps, "variant" | "size">) {
-  return <IconButton {...props} variant="soft" className={className} />;
 }
 
 /** Display tentative speech outside the editable draft and its send path. */

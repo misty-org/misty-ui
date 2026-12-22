@@ -63,17 +63,17 @@ export function ExportMenuItems({ x, dialog, close }: { x: BoardExport; dialog: 
   return (
     <>
       {dialog ? (
-        <button role="menuitem" className="ocbd-mi" onClick={() => (close(), x.open())}>
+        <button role="menuitem" className="mcbd-mi" onClick={() => (close(), x.open())}>
           <Download size={16} strokeWidth={SW} />
           Export…
         </button>
       ) : null}
-      <button role="menuitem" className="ocbd-mi" aria-keyshortcuts="Shift+Meta+C Shift+Control+C" onClick={() => (close(), void x.copy("png"))}>
+      <button role="menuitem" className="mcbd-mi" aria-keyshortcuts="Shift+Meta+C Shift+Control+C" onClick={() => (close(), void x.copy("png"))}>
         <ClipboardCopy size={16} strokeWidth={SW} />
         Copy as PNG
-        <kbd className="ocbd-kbd" aria-hidden="true">⇧⌘C</kbd>
+        <kbd className="mcbd-kbd" aria-hidden="true">⇧⌘C</kbd>
       </button>
-      <button role="menuitem" className="ocbd-mi" onClick={() => (close(), void x.copy("svg"))}>
+      <button role="menuitem" className="mcbd-mi" onClick={() => (close(), void x.copy("svg"))}>
         <FileCode2 size={16} strokeWidth={SW} />
         Copy as SVG
       </button>

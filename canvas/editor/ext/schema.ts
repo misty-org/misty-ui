@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The JSON Schema 2020-12 subset of `oc_model::ext::schema` (docs/15 §4.2), for the bridge's
+// The JSON Schema 2020-12 subset of `misty_canvas_model::ext::schema` (docs/15 §4.2), for the bridge's
 // write checks (BSDK-03): a block's setAttrs / data.set is validated here before it reaches
 // Yjs, and again by the server. Same keywords, same refusals; shared cases in
-// crates/oc-model/tests/fixtures/ext.json (`schemas`). Patterns use the browser's RegExp with
+// crates/misty-canvas-model/tests/fixtures/ext.json (`schemas`). Patterns use the browser's RegExp with
 // the `u` flag; the package was already checked at install on a linear-time engine.
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };

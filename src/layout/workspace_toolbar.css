@@ -9,7 +9,6 @@
       [data-window-tab-strip],
       [data-tab-tools],
       [data-workspace-tab-tray],
-      [data-slot="terminal-title-slot"],
       [data-window-tab-strip] :has(> [role="tablist"]),
       [data-window-tab-strip] :has(> [data-icon-button] + [data-icon-button])
     ):not(:where([role="tablist"] *)) {
@@ -119,21 +118,6 @@
   /* Fit all terminal actions at high zoom by tightening only the gaps. */
   [data-shell-mode="terminal"] [data-window-toolbar="beside-drawer"] {
     --title-gap: calc(var(--spacing) * 0.5);
-  }
-}
-@media (max-width: 24rem) {
-  /* When the Mac window controls share this row, keep history beside
-     them and give tabs and the terminal actions the full width below.
-     On the opposite side the lights already occupy their own row. */
-  [data-shell-mode="terminal"]
-    [data-window-toolbar="beside-drawer"]:has(.misty-sidebar-head[data-clears-lights]):has(
-      [data-slot="terminal-title-slot"]
-    ) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    & [data-window-tab-strip] {
-      padding-inline-start: var(--pane-seam-top, 0.375rem);
-    }
   }
 }
 @media (max-width: 23rem) {

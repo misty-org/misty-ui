@@ -112,17 +112,17 @@ const CULL_AT = 300;
 interface View { tx: number; ty: number; z: number }
 
 /** "Snap to objects" (decision 9): a personal setting, on by default, kept per device. */
-const SNAP_KEY = "oc.board.snap";
+const SNAP_KEY = "misty.canvas.board.snap";
 function readSnap(): boolean {
   try {
-    return localStorage.getItem(SNAP_KEY) !== "0";
+    return (localStorage.getItem(SNAP_KEY) ?? localStorage.getItem("oc.board.snap")) !== "0";
   } catch {
     return true;
   }
 }
 function writeSnap(on: boolean) {
   try {
-    if (on) localStorage.removeItem(SNAP_KEY);
+    if (on) { localStorage.removeItem(SNAP_KEY); localStorage.removeItem("oc.board.snap"); }
     else localStorage.setItem(SNAP_KEY, "0");
   } catch {
     /* private window: the setting lasts for this page */
@@ -133,16 +133,16 @@ function writeSnap(on: boolean) {
 
 /** Last shapes copied from any board on the page (the system clipboard carries them too). */
 let CLIP: { shapes: Shape[]; text: string; pastes: number } | null = null;
-const CLIP_ATTR = "data-oc-board";
+const CLIP_ATTR = "data-misty-canvas-board";
 
 /* ------------------------------------------------------ links to shapes */
 
 /**
  * A link to a shape (decision 1, "Copy link to shape"): `#…&block=<id>&shape=<shapeId>` opens the
- * board that holds it at that shape, once per page; the editor also sends `oc-board-shape` (the
+ * board that holds it at that shape, once per page; the editor also sends `misty-canvas-board-shape` (the
  * host's `Action_ScrollToBlock` with `shapeId`).
  */
-export const SHAPE_EVENT = "oc-board-shape";
+export const SHAPE_EVENT = "misty-canvas-board-shape";
 const SHOWN = new Set<string>();
 function linkedShape(): string | null {
   try {
@@ -171,7 +171,7 @@ export function BoardBlock({ doc, boardId, env, awareness }: { doc: Y.Doc; board
   const shapes = useShapes(doc, boardId);
   if (!shapes) {
     return (
-      <div className={"ocbd ocbd-ph" + (env.compact ? " ocbd-compact" : "")} style={{ height: env.compact ? 300 : 440 }}>
+      <div className={"mcbd mcbd-ph" + (env.compact ? " mcbd-compact" : "")} style={{ height: env.compact ? 300 : 440 }}>
         This board is missing or still loading.
       </div>
     );
@@ -1247,7 +1247,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       const html = e.clipboardData?.getData?.("text/html") ?? "";
       const text = e.clipboardData?.getData?.("text/plain") ?? "";
       let list: Shape[] | null = null;
-      const m = html.match(new RegExp(`${CLIP_ATTR}="([^"]*)"`));
+      const m = html.match(new RegExp(`(?:${CLIP_ATTR}|data-oc-board)="([^"]*)"`));
       if (m) {
         try {
           const parsed = JSON.parse(decodeURIComponent(m[1]));
@@ -1305,7 +1305,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     const svg = svgRef.current, root = rootRef.current;
     if (!svg || !root) return [0, 0];
     const r = svg.getBoundingClientRect(), v = S.current.view, pad = 8;
-    const blocks: Box[] = [...root.querySelectorAll<HTMLElement>(".ocbd-top, .ocbd-tool, .ocbd-zoom")]
+    const blocks: Box[] = [...root.querySelectorAll<HTMLElement>(".mcbd-top, .mcbd-tool, .mcbd-zoom")]
       .map((el) => el.getBoundingClientRect())
       .filter((q) => q.width > 0 && q.height > 0)
       .map((q) => [q.left - r.left - pad, q.top - r.top - pad, q.right - r.left + pad, q.bottom - r.top + pad]);
@@ -1475,7 +1475,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
         const tEl = e.target as Element;
         const wpAttr = tEl.getAttribute?.("data-wp") ?? null, segAttr = tEl.getAttribute?.("data-seg") ?? null;
         const segMove = tEl.getAttribute?.("data-segmove") ?? null;
-        const handle = tEl.classList?.contains("ocbd-rz") || tEl.getAttribute?.("data-end") || wpAttr !== null || segAttr !== null || segMove !== null;
+        const handle = tEl.classList?.contains("mcbd-rz") || tEl.getAttribute?.("data-end") || wpAttr !== null || segAttr !== null || segMove !== null;
         // A click picks the shape's whole group; Shift adds or removes it.
         const ids = handle ? [sid] : withGroups(S.current.shapes, [sid]);
         const cur = S.current.sel;
@@ -1514,7 +1514,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
               announceWp(i, way.length);
             }
           } else if (end === "start" || end === "end") drag.current = { kind: "end", sid, which: end, orig: JSON.parse(JSON.stringify(s)), moved: false };
-          else if ((e.target as Element).classList?.contains("ocbd-rz")) drag.current = { kind: "resize", sid, ox: x, oy: y, orig: JSON.parse(JSON.stringify(s)), moved: false };
+          else if ((e.target as Element).classList?.contains("mcbd-rz")) drag.current = { kind: "resize", sid, ox: x, oy: y, orig: JSON.parse(JSON.stringify(s)), moved: false };
           else {
             // Diagram mode: moving a container moves what it holds (3g).
             const boxes = S.current.dgm ? S.current.shapes.filter((q) => next.includes(q.id) && isContainer(q)) : [];
@@ -1955,7 +1955,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     if (s) {
       // On a connector: double-click a waypoint to remove it, the line to add one there.
       // Its label (or Enter, or the toolbar) edits the text.
-      if (s.type === "arrow" && !hit?.closest(".ocbd-alabel")) {
+      if (s.type === "arrow" && !hit?.closest(".mcbd-alabel")) {
         const wpEl = hit?.closest("[data-wp]");
         if (wpEl) removeWaypoint(s.id, Number(wpEl.getAttribute("data-wp")));
         else if (!hit?.closest("[data-end]")) {
@@ -2434,8 +2434,8 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   const selList = sel.map((id) => byId.get(id)).filter((s): s is Shape => !!s);
   const selShape = selList.length === 1 ? selList[0] : null;
   const { tx, ty, z } = view;
-  const ah = `ocbd-ah-${uid}`;
-  const dots = `ocbd-dots-${uid}`;
+  const ah = `mcbd-ah-${uid}`;
+  const dots = `mcbd-dots-${uid}`;
   const cursor = tool_ === "hand" ? (drag.current?.kind === "pan" ? "grabbing" : "grab") : tool_ === "select" ? "default" : "crosshair";
 
   // Viewport culling for big boards (selected / edited shapes always render).
@@ -2488,9 +2488,9 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
               const rr = rotOf(s);
               return (
                 <g key={s.id} pointerEvents="none" transform={rr ? `rotate(${rr} ${(b[0] + b[2]) / 2} ${(b[1] + b[3]) / 2})` : undefined}>
-                  <rect className="ocbd-selring" x={b[0] - 6} y={b[1] - 6} width={b[2] - b[0] + 12} height={b[3] - b[1] + 12} rx={6} fill="none" stroke="var(--accent)" strokeWidth={sw} strokeDasharray={s.locked ? `${4 / z} ${3 / z}` : undefined} />
+                  <rect className="mcbd-selring" x={b[0] - 6} y={b[1] - 6} width={b[2] - b[0] + 12} height={b[3] - b[1] + 12} rx={6} fill="none" stroke="var(--accent)" strokeWidth={sw} strokeDasharray={s.locked ? `${4 / z} ${3 / z}` : undefined} />
                   {s.locked ? (
-                    <g className="ocbd-lockbadge" transform={`translate(${b[2] + 6} ${b[1] - 6}) scale(${1 / z})`}>
+                    <g className="mcbd-lockbadge" transform={`translate(${b[2] + 6} ${b[1] - 6}) scale(${1 / z})`}>
                       <circle r={9} fill="var(--pop)" stroke="var(--line-2)" />
                       <Lock x={-5.5} y={-5.5} width={11} height={11} strokeWidth={2.2} color="var(--fg-2)" />
                     </g>
@@ -2513,7 +2513,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
               return (
                 <circle
                   key={which}
-                  className="ocbd-ep"
+                  className="mcbd-ep"
                   data-s={selShape.id}
                   data-end={which}
                   cx={q[0]}
@@ -2547,7 +2547,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
                 for (let i = 1; i < sp.length - 2; i++) {
                   const horiz = Math.abs(sp[i][1] - sp[i + 1][1]) < 0.5;
                   out.push(
-                    <rect key={"segm" + i} className="ocbd-wpadd" data-s={selShape.id} data-segmove={i} x={(sp[i][0] + sp[i + 1][0]) / 2 - (horiz ? 9 : 3) / z} y={(sp[i][1] + sp[i + 1][1]) / 2 - (horiz ? 3 : 9) / z} width={(horiz ? 18 : 6) / z} height={(horiz ? 6 : 18) / z} rx={3 / z} fill="var(--app)" stroke="var(--accent)" strokeWidth={1.25 / z} style={{ cursor: horiz ? "ns-resize" : "ew-resize" }}>
+                    <rect key={"segm" + i} className="mcbd-wpadd" data-s={selShape.id} data-segmove={i} x={(sp[i][0] + sp[i + 1][0]) / 2 - (horiz ? 9 : 3) / z} y={(sp[i][1] + sp[i + 1][1]) / 2 - (horiz ? 3 : 9) / z} width={(horiz ? 18 : 6) / z} height={(horiz ? 6 : 18) / z} rx={3 / z} fill="var(--app)" stroke="var(--accent)" strokeWidth={1.25 / z} style={{ cursor: horiz ? "ns-resize" : "ew-resize" }}>
                       <title>Drag to move this segment</title>
                     </rect>,
                   );
@@ -2557,7 +2557,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
               for (let i = 0; i < c.length - 1; i++) {
                 if (Math.hypot(c[i + 1][0] - c[i][0], c[i + 1][1] - c[i][1]) * z < (compact ? 56 : 36)) continue;
                 out.push(
-                  <circle key={"seg" + i} className="ocbd-wpadd" data-s={selShape.id} data-seg={i} cx={(c[i][0] + c[i + 1][0]) / 2} cy={(c[i][1] + c[i + 1][1]) / 2} r={(compact ? 8 : 4.5) / z} fill="var(--app)" stroke="var(--accent)" strokeOpacity={0.7} strokeWidth={1.25 / z} style={{ cursor: "copy" }}>
+                  <circle key={"seg" + i} className="mcbd-wpadd" data-s={selShape.id} data-seg={i} cx={(c[i][0] + c[i + 1][0]) / 2} cy={(c[i][1] + c[i + 1][1]) / 2} r={(compact ? 8 : 4.5) / z} fill="var(--app)" stroke="var(--accent)" strokeOpacity={0.7} strokeWidth={1.25 / z} style={{ cursor: "copy" }}>
                     <title>Drag to add a waypoint (W)</title>
                   </circle>,
                 );
@@ -2569,13 +2569,13 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
                     (() => {
                       const r = ((compact ? 9 : 5.5) + (wp === i ? 1 : 0)) / z;
                       return (
-                        <rect key={"wp" + i} className={"ocbd-wp" + (wp === i ? " on" : "")} data-s={selShape.id} data-wp={i} x={q[0] - r * 0.8} y={q[1] - r * 0.8} width={r * 1.6} height={r * 1.6} transform={`rotate(45 ${q[0]} ${q[1]})`} fill={wp === i ? "var(--accent)" : "var(--app)"} stroke="var(--accent)" strokeWidth={sw} style={{ cursor: "move" }}>
+                        <rect key={"wp" + i} className={"mcbd-wp" + (wp === i ? " on" : "")} data-s={selShape.id} data-wp={i} x={q[0] - r * 0.8} y={q[1] - r * 0.8} width={r * 1.6} height={r * 1.6} transform={`rotate(45 ${q[0]} ${q[1]})`} fill={wp === i ? "var(--accent)" : "var(--app)"} stroke="var(--accent)" strokeWidth={sw} style={{ cursor: "move" }}>
                           <title>Your bend. Drag to move. Double-click or Delete removes it</title>
                         </rect>
                       );
                     })()
                   ) : (
-                    <circle key={"wp" + i} className={"ocbd-wp" + (wp === i ? " on" : "")} data-s={selShape.id} data-wp={i} cx={q[0]} cy={q[1]} r={((compact ? 9 : 5.5) + (wp === i ? 1 : 0)) / z} fill={wp === i ? "var(--accent)" : "var(--app)"} stroke="var(--accent)" strokeWidth={sw} style={{ cursor: "move" }}>
+                    <circle key={"wp" + i} className={"mcbd-wp" + (wp === i ? " on" : "")} data-s={selShape.id} data-wp={i} cx={q[0]} cy={q[1]} r={((compact ? 9 : 5.5) + (wp === i ? 1 : 0)) / z} fill={wp === i ? "var(--accent)" : "var(--app)"} stroke="var(--accent)" strokeWidth={sw} style={{ cursor: "move" }}>
                       <title>Drag to move. Double-click or Delete removes it</title>
                     </circle>
                   ),
@@ -2592,7 +2592,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
               return (
                 <g transform={rr ? `rotate(${rr} ${cx} ${cy})` : undefined}>
                   <line x1={cx} y1={top} x2={cx} y2={hy + 6 / z} stroke="var(--accent)" strokeWidth={1 / z} pointerEvents="none" />
-                  <circle className="ocbd-rot" data-rot="" data-s={selShape.id} cx={cx} cy={hy} r={(compact ? 10 : 6) / z} fill="var(--app)" stroke="var(--accent)" strokeWidth={sw} style={{ cursor: "grab" }}>
+                  <circle className="mcbd-rot" data-rot="" data-s={selShape.id} cx={cx} cy={hy} r={(compact ? 10 : 6) / z} fill="var(--app)" stroke="var(--accent)" strokeWidth={sw} style={{ cursor: "grab" }}>
                     <title>Drag to rotate: 15° steps, Alt for free (Shift+R)</title>
                   </circle>
                   <RotateCw x={cx - 4 / z} y={hy - 4 / z} width={8 / z} height={8 / z} strokeWidth={3} color="var(--accent)" pointerEvents="none" />
@@ -2609,7 +2609,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
               return HANDLES.map((h) => {
                 const [hx, hy] = handleAt(b, h, rotOf(selShape));
                 return (
-                  <rect key={h} className="ocbd-rz" data-rz={h} data-s={selShape.id} x={hx - hs / 2} y={hy - hs / 2} width={hs} height={hs} rx={1.5 / z} fill="var(--app)" stroke="var(--accent)" strokeWidth={sw} style={{ cursor: CURSOR[h] }}>
+                  <rect key={h} className="mcbd-rz" data-rz={h} data-s={selShape.id} x={hx - hs / 2} y={hy - hs / 2} width={hs} height={hs} rx={1.5 / z} fill="var(--app)" stroke="var(--accent)" strokeWidth={sw} style={{ cursor: CURSOR[h] }}>
                     <title>Drag to resize. Shift keeps proportions, Alt from the centre (Alt+arrow keys too)</title>
                   </rect>
                 );
@@ -2628,7 +2628,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
                 const g = { ...cloneFields(selShape), id: "qc-ghost", x: gx, y: gy } as Shape;
                 const a = anchorPoint(selShape, SIDE_ANCHOR[qcHover]), b2 = anchorPoint(g, SIDE_ANCHOR[OPPOSITE[qcHover]]);
                 ghost = (
-                  <g pointerEvents="none" className="ocbd-qcghost">
+                  <g pointerEvents="none" className="mcbd-qcghost">
                     <g opacity={0.45}>
                       <ShapeView s={g} ah={ah} />
                     </g>
@@ -2637,7 +2637,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
                 );
               }
               return (
-                <g className="ocbd-qc">
+                <g className="mcbd-qc">
                   {ghost}
                   {SIDES.map((side) => {
                     const [hx, hy] = pos[side];
@@ -2665,13 +2665,13 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
                   {CORNERS.map((h) => {
                     const [hx, hy2] = handleAt(u, h);
                     return (
-                      <rect key={h} className="ocbd-rz" data-rz={h} x={hx - hs / 2} y={hy2 - hs / 2} width={hs} height={hs} rx={1.5 / z} fill="var(--app)" stroke="var(--accent)" strokeWidth={sw} style={{ cursor: CURSOR[h] }}>
+                      <rect key={h} className="mcbd-rz" data-rz={h} x={hx - hs / 2} y={hy2 - hs / 2} width={hs} height={hs} rx={1.5 / z} fill="var(--app)" stroke="var(--accent)" strokeWidth={sw} style={{ cursor: CURSOR[h] }}>
                         <title>Drag to resize them together. Shift keeps proportions</title>
                       </rect>
                     );
                   })}
                   <line x1={cx} y1={u[1]} x2={cx} y2={hy + 6 / z} stroke="var(--accent)" strokeWidth={1 / z} pointerEvents="none" />
-                  <circle className="ocbd-rot" data-rot="multi" cx={cx} cy={hy} r={(compact ? 10 : 6) / z} fill="var(--app)" stroke="var(--accent)" strokeWidth={sw} style={{ cursor: "grab" }}>
+                  <circle className="mcbd-rot" data-rot="multi" cx={cx} cy={hy} r={(compact ? 10 : 6) / z} fill="var(--app)" stroke="var(--accent)" strokeWidth={sw} style={{ cursor: "grab" }}>
                     <title>Drag to rotate them together: 15° steps, Alt for free</title>
                   </circle>
                   <RotateCw x={cx - 4 / z} y={hy - 4 / z} width={8 / z} height={8 / z} strokeWidth={3} color="var(--accent)" pointerEvents="none" />
@@ -2688,7 +2688,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   const portShape = dgm && edit && hoverId && !draft ? byId.get(hoverId) : undefined;
   if (portShape && portShape.type !== "arrow" && portShape.type !== "pen") {
     portDots = (
-      <g className="ocbd-ports">
+      <g className="mcbd-ports">
         {portsOf(portShape)
           .filter((q) => q.id !== "center")
           .map((q) => {
@@ -2708,7 +2708,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   if (hint && hintShape) {
     const b = bbox(hintShape);
     hintDots = (
-      <g pointerEvents="none" className="ocbd-hint">
+      <g pointerEvents="none" className="mcbd-hint">
         <rect x={b[0] - 4} y={b[1] - 4} width={b[2] - b[0] + 8} height={b[3] - b[1] + 8} rx={8} fill="none" stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={1.5 / z} />
         {ANCHORS.map((a) => {
           const q = anchorPoint(hintShape, a);
@@ -2726,7 +2726,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     if (!list.length) continue;
     const u = unionBox(list)!;
     peerSel.push(
-      <g key={p.id} pointerEvents="none" className="ocbd-peersel">
+      <g key={p.id} pointerEvents="none" className="mcbd-peersel">
         {list.map((s) => {
           if (s.pts && s.pts.length > 1) return <path key={s.id} d={"M" + s.pts.map((q) => q.join(" ")).join(" L")} fill="none" stroke={p.color} strokeOpacity={0.6} strokeWidth={4 / z} strokeLinecap="round" strokeLinejoin="round" />;
           const b = bbox(s);
@@ -2765,7 +2765,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     // place covers one, try above, then below, each also moved sideways clear of the control.
     const svgR = svgRef.current?.getBoundingClientRect();
     const blocks: Box[] = svgR
-      ? [...(rootRef.current?.querySelectorAll<HTMLElement>(".ocbd-top, .ocbd-tool, .ocbd-zoom, .ocst:not(.sheet)") ?? [])]
+      ? [...(rootRef.current?.querySelectorAll<HTMLElement>(".mcbd-top, .mcbd-tool, .mcbd-zoom, .mcst:not(.sheet)") ?? [])]
           .map((el) => el.getBoundingClientRect())
           .filter((r) => r.width > 0 && r.height > 0)
           .map((r) => [r.left - svgR.left - 6, r.top - svgR.top - 6, r.right - svgR.left + 6, r.bottom - svgR.top + 6] as Box)
@@ -2788,7 +2788,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     const s1 = selShape;
     const rawSel = s1 ? raw.find((q) => q.id === s1.id) : undefined;
     const btn = (label: string, I: LucideIcon, run: () => void, opts: { pressed?: boolean; disabled?: boolean; keys?: string } = {}) => (
-      <button key={label} className="ocbd-ib" title={label + (opts.keys ? ` (${opts.keys})` : "")} aria-label={label} aria-pressed={opts.pressed} aria-keyshortcuts={opts.keys?.replace(/Ctrl/g, "Control")} disabled={opts.disabled} onClick={run}>
+      <button key={label} className="mcbd-ib" title={label + (opts.keys ? ` (${opts.keys})` : "")} aria-label={label} aria-pressed={opts.pressed} aria-keyshortcuts={opts.keys?.replace(/Ctrl/g, "Control")} disabled={opts.disabled} onClick={run}>
         <I size={14} strokeWidth={SW} />
       </button>
     );
@@ -2884,7 +2884,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     // A locked selection offers only Unlock and the menu (built first, above).
     if (allLocked) items.splice(3);
     swatch = (
-      <div ref={barRef} className="ocbd-swatch" style={{ left: sx, top: sy }} data-place={flip ? "below" : undefined} onPointerDown={(e) => e.stopPropagation()} role="toolbar" aria-label={selList.length > 1 ? `${selList.length} shapes` : "Shape options"}>
+      <div ref={barRef} className="mcbd-swatch" style={{ left: sx, top: sy }} data-place={flip ? "below" : undefined} onPointerDown={(e) => e.stopPropagation()} role="toolbar" aria-label={selList.length > 1 ? `${selList.length} shapes` : "Shape options"}>
         {items}
       </div>
     );
@@ -2899,7 +2899,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   const content = (
     <div
       ref={rootRef}
-      className={"ocbd" + (compact ? " ocbd-compact" : "") + (full ? " ocbd-full" : "") + (active ? " active" : "")}
+      className={"mcbd" + (compact ? " mcbd-compact" : "") + (full ? " mcbd-full" : "") + (active ? " active" : "")}
       data-rail={rail ? "" : undefined}
       tabIndex={0}
       role="group"
@@ -2914,7 +2914,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       onDrop={onDrop}
       data-board={boardId}
     >
-      <span id={`${uid}-help`} className="ocbd-sr">
+      <span id={`${uid}-help`} className="mcbd-sr">
         {edit
           ? "Tab moves through shapes. Arrow keys move the selection, Alt with arrows resizes, Enter edits text. Pick a tool with its letter and press Enter to place it. Control C, X, V, D copy, cut, paste and duplicate. On a connector, W adds a waypoint, Alt with left or right arrow picks one, arrows move it, Delete removes it. Shift 1 fits the board, Shift 2 zooms to the selection, M shows the minimap."
           : "Tab moves through shapes. Use the zoom buttons or Control plus and minus to zoom. Shift 1 fits the board, Shift 2 zooms to the selection, M shows the minimap."}
@@ -2930,7 +2930,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       ) : null}
       <svg
         ref={svgRef}
-        className="ocbd-svg"
+        className="mcbd-svg"
         aria-hidden="true"
         style={{ cursor }}
         onPointerDown={onPointerDown}
@@ -2950,7 +2950,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
         <defs>
           {!dgm ? (
             <pattern id={dots} width={22 * z} height={22 * z} x={tx % (22 * z)} y={ty % (22 * z)} patternUnits="userSpaceOnUse">
-              <circle cx={z} cy={z} r={Math.max(0.6, z)} className="ocbd-dot" />
+              <circle cx={z} cy={z} r={Math.max(0.6, z)} className="mcbd-dot" />
             </pattern>
           ) : null}
           {dgm ? (
@@ -3015,7 +3015,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
                   <g
                     key={"lk" + s.id}
                     data-link={s.id}
-                    className="ocbd-linkbadge"
+                    className="mcbd-linkbadge"
                     transform={`translate(${b[2]} ${b[1]}) scale(${1 / z})`}
                     onPointerDown={(e) => {
                       e.stopPropagation();
@@ -3037,7 +3037,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
           {hintDots}
           {portDots}
           {gaps ? (
-            <g pointerEvents="none" className="ocbd-gaps">
+            <g pointerEvents="none" className="mcbd-gaps">
               {gaps.map((m, i) => (
                 <g key={i}>
                   <line x1={m.x1} y1={m.y1} x2={m.x2} y2={m.y2} stroke="var(--pink-fg)" strokeWidth={1 / z} />
@@ -3047,17 +3047,17 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
             </g>
           ) : null}
           {guides ? (
-            <g pointerEvents="none" className="ocbd-guides">
+            <g pointerEvents="none" className="mcbd-guides">
               {guides.gx.map((gx) => <line key={"x" + gx} x1={gx} x2={gx} y1={-ty / z} y2={(H - ty) / z} stroke="var(--pink-fg)" strokeWidth={1 / z} strokeDasharray={`${3 / z} ${3 / z}`} />)}
               {guides.gy.map((gy) => <line key={"y" + gy} y1={gy} y2={gy} x1={-tx / z} x2={(W - tx) / z} stroke="var(--pink-fg)" strokeWidth={1 / z} strokeDasharray={`${3 / z} ${3 / z}`} />)}
             </g>
           ) : null}
-          {marquee ? <rect className="ocbd-marquee" x={marquee[0]} y={marquee[1]} width={marquee[2] - marquee[0]} height={marquee[3] - marquee[1]} fill="var(--accent-soft)" fillOpacity={0.5} stroke="var(--accent)" strokeWidth={1 / z} pointerEvents="none" /> : null}
+          {marquee ? <rect className="mcbd-marquee" x={marquee[0]} y={marquee[1]} width={marquee[2] - marquee[0]} height={marquee[3] - marquee[1]} fill="var(--accent-soft)" fillOpacity={0.5} stroke="var(--accent)" strokeWidth={1 / z} pointerEvents="none" /> : null}
         </g>
         <Cursors peers={peers} view={view} width={W} />
       </svg>
       {dgm && Dg && dp.rulers ? <Dg.Rulers view={view} size={size} span={sel.length ? unionBox(selShapes()) : null} /> : null}
-      <div className="ocbd-sr" role="status" aria-live="polite">{live}</div>
+      <div className="mcbd-sr" role="status" aria-live="polite">{live}</div>
 
       {!shapes.length && !draft ? (
         <EmptyBoard
@@ -3076,7 +3076,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       ) : null}
 
       {follow.following ? <FollowBanner peer={follow.following} onStop={follow.stop} /> : null}
-      <div className="ocbd-top">
+      <div className="mcbd-top">
         <Avatars
           peers={peers}
           following={follow.following?.id ?? null}
@@ -3088,25 +3088,25 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
         />
         {edit ? (
           <>
-            <button className="ocbd-ib" title="Undo (Ctrl+Z)" aria-label="Undo" aria-keyshortcuts="Control+Z Meta+Z" disabled={!um?.undoStack.length} onClick={() => undo()}>
+            <button className="mcbd-ib" title="Undo (Ctrl+Z)" aria-label="Undo" aria-keyshortcuts="Control+Z Meta+Z" disabled={!um?.undoStack.length} onClick={() => undo()}>
               <Undo2 size={16} strokeWidth={SW} />
             </button>
-            <button className="ocbd-ib" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" disabled={!um?.redoStack.length} onClick={() => undo(true)}>
+            <button className="mcbd-ib" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" disabled={!um?.redoStack.length} onClick={() => undo(true)}>
               <Redo2 size={16} strokeWidth={SW} />
             </button>
           </>
         ) : null}
         {(W >= 560 || !W) && env.diagramming !== false ? (
-          <button ref={dgmBtn} className="ocbd-dbtn" title="Open as a diagram (Shift+D). Full screen, with shape libraries, ports and auto-layout" aria-keyshortcuts="Shift+D" onClick={() => void openDiagram()}>
+          <button ref={dgmBtn} className="mcbd-dbtn" title="Open as a diagram (Shift+D). Full screen, with shape libraries, ports and auto-layout" aria-keyshortcuts="Shift+D" onClick={() => void openDiagram()}>
             <Workflow size={15} strokeWidth={SW} />
             Diagram
           </button>
         ) : null}
-        <button className="ocbd-ib" title="Board options" aria-label="Board options" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+        <button className="mcbd-ib" title="Board options" aria-label="Board options" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
           <Ellipsis size={16} strokeWidth={SW} />
         </button>
         {app ? null : (
-          <button className="ocbd-ib" title={full ? "Exit full screen (Esc)" : "Full screen"} aria-label={full ? "Exit full screen" : "Full screen"} onClick={() => (full ? exitFull() : (setFull(true), setActive(true)))}>
+          <button className="mcbd-ib" title={full ? "Exit full screen (Esc)" : "Full screen"} aria-label={full ? "Exit full screen" : "Full screen"} onClick={() => (full ? exitFull() : (setFull(true), setActive(true)))}>
             {full ? <Minimize2 size={16} strokeWidth={SW} /> : <Maximize2 size={16} strokeWidth={SW} />}
           </button>
         )}
@@ -3114,42 +3114,42 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
 
       {menu ? (
         <>
-          <div className="ocbd-scrim" onPointerDown={() => setMenu(false)} />
-          <div className="ocbd-menu" role="menu" aria-label="Board options">
+          <div className="mcbd-scrim" onPointerDown={() => setMenu(false)} />
+          <div className="mcbd-menu" role="menu" aria-label="Board options">
             {dgm && foldItems.length ? (
               <>
                 {foldItems.map((f) => (
-                  <button key={f.label} role="menuitem" className="ocbd-mi" disabled={f.disabled} aria-keyshortcuts={f.kbd?.replace(/Mod\+/g, "Control+")} onClick={() => (setMenu(false), f.run())}>
-                    <span className="ocbd-mil">{f.label}</span>
-                    {f.kbd ? <kbd className="ocbd-kbd" aria-hidden="true">{kbdLabel(f.kbd)}</kbd> : null}
+                  <button key={f.label} role="menuitem" className="mcbd-mi" disabled={f.disabled} aria-keyshortcuts={f.kbd?.replace(/Mod\+/g, "Control+")} onClick={() => (setMenu(false), f.run())}>
+                    <span className="mcbd-mil">{f.label}</span>
+                    {f.kbd ? <kbd className="mcbd-kbd" aria-hidden="true">{kbdLabel(f.kbd)}</kbd> : null}
                   </button>
                 ))}
-                <span className="ocbd-msep" />
+                <span className="mcbd-msep" />
               </>
             ) : null}
             {!dgm && env.diagramming !== false ? (
-              <button role="menuitem" className="ocbd-mi" aria-keyshortcuts="Shift+D" onClick={() => void openDiagram()}>
+              <button role="menuitem" className="mcbd-mi" aria-keyshortcuts="Shift+D" onClick={() => void openDiagram()}>
                 <Workflow size={16} strokeWidth={SW} />
                 Open as diagram
-                <kbd className="ocbd-kbd" aria-hidden="true">⇧D</kbd>
+                <kbd className="mcbd-kbd" aria-hidden="true">⇧D</kbd>
               </button>
             ) : null}
-            {!dgm && env.diagramming !== false ? <span className="ocbd-msep" /> : null}
+            {!dgm && env.diagramming !== false ? <span className="mcbd-msep" /> : null}
             {edit ? (
-              <button role="menuitem" className="ocbd-mi" onClick={() => { setMenu(false); fileRef.current?.click(); }}>
+              <button role="menuitem" className="mcbd-mi" onClick={() => { setMenu(false); fileRef.current?.click(); }}>
                 <ImagePlus size={16} strokeWidth={SW} />
                 Insert image
               </button>
             ) : null}
-            {edit ? <span className="ocbd-msep" /> : null}
+            {edit ? <span className="mcbd-msep" /> : null}
             {dgm && edit && env.importToBoard ? (
-              <button role="menuitem" className="ocbd-mi" onClick={() => { setMenu(false); env.importToBoard!(boardId); }}>
+              <button role="menuitem" className="mcbd-mi" onClick={() => { setMenu(false); env.importToBoard!(boardId); }}>
                 <FileUp size={16} strokeWidth={SW} />
                 Import…
               </button>
             ) : null}
             {dgm ? (
-              <button role="menuitem" className="ocbd-mi" onClick={() => { setMenu(false); setExporting(true); }}>
+              <button role="menuitem" className="mcbd-mi" onClick={() => { setMenu(false); setExporting(true); }}>
                 <Download size={16} strokeWidth={SW} />
                 Export…
               </button>
@@ -3236,7 +3236,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
 
       {compact && !active && !full ? (
         <button
-          className="ocbd-cover"
+          className="mcbd-cover"
           onClick={() => {
             // 11a: a board made as a diagram (a named board, or diagram kinds in it) opens as one.
             if (asDiagram) return void openDiagram();
@@ -3271,7 +3271,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     const Shell = Dg.default;
     return (
       <DocIconsContext.Provider value={iconsCtx}>
-        <div ref={phRef} className="ocbd-ph" style={{ height: phH || (compact ? 300 : 440) }}>Open as a diagram</div>
+        <div ref={phRef} className="mcbd-ph" style={{ height: phH || (compact ? 300 : 440) }}>Open as a diagram</div>
         {createPortal(
           <Shell
             doc={doc}
@@ -3312,7 +3312,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   if (full && typeof document !== "undefined") {
     return (
       <DocIconsContext.Provider value={iconsCtx}>
-        <div ref={fullPhRef} className="ocbd-ph" style={{ height: compact ? 300 : 440 }}>Open in full screen</div>
+        <div ref={fullPhRef} className="mcbd-ph" style={{ height: compact ? 300 : 440 }}>Open in full screen</div>
         {createPortal(content, document.body)}
         {iconDialogs}
       </DocIconsContext.Provider>
@@ -3425,7 +3425,7 @@ function Minimap({ shapes, view, size, onView }: { shapes: Shape[]; view: View; 
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
-    if ((e.target as Element).classList?.contains("ocbd-mini-vp")) return track(e, view);
+    if ((e.target as Element).classList?.contains("mcbd-mini-vp")) return track(e, view);
     // Click: centre there, then keep panning if the pointer moves on.
     const r = ref.current!.getBoundingClientRect();
     const wx = (e.clientX - r.left - ox) / k, wy = (e.clientY - r.top - oy) / k;
@@ -3450,7 +3450,7 @@ function Minimap({ shapes, view, size, onView }: { shapes: Shape[]; view: View; 
   };
   return (
     <div
-      className="ocbd-mini"
+      className="mcbd-mini"
       tabIndex={0}
       role="group"
       aria-roledescription="minimap"
@@ -3459,10 +3459,10 @@ function Minimap({ shapes, view, size, onView }: { shapes: Shape[]; view: View; 
       onPointerDown={(e) => e.stopPropagation()}
     >
       <svg ref={ref} width={MM.w} height={MM.h} onPointerDown={onDown} aria-hidden="true">
-        <g className="ocbd-mini-world" transform={`translate(${ox} ${oy}) scale(${k})`}>
+        <g className="mcbd-mini-world" transform={`translate(${ox} ${oy}) scale(${k})`}>
           <MiniShapes shapes={shapes} />
         </g>
-        <rect className="ocbd-mini-vp" x={ox + vb[0] * k} y={oy + vb[1] * k} width={Math.max(4, (vb[2] - vb[0]) * k)} height={Math.max(4, (vb[3] - vb[1]) * k)} rx={3} />
+        <rect className="mcbd-mini-vp" x={ox + vb[0] * k} y={oy + vb[1] * k} width={Math.max(4, (vb[2] - vb[0]) * k)} height={Math.max(4, (vb[3] - vb[1]) * k)} rx={3} />
       </svg>
     </div>
   );
@@ -3694,7 +3694,7 @@ function ShapeBody({ s, ah, hideText, resolve, growH }: ShapeProps) {
         const lw = Math.max(...lines.map((l) => l.length)) * 12.5 * 0.56 + 14;
         const lh = 16, bh = lines.length * lh + 6;
         tag = (
-          <g className="ocbd-alabel">
+          <g className="mcbd-alabel">
             <rect x={mx - lw / 2} y={my - bh / 2} width={lw} height={bh} rx={6} fill="var(--panel)" stroke="var(--line-2)" />
             {lines.map((l, i) => (
               <text key={i} x={mx} y={my - bh / 2 + 3 + lh * (i + 1) - 4} textAnchor="middle" fontSize={12.5} fontWeight={500} fill="var(--fg-2)">{l}</text>
@@ -3754,7 +3754,7 @@ function TextEditor({ s, view, compact, value, onChange, onDone }: { s: Shape; v
   return (
     <textarea
       ref={ref}
-      className="ocbd-edit"
+      className="mcbd-edit"
       style={style}
       value={value}
       aria-label={s.type === "arrow" ? "Connector label" : "Shape text"}

@@ -30,7 +30,7 @@
 // previous connection is a list that can hold somebody who left while the socket
 // was away.
 
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { createAccessBadge } from "./access_badge";
 import type { AccessCapabilities, AccessGrant, AccessProtection } from "./access_badge";
 import type { ModalController, ModalOptions } from "./modal";

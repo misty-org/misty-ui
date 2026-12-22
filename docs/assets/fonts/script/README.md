@@ -7,7 +7,7 @@ Distinct from the editor *chrome* fonts one directory up (`../inter-*.woff2`,
 None of these are in the WASM bundle, and none are `include_bytes!`-ed by Rust.
 They are fetched at runtime and registered into the engine's dynamic font
 registry through `WasmDocument.registerFont` / `registerFallbackFont` — the one
-host-populatable seam described in `crates/casual-doc-layout/src/font_registry.rs`.
+host-populatable seam described in `crates/misty-docs-layout/src/font_registry.rs`.
 The manifest is [`../../../src/web_fonts.mjs`](../../../src/web_fonts.mjs) and
 it declares, for every face, the exact byte count and SHA-256 that
 `fetchFontBytes` verifies before any bytes reach the shaper.
@@ -64,13 +64,13 @@ After running the tool, tell the editor so, from a classic `<script>` ahead of
 its module graph:
 
 ```html
-<script>window.OPENDOC_PROVISIONED_FONTS = true;</script>
+<script>window.MISTY_DOCS_PROVISIONED_FONTS = true;</script>
 ```
 
 or with an explicit list, if only some were provisioned:
 
 ```html
-<script>window.OPENDOC_PROVISIONED_FONTS = ["Noto-COLRv1.ttf"];</script>
+<script>window.MISTY_DOCS_PROVISIONED_FONTS = ["Noto-COLRv1.ttf"];</script>
 ```
 
 **This declaration is required, and deliberately so.** Without it the four
@@ -84,7 +84,7 @@ document needs. Nothing here speculates about what the origin holds.
 
 Every face is **SIL Open Font License 1.1**, verified from each file's own
 `name` ID 13/14 licence record, as the bundled-font convention in
-`crates/casual-doc-layout/fonts/README.md` does. The OFL is permissive, governs
+`crates/misty-docs-layout/fonts/README.md` does. The OFL is permissive, governs
 only the font file and not this Apache-2.0 code, and carries no copyleft
 effect. The faces are redistributed unmodified.
 
@@ -97,7 +97,7 @@ effect. The faces are redistributed unmodified.
 
 **Roboto here is the OFL build, not the Apache-2.0 one.** Google Fonts
 relicensed Roboto to OFL-1.1 and serves it from its `ofl/` tree; the Roboto in
-`crates/casual-doc-layout/fonts/` is the older Apache-2.0 build and a different
+`crates/misty-docs-layout/fonts/` is the older Apache-2.0 build and a different
 file. Both are redistributable alongside an Apache-2.0 project; they are just
 not the same licence, and a reviewer reading one should not assume the other.
 

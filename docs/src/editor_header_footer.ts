@@ -3,7 +3,7 @@
 // Header and footer editing: entering and leaving a running band, its markers
 // and context, notes, and the page-setup gate. Moved out of `main.js` unchanged
 // (docs/177); it reaches the rest of the editor only through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { runWrapPlan, wrapAvailability, wrapPlan } from "./object_arrange";
 import { list, t } from "./i18n";
 import { closePopover, definePopover } from "./popover_manager";

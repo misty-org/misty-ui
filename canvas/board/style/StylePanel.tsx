@@ -40,7 +40,7 @@ function Group({ label, options, value, onPick, swatch }: { label: string; optio
     onPick(options[j].v);
   };
   return (
-    <div className={swatch ? "ocst-sw" : "ocst-seg"} role="radiogroup" aria-label={label} onKeyDown={keys}>
+    <div className={swatch ? "mcst-sw" : "mcst-seg"} role="radiogroup" aria-label={label} onKeyDown={keys}>
       {options.map((o, i) => (
         <button
           key={String(o.v)}
@@ -61,7 +61,7 @@ function Group({ label, options, value, onPick, swatch }: { label: string; optio
   );
 }
 const line = (w: number, dash?: string) => (
-  <svg className="ocst-g" viewBox="0 0 24 14" aria-hidden="true">
+  <svg className="mcst-g" viewBox="0 0 24 14" aria-hidden="true">
     <path d="M2 7h20" strokeWidth={w} strokeDasharray={dash} strokeLinecap="round" />
   </svg>
 );
@@ -84,8 +84,8 @@ const HEAD_GLYPH: Record<string, ReactNode> = {
 
 function Sec({ label, mixed, children }: { label: string; mixed?: boolean; children: ReactNode }) {
   return (
-    <div className="ocst-sec">
-      <div className="ocst-l">
+    <div className="mcst-sec">
+      <div className="mcst-l">
         <span>{label}</span>
         {mixed ? <span>Mixed</span> : null}
       </div>
@@ -146,7 +146,7 @@ export default function StylePanel({ list, onSet, onClose, sheet, embedded }: St
         </Sec>
       ) : null}
       {has("sw") || has("dash") ? (
-        <div className="ocst-two">
+        <div className="mcst-two">
           {has("sw") ? (
             <Sec label="Width" mixed={sw === MIXED}>
               <Group label="Stroke width" value={sw} onPick={(v) => onSet("sw", v)} options={[{ v: 1, name: "Thin", node: line(1) }, { v: 2, name: "Medium", node: line(2) }, { v: 4, name: "Bold", node: line(3.5) }]} />
@@ -171,7 +171,7 @@ export default function StylePanel({ list, onSet, onClose, sheet, embedded }: St
                   v: h,
                   name: h === "circle" ? "Dot" : h[0].toUpperCase() + h.slice(1),
                   node: (
-                    <svg className="ocst-g" viewBox="0 0 24 14" aria-hidden="true" style={i ? undefined : { transform: "scaleX(-1)" }}>
+                    <svg className="mcst-g" viewBox="0 0 24 14" aria-hidden="true" style={i ? undefined : { transform: "scaleX(-1)" }}>
                       {HEAD_GLYPH[h]}
                     </svg>
                   ),
@@ -183,7 +183,7 @@ export default function StylePanel({ list, onSet, onClose, sheet, embedded }: St
       ) : null}
       {has("font") ? (
         <Sec label="Font" mixed={font === MIXED}>
-          <Group label="Font" value={font} onPick={(v) => onSet("font", v === "sans" ? null : v)} options={[{ v: "sans", name: "Sans", node: <span style={{ fontFamily: "var(--font)" }}>Sans</span> }, { v: "serif", name: "Serif", node: <span className="ocst-serif">Serif</span> }, { v: "mono", name: "Mono", node: <span className="ocst-mono">Mono</span> }]} />
+          <Group label="Font" value={font} onPick={(v) => onSet("font", v === "sans" ? null : v)} options={[{ v: "sans", name: "Sans", node: <span style={{ fontFamily: "var(--font)" }}>Sans</span> }, { v: "serif", name: "Serif", node: <span className="mcst-serif">Serif</span> }, { v: "mono", name: "Mono", node: <span className="mcst-mono">Mono</span> }]} />
         </Sec>
       ) : null}
       {has("size") ? (
@@ -193,7 +193,7 @@ export default function StylePanel({ list, onSet, onClose, sheet, embedded }: St
       ) : null}
       {has("op") ? (
         <Sec label="Opacity" mixed={op === MIXED}>
-          <div className="ocst-row">
+          <div className="mcst-row">
             <input
               type="range"
               min={10}
@@ -215,9 +215,9 @@ export default function StylePanel({ list, onSet, onClose, sheet, embedded }: St
       ) : null}
       {has("rot") ? (
         <Sec label="Rotation" mixed={rot === MIXED}>
-          <div className="ocst-row">
+          <div className="mcst-row">
             <input
-              className="ocst-num"
+              className="mcst-num"
               type="number"
               step={1}
               aria-label="Rotation in degrees"
@@ -243,24 +243,24 @@ export default function StylePanel({ list, onSet, onClose, sheet, embedded }: St
               }}
             />
             <span aria-hidden="true">°</span>
-            <span className="ocst-sp" />
-            <button type="button" className="ocbd-ib" aria-label="Rotate 15 degrees anticlockwise" title="Rotate −15° (Alt+Shift+R)" onClick={() => onSet("rot", (rot === MIXED || rot === undefined ? 0 : rot) - 15)}>
+            <span className="mcst-sp" />
+            <button type="button" className="mcbd-ib" aria-label="Rotate 15 degrees anticlockwise" title="Rotate −15° (Alt+Shift+R)" onClick={() => onSet("rot", (rot === MIXED || rot === undefined ? 0 : rot) - 15)}>
               <RotateCcw size={14} strokeWidth={SW} />
             </button>
-            <button type="button" className="ocbd-ib" aria-label="Rotate 15 degrees clockwise" title="Rotate +15° (Shift+R)" onClick={() => onSet("rot", (rot === MIXED || rot === undefined ? 0 : rot) + 15)}>
+            <button type="button" className="mcbd-ib" aria-label="Rotate 15 degrees clockwise" title="Rotate +15° (Shift+R)" onClick={() => onSet("rot", (rot === MIXED || rot === undefined ? 0 : rot) + 15)}>
               <RotateCw size={14} strokeWidth={SW} />
             </button>
           </div>
-          <p className="ocst-hint">The handle snaps to 15° steps; hold Alt to rotate freely.</p>
+          <p className="mcst-hint">The handle snaps to 15° steps; hold Alt to rotate freely.</p>
         </Sec>
       ) : null}
     </>
   );
-  if (embedded) return <div className="ocst ocst-embedded">{body}</div>;
+  if (embedded) return <div className="mcst mcst-embedded">{body}</div>;
   return (
     <div
       ref={ref}
-      className={"ocst" + (sheet ? " sheet" : "")}
+      className={"mcst" + (sheet ? " sheet" : "")}
       role="dialog"
       aria-label="Style"
       onPointerDown={(e) => e.stopPropagation()}
@@ -272,11 +272,11 @@ export default function StylePanel({ list, onSet, onClose, sheet, embedded }: St
         } else e.stopPropagation(); // arrows in a slider or group must not move the selection
       }}
     >
-      {sheet ? <span className="ocbd-grab" aria-hidden="true" /> : null}
-      <div className="ocst-h">
+      {sheet ? <span className="mcbd-grab" aria-hidden="true" /> : null}
+      <div className="mcst-h">
         <SlidersHorizontal size={15} strokeWidth={SW} aria-hidden="true" />
         <span>Style · {title}</span>
-        <button type="button" className="ocbd-ib" aria-label="Close style panel" title="Close (Esc)" onClick={onClose}>
+        <button type="button" className="mcbd-ib" aria-label="Close style panel" title="Close (Esc)" onClick={onClose}>
           <X size={14} strokeWidth={SW} />
         </button>
       </div>

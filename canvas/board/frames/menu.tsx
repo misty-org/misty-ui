@@ -10,19 +10,19 @@ export function FrameItems({ frames, onFrame, onPresent, close }: { frames?: { i
   if (!frames?.length) return null;
   return (
     <>
-      <span className="ocbd-msep" />
-      <span className="ocbd-mh" role="presentation">Frames</span>
+      <span className="mcbd-msep" />
+      <span className="mcbd-mh" role="presentation">Frames</span>
       {frames.map((f) => (
-        <button key={f.id} role="menuitem" tabIndex={-1} className="ocbd-mi" onClick={() => (onFrame?.(f.id), close())}>
+        <button key={f.id} role="menuitem" tabIndex={-1} className="mcbd-mi" onClick={() => (onFrame?.(f.id), close())}>
           <Frame size={16} strokeWidth={SW} />
           {f.name}
         </button>
       ))}
       {onPresent ? (
-        <button role="menuitem" tabIndex={-1} className="ocbd-mi" aria-keyshortcuts="Shift+P" onClick={() => (close(false), onPresent())}>
+        <button role="menuitem" tabIndex={-1} className="mcbd-mi" aria-keyshortcuts="Shift+P" onClick={() => (close(false), onPresent())}>
           <Presentation size={16} strokeWidth={SW} />
           Present
-          <kbd className="ocbd-kbd" aria-hidden="true">⇧P</kbd>
+          <kbd className="mcbd-kbd" aria-hidden="true">⇧P</kbd>
         </button>
       ) : null}
     </>

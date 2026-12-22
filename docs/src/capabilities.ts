@@ -4,7 +4,7 @@
 //
 // A framed editor is currently a STANDALONE editor: File ▸ New and File ▸ Open
 // are live inside someone else's page, so a visitor can replace the host's
-// document from within the host's own chrome. opencalc measured and fixed
+// document from within the host's own chrome. misty-sheets measured and fixed
 // exactly this defect (`docs/104` §HF-109), and `docs/125` §2 F3 records it
 // here — along with the two places that already know about framing and simply
 // never generalised: autosave defaults off when framed, and one command already

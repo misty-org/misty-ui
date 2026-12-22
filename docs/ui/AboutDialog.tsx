@@ -21,10 +21,10 @@ export function AboutDialog() {
       <section className="dialog-card dialog-card-compact about-dialog">
         <header className="dialog-head">
           <div className="dialog-heading">
-            <img className="about-mark" src="./opendoc-mark.svg" alt="" width="36" height="36" />
+            <img className="about-mark" src="./misty-docs-mark.svg" alt="" width="36" height="36" />
             {" "}
             <div>
-              <h2 id="aboutTitle">{t("aboutDialog.aboutOpendoc")}</h2>
+              <h2 id="aboutTitle">{t("aboutDialog.aboutMistyDocs")}</h2>
               {" "}
               <p id="aboutDescription">{t("aboutDialog.descriptionShort")}</p>
             </div>

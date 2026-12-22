@@ -94,11 +94,11 @@ interface ShowState {
 }
 
 interface PresenterWindow extends Window {
-  openpresentPresenter?: PresenterApi;
+  mistySlidesPresenter?: PresenterApi;
 }
 
 interface ShowGlobal {
-  openpresentShow?: PresenterBridge;
+  mistySlidesShow?: PresenterBridge;
 }
 
 const MAX_WIDTH = 4096;
@@ -705,7 +705,7 @@ let presenterToken = 0;
 
 /// Bring the presenter window up to date: current and next slide, notes, count.
 async function updatePresenter(): Promise<void> {
-  const api = presenter && !presenter.closed ? presenter.openpresentPresenter : null;
+  const api = presenter && !presenter.closed ? presenter.mistySlidesPresenter : null;
   if (!api || !show) return;
   const t = ++presenterToken;
   const n = show.plan.length;
@@ -734,7 +734,7 @@ async function updatePresenter(): Promise<void> {
   if (t !== presenterToken || !presenter || presenter.closed || !show) { for (const u of fresh) URL.revokeObjectURL(u); return; }
   const old = presenterUrls;
   presenterUrls = fresh;
-  presenter.openpresentPresenter?.update({ ...view, full: true, current, next: upcoming, notes });
+  presenter.mistySlidesPresenter?.update({ ...view, full: true, current, next: upcoming, notes });
   // Kept one update longer than shown, so the window never shows a revoked picture.
   window.setTimeout(() => { for (const u of old) URL.revokeObjectURL(u); }, 1000);
 }
@@ -753,7 +753,7 @@ const presenterBridge: PresenterBridge = {
 /// `after(index)` is called with the slide last shown when the show ends.
 export function init(after: (index: number) => void): void {
   onEnd = after;
-  (globalThis as unknown as ShowGlobal).openpresentShow = presenterBridge;
+  (globalThis as unknown as ShowGlobal).mistySlidesShow = presenterBridge;
   const box = elementOf(currentScope(), "show");
   if (box) {
     box.addEventListener("click", () => click(true));

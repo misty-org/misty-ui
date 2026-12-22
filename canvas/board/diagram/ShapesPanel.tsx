@@ -29,10 +29,10 @@ const ICONS: Record<string, LucideIcon> = {
   "layout-template": LayoutTemplate, "git-branch": GitBranch, users: Users,
   "move-right": MoveRight, "triangle-alert": TriangleAlert, house: House, zap: Zap, server: Server, "chart-column": ChartColumn,
 };
-const HIDDEN_KEY = "oc-diagram-libraries-hidden";
-const OPEN_KEY = "oc-diagram-libraries-open";
-const RECENT_KEY = "oc-diagram-recent";
-const RAIL_KEY = "oc-diagram-rail";
+const HIDDEN_KEY = "misty-canvas-diagram-libraries-hidden";
+const OPEN_KEY = "misty-canvas-diagram-libraries-open";
+const RECENT_KEY = "misty-canvas-diagram-recent";
+const RAIL_KEY = "misty-canvas-diagram-rail";
 const RECENT_MAX = 6;
 
 /** Host / administrator switches for the panel (BPMN is off unless the host turns it on, 2f). */
@@ -143,13 +143,13 @@ export function Preview({ d }: { d: ResolvedDescriptor }) {
   const common = { fill: tone ? `var(--${tone}-bg)` : "var(--app)", stroke: tone ? `var(--${tone}-fg)` : "var(--fg-2)", strokeWidth: 1.25, vectorEffect: "non-scaling-stroke" as const, strokeLinejoin: "round" as const };
   if (d.base === "text") {
     return (
-      <svg className="ocdg-pv" width={32} height={24} viewBox="0 0 32 24" aria-hidden="true">
+      <svg className="mcdg-pv" width={32} height={24} viewBox="0 0 32 24" aria-hidden="true">
         <text x={16} y={18} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--fg-2)">T</text>
       </svg>
     );
   }
   return (
-    <svg className="ocdg-pv" width={32} height={24} viewBox="0 0 32 24" aria-hidden="true">
+    <svg className="mcdg-pv" width={32} height={24} viewBox="0 0 32 24" aria-hidden="true">
       <g ref={ref} transform={`translate(${ox} ${oy}) scale(${sx} ${sy})`}>
         {d.look?.icon && iconById(d.look.icon) ? (
           <>
@@ -187,7 +187,7 @@ function PresetPreview({ id }: { id: string }) {
     return <path d={d} transform={tr} fill={HEADS[name]?.fill ?? "none"} stroke="var(--fg-2)" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />;
   };
   return (
-    <svg className="ocdg-pv" width={32} height={24} viewBox="0 0 32 24" aria-hidden="true">
+    <svg className="mcdg-pv" width={32} height={24} viewBox="0 0 32 24" aria-hidden="true">
       <line x1={3} y1={12} x2={29} y2={12} stroke="var(--fg-2)" strokeWidth={1.4} strokeDasharray={p?.fields.dashed ? "3 2" : undefined} />
       {glyph(st ?? null, "start")}
       {glyph(en ?? null, "end")}
@@ -210,7 +210,7 @@ function Tile({ kind, onAdd, hit }: { kind: string; onAdd: (k: string) => void; 
   return (
     <button
       type="button"
-      className="ocdg-tile"
+      className="mcdg-tile"
       data-kind={kind}
       draggable
       title={preset ? `${label}. Click, then draw from one shape to another; with two shapes selected it connects them` : `${label}. Click to add in the middle of the view, or drag onto the canvas`}
@@ -224,8 +224,8 @@ function Tile({ kind, onAdd, hit }: { kind: string; onAdd: (k: string) => void; 
       onDragEnd={(e) => e.currentTarget.classList.remove("dragging")}
     >
       {preset ? <PresetPreview id={kind} /> : <Preview d={descOf(kind)} />}
-      <span className="ocdg-tl">{name}</span>
-      {hit?.keyword ? <span className="ocdg-tk">{hit.keyword}</span> : null}
+      <span className="mcdg-tl">{name}</span>
+      {hit?.keyword ? <span className="mcdg-tk">{hit.keyword}</span> : null}
     </button>
   );
 }
@@ -246,7 +246,7 @@ function IconTile({ icon, onAdd, hit }: { icon: GenericIcon; onAdd: AddShape; hi
   return (
     <button
       type="button"
-      className="ocdg-tile"
+      className="mcdg-tile"
       data-kind={ICON_KIND}
       data-icon={icon.id}
       draggable
@@ -261,7 +261,7 @@ function IconTile({ icon, onAdd, hit }: { icon: GenericIcon; onAdd: AddShape; hi
       }}
       onDragEnd={(e) => e.currentTarget.classList.remove("dragging")}
     >
-      <svg className="ocdg-pv" width={32} height={24} viewBox="0 0 32 24" aria-hidden="true">
+      <svg className="mcdg-pv" width={32} height={24} viewBox="0 0 32 24" aria-hidden="true">
         <rect x={4} y={0} width={24} height={24} rx={6} fill={`var(--${tone}-bg)`} />
         <g transform="translate(7 3) scale(0.75)" fill="none" stroke={`var(--${tone}-fg)`} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
           {icon.paths.map((d, i) => (
@@ -269,8 +269,8 @@ function IconTile({ icon, onAdd, hit }: { icon: GenericIcon; onAdd: AddShape; hi
           ))}
         </g>
       </svg>
-      <span className="ocdg-tl">{name}</span>
-      {hit?.keyword ? <span className="ocdg-tk">{hit.keyword}</span> : null}
+      <span className="mcdg-tl">{name}</span>
+      {hit?.keyword ? <span className="mcdg-tk">{hit.keyword}</span> : null}
     </button>
   );
 }
@@ -290,7 +290,7 @@ function DocIconTile({ icon, url, onPlace, hit }: { icon: DocIcon; url?: string;
   return (
     <button
       type="button"
-      className="ocdg-tile"
+      className="mcdg-tile"
       data-kind={ICON_KIND}
       data-icon={DOC_PREFIX + icon.id}
       draggable
@@ -303,9 +303,9 @@ function DocIconTile({ icon, url, onPlace, hit }: { icon: DocIcon; url?: string;
         e.dataTransfer.effectAllowed = "copy";
       }}
     >
-      <span className="ocdg-pv ocdg-dpv" aria-hidden="true">{url ? <img src={url} alt="" /> : null}</span>
-      <span className="ocdg-tl">{name}</span>
-      {hit?.keyword ? <span className="ocdg-tk">{hit.keyword}</span> : null}
+      <span className="mcdg-pv mcdg-dpv" aria-hidden="true">{url ? <img src={url} alt="" /> : null}</span>
+      <span className="mcdg-tl">{name}</span>
+      {hit?.keyword ? <span className="mcdg-tk">{hit.keyword}</span> : null}
     </button>
   );
 }
@@ -321,7 +321,7 @@ const COLS = 3;
 function onGridKey(e: RKE<HTMLElement>) {
   const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: COLS, ArrowUp: -COLS }[e.key];
   if (!step) return;
-  const tiles = [...(e.currentTarget.closest(".ocdg-lp")?.querySelectorAll<HTMLButtonElement>(".ocdg-tile") ?? [])];
+  const tiles = [...(e.currentTarget.closest(".mcdg-lp")?.querySelectorAll<HTMLButtonElement>(".mcdg-tile") ?? [])];
   const i = tiles.indexOf(document.activeElement as HTMLButtonElement);
   if (i < 0) return;
   e.preventDefault();
@@ -330,9 +330,9 @@ function onGridKey(e: RKE<HTMLElement>) {
 
 function BetaTag({ id }: { id: string }) {
   return (
-    <span className="ocdg-beta" tabIndex={0} aria-describedby={`${id}-beta`}>
+    <span className="mcdg-beta" tabIndex={0} aria-describedby={`${id}-beta`}>
       Beta
-      <span role="tooltip" id={`${id}-beta`} className="ocdg-tip">
+      <span role="tooltip" id={`${id}-beta`} className="mcdg-tip">
         Beta: these shapes may still change. Diagrams you make with them keep working, and other apps draw them as plain boxes.
       </span>
     </span>
@@ -423,7 +423,7 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
   }, [only]);
   useEffect(() => {
     if (!autoFocus) return;
-    const el = only === "search" ? input.current : document.querySelector<HTMLElement>(".ocdg-fly .ocdg-tile");
+    const el = only === "search" ? input.current : document.querySelector<HTMLElement>(".mcdg-fly .mcdg-tile");
     el?.focus();
   }, [autoFocus, only]);
 
@@ -434,17 +434,17 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
   const top = iconHits[0] ? iconById(iconHits[0].id) : undefined;
   // Search results from the Icons library; a keyword match says it is not the vendor's logo (1c).
   const iconResults = (
-    <section className="ocdg-lib" aria-label="Icons">
-      <h3 className="ocdg-lh">Icons</h3>
-      <div className="ocdg-tiles">
+    <section className="mcdg-lib" aria-label="Icons">
+      <h3 className="mcdg-lh">Icons</h3>
+      <div className="mcdg-tiles">
         {iconHits.map((h) => (
           <IconTile key={h.id} icon={iconById(h.id)!} hit={h} onAdd={onAdd} />
         ))}
       </div>
       {top && iconHits[0].keyword ? (
-        <p className="ocdg-ihint">
+        <p className="mcdg-ihint">
           {`${top.name} is a generic icon, not a vendor logo. Need the real logo? `}
-          <button type="button" className="ocdg-link" disabled={!onAddOwnIcon} onClick={() => onAddOwnIcon?.()}>
+          <button type="button" className="mcdg-link" disabled={!onAddOwnIcon} onClick={() => onAddOwnIcon?.()}>
             Add your own icon
           </button>
         </p>
@@ -457,16 +457,16 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
     const key = `icons:${c.id}`;
     const on = iconOpen(key);
     return (
-      <section key={c.id} className="ocdg-ig" data-group={c.id} aria-label={c.name}>
-        <h4 className="ocdg-igh">
+      <section key={c.id} className="mcdg-ig" data-group={c.id} aria-label={c.name}>
+        <h4 className="mcdg-igh">
           <button type="button" aria-expanded={on} onClick={() => setOpen(key, !on)}>
-            <ChevronRight size={12} strokeWidth={SW} className="ocdg-chev" aria-hidden="true" />
+            <ChevronRight size={12} strokeWidth={SW} className="mcdg-chev" aria-hidden="true" />
             <span>{c.name}</span>
-            <span className="ocdg-cnt">{items.length}</span>
+            <span className="mcdg-cnt">{items.length}</span>
           </button>
         </h4>
         {on ? (
-          <div className="ocdg-tiles">
+          <div className="mcdg-tiles">
             {items.map((i) => (
               <IconTile key={i.id} icon={i} onAdd={onAdd} />
             ))}
@@ -476,13 +476,13 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
     );
   });
   const iconLibrary = (
-    <section className="ocdg-lib" data-library="icons">
-      <h3 className="ocdg-lh">
+    <section className="mcdg-lib" data-library="icons">
+      <h3 className="mcdg-lh">
         <button type="button" aria-expanded={iconOpen("icons")} onClick={() => setOpen("icons", !iconOpen("icons"))}>
-          <ChevronRight size={14} strokeWidth={SW} className="ocdg-chev" aria-hidden="true" />
+          <ChevronRight size={14} strokeWidth={SW} className="mcdg-chev" aria-hidden="true" />
           <ShapesIcon size={14} strokeWidth={SW} aria-hidden="true" />
           <span>Icons</span>
-          <span className="ocdg-cnt">{GENERIC_ICONS.length}</span>
+          <span className="mcdg-cnt">{GENERIC_ICONS.length}</span>
         </button>
       </h3>
       {iconOpen("icons") ? iconGroups : null}
@@ -494,11 +494,11 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
     const n = hits.length + iconHits.length + lucideHits.length + docHits.length;
     body = anyHit ? (
       <>
-        <p className="ocdg-sr" role="status">{`${n} ${n === 1 ? "match" : "matches"} found`}</p>
+        <p className="mcdg-sr" role="status">{`${n} ${n === 1 ? "match" : "matches"} found`}</p>
         {docHits.length ? (
-          <section className="ocdg-lib" aria-label="In this document">
-            <h3 className="ocdg-lh">In this document</h3>
-            <div className="ocdg-tiles">
+          <section className="mcdg-lib" aria-label="In this document">
+            <h3 className="mcdg-lh">In this document</h3>
+            <div className="mcdg-tiles">
               {docHits.map((h) => (
                 <DocIconTile key={h.icon.id} icon={h.icon} url={docCtx.urls.get(h.icon.id)} hit={h} onPlace={place} />
               ))}
@@ -511,9 +511,9 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
           .filter((l) => hits.some((h) => h.library === l.id))
           .sort((a, b) => hits.findIndex((h) => h.library === a.id) - hits.findIndex((h) => h.library === b.id))
           .map((l) => (
-            <section key={l.id} className="ocdg-lib" aria-label={l.name}>
-              <h3 className="ocdg-lh">{l.name}</h3>
-              <div className="ocdg-tiles">
+            <section key={l.id} className="mcdg-lib" aria-label={l.name}>
+              <h3 className="mcdg-lh">{l.name}</h3>
+              <div className="mcdg-tiles">
                 {hits
                   .filter((h) => h.library === l.id)
                   .map((h) => (
@@ -526,77 +526,77 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
         {lucide && lucideHits.length ? <LucideResults idx={lucide} hits={lucideHits} onAdd={onAdd} /> : null}
       </>
     ) : suggested.length ? (
-      <div className="ocdg-none ocdg-noicon" role="status">
-        <ShapesIcon size={20} strokeWidth={SW} aria-hidden="true" className="ocdg-ei" />
+      <div className="mcdg-none mcdg-noicon" role="status">
+        <ShapesIcon size={20} strokeWidth={SW} aria-hidden="true" className="mcdg-ei" />
         <p>
           <b>{`No built-in icon for “${q.trim()}”`}</b>
         </p>
-        <p className="ocdg-hint">Only generic icons come built in, no product logos. Add the logo yourself and it stays in this document for everyone here.</p>
-        <button type="button" className="ocdg-btn pri" disabled={!onAddOwnIcon} onClick={() => onAddOwnIcon?.()}>
+        <p className="mcdg-hint">Only generic icons come built in, no product logos. Add the logo yourself and it stays in this document for everyone here.</p>
+        <button type="button" className="mcdg-btn pri" disabled={!onAddOwnIcon} onClick={() => onAddOwnIcon?.()}>
           <Upload size={14} strokeWidth={SW} />
           Add your own icon
         </button>
-        <p className="ocdg-hint ocdg-or">Or use a generic one:</p>
-        <div className="ocdg-tiles">
+        <p className="mcdg-hint mcdg-or">Or use a generic one:</p>
+        <div className="mcdg-tiles">
           {suggested.map((i) => (
             <IconTile key={i.id} icon={i} onAdd={onAdd} />
           ))}
         </div>
       </div>
     ) : (
-      <div className="ocdg-none" role="status">
+      <div className="mcdg-none" role="status">
         <p>{`No shapes match “${q.trim()}”.`}</p>
-        <p className="ocdg-hint">Check the spelling, or try a shorter or more general word.</p>
-        <button type="button" className="ocdg-btn" onClick={() => (setQ(""), input.current?.focus())}>
+        <p className="mcdg-hint">Check the spelling, or try a shorter or more general word.</p>
+        <button type="button" className="mcdg-btn" onClick={() => (setQ(""), input.current?.focus())}>
           <X size={14} strokeWidth={SW} />
           Clear search
         </button>
       </div>
     );
   } else if (only === "search") {
-    body = <p className="ocdg-hint ocdg-pad">Type a shape's name, or a word like “database” or “decision”.</p>;
+    body = <p className="mcdg-hint mcdg-pad">Type a shape's name, or a word like “database” or “decision”.</p>;
   } else if (only === "icons") {
-    body = <section className="ocdg-lib" data-library="icons">{iconGroups}</section>;
+    body = <section className="mcdg-lib" data-library="icons">{iconGroups}</section>;
   } else if (only === "recent") {
     body = recentShown.length ? (
-      <div className="ocdg-tiles">{recentShown.map((k) => <Tile key={k} kind={k} onAdd={add} />)}</div>
+      <div className="mcdg-tiles">{recentShown.map((k) => <Tile key={k} kind={k} onAdd={add} />)}</div>
     ) : (
-      <p className="ocdg-hint ocdg-pad">Shapes you add show here.</p>
+      <p className="mcdg-hint mcdg-pad">Shapes you add show here.</p>
     );
   } else if (lib) {
     const list = entries(lib);
-    body = list.length ? <div className="ocdg-tiles">{list.map((k) => <Tile key={k} kind={k} onAdd={add} />)}</div> : <p className="ocdg-hint ocdg-pad" role="status">Loading shapes…</p>;
+    body = list.length ? <div className="mcdg-tiles">{list.map((k) => <Tile key={k} kind={k} onAdd={add} />)}</div> : <p className="mcdg-hint mcdg-pad" role="status">Loading shapes…</p>;
   } else {
     body = (
       <>
         {recentShown.length ? (
-          <section className="ocdg-lib" data-library="recent" aria-label="Recent">
-            <h3 className="ocdg-lh ocdg-lh-plain">
+          <section className="mcdg-lib" data-library="recent" aria-label="Recent">
+            <h3 className="mcdg-lh mcdg-lh-plain">
               <History size={14} strokeWidth={SW} aria-hidden="true" />
               Recent
             </h3>
-            <div className="ocdg-tiles">{recentShown.map((k) => <Tile key={k} kind={k} onAdd={add} />)}</div>
+            <div className="mcdg-tiles">{recentShown.map((k) => <Tile key={k} kind={k} onAdd={add} />)}</div>
           </section>
         ) : null}
         {/* In this document (DGM-17 part 3, 3a): icons people added, above the Icons library. */}
-        <section className="ocdg-lib" data-library="doc-icons" aria-labelledby="ocdg-doc-icons">
-          <h3 className="ocdg-lh ocdg-lh-plain" id="ocdg-doc-icons">
+        <section className="mcdg-lib" data-library="doc-icons" aria-labelledby="mcdg-doc-icons">
+          <h3 className="mcdg-lh mcdg-lh-plain" id="mcdg-doc-icons">
             <span>In this document</span>
-            <span className="ocdg-cnt">{docCtx.list.length}</span>
-            <button type="button" className="ocdg-ib ocdg-dmng" aria-label="Manage icons" title="Manage icons" disabled={!docCtx.openManage} onClick={() => docCtx.openManage?.()}>
+            <span className="mcdg-cnt">{docCtx.list.length}</span>
+            <button type="button" className="mcdg-ib mcdg-dmng" aria-label="Manage icons" title="Manage icons" disabled={!docCtx.openManage} onClick={() => docCtx.openManage?.()}>
               <Settings2 size={14} strokeWidth={SW} />
             </button>
           </h3>
           {docCtx.list.length ? (
-            <div className="ocdg-tiles">
+            <div className="mcdg-tiles">
               {docCtx.list.map((i) => (
                 <DocIconTile key={i.id} icon={i} url={docCtx.urls.get(i.id)} onPlace={place} />
               ))}
             </div>
           ) : (
-            <p className="ocdg-hint ocdg-pad">Logos and icons you add are kept in this document, so everyone here can reuse them.</p>
+            <p className="mcdg-hint mcdg-pad">Logos and icons you add are kept in this document, so everyone here can reuse them.</p>
           )}
-          <button type="button" className="ocdg-btn ocdg-addic" disabled={!onAddOwnIcon} title={onAddOwnIcon ? undefined : "Adding icons isn't available here"} onClick={() => onAddOwnIcon?.()}>
+          <button type="button" className="mcdg-btn mcdg-addic" disabled={!onAddOwnIcon} title={onAddOwnIcon ? undefined : "Adding icons isn't available here"} onClick={() => onAddOwnIcon?.()}>
             <ImagePlus size={14} strokeWidth={SW} />
             Add icon
           </button>
@@ -609,25 +609,25 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
           const on = isOpen(l.id);
           const list = entries(l);
           return (
-            <section key={l.id} className="ocdg-lib" data-library={l.id}>
-              <h3 className="ocdg-lh">
+            <section key={l.id} className="mcdg-lib" data-library={l.id}>
+              <h3 className="mcdg-lh">
                 <button type="button" aria-expanded={on} onClick={() => setOpen(l.id, !on)}>
-                  <ChevronRight size={14} strokeWidth={SW} className="ocdg-chev" aria-hidden="true" />
+                  <ChevronRight size={14} strokeWidth={SW} className="mcdg-chev" aria-hidden="true" />
                   <I size={14} strokeWidth={SW} aria-hidden="true" />
                   <span>{l.name}</span>
-                  <span className="ocdg-cnt">{list.length || l.count || 0}</span>
+                  <span className="mcdg-cnt">{list.length || l.count || 0}</span>
                 </button>
-                {l.beta ? <BetaTag id={`ocdg-${l.id}`} /> : null}
+                {l.beta ? <BetaTag id={`mcdg-${l.id}`} /> : null}
               </h3>
               {on ? (
                 list.length ? (
-                  <div className="ocdg-tiles">
+                  <div className="mcdg-tiles">
                     {list.map((k) => (
                       <Tile key={k} kind={k} onAdd={add} />
                     ))}
                   </div>
                 ) : (
-                  <p className="ocdg-hint ocdg-pad" role="status">Loading shapes…</p>
+                  <p className="mcdg-hint mcdg-pad" role="status">Loading shapes…</p>
                 )
               ) : null}
             </section>
@@ -638,9 +638,9 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
   }
 
   return (
-    <div className="ocdg-lp">
+    <div className="mcdg-lp">
       {showSearch ? (
-        <div className="ocdg-search">
+        <div className="mcdg-search">
           <Search size={14} strokeWidth={SW} aria-hidden="true" />
           <input
             ref={input}
@@ -659,38 +659,38 @@ export function ShapesPanel({ onAdd, flags, only, autoFocus }: { onAdd: AddShape
                 setQ("");
               } else if (e.key === "ArrowDown") {
                 e.preventDefault();
-                e.currentTarget.closest(".ocdg-lp")?.querySelector<HTMLButtonElement>(".ocdg-tile")?.focus();
+                e.currentTarget.closest(".mcdg-lp")?.querySelector<HTMLButtonElement>(".mcdg-tile")?.focus();
               }
             }}
           />
           {q ? null : <kbd aria-hidden="true">/</kbd>}
         </div>
       ) : null}
-      <div className="ocdg-lscroll" onKeyDown={onGridKey}>
+      <div className="mcdg-lscroll" onKeyDown={onGridKey}>
         {body}
       </div>
       {!only ? (
-        <div className="ocdg-lfoot">
-          <button type="button" className="ocdg-lchoose" aria-haspopup="dialog" aria-expanded={chooser} onClick={() => setChooser((v) => !v)}>
+        <div className="mcdg-lfoot">
+          <button type="button" className="mcdg-lchoose" aria-haspopup="dialog" aria-expanded={chooser} onClick={() => setChooser((v) => !v)}>
             <LibraryIcon size={14} strokeWidth={SW} aria-hidden="true" />
             Libraries
-            <span className="ocdg-cnt">{`${libs.length} on`}</span>
+            <span className="mcdg-cnt">{`${libs.length} on`}</span>
           </button>
           {chooser ? (
-            <div className="ocdg-chooser" role="dialog" aria-label="Libraries" onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), e.nativeEvent.stopImmediatePropagation(), setChooser(false))}>
-              <p className="ocdg-hint">Show these libraries. Your administrator decides which are installed.</p>
+            <div className="mcdg-chooser" role="dialog" aria-label="Libraries" onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), e.nativeEvent.stopImmediatePropagation(), setChooser(false))}>
+              <p className="mcdg-hint">Show these libraries. Your administrator decides which are installed.</p>
               {availableLibraries(flags).map((l) => {
                 const I = ICONS[l.icon] ?? Boxes;
                 return (
-                  <label key={l.id} className="ocdg-chk">
+                  <label key={l.id} className="mcdg-chk">
                     <input type="checkbox" checked={!hidden.includes(l.id)} onChange={(e) => setHidden(l.id, !e.target.checked)} />
                     <I size={14} strokeWidth={SW} aria-hidden="true" />
                     <span>{l.name}</span>
-                    {l.beta ? <span className="ocdg-beta ocdg-beta-s">Beta</span> : null}
+                    {l.beta ? <span className="mcdg-beta mcdg-beta-s">Beta</span> : null}
                   </label>
                 );
               })}
-              <button type="button" className="ocdg-btn" onClick={() => setChooser(false)}>
+              <button type="button" className="mcdg-btn" onClick={() => setChooser(false)}>
                 Done
               </button>
             </div>
@@ -730,7 +730,7 @@ export function LeftPanel({ tab, onTab, shapes, outline, onAdd, flags }: { tab: 
     };
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!flyRef.current?.contains(t) && !(t as Element).closest?.(".ocdg-rail")) setFly(null);
+      if (!flyRef.current?.contains(t) && !(t as Element).closest?.(".mcdg-rail")) setFly(null);
     };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("pointerdown", onDown);
@@ -742,7 +742,7 @@ export function LeftPanel({ tab, onTab, shapes, outline, onAdd, flags }: { tab: 
 
   if (!shapes) {
     return outline ? (
-      <aside className="ocdg-side ocdg-left" data-side="left" aria-label="Outline">
+      <aside className="mcdg-side mcdg-left" data-side="left" aria-label="Outline">
         {outline}
       </aside>
     ) : null;
@@ -752,24 +752,24 @@ export function LeftPanel({ tab, onTab, shapes, outline, onAdd, flags }: { tab: 
     const libs = shownLibraries(flags, load<string[]>(HIDDEN_KEY, []));
     const same = (o: Only) => JSON.stringify(o) === JSON.stringify(fly);
     const railBtn = (label: string, I: LucideIcon, o: Only | null, run?: () => void) => (
-      <button key={label} type="button" className="ocdg-ib" aria-label={label} title={label} aria-expanded={o ? same(o) : undefined} aria-haspopup={o ? "dialog" : undefined} onClick={run ?? (() => setFly(o && !same(o) ? o : null))}>
+      <button key={label} type="button" className="mcdg-ib" aria-label={label} title={label} aria-expanded={o ? same(o) : undefined} aria-haspopup={o ? "dialog" : undefined} onClick={run ?? (() => setFly(o && !same(o) ? o : null))}>
         <I size={16} strokeWidth={SW} />
       </button>
     );
     const flyName = fly === "search" ? "Search shapes" : fly === "recent" ? "Recent" : fly === "icons" ? "Icons" : fly ? (libs.find((l) => l.id === fly.library)?.name ?? "Shapes") : "";
     return (
-      <aside className="ocdg-side ocdg-left ocdg-rail" data-side="left" aria-label="Shapes">
+      <aside className="mcdg-side mcdg-left mcdg-rail" data-side="left" aria-label="Shapes">
         {railBtn("Expand shapes panel", PanelLeftOpen, null, () => setRail(false))}
-        <span className="ocdg-rsep" />
+        <span className="mcdg-rsep" />
         {railBtn("Search shapes", Search, "search")}
         {railBtn("Recent", History, "recent")}
         {railBtn("Icons", ShapesIcon, "icons")}
         {libs.map((l) => railBtn(l.name, ICONS[l.icon] ?? Boxes, { library: l.id }))}
-        <span className="ocdg-rsep" />
+        <span className="mcdg-rsep" />
         {railBtn("Outline", ListTree, null, () => (setRail(false), onTab("outline")))}
         {fly ? (
-          <div ref={flyRef} className="ocdg-fly" role="dialog" aria-label={flyName}>
-            <h2 className="ocdg-flyh">{flyName}</h2>
+          <div ref={flyRef} className="mcdg-fly" role="dialog" aria-label={flyName}>
+            <h2 className="mcdg-flyh">{flyName}</h2>
             <ShapesPanel key={JSON.stringify(fly)} only={fly} flags={flags} autoFocus onAdd={(k, icon, paths) => (onAdd(k, icon, paths), setFly(null))} />
           </div>
         ) : null}
@@ -783,25 +783,25 @@ export function LeftPanel({ tab, onTab, shapes, outline, onAdd, flags }: { tab: 
     e.preventDefault();
     const next: Tab = tab === "shapes" ? "outline" : "shapes";
     onTab(next);
-    requestAnimationFrame(() => document.getElementById(`ocdg-tab-${next}`)?.focus());
+    requestAnimationFrame(() => document.getElementById(`mcdg-tab-${next}`)?.focus());
   };
   return (
-    <aside className="ocdg-side ocdg-left" data-side="left" aria-label={tab === "outline" ? "Outline" : "Shapes"}>
-      <div className="ocdg-tabs">
+    <aside className="mcdg-side mcdg-left" data-side="left" aria-label={tab === "outline" ? "Outline" : "Shapes"}>
+      <div className="mcdg-tabs">
         <div role="tablist" aria-label="Left panel" onKeyDown={onTabKey}>
           {tabs.map(([t, label]) => (
-            <button key={t} type="button" role="tab" id={`ocdg-tab-${t}`} aria-selected={tab === t} aria-controls={`ocdg-tp-${t}`} tabIndex={tab === t ? 0 : -1} onClick={() => onTab(t)}>
+            <button key={t} type="button" role="tab" id={`mcdg-tab-${t}`} aria-selected={tab === t} aria-controls={`mcdg-tp-${t}`} tabIndex={tab === t ? 0 : -1} onClick={() => onTab(t)}>
               {label}
             </button>
           ))}
         </div>
         {tab === "shapes" ? (
-          <button type="button" className="ocdg-ib" aria-label="Collapse shapes panel" title="Collapse to a rail" onClick={() => setRail(true)}>
+          <button type="button" className="mcdg-ib" aria-label="Collapse shapes panel" title="Collapse to a rail" onClick={() => setRail(true)}>
             <PanelLeftClose size={16} strokeWidth={SW} />
           </button>
         ) : null}
       </div>
-      <div role="tabpanel" id={`ocdg-tp-${tab}`} aria-labelledby={`ocdg-tab-${tab}`} className="ocdg-tp">
+      <div role="tabpanel" id={`mcdg-tp-${tab}`} aria-labelledby={`mcdg-tab-${tab}`} className="mcdg-tp">
         {tab === "shapes" ? <ShapesPanel onAdd={onAdd} flags={flags} /> : outline}
       </div>
     </aside>

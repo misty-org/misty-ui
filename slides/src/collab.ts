@@ -3,7 +3,7 @@
 
 // The browser half of collaboration: a socket, and the protocol over it.
 //
-// Copied from OpenCalc's `webapp/collab.js` at `b23c67c` (webapp/README.md) and
+// Copied from Misty Sheets's `webapp/collab.js` at `b23c67c` (webapp/README.md) and
 // changed only where slides need it (`COL-04`):
 // - The engine runs in a worker here, so every engine call is asynchronous;
 //   messages are handled one at a time, in arrival order, through `serial`.
@@ -12,7 +12,7 @@
 //   and replays, so all copies start from the same reading of the same bytes.
 // - No resume (`COL-05`): a dropped connection joins again from the room's seed
 //   and log, and an edit that was never acknowledged is reported as lost, as
-//   OpenCalc's first join path does.
+//   Misty Sheets's first join path does.
 // - No redirect between nodes, no recalculation budget: there is one server and no
 //   formula.
 //

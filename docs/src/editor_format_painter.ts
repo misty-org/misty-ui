@@ -6,7 +6,7 @@
 // unchanged (docs/177); it reaches the rest of the editor only through the
 // context `ed`.
 import type { TouchSelectionPage } from "./touch_selection";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { editorSignal } from "./dom_root";
 import { setRootClass } from "./root_state";
 import { configurePopovers, onButton, registerPopover } from "./popover_manager";

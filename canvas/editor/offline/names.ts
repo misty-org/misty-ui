@@ -4,7 +4,7 @@
 // Where an offline copy lives on the device (docs/15 §6, ADR-063). One IndexedDB database per
 // host, person and file, beside the person's device key, the index of kept canvases and the
 // upload queue; a registry per host lists the databases for browsers without
-// `indexedDB.databases()`. Keep in sync with crates/oc-server/src/offline_clear.js.
+// `indexedDB.databases()`. Keep in sync with crates/misty-canvas-server/src/offline_clear.js.
 export const ROOT = "oc-offline";
 const RESERVED = new Set(["key", "index", "uploads"]);
 const e = encodeURIComponent;
@@ -22,4 +22,4 @@ export function fileDb(host: string, user: string, file: string): string {
 }
 
 /** The service worker's cache of the editor code (no content). */
-export const SHELL_CACHE = "oc-shell";
+export const SHELL_CACHE = "misty-canvas-shell";

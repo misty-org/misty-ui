@@ -145,7 +145,7 @@ export const FEATURE_CATALOGUE: Readonly<Record<string, FeatureCatalogueEntry>> 
   "style": entry("findings.feature.styleUnknownType", CONTENT),
   // A second definition of a style id that disagrees with the first, by the kind
   // of the copy left out. A copy that only adds to the first is folded in and
-  // raises nothing (HF-401, `casual-doc-import` `styles/duplicates.rs`).
+  // raises nothing (HF-401, `misty-docs-import` `styles/duplicates.rs`).
   "docx.style.duplicate.paragraph": entry("findings.feature.styleDuplicateParagraph", CONTENT),
   "docx.style.duplicate.character": entry("findings.feature.styleDuplicateCharacter", CONTENT),
   "docx.style.duplicate.table": entry("findings.feature.styleDuplicateTable", CONTENT),
@@ -200,7 +200,7 @@ export const FEATURE_CATALOGUE: Readonly<Record<string, FeatureCatalogueEntry>> 
   "customXml/itemPropsN.xml": entry("findings.feature.customXmlProperties", CONTENT),
   // A store the engine recognises by its root element is reported under a class
   // id, with its part name as the location (`109` FID-AT-18,
-  // `casual-doc-import` `opaque::custom_xml_kind`). Kept verbatim either way;
+  // `misty-docs-import` `opaque::custom_xml_kind`). Kept verbatim either way;
   // what changes is whether a reader would miss it.
   //
   // Bookkeeping: an item's identity record (an id and the schemas it uses — it
@@ -404,7 +404,7 @@ export function partArea(partName: string | null | undefined): string | null {
   // Case-insensitive, as OPC part names are (`customXML/item1.xml`).
   const part = String(partName).replace(/^\//, "");
   // A PDF finding's location is the first page it was seen on ("page 3"), not
-  // a package part (`casual-doc-io`'s PDF adapter).
+  // a package part (`misty-docs-io`'s PDF adapter).
   if (/^page \d+$/.test(part)) return "pdfPage";
   const rules: [RegExp, string][] = [
     [/^word\/document\d*\.xml$/i, "body"],

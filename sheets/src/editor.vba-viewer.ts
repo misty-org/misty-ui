@@ -8,7 +8,7 @@
 // "Microsoft Excel Objects", "Forms", "Modules" and "Class Modules" — and the
 // selected item's Code window beside it. This is that layout, **read-only**:
 // the code is shown monospace and line-numbered, with Copy, and a note says
-// VBA does not run here (macros in OpenCalc are JavaScript, one click away in
+// VBA does not run here (macros in Misty Sheets are JavaScript, one click away in
 // the Macros window). Present only when the workbook carries a VBA project.
 //
 // VBA is **never run** here. The project is decoded for reading by the engine
@@ -95,7 +95,7 @@ function icon(name: string): SVGSVGElement {
   svg.setAttribute("height", "16");
   svg.setAttribute("fill", "currentColor");
   svg.setAttribute("aria-hidden", "true");
-  svg.classList.add("oc-vba-icon");
+  svg.classList.add("misty-sheets-vba-icon");
   const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
   use.setAttribute("href", `#fi-${name}`);
   svg.appendChild(use);
@@ -113,7 +113,7 @@ export function openVbaViewer(): void {
       const active = document.activeElement;
       if ((e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Home" || e.key === "End") && tree.contains(active)) {
         e.preventDefault();
-        const items = [...tree.querySelectorAll<HTMLElement>(".oc-vba-item")];
+        const items = [...tree.querySelectorAll<HTMLElement>(".misty-sheets-vba-item")];
         const i = items.findIndex((r) => r.classList.contains("on"));
         const to = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : i + (e.key === "ArrowDown" ? 1 : -1);
         const next = items[Math.max(0, Math.min(items.length - 1, to))];
@@ -126,57 +126,57 @@ export function openVbaViewer(): void {
   });
   const { body } = frame;
 
-  const root = el("div", "oc-vba");
-  root.id = "oc-vba";
+  const root = el("div", "misty-sheets-vba");
+  root.id = "misty-sheets-vba";
 
-  const note = el("div", "oc-vba-note");
-  note.id = "oc-vba-note";
+  const note = el("div", "misty-sheets-vba-note");
+  note.id = "misty-sheets-vba-note";
   note.append(document.createTextNode("Read-only. VBA does not run in Misty Sheets — macros here are JavaScript: "));
-  const toMacros = el("button", "oc-vba-link", "open the Macros window") as HTMLButtonElement;
+  const toMacros = el("button", "misty-sheets-vba-link", "open the Macros window") as HTMLButtonElement;
   toMacros.type = "button";
-  toMacros.id = "oc-vba-to-macros";
+  toMacros.id = "misty-sheets-vba-to-macros";
   note.append(toMacros, document.createTextNode("."));
 
-  const split = el("div", "oc-vba-split");
+  const split = el("div", "misty-sheets-vba-split");
 
   // Project Explorer.
-  const explorer = el("div", "oc-vba-explorer");
-  const explorerTitle = el("div", "oc-vba-caption", `Project - ${p.name || "VBAProject"}`);
-  explorerTitle.id = "oc-vba-explorer-title";
-  const tree = el("div", "oc-vba-tree");
-  tree.id = "oc-vba-tree";
+  const explorer = el("div", "misty-sheets-vba-explorer");
+  const explorerTitle = el("div", "misty-sheets-vba-caption", `Project - ${p.name || "VBAProject"}`);
+  explorerTitle.id = "misty-sheets-vba-explorer-title";
+  const tree = el("div", "misty-sheets-vba-tree");
+  tree.id = "misty-sheets-vba-tree";
   tree.setAttribute("role", "tree");
   tree.setAttribute("aria-labelledby", explorerTitle.id);
   explorer.append(explorerTitle, tree);
 
   // Code window.
-  const pane = el("div", "oc-vba-pane");
-  const codeTitle = el("div", "oc-vba-caption");
-  codeTitle.id = "oc-vba-code-title";
-  const editorBox = el("div", "oc-vba-editor");
-  const gutter = el("div", "oc-vba-gutter");
+  const pane = el("div", "misty-sheets-vba-pane");
+  const codeTitle = el("div", "misty-sheets-vba-caption");
+  codeTitle.id = "misty-sheets-vba-code-title";
+  const editorBox = el("div", "misty-sheets-vba-editor");
+  const gutter = el("div", "misty-sheets-vba-gutter");
   gutter.setAttribute("aria-hidden", "true");
   const code = document.createElement("textarea");
-  code.id = "oc-vba-code";
-  code.className = "oc-vba-code mono";
+  code.id = "misty-sheets-vba-code";
+  code.className = "misty-sheets-vba-code mono";
   code.readOnly = true;
   code.spellcheck = false;
   code.wrap = "off";
   code.setAttribute("aria-labelledby", codeTitle.id);
   editorBox.append(gutter, code);
-  const problem = el("div", "oc-vba-problem");
-  problem.id = "oc-vba-problem";
+  const problem = el("div", "misty-sheets-vba-problem");
+  problem.id = "misty-sheets-vba-problem";
   problem.setAttribute("role", "status");
   problem.hidden = true;
   pane.append(codeTitle, editorBox, problem);
   split.append(explorer, pane);
   root.append(note, split);
 
-  const actions = el("div", "oc-confirm-actions");
-  const closeBtn = el("button", "oc-btn primary", "Close") as HTMLButtonElement;
-  closeBtn.id = "oc-vba-close";
-  const copyBtn = el("button", "oc-btn", "Copy") as HTMLButtonElement;
-  copyBtn.id = "oc-vba-copy";
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const closeBtn = el("button", "misty-sheets-btn primary", "Close") as HTMLButtonElement;
+  closeBtn.id = "misty-sheets-vba-close";
+  const copyBtn = el("button", "misty-sheets-btn", "Copy") as HTMLButtonElement;
+  copyBtn.id = "misty-sheets-vba-copy";
   actions.append(closeBtn, copyBtn);
   body.append(root, actions);
 
@@ -215,7 +215,7 @@ export function openVbaViewer(): void {
     r.setAttribute("role", "treeitem");
     r.setAttribute("aria-level", String(level));
     r.style.setProperty("--level", String(level - 1));
-    r.append(icon(iconName), el("span", "oc-vba-name", text));
+    r.append(icon(iconName), el("span", "misty-sheets-vba-name", text));
     return r;
   }
 
@@ -227,21 +227,21 @@ export function openVbaViewer(): void {
     }
     tree.textContent = "";
     if (!p.present) {
-      tree.appendChild(el("div", "panel-hint oc-vba-empty", "This workbook has no VBA project."));
+      tree.appendChild(el("div", "panel-hint misty-sheets-vba-empty", "This workbook has no VBA project."));
       showSelected();
       return;
     }
-    const projectRow = row("oc-vba-project", 1, "book_open", `${p.name || "VBAProject"} (${book})`);
+    const projectRow = row("misty-sheets-vba-project", 1, "book_open", `${p.name || "VBAProject"} (${book})`);
     projectRow.setAttribute("aria-expanded", "true");
     tree.appendChild(projectRow);
     for (const f of FOLDERS) {
       const members = modules.filter((m) => m.kind === f.kind);
       if (!members.length) continue;
-      const folder = row("oc-vba-folder", 2, "folder_open", f.label);
+      const folder = row("misty-sheets-vba-folder", 2, "folder_open", f.label);
       folder.setAttribute("aria-expanded", "true");
       tree.appendChild(folder);
       for (const m of members) {
-        const item = row("oc-vba-item", 3, f.icon, m.name);
+        const item = row("misty-sheets-vba-item", 3, f.icon, m.name);
         item.tabIndex = -1;
         item.dataset.module = m.name;
         item.dataset.kind = m.kind;
@@ -253,7 +253,7 @@ export function openVbaViewer(): void {
           if (m.name === vbaState.selected) return;
           vbaState.selected = m.name;
           render();
-          tree.querySelector<HTMLElement>(".oc-vba-item.on")?.focus();
+          tree.querySelector<HTMLElement>(".misty-sheets-vba-item.on")?.focus();
         });
         tree.appendChild(item);
       }
@@ -285,5 +285,5 @@ export function openVbaViewer(): void {
   }
 
   render();
-  (tree.querySelector<HTMLElement>(".oc-vba-item.on") ?? closeBtn).focus();
+  (tree.querySelector<HTMLElement>(".misty-sheets-vba-item.on") ?? closeBtn).focus();
 }

@@ -14,7 +14,7 @@
 import { pageIndicator } from "./status_counts";
 import { reflectPageIndicator } from "./footer_wiring";
 import { pageTotalLabel } from "./background_measure";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { currentScope, elementOf } from "./scope";
 
 export interface SheetRect {

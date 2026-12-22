@@ -34,7 +34,7 @@ export function LargeBoard({ ctx, value }: { ctx: LargeCtx; value: (f: DbField, 
   const tf = titleField(db);
   const meta = db.fields.filter((f) => f.id !== g?.id && (f.type === "person" || f.type === "date" || f.type === "select")).slice(0, 3);
   return (
-    <div className="ocdb-lb" role="list" aria-label={`${db.name || "Board"}: ${countLabel(rows.length, db.rows.length, "cards")}`}>
+    <div className="mcdb-lb" role="list" aria-label={`${db.name || "Board"}: ${countLabel(rows.length, db.rows.length, "cards")}`}>
       {lanes.map(([k, list]) => (
         <Lane
           key={k}
@@ -88,7 +88,7 @@ const Lane = memo(function Lane({ name, tone, list, tf, meta, value, closed, onT
   for (let i = w.a; i < Math.min(w.b, list.length); i++) {
     const r = list[i];
     cards.push(
-      <button key={r.id} role="listitem" className="ocdb-lb-card" style={{ transform: `translateY(${i * h}px)`, height: h - 8 }} data-row={r.id} onClick={() => onOpen(r.id)}>
+      <button key={r.id} role="listitem" className="mcdb-lb-card" style={{ transform: `translateY(${i * h}px)`, height: h - 8 }} data-row={r.id} onClick={() => onOpen(r.id)}>
         <span className="t">{String(r.v[tf?.id ?? ""] ?? "") || "Untitled"}</span>
         <span className="m">{meta.map((f) => <span key={f.id}>{value(f, r.v[f.id] as CellValue | undefined)}</span>)}</span>
       </button>,
@@ -96,18 +96,18 @@ const Lane = memo(function Lane({ name, tone, list, tf, meta, value, closed, onT
   }
   const below = Math.max(0, list.length - w.b);
   return (
-    <section className={"ocdb-lb-lane" + (closed ? " closed" : "")} aria-label={`${name}, ${fmt(list.length)} cards`}>
-      <header className="ocdb-lb-hd">
-        <button className="ocdb-lb-tg" aria-expanded={!closed} onClick={onToggle} aria-label={`${closed ? "Expand" : "Collapse"} ${name}`}>
+    <section className={"mcdb-lb-lane" + (closed ? " closed" : "")} aria-label={`${name}, ${fmt(list.length)} cards`}>
+      <header className="mcdb-lb-hd">
+        <button className="mcdb-lb-tg" aria-expanded={!closed} onClick={onToggle} aria-label={`${closed ? "Expand" : "Collapse"} ${name}`}>
           <Ic i={closed ? ChevronRight : ChevronDown} s={14} />
         </button>
-        <span className={`ocdb-pill st ocdb-c-${tone ?? "gray"}`}>{name}</span>
-        <span className="ocdb-lb-n">{fmt(list.length)}</span>
+        <span className={`mcdb-pill st mcdb-c-${tone ?? "gray"}`}>{name}</span>
+        <span className="mcdb-lb-n">{fmt(list.length)}</span>
       </header>
       {closed ? null : (
-        <div ref={sc} className="ocdb-lb-sc" onScroll={() => (cancelAnimationFrame(raf.current), (raf.current = requestAnimationFrame(measure)))}>
+        <div ref={sc} className="mcdb-lb-sc" onScroll={() => (cancelAnimationFrame(raf.current), (raf.current = requestAnimationFrame(measure)))}>
           <div style={{ height: list.length * h, position: "relative" }} role="list">{cards}</div>
-          {below ? <p className="ocdb-lb-more" aria-hidden="true">{fmt(below)} more below · loaded as you scroll</p> : null}
+          {below ? <p className="mcdb-lb-more" aria-hidden="true">{fmt(below)} more below · loaded as you scroll</p> : null}
         </div>
       )}
     </section>

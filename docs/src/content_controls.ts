@@ -25,7 +25,7 @@
 //
 // Everything that is a decision rather than a widget is in
 // `content_control_model.mjs`, which a unit test drives in node.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { t, activeLocale } from "./i18n";
 import { defineModal } from "./modal";
 import type { ModalOptions } from "./modal";

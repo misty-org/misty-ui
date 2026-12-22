@@ -3,7 +3,7 @@
 // The ¶ button: Word's Show/Hide formatting marks, and its five individual
 // switches.
 //
-// `SKILL` §9 rule 4 — "built" is not "reachable". `casual_doc_layout`'s
+// `SKILL` §9 rule 4 — "built" is not "reachable". `misty_docs_layout`'s
 // `FormattingMarks` paints the pilcrow, the tab arrow, the space dot, the return
 // arrow at a hard line break and the rule at a page or column break; the wasm
 // facade exposes the whole of it as ONE patch call plus a getter; and no control
@@ -55,7 +55,7 @@
 // that reason and is O(the materialized page window), never O(document).
 // `view-formatting-marks.spec.mjs` asserts the page count is unchanged, which is
 // the half a "the marks appeared" test cannot see.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 // `authoredTitle` and the keyboard platform, imported rather than injected for the
 // same reason the popover registry is: there is one implementation of "what does
@@ -131,7 +131,7 @@ export const FORMATTING_MARK_COMMANDS = Object.freeze([
  *
  *  Marks OFF on a first run, which is Word's default and Docs' and ONLYOFFICE's:
  *  a document should look like the document. */
-const PREF_KEY = "opendoc.formattingMarks";
+const PREF_KEY = "misty-docs.formattingMarks";
 const PREF_DEFAULTS: Readonly<Record<string, boolean>> = Object.freeze(
   Object.fromEntries(FORMATTING_MARKS.map((mark) => [mark.key, false])),
 );

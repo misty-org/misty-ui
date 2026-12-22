@@ -14,7 +14,7 @@
 // ## The named patterns, before any code
 //
 // 1. A **gutter / header strip**, the spreadsheet row-and-column-header idiom.
-//    The sibling `opencalc` has the spreadsheet version; this is the same shape
+//    The sibling `misty-sheets` has the spreadsheet version; this is the same shape
 //    over a table's bands.
 // 2. **Indexing plus memoisation**, exactly as `table_chrome.mjs` states it:
 //    the engine answers one page's whole table geometry in ONE walk
@@ -112,7 +112,7 @@ import {
   targetPxFor,
 } from "./table_gutter_zones";
 import type { GutterAxis, GutterBand, GutterRect, GutterTable, GutterTarget } from "./table_gutter_zones";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { editorSignal } from "./dom_root";
 
 export interface TableGutterPage {

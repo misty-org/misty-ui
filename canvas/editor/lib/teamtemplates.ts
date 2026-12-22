@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // TPL-01: the host's team templates in the gallery's "From your team" section. The editor
-// only talks to the OpenCanvas server (`/v1/templates…` with the session ticket); the server
+// only talks to the Misty Canvas server (`/v1/templates…` with the session ticket); the server
 // calls the host, checks the file and applies it to the room.
 import type { Tone } from "../../ui/index";
 import type { Template } from "../templates";

@@ -212,7 +212,7 @@ function build(b: HTMLElement): void {
   body = h("div", "sp-pane");
   const tools = h("div", "sp-tools");
   for (const [label, hidden] of [["Show All", false], ["Hide All", true]] as const) {
-    const btn = h("button", "op-btn", label);
+    const btn = h("button", "misty-slides-btn", label);
     btn.type = "button";
     btn.addEventListener("click", () => { void setAll(hidden); });
     tools.appendChild(btn);
@@ -234,7 +234,7 @@ export function init(): void {
   register("arrange.selection-pane", { label: "Selection Pane", enabled: has, checked: () => host.isOpen("selection"), run: () => host.toggle("selection") });
   let pending = 0;
   const signal = editorSignal();
-  document.addEventListener("op-changed", () => {
+  document.addEventListener("misty-slides-changed", () => {
     if (!body) return;
     window.clearTimeout(pending);
     pending = window.setTimeout(() => { void read(readFor !== state.current); }, 60);

@@ -63,7 +63,7 @@ export function zoomActionActive(action: string | undefined, { mode, factor }: Z
  *
  *  An editor mounted in a host's column — the embedding playground's ~750px
  *  frame, a sidebar, a phone — is narrower than a page plus its margins, so at
- *  100% the page is CLIPPED: the playground showed a title cut to "OpenDoc
+ *  100% the page is CLIPPED: the playground showed a title cut to "Misty Docs
  *  Feature Test Docur…" and a status bar reading "11,516 character", with the
  *  frame scrolling sideways. Word for the web fits the page to its container
  *  rather than shipping a horizontal scrollbar, and a host that configures

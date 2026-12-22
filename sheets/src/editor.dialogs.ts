@@ -302,9 +302,9 @@ function activeElIn(root: HTMLElement): Element | null {
 }
 
 export function manageCfRules(): void {
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Conditional formatting rules";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Conditional formatting rules";
 
   const close = () => { modal.hidden = true; body.textContent = ""; };
   const render = () => {
@@ -312,9 +312,9 @@ export function manageCfRules(): void {
     let rules: CfRuleEntry[] = [];
     try { rules = JSON.parse(wasm.session_cf_rules(state.sheet)) as CfRuleEntry[]; } catch {}
     if (!rules.length) {
-      body.append(el("p", "oc-confirm-text", "No conditional formatting on this sheet."));
+      body.append(el("p", "misty-sheets-confirm-text", "No conditional formatting on this sheet."));
     } else {
-      body.append(el("p", "oc-confirm-text", "Listed in evaluation order — the first rule that matches a cell wins."));
+      body.append(el("p", "misty-sheets-confirm-text", "Listed in evaluation order — the first rule that matches a cell wins."));
       const list = el("div", "cf-rules");
       for (const r of rules) {
         const row = el("div", "cf-rule-row");
@@ -329,21 +329,21 @@ export function manageCfRules(): void {
           tryEdit(() => wasm.session_set_cf_stop(state.sheet, r.i, stop.checked));
           render();
         });
-        const up = el("button", "oc-btn", "↑");
+        const up = el("button", "misty-sheets-btn", "↑");
         up.title = "Evaluate earlier";
         up.addEventListener("click", () => { tryEdit(() => wasm.session_reorder_cf_rule(state.sheet, r.i, true)); render(); });
-        const down = el("button", "oc-btn", "↓");
+        const down = el("button", "misty-sheets-btn", "↓");
         down.title = "Evaluate later";
         down.addEventListener("click", () => { tryEdit(() => wasm.session_reorder_cf_rule(state.sheet, r.i, false)); render(); });
-        const del = el("button", "oc-btn", "Delete");
+        const del = el("button", "misty-sheets-btn", "Delete");
         del.addEventListener("click", () => { tryEdit(() => wasm.session_delete_cf_rule(state.sheet, r.i)); render(); });
         row.append(sw, label, stop, up, down, del);
         list.appendChild(row);
       }
       body.appendChild(list);
     }
-    const actions = el("div", "oc-confirm-actions");
-    const done = el("button", "oc-btn primary", "Close");
+    const actions = el("div", "misty-sheets-confirm-actions");
+    const done = el("button", "misty-sheets-btn primary", "Close");
     done.addEventListener("click", () => { close(); canvas.focus(); });
     actions.appendChild(done);
     body.appendChild(actions);
@@ -354,9 +354,9 @@ export function manageCfRules(): void {
 }
 
 export function formatCellsDialog(): void {
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Format Cells";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Format Cells";
   body.textContent = "";
 
   let cur: CellFormatInfo = {};
@@ -557,7 +557,7 @@ export function formatCellsDialog(): void {
   // Excel's six tabs, in Excel's order: Number, Alignment, Font, Border,
   // Fill, Protection (XL-UX-044).
   addTab("Alignment", (page) => {
-    page.append(el("p", "oc-confirm-text", "Horizontal"));
+    page.append(el("p", "misty-sheets-confirm-text", "Horizontal"));
     const h = el("select", "panel-select");
     for (const [v, t] of [["", "General"], ["left", "Left"], ["center", "Center"], ["right", "Right"],
                           ["fill", "Fill"], ["justify", "Justify"],
@@ -576,8 +576,8 @@ export function formatCellsDialog(): void {
     const wrapC = document.createElement("input");
     wrapC.type = "checkbox"; wrapC.checked = !!cur.w;
     wrapL.append(wrapC, document.createTextNode(" Wrap text"));
-    page.append(el("p", "oc-confirm-text", "Horizontal"), h,
-                el("p", "oc-confirm-text", "Vertical"), v, wrapL);
+    page.append(el("p", "misty-sheets-confirm-text", "Horizontal"), h,
+                el("p", "misty-sheets-confirm-text", "Vertical"), v, wrapL);
     pending.push((s) => {
       wasm.session_set_align(state.sheet, s.r0, s.c0, s.r1, s.c1, h.value);
       wasm.session_set_valign(state.sheet, s.r0, s.c0, s.r1, s.c1, v.value);
@@ -599,13 +599,13 @@ export function formatCellsDialog(): void {
     const b = mk("Bold", cur.b), i = mk("Italic", cur.i);
     const u = mk("Underline", cur.u), st = mk("Strikethrough", cur.st);
     page.append(row);
-    page.append(el("p", "oc-confirm-text", "Size (pt)"));
+    page.append(el("p", "misty-sheets-confirm-text", "Size (pt)"));
     const size = el("input", "panel-field");
     size.type = "number"; size.min = "1"; size.max = "409";
     size.value = cur.fs ? String(cur.fs) : "";
     size.placeholder = "default";
     page.append(size);
-    page.append(el("p", "oc-confirm-text", "Text colour"));
+    page.append(el("p", "misty-sheets-confirm-text", "Text colour"));
     const col = document.createElement("input");
     col.type = "color";
     col.value = cur.fc ? "#" + cur.fc : "#000000";
@@ -620,7 +620,7 @@ export function formatCellsDialog(): void {
   });
 
   addTab("Border", (page) => {
-    page.append(el("p", "oc-confirm-text", "Placement"));
+    page.append(el("p", "misty-sheets-confirm-text", "Placement"));
     const grid = el("div", "fc-borders");
     let chosen: string | null = null;
     for (const kind of ["all", "outer", "inner", "top", "bottom", "left", "right",
@@ -641,7 +641,7 @@ export function formatCellsDialog(): void {
   });
 
   addTab("Fill", (page) => {
-    page.append(el("p", "oc-confirm-text", "Background"));
+    page.append(el("p", "misty-sheets-confirm-text", "Background"));
     const col = document.createElement("input");
     col.type = "color";
     col.value = cur.bg ? "#" + cur.bg : "#ffffff";
@@ -691,9 +691,9 @@ export function formatCellsDialog(): void {
     });
   });
 
-  const actions = el("div", "oc-confirm-actions");
-  const cancel = el("button", "oc-btn", "Cancel");
-  const ok = el("button", "oc-btn primary", "Apply");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
+  const ok = el("button", "misty-sheets-btn primary", "Apply");
   actions.append(ok, cancel);
   body.append(tabs, pages, actions);
   modal.hidden = false;
@@ -718,11 +718,11 @@ export function cellStyleGallery(): void {
   try { styles = JSON.parse(wasm.session_cell_styles()) as CellStyleEntry[]; } catch {}
   if (!styles.length) { status.textContent = "no cell styles available"; return; }
 
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Cell styles";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Cell styles";
   body.textContent = "";
-  body.append(el("p", "oc-confirm-text", "Applies the style's formatting and tags the cells with its name."));
+  body.append(el("p", "misty-sheets-confirm-text", "Applies the style's formatting and tags the cells with its name."));
 
   const grid = el("div", "style-gallery");
   const close = () => { modal.hidden = true; body.textContent = ""; };
@@ -744,8 +744,8 @@ export function cellStyleGallery(): void {
   }
   body.appendChild(grid);
 
-  const actions = el("div", "oc-confirm-actions");
-  const cancel = el("button", "oc-btn", "Close");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const cancel = el("button", "misty-sheets-btn", "Close");
   cancel.addEventListener("click", () => { close(); canvas.focus(); });
   actions.appendChild(cancel);
   body.appendChild(actions);
@@ -766,9 +766,9 @@ export function buildColorMenu(
   // colour and stays put forever.
   const pick = (hex: string, link?: ThemeColorLink | null) => { pushRecent(hex); onPick(hex, link || null); menu.hidden = true; canvas.focus(); };
   const none = el("button", "cm-none");
-  // oc-safe-html: a literal SVG icon plus `noneLabel`, which is a UI string
+  // misty-sheets-safe-html: a literal SVG icon plus `noneLabel`, which is a UI string
   // from this module or the host's i18n table — never workbook text.
-  // oc-safe-html: see the note above.
+  // misty-sheets-safe-html: see the note above.
   none.innerHTML =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="icon-sm"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>' +
     `<span>${noneLabel}</span>`;
@@ -865,9 +865,9 @@ export function buildColorMenu(
 }
 
 export function customFormatDialog(): void {
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Custom number format";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Custom number format";
   body.textContent = "";
 
   let current = "";
@@ -970,12 +970,12 @@ export function customFormatDialog(): void {
   });
   curWrap.append(curSel, decSel, redLabel, build);
 
-  const actions = el("div", "oc-confirm-actions");
-  const cancel = el("button", "oc-btn", "Cancel");
-  const ok = el("button", "oc-btn primary", "Apply");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
+  const ok = el("button", "misty-sheets-btn primary", "Apply");
   actions.append(ok, cancel);
-  body.append(el("p", "oc-confirm-text", "Format code"), input, preview,
-              el("p", "oc-confirm-text", "Currency"), curWrap, presets, hint, actions);
+  body.append(el("p", "misty-sheets-confirm-text", "Format code"), input, preview,
+              el("p", "misty-sheets-confirm-text", "Currency"), curWrap, presets, hint, actions);
   modal.hidden = false;
   const close = () => { modal.hidden = true; body.textContent = ""; };
   cancel.addEventListener("click", close);
@@ -994,12 +994,12 @@ export function customFormatDialog(): void {
 export async function sortDialog(): Promise<void> {
   const s = await resolveSortTarget();
   if (!s) return;
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Sort range";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Sort range";
   body.textContent = "";
 
-  const where = el("p", "oc-confirm-text",
+  const where = el("p", "misty-sheets-confirm-text",
     `${colName(s.c0)}${s.r0 + 1}:${colName(s.c1)}${s.r1 + 1} — ${s.r1 - s.r0 + 1} rows`);
   const headerRow = el("label", "sort-head");
   const headerBox = document.createElement("input");
@@ -1052,9 +1052,9 @@ export async function sortDialog(): Promise<void> {
     }
   });
 
-  const actions = el("div", "oc-confirm-actions");
-  const cancel = el("button", "oc-btn", "Cancel");
-  const ok = el("button", "oc-btn primary", "Sort");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
+  const ok = el("button", "misty-sheets-btn primary", "Sort");
   actions.append(ok, cancel);
   body.append(where, headerRow, keysWrap, actions);
   modal.hidden = false;
@@ -1354,12 +1354,12 @@ export function conditionDialog(col: number): void {
     }
   };
 
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Filter by condition";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Filter by condition";
   body.textContent = "";
 
-  const where = el("p", "oc-confirm-text", `Show rows where ${colName(col)}:`);
+  const where = el("p", "misty-sheets-confirm-text", `Show rows where ${colName(col)}:`);
   const mkRow = (n: number) => {
     const row = el("div", "filter-cond-row");
     const sel = document.createElement("select");
@@ -1381,7 +1381,7 @@ export function conditionDialog(col: number): void {
     const l = el("label");
     const r = document.createElement("input");
     r.type = "radio";
-    r.name = "oc-filter-join";
+    r.name = "misty-sheets-filter-join";
     r.value = val;
     if (val === "and") r.checked = true;
     radios.push(r);
@@ -1390,9 +1390,9 @@ export function conditionDialog(col: number): void {
   }
 
   const hint = el("div", "panel-hint", "Wildcards: * matches any characters, ? matches one.");
-  const actions = el("div", "oc-confirm-actions");
-  const cancel = el("button", "oc-btn", "Cancel");
-  const ok = el("button", "oc-btn primary", "Apply");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
+  const ok = el("button", "misty-sheets-btn primary", "Apply");
   actions.append(ok, cancel);
   body.append(where, one.row, join, two.row, hint, actions);
   modal.hidden = false;
@@ -1460,9 +1460,9 @@ export function panelActions(
   onGhost: () => void,
 ): HTMLButtonElement {
   const row = el("div", "panel-actions");
-  const ghost = el("button", "oc-btn", ghostText);
+  const ghost = el("button", "misty-sheets-btn", ghostText);
   ghost.addEventListener("click", onGhost);
-  const primary = el("button", "oc-btn primary", primaryText);
+  const primary = el("button", "misty-sheets-btn primary", primaryText);
   primary.addEventListener("click", onPrimary);
   // Excel's order, as in every dialog: the action first, then the way out.
   row.appendChild(primary);
@@ -1509,9 +1509,9 @@ export function buildTablePanel(body: HTMLElement): void {
   body.appendChild(el("div", "panel-range", `${A1(t.r0, t.c0)}:${A1(t.r1, t.c1)}`));
 
   panelLabel(body, "Style");
-  const styles = el("div", "oc-table-styles");
+  const styles = el("div", "misty-sheets-table-styles");
   for (const [label, id] of TABLE_STYLES) {
-    const b = el("button", "oc-style-swatch" + (id === t.style ? " sel" : ""));
+    const b = el("button", "misty-sheets-style-swatch" + (id === t.style ? " sel" : ""));
     b.type = "button";
     b.title = label;
     // Swatches are painted from the engine's own resolution, so the preview
@@ -1525,9 +1525,9 @@ export function buildTablePanel(body: HTMLElement): void {
   body.appendChild(styles);
 
   panelLabel(body, "Show");
-  const checks = el("div", "oc-table-checks");
+  const checks = el("div", "misty-sheets-table-checks");
   const check = (label: string, on: boolean, onChange: (checked: boolean) => void) => {
-    const l = el("label", "oc-check");
+    const l = el("label", "misty-sheets-check");
     const i = document.createElement("input");
     i.type = "checkbox";
     i.checked = on;
@@ -1558,10 +1558,10 @@ export function buildTablePanel(body: HTMLElement): void {
     try {
       funcs = JSON.parse(wasm.session_totals_functions(state.sheet, at().r, at().c)) as string[];
     } catch {}
-    const grid = el("div", "oc-totals-grid");
+    const grid = el("div", "misty-sheets-totals-grid");
     for (let c = t.c0; c <= t.c1; c++) {
       const i = c - t.c0;
-      const lab = el("span", "oc-totals-col", (t.cols && t.cols[i]) || A1(t.r0, c));
+      const lab = el("span", "misty-sheets-totals-col", (t.cols && t.cols[i]) || A1(t.r0, c));
       const sel = el("select", "panel-select");
       for (const [label, id] of TOTALS_FUNCTIONS) {
         const o = document.createElement("option");
@@ -1580,7 +1580,7 @@ export function buildTablePanel(body: HTMLElement): void {
   }
 
   const row = el("div", "panel-actions");
-  const rm = el("button", "oc-btn", "Convert to range");
+  const rm = el("button", "misty-sheets-btn", "Convert to range");
   rm.addEventListener("click", () => convertTableToRange());
   row.appendChild(rm);
   body.appendChild(row);
@@ -1643,7 +1643,7 @@ export function buildPagePanel(body: HTMLElement): void {
   body.appendChild(paper);
 
   panelLabel(body, "Scale");
-  const scaleWrap = el("div", "oc-totals-grid");
+  const scaleWrap = el("div", "misty-sheets-totals-grid");
   const scale = el("input", "panel-field");
   scale.type = "number"; scale.min = "10"; scale.max = "400";
   scale.value = cur["page.scale"] || "100";
@@ -1653,7 +1653,7 @@ export function buildPagePanel(body: HTMLElement): void {
     // clear the other or the file asks for both and the reader picks.
     "setupPr.fitToPage": "",
   }));
-  scaleWrap.append(el("span", "oc-totals-col", "Percent"), scale);
+  scaleWrap.append(el("span", "misty-sheets-totals-col", "Percent"), scale);
   const fitW = el("input", "panel-field");
   fitW.type = "number"; fitW.min = "0";
   fitW.value = cur["page.fitToWidth"] || "1";
@@ -1668,12 +1668,12 @@ export function buildPagePanel(body: HTMLElement): void {
   });
   fitW.addEventListener("change", fitOn);
   fitH.addEventListener("change", fitOn);
-  scaleWrap.append(el("span", "oc-totals-col", "Fit to width"), fitW);
-  scaleWrap.append(el("span", "oc-totals-col", "Fit to height"), fitH);
+  scaleWrap.append(el("span", "misty-sheets-totals-col", "Fit to width"), fitW);
+  scaleWrap.append(el("span", "misty-sheets-totals-col", "Fit to height"), fitH);
   body.appendChild(scaleWrap);
 
   panelLabel(body, "Margins (inches)");
-  const mg = el("div", "oc-totals-grid");
+  const mg = el("div", "misty-sheets-totals-grid");
   for (const [key, label, dflt] of [
     ["top", "Top", "0.75"], ["bottom", "Bottom", "0.75"],
     ["left", "Left", "0.7"], ["right", "Right", "0.7"],
@@ -1682,14 +1682,14 @@ export function buildPagePanel(body: HTMLElement): void {
     i.type = "number"; i.step = "0.05"; i.min = "0";
     i.value = cur["margins." + key] || dflt;
     i.addEventListener("change", () => set({ ["margins." + key]: i.value }));
-    mg.append(el("span", "oc-totals-col", label), i);
+    mg.append(el("span", "misty-sheets-totals-col", label), i);
   }
   body.appendChild(mg);
 
   panelLabel(body, "Print");
-  const checks = el("div", "oc-table-checks");
+  const checks = el("div", "misty-sheets-table-checks");
   const check = (label: string, key: string, group: string) => {
-    const l = el("label", "oc-check");
+    const l = el("label", "misty-sheets-check");
     const i = document.createElement("input");
     i.type = "checkbox";
     i.checked = cur[group + "." + key] === "1" || cur[group + "." + key] === "true";
@@ -1709,9 +1709,9 @@ export function buildPagePanel(body: HTMLElement): void {
   const scopeRow = (label: string, current: string | undefined, onSet: () => void, onClear: () => void) => {
     body.appendChild(el("div", "panel-range", current || "(all of it)"));
     const row = el("div", "panel-inline-actions");
-    const clear = el("button", "oc-btn", "Clear");
+    const clear = el("button", "misty-sheets-btn", "Clear");
     clear.addEventListener("click", () => { onClear(); openPanel("page"); });
-    const setBtn = el("button", "oc-btn", label);
+    const setBtn = el("button", "misty-sheets-btn", label);
     setBtn.addEventListener("click", () => { onSet(); openPanel("page"); });
     row.append(clear, setBtn);
     body.appendChild(row);
@@ -2248,7 +2248,7 @@ export function hyperlinkDialog(): void {
       const at = document.activeElement;
       // Enter on a place in the tree picks it and is OK — Enter is OK
       // everywhere in Excel's dialog but on its buttons.
-      if (e.key === "Enter" && at instanceof HTMLElement && at.classList.contains("oc-link-leaf")) {
+      if (e.key === "Enter" && at instanceof HTMLElement && at.classList.contains("misty-sheets-link-leaf")) {
         e.stopPropagation(); e.preventDefault();
         at.click();
         commit();
@@ -2269,12 +2269,12 @@ export function hyperlinkDialog(): void {
   });
   const { body } = frame;
   const fieldId = (id: string, label: string, attrs: Partial<HTMLInputElement> = {}): [HTMLLabelElement, HTMLInputElement] => {
-    const l = el("label", "oc-form-label", label);
+    const l = el("label", "misty-sheets-form-label", label);
     l.htmlFor = id;
     const input = document.createElement("input");
     input.type = "text";
     input.id = id;
-    input.className = "oc-form-field";
+    input.className = "misty-sheets-form-field";
     input.spellcheck = false;
     input.autocomplete = "off";
     Object.assign(input, attrs);
@@ -2297,17 +2297,17 @@ export function hyperlinkDialog(): void {
   };
 
   // ── Text to display and ScreenTip…, above the rail as in Excel ──
-  const [displayLabel, display] = fieldId("oc-link-display", "Text to display:");
-  const tipBtn = el("button", "oc-btn", "ScreenTip…");
+  const [displayLabel, display] = fieldId("misty-sheets-link-display", "Text to display:");
+  const tipBtn = el("button", "misty-sheets-btn", "ScreenTip…");
   tipBtn.type = "button";
-  tipBtn.id = "oc-link-tip-btn";
-  const top = el("div", "oc-link-top");
-  const displayCell = el("div", "oc-form-cell");
+  tipBtn.id = "misty-sheets-link-tip-btn";
+  const top = el("div", "misty-sheets-link-top");
+  const displayCell = el("div", "misty-sheets-form-cell");
   displayCell.append(display);
   top.append(displayLabel, displayCell, tipBtn);
-  const [tipLabel, tip] = fieldId("oc-link-tip", "ScreenTip text:");
-  const tipRow = el("div", "oc-link-top oc-link-tipline");
-  const tipCell = el("div", "oc-form-cell");
+  const [tipLabel, tip] = fieldId("misty-sheets-link-tip", "ScreenTip text:");
+  const tipRow = el("div", "misty-sheets-link-top misty-sheets-link-tipline");
+  const tipCell = el("div", "misty-sheets-form-cell");
   tipCell.append(tip);
   tipRow.append(tipLabel, tipCell);
   tip.value = existing?.tooltip ?? "";
@@ -2326,22 +2326,22 @@ export function hyperlinkDialog(): void {
   display.addEventListener("input", () => { displayFollows = false; });
 
   // ── The rail ──
-  const rail = el("div", "oc-link-rail");
-  rail.appendChild(el("div", "oc-form-label", "Link to:"));
-  const tabs = el("div", "oc-link-tabs");
+  const rail = el("div", "misty-sheets-link-rail");
+  rail.appendChild(el("div", "misty-sheets-form-label", "Link to:"));
+  const tabs = el("div", "misty-sheets-link-tabs");
   tabs.setAttribute("role", "tablist");
   tabs.setAttribute("aria-orientation", "vertical");
   tabs.setAttribute("aria-label", "Link to");
   rail.appendChild(tabs);
-  const panes = el("div", "oc-link-panes");
+  const panes = el("div", "misty-sheets-link-panes");
   const modes = {} as Record<LinkMode, { tab: HTMLButtonElement; pane: HTMLDivElement }>;
   const addMode = (key: LinkMode, label: string, iconName: string) => {
-    const tab = el("button", "oc-link-tab");
+    const tab = el("button", "misty-sheets-link-tab");
     tab.type = "button";
-    tab.id = `oc-link-to-${key}`;
+    tab.id = `misty-sheets-link-to-${key}`;
     tab.setAttribute("role", "tab");
     tab.append(svgIcon(iconName), el("span", undefined, label));
-    const pane = el("div", "oc-link-pane");
+    const pane = el("div", "misty-sheets-link-pane");
     pane.setAttribute("role", "tabpanel");
     pane.setAttribute("aria-labelledby", tab.id);
     tab.addEventListener("click", () => setMode(key, true));
@@ -2353,21 +2353,21 @@ export function hyperlinkDialog(): void {
 
   // Existing File or Web Page.
   const webPane = addMode("web", "Existing File or Web Page", "globe");
-  const [addressLabel, address] = fieldId("oc-link-address", "Address:");
-  const addressCell = el("div", "oc-form-cell");
+  const [addressLabel, address] = fieldId("misty-sheets-link-address", "Address:");
+  const addressCell = el("div", "misty-sheets-form-cell");
   addressCell.append(address);
   webPane.append(addressLabel, addressCell);
 
   // Place in This Document.
   const placePane = addMode("place", "Place in This Document", "book_open");
-  const [refLabel, ref] = fieldId("oc-link-ref", "Type the cell reference:");
+  const [refLabel, ref] = fieldId("misty-sheets-link-ref", "Type the cell reference:");
   ref.classList.add("mono");
   ref.value = "A1";
-  const refCell = el("div", "oc-form-cell");
+  const refCell = el("div", "misty-sheets-form-cell");
   refCell.append(ref);
-  const treeLabel = el("div", "oc-form-label oc-link-tree-label", "Or select a place in this document:");
-  const tree = el("div", "fn-list oc-link-tree");
-  tree.id = "oc-link-tree";
+  const treeLabel = el("div", "misty-sheets-form-label misty-sheets-link-tree-label", "Or select a place in this document:");
+  const tree = el("div", "fn-list misty-sheets-link-tree");
+  tree.id = "misty-sheets-link-tree";
   tree.setAttribute("role", "tree");
   tree.setAttribute("aria-label", "Or select a place in this document");
   placePane.append(refLabel, refCell, treeLabel, tree);
@@ -2386,12 +2386,12 @@ export function hyperlinkDialog(): void {
     follow();
   };
   const group = (label: string) => {
-    const node = el("div", "oc-link-node", label);
+    const node = el("div", "misty-sheets-link-node", label);
     node.setAttribute("role", "presentation");
     tree.appendChild(node);
   };
   const leaf = (label: string, p: LinkPlace) => {
-    const it = el("button", "fn-row oc-link-leaf", label);
+    const it = el("button", "fn-row misty-sheets-link-leaf", label);
     it.type = "button";
     it.setAttribute("role", "treeitem");
     it.setAttribute("aria-selected", "false");
@@ -2410,10 +2410,10 @@ export function hyperlinkDialog(): void {
 
   // E-mail Address.
   const emailPane = addMode("email", "E-mail Address", "mail");
-  const [emailLabel, email] = fieldId("oc-link-email", "E-mail address:");
-  const emailCell = el("div", "oc-form-cell");
+  const [emailLabel, email] = fieldId("misty-sheets-link-email", "E-mail address:");
+  const emailCell = el("div", "misty-sheets-form-cell");
   emailCell.append(email);
-  const [subjectLabel, subject] = fieldId("oc-link-subject", "Subject:");
+  const [subjectLabel, subject] = fieldId("misty-sheets-link-subject", "Subject:");
   emailPane.append(emailLabel, emailCell, subjectLabel, subject);
 
   let mode: LinkMode = "web";
@@ -2483,21 +2483,21 @@ export function hyperlinkDialog(): void {
     choose(place, sheetItems[place.sheet]);
   }
 
-  const main = el("div", "oc-link-main");
+  const main = el("div", "misty-sheets-link-main");
   main.append(rail, panes);
-  const form = el("div", "oc-link-form");
+  const form = el("div", "misty-sheets-link-form");
   form.append(top, tipRow, main);
 
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   ok.addEventListener("click", () => commit());
   cancel.addEventListener("click", () => { frame.close(); canvas.focus(); });
   actions.append(ok, cancel);
   if (editing) {
     // Excel's Remove Link sits at the footer's left; last in the DOM so OK
     // stays the first action, and CSS moves it across.
-    const remove = el("button", "oc-btn oc-link-remove", "Remove Link");
+    const remove = el("button", "misty-sheets-btn misty-sheets-link-remove", "Remove Link");
     remove.addEventListener("click", () => {
       tryEdit(() => wasm.session_set_hyperlink(sheet, row, col, "", "", "", ""));
       frame.close();
@@ -2615,38 +2615,38 @@ export function tableDialog(): void {
     } catch {}
   }
 
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Create table";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Create table";
   body.textContent = "";
-  body.append(el("p", "oc-confirm-text", "Where is the data for your table?"));
+  body.append(el("p", "misty-sheets-confirm-text", "Where is the data for your table?"));
 
-  const form = el("div", "oc-table-form");
-  const rangeLabel = el("label", "oc-form-label", "Range");
-  rangeLabel.htmlFor = "oc-table-range";
+  const form = el("div", "misty-sheets-table-form");
+  const rangeLabel = el("label", "misty-sheets-form-label", "Range");
+  rangeLabel.htmlFor = "misty-sheets-table-range";
   const rangeIn = document.createElement("input");
   rangeIn.type = "text";
-  rangeIn.id = "oc-table-range";
-  rangeIn.className = "oc-form-field mono";
+  rangeIn.id = "misty-sheets-table-range";
+  rangeIn.className = "misty-sheets-form-field mono";
   rangeIn.value = A1range(bounds);
   rangeIn.spellcheck = false;
   rangeIn.autocomplete = "off";
 
-  const headerLabel = el("label", "oc-check");
+  const headerLabel = el("label", "misty-sheets-check");
   const headerBox = document.createElement("input");
   headerBox.type = "checkbox";
-  headerBox.id = "oc-table-headers";
+  headerBox.id = "misty-sheets-table-headers";
   headerBox.checked = true;
   headerLabel.append(headerBox, document.createTextNode(" My table has headers"));
 
   // The same swatch language the table panel uses (`buildTablePanel`): a
   // four-row miniature painted from the engine's own resolution of the style,
   // so the preview here and the grid afterwards cannot disagree.
-  const styles = el("div", "oc-table-styles");
+  const styles = el("div", "misty-sheets-table-styles");
   let chosenStyle = "TableStyleMedium2";
   const swatches: { b: HTMLButtonElement; id: string }[] = [];
   for (const [label, id] of TABLE_STYLES) {
-    const b = el("button", "oc-style-swatch" + (id === chosenStyle ? " sel" : ""));
+    const b = el("button", "misty-sheets-style-swatch" + (id === chosenStyle ? " sel" : ""));
     b.type = "button";
     b.title = label;
     let c: TableStylePreview = { headerFill: "FFFFFF", bandFill: "F2F2F2", border: "BFBFBF" };
@@ -2662,17 +2662,17 @@ export function tableDialog(): void {
 
   // The range keeps its own cell in the form grid. A refused range is
   // answered by a message box over the dialog, not in it (docs/95 rule 8).
-  const rangeCell = el("div", "oc-form-cell");
+  const rangeCell = el("div", "misty-sheets-form-cell");
   rangeCell.append(rangeIn);
   form.append(
     rangeLabel, rangeCell,
     el("span"), headerLabel,
-    el("span", "oc-form-label top", "Style"), styles,
+    el("span", "misty-sheets-form-label top", "Style"), styles,
   );
 
-  const actions = el("div", "oc-confirm-actions");
-  const cancel = el("button", "oc-btn", "Cancel");
-  const ok = el("button", "oc-btn primary", "Create");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
+  const ok = el("button", "misty-sheets-btn primary", "Create");
   actions.append(ok, cancel);
   body.append(form, actions);
   modal.hidden = false;
@@ -2680,7 +2680,7 @@ export function tableDialog(): void {
   // The modal's own ✕ and backdrop only hide it, which would leave this key
   // handler installed forever — so, as `confirmModal` does, treat both as
   // Cancel and unwire everything in one place.
-  const x = reqById("oc-modal-x");
+  const x = reqById("misty-sheets-modal-x");
   const close = () => {
     modal.hidden = true;
     body.textContent = "";
@@ -2738,20 +2738,20 @@ export function tableDialog(): void {
 
 export function confirmModal(title: string, message: string, confirmLabel = "OK"): Promise<boolean> {
   return new Promise((resolve) => {
-    const modal = reqById("oc-modal");
-    const body = reqById("oc-modal-body");
-    reqById("oc-modal-title").textContent = title;
+    const modal = reqById("misty-sheets-modal");
+    const body = reqById("misty-sheets-modal-body");
+    reqById("misty-sheets-modal-title").textContent = title;
     body.textContent = "";
     const p = document.createElement("p");
-    p.className = "oc-confirm-text";
+    p.className = "misty-sheets-confirm-text";
     p.textContent = message;
     const row = document.createElement("div");
-    row.className = "oc-confirm-actions";
+    row.className = "misty-sheets-confirm-actions";
     const cancel = document.createElement("button");
-    cancel.className = "oc-btn";
+    cancel.className = "misty-sheets-btn";
     cancel.textContent = "Cancel";
     const ok = document.createElement("button");
-    ok.className = "oc-btn primary";
+    ok.className = "misty-sheets-btn primary";
     ok.textContent = confirmLabel;
     row.append(ok, cancel);
     body.append(p, row);
@@ -2759,7 +2759,7 @@ export function confirmModal(title: string, message: string, confirmLabel = "OK"
     // The modal's own ✕ / backdrop wiring just hides it, which would leave this
     // promise pending and its key handler installed forever — so treat those
     // dismissals as "no" here too.
-    const x = reqById("oc-modal-x");
+    const x = reqById("misty-sheets-modal-x");
     const done = (answer: boolean) => {
       modal.hidden = true;
       body.textContent = "";
@@ -2794,39 +2794,39 @@ export const messageBoxUp = (): boolean => msgBoxOpen !== null;
 /// The box's DOM, built once on first use rather than written into every host
 /// page: `editor.html` and the embed both get it without either knowing.
 function msgBoxRoot(): HTMLElement {
-  let root = elementOf(currentScope(), "oc-msgbox");
+  let root = elementOf(currentScope(), "misty-sheets-msgbox");
   if (root) return root;
   root = document.createElement("div");
-  root.id = "oc-msgbox";
-  root.className = "oc-msgbox";
+  root.id = "misty-sheets-msgbox";
+  root.className = "misty-sheets-msgbox";
   root.hidden = true;
-  const box = el("div", "oc-msgbox-box");
+  const box = el("div", "misty-sheets-msgbox-box");
   box.setAttribute("role", "alertdialog");
   box.setAttribute("aria-modal", "true");
-  box.setAttribute("aria-labelledby", "oc-msgbox-title");
-  box.setAttribute("aria-describedby", "oc-msgbox-text");
-  const title = el("h2", "oc-msgbox-title", "Misty Sheets");
-  title.id = "oc-msgbox-title";
-  const row = el("div", "oc-msgbox-row");
+  box.setAttribute("aria-labelledby", "misty-sheets-msgbox-title");
+  box.setAttribute("aria-describedby", "misty-sheets-msgbox-text");
+  const title = el("h2", "misty-sheets-msgbox-title", "Misty Sheets");
+  title.id = "misty-sheets-msgbox-title";
+  const row = el("div", "misty-sheets-msgbox-row");
   const ns = "http://www.w3.org/2000/svg";
   const icon = document.createElementNS(ns, "svg");
-  icon.setAttribute("class", "oc-msgbox-icon");
+  icon.setAttribute("class", "misty-sheets-msgbox-icon");
   icon.setAttribute("viewBox", "0 0 20 20");
   icon.setAttribute("width", "32");
   icon.setAttribute("height", "32");
   icon.setAttribute("aria-hidden", "true");
   icon.appendChild(document.createElementNS(ns, "use"));
-  const text = el("p", "oc-msgbox-text");
-  text.id = "oc-msgbox-text";
+  const text = el("p", "misty-sheets-msgbox-text");
+  text.id = "misty-sheets-msgbox-text";
   row.append(icon, text);
   // The buttons are made per message: Excel's sets differ (OK; OK, Cancel;
   // Retry, Cancel; Yes, No, Cancel).
-  const actions = el("div", "oc-confirm-actions oc-msgbox-actions");
+  const actions = el("div", "misty-sheets-confirm-actions misty-sheets-msgbox-actions");
   box.append(title, row, actions);
   root.append(box);
-  // Beside `#oc-modal`, so a shadow-root mount keeps it inside the mount and
+  // Beside `#misty-sheets-modal`, so a shadow-root mount keeps it inside the mount and
   // the theme's tokens reach it.
-  (elementOf(currentScope(), "oc-modal")?.parentNode || bodyEl()).appendChild(root);
+  (elementOf(currentScope(), "misty-sheets-modal")?.parentNode || bodyEl()).appendChild(root);
   return root;
 }
 
@@ -2884,36 +2884,36 @@ export function messageBox(
 ): Promise<string | MessageBoxChoiceResult> {
   if (msgBoxOpen) msgBoxOpen.dismiss();
   const root = msgBoxRoot();
-  const titleEl = root.querySelector("#oc-msgbox-title");
+  const titleEl = root.querySelector("#misty-sheets-msgbox-title");
   if (titleEl) titleEl.textContent = title || "Misty Sheets";
-  const textEl = root.querySelector("#oc-msgbox-text");
+  const textEl = root.querySelector("#misty-sheets-msgbox-text");
   if (textEl) textEl.textContent = String(message ?? "");
   const iconKey: MessageBoxIcon = icon in MSGBOX_ICONS ? icon : "warning";
   root.dataset.icon = iconKey;
-  root.querySelector(".oc-msgbox-icon use")?.setAttribute("href", `#fi-${MSGBOX_ICONS[iconKey]}`);
+  root.querySelector(".misty-sheets-msgbox-icon use")?.setAttribute("href", `#fi-${MSGBOX_ICONS[iconKey]}`);
   const set = MSGBOX_BUTTONS[buttons] ?? MSGBOX_BUTTONS.ok;
-  const actions = root.querySelector<HTMLElement>(".oc-msgbox-actions")!;
+  const actions = root.querySelector<HTMLElement>(".misty-sheets-msgbox-actions")!;
   const btns = set.map(([answer, label]) => {
-    const b = el("button", "oc-btn", label);
+    const b = el("button", "misty-sheets-btn", label);
     b.type = "button";
-    b.id = `oc-msgbox-${answer}`;
+    b.id = `misty-sheets-msgbox-${answer}`;
     b.dataset.answer = answer;
     return b;
   });
   const first = btns.find((b) => b.dataset.answer === defaultButton) ?? btns[0];
   first.classList.add("primary");
   actions.replaceChildren(...btns);
-  let group = root.querySelector<HTMLElement>(".oc-msgbox-choices");
+  let group = root.querySelector<HTMLElement>(".misty-sheets-msgbox-choices");
   if (!group) {
-    group = el("div", "oc-radio-group oc-msgbox-choices");
+    group = el("div", "misty-sheets-radio-group misty-sheets-msgbox-choices");
     group.setAttribute("role", "radiogroup");
     actions.before(group);
   }
   const radios = (choices || []).map(([value, label], i) => {
-    const row = el("label", "oc-radio");
+    const row = el("label", "misty-sheets-radio");
     const input = document.createElement("input");
     input.type = "radio";
-    input.name = "oc-msgbox-choice";
+    input.name = "misty-sheets-msgbox-choice";
     input.value = value;
     input.checked = choice ? value === choice : i === 0;
     row.append(input, document.createTextNode(label));
@@ -2977,7 +2977,7 @@ export function messageBox(
     };
     const onClick = (e: MouseEvent) => {
       const target = e.target;
-      const b = target instanceof Element ? target.closest<HTMLButtonElement>(".oc-btn") : null;
+      const b = target instanceof Element ? target.closest<HTMLButtonElement>(".misty-sheets-btn") : null;
       if (b && btns.includes(b)) dismiss(b.dataset.answer);
     };
     const holdFocus = (e: FocusEvent) => {
@@ -3066,14 +3066,14 @@ export function reportImportIssues(): void {
 
 export function pasteSpecialDialog(): void {
   if (!wasm.session_clip_has()) { status.textContent = "clipboard is empty"; return; }
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Paste special";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Paste special";
   body.textContent = "";
 
   let what = "all";
   const group = (label: string, options: [string, string][], onPick: (v: string) => void) => {
-    body.append(el("p", "oc-confirm-text", label));
+    body.append(el("p", "misty-sheets-confirm-text", label));
     const row = el("div", "fc-row");
     options.forEach(([v, t], i) => {
       const l = el("label", "fc-check");
@@ -3113,9 +3113,9 @@ export function pasteSpecialDialog(): void {
   body.append(el("div", "panel-hint",
     "An operation combines the copied numbers with what is already there. Non-numeric cells are left alone."));
 
-  const actions = el("div", "oc-confirm-actions");
-  const cancel = el("button", "oc-btn", "Cancel");
-  const ok = el("button", "oc-btn primary", "Paste");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
+  const ok = el("button", "misty-sheets-btn primary", "Paste");
   actions.append(ok, cancel);
   body.appendChild(actions);
   modal.hidden = false;
@@ -3135,11 +3135,11 @@ export function pasteSpecialDialog(): void {
 
 export function textToColumnsDialog(): void {
   const s0 = effectiveRange();
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Text to columns";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Text to columns";
   body.textContent = "";
-  body.append(el("p", "oc-confirm-text",
+  body.append(el("p", "misty-sheets-confirm-text",
     `Split column ${colName(s0.c0)}, rows ${s0.r0 + 1}–${s0.r1 + 1}, into the columns to its right.`));
 
   let delim = ",";
@@ -3164,9 +3164,9 @@ export function textToColumnsDialog(): void {
   const warn = el("div", "panel-hint", "");
   body.append(warn);
 
-  const actions = el("div", "oc-confirm-actions");
-  const cancel = el("button", "oc-btn", "Cancel");
-  const ok = el("button", "oc-btn primary", "Split");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
+  const ok = el("button", "misty-sheets-btn primary", "Split");
   actions.append(ok, cancel);
   body.appendChild(actions);
   modal.hidden = false;
@@ -3317,7 +3317,7 @@ export function sheetMenu(i: number, x: number, y: number): void {
 ///
 /// **The message says undo brings it back, because it does.**
 /// `EditOperation::RemoveSheet` restores the whole sheet
-/// (`crates/casual-calc-wasm/src/sheet.rs`), so the usual "this cannot be
+/// (`crates/misty-sheets-wasm/src/sheet.rs`), so the usual "this cannot be
 /// undone" would have been a lie — and a dialog that overstates the danger
 /// teaches people to click through the ones that do not.
 ///
@@ -3524,7 +3524,7 @@ function ctxMenuBuilder(menu: HTMLElement) {
   };
   // Excel's "Paste Options:" — a heading over a row of icons, each named by
   // its tooltip with the access key Excel gives it. Paste Link is Excel's
-  // sixth and is left out: OpenCalc cannot paste a link (docs/95 rule 9).
+  // sixth and is left out: Misty Sheets cannot paste a link (docs/95 rule 9).
   // The icons come from the shell's sprite; without it (an editor mounted
   // with no ribbon) each button shows its access key instead of drawing blank.
   const pasteOptions = () => {
@@ -3534,7 +3534,7 @@ function ctxMenuBuilder(menu: HTMLElement) {
     const row = el("div", "ctx-paste-row");
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", "Paste Options");
-    const sprite = !!elementOf(currentScope(), "oc-fluent-icons");
+    const sprite = !!elementOf(currentScope(), "misty-sheets-fluent-icons");
     // Values, Formulas, Transpose and Formatting paste a range copied in this
     // workbook; with none, Excel greys them out. Paste stays live — it reads
     // the OS clipboard, which may hold another application's text.
@@ -3585,7 +3585,7 @@ function hasCopiedRange(): boolean {
 /// Special…, Insert…, Delete…, Clear Contents, Filter ›, Sort ›, New Comment,
 /// Format Cells…, Pick From Drop-down List…, Define Name…, Link.
 ///
-/// What Excel has and this leaves out, because OpenCalc does not have the
+/// What Excel has and this leaves out, because Misty Sheets does not have the
 /// feature: Smart Lookup, Translate, Quick Analysis, Get Data from
 /// Table/Range, New Note (the model keeps notes and comments as one), the
 /// colour and icon entries of Filter and Sort, and the table-aware Insert and
@@ -3686,7 +3686,7 @@ export function cellMenu(x: number, y: number, fromKeyboard = false): void {
 /// Excel's: Clear Filter From "<heading>" while that column is filtering, and
 /// Filter by Selected Cell's Value, which turns the filter on if it is off and
 /// keeps only the rows whose value matches this cell's. The colour, font
-/// colour and icon variants are left out — OpenCalc cannot filter by colour.
+/// colour and icon variants are left out — Misty Sheets cannot filter by colour.
 function filterMenuEntries(row: number, col: number): SubmenuEntry[] {
   const entries: SubmenuEntry[] = [];
   let info: FilterInfoEntry | null = null;
@@ -3742,7 +3742,7 @@ function filterBySelectedValue(row: number, col: number): void {
 /// Excel's limits for the Column Width and Row Height dialogs, in their own
 /// units: 255 characters, 409 points (Microsoft, "Change the column width and
 /// row height"). The engine stores up to 409.5, which a file may carry, and
-/// refuses past it (`casual_calc_model::units`); the dialog states Excel's.
+/// refuses past it (`misty_sheets_model::units`); the dialog states Excel's.
 const MAX_COL_CHARS = 255;
 const MAX_ROW_POINTS = 409.5;
 
@@ -3788,27 +3788,27 @@ export function sizeDialog(axis?: "col" | "row", index?: number): void {
     ? (n === 1 ? `column ${colName(r.c0)}` : `columns ${colName(r.c0)}–${colName(r.c1)}`)
     : (n === 1 ? `row ${r.r0 + 1}` : `rows ${r.r0 + 1}–${r.r1 + 1}`);
 
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
   // Excel's title; the lines it applies to are stated in the body when there
   // is more than one, since the count is the only warning that OK will touch
   // more than the line that was clicked.
-  reqById("oc-modal-title").textContent = isCol ? "Column Width" : "Row Height";
+  reqById("misty-sheets-modal-title").textContent = isCol ? "Column Width" : "Row Height";
   body.textContent = "";
-  if (n > 1) body.appendChild(el("p", "oc-confirm-text", `Applies to ${span}.`));
+  if (n > 1) body.appendChild(el("p", "misty-sheets-confirm-text", `Applies to ${span}.`));
 
-  const form = el("div", "oc-size-form");
+  const form = el("div", "misty-sheets-size-form");
   // Excel's box labels, and no unit beside the field — Excel shows none.
-  const label = el("label", "oc-form-label", isCol ? "Column width:" : "Row height:");
-  label.htmlFor = "oc-size-value";
-  const cell = el("div", "oc-form-cell");
-  const line = el("div", "oc-size-line");
-  const input = el("input", "oc-form-field oc-size-field");
+  const label = el("label", "misty-sheets-form-label", isCol ? "Column width:" : "Row height:");
+  label.htmlFor = "misty-sheets-size-value";
+  const cell = el("div", "misty-sheets-form-cell");
+  const line = el("div", "misty-sheets-size-line");
+  const input = el("input", "misty-sheets-form-field misty-sheets-size-field");
   // Deliberately `text`, not `number`: a number input silently reports `""` for
   // anything it cannot parse, which is exactly the "destroys what you typed"
   // behaviour the prompt had. `inputmode` still brings up a numeric keypad.
   input.type = "text";
-  input.id = "oc-size-value";
+  input.id = "misty-sheets-size-value";
   input.inputMode = "decimal";
   input.autocomplete = "off";
   input.value = String(current);
@@ -3816,14 +3816,14 @@ export function sizeDialog(axis?: "col" | "row", index?: number): void {
   cell.append(line);
   form.append(label, cell);
 
-  const actions = el("div", "oc-confirm-actions");
-  const cancel = el("button", "oc-btn", "Cancel");
-  const ok = el("button", "oc-btn primary", "OK");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
   actions.append(ok, cancel);
   body.append(form, actions);
   modal.hidden = false;
 
-  const x = reqById("oc-modal-x");
+  const x = reqById("misty-sheets-modal-x");
   const close = () => {
     modal.hidden = true;
     body.textContent = "";
@@ -3875,7 +3875,7 @@ export function sizeDialog(axis?: "col" | "row", index?: number): void {
   // `aria-modal` on the box is a promise to assistive technology that Tab
   // cannot leave the dialog; nothing was keeping it, so Tab walked out into the
   // toolbar behind the backdrop. Cycling here keeps the promise for this
-  // dialog without reaching into the ones that share `#oc-modal`.
+  // dialog without reaching into the ones that share `#misty-sheets-modal`.
   const focusables = (): (HTMLInputElement | HTMLButtonElement)[] =>
     [...modal.querySelectorAll<HTMLInputElement | HTMLButtonElement>("input, button")].filter((n2) => !n2.disabled && n2.offsetParent !== null);
   const onKey = (e: KeyboardEvent) => {
@@ -4001,19 +4001,19 @@ export function documentPropertiesDialog(): void {
     return;
   }
 
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Document properties";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Document properties";
   body.textContent = "";
 
-  const form = el("div", "oc-props");
+  const form = el("div", "misty-sheets-props");
   const fields: [string, HTMLInputElement][] = [];
   const field = (key: string, label: string, hint?: string) => {
-    const wrap = el("label", "oc-props-row");
-    wrap.append(el("span", "oc-props-label", label));
+    const wrap = el("label", "misty-sheets-props-row");
+    wrap.append(el("span", "misty-sheets-props-label", label));
     const input = document.createElement("input");
     input.type = "text";
-    input.className = "oc-input";
+    input.className = "misty-sheets-input";
     input.value = props[key] ?? "";
     if (hint) input.placeholder = hint;
     wrap.append(input);
@@ -4030,7 +4030,7 @@ export function documentPropertiesDialog(): void {
 
   // The file's own account of itself. Empty is stated rather than left blank:
   // "—" says the file carries nothing, where a gap looks like a bug.
-  const facts = el("div", "oc-props-facts");
+  const facts = el("div", "misty-sheets-props-facts");
   const factRows: [string, string | undefined][] = [
     ["Created", props.created],
     ["Modified", props.modified],
@@ -4038,20 +4038,20 @@ export function documentPropertiesDialog(): void {
     ["Language", props.language],
   ];
   for (const [label, value] of factRows) {
-    const row = el("div", "oc-props-row");
-    row.append(el("span", "oc-props-label", label));
-    row.append(el("span", "oc-props-fact", value && value.trim() ? value : "—"));
+    const row = el("div", "misty-sheets-props-row");
+    row.append(el("span", "misty-sheets-props-label", label));
+    row.append(el("span", "misty-sheets-props-fact", value && value.trim() ? value : "—"));
     facts.append(row);
   }
 
-  const actions = el("div", "oc-confirm-actions");
-  const cancel = el("button", "oc-btn", "Cancel");
-  const save = el("button", "oc-btn primary", "Save");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
+  const save = el("button", "misty-sheets-btn primary", "Save");
   actions.append(save, cancel);
   body.append(form, facts, actions);
   modal.hidden = false;
 
-  const x = reqById("oc-modal-x");
+  const x = reqById("misty-sheets-modal-x");
   const close = () => {
     modal.hidden = true;
     body.textContent = "";
@@ -4093,9 +4093,9 @@ export function documentPropertiesDialog(): void {
 /// command the right-click menu does, so the formula-reference warning and the
 /// undo step are shared.
 export function insertDeleteDialog(insert: boolean): void {
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = insert ? "Insert" : "Delete";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = insert ? "Insert" : "Delete";
   body.textContent = "";
   const choices: [string, string, string][] = insert
     ? [["right", "Shift cells right", "insert.cells-right"], ["down", "Shift cells down", "insert.cells-down"],
@@ -4103,27 +4103,27 @@ export function insertDeleteDialog(insert: boolean): void {
     : [["left", "Shift cells left", "insert.delete-cells-left"], ["up", "Shift cells up", "insert.delete-cells-up"],
        ["row", "Entire row", "insert.delete-rows"], ["col", "Entire column", "insert.delete-columns"]];
   const preset = insert ? "down" : "up";
-  const group = el("div", "oc-radio-group");
+  const group = el("div", "misty-sheets-radio-group");
   group.setAttribute("role", "radiogroup");
   group.setAttribute("aria-label", insert ? "Insert" : "Delete");
   for (const [value, label] of choices) {
-    const row = el("label", "oc-radio");
+    const row = el("label", "misty-sheets-radio");
     const radio = document.createElement("input");
     radio.type = "radio";
-    radio.name = "oc-insdel";
+    radio.name = "misty-sheets-insdel";
     radio.value = value;
     radio.checked = value === preset;
     row.append(radio, el("span", undefined, label));
     group.appendChild(row);
   }
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   actions.append(ok, cancel);
   body.append(group, actions);
   modal.hidden = false;
 
-  const x = reqById("oc-modal-x");
+  const x = reqById("misty-sheets-modal-x");
   const close = () => {
     modal.hidden = true;
     body.textContent = "";
@@ -4288,28 +4288,28 @@ export function selectBoxes(sheet: number, boxes: CellBox[]): void {
 /// to, a Reference box, OK and Cancel. An invalid reference is answered inline
 /// in Excel's words and the dialog stays open, so the typing is not lost.
 export function goToDialog(): void {
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Go To";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Go To";
   body.textContent = "";
 
   let names: string[] = [];
   try { names = (JSON.parse(wasm.session_names()) as DefinedNameEntry[]).filter((n) => !n.hidden).map((n) => n.name).filter(Boolean); } catch {}
   names.sort((a, b) => a.localeCompare(b));
 
-  const listLabel = el("label", "oc-form-label", "Go to:");
-  listLabel.htmlFor = "oc-goto-list";
-  const list = el("div", "fn-list oc-goto-list");
-  list.id = "oc-goto-list";
+  const listLabel = el("label", "misty-sheets-form-label", "Go to:");
+  listLabel.htmlFor = "misty-sheets-goto-list";
+  const list = el("div", "fn-list misty-sheets-goto-list");
+  list.id = "misty-sheets-goto-list";
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-label", "Go to");
 
-  const refLabel = el("label", "oc-form-label", "Reference:");
-  refLabel.htmlFor = "oc-goto-ref";
+  const refLabel = el("label", "misty-sheets-form-label", "Reference:");
+  refLabel.htmlFor = "misty-sheets-goto-ref";
   const input = document.createElement("input");
   input.type = "text";
-  input.id = "oc-goto-ref";
-  input.className = "oc-form-field mono";
+  input.id = "misty-sheets-goto-ref";
+  input.className = "misty-sheets-form-field mono";
   input.spellcheck = false;
   input.autocomplete = "off";
 
@@ -4329,24 +4329,24 @@ export function goToDialog(): void {
   }
   if (!list.children.length) list.appendChild(el("div", "panel-hint", "No names or recent references yet."));
 
-  const form = el("div", "oc-goto-form");
-  const refCell = el("div", "oc-form-cell");
+  const form = el("div", "misty-sheets-goto-form");
+  const refCell = el("div", "misty-sheets-form-cell");
   refCell.append(input);
   form.append(listLabel, list, refLabel, refCell);
 
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   // Excel's Special… sits at the far left of the footer. Last in the DOM so OK
   // stays the first action (and the first Tab stop after the fields); CSS
   // moves it across.
-  const special = el("button", "oc-btn oc-goto-special", "Special…");
+  const special = el("button", "misty-sheets-btn misty-sheets-goto-special", "Special…");
   actions.append(ok, cancel, special);
   body.append(form, actions);
   modal.hidden = false;
   special.addEventListener("click", () => { close(); goToSpecialDialog(); });
 
-  const x = reqById("oc-modal-x");
+  const x = reqById("misty-sheets-modal-x");
   const close = () => {
     modal.hidden = true;
     body.textContent = "";
@@ -4467,23 +4467,23 @@ export function goToSpecialBoxes(kind: string, types: number): CellBox[] {
 /// selection; "No cells were found." when there are none, with the selection
 /// left as it was and the dialog still open for another choice.
 export function goToSpecialDialog(): void {
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = "Go To Special";
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = "Go To Special";
   body.textContent = "";
 
-  const grid = el("div", "oc-gts-grid");
-  const left = el("div", "oc-radio-group");
-  const right = el("div", "oc-radio-group");
+  const grid = el("div", "misty-sheets-gts-grid");
+  const left = el("div", "misty-sheets-radio-group");
+  const right = el("div", "misty-sheets-radio-group");
   for (const g of [left, right]) {
     g.setAttribute("role", "radiogroup");
     g.setAttribute("aria-label", "Select");
   }
   const radio = (group: HTMLElement, value: string, label: string) => {
-    const row = el("label", "oc-radio");
+    const row = el("label", "misty-sheets-radio");
     const input = document.createElement("input");
     input.type = "radio";
-    input.name = "oc-gts";
+    input.name = "misty-sheets-gts";
     input.value = value;
     input.checked = value === gtsLast;
     row.append(input, el("span", undefined, label));
@@ -4493,9 +4493,9 @@ export function goToSpecialDialog(): void {
   radio(left, "notes", "Notes");
   radio(left, "constants", "Constants");
   radio(left, "formulas", "Formulas");
-  const checks = el("div", "oc-gts-types");
+  const checks = el("div", "misty-sheets-gts-types");
   const typeBoxes = GTS_TYPES.map(([label, bit]) => {
-    const row = el("label", "oc-check");
+    const row = el("label", "misty-sheets-check");
     const box = document.createElement("input");
     box.type = "checkbox";
     box.checked = true;
@@ -4511,7 +4511,7 @@ export function goToSpecialDialog(): void {
   radio(right, "visible", "Visible cells only");
   grid.append(left, right);
 
-  const picked = () => body.querySelector<HTMLInputElement>("input[name=oc-gts]:checked")?.value ?? "notes";
+  const picked = () => body.querySelector<HTMLInputElement>("input[name=misty-sheets-gts]:checked")?.value ?? "notes";
   // The type filter applies to Constants and Formulas only, as in Excel.
   const syncChecks = () => {
     const on = picked() === "constants" || picked() === "formulas";
@@ -4520,14 +4520,14 @@ export function goToSpecialDialog(): void {
   grid.addEventListener("change", syncChecks);
   syncChecks();
 
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   actions.append(ok, cancel);
   body.append(grid, actions);
   modal.hidden = false;
 
-  const x = reqById("oc-modal-x");
+  const x = reqById("misty-sheets-modal-x");
   const close = () => {
     modal.hidden = true;
     body.textContent = "";
@@ -4565,24 +4565,24 @@ export function goToSpecialDialog(): void {
   x.addEventListener("click", onCancel);
   modal.addEventListener("click", onBackdrop);
   document.addEventListener("keydown", onKey, { capture: true, signal: editorSignal() });
-  body.querySelector<HTMLInputElement>("input[name=oc-gts]:checked")?.focus();
+  body.querySelector<HTMLInputElement>("input[name=misty-sheets-gts]:checked")?.focus();
 }
 
 // ---- Shared modal frame for the Excel dialogs below ---------------------------
 
-/// Open `#oc-modal` titled `title` with an empty body, and wire the ways out:
+/// Open `#misty-sheets-modal` titled `title` with an empty body, and wire the ways out:
 /// the ✕, the backdrop and Escape all run `onCancel`; Enter runs `onEnter`
 /// unless a button has focus (which then gets its own click). Returns the body
 /// and a `close()` that tears the wiring down. One place for the plumbing every
 /// dialog here used to repeat, so a dialog cannot forget a listener and leave
 /// it catching keys after it has gone.
 export function modalFrame(title: string, { onEnter, onCancel, onKey }: ModalFrameOptions = {}): ModalFrame {
-  const modal = reqById("oc-modal");
-  const body = reqById("oc-modal-body");
-  reqById("oc-modal-title").textContent = title;
+  const modal = reqById("misty-sheets-modal");
+  const body = reqById("misty-sheets-modal-body");
+  reqById("misty-sheets-modal-title").textContent = title;
   body.textContent = "";
   modal.hidden = false;
-  const x = reqById("oc-modal-x");
+  const x = reqById("misty-sheets-modal-x");
   const cancel = () => (onCancel ? onCancel() : (close(), canvas.focus()));
   const onBackdrop = (e: MouseEvent) => { if (e.target === modal) cancel(); };
   const key = (e: KeyboardEvent) => {
@@ -4662,7 +4662,7 @@ export function openNameManager(): void {
       }
       if ((e.key === "ArrowDown" || e.key === "ArrowUp") && list.contains(document.activeElement)) {
         e.preventDefault();
-        const shown = [...list.querySelectorAll<HTMLElement>(".oc-nm-row")];
+        const shown = [...list.querySelectorAll<HTMLElement>(".misty-sheets-nm-row")];
         const i = shown.findIndex((r) => r.classList.contains("on"));
         const next = shown[Math.max(0, Math.min(shown.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
         next?.click();
@@ -4679,17 +4679,17 @@ export function openNameManager(): void {
   });
   const { body } = frame;
 
-  const root = el("div", "oc-nm");
-  const bar = el("div", "oc-nm-bar");
-  const neu = el("button", "oc-btn", "New…");
-  neu.id = "oc-nm-new";
-  const edit = el("button", "oc-btn", "Edit…");
-  edit.id = "oc-nm-edit";
-  const del = el("button", "oc-btn", "Delete");
-  del.id = "oc-nm-delete";
-  const filterLabel = el("label", "oc-form-label oc-nm-filter-label", "Filter");
+  const root = el("div", "misty-sheets-nm");
+  const bar = el("div", "misty-sheets-nm-bar");
+  const neu = el("button", "misty-sheets-btn", "New…");
+  neu.id = "misty-sheets-nm-new";
+  const edit = el("button", "misty-sheets-btn", "Edit…");
+  edit.id = "misty-sheets-nm-edit";
+  const del = el("button", "misty-sheets-btn", "Delete");
+  del.id = "misty-sheets-nm-delete";
+  const filterLabel = el("label", "misty-sheets-form-label misty-sheets-nm-filter-label", "Filter");
   const filter = document.createElement("select");
-  filter.id = "oc-nm-filter";
+  filter.id = "misty-sheets-nm-filter";
   for (const [value, label] of NM_FILTERS) {
     const o = document.createElement("option");
     o.value = value;
@@ -4700,12 +4700,12 @@ export function openNameManager(): void {
   filterLabel.htmlFor = filter.id;
   bar.append(neu, edit, del, filterLabel, filter);
 
-  const list = el("div", "oc-nm-list");
-  list.id = "oc-nm-list";
+  const list = el("div", "misty-sheets-nm-list");
+  list.id = "misty-sheets-nm-list";
   list.setAttribute("role", "grid");
   list.setAttribute("aria-label", "Defined names");
   const COLS: [string, string][] = [["name", "Name"], ["value", "Value"], ["refers", "Refers To"], ["scope", "Scope"], ["comment", "Comment"]];
-  const head = el("div", "oc-nm-head");
+  const head = el("div", "misty-sheets-nm-head");
   head.setAttribute("role", "row");
   for (const [key, label] of COLS) {
     const c = el("span", undefined, label);
@@ -4713,23 +4713,23 @@ export function openNameManager(): void {
     c.setAttribute("role", "columnheader");
     head.appendChild(c);
   }
-  const rowsEl = el("div", "oc-nm-rows");
+  const rowsEl = el("div", "misty-sheets-nm-rows");
   list.append(head, rowsEl);
 
-  const refLabel = el("label", "oc-form-label", "Refers to:");
-  refLabel.htmlFor = "oc-nm-ref";
+  const refLabel = el("label", "misty-sheets-form-label", "Refers to:");
+  refLabel.htmlFor = "misty-sheets-nm-ref";
   const ref = document.createElement("input");
   ref.type = "text";
-  ref.id = "oc-nm-ref";
-  ref.className = "oc-form-field mono";
+  ref.id = "misty-sheets-nm-ref";
+  ref.className = "misty-sheets-form-field mono";
   ref.spellcheck = false;
   ref.autocomplete = "off";
-  const refCell = el("div", "oc-form-cell");
+  const refCell = el("div", "misty-sheets-form-cell");
   refCell.append(ref);
 
   root.append(bar, list, refLabel, refCell);
-  const actions = el("div", "oc-confirm-actions");
-  const closeBtn = el("button", "oc-btn primary", "Close");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const closeBtn = el("button", "misty-sheets-btn primary", "Close");
   actions.append(closeBtn);
   body.append(root, actions);
 
@@ -4759,7 +4759,7 @@ export function openNameManager(): void {
     const shown = all.filter(keep);
     if (!shown.some((n) => sameName(n, nmState.selected))) nmState.selected = null;
     for (const n of shown) {
-      const r = el("div", "oc-nm-row");
+      const r = el("div", "misty-sheets-nm-row");
       r.setAttribute("role", "row");
       r.tabIndex = -1;
       // Built from text nodes: every one of these is workbook text, and a
@@ -4784,7 +4784,7 @@ export function openNameManager(): void {
       r.addEventListener("click", () => {
         if (refDirty && !sameName(n, nmState.selected)) commitRef();
         nmState.selected = { name: n.name, sheet: n.sheet };
-        rowsEl.querySelectorAll(".oc-nm-row").forEach((o) => {
+        rowsEl.querySelectorAll(".misty-sheets-nm-row").forEach((o) => {
           o.classList.toggle("on", o === r);
           o.setAttribute("aria-selected", String(o === r));
         });
@@ -4793,7 +4793,7 @@ export function openNameManager(): void {
       });
       rowsEl.appendChild(r);
     }
-    if (!shown.length) rowsEl.appendChild(el("div", "panel-hint oc-nm-empty", all.length ? "No names match the filter." : "No defined names yet."));
+    if (!shown.length) rowsEl.appendChild(el("div", "panel-hint misty-sheets-nm-empty", all.length ? "No names match the filter." : "No defined names yet."));
     showRef();
     syncButtons();
   };
@@ -4861,7 +4861,7 @@ export function openNameManager(): void {
   });
 
   render();
-  (rowsEl.querySelector<HTMLElement>(".oc-nm-row.on") ?? rowsEl.querySelector<HTMLElement>(".oc-nm-row") ?? closeBtn).focus();
+  (rowsEl.querySelector<HTMLElement>(".misty-sheets-nm-row.on") ?? rowsEl.querySelector<HTMLElement>(".misty-sheets-nm-row") ?? closeBtn).focus();
 }
 
 // ---- New Name / Edit Name (Formulas ▸ Define Name, fit-gap XL-UX-022) ---------
@@ -4900,24 +4900,24 @@ export function nameDialog(editing: DefinedNameEntry | null = null, fromManager 
   });
   const { body } = frame;
 
-  const form = el("div", "oc-name-form");
+  const form = el("div", "misty-sheets-name-form");
   const label = (text: string, id: string) => {
-    const l = el("label", "oc-form-label", text);
+    const l = el("label", "misty-sheets-form-label", text);
     l.htmlFor = id;
     return l;
   };
   const name = document.createElement("input");
   name.type = "text";
-  name.id = "oc-name-name";
-  name.className = "oc-form-field";
+  name.id = "misty-sheets-name-name";
+  name.className = "misty-sheets-form-field";
   name.spellcheck = false;
   name.autocomplete = "off";
   name.maxLength = 255;
-  const nameCell = el("div", "oc-form-cell");
+  const nameCell = el("div", "misty-sheets-form-cell");
   nameCell.append(name);
 
   const scope = document.createElement("select");
-  scope.id = "oc-name-scope";
+  scope.id = "misty-sheets-name-scope";
   let sheets: string[] = [];
   try { sheets = JSON.parse(wasm.session_sheet_names()) as string[]; } catch {}
   const scopeOpts: [number, string][] = [[-1, "Workbook"], ...sheets.map((s, i): [number, string] => [i, s])];
@@ -4932,14 +4932,14 @@ export function nameDialog(editing: DefinedNameEntry | null = null, fromManager 
   scope.disabled = !!editing;
 
   const comment = document.createElement("textarea");
-  comment.id = "oc-name-comment";
+  comment.id = "misty-sheets-name-comment";
   comment.rows = 3;
   comment.spellcheck = true;
 
   const ref = document.createElement("input");
   ref.type = "text";
-  ref.id = "oc-name-ref";
-  ref.className = "oc-form-field mono";
+  ref.id = "misty-sheets-name-ref";
+  ref.className = "misty-sheets-form-field mono";
   ref.spellcheck = false;
   ref.autocomplete = "off";
 
@@ -4953,9 +4953,9 @@ export function nameDialog(editing: DefinedNameEntry | null = null, fromManager 
     label("Comment:", comment.id), comment,
     label("Refers to:", ref.id), ref,
   );
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   actions.append(ok, cancel);
   body.append(form, actions);
 
@@ -5015,7 +5015,7 @@ function passwordField(id: string): HTMLInputElement {
   const input = document.createElement("input");
   input.type = "password";
   input.id = id;
-  input.className = "oc-form-field";
+  input.className = "misty-sheets-form-field";
   input.autocomplete = "off";
   input.spellcheck = false;
   // Excel's dialog takes at most 255 characters; the legacy hash reads 15.
@@ -5044,22 +5044,22 @@ export function protectSheetCommand(index = state.sheet): void {
 function protectSheetDialog(index: number, prot: SheetProtectionInfo): void {
   const frame = modalFrame("Protect Sheet", { onEnter: () => apply() });
   const { body } = frame;
-  const form = el("div", "oc-prot");
-  const masterRow = el("label", "oc-check oc-prot-master");
+  const form = el("div", "misty-sheets-prot");
+  const masterRow = el("label", "misty-sheets-check misty-sheets-prot-master");
   const master = document.createElement("input");
   master.type = "checkbox";
-  master.id = "oc-prot-on";
+  master.id = "misty-sheets-prot-on";
   master.checked = true;
   masterRow.append(master, el("span", undefined, "Protect worksheet and contents of locked cells"));
-  const pwLabel = el("label", "oc-form-label", "Password to unprotect sheet:");
-  pwLabel.htmlFor = "oc-prot-pw";
-  const pw = passwordField("oc-prot-pw");
-  const allowLabel = el("div", "oc-form-label", "Allow all users of this worksheet to:");
-  const allow = el("div", "oc-prot-allow");
+  const pwLabel = el("label", "misty-sheets-form-label", "Password to unprotect sheet:");
+  pwLabel.htmlFor = "misty-sheets-prot-pw";
+  const pw = passwordField("misty-sheets-prot-pw");
+  const allowLabel = el("div", "misty-sheets-form-label", "Allow all users of this worksheet to:");
+  const allow = el("div", "misty-sheets-prot-allow");
   allow.setAttribute("role", "group");
   allow.setAttribute("aria-label", "Allow all users of this worksheet to");
   for (const [key, label] of PROTECT_OPTIONS) {
-    const row = el("label", "oc-check");
+    const row = el("label", "misty-sheets-check");
     const box = document.createElement("input");
     box.type = "checkbox";
     box.dataset.key = key;
@@ -5068,9 +5068,9 @@ function protectSheetDialog(index: number, prot: SheetProtectionInfo): void {
     allow.appendChild(row);
   }
   form.append(masterRow, pwLabel, pw, allowLabel, allow);
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   actions.append(ok, cancel);
   body.append(form, actions);
   master.addEventListener("change", () => { ok.disabled = !master.checked; });
@@ -5101,16 +5101,16 @@ function finishProtect(index: number, password: string, allowed: string): void {
 function confirmPasswordDialog(index: number, password: string, allowed: string): void {
   const frame = modalFrame("Confirm Password", { onEnter: () => apply() });
   const { body } = frame;
-  const form = el("div", "oc-prot");
-  const label = el("label", "oc-form-label", "Reenter password to proceed.");
-  label.htmlFor = "oc-prot-confirm";
-  const again = passwordField("oc-prot-confirm");
-  const note = el("p", "oc-prot-note",
+  const form = el("div", "misty-sheets-prot");
+  const label = el("label", "misty-sheets-form-label", "Reenter password to proceed.");
+  label.htmlFor = "misty-sheets-prot-confirm";
+  const again = passwordField("misty-sheets-prot-confirm");
+  const note = el("p", "misty-sheets-prot-note",
     "Caution: If you lose or forget the password, it cannot be recovered. Passwords are case-sensitive.");
   form.append(label, again, note);
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   actions.append(ok, cancel);
   body.append(form, actions);
   cancel.addEventListener("click", () => { frame.close(); canvas.focus(); });
@@ -5133,14 +5133,14 @@ function confirmPasswordDialog(index: number, password: string, allowed: string)
 function unprotectSheetDialog(index: number): void {
   const frame = modalFrame("Unprotect Sheet", { onEnter: () => apply() });
   const { body } = frame;
-  const form = el("div", "oc-prot");
-  const label = el("label", "oc-form-label", "Password:");
-  label.htmlFor = "oc-prot-unpw";
-  const pw = passwordField("oc-prot-unpw");
+  const form = el("div", "misty-sheets-prot");
+  const label = el("label", "misty-sheets-form-label", "Password:");
+  label.htmlFor = "misty-sheets-prot-unpw";
+  const pw = passwordField("misty-sheets-prot-unpw");
   form.append(label, pw);
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   actions.append(ok, cancel);
   body.append(form, actions);
   cancel.addEventListener("click", () => { frame.close(); canvas.focus(); });
@@ -5185,29 +5185,29 @@ function goalSeekCell(text: string): GoalSeekCellResult {
 /// (docs/95 rule 8).
 export function goalSeekDialog(): void {
   const { body, close } = modalFrame("Goal Seek", { onEnter: () => run() });
-  const form = el("div", "oc-gs-form");
+  const form = el("div", "misty-sheets-gs-form");
   const field = (id: string, label: string, value: string) => {
-    const l = el("label", "oc-form-label", label);
+    const l = el("label", "misty-sheets-form-label", label);
     l.htmlFor = id;
     const i = document.createElement("input");
     i.type = "text";
     i.id = id;
-    i.className = "oc-form-field mono";
+    i.className = "misty-sheets-form-field mono";
     i.spellcheck = false;
     i.autocomplete = "off";
     i.value = value;
     form.append(l, i);
     return i;
   };
-  const setIn = field("oc-gs-set", "Set cell:", A1(state.sel.row, state.sel.col));
-  const toIn = field("oc-gs-to", "To value:", gsLast.to);
-  const changeIn = field("oc-gs-change", "By changing cell:", gsLast.change);
+  const setIn = field("misty-sheets-gs-set", "Set cell:", A1(state.sel.row, state.sel.col));
+  const toIn = field("misty-sheets-gs-to", "To value:", gsLast.to);
+  const changeIn = field("misty-sheets-gs-change", "By changing cell:", gsLast.change);
   // Excel's message box over the dialog; OK returns to the field at fault.
   const fail = (input: HTMLElement, message: string) => { messageBox(message, { field: input }); };
 
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   ok.addEventListener("click", () => run());
   cancel.addEventListener("click", () => { close(); canvas.focus(); });
   actions.append(ok, cancel);
@@ -5248,18 +5248,18 @@ function goalSeekStatus(
   res: GoalSeekResult,
 ): void {
   const { body, close } = modalFrame("Goal Seek Status", { onEnter: () => keep() });
-  const head = el("p", "oc-confirm-text oc-gs-head");
+  const head = el("p", "misty-sheets-confirm-text misty-sheets-gs-head");
   head.append(`Goal Seeking with Cell ${A1(set.r, set.c)}`, document.createElement("br"),
     res.found ? "found a solution." : "may not have found a solution.");
-  const grid = el("div", "oc-gs-status");
-  const t = el("span", "oc-gs-num", target);
-  t.id = "oc-gs-target";
-  const cur = el("span", "oc-gs-num", res.display);
-  cur.id = "oc-gs-current";
-  grid.append(el("span", "oc-form-label", "Target value:"), t, el("span", "oc-form-label", "Current value:"), cur);
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const grid = el("div", "misty-sheets-gs-status");
+  const t = el("span", "misty-sheets-gs-num", target);
+  t.id = "misty-sheets-gs-target";
+  const cur = el("span", "misty-sheets-gs-num", res.display);
+  cur.id = "misty-sheets-gs-current";
+  grid.append(el("span", "misty-sheets-form-label", "Target value:"), t, el("span", "misty-sheets-form-label", "Current value:"), cur);
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   ok.addEventListener("click", keep);
   cancel.addEventListener("click", () => { close(); canvas.focus(); });
   actions.append(ok, cancel);

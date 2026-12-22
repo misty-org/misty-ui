@@ -136,7 +136,7 @@ export class BlockFrame {
     f.setAttribute("title", label);
     f.setAttribute("referrerpolicy", "no-referrer");
     f.setAttribute("loading", "eager");
-    f.className = "oc-ext-iframe";
+    f.className = "misty-canvas-ext-iframe";
     f.src = pkg.frame ?? "about:blank";
     this.iframe = f;
     window.addEventListener("message", this.onWindowMessage);

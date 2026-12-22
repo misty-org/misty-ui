@@ -56,7 +56,7 @@
  *  only for a paragraph's FIRST word; never O(document) per keystroke.
  */
 
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { autocorrectFor, hyperlinkFor, listTriggerFor } from "./input_rules";
 import { stringIndexToByteOffset } from "./text_rules";
 import { createAutoCorrectTables } from "./autocorrect_table";
@@ -75,13 +75,13 @@ interface SwitchSpec {
 /** The switches, their remembered pref key, their display-name key, and the
  *  older switch an unset one inherits. */
 const SWITCHES: Record<AutoCorrectSwitch, SwitchSpec> = {
-  smartQuotes: { pref: "opendoc.smartQuotes", name: "autocorrect.smartQuotes" },
-  lists: { pref: "opendoc.autoFormatLists", name: "autocorrect.lists" },
-  autocorrect: { pref: "opendoc.autocorrect", name: "autocorrect.replace" },
-  capitalise: { pref: "opendoc.autoCapitalise", name: "autocorrect.capitalise", inherits: "opendoc.autocorrect" },
-  capitaliseCells: { pref: "opendoc.autoCapitaliseCells", name: "autocorrect.capitaliseCells", inherits: "opendoc.autoCapitalise" },
-  dashes: { pref: "opendoc.autoFormatDashes", name: "autocorrect.dashes", inherits: "opendoc.autocorrect" },
-  hyperlinks: { pref: "opendoc.autoFormatHyperlink", name: "autocorrect.hyperlinks" },
+  smartQuotes: { pref: "misty-docs.smartQuotes", name: "autocorrect.smartQuotes" },
+  lists: { pref: "misty-docs.autoFormatLists", name: "autocorrect.lists" },
+  autocorrect: { pref: "misty-docs.autocorrect", name: "autocorrect.replace" },
+  capitalise: { pref: "misty-docs.autoCapitalise", name: "autocorrect.capitalise", inherits: "misty-docs.autocorrect" },
+  capitaliseCells: { pref: "misty-docs.autoCapitaliseCells", name: "autocorrect.capitaliseCells", inherits: "misty-docs.autoCapitalise" },
+  dashes: { pref: "misty-docs.autoFormatDashes", name: "autocorrect.dashes", inherits: "misty-docs.autocorrect" },
+  hyperlinks: { pref: "misty-docs.autoFormatHyperlink", name: "autocorrect.hyperlinks" },
 };
 
 /** Characters after which a rule might fire. Anything else returns at once. */

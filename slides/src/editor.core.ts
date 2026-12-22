@@ -3,10 +3,10 @@
 
 // The editor core: its state, the engine client, and the commands it registers.
 //
-// Shaped after OpenCalc's `webapp/editor.core.js` at `b23c67c` (webapp/README.md):
+// Shaped after Misty Sheets's `webapp/editor.core.js` at `b23c67c` (webapp/README.md):
 // one module owns the document state and registers every verb in the command
 // registry at boot, and the topic modules (`editor.files.js`, `editor.slides.js`,
-// `editor.dialogs.js`) do one job each. Unlike OpenCalc's, the engine runs in a
+// `editor.dialogs.js`) do one job each. Unlike Misty Sheets's, the engine runs in a
 // worker (`render.worker.js`), because drawing a slide is the heavy part here and
 // a 500-slide deck must not freeze the window while its thumbnails draw.
 //
@@ -251,8 +251,8 @@ export function changed(): void {
   const cm = allCommands().find((x) => x.id === "review.show-comments");
   const commentsToggle = elementOf<HTMLButtonElement>(scope, "comments-toggle");
   if (commentsToggle) commentsToggle.disabled = !cm || !cm.enabled();
-  setRootClass("html", "op-reading", state.reading, scope);
-  setRootClass("html", "op-has-deck", !!d, scope);
+  setRootClass("html", "misty-slides-reading", state.reading, scope);
+  setRootClass("html", "misty-slides-has-deck", !!d, scope);
   const viewSwitch = elementOf(scope, "view-switch");
   if (viewSwitch) {
     for (const b of viewSwitch.querySelectorAll<HTMLButtonElement>("button")) {
@@ -261,7 +261,7 @@ export function changed(): void {
       if (c?.checked) b.setAttribute("aria-pressed", c.checked() ? "true" : "false");
     }
   }
-  document.dispatchEvent(new CustomEvent("op-changed"));
+  document.dispatchEvent(new CustomEvent("misty-slides-changed"));
   queueSync();
 }
 
@@ -425,7 +425,7 @@ export async function saveDeck(): Promise<void> {
         format: "pptx",
       });
       status(`Saving: ${name}`);
-      document.dispatchEvent(new CustomEvent("op-saved"));
+      document.dispatchEvent(new CustomEvent("misty-slides-saved"));
     } catch (e: unknown) {
       status("Saving failed");
       errorDialog("Misty Slides could not finish: saving.", e instanceof Error ? e.message : String(e));
@@ -437,7 +437,7 @@ export async function saveDeck(): Promise<void> {
   }
   // A completed save tells autosave its draft is spent (`SAVE-01`).
   return produce("Saving", { op: "save" }, name, "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    () => document.dispatchEvent(new CustomEvent("op-saved")));
+    () => document.dispatchEvent(new CustomEvent("misty-slides-saved")));
 }
 
 export function exportPdf(): Promise<void> {
@@ -452,7 +452,7 @@ const NOT_YET = "not available yet. This build opens and shows presentations";
 
 function setTheme(v: string): void {
   setRootData("html", "theme", v === "auto" ? null : v);
-  try { localStorage.setItem("op.theme", v); } catch { /* private mode */ }
+  try { localStorage.setItem("misty.slides.theme", v); } catch { /* private mode */ }
 }
 
 const FALLBACK_LABELS: Record<string, string> = {
@@ -495,11 +495,11 @@ function registerCommands(): void {
   // (`UX-006`: no command runs nothing).
   register("view.zoom", { label: "Zoom", enabled: hasDeck, run: () => showModal("Zoom", (body) => {
     const grid = document.createElement("div");
-    grid.className = "op-layouts";
+    grid.className = "misty-slides-layouts";
     for (const id of ["view.zoom.fit", "view.zoom.50", "view.zoom.75", "view.zoom.100", "view.zoom.150", "view.zoom.200"]) {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "op-btn op-layout";
+      b.className = "misty-slides-btn misty-slides-layout";
       b.textContent = allCommands().find((c) => c.id === id)?.label || id;
       b.addEventListener("click", () => { closeModal(); run(id); });
       grid.appendChild(b);
@@ -568,15 +568,15 @@ function bindKeys(): void {
     // are the stage's then (`UX-003`).
     const idleInput = target?.classList?.contains("text-input") && !text.editing();
     if ((typing(e.target) && !idleInput) || slides.showing()) return;
-    const modal = elementOf(currentScope(), "op-modal");
-    if ((modal && !modal.hidden) || htmlEl().classList.contains("op-backstage-open")) return;
+    const modal = elementOf(currentScope(), "misty-slides-modal");
+    if ((modal && !modal.hidden) || htmlEl().classList.contains("misty-slides-backstage-open")) return;
     // Undo and redo anywhere; with a shape selected, its keys come first (`VS-06`).
-    if (state.deck && !target?.closest(".op-ribbon, .rb-pop") && arrange.onKey(e)) return;
+    if (state.deck && !target?.closest(".misty-slides-ribbon, .rb-pop") && arrange.onKey(e)) return;
     if (state.deck && find.onKey(e)) return;
     if (state.deck && insert.onKey(e)) return;
-    if (state.deck && !target?.closest(".op-ribbon, .rb-pop") && selection.onKey(e)) return;
+    if (state.deck && !target?.closest(".misty-slides-ribbon, .rb-pop") && selection.onKey(e)) return;
     const mod = e.ctrlKey || e.metaKey;
-    if (state.deck && !target?.closest(".op-ribbon, .rb-pop") && build.onKey(e)) return;
+    if (state.deck && !target?.closest(".misty-slides-ribbon, .rb-pop") && build.onKey(e)) return;
     // PowerPoint's shortcuts, over the browser's own (`PAR-13`, `editor.keys.js`).
     if (state.deck && !target?.closest(".rb-pop") && keys.handle(e)) return;
     if (mod && !e.altKey && (e.key === "o" || e.key === "O")) { e.preventDefault(); openFilePicker(); return; }
@@ -588,7 +588,7 @@ function bindKeys(): void {
     }
     if (mod || e.altKey || !state.deck) return;
     // Over the ribbon's own controls the arrows are theirs.
-    if (target?.closest(".op-ribbon, .rb-pop")) return;
+    if (target?.closest(".misty-slides-ribbon, .rb-pop")) return;
     // Space and Enter on a focused button press it; they are not "next slide".
     if (target?.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
     const step = KEY_STEPS[e.key];
@@ -684,11 +684,11 @@ export async function bootCoreEditor(root: SlidesRoot, host: SlidesHost): Promis
   /// What the desktop app's bridge calls (`desktop/src/main.rs`, `VS-03`): a file
   /// the operating system handed over opens through the same `openDeck`.
   (globalThis as unknown as {
-    openpresentEditor?: { openDeck: typeof openDeck; newDeck: typeof newDeck; runCommand: typeof run };
-  }).openpresentEditor = { openDeck, newDeck, runCommand: run };
+    mistySlidesEditor?: { openDeck: typeof openDeck; newDeck: typeof newDeck; runCommand: typeof run };
+  }).mistySlidesEditor = { openDeck, newDeck, runCommand: run };
 
   try {
-    const t = localStorage.getItem("op.theme");
+    const t = (localStorage.getItem("misty.slides.theme") ?? localStorage.getItem("op.theme"));
     if (t && t !== "auto") setRootData("html", "theme", t);
   } catch { /* private mode */ }
   selection.init();
@@ -765,7 +765,7 @@ export async function bootCoreEditor(root: SlidesRoot, host: SlidesHost): Promis
         format: "pptx",
       }))
       .then(() => {
-        document.dispatchEvent(new CustomEvent("op-saved"));
+        document.dispatchEvent(new CustomEvent("misty-slides-saved"));
       })
       .catch((err: unknown) => {
         console.error("[slides] host save failed", err);

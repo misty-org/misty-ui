@@ -5,7 +5,7 @@
 // registry of real editor actions the palette, the menus and the ribbon read.
 // Moved out of `main.js` unchanged (docs/177); it reaches the rest of the
 // editor only through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { openAccessibilityCheck } from "./accessibility_checker";
 import { narrowDecisionsToContainer } from "./review_authority";
 import { exportCommands } from "./export_commands";

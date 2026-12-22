@@ -1,15 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMover, crossfadeDuration } from "./motion";
-import {
-  cssEasing,
-  durations,
-  easingAt,
-  easings,
-  keyboardSpring,
-  springCurve,
-  tweenPath,
-} from "./spring";
-import { keyboardMotion } from "../touch/device_frame";
+import { durations, easingAt, easings, tweenPath } from "./spring";
 
 afterEach(() => {
   delete document.documentElement.dataset.reduceMotion;
@@ -39,11 +30,6 @@ describe("Material easings", () => {
       }
     }
   });
-
-  it("write themselves as CSS", () => {
-    expect(cssEasing(easings.emphasized)).toBe("cubic-bezier(0.2, 0, 0, 1)");
-    expect(durations).toEqual({ medium2: 300, long2: 500 });
-  });
 });
 
 describe("tweenPath", () => {
@@ -60,24 +46,6 @@ describe("tweenPath", () => {
       values: [4],
       duration: 0,
     });
-  });
-});
-
-describe("the keyboard's motion", () => {
-  it("follows Android's emphasized easing over the keyboard's own duration", () => {
-    expect(keyboardMotion({ keyboardMs: 285, keyboardCurve: "android" })).toEqual({
-      tween: { duration: 285, easing: "emphasized" },
-    });
-  });
-
-  it("shapes iOS's keyboard spring over the keyboard's duration", () => {
-    const motion = keyboardMotion({ keyboardMs: 0, keyboardCurve: "ios" });
-    expect(motion.tween?.duration).toBe(250);
-    const ease = motion.tween?.easing as (progress: number) => number;
-    expect(ease(0)).toBe(0);
-    expect(ease(1)).toBe(1);
-    expect(ease(0.5)).toBeGreaterThan(0.5);
-    expect(springCurve(keyboardSpring)(0.25)).toBeCloseTo(ease(0.25), 10);
   });
 });
 

@@ -16,7 +16,7 @@
 import { PHONE_MAX_WIDTH, mediaWidth } from "./phone_chrome";
 
 /** The persisted chrome choice. The inline head script spells it literally. */
-export const CHROME_MODE_PREF = "opendoc.chromeMode";
+export const CHROME_MODE_PREF = "misty-docs.chromeMode";
 
 /** The media query at or below which the shell is a phone, as the head script
  *  must spell it (em, HF-413). */

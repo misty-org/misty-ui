@@ -13,7 +13,7 @@
 import { toast } from "./store";
 import { MAX_UPLOAD } from "./uploads";
 
-const MARK = "data-oc-picker";
+const MARK = "data-misty-canvas-picker";
 
 /** Reads a picked file into memory, so the upload no longer depends on the picker. */
 export async function snapshotFile(f: File): Promise<File> {

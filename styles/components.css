@@ -302,7 +302,7 @@
  * group's edge instead of reading as a square cut inside it.
  */
 :is([data-slot="row-group"], [data-slot="list-card"], [data-slot="choice-list"], [data-slot="disclosure-list"])
-  :is([data-slot="list-row"], [data-slot="settings-row"], [data-slot="choice-row"], [data-slot="logo-row"]),
+  :is([data-slot="list-row"], [data-slot="settings-row"], [data-slot="choice-row"]),
 [data-slot="disclosure-list"] [data-slot="disclosure"] > [data-slot="pressable"],
 :is([data-slot="row-group"], [data-slot="list-card"])
   [data-slot="list-row-open"]::after {

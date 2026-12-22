@@ -125,7 +125,7 @@ export function init(): void {
   register("shape.alt-text", { label: "Alt Text", enabled: one, checked: () => host.isOpen("alt-text"), run: () => host.toggle("alt-text") });
   let pending = 0;
   const signal = editorSignal();
-  document.addEventListener("op-changed", () => {
+  document.addEventListener("misty-slides-changed", () => {
     if (!body) return;
     window.clearTimeout(pending);
     pending = window.setTimeout(() => { void read(); }, 60);

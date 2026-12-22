@@ -12,7 +12,7 @@ import { t } from "./i18n";
 import { popoverPosition } from "./popover_position";
 import { matchPlaces, resolveLinkInput, stepActiveOption } from "./link_popover_model";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface LinkDialogPosition {
   node: string;

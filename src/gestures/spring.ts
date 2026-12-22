@@ -200,35 +200,6 @@ export function easingAt(easing: Easing, progress: number): number {
   return curve(y1, y2, t);
 }
 
-/** The easing as CSS writes it, for a CSS transition that runs on the same curve. */
-export function cssEasing(easing: Easing): string {
-  return `cubic-bezier(${easing.join(", ")})`;
-}
-
-/**
- * A spring's shape from rest to rest as an easing over any duration: for a move whose length is
- * set from outside (the keyboard, which says how long it takes) but should move as the spring does.
- */
-export function springCurve(config: SpringConfig): (progress: number) => number {
-  const rest = { delta: 0.001, speed: 0.01 };
-  const duration = springDuration(config, 0, 1, 0, rest);
-  return (progress) => {
-    if (progress <= 0) return 0;
-    if (progress >= 1 || duration === 0) return 1;
-    return springAt(config, 0, 1, 0, progress * duration).value;
-  };
-}
-
-/**
- * iOS's keyboard as a spring (the system's animation curve 7): what a sheet, a composer or a notice
- * rides on while the keyboard rises or falls, shaped over the duration the keyboard reports.
- */
-export const keyboardSpring: SpringConfig = {
-  stiffness: 1000,
-  damping: 500,
-  mass: 3,
-};
-
 /**
  * A tween's path as values one frame apart (60 a second), from `from` to exactly `to` over
  * `duration` ms on `easing` (control points, or a function of progress): what a Web Animations

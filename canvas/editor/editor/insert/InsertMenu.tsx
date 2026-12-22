@@ -37,7 +37,7 @@ export default function InsertMenu({ editor }: { editor: Editor }) {
     <>
       {compact ? <PhoneMenu {...props} /> : <DeskMenu {...props} />}
       {createPortal(
-        <div className="sr-only oci-live" role="status" aria-live="polite">
+        <div className="sr-only misty-insert-live" role="status" aria-live="polite">
           {live}
         </div>,
         root,
@@ -277,7 +277,7 @@ function DeskMenu({ s, ctx, nav, root }: P) {
           className="pop mxp oci"
           ref={ref}
           role="listbox"
-          id="oci-menu"
+          id="misty-insert-menu"
           aria-label="Insert a block"
           // Scrollable, so focusable (WCAG 2.1.1); typing stays in the editor (mouse-down is held,
           // and the "/" plugin takes Tab).
@@ -424,7 +424,7 @@ function Bands(p: BandsProps) {
 
 function BandGroup(p: BandsProps & { bands: Band[]; on(it: Item): boolean }) {
   const band = p.bands[0];
-  const headId = band.head ? "oci-h-" + band.head.replace(/\W+/g, "") : undefined;
+  const headId = band.head ? "misty-insert-h-" + band.head.replace(/\W+/g, "") : undefined;
   const items = p.bands.flatMap((b) => b.items);
   const tag = p.phone ? "button" : "div";
   const optProps = (it: Item, cls: string, label: string) => ({
@@ -587,7 +587,7 @@ function BandGroup(p: BandsProps & { bands: Band[]; on(it: Item): boolean }) {
     });
   }
   return (
-    <div role={p.phone ? undefined : "group"} aria-labelledby={p.phone ? undefined : headId} aria-label={!headId && !p.phone ? band.label : undefined} className="oci-g">
+    <div role={p.phone ? undefined : "group"} aria-labelledby={p.phone ? undefined : headId} aria-label={!headId && !p.phone ? band.label : undefined} className="misty-insert-g">
       {band.head ? (
         <div className="mh" id={headId}>
           {band.headIcon ? <Ic name={band.headIcon} size={12} /> : null}

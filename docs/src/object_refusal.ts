@@ -17,7 +17,7 @@
 // Pure apart from `createRefusedDrag`, which owns no DOM either — it is handed
 // pointer events and a status sink.
 
-/** The marker and separator `casual_doc_edit::refusal` writes: a reason is
+/** The marker and separator `misty_docs_edit::refusal` writes: a reason is
  *  `"refused: <sentence>\u001f<code>"`. */
 const MARKER = "refused: ";
 const CODE_SEPARATOR = "\u001f";

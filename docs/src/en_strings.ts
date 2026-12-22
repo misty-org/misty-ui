@@ -1095,7 +1095,7 @@ export const EN_STRINGS = Object.freeze({
   // …and this is what the module's OWN internal outcomes say instead. "The
   // comparison failed: budget" would be the raw-token-in-the-status-bar defect.
   "compare.noAnswer": "The comparison stopped before it had an answer.",
-  // The construct families `casual-doc-diff` reports, each with its count. One
+  // The construct families `misty-docs-diff` reports, each with its count. One
   // key per family rather than one sentence with a family name interpolated: a
   // language that inflects the noun after a number cannot be served by a
   // template, and twelve short keys are cheaper than one wrong sentence.
@@ -1620,7 +1620,7 @@ export const EN_STRINGS = Object.freeze({
   // bookmark name is unique, one comment has one anchored range, Word duplicates
   // a footnote rather than re-pointing at it, a duplicate field-range marker is
   // invalid, and one tracked move has one destination. `paste_loss.mjs` names
-  // them; `casual-doc-edit/src/clone.rs` records why each one cannot come across.
+  // them; `misty-docs-edit/src/clone.rs` records why each one cannot come across.
   //
   // One sentence with an `{items}` list rather than five sentences: which families
   // a given paste degraded is not knowable in advance, and over-reporting is as
@@ -1815,8 +1815,8 @@ export const EN_STRINGS = Object.freeze({
   "versionHistory.headNotDeletable": "This is the current version, so it can't be deleted",
   // CORRECTED 2026-10-01. This read "Comparing one version with another is not
   // built yet", and the comment above it said the structural diff was `docs/140`
-  // H3 and not built. The diff was built the whole time — `casual-doc-diff` plus
-  // `casual-doc-wasm/src/diff.rs` — and the PANEL was not, which `docs/140`
+  // H3 and not built. The diff was built the whole time — `misty-docs-diff` plus
+  // `misty-docs-wasm/src/diff.rs` — and the PANEL was not, which `docs/140`
   // §8-13 already said. Show changes is live now, and this sentence is what it
   // says when the surface that shows a comparison is not available at all: an
   // embedded editor composed without the Compare panel, where the capability
@@ -2528,7 +2528,7 @@ export const EN_STRINGS = Object.freeze({
   // gesture anyway. Two tables would drift, and a reader told two different
   // things about one permission learns that neither is trustworthy.
   //
-  // The five `session.*` keys are `casual_doc_edit::access::AccessRefusal`'s own
+  // The five `session.*` keys are `misty_docs_edit::access::AccessRefusal`'s own
   // classes. The engine writes an English fallback beside each code; these are
   // the translated ones, and they are what a reader actually sees. They say what
   // the participant MAY do rather than which operation was refused — naming the
@@ -2558,7 +2558,7 @@ export const EN_STRINGS = Object.freeze({
   // A grant this build could not read — an unknown capability name, or a
   // participant number that is not one. The chrome narrows to read-only and SAYS
   // SO, because silently granting less is a bug that looks like a working
-  // read-only mode (`casual-doc-wasm`'s own reasoning, one layer up).
+  // read-only mode (`misty-docs-wasm`'s own reasoning, one layer up).
   "session.grantUnreadable": "This session's permissions could not be read, so the document is open read-only",
   // The connection itself, which is the chrome's to report because the engine
   // never sees one. An eviction IS a failed write, so there is no socket left to
@@ -2642,7 +2642,7 @@ export const EN_STRINGS = Object.freeze({
   "collab.leftShared": "You left the shared document. Changes you make now stay in this copy",
   // Managing what OTHER people may do — the rights surface, which exists only in
   // a shared session (`session_rights.mjs`). The ROLE names are the vocabulary
-  // `casual_doc_edit::access`'s presets already use, deliberately: a second set
+  // `misty_docs_edit::access`'s presets already use, deliberately: a second set
   // of words for one permission model is how two parts of a product come to
   // disagree about what somebody is.
   "rights.command": "Manage access…",
@@ -2701,7 +2701,7 @@ export const EN_STRINGS = Object.freeze({
   // The chart panel (`chart_data.mjs`): a chart's data grid, its type, its
   // title and its legend. Word's Edit Data and Docs' chart editor, one panel.
   // The two `chart.refused.*` sentences route the engine's coded refusals
-  // (`casual-doc-wasm/src/chart.rs`) so a non-English reader is told why in
+  // (`misty-docs-wasm/src/chart.rs`) so a non-English reader is told why in
   // their own language.
   "chart.panelTitle": "Chart",
   "chart.panelIntro": "Changes apply to the chart as you make them.",
@@ -3083,9 +3083,9 @@ export const EN_STRINGS = Object.freeze({
   "proofing.addin.noneHere": "No writing issue at the cursor",
   "proofing.addin.moved": "Issue {index} of {total}: {category}. {message}",
   "plugins.state.needsProvider": "Turns on when an AI provider is set up.",
-  "plugins.assistant.name": "Casual AI",
-  "plugins.assistant.panel": "Casual AI",
-  "plugins.assistant.command.ask": "Ask Casual AI",
+  "plugins.assistant.name": "Misty AI",
+  "plugins.assistant.panel": "Misty AI",
+  "plugins.assistant.command.ask": "Ask Misty AI",
   "plugins.assistant.command.rewrite": "Rewrite",
   "plugins.assistant.command.shorten": "Shorten",
   "plugins.assistant.command.expand": "Expand",
@@ -3099,11 +3099,11 @@ export const EN_STRINGS = Object.freeze({
   "plugins.assistant.command.draft": "Draft at the cursor…",
   "plugins.assistant.disclosure.endpoint": "Text you send goes to {endpoint}.",
   "plugins.assistant.disclosure.host": "Text you send goes to the AI service of the application you opened this in.",
-  "plugins.assistant.logLabel": "Conversation with Casual AI",
+  "plugins.assistant.logLabel": "Conversation with Misty AI",
   "plugins.assistant.empty": "Ask about this document, or choose an action below.",
   "plugins.assistant.you": "You",
-  "plugins.assistant.ai": "Casual AI",
-  "plugins.assistant.prompt.label": "Message to Casual AI",
+  "plugins.assistant.ai": "Misty AI",
+  "plugins.assistant.prompt.label": "Message to Misty AI",
   "plugins.assistant.prompt.placeholder": "Ask about this document…",
   "plugins.assistant.prompt.draftPlaceholder": "Describe what to write at the cursor…",
   "plugins.assistant.send": "Send",
@@ -3209,7 +3209,7 @@ export const EN_STRINGS = Object.freeze({
   "plugins.permissionShort.ai": "AI",
   "plugins.permissionsList": "Asks to: {list}",
   "plugins.permissionsNone": "Asks for no permissions.",
-  "plugins.source.firstParty": "By Casual Office · version {version}",
+  "plugins.source.firstParty": "By Misty · version {version}",
   "plugins.source.host": "Chosen by your application · {origin} · version {version}",
   "plugins.source.installed": "Installed by you · {origin} · version {version}",
   "plugins.state.onByHost": "On, set by your application",
@@ -3223,11 +3223,11 @@ export const EN_STRINGS = Object.freeze({
   "plugins.install.badUrl": "That is not a URL.",
   "plugins.install.checking": "Checking the add-in…",
   "plugins.install.refused": "This add-in cannot be installed: {reason}",
-  // Casual AI as a live co-editor (`docs/183` §23).
-  "ai.turn.label": "Casual AI",
-  "ai.turn.writing": "Casual AI is writing…",
-  "ai.turn.done": "Casual AI finished writing.",
-  "ai.turn.stopped": "Stopped. What Casual AI wrote is kept.",
+  // Misty AI as a live co-editor (`docs/183` §23).
+  "ai.turn.label": "Misty AI",
+  "ai.turn.writing": "Misty AI is writing…",
+  "ai.turn.done": "Misty AI finished writing.",
+  "ai.turn.stopped": "Stopped. What Misty AI wrote is kept.",
   "ai.turn.mode.suggest": "As suggestions",
   "ai.turn.mode.direct": "Direct edits",
   "ai.turn.stop": "Stop",
@@ -3235,24 +3235,24 @@ export const EN_STRINGS = Object.freeze({
   "ai.turn.rejectAll": "Reject all",
   "ai.turn.keep": "Keep",
   "ai.turn.undoAll": "Undo all",
-  "ai.turn.accepted": "Casual AI’s changes are accepted.",
-  "ai.turn.rejected": "Casual AI’s changes are removed.",
-  "ai.turn.rolledBack": "Casual AI stopped and its edit was undone: {reason}",
+  "ai.turn.accepted": "Misty AI’s changes are accepted.",
+  "ai.turn.rejected": "Misty AI’s changes are removed.",
+  "ai.turn.rolledBack": "Misty AI stopped and its edit was undone: {reason}",
   "ai.violation.injection": "it repeated the document’s data markers.",
   "ai.violation.plan": "it wrote instructions instead of text.",
   "ai.violation.control": "it wrote control characters.",
   "ai.violation.length": "it wrote far more than was asked.",
   "ai.violation.access": "it is not allowed to change this document.",
   "ai.violation.engine": "the document refused the change.",
-  "ai.violation.stale": "the text changed before Casual AI reached it.",
+  "ai.violation.stale": "the text changed before Misty AI reached it.",
   "ai.violation.unavailable": "this editor cannot take live edits.",
   "ai.violation.gone": "that edit has already finished.",
   "ai.violation.stopped": "it was stopped.",
-  "ai.turn.empty": "Casual AI returned nothing; your text is unchanged.",
+  "ai.turn.empty": "Misty AI returned nothing; your text is unchanged.",
   "ai.violation.empty": "it returned nothing, so your text is unchanged.",
   "ai.violation.incomplete": "its answer was cut off before it finished.",
   "plugins.assistant.live.empty": "The AI returned nothing; your text is unchanged.",
-  "plugins.assistant.violation.stale": "the text changed before Casual AI reached it.",
+  "plugins.assistant.violation.stale": "the text changed before Misty AI reached it.",
   "plugins.assistant.violation.empty": "it returned nothing, so your text is unchanged.",
   "plugins.assistant.violation.incomplete": "its answer was cut off before it finished.",
   "plugins.assistant.workingLocal": "Waiting for the local model… On a computer without a graphics card this can take a few minutes.",
@@ -3270,13 +3270,13 @@ export const EN_STRINGS = Object.freeze({
   "ai.access.badge.suggesting": "Suggesting",
   "ai.access.badge.commenting": "Commenting",
   "ai.access.badge.readonly": "Read-only",
-  "ai.editAs.nowSuggest": "Casual AI now edits as suggestions.",
-  "ai.editAs.nowDirect": "Casual AI now makes direct edits.",
+  "ai.editAs.nowSuggest": "Misty AI now edits as suggestions.",
+  "ai.editAs.nowDirect": "Misty AI now makes direct edits.",
   "aiHelpWrite.label": "Help me write",
   "aiProvider.editAs.note": "Suggestions are tracked changes you accept or reject. Direct edits change the text; one Undo takes back each answer.",
   "aiProvider.editAs.capped": "Direct edits are not available here. {reason}",
   "pdfOcr.stop": "Stop recognising text",
-  "plugins.panel.editAs": "Direct edits by Casual AI",
+  "plugins.panel.editAs": "Direct edits by Misty AI",
   "plugins.assistant.prompt.tablePlaceholder": "Describe the table to make at the cursor…",
   "plugins.assistant.chip.table": "Table…",
   "plugins.assistant.chip.describeTable": "Describe this table",
@@ -3285,7 +3285,7 @@ export const EN_STRINGS = Object.freeze({
   "plugins.assistant.applyDirect": "Apply",
   "plugins.assistant.applyComments": "Add the comments",
   "plugins.assistant.tableMode": "Table at the cursor",
-  "plugins.assistant.live.writing": "Casual AI is writing…",
+  "plugins.assistant.live.writing": "Misty AI is writing…",
   "plugins.assistant.live.done": "Written in the document.",
   "plugins.assistant.live.stopped": "Stopped. What was written is kept.",
   "plugins.assistant.live.acceptAll": "Accept all",
@@ -3295,7 +3295,7 @@ export const EN_STRINGS = Object.freeze({
   "plugins.assistant.live.accepted": "Accepted.",
   "plugins.assistant.live.rejected": "Removed from the document.",
   "plugins.assistant.live.rolledBack": "Stopped and undone: {reason}",
-  "plugins.assistant.live.refused": "Casual AI could not start: {reason}",
+  "plugins.assistant.live.refused": "Misty AI could not start: {reason}",
   "plugins.assistant.live.stale": "The text changed. Select it again.",
   "plugins.assistant.violation.injection": "it repeated the document’s data markers.",
   "plugins.assistant.violation.plan": "it wrote instructions instead of text.",
@@ -3303,9 +3303,9 @@ export const EN_STRINGS = Object.freeze({
   "plugins.assistant.violation.length": "it wrote far more than was asked.",
   "plugins.assistant.violation.access": "it is not allowed to change this document.",
   "plugins.assistant.violation.engine": "the document refused the change.",
-  "plugins.assistant.access.label": "Casual AI here: {mode}",
-  "plugins.assistant.access.cannotEdit": "{mode}: Casual AI cannot change the text here, but it can add this as a comment.",
-  "plugins.assistant.access.cannotComment": "{mode}: Casual AI cannot change this document. Copy the text instead.",
+  "plugins.assistant.access.label": "Misty AI here: {mode}",
+  "plugins.assistant.access.cannotEdit": "{mode}: Misty AI cannot change the text here, but it can add this as a comment.",
+  "plugins.assistant.access.cannotComment": "{mode}: Misty AI cannot change this document. Copy the text instead.",
   "plugins.assistant.replaceTable": "Replace table",
   "plugins.assistant.replaceTableConfirm": "Replace the table? Press again to confirm.",
   "plugins.assistant.describeTable": "Describe this table",
@@ -4382,7 +4382,7 @@ export const EN_STRINGS = Object.freeze({
   "ui.zoomPresets.label2": "Zoom presets",
   "ui.zoom.title": "Zoom in",
   "ui.zoom.label": "Zoom in",
-  "aboutDialog.aboutOpendoc": "About Misty Docs",
+  "aboutDialog.aboutMistyDocs": "About Misty Docs",
   "aboutDialog.descriptionShort": "Apache-2.0, and it runs in this browser.",
   "aboutDialog.close.title": "Close",
   "aboutDialog.closeAbout.label": "Close about",

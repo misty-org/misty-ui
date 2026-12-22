@@ -243,13 +243,6 @@
     "wide": false,
     "order": 5
   },
-  "display/ClosedMark": {
-    "name": "ClosedMark",
-    "file": "display/ClosedMark.tsx",
-    "about": "A closed thread's lock after its name, its state still at the row's end.",
-    "wide": false,
-    "order": 8
-  },
   "display/CodeBlock": {
     "name": "CodeBlock · CodeText",
     "file": "display/CodeBlock.tsx",
@@ -292,13 +285,6 @@
     "wide": false,
     "order": 9
   },
-  "display/InUseMark": {
-    "name": "InUseMark",
-    "file": "display/InUseMark.tsx",
-    "about": "Who has a file open, at the row's end where its state goes.",
-    "wide": false,
-    "order": 8
-  },
   "display/Kbd": {
     "name": "Kbd",
     "file": "display/Kbd.tsx",
@@ -327,26 +313,12 @@
     "wide": true,
     "order": 2
   },
-  "display/LivePointer": {
-    "name": "LivePointer",
-    "file": "display/LivePointer.tsx",
-    "about": "",
-    "wide": false,
-    "order": 12
-  },
   "display/LogoInitial": {
     "name": "LogoInitial · LogoPlate",
     "file": "icons/LogoFallbacks.tsx",
     "about": "",
     "wide": false,
     "order": 26
-  },
-  "display/LogoRow": {
-    "name": "LogoRow · ListCard",
-    "file": "display/LogoRow.tsx",
-    "about": "Logo-led rows, choosable as a radio group, one with an action at its end.",
-    "wide": false,
-    "order": 5
   },
   "display/Mark": {
     "name": "Mark",
@@ -361,13 +333,6 @@
     "about": "",
     "wide": false,
     "order": 22
-  },
-  "display/NumberedList": {
-    "name": "NumberedList",
-    "file": "display/NumberedList.tsx",
-    "about": "",
-    "wide": false,
-    "order": 15
   },
   "display/PlaceholderIcon": {
     "name": "PlaceholderIcon",
@@ -417,13 +382,6 @@
     "about": "",
     "wide": false,
     "order": 7
-  },
-  "display/StepDot": {
-    "name": "StepDot",
-    "file": "display/StepDot.tsx",
-    "about": "",
-    "wide": false,
-    "order": 8
   },
   "display/Surface": {
     "name": "Surface",
@@ -495,13 +453,6 @@
     "wide": false,
     "order": 1
   },
-  "feedback/LockedPane": {
-    "name": "LockedPane",
-    "file": "feedback/LockedPane.tsx",
-    "about": "",
-    "wide": false,
-    "order": 5
-  },
   "feedback/NavRow": {
     "name": "NavRow · NavRowLabel · NavList · NavBranch · NavGroupHeading",
     "file": "navigation/NavRow.tsx",
@@ -551,13 +502,6 @@
     "wide": false,
     "order": 8
   },
-  "feedback/SpaceRail": {
-    "name": "SpaceRail · SpaceRailItem · SpaceRailDivider",
-    "file": "navigation/SpaceRail.tsx",
-    "about": "",
-    "wide": false,
-    "order": 15
-  },
   "feedback/Spinner": {
     "name": "Spinner",
     "file": "feedback/Spinner.tsx",
@@ -598,27 +542,6 @@
     "wide": false,
     "order": 15
   },
-  "feedback/WorkbenchBotGroup": {
-    "name": "WorkbenchBotGroup",
-    "file": "navigation/bots/WorkbenchBotRow.tsx",
-    "about": "Keep the fold control separate from the button that opens a bot.",
-    "wide": false,
-    "order": 22
-  },
-  "feedback/WorkbenchBotRow": {
-    "name": "WorkbenchBotRow",
-    "file": "navigation/bots/WorkbenchBotRow.tsx",
-    "about": "The name, picture and latest activity inside a bot's navigation row.",
-    "wide": false,
-    "order": 21
-  },
-  "feedback/WorkbenchFirstBot": {
-    "name": "WorkbenchFirstBot",
-    "file": "navigation/onboarding/WorkbenchOnboarding.tsx",
-    "about": "The first-bot card with a quieter action for later launches.",
-    "wide": false,
-    "order": 20
-  },
   "feedback/WorkbenchItems": {
     "name": "WorkbenchItems",
     "file": "navigation/workbench/WorkbenchItems.tsx",
@@ -639,13 +562,6 @@
     "about": "Open the first incomplete step or dismiss this sidebar entry.",
     "wide": false,
     "order": 19
-  },
-  "feedback/WorkbenchSidebar": {
-    "name": "WorkbenchSidebar",
-    "file": "navigation/workbench/WorkbenchSidebar.tsx",
-    "about": "Search across sections, pin a branch from its menu, or reveal the active workspace.",
-    "wide": false,
-    "order": 17
   },
   "layout/ActionBar": {
     "name": "ActionBar",
@@ -799,7 +715,7 @@
     "order": 8
   },
   "layout/SidePanel": {
-    "name": "SidePanel · SidePanelHeader · SidePanelLead",
+    "name": "SidePanel · SidePanelHeader",
     "file": "layout/SidePanel.tsx",
     "about": "A FramedPage's end column: drag its seam; the header's button widens it over the chat.",
     "wide": true,
@@ -832,13 +748,6 @@
     "about": "The tools an agent chat's empty side panel lists.",
     "wide": true,
     "order": 16
-  },
-  "layout/TopBar": {
-    "name": "TopBar",
-    "file": "layout/TopBar.tsx",
-    "about": "",
-    "wide": true,
-    "order": 3
   },
   "layout/ViewHeader": {
     "name": "ViewHeader",
@@ -998,13 +907,6 @@
     "wide": true,
     "order": 50
   },
-  "patterns/AgentWorkCover": {
-    "name": "AgentWorkCover",
-    "file": "patterns/AgentWorkCover.tsx",
-    "about": "A page while agents work in it: their glow, the person's input held, and the bar with Speed up, Take over and Stop on hover.",
-    "wide": true,
-    "order": 40
-  },
   "patterns/CallDockCard": {
     "name": "CallDockCard",
     "file": "patterns/call/CallDockCard.tsx",
@@ -1130,26 +1032,12 @@
     "wide": true,
     "order": 23
   },
-  "patterns/HomeSection": {
-    "name": "HomeSection · HomeSectionHead · OverviewDot",
-    "file": "patterns/home/HomeSection.tsx",
-    "about": "",
-    "wide": true,
-    "order": 5
-  },
   "patterns/ImageCropFrame": {
     "name": "ImageCropFrame",
     "file": "patterns/ImageCropFrame.tsx",
     "about": "",
     "wide": false,
     "order": 19
-  },
-  "patterns/InsertMenu": {
-    "name": "InsertMenu",
-    "file": "patterns/InsertMenu.tsx",
-    "about": "",
-    "wide": false,
-    "order": 61
   },
   "patterns/IssueStateIcon": {
     "name": "IssueStateIcon",
@@ -1178,7 +1066,7 @@
     "order": 9
   },
   "patterns/MessageComposer": {
-    "name": "MessageComposer · MessageComposerSend · MessageComposerAction · ComposerStatusRow · ComposerAttachment",
+    "name": "MessageComposer · MessageComposerSend · ComposerStatusRow · ComposerAttachment",
     "file": "patterns/MessageComposer.tsx",
     "about": "",
     "wide": true,
@@ -1205,13 +1093,6 @@
     "wide": false,
     "order": 19
   },
-  "patterns/NewFileDraft": {
-    "name": "NewFileDraft",
-    "file": "patterns/plugins/NewFileDraft.tsx",
-    "about": "Edit a plugin template before choosing where to save it.",
-    "wide": true,
-    "order": 22
-  },
   "patterns/PersonProfile": {
     "name": "PersonProfile · PersonProfileSection",
     "file": "patterns/channel/PersonProfile.tsx",
@@ -1230,40 +1111,6 @@
     "about": "",
     "wide": false,
     "order": 22
-  },
-  "patterns/PlaceChip": {
-    "name": "PlaceChip",
-    "file": "patterns/home/HomeSection.tsx",
-    "about": "",
-    "wide": false,
-    "order": 6
-  },
-  "patterns/PluginCatalog": {
-    "name": "PluginCatalog",
-    "file": "patterns/plugins/PluginCatalog.tsx",
-    "about": "Open a plugin to review its access and contributions before installing.",
-    "wide": true,
-    "order": 20
-  },
-  "patterns/PluginFileIcon": {
-    "name": "PluginFileIcon",
-    "file": "patterns/plugins/PluginFileIcon.tsx",
-    "about": "Use a file icon theme with a fallback when there is no matching icon.",
-    "order": 23
-  },
-  "patterns/PluginReview": {
-    "name": "PluginReview",
-    "file": "patterns/plugins/PluginCatalog.tsx",
-    "about": "An unavailable execution profile prevents installation without hiding its requested permissions.",
-    "wide": true,
-    "order": 21
-  },
-  "patterns/PluginStatusBarItems": {
-    "name": "PluginStatusBarItems",
-    "file": "patterns/plugin_status/PluginStatusBarItems.tsx",
-    "about": "Pause or resume the sample build queue. Its status updates on the left.",
-    "wide": true,
-    "order": 19
   },
   "patterns/ProfileCard": {
     "name": "ProfileCardBanner · ProfileCardHeader · ProfileCardStatus · ProfileCardName · ProfileCardGroup",
@@ -1340,13 +1187,6 @@
     "wide": false,
     "order": 41
   },
-  "patterns/Shelf": {
-    "name": "Shelf · ShelfItem",
-    "file": "patterns/Shelf.tsx",
-    "about": "Rows of things to connect, as the App Store's: a heading with See all, then items in up to three columns, each ending in its one action.",
-    "wide": true,
-    "order": 0
-  },
   "patterns/StatusBarUsageArea": {
     "name": "StatusBarUsageArea",
     "file": "patterns/usage/StatusBarUsageArea.tsx",
@@ -1394,27 +1234,6 @@
     "about": "",
     "wide": true,
     "order": 22
-  },
-  "patterns/TerminalChatView": {
-    "name": "TerminalChatView",
-    "file": "patterns/TerminalChatView.tsx",
-    "about": "Switch a local agent pane between its terminal and a saved conversation.",
-    "wide": true,
-    "order": 14
-  },
-  "patterns/TerminalStart": {
-    "name": "TerminalStart",
-    "file": "patterns/TerminalWorkspaceBar.tsx",
-    "about": "Start a private terminal session or choose a project folder explicitly.",
-    "wide": true,
-    "order": 20
-  },
-  "patterns/ThreadRow": {
-    "name": "ThreadRow · ThreadBranch",
-    "file": "patterns/home/ThreadRow.tsx",
-    "about": "Agent threads on a home, and a channel with its open threads under it.",
-    "wide": false,
-    "order": 126
   },
   "patterns/TurnFold": {
     "name": "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · ToolNote · TurnTasks · TurnStatus · TurnChanges",

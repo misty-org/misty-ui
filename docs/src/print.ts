@@ -9,7 +9,7 @@
 // has no business sitting next to it. It takes the open document as an
 // argument and owns the rest.
 
-import type { PageBitmap, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { PageBitmap, WasmDocument } from "../pkg/misty_docs_wasm";
 import { defineLocal, type DocsScope } from "./scope";
 import { TWIPS_PER_INCH } from "./units";
 
@@ -79,7 +79,7 @@ export function namedPageRules(sizes: ReadonlyArray<PrintPageSize>): NamedPageRu
   const names = sizes.map(({ widthTwip, heightTwip }) => {
     const key = `${Math.round(widthTwip)}x${Math.round(heightTwip)}`;
     if (!byKey.has(key)) {
-      const name = `opendoc-sheet-${byKey.size}`;
+      const name = `misty-docs-sheet-${byKey.size}`;
       byKey.set(key, name);
       const w = widthTwip / TWIPS_PER_INCH;
       const h = heightTwip / TWIPS_PER_INCH;
@@ -115,7 +115,7 @@ function buildPrintStyle(wIn: number, hIn: number, namedRules = ""): HTMLStyleEl
   return style;
 }
 
-/** The engine's own id for the real-text PDF writer (`casual_doc_io::formats`),
+/** The engine's own id for the real-text PDF writer (`misty_docs_io::formats`),
  *  the same one File ▸ Export as PDF dispatches through. */
 const PDF_FORMAT = "application.pdf";
 
@@ -320,13 +320,13 @@ export async function withPagedLayout(doc: WasmDocument, build: () => unknown): 
  * about cannot be forgotten by the next printer added next to these two.
  *
  * MEASURED, so the scope of the bug is not overstated: today the real-text PDF
- * path is already expanded by accident — `casual_doc_io::pdf` paginates from the
+ * path is already expanded by accident — `misty_docs_io::pdf` paginates from the
  * MODEL (`export_document(request.document, …)`) and the session's fold set
  * never reaches it — and so is `exportAs` for DOCX/ODT/text, which encode the
  * model directly. The path that was really printing folded is the 150-DPI raster
  * fallback, which reads `doc.pageCount` and `doc.renderPage(i)` straight off the
  * live, fold-filtered layout. Enforcing it at the seam covers that fallback AND
- * the planned change `casual_doc_io::pdf`'s own doc comment names — seeding the
+ * the planned change `misty_docs_io::pdf`'s own doc comment names — seeding the
  * export's pagination from the session — which would hand the live fold set to
  * the PDF writer and turn the accident into the bug.
  *

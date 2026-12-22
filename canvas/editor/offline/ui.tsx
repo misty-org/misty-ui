@@ -412,7 +412,7 @@ export function OfflineRoot(props: {
           onKeep={async () => {
             close();
             try {
-              localStorage.setItem("oc:offline-explained", "1");
+              localStorage.setItem("misty-canvas:offline-explained", "1");
             } catch {
               /* asked again next time */
             }
@@ -521,7 +521,7 @@ export function toggleKeep(on: boolean) {
   if (!on) return void ctl.keep(false).then(() => toast("Removed from this device", { icon: "check" }));
   let explained = false;
   try {
-    explained = localStorage.getItem("oc:offline-explained") === "1";
+    explained = (localStorage.getItem("misty-canvas:offline-explained") ?? localStorage.getItem("oc:offline-explained")) === "1";
   } catch {
     /* ask */
   }

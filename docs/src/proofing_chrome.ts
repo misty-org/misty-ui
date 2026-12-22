@@ -31,7 +31,7 @@
 // host in node, with no browser and no fixture (`docs/146` §9's pack-lifecycle
 // list).
 
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { openProofStore } from "./proof_store";
 import { configureProofing } from "./proof_sdk";
 import type { ProofCatalogueEntry } from "./proof_sdk";

@@ -143,8 +143,8 @@
 .oci.dock .mh{display:none}
 
 /* gallery (8a): a variant block's choices as chips */
-.oc-gal-vars{display:flex;flex-wrap:wrap;gap:.375rem}
-.oc-gal-var{height:1.75rem;padding:0 .625rem;border:0;border-radius:62.4375rem;background:none;font-size:.7813rem;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line-2)}
-.oc-gal-var.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:500}
-.oc-gal-sketch.dg{display:grid;place-items:center}
-.oc-gal-detail .btn.primary{display:inline-flex;align-items:center;gap:.375rem}
+.misty-canvas-gal-vars{display:flex;flex-wrap:wrap;gap:.375rem}
+.misty-canvas-gal-var{height:1.75rem;padding:0 .625rem;border:0;border-radius:62.4375rem;background:none;font-size:.7813rem;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line-2)}
+.misty-canvas-gal-var.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:500}
+.misty-canvas-gal-sketch.dg{display:grid;place-items:center}
+.misty-canvas-gal-detail .btn.primary{display:inline-flex;align-items:center;gap:.375rem}

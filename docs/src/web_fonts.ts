@@ -47,7 +47,7 @@
 // is too large to commit (`selfHostingBytes()` has the figures) and is fetched
 // from a pinned upstream `mirror` until a deployment provisions it locally with
 // `tools/provision-script-fonts.mjs` and declares it through
-// `OPENDOC_PROVISIONED_FONTS`.
+// `MISTY_DOCS_PROVISIONED_FONTS`.
 //
 // Either way the bytes are verified against `sha256` before they reach the
 // engine, so a mirror cannot substitute a different face and a truncated
@@ -157,13 +157,13 @@ export const FONT_ORIGIN = BUNDLED_FACE === null ? "" : BUNDLED_FACE.slice(0, BU
  * actually has, and for the rest only when the deployment says it has them.
  * Nothing speculates.
  *
- *     <script>window.OPENDOC_PROVISIONED_FONTS = true;</script>
+ *     <script>window.MISTY_DOCS_PROVISIONED_FONTS = true;</script>
  *
  * before the editor's module graph, on a deployment that has run
  * `tools/provision-script-fonts.mjs`. See `assets/fonts/script/README.md`.
  */
 function declaredProvisioned(file: string): boolean {
-  const declared = (globalThis as { OPENDOC_PROVISIONED_FONTS?: unknown }).OPENDOC_PROVISIONED_FONTS;
+  const declared = (globalThis as { MISTY_DOCS_PROVISIONED_FONTS?: unknown }).MISTY_DOCS_PROVISIONED_FONTS;
   if (declared === true) return true;
   return Array.isArray(declared) && declared.includes(file);
 }
@@ -224,7 +224,7 @@ const mirrored = (file: string, bytes: number, sha256: string, mirror: string) =
  * approximates. They are not, and the distinction decides whether fetching
  * 9.28 MB before anyone asks is right.
  *
- * `registerFonts` hands these to `casual-doc-wasm`'s `register_font`, which
+ * `registerFonts` hands these to `misty-docs-wasm`'s `register_font`, which
  * registers a face **by family name** and wires no coverage fallback. So a face
  * here is consulted only when a run's requested family IS `Roboto`,
  * `Noto Sans` or `Noto Serif`. Everything else a document names is served by
@@ -259,7 +259,7 @@ const mirrored = (file: string, bytes: number, sha256: string, mirror: string) =
  *
  * Provenance: `google/fonts@${GOOGLE_FONTS_REVISION}/ofl`. All three families
  * are SIL OFL 1.1 — including Roboto, which Google Fonts relicensed from
- * Apache-2.0; the engine's BUNDLED Roboto in `crates/casual-doc-layout/fonts/`
+ * Apache-2.0; the engine's BUNDLED Roboto in `crates/misty-docs-layout/fonts/`
  * is the older Apache-2.0 build and a different file. Licence texts sit beside
  * the fonts in `assets/fonts/script/`.
  */
@@ -326,7 +326,7 @@ export const NAMED_WEB_FONT_FACES: readonly Readonly<NamedWebFontFace>[] = Objec
  * `scripts` are ISO 15924 codes handed to `registerFallbackFont`, which wires
  * the face into `fontique`'s per-script fallback chain. Selection is therefore
  * by **coverage**, not by family name: the shaper asks the chain for a face that
- * covers the scalar, and `casual-doc-layout/tests/cjk_coverage.rs` proves the
+ * covers the scalar, and `misty-docs-layout/tests/cjk_coverage.rs` proves the
  * chosen face's own `cmap` maps it.
  */
 export const SCRIPT_FALLBACK_FONTS: Readonly<Record<ScriptFallbackKey, Readonly<ScriptFallbackFont>>> = Object.freeze({
@@ -475,7 +475,7 @@ export const SCRIPT_FALLBACK_FONTS: Readonly<Record<ScriptFallbackKey, Readonly<
   // There is deliberately NO `symbols` bucket. Geometric Shapes (U+25A0–25FF),
   // Miscellaneous Symbols (U+2600–26FF) and Dingbats (U+2700–27BF) — the
   // checklist's ☐/☒, □, ✓ — are drawn by the Noto Sans Symbols 2 subset the
-  // engine bundles (`casual-doc-layout/fonts/NotoSansSymbols2-Subset.ttf`, which
+  // engine bundles (`misty-docs-layout/fonts/NotoSansSymbols2-Subset.ttf`, which
   // covers every scalar of those blocks the full face did), offline and before
   // any fetch. The 671 KB full face this table used to serve for them was
   // removed by owner decision (2026-11-01, `docs/109` HF-415).

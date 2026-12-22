@@ -15,8 +15,8 @@ const Chrome = lazy(() => import("./Chrome"));
 export function Skeleton({ height }: { height?: number | null }) {
   const h = Math.max(48, Math.min(1200, Number(height) || 0));
   return (
-    <div className="oc-ext-frame oc-ext-loading" aria-busy="true" style={height ? { height: h } : undefined}>
-      <div className="oc-ext-sk" aria-hidden="true">
+    <div className="misty-canvas-ext-frame misty-canvas-ext-loading" aria-busy="true" style={height ? { height: h } : undefined}>
+      <div className="misty-canvas-ext-sk" aria-hidden="true">
         <span />
         <span />
         <span />
@@ -28,11 +28,11 @@ export function Skeleton({ height }: { height?: number | null }) {
 export function ExtView(p: ReactNodeViewProps) {
   const a = p.node.attrs as ExtAttrs;
   return (
-    <NodeViewWrapper className="oc-ext" data-ext-type={a.type} data-ext-block={a.blockId ?? undefined}>
+    <NodeViewWrapper className="misty-canvas-ext" data-ext-type={a.type} data-ext-block={a.blockId ?? undefined}>
       <Suspense fallback={<Skeleton height={a.fallback?.height} />}>
         <Chrome {...p} />
       </Suspense>
-      <NodeViewContent className="oc-ext-children" />
+      <NodeViewContent className="misty-canvas-ext-children" />
     </NodeViewWrapper>
   );
 }

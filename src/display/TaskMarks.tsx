@@ -134,7 +134,7 @@ function StatusGlyph({ status }: { status: TaskStatus }) {
  * ("In progress"); `bare` draws it alone where its words stand beside it, as in a status menu.
  *
  * Only for a task's status. An agent's or a run's state is a `StateMark`, and a step in a run's
- * checklist a `StepDot`.
+ * checklist a step marker.
  *
  * `<TaskStatusMark status="in_review" />`
  */

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode, Ref } from "react";
+import type { ReactNode,Ref } from "react";
 import { Pressable } from "../controls/Pressable";
 import { RowTools } from "../controls/RowTools";
 import { Text } from "../display/Text";
@@ -205,31 +205,6 @@ export function ActivityRow(props: {
       </Text>
       {props.children}
     </>
-  );
-}
-
-/**
- * The quiet line under a section's rows that shows the rest of them, as Claude Code's "Show more"
- * under its connectors: muted words with no glyph, brightening under the pointer, set where the
- * rows' text starts. The caller shows the rest and changes the words ("Show less").
- */
-export function ActivityMore(props: {
-  label: string;
-  onSelect(): void;
-  expanded?: boolean;
-}) {
-  return (
-    <Text as="div" bare size="control" tone="muted" className="flex min-w-0">
-      <Pressable
-        type="button"
-        wash="text"
-        className="flex h-8 items-center"
-        aria-expanded={props.expanded}
-        onClick={props.onSelect}
-      >
-        {props.label}
-      </Pressable>
-    </Text>
   );
 }
 

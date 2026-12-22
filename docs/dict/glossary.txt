@@ -51,7 +51,7 @@ Caladea
 Calibri
 Cambria
 Carlito
-CasualOffice
+Misty
 Claude
 Clippy
 Cmd
@@ -181,7 +181,6 @@ OffscreenCanvas
 Ollama
 OnlyOffice
 OpenAI
-OpenDoc
 OpenDocument
 OpenType
 PAGEREF
@@ -353,7 +352,6 @@ callout
 callouts
 cancellable
 canonicalization
-casualoffice
 charset
 chartex
 checkable
@@ -560,8 +558,6 @@ offscreen
 onboarding
 onlyoffice
 ooxml
-opencalc
-opendoc
 org
 outdent
 outdents

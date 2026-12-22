@@ -16,8 +16,6 @@ export const controlFrame = {
   lg: "misty-control-frame h-9 rounded-lg",
 } as const;
 
-export type ControlFrameSize = keyof typeof controlFrame;
-
 /** How far a field's text, or its leading icon, sits in from the frame's edge. */
 export const fieldInset = {
   sm: "px-(--ui-icon-inset)",

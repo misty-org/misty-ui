@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-/// The ribbon, as data. Copied in shape from OpenCalc's `webapp/ribbon.model.js`
+/// The ribbon, as data. Copied in shape from Misty Sheets's `webapp/ribbon.model.js`
 /// at `b23c67c` (webapp/README.md, owner instruction 42): the same `L`, `S`, `R`
 /// builders, `fold` ranks and File page model. The content is PowerPoint for the
 /// web's, tab by tab and group by group in its order, as docs/53 records it
 /// (`UX-003`): File, Home, Insert, Draw, Design, Transitions, Animations, Slide
 /// Show, Review, View, Help, and Shape Format while a shape is selected.
 ///
-/// **Where this differs from OpenCalc.** OpenCalc leaves out a verb it has not
+/// **Where this differs from Misty Sheets.** Misty Sheets leaves out a verb it has not
 /// built (its docs/91 §8: a dead button advertises an absence). The owner asked
 /// for the opposite here (2026-11-08): every PowerPoint command is present, and
 /// the ones this build cannot run yet are disabled through the command registry,
@@ -126,7 +126,7 @@ const LINE_SPACING: readonly string[] = ["para.line-spacing.1.0", "para.line-spa
 const PRESENT: readonly string[] = ["slideshow.from-beginning", "slideshow.from-current"];
 
 // Our own gallery swatches: plain colour pairs, not Microsoft's theme artwork. The
-// themes are the engine's built-in ones (`casual-slide-wasm` `THEMES`), by name, each
+// themes are the engine's built-in ones (`misty-slides-wasm` `THEMES`), by name, each
 // tile its `lt2` and `accent1`; a click applies it (`UX-003`).
 const THEMES: readonly GalleryTile[] = [["Plain", "#e8ecf0", "#3a6ea5"], ["Harbour", "#dde7f0", "#1f6fb2"], ["Meadow", "#eef3e6", "#5b8c3a"], ["Ember", "#f7ece8", "#c0392b"], ["Slate", "#e5e9f0", "#5e81ac"], ["Orchid", "#f2eaf6", "#8e44ad"]];
 // PowerPoint's Medium Style 2 row, by its style ids (`editor.objects.js`).
@@ -371,11 +371,11 @@ TABS.push(
   ] },
 );
 
-/// The File page, in PowerPoint's order. As OpenCalc's: each page is a list of
+/// The File page, in PowerPoint's order. As Misty Sheets's: each page is a list of
 /// sections, and an item names a command, its icon, and one line of what it does.
 const F = (id: string, icon: string, label: string, desc: string): FileRailItem => ({ id, icon, label, desc });
 /// The built-in themes File > New offers as templates, in the engine's order
-/// (`casual-slide-wasm` `THEMES`); the tiles take their colours from the engine.
+/// (`misty-slides-wasm` `THEMES`); the tiles take their colours from the engine.
 export const TEMPLATES: readonly string[] = ["Plain", "Harbour", "Meadow", "Ember", "Slate", "Orchid"];
 export const FILE_RAIL: readonly FileRailEntry[] = [
   { id: "new", label: "New", icon: "document_add", sections: [
@@ -425,7 +425,7 @@ export const CONTEXT_MENUS: Record<"slide" | "thumb" | "shape" | "text", readonl
 };
 
 /// Every command id the model names, for registering the ones not built yet
-/// as disabled, and for the registry-completeness check OpenCalc runs.
+/// as disabled, and for the registry-completeness check Misty Sheets runs.
 export function modelCommandIds(): string[] {
   const ids = new Set<string>();
   const walk = (it: RibbonItem | RibbonRowItem): void => {

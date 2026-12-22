@@ -163,7 +163,7 @@ export const HOST_EVENTS: readonly HostEventSpec[] = Object.freeze([
 export const HOST_EVENT_NAMES: readonly string[] = Object.freeze(HOST_EVENTS.map((event) => event.name));
 
 export interface Protocol {
-  readonly marker: "opendoc";
+  readonly marker: "misty-docs";
   readonly version: 1;
   readonly kinds: readonly string[];
   readonly requests: readonly string[];
@@ -190,7 +190,7 @@ export const PROTOCOL: Protocol = Object.freeze({
   /** Present on every envelope, and equal to the protocol version. A message
    *  without it is not ours: a page may host many frames and many libraries, and
    *  a bridge that answers anything shaped vaguely right is an attack surface. */
-  marker: "opendoc",
+  marker: "misty-docs",
   version: 1,
   /** Envelope kinds, one per direction of travel. */
   kinds: Object.freeze(["request", "result", "event"]),
@@ -600,7 +600,7 @@ export const COMMAND_CONTRACT: readonly CommandRow[] = Object.freeze([
   exact("review.displayMode.original", null),
   // Comparing changes NOTHING. It opens a panel, reads the document out through
   // the export path it already has, parses a second document in a throwaway
-  // engine job and lists the differences — `casual-doc-diff`'s facade
+  // engine job and lists the differences — `misty-docs-diff`'s facade
   // "references nothing in the live editing session" and produces a sidecar, not
   // a merged document. So `null`, for the same reason `file.properties` is null:
   // the document is already on screen and nothing is being written.
@@ -795,7 +795,7 @@ export const COMMAND_CONTRACT: readonly CommandRow[] = Object.freeze([
   // (`docs/153` `shell.formatting-marks`). EXACT rows and not a family, by this
   // file's own addressing rule: a family is for a roster generated from the
   // document or the font inventory, while these five are the exact set of marks
-  // `casual_doc_layout::formatting_marks` can paint, fixed in
+  // `misty_docs_layout::formatting_marks` can paint, fixed in
   // `formatting_marks.mjs`.
   //
   // Each requires NOTHING, and that is a claim worth making explicitly rather than
@@ -942,7 +942,7 @@ export function grantsRequirement(requires: string | null | undefined, capabilit
  * WHAT WE ACCEPT, AND WHY:
  *
  *   * The editor's OWN origin, always and implicitly. A same-origin embed — the
- *     shape `<opendoc-editor>` produces, because `sandboxTokensFor` grants
+ *     shape `<misty-docs-editor>` produces, because `sandboxTokensFor` grants
  *     `allow-same-origin` so the frame can reach its own WebAssembly — is the
  *     common case, and it needs no configuration to work.
  *   * Any origin the host names explicitly, as `?hostOrigin=https://app.example`

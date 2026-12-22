@@ -4,7 +4,7 @@
 // The Paragraph properties inspector, the indent and shading controls, and
 // applying a text colour or highlight. Moved out of `main.js` unchanged
 // (docs/177); it reaches the rest of the editor only through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { closeAllPopovers, onButton } from "./popover_manager";
 import { inchesToTwips, twipsToInchText } from "./units";
 import { startPropertiesTabs } from "./properties_tabs";

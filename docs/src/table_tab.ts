@@ -16,7 +16,7 @@
 // geometry: cell ownership is model state. A cell whose range the engine
 // refuses (a text-box story inside it) also gets a caret, at the target the
 // engine named.
-import type { CellTextRange } from "../pkg/casual_doc_wasm";
+import type { CellTextRange } from "../pkg/misty_docs_wasm";
 
 export interface CellContentsTarget {
   node: string;

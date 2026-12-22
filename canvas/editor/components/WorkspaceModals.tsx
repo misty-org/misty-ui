@@ -127,7 +127,7 @@ export function AutomateMenu({ anchor, dbId, rules, onClose, onOpen }: { anchor:
           className="mi"
           onClick={() => {
             onClose();
-            window.dispatchEvent(new CustomEvent("oc:automate", { detail: { trigger: { kind: k, database: dbId } } }));
+            window.dispatchEvent(new CustomEvent("misty-canvas:automate", { detail: { trigger: { kind: k, database: dbId } } }));
           }}
         >
           <Ic name="plus" />

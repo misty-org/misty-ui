@@ -4,7 +4,7 @@
 // The task pane host (`UX-011`): one pane at the right of the slide, as PowerPoint
 // for the web shows Format Shape, Comments, the Animation Pane and the Selection Pane.
 //
-// Copied in approach from OpenCalc's side panel (`../opencalc/webapp/editor.core.js`,
+// Copied in approach from Misty Sheets's side panel (`../misty-sheets/webapp/editor.core.js`,
 // `openPanel`/`closePanel` at `side-panel`, and its `.side-panel` styles): one host
 // element with a title, a close button and a body; opening another tool re-targets the
 // host rather than stacking a second panel; closing gives the focus back to the work.
@@ -32,7 +32,7 @@ export interface PaneSpec {
   closed?: () => void;
 }
 
-const WIDTH_KEY = "openpresent.paneWidth";
+const WIDTH_KEY = "misty-slides.paneWidth";
 const MIN_WIDTH = 240;
 const MAX_WIDTH = 560;
 
@@ -54,7 +54,7 @@ function h<K extends keyof HTMLElementTagNameMap>(
 
 function savedWidth(): number {
   let w = 300;
-  try { w = Number(localStorage.getItem(WIDTH_KEY)) || 300; } catch { /* storage off: the default */ }
+  try { w = Number((localStorage.getItem(WIDTH_KEY) ?? localStorage.getItem("openpresent.paneWidth"))) || 300; } catch { /* storage off: the default */ }
   return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, w));
 }
 

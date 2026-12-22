@@ -206,7 +206,7 @@ function applyDom(root: HTMLElement, d: Diff) {
   }
   for (const db of d.databases ?? []) {
     if (db.op !== "changed") continue;
-    const el = root.querySelector<HTMLElement>(`.ocdb[data-db="${CSS.escape(db.dbId)}"]`);
+    const el = root.querySelector<HTMLElement>(`.mcdb[data-db="${CSS.escape(db.dbId)}"]`);
     if (!el) continue;
     mark(el, "vh-dbx");
     const cells = db.cells ?? [];
@@ -348,11 +348,11 @@ export function targetOf(root: HTMLElement, c: Change, i: number): Element | nul
     case "removed":
       return root.querySelector(`[data-vh-key="${esc(t.key)}"]`);
     case "db":
-      return root.querySelector(`.ocdb[data-db="${esc(t.dbId)}"]`);
+      return root.querySelector(`.mcdb[data-db="${esc(t.dbId)}"]`);
     case "row":
-      return root.querySelector(`.ocdb[data-db="${esc(t.dbId)}"] tr[data-row="${esc(t.rowId)}"]`);
+      return root.querySelector(`.mcdb[data-db="${esc(t.dbId)}"] tr[data-row="${esc(t.rowId)}"]`);
     case "field":
-      return root.querySelector(`.ocdb[data-db="${esc(t.dbId)}"] th[data-fid="${esc(t.fieldId)}"]`);
+      return root.querySelector(`.mcdb[data-db="${esc(t.dbId)}"] th[data-fid="${esc(t.fieldId)}"]`);
     case "shape":
       return root.querySelector(`.stubhost[data-board="${esc(t.boardId)}"] [data-vh-shape="${esc(t.shapeId)}"]`) ?? root.querySelector(`.stubhost[data-board="${esc(t.boardId)}"]`);
   }

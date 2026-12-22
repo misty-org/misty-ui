@@ -19,7 +19,7 @@ import { exitEmptyListItem } from "./list_enter";
 import type { ListEnterEd } from "./list_enter";
 import type { ObjectSelection } from "./editor_objects";
 import { editorSignal } from "./dom_root";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface KeyboardPosition {
   node: string;
@@ -644,7 +644,7 @@ export function createKeyboard(ed: EditorKeyboardEd) {
   );
 
   /** The viewer's package-admission limit, mirroring `max_input_bytes` in
-   *  `casual-doc-wasm` (64 MiB). Mirrored rather than imported because the engine
+   *  `misty-docs-wasm` (64 MiB). Mirrored rather than imported because the engine
    *  applies it inside `open(bytes)`, i.e. only once the whole file has already
    *  been read; this is the pre-check that lets the editor say no first. */
 }

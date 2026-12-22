@@ -22,7 +22,7 @@ export function Workspace() {
               <p className="empty-text">
                 Choose a PowerPoint file, or drop one here. It is read in this browser and never uploaded.
               </p>
-              <button ref={useElementRef<HTMLButtonElement>("open-button")} className="op-btn primary" id="open-button" type="button">Open a file…</button>
+              <button ref={useElementRef<HTMLButtonElement>("open-button")} className="misty-slides-btn primary" id="open-button" type="button">Open a file…</button>
             </div>
           </div>
           <div ref={useElementRef<HTMLDivElement>("drop-veil")} className="drop-veil" id="drop-veil" hidden><span>Drop to open</span></div>

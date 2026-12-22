@@ -5,7 +5,7 @@
 // A virtualized DOM grid inside one scroller: the scroller is the ARIA grid and the focus target
 // (aria-activedescendant names the active cell); headers and frozen panes ride on a sticky layer
 // on top of it, so the wheel, touch and keyboard scroll everything as one. Values come from the
-// engine (crates/oc-sheet over WASM); what people type is stored in the Yjs model (model.ts) and
+// engine (crates/misty-canvas-sheet over WASM); what people type is stored in the Yjs model (model.ts) and
 // every change, local or remote, reaches the engine through one observer.
 
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
@@ -118,7 +118,7 @@ import {
 } from "./grid/logic";
 import { injectCss } from "./styles";
 import { undoKeeping } from "./undo";
-import { borderEdges, mergeHits, Pattern, type BorderKind } from "./grid/opencalc";
+import { borderEdges, mergeHits, Pattern, type BorderKind } from "./grid/rules";
 
 /** Default sizes, rem (prototype `.ss-r`, `.ss-hr`). */
 export const DEF_W = 6.25;
@@ -127,10 +127,10 @@ const HDR = 1.5;
 const MIN_W = 1.5;
 const MIN_H = 1;
 /** Origin of this block's edits: the undo manager tracks it. */
-export const SHEET_ORIGIN = "oc-sheet";
+export const SHEET_ORIGIN = "misty-canvas-sheet";
 /** Origin of the newer values an undo writes back (6a): not tracked, so not a step of its own. */
-const KEEP_ORIGIN = "oc-sheet-keep";
-const STEP_WHAT = "oc-sheet-what";
+const KEEP_ORIGIN = "misty-canvas-sheet-keep";
+const STEP_WHAT = "misty-canvas-sheet-what";
 
 const TONES = ["gray", "blue", "green", "amber", "red", "purple", "pink"] as const;
 const colour = (v: string | undefined, kind: "fg" | "bg") => (!v ? undefined : (TONES as readonly string[]).includes(v) ? `var(--${v}-${kind})` : v);
@@ -185,7 +185,7 @@ interface MenuState {
   passive?: boolean;
 }
 
-/** What a copy inside OpenCanvas leaves for its own paste (formulas, styles). */
+/** What a copy inside Misty Canvas leaves for its own paste (formulas, styles). */
 interface Clip {
   token: string;
   rect: Rect;
@@ -378,7 +378,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   const hoverT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /** A floating chart being dragged (4h): its offset from where it sits, px. */
   const [chartDrag, setChartDrag] = useState<{ id: string; dx: number; dy: number } | null>(null);
-  /** Find and replace (4f): the bar's state. Matching is OpenCalc's Pattern. */
+  /** Find and replace (4f): the bar's state. Matching is Misty Sheets's Pattern. */
   const [find, setFind] = useState<{ q: string; by: string; replace: boolean; mc: boolean; whole: boolean; formulas: boolean; all: boolean } | null>(null);
   const findRef = useRef<HTMLInputElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -920,7 +920,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   };
 
   const onCellDown = (e: React.PointerEvent, p: Pos) => {
-    if (e.button !== 0 || (e.target as HTMLElement).closest?.(".ocsh-ce")) return;
+    if (e.button !== 0 || (e.target as HTMLElement).closest?.(".mcsh-ce")) return;
     // While a formula is typed after an operator, a click inserts the cell's reference.
     if (edit && POINT_AFTER.test(edit.draft) && edit.draft.startsWith("=")) {
       e.preventDefault();
@@ -1071,13 +1071,13 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
         y: b ? b.bottom : 100,
         label: `Delete ${what}`,
         body: (
-          <div className="ocsh-confirm">
+          <div className="mcsh-confirm">
             <p>
               {n} {n === 1 ? "formula uses" : "formulas use"} {kind === "r" ? (nRows === 1 ? "this row" : "these rows") : nCols === 1 ? "this column" : "these columns"} and will show #REF!.
             </p>
-            <div className="ocsh-fact">
-              <button className="ocsh-btn" onClick={() => (setMenu(null), gridRef.current?.focus())}>Cancel</button>
-              <button className="ocsh-btn p dan" onClick={() => (setMenu(null), del(kind, true), gridRef.current?.focus())}>Delete {what}</button>
+            <div className="mcsh-fact">
+              <button className="mcsh-btn" onClick={() => (setMenu(null), gridRef.current?.focus())}>Cancel</button>
+              <button className="mcsh-btn p dan" onClick={() => (setMenu(null), del(kind, true), gridRef.current?.focus())}>Delete {what}</button>
             </div>
           </div>
         ),
@@ -1298,7 +1298,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
       y: b ? b.bottom + 4 : 100,
       label: "Tab colour",
       body: (
-        <div className="ocsh-sw" role="group" aria-label="Tab colour">
+        <div className="mcsh-sw" role="group" aria-label="Tab colour">
           <button aria-label="No colour" title="No colour" onClick={() => (act(() => setSheetColor(doc, blockId, id, null)), setMenu(null))} style={{ background: "var(--app)" }} />
           {TONES.map((t) => (
             <button key={t} aria-label={t} title={t} onClick={() => (act(() => setSheetColor(doc, blockId, id, t)), setMenu(null))} style={{ background: `var(--${t}-fg)` }} />
@@ -1453,10 +1453,10 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   }, [awareness, blockId, view, sel, !!edit]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => awareness?.setLocalStateField("sheet", null), [awareness]);
 
-  if (!view) return <div className="ocsh"><div className="ocsh-load">Spreadsheet not found</div></div>;
+  if (!view) return <div className="mcsh"><div className="mcsh-load">Spreadsheet not found</div></div>;
 
   /* ---- render ---- */
-  const cellId = (p: Pos) => `ocsh-${blockId}-${p.r}-${p.c}`;
+  const cellId = (p: Pos) => `mcsh-${blockId}-${p.r}-${p.c}`;
   const fq = fillTo;
   const fx = edit ? edit.draft : inputAt(sel.anchor.r, sel.anchor.c);
   const editingHere = edit && edit.sheet === view.id && !edit.bar;
@@ -1485,7 +1485,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   const bCols = withActive(bodyCols, sel.anchor.c, fc);
   const showFill = canEdit && !edit;
 
-  /* ---- find and replace (4f; OpenCalc's Pattern: ? * ~ wildcards, case, entire cell) ---- */
+  /* ---- find and replace (4f; Misty Sheets's Pattern: ? * ~ wildcards, case, entire cell) ---- */
   const pattern = find?.q ? new Pattern(find.q, find.mc) : null;
   const inFormulas = !!find && (find.formulas || find.replace);
   const findList: { s: string; r: number; c: number }[] = [];
@@ -1563,7 +1563,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
     const isAct = sel.anchor.r === r && sel.anchor.c === c;
     const inSel = inRect(q, r, c);
     const multi = q.r1 > q.r0 || q.c1 > q.c0;
-    const cls = ["ocsh-c"];
+    const cls = ["mcsh-c"];
     if (isNumber(v) && !st?.al) cls.push("n");
     if (st?.al) cls.push("al-" + st.al);
     if (st?.b) cls.push("b");
@@ -1620,7 +1620,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
           else if (thread?.passive) setThread(null);
         }}
         onPointerLeave={() => clearTimeout(hoverT.current)}
-        onMouseDown={(e) => !(e.target as HTMLElement).closest?.(".ocsh-ce") && e.preventDefault()}
+        onMouseDown={(e) => !(e.target as HTMLElement).closest?.(".mcsh-ce") && e.preventDefault()}
         onDoubleClick={() => {
           if (!canEdit) return;
           setSel(at(r, c));
@@ -1635,7 +1635,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
       >
         {ed ? (
           <input
-            className="ocsh-ce"
+            className="mcsh-ce"
             aria-label={`Edit ${a1(p)}`}
             value={edit!.draft}
             ref={(el) => {
@@ -1650,17 +1650,17 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
             onBlur={(e) => {
               // Leaving to the formula bar or a menu keeps the edit; anything else commits.
               const to = e.relatedTarget as HTMLElement | null;
-              if (to?.closest?.(".ocsh-fx,.ocsh-tabs") || to === gridRef.current) return;
+              if (to?.closest?.(".mcsh-fx,.mcsh-tabs") || to === gridRef.current) return;
               if (edit) commit();
             }}
             style={{ width: `max(100%, ${Math.min(40, edit!.draft.length * 0.55 + 1)}rem)` }}
           />
         ) : (
-          <span className="ocsh-ct">{shownText}</span>
+          <span className="mcsh-ct">{shownText}</span>
         )}
         {isFilterHead ? (
           <button
-            className={"ocsh-flt" + (filter!.hide[view.cols[c]]?.length ? " on" : "")}
+            className={"mcsh-flt" + (filter!.hide[view.cols[c]]?.length ? " on" : "")}
             aria-label={`Filter ${colName(c)}`}
             tabIndex={-1}
             onPointerDown={(e) => e.stopPropagation()}
@@ -1672,9 +1672,9 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
             <Funnel size={12} />
           </button>
         ) : null}
-        {showFill && !phone && r === q.r1 && c === q.c1 ? <i className="ocsh-fh" aria-hidden="true" onPointerDown={onFillDown} /> : null}
-        {phone && !edit && r === q.r0 && c === q.c0 ? <i className="ocsh-knob tl" aria-hidden="true" onPointerDown={(e) => onKnobDown(e, "tl")} /> : null}
-        {phone && !edit && r === q.r1 && c === q.c1 ? <i className="ocsh-knob br" aria-hidden="true" onPointerDown={(e) => onKnobDown(e, "br")} /> : null}
+        {showFill && !phone && r === q.r1 && c === q.c1 ? <i className="mcsh-fh" aria-hidden="true" onPointerDown={onFillDown} /> : null}
+        {phone && !edit && r === q.r0 && c === q.c0 ? <i className="mcsh-knob tl" aria-hidden="true" onPointerDown={(e) => onKnobDown(e, "tl")} /> : null}
+        {phone && !edit && r === q.r1 && c === q.c1 ? <i className="mcsh-knob br" aria-hidden="true" onPointerDown={(e) => onKnobDown(e, "br")} /> : null}
       </div>
     );
   };
@@ -1703,7 +1703,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
     return (
       <div
         key={c}
-        className={"ocsh-h1" + (all ? " all" : hl ? " hl" : "") + (moveTo?.kind === "c" && moveTo.at === c ? " drop" : "")}
+        className={"mcsh-h1" + (all ? " all" : hl ? " hl" : "") + (moveTo?.kind === "c" && moveTo.at === c ? " drop" : "")}
         role="columnheader"
         aria-colindex={c + 2}
         data-hc={c}
@@ -1717,11 +1717,11 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
       >
         {colName(c)}
         {canEdit && c > 0 && hiddenCols.has(c - 1) ? (
-          <button className="ocsh-unh v" tabIndex={-1} aria-label={`Unhide columns before ${colName(c)}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => hide("c", runBefore(hiddenCols, c).map((i) => view.cols[i]), false)}>
+          <button className="mcsh-unh v" tabIndex={-1} aria-label={`Unhide columns before ${colName(c)}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => hide("c", runBefore(hiddenCols, c).map((i) => view.cols[i]), false)}>
             <ChevronDown size={10} />
           </button>
         ) : null}
-        {canEdit ? <span className="ocsh-rz v" onPointerDown={(e) => onResizeDown(e, "w", c)} onDoubleClick={() => autofit(c)} /> : null}
+        {canEdit ? <span className="mcsh-rz v" onPointerDown={(e) => onResizeDown(e, "w", c)} onDoubleClick={() => autofit(c)} /> : null}
       </div>
     );
   };
@@ -1731,7 +1731,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
     return (
       <div key={r} role="row" aria-rowindex={r + 2} style={{ position: "absolute", left: 0, top: rem(rowOff[r] - y0), width: rem(RHW), height: rem(rowH[r]) }}>
         <div
-          className={"ocsh-h1 rh" + (all ? " all" : hl ? " hl" : "") + (moveTo?.kind === "r" && moveTo.at === r ? " drop" : "")}
+          className={"mcsh-h1 rh" + (all ? " all" : hl ? " hl" : "") + (moveTo?.kind === "r" && moveTo.at === r ? " drop" : "")}
           role="rowheader"
           aria-colindex={1}
           data-hr={r}
@@ -1745,11 +1745,11 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
         >
           {r + 1}
           {canEdit && r > 0 && hiddenRows.has(r - 1) && !hidden.has(r - 1) ? (
-            <button className="ocsh-unh h" tabIndex={-1} aria-label={`Unhide rows above ${r + 1}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => hide("r", runBefore(hiddenRows, r).filter((i) => !hidden.has(i)).map((i) => view.rows[i]), false)}>
+            <button className="mcsh-unh h" tabIndex={-1} aria-label={`Unhide rows above ${r + 1}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => hide("r", runBefore(hiddenRows, r).filter((i) => !hidden.has(i)).map((i) => view.rows[i]), false)}>
               <ChevronUp size={10} />
             </button>
           ) : null}
-          {canEdit ? <span className="ocsh-rz h" onPointerDown={(e) => onResizeDown(e, "h", r)} /> : null}
+          {canEdit ? <span className="mcsh-rz h" onPointerDown={(e) => onResizeDown(e, "h", r)} /> : null}
         </div>
       </div>
     );
@@ -1769,7 +1769,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
       return (
         <div
           key={p.id}
-          className="ocsh-peer"
+          className="mcsh-peer"
           aria-hidden="true"
           style={{
             position: "absolute",
@@ -1793,7 +1793,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   const grid = (
     <div
       ref={gridRef}
-      className="ocsh-grid"
+      className="mcsh-grid"
       role="grid"
       tabIndex={0}
       aria-label={`${view.name} sheet`}
@@ -1809,37 +1809,37 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
         {/* the sticky layer: headers and frozen panes stay; their contents follow the scroll */}
         <div style={{ position: "sticky", left: 0, top: 0, width: vp.w + "px", height: vp.h + "px", marginBottom: -vp.h + "px", zIndex: 3, pointerEvents: "none" }}>{/* px-ok: measured */}
           <div role="row" aria-rowindex={1}>
-            <div role="columnheader" aria-label="Select all" className="ocsh-corner" style={{ width: rem(RHW), height: rem(HDR), pointerEvents: "auto" }} onPointerDown={(e) => (e.preventDefault(), gridRef.current?.focus(), setSel({ anchor: { r: 0, c: 0 }, focus: { r: nR - 1, c: nC - 1 } }))} />
+            <div role="columnheader" aria-label="Select all" className="mcsh-corner" style={{ width: rem(RHW), height: rem(HDR), pointerEvents: "auto" }} onPointerDown={(e) => (e.preventDefault(), gridRef.current?.focus(), setSel({ anchor: { r: 0, c: 0 }, focus: { r: nR - 1, c: nC - 1 } }))} />
           </div>
-          <div className="ocsh-pane" style={{ left: rem(RHW), top: 0, width: rem(frozenW), height: rem(HDR), pointerEvents: "auto" }}>
+          <div className="mcsh-pane" style={{ left: rem(RHW), top: 0, width: rem(frozenW), height: rem(HDR), pointerEvents: "auto" }}>
             {fc ? <div role="row" aria-rowindex={1}>{fCols.map((c) => colHead(c, 0))}</div> : null}
           </div>
-          <div className="ocsh-pane" style={{ left: rem(RHW + frozenW), top: 0, right: 0, height: rem(HDR), pointerEvents: "auto" }}>
-            <div className="ocsh-in" ref={(el) => regX(el, 0)}>
+          <div className="mcsh-pane" style={{ left: rem(RHW + frozenW), top: 0, right: 0, height: rem(HDR), pointerEvents: "auto" }}>
+            <div className="mcsh-in" ref={(el) => regX(el, 0)}>
               <div role="row" aria-rowindex={1}>{bCols.map((c) => colHead(c, frozenW))}</div>
             </div>
           </div>
           {fr ? (
-            <div className="ocsh-pane" style={{ left: 0, top: rem(HDR), width: rem(RHW), height: rem(frozenH), pointerEvents: "auto" }}>
+            <div className="mcsh-pane" style={{ left: 0, top: rem(HDR), width: rem(RHW), height: rem(frozenH), pointerEvents: "auto" }}>
               {fRows.map((r) => rowHead(r, 0))}
             </div>
           ) : null}
-          <div className="ocsh-pane" style={{ left: 0, top: rem(HDR + frozenH), width: rem(RHW), bottom: 0, pointerEvents: "auto" }}>
-            <div className="ocsh-in" ref={(el) => regY(el, 0)}>{bRows.map((r) => rowHead(r, frozenH))}</div>
+          <div className="mcsh-pane" style={{ left: 0, top: rem(HDR + frozenH), width: rem(RHW), bottom: 0, pointerEvents: "auto" }}>
+            <div className="mcsh-in" ref={(el) => regY(el, 0)}>{bRows.map((r) => rowHead(r, frozenH))}</div>
           </div>
           {fr && fc ? (
-            <div className="ocsh-pane fzc fzr" style={{ left: rem(RHW), top: rem(HDR), width: rem(frozenW), height: rem(frozenH), pointerEvents: "auto" }}>
+            <div className="mcsh-pane fzc fzr" style={{ left: rem(RHW), top: rem(HDR), width: rem(frozenW), height: rem(frozenH), pointerEvents: "auto" }}>
               {rowsOf(fRows, fCols, 0, 0)}
             </div>
           ) : null}
           {fr ? (
-            <div className="ocsh-pane fzr" style={{ left: rem(RHW + frozenW), top: rem(HDR), right: 0, height: rem(frozenH), pointerEvents: "auto" }}>
-              <div className="ocsh-in" ref={(el) => regX(el, 1)}>{rowsOf(fRows, bCols, frozenW, 0)}</div>
+            <div className="mcsh-pane fzr" style={{ left: rem(RHW + frozenW), top: rem(HDR), right: 0, height: rem(frozenH), pointerEvents: "auto" }}>
+              <div className="mcsh-in" ref={(el) => regX(el, 1)}>{rowsOf(fRows, bCols, frozenW, 0)}</div>
             </div>
           ) : null}
           {fc ? (
-            <div className="ocsh-pane fzc" style={{ left: rem(RHW), top: rem(HDR + frozenH), width: rem(frozenW), bottom: 0, pointerEvents: "auto" }}>
-              <div className="ocsh-in" ref={(el) => regY(el, 1)}>{rowsOf(bRows, fCols, 0, frozenH)}</div>
+            <div className="mcsh-pane fzc" style={{ left: rem(RHW), top: rem(HDR + frozenH), width: rem(frozenW), bottom: 0, pointerEvents: "auto" }}>
+              <div className="mcsh-in" ref={(el) => regY(el, 1)}>{rowsOf(bRows, fCols, 0, frozenH)}</div>
             </div>
           ) : null}
         </div>
@@ -1868,16 +1868,16 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
       <div>
         {canEdit ? (
           <>
-            <button className="ocsh-mi" role="menuitem" onClick={() => (sortBy(c, false), setMenu(null))}>
+            <button className="mcsh-mi" role="menuitem" onClick={() => (sortBy(c, false), setMenu(null))}>
               <ArrowDownAZ size={15} /> Sort A → Z
             </button>
-            <button className="ocsh-mi" role="menuitem" onClick={() => (sortBy(c, true), setMenu(null))}>
+            <button className="mcsh-mi" role="menuitem" onClick={() => (sortBy(c, true), setMenu(null))}>
               <ArrowUpZA size={15} /> Sort Z → A
             </button>
-            <div className="ocsh-msep" />
+            <div className="mcsh-msep" />
           </>
         ) : null}
-        <div className="ocsh-fv" role="group" aria-label="Show values">
+        <div className="mcsh-fv" role="group" aria-label="Show values">
           {list.map((v) => (
             <label key={v}>
               <input type="checkbox" checked={!off.has(v)} onChange={(e) => setOff((s) => { const n = new Set(s); if (e.target.checked) n.delete(v); else n.add(v); return n; })} />
@@ -1885,9 +1885,9 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
             </label>
           ))}
         </div>
-        <div className="ocsh-fact">
-          <button className="ocsh-btn" onClick={() => setOff(new Set())}>Show all</button>
-          <button className="ocsh-btn p" onClick={apply}>OK</button>
+        <div className="mcsh-fact">
+          <button className="mcsh-btn" onClick={() => setOff(new Set())}>Show all</button>
+          <button className="mcsh-btn p" onClick={apply}>OK</button>
         </div>
       </div>
     );
@@ -1895,7 +1895,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
 
   const nameBox = (
     <input
-      className="ocsh-nb"
+      className="mcsh-nb"
       aria-label="Name box"
       key={`${rectA1(q)}`}
       defaultValue={rectA1(q)}
@@ -1913,13 +1913,13 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
     />
   );
   const fxBar = (
-    <div className="ocsh-fx">
+    <div className="mcsh-fx">
       {nameBox}
-      <span className="ocsh-fxi" aria-hidden="true">fx</span>
+      <span className="mcsh-fxi" aria-hidden="true">fx</span>
       {canEdit ? null : <Lock size={13} aria-label="View only" />}
       <input
         ref={fxRef}
-        className="ocsh-fxv"
+        className="mcsh-fxv"
         aria-label="Formula bar"
         readOnly={!canEdit}
         value={fx}
@@ -1934,7 +1934,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
         }}
         onBlur={(e) => {
           const to = e.relatedTarget as HTMLElement | null;
-          if (to?.closest?.(".ocsh-tabs") || to?.classList.contains("ocsh-ce")) return;
+          if (to?.closest?.(".mcsh-tabs") || to?.classList.contains("mcsh-ce")) return;
           if (edit?.bar) commit();
         }}
       />
@@ -1942,8 +1942,8 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   );
 
   const tabs = (
-    <div className="ocsh-tabs">
-      <div className="ocsh-tabs" role="tablist" aria-label="Sheets">
+    <div className="mcsh-tabs">
+      <div className="mcsh-tabs" role="tablist" aria-label="Sheets">
       {order.map((id) => {
         const v = id === view.id ? view : readView(doc, blockId, id);
         if (!v) return null;
@@ -1952,7 +1952,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
         return (
           <button
             key={id}
-            className="ocsh-tab"
+            className="mcsh-tab"
             data-tab={id}
             onPointerDown={(e) => {
               if (!canEdit || e.button !== 0) return;
@@ -2008,9 +2008,9 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
               if (canEdit) openMenu(e.clientX, e.clientY, `Sheet ${v.name}`, tabItems(id));
             }}
           >
-            {tabDrop === order.indexOf(id) ? <i className="ocsh-tdrop" aria-hidden="true" /> : null}
+            {tabDrop === order.indexOf(id) ? <i className="mcsh-tdrop" aria-hidden="true" /> : null}
             {v.name}
-            {(sheetOf(doc, blockId, id)?.get("color") as string | undefined) ? <i className="ocsh-tc" aria-hidden="true" style={{ background: `var(--${sheetOf(doc, blockId, id)!.get("color")}-fg)` }} /> : null}
+            {(sheetOf(doc, blockId, id)?.get("color") as string | undefined) ? <i className="mcsh-tc" aria-hidden="true" style={{ background: `var(--${sheetOf(doc, blockId, id)!.get("color")}-fg)` }} /> : null}
           </button>
         );
       })}
@@ -2020,7 +2020,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
         const v = readView(doc, blockId, id)!;
         return (
             <input
-              className="ocsh-tabin"
+              className="mcsh-tabin"
               aria-label="Sheet name"
               defaultValue={v.name}
               autoFocus
@@ -2041,7 +2041,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
       })() : null}
       {canEdit ? (
         <button
-          className="ocsh-ib"
+          className="mcsh-ib"
           aria-label={`${view.name} options`}
           title="Sheet options"
           aria-haspopup="menu"
@@ -2054,7 +2054,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
         </button>
       ) : null}
       {canEdit ? (
-        <button className="ocsh-ib" aria-label="Add sheet" title="Add sheet" onClick={addTab}>
+        <button className="mcsh-ib" aria-label="Add sheet" title="Add sheet" onClick={addTab}>
           <Plus size={15} />
         </button>
       ) : null}
@@ -2067,7 +2067,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   const fmtN = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
   const aggEl =
     agg.count > 1 ? (
-      <span className="ocsh-agg" aria-live="polite">
+      <span className="mcsh-agg" aria-live="polite">
         {agg.nums ? (
           <>
             <span>Sum<b>{fmtN(agg.sum)}</b></span>
@@ -2080,7 +2080,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
 
   const cur = styleAt(sel.anchor.r, sel.anchor.c) ?? {};
   const swatches = (kind: "fg" | "bg") => (
-    <div className="ocsh-sw" role="group" aria-label={kind === "fg" ? "Text colour" : "Fill colour"}>
+    <div className="mcsh-sw" role="group" aria-label={kind === "fg" ? "Text colour" : "Fill colour"}>
       <button aria-label="Automatic" title="Automatic" onClick={() => (style({ [kind]: null }), setMenu(null))} style={{ background: "var(--app)" }} />
       {TONES.map((t) => (
         <button key={t} aria-label={t} title={t} onClick={() => (style({ [kind]: t }), setMenu(null))} style={{ background: `var(--${t}-${kind === "fg" ? "fg" : "bg"})` }} />
@@ -2113,34 +2113,34 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
     { label: "No border", run: () => borders("none") },
   ];
   const toolbar = canEdit ? (
-    <div className="ocsh-tb" role="toolbar" aria-label="Formatting">
-      <button className="ocsh-ib" aria-label="Undo" title="Undo (Ctrl Z)" disabled={!um?.canUndo()} onClick={undo}><Undo2 size={15} /></button>
-      <button className="ocsh-ib" aria-label="Redo" title="Redo (Ctrl Shift Z)" disabled={!um?.canRedo()} onClick={() => um?.redo()}><Redo2 size={15} /></button>
-      <i className="ocsh-tbs" />
-      <button className="ocsh-ib" aria-label="Format as currency" aria-pressed={cur.nf === "cur"} onClick={() => style({ nf: cur.nf === "cur" ? null : "cur" })}><Euro size={15} /></button>
-      <button className="ocsh-ib" aria-label="Format as percent" aria-pressed={cur.nf === "pct"} onClick={() => style({ nf: cur.nf === "pct" ? null : "pct" })}><Percent size={15} /></button>
-      <button className="ocsh-tbt" aria-label="Fewer decimals" onClick={() => decimals(-1)}>.0</button>
-      <button className="ocsh-tbt" aria-label="More decimals" onClick={() => decimals(1)}>.00</button>
-      <button className="ocsh-tbt" aria-label="More formats" aria-haspopup="menu" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 4, "Number format", fmtItems); }}>123<ChevronDown size={12} /></button>
-      <i className="ocsh-tbs" />
-      <button className="ocsh-ib" aria-label="Bold" title="Bold (Ctrl B)" aria-pressed={!!cur.b} onClick={() => toggle("b")}><Bold size={15} /></button>
-      <button className="ocsh-ib" aria-label="Italic" title="Italic (Ctrl I)" aria-pressed={!!cur.i} onClick={() => toggle("i")}><Italic size={15} /></button>
-      <button className="ocsh-ib" aria-label="Strikethrough" aria-pressed={!!cur.st} onClick={() => toggle("st")}><Strikethrough size={15} /></button>
-      <button className="ocsh-ib" aria-label="Text colour" aria-haspopup="true" onClick={(e) => pop(e, "Text colour", swatches("fg"))}><Baseline size={15} /><i className="bar" style={{ background: colour(cur.fg, "fg") ?? "var(--fg)" }} /></button>
-      <button className="ocsh-ib" aria-label="Fill colour" aria-haspopup="true" onClick={(e) => pop(e, "Fill colour", swatches("bg"))}><PaintBucket size={15} /><i className="bar" style={{ background: colour(cur.bg, "bg") ?? "var(--line-2)" }} /></button>
-      <i className="ocsh-tbs" />
-      <button className="ocsh-ib" aria-label="Align left" aria-pressed={cur.al === "l"} onClick={() => style({ al: cur.al === "l" ? null : "l" })}><AlignLeft size={15} /></button>
-      <button className="ocsh-ib" aria-label="Align centre" aria-pressed={cur.al === "c"} onClick={() => style({ al: cur.al === "c" ? null : "c" })}><AlignCenter size={15} /></button>
-      <button className="ocsh-ib" aria-label="Align right" aria-pressed={cur.al === "r"} onClick={() => style({ al: cur.al === "r" ? null : "r" })}><AlignRight size={15} /></button>
-      <i className="ocsh-tbs" />
-      <button className="ocsh-ib" aria-label="Borders" aria-haspopup="menu" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 4, "Borders", borderItems); }}><Grid2x2 size={15} /></button>
-      <button className="ocsh-ib" aria-label={mergeHere.length ? "Unmerge cells" : "Merge cells"} aria-pressed={!!mergeHere.length} onClick={toggleMerge}><TableCellsMerge size={15} /></button>
-      <button className="ocsh-ib" aria-label="Wrap text" aria-pressed={!!cur.wr} onClick={() => toggle("wr")}><WrapText size={15} /></button>
-      <i className="ocsh-tbs" />
-      <button className="ocsh-ib" aria-label="Find and replace" title="Find (Ctrl F), replace (Ctrl H)" onClick={() => (setFind((f) => f ?? { q: "", by: "", replace: true, mc: false, whole: false, formulas: false, all: false }), requestAnimationFrame(() => findRef.current?.focus()))}><Search size={15} /></button>
-      <button className="ocsh-ib" aria-label={filter ? "Remove filter" : "Create a filter"} aria-pressed={!!filter} onClick={() => (filter ? filterOn(null) : createFilter())}><Funnel size={15} /></button>
+    <div className="mcsh-tb" role="toolbar" aria-label="Formatting">
+      <button className="mcsh-ib" aria-label="Undo" title="Undo (Ctrl Z)" disabled={!um?.canUndo()} onClick={undo}><Undo2 size={15} /></button>
+      <button className="mcsh-ib" aria-label="Redo" title="Redo (Ctrl Shift Z)" disabled={!um?.canRedo()} onClick={() => um?.redo()}><Redo2 size={15} /></button>
+      <i className="mcsh-tbs" />
+      <button className="mcsh-ib" aria-label="Format as currency" aria-pressed={cur.nf === "cur"} onClick={() => style({ nf: cur.nf === "cur" ? null : "cur" })}><Euro size={15} /></button>
+      <button className="mcsh-ib" aria-label="Format as percent" aria-pressed={cur.nf === "pct"} onClick={() => style({ nf: cur.nf === "pct" ? null : "pct" })}><Percent size={15} /></button>
+      <button className="mcsh-tbt" aria-label="Fewer decimals" onClick={() => decimals(-1)}>.0</button>
+      <button className="mcsh-tbt" aria-label="More decimals" onClick={() => decimals(1)}>.00</button>
+      <button className="mcsh-tbt" aria-label="More formats" aria-haspopup="menu" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 4, "Number format", fmtItems); }}>123<ChevronDown size={12} /></button>
+      <i className="mcsh-tbs" />
+      <button className="mcsh-ib" aria-label="Bold" title="Bold (Ctrl B)" aria-pressed={!!cur.b} onClick={() => toggle("b")}><Bold size={15} /></button>
+      <button className="mcsh-ib" aria-label="Italic" title="Italic (Ctrl I)" aria-pressed={!!cur.i} onClick={() => toggle("i")}><Italic size={15} /></button>
+      <button className="mcsh-ib" aria-label="Strikethrough" aria-pressed={!!cur.st} onClick={() => toggle("st")}><Strikethrough size={15} /></button>
+      <button className="mcsh-ib" aria-label="Text colour" aria-haspopup="true" onClick={(e) => pop(e, "Text colour", swatches("fg"))}><Baseline size={15} /><i className="bar" style={{ background: colour(cur.fg, "fg") ?? "var(--fg)" }} /></button>
+      <button className="mcsh-ib" aria-label="Fill colour" aria-haspopup="true" onClick={(e) => pop(e, "Fill colour", swatches("bg"))}><PaintBucket size={15} /><i className="bar" style={{ background: colour(cur.bg, "bg") ?? "var(--line-2)" }} /></button>
+      <i className="mcsh-tbs" />
+      <button className="mcsh-ib" aria-label="Align left" aria-pressed={cur.al === "l"} onClick={() => style({ al: cur.al === "l" ? null : "l" })}><AlignLeft size={15} /></button>
+      <button className="mcsh-ib" aria-label="Align centre" aria-pressed={cur.al === "c"} onClick={() => style({ al: cur.al === "c" ? null : "c" })}><AlignCenter size={15} /></button>
+      <button className="mcsh-ib" aria-label="Align right" aria-pressed={cur.al === "r"} onClick={() => style({ al: cur.al === "r" ? null : "r" })}><AlignRight size={15} /></button>
+      <i className="mcsh-tbs" />
+      <button className="mcsh-ib" aria-label="Borders" aria-haspopup="menu" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); openMenu(b.left, b.bottom + 4, "Borders", borderItems); }}><Grid2x2 size={15} /></button>
+      <button className="mcsh-ib" aria-label={mergeHere.length ? "Unmerge cells" : "Merge cells"} aria-pressed={!!mergeHere.length} onClick={toggleMerge}><TableCellsMerge size={15} /></button>
+      <button className="mcsh-ib" aria-label="Wrap text" aria-pressed={!!cur.wr} onClick={() => toggle("wr")}><WrapText size={15} /></button>
+      <i className="mcsh-tbs" />
+      <button className="mcsh-ib" aria-label="Find and replace" title="Find (Ctrl F), replace (Ctrl H)" onClick={() => (setFind((f) => f ?? { q: "", by: "", replace: true, mc: false, whole: false, formulas: false, all: false }), requestAnimationFrame(() => findRef.current?.focus()))}><Search size={15} /></button>
+      <button className="mcsh-ib" aria-label={filter ? "Remove filter" : "Create a filter"} aria-pressed={!!filter} onClick={() => (filter ? filterOn(null) : createFilter())}><Funnel size={15} /></button>
       <button
-        className="ocsh-ib"
+        className="mcsh-ib"
         aria-label={fr || fc ? "Unfreeze" : `Freeze up to ${a1(sel.anchor)}`}
         title={fr || fc ? "Unfreeze" : "Freeze rows above and columns left of the active cell"}
         aria-pressed={!!(fr || fc)}
@@ -2148,9 +2148,9 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
       >
         <Snowflake size={15} />
       </button>
-      <i className="ocsh-tbs" />
-      <button className="ocsh-ib" aria-label="Comment" title="Comment (Ctrl Alt M)" onClick={() => openThread(sel.anchor.r, sel.anchor.c)}><MessageSquare size={15} /></button>
-      {canChart ? <button className="ocsh-ib" aria-label="Chart from selection" title="Chart from selection" onClick={chartSel}><ChartColumn size={15} /></button> : null}
+      <i className="mcsh-tbs" />
+      <button className="mcsh-ib" aria-label="Comment" title="Comment (Ctrl Alt M)" onClick={() => openThread(sel.anchor.r, sel.anchor.c)}><MessageSquare size={15} /></button>
+      {canChart ? <button className="mcsh-ib" aria-label="Chart from selection" title="Chart from selection" onClick={chartSel}><ChartColumn size={15} /></button> : null}
     </div>
   ) : null;
 
@@ -2162,7 +2162,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   const keep = (e: React.MouseEvent) => e.preventDefault();
   const insertKeys =
     phone && edit ? (
-      <div className="ocsh-acc" role="toolbar" aria-label="Insert into the formula">
+      <div className="mcsh-acc" role="toolbar" aria-label="Insert into the formula">
         {["=", "(", ")", ":", "$", ",", "SUM(", a1(sel.anchor)].map((t, i) => (
           <button key={i} onMouseDown={keep} onClick={() => setEdit((ed) => (ed ? { ...ed, draft: ed.draft + t } : ed))} aria-label={i === 7 ? `Insert ${t}` : undefined}>
             {t}
@@ -2172,24 +2172,24 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
     ) : null;
   const aaSheet = (
     <div>
-      <div className="ocsh-sw" role="group" aria-label="Style">
-        <button className="ocsh-ib" aria-label="Bold" aria-pressed={!!cur.b} onClick={() => toggle("b")}><Bold size={16} /></button>
-        <button className="ocsh-ib" aria-label="Italic" aria-pressed={!!cur.i} onClick={() => toggle("i")}><Italic size={16} /></button>
-        <button className="ocsh-ib" aria-label="Strikethrough" aria-pressed={!!cur.st} onClick={() => toggle("st")}><Strikethrough size={16} /></button>
-        <button className="ocsh-ib" aria-label="Align left" aria-pressed={cur.al === "l"} onClick={() => style({ al: cur.al === "l" ? null : "l" })}><AlignLeft size={16} /></button>
-        <button className="ocsh-ib" aria-label="Align centre" aria-pressed={cur.al === "c"} onClick={() => style({ al: cur.al === "c" ? null : "c" })}><AlignCenter size={16} /></button>
-        <button className="ocsh-ib" aria-label="Align right" aria-pressed={cur.al === "r"} onClick={() => style({ al: cur.al === "r" ? null : "r" })}><AlignRight size={16} /></button>
-        <button className="ocsh-ib" aria-label={mergeHere.length ? "Unmerge cells" : "Merge cells"} aria-pressed={!!mergeHere.length} disabled={!mergeHere.length && nRows * nCols < 2} onClick={() => (toggleMerge(), setMenu(null))}><TableCellsMerge size={16} /></button>
-        <button className="ocsh-ib" aria-label="Wrap text" aria-pressed={!!cur.wr} onClick={() => toggle("wr")}><WrapText size={16} /></button>
+      <div className="mcsh-sw" role="group" aria-label="Style">
+        <button className="mcsh-ib" aria-label="Bold" aria-pressed={!!cur.b} onClick={() => toggle("b")}><Bold size={16} /></button>
+        <button className="mcsh-ib" aria-label="Italic" aria-pressed={!!cur.i} onClick={() => toggle("i")}><Italic size={16} /></button>
+        <button className="mcsh-ib" aria-label="Strikethrough" aria-pressed={!!cur.st} onClick={() => toggle("st")}><Strikethrough size={16} /></button>
+        <button className="mcsh-ib" aria-label="Align left" aria-pressed={cur.al === "l"} onClick={() => style({ al: cur.al === "l" ? null : "l" })}><AlignLeft size={16} /></button>
+        <button className="mcsh-ib" aria-label="Align centre" aria-pressed={cur.al === "c"} onClick={() => style({ al: cur.al === "c" ? null : "c" })}><AlignCenter size={16} /></button>
+        <button className="mcsh-ib" aria-label="Align right" aria-pressed={cur.al === "r"} onClick={() => style({ al: cur.al === "r" ? null : "r" })}><AlignRight size={16} /></button>
+        <button className="mcsh-ib" aria-label={mergeHere.length ? "Unmerge cells" : "Merge cells"} aria-pressed={!!mergeHere.length} disabled={!mergeHere.length && nRows * nCols < 2} onClick={() => (toggleMerge(), setMenu(null))}><TableCellsMerge size={16} /></button>
+        <button className="mcsh-ib" aria-label="Wrap text" aria-pressed={!!cur.wr} onClick={() => toggle("wr")}><WrapText size={16} /></button>
       </div>
-      <div className="ocsh-mcap">Text colour</div>
+      <div className="mcsh-mcap">Text colour</div>
       {swatches("fg")}
-      <div className="ocsh-mcap">Fill colour</div>
+      <div className="mcsh-mcap">Fill colour</div>
       {swatches("bg")}
-      <div className="ocsh-msep" />
+      <div className="mcsh-msep" />
       {fmtItems.map((it, i) =>
         it === "sep" ? null : (
-          <button key={i} role="menuitem" className="ocsh-mi" onClick={() => (it.run(), setMenu(null))}>
+          <button key={i} role="menuitem" className="mcsh-mi" onClick={() => (it.run(), setMenu(null))}>
             {it.label}
             {it.hint ? <small>{it.hint}</small> : null}
           </button>
@@ -2198,7 +2198,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
     </div>
   );
   const findBar = find ? (
-    <div className="ocsh-find" role="search" aria-label="Find and replace">
+    <div className="mcsh-find" role="search" aria-label="Find and replace">
       <input
         ref={findRef}
         aria-label="Find"
@@ -2211,25 +2211,25 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
         }}
       />
       {find.replace ? <input aria-label="Replace with" placeholder="Replace with" value={find.by} onChange={(e) => setFind({ ...find, by: e.target.value })} onKeyDown={(e) => e.key === "Escape" && (setFind(null), gridRef.current?.focus())} /> : null}
-      <span className="ocsh-fcount" aria-live="polite">{find.q ? `${findList.length} found` : ""}</span>
+      <span className="mcsh-fcount" aria-live="polite">{find.q ? `${findList.length} found` : ""}</span>
       <label><input type="checkbox" checked={find.mc} onChange={(e) => setFind({ ...find, mc: e.target.checked })} />Match case</label>
       <label><input type="checkbox" checked={find.whole} onChange={(e) => setFind({ ...find, whole: e.target.checked })} />Entire cell</label>
       <label><input type="checkbox" checked={find.formulas || find.replace} disabled={find.replace} onChange={(e) => setFind({ ...find, formulas: e.target.checked })} />In formulas</label>
       <label><input type="checkbox" checked={find.all} onChange={(e) => setFind({ ...find, all: e.target.checked })} />All sheets</label>
-      <button className="ocsh-btn" onClick={() => findStep(-1)}>Previous</button>
-      <button className="ocsh-btn" onClick={() => findStep(1)}>Next</button>
-      {find.replace && canEdit ? <button className="ocsh-btn" onClick={replaceOne}>Replace</button> : null}
-      {find.replace && canEdit ? <button className="ocsh-btn p" onClick={replaceAll}>Replace all</button> : null}
-      <button className="ocsh-ib" aria-label="Close find" onClick={() => (setFind(null), gridRef.current?.focus())}><X size={14} /></button>
+      <button className="mcsh-btn" onClick={() => findStep(-1)}>Previous</button>
+      <button className="mcsh-btn" onClick={() => findStep(1)}>Next</button>
+      {find.replace && canEdit ? <button className="mcsh-btn" onClick={replaceOne}>Replace</button> : null}
+      {find.replace && canEdit ? <button className="mcsh-btn p" onClick={replaceAll}>Replace all</button> : null}
+      <button className="mcsh-ib" aria-label="Close find" onClick={() => (setFind(null), gridRef.current?.focus())}><X size={14} /></button>
     </div>
   ) : null;
 
   const actionBar =
     phone && canEdit && !edit ? (
-      <div className="ocsh-act" role="toolbar" aria-label="Selection">
-        <button className="ocsh-tbt" onClick={() => void navigator.clipboard?.writeText(tsvOf(q)).then(() => setNote({ text: `Copied ${rectA1(q)}.` }), () => undefined)}>Copy</button>
+      <div className="mcsh-act" role="toolbar" aria-label="Selection">
+        <button className="mcsh-tbt" onClick={() => void navigator.clipboard?.writeText(tsvOf(q)).then(() => setNote({ text: `Copied ${rectA1(q)}.` }), () => undefined)}>Copy</button>
         <button
-          className="ocsh-tbt"
+          className="mcsh-tbt"
           onClick={() =>
             void navigator.clipboard?.readText().then(
               (t) => {
@@ -2242,11 +2242,11 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
         >
           Paste
         </button>
-        <button className="ocsh-tbt" onClick={fillDown} disabled={q.r1 === q.r0}>Fill</button>
-        <button className="ocsh-tbt" onClick={() => clearRect(q)}>Clear</button>
-        <button className="ocsh-tbt" onClick={() => openThread(sel.anchor.r, sel.anchor.c)}>Comment</button>
-        <span className="ocsh-grow" />
-        <button className="ocsh-tbt" aria-label="Format" aria-haspopup="dialog" onClick={(e) => pop(e, "Format", aaSheet)}>Aa</button>
+        <button className="mcsh-tbt" onClick={fillDown} disabled={q.r1 === q.r0}>Fill</button>
+        <button className="mcsh-tbt" onClick={() => clearRect(q)}>Clear</button>
+        <button className="mcsh-tbt" onClick={() => openThread(sel.anchor.r, sel.anchor.c)}>Comment</button>
+        <span className="mcsh-grow" />
+        <button className="mcsh-tbt" aria-label="Format" aria-haspopup="dialog" onClick={(e) => pop(e, "Format", aaSheet)}>Aa</button>
       </div>
     ) : null;
 
@@ -2273,9 +2273,9 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   })();
   const chartLayer =
     ChartView && charts.length ? (
-      <div className="ocsh-chl" style={{ left: rem(RHW), top: rem(HDR) }}>
-        <div className="ocsh-in" ref={(el) => regX(el, 2)}>
-          <div className="ocsh-in" ref={(el) => regY(el, 2)}>
+      <div className="mcsh-chl" style={{ left: rem(RHW), top: rem(HDR) }}>
+        <div className="mcsh-in" ref={(el) => regX(el, 2)}>
+          <div className="mcsh-in" ref={(el) => regY(el, 2)}>
             {charts.map((ch) => {
               const r = view.rIx.get(ch.row);
               const c = view.cIx.get(ch.col);
@@ -2283,11 +2283,11 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
               const d = chartDrag?.id === ch.id ? chartDrag : null;
               const range = { sheetId: blockId, sheet: view.id, r0: String(ch.attrs.r0 ?? ""), r1: String(ch.attrs.r1 ?? ""), c0: String(ch.attrs.c0 ?? ""), c1: String(ch.attrs.c1 ?? "") };
               return (
-                <div key={ch.id} className={"ocsh-chart" + (d ? " drag" : "")} data-chart-id={ch.id} style={{ left: `calc(${rem(colOff[c])} + ${d?.dx ?? 0}px)`, top: `calc(${rem(rowOff[r])} + ${d?.dy ?? 0}px)` }}>{/* px-ok: pointer offset */}
+                <div key={ch.id} className={"mcsh-chart" + (d ? " drag" : "")} data-chart-id={ch.id} style={{ left: `calc(${rem(colOff[c])} + ${d?.dx ?? 0}px)`, top: `calc(${rem(rowOff[r])} + ${d?.dy ?? 0}px)` }}>{/* px-ok: pointer offset */}
                   {canEdit ? (
-                    <div className="ocsh-chbar">
+                    <div className="mcsh-chbar">
                       <button
-                        className="ocsh-ib"
+                        className="mcsh-ib"
                         aria-label="Move chart"
                         title="Drag, or use the arrow keys, to move the chart"
                         onPointerDown={(e) => onChartDown(e, ch.id, r, c)}
@@ -2300,12 +2300,12 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
                       >
                         <GripVertical size={14} />
                       </button>
-                      <span className="ocsh-grow" />
-                      {env.sheetActions ? <button className="ocsh-btn" onClick={() => env.sheetActions!.chart(range)}>Copy to canvas</button> : null}
-                      <button className="ocsh-ib" aria-label="Delete chart" onClick={() => (act(() => setChart(doc, blockId, view.id, ch.id, null)), gridRef.current?.focus())}><Trash2 size={14} /></button>
+                      <span className="mcsh-grow" />
+                      {env.sheetActions ? <button className="mcsh-btn" onClick={() => env.sheetActions!.chart(range)}>Copy to canvas</button> : null}
+                      <button className="mcsh-ib" aria-label="Delete chart" onClick={() => (act(() => setChart(doc, blockId, view.id, ch.id, null)), gridRef.current?.focus())}><Trash2 size={14} /></button>
                     </div>
                   ) : null}
-                  <Suspense fallback={<div className="ocsh-load">Loading chart…</div>}>
+                  <Suspense fallback={<div className="mcsh-load">Loading chart…</div>}>
                     <ChartView attrs={ch.attrs as never} set={(patch) => putChart(ch.id, { attrs: { ...ch.attrs, ...patch } })} doc={doc} dbDoc={null} env={env} />
                   </Suspense>
                 </div>
@@ -2316,35 +2316,35 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
       </div>
     ) : null;
   const gridArea = (
-    <div className="ocsh-gw">
+    <div className="mcsh-gw">
       {grid}
       {chartLayer}
     </div>
   );
   const noteEl = note ? (
-    <div className="ocsh-note" role="status">
+    <div className="mcsh-note" role="status">
       <span>{note.text}</span>
-      {note.values ? <button className="ocsh-btn" onClick={() => (note.values!(), setNote(null))}>Paste values only</button> : null}
-      {um ? <button className="ocsh-btn" onClick={() => (undo(), setNote(null), gridRef.current?.focus())}>Undo</button> : null}
-      <button className="ocsh-ib" aria-label="Dismiss" onClick={() => setNote(null)}><X size={14} /></button>
+      {note.values ? <button className="mcsh-btn" onClick={() => (note.values!(), setNote(null))}>Paste values only</button> : null}
+      {um ? <button className="mcsh-btn" onClick={() => (undo(), setNote(null), gridRef.current?.focus())}>Undo</button> : null}
+      <button className="mcsh-ib" aria-label="Dismiss" onClick={() => setNote(null)}><X size={14} /></button>
     </div>
   ) : null;
 
   if (full)
     return (
       <>
-        <div className="ocsh" aria-hidden="true"><div className="ocsh-load">Open in full screen</div></div>
+        <div className="mcsh" aria-hidden="true"><div className="mcsh-load">Open in full screen</div></div>
         {createPortal(
-          <div className="ocsh-full" role="dialog" aria-modal="true" aria-label={`Spreadsheet, ${view.name}`} data-sheet-block={blockId}>
+          <div className="mcsh-full" role="dialog" aria-modal="true" aria-label={`Spreadsheet, ${view.name}`} data-sheet-block={blockId}>
             {/* WSUX-27 (13c): a spreadsheet file is the grid under the host's header, with no title row;
                 view-only keeps a slim row that says so. */}
             {app && canEdit ? null : (
-              <div className="ocsh-h" style={{ minHeight: app ? "2.25rem" : "3.25rem", gap: ".625rem", padding: "0 .75rem" }}>
-                {app ? null : <button className="ocsh-btn" onClick={toggleFull} title="Close (Ctrl Shift E)"><X size={15} />Close</button>}
-                {app ? null : <span className="ocsh-hi"><SheetIcon size={15} /></span>}
-                {app ? null : <span className="ocsh-tt">Spreadsheet</span>}
-                <span className="ocsh-grow" />
-                {canEdit ? null : <span className="ocsh-tbt"><Lock size={13} /> View only</span>}
+              <div className="mcsh-h" style={{ minHeight: app ? "2.25rem" : "3.25rem", gap: ".625rem", padding: "0 .75rem" }}>
+                {app ? null : <button className="mcsh-btn" onClick={toggleFull} title="Close (Ctrl Shift E)"><X size={15} />Close</button>}
+                {app ? null : <span className="mcsh-hi"><SheetIcon size={15} /></span>}
+                {app ? null : <span className="mcsh-tt">Spreadsheet</span>}
+                <span className="mcsh-grow" />
+                {canEdit ? null : <span className="mcsh-tbt"><Lock size={13} /> View only</span>}
               </div>
             )}
             {phone ? null : toolbar}
@@ -2353,7 +2353,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
             {insertKeys}
             {gridArea}
             {actionBar}
-            <div className="ocsh-sb">{tabs}{aggEl}</div>
+            <div className="mcsh-sb">{tabs}{aggEl}</div>
             {noteEl}
           </div>,
           document.body,
@@ -2364,21 +2364,21 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
     );
 
   return (
-    <div className={"ocsh compact" + (phone ? " ph" : "") + (flash ? " flash" : "")} data-sheet-block={blockId}>
-      <div className="ocsh-h">
-        <span className="ocsh-hi"><SheetIcon size={15} /></span>
-        <b className="ocsh-hn">Spreadsheet</b>
+    <div className={"mcsh compact" + (phone ? " ph" : "") + (flash ? " flash" : "")} data-sheet-block={blockId}>
+      <div className="mcsh-h">
+        <span className="mcsh-hi"><SheetIcon size={15} /></span>
+        <b className="mcsh-hn">Spreadsheet</b>
         {phone ? null : tabs}
-        <span className="ocsh-grow" />
-        {canEdit ? null : <span className="ocsh-tbt"><Lock size={13} /> View only</span>}
+        <span className="mcsh-grow" />
+        {canEdit ? null : <span className="mcsh-tbt"><Lock size={13} /> View only</span>}
         {phone ? null : aggEl}
         {canChart ? (
-          <button className="ocsh-ib" aria-label="Chart from selection" title="Chart from selection" onClick={chartSel}>
+          <button className="mcsh-ib" aria-label="Chart from selection" title="Chart from selection" onClick={chartSel}>
             <ChartColumn size={15} />
           </button>
         ) : null}
         {app ? null : (
-          <button className="ocsh-ib hot" aria-label="Open full screen" title="Open full screen (Ctrl Shift E)" onClick={toggleFull}>
+          <button className="mcsh-ib hot" aria-label="Open full screen" title="Open full screen (Ctrl Shift E)" onClick={toggleFull}>
             <Maximize2 size={15} />
           </button>
         )}
@@ -2388,7 +2388,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
       {insertKeys}
       {gridArea}
       {actionBar}
-      {phone ? <div className="ocsh-sb">{tabs}{aggEl}</div> : null}
+      {phone ? <div className="mcsh-sb">{tabs}{aggEl}</div> : null}
       {noteEl}
       {menuEl}
       {threadEl}
@@ -2421,19 +2421,19 @@ function CommentThread({ cell, list, canAdd, me, nameOf, onAdd, onDelete }: { ce
     setDraft("");
   };
   return (
-    <div className="ocsh-th">
+    <div className="mcsh-th">
       {list.length ? (
         <ul>
           {list.map((c) => {
             const name = nameOf(c);
             return (
-              <li key={c.id} className="ocsh-cmt">
-                <span className="ocsh-av" aria-hidden="true">{initials(name)}</span>
-                <div className="ocsh-cmb">
-                  <div className="ocsh-cmh">
+              <li key={c.id} className="mcsh-cmt">
+                <span className="mcsh-av" aria-hidden="true">{initials(name)}</span>
+                <div className="mcsh-cmb">
+                  <div className="mcsh-cmh">
                     <b>{name}</b>
                     <small>{ago(c.at)}</small>
-                    {canAdd && c.by === me ? <button className="ocsh-ib" aria-label="Delete comment" onClick={() => onDelete(c.id)}><Trash2 size={13} /></button> : null}
+                    {canAdd && c.by === me ? <button className="mcsh-ib" aria-label="Delete comment" onClick={() => onDelete(c.id)}><Trash2 size={13} /></button> : null}
                   </div>
                   <p>{c.text}</p>
                 </div>
@@ -2442,10 +2442,10 @@ function CommentThread({ cell, list, canAdd, me, nameOf, onAdd, onDelete }: { ce
           })}
         </ul>
       ) : (
-        <p className="ocsh-cm0">No comments on {cell} yet.</p>
+        <p className="mcsh-cm0">No comments on {cell} yet.</p>
       )}
       {canAdd ? (
-        <div className="ocsh-cmf">
+        <div className="mcsh-cmf">
           <input
             aria-label={list.length ? "Reply" : "Comment"}
             placeholder={list.length ? "Reply" : "Add a comment"}
@@ -2455,7 +2455,7 @@ function CommentThread({ cell, list, canAdd, me, nameOf, onAdd, onDelete }: { ce
               if (e.key === "Enter" && !e.shiftKey) (e.preventDefault(), send());
             }}
           />
-          <button className="ocsh-btn p" disabled={!draft.trim()} onClick={send}>{list.length ? "Reply" : "Comment"}</button>
+          <button className="mcsh-btn p" disabled={!draft.trim()} onClick={send}>{list.length ? "Reply" : "Comment"}</button>
         </div>
       ) : null}
     </div>
@@ -2536,13 +2536,13 @@ function Menu({ m, onClose }: { m: MenuState; onClose: (refocus: boolean) => voi
     items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
   };
   return createPortal(
-    <div ref={ref} className="ocsh-pop" role={items ? "menu" : "dialog"} aria-label={m.label} style={{ left: pos.x + "px", top: pos.y + "px" }} onKeyDown={key}>
+    <div ref={ref} className="mcsh-pop" role={items ? "menu" : "dialog"} aria-label={m.label} style={{ left: pos.x + "px", top: pos.y + "px" }} onKeyDown={key}>
       {items
         ? items.map((it, i) =>
             it === "sep" ? (
-              <div key={i} className="ocsh-msep" role="separator" />
+              <div key={i} className="mcsh-msep" role="separator" />
             ) : (
-              <button key={i} role="menuitem" className={"ocsh-mi" + (it.danger ? " dan" : "")} onClick={() => (onClose(true), it.run())}>
+              <button key={i} role="menuitem" className={"mcsh-mi" + (it.danger ? " dan" : "")} onClick={() => (onClose(true), it.run())}>
                 {it.icon}
                 {it.label}
                 {it.hint ? <small>{it.hint}</small> : null}

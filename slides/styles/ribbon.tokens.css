@@ -1,11 +1,11 @@
-/* Copied from OpenCalc's `webapp/ribbon.tokens.css` at `b23c67c` (webapp/README.md),
- * with its `--oc-` names renamed `--op-` and the icon font removed: icons here are
- * the Fluent sprite, `icons.fluent.svg`. OpenCalc's notes follow.
+/* Copied from Misty Sheets's `webapp/ribbon.tokens.css` at `b23c67c` (webapp/README.md),
+ * with its `--misty-sheets-` names renamed `--misty-slides-` and the icon font removed: icons here are
+ * the Fluent sprite, `icons.fluent.svg`. Misty Sheets's notes follow.
  *
  * The chrome's token spine, and the icon font (`UX-RIB-14`).
  *
  * This file exists so the visual contract measured in the sibling editor can be
- * ported here rather than re-derived. That editor is at `../opendoc`; its
+ * ported here rather than re-derived. That editor is at `../misty-docs`; its
  * `docs/123-RIBBON-AND-FILE-PAGE-VISUAL-DESIGN.md` measured a ribbon and a File
  * page first-hand against **ONLYOFFICE 9.4.1** (their own running build, with
  * every LESS variable resolved) and a **live Google Docs at 1408x723**, and
@@ -18,17 +18,17 @@
  *
  * ## The colour half aliases, it does not copy
  *
- * Every colour name resolves to one of this editor's own `--op-*` tokens rather
+ * Every colour name resolves to one of this editor's own `--misty-slides-*` tokens rather
  * than to the sibling's hex. Three things fall out of that, and each is a bug
  * avoided rather than a tidiness preference:
  *
- *   1. **Dark mode comes for free.** `editor.css` redefines the `--op-*` block
+ *   1. **Dark mode comes for free.** `editor.css` redefines the `--misty-slides-*` block
  *      under `[data-theme="dark"]` and under the OS preference. A `var()` is
  *      substituted at use time, not at declaration time, so a rule written
  *      `color: var(--ink)` re-resolves the moment the theme flips. Pasting
  *      `#1f1f1f` instead would have given a chrome that is dark-blind, and
  *      blind in a way no light-mode screenshot shows.
- *   2. **Hosts keep theming the chrome.** `--op-accent-color` and friends are
+ *   2. **Hosts keep theming the chrome.** `--misty-slides-accent-color` and friends are
  *      the *published* SDK theme contract; a host that sets `accentColor` today
  *      themes the toolbar. Aliasing means it themes the ribbon too, without the
  *      SDK growing a second vocabulary to document.
@@ -49,41 +49,41 @@
  * Loaded before `ribbon.css` and `sheets.css`, which consume these names.
  */
 
-.op-html, .op-html {
-  /* ---- Colour: aliases onto the published `--op-*` contract ------------- */
+.misty-slides-html, .misty-slides-html {
+  /* ---- Colour: aliases onto the published `--misty-slides-*` contract ------------- */
 
   /* Surfaces. `--bg` is the chrome strip (header, tab row, band); `--bg-2` the
    * sunken panes and the File page's rail; `--surface` anything that floats
    * above them — a panel, a dropdown, a dialog. */
-  --bg: var(--op-surface-color);
-  --bg-2: var(--op-surface-color);
-  --surface: var(--op-background-color);
+  --bg: var(--misty-slides-surface-color);
+  --bg-2: var(--misty-slides-surface-color);
+  --surface: var(--misty-slides-background-color);
 
   /* Text, in three weights of emphasis. `--faint` is the one with a history:
    * it is 5.08:1 on white because its predecessor was 2.63:1 and failed WCAG
    * 1.4.3 on the smallest text in the editor. It is aliased, not restated, so
    * that fix cannot be undone here by accident. */
-  --ink: var(--op-text-color);
-  --muted: var(--op-muted-text-color);
-  --faint: var(--op-faint-text-color);
+  --ink: var(--misty-slides-text-color);
+  --muted: var(--misty-slides-muted-text-color);
+  --faint: var(--misty-slides-faint-text-color);
 
   /* Rules. `--line-strong` is not decoration: with group captions deleted from
    * paint (docs/123 §4.1) the vertical rule is the *only* thing left saying
    * where one group ends and the next begins, so it is a step darker than the
    * ordinary divider. */
-  --line: var(--op-border-color);
-  --line-strong: var(--op-control-border-color);
+  --line: var(--misty-slides-border-color);
+  --line-strong: var(--misty-slides-control-border-color);
 
   /* Accent. `--accent-text` is the accent as foreground/edge on a themed
    * surface; `--accent-soft` the wash behind a selected tab. Both already exist
-   * here — `--op-accent-soft` is declared in `editor.css` precisely because
+   * here — `--misty-slides-accent-soft` is declared in `editor.css` precisely because
    * focus rings had been written as literal `rgba(47, 109, 246, …)`, the
    * *default* accent spelled out, so a host's brand accent gave brand buttons
    * and blue rings (`UX-TOKEN-01`). Aliasing inherits that fix. */
-  --accent-text: var(--op-accent-color);
-  --accent-soft: var(--op-accent-soft);
+  --accent-text: var(--misty-slides-accent-color);
+  --accent-soft: var(--misty-slides-accent-soft);
 
-  --shadow-popover: var(--op-popover-shadow);
+  --shadow-popover: var(--misty-slides-popover-shadow);
 
   /* ---- Geometry: the measured contract, ported verbatim ----------------- */
 
@@ -148,7 +148,7 @@
  * page, a chosen chip). White in both themes on the accent deepened a quarter
  * toward black: the dark theme's accent is a light blue meant for text, and
  * its paired text colour is near-black, which read as black on blue. */
-.op-html, .op-html {
-  --rb-accent-fill: var(--op-accent-fill-color, color-mix(in srgb, var(--op-accent-color), #000 25%));
+.misty-slides-html, .misty-slides-html {
+  --rb-accent-fill: var(--misty-slides-accent-fill-color, color-mix(in srgb, var(--misty-slides-accent-color), #000 25%));
   --rb-on-accent: #fff;
 }

@@ -4,7 +4,7 @@
 // Font provisioning for an opened document: the host's named families, then the
 // script fallbacks its code points need. Moved out of `main.js` unchanged
 // (docs/177); it reaches the rest of the editor only through the context `ed`.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { NAMED_WEB_FONT_FACES, SCRIPT_FALLBACK_FONTS, fallbackKeysFor, fetchSharedFontBytes, packFontBytes } from "./web_fonts";
 
 export interface FontState {

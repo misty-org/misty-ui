@@ -3,10 +3,10 @@ import { createPortal } from "react-dom";
 
 import { cn } from "../class_names";
 import { haptic } from "../gestures/haptics";
-import { createMover, prefersReducedMotion, type Mover } from "../gestures/motion";
+import { createMover,prefersReducedMotion,type Mover } from "../gestures/motion";
 import { usePan } from "../gestures/recognizers";
-import { project, rubberBand } from "../gestures/spring";
-import { renderIcon, type IconSource } from "../layout/ActionBar";
+import { project,rubberBand } from "../gestures/spring";
+import { renderIcon,type IconSource } from "../layout/ActionBar";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { Pressable } from "./Pressable";
 import { RowControls } from "./RowContext";
@@ -68,7 +68,7 @@ function ActionButton({
  * is open at a time. It waits for the stack's swipe back from the screen's edge. A row's own
  * buttons (`RowTools` with `reveal` hover or cover) land in its trailing side on their own, since a
  * touch screen has no hover. Only on touch: on a computer the same actions are the row's tools and
- * its ⋯, and shared rows (`ListRow`, `TaskRow`, `PersonRow`, `ThreadListCard`) wrap themselves in it
+ * its ⋯, and shared rows (`ListRow`, `TaskRow`, `PersonRow`) wrap themselves in it
  * through their `swipe` prop. Its actions stay in reach without the swipe: after the row, in reading
  * order, for a screen reader or a keyboard, and focusing one slides its side open; Escape shuts it.
  */

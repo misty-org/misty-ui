@@ -12,8 +12,8 @@
 // asks the host for its whole list and filters it on the client (`docs/175` §9).
 //
 // Two transports, one schema (ADR-036):
-//   * in-process — `window.opendoc.directory = { search, notify }` (and the
-//     `<opendoc-editor>` element's `directory` property, which it relays);
+//   * in-process — `window.misty-docs.directory = { search, notify }` (and the
+//     `<misty-docs-editor>` element's `directory` property, which it relays);
 //   * postMessage — with `?directory=1`, `search` is the `directory-query`
 //     event answered by the `directory.answer` request, and `notify` is the
 //     `mention` event answered by `mention.answer`, correlated by `qid`.
@@ -224,7 +224,7 @@ export function createDirectoryChannel({
   return {
     /** Whether a host serves a directory at all. False means: no picker. */
     available: () => Boolean(local) || remote,
-    /** The in-process directory (`window.opendoc.directory = {...}`). */
+    /** The in-process directory (`window.misty-docs.directory = {...}`). */
     get directory(): LocalDirectory | null { return local; },
     set directory(value: LocalDirectory | null | undefined) {
       local = value && typeof value.search === "function" ? value : null;

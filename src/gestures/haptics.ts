@@ -1,5 +1,3 @@
-import { useCallback } from "react";
-
 /**
  * The haptics Misty plays, each named for the moment it marks rather than how strong it is, so iOS
  * and Android each play their own feedback for it: `detent` as a picker, a segment or a menu row
@@ -49,12 +47,4 @@ export function prepareHaptic(kind: HapticKind): void {
   try {
     window.__mistyPrepareHaptics?.(kind);
   } catch {}
-}
-
-/**
- * `haptic` for a component: a stable function that plays one haptic through the phone shell and
- * does nothing on a computer. Only at the moments `HapticKind` names, never as decoration.
- */
-export function useHaptics(): (kind: HapticKind) => void {
-  return useCallback((kind: HapticKind) => haptic(kind), []);
 }

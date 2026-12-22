@@ -15,7 +15,7 @@
 // same seam `spell_check.mjs`'s `fetchText` gives proofing, and the consent
 // shape `avatars="fetch"` gives participants' pictures, `docs/175` §8.1).
 // The editor's own address carries the decision as `?remoteImages=`, which the
-// `<opendoc-editor>` element writes from its `remote-images` attribute:
+// `<misty-docs-editor>` element writes from its `remote-images` attribute:
 //
 //   (absent) | "direct"  the browser fetches the address itself, with
 //                        `credentials: "omit"` and no referrer, so no cookie

@@ -57,7 +57,7 @@
 //     the surface-parity guards exist to catch.
 //   * `NumberFormat::Other` tokens, their `NumberInDash` format, their Russian
 //     locale pair and their "More types" picker — see the markup.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { defineModal } from "./modal";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 import { TWIPS_PER_INCH, inchesToTwips } from "./units";
@@ -122,7 +122,7 @@ interface LayoutSectionList {
 }
 
 /** Word's default band distance, and the value layout resolves an absent
- *  `w:pgMar/@w:header`/`@w:footer` to (`casual-doc-layout/src/document_layout.rs`
+ *  `w:pgMar/@w:header`/`@w:footer` to (`misty-docs-layout/src/document_layout.rs`
  *  `DEFAULT_BAND_DISTANCE`). Shown rather than a blank field: the distance is
  *  never meaningfully unset — a band is always SOMEWHERE — so an empty box would
  *  read as "inherited" when nothing is inherited. */

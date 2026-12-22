@@ -5,7 +5,7 @@
 // text, composed text, and the Paste options affordance. Moved out of `main.js`
 // unchanged (docs/177); it reaches the rest of the editor only through the
 // context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { extractMarker, htmlToRuns, htmlToStructured } from "./clipboard";
 import { modalIsOpen } from "./modal";
 import { textToRuns } from "./paste_picture";
@@ -175,7 +175,7 @@ export function createClipboard(ed: EditorClipboardEd) {
    * `suggestStyledInsert`, chained under one gesture (`typingSessionForKey`)
    * so the whole paste is one review card and one Undo step — the same
    * paragraph-snapshot coalescing real adjacent keystrokes already use (docs
-   * 82 §3; see `suggest_insert`'s `continuing_group` in casual-doc-wasm).
+   * 82 §3; see `suggest_insert`'s `continuing_group` in misty-docs-wasm).
    * This is what lets a rich paste keep its bold/italic/color/etc. per run
    * instead of flattening to one plain-text tracked insertion.
    *
@@ -281,7 +281,7 @@ export function createClipboard(ed: EditorClipboardEd) {
   }
 
   /** Tries to paste `html` as a rich fragment: the internal round-trip marker
-   * if present (an OpenDoc-to-OpenDoc copy, lossless), else a best-effort
+   * if present (a Misty Docs-to-Misty Docs copy, lossless), else a best-effort
    * sanitized parse of the DOM (an external app's paste — Word, Docs, a
    * browser selection). Returns whether anything was pasted, so the caller can
    * fall back to plain text when `html` carries no usable content. */
@@ -333,7 +333,7 @@ export function createClipboard(ed: EditorClipboardEd) {
 
   /** Editing-mode paste of whole-block structure (tables and list paragraphs) at
    * the caret, as one undoable action. `insert(anchor, focus)` names the engine
-   * call: `pasteStructured` for an internal OpenDoc copy, `pasteExternalStructured`
+   * call: `pasteStructured` for an internal Misty Docs copy, `pasteExternalStructured`
    * for foreign HTML parsed by `htmlToStructured`. Returns true when applied; false
    * when the engine declines (a range selection, or a caret that is not a top-level
    * body paragraph), so the caller falls back to the flat rich-run paste. Calls the

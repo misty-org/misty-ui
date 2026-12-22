@@ -103,7 +103,7 @@ function nameDialog(title: string, value: string, apply: (name: string) => void)
     label.appendChild(input);
     const ok = document.createElement("button");
     ok.type = "button";
-    ok.className = "op-btn primary";
+    ok.className = "misty-slides-btn primary";
     ok.textContent = title.startsWith("Rename") ? "Rename" : "Add";
     const go = (): void => { const v = input.value.trim(); if (!v) { input.focus(); return; } closeModal(); apply(v); };
     ok.addEventListener("click", go);
@@ -149,10 +149,10 @@ export function init(): void {
   register("slide.section.expand-all", { label: "Expand All", enabled: () => has() && sections.length > 0, run: () => { collapsed.clear(); paint(); } });
   const signal = editorSignal();
   // A rebuilt pane, another deck, an undo or redo: read the list again.
-  document.addEventListener("op-slides-built", () => { collapsed.clear(); void refresh(); }, { signal });
+  document.addEventListener("misty-slides-slides-built", () => { collapsed.clear(); void refresh(); }, { signal });
   // The read is a small list and draws nothing, so it follows every change, settled.
   let timer = 0;
-  document.addEventListener("op-changed", () => {
+  document.addEventListener("misty-slides-changed", () => {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => { void refresh(); }, 250);
   }, { signal });

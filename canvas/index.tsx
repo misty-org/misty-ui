@@ -16,7 +16,7 @@ export type { Uploaded } from "./editor/lib/bridge";
 export type { ExportFormat } from "./editor/lib/exports";
 export type { ImportFormat } from "./editor/lib/importflag";
 export type { Preview } from "./editor/lib/unfurl";
-export type { OcUser, Role } from "./ui/index";
+export type { CanvasUser, Role } from "./ui/index";
 export { refreshAssets, sendToEditor };
 
 /** The whole canvas editor (pages, whiteboards, diagrams, databases and sheets) in the app's own

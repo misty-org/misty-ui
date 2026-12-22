@@ -88,7 +88,7 @@ export function init(): void {
   elementOf(currentScope(), "slide-pane")?.addEventListener("contextmenu", onThumbs);
   document.addEventListener("keydown", (e: KeyboardEvent) => {
     const target = e.target instanceof Element ? e.target : null;
-    if (target?.closest(".rb-pop, .rb-backstage, .op-modal")) return;
+    if (target?.closest(".rb-pop, .rb-backstage, .misty-slides-modal")) return;
     if ((e.key === "F10" && e.shiftKey) || e.key === "ContextMenu") {
       if (!state.deck || (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) && !text.editing())) return;
       e.preventDefault();

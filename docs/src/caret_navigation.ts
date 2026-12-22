@@ -7,7 +7,7 @@
 // Pure — every piece of geometry and model access is injected — so all of it
 // is unit-testable without a browser or an engine.
 
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 /** The directions that are VERTICAL moves — the ones that keep the column.
  *  Page Up/Down move by a viewport rather than a line, and Word and Docs keep

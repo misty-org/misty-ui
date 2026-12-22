@@ -14,7 +14,7 @@
 // Cost: one `objectOrder` read — O(placed objects) — per insert, never per
 // keystroke or pointer move.
 
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface PlacedObjectEntry {
   node: string;

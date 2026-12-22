@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The engine, off the page's thread. Started from OpenCalc's `webapp/file.worker.js`
+// The engine, off the page's thread. Started from Misty Sheets's `webapp/file.worker.js`
 // (webapp/README.md): the page posts a deck's bytes here and the WebAssembly
 // engine reads them, so a large deck never freezes the window. Here the worker
 // also keeps the deck open and draws its slides on request.
@@ -58,7 +58,7 @@ import init, {
   document_info, set_document_property, set_custom_property, remove_custom_property,
   save_deck_as, edits_applied,
   slide_font_needs, register_font_slice, set_cjk_default_region,
-} from "../pkg/casual_slide_wasm";
+} from "../pkg/misty_slides_wasm";
 
 export type WorkerRequest =
   | { id: number; op: "open"; bytes: ArrayBufferLike | Uint8Array }
@@ -234,14 +234,14 @@ function viewToArray(value: unknown): unknown {
   return value;
 }
 
-const ready = init({ module_or_path: new URL("../pkg/casual_slide_wasm_bg.wasm", import.meta.url) })
-  // Han text in a Latin font takes the viewer's region, as OpenCalc's editor sets it.
+const ready = init({ module_or_path: new URL("../pkg/misty_slides_wasm_bg.wasm", import.meta.url) })
+  // Han text in a Latin font takes the viewer's region, as Misty Sheets's editor sets it.
   .then((r) => { try { set_cjk_default_region(workerSelf.navigator?.language || ""); } catch {} return r; });
 
 // ---------------------------------------------------------------------------
 // Japanese, Chinese and Korean faces (`T2D1-04`)
 //
-// From OpenCalc's `editor.paint.js` and its PDF export's font loop: the faces are
+// From Misty Sheets's `editor.paint.js` and its PDF export's font loop: the faces are
 // WOFF2 slices under `fonts/cjk/`, never in the WebAssembly binary, and the
 // manifest says which characters each slice holds. The engine draws the slide here,
 // so after a drawing the worker asks which slices it wanted (`slide_font_needs`),
@@ -342,7 +342,7 @@ async function drawWithFonts(draw: () => Uint8Array): Promise<Uint8Array> {
 }
 
 function failure(e: unknown): string {
-  // A `JsError` from the bridge carries `[CS-…] what happened`; anything else
+  // A `JsError` from the bridge carries `[SLIDES-…] what happened`; anything else
   // (an engine trap) is named as such, without its stack.
   if (e && typeof e === "object" && "message" in e && typeof (e as { message: unknown }).message === "string") {
     return (e as { message: string }).message;
@@ -407,7 +407,7 @@ workerSelf.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       const value = invoke(DESIGN, msg.fn, Array.isArray(msg.args) ? msg.args : []);
       reply({ id, ok: true, value, undo: Array.from(undo_state()), size: Array.from(slide_size()) });
     } else if (msg.op === "fonts") {
-      // The Font box's list (`UX-003`): OpenCalc's `font_families`, each with the CSS
+      // The Font box's list (`UX-003`): Misty Sheets's `font_families`, each with the CSS
       // stack it is shown in, and the bundled faces' bytes for the page to register.
       const list = JSON.parse(font_families()) as FontFamilyEntry[];
       const faces: Record<string, ArrayBuffer> = {};

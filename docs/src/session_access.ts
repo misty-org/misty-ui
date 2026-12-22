@@ -2,9 +2,9 @@
 // Copyright 2026 CasualOffice
 // What THIS PARTICIPANT may do in a shared room, as the chrome has to know it.
 //
-// `152` §10 Q4/Q5 and ADR-060 built the engine half: `casual_doc_edit::access`
+// `152` §10 Q4/Q5 and ADR-060 built the engine half: `misty_docs_edit::access`
 // enforces a participant's grant at the operation, `AccessRefusal` carries one
-// `session.*` routing code per class, and `casual-doc-wasm` exposes
+// `session.*` routing code per class, and `misty-docs-wasm` exposes
 // `adoptParticipantCapabilities` / `participantCapabilities` so a host can hand
 // over a verified grant and ask what it bought.
 //
@@ -38,7 +38,7 @@
 //
 // ---- THE TRAP THIS FILE IS SHAPED TO AVOID ---------------------------------
 //
-// `ObjectCapabilities` in `casual-doc-wasm` carries bare booleans with no reason
+// `ObjectCapabilities` in `misty-docs-wasm` carries bare booleans with no reason
 // string, and `main.js` gates on bare truthiness — which is how the inline-picture
 // dead gesture shipped: the gesture was simply unavailable and nothing said why.
 // So there is deliberately **no predicate** exported here. [`participantGrant`]
@@ -55,7 +55,7 @@
 // the same table**, keyed by the same `session.*` code. Two tables would drift,
 // and a reader told two different things about one permission learns that neither
 // is trustworthy. [`REFUSAL_KEYS`] is that table, and `session_access.test.mjs`
-// derives its key set from `crates/casual-doc-edit/src/access.rs` and
+// derives its key set from `crates/misty-docs-edit/src/access.rs` and
 // `docs/20-ERROR-CODE-REGISTRY.md` rather than from a list kept here by hand, so
 // a code added in the engine with no sentence in the chrome fails the build.
 //
@@ -82,7 +82,7 @@
  *  `participantCapabilities` reports, sorted as the getter sorts them.
  *
  *  Kept in step with the facade by `session_access.test.mjs`, which reads the
- *  match arms out of `crates/casual-doc-wasm/src/lib.rs`: a sixth capability
+ *  match arms out of `crates/misty-docs-wasm/src/lib.rs`: a sixth capability
  *  added to the engine is a capability this list has to learn, and the day it
  *  does not the build says so rather than a grant arriving narrowed by accident.
  *  (`review` was exactly that defect — the engine modelled it, the facade refused
@@ -187,7 +187,7 @@ export const ACCESS_REFUSAL_KEYS: Readonly<Record<string, string>> = Object.free
   "session.not-a-participant": "session.notAParticipant",
 });
 
-/** `ProtectionRefusal::reason`'s codes, plus the forms-only one `casual-doc-wasm`
+/** `ProtectionRefusal::reason`'s codes, plus the forms-only one `misty-docs-wasm`
  *  raises → catalogue key.
  *
  *  THE OTHER AUTHORITY, and in the same table because it reaches the reader by

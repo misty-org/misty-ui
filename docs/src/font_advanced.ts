@@ -7,7 +7,7 @@ import { defineModal } from './modal';
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from './scope';
 import { reflectControl } from './control_state';
 import { onButton } from './popover_manager';
-import type { EditResult, WasmDocument } from '../pkg/casual_doc_wasm';
+import type { EditResult, WasmDocument } from '../pkg/misty_docs_wasm';
 export const LIGATURE_MODES = Object.freeze(['none','standard','contextual','standardContextual','historical','standardHistorical','contextualHistorical','standardContextualHistorical','discretional','standardDiscretional','contextualDiscretional','standardContextualDiscretional','historicalDiscretional','standardHistoricalDiscretional','contextualHistoricalDiscretional','all']);
 const UNITS: Readonly<Record<string, number>> = Object.freeze({characterSpacingTwips:20, characterScalePercent:1, positionHalfPoints:2, kerningHalfPoints:2});
 export function characterNumber(key: string, value: string): number | null {

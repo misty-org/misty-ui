@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-import init from "../pkg/casual_doc_wasm";
+import init from "../pkg/misty_docs_wasm";
 
 let initPromise: Promise<unknown> | null = null;
 let ready = false;

@@ -1,12 +1,12 @@
-import { ChevronRight, CircleCheck, CircleDashed, CircleMinus, CircleX } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ChevronRight,CircleCheck,CircleDashed,CircleMinus,CircleX } from "lucide-react";
+import { useState,type ReactNode } from "react";
 import { withAlternateClick } from "./alternate_click";
 import { Pressable } from "../controls/Pressable";
 import { cn } from "../class_names";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { Text } from "../display/Text";
 import { StateMark } from "../display/StateMark";
-import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from "../overlays/Dialog";
+import { Dialog,DialogBody,DialogContent,DialogHeader,DialogTitle } from "../overlays/Dialog";
 import "./tool_timeline.css";
 
 /**
@@ -137,15 +137,6 @@ export function ToolList(props: { label: string; children: ReactNode; id?: strin
     <ol id={props.id} className="misty-tool-list" aria-label={props.label}>
       {props.children}
     </ol>
-  );
-}
-
-/** Engine and model for delegated work. Reserve room for the task even for long model ids. */
-export function ToolRunLabel({ children }: { children: string }) {
-  return (
-    <OverflowFadeText full className="misty-tool-run-label">
-      {children}
-    </OverflowFadeText>
   );
 }
 

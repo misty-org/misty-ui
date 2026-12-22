@@ -591,7 +591,7 @@ export default function PluginsRoot(p: PluginsRootProps) {
                 {d.files ? (
                   <dl className="kv">
                     <dt>Manifest</dt>
-                    <dd>plugin.json · engines opencanvas {d.engines}</dd>
+                    <dd>plugin.json · engines misty-canvas {d.engines}</dd>
                     {d.files.map((x) => (
                       <FileRow key={x.path} path={x.path} size={x.size} />
                     ))}

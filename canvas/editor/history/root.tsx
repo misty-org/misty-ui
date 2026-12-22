@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Y from "yjs";
 import { Awareness } from "y-protocols/awareness";
 import type { Editor } from "@tiptap/react";
-import type { OcUser, Role } from "../../ui/index";
+import type { CanvasUser, Role } from "../../ui/index";
 import { ArrowLeft, ArrowLeftRight, ChevronUp, ExternalLink, GitCompareArrows, History, List, Minus, Move, Pencil, Plus, Tag } from "lucide-react";
 import { ICONS, Ic } from "../icons";
 import { CanvasEditor } from "../editor/CanvasEditor";
@@ -37,9 +37,9 @@ export interface HistoryProps {
   session: Session;
   bridge: Bridge;
   liveDoc: Y.Doc;
-  me: OcUser;
+  me: CanvasUser;
   peers: Peer[];
-  person(id: string): OcUser;
+  person(id: string): CanvasUser;
   compact: boolean;
   role: Role;
   temporary: boolean;
@@ -646,7 +646,7 @@ function Preview(p: PreviewProps) {
       diffD
         ? changeList(diffD, {
             blockText: textOf,
-            rowTitle: (db, r) => rootRef.current?.querySelector(`.ocdb[data-db="${CSS.escape(db)}"] tr[data-row="${CSS.escape(r)}"] td[data-c="0"]`)?.textContent?.trim() ?? "",
+            rowTitle: (db, r) => rootRef.current?.querySelector(`.mcdb[data-db="${CSS.escape(db)}"] tr[data-row="${CSS.escape(r)}"] td[data-c="0"]`)?.textContent?.trim() ?? "",
             shapeText: (b, s) => rootRef.current?.querySelector(`[data-board="${CSS.escape(b)}"] g[data-s="${CSS.escape(s)}"]`)?.textContent?.trim() ?? "",
           })
         : [],
@@ -863,7 +863,7 @@ function Preview(p: PreviewProps) {
 }
 
 /** One version, read-only, in its own throwaway Y.Doc (never the live room's). */
-function PreviewDoc({ bytes, bridge, me, compact, at, by, onEditor }: { bytes: Uint8Array; bridge: Bridge; me: OcUser; compact: boolean; at: number; by: string | null; onEditor(e: Editor | null): void }) {
+function PreviewDoc({ bytes, bridge, me, compact, at, by, onEditor }: { bytes: Uint8Array; bridge: Bridge; me: CanvasUser; compact: boolean; at: number; by: string | null; onEditor(e: Editor | null): void }) {
   const [{ doc, awareness }] = useState(() => {
     const d = new Y.Doc();
     Y.applyUpdate(d, bytes);

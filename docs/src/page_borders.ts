@@ -33,7 +33,7 @@
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import type { ModalOptions } from "./modal";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 
 export interface RgbColor {

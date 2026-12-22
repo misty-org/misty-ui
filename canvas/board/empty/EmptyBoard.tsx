@@ -21,14 +21,14 @@ export function insertTemplate(doc: Y.Doc, boardId: string, t: Template, cx: num
 
 export function EmptyBoard({ edit, onTemplate }: { edit: boolean; onTemplate: (t: Template) => void }) {
   ensureStyles();
-  if (!edit) return <div className="ocbd-empty">This board is empty</div>;
+  if (!edit) return <div className="mcbd-empty">This board is empty</div>;
   return (
     <>
-      <div className="ocbd-empty ocbd-empty2">
+      <div className="mcbd-empty mcbd-empty2">
         <Shapes size={28} strokeWidth={1.5} aria-hidden="true" />
         <h3>Start your board</h3>
         <p>Pick a tool below and drag to draw, or double-click anywhere to type.</p>
-        <div className="ocbd-ehints">
+        <div className="mcbd-ehints">
           <span>
             <MousePointerClick size={14} strokeWidth={SW} aria-hidden="true" />
             Right-click for more
@@ -43,7 +43,7 @@ export function EmptyBoard({ edit, onTemplate }: { edit: boolean; onTemplate: (t
             <kbd>?</kbd> all shortcuts
           </span>
         </div>
-        <div className="ocbd-etpl" role="group" aria-label="Start from a template">
+        <div className="mcbd-etpl" role="group" aria-label="Start from a template">
           {TEMPLATES.map((t) => {
             const I = ICON[t.id];
             return (
@@ -55,7 +55,7 @@ export function EmptyBoard({ edit, onTemplate }: { edit: boolean; onTemplate: (t
           })}
         </div>
       </div>
-      <div className="ocbd-ehint" aria-hidden="true">
+      <div className="mcbd-ehint" aria-hidden="true">
         <ChevronDown size={14} strokeWidth={SW} />
         Tools
       </div>
@@ -64,27 +64,27 @@ export function EmptyBoard({ edit, onTemplate }: { edit: boolean; onTemplate: (t
 }
 
 const CSS = `
-.ocbd-empty2{gap:.625rem;max-width:30rem}
-.ocbd-empty2 svg{color:var(--fg-3)}
-.ocbd-empty2 h3{margin:0;font-size:1rem;font-weight:600;color:var(--fg)}
-.ocbd-empty2 p{margin:0;color:var(--fg-2);font-size:.8438rem}
-.ocbd-ehints{display:flex;flex-wrap:wrap;justify-content:center;gap:.375rem .875rem;font-size:.75rem;color:var(--fg-3)}
-.ocbd-ehints span{display:inline-flex;align-items:center;gap:.3125rem}
-.ocbd-ehints kbd{font:inherit;font-size:.6875rem;font-weight:600;min-width:1.25rem;padding:.0625rem .3125rem;border:1px solid var(--line-2);border-radius:.3125rem;background:var(--app);color:var(--fg-2);text-align:center}
-.ocbd-etpl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:.25rem;pointer-events:auto}
-.ocbd-etpl button{display:inline-flex;align-items:center;gap:.375rem;min-height:2.25rem;padding:0 .875rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--app);color:var(--fg);font:inherit;font-size:.8125rem;font-weight:500;cursor:pointer}
-.ocbd-etpl button:hover{background:var(--hover)}
-.ocbd-etpl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ocbd-etpl button svg{color:var(--fg-2)}
-.ocbd-ehint{position:absolute;left:50%;bottom:4rem;transform:translateX(-50%);display:flex;align-items:center;gap:.25rem;font-size:.75rem;color:var(--fg-3);pointer-events:none}
-@media (max-height:22em){.ocbd-ehints,.ocbd-ehint{display:none}}
+.mcbd-empty2{gap:.625rem;max-width:30rem}
+.mcbd-empty2 svg{color:var(--fg-3)}
+.mcbd-empty2 h3{margin:0;font-size:1rem;font-weight:600;color:var(--fg)}
+.mcbd-empty2 p{margin:0;color:var(--fg-2);font-size:.8438rem}
+.mcbd-ehints{display:flex;flex-wrap:wrap;justify-content:center;gap:.375rem .875rem;font-size:.75rem;color:var(--fg-3)}
+.mcbd-ehints span{display:inline-flex;align-items:center;gap:.3125rem}
+.mcbd-ehints kbd{font:inherit;font-size:.6875rem;font-weight:600;min-width:1.25rem;padding:.0625rem .3125rem;border:1px solid var(--line-2);border-radius:.3125rem;background:var(--app);color:var(--fg-2);text-align:center}
+.mcbd-etpl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:.25rem;pointer-events:auto}
+.mcbd-etpl button{display:inline-flex;align-items:center;gap:.375rem;min-height:2.25rem;padding:0 .875rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--app);color:var(--fg);font:inherit;font-size:.8125rem;font-weight:500;cursor:pointer}
+.mcbd-etpl button:hover{background:var(--hover)}
+.mcbd-etpl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mcbd-etpl button svg{color:var(--fg-2)}
+.mcbd-ehint{position:absolute;left:50%;bottom:4rem;transform:translateX(-50%);display:flex;align-items:center;gap:.25rem;font-size:.75rem;color:var(--fg-3);pointer-events:none}
+@media (max-height:22em){.mcbd-ehints,.mcbd-ehint{display:none}}
 `;
 let injected = false;
 function ensureStyles() {
   if (injected || typeof document === "undefined") return;
   injected = true;
   const s = document.createElement("style");
-  s.setAttribute("data-ocbd-empty", "");
+  s.setAttribute("data-mcbd-empty", "");
   s.textContent = CSS;
   document.head.appendChild(s);
 }

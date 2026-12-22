@@ -1,9 +1,9 @@
 import React from "react";
 import { GitCompareArrows } from "lucide-react";
-import { Button, FramedPage, SidePanel, SidePanelHeader, SidePanelLead, Text } from "../../../src";
+import { Button,FramedPage,SidePanel,SidePanelHeader,Text } from "../../../src";
 
 export const meta = {
-  name: "SidePanel · SidePanelHeader · SidePanelLead",
+  name: "SidePanel · SidePanelHeader",
   file: "layout/SidePanel.tsx",
   about: "A FramedPage's end column: drag its seam; the header's button widens it over the chat.",
   wide: true,
@@ -35,9 +35,7 @@ function SidePanelDemo() {
                     onClose={() => setOpen(false)}
                   >
                     <SidePanelHeader>
-                      <SidePanelLead>
                         <Button variant="quiet">Whole chat</Button>
-                      </SidePanelLead>
                     </SidePanelHeader>
                     <div className="p-3">
                       <Text size="meta" tone="muted">

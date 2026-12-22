@@ -26,7 +26,7 @@ import { newestObject, placedObjectIds } from "./placed_objects";
 import { insertChartTypeCommands } from "./chart_insert";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 import { ribbonTabsSlice } from "./ribbon_tabs_wiring";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 type PlacedChart = NonNullable<ReturnType<typeof newestObject>>;
 

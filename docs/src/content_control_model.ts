@@ -8,7 +8,7 @@
 // and in what order, which command each one is, what filling a control of each
 // kind means, and how a date is written in a control's own date format. The DOM
 // half — the Insert dropdown, the properties dialog and the fill popover — is
-// `content_controls.mjs`; the engine half is `crates/casual-doc-wasm/src/
+// `content_controls.mjs`; the engine half is `crates/misty-docs-wasm/src/
 // content_controls.rs`.
 
 export interface ControlKind {

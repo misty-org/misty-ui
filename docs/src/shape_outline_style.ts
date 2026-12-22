@@ -23,7 +23,7 @@
 //
 // Pure: no DOM, no engine. `io` is the reflection read and the gated write.
 
-import type { ShapeFormat } from "../pkg/casual_doc_wasm";
+import type { ShapeFormat } from "../pkg/misty_docs_wasm";
 
 /** Word's Dashes, in its order, each with the model's token. */
 export const DASH_CHOICES = Object.freeze([

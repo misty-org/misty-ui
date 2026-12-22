@@ -6,7 +6,7 @@
 // server. Nothing here runs in a real session.
 import * as Y from "yjs";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate } from "y-protocols/awareness";
-import type { OcUser, Role } from "../../ui/index";
+import type { CanvasUser, Role } from "../../ui/index";
 import { BOARD, BUL, CALL, CODE, COLS, DB, EMBED, FILE, H2, IMG, LINK, P, TOG, buildDoc, type TB } from "../editor/content";
 import { addMessage, commentsRoot, createThread } from "./comments";
 import { setMeta } from "./meta";
@@ -15,7 +15,7 @@ import { localCollab } from "./session";
 import { loadDatabase, loadSheet } from "../editor/blockdata";
 import { demoLaunch, type AppMode } from "./wording";
 
-export const DEMO_USERS: Record<string, OcUser & { role: Role }> = {
+export const DEMO_USERS: Record<string, CanvasUser & { role: Role }> = {
   me: { id: "u_priya", name: "Priya Shah", color: "#2a5ad7", role: "edit" },
   asha: { id: "u_asha", name: "Asha Rao", color: "#7a45f0", role: "edit" },
   ravi: { id: "u_ravi", name: "Ravi Menon", color: "#e5602a", role: "edit" },
@@ -66,7 +66,7 @@ function demoBlocks(): TB[] {
     H2("Notes"),
     COLS({ h: "Host app owns", items: ["Users and sign-in", "Who can view, comment or edit", "The file and its versions"] }, { h: "Misty Canvas owns", items: ["Editing and live merge", "Cursors and presence", "Preview, export and autosave"] }),
     TOG("Open questions", ["Should commenters see the board pointers of editors?", "Do we need per-channel autosave, or is per-tenant enough?"]),
-    LINK("https://docs.acme.example/opencanvas/integration", "Integration guide · Acme developer docs", "The WOPI host model with CheckFileInfo, GetFile and PutFile. The integration contract Misty Canvas follows.", "docs.acme.example"),
+    LINK("https://docs.acme.example/misty-canvas/integration", "Integration guide · Acme developer docs", "The WOPI host model with CheckFileInfo, GetFile and PutFile. The integration contract Misty Canvas follows.", "docs.acme.example"),
     IMG("Session pipeline, pasted from the design review. Stored in the host app."),
     FILE("session-design-brief.pdf", 1578, "application/pdf", import.meta.env.BASE_URL + "demo/session-brief.pdf"),
     EMBED("youtube", "https://www.youtube.com/watch?v=aqz-KE-bpKQ", "Demo: two cursors, one board"),

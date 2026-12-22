@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What of opendoc's editor isn't in @misty/ui/docs yet. Usage: port_coverage.py <opendoc checkout>"""
+"""What of misty-docs's editor isn't in @misty/ui/docs yet. Usage: port_coverage.py <misty-docs checkout>"""
 import json, os, re, sys
 from html.parser import HTMLParser
 

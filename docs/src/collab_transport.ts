@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // The browser's end of a shared session: a reconnecting byte pipe, and nothing else.
 //
-// ADR-063 draws the line and this file is one side of it. `casual-doc-wasm`'s
+// ADR-063 draws the line and this file is one side of it. `misty-docs-wasm`'s
 // `collab` module owns the SESSION — it builds the `Join`, decodes every frame,
 // applies arrivals through `ClientSession::receive`, rebases after a refusal and
 // decides what a refusal means. This owns the SOCKET: when to open one, what to
@@ -328,9 +328,9 @@ function errorField(error: unknown, field: string): unknown {
  * @returns {string}
  */
 export function resumeKey(storage: ResumeKeyStorage | null | undefined, mint: () => string): string {
-  const NAME = "opendoc.collab.resumeKey";
+  const NAME = "misty-docs.collab.resumeKey";
   try {
-    const held = storage?.getItem(NAME);
+    const held = storage?.getItem(NAME) ?? storage?.getItem("opendoc.collab.resumeKey");
     if (typeof held === "string" && held !== "") return held;
   } catch {
     // Blocked site data. Fall through and mint one that lives for this load.

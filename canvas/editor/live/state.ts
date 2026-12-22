@@ -164,7 +164,7 @@ export interface BlockLink {
 /** What "Copy link" puts on the clipboard besides the host's URL text (read back by paste). */
 export function linkHtml(url: string, l: BlockLink): string {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-  const attrs = [`data-oc-file="${esc(l.fileId)}"`, l.blockId ? `data-oc-block="${esc(l.blockId)}"` : "", l.live ? 'data-oc-live="1"' : ""].filter(Boolean).join(" ");
+  const attrs = [`data-misty-canvas-file="${esc(l.fileId)}"`, l.blockId ? `data-misty-canvas-block="${esc(l.blockId)}"` : "", l.live ? 'data-misty-canvas-live="1"' : ""].filter(Boolean).join(" ");
   return `<a href="${esc(url)}" ${attrs}>${esc(url)}</a>`;
 }
 
@@ -173,12 +173,13 @@ const ID = /^[A-Za-z0-9_.:-]{1,1024}$/;
 /** A pasted link that names a canvas file: the editor's own clipboard marker, or the host's
  *  `[host.live] link` pattern (`{fileId}`, optionally followed by `#block=<id>`). */
 export function parseBlockLink(text: string, html: string | null, pattern: string | null): BlockLink | null {
-  if (html && html.includes("data-oc-file")) {
+  if (html) html = html.replace(/data-oc-(file|block|live)=/g, "data-misty-canvas-$1=");
+  if (html && html.includes("data-misty-canvas-file")) {
     const doc = new DOMParser().parseFromString(html, "text/html");
-    const a = doc.querySelector("[data-oc-file]");
-    const fileId = a?.getAttribute("data-oc-file") ?? "";
-    const blockId = a?.getAttribute("data-oc-block") ?? undefined;
-    if (ID.test(fileId) && (!blockId || ID.test(blockId))) return { fileId, blockId, live: a?.getAttribute("data-oc-live") === "1" };
+    const a = doc.querySelector("[data-misty-canvas-file]");
+    const fileId = a?.getAttribute("data-misty-canvas-file") ?? "";
+    const blockId = a?.getAttribute("data-misty-canvas-block") ?? undefined;
+    if (ID.test(fileId) && (!blockId || ID.test(blockId))) return { fileId, blockId, live: a?.getAttribute("data-misty-canvas-live") === "1" };
   }
   if (!pattern || !pattern.includes("{fileId}")) return null;
   const [pre, post] = pattern.split("{fileId}");

@@ -1,4 +1,4 @@
-import { PlaceChip, SidewaysScroll } from "../../../src";
+import { SidewaysScroll } from "../../../src";
 
 export const meta = {
   name: "SidewaysScroll",
@@ -12,7 +12,7 @@ export default function Example() {
   return (
     <SidewaysScroll fade arrows className="gap-2">
       {Array.from({ length: 14 }, (_, index) => (
-        <PlaceChip key={index} label={`Category ${index + 1}`} className="shrink-0" />
+        <span key={index} className="shrink-0">Category {index + 1}</span>
       ))}
     </SidewaysScroll>
   );

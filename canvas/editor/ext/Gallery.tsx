@@ -24,15 +24,15 @@ const ALL = "all";
 
 function Preview({ b }: { b: Block }) {
   const [broken, setBroken] = useState(false);
-  if (b.ext?.preview && !broken) return <img className="oc-gal-img" src={b.ext.preview} alt="" onError={() => setBroken(true)} />;
+  if (b.ext?.preview && !broken) return <img className="misty-canvas-gal-img" src={b.ext.preview} alt="" onError={() => setBroken(true)} />;
   if (b.key === "diagram")
     return (
-      <div className="oc-gal-sketch dg" aria-hidden="true">
+      <div className="misty-canvas-gal-sketch dg" aria-hidden="true">
         <DiagramSketch id="flowchart" lg />
       </div>
     );
   return (
-    <div className="oc-gal-sketch" aria-hidden="true">
+    <div className="misty-canvas-gal-sketch" aria-hidden="true">
       <span className={"tile" + (b.ext ? " ext" : "")}>{b.ext ? <ExtIcon pkg={b.ext} size={20} /> : <Ic name={b.icon} size={20} />}</span>
       <i />
       <i />
@@ -87,8 +87,8 @@ export default function Gallery({ editor, category, onClose }: { editor: Editor;
   return (
     <Modal onClose={onClose} wide label="Insert a block">
       <ModalHead title="Insert a block" onClose={onClose} />
-      <div className="oc-gal">
-        <nav className="oc-gal-cats" aria-label="Categories">
+      <div className="misty-canvas-gal">
+        <nav className="misty-canvas-gal-cats" aria-label="Categories">
           {[{ id: ALL, icon: "layout-grid", title: "All blocks" }, ...navCats].map((c) => (
             <button key={c.id} className={"mi" + (c.id === cat ? " on" : "")} aria-pressed={c.id === cat} onClick={() => setCat(c.id)}>
               <Ic name={c.icon} />
@@ -99,7 +99,7 @@ export default function Gallery({ editor, category, onClose }: { editor: Editor;
         </nav>
         {items.length ? (
           <>
-            <div className="oc-gal-grid" ref={grid} role="listbox" aria-label={cat === ALL ? "All blocks" : CATS.find((c) => c.id === cat)?.title} onKeyDown={key}>
+            <div className="misty-canvas-gal-grid" ref={grid} role="listbox" aria-label={cat === ALL ? "All blocks" : CATS.find((c) => c.id === cat)?.title} onKeyDown={key}>
               {items.map((b, i) => (
                 <button
                   key={b.key}
@@ -107,7 +107,7 @@ export default function Gallery({ editor, category, onClose }: { editor: Editor;
                   role="option"
                   aria-selected={i === sel}
                   tabIndex={i === sel ? 0 : -1}
-                  className={"oc-gal-card" + (i === sel ? " on" : "")}
+                  className={"misty-canvas-gal-card" + (i === sel ? " on" : "")}
                   onClick={() => setSel(i)}
                   onFocus={() => setSel(i)}
                   onDoubleClick={() => insert(b)}
@@ -119,7 +119,7 @@ export default function Gallery({ editor, category, onClose }: { editor: Editor;
               ))}
             </div>
             {cur ? (
-              <aside className="oc-gal-detail">
+              <aside className="misty-canvas-gal-detail">
                 <Preview b={cur} />
                 <h3>{cur.title}</h3>
                 {cur.ext ? (
@@ -146,9 +146,9 @@ export default function Gallery({ editor, category, onClose }: { editor: Editor;
                 {curVariants.length > 1 ? (
                   <>
                     <h4>{cur.segLabel ? cur.segLabel[0].toUpperCase() + cur.segLabel.slice(1) : "Variant"}</h4>
-                    <div className="oc-gal-vars" role="radiogroup" aria-label={cur.segLabel ?? "Variant"}>
+                    <div className="misty-canvas-gal-vars" role="radiogroup" aria-label={cur.segLabel ?? "Variant"}>
                       {curVariants.map((v) => (
-                        <button key={v.id} role="radio" aria-checked={v.id === curVariant?.id} className={"oc-gal-var" + (v.id === curVariant?.id ? " on" : "")} onClick={() => setVsel({ ...vsel, [cur.key]: v.id })}>
+                        <button key={v.id} role="radio" aria-checked={v.id === curVariant?.id} className={"misty-canvas-gal-var" + (v.id === curVariant?.id ? " on" : "")} onClick={() => setVsel({ ...vsel, [cur.key]: v.id })}>
                           {v.label}
                         </button>
                       ))}
@@ -163,7 +163,7 @@ export default function Gallery({ editor, category, onClose }: { editor: Editor;
             ) : null}
           </>
         ) : (
-          <div className="empty oc-gal-empty">
+          <div className="empty misty-canvas-gal-empty">
             <Ic name="building-2" size={28} />
             <b>Nothing {ORG_HEAD.toLowerCase()} yet</b>
             <p>Blocks your organisation adds for this app show up here. If you expected one, ask your administrator.</p>

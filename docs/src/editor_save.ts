@@ -3,7 +3,7 @@
 // Save and export: exporting the document in a chosen format, and Save itself.
 // Moved out of `main.js` unchanged (docs/177); it reaches the rest of the
 // editor only through the context `ed`.
-import type { WasmDocument, WasmExportArtifact } from "../pkg/casual_doc_wasm";
+import type { WasmDocument, WasmExportArtifact } from "../pkg/misty_docs_wasm";
 import { docsHost } from "./docs_host";
 import { downloadBytes } from "./save_formats";
 import { findingTotals } from "./compat_findings";

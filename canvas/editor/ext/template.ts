@@ -2,9 +2,9 @@
 // Copyright 2026 CasualOffice
 
 // Declarative export templates for SDK blocks (BSDK-02, docs/15 §4.2): the same logic-less
-// Mustache subset and fixed filters as `oc_model::ext::template` in Rust. Templates are data:
+// Mustache subset and fixed filters as `misty_canvas_model::ext::template` in Rust. Templates are data:
 // no partials, lambdas, delimiter changes or unescaped output, so rendering one never runs
-// code. `crates/oc-model/tests/fixtures/ext.json` holds cases both engines must render
+// code. `crates/misty-canvas-model/tests/fixtures/ext.json` holds cases both engines must render
 // identically (template.test.ts and the Rust test `ext_fixtures`).
 
 export const MAX_SOURCE = 4 * 1024;

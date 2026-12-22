@@ -41,7 +41,7 @@
 // while NOTHING about the document changed — same page count, same accessibility
 // text, and `caretRect` identical to the pixel at eight probe points down the
 // first page. It cannot have changed: `registerFonts` registers a face BY FAMILY
-// NAME and wires no coverage fallback (`casual-doc-wasm`'s `register_font`), and
+// NAME and wires no coverage fallback (`misty-docs-wasm`'s `register_font`), and
 // neither shipped fixture names Roboto, Noto Sans or Noto Serif anywhere — the
 // sample is Calibri with Arial/Times/Courier, all of which resolve to bundled
 // metric partners in `font_substitution.rs`. So the editor was reporting, in red,
@@ -80,10 +80,11 @@
 import {
   NAMED_WEB_FONT_FACES,
   SCRIPT_FALLBACK_FONTS,
+  type ScriptFallbackKey,
   fallbackKeysFor,
   packFontBytes,
 } from "./web_fonts";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 /** What a fallback bucket is called in a sentence a reader reads.
  *
@@ -224,7 +225,7 @@ export function createFontProvisioning({ engine, fetchBytes, releaseBytes, progr
    *  cleared, and its doc comment says "so far". So it answers "what has ever
    *  shaped to .notdef in this session", not "what is tofu now", and a registered
    *  face does not remove its scalars from it. */
-  function neededKeys(): string[] {
+  function neededKeys(): ScriptFallbackKey[] {
     const doc = engine();
     return doc ? fallbackKeysFor(doc.missingCoverage()) : [];
   }
@@ -240,7 +241,7 @@ export function createFontProvisioning({ engine, fetchBytes, releaseBytes, progr
    *  the Arabic, Bengali, Devanagari, Japanese… fonts" in red, having just
    *  registered all of them. In-flight is excluded for the same reason: a face
    *  that is still arriving has not been lost. */
-  function uncoveredKeys(): string[] {
+  function uncoveredKeys(): ScriptFallbackKey[] {
     return neededKeys().filter((key) => !provisioned.has(key) && !inFlight.has(key));
   }
 
@@ -271,7 +272,7 @@ export function createFontProvisioning({ engine, fetchBytes, releaseBytes, progr
         // Registers + re-paginates. WASM holds the authoritative copy after
         // this, so the JS blob is released rather than double-held for the
         // tab's life.
-        doc.registerFallbackFont(result.value, scripts);
+        doc.registerFallbackFont(result.value, [...scripts]);
         provisioned.add(key);
         releaseBytes(url);
       }

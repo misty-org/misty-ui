@@ -21,7 +21,7 @@ import {
   wasm,
 } from "./editor.core";
 
-interface OpenCalcNative {
+interface MistySheetsNative {
   save(bytes: Uint8Array, ext: string, adopt: boolean): Promise<string | null>;
   clipboardRead?(): Promise<string | null>;
   clipboardWrite?(tsv: string, html: string): Promise<void>;
@@ -33,7 +33,7 @@ interface OpenCalcNative {
 
 declare global {
   interface Window {
-    __opencalcNative?: OpenCalcNative;
+    __mistySheetsNative?: MistySheetsNative;
   }
 }
 
@@ -66,7 +66,7 @@ export function htmlText(raw: unknown): string {
 /// The five save formats all funnel through here, which is why the desktop
 /// shell is intercepted at this one point rather than at each caller: a route
 /// added later gets the native save panel without anybody remembering to wire
-/// it. In a browser tab there is no `__opencalcNative` and this is the anchor
+/// it. In a browser tab there is no `__mistySheetsNative` and this is the anchor
 /// download it has always been.
 ///
 /// Bytes cross to the shell, never a path — the shell owns where the file
@@ -89,7 +89,7 @@ export function download(
   type: string,
   options?: DownloadOptions,
 ): Promise<string | null> {
-  const native = window.__opencalcNative;
+  const native = window.__mistySheetsNative;
   if (native) {
     const dot = name.lastIndexOf(".");
     const ext = dot === -1 ? "" : name.slice(dot + 1);
@@ -223,9 +223,9 @@ export async function doPaste(event?: ClipboardEvent | null): Promise<void> {
     // `navigator.clipboard.readText()` is refused in that webview. Without it
     // `osText` stayed `""`, which this function reads as "the OS clipboard is
     // unreadable, use our own snapshot" — so a paste from Excel silently
-    // pasted whatever OpenCalc had copied last, which is worse than failing.
+    // pasted whatever Misty Sheets had copied last, which is worse than failing.
     if (!osText) {
-      const native = window.__opencalcNative;
+      const native = window.__mistySheetsNative;
       if (native && native.clipboardRead) {
         try { osText = (await native.clipboardRead()) || ""; } catch {}
       }

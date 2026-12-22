@@ -3,12 +3,7 @@
 // Web Crypto with a fallback for a page that is not a secure context (HF-414).
 //
 // A browser exposes `crypto.subtle` and `crypto.randomUUID` only to a secure
-// context: HTTPS, or `localhost`. The editor is also served over plain HTTP
-// (`http://opendoc.casualoffice.org/editor.html` answers without redirecting,
-// and an intranet host may serve it that way), and there both are `undefined`.
-// Measured on the live site over HTTP, 2026-10-31: every open threw
-// "globalThis.crypto.randomUUID is not a function" (the room's resume key), and
-// scanned-PDF recognition could never verify its models' SHA-256.
+// context such as HTTPS or localhost. Plain HTTP needs both fallbacks.
 //
 // `crypto.getRandomValues` IS available to an insecure context, so the UUID is
 // minted from it (RFC 9562 version 4). SHA-256 has no insecure-context API at

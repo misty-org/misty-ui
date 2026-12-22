@@ -15,7 +15,7 @@ import { EditorMarkup } from "./ui/EditorMarkup";
 export type { SlidesHost } from "./src/slides_host";
 export { warmSlidesEngine };
 
-/** The whole presentation editor (openpresent's), filling its parent, over the deck its host hands in. Mount it with a
+/** The whole presentation editor (misty-slides's), filling its parent, over the deck its host hands in. Mount it with a
  *  `key` per presentation: the host is read once, when it boots. */
 export function SlidesEditor({ host }: { host: SlidesHost }) {
   const latest = useRef(host);
@@ -49,8 +49,8 @@ export function SlidesEditor({ host }: { host: SlidesHost }) {
     });
   }, [scope]);
   return (
-    <div ref={html} className="op-html">
-      <div ref={body} className="op-root editor-body">
+    <div ref={html} className="misty-slides-html">
+      <div ref={body} className="misty-slides-root editor-body">
         {scope ? (
           <ScopeContext.Provider value={scope}>
             <EditorMarkup />

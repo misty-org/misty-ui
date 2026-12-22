@@ -27,12 +27,12 @@ export const useAdv = () => useContext(AdvContext);
 
 const fmtNum = (n: number) => (Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "");
 
-export const Dash = () => <span className="ocdb-dash" aria-label="Empty">—</span>;
+export const Dash = () => <span className="mcdb-dash" aria-label="Empty">—</span>;
 
 /** An error cell: the code; the reason on hover or focus (and to screen readers). */
 export function ErrCell({ code, msg }: { code: string; msg: string }) {
   return (
-    <span className="ocdb-ferr" tabIndex={0} data-tip={msg} aria-label={`${code}: ${msg}`} title={msg}>
+    <span className="mcdb-ferr" tabIndex={0} data-tip={msg} aria-label={`${code}: ${msg}`} title={msg}>
       {code}
     </span>
   );
@@ -45,8 +45,8 @@ export function computedValue(f: DbField, v: FValue | undefined): ReactNode {
   if (v === undefined || v === null || v === "") return <Dash />;
   if (isErr(v)) return <ErrCell code={v.err} msg={v.msg} />;
   if (typeof v === "number") return f.roll?.fn === "percent" ? `${fmtNum(v)}%` : fmtNum(v);
-  if (typeof v === "boolean") return <span className={"ocdb-fbool" + (v ? " on" : "")} role="img" aria-label={v ? "Yes" : "No"}>{v ? <Check size={12} strokeWidth={3} /> : null}</span>;
-  if (Array.isArray(v)) return v.length ? <>{v.map((x, i) => <span key={i} className="ocdb-pill">{typeof x === "object" ? "" : String(x)}</span>)}</> : <Dash />;
+  if (typeof v === "boolean") return <span className={"mcdb-fbool" + (v ? " on" : "")} role="img" aria-label={v ? "Yes" : "No"}>{v ? <Check size={12} strokeWidth={3} /> : null}</span>;
+  if (Array.isArray(v)) return v.length ? <>{v.map((x, i) => <span key={i} className="mcdb-pill">{typeof x === "object" ? "" : String(x)}</span>)}</> : <Dash />;
   // Dates come back as `YYYY-MM-DD` and show like date fields.
   if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return fmtDate(v);
   return String(v);
@@ -58,24 +58,24 @@ export function RelationChips({ f, v }: { f: DbField; v: unknown }) {
   const ids = Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
   if (adv?.noAccess(f)) {
     return (
-      <span className="ocdb-pill ocdb-noacc">
+      <span className="mcdb-pill mcdb-noacc">
         <Ic i={Lock} s={11} />
         No access
       </span>
     );
   }
   if (!ids.length) return <Dash />;
-  if (adv?.gone(f)) return <span className="ocdb-pill ocdb-gone" title="The linked database was deleted. Links are kept for 30 days.">{ids.length} kept</span>;
+  if (adv?.gone(f)) return <span className="mcdb-pill mcdb-gone" title="The linked database was deleted. Links are kept for 30 days.">{ids.length} kept</span>;
   const shown = ids.slice(0, 3);
   return (
     <>
       {shown.map((id) => (
-        <span key={id} className="ocdb-pill ocdb-rel">
+        <span key={id} className="mcdb-pill mcdb-rel">
           {f.rel?.file ? <Ic i={Radio} s={11} /> : null}
           {adv?.title(f, id) ?? "Untitled"}
         </span>
       ))}
-      {ids.length > shown.length ? <span className="ocdb-more">+{ids.length - shown.length}</span> : null}
+      {ids.length > shown.length ? <span className="mcdb-more">+{ids.length - shown.length}</span> : null}
     </>
   );
 }
@@ -90,9 +90,9 @@ export function computedFoot(f: DbField, rows: DbRow[]): ReactNode {
   }
   if (!nums && !errs) return null;
   return (
-    <div className="ocdb-cin ocdb-num">
+    <div className="mcdb-cin mcdb-num">
       Sum<b>{fmtNum(sum)}</b>
-      {errs ? <span className="ocdb-skip">({errs} error{errs === 1 ? "" : "s"} skipped)</span> : null}
+      {errs ? <span className="mcdb-skip">({errs} error{errs === 1 ? "" : "s"} skipped)</span> : null}
     </div>
   );
 }

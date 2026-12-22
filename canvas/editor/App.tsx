@@ -4,7 +4,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Editor } from "@tiptap/react";
 import { yUndoPluginKey } from "@tiptap/y-tiptap";
-import type { BlockEnv, OcUser, Role } from "../ui/index";
+import type { BlockEnv, CanvasUser, Role } from "../ui/index";
 import { Ic, loadExtraIcons } from "./icons";
 import { CanvasEditor } from "./editor/CanvasEditor";
 import { focusEndOnClickBelow } from "./editor/clickBelow";
@@ -95,7 +95,7 @@ const blockView = () => new URLSearchParams(window.location.hash.replace(/^#/, "
  *  Workspace shows the banner once (docs/23 PERM-03). Per room, in sessionStorage, so it
  *  survives the restart and a page reload. */
 /** Prototype 5: the temporary-canvas note, once hidden, stays hidden for this room in this tab. */
-const tempNoteKey = (room: string) => `oc:tempnote:${room}`;
+const tempNoteKey = (room: string) => `misty-canvas:tempnote:${room}`;
 function tempNoteHidden(room: string): boolean {
   try {
     return sessionStorage.getItem(tempNoteKey(room)) === "1";
@@ -104,7 +104,7 @@ function tempNoteHidden(room: string): boolean {
   }
 }
 
-const downgradeKey = (room: string) => `oc:downgraded:${room}`;
+const downgradeKey = (room: string) => `misty-canvas:downgraded:${room}`;
 function markDowngraded(room: string) {
   try {
     sessionStorage.setItem(downgradeKey(room), "1");
@@ -147,7 +147,7 @@ function Splash() {
 /** OFF-03: the kept canvas a ticket opened (ids only), so a reload without a network finds it. */
 function keptFor(ticket: string): { h: string; u: string; f: string } | null {
   try {
-    const v = JSON.parse(localStorage.getItem("oc:offline-launch") ?? "null");
+    const v = JSON.parse((localStorage.getItem("misty-canvas:offline-launch") ?? localStorage.getItem("oc:offline-launch")) ?? "null");
     return v && v.t === ticket ? v : null;
   } catch {
     return null;
@@ -323,7 +323,7 @@ export function Workspace({ session, collab, demo, onReboot }: { session: Sessio
   const [active, setActive] = useState<string | null>(null);
   const [wide, setWide] = useState(() => {
     try {
-      return localStorage.getItem("oc:wide") === "1";
+      return (localStorage.getItem("misty-canvas:wide") ?? localStorage.getItem("oc:wide")) === "1";
     } catch {
       return false;
     }
@@ -493,7 +493,7 @@ export function Workspace({ session, collab, demo, onReboot }: { session: Sessio
   const threads = useThreads(doc);
   const openThreads = threads.filter((t) => !t.resolved).length;
 
-  const me: OcUser = useMemo(
+  const me: CanvasUser = useMemo(
     () => ({ id: session.user.id, name: session.user.name, color: session.user.color, avatar: session.user.avatar ?? undefined, detail: session.user.detail }),
     [session.user],
   );
@@ -546,7 +546,7 @@ export function Workspace({ session, collab, demo, onReboot }: { session: Sessio
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const allUsers = useMemo(() => people.pickable(), [people, peopleVersion]);
 
-  const searchUsers = useCallback((q: string): Promise<OcUser[]> => people.search(q), [people]);
+  const searchUsers = useCallback((q: string): Promise<CanvasUser[]> => people.search(q), [people]);
 
   // docs/21 revision 2: a revoke changes the member list; refetch it without a reload.
   useEffect(() => collab.onControl((c) => c.t === "members" && void people.load()), [collab, people]);
@@ -849,8 +849,8 @@ export function Workspace({ session, collab, demo, onReboot }: { session: Sessio
   useEffect(() => {
     if (!editor) return;
     // BRD-21: `&shape=<id>` (Copy link to shape) also opens the board at that shape. A board that
-    // mounts later reads it from the hash itself (`@opencanvas/board`, SHAPE_EVENT).
-    const showShape = (shapeId: unknown) => typeof shapeId === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(shapeId) && window.dispatchEvent(new CustomEvent("oc-board-shape", { detail: { shapeId } }));
+    // mounts later reads it from the hash itself (`@misty/canvas/board`, SHAPE_EVENT).
+    const showShape = (shapeId: unknown) => typeof shapeId === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(shapeId) && window.dispatchEvent(new CustomEvent("misty-canvas-board-shape", { detail: { shapeId } }));
     const { blockId: id, shapeId } = linkTarget(window.location.hash);
     const t = id ? window.setTimeout(() => (scrollToBlock(id), showShape(shapeId)), 600) : undefined;
     // TALK-01 Follow me: `follow: true` scrolls quietly (no flash, no toast for a missing block).
@@ -902,8 +902,8 @@ export function Workspace({ session, collab, demo, onReboot }: { session: Sessio
       setAutoStart({ trigger: t });
       setSide("automations");
     };
-    window.addEventListener("oc:automate", on);
-    return () => window.removeEventListener("oc:automate", on);
+    window.addEventListener("misty-canvas:automate", on);
+    return () => window.removeEventListener("misty-canvas:automate", on);
   }, [autoEdit]);
   const rulesOf = useCallback(
     (dbId: string) => {
@@ -1112,7 +1112,7 @@ export function Workspace({ session, collab, demo, onReboot }: { session: Sessio
   const jump = (id: string) => {
     setActive(id);
     const blk = threads.find((t) => t.id === id)?.block;
-    const el = scrollRef.current?.querySelector(blk ? `.oc-ext[data-ext-block="${CSS.escape(blk)}"]` : `.cmt[data-thread="${CSS.escape(id)}"]`);
+    const el = scrollRef.current?.querySelector(blk ? `.misty-canvas-ext[data-ext-block="${CSS.escape(blk)}"]` : `.cmt[data-thread="${CSS.escape(id)}"]`);
     el?.scrollIntoView({ behavior: "smooth", block: "center" });
     if (compact) setSide(null);
   };
@@ -1126,7 +1126,7 @@ export function Workspace({ session, collab, demo, onReboot }: { session: Sessio
       // Decision 5: the open thread's SDK block gets the amber outline of the active comment.
       (() => {
         const blk = active && side ? threads.find((t) => t.id === active)?.block : undefined;
-        return blk ? `.ProseMirror .oc-ext[data-ext-block="${CSS.escape(blk)}"] .oc-ext-frame{outline:2px solid color-mix(in srgb,var(--amber-fg) 70%,transparent);outline-offset:2px}` : "";
+        return blk ? `.ProseMirror .misty-canvas-ext[data-ext-block="${CSS.escape(blk)}"] .misty-canvas-ext-frame{outline:2px solid color-mix(in srgb,var(--amber-fg) 70%,transparent);outline-offset:2px}` : "";
       })(),
     [threads, active, side],
   );
@@ -1415,7 +1415,7 @@ export function Workspace({ session, collab, demo, onReboot }: { session: Sessio
   return (
     <ShellCtx.Provider value={shell}>
       <BridgeCtx.Provider value={bridgeValue}>
-        <div className={"app oc-root" + (compact ? " compact" : "") + (effectiveRole !== "edit" ? " ro" : "")} ref={rootRef}>
+        <div className={"app misty-canvas-root" + (compact ? " compact" : "") + (effectiveRole !== "edit" ? " ro" : "")} ref={rootRef}>
           <style>{threadCss}</style>
           {screen === "gallery" ? (
             <Suspense fallback={<Splash />}>
@@ -1458,7 +1458,7 @@ export function Workspace({ session, collab, demo, onReboot }: { session: Sessio
               onWide={() =>
                 setWide((w) => {
                   try {
-                    localStorage.setItem("oc:wide", w ? "0" : "1");
+                    localStorage.setItem("misty-canvas:wide", w ? "0" : "1");
                   } catch {
                     /* private mode */
                   }

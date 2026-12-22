@@ -7,7 +7,7 @@
 // height follows the content (`UI_Resize {height}`, at most once per animation frame). Lazy.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
-import type { BlockEnv, OcUser } from "../../ui/index";
+import type { BlockEnv, CanvasUser } from "../../ui/index";
 import { ExternalLink, Radio, Link, Ellipsis } from "lucide-react";
 import { ICONS, Ic } from "../icons";
 import { BridgeCtx, setBridge, type Bridge } from "../lib/bridge";
@@ -43,7 +43,7 @@ export default function BlockEmbed({ session, collab }: { session: Session; coll
   const [compact, setCompact] = useState(false);
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [, setEditor] = useState<Editor | null>(null);
-  const me: OcUser = useMemo(() => ({ id: session.user.id, name: session.user.name, color: session.user.color, avatar: session.user.avatar ?? undefined }), [session.user]);
+  const me: CanvasUser = useMemo(() => ({ id: session.user.id, name: session.user.name, color: session.user.color, avatar: session.user.avatar ?? undefined }), [session.user]);
   const host = session.host.name || "your app";
   const title = session.file.name;
 
@@ -69,9 +69,9 @@ export default function BlockEmbed({ session, collab }: { session: Session; coll
   setBridge(b);
 
   useEffect(() => {
-    document.documentElement.classList.add("oc-block-view");
+    document.documentElement.classList.add("misty-canvas-block-view");
     postToHost("App_LoadingStatus", { Status: "Document_Loaded" });
-    return () => document.documentElement.classList.remove("oc-block-view");
+    return () => document.documentElement.classList.remove("misty-canvas-block-view");
   }, []);
 
   // 4b: the body reflows; the host is told the height, once per frame at most.
@@ -102,7 +102,7 @@ export default function BlockEmbed({ session, collab }: { session: Session; coll
     <ShellCtx.Provider value={{ root, compact }}>
       <BridgeCtx.Provider value={b}>
         <div
-          className="oc-embed-root"
+          className="misty-canvas-embed-root"
           ref={(el) => {
             rootRef.current = el;
             setRoot(el);

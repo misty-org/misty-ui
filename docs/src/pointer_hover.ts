@@ -14,7 +14,7 @@
 // the 17,000-line file. The host it takes is a small set of accessors — live
 // getters, not values, because every one of them changes between frames.
 
-import type { ObjectHitPayload, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { ObjectHitPayload, WasmDocument } from "../pkg/misty_docs_wasm";
 import { resolvePointerCursor } from "./pointer_cursor";
 import { editorSignal } from "./dom_root";
 import { setRootStyle } from "./root_state";

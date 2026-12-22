@@ -17,7 +17,7 @@
 //
 // Lives in a module rather than in `main.js` because that file is on a hard line
 // ratchet; the host ties are passed in, so this is also testable without a DOM.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface ReviewCommentActionsDeps {
   runEdit: (edit: () => EditResult, options: { keepView: boolean }) => boolean | Promise<boolean>;

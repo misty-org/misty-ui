@@ -128,16 +128,16 @@
 /* With the terminal toolbar in the title row, the first cell otherwise
    starts under the outer frame mask. Reserve space before fitting the grid,
    keeping xterm's screen, cursor and mouse coordinates on the same origin. */
-[data-misty-herdr][data-herdr-portaled] {
+[data-misty-terminal][data-terminal-portaled] {
   background-color: var(--misty-terminal-background, var(--misty-theme-bg));
 }
-[data-misty-herdr][data-herdr-portaled] > [data-herdr-stage] {
+[data-misty-terminal][data-terminal-portaled] > [data-terminal-stage] {
   margin: var(--ui-control-inset);
 }
 /* At high zoom a two-line title bar can leave just four terminal rows.
    Keep the clearance at the curved top and release the square bottom. */
 @media (max-height: 240px) {
-  [data-misty-herdr][data-herdr-portaled] > [data-herdr-stage] {
+  [data-misty-terminal][data-terminal-portaled] > [data-terminal-stage] {
     margin-bottom: 0;
   }
 }

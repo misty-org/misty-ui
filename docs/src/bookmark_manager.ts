@@ -18,7 +18,7 @@
 // `bookmark-manager.spec.mjs` exercises the whole of this through the real
 // dialog, so the extraction is covered end to end rather than by inspection.
 
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { defineModal, type ModalController, type ModalOptions } from "./modal";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 

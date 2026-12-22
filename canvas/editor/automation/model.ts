@@ -8,7 +8,7 @@
 import * as Y from "yjs";
 import { eachBlock } from "../lib/blocks";
 
-export const AUTOMATION_ORIGIN = { source: "@opencanvas/automation" };
+export const AUTOMATION_ORIGIN = { source: "@misty/canvas/automation" };
 
 export type Trigger =
   | { kind: "row.added"; database: string }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-import { newRoster } from "../pkg/casual_doc_wasm";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import { newRoster } from "../pkg/misty_docs_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { hostParams } from "./capabilities";
 import { openRoom, resumeKey } from "./collab_transport";
 import type { CollabOutcome, CollabTransport, ConnectionState } from "./collab_transport";
@@ -19,7 +19,7 @@ import { historyScope, sharedVersionSource, type SharedVersionProvider } from ".
 import { randomUuid } from "./web_crypto";
 import { currentScope, elementOf } from "./scope";
 
-/** The host's collaboration provider (`globalThis.OPENDOC_COLLABORATION`), as this module calls it. */
+/** The host's collaboration provider (`globalThis.MISTY_DOCS_COLLABORATION`), as this module calls it. */
 export interface CollaborationProvider extends RecoveryProvider, SharedVersionProvider {
   credentialsFor?: (request: { room: string }) => { grant?: unknown } | Promise<{ grant?: unknown } | undefined> | undefined;
   publishSnapshot?: (snapshot: { room: string; revision: number; bytes: Uint8Array }) => unknown;
@@ -45,7 +45,7 @@ export interface CollaborationShellDeps {
 }
 
 function collaborationProvider(): CollaborationProvider | undefined {
-  return (globalThis as { OPENDOC_COLLABORATION?: CollaborationProvider }).OPENDOC_COLLABORATION;
+  return (globalThis as { MISTY_DOCS_COLLABORATION?: CollaborationProvider }).MISTY_DOCS_COLLABORATION;
 }
 
 /** Host-managed sharing, checkpoints, recovery and ephemeral presence scheduling. */

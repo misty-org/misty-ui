@@ -294,12 +294,12 @@ interface InlineEditorWithFontCache extends HTMLTextAreaElement {
   _fontRaw?: RawCellFormat;
 }
 
-interface OpenCalcNativeMenuBridge {
+interface MistySheetsNativeMenuBridge {
   publishMenu?: () => void;
 }
 
-function nativeMenuBridge(): OpenCalcNativeMenuBridge | undefined {
-  return (window as unknown as { __opencalcNative?: OpenCalcNativeMenuBridge }).__opencalcNative;
+function nativeMenuBridge(): MistySheetsNativeMenuBridge | undefined {
+  return (window as unknown as { __mistySheetsNative?: MistySheetsNativeMenuBridge }).__mistySheetsNative;
 }
 
 function isDisabledEl(node: HTMLElement): boolean {
@@ -361,9 +361,9 @@ export function updateStats(): void {
   if (numeric > 0 && statusPref("minimum")) parts.push(`Min: <b>${fmtNum(min)}</b>`);
   if (numeric > 0 && statusPref("maximum")) parts.push(`Max: <b>${fmtNum(max)}</b>`);
   if (numeric > 0 && statusPref("sum")) parts.push(`Sum: <b>${fmtNum(sum)}</b>`);
-  // oc-safe-html: every part is a number this function computed, joined
+  // misty-sheets-safe-html: every part is a number this function computed, joined
   // with non-breaking spaces. No workbook text reaches here.
-  // oc-safe-html: see the note above.
+  // misty-sheets-safe-html: see the note above.
   if (selStats) selStats.innerHTML = parts.join("&nbsp;&nbsp;");
 }
 
@@ -604,12 +604,12 @@ export function refreshFormulaBar(): void {
         : `${label} — ${none}`;
   // No explicit text colour means the cell paints in the sheet's own text
   // colour, so that is what "automatic" shows.
-  paint("tb-fontcolor", "fc", "--oc-x-font-swatch",
-    f.fc ? "#" + f.fc : "var(--oc-text-color)",
+  paint("tb-fontcolor", "fc", "--misty-sheets-x-font-swatch",
+    f.fc ? "#" + f.fc : "var(--misty-sheets-text-color)",
     colorTip("Text color", "fc", f.fc, "automatic"));
   // No fill leaves the bar empty rather than painting the page colour, which
   // would read as "filled white".
-  paint("tb-fillcolor", "bg", "--oc-x-fill-swatch",
+  paint("tb-fillcolor", "bg", "--misty-sheets-x-fill-swatch",
     f.bg ? "#" + f.bg : "transparent",
     colorTip("Fill color", "bg", f.bg, "none"));
   // Font name and size: blank when the selection disagrees, as Excel does.
@@ -1353,7 +1353,7 @@ export function currentRegion(row: number, col: number): CellRange | null {
   } catch { return null; }
 }
 
-/// Excel's Sort Warning text. "OpenCalc" where Excel says "Microsoft Excel".
+/// Excel's Sort Warning text. "Misty Sheets" where Excel says "Microsoft Excel".
 export const SORT_WARNING_TEXT =
   "Misty Sheets found data next to your selection. Since you have not selected this data, " +
   "it will not be sorted.\n\nWhat do you want to do?";
@@ -1595,7 +1595,7 @@ export function emit(name: string, detail: Record<string, unknown>): boolean {
     try {
       if (handler(event) === false) prevented = true;
     } catch (err) {
-      console.error(`[opencalc] ${name} listener threw`, err);
+      console.error(`[misty-sheets] ${name} listener threw`, err);
       if (asksPermission) {
         // A permission check that threw did not say yes. Reading a crash as
         // consent is how a host's own rule gets bypassed by a bug in it.
@@ -1658,7 +1658,7 @@ export function commandId(path: string, label: string): string {
 /// not taken it away at all — it has moved it somewhere the user cannot see and
 /// a script still can, which is worse than leaving it visible.
 ///
-/// The filter is `.oc-cmd-hidden`, the class `applyCommandRules()` stamps —
+/// The filter is `.misty-sheets-cmd-hidden`, the class `applyCommandRules()` stamps —
 /// **not** the `hidden` attribute. Four controls are authored hidden and are
 /// still perfectly runnable: `#tb-open` is the `<input type=file>` that
 /// `File ▸ Open` clicks, `#tb-delete-sheet` is the control behind
@@ -1668,13 +1668,13 @@ export function commandId(path: string, label: string): string {
 /// Whether `runCommand(id)` has something to run: a menu or toolbar node, or
 /// a registered command (UX-SHELL-06).
 export function commandIsRunnable(id: string): boolean {
-  return !!queryAll(`[data-oc-command="${CSS.escape(String(id))}"]`)[0] || isRegistered(String(id));
+  return !!queryAll(`[data-misty-sheets-command="${CSS.escape(String(id))}"]`)[0] || isRegistered(String(id));
 }
 
 export function listCommands(): string[] {
-  return queryAll<HTMLElement>("[data-oc-command]")
-    .filter((n) => !n.classList.contains("oc-cmd-hidden"))
-    .map((n) => n.dataset.ocCommand)
+  return queryAll<HTMLElement>("[data-misty-sheets-command]")
+    .filter((n) => !n.classList.contains("misty-sheets-cmd-hidden"))
+    .map((n) => n.dataset.mistySheetsCommand)
     .filter((id): id is string => id !== undefined)
     .concat(registeredIds().filter((id) => !commandPolicy(id).hidden))
     .filter((v, i, a) => a.indexOf(v) === i)
@@ -1701,15 +1701,15 @@ export function listCommands(): string[] {
 export function menuModel(): TopMenuModel[] {
   const labelOf = (node: HTMLElement): string =>
     node.querySelector(".mi-label")?.textContent?.trim() ||
-    node.dataset.ocLabel ||
+    node.dataset.mistySheetsLabel ||
     (node.textContent ?? "").trim();
   const isEnabled = (node: HTMLElement): boolean =>
     !isDisabledEl(node) &&
     node.getAttribute("aria-disabled") !== "true" &&
     !node.hidden &&
-    !node.classList.contains("oc-cmd-hidden");
+    !node.classList.contains("misty-sheets-cmd-hidden");
   const panelFor = (id: string | undefined, cls: string): HTMLElement | null =>
-    id ? query<HTMLElement>(`${cls}[data-oc-for="${CSS.escape(id)}"]`) : null;
+    id ? query<HTMLElement>(`${cls}[data-misty-sheets-for="${CSS.escape(id)}"]`) : null;
 
   // A native menu is a menu, so it gets the same treatment the HTML one does:
   // a command the rules **hid** is absent from it, not present and greyed.
@@ -1718,7 +1718,7 @@ export function menuModel(): TopMenuModel[] {
   // avoided by deriving this from the live DOM instead of the `MENUS` literal.
   // Disabled is still carried: greyed-because-there-is-nothing-to-undo is a
   // state, where hidden-in-this-mode is a command that does not exist here.
-  const ruleHidden = (node: HTMLElement): boolean => node.classList.contains("oc-cmd-hidden");
+  const ruleHidden = (node: HTMLElement): boolean => node.classList.contains("misty-sheets-cmd-hidden");
 
   const itemsOf = (container: HTMLElement | null): MenuEntry[] => {
     const out: MenuEntry[] = [];
@@ -1732,7 +1732,7 @@ export function menuModel(): TopMenuModel[] {
       }
       if (child.tagName !== "BUTTON" || ruleHidden(child)) continue;
       const node = child as CheckableMenuButton;
-      const id = node.dataset.ocCommand;
+      const id = node.dataset.mistySheetsCommand;
       const sub = panelFor(id, ".menu-sub");
       if (sub) {
         out.push({ kind: "submenu", id, label: labelOf(node), items: itemsOf(sub) });
@@ -1766,11 +1766,11 @@ export function menuModel(): TopMenuModel[] {
   return queryAll<HTMLElement>("#menubar .menu-top")
     // The overflow "⋯" is a bar affordance, not a menu — a native bar has no
     // width limit and nothing to overflow into.
-    .filter((b) => b.dataset.ocCommand && !ruleHidden(b))
+    .filter((b) => b.dataset.mistySheetsCommand && !ruleHidden(b))
     .map((b) => ({
-      id: b.dataset.ocCommand,
-      label: b.dataset.ocLabel || (b.textContent ?? "").trim(),
-      items: itemsOf(panelFor(b.dataset.ocCommand, ".menu-drop")),
+      id: b.dataset.mistySheetsCommand,
+      label: b.dataset.mistySheetsLabel || (b.textContent ?? "").trim(),
+      items: itemsOf(panelFor(b.dataset.mistySheetsCommand, ".menu-drop")),
     }));
 }
 
@@ -1778,7 +1778,7 @@ export function menuModel(): TopMenuModel[] {
 // dispatches by clicking them, and a detached or disabled bar would give the
 // native menu entries that throw.
 export function setNativeChrome(on: boolean): void {
-  setRootClass("html", "oc-chrome-native", !!on);
+  setRootClass("html", "misty-sheets-chrome-native", !!on);
 }
 
 /// What the rules say about one command id: hidden (the host's list, the
@@ -1799,7 +1799,7 @@ export function initCommandPolicy(): void {
 }
 
 export function runCommand(id: string): boolean {
-  const node = queryAll<HTMLElement>(`[data-oc-command="${CSS.escape(String(id))}"]`)[0];
+  const node = queryAll<HTMLElement>(`[data-misty-sheets-command="${CSS.escape(String(id))}"]`)[0];
   if (!node && isRegistered(String(id))) {
     // A command with no menu node (UX-SHELL-06): same refusals, same order.
     const p = commandPolicy(String(id));
@@ -1823,7 +1823,7 @@ export function runCommand(id: string): boolean {
   // a promise, and honouring it only in the menu would be no promise at all.
   // In an embedded editor the promise is the host's document, so this is the
   // difference between taking `File ▸ Open` away and merely hiding it.
-  if (node.classList.contains("oc-cmd-hidden")) {
+  if (node.classList.contains("misty-sheets-cmd-hidden")) {
     throw new Error(`the command "${id}" is not available in this mode`);
   }
   node.click();
@@ -1848,42 +1848,42 @@ export function applyCommandRules(): void {
   // `setCommandRules` or `setReadOnly`; they run on **every boot** now, so the
   // assumption had to go.
   //
-  // The class is our marker and `data-oc-was-*` is the state we displaced, so
+  // The class is our marker and `data-misty-sheets-was-*` is the state we displaced, so
   // "off" restores what was there rather than guessing that it was `false`.
   const hide = (node: HTMLElement, on: boolean): void => {
     if (on) {
-      if (!node.classList.contains("oc-cmd-hidden")) {
-        node.dataset.ocWasHidden = node.hidden ? "1" : "";
+      if (!node.classList.contains("misty-sheets-cmd-hidden")) {
+        node.dataset.mistySheetsWasHidden = node.hidden ? "1" : "";
       }
       node.hidden = true;
-      node.classList.add("oc-cmd-hidden");
-    } else if (node.classList.contains("oc-cmd-hidden")) {
-      node.hidden = node.dataset.ocWasHidden === "1";
-      delete node.dataset.ocWasHidden;
-      node.classList.remove("oc-cmd-hidden");
+      node.classList.add("misty-sheets-cmd-hidden");
+    } else if (node.classList.contains("misty-sheets-cmd-hidden")) {
+      node.hidden = node.dataset.mistySheetsWasHidden === "1";
+      delete node.dataset.mistySheetsWasHidden;
+      node.classList.remove("misty-sheets-cmd-hidden");
     }
   };
   const dimmed = (node: HTMLElement, on: boolean): void => {
     if (on) {
-      if (!node.classList.contains("oc-cmd-disabled")) {
-        node.dataset.ocWasDisabled = isDisabledEl(node) ? "1" : "";
+      if (!node.classList.contains("misty-sheets-cmd-disabled")) {
+        node.dataset.mistySheetsWasDisabled = isDisabledEl(node) ? "1" : "";
       }
       setDisabledEl(node, true);
-      node.classList.add("oc-cmd-disabled");
-    } else if (node.classList.contains("oc-cmd-disabled")) {
-      setDisabledEl(node, node.dataset.ocWasDisabled === "1");
-      delete node.dataset.ocWasDisabled;
-      node.classList.remove("oc-cmd-disabled");
+      node.classList.add("misty-sheets-cmd-disabled");
+    } else if (node.classList.contains("misty-sheets-cmd-disabled")) {
+      setDisabledEl(node, node.dataset.mistySheetsWasDisabled === "1");
+      delete node.dataset.mistySheetsWasDisabled;
+      node.classList.remove("misty-sheets-cmd-disabled");
     }
   };
 
-  for (const node of queryAll<HTMLElement>("[data-oc-command]")) {
+  for (const node of queryAll<HTMLElement>("[data-misty-sheets-command]")) {
     // A top-level menu button is not a command in its own right — `file` is a
     // heading, not something anyone can run. Deciding it by the whitelist hid
     // every menu in read-only and left an empty bar. It is decided below, by
     // whether anything inside it survived.
     if (node.classList.contains("menu-top")) continue;
-    const id = node.dataset.ocCommand ?? "";
+    const id = node.dataset.mistySheetsCommand ?? "";
     // Three sources, and **no name check anywhere in this loop**: the host's
     // own list, the mode's capabilities (`CAPABILITY_COMMANDS` in
     // `editor.core.js` says which id each capability governs), and read-only's
@@ -1902,12 +1902,12 @@ export function applyCommandRules(): void {
   // popup is worse than an absent one.
   for (const sub of queryAll<HTMLElement>(".menu-sub")) {
     const live = [...sub.querySelectorAll<HTMLButtonElement>("button")].some((b) => !b.hidden);
-    const opener = query<HTMLElement>(`[data-oc-command="${sub.dataset.ocFor ?? "\u0000"}"]`);
+    const opener = query<HTMLElement>(`[data-misty-sheets-command="${sub.dataset.mistySheetsFor ?? "\u0000"}"]`);
     if (opener) hide(opener, !live);
   }
   for (const drop of queryAll<HTMLElement>(".menu-drop")) {
     const live = [...drop.querySelectorAll<HTMLButtonElement>("button")].some((b) => !b.hidden);
-    const top = query<HTMLElement>(`.menubar [data-oc-command="${drop.dataset.ocFor ?? "\u0000"}"]`);
+    const top = query<HTMLElement>(`.menubar [data-misty-sheets-command="${drop.dataset.mistySheetsFor ?? "\u0000"}"]`);
     if (top) hide(top, !live);
   }
   // ...and a toolbar group with nothing left in it, which would otherwise be a
@@ -1917,7 +1917,7 @@ export function applyCommandRules(): void {
   // is narrow it collapses each group behind a trigger button, and that trigger
   // is not a command. Counting it kept every group "live" and left a row of
   // dropdowns that open onto nothing.
-  const commandsIn = (root: ParentNode): HTMLElement[] => [...root.querySelectorAll<HTMLElement>("[data-oc-command]")];
+  const commandsIn = (root: ParentNode): HTMLElement[] => [...root.querySelectorAll<HTMLElement>("[data-misty-sheets-command]")];
   let anyGroup = false;
   for (const group of queryAll<HTMLElement>(".tb-group")) {
     const cmds = commandsIn(group);
@@ -1943,7 +1943,7 @@ export function applyCommandRules(): void {
   // strip is empty. Removing it is not a policy choice the host should have to
   // make — it is the honest consequence of there being nothing in it.
   const toolbar = query<HTMLElement>(".toolbar");
-  if (toolbar) toolbar.classList.toggle("oc-cmd-hidden", !anyGroup);
+  if (toolbar) toolbar.classList.toggle("misty-sheets-cmd-hidden", !anyGroup);
   // The desktop shell builds its native menu bar from this DOM, so a rule
   // change that hides a command has to be republished or the bar keeps
   // offering it. Here rather than at the two callers for the reason the rest
@@ -1952,7 +1952,7 @@ export function applyCommandRules(): void {
   nativeMenuBridge()?.publishMenu?.();
   // The shell redraws from the rules too — including registered commands,
   // which have no node for an observer to watch (UX-SHELL-06).
-  document.dispatchEvent(new Event("oc:command-rules"));
+  document.dispatchEvent(new Event("misty-sheets:command-rules"));
 }
 
 /// Follow the link on a cell, as Excel does (`XL-FEAT-139`).
@@ -2485,16 +2485,16 @@ const REFUSALS: Record<string, string> = {
   // XL-FEAT-126 — the M365 wording, as quoted on Microsoft's Tech Community
   // and in university IT guides (support.microsoft.com KB 305568 has the older
   // "cannot shift nonblank cells off the worksheet").
-  "OC-TXN-0003": "Misty Sheets can't insert new cells because it would push non-empty cells off the end of the worksheet. " +
+  "SHEETS-TXN-0003": "Misty Sheets can't insert new cells because it would push non-empty cells off the end of the worksheet. " +
     "These non-empty cells might appear empty but have blank values, some formatting, or a formula. " +
     "Delete enough rows or columns to make room for what you want to insert and then try again.",
   // XL-UX-173 — Insert/Delete Cells that would cut one in two. The table text
   // is M365's ("This won't work because it would move cells in a table on your
   // worksheet.", Microsoft Tech Community); the merge and PivotTable texts are
   // from memory of M365 and unverified.
-  "OC-TXN-0004": "We can't do that to a merged cell.",
-  "OC-TXN-0005": "This won't work because it would move cells in a table on your worksheet.",
-  "OC-TXN-0006": "We can't make this change for the selected cells because it will affect a PivotTable. " +
+  "SHEETS-TXN-0004": "We can't do that to a merged cell.",
+  "SHEETS-TXN-0005": "This won't work because it would move cells in a table on your worksheet.",
+  "SHEETS-TXN-0006": "We can't make this change for the selected cells because it will affect a PivotTable. " +
     "Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again.",
 };
 

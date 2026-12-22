@@ -6,7 +6,7 @@
 //
 // The editor's show (`editor.show.js`) owns everything. It calls `update(view)` here
 // each time the slide changes, and this window hands keys and buttons back through
-// `window.opener.openpresentShow`. No model and no engine here: the pictures are
+// `window.opener.mistySlidesShow`. No model and no engine here: the pictures are
 // `blob:` URLs the editor drew, and the notes, document text, are set with
 // `textContent` only.
 
@@ -37,11 +37,11 @@ export interface PresenterApi {
 }
 
 interface OpenerWindow extends Window {
-  openpresentShow?: PresenterBridge;
+  mistySlidesShow?: PresenterBridge;
 }
 
 interface PresenterGlobal {
-  openpresentPresenter?: PresenterApi;
+  mistySlidesPresenter?: PresenterApi;
 }
 
 const pvEl = <T extends HTMLElement = HTMLElement>(id: string): T | null =>
@@ -50,7 +50,7 @@ const pvEl = <T extends HTMLElement = HTMLElement>(id: string): T | null =>
 const bridge = (): PresenterBridge | null => {
   try {
     const opener = window.opener as OpenerWindow | null;
-    return opener && !opener.closed ? (opener.openpresentShow ?? null) : null;
+    return opener && !opener.closed ? (opener.mistySlidesShow ?? null) : null;
   } catch {
     return null;
   }
@@ -131,7 +131,7 @@ export function initPresenter(): () => void {
   const controller = new AbortController();
   const { signal } = controller;
 
-  (globalThis as unknown as PresenterGlobal).openpresentPresenter = { update };
+  (globalThis as unknown as PresenterGlobal).mistySlidesPresenter = { update };
 
   document.addEventListener("keydown", (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

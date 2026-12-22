@@ -97,7 +97,7 @@ export function createIdentityHolder({
         try {
           listener(identity);
         } catch (err) {
-          console.warn("opendoc: an identity listener threw", err);
+          console.warn("misty-docs: an identity listener threw", err);
         }
       }
       return Object.freeze({ ok: true as const, notes: checked.notes });

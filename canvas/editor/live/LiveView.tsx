@@ -122,7 +122,7 @@ function People({ room }: { room: LiveRoom }) {
 
 // ---------- the first-edit hint (2b) ----------
 
-const HINT_KEY = "oc:livehint:";
+const HINT_KEY = "misty-canvas:livehint:";
 function hintSeen(b: Bridge): boolean {
   try {
     return localStorage.getItem(HINT_KEY + (b.session?.host?.id ?? "") + ":" + (b.session?.user?.id ?? "")) === "1";

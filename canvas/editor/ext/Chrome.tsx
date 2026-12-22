@@ -55,7 +55,7 @@ function About({ pkg, host, onClose, onReload }: { pkg: BlockPackage; host: stri
   return (
     <Modal onClose={onClose} label={`About ${pkg.title}`}>
       <ModalHead title={pkg.title} sub={`${pkg.publisher ? `by ${pkg.publisher} · ` : ""}${pkg.type} ${pkg.version}`} onClose={onClose} />
-      <div className="mbd oc-ext-about">
+      <div className="mbd misty-canvas-ext-about">
         <p>Added to {host} by your organisation. It runs apart from the canvas: it can’t read the rest of the page, your sign-in or other blocks.</p>
         {can.length ? (
           <>
@@ -95,9 +95,9 @@ function About({ pkg, host, onClose, onReload }: { pkg: BlockPackage; host: stri
 
 function Status({ tone, icon, title, text, children }: { tone: "red" | "gray" | "blue"; icon: string; title: string; text: string; children?: ReactNode }) {
   return (
-    <div className={`oc-ext-status tone-${tone}`} role={tone === "red" ? "alert" : "status"}>
+    <div className={`misty-canvas-ext-status tone-${tone}`} role={tone === "red" ? "alert" : "status"}>
       <Ic name={icon} size={18} />
-      <div className="oc-ext-st">
+      <div className="misty-canvas-ext-st">
         <b>{title}</b>
         <span>{text}</span>
       </div>
@@ -226,7 +226,7 @@ export default function Chrome({ node, editor, getPos, selected, updateAttribute
       },
       openLink: (url) => b.linkClick(url),
       members: () => b.env.users.map((u) => ({ id: u.id, name: u.name, avatar: u.avatar ?? null })),
-      theme: () => readTheme(el.closest(".oc-root") ?? document.documentElement),
+      theme: () => readTheme(el.closest(".misty-canvas-root") ?? document.documentElement),
     }, `${pkg.title} block`);
     frame.current = f;
     const unfocus = id ? registerFocus(id, () => f.focus()) : () => undefined;
@@ -265,7 +265,7 @@ export default function Chrome({ node, editor, getPos, selected, updateAttribute
   // Block menu: About this block, Reload block.
   const wrapRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = wrapRef.current?.closest(".oc-ext");
+    const el = wrapRef.current?.closest(".misty-canvas-ext");
     const f = (e: Event) => {
       const what = (e as CustomEvent<string>).detail;
       if (what === "about") setAbout(true);
@@ -305,7 +305,7 @@ export default function Chrome({ node, editor, getPos, selected, updateAttribute
   const badge = (
     <button
       ref={badgeRef}
-      className={"oc-ext-badge" + (frameState === "ready" || frameState === "loading" ? "" : " shown")}
+      className={"misty-canvas-ext-badge" + (frameState === "ready" || frameState === "loading" ? "" : " shown")}
       aria-label={`${title} block${pkg?.publisher ? ` by ${pkg.publisher}` : ""}. About this block`}
       onClick={() => (pkg ? setAbout(true) : undefined)}
       onMouseEnter={pkg ? onBadgeEnter : undefined}
@@ -320,7 +320,7 @@ export default function Chrome({ node, editor, getPos, selected, updateAttribute
     </button>
   );
   const marker = mine.length ? (
-    <button className="oc-ext-cmt" aria-label={`${mine.length} comment${mine.length === 1 ? "" : "s"} on this block`} onClick={() => b.openThread(mine[0].id)}>
+    <button className="misty-canvas-ext-cmt" aria-label={`${mine.length} comment${mine.length === 1 ? "" : "s"} on this block`} onClick={() => b.openThread(mine[0].id)}>
       <Ic name="message-square" size={14} />
       {mine.length}
     </button>
@@ -331,7 +331,7 @@ export default function Chrome({ node, editor, getPos, selected, updateAttribute
     const kind = state?.s === "crashed" ? "crashed" : state?.s === "migrate-failed" ? "migrate" : status === "newer" ? "newer" : "missing";
     const locked = kind === "crashed" && lockedUntil > Date.now();
     body = (
-      <div className={`oc-ext-frame oc-ext-fb ${kind}`}>
+      <div className={`misty-canvas-ext-frame misty-canvas-ext-fb ${kind}`}>
         {kind === "crashed" ? (
           <Status tone="red" icon="triangle-alert" title="This block stopped working" text={`The ${title} block hit an error and was stopped. The rest of the canvas is fine. Below is the last saved copy.`}>
             <button className="btn" onClick={reload} disabled={locked}>
@@ -361,40 +361,40 @@ export default function Chrome({ node, editor, getPos, selected, updateAttribute
             text={`This canvas has a${/^[aeiou]/i.test(title) ? "n" : ""} ${title} block (${a.type}) that ${host} hasn’t turned on. Its data is kept. Below is the saved copy, read only.`}
           />
         )}
-        <div className="oc-ext-saved">
-          <div className="oc-ext-savedh">{kind === "crashed" ? "Last saved copy" : "Saved copy · read only"}</div>
-          {saved ? <SavedCopy md={saved} /> : <p className="oc-ext-none">No saved copy yet.</p>}
+        <div className="misty-canvas-ext-saved">
+          <div className="misty-canvas-ext-savedh">{kind === "crashed" ? "Last saved copy" : "Saved copy · read only"}</div>
+          {saved ? <SavedCopy md={saved} /> : <p className="misty-canvas-ext-none">No saved copy yet.</p>}
         </div>
       </div>
     );
   } else {
     const loading = state?.s !== "ready";
     body = (
-      <div className={"oc-ext-frame oc-ext-run" + (loading ? " oc-ext-loading" : "")} aria-busy={loading || undefined} style={{ height: Math.max(loading ? 48 : 24, height || (loading ? 72 : 24)) }}>
+      <div className={"misty-canvas-ext-frame misty-canvas-ext-run" + (loading ? " misty-canvas-ext-loading" : "")} aria-busy={loading || undefined} style={{ height: Math.max(loading ? 48 : 24, height || (loading ? 72 : 24)) }}>
         {loading ? (
-          <div className="oc-ext-sk" aria-hidden="true">
+          <div className="misty-canvas-ext-sk" aria-hidden="true">
             <span />
             <span />
             <span />
           </div>
         ) : null}
-        {loading && slow ? <div className="oc-ext-slow">Loading {title}</div> : null}
-        <div className="oc-ext-slot" ref={slot} />
+        {loading && slow ? <div className="misty-canvas-ext-slow">Loading {title}</div> : null}
+        <div className="misty-canvas-ext-slot" ref={slot} />
       </div>
     );
   }
 
   return (
-    <div className={"oc-ext-chrome" + (selected ? " sel" : "") + (role !== "edit" ? " ro" : "")} ref={wrapRef} contentEditable={false}>
+    <div className={"misty-canvas-ext-chrome" + (selected ? " sel" : "") + (role !== "edit" ? " ro" : "")} ref={wrapRef} contentEditable={false}>
       {body}
-      <div className="oc-ext-top">
+      <div className="misty-canvas-ext-top">
         {marker}
         {badge}
       </div>
       {peek && pkg && !about ? (
         <Popover anchor={peek} onClose={() => setPeek(null)} title={`About ${pkg.title}`} minWidth={260} autoFocus={false}>
-          <div className="oc-ext-peek" onMouseLeave={() => setPeek(null)}>
-            <div className="oc-ext-peekh">
+          <div className="misty-canvas-ext-peek" onMouseLeave={() => setPeek(null)}>
+            <div className="misty-canvas-ext-peekh">
               <ExtIcon pkg={pkg} />
               <div>
                 <b>{pkg.title}</b>

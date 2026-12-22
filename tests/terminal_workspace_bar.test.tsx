@@ -5,11 +5,10 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach,expect,it,vi } from "vitest";
 import {
   TerminalPaneBar,
   TerminalProjectActions,
-  TerminalStart,
   TerminalWorkspaceBar,
 } from "../src";
 
@@ -18,37 +17,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("offers a fresh private session alongside a previous project without opening either", () => {
-  const start = vi.fn();
-  const reconnect = vi.fn();
-  render(
-    <TerminalStart
-      herdr
-      busy={false}
-      onStart={start}
-      onOpenFolder={vi.fn()}
-      reconnect={{ folder: "/project", onSelect: reconnect }}
-    />,
-  );
-  expect(screen.getByText("/project")).toBeTruthy();
-  expect(start).not.toHaveBeenCalled();
-  expect(reconnect).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Reconnect" }));
-  expect(reconnect).toHaveBeenCalledOnce();
-  expect(start).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Start Herdr" }));
-  expect(start).toHaveBeenCalledOnce();
-});
-
 it("keeps terminal workspace selection separate from the shell presentation", () => {
   const change = vi.fn();
   render(
-    <TerminalWorkspaceBar value="herdr" onChange={change}>
+    <TerminalWorkspaceBar value="terminal" onChange={change}>
       Local project
     </TerminalWorkspaceBar>,
   );
   expect(
-    screen.getByRole("radio", { name: "Herdr" }).getAttribute("aria-checked"),
+    screen.getByRole("radio", { name: "Terminal" }).getAttribute("aria-checked"),
   ).toBe("true");
   expect(screen.getByText("Local project")).toBeTruthy();
   expect(change).not.toHaveBeenCalled();
@@ -58,25 +35,25 @@ it("keeps terminal workspace selection separate from the shell presentation", ()
 
 it("offers only supported paired terminals and waits for a project action", () => {
   const shell = vi.fn();
-  const herdr = vi.fn();
+  const terminal = vi.fn();
   const renderActions = (busy: boolean, supported: boolean) => (
     <TerminalProjectActions
       project="/one"
       busy={busy}
       onShell={shell}
-      onHerdr={supported ? herdr : undefined}
+      onTerminal={supported ? terminal : undefined}
     />
   );
   const view = render(renderActions(false, false));
-  expect(screen.queryByRole("button", { name: "Start Herdr" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Start Terminal" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "New shell" }));
   expect(shell).toHaveBeenCalledOnce();
   view.rerender(renderActions(true, true));
-  fireEvent.click(screen.getByRole("button", { name: "Start Herdr" }));
-  expect(herdr).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Start Terminal" }));
+  expect(terminal).not.toHaveBeenCalled();
   view.rerender(renderActions(false, true));
-  fireEvent.click(screen.getByRole("button", { name: "Start Herdr" }));
-  expect(herdr).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole("button", { name: "Start Terminal" }));
+  expect(terminal).toHaveBeenCalledOnce();
   expect(shell).toHaveBeenCalledOnce();
 });
 
@@ -101,7 +78,7 @@ it("keeps both destinations labeled and actionable in a narrow terminal pane", (
   const change = vi.fn();
   render(
     <TerminalWorkspaceBar
-      value="herdr"
+      value="terminal"
       onChange={change}
       onChooseComputer={vi.fn()}
     />,
@@ -118,13 +95,13 @@ it("keeps both destinations labeled and actionable in a narrow terminal pane", (
       .getAttribute("data-size"),
   ).toBe("md");
   expect(
-    screen.getByRole("radio", { name: "Herdr" }).getAttribute("aria-label"),
-  ).toBe("Herdr");
+    screen.getByRole("radio", { name: "Terminal" }).getAttribute("aria-label"),
+  ).toBe("Terminal");
   fireEvent.click(screen.getByRole("radio", { name: "Shells" }));
   expect(change).toHaveBeenCalledExactlyOnceWith("shells");
   act(() => resize(600));
-  expect(screen.getByRole("radio", { name: "Herdr" }).textContent).toContain(
-    "Herdr",
+  expect(screen.getByRole("radio", { name: "Terminal" }).textContent).toContain(
+    "Terminal",
   );
 });
 

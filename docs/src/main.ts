@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// OpenDoc WASM viewer — P1G-001 harness.
+// Misty Docs WASM viewer — P1G-001 harness.
 //
-// Loads `casual-doc-wasm`, opens a local `.docx`, and paints pages on canvas: the
+// Loads `misty-docs-wasm`, opens a local `.docx`, and paints pages on canvas: the
 // browser-first surface the viewer→editor is built and fine-tuned on (docs 56/57);
 // no server, deployable as static files (e.g. GitHub Pages).
 
@@ -11,7 +11,7 @@
 // with nothing loaded — which is also why they are handed to
 // `measurement_units.mjs` rather than reached for there (that module stays
 // browser-free and engine-free, so its policy is answerable in node).
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { type DocsRoot, clearDocsRoot, setDocsRoot } from "./dom_root";
 import { editRefusalMessage, mutationBlockedMessage, readRevision } from "./edit_errors";
 import { renderAccessibilityMirror } from "./a11y_mirror";
@@ -2066,7 +2066,7 @@ function createEditor(options: BootOptions) {
   // for Save (so an opened .odt saves back as .odt), and the basis for offering the
   // other registered exporters.
   let currentSourceFormat!: string;
-  /** Honest local-file lifecycle shown beside the title. OpenDoc does not claim
+  /** Honest local-file lifecycle shown beside the title. Misty Docs does not claim
    * cloud persistence: a mutation is Edited until the user downloads a copy. */
   /** True while an IME composition is active on the canvas editor surface. */
   let composingText!: boolean;
@@ -3320,11 +3320,11 @@ function createEditor(options: BootOptions) {
   let settings!: ReturnType<typeof loadSettings>;
 
   function loadSettings() {
-    return loadPrefObject("opendoc.settings", DEFAULT_SETTINGS);
+    return loadPrefObject("misty-docs.settings", DEFAULT_SETTINGS);
   }
 
   function saveSettings() {
-    savePrefObject("opendoc.settings", settings);
+    savePrefObject("misty-docs.settings", settings);
   }
 
   let showVersionPreview!: VersionsApi["showVersionPreview"];
@@ -3386,7 +3386,7 @@ function createEditor(options: BootOptions) {
   // query. A throw here (storage blocked) leaves the default, ribbon.
   (function () {
     let mode = "ribbon";
-    try { if (localStorage.getItem("opendoc.chromeMode") === "compact") mode = "compact"; } catch {}
+    try { if ((localStorage.getItem("misty-docs.chromeMode") ?? localStorage.getItem("opendoc.chromeMode")) === "compact") mode = "compact"; } catch {}
     if (typeof window.matchMedia === "function" && matchMedia("(max-width: 38.75em)").matches) mode = "phone";
     setRootAttribute("html", "data-chrome", mode, editorScope);
     setRootClass("html", "engine-pending", true, editorScope);
@@ -3794,7 +3794,7 @@ function createEditor(options: BootOptions) {
   createChromeModes(ed);
   startDockManager(ed);
   // ---- The host contract: one session, two transports (`docs/126` phase 2) ----
-  // `window.opendoc` is the in-process transport, and `attachHostBridge` puts THAT SAME OBJECT
+  // `window.misty-docs` is the in-process transport, and `attachHostBridge` puts THAT SAME OBJECT
   // behind `postMessage`, so the two can never answer differently. Commands, events, refusals
   // and gating come from `host_contract.mjs`; the registry is the PALETTE's, so the API reaches
   // what a person can, and the gate runs before dispatch.

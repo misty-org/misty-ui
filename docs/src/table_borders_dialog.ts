@@ -29,7 +29,7 @@
 // engine's own reading of the current borders — per line, for the selected cells
 // or the whole table, inside lines included (`tableBorderState`) — and Apply is
 // ONE engine call (`applyTableBorders`), so it is one undo step.
-import type { WasmDocument, EditResult } from "../pkg/casual_doc_wasm";
+import type { WasmDocument, EditResult } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import { currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";

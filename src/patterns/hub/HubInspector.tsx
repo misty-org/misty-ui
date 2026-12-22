@@ -4,7 +4,7 @@ import { cn } from "../../class_names";
 import { IconButton } from "../../controls/IconButton";
 import { Text } from "../../display/Text";
 import { hasMark, Mark } from "../../icons/Mark";
-import { ThemeArt, type PluginArtPalette } from "../plugins/PluginCardArt";
+import { ThemeArt, type ThemePalette } from "./ThemeArt";
 import { HubFallbackGlyph, type HubFallbackKind } from "./HubEntryRow";
 
 export interface HubInspectorDetail {
@@ -23,7 +23,7 @@ export interface HubInspectorProps {
   /** Official mark id/alias resolved by `@misty/ui`'s `Mark` library (`marks.json`). */
   mark?: string | null;
   fallbackIcon?: HubFallbackKind;
-  preview?: readonly PluginArtPalette[];
+  preview?: readonly ThemePalette[];
   icon?: ReactNode;
   details?: readonly HubInspectorDetail[];
   /** Optional rich slot for OAuth flows, BYO token forms, scope checkboxes, or plugin settings. */

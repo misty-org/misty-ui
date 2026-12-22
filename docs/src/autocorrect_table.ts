@@ -51,9 +51,9 @@ export const MAX_ENTRY = 255;
 /** The most entries one stored difference holds. */
 export const MAX_ENTRIES = 1000;
 
-const LANGUAGES_PREF = "opendoc.autocorrect.languages";
-const replacePref = (language: string) => `opendoc.autocorrect.replace.${language}`;
-const exceptionsPref = (language: string) => `opendoc.autocorrect.exceptions.${language}`;
+const LANGUAGES_PREF = "misty-docs.autocorrect.languages";
+const replacePref = (language: string) => `misty-docs.autocorrect.replace.${language}`;
+const exceptionsPref = (language: string) => `misty-docs.autocorrect.exceptions.${language}`;
 
 /** `en-GB` → `en`; anything unusable → `en`, the editor's own fallback. */
 export function languageKey(tag: unknown): string {

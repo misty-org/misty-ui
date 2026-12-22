@@ -4,7 +4,7 @@
 // Caret navigation: the vertical goal column and `navCaret`, the arrow-key
 // movement every caret key goes through. Moved out of `main.js` unchanged
 // (docs/177); it reaches the rest of the editor only through the context `ed`.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import type { EditorSelectionPage } from "./editor_selection";
 import {
   caretInRtl, charsAroundByteOffset, createVerticalGoal, recoverVerticalMove, strongDirection, visualDirection,

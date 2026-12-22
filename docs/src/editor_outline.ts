@@ -7,7 +7,7 @@
 import { renderOutline, reflectOutlineActive, outlineSectionAtBy } from "./outline_panel";
 import { t } from "./i18n";
 import type { createFoldChrome } from "./fold_chrome";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface OutlinePosition {
   node: string;

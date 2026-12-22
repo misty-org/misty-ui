@@ -138,12 +138,12 @@ export function FormulaEditor({ engine, db, f, related, compact, onSave, onCance
     if (res?.ok) onSave(res.normalized);
   };
   const err = res && !res.ok ? res.error : null;
-  const acId = `ocdb-fx-ac-${f.id}`;
+  const acId = `mcdb-fx-ac-${f.id}`;
 
   return (
-    <div className="ocdb-fx" role="group" aria-label={`${f.name}: formula`}>
-      <div className="ocdb-fx-h">{f.name} · Formula</div>
-      <div className="ocdb-fx-code">
+    <div className="mcdb-fx" role="group" aria-label={`${f.name}: formula`}>
+      <div className="mcdb-fx-h">{f.name} · Formula</div>
+      <div className="mcdb-fx-code">
         <pre aria-hidden="true"><Highlight src={src} errAt={err ? err.pos : null} /></pre>
         <textarea
           ref={ta}
@@ -187,7 +187,7 @@ export function FormulaEditor({ engine, db, f, related, compact, onSave, onCance
         />
       </div>
       {items.length ? (
-        <ul className="ocdb-fx-ac" id={acId} role="listbox" aria-label="Suggestions">
+        <ul className="mcdb-fx-ac" id={acId} role="listbox" aria-label="Suggestions">
           {items.map((it, i) => (
             <li key={it.label} id={`${acId}-${i}`} role="option" aria-selected={i === acIdx} onMouseDown={(e) => (e.preventDefault(), accept(i))}>
               <code>{it.label}</code>
@@ -196,31 +196,31 @@ export function FormulaEditor({ engine, db, f, related, compact, onSave, onCance
           ))}
         </ul>
       ) : null}
-      {sig ? <div className="ocdb-fx-sig">{sig.sig}</div> : null}
+      {sig ? <div className="mcdb-fx-sig">{sig.sig}</div> : null}
       <div id={`${acId}-st`} aria-live="polite">
         {err ? (
-          <div className="ocdb-fx-err"><b>{err.code}</b> {err.msg}</div>
+          <div className="mcdb-fx-err"><b>{err.code}</b> {err.msg}</div>
         ) : res?.ok ? (
-          <div className="ocdb-fx-meta">
-            <span className="ocdb-fx-type">{TYPE_LABEL(res.type)}</span>
+          <div className="mcdb-fx-meta">
+            <span className="mcdb-fx-type">{TYPE_LABEL(res.type)}</span>
             {first ? <span>First row: {computedValue(f, preview)}</span> : null}
           </div>
         ) : (
-          <div className="ocdb-fx-meta">Fields are read with prop("Name"). Functions: IF, SUM, ROUND, DATEADD…</div>
+          <div className="mcdb-fx-meta">Fields are read with prop("Name"). Functions: IF, SUM, ROUND, DATEADD…</div>
         )}
       </div>
       {compact ? (
-        <div className="ocdb-fx-chips" aria-label="Insert">
+        <div className="mcdb-fx-chips" aria-label="Insert">
           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => insertAt('prop("')}>prop("…")</button>
           {["IF(", "SUM(", "ROUND(", " * ", " + ", " & "].map((c) => (
             <button type="button" key={c} onMouseDown={(e) => e.preventDefault()} onClick={() => insertAt(c)}>{c.trim().replace("(", "")}</button>
           ))}
         </div>
       ) : null}
-      <div className="ocdb-fx-ft">
-        {!compact ? <span className="ocdb-hintk"><kbd>Ctrl</kbd> <kbd>Enter</kbd> to save · <kbd>Esc</kbd> to cancel</span> : null}
-        <button type="button" className="ocdb-btn sm" onClick={onCancel}>Cancel</button>
-        <button type="button" className="ocdb-btn sm primary" disabled={!res?.ok} onClick={save}>Save</button>
+      <div className="mcdb-fx-ft">
+        {!compact ? <span className="mcdb-hintk"><kbd>Ctrl</kbd> <kbd>Enter</kbd> to save · <kbd>Esc</kbd> to cancel</span> : null}
+        <button type="button" className="mcdb-btn sm" onClick={onCancel}>Cancel</button>
+        <button type="button" className="mcdb-btn sm primary" disabled={!res?.ok} onClick={save}>Save</button>
       </div>
     </div>
   );

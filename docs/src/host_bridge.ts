@@ -15,7 +15,7 @@
 //   * INBOUND — a message whose `event.origin` is not on the allowlist is
 //     dropped, silently and without a reply. Not answered with an error: an
 //     error reply is itself a signal to whoever is probing, and an editor that
-//     tells an unknown origin "wrong origin" has told it that it is an OpenDoc
+//     tells an unknown origin "wrong origin" has told it that it is a Misty Docs
 //     editor.
 //   * OUTBOUND — every post names an explicit target origin. A result goes back
 //     to the origin that asked for it; an event goes to each allowed origin in

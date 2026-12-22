@@ -12,7 +12,7 @@
 //
 // The engine converts the shape — a preset at its current size and adjust
 // values, or an authored freeform — into literal path commands in the shape's
-// own EMU box (`casual-doc-wasm` `shape_points.rs`, `shapeEditPoints`), and
+// own EMU box (`misty-docs-wasm` `shape_points.rs`, `shapeEditPoints`), and
 // writes the edited commands back as a custom geometry (`setShapeEditPoints`).
 // Nothing is written while dragging: the session drags its own copy and
 // previews it as an SVG outline over the page, so a drag is O(points) per
@@ -31,7 +31,7 @@
 import { beginGripDrag } from "./object_crop_chrome";
 import { t } from "./i18n";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
-import type { EditResult } from "../pkg/casual_doc_wasm";
+import type { EditResult } from "../pkg/misty_docs_wasm";
 
 /** One vertex grip as it shows: which vertex, and where on the page in CSS pixels. */
 export interface EditPointGripView {

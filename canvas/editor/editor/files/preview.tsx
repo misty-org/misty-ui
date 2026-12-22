@@ -395,7 +395,7 @@ let mounted: { root: Root; el: HTMLElement } | null = null;
 export function openViewer(o: ViewerOptions) {
   closeViewer();
   const el = document.createElement("div");
-  el.className = "ocviewer-host";
+  el.className = "misty-canvas-viewer-host";
   document.body.appendChild(el);
   const root = createRoot(el);
   // A real modal: the canvas behind is inert (no focus, no screen reader access) while open.
@@ -567,7 +567,7 @@ function Viewer(o: ViewerOptions) {
   return (
     <div
       ref={ref}
-      className={"ocviewer" + (full ? " full" : "")}
+      className={"misty-canvas-viewer" + (full ? " full" : "")}
       role="dialog"
       aria-modal="true"
       aria-label={`Preview of ${item.name}`}

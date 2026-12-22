@@ -17,21 +17,21 @@ export function OpenAsSheetDialog({ name, rows, compact, onClose, onOpen }: { na
       onClose={onClose}
       footer={
         <>
-          <button className="ocdb-btn ghost" onClick={onClose}>Cancel</button>
-          <button className="ocdb-btn primary" onClick={() => onOpen(mode)}>Open</button>
+          <button className="mcdb-btn ghost" onClick={onClose}>Cancel</button>
+          <button className="mcdb-btn primary" onClick={() => onOpen(mode)}>Open</button>
         </>
       }
     >
-      <fieldset className="ocdb-ch" role="radiogroup" aria-label="How to open it">
+      <fieldset className="mcdb-ch" role="radiogroup" aria-label="How to open it">
         <label>
-          <input type="radio" name="ocdb-sheet-mode" checked={mode === "view"} onChange={() => setMode("view")} />
+          <input type="radio" name="mcdb-sheet-mode" checked={mode === "view"} onChange={() => setMode("view")} />
           <div>
             <b>View as spreadsheet</b>
             <span>Same data, live. Fields stay typed; add free columns on the right for your own formulas.</span>
           </div>
         </label>
         <label>
-          <input type="radio" name="ocdb-sheet-mode" checked={mode === "convert"} onChange={() => setMode("convert")} />
+          <input type="radio" name="mcdb-sheet-mode" checked={mode === "convert"} onChange={() => setMode("convert")} />
           <div>
             <b>Convert to a copy</b>
             <span>New Spreadsheet block with the {rows} {rows === 1 ? "row" : "rows"} as values. The database doesn’t change.</span>

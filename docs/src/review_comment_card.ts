@@ -45,7 +45,7 @@
 //
 // Every string is a catalogue key; nothing here calls `t()` before the card it
 // builds is being shown (SKILL §11).
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { attachComposerKeys, autoGrowTextarea, reviewCardButton, reviewIconButton } from "./review_chrome";
 
 /** What the quote memory reads of a comment. */

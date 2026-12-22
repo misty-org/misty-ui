@@ -88,7 +88,7 @@ function hostOf(origin: unknown): string | null {
 
 /// Is `raw` an address a script may ask for?
 ///
-/// `opts.pageOrigin` — OpenCalc's own origin; `opts.collabOrigins` — every
+/// `opts.pageOrigin` — Misty Sheets's own origin; `opts.collabOrigins` — every
 /// collaboration server this tab has used; `opts.allowlist` — the host's list
 /// of sites, or `null` for none. Answers `{ ok: true, url, site }` where `site`
 /// is `https://host` (what the consent prompt names), or `{ ok: false, reason }`.

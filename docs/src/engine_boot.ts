@@ -182,7 +182,7 @@ export function createEngineBoot(doc: Document, scope: DocsScope = currentScope(
     /** The wasm URL the page preloads — the one the glue would fetch — and the
      *  stamped raw size, or nulls when the markup has no preload. */
     source() {
-      const link = doc.querySelector<HTMLLinkElement>('link[rel="preload"][href*="casual_doc_wasm_bg.wasm"]');
+      const link = doc.querySelector<HTMLLinkElement>('link[rel="preload"][href*="misty_docs_wasm_bg.wasm"]');
       return { url: link?.href ?? null, hint: link?.dataset?.bytes ?? null };
     },
     progress(loaded: number, total: number | null) {

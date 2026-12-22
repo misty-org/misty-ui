@@ -25,7 +25,7 @@ export const TEXT_STANDARD_COLORS = Object.freeze([
  *  their display swatch and a human label. `setHighlight` takes the name, not a
  *  hex. "Complete" is asserted, not asserted-by-comment: `palettes.test.mjs`
  *  derives the engine's own set from `highlight_token` in
- *  `casual-doc-export/src/semantic.rs` and fails if this table drifts from it,
+ *  `misty-docs-export/src/semantic.rs` and fails if this table drifts from it,
  *  because a highlight the engine can write and the picker cannot offer is a
  *  capability no user can reach. */
 export interface HighlightColor {

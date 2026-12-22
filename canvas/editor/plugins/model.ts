@@ -188,7 +188,7 @@ export function hostOf(origin: string): string {
 }
 
 /** Every permission as the server names it (`canvas.read`, `network:https://…`): the list an
- *  install must accept. Mirrors `oc_plugin::manifest::Permissions::flat`. */
+ *  install must accept. Mirrors `misty_canvas_plugin::manifest::Permissions::flat`. */
 export function flat(p: Permissions | null | undefined): string[] {
   if (!p) return [];
   const s = new Set<string>();

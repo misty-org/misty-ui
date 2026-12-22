@@ -1,16 +1,5 @@
-import {
-  FolderOpen,
-  Laptop,
-  PanelsTopLeft,
-  SquareTerminal,
-} from "lucide-react";
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type Ref,
-} from "react";
+import { Laptop, PanelsTopLeft, SquareTerminal } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChoiceGroup } from "../controls/ChoiceGroup";
 import { IconButton } from "../controls/IconButton";
@@ -22,7 +11,7 @@ import { Separator } from "../layout/Separator";
 import { uiPx } from "../lib/ui_scale";
 import { Tooltip } from "../overlays/Tooltip";
 
-export type TerminalWorkspace = "herdr" | "shells";
+export type TerminalWorkspace = "terminal" | "shells";
 
 export type TerminalWorkspaceChoiceProps = {
   value: TerminalWorkspace;
@@ -45,8 +34,8 @@ export function TerminalWorkspaceChoice({
       track={compact && size === "md" ? "bare" : "well"}
       options={[
         {
-          value: "herdr",
-          label: "Herdr",
+          value: "terminal",
+          label: "Terminal",
           icon: PanelsTopLeft,
           iconOnly: compact,
         },
@@ -61,17 +50,17 @@ export function TerminalWorkspaceChoice({
   );
 }
 
-/** A paired host can offer plain shells without the Herdr sidecar. */
+/** A paired host can offer plain shells without the Terminal sidecar. */
 export function TerminalProjectActions({
   project,
   busy,
   onShell,
-  onHerdr,
+  onTerminal,
 }: {
   project: string;
   busy: boolean;
   onShell(): void;
-  onHerdr?: () => void;
+  onTerminal?: () => void;
 }) {
   return (
     <div
@@ -79,100 +68,15 @@ export function TerminalProjectActions({
       aria-label={project}
       className="flex flex-wrap justify-end gap-1"
     >
-      {onHerdr && (
-        <Button variant="secondary" disabled={busy} onClick={onHerdr}>
-          Start Herdr
+      {onTerminal && (
+        <Button variant="secondary" disabled={busy} onClick={onTerminal}>
+          Start Terminal
         </Button>
       )}
       <Button disabled={busy} onClick={onShell}>
         New shell
       </Button>
     </div>
-  );
-}
-
-/** The default action starts a private shell. Folder access is always a separate choice. */
-export function TerminalStart({
-  herdr = false,
-  busy,
-  onStart,
-  onOpenFolder,
-  reconnect,
-}: {
-  herdr?: boolean;
-  busy: boolean;
-  onStart(): void;
-  onOpenFolder(): void;
-  reconnect?: { folder: string; onSelect(): void };
-}) {
-  return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-4">
-      <div className="m-auto flex w-full max-w-sm flex-col items-center gap-2 text-center">
-        <Text as="h2" size="page" tone="bright" weight="semibold">
-          {reconnect
-            ? "Herdr client disconnected"
-            : herdr
-              ? "Open Herdr"
-              : "Open a local terminal"}
-        </Text>
-        <Text size="meta" tone="muted" wrap>
-          {reconnect
-            ? reconnect.folder
-              ? "Reconnect to the same project on this computer."
-              : "Reconnect to the same private folder on this computer."
-            : "Start in a private folder on this computer."}
-        </Text>
-        {reconnect?.folder && (
-          <Text
-            size="meta"
-            tone="bright"
-            full={reconnect.folder}
-            className="max-w-full"
-          >
-            {reconnect.folder}
-          </Text>
-        )}
-        <div className="flex flex-wrap justify-center gap-2 py-2">
-          <Button
-            variant="primary"
-            icon={SquareTerminal}
-            disabled={busy}
-            onClick={reconnect?.onSelect ?? onStart}
-          >
-            {reconnect ? "Reconnect" : herdr ? "Start Herdr" : "New terminal"}
-          </Button>
-          {reconnect?.folder && (
-            <Button variant="secondary" disabled={busy} onClick={onStart}>
-              Start Herdr
-            </Button>
-          )}
-          <Button
-            variant="secondary"
-            icon={FolderOpen}
-            disabled={busy}
-            onClick={onOpenFolder}
-          >
-            Open folder
-          </Button>
-        </div>
-        <Text size="meta" tone="muted" wrap>
-          Linking a project folder also lets your agents read and change its
-          files.
-        </Text>
-      </div>
-    </div>
-  );
-}
-
-/** The focused TUI uses the window's existing title row for its Misty controls. */
-export function TerminalTitleSlot({ ref }: { ref: Ref<HTMLDivElement> }) {
-  return (
-    <div
-      ref={ref}
-      data-misty-window-drag-block="true"
-      data-slot="terminal-title-slot"
-      className="flex shrink-0 items-center gap-1 empty:hidden"
-    />
   );
 }
 
@@ -219,7 +123,7 @@ export function TerminalWorkspaceBar({
     observer.observe(bar.current);
     return () => observer.disconnect();
   }, [choiceInTitle, hasWorkbenchAction, titleSlot]);
-  if (titleSlot && value === "herdr")
+  if (titleSlot && value === "terminal")
     return createPortal(
       <>
         {!hideViewSwitch && (

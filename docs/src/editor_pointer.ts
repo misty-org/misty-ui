@@ -4,7 +4,7 @@
 // hover, touch selection, pointer down / move / up, drag selection and copy.
 // pageFromClientPoint stays in main.js. Moved out of `main.js` unchanged
 // (docs/177); it reaches the rest of the editor only through the context `ed`.
-import type { Caret, EditResult, ObjectHitPayload, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { Caret, EditResult, ObjectHitPayload, WasmDocument } from "../pkg/misty_docs_wasm";
 import { embedMarker, runsToHtml } from "./clipboard";
 import { createTocNavigator } from "./toc_navigation";
 import { edgeScrollStep } from "./edge_scroll";
@@ -866,7 +866,7 @@ export function createPointer(ed: EditorPointerEd) {
     const runs: Parameters<typeof runsToHtml>[0] = JSON.parse(runsJson);
     const outline: Parameters<typeof runsToHtml>[1] = JSON.parse(ed.doc!.copyBlockOutline(anchor.node, anchor.offset, focus.node, focus.offset));
     // When the selection spans block structure the flat runs flatten — a table or
-    // a list — carry a structured payload for internal OpenDoc-to-OpenDoc paste
+    // a list — carry a structured payload for internal Misty Docs-to-Misty Docs paste
     // (`{ blocks, runs }`: the flat runs ride along so a Suggesting-mode paste, or
     // a structured paste the engine declines, still has the rich-run fallback).
     const structured = ed.doc!.copyStructured(anchor.node, anchor.offset, focus.node, focus.offset);

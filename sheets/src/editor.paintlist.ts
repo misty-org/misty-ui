@@ -9,7 +9,7 @@
 // was invisible until somebody compared what was on screen to what came out of
 // an export. Charts were the clearest case: `drawPie`, `drawBarChart`,
 // `drawLineChart`, `drawAxes` and `drawLegend` here, against
-// `casual_calc_layout::chart::push_chart` there, drawing the same picture.
+// `misty_sheets_layout::chart::push_chart` there, drawing the same picture.
 //
 // What made this defensible to do now rather than in principle: the cost was
 // measured rather than assumed. The row deferred it on the claim that "a naive
@@ -85,7 +85,7 @@ interface PaintUnits {
 /// conversions are not the same and cannot be done with one `ctx.scale`:
 /// geometry is `twips × dpi / 1440`, and a font size is `points × dpi / 72`.
 /// Scaling the context would apply the first to both and render every label at
-/// a fifteenth of its size. `casual-calc-render` does exactly these two sums —
+/// a fifteenth of its size. `misty-sheets-render` does exactly these two sums —
 /// `twips_to_px` and `font_pt * dpi / 72` — and this matching them is what
 /// makes "the canvas and the PNG draw from the same list" true rather than
 /// approximately true.

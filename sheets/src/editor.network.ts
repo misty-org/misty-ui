@@ -195,7 +195,7 @@ export async function documentIdentity(): Promise<string> {
 
 // ---- Grants: this device only --------------------------------------------------
 
-const GRANTS_KEY = "opencalc.network-grants.v1";
+const GRANTS_KEY = "misty-sheets.network-grants.v1";
 /// The page's own copy, which is all there is when storage is unavailable
 /// (a private window, blocked site data): grants then last for this page.
 let memoryGrants: StoredGrant[] = [];
@@ -208,7 +208,7 @@ function validGrant(g: unknown): g is StoredGrant {
 
 function readGrants(): StoredGrant[] {
   try {
-    const raw = localStorage.getItem(GRANTS_KEY);
+    const raw = (localStorage.getItem(GRANTS_KEY) ?? localStorage.getItem("opencalc.network-grants.v1"));
     if (raw !== null) {
       const list: unknown = JSON.parse(raw);
       if (Array.isArray(list)) return list.filter(validGrant);
@@ -591,7 +591,7 @@ function askerPhrase(ask: NetworkAsk): string {
   return ask.kind === "macro" ? `The macro "${ask.who}"` : `The custom function ${ask.who}`;
 }
 
-function barRoot(): HTMLElement | null { return elementOf(currentScope(), "oc-net-bar"); }
+function barRoot(): HTMLElement | null { return elementOf(currentScope(), "misty-sheets-net-bar"); }
 
 /// Excel's message bar: "SECURITY WARNING  External Data Connections have been
 /// disabled  [Enable Content]", here naming what was blocked.
@@ -600,27 +600,27 @@ function renderBar(): void {
   if (!b) return;
   const asks = [...order.map((k) => pending.get(k)?.ask), ...disabled.values()].filter((a): a is NetworkAsk => Boolean(a));
   if (!asks.length) { b.hidden = true; b.replaceChildren(); return; }
-  const row = el("div", "oc-recovery-row");
-  const shield = el("span", "oc-net-bar-icon");
-  // oc-safe-html: static markup, no interpolation.
+  const row = el("div", "misty-sheets-recovery-row");
+  const shield = el("span", "misty-sheets-net-bar-icon");
+  // misty-sheets-safe-html: static markup, no interpolation.
   shield.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#fi-shield"/></svg>';
   row.appendChild(shield);
-  row.appendChild(el("strong", "oc-net-bar-title", "SECURITY WARNING"));
+  row.appendChild(el("strong", "misty-sheets-net-bar-title", "SECURITY WARNING"));
   const first = asks[0];
   const more = asks.length > 1 ? ` (and ${asks.length - 1} more)` : "";
-  const detail = el("span", "oc-recovery-detail", ` Network access has been disabled: ${askerPhrase(first)} wants to connect to ${first.site}${more}.`);
-  detail.id = "oc-net-bar-text";
+  const detail = el("span", "misty-sheets-recovery-detail", ` Network access has been disabled: ${askerPhrase(first)} wants to connect to ${first.site}${more}.`);
+  detail.id = "misty-sheets-net-bar-text";
   row.appendChild(detail);
-  const actions = el("span", "oc-recovery-actions");
-  const enable = el("button", "oc-btn", "Enable Content") as HTMLButtonElement;
-  enable.id = "oc-net-bar-enable";
+  const actions = el("span", "misty-sheets-recovery-actions");
+  const enable = el("button", "misty-sheets-btn", "Enable Content") as HTMLButtonElement;
+  enable.id = "misty-sheets-net-bar-enable";
   enable.addEventListener("click", enableAll);
   actions.appendChild(enable);
-  const x = el("button", "oc-net-bar-x") as HTMLButtonElement;
-  x.id = "oc-net-bar-close";
+  const x = el("button", "misty-sheets-net-bar-x") as HTMLButtonElement;
+  x.id = "misty-sheets-net-bar-close";
   x.setAttribute("aria-label", "Close");
   x.title = "Close";
-  // oc-safe-html: static markup, no interpolation.
+  // misty-sheets-safe-html: static markup, no interpolation.
   x.innerHTML = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><use href="#fi-dismiss"/></svg>';
   // Closing the bar is not an answer, as in Excel: what is still being asked
   // is still asked in the Security Notice.
@@ -631,7 +631,7 @@ function renderBar(): void {
   b.hidden = false;
 }
 
-function noticeRoot(): HTMLElement | null { return elementOf(currentScope(), "oc-net-notice"); }
+function noticeRoot(): HTMLElement | null { return elementOf(currentScope(), "misty-sheets-net-notice"); }
 
 function closeNotice(): void {
   const n = noticeRoot();
@@ -641,7 +641,7 @@ function closeNotice(): void {
     window.removeEventListener("keydown", noticeOpen.onKey, true);
     noticeOpen = null;
   }
-  elementOf(currentScope(), "oc-net-notice-body")?.replaceChildren();
+  elementOf(currentScope(), "misty-sheets-net-notice-body")?.replaceChildren();
 }
 
 /// Excel's *Microsoft Excel Security Notice* (data connections): "Microsoft
@@ -653,18 +653,18 @@ function showNextNotice(): void {
   const key = order[0];
   const p = key ? pending.get(key) : undefined;
   const n = noticeRoot();
-  const body = elementOf(currentScope(), "oc-net-notice-body");
+  const body = elementOf(currentScope(), "misty-sheets-net-notice-body");
   if (!p || !n || !body) return;
   const { ask } = p;
-  const lead = el("p", "oc-net-notice-lead", "Misty Sheets has identified a potential security concern.");
-  const what = el("p", "oc-confirm-text");
-  what.id = "oc-net-notice-text";
+  const lead = el("p", "misty-sheets-net-notice-lead", "Misty Sheets has identified a potential security concern.");
+  const what = el("p", "misty-sheets-confirm-text");
+  what.id = "misty-sheets-net-notice-text";
   what.textContent = `Network access has been blocked. ${askerPhrase(ask)} wants to connect to ${ask.site}, and data from this workbook can be sent to it. If you choose to enable network access, data from this workbook may no longer be private. Do not enable this content unless you trust the source of this file.`;
-  const row = el("div", "oc-confirm-actions");
-  const enable = el("button", "oc-btn", "Enable") as HTMLButtonElement;
-  enable.id = "oc-net-notice-enable";
-  const disable = el("button", "oc-btn", "Disable") as HTMLButtonElement;
-  disable.id = "oc-net-notice-disable";
+  const row = el("div", "misty-sheets-confirm-actions");
+  const enable = el("button", "misty-sheets-btn", "Enable") as HTMLButtonElement;
+  enable.id = "misty-sheets-net-notice-enable";
+  const disable = el("button", "misty-sheets-btn", "Disable") as HTMLButtonElement;
+  disable.id = "misty-sheets-net-notice-disable";
   row.append(enable, disable);
   body.replaceChildren(lead, what, row);
   n.hidden = false;
@@ -683,7 +683,7 @@ function showNextNotice(): void {
     else if (e.key === "Enter") {
       e.preventDefault(); e.stopPropagation();
       const a = document.activeElement;
-      if (a === enable || (a && a === elementOf(currentScope(), "oc-net-notice-enable"))) decide(true);
+      if (a === enable || (a && a === elementOf(currentScope(), "misty-sheets-net-notice-enable"))) decide(true);
       else decide(false);
     } else if (e.key === "Tab") {
       e.preventDefault(); e.stopPropagation();
@@ -695,7 +695,7 @@ function showNextNotice(): void {
   };
   noticeOpen = { onKey };
   window.addEventListener("keydown", onKey, { capture: true, signal: editorSignal() });
-  const noticeX = elementOf(currentScope(), "oc-net-notice-x");
+  const noticeX = elementOf(currentScope(), "misty-sheets-net-notice-x");
   if (noticeX) noticeX.onclick = () => decide(false);
   disable.focus();
 }
@@ -703,7 +703,7 @@ function showNextNotice(): void {
 // ---- File ▸ Options ▸ Trust Center -------------------------------------------------
 
 /// Excel: File ▸ Options ▸ Trust Center ▸ Trust Center Settings… opens the
-/// Trust Center, a list of categories with a page each. The one OpenCalc has
+/// Trust Center, a list of categories with a page each. The one Misty Sheets has
 /// content for is External Content — Excel's page for data connections — and
 /// it lists the network grants this device holds, each with Remove.
 export async function openTrustCenter(): Promise<void> {
@@ -719,37 +719,37 @@ export async function openTrustCenter(): Promise<void> {
     frame.close();
   };
   const frame = modalFrame("Trust Center", { onEnter: commit });
-  const wrap = el("div", "oc-tc");
-  const nav = el("div", "oc-tc-nav");
+  const wrap = el("div", "misty-sheets-tc");
+  const nav = el("div", "misty-sheets-tc-nav");
   nav.setAttribute("role", "tablist");
-  const tab = el("button", "oc-tc-cat is-on", "External Content") as HTMLButtonElement;
+  const tab = el("button", "misty-sheets-tc-cat is-on", "External Content") as HTMLButtonElement;
   tab.setAttribute("role", "tab");
   tab.setAttribute("aria-selected", "true");
   nav.appendChild(tab);
-  const page = el("div", "oc-tc-page");
-  page.id = "oc-tc-external";
+  const page = el("div", "misty-sheets-tc-page");
+  page.id = "misty-sheets-tc-external";
   wrap.append(nav, page);
   const render = (): void => {
     page.replaceChildren();
-    page.appendChild(el("h3", "oc-tc-heading", "Security settings for network access by macros and custom functions"));
-    page.appendChild(el("p", "oc-tc-note", "Sites you allowed a workbook's code to connect to. Kept on this device only; never saved in the workbook or shared."));
+    page.appendChild(el("h3", "misty-sheets-tc-heading", "Security settings for network access by macros and custom functions"));
+    page.appendChild(el("p", "misty-sheets-tc-note", "Sites you allowed a workbook's code to connect to. Kept on this device only; never saved in the workbook or shared."));
     const grants = readGrants().filter((g) => !staged.has(keyOf(g)));
     if (!grants.length) {
-      const none = el("p", "oc-tc-empty", "No sites are allowed.");
-      none.id = "oc-tc-none";
+      const none = el("p", "misty-sheets-tc-empty", "No sites are allowed.");
+      none.id = "misty-sheets-tc-none";
       page.appendChild(none);
       return;
     }
-    const list = el("div", "oc-tc-list");
-    list.id = "oc-tc-grants";
+    const list = el("div", "misty-sheets-tc-list");
+    list.id = "misty-sheets-tc-grants";
     grants.forEach((g) => {
-      const item = el("div", "oc-tc-item");
+      const item = el("div", "misty-sheets-tc-item");
       item.dataset.site = g.site;
-      const text = el("div", "oc-tc-item-text");
-      text.appendChild(el("div", "oc-tc-site", g.site));
+      const text = el("div", "misty-sheets-tc-item-text");
+      text.appendChild(el("div", "misty-sheets-tc-site", g.site));
       const by = g.kind === "macro" ? `Macro "${g.who}"` : `Custom function ${g.who}`;
-      text.appendChild(el("div", "oc-tc-who", `${by}${g.workbook ? ` in ${g.workbook}` : ""}`));
-      const remove = el("button", "oc-btn", "Remove") as HTMLButtonElement;
+      text.appendChild(el("div", "misty-sheets-tc-who", `${by}${g.workbook ? ` in ${g.workbook}` : ""}`));
+      const remove = el("button", "misty-sheets-btn", "Remove") as HTMLButtonElement;
       remove.addEventListener("click", () => { staged.add(keyOf(g)); render(); });
       item.append(text, remove);
       list.appendChild(item);
@@ -757,10 +757,10 @@ export async function openTrustCenter(): Promise<void> {
     page.appendChild(list);
   };
   render();
-  const row = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK") as HTMLButtonElement;
+  const row = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK") as HTMLButtonElement;
   ok.addEventListener("click", commit);
-  const cancel = el("button", "oc-btn", "Cancel") as HTMLButtonElement;
+  const cancel = el("button", "misty-sheets-btn", "Cancel") as HTMLButtonElement;
   cancel.addEventListener("click", () => frame.close());
   row.append(ok, cancel);
   frame.body.append(wrap, row);

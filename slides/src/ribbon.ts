@@ -4,11 +4,11 @@
 // The PowerPoint shell: Quick Access Toolbar and search in the title bar, the
 // tab strip, the ribbon and the File page.
 //
-// Copied from OpenCalc's `webapp/ribbon.js` at `b23c67c` (webapp/README.md, owner
-// instruction 42) and cut to one page shell: OpenCalc's instances per embedded
+// Copied from Misty Sheets's `webapp/ribbon.js` at `b23c67c` (webapp/README.md, owner
+// instruction 42) and cut to one page shell: Misty Sheets's instances per embedded
 // editor (shadow roots), combos, toolbar popups and the phone command bar are
 // not here yet, and arrive with the features that need them. KeyTips are
-// OpenCalc's (Alt shows a letter on File and every tab; the letter opens it),
+// Misty Sheets's (Alt shows a letter on File and every tab; the letter opens it),
 // carried one level further as PowerPoint does: a tab's letter shows a badge on
 // each of its buttons, typing one runs it, and Esc steps back (`UX-003`). What is
 // kept is its rule that matters: **this chrome owns its controls**, every button
@@ -36,27 +36,27 @@ import { query, queryAll, bodyEl, htmlEl, editorSignal } from "./dom_root";
 import { currentScope, elementOf } from "./scope";
 import { setRootClass } from "./root_state";
 
-const LAYOUT_KEY = "op.ribbon.layout";
-const DISPLAY_KEY = "op.ribbon.display";
-// A new key: the old one held OpenCalc's default, captions only, for everyone.
-const LABELS_KEY = "op.ribbon.labels.v2"; // gitleaks:allow
+const LAYOUT_KEY = "misty.slides.ribbon.layout";
+const DISPLAY_KEY = "misty.slides.ribbon.display";
+// A new key: the old one held Misty Sheets's default, captions only, for everyone.
+const LABELS_KEY = "misty.slides.ribbon.labels.v2"; // gitleaks:allow
 // PowerPoint's classic ribbon names its groups and labels its buttons (docs/53),
-// so both are on; OpenCalc's owner chose captions only for Excel (2026-10-14).
+// so both are on; Misty Sheets's owner chose captions only for Excel (2026-10-14).
 const LABELS_DEFAULT = "full";
 
 const store = {
-  get(k: string, d: string): string { try { return localStorage.getItem(k) || d; } catch { return d; } },
+  get(k: string, d: string): string { try { return (localStorage.getItem(k) ?? localStorage.getItem(k.replace(/^misty[.]slides[.]/, "op."))) || d; } catch { return d; } },
   set(k: string, v: string): void { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 
 /* ── Icons ──────────────────────────────────────────────────────────────── */
 
 /// Put the Fluent sprite into the page, once. Parsed as SVG with `DOMParser`
-/// and imported, rather than OpenCalc's `innerHTML`: the result is the same
+/// and imported, rather tha Misty Sheets's `innerHTML`: the result is the same
 /// `<symbol>`s, and no string reaches the DOM as HTML. The file is ours, from
 /// this origin; a failure leaves the buttons labelled but without icons.
 async function ensureSprite(): Promise<void> {
-  if (elementOf(currentScope(), "oc-fluent-icons")) return;
+  if (elementOf(currentScope(), "misty-slides-fluent-icons")) return;
   try {
     const url = new URL("../icons.fluent.svg", import.meta.url);
     const r = await fetch(url);
@@ -65,8 +65,8 @@ async function ensureSprite(): Promise<void> {
     const svg = doc.documentElement;
     if (svg.nodeName !== "svg") throw new Error("sprite is not SVG");
     // The sprite carries no style attribute, which the CSP would refuse even while
-    // parsing (`UX-016`); `.op-sprite` hides it.
-    svg.setAttribute("class", "op-sprite");
+    // parsing (`UX-016`); `.misty-slides-sprite` hides it.
+    svg.setAttribute("class", "misty-slides-sprite");
     bodyEl().insertBefore(document.importNode(svg, true), bodyEl().firstChild);
   } catch (e) {
     console.warn("[shell] icon sprite failed to load", e);
@@ -188,7 +188,7 @@ function button(spec: ButtonSpec, size: "l" | "s"): HTMLButtonElement {
   const b = h("button", `rb-btn rb-${size}`);
   b.type = "button";
   b.dataset.cmd = spec.id;
-  b.dataset.opProxy = spec.id;   // forwards to this command; never owns it
+  b.dataset.mistySlidesProxy = spec.id;   // forwards to this command; never owns it
   b.title = spec.label;
   b.setAttribute("aria-label", shortLabel(spec.label));
   b.appendChild(icon(spec.icon, size === "l" ? 24 : 16));
@@ -236,7 +236,7 @@ function combo(spec: RibbonComboItem): HTMLDivElement {
   const b = h("button", "rb-combo-btn");
   b.type = "button";
   b.dataset.cmd = spec.id;
-  b.dataset.opProxy = spec.id;
+  b.dataset.mistySlidesProxy = spec.id;
   b.title = spec.label;
   b.setAttribute("aria-label", spec.label);
   b.setAttribute("aria-haspopup", "listbox");
@@ -470,7 +470,7 @@ function buildTabRowEnd(strip: HTMLElement): void {
   const plain = (id: string, ic: string, label: string, cls?: string): HTMLButtonElement => {
     const b = h("button", `rb-end-btn ${cls || ""}`.trim());
     b.type = "button";
-    b.dataset.opProxy = id;
+    b.dataset.mistySlidesProxy = id;
     b.append(icon(ic, 16), h("span", "rb-end-label", label));
     b.addEventListener("click", (e) => { e.stopPropagation(); closePop(); run(id); queueSync(); });
     sync.add(() => {
@@ -493,7 +493,7 @@ function buildTabRowEnd(strip: HTMLElement): void {
   const present = h("div", "rb-present");
   const main = h("button", "rb-present-main");
   main.type = "button";
-  main.dataset.opProxy = "slideshow.from-current";
+  main.dataset.mistySlidesProxy = "slideshow.from-current";
   main.append(icon("presenter", 16), h("span", "rb-end-label", "Present"));
   main.addEventListener("click", (e) => { e.stopPropagation(); closePop(); run("slideshow.from-current"); });
   const drop = h("button", "rb-present-drop");
@@ -580,7 +580,7 @@ function buildBackstage(): HTMLDivElement {
       page.hidden = !on;
       // A page with a panel of its own (File > Info's properties) is drawn by its
       // module when it shows, so what it says is current (`FILE-01`).
-      if (on) document.dispatchEvent(new CustomEvent("op-backstage-page", { detail: { id, page } }));
+      if (on) document.dispatchEvent(new CustomEvent("misty-slides-backstage-page", { detail: { id, page } }));
     }
   };
   for (const entry of FILE_RAIL) {
@@ -597,7 +597,7 @@ function buildBackstage(): HTMLDivElement {
         for (const it of sec.items) {
           const b = h("button", "rb-tile");
           b.type = "button";
-          b.dataset.opProxy = it.id;
+          b.dataset.mistySlidesProxy = it.id;
           b.title = it.desc;
           const art = h("span", "rb-tile-art rb-tile-slide");
           art.append(h("span", "rb-tile-title", "Click to add title"), h("span", "rb-tile-sub", "Click to add subtitle"));
@@ -613,7 +613,7 @@ function buildBackstage(): HTMLDivElement {
       for (const it of sec.items) {
         const b = h("button", "rb-page-item");
         b.type = "button";
-        b.dataset.opProxy = it.id;
+        b.dataset.mistySlidesProxy = it.id;
         const text = h("span", "rb-item-text");
         text.append(h("span", "rb-item-label", it.label), h("span", "rb-item-desc", it.desc));
         b.append(icon(it.icon, 20), text);
@@ -636,7 +636,7 @@ function buildBackstage(): HTMLDivElement {
     pane.appendChild(page);
     pages.push([entry.id, item, page]);
   }
-  // Options: the ribbon's own settings, as OpenCalc's Options page.
+  // Options: the ribbon's own settings, as Misty Sheets's Options page.
   const opts = h("section", "rb-page");
   opts.hidden = true;
   opts.appendChild(h("h1", "rb-page-title", "Options"));
@@ -724,7 +724,7 @@ export function openBackstage(page?: string): void {
   closePop();
   queueSync();
   backstage.hidden = false;
-  setRootClass("html", "op-backstage-open", true);
+  setRootClass("html", "misty-slides-backstage-open", true);
   if (page) [...backstage.querySelectorAll<HTMLButtonElement>(".rb-rail-item")].find((b) => b.textContent === page)?.click();
   backstage.querySelector<HTMLElement>(".rb-rail-item.is-on, .rb-rail-item")?.focus();
 }
@@ -732,7 +732,7 @@ export function openBackstage(page?: string): void {
 export function closeBackstage(): void {
   if (!backstage || backstage.hidden) return;
   backstage.hidden = true;
-  setRootClass("html", "op-backstage-open", false);
+  setRootClass("html", "misty-slides-backstage-open", false);
   el?.querySelector<HTMLElement>(".rb-file")?.focus();
 }
 
@@ -792,7 +792,7 @@ function installKeyTips(
   let typed = "";
   let targets = new Map<string, HTMLElement>();   // KeyTip → element to click
   const clear = (): void => {
-    for (const t of queryAll(".op-ribbon .rb-tip")) t.remove();
+    for (const t of queryAll(".misty-slides-ribbon .rb-tip")) t.remove();
     el?.classList.remove("rb-keytips");
     targets = new Map();
     typed = "";
@@ -831,7 +831,7 @@ function installKeyTips(
       if (k && !targets.has(k)) badge(b, k);
     });
   };
-  // Shown on the release of a lone Alt, as OpenCalc does, so Alt as a modifier
+  // Shown on the release of a lone Alt, as Misty Sheets does, so Alt as a modifier
   // (Alt+Q, Alt+F5) never raises them or loses its keystroke.
   let altAlone = false;
   document.addEventListener("keyup", (e) => {
@@ -891,7 +891,7 @@ export let selectTab: (id: string) => void = () => {};
 export async function start(anchor: HTMLElement): Promise<HTMLDivElement> {
   if (el) return el;
   await ensureSprite();
-  const ribbon = h("div", "op-ribbon");
+  const ribbon = h("div", "misty-slides-ribbon");
   el = ribbon;
   const strip = h("div", "rb-tabs");
   const file = h("button", "rb-file", "File");
@@ -944,7 +944,7 @@ export async function start(anchor: HTMLElement): Promise<HTMLDivElement> {
   buildTitleBar();
   backstage = buildBackstage();
   bodyEl().appendChild(backstage);
-  setRootClass("html", "op-chrome-ribbon", true);
+  setRootClass("html", "misty-slides-chrome-ribbon", true);
 
   function select(id: string): void {
     closePop();
@@ -1030,7 +1030,7 @@ export async function start(anchor: HTMLElement): Promise<HTMLDivElement> {
   document.addEventListener("click", (e) => {
     const target = e.target instanceof Node ? e.target : null;
     if (openPop && (!target || !openPop.el.contains(target))) closePop();
-    if (ribbon.classList.contains("rb-peek") && !(target instanceof Element && target.closest(".op-ribbon"))) peek(false);
+    if (ribbon.classList.contains("rb-peek") && !(target instanceof Element && target.closest(".misty-slides-ribbon"))) peek(false);
   }, { signal: editorSignal() });
   window.addEventListener("resize", () => fit(ribbon.querySelector<HTMLElement>(".rb-panel:not([hidden])")), { signal: editorSignal() });
 

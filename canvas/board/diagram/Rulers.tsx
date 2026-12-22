@@ -31,10 +31,10 @@ export function Rulers({ view, size, span }: { view: View; size: [number, number
   const xm = minor * z >= 6 ? ticks((R - tx) / z, (W - tx) / z, minor) : [];
   const ym = minor * z >= 6 ? ticks((R - ty) / z, (H - ty) / z, minor) : [];
   return (
-    <div className="ocdg-rulers" aria-hidden="true">
-      <div className="ocdg-rul h">
+    <div className="mcdg-rulers" aria-hidden="true">
+      <div className="mcdg-rul h">
         <svg>
-          {span ? <rect className="ocdg-span" x={span[0] * z + tx - R} y={0} width={(span[2] - span[0]) * z} height="100%" fill="var(--accent-soft)" /> : null}
+          {span ? <rect className="mcdg-span" x={span[0] * z + tx - R} y={0} width={(span[2] - span[0]) * z} height="100%" fill="var(--accent-soft)" /> : null}
           {xm.map((v) => (
             <line key={"m" + v} x1={v * z + tx - R} x2={v * z + tx - R} y1={15} y2={20} stroke="var(--line-2)" />
           ))}
@@ -46,9 +46,9 @@ export function Rulers({ view, size, span }: { view: View; size: [number, number
           ))}
         </svg>
       </div>
-      <div className="ocdg-rul v">
+      <div className="mcdg-rul v">
         <svg>
-          {span ? <rect className="ocdg-span" y={span[1] * z + ty - R} x={0} height={(span[3] - span[1]) * z} width="100%" fill="var(--accent-soft)" /> : null}
+          {span ? <rect className="mcdg-span" y={span[1] * z + ty - R} x={0} height={(span[3] - span[1]) * z} width="100%" fill="var(--accent-soft)" /> : null}
           {ym.map((v) => (
             <line key={"m" + v} y1={v * z + ty - R} y2={v * z + ty - R} x1={15} x2={20} stroke="var(--line-2)" />
           ))}
@@ -60,7 +60,7 @@ export function Rulers({ view, size, span }: { view: View; size: [number, number
           ))}
         </svg>
       </div>
-      <div className="ocdg-rc" />
+      <div className="mcdg-rc" />
     </div>
   );
 }

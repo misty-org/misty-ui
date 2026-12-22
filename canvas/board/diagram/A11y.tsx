@@ -30,44 +30,44 @@ export interface DiagramCanvas {
 
 export const A11Y_CSS = `
 
-.ocdg .ocbd:focus-visible{outline-offset:-.15625rem}
-.ocdg-left{width:16rem;border-right:1px solid var(--line)}
-.ocdg-ol{list-style:none;margin:0;padding:.25rem .5rem}
-.ocdg-oh{display:flex;align-items:center;justify-content:space-between;padding:.5rem 1rem .25rem;font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-2)}
-.ocdg-or{display:flex;align-items:center;gap:.375rem;min-height:1.875rem;padding:0 .5rem;border-radius:.375rem;font-size:.8125rem;cursor:default;color:var(--fg)}
-.ocdg-or:hover{background:var(--hover)}
-.ocdg-or[aria-selected="true"]{background:var(--accent-soft);color:var(--fg)}
-.ocdg-or .ocdg-tw{width:1rem;display:inline-grid;place-items:center;color:var(--fg-2);flex:none}
-.ocdg-or .ocdg-on{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ocdg-or .ocdg-ok{font-size:.6875rem;color:var(--fg-2)}
-.ocdg-or input{flex:1;min-width:0;height:1.5rem;font:inherit;border:1px solid var(--accent);border-radius:.25rem;padding:0 .25rem;background:var(--app);color:var(--fg)}
-.ocdg-keys{display:flex;flex-wrap:wrap;gap:.25rem .625rem;padding:.625rem 1rem;border-top:1px solid var(--line);font-size:.6875rem;color:var(--fg-2)}
-.ocdg-kbd{display:inline-grid;place-items:center;min-width:1.25rem;height:1.25rem;padding:0 .25rem;border:1px solid var(--line-2);border-bottom-width:.125rem;border-radius:.25rem;background:var(--app);color:var(--fg-2);font-size:.6875rem;font-family:var(--font);margin-right:.125rem}
-.ocdg-scrim{position:absolute;inset:0;background:rgba(0,0,0,.18);z-index:20;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
-.ocdg-pal{width:min(35rem,calc(100% - 2rem));background:var(--pop,var(--app));border-radius:.75rem;box-shadow:var(--sh-pop);overflow:hidden;display:flex;flex-direction:column;max-height:70vh}
-.ocdg-pal-in{display:flex;align-items:center;gap:.5rem;padding:0 1rem;height:3rem;border-bottom:1px solid var(--line)}
-.ocdg-pal-in input{flex:1;border:0;background:none;font:inherit;font-size:.9375rem;color:var(--fg);outline:none;height:100%}
-.ocdg-pal-ls{overflow:auto;padding:.375rem;margin:0;list-style:none}
-.ocdg-pal-g{font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-2);padding:.5rem .625rem .25rem}
-.ocdg-pal-it{display:flex;align-items:center;gap:.625rem;min-height:2.25rem;padding:0 .625rem;border-radius:.5rem;font-size:.8125rem;cursor:pointer}
-.ocdg-pal-it[aria-selected="true"]{background:var(--accent-soft)}
-.ocdg-pal-it .ocdg-on{flex:1}
-.ocdg-pal-it .ocdg-ok{color:var(--fg-2);font-size:.75rem}
-.ocdg-pal-ft{display:flex;gap:1rem;padding:.5rem 1rem;border-top:1px solid var(--line);font-size:.6875rem;color:var(--fg-2)}
-.ocdg-sheet{width:min(45rem,calc(100% - 2rem));background:var(--pop,var(--app));border-radius:.75rem;box-shadow:var(--sh-pop);padding:1rem 1.25rem 1.25rem;max-height:80vh;overflow:auto}
-.ocdg-sheet h2{font-size:.9375rem;margin:0;flex:1}
-.ocdg-sheet-hd{display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem}
-.ocdg-sheet-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.5rem 2rem}
-.ocdg-sheet h3{font-size:.6875rem;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-2);margin:.5rem 0 .25rem}
-.ocdg-sheet dl{margin:0}
-.ocdg-sheet .ocdg-row{min-height:1.75rem}
-.ocdg-sheet dd{margin:0}
-.ocdg-sheet p{font-size:.75rem;color:var(--fg-2);margin:.75rem 0 0}
-.ocdg-hintbar{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:.875rem;padding:.5rem .875rem;border-radius:.625rem;background:var(--pop,var(--app));box-shadow:var(--sh-pop);font-size:.75rem;color:var(--fg-2);white-space:nowrap}
-.ocdg-hintbar b{color:var(--fg);font-weight:600;display:inline-flex;align-items:center;gap:.375rem}
-.ocdg-cmdk{display:inline-flex;align-items:center;gap:.375rem;height:2rem;padding:0 .5rem 0 .625rem;border:1px solid var(--line-2);border-radius:.5rem;background:none;color:var(--fg-2);font-size:.8125rem;margin-right:.375rem}
-.ocdg-cmdk:hover{background:var(--hover);color:var(--fg)}
-@media (max-width:45em){.ocdg-cmdk span:not(.ocdg-kbd){display:none}}
+.mcdg .mcbd:focus-visible{outline-offset:-.15625rem}
+.mcdg-left{width:16rem;border-right:1px solid var(--line)}
+.mcdg-ol{list-style:none;margin:0;padding:.25rem .5rem}
+.mcdg-oh{display:flex;align-items:center;justify-content:space-between;padding:.5rem 1rem .25rem;font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-2)}
+.mcdg-or{display:flex;align-items:center;gap:.375rem;min-height:1.875rem;padding:0 .5rem;border-radius:.375rem;font-size:.8125rem;cursor:default;color:var(--fg)}
+.mcdg-or:hover{background:var(--hover)}
+.mcdg-or[aria-selected="true"]{background:var(--accent-soft);color:var(--fg)}
+.mcdg-or .mcdg-tw{width:1rem;display:inline-grid;place-items:center;color:var(--fg-2);flex:none}
+.mcdg-or .mcdg-on{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcdg-or .mcdg-ok{font-size:.6875rem;color:var(--fg-2)}
+.mcdg-or input{flex:1;min-width:0;height:1.5rem;font:inherit;border:1px solid var(--accent);border-radius:.25rem;padding:0 .25rem;background:var(--app);color:var(--fg)}
+.mcdg-keys{display:flex;flex-wrap:wrap;gap:.25rem .625rem;padding:.625rem 1rem;border-top:1px solid var(--line);font-size:.6875rem;color:var(--fg-2)}
+.mcdg-kbd{display:inline-grid;place-items:center;min-width:1.25rem;height:1.25rem;padding:0 .25rem;border:1px solid var(--line-2);border-bottom-width:.125rem;border-radius:.25rem;background:var(--app);color:var(--fg-2);font-size:.6875rem;font-family:var(--font);margin-right:.125rem}
+.mcdg-scrim{position:absolute;inset:0;background:rgba(0,0,0,.18);z-index:20;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+.mcdg-pal{width:min(35rem,calc(100% - 2rem));background:var(--pop,var(--app));border-radius:.75rem;box-shadow:var(--sh-pop);overflow:hidden;display:flex;flex-direction:column;max-height:70vh}
+.mcdg-pal-in{display:flex;align-items:center;gap:.5rem;padding:0 1rem;height:3rem;border-bottom:1px solid var(--line)}
+.mcdg-pal-in input{flex:1;border:0;background:none;font:inherit;font-size:.9375rem;color:var(--fg);outline:none;height:100%}
+.mcdg-pal-ls{overflow:auto;padding:.375rem;margin:0;list-style:none}
+.mcdg-pal-g{font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-2);padding:.5rem .625rem .25rem}
+.mcdg-pal-it{display:flex;align-items:center;gap:.625rem;min-height:2.25rem;padding:0 .625rem;border-radius:.5rem;font-size:.8125rem;cursor:pointer}
+.mcdg-pal-it[aria-selected="true"]{background:var(--accent-soft)}
+.mcdg-pal-it .mcdg-on{flex:1}
+.mcdg-pal-it .mcdg-ok{color:var(--fg-2);font-size:.75rem}
+.mcdg-pal-ft{display:flex;gap:1rem;padding:.5rem 1rem;border-top:1px solid var(--line);font-size:.6875rem;color:var(--fg-2)}
+.mcdg-sheet{width:min(45rem,calc(100% - 2rem));background:var(--pop,var(--app));border-radius:.75rem;box-shadow:var(--sh-pop);padding:1rem 1.25rem 1.25rem;max-height:80vh;overflow:auto}
+.mcdg-sheet h2{font-size:.9375rem;margin:0;flex:1}
+.mcdg-sheet-hd{display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem}
+.mcdg-sheet-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.5rem 2rem}
+.mcdg-sheet h3{font-size:.6875rem;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-2);margin:.5rem 0 .25rem}
+.mcdg-sheet dl{margin:0}
+.mcdg-sheet .mcdg-row{min-height:1.75rem}
+.mcdg-sheet dd{margin:0}
+.mcdg-sheet p{font-size:.75rem;color:var(--fg-2);margin:.75rem 0 0}
+.mcdg-hintbar{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:.875rem;padding:.5rem .875rem;border-radius:.625rem;background:var(--pop,var(--app));box-shadow:var(--sh-pop);font-size:.75rem;color:var(--fg-2);white-space:nowrap}
+.mcdg-hintbar b{color:var(--fg);font-weight:600;display:inline-flex;align-items:center;gap:.375rem}
+.mcdg-cmdk{display:inline-flex;align-items:center;gap:.375rem;height:2rem;padding:0 .5rem 0 .625rem;border:1px solid var(--line-2);border-radius:.5rem;background:none;color:var(--fg-2);font-size:.8125rem;margin-right:.375rem}
+.mcdg-cmdk:hover{background:var(--hover);color:var(--fg)}
+@media (max-width:45em){.mcdg-cmdk span:not(.mcdg-kbd){display:none}}
 `;
 
 let injected = false;
@@ -75,7 +75,7 @@ function ensureA11yStyles() {
   if (injected || typeof document === "undefined") return;
   injected = true;
   const s = document.createElement("style");
-  s.setAttribute("data-ocdg-a11y", "");
+  s.setAttribute("data-mcdg-a11y", "");
   s.textContent = A11Y_CSS;
   document.head.appendChild(s);
 }
@@ -95,14 +95,14 @@ function useReturnFocus() {
 const Kbd = ({ k }: { k: string[] }) => (
   <>
     {k.map((x, i) => (
-      <kbd key={i} className="ocdg-kbd">{x}</kbd>
+      <kbd key={i} className="mcdg-kbd">{x}</kbd>
     ))}
   </>
 );
 
 /** Runs one of the canvas's own shortcuts by dispatching it on the canvas. */
 function canvasKey(root: HTMLElement | null, key: string, o: KeyboardEventInit = {}) {
-  const c = root?.querySelector<HTMLElement>(".ocbd");
+  const c = root?.querySelector<HTMLElement>(".mcbd");
   if (!c) return;
   c.focus({ preventScroll: true });
   c.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...o }));
@@ -190,7 +190,7 @@ export function Outline({ doc, boardId, canvas, edit, origin, onSay }: { doc: Y.
       key={n.id}
       data-id={n.id}
       role="treeitem"
-      className="ocdg-or"
+      className="mcdg-or"
       aria-level={n.depth + 1}
       aria-expanded={n.children.length ? open.has(n.id) : undefined}
       aria-selected={canvas.sel.includes(n.id)}
@@ -203,7 +203,7 @@ export function Outline({ doc, boardId, canvas, edit, origin, onSay }: { doc: Y.
       }}
       onDoubleClick={() => edit && !n.connector && setRenaming({ id: n.id, v: n.name })}
     >
-      <span className="ocdg-tw" aria-hidden="true">
+      <span className="mcdg-tw" aria-hidden="true">
         {n.children.length ? (open.has(n.id) ? <ChevronDown size={14} strokeWidth={SW} /> : <ChevronRight size={14} strokeWidth={SW} />) : n.connector ? <Spline size={14} strokeWidth={SW} /> : <Square size={12} strokeWidth={SW} />}
       </span>
       {renaming?.id === n.id ? (
@@ -223,38 +223,38 @@ export function Outline({ doc, boardId, canvas, edit, origin, onSay }: { doc: Y.
           }}
         />
       ) : (
-        <span className="ocdg-on">{n.name}</span>
+        <span className="mcdg-on">{n.name}</span>
       )}
-      {n.children.length ? <span className="ocdg-ok">{n.children.length}</span> : null}
+      {n.children.length ? <span className="mcdg-ok">{n.children.length}</span> : null}
     </li>
   );
   return (
-    <div className="ocdg-panel" style={{ display: "flex", flexDirection: "column", padding: 0 }}>
+    <div className="mcdg-panel" style={{ display: "flex", flexDirection: "column", padding: 0 }}>
       <div style={{ flex: 1, overflow: "auto" }}>
-        <div className="ocdg-oh" id="ocdg-ol-shapes">
+        <div className="mcdg-oh" id="mcdg-ol-shapes">
           <span>Shapes</span>
           <span>{shapesN}</span>
         </div>
         {rows.length ? (
-          <ul ref={listRef} className="ocdg-ol" role="tree" aria-labelledby="ocdg-ol-shapes" onKeyDown={onKey}>
+          <ul ref={listRef} className="mcdg-ol" role="tree" aria-labelledby="mcdg-ol-shapes" onKeyDown={onKey}>
             {rows.filter((r) => !r.connector).map(item)}
             {conn.length ? (
               <li role="none">
-                <div className="ocdg-oh" style={{ padding: ".5rem .5rem .25rem" }} aria-hidden="true">
+                <div className="mcdg-oh" style={{ padding: ".5rem .5rem .25rem" }} aria-hidden="true">
                   <span>Connectors</span>
                   <span>{conn.length}</span>
                 </div>
-                <ul role="group" className="ocdg-ol" style={{ padding: 0 }} aria-label="Connectors">
+                <ul role="group" className="mcdg-ol" style={{ padding: 0 }} aria-label="Connectors">
                   {conn.map(item)}
                 </ul>
               </li>
             ) : null}
           </ul>
         ) : (
-          <p className="ocdg-hint" style={{ padding: "0 1rem" }}>Nothing on this board yet.</p>
+          <p className="mcdg-hint" style={{ padding: "0 1rem" }}>Nothing on this board yet.</p>
         )}
       </div>
-      <div className="ocdg-keys" aria-hidden="true">
+      <div className="mcdg-keys" aria-hidden="true">
         <span><Kbd k={["↑", "↓"]} />move</span>
         <span><Kbd k={["→"]} />open</span>
         <span><Kbd k={["↵"]} />select</span>
@@ -322,7 +322,7 @@ export function Commands({ root, canvas, edit, onClose, onOutline, onShortcuts, 
       canvas.select([id]);
       canvas.reveal?.(id);
       onSay(announce(canvas.shapes, id, true));
-      return root?.querySelector<HTMLElement>(".ocbd")?.focus({ preventScroll: true });
+      return root?.querySelector<HTMLElement>(".mcbd")?.focus({ preventScroll: true });
     }
     if (c.id === "outline") return onOutline();
     if (c.id === "shortcuts" || c.id === "help-connect") return onShortcuts();
@@ -331,16 +331,16 @@ export function Commands({ root, canvas, edit, onClose, onOutline, onShortcuts, 
   const what = sel.length === 1 ? (sel[0].type === "arrow" ? "the selected connector" : "the selected shape") : sel.length ? `${sel.length} selected shapes` : "this diagram";
   let last = "";
   return (
-    <div className="ocdg-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="ocdg-pal" role="dialog" aria-modal="true" aria-label="Commands">
-        <div className="ocdg-pal-in">
+    <div className="mcdg-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="mcdg-pal" role="dialog" aria-modal="true" aria-label="Commands">
+        <div className="mcdg-pal-in">
           <CmdIcon size={16} strokeWidth={SW} aria-hidden="true" />
           <input
             ref={ref}
             role="combobox"
             aria-expanded="true"
-            aria-controls="ocdg-pal-ls"
-            aria-activedescendant={list[i] ? `ocdg-pal-${i}` : undefined}
+            aria-controls="mcdg-pal-ls"
+            aria-activedescendant={list[i] ? `mcdg-pal-${i}` : undefined}
             aria-label={`Commands for ${what}`}
             placeholder={`Commands for ${what}`}
             value={q}
@@ -362,28 +362,28 @@ export function Commands({ root, canvas, edit, onClose, onOutline, onShortcuts, 
               }
             }}
           />
-          <kbd className="ocdg-kbd">Esc</kbd>
+          <kbd className="mcdg-kbd">Esc</kbd>
         </div>
-        <ul className="ocdg-pal-ls" id="ocdg-pal-ls" role="listbox" aria-label="Results">
+        <ul className="mcdg-pal-ls" id="mcdg-pal-ls" role="listbox" aria-label="Results">
           {list.map((c, k) => {
             const head = c.group !== last && k > 0 ? c.group : k === 0 ? (c.group === "Commands" ? "Commands" : c.group) : null;
             last = c.group;
             const I = ACTIONS.find((a) => a.id === c.id)?.icon ?? Box;
             return (
               <li key={c.id} role="none">
-                {head ? <div className="ocdg-pal-g" aria-hidden="true">{head}</div> : null}
-                <div id={`ocdg-pal-${k}`} role="option" aria-selected={k === i} className="ocdg-pal-it" onMouseMove={() => setAt(k)} onClick={() => run(c)}>
+                {head ? <div className="mcdg-pal-g" aria-hidden="true">{head}</div> : null}
+                <div id={`mcdg-pal-${k}`} role="option" aria-selected={k === i} className="mcdg-pal-it" onMouseMove={() => setAt(k)} onClick={() => run(c)}>
                   <I size={16} strokeWidth={SW} aria-hidden="true" />
-                  <span className="ocdg-on">{c.label}</span>
-                  {c.hint ? <span className="ocdg-ok">{c.hint}</span> : null}
+                  <span className="mcdg-on">{c.label}</span>
+                  {c.hint ? <span className="mcdg-ok">{c.hint}</span> : null}
                   {c.keys ? <span aria-label={`Shortcut ${c.keys.join(" ")}`}><Kbd k={c.keys} /></span> : null}
                 </div>
               </li>
             );
           })}
-          {!list.length ? <li className="ocdg-pal-g" role="none">No matches</li> : null}
+          {!list.length ? <li className="mcdg-pal-g" role="none">No matches</li> : null}
         </ul>
-        <div className="ocdg-pal-ft" aria-hidden="true">
+        <div className="mcdg-pal-ft" aria-hidden="true">
           <span><Kbd k={["↑", "↓"]} />move</span>
           <span><Kbd k={["↵"]} />run</span>
           <span><Kbd k={["Esc"]} />close</span>
@@ -402,22 +402,22 @@ export function Shortcuts({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
-    <div className="ocdg-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}>
-      <div className="ocdg-sheet" role="dialog" aria-modal="true" aria-labelledby="ocdg-ks-t">
-        <div className="ocdg-sheet-hd">
+    <div className="mcdg-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}>
+      <div className="mcdg-sheet" role="dialog" aria-modal="true" aria-labelledby="mcdg-ks-t">
+        <div className="mcdg-sheet-hd">
           <Keyboard size={18} strokeWidth={SW} aria-hidden="true" />
-          <h2 id="ocdg-ks-t">Keyboard shortcuts</h2>
-          <button ref={ref} type="button" className="ocdg-ib" aria-label="Close" onClick={onClose}>
+          <h2 id="mcdg-ks-t">Keyboard shortcuts</h2>
+          <button ref={ref} type="button" className="mcdg-ib" aria-label="Close" onClick={onClose}>
             <X size={16} strokeWidth={SW} />
           </button>
         </div>
-        <div className="ocdg-sheet-g">
+        <div className="mcdg-sheet-g">
           {SHORTCUTS.map(([g, items]) => (
             <section key={g}>
               <h3>{g}</h3>
               <dl>
                 {items.map(([l, k]) => (
-                  <div key={l} className="ocdg-row">
+                  <div key={l} className="mcdg-row">
                     <dt>{l}</dt>
                     <dd><Kbd k={k} /></dd>
                   </div>
@@ -451,7 +451,7 @@ export function useDiagramKeys(o: { doc: Y.Doc; boardId: string; canvas?: Diagra
     const t = e.target as HTMLElement;
     const typing = !!t.closest("input,textarea,select,[contenteditable='true']");
     const mod = e.metaKey || e.ctrlKey;
-    const onCanvas = !!t.classList?.contains("ocbd");
+    const onCanvas = !!t.classList?.contains("mcbd");
     const st = C.current;
     if (st && canvas) {
       e.preventDefault();
@@ -507,7 +507,7 @@ export function ConnectHint({ canvas, conn }: { canvas: DiagramCanvas; conn: Con
   ensureA11yStyles();
   const from = canvas.shapes.find((s) => s.id === conn.from);
   return (
-    <div className="ocdg-hintbar" role="status" aria-hidden="true">
+    <div className="mcdg-hintbar" role="status" aria-hidden="true">
       <b><Spline size={14} strokeWidth={SW} />Connecting from {from?.text || "shape"}</b>
       <span><Kbd k={["Tab"]} />next shape</span>
       <span><Kbd k={["←", "↑", "→", "↓"]} />side</span>

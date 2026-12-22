@@ -25,7 +25,7 @@
 // them: one list of what the engine can place, so Insert and Change can never
 // accept different files (the engine's own `image_part_type` is the other half).
 
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 /** One EMU is 1/914400in; at 96dpi a CSS pixel is 9525 EMU. */
 export const EMU_PER_PX = 9525;

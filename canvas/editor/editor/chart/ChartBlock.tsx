@@ -163,26 +163,26 @@ export function ChartBlock({ attrs: a, set, doc, dbDoc, sheetDoc = doc, parts, e
   const table = d ? toTable(d) : null;
   const kindLabel = KIND_LABEL[a.kind] ?? "Column";
   return (
-    <div className="occh" role="figure" aria-label={`${title}, ${kindLabel.toLowerCase()} chart`} data-chart-kind={a.kind}>
-      <div className="occh-hd">
+    <div className="mcch" role="figure" aria-label={`${title}, ${kindLabel.toLowerCase()} chart`} data-chart-kind={a.kind}>
+      <div className="mcch-hd">
         <b>{title}</b>
-        <span className="occh-sub">{read.a1 ? `· ${read.a1}` : read.dbName ? `· ${read.dbName}` : ""}</span>
-        <span className="occh-grow" />
-        <button className="occh-ib" aria-label="Show data table" title="Data table" aria-pressed={showTable} onClick={() => setShowTable(!showTable)}>
+        <span className="mcch-sub">{read.a1 ? `· ${read.a1}` : read.dbName ? `· ${read.dbName}` : ""}</span>
+        <span className="mcch-grow" />
+        <button className="mcch-ib" aria-label="Show data table" title="Data table" aria-pressed={showTable} onClick={() => setShowTable(!showTable)}>
           <Table2 size={15} />
         </button>
         {canEdit ? (
-          <button className="occh-ib" aria-label="Edit chart" title="Edit chart" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+          <button className="mcch-ib" aria-label="Edit chart" title="Edit chart" aria-pressed={editing} onClick={() => setEditing(!editing)}>
             <Pencil size={15} />
           </button>
         ) : null}
       </div>
-      <div className="occh-body">
-        <div className="occh-plot">
-          {empty ? <div className="occh-empty">{read.why ?? "No numbers in this range yet."}</div> : <Plot d={d!} a={a} />}
+      <div className="mcch-body">
+        <div className="mcch-plot">
+          {empty ? <div className="mcch-empty">{read.why ?? "No numbers in this range yet."}</div> : <Plot d={d!} a={a} />}
           {!empty && (a.legend || a.kind === "pie" || a.kind === "donut") ? <Legend d={d!} a={a} /> : null}
           {table && !empty ? (
-            <div className={showTable ? "occh-tbl" : "occh-sr"}>
+            <div className={showTable ? "mcch-tbl" : "mcch-sr"}>
               <table>
                 <caption>{`Data for ${title}`}</caption>
                 <thead>
@@ -313,7 +313,7 @@ function Legend({ d, a }: { d: ChartData; a: ChartAttrs }) {
     const vals = d.series[0]?.values ?? [];
     const total = vals.reduce<number>((p, q) => p + (q && q > 0 ? q : 0), 0);
     return (
-      <ul className="occh-leg" aria-hidden="true">
+      <ul className="mcch-leg" aria-hidden="true">
         {d.categories.map((c, i) => (
           <li key={i}>
             <i style={{ background: color(i) }} />
@@ -326,7 +326,7 @@ function Legend({ d, a }: { d: ChartData; a: ChartAttrs }) {
   }
   const scatterX = a.kind === "scatter" && d.categories.every((c, i) => c === String(i + 1)) && d.series.length > 1;
   return (
-    <ul className="occh-leg" aria-hidden="true">
+    <ul className="mcch-leg" aria-hidden="true">
       {(scatterX ? d.series.slice(1) : d.series).map((s, i) => (
         <li key={i}>
           <i style={{ background: color(i) }} />
@@ -387,9 +387,9 @@ function Panel({ a, set, read, doc, sheetDoc, parts, mods, done }: { a: ChartAtt
   };
   const nums = (read.fields ?? []).filter((f) => f.type === "number" || f.type === "progress" || f.type === "formula" || f.type === "rollup");
   return (
-    <div className="occh-panel" role="group" aria-label="Chart settings">
+    <div className="mcch-panel" role="group" aria-label="Chart settings">
       <h3>Chart type</h3>
-      <div className="occh-kinds">
+      <div className="mcch-kinds">
         {CHART_KINDS.map((k) => {
           const I = KIND_ICON[k];
           return (
@@ -412,7 +412,7 @@ function Panel({ a, set, read, doc, sheetDoc, parts, mods, done }: { a: ChartAtt
         <label>
           Range
           <input type="text" value={range} aria-invalid={bad} onChange={(e) => setRange(e.target.value)} onBlur={commitRange} onKeyDown={(e) => e.key === "Enter" && commitRange()} placeholder="A1:B6" />
-          {bad ? <span className="occh-err">Use a range like A1:B6 inside the sheet.</span> : null}
+          {bad ? <span className="mcch-err">Use a range like A1:B6 inside the sheet.</span> : null}
         </label>
       ) : null}
       {a.src === "db" ? (
@@ -425,7 +425,7 @@ function Panel({ a, set, read, doc, sheetDoc, parts, mods, done }: { a: ChartAtt
               ))}
             </select>
           </label>
-          <div className="occh-row2">
+          <div className="mcch-row2">
             <label>
               Value
               <select value={a.agg} onChange={(e) => set({ agg: e.target.value as Agg })}>
@@ -452,7 +452,7 @@ function Panel({ a, set, read, doc, sheetDoc, parts, mods, done }: { a: ChartAtt
         Title
         <input type="text" value={a.title} placeholder={autoTitle({ ...a, title: "" }, read)} onChange={(e) => set({ title: e.target.value })} />
       </label>
-      <div className="occh-row2">
+      <div className="mcch-row2">
         <label>
           X axis label
           <input type="text" value={a.xLabel} onChange={(e) => set({ xLabel: e.target.value })} />
@@ -466,7 +466,7 @@ function Panel({ a, set, read, doc, sheetDoc, parts, mods, done }: { a: ChartAtt
         <input type="checkbox" checked={a.legend} onChange={(e) => set({ legend: e.target.checked })} />
         Legend
       </label>
-      <button className="occh-done" onClick={done}>Done</button>
+      <button className="mcch-done" onClick={done}>Done</button>
     </div>
   );
 }

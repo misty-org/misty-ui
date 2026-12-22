@@ -3,7 +3,7 @@
 
 // Dialogs: the one modal, and what it shows.
 //
-// OpenCalc's lightweight modal (`.oc-modal` in its `editor.css` and
+// Misty Sheets's lightweight modal (`.misty-sheets-modal` in its `editor.css` and
 // `editor.dialogs.js` at `b23c67c`, webapp/README.md), with one difference: its
 // body is built from nodes with `textContent`, never from an HTML string, since
 // an engine message can carry a part name read from the user's file.
@@ -30,20 +30,20 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 /// Open the modal with `title` and a body built by `build(body)`.
 export function showModal(title: string, build: (body: HTMLElement) => void): void {
-  const modal = elementOf(currentScope(), "op-modal");
-  const titleEl = elementOf(currentScope(), "op-modal-title");
-  const body = elementOf(currentScope(), "op-modal-body");
+  const modal = elementOf(currentScope(), "misty-slides-modal");
+  const titleEl = elementOf(currentScope(), "misty-slides-modal-title");
+  const body = elementOf(currentScope(), "misty-slides-modal-body");
   if (!modal || !titleEl || !body) return;
   returnFocus = document.activeElement;
   titleEl.textContent = title;
   body.textContent = "";
   build(body);
   modal.hidden = false;
-  (body.querySelector<HTMLElement>(".op-btn.primary") || elementOf(currentScope(), "op-modal-x"))?.focus();
+  (body.querySelector<HTMLElement>(".misty-slides-btn.primary") || elementOf(currentScope(), "misty-slides-modal-x"))?.focus();
 }
 
 export function closeModal(): void {
-  const modal = elementOf(currentScope(), "op-modal");
+  const modal = elementOf(currentScope(), "misty-slides-modal");
   if (!modal || modal.hidden) return;
   modal.hidden = true;
   if (returnFocus instanceof HTMLElement) returnFocus.focus({ preventScroll: true });
@@ -52,14 +52,14 @@ export function closeModal(): void {
 
 /// A file the engine refused, or anything else that went wrong. One message
 /// box, titled with the product's name where PowerPoint's says "Microsoft
-/// PowerPoint" (OpenCalc's docs/95 rule 8): what happened, then the engine's
+/// PowerPoint" (Misty Sheets's docs/95 rule 8): what happened, then the engine's
 /// own message with its code.
 export function errorDialog(what: string, detail?: string): void {
   showModal("Misty Slides", (body) => {
-    body.appendChild(el("p", "op-confirm-text", what));
-    if (detail) body.appendChild(el("p", "op-muted", detail));
-    const actions = el("div", "op-confirm-actions");
-    const ok = el("button", "op-btn primary", "OK");
+    body.appendChild(el("p", "misty-slides-confirm-text", what));
+    if (detail) body.appendChild(el("p", "misty-slides-muted", detail));
+    const actions = el("div", "misty-slides-confirm-actions");
+    const ok = el("button", "misty-slides-btn primary", "OK");
     ok.type = "button";
     ok.addEventListener("click", closeModal);
     actions.appendChild(ok);
@@ -83,7 +83,7 @@ export async function reportDialog(index: number): Promise<void> {
       return;
     }
     body.appendChild(el("p", null, "This build draws the slide without these. Each is a feature by name and count; the file itself is unchanged."));
-    const list = el("ul", "op-report");
+    const list = el("ul", "misty-slides-report");
     for (const line of lines) list.appendChild(el("li", null, line));
     body.appendChild(list);
   });
@@ -120,19 +120,19 @@ export function shortcutsDialog(): void {
 export function aboutDialog(version: string): void {
   showModal("About Misty Slides", (body) => {
     body.appendChild(el("p", null, "An open-source presentation editor compatible with PowerPoint. This build opens .pptx files and shows their slides; editing arrives in later releases."));
-    body.appendChild(el("p", "op-muted", `Engine ${version || "not loaded yet"}. Everything runs in this browser; your presentation is never uploaded.`));
+    body.appendChild(el("p", "misty-slides-muted", `Engine ${version || "not loaded yet"}. Everything runs in this browser; your presentation is never uploaded.`));
   });
 }
 
 export function initDialogs(engineRequest: EngineRequester): void {
   request = engineRequest;
   returnFocus = null;
-  const x = elementOf(currentScope(), "op-modal-x");
+  const x = elementOf(currentScope(), "misty-slides-modal-x");
   if (x) {
     x.appendChild(icon("dismiss", 16));
     x.addEventListener("click", closeModal);
   }
-  const modal = elementOf(currentScope(), "op-modal");
+  const modal = elementOf(currentScope(), "misty-slides-modal");
   if (modal) {
     modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
     modal.addEventListener("keydown", (e) => {

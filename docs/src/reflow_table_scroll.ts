@@ -8,7 +8,7 @@
 // and right" (support.google.com/docs/answer/11528737). The engine half keeps a
 // top-level table at the width its document declares (`MeasureFit::Scroll`) and
 // owns ONE horizontal offset per table that every geometry reader honours
-// (`casual_doc_layout::reflow_scroll`). This module is the scroller.
+// (`misty_docs_layout::reflow_scroll`). This module is the scroller.
 //
 // ---- THE PATTERN, and why the scroll is the compositor's ---------------------
 //
@@ -53,7 +53,7 @@
 // redraw after a scroll; a host that has not wired it gets a full render once
 // the gesture settles instead (correct, and heavier), never a stale caret.
 
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { backingRatio } from "./page_scroll";
 import { TWIPS_PER_INCH } from "./units";
 

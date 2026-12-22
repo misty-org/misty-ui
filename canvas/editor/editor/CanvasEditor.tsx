@@ -22,7 +22,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Extension } from "@tiptap/core";
 import type * as Y from "yjs";
 import type { Awareness } from "y-protocols/awareness";
-import type { OcUser, Role } from "../../ui/index";
+import type { CanvasUser, Role } from "../../ui/index";
 import { Ic } from "../icons";
 import { bridge } from "../lib/bridge";
 import { PartsUndo } from "./partsundo";
@@ -41,7 +41,7 @@ import { liveCfg, makeStore, parseBlockLink, type BlockLink } from "../live/stat
 const MakeLive = lazy(() => import("../live/make"));
 import { galleryStore } from "../ext/model";
 const BlockGallery = lazy(() => import("../ext/Gallery"));
-import { Board, Chart, Spreadsheet, Bookmark, Callout, CommentMark, Column, Columns, Database, Embed, FileAttachment, OcCodeBlock, OcImage, Toggle, ToggleContent, ToggleSummary } from "./nodes";
+import { Board, Chart, Spreadsheet, Bookmark, Callout, CommentMark, Column, Columns, Database, Embed, FileAttachment, CanvasCodeBlock, CanvasImage, Toggle, ToggleContent, ToggleSummary } from "./nodes";
 const InsertMenu = lazy(() => import("./insert/InsertMenu"));
 // WEB-08 budget: the @mention list and the paste-link menus load when first shown (and are
 // fetched right after first paint, with the late plugins).
@@ -93,9 +93,9 @@ export interface EditorProps {
   doc: Y.Doc;
   awareness: Awareness;
   role: Role;
-  me: OcUser;
-  users: OcUser[];
-  searchUsers(q: string): Promise<OcUser[]>;
+  me: CanvasUser;
+  users: CanvasUser[];
+  searchUsers(q: string): Promise<CanvasUser[]>;
   onReady(e: Editor | null): void;
   onComment(threadId: string): void;
   /** Quick starts shown under an empty canvas (templates, database, whiteboard, import). */
@@ -197,7 +197,7 @@ const FileDrop = Extension.create({
 // ---------- keyboard: ⌘K link, ⌘/ block menu, ⌘D duplicate, ⌘⇧↑/↓ move; clicks on links and mentions ----------
 
 const EditorKeys = Extension.create({
-  name: "ocKeys",
+  name: "mistyCanvasKeys",
   addKeyboardShortcuts() {
     const e = this.editor;
     const block = () => (e.isEditable ? topBlockAt(e.state, e.state.selection.from) : null);
@@ -222,7 +222,7 @@ const EditorKeys = Extension.create({
     const editor = this.editor;
     return [
       new Plugin({
-        key: new PluginKey("ocClicks"),
+        key: new PluginKey("mistyCanvasClicks"),
         props: {
           handleClick(view, pos, event) {
             const t = event.target as HTMLElement | null;
@@ -280,10 +280,10 @@ export function CanvasEditor(p: EditorProps) {
       editable,
       immediatelyRender: true,
       shouldRerenderOnTransaction: false,
-      editorProps: { attributes: { class: "oc-prose", spellcheck: "true", "aria-label": "Canvas" } },
+      editorProps: { attributes: { class: "misty-canvas-prose", spellcheck: "true", "aria-label": "Canvas" } },
       ...withInputRules([
         ...BASE_EXTENSIONS,
-        OcCodeBlock,
+        CanvasCodeBlock,
         BlockId,
         OfflineMarks,
         Collaboration.configure({ document: p.doc, field: "content", ySyncOptions: deferFirstRender() }),
@@ -335,7 +335,7 @@ export function CanvasEditor(p: EditorProps) {
         Bookmark,
         Embed,
         FileAttachment,
-        OcImage,
+        CanvasImage,
         Database,
         Board,
         Spreadsheet,

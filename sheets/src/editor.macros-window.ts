@@ -8,7 +8,7 @@
 // Delete, the Autostart flag — and an editor beside the list, with Run and an
 // inline result line that names the line a failure came from.
 //
-// The macros live in the workbook (`casual-calc-model` `MacroLibrary`, saved as
+// The macros live in the workbook (`misty-sheets-model` `MacroLibrary`, saved as
 // ONLYOFFICE's `xl/jsaProject.bin`), so every change here is an engine edit —
 // one undo step, refused by the engine in a read-only session, sent to
 // collaborators as an operation. Typing in the editor is not a change: the
@@ -140,7 +140,7 @@ export function openMacrosWindow(): void {
       }
       if ((e.key === "ArrowDown" || e.key === "ArrowUp") && list.contains(active)) {
         e.preventDefault();
-        const rows = [...list.querySelectorAll<HTMLElement>(".oc-mw-row")];
+        const rows = [...list.querySelectorAll<HTMLElement>(".misty-sheets-mw-row")];
         const i = rows.findIndex((r) => r.classList.contains("on"));
         const next = rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
         next?.click();
@@ -157,32 +157,32 @@ export function openMacrosWindow(): void {
   });
   const { body } = frame;
 
-  const root = el("div", "oc-mw");
-  root.id = "oc-mw";
-  const bar = el("div", "oc-mw-bar");
-  const neu = el("button", "oc-btn", "New") as HTMLButtonElement;
-  neu.id = "oc-mw-new";
-  const neuFn = el("button", "oc-btn", "New function") as HTMLButtonElement;
-  neuFn.id = "oc-mw-new-function";
-  const ren = el("button", "oc-btn", "Rename") as HTMLButtonElement;
-  ren.id = "oc-mw-rename";
-  const del = el("button", "oc-btn", "Delete") as HTMLButtonElement;
-  del.id = "oc-mw-delete";
+  const root = el("div", "misty-sheets-mw");
+  root.id = "misty-sheets-mw";
+  const bar = el("div", "misty-sheets-mw-bar");
+  const neu = el("button", "misty-sheets-btn", "New") as HTMLButtonElement;
+  neu.id = "misty-sheets-mw-new";
+  const neuFn = el("button", "misty-sheets-btn", "New function") as HTMLButtonElement;
+  neuFn.id = "misty-sheets-mw-new-function";
+  const ren = el("button", "misty-sheets-btn", "Rename") as HTMLButtonElement;
+  ren.id = "misty-sheets-mw-rename";
+  const del = el("button", "misty-sheets-btn", "Delete") as HTMLButtonElement;
+  del.id = "misty-sheets-mw-delete";
   if (canEdit) bar.append(neu, neuFn, ren, del);
 
-  const split = el("div", "oc-mw-split");
-  const list = el("div", "oc-mw-list");
-  list.id = "oc-mw-list";
+  const split = el("div", "misty-sheets-mw-split");
+  const list = el("div", "misty-sheets-mw-list");
+  list.id = "misty-sheets-mw-list";
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-label", "Macros");
 
-  const pane = el("div", "oc-mw-pane");
-  const editorBox = el("div", "oc-mw-editor");
-  const gutter = el("div", "oc-mw-gutter");
+  const pane = el("div", "misty-sheets-mw-pane");
+  const editorBox = el("div", "misty-sheets-mw-editor");
+  const gutter = el("div", "misty-sheets-mw-gutter");
   gutter.setAttribute("aria-hidden", "true");
   const code = document.createElement("textarea");
-  code.id = "oc-mw-code";
-  code.className = "oc-mw-code mono";
+  code.id = "misty-sheets-mw-code";
+  code.className = "misty-sheets-mw-code mono";
   code.spellcheck = false;
   code.autocomplete = "off";
   code.setAttribute("autocapitalize", "off");
@@ -191,15 +191,15 @@ export function openMacrosWindow(): void {
   code.readOnly = !canEdit;
   editorBox.append(gutter, code);
 
-  const autoRow = el("label", "oc-mw-auto");
+  const autoRow = el("label", "misty-sheets-mw-auto");
   const auto = document.createElement("input");
   auto.type = "checkbox";
-  auto.id = "oc-mw-autostart";
+  auto.id = "misty-sheets-mw-autostart";
   autoRow.append(auto, document.createTextNode(" Autostart — offer to run this macro when the workbook opens"));
   if (!canEdit) autoRow.hidden = true;
 
-  const result = el("div", "oc-mw-result");
-  result.id = "oc-mw-result";
+  const result = el("div", "misty-sheets-mw-result");
+  result.id = "misty-sheets-mw-result";
   result.setAttribute("role", "status");
   result.hidden = true;
 
@@ -207,11 +207,11 @@ export function openMacrosWindow(): void {
   split.append(list, pane);
   root.append(bar, split);
 
-  const actions = el("div", "oc-confirm-actions");
-  const runBtn = el("button", "oc-btn primary", "Run") as HTMLButtonElement;
-  runBtn.id = "oc-mw-run";
-  const closeBtn = el("button", canEdit ? "oc-btn" : "oc-btn primary", "Close") as HTMLButtonElement;
-  closeBtn.id = "oc-mw-close";
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const runBtn = el("button", "misty-sheets-btn primary", "Run") as HTMLButtonElement;
+  runBtn.id = "misty-sheets-mw-run";
+  const closeBtn = el("button", canEdit ? "misty-sheets-btn" : "misty-sheets-btn primary", "Close") as HTMLButtonElement;
+  closeBtn.id = "misty-sheets-mw-close";
   if (canEdit) actions.append(runBtn);
   actions.append(closeBtn);
   body.append(root, actions);
@@ -263,7 +263,7 @@ export function openMacrosWindow(): void {
     if (!macros.some((m) => m.guid === mwState.selected)) mwState.selected = macros[0]?.guid ?? null;
     list.textContent = "";
     const heading = (text: string): void => {
-      const h = el("div", "oc-mw-heading", text);
+      const h = el("div", "misty-sheets-mw-heading", text);
       h.setAttribute("role", "presentation");
       list.appendChild(h);
     };
@@ -273,21 +273,21 @@ export function openMacrosWindow(): void {
     let fnHeading = false;
     for (const m of macros) {
       if (m.kind === "function" && !fnHeading) {
-        if (!anyMacros) list.appendChild(el("div", "panel-hint oc-mw-empty", "No macros."));
+        if (!anyMacros) list.appendChild(el("div", "panel-hint misty-sheets-mw-empty", "No macros."));
         heading("Custom functions");
         fnHeading = true;
       }
-      const row = el("div", "oc-mw-row");
+      const row = el("div", "misty-sheets-mw-row");
       row.setAttribute("role", "option");
       row.tabIndex = -1;
       row.dataset.guid = m.guid;
       row.dataset.kind = m.kind;
       // Text nodes: a macro name is workbook text.
-      const name = el("span", "oc-mw-name", m.name);
+      const name = el("span", "misty-sheets-mw-name", m.name);
       name.title = m.name;
       row.appendChild(name);
       if (m.autostart) {
-        const tag = el("span", "oc-mw-tag", "Autostart");
+        const tag = el("span", "misty-sheets-mw-tag", "Autostart");
         row.appendChild(tag);
       }
       const on = m.guid === mwState.selected;
@@ -304,7 +304,7 @@ export function openMacrosWindow(): void {
       list.appendChild(row);
     }
     if (!macros.length) {
-      list.appendChild(el("div", "panel-hint oc-mw-empty", canEdit ? "No macros yet. Choose New to write one." : "This workbook has no macros."));
+      list.appendChild(el("div", "panel-hint misty-sheets-mw-empty", canEdit ? "No macros yet. Choose New to write one." : "This workbook has no macros."));
     }
     showSelected();
   }
@@ -343,12 +343,12 @@ export function openMacrosWindow(): void {
 
   function startRename(): void {
     const m = selected();
-    const row = m && list.querySelector(`.oc-mw-row[data-guid="${CSS.escape(m.guid)}"]`);
+    const row = m && list.querySelector(`.misty-sheets-mw-row[data-guid="${CSS.escape(m.guid)}"]`);
     if (!row || !m) return;
     const input = document.createElement("input");
     input.type = "text";
-    input.id = "oc-mw-rename-input";
-    input.className = "oc-mw-rename-input";
+    input.id = "misty-sheets-mw-rename-input";
+    input.className = "misty-sheets-mw-rename-input";
     input.value = m.name;
     input.setAttribute("aria-label", "Macro name");
     row.textContent = "";
@@ -370,7 +370,7 @@ export function openMacrosWindow(): void {
       say("A macro needs a name.", true);
     }
     render();
-    list.querySelector<HTMLElement>(".oc-mw-row.on")?.focus();
+    list.querySelector<HTMLElement>(".misty-sheets-mw-row.on")?.focus();
   }
 
   code.addEventListener("input", () => { dirty = true; numberLines(); });
@@ -490,7 +490,7 @@ export function openMacrosWindow(): void {
   closeBtn.addEventListener("click", finish);
 
   render();
-  (list.querySelector<HTMLElement>(".oc-mw-row.on") ?? (canEdit ? neu : closeBtn)).focus();
+  (list.querySelector<HTMLElement>(".misty-sheets-mw-row.on") ?? (canEdit ? neu : closeBtn)).focus();
 }
 
 // ---- Autostart, safely (docs/99 §3 "Trust") ---------------------------------
@@ -506,7 +506,7 @@ function autostartKey(name: string | null | undefined): string {
   return `${name || ""}\u0000${JSON.stringify(autos)}`;
 }
 
-function bar(): HTMLElement | null { return elementOf(currentScope(), "oc-macro-bar"); }
+function bar(): HTMLElement | null { return elementOf(currentScope(), "misty-sheets-macro-bar"); }
 
 function hideBar(): void {
   const b = bar();
@@ -553,14 +553,14 @@ export function offerAutostartMacros(name?: string | null): void {
   }
   const b = bar();
   if (!b) return;
-  const row = el("div", "oc-recovery-row");
+  const row = el("div", "misty-sheets-recovery-row");
   row.appendChild(el("strong", null, "Macros"));
-  row.appendChild(el("span", "oc-recovery-detail", " — This workbook has macros set to run when it opens. Run them?"));
-  const actions = el("span", "oc-recovery-actions");
-  const runIt = el("button", "oc-btn primary", "Run") as HTMLButtonElement;
-  runIt.id = "oc-macro-bar-run";
-  const later = el("button", "oc-btn", "Not now") as HTMLButtonElement;
-  later.id = "oc-macro-bar-later";
+  row.appendChild(el("span", "misty-sheets-recovery-detail", " — This workbook has macros set to run when it opens. Run them?"));
+  const actions = el("span", "misty-sheets-recovery-actions");
+  const runIt = el("button", "misty-sheets-btn primary", "Run") as HTMLButtonElement;
+  runIt.id = "misty-sheets-macro-bar-run";
+  const later = el("button", "misty-sheets-btn", "Not now") as HTMLButtonElement;
+  later.id = "misty-sheets-macro-bar-later";
   actions.append(runIt, later);
   row.appendChild(actions);
   b.replaceChildren(row);

@@ -11,12 +11,12 @@
 // call, one undo step, saved by the writer as a patch of the run and paragraph
 // properties.
 //
-// The Font box is OpenCalc's (`webapp/editor.core.js` at `b23c67c`, `fontFamilies`,
+// The Font box is Misty Sheets's (`webapp/editor.core.js` at `b23c67c`, `fontFamilies`,
 // `wireCombo` and the `toolbar.font` command; owner instruction 54): the list is the
 // engine's substitution table (`font_families`), every row drawn in its own face
 // through the engine's CSS stack (`font_css_stack`), a substituted family saying in
 // its tooltip which face it renders as, and a typed name outside the list still
-// applies. One change: OpenCalc's page declares the bundled faces with `@font-face`
+// applies. One change: Misty Sheets's page declares the bundled faces with `@font-face`
 // files; here the engine already carries them, so the page registers them as
 // `FontFace`s from the engine's bytes when the list first opens, and ships no second
 // copy.
@@ -146,7 +146,7 @@ async function apply(
 
 const setRun = (what: number, value: string, label: string) => apply("text_set_run", [what, value], label);
 
-/* ── The Font list (OpenCalc's) ─────────────────────────────────────────── */
+/* ── The Font list (Misty Sheets's) ─────────────────────────────────────────── */
 
 let fonts: FontCatalogue | null = null;       // { list: [{n, f, k}], stacks: [css] }
 
@@ -171,16 +171,16 @@ async function fontList(): Promise<FontCatalogue> {
   return fonts;
 }
 
-/// A combo's list, as OpenCalc's `wireCombo`: an editable box that filters the rows
+/// A combo's list, as Misty Sheets's `wireCombo`: an editable box that filters the rows
 /// as it is typed in and still applies any typed value; arrows, Enter and Escape.
 /// `values`: [{ v, label, title?, font? }].
 function comboPop(id: string, values: ComboOption[], now: string, applyValue: (v: string) => void): void {
-  openPop([id], "shp-menu op-combo-pop", (p: HTMLElement) => {
-    const input = el("input", "op-combo-input");
+  openPop([id], "shp-menu misty-slides-combo-pop", (p: HTMLElement) => {
+    const input = el("input", "misty-slides-combo-input");
     input.type = "text";
     input.value = now || "";
     input.setAttribute("aria-label", id === "font.name" ? "Font" : "Font Size");
-    const menu = el("div", "op-combo-list");
+    const menu = el("div", "misty-slides-combo-list");
     menu.setAttribute("role", "listbox");
     p.append(input, menu);
     let rows: HTMLButtonElement[] = [];
@@ -349,7 +349,7 @@ const UNDERLINES: readonly [string, string][] = [
   ["dotDotDashHeavy", "Dot dot dash heavy"], ["wavy", "Wavy"], ["wavyHeavy", "Wavy heavy"], ["wavyDbl", "Wavy double"],
 ];
 
-/// The Font dialog, on its Font or Character Spacing page. Its tabs are OpenCalc's
+/// The Font dialog, on its Font or Character Spacing page. Its tabs are Misty Sheets's
 /// Format Cells dialog's (`webapp/editor.dialogs.js` at `b23c67c`, `formatCellsDialog`:
 /// `addTab` and the pages' setters gathered for one OK; owner instruction 42). One
 /// change: OK sends only the fields the user changed, as one engine call and one undo
@@ -422,9 +422,9 @@ async function fontDialog(startOn = "Font"): Promise<void> {
       font = el("input");
       font.type = "text";
       font.value = was.font;
-      font.setAttribute("list", "op-font-dialog-families");
+      font.setAttribute("list", "misty-slides-font-dialog-families");
       const list = el("datalist");
-      list.id = "op-font-dialog-families";
+      list.id = "misty-slides-font-dialog-families";
       for (const n of families) { const o = el("option"); o.value = n; list.appendChild(o); }
       field(page, "Latin text font", font);
       page.appendChild(list);
@@ -468,12 +468,12 @@ async function fontDialog(startOn = "Font"): Promise<void> {
         else if (!Number(by.value)) by.value = "1";
       });
     });
-    const note = el("p", "op-muted", "");
-    const actions = el("div", "op-confirm-actions");
-    const cancel = el("button", "op-btn", "Cancel");
+    const note = el("p", "misty-slides-muted", "");
+    const actions = el("div", "misty-slides-confirm-actions");
+    const cancel = el("button", "misty-slides-btn", "Cancel");
     cancel.type = "button";
     cancel.addEventListener("click", closeModal);
-    const ok = el("button", "op-btn primary", "OK");
+    const ok = el("button", "misty-slides-btn primary", "OK");
     ok.type = "button";
     ok.addEventListener("click", () => {
       const fields: string[] = [];
@@ -570,5 +570,5 @@ export function init(): void {
     run: () => apply("text_set_paragraphs", [1, "toggle"], "Bullets", { whole: true }),
   });
   registerLists();
-  document.addEventListener("op-changed", () => { readShown(); }, { signal: editorSignal() });
+  document.addEventListener("misty-slides-changed", () => { readShown(); }, { signal: editorSignal() });
 }

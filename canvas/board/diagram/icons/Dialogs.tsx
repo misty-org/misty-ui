@@ -65,16 +65,16 @@ function Dialog({ title, id, onClose, children, footer, wide }: { title: ReactNo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div className="ocdg-scrim ocic-scrim" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={box} className={`ocdg-dlg ocic-dlg${wide ? " wide" : ""}`} role="dialog" aria-modal="true" aria-labelledby={id}>
-        <header className="ocdg-dh">
+    <div className="mcdg-scrim mcic-scrim" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={box} className={`mcdg-dlg mcic-dlg${wide ? " wide" : ""}`} role="dialog" aria-modal="true" aria-labelledby={id}>
+        <header className="mcdg-dh">
           <h2 id={id}>{title}</h2>
-          <button type="button" className="ocdg-ib" aria-label="Close" onClick={onClose}>
+          <button type="button" className="mcdg-ib" aria-label="Close" onClick={onClose}>
             <X size={16} strokeWidth={SW} />
           </button>
         </header>
-        <div className="ocic-body">{children}</div>
-        <footer className="ocdg-df">{footer}</footer>
+        <div className="mcic-body">{children}</div>
+        <footer className="mcdg-df">{footer}</footer>
       </div>
     </div>
   );
@@ -159,7 +159,7 @@ export function AddIcon({ api, file, replace, onClose, onAdded }: { api?: IconAp
       ref={input}
       type="file"
       accept=".svg,.png,image/svg+xml,image/png"
-      className="ocdg-sr"
+      className="mcdg-sr"
       tabIndex={-1}
       aria-hidden="true"
       onChange={(e) => {
@@ -171,11 +171,11 @@ export function AddIcon({ api, file, replace, onClose, onAdded }: { api?: IconAp
   );
   const title = replace ? `Replace the file of “${replace.name}”` : "Add an icon to this document";
   const fileRow = step.s !== "empty" ? (
-    <div className="ocic-file">
+    <div className="mcic-file">
       <FileCode2 size={16} strokeWidth={SW} aria-hidden="true" />
-      <span className="ocic-fn">{step.file.name}</span>
-      <span className="ocdg-hint">{step.s === "checked" || step.s === "adding" ? `${kb(step.file.size)}${step.file.size !== step.check.bytes ? ` → ${kb(step.check.bytes)} after cleaning` : ""} · ${step.check.format.toUpperCase()}` : kb(step.file.size)}</span>
-      <button type="button" className="ocdg-sec-b" onClick={() => input.current?.click()}>
+      <span className="mcic-fn">{step.file.name}</span>
+      <span className="mcdg-hint">{step.s === "checked" || step.s === "adding" ? `${kb(step.file.size)}${step.file.size !== step.check.bytes ? ` → ${kb(step.check.bytes)} after cleaning` : ""} · ${step.check.format.toUpperCase()}` : kb(step.file.size)}</span>
+      <button type="button" className="mcdg-sec-b" onClick={() => input.current?.click()}>
         Choose another
       </button>
     </div>
@@ -186,7 +186,7 @@ export function AddIcon({ api, file, replace, onClose, onAdded }: { api?: IconAp
     body = (
       <>
         <div
-          className={`ocic-drop${over ? " over" : ""}`}
+          className={`mcic-drop${over ? " over" : ""}`}
           onDragOver={(e) => (e.preventDefault(), setOver(true))}
           onDragLeave={() => setOver(false)}
           onDrop={(e) => {
@@ -200,37 +200,37 @@ export function AddIcon({ api, file, replace, onClose, onAdded }: { api?: IconAp
           <p>
             <b>Drop an SVG or PNG here</b>
           </p>
-          <p className="ocic-or">
+          <p className="mcic-or">
             or{" "}
-            <button type="button" className="ocdg-pri" onClick={() => input.current?.click()}>
+            <button type="button" className="mcdg-pri" onClick={() => input.current?.click()}>
               <Upload size={14} strokeWidth={SW} />
               Choose file
             </button>{" "}
-            <span className="ocdg-hint">
+            <span className="mcdg-hint">
               <ClipboardPaste size={12} strokeWidth={SW} aria-hidden="true" /> Paste ⌘V
             </span>
           </p>
         </div>
-        <ul className="ocic-lims">
+        <ul className="mcic-lims">
           <li>SVG up to 256 KB</li>
           <li>PNG up to 256 KB, 1024 × 1024</li>
           <li>Up to 200 icons per document</li>
         </ul>
-        <p className="ocic-note">Only add logos and icons you are allowed to use. Product logos belong to their owners; many brands have rules about how their logo may appear. Icons are cleaned on the server before anyone sees them.</p>
+        <p className="mcic-note">Only add logos and icons you are allowed to use. Product logos belong to their owners; many brands have rules about how their logo may appear. Icons are cleaned on the server before anyone sees them.</p>
       </>
     );
   } else if (step.s === "checking") {
     body = (
       <>
         {fileRow}
-        <p className="ocdg-hint" role="status">Checking the file on the server…</p>
+        <p className="mcdg-hint" role="status">Checking the file on the server…</p>
       </>
     );
   } else if (step.s === "refused") {
     body = (
       <>
         {fileRow}
-        <div className="ocic-refused" role="alert">
+        <div className="mcic-refused" role="alert">
           <AlertTriangle size={16} strokeWidth={SW} aria-hidden="true" />
           <div>
             <p>
@@ -239,12 +239,12 @@ export function AddIcon({ api, file, replace, onClose, onAdded }: { api?: IconAp
             <p>{step.message}</p>
           </div>
         </div>
-        <h3 className="ocdg-sh">Other reasons a file is refused</h3>
-        <ul className="ocic-reasons">
+        <h3 className="mcdg-sh">Other reasons a file is refused</h3>
+        <ul className="mcic-reasons">
           {REASONS.map(([t, d]) => (
             <li key={t}>
               <b>{t}</b>
-              <span className="ocdg-hint">{d}</span>
+              <span className="mcdg-hint">{d}</span>
             </li>
           ))}
         </ul>
@@ -256,10 +256,10 @@ export function AddIcon({ api, file, replace, onClose, onAdded }: { api?: IconAp
     body = (
       <>
         {fileRow}
-        <div className="ocic-pvs">
+        <div className="mcic-pvs">
           {(["light", "dark"] as const).map((t) => (
-            <div key={t} className="ocic-pvrow ocdg-aipv" data-theme-pv={t}>
-              <span className="ocdg-hint">{t === "light" ? "Light" : "Dark"}</span>
+            <div key={t} className="mcic-pvrow mcdg-aipv" data-theme-pv={t}>
+              <span className="mcdg-hint">{t === "light" ? "Light" : "Dark"}</span>
               {[16, 24, 48].map((px) => (
                 <img key={px} src={c.dataUrl} alt="" width={px} height={px} style={{ width: `${px / 16}rem`, height: `${px / 16}rem` }} />
               ))}
@@ -267,38 +267,38 @@ export function AddIcon({ api, file, replace, onClose, onAdded }: { api?: IconAp
           ))}
         </div>
         {removed ? (
-          <section className="ocic-report" aria-labelledby="ocic-rep">
-            <h3 className="ocdg-sh" id="ocic-rep">{`We removed ${removed} ${removed === 1 ? "thing" : "things"} that icons can’t contain`}</h3>
-            <p className="ocdg-hint">The picture is unchanged. The cleaned copy is what is stored and shared.</p>
-            <ul className="ocdg-items">
+          <section className="mcic-report" aria-labelledby="mcic-rep">
+            <h3 className="mcdg-sh" id="mcic-rep">{`We removed ${removed} ${removed === 1 ? "thing" : "things"} that icons can’t contain`}</h3>
+            <p className="mcdg-hint">The picture is unchanged. The cleaned copy is what is stored and shared.</p>
+            <ul className="mcdg-items">
               {c.removed.map((r) => (
-                <li key={r.what} className="ocdg-item" data-level="gray">
+                <li key={r.what} className="mcdg-item" data-level="gray">
                   <Check size={14} strokeWidth={SW} aria-hidden="true" />
-                  <span className="ocdg-it">{r.what}</span>
-                  <span className="ocdg-cnt">{r.count}</span>
+                  <span className="mcdg-it">{r.what}</span>
+                  <span className="mcdg-cnt">{r.count}</span>
                 </li>
               ))}
             </ul>
           </section>
         ) : (
-          <p className="ocic-ok">
+          <p className="mcic-ok">
             <Check size={14} strokeWidth={SW} aria-hidden="true" /> Checked: nothing to remove. {`${kb(c.bytes)}, ${c.format.toUpperCase()}.`}
           </p>
         )}
         {replace ? null : (
-          <div className="ocic-fields">
-            <label className="ocdg-fld">
-              <span className="ocdg-lbl">Name</span>
-              <input className="ocdg-inp" aria-label="Name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+          <div className="mcic-fields">
+            <label className="mcdg-fld">
+              <span className="mcdg-lbl">Name</span>
+              <input className="mcdg-inp" aria-label="Name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
             </label>
-            <label className="ocdg-fld">
-              <span className="ocdg-lbl">Keywords</span>
-              <input className="ocdg-inp" aria-label="Keywords" value={keywords} placeholder="video, meetings" onChange={(e) => setKeywords(e.target.value)} />
+            <label className="mcdg-fld">
+              <span className="mcdg-lbl">Keywords</span>
+              <input className="mcdg-inp" aria-label="Keywords" value={keywords} placeholder="video, meetings" onChange={(e) => setKeywords(e.target.value)} />
             </label>
           </div>
         )}
         {error ? (
-          <p className="ocdg-err" role="alert">
+          <p className="mcdg-err" role="alert">
             {error}
           </p>
         ) : null}
@@ -309,25 +309,25 @@ export function AddIcon({ api, file, replace, onClose, onAdded }: { api?: IconAp
   const footer =
     step.s === "refused" ? (
       <>
-        <button type="button" className="ocdg-sec-b" onClick={onClose}>
+        <button type="button" className="mcdg-sec-b" onClick={onClose}>
           Close
         </button>
-        <button type="button" className="ocdg-pri" onClick={() => input.current?.click()}>
+        <button type="button" className="mcdg-pri" onClick={() => input.current?.click()}>
           Choose another file
         </button>
       </>
     ) : (
       <>
-        <button type="button" className="ocdg-sec-b" onClick={onClose}>
+        <button type="button" className="mcdg-sec-b" onClick={onClose}>
           Cancel
         </button>
-        <button type="button" className="ocdg-pri" disabled={step.s !== "checked"} onClick={() => void add()}>
+        <button type="button" className="mcdg-pri" disabled={step.s !== "checked"} onClick={() => void add()}>
           {replace ? "Replace file" : "Add icon"}
         </button>
       </>
     );
   return (
-    <Dialog title={title} id="ocdg-ai-t" onClose={onClose} footer={footer}>
+    <Dialog title={title} id="mcdg-ai-t" onClose={onClose} footer={footer}>
       {chooser}
       {body}
     </Dialog>
@@ -372,39 +372,39 @@ export function ManageIcons({ doc, list, api, onClose, onAdd, onReplace }: { doc
     <>
       <Dialog
         title="Icons in this document"
-        id="ocdg-mi-t"
+        id="mcdg-mi-t"
         wide
         onClose={() => (removing ? setRemoving(null) : onClose())}
         footer={
           <>
-            <span className="ocdg-hint ocic-sp">Everyone who can edit this document can add and change these icons.</span>
-            <button type="button" className="ocdg-pri" onClick={onClose}>
+            <span className="mcdg-hint mcic-sp">Everyone who can edit this document can add and change these icons.</span>
+            <button type="button" className="mcdg-pri" onClick={onClose}>
               Done
             </button>
           </>
         }
       >
-        <div className="ocic-mtop">
-          <div className="ocdg-search ocic-filter">
+        <div className="mcic-mtop">
+          <div className="mcdg-search mcic-filter">
             <Search size={14} strokeWidth={SW} aria-hidden="true" />
             <input type="search" aria-label="Filter icons" placeholder="Filter icons" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <button type="button" className="ocdg-pri" disabled={!api} onClick={onAdd}>
+          <button type="button" className="mcdg-pri" disabled={!api} onClick={onAdd}>
             <ImagePlus size={14} strokeWidth={SW} />
             Add icon
           </button>
         </div>
-        {list.length ? null : <p className="ocdg-hint">No icons yet. Logos and icons you add are kept in this document, so everyone here can reuse them.</p>}
-        <ul className="ocic-rows">
+        {list.length ? null : <p className="mcdg-hint">No icons yet. Logos and icons you add are kept in this document, so everyone here can reuse them.</p>}
+        <ul className="mcic-rows">
           {shown.map((i) => {
             const url = docIconUrl(i);
             const used = usage.get(i.id)?.shapes ?? 0;
             return (
-              <li key={i.id} className="ocic-row">
-                {url ? <img src={url} alt="" className="ocic-th" /> : <span className="ocic-th" />}
+              <li key={i.id} className="mcic-row">
+                {url ? <img src={url} alt="" className="mcic-th" /> : <span className="mcic-th" />}
                 {editing?.id === i.id ? (
                   <form
-                    className="ocic-edit"
+                    className="mcic-edit"
                     onSubmit={(e) => {
                       e.preventDefault();
                       const n = editing.name.trim();
@@ -415,37 +415,37 @@ export function ManageIcons({ doc, list, api, onClose, onAdd, onReplace }: { doc
                       });
                     }}
                   >
-                    <input className="ocdg-inp" aria-label="Name" value={editing.name} maxLength={60} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
-                    <input className="ocdg-inp" aria-label="Keywords" value={editing.keywords} onChange={(e) => setEditing({ ...editing, keywords: e.target.value })} />
-                    <button type="submit" className="ocdg-pri">
+                    <input className="mcdg-inp" aria-label="Name" value={editing.name} maxLength={60} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+                    <input className="mcdg-inp" aria-label="Keywords" value={editing.keywords} onChange={(e) => setEditing({ ...editing, keywords: e.target.value })} />
+                    <button type="submit" className="mcdg-pri">
                       Save
                     </button>
-                    <button type="button" className="ocdg-sec-b" onClick={() => setEditing(null)}>
+                    <button type="button" className="mcdg-sec-b" onClick={() => setEditing(null)}>
                       Cancel
                     </button>
                   </form>
                 ) : (
-                  <span className="ocic-t">
+                  <span className="mcic-t">
                     <b>{i.name}</b>
-                    <span className="ocdg-hint">{i.keywords.join(", ")}</span>
+                    <span className="mcdg-hint">{i.keywords.join(", ")}</span>
                   </span>
                 )}
-                <span className="ocdg-hint">{`${i.format.toUpperCase()} · ${kb(i.bytes)}`}</span>
-                <span className="ocdg-hint">{used ? `Used ${used}×` : "Not used"}</span>
-                <span className="ocdg-hint ocic-by">{[i.byName, dateOf(i.at)].filter(Boolean).join(" · ")}</span>
+                <span className="mcdg-hint">{`${i.format.toUpperCase()} · ${kb(i.bytes)}`}</span>
+                <span className="mcdg-hint">{used ? `Used ${used}×` : "Not used"}</span>
+                <span className="mcdg-hint mcic-by">{[i.byName, dateOf(i.at)].filter(Boolean).join(" · ")}</span>
                 {api ? (
-                  <span className="ocic-acts">
-                    <button type="button" className="ocdg-ib" aria-label={`Rename ${i.name}`} title="Rename and keywords" onClick={() => setEditing({ id: i.id, name: i.name, keywords: i.keywords.join(", ") })}>
+                  <span className="mcic-acts">
+                    <button type="button" className="mcdg-ib" aria-label={`Rename ${i.name}`} title="Rename and keywords" onClick={() => setEditing({ id: i.id, name: i.name, keywords: i.keywords.join(", ") })}>
                       <Pencil size={14} strokeWidth={SW} />
                     </button>
-                    <button type="button" className="ocdg-ib" aria-label={`More for ${i.name}`} aria-haspopup="menu" aria-expanded={menu === i.id} onClick={() => setMenu((m) => (m === i.id ? null : i.id))}>
+                    <button type="button" className="mcdg-ib" aria-label={`More for ${i.name}`} aria-haspopup="menu" aria-expanded={menu === i.id} onClick={() => setMenu((m) => (m === i.id ? null : i.id))}>
                       <MoreHorizontal size={14} strokeWidth={SW} />
                     </button>
-                    <button type="button" className="ocdg-ib" aria-label={`Remove ${i.name}`} title="Remove from document" onClick={() => setRemoving(i)}>
+                    <button type="button" className="mcdg-ib" aria-label={`Remove ${i.name}`} title="Remove from document" onClick={() => setRemoving(i)}>
                       <Trash2 size={14} strokeWidth={SW} />
                     </button>
                     {menu === i.id ? (
-                      <span className="ocic-menu" role="menu">
+                      <span className="mcic-menu" role="menu">
                         <button type="button" role="menuitem" onClick={() => (setMenu(null), onReplace(i))}>
                           <Replace size={14} strokeWidth={SW} />
                           {`Replace file${used ? ` (updates ${used === 1 ? "1 shape" : `all ${used} shapes`})` : ""}`}
@@ -463,37 +463,37 @@ export function ManageIcons({ doc, list, api, onClose, onAdd, onReplace }: { doc
           })}
         </ul>
         {error ? (
-          <p className="ocdg-err" role="alert">
+          <p className="mcdg-err" role="alert">
             {error}
           </p>
         ) : null}
-        <div className="ocic-meter" role="meter" aria-label="Icon allowance" aria-valuemin={0} aria-valuemax={MAX_DOC_ICON_BYTES} aria-valuenow={total}>
+        <div className="mcic-meter" role="meter" aria-label="Icon allowance" aria-valuemin={0} aria-valuemax={MAX_DOC_ICON_BYTES} aria-valuenow={total}>
           <i style={{ width: `${Math.min(100, (total / MAX_DOC_ICON_BYTES) * 100)}%` }} />
         </div>
-        <p className="ocdg-hint">{`${kb(total)} of 1 MB for icons · ${list.length} of ${MAX_DOC_ICONS}`}</p>
+        <p className="mcdg-hint">{`${kb(total)} of 1 MB for icons · ${list.length} of ${MAX_DOC_ICONS}`}</p>
       </Dialog>
       {removing ? (
-        <div className="ocdg-scrim ocic-scrim ocic-top">
-          <div className="ocdg-dlg ocic-dlg ocic-confirm" role="alertdialog" aria-modal="true" aria-labelledby="ocic-rm-t">
-            <header className="ocdg-dh">
-              <h2 id="ocic-rm-t">{`Remove “${removing.name}”?`}</h2>
+        <div className="mcdg-scrim mcic-scrim mcic-top">
+          <div className="mcdg-dlg mcic-dlg mcic-confirm" role="alertdialog" aria-modal="true" aria-labelledby="mcic-rm-t">
+            <header className="mcdg-dh">
+              <h2 id="mcic-rm-t">{`Remove “${removing.name}”?`}</h2>
             </header>
-            <div className="ocic-body">
+            <div className="mcic-body">
               <p>{u?.shapes ? `It is used by ${u.shapes === 1 ? "1 shape" : `${u.shapes} shapes`} on ${u.boards === 1 ? "1 board" : `${u.boards} boards`}. They keep their labels and connections and show an empty icon frame until you pick another icon.` : "No shape uses it."}</p>
-              {u?.shapes ? <p className="ocdg-hint">To change the picture everywhere instead, use Replace file.</p> : null}
+              {u?.shapes ? <p className="mcdg-hint">To change the picture everywhere instead, use Replace file.</p> : null}
             </div>
-            <footer className="ocdg-df">
-              <button type="button" className="ocdg-sec-b" onClick={() => setRemoving(null)}>
+            <footer className="mcdg-df">
+              <button type="button" className="mcdg-sec-b" onClick={() => setRemoving(null)}>
                 Cancel
               </button>
               {u?.shapes ? (
-                <button type="button" className="ocdg-sec-b" onClick={() => (setRemoving(null), onReplace(removing))}>
+                <button type="button" className="mcdg-sec-b" onClick={() => (setRemoving(null), onReplace(removing))}>
                   Replace file instead
                 </button>
               ) : null}
               <button
                 type="button"
-                className="ocdg-pri ocic-danger"
+                className="mcdg-pri mcic-danger"
                 onClick={() => {
                   const r = removing;
                   setRemoving(null);

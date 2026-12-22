@@ -18,7 +18,7 @@
 //
 // Cost: building the tree is O(gallery + palettes + positions), all constant;
 // a write is one engine call, O(series × rows) in the one chart.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { editRefusalMessage } from "./edit_errors";
 import { LEGEND_LABEL_KEYS, patchFromView } from "./chart_data";
 import type { ChartPatch } from "./chart_data";

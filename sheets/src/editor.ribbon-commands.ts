@@ -155,12 +155,12 @@ export function cfQuickRuleDialog(which: string): void {
   const q = QUICK[which];
   if (!q) return;
   const frame = modalFrame(q.title, { onEnter: () => apply() });
-  const form = el("div", "oc-cfq");
+  const form = el("div", "misty-sheets-cfq");
   form.dataset.rule = which;
-  form.appendChild(el("div", "oc-form-label oc-cfq-lead", q.lead));
-  const row = el("div", "oc-cfq-row");
+  form.appendChild(el("div", "misty-sheets-form-label misty-sheets-cfq-lead", q.lead));
+  const row = el("div", "misty-sheets-cfq-row");
   const field = (id: string, value = ""): HTMLInputElement => {
-    const i = el("input", "oc-form-field oc-cfq-value") as HTMLInputElement;
+    const i = el("input", "misty-sheets-form-field misty-sheets-cfq-value") as HTMLInputElement;
     i.type = "text";
     i.id = id;
     i.spellcheck = false;
@@ -173,27 +173,27 @@ export function cfQuickRuleDialog(which: string): void {
   let b: HTMLInputElement | null = null;
   let which2: HTMLSelectElement | null = null;
   if (q.kind === "duplicate") {
-    which2 = el("select", "oc-form-field oc-cfq-dup") as HTMLSelectElement;
-    which2.id = "oc-cfq-dup";
+    which2 = el("select", "misty-sheets-form-field misty-sheets-cfq-dup") as HTMLSelectElement;
+    which2.id = "misty-sheets-cfq-dup";
     which2.setAttribute("aria-label", q.lead);
     for (const [v, t] of [["duplicate", "Duplicate"], ["unique", "Unique"]] as const) {
       const o = el("option", null, t) as HTMLOptionElement; o.value = v; which2.appendChild(o);
     }
-    row.append(which2, el("span", "oc-cfq-with", "values with"));
+    row.append(which2, el("span", "misty-sheets-cfq-with", "values with"));
   } else if (q.average) {
-    row.append(el("span", "oc-cfq-with", "for the selected range with"));
+    row.append(el("span", "misty-sheets-cfq-with", "for the selected range with"));
   } else {
-    a = field("oc-cfq-a", q.rank ? "10" : "");
+    a = field("misty-sheets-cfq-a", q.rank ? "10" : "");
     row.appendChild(a);
     if (q.kind === "between") {
-      b = field("oc-cfq-b");
-      row.append(el("span", "oc-cfq-with", "and"), b);
+      b = field("misty-sheets-cfq-b");
+      row.append(el("span", "misty-sheets-cfq-with", "and"), b);
     }
-    if (q.pct) row.appendChild(el("span", "oc-cfq-with", "%"));
-    row.appendChild(el("span", "oc-cfq-with", "with"));
+    if (q.pct) row.appendChild(el("span", "misty-sheets-cfq-with", "%"));
+    row.appendChild(el("span", "misty-sheets-cfq-with", "with"));
   }
-  const preset = el("select", "oc-form-field oc-cfq-preset") as HTMLSelectElement;
-  preset.id = "oc-cfq-preset";
+  const preset = el("select", "misty-sheets-form-field misty-sheets-cfq-preset") as HTMLSelectElement;
+  preset.id = "misty-sheets-cfq-preset";
   preset.setAttribute("aria-label", "with");
   CF_PRESETS.forEach(([label], i) => {
     const o = el("option", null, label) as HTMLOptionElement;
@@ -202,9 +202,9 @@ export function cfQuickRuleDialog(which: string): void {
   });
   row.appendChild(preset);
   form.appendChild(row);
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   ok.addEventListener("click", () => apply());
   cancel.addEventListener("click", () => { frame.close(); canvas.focus(); });
   actions.append(ok, cancel);
@@ -402,25 +402,25 @@ function zoomToSelection(): void {
 /// Excel's Zoom dialog: Magnification, as presets, Fit selection or Custom.
 export function zoomDialog(): void {
   const frame = modalFrame("Zoom", { onEnter: () => apply() });
-  const form = el("div", "oc-zoom");
-  form.appendChild(el("div", "oc-form-label", "Magnification"));
+  const form = el("div", "misty-sheets-zoom");
+  form.appendChild(el("div", "misty-sheets-form-label", "Magnification"));
   const current = Math.round(state.zoom * 100);
   const choices = [["200", "200%"], ["100", "100%"], ["75", "75%"], ["50", "50%"], ["25", "25%"], ["fit", "Fit selection"], ["custom", "Custom:"]] as const;
   const radios: HTMLInputElement[] = [];
   let custom: HTMLInputElement | null = null;
   for (const [v, label] of choices) {
-    const l = el("label", "oc-check oc-zoom-choice");
+    const l = el("label", "misty-sheets-check misty-sheets-zoom-choice");
     const r = document.createElement("input");
     r.type = "radio";
-    r.name = "oc-zoom";
+    r.name = "misty-sheets-zoom";
     r.value = v;
-    r.id = `oc-zoom-${v}`;
+    r.id = `misty-sheets-zoom-${v}`;
     radios.push(r);
     l.append(r, document.createTextNode(` ${label}`));
     if (v === "custom") {
-      custom = el("input", "oc-form-field oc-zoom-custom") as HTMLInputElement;
+      custom = el("input", "misty-sheets-form-field misty-sheets-zoom-custom") as HTMLInputElement;
       custom.type = "text";
-      custom.id = "oc-zoom-custom-value";
+      custom.id = "misty-sheets-zoom-custom-value";
       custom.setAttribute("aria-label", "Custom magnification");
       custom.value = String(current);
       custom.addEventListener("focus", () => { r.checked = true; });
@@ -429,9 +429,9 @@ export function zoomDialog(): void {
     form.appendChild(l);
   }
   (radios.find((r) => r.value === String(current)) || radios[radios.length - 1]).checked = true;
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   ok.addEventListener("click", () => apply());
   cancel.addEventListener("click", () => { frame.close(); canvas.focus(); });
   actions.append(ok, cancel);

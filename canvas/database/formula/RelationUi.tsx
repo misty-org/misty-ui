@@ -36,12 +36,12 @@ export function RelationSetup({ doc, db, f, env, onAdd, onCancel }: {
   const isLive = !!target?.file;
   const tName = target ? (isLive ? live.find((l) => l.dbId === target.db && l.fileId === target.file)?.name : local.find((d) => d.id === target.db)?.name) : "";
   return (
-    <div className="ocdb-setup" role="group" aria-label="New relation field">
-      <div className="ocdb-fx-h">New relation field</div>
+    <div className="mcdb-setup" role="group" aria-label="New relation field">
+      <div className="mcdb-fx-h">New relation field</div>
       <p className="note">Link each {db.name ? `row of ${db.name}` : "row"} to rows in another database.</p>
       <label>
         Field name
-        <input className="ocdb-pin" value={name} placeholder={tName || "Related"} onChange={(e) => setName(e.target.value)} />
+        <input className="mcdb-pin" value={name} placeholder={tName || "Related"} onChange={(e) => setName(e.target.value)} />
       </label>
       <div role="radiogroup" aria-label="Related database" className="dbs">
         <div className="grp">On this canvas</div>
@@ -64,9 +64,9 @@ export function RelationSetup({ doc, db, f, env, onAdd, onCancel }: {
       <p className="note">
         {isLive ? "Across canvases links are one-way: the other canvas is never changed, and readers without access see “No access”." : two ? `Adds ${db.name || "this database"} to ${tName || "the target"}. Editing either side updates both.` : `Only ${db.name || "this database"} shows the link.`}
       </p>
-      <div className="ocdb-fx-ft">
-        <button type="button" className="ocdb-btn sm" onClick={onCancel}>Cancel</button>
-        <button type="button" className="ocdb-btn sm primary" disabled={!target} onClick={() => target && onAdd({ name: name.trim() || tName || "Related", target, two: two && !isLive })}>Add field</button>
+      <div className="mcdb-fx-ft">
+        <button type="button" className="mcdb-btn sm" onClick={onCancel}>Cancel</button>
+        <button type="button" className="mcdb-btn sm primary" disabled={!target} onClick={() => target && onAdd({ name: name.trim() || tName || "Related", target, two: two && !isLive })}>Add field</button>
       </div>
     </div>
   );
@@ -88,7 +88,7 @@ export function RelationPicker({ doc, f, value, rowTitle, onChange, onDone, edit
   const m = f.rel && !f.rel.file ? databasesRoot(doc).get(f.rel.db) : null;
   const target = m instanceof Y.Map ? readDb(f.rel!.db, m) : null;
   if (!target) {
-    return <div className="ocdb-rp"><p className="ocdb-hint" style={{ padding: ".75rem" }}>{f.rel?.file ? "Rows of another canvas are picked in its live block." : "The linked database was deleted. Links are kept for 30 days."}</p></div>;
+    return <div className="mcdb-rp"><p className="mcdb-hint" style={{ padding: ".75rem" }}>{f.rel?.file ? "Rows of another canvas are picked in its live block." : "The linked database was deleted. Links are kept for 30 days."}</p></div>;
   }
   const tf = titleField(target);
   const sub = target.fields.find((x) => x.id !== tf?.id && (x.type === "date" || x.type === "status" || x.type === "select"));
@@ -98,9 +98,9 @@ export function RelationPicker({ doc, f, value, rowTitle, onChange, onDone, edit
   list.sort((a, b) => Number(value.includes(b.id)) - Number(value.includes(a.id)));
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
   return (
-    <div className="ocdb-rp" role="group" aria-label={`${f.name} for “${rowTitle}”`}>
-      <div className="ocdb-pad">
-        <input ref={inp} className="ocdb-pin" placeholder={`Search ${target.name.toLowerCase() || "rows"}`} aria-label="Search rows" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Escape" && onDone()} />
+    <div className="mcdb-rp" role="group" aria-label={`${f.name} for “${rowTitle}”`}>
+      <div className="mcdb-pad">
+        <input ref={inp} className="mcdb-pin" placeholder={`Search ${target.name.toLowerCase() || "rows"}`} aria-label="Search rows" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Escape" && onDone()} />
       </div>
       <ul aria-label={target.name}>
         {list.slice(0, 200).map((r) => (
@@ -124,8 +124,8 @@ export function RelationPicker({ doc, f, value, rowTitle, onChange, onDone, edit
           </li>
         ) : null}
       </ul>
-      <div className="ocdb-fx-ft" style={{ padding: ".5rem .75rem" }}>
-        <button type="button" className="ocdb-btn sm primary" onClick={onDone}>Done</button>
+      <div className="mcdb-fx-ft" style={{ padding: ".5rem .75rem" }}>
+        <button type="button" className="mcdb-btn sm primary" onClick={onDone}>Done</button>
       </div>
     </div>
   );
@@ -175,8 +175,8 @@ export function RollupSetup({ doc, db, f, engine, related, onSave, onCancel }: {
   }, [engine, first, rel, fid, fn, related]);
   const tt = titleField(db);
   return (
-    <div className="ocdb-setup" role="group" aria-label={`${f.name}: rollup`}>
-      <div className="ocdb-fx-h">{f.name} · Rollup</div>
+    <div className="mcdb-setup" role="group" aria-label={`${f.name}: rollup`}>
+      <div className="mcdb-fx-h">{f.name} · Rollup</div>
       {rels.length ? (
         <div className="row3">
           <label>Relation
@@ -191,9 +191,9 @@ export function RollupSetup({ doc, db, f, engine, related, onSave, onCancel }: {
         </div>
       ) : <p className="note">A rollup reads a relation. Add a relation field first.</p>}
       {first && rels.length ? <p className="note">{String(first.v[tt?.id ?? ""] ?? "") || "First row"}: {computedValue({ ...f, roll }, preview)}</p> : null}
-      <div className="ocdb-fx-ft">
-        <button type="button" className="ocdb-btn sm" onClick={onCancel}>Cancel</button>
-        <button type="button" className="ocdb-btn sm primary" disabled={!rel} onClick={() => onSave(roll)}>Save</button>
+      <div className="mcdb-fx-ft">
+        <button type="button" className="mcdb-btn sm" onClick={onCancel}>Cancel</button>
+        <button type="button" className="mcdb-btn sm primary" disabled={!rel} onClick={() => onSave(roll)}>Save</button>
       </div>
     </div>
   );

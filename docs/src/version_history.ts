@@ -20,7 +20,7 @@
 //     the bytes it is handed and records which format and mode produced them.
 //  2. **Same store as the draft.** `104` HF-068's decision cell: *same store as
 //     HF-011 — not a second store*. The four object stores are added to
-//     `opendoc-drafts` as schema v3 (see `drafts.mjs`), so there is one thing to
+//     `misty-docs-drafts` as schema v3 (see `drafts.mjs`), so there is one thing to
 //     migrate, one quota, one clear control and one explanation.
 //  3. **Autosave must not become O(versions).** The capture DECISION
 //     (`VersionCapturePolicy.shouldCapture`) is O(1) in both document size and
@@ -895,7 +895,7 @@ function fnv1aHex(bytes: Uint8Array): string {
  *
  * `contentId` is the engine's `contentDigest()` — a fold of the semantic
  * projection the Compare pipeline aligns on plus the definition values it
- * compares (`casual_doc_diff::identity`), so two documents that say the same
+ * compares (`misty_docs_diff::identity`), so two documents that say the same
  * thing share it however they were serialized, and it is the SAME notion of
  * sameness Compare uses rather than a second one that could drift.
  *

@@ -5,7 +5,7 @@
 // and the one answer to "is this document dirty" that Save, the unload guard
 // and drafts all read. Moved out of `main.js` unchanged (docs/177); it reaches
 // the rest of the editor only through the context `ed`.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { CAPTURE_REASON } from "./version_history";
 import { withdrawUndoSnackbarOnEdit } from "./undo_snackbar";
 import { docsHost } from "./docs_host";

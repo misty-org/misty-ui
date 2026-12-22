@@ -104,10 +104,10 @@ export const FORMAT_CATALOG: Readonly<Record<string, FormatCatalogEntry>> = Obje
     extension: "dotx",
     mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
   }),
-  "org.casualoffice.normalized-json": Object.freeze({
+  "org.misty.normalized-json": Object.freeze({
     labelKey: "format.json",
     extension: "json",
-    mime: "application/vnd.casualoffice.document+json",
+    mime: "application/vnd.misty.document+json",
   }),
   "text.plain": Object.freeze({
     labelKey: "format.text",
@@ -183,6 +183,7 @@ export function importFormatForName(name: unknown): string | null {
  *  Complexity: O(1), one catalogue lookup. Called per render, never per
  *  keystroke. */
 export function formatLabel(formatId: string): string {
+  if (formatId === "org.casualoffice.normalized-json") formatId = "org.misty.normalized-json";
   const key = FORMAT_CATALOG[formatId]?.labelKey;
   if (!key) return formatId;
   const named = t(key);
@@ -195,6 +196,7 @@ export function formatLabel(formatId: string): string {
  *  picker, the Export tiles and the File menu all read one name and a locale
  *  change is a repaint rather than a rebuild. */
 export function formatInfo(formatId: string): FormatInfo {
+  if (formatId === "org.casualoffice.normalized-json") formatId = "org.misty.normalized-json";
   const entry = FORMAT_CATALOG[formatId];
   if (entry) {
     return { label: formatLabel(formatId), extension: entry.extension, mime: entry.mime };
@@ -219,6 +221,7 @@ export function formatInfo(formatId: string): FormatInfo {
  *  fallback and reports it (`docs/139` VH-007: a download must not silently
  *  differ from what the preview showed). O(1). */
 export function isKnownFormat(formatId: string): boolean {
+  if (formatId === "org.casualoffice.normalized-json") formatId = "org.misty.normalized-json";
   return Object.hasOwn(FORMAT_CATALOG, formatId);
 }
 

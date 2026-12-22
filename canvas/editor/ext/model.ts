@@ -21,7 +21,7 @@ export interface BlockPackage {
   content: "none" | "inline" | "blocks";
   attrs: unknown;
   data?: unknown;
-  /** Bundle URL on the block origin; null without `OC_BLOCKS_ORIGIN`. */
+  /** Bundle URL on the block origin; null without `MISTY_CANVAS_BLOCKS_ORIGIN`. */
   entry: string | null;
   integrity: string;
   /** The sandboxed frame document for this host on the block origin (BSDK-03). */
@@ -147,7 +147,7 @@ export function focusBlock(id: string | null | undefined): boolean {
 }
 
 /** Block menu actions the chrome handles (`About this block`, `Reload block`). */
-export const EXT_ACTION = "oc-ext-action";
+export const EXT_ACTION = "misty-canvas-ext-action";
 
 /** Opens the insert gallery ("Browse all blocks", frame 6e). */
 export const galleryStore = createStore<{ open: boolean; category?: string }>({ open: false });

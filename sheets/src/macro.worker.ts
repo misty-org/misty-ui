@@ -45,7 +45,7 @@
 // lockdown of globals can reach it. The time limit is enforced from outside:
 // the editor terminates the worker, which nothing inside it can prevent.
 
-import initWasm, * as wasmGlue from "../pkg/casual_calc_wasm";
+import initWasm, * as wasmGlue from "../pkg/misty_sheets_wasm";
 import {
   MacroError,
   createApi,
@@ -118,7 +118,7 @@ listen("message", async (ev) => {
   const ui: MacroUiOp[] = [];
   try {
     await initWasm({
-      module_or_path: module ?? new URL("../pkg/casual_calc_wasm_bg.wasm", import.meta.url),
+      module_or_path: module ?? new URL("../pkg/misty_sheets_wasm_bg.wasm", import.meta.url),
     });
     const glue = wasmGlue;
     glue.session_load_snapshot(new Uint8Array(snapshot ?? []));

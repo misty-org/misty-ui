@@ -2,10 +2,10 @@
 // Copyright 2026 CasualOffice
 
 // The slides: the thumbnail pane, the slide on the stage, zoom, and the notes
-// pane; the slide show is `editor.show.js`. This module is to a deck what OpenCalc's `editor.sheets.js` is to a
+// pane; the slide show is `editor.show.js`. This module is to a deck what Misty Sheets's `editor.sheets.js` is to a
 // workbook's sheets: it draws what the engine reports and keeps no model.
 //
-// Every picture is drawn by the engine (`casual-slide-render` through the
+// Every picture is drawn by the engine (`misty-slides-render` through the
 // worker) as PNG and shown as an `<img>` from a `blob:` URL. No document string
 // reaches the DOM except the deck's file name, through `textContent`.
 
@@ -27,7 +27,7 @@ export interface StartShowOptions {
 }
 
 const EMU_PER_INCH = 914400;
-/// The engine's widest picture (`MAX_WIDTH_PX` in `casual-slide-wasm`).
+/// The engine's widest picture (`MAX_WIDTH_PX` in `misty-slides-wasm`).
 const MAX_WIDTH = 4096;
 const THUMB_CSS_WIDTH = 168;
 
@@ -106,7 +106,7 @@ function buildThumbs(): void {
     observer.observe(li);
   }
   // `editor.build.js` marks hidden slides on each rebuilt pane (`VS-08`).
-  document.dispatchEvent(new CustomEvent("op-slides-built"));
+  document.dispatchEvent(new CustomEvent("misty-slides-slides-built"));
 }
 
 function markThumb(): void {

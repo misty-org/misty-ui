@@ -29,7 +29,7 @@ export * from "./controls/Textarea";
 export * from "./controls/PermissionChoice";
 export * from "./controls/Pressable";
 export { RowTools, type RowToolsReveal } from "./controls/RowTools";
-export { controlFrame, type ControlFrameSize } from "./controls/control_frame";
+export { controlFrame } from "./controls/control_frame";
 
 export * from "./overlays/FloatingPip";
 export * from "./overlays/CompanionCursor";
@@ -68,7 +68,6 @@ export * from "./layout/BottomBar";
 export * from "./layout/AppWorkspaceShell";
 export * from "./layout/WorkspaceToolbar";
 export * from "./layout/StatusBarSurface";
-export * from "./layout/TopBar";
 export * from "./layout/DocsLayout";
 export * from "./layout/DocsBlocks";
 export * from "./layout/DocsMdx";
@@ -93,29 +92,22 @@ export * from "./display/Emoji";
 export * from "./display/AgentFace";
 export * from "./display/AgentPulse";
 export * from "./display/RoleName";
-export * from "./display/LivePointer";
-export * from "./display/pointer_motion";
 export * from "./display/Badge";
 export * from "./icons/AudioLinesIcon";
 export * from "./icons/BotIcon";
 export * from "./display/Card";
-export * from "./display/ClosedMark";
 export * from "./display/CodeBlock";
 export * from "./display/CodeDiff";
 export * from "./display/CountMark";
 export * from "./display/IndicatorDot";
-export * from "./display/InUseMark";
 export * from "./display/Kbd";
 export * from "./display/ListCard";
-export * from "./display/LogoRow";
 export * from "./display/ListRow";
-export * from "./display/NumberedList";
 export * from "./display/WordGrid";
 export * from "./display/QrCode";
 export * from "./display/PropertyList";
 export * from "./display/Prose";
 export * from "./display/StateMark";
-export * from "./display/StepDot";
 export * from "./display/TagDot";
 export * from "./display/TaskMarks";
 export * from "./display/Table";
@@ -125,7 +117,6 @@ export * from "./display/Text";
 export * from "./display/TreeRow";
 
 export * from "./feedback/QuietPane";
-export * from "./feedback/LockedPane";
 export * from "./feedback/PaneLoading";
 export * from "./feedback/Progress";
 export * from "./feedback/RingMeter";
@@ -147,9 +138,8 @@ export * from "./navigation/PullTabBar";
 export * from "./navigation/NavRow";
 export * from "./navigation/workbench/WorkbenchSidebar";
 export * from "./navigation/AppRail";
-export * from "./navigation/SpaceRail";
 export * from "./navigation/VoicePerson";
-export { rowShape, rowShapeFace, rowShapeNav, rowShapeTwoLine, rowShapeWrap } from "./display/row_shape";
+export { rowShape, rowShapeFace, rowShapeNav, rowShapeTwoLine } from "./display/row_shape";
 
 export * from "./icons/LetterTile";
 export * from "./icons/Mark";
@@ -164,7 +154,6 @@ export * from "./icons/ForgeMarks";
 export * from "./icons/item_tones";
 
 export * from "./patterns/CatalogCard";
-export * from "./patterns/Shelf";
 export * from "./patterns/CustomizableBar";
 export * from "./patterns/CollectionWorkspace";
 export * from "./patterns/CollectionFilterMenu";
@@ -175,7 +164,6 @@ export * from "./patterns/MessageTools";
 export * from "./patterns/channel/ChannelLayout";
 export * from "./patterns/channel/MemberList";
 export * from "./patterns/channel/PinnedMessageCard";
-export * from "./patterns/channel/ThreadListCard";
 export * from "./patterns/people/PersonRow";
 export * from "./patterns/people/FaceStack";
 export * from "./patterns/people/ProfileCard";
@@ -209,10 +197,6 @@ export * from "./patterns/review/GitCommitMenu";
 export * from "./patterns/review/GitCommitActionDialog";
 export * from "./patterns/review/GitSequencerBar";
 export * from "./patterns/review/GitBranchPicker";
-export * from "./patterns/automations/WorkflowDefinitions";
-export * from "./patterns/automations/WorkflowInbox";
-export { WorkflowTimeLimit, WorkflowTimeLimitPicker } from "./patterns/automations/WorkflowTimeLimit";
-export { WorkflowResultPreview } from "./patterns/automations/WorkflowOutput";
 export * from "./patterns/review/ForgeStatus";
 export * from "./patterns/review/PullRequestActionDialog";
 export * from "./patterns/review/PullRequestStackPanel";
@@ -220,7 +204,6 @@ export * from "./patterns/review/pull_request_stack";
 export * from "./patterns/EmojiPicker";
 export * from "./patterns/QuestionPanel";
 export * from "./patterns/ApprovalActions";
-export * from "./patterns/AgentWorkCover";
 export * from "./patterns/FindBar";
 export * from "./patterns/ImageCropFrame";
 export * from "./patterns/PictureEditorDialog";
@@ -285,16 +268,11 @@ export * from "./patterns/licenses/OpenSourceLicenses";
 export * from "./patterns/resources/ResourceManager";
 export * from "./patterns/resources/AgentDashboard";
 export * from "./patterns/resources/WorkspaceStoragePanel";
-export * from "./patterns/plugin_status/PluginStatusBarItems";
-export * from "./patterns/home/HomeSection";
 export * from "./patterns/home/ActivityItem";
-export * from "./patterns/home/ThreadRow";
 export * from "./patterns/home/ComputerRow";
-export * from "./patterns/home/home_layout";
 export * from "./patterns/DiffView";
 export * from "./patterns/ActivityPanel";
 export * from "./patterns/ActivityDetails";
-export * from "./patterns/ConfigurationPanel";
 
 export * from "./class_names";
 
@@ -306,9 +284,7 @@ export {
   ComposerDictation,
   ComposerDictationPreview,
   composerScrollClass,
-  composerViewportClass,
   MessageComposer,
-  MessageComposerAction,
   MessageComposerSend,
   messageComposerTextClass,
 } from "./patterns/MessageComposer";
@@ -321,8 +297,6 @@ export * from "./hooks/use_now";
 export * from "./patterns/collection/LibraryShelf";
 export * from "./patterns/collection/ArtifactHtmlPreview";
 export * from "./patterns/collection/ArtifactSelectionDialog";
-export * from "./patterns/InsertMenu";
-export * from "./patterns/Ribbon";
 export * from "./lib/FormFactor";
 export * from "./gestures";
 export * from "./touch/device_frame";
@@ -358,24 +332,12 @@ export { useHideTabBar } from "./navigation/tab_bar_hide";
 export * from "./patterns/ProposedPlan";
 export * from "./patterns/ComposerDraftAttachment";
 export * from "./patterns/SnapShotAccess";
-export * from "./patterns/GuestLinksDialog";
 export * from "./patterns/ComposerFollowUp";
 export * from "./patterns/attachments/ComposerImageGallery";
 
-export * from "./patterns/plugins/PluginCatalog";
-export * from "./patterns/plugins/PluginFileIcon";
-export * from "./patterns/plugins/NewFileDraft";
-export * from "./patterns/plugins/use_plugin_palette";
-export * from "./patterns/plugins/plugin_frame_theme";
-export * from "./patterns/plugins/plugin_declarative_validate";
-export * from "./patterns/plugins/PluginDeclarativeRenderer";
-export * from "./patterns/plugins/PluginSandboxFrame";
-export * from "./patterns/plugins/PluginCustomEditorShell";
-export * from "./patterns/plugins/PluginSettingsSection";
+export * from "./patterns/terminal_palette";
 export * from "./patterns/TurnReviewDialog";
-export * from "./patterns/CoordinatorRuns";
 export * from "./patterns/SubagentPaneHeader";
-export * from "./patterns/ConnectAgentDialog";
 export * from "./patterns/OnePasswordReference";
 export * from "./navigation/workbench/WorkbenchItems";
 export * from "./navigation/workbench/TrackerInbox";
@@ -383,10 +345,8 @@ export * from "./navigation/workbench/GithubProjectDialog";
 export * from "./navigation/workbench/GithubProjectTable";
 export { ProjectSkillDialog } from "./patterns/skills/ProjectSkillDialog";
 export type { ProjectSkillDraft } from "./patterns/skills/skill_manifest";
-export { SkillCatalog } from "./patterns/skills/SkillCatalog";
 export type { DiscoveredSkill } from "./patterns/skills/skills_filter";
 export * from "./navigation/onboarding/WorkbenchOnboarding";
-export * from "./navigation/bots/WorkbenchBotRow";
 
 export * from "./patterns/channel/PrivateHandoff";
 export * from "./patterns/BuddyNotchIsland";
@@ -394,7 +354,6 @@ export * from "./patterns/BuddyRichCard";
 export * from "./patterns/BuddyBar";
 export * from "./patterns/devices/DeviceHub";
 export * from "./patterns/devices/SimulatorPane";
-
 
 export * from "./patterns/theme_palette";
 export * from "./patterns/ThemeEditorDialog";

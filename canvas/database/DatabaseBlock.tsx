@@ -9,7 +9,7 @@ import {
   ChartColumn, ChevronUp, Columns3, Copy, Sheet, Download, Ellipsis, ExternalLink, GripVertical, Inbox, LayoutGrid, ListChecks, ListFilter, PanelRightOpen, Plus, Search,
   EyeOff, Info, Pencil, RotateCw, SlidersHorizontal, SquareKanban, Sun, ChartGantt, UsersRound, Table, Trash2, TriangleAlert, Upload, X, Zap, type LucideIcon,
 } from "lucide-react";
-import type { BlockEnv, OcUser, Tone } from "../ui/index";
+import type { BlockEnv, CanvasUser, Tone } from "../ui/index";
 import { CsvImportDialog } from "./CsvImportDialog";
 import { OpenAsSheetDialog } from "./OpenAsSheet";
 import {
@@ -101,7 +101,7 @@ const W: Record<FieldType, number> = { title: 300, text: 180, status: 150, selec
 const isEmpty = (v: unknown) => v == null || v === "" || (Array.isArray(v) && !v.length);
 const fmtNum = (n: number) => (Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "");
 
-type People = { resolve: (id: unknown) => OcUser | null; pickable: OcUser[] };
+type People = { resolve: (id: unknown) => CanvasUser | null; pickable: CanvasUser[] };
 
 function usePeople(env: BlockEnv, db: DbSnapshot | null): People {
   // Only the set of sample people still referenced matters; keying on it keeps `people`
@@ -112,7 +112,7 @@ function usePeople(env: BlockEnv, db: DbSnapshot | null): People {
     return DEMO_PEOPLE.filter((d) => referenced.has(d.id)).map((d) => d.id).join(",");
   }, [db]);
   return useMemo(() => {
-    const byId = new Map<string, OcUser>();
+    const byId = new Map<string, CanvasUser>();
     for (const u of [env.me, ...env.users]) if (u && !byId.has(u.id)) byId.set(u.id, u);
     const referenced = new Set(demoKey.split(","));
     for (const d of DEMO_PEOPLE) if (!byId.has(d.id) && referenced.has(d.id)) byId.set(d.id, d);
@@ -120,7 +120,7 @@ function usePeople(env: BlockEnv, db: DbSnapshot | null): People {
     // docs/21: any id renders with its current member name when the
     // editor offers it, so people who lost access show their snapshot label.
     const person = env.person;
-    const resolve = (id: unknown): OcUser | null => {
+    const resolve = (id: unknown): CanvasUser | null => {
       if (!id) return null;
       const s = String(id);
       const seen = person?.(s);
@@ -131,23 +131,23 @@ function usePeople(env: BlockEnv, db: DbSnapshot | null): People {
   }, [env.me, env.users, env.person, demoKey]);
 }
 
-const firstName = (u: OcUser) => u.name.split(/\s+/)[0];
+const firstName = (u: CanvasUser) => u.name.split(/\s+/)[0];
 
 /* ------------------------------------------------------------- values */
 
 /** Text with search matches wrapped in <mark>. */
 function Hl({ text, q }: { text: string; q?: string }): ReactNode {
   if (!q || !q.trim()) return text;
-  return highlightParts(text, q).map((p, i) => (p.hit ? <mark key={i} className="ocdb-hl">{p.t}</mark> : p.t));
+  return highlightParts(text, q).map((p, i) => (p.hit ? <mark key={i} className="mcdb-hl">{p.t}</mark> : p.t));
 }
 
 function Pill({ label, c, st, q }: { label: string; c?: string; st?: boolean; q?: string }) {
   // The label is its own box so a narrow column ends it with an ellipsis (SCALE-02).
-  return <span className={`ocdb-pill ocdb-c-${c ?? "gray"}${st ? " st" : ""}`} title={label}><span className="ocdb-pt"><Hl text={label} q={q} /></span></span>;
+  return <span className={`mcdb-pill mcdb-c-${c ?? "gray"}${st ? " st" : ""}`} title={label}><span className="mcdb-pt"><Hl text={label} q={q} /></span></span>;
 }
 
 function Value({ f, v, people, peek, q }: { f: DbField; v: CellValue | undefined; people: People; peek?: boolean; q?: string }): ReactNode {
-  const empty = <span className="ocdb-emptyc">{peek ? "Empty" : ""}</span>;
+  const empty = <span className="mcdb-emptyc">{peek ? "Empty" : ""}</span>;
   switch (f.type) {
     case "status":
     case "select": {
@@ -160,7 +160,7 @@ function Value({ f, v, people, peek, q }: { f: DbField; v: CellValue | undefined
       const u = people.resolve(v);
       // `data-person-id`: the editor's hover card (name, second line, avatar) on hover/focus.
       return u ? (
-        <span className={"ocdb-person" + (u.deactivated ? " former" : "")} data-person-id={u.id}>
+        <span className={"mcdb-person" + (u.deactivated ? " former" : "")} data-person-id={u.id}>
           <Avatar u={u} />
           <span aria-label={u.deactivated ? `${u.name}, no longer has access` : undefined}><Hl text={u.name} q={q} /></span>
         </span>
@@ -171,7 +171,7 @@ function Value({ f, v, people, peek, q }: { f: DbField; v: CellValue | undefined
     case "progress": {
       const n = Math.max(0, Math.min(100, Number(v) || 0));
       return (
-        <span className="ocdb-prog">
+        <span className="mcdb-prog">
           <i><b style={{ width: n + "%" }} /></i>
           <span>{n}%</span>
         </span>
@@ -179,7 +179,7 @@ function Value({ f, v, people, peek, q }: { f: DbField; v: CellValue | undefined
     }
     case "url":
       return v ? (
-        <a className="ocdb-url" href={safeUrl(String(v))} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+        <a className="mcdb-url" href={safeUrl(String(v))} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
           <Hl text={String(v).replace(/^https?:\/\//, "")} q={q} />
         </a>
       ) : empty;
@@ -224,8 +224,8 @@ export function DatabaseBlock({ doc, dbId, env }: { doc: Y.Doc; dbId: string; en
   const db = useDb(doc, dbId);
   if (!db) {
     return (
-      <div className={"ocdb" + (env.compact ? " ocdb-compact" : "")}>
-        <p className="ocdb-hint">This database is missing or still loading.</p>
+      <div className={"mcdb" + (env.compact ? " mcdb-compact" : "")}>
+        <p className="mcdb-hint">This database is missing or still loading.</p>
       </div>
     );
   }
@@ -350,7 +350,7 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
   useLayoutEffect(() => {
     const p = pendingNew.current;
     if (p) {
-      const btn = gwRef.current?.querySelector<HTMLElement>(`th[data-fid="${p.fid}"] .ocdb-hcell`);
+      const btn = gwRef.current?.querySelector<HTMLElement>(`th[data-fid="${p.fid}"] .mcdb-hcell`);
       if (!btn && view === "table" && !db.fields.some((f) => f.id === p.fid)) return; // not in the snapshot yet
       pendingNew.current = null;
       btn?.closest("th")?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" });
@@ -360,7 +360,7 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
     const h = headBack.current;
     if (h && !pop) {
       headBack.current = null;
-      const btn = gwRef.current?.querySelector<HTMLElement>(`th[data-fid="${h}"] .ocdb-hcell`) ?? gwRef.current?.querySelector<HTMLElement>(".ocdb-addcol button");
+      const btn = gwRef.current?.querySelector<HTMLElement>(`th[data-fid="${h}"] .mcdb-hcell`) ?? gwRef.current?.querySelector<HTMLElement>(".mcdb-addcol button");
       btn?.focus({ preventScroll: true });
     }
   });
@@ -480,24 +480,24 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
     const label = filterLabel(f, flt, f.type === "person" ? personLabel : undefined);
     const ready = ruleReady(f, flt);
     chips.push(
-      <span className={"ocdb-chip" + (ready ? "" : " draft")} key={"f" + i}>
-        <button className="ocdb-chip-b" onClick={(e) => open({ kind: "filter", fid: f.id, at: i, anchor: e.currentTarget, key: "filter" })} aria-label={`Filter: ${label}${ready ? "" : " (not set yet)"}. Edit`}>
+      <span className={"mcdb-chip" + (ready ? "" : " draft")} key={"f" + i}>
+        <button className="mcdb-chip-b" onClick={(e) => open({ kind: "filter", fid: f.id, at: i, anchor: e.currentTarget, key: "filter" })} aria-label={`Filter: ${label}${ready ? "" : " (not set yet)"}. Edit`}>
           <Ic i={ListFilter} s={12} />
           <span>{label}</span>
         </button>
-        <button className="ocdb-chip-x" onClick={() => patchPrefs(filterPatch(rules.filter((_, j) => j !== i)))} aria-label={`Remove filter ${label}`}><Ic i={X} s={12} /></button>
+        <button className="mcdb-chip-x" onClick={() => patchPrefs(filterPatch(rules.filter((_, j) => j !== i)))} aria-label={`Remove filter ${label}`}><Ic i={X} s={12} /></button>
       </span>,
     );
   });
   sorts.forEach((s, i) => {
     const f = db.fields.find((x) => x.id === s.f)!;
     chips.push(
-      <span className="ocdb-chip" key={"s" + s.f}>
-        <button className="ocdb-chip-b" onClick={(e) => open({ kind: "sort", anchor: e.currentTarget, key: "sort" })} aria-label={`Sorted by ${f.name}, ${s.dir > 0 ? "ascending" : "descending"}. Edit sort`}>
+      <span className="mcdb-chip" key={"s" + s.f}>
+        <button className="mcdb-chip-b" onClick={(e) => open({ kind: "sort", anchor: e.currentTarget, key: "sort" })} aria-label={`Sorted by ${f.name}, ${s.dir > 0 ? "ascending" : "descending"}. Edit sort`}>
           <Ic i={s.dir > 0 ? ArrowUp : ArrowDown} s={12} />
           <span>{sorts.length > 1 ? `${i + 1}. ` : ""}{f.name}</span>
         </button>
-        <button className="ocdb-chip-x" onClick={() => patchPrefs(sortPatch(sorts.filter((_, j) => j !== i)))} aria-label={`Remove sort by ${f.name}`}><Ic i={X} s={12} /></button>
+        <button className="mcdb-chip-x" onClick={() => patchPrefs(sortPatch(sorts.filter((_, j) => j !== i)))} aria-label={`Remove sort by ${f.name}`}><Ic i={X} s={12} /></button>
       </span>,
     );
   });
@@ -523,18 +523,18 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
   };
 
   return (
-    <div className={"ocdb" + (compact ? " ocdb-compact" : "") + (edit ? "" : " ocdb-ro")} data-db={dbId} onKeyDown={onRootKey}>
+    <div className={"mcdb" + (compact ? " mcdb-compact" : "") + (edit ? "" : " mcdb-ro")} data-db={dbId} onKeyDown={onRootKey}>
       {adv.eng.status === "failed" ? (
-        <div className="ocdb-banner" role="status">
+        <div className="mcdb-banner" role="status">
           <Ic i={TriangleAlert} s={14} />
           <span>Formulas couldn’t load in this browser. Their values are hidden and editing formulas is paused.</span>
-          <button className="ocdb-btn sm" onClick={adv.eng.retry}><Ic i={RotateCw} s={13} />Retry</button>
+          <button className="mcdb-btn sm" onClick={adv.eng.retry}><Ic i={RotateCw} s={13} />Retry</button>
         </div>
       ) : null}
-      <div className="ocdb-h">
-        <span className={`ocdb-hi ocdb-c-${db.tone}`}><Ic i={Icon} s={14} /></span>
+      <div className="mcdb-h">
+        <span className={`mcdb-hi mcdb-c-${db.tone}`}><Ic i={Icon} s={14} /></span>
         <CommitInput
-          className="ocdb-hn"
+          className="mcdb-hn"
           value={db.name}
           readOnly={!edit}
           placeholder="Untitled database"
@@ -542,20 +542,20 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
           onCommit={(v) => setDbMeta(doc, dbId, { name: v })}
         />
         {large && view === "table" ? (
-          <span className="ocdb-hc">
-            <button className="ocdb-hcb" aria-keyshortcuts="Control+G" title="Go to row (Ctrl G)" onClick={() => setGotoOpen(true)}>{countLabel(rows.length, db.rows.length)}</button>
+          <span className="mcdb-hc">
+            <button className="mcdb-hcb" aria-keyshortcuts="Control+G" title="Go to row (Ctrl G)" onClick={() => setGotoOpen(true)}>{countLabel(rows.length, db.rows.length)}</button>
           </span>
         ) : (
-          <span className="ocdb-hc">{large ? countLabel(rows.length, db.rows.length, "cards") : `${db.rows.length} ${db.rows.length === 1 ? "row" : "rows"}`}</span>
+          <span className="mcdb-hc">{large ? countLabel(rows.length, db.rows.length, "cards") : `${db.rows.length} ${db.rows.length === 1 ? "row" : "rows"}`}</span>
         )}
       </div>
 
-      <div className="ocdb-bar">
-        <div className="ocdb-tabs" role="tablist" aria-label="Views">
+      <div className="mcdb-bar">
+        <div className="mcdb-tabs" role="tablist" aria-label="Views">
           {VIEWS.map(([k, label, I]) => (
             <button
               key={k}
-              className="ocdb-tab"
+              className="mcdb-tab"
               role="tab"
               aria-selected={view === k}
               onClick={() => (edit ? setView(doc, dbId, k) : setLocalView(k))}
@@ -565,17 +565,17 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
             </button>
           ))}
           {edit && env.automate ? (
-            <button className="ocdb-tab ocdb-auto" aria-haspopup="menu" onClick={(e) => env.automate!(dbId, e.currentTarget)}>
+            <button className="mcdb-tab mcdb-auto" aria-haspopup="menu" onClick={(e) => env.automate!(dbId, e.currentTarget)}>
               <Ic i={Zap} s={14} />
               Automate
-              {env.automations?.(dbId) ? <span className="ocdb-autoc">{env.automations(dbId)}</span> : null}
+              {env.automations?.(dbId) ? <span className="mcdb-autoc">{env.automations(dbId)}</span> : null}
             </button>
           ) : null}
         </div>
-        <div className="ocdb-tools">
+        <div className="mcdb-tools">
           <input
             ref={searchRef}
-            className={"ocdb-search" + (searchOn ? " show" : "")}
+            className={"mcdb-search" + (searchOn ? " show" : "")}
             placeholder="Search"
             aria-label="Search rows"
             tabIndex={searchOn ? 0 : -1}
@@ -598,7 +598,7 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
             }}
           />
           <button
-            className={"ocdb-ib" + (searchOn ? " on" : "")}
+            className={"mcdb-ib" + (searchOn ? " on" : "")}
             title="Search"
             aria-label="Search"
             onClick={() => {
@@ -615,28 +615,28 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
           >
             <Ic i={Search} />
           </button>
-          <button className={"ocdb-ib" + (filters.length ? " on" : "")} title="Filter" aria-label={filters.length ? `Filter (${filters.length} active)` : "Filter"} aria-haspopup="dialog" onClick={(e) => open({ kind: "filter", anchor: e.currentTarget, key: "filter" })}>
+          <button className={"mcdb-ib" + (filters.length ? " on" : "")} title="Filter" aria-label={filters.length ? `Filter (${filters.length} active)` : "Filter"} aria-haspopup="dialog" onClick={(e) => open({ kind: "filter", anchor: e.currentTarget, key: "filter" })}>
             <Ic i={ListFilter} />
           </button>
-          <button className={"ocdb-ib" + (hiddenCount ? " on" : "")} title="Fields" aria-label={hiddenCount ? `Fields (${hiddenCount} hidden)` : "Fields"} aria-haspopup="dialog" onClick={(e) => open({ kind: "fields", anchor: e.currentTarget, key: "fields" })}>
+          <button className={"mcdb-ib" + (hiddenCount ? " on" : "")} title="Fields" aria-label={hiddenCount ? `Fields (${hiddenCount} hidden)` : "Fields"} aria-haspopup="dialog" onClick={(e) => open({ kind: "fields", anchor: e.currentTarget, key: "fields" })}>
             <Ic i={Columns3} />
           </button>
-          <button className={"ocdb-ib" + (sorts.length ? " on" : "")} title="Sort" aria-label={sorts.length ? `Sort (${sorts.length} active)` : "Sort"} aria-haspopup="dialog" onClick={(e) => open({ kind: "sort", anchor: e.currentTarget, key: "sort" })}>
+          <button className={"mcdb-ib" + (sorts.length ? " on" : "")} title="Sort" aria-label={sorts.length ? `Sort (${sorts.length} active)` : "Sort"} aria-haspopup="dialog" onClick={(e) => open({ kind: "sort", anchor: e.currentTarget, key: "sort" })}>
             <Ic i={ArrowUpDown} />
           </button>
           {view !== "table" ? (
-            <button className="ocdb-ib" title="View settings" aria-label={`${VIEWS.find((x) => x[0] === view)![1]} view settings`} aria-haspopup="dialog" onClick={(e) => open({ kind: "settings", anchor: e.currentTarget, key: "settings" })}>
+            <button className="mcdb-ib" title="View settings" aria-label={`${VIEWS.find((x) => x[0] === view)![1]} view settings`} aria-haspopup="dialog" onClick={(e) => open({ kind: "settings", anchor: e.currentTarget, key: "settings" })}>
               <Ic i={SlidersHorizontal} />
             </button>
           ) : null}
-          <button className="ocdb-ib" title="More" aria-label="Database options" onClick={(e) => open({ kind: "more", anchor: e.currentTarget, key: "more" })}>
+          <button className="mcdb-ib" title="More" aria-label="Database options" onClick={(e) => open({ kind: "more", anchor: e.currentTarget, key: "more" })}>
             <Ic i={Ellipsis} />
           </button>
         </div>
       </div>
-      {chips.length ? <div className="ocdb-chips">{chips}</div> : null}
+      {chips.length ? <div className="mcdb-chips">{chips}</div> : null}
 
-      <div className="ocdb-view">
+      <div className="mcdb-view">
         {large && view === "table" ? (
           <LargeTable ctx={{ ...ctx, um, goto: { open: gotoOpen, set: setGotoOpen } }} fields={viewFields(db, prefs)} widthOf={(f) => prefs.widths?.[f.id] ?? W[f.type] ?? 160} value={(f, v) => <Value f={f} v={v} people={people} />} />
         ) : large && view === "board" ? (
@@ -655,9 +655,9 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
           <GalleryView ctx={ctx} />
         )}
         {!rows.length && db.rows.length && view !== "calendar" && view !== "timeline" && view !== "workload" ? (
-          <div className="ocdb-nomatch">
+          <div className="mcdb-nomatch">
             No rows match.
-            <button className="ocdb-btn ghost sm" onClick={() => { patchPrefs({ ...filterPatch([]), q: "" }); setQDraft(null); setShowQ(false); }}>Clear filters</button>
+            <button className="mcdb-btn ghost sm" onClick={() => { patchPrefs({ ...filterPatch([]), q: "" }); setQDraft(null); setShowQ(false); }}>Clear filters</button>
           </div>
         ) : null}
       </div>
@@ -899,13 +899,13 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
   const headFocus = useRef<string | null>(null);
   useLayoutEffect(() => {
     const fid = headFocus.current;
-    const el = fid ? headRef.current?.querySelector<HTMLElement>(`th[data-fid="${fid}"] .ocdb-hcell`) : null;
+    const el = fid ? headRef.current?.querySelector<HTMLElement>(`th[data-fid="${fid}"] .mcdb-hcell`) : null;
     if (el && document.activeElement !== el) el.focus({ preventScroll: true });
     if (el) headFocus.current = null;
   });
   const cellEl = (p: CellPos) => tbodyRef.current?.querySelector<HTMLElement>(`td[data-r="${p.r}"][data-c="${p.c}"]`) ?? null;
   const focusIn = (td: HTMLElement) => {
-    const t = td.querySelector<HTMLElement>("input.ocdb-ce,button.ocdb-cin,button.ocdb-cbx") ?? td;
+    const t = td.querySelector<HTMLElement>("input.mcdb-ce,button.mcdb-cin,button.mcdb-cbx") ?? td;
     t.focus({ preventScroll: true });
     t.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   };
@@ -968,7 +968,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
     if (i < 0 || j < 0 || j >= rows.length) return;
     moveRow(doc, db.id, rid, placeBefore(e.key === "ArrowUp" ? j : j + 1));
     setLive(`Moved to row ${j + 1} of ${rows.length}`);
-    requestAnimationFrame(() => tbodyRef.current?.querySelector<HTMLElement>(`tr[data-row="${rid}"] .ocdb-grip`)?.focus());
+    requestAnimationFrame(() => tbodyRef.current?.querySelector<HTMLElement>(`tr[data-row="${rid}"] .mcdb-grip`)?.focus());
   };
   act.current.grip = (e, rid) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -1009,7 +1009,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
   const onKeyDown = (e: React.KeyboardEvent) => {
     const t = e.target as HTMLElement;
     const td = t.closest<HTMLElement>("td[data-r]");
-    if (!td || t.closest(".ocdb-grip")) return;
+    if (!td || t.closest(".mcdb-grip")) return;
     const p = posOf(td);
     const text = isTextInput(t);
     const mod = e.metaKey || e.ctrlKey;
@@ -1089,7 +1089,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
   const onPointerDown = (e: React.PointerEvent) => {
     const t = e.target as HTMLElement;
     const td = t.closest<HTMLElement>("td[data-r]");
-    if (!td || e.button !== 0 || t.closest(".ocdb-grip,.ocdb-peekbtn")) return;
+    if (!td || e.button !== 0 || t.closest(".mcdb-grip,.mcdb-peekbtn")) return;
     const p = posOf(td);
     if (e.shiftKey) {
       e.preventDefault();
@@ -1272,14 +1272,14 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
 
   if (!db.rows.length) {
     return (
-      <div className="ocdb-empty">
-        <span className="ocdb-empty-ic"><Ic i={Table} s={18} /></span>
+      <div className="mcdb-empty">
+        <span className="mcdb-empty-ic"><Ic i={Table} s={18} /></span>
         <b>No rows yet</b>
         <span>{edit ? "Add a row, or bring in rows from a CSV file." : "Rows will show up here when someone adds them."}</span>
         {edit ? (
-          <span className="ocdb-empty-acts">
-            <button className="ocdb-btn sm" onClick={() => ctx.newRow({}, false)}><Ic i={Plus} s={14} />New row</button>
-            {ctx.onImport ? <button className="ocdb-btn ghost sm" onClick={ctx.onImport}><Ic i={Upload} s={14} />Import CSV</button> : null}
+          <span className="mcdb-empty-acts">
+            <button className="mcdb-btn sm" onClick={() => ctx.newRow({}, false)}><Ic i={Plus} s={14} />New row</button>
+            {ctx.onImport ? <button className="mcdb-btn ghost sm" onClick={ctx.onImport}><Ic i={Upload} s={14} />Import CSV</button> : null}
           </span>
         ) : null}
       </div>
@@ -1287,8 +1287,8 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
   }
 
   return (
-    <div className="ocdb-gw" ref={gwRef}>
-      <table className="ocdb-grid" style={{ width: total }} aria-label={db.name || "Database"} aria-rowcount={rows.length + 1}>
+    <div className="mcdb-gw" ref={gwRef}>
+      <table className="mcdb-grid" style={{ width: total }} aria-label={db.name || "Database"} aria-rowcount={rows.length + 1}>
         <colgroup>
           {fields.map((f) => <col key={f.id} style={{ width: widthOf(f) }} />)}
           {edit ? <col style={{ width: 44 }} /> : null}
@@ -1307,7 +1307,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
                   onPointerLeave={() => setHovCol((h) => (h === f.id ? null : h))}
                 >
                   <button
-                    className="ocdb-hcell"
+                    className="mcdb-hcell"
                     aria-haspopup="dialog"
                     aria-describedby={f.description ? `${db.id}-tip-${f.id}` : undefined}
                     aria-keyshortcuts="Alt+Shift+ArrowLeft Alt+Shift+ArrowRight" // gitleaks:allow
@@ -1325,13 +1325,13 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
                   >
                     <Ic i={TYPE_ICON[f.type] ?? TYPE_ICON.text} s={14} />
                     <span>{f.name}</span>
-                    {ctx.adv.fieldErr(f.id) ? <span className="ocdb-ferr" title={ctx.adv.fieldErr(f.id)!.msg}>{ctx.adv.fieldErr(f.id)!.code}</span> : null}
-                    {s ? <span className="ocdb-sortic"><Ic i={s.dir > 0 ? ArrowUp : ArrowDown} s={12} />{sorts.length > 1 ? <small>{sorts.indexOf(s) + 1}</small> : null}</span> : null}
+                    {ctx.adv.fieldErr(f.id) ? <span className="mcdb-ferr" title={ctx.adv.fieldErr(f.id)!.msg}>{ctx.adv.fieldErr(f.id)!.code}</span> : null}
+                    {s ? <span className="mcdb-sortic"><Ic i={s.dir > 0 ? ArrowUp : ArrowDown} s={12} />{sorts.length > 1 ? <small>{sorts.indexOf(s) + 1}</small> : null}</span> : null}
                   </button>
                   {f.description ? (
-                    <span className="ocdb-hinfo-w">
+                    <span className="mcdb-hinfo-w">
                       <button
-                        className="ocdb-hinfo"
+                        className="mcdb-hinfo"
                         aria-label={`About ${f.name}`}
                         aria-describedby={`${db.id}-tip-${f.id}`}
                         onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
@@ -1339,11 +1339,11 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
                       >
                         <Ic i={Info} s={13} />
                       </button>
-                      <span className="ocdb-tip" role="tooltip" id={`${db.id}-tip-${f.id}`}>{f.description}</span>
+                      <span className="mcdb-tip" role="tooltip" id={`${db.id}-tip-${f.id}`}>{f.description}</span>
                     </span>
                   ) : null}
                   <span
-                    className={"ocdb-rsz" + (colW?.fid === f.id ? " on" : "")}
+                    className={"mcdb-rsz" + (colW?.fid === f.id ? " on" : "")}
                     role="separator"
                     aria-orientation="vertical"
                     aria-label={`Resize ${f.name}`}
@@ -1360,7 +1360,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
               );
             })}
             {edit ? (
-              <th className="ocdb-addcol">
+              <th className="mcdb-addcol">
                 <button title="Add a field" aria-label="Add a field" onClick={(e) => ctx.addFieldAt("text", e.currentTarget)}>
                   <Ic i={Plus} />
                 </button>
@@ -1381,7 +1381,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
             }
           }}
         >
-          {s0 > 0 ? <tr className="ocdb-spacer" aria-hidden="true" style={{ height: s0 * rh.current }}><td colSpan={fields.length + (edit ? 1 : 0)} /></tr> : null}
+          {s0 > 0 ? <tr className="mcdb-spacer" aria-hidden="true" style={{ height: s0 * rh.current }}><td colSpan={fields.length + (edit ? 1 : 0)} /></tr> : null}
           {rows.slice(s0, s1).map((r, k) => {
             const i = s0 + k;
             return (
@@ -1396,7 +1396,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
               />
             );
           })}
-          {s1 < rows.length ? <tr className="ocdb-spacer" aria-hidden="true" style={{ height: (rows.length - s1) * rh.current }}><td colSpan={fields.length + (edit ? 1 : 0)} /></tr> : null}
+          {s1 < rows.length ? <tr className="mcdb-spacer" aria-hidden="true" style={{ height: (rows.length - s1) * rh.current }}><td colSpan={fields.length + (edit ? 1 : 0)} /></tr> : null}
         </tbody>
         {rows.length ? (
           <tfoot>
@@ -1408,34 +1408,34 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
         ) : null}
       </table>
       {marks.map((m) => (
-        <div key={m.k + m.fid} className={`ocdb-colmark ${m.k}`} data-fid={m.fid} aria-hidden="true" style={{ left: m.left, width: m.width, height: m.height }} />
+        <div key={m.k + m.fid} className={`mcdb-colmark ${m.k}`} data-fid={m.fid} aria-hidden="true" style={{ left: m.left, width: m.width, height: m.height }} />
       ))}
       {edit ? (
-        <button className="ocdb-newrow" onClick={() => ctx.newRow({}, false)}>
+        <button className="mcdb-newrow" onClick={() => ctx.newRow({}, false)}>
           <Ic i={Plus} />
           New row
         </button>
       ) : null}
-      <div className="ocdb-sr" role="status" aria-live="polite">{live}</div>
+      <div className="mcdb-sr" role="status" aria-live="polite">{live}</div>
     </div>
   );
 }
 
 function footCell(f: DbField, i: number, rows: DbRow[]): ReactNode {
-  if (i === 0) return <div className="ocdb-cin">Count<b>{rows.length}</b></div>;
+  if (i === 0) return <div className="mcdb-cin">Count<b>{rows.length}</b></div>;
   // Computed numbers: the sum skips error cells and says how many (prototype 1d).
   if (f.type === "formula" || (f.type === "rollup" && (f.roll?.fn === "sum" || f.roll?.fn === "count"))) return computedFoot(f, rows);
   if (f.type === "number") {
     const s = rows.reduce((t, r) => t + (Number(r.v[f.id]) || 0), 0);
-    return <div className="ocdb-cin ocdb-num">Sum<b>{fmtNum(s)}</b></div>;
+    return <div className="mcdb-cin mcdb-num">Sum<b>{fmtNum(s)}</b></div>;
   }
   if (f.type === "checkbox") {
     const c = rows.filter((r) => r.v[f.id]).length;
-    return <div className="ocdb-cin">Done<b>{c}/{rows.length}</b></div>;
+    return <div className="mcdb-cin">Done<b>{c}/{rows.length}</b></div>;
   }
   if (f.type === "progress") {
     const avg = rows.length ? Math.round(rows.reduce((t, r) => t + (Number(r.v[f.id]) || 0), 0) / rows.length) : 0;
-    return <div className="ocdb-cin">Average<b>{avg}%</b></div>;
+    return <div className="mcdb-cin">Average<b>{avg}%</b></div>;
   }
   return null;
 }
@@ -1459,7 +1459,7 @@ function Cell({ rc, f, r, ri, ci, inSel }: { rc: RowCtx; f: DbField; r: DbRow; r
     // Nobody types into a formula or rollup cell; numbers align right.
     return (
       <td {...tdProps}>
-        <div className={"ocdb-comp" + (typeof v === "number" ? " num" : "")}>{computedValue(f, v as FValue | undefined)}</div>
+        <div className={"mcdb-comp" + (typeof v === "number" ? " num" : "")}>{computedValue(f, v as FValue | undefined)}</div>
       </td>
     );
   }
@@ -1467,7 +1467,7 @@ function Cell({ rc, f, r, ri, ci, inSel }: { rc: RowCtx; f: DbField; r: DbRow; r
     const t = typeof v === "string" ? v : v == null ? "" : String(v);
     return (
       <td {...tdProps}>
-        <button className={"ocdb-ttl" + (t ? "" : " empty")} onClick={() => setPeek(r.id)} aria-label={`Open ${t || "Untitled"}`} title={t || undefined}>
+        <button className={"mcdb-ttl" + (t ? "" : " empty")} onClick={() => setPeek(r.id)} aria-label={`Open ${t || "Untitled"}`} title={t || undefined}>
           {t || "Untitled"}
         </button>
       </td>
@@ -1476,10 +1476,10 @@ function Cell({ rc, f, r, ri, ci, inSel }: { rc: RowCtx; f: DbField; r: DbRow; r
   if (f.type === "title") {
     return (
       <td {...tdProps}>
-        <div className={"ocdb-ct" + (rc.grip ? " grip" : "")}>
+        <div className={"mcdb-ct" + (rc.grip ? " grip" : "")}>
           {rc.grip ? (
             <button
-              className="ocdb-grip"
+              className="mcdb-grip"
               aria-label={`Move row ${String(v ?? "") || "Untitled"}. Use the up and down arrow keys`}
               title="Drag to move. Arrow keys move it too."
               onPointerDown={(e) => rc.act.current.grip(e, r.id)}
@@ -1497,7 +1497,7 @@ function Cell({ rc, f, r, ri, ci, inSel }: { rc: RowCtx; f: DbField; r: DbRow; r
             onCommit={(x) => setCell(doc, dbId, r.id, f.id, x)}
             onEnter={() => focusRow === r.id && setFocusRow(null)}
           />
-          <button className="ocdb-peekbtn" onClick={() => setPeek(r.id)} aria-label={`Open ${String(v ?? "") || "Untitled"}`}>
+          <button className="mcdb-peekbtn" onClick={() => setPeek(r.id)} aria-label={`Open ${String(v ?? "") || "Untitled"}`}>
             <Ic i={PanelRightOpen} s={13} />
             Open
           </button>
@@ -1509,7 +1509,7 @@ function Cell({ rc, f, r, ri, ci, inSel }: { rc: RowCtx; f: DbField; r: DbRow; r
     const num = f.type === "number";
     return (
       <td {...tdProps}>
-        <div className={"ocdb-cin" + (num ? " ocdb-num" : "")}>
+        <div className={"mcdb-cin" + (num ? " mcdb-num" : "")}>
           {edit ? (
             <CommitInput
               value={v == null ? "" : String(v)}
@@ -1529,9 +1529,9 @@ function Cell({ rc, f, r, ri, ci, inSel }: { rc: RowCtx; f: DbField; r: DbRow; r
   if (f.type === "checkbox") {
     return (
       <td {...tdProps}>
-        <div className="ocdb-cin">
+        <div className="mcdb-cin">
           <button
-            className={"ocdb-cbx" + (v ? " on" : "")}
+            className={"mcdb-cbx" + (v ? " on" : "")}
             role="checkbox"
             aria-checked={!!v}
             aria-label={f.name}
@@ -1547,7 +1547,7 @@ function Cell({ rc, f, r, ri, ci, inSel }: { rc: RowCtx; f: DbField; r: DbRow; r
   return (
     <td {...tdProps}>
       <button
-        className="ocdb-cin"
+        className="mcdb-cin"
         disabled={!edit && f.type !== "url"}
         aria-haspopup={edit ? "dialog" : undefined}
         aria-label={`${f.name}: ${isEmpty(v) ? "empty" : Array.isArray(v) ? v.join(", ") : String(f.type === "person" ? (people.resolve(v)?.name ?? v) : v)}`}
@@ -1586,7 +1586,7 @@ function cardMeta(ctx: Ctx, r: DbRow, skip?: string): ReactNode[] {
       const v = r.v[f.id];
       if (f.type === "person") {
         const u = people.resolve(v);
-        return u ? <span key={f.id} className={"ocdb-person" + (u.deactivated ? " former" : "")} data-person-id={u.id}><Avatar u={u} size="xs" /><span>{firstName(u)}</span></span> : null;
+        return u ? <span key={f.id} className={"mcdb-person" + (u.deactivated ? " former" : "")} data-person-id={u.id}><Avatar u={u} size="xs" /><span>{firstName(u)}</span></span> : null;
       }
       if (f.type === "date") return <span key={f.id}><Ic i={Calendar} s={12} />{fmtDate(v)}</span>;
       if (f.type === "number") return <span key={f.id}>{f.name.replace(/ \(.*\)/, "")} {fmtNum(Number(v))}</span>;
@@ -1836,10 +1836,10 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
   };
 
   const dragRow = drag ? db.rows.find((r) => r.id === drag.id) : undefined;
-  const marker = <div className="ocdb-kdrop" key="__drop" aria-hidden="true" />;
+  const marker = <div className="mcdb-kdrop" key="__drop" aria-hidden="true" />;
 
   return (
-    <div className={"ocdb-kan" + (drag ? " dragging" : "")} ref={kanRef}>
+    <div className={"mcdb-kan" + (drag ? " dragging" : "")} ref={kanRef}>
       {cols.map(({ gv, items }) => {
         const o = optOf(g, gv);
         const target = drag && drag.to === gv;
@@ -1852,7 +1852,7 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
             <button
               key={r.id}
               data-kcard={r.id}
-              className={"ocdb-kcard" + (drag?.id === r.id ? " dragging" : "") + (picked ? " picked" : "") + (edit ? " movable" : "")}
+              className={"mcdb-kcard" + (drag?.id === r.id ? " dragging" : "") + (picked ? " picked" : "") + (edit ? " movable" : "")}
               aria-roledescription={edit ? "Movable card" : undefined}
               aria-pressed={edit ? picked : undefined}
               aria-keyshortcuts={edit ? "Space" : undefined}
@@ -1872,26 +1872,26 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
                 setPeek(r.id);
               }}
             >
-              <span className={"ocdb-kt" + (title ? "" : " untitled")}>{title || "Untitled"}</span>
-              <span className="ocdb-km">{cardMeta(ctx, r, g.id)}</span>
+              <span className={"mcdb-kt" + (title ? "" : " untitled")}>{title || "Untitled"}</span>
+              <span className="mcdb-km">{cardMeta(ctx, r, g.id)}</span>
             </button>,
           );
         }
         if (target && drag.before === null) cards.push(marker);
         return (
-          <div key={gv || "__none"} data-kcol={gv} className={"ocdb-kcol" + (target ? " over" : "")}>
-            <div className="ocdb-khead">
+          <div key={gv || "__none"} data-kcol={gv} className={"mcdb-kcol" + (target ? " over" : "")}>
+            <div className="mcdb-khead">
               {o ? <Pill label={o.v} c={o.c} st /> : <Pill label={`No ${g.name.toLowerCase()}`} />}
               <span className="kc">{items.length}</span>
               {edit ? (
-                <button className="ocdb-ib" aria-label={`Add card to ${gv || "no " + g.name.toLowerCase()}`} onClick={() => newRow({ [g.id]: gv || null }, true)}>
+                <button className="mcdb-ib" aria-label={`Add card to ${gv || "no " + g.name.toLowerCase()}`} onClick={() => newRow({ [g.id]: gv || null }, true)}>
                   <Ic i={Plus} s={14} />
                 </button>
               ) : null}
             </div>
             {cards}
             {edit ? (
-              <button className="ocdb-kadd" onClick={() => newRow({ [g.id]: gv || null }, true)}>
+              <button className="mcdb-kadd" onClick={() => newRow({ [g.id]: gv || null }, true)}>
                 <Ic i={Plus} s={14} />
                 New
               </button>
@@ -1899,12 +1899,12 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
           </div>
         );
       })}
-      <div className="ocdb-sr" aria-live="assertive" role="status">{live}</div>
+      <div className="mcdb-sr" aria-live="assertive" role="status">{live}</div>
       {drag && dragRow && typeof document !== "undefined"
         ? createPortal(
-            <div className="ocdb-kghost" style={{ left: drag.x - drag.ox, top: drag.y - drag.oy, width: drag.w }} aria-hidden="true">
-              <span className={"ocdb-kt" + (dragRow.v[tf.id] ? "" : " untitled")}>{String(dragRow.v[tf.id] ?? "") || "Untitled"}</span>
-              <span className="ocdb-km">{cardMeta(ctx, dragRow, g.id)}</span>
+            <div className="mcdb-kghost" style={{ left: drag.x - drag.ox, top: drag.y - drag.oy, width: drag.w }} aria-hidden="true">
+              <span className={"mcdb-kt" + (dragRow.v[tf.id] ? "" : " untitled")}>{String(dragRow.v[tf.id] ?? "") || "Untitled"}</span>
+              <span className="mcdb-km">{cardMeta(ctx, dragRow, g.id)}</span>
             </div>,
             document.body,
           )
@@ -2007,7 +2007,7 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
   /* ---- pointer: drag to a day or the tray (mouse: move 4 px; touch / pen: long-press) ---- */
   const hitTest = (x: number, y: number): string | null => {
     const hit = typeof document.elementFromPoint === "function" ? document.elementFromPoint(x, y) : null;
-    const el = hit?.closest<HTMLElement>("[data-day],.ocdb-tray");
+    const el = hit?.closest<HTMLElement>("[data-day],.mcdb-tray");
     if (!el || !calRef.current?.contains(el)) return null;
     return el.hasAttribute("data-day") ? el.getAttribute("data-day") : "";
   };
@@ -2097,36 +2097,36 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
   });
 
   const head = (
-    <div className="ocdb-calh">
+    <div className="mcdb-calh">
       <b>{MONTHS[m - 1]} {y}</b>
-      <button className="ocdb-btn ghost sm" onClick={() => setMonth(isoMonth(new Date()))}>Today</button>
-      <button className="ocdb-ib" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}><Ic i={ChevronLeft} /></button>
-      <button className="ocdb-ib" aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))}><Ic i={ChevronRight} /></button>
+      <button className="mcdb-btn ghost sm" onClick={() => setMonth(isoMonth(new Date()))}>Today</button>
+      <button className="mcdb-ib" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}><Ic i={ChevronLeft} /></button>
+      <button className="mcdb-ib" aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))}><Ic i={ChevronRight} /></button>
       {!compact && undated.length ? (
-        <button className={"ocdb-btn ghost sm" + (trayOpen ? " on" : "")} aria-expanded={trayOpen} aria-controls={`${db.id}-tray`} onClick={() => setTrayOpen((o) => !o)}>
-          <Ic i={Inbox} s={14} />No date<span className="ocdb-badge">{undated.length}</span>
+        <button className={"mcdb-btn ghost sm" + (trayOpen ? " on" : "")} aria-expanded={trayOpen} aria-controls={`${db.id}-tray`} onClick={() => setTrayOpen((o) => !o)}>
+          <Ic i={Inbox} s={14} />No date<span className="mcdb-badge">{undated.length}</span>
         </button>
       ) : null}
     </div>
   );
-  const help = edit ? <span className="ocdb-sr" id={`${db.id}-calhelp`}>Drag items to another day, or focus one and press Alt with the arrow keys: left and right move a day, up and down a week.</span> : null;
-  const liveEl = <div className="ocdb-sr" role="status" aria-live="polite">{live}</div>;
+  const help = edit ? <span className="mcdb-sr" id={`${db.id}-calhelp`}>Drag items to another day, or focus one and press Alt with the arrow keys: left and right move a day, up and down a week.</span> : null;
+  const liveEl = <div className="mcdb-sr" role="status" aria-live="polite">{live}</div>;
 
   const tray = (
     <aside
       id={`${db.id}-tray`}
-      className={"ocdb-tray" + (drag && drag.to === "" ? " over" : "")}
+      className={"mcdb-tray" + (drag && drag.to === "" ? " over" : "")}
       aria-label={`No date, ${undated.length} ${undated.length === 1 ? "item" : "items"}`}
     >
-      <div className="ocdb-trayh"><Ic i={Inbox} s={14} />No date<span className="ocdb-badge">{undated.length}</span></div>
+      <div className="mcdb-trayh"><Ic i={Inbox} s={14} />No date<span className="mcdb-badge">{undated.length}</span></div>
       {undated.length ? (
         undated.map((r) => (
-          <button key={r.id} className={`ocdb-cev ocdb-pill ocdb-c-${tone(r)}` + (drag?.id === r.id ? " dragging" : "")} aria-describedby={edit ? `${db.id}-calhelp` : undefined} {...itemProps(r, null)}>
+          <button key={r.id} className={`mcdb-cev mcdb-pill mcdb-c-${tone(r)}` + (drag?.id === r.id ? " dragging" : "")} aria-describedby={edit ? `${db.id}-calhelp` : undefined} {...itemProps(r, null)}>
             {title(r)}
           </button>
         ))
       ) : (
-        <p className="ocdb-hint">{edit ? "Drop an item here to clear its date." : "Every row has a date."}</p>
+        <p className="mcdb-hint">{edit ? "Drop an item here to clear its date." : "Every row has a date."}</p>
       )}
     </aside>
   );
@@ -2135,7 +2135,7 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
   const ghost =
     drag && dragRow && typeof document !== "undefined"
       ? createPortal(
-          <div className={`ocdb-cghost ocdb-pill ocdb-c-${tone(dragRow)}`} style={{ left: drag.x - drag.ox, top: drag.y - drag.oy, width: drag.w }} aria-hidden="true">
+          <div className={`mcdb-cghost mcdb-pill mcdb-c-${tone(dragRow)}`} style={{ left: drag.x - drag.ox, top: drag.y - drag.oy, width: drag.w }} aria-hidden="true">
             {title(dragRow)}
           </div>,
           document.body,
@@ -2150,19 +2150,19 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
       byDay.set(k, [...(byDay.get(k) ?? []), r]);
     }
     return (
-      <div className="ocdb-cal" ref={calRef}>
+      <div className="mcdb-cal" ref={calRef}>
         {head}
         {help}
-        <div className="ocdb-agenda">
+        <div className="mcdb-agenda">
           {byDay.size ? (
             [...byDay.entries()].map(([d, list]) => (
               <div key={d}>
-                <div className="ocdb-ad">{new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</div>
+                <div className="mcdb-ad">{new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</div>
                 {list.map((r) => {
                   const u = pf ? people.resolve(r.v[pf.id]) : null;
                   return (
-                    <button key={r.id} className="ocdb-ai" data-cev={r.id} aria-describedby={edit ? `${db.id}-calhelp` : undefined} onKeyDown={(e) => onItemKey(e, r)} onClick={() => setPeek(r.id)}>
-                      <span className={`ocdb-pill ocdb-c-${tone(r)}`} style={{ padding: 0, width: 8, height: 8, borderRadius: 4 }} />
+                    <button key={r.id} className="mcdb-ai" data-cev={r.id} aria-describedby={edit ? `${db.id}-calhelp` : undefined} onKeyDown={(e) => onItemKey(e, r)} onClick={() => setPeek(r.id)}>
+                      <span className={`mcdb-pill mcdb-c-${tone(r)}`} style={{ padding: 0, width: 8, height: 8, borderRadius: 4 }} />
                       <span className="t">{title(r)}</span>
                       {u ? <Avatar u={u} /> : null}
                     </button>
@@ -2171,21 +2171,21 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
               </div>
             ))
           ) : (
-            <p className="ocdb-hint">Nothing scheduled this month.</p>
+            <p className="mcdb-hint">Nothing scheduled this month.</p>
           )}
           {undated.length ? (
             <div>
-              <div className="ocdb-ad">No date</div>
+              <div className="mcdb-ad">No date</div>
               {undated.map((r) => (
-                <button key={r.id} className="ocdb-ai" data-cev={r.id} aria-describedby={edit ? `${db.id}-calhelp` : undefined} onKeyDown={(e) => onItemKey(e, r)} onClick={() => setPeek(r.id)}>
-                  <span className={`ocdb-pill ocdb-c-${tone(r)}`} style={{ padding: 0, width: 8, height: 8, borderRadius: 4 }} />
+                <button key={r.id} className="mcdb-ai" data-cev={r.id} aria-describedby={edit ? `${db.id}-calhelp` : undefined} onKeyDown={(e) => onItemKey(e, r)} onClick={() => setPeek(r.id)}>
+                  <span className={`mcdb-pill mcdb-c-${tone(r)}`} style={{ padding: 0, width: 8, height: 8, borderRadius: 4 }} />
                   <span className="t">{title(r)}</span>
                 </button>
               ))}
             </div>
           ) : null}
           {edit ? (
-            <button className="ocdb-kadd" onClick={() => newRow({ [df.id]: month === isoMonth(new Date()) ? today : month + "-01" }, true)}>
+            <button className="mcdb-kadd" onClick={() => newRow({ [df.id]: month === isoMonth(new Date()) ? today : month + "-01" }, true)}>
               <Ic i={Plus} s={14} />
               New
             </button>
@@ -2214,20 +2214,20 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
       <div
         key={key}
         data-day={key}
-        className={"ocdb-day" + (inM ? "" : " out") + (key === today ? " today" : "") + (drag && drag.to === key ? " over" : "")}
+        className={"mcdb-day" + (inM ? "" : " out") + (key === today ? " today" : "") + (drag && drag.to === key ? " over" : "")}
         onDoubleClick={edit ? (e) => {
           if ((e.target as HTMLElement).closest("button")) return;
           newRow({ [df.id]: key }, true);
         } : undefined}
       >
-        <span className="ocdb-dn">{date.getDate()}</span>
+        <span className="mcdb-dn">{date.getDate()}</span>
         {edit ? (
-          <button className="ocdb-dadd" aria-label={`Add on ${fmtDate(key)}`} title="Add an item (or double-click the day)" onClick={() => newRow({ [df.id]: key }, true)}>
+          <button className="mcdb-dadd" aria-label={`Add on ${fmtDate(key)}`} title="Add an item (or double-click the day)" onClick={() => newRow({ [df.id]: key }, true)}>
             <Ic i={Plus} s={14} />
           </button>
         ) : null}
         {(byDate.get(key) ?? []).map((r) => (
-          <button key={r.id} className={`ocdb-cev ocdb-pill ocdb-c-${tone(r)}` + (drag?.id === r.id ? " dragging" : "")} aria-describedby={edit ? `${db.id}-calhelp` : undefined} {...itemProps(r, key)}>
+          <button key={r.id} className={`mcdb-cev mcdb-pill mcdb-c-${tone(r)}` + (drag?.id === r.id ? " dragging" : "")} aria-describedby={edit ? `${db.id}-calhelp` : undefined} {...itemProps(r, key)}>
             {title(r)}
           </button>
         ))}
@@ -2236,12 +2236,12 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
   }
   const showTray = trayOpen && (undated.length > 0 || !!drag);
   return (
-    <div className={"ocdb-cal" + (drag ? " dragging" : "")} ref={calRef}>
+    <div className={"mcdb-cal" + (drag ? " dragging" : "")} ref={calRef}>
       {head}
       {help}
-      <div className={"ocdb-calwrap" + (showTray ? " tray" : "")}>
-        <div className="ocdb-calg">
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="ocdb-dow">{d}</div>)}
+      <div className={"mcdb-calwrap" + (showTray ? " tray" : "")}>
+        <div className="mcdb-calg">
+          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="mcdb-dow">{d}</div>)}
           {cells}
         </div>
         {showTray ? tray : null}
@@ -2264,27 +2264,27 @@ function GalleryView({ ctx }: { ctx: Ctx }) {
   const cover = prefs.cover ?? "color";
   const urlField = db.fields.find((f) => f.id === cover && f.type === "url");
   return (
-    <div className={"ocdb-gal" + (cover === "none" ? " nocover" : "")}>
+    <div className={"mcdb-gal" + (cover === "none" ? " nocover" : "")}>
       {rows.map((r) => {
         const o = g ? optOf(g, r.v[g.id]) : undefined;
         const title = String(r.v[tf.id] ?? "");
         const src = urlField && typeof r.v[urlField.id] === "string" && IMG_URL.test(String(r.v[urlField.id])) ? String(r.v[urlField.id]) : null;
         return (
-          <button key={r.id} className="ocdb-gcard" onClick={() => setPeek(r.id)} aria-label={`${title || "Untitled"}. Open`}>
+          <button key={r.id} className="mcdb-gcard" onClick={() => setPeek(r.id)} aria-label={`${title || "Untitled"}. Open`}>
             {cover === "none" ? null : src ? (
-              <div className="ocdb-gcov img"><img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" /></div>
+              <div className="mcdb-gcov img"><img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" /></div>
             ) : (
-              <div className={`ocdb-gcov ocdb-c-${o?.c ?? "gray"}`}><Icon size={26} strokeWidth={1.4} aria-hidden="true" /></div>
+              <div className={`mcdb-gcov mcdb-c-${o?.c ?? "gray"}`}><Icon size={26} strokeWidth={1.4} aria-hidden="true" /></div>
             )}
-            <div className="ocdb-gb">
-              <span className={"ocdb-gt" + (title ? "" : " untitled")}><Hl text={title || "Untitled"} q={prefs.q} /></span>
-              <span className="ocdb-km">{cardMeta(ctx, r)}</span>
+            <div className="mcdb-gb">
+              <span className={"mcdb-gt" + (title ? "" : " untitled")}><Hl text={title || "Untitled"} q={prefs.q} /></span>
+              <span className="mcdb-km">{cardMeta(ctx, r)}</span>
             </div>
           </button>
         );
       })}
       {edit ? (
-        <button className="ocdb-gcard ocdb-gnew" onClick={() => newRow({}, true)}>
+        <button className="mcdb-gcard mcdb-gnew" onClick={() => newRow({}, true)}>
           <span><Ic i={Plus} />New</span>
         </button>
       ) : null}
@@ -2296,14 +2296,14 @@ function GalleryView({ ctx }: { ctx: Ctx }) {
 function NeedField({ ctx, type, text }: { ctx: Ctx; type: FieldType; text: string }) {
   const { doc, db, edit, env } = ctx;
   return (
-    <div className="ocdb-empty">
-      <span className="ocdb-empty-ic"><Ic i={TYPE_ICON[type]} s={18} /></span>
+    <div className="mcdb-empty">
+      <span className="mcdb-empty-ic"><Ic i={TYPE_ICON[type]} s={18} /></span>
       <b>{type === "date" ? "No date field yet" : "Nothing to group by yet"}</b>
       <span>{text}</span>
       {edit ? (
-        <span className="ocdb-empty-acts">
+        <span className="mcdb-empty-acts">
           <button
-            className="ocdb-btn sm"
+            className="mcdb-btn sm"
             onClick={() => {
               addField(doc, db.id, type);
               env.toast(`Added a ${FIELD_LABEL[type]} field`);
@@ -2361,9 +2361,9 @@ function PopBody({ pop, ctx, close, setPop, onImport, onExport, onCopyMd, onShee
       };
       return (
         <>
-          <div className="ocdb-pad">
+          <div className="mcdb-pad">
             <CommitInput
-              className="ocdb-pin"
+              className="mcdb-pin"
               value={f.name}
               readOnly={!edit}
               ariaLabel="Field name"
@@ -2372,17 +2372,17 @@ function PopBody({ pop, ctx, close, setPop, onImport, onExport, onCopyMd, onShee
             />
           </div>
           {edit && f.type !== "title" ? (
-            <button className="ocdb-mi" aria-haspopup="dialog" onClick={() => setPop({ kind: "fieldType", fid: f.id, anchor: pop.anchor, key: "ft" + f.id })}>
+            <button className="mcdb-mi" aria-haspopup="dialog" onClick={() => setPop({ kind: "fieldType", fid: f.id, anchor: pop.anchor, key: "ft" + f.id })}>
               <Ic i={TYPE_ICON[f.type]} />
               <span className="lbl">Type</span>
               <span className="mk">{FIELD_LABEL[f.type]}</span>
               <Ic i={ChevronRight} s={14} />
             </button>
           ) : (
-            <div className="ocdb-mh"><Ic i={TYPE_ICON[f.type]} s={12} />{FIELD_LABEL[f.type]}</div>
+            <div className="mcdb-mh"><Ic i={TYPE_ICON[f.type]} s={12} />{FIELD_LABEL[f.type]}</div>
           )}
           {edit && OPTION_TYPES.includes(f.type) ? (
-            <button className="ocdb-mi" aria-haspopup="dialog" onClick={() => setPop({ kind: "options", fid: f.id, anchor: pop.anchor, key: "op" + f.id })}>
+            <button className="mcdb-mi" aria-haspopup="dialog" onClick={() => setPop({ kind: "options", fid: f.id, anchor: pop.anchor, key: "op" + f.id })}>
               <Ic i={ListChecks} />
               <span className="lbl">Edit options</span>
               <span className="mk">{f.options?.length ?? 0}</span>
@@ -2390,36 +2390,36 @@ function PopBody({ pop, ctx, close, setPop, onImport, onExport, onCopyMd, onShee
             </button>
           ) : null}
           {edit && (f.type === "formula" || f.type === "rollup") ? (
-            <button className="ocdb-mi" disabled={f.type === "formula" && ctx.adv.eng.status === "failed"} onClick={() => setPop({ kind: f.type as "formula", fid: f.id, anchor: pop.anchor, key: f.type + f.id })}>
+            <button className="mcdb-mi" disabled={f.type === "formula" && ctx.adv.eng.status === "failed"} onClick={() => setPop({ kind: f.type as "formula", fid: f.id, anchor: pop.anchor, key: f.type + f.id })}>
               <Ic i={Pencil} /><span className="lbl">{f.type === "formula" ? "Edit formula" : "Edit rollup"}</span>
             </button>
           ) : null}
-          {ctx.adv.fieldErr(f.id) ? <div className="ocdb-mh ocdb-fx-err" role="note"><b>{ctx.adv.fieldErr(f.id)!.code}</b> {ctx.adv.fieldErr(f.id)!.msg}</div> : null}
-          <div className="ocdb-msep" />
-          <button className="ocdb-mi" onClick={() => sortBy(1)}><Ic i={ArrowUp} />Sort ascending</button>
-          <button className="ocdb-mi" onClick={() => sortBy(-1)}><Ic i={ArrowDown} />Sort descending</button>
-          <button className="ocdb-mi" onClick={() => setPop({ kind: "filter", fid: f.id, anchor: pop.anchor, key: "filter" })}>
+          {ctx.adv.fieldErr(f.id) ? <div className="mcdb-mh mcdb-fx-err" role="note"><b>{ctx.adv.fieldErr(f.id)!.code}</b> {ctx.adv.fieldErr(f.id)!.msg}</div> : null}
+          <div className="mcdb-msep" />
+          <button className="mcdb-mi" onClick={() => sortBy(1)}><Ic i={ArrowUp} />Sort ascending</button>
+          <button className="mcdb-mi" onClick={() => sortBy(-1)}><Ic i={ArrowDown} />Sort descending</button>
+          <button className="mcdb-mi" onClick={() => setPop({ kind: "filter", fid: f.id, anchor: pop.anchor, key: "filter" })}>
             <Ic i={ListFilter} />Filter by {f.name.toLowerCase()}
           </button>
-          <div className="ocdb-msep" />
-          <button className="ocdb-mi" disabled={j <= 0} onClick={() => move(-1)}><Ic i={ArrowLeft} /><span className="lbl">Move left</span><span className="mk">Alt Shift ←</span></button>
-          <button className="ocdb-mi" disabled={j < 0 || j === shown.length - 1} onClick={() => move(1)}><Ic i={ArrowRight} /><span className="lbl">Move right</span><span className="mk">Alt Shift →</span></button>
-          {f.type !== "title" ? <button className="ocdb-mi" onClick={hide}><Ic i={EyeOff} /><span className="lbl">Hide in this view</span></button> : null}
+          <div className="mcdb-msep" />
+          <button className="mcdb-mi" disabled={j <= 0} onClick={() => move(-1)}><Ic i={ArrowLeft} /><span className="lbl">Move left</span><span className="mk">Alt Shift ←</span></button>
+          <button className="mcdb-mi" disabled={j < 0 || j === shown.length - 1} onClick={() => move(1)}><Ic i={ArrowRight} /><span className="lbl">Move right</span><span className="mk">Alt Shift →</span></button>
+          {f.type !== "title" ? <button className="mcdb-mi" onClick={hide}><Ic i={EyeOff} /><span className="lbl">Hide in this view</span></button> : null}
           {edit ? (
             <>
-              <div className="ocdb-msep" />
-              <button className="ocdb-mi" onClick={() => ctx.addFieldAt("text", pop.anchor, { fid: f.id, side: -1 })}><Ic i={ArrowLeftToLine} /><span className="lbl">Insert left</span></button>
-              <button className="ocdb-mi" onClick={() => ctx.addFieldAt("text", pop.anchor, { fid: f.id, side: 1 })}><Ic i={ArrowRightToLine} /><span className="lbl">Insert right</span></button>
-              <button className="ocdb-mi" aria-haspopup="dialog" onClick={() => setPop({ kind: "describe", fid: f.id, anchor: pop.anchor, key: "ds" + f.id })}>
+              <div className="mcdb-msep" />
+              <button className="mcdb-mi" onClick={() => ctx.addFieldAt("text", pop.anchor, { fid: f.id, side: -1 })}><Ic i={ArrowLeftToLine} /><span className="lbl">Insert left</span></button>
+              <button className="mcdb-mi" onClick={() => ctx.addFieldAt("text", pop.anchor, { fid: f.id, side: 1 })}><Ic i={ArrowRightToLine} /><span className="lbl">Insert right</span></button>
+              <button className="mcdb-mi" aria-haspopup="dialog" onClick={() => setPop({ kind: "describe", fid: f.id, anchor: pop.anchor, key: "ds" + f.id })}>
                 <Ic i={Info} /><span className="lbl">{f.description ? "Edit description" : "Add a description"}</span>
               </button>
             </>
           ) : null}
           {edit && f.type !== "title" ? (
             <>
-              <div className="ocdb-msep" />
+              <div className="mcdb-msep" />
               <button
-                className="ocdb-mi danger"
+                className="mcdb-mi danger"
                 onClick={() => {
                   close();
                   // One side of a two-way relation: the other side stays, as one-way (prototype 2c).
@@ -2445,15 +2445,15 @@ function PopBody({ pop, ctx, close, setPop, onImport, onExport, onCopyMd, onShee
       if (!f) return null;
       return (
         <>
-          <button className="ocdb-mi" onClick={() => setPop({ kind: "header", fid: f.id, anchor: pop.anchor, key: "h" + f.id })}>
+          <button className="mcdb-mi" onClick={() => setPop({ kind: "header", fid: f.id, anchor: pop.anchor, key: "h" + f.id })}>
             <Ic i={ChevronLeft} />
             <span className="lbl">{f.name}</span>
           </button>
-          <div className="ocdb-mh">Change type</div>
+          <div className="mcdb-mh">Change type</div>
           {FIELD_TYPES.filter((t) => t !== "title").map((t) => (
             <button
               key={t}
-              className="ocdb-mi"
+              className="mcdb-mi"
               role="menuitemradio"
               aria-checked={f.type === t}
               onClick={() => {
@@ -2554,20 +2554,20 @@ function PopBody({ pop, ctx, close, setPop, onImport, onExport, onCopyMd, onShee
     case "more":
       return (
         <>
-          {edit ? <button className="ocdb-mi" onClick={() => { close(); onImport(); }}><Ic i={Upload} />Import CSV</button> : null}
-          <button className="ocdb-mi" onClick={() => { close(); onExport(); }}><Ic i={Download} />Export CSV<span className="mk">.csv</span></button>
-          <button className="ocdb-mi" onClick={() => { close(); onCopyMd(); }}><Ic i={Copy} />Copy as Markdown table</button>
+          {edit ? <button className="mcdb-mi" onClick={() => { close(); onImport(); }}><Ic i={Upload} />Import CSV</button> : null}
+          <button className="mcdb-mi" onClick={() => { close(); onExport(); }}><Ic i={Download} />Export CSV<span className="mk">.csv</span></button>
+          <button className="mcdb-mi" onClick={() => { close(); onCopyMd(); }}><Ic i={Copy} />Copy as Markdown table</button>
           {edit && env.dbActions ? (
             <>
-              <div className="ocdb-msep" />
-              <button className="ocdb-mi" onClick={() => { close(); env.dbActions!.chart(db.id); }}><Ic i={ChartColumn} />Chart</button>
-              <button className="ocdb-mi" onClick={() => { close(); onSheet(); }}><Ic i={Sheet} />Open as spreadsheet…</button>
+              <div className="mcdb-msep" />
+              <button className="mcdb-mi" onClick={() => { close(); env.dbActions!.chart(db.id); }}><Ic i={ChartColumn} />Chart</button>
+              <button className="mcdb-mi" onClick={() => { close(); onSheet(); }}><Ic i={Sheet} />Open as spreadsheet…</button>
             </>
           ) : null}
           {edit ? (
             <>
-              <div className="ocdb-msep" />
-              <button className="ocdb-mi" onClick={() => ctx.addFieldAt("text", pop.anchor)}><Ic i={Plus} />Add a field</button>
+              <div className="mcdb-msep" />
+              <button className="mcdb-mi" onClick={() => ctx.addFieldAt("text", pop.anchor)}><Ic i={Plus} />Add a field</button>
             </>
           ) : null}
         </>
@@ -2588,13 +2588,13 @@ function EngineWait({ adv }: { adv: AdvCtx }) {
   useEffect(() => request(), [request]);
   if (adv.eng.status === "failed") {
     return (
-      <div className="ocdb-hint" style={{ padding: ".75rem" }}>
+      <div className="mcdb-hint" style={{ padding: ".75rem" }}>
         Formula editing is paused: the engine couldn’t load.{" "}
-        <button className="ocdb-btn sm" onClick={adv.eng.retry}><Ic i={RotateCw} s={13} />Retry</button>
+        <button className="mcdb-btn sm" onClick={adv.eng.retry}><Ic i={RotateCw} s={13} />Retry</button>
       </div>
     );
   }
-  return <p className="ocdb-hint" style={{ padding: ".75rem" }} role="status">Loading formulas…</p>;
+  return <p className="mcdb-hint" style={{ padding: ".75rem" }} role="status">Loading formulas…</p>;
 }
 
 const TONES: Tone[] = ["gray", "blue", "green", "amber", "red", "purple", "pink"];
@@ -2608,31 +2608,31 @@ function SortBody({ ctx, close }: { ctx: Ctx; close: () => void }) {
   const unused = db.fields.filter((f) => !sorts.some((s) => s.f === f.id));
   return (
     <>
-      {sorts.length ? <div className="ocdb-mh">Sorted by</div> : null}
+      {sorts.length ? <div className="mcdb-mh">Sorted by</div> : null}
       {sorts.map((s, i) => {
         const f = db.fields.find((x) => x.id === s.f)!;
         return (
-          <div className="ocdb-rule" key={s.f}>
+          <div className="mcdb-rule" key={s.f}>
             <span className="n">{i + 1}</span>
             <Ic i={TYPE_ICON[f.type]} s={14} />
             <span className="lbl">{f.name}</span>
             <button
-              className="ocdb-btn ghost sm"
+              className="mcdb-btn ghost sm"
               aria-label={`${f.name}: ${s.dir > 0 ? "ascending" : "descending"}. Switch direction`}
               onClick={() => set(sorts.map((x, j) => (j === i ? { f: x.f, dir: x.dir > 0 ? -1 : 1 } : x)))}
             >
               <Ic i={s.dir > 0 ? ArrowUp : ArrowDown} s={14} />
               {s.dir > 0 ? "Ascending" : "Descending"}
             </button>
-            <button className="ocdb-ib" aria-label={`Move ${f.name} up`} disabled={i === 0} onClick={() => set(swap(sorts, i, i - 1))}><Ic i={ChevronUp} s={14} /></button>
-            <button className="ocdb-ib" aria-label={`Move ${f.name} down`} disabled={i === sorts.length - 1} onClick={() => set(swap(sorts, i, i + 1))}><Ic i={ChevronDown} s={14} /></button>
-            <button className="ocdb-ib" aria-label={`Remove sort by ${f.name}`} onClick={() => set(sorts.filter((_, j) => j !== i))}><Ic i={X} s={14} /></button>
+            <button className="mcdb-ib" aria-label={`Move ${f.name} up`} disabled={i === 0} onClick={() => set(swap(sorts, i, i - 1))}><Ic i={ChevronUp} s={14} /></button>
+            <button className="mcdb-ib" aria-label={`Move ${f.name} down`} disabled={i === sorts.length - 1} onClick={() => set(swap(sorts, i, i + 1))}><Ic i={ChevronDown} s={14} /></button>
+            <button className="mcdb-ib" aria-label={`Remove sort by ${f.name}`} onClick={() => set(sorts.filter((_, j) => j !== i))}><Ic i={X} s={14} /></button>
           </div>
         );
       })}
-      {unused.length ? <div className="ocdb-mh">{sorts.length ? "Then by" : "Sort by"}</div> : null}
+      {unused.length ? <div className="mcdb-mh">{sorts.length ? "Then by" : "Sort by"}</div> : null}
       {unused.map((f) => (
-        <button key={f.id} className="ocdb-mi" onClick={() => set([...sorts, { f: f.id, dir: 1 }])}>
+        <button key={f.id} className="mcdb-mi" onClick={() => set([...sorts, { f: f.id, dir: 1 }])}>
           <Ic i={TYPE_ICON[f.type]} />
           <span className="lbl">{f.name}</span>
           <Ic i={Plus} s={14} />
@@ -2640,8 +2640,8 @@ function SortBody({ ctx, close }: { ctx: Ctx; close: () => void }) {
       ))}
       {sorts.length ? (
         <>
-          <div className="ocdb-msep" />
-          <button className="ocdb-mi" onClick={() => { set([]); close(); }}><Ic i={X} />Clear sorts</button>
+          <div className="mcdb-msep" />
+          <button className="mcdb-mi" onClick={() => { set([]); close(); }}><Ic i={X} />Clear sorts</button>
         </>
       ) : null}
     </>
@@ -2719,8 +2719,8 @@ function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: numb
   }, []);
   useEffect(() => {
     if (focusAt === null) return;
-    const row = bodyRef.current?.querySelectorAll<HTMLElement>(".ocdb-frule")[focusAt];
-    const el = row?.querySelector<HTMLElement>("input,select:not([data-op]),.ocdb-fval button") ?? row?.querySelector<HTMLElement>("select");
+    const row = bodyRef.current?.querySelectorAll<HTMLElement>(".mcdb-frule")[focusAt];
+    const el = row?.querySelector<HTMLElement>("input,select:not([data-op]),.mcdb-fval button") ?? row?.querySelector<HTMLElement>("select");
     if (el) {
       el.focus({ preventScroll: true });
       row?.scrollIntoView?.({ block: "nearest" });
@@ -2737,7 +2737,7 @@ function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: numb
   };
   const remove = (i: number) => {
     set(rules.filter((_, j) => j !== i));
-    requestAnimationFrame(() => bodyRef.current?.querySelector<HTMLElement>(".ocdb-frule .ocdb-ib, .ocdb-fadd button")?.focus());
+    requestAnimationFrame(() => bodyRef.current?.querySelector<HTMLElement>(".mcdb-frule .mcdb-ib, .mcdb-fadd button")?.focus());
   };
 
   const valueEditor = (f: DbField, r: FilterRule, i: number): ReactNode => {
@@ -2746,15 +2746,15 @@ function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: numb
       if (f.type === "checkbox") return null;
       const vals: { v: string; node: ReactNode; text: string }[] =
         f.type === "person"
-          ? [...people.pickable.map((u) => ({ v: u.id, text: u.name, node: <span className="ocdb-person"><Avatar u={u} size="xs" /><span>{firstName(u)}{u.id === env.me.id ? " (you)" : ""}</span></span> })), { v: "", text: "No one", node: <span className="ocdb-emptyc">No one</span> }]
-          : [...(f.options ?? []).map((o) => ({ v: o.v, text: o.v, node: <Pill label={o.v} c={o.c} st={f.type === "status"} /> })), { v: "", text: "Empty", node: <span className="ocdb-emptyc">Empty</span> }];
+          ? [...people.pickable.map((u) => ({ v: u.id, text: u.name, node: <span className="mcdb-person"><Avatar u={u} size="xs" /><span>{firstName(u)}{u.id === env.me.id ? " (you)" : ""}</span></span> })), { v: "", text: "No one", node: <span className="mcdb-emptyc">No one</span> }]
+          : [...(f.options ?? []).map((o) => ({ v: o.v, text: o.v, node: <Pill label={o.v} c={o.c} st={f.type === "status"} /> })), { v: "", text: "Empty", node: <span className="mcdb-emptyc">Empty</span> }];
       const sel = r.vals ?? [];
       return (
-        <div className="ocdb-fval" role="group" aria-label={`${f.name}: show rows with any of`}>
+        <div className="mcdb-fval" role="group" aria-label={`${f.name}: show rows with any of`}>
           {vals.map(({ v, node, text }) => (
             <button
               key={v || "__empty"}
-              className={"ocdb-fopt" + (sel.includes(v) ? " on" : "")}
+              className={"mcdb-fopt" + (sel.includes(v) ? " on" : "")}
               aria-pressed={sel.includes(v)}
               aria-label={text}
               onClick={() => patch(i, { vals: sel.includes(v) ? sel.filter((x) => x !== v) : [...sel, v] })}
@@ -2770,20 +2770,20 @@ function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: numb
     if (f.type === "date") {
       if (r.op === "next" || r.op === "past") {
         return (
-          <span className="ocdb-fin days">
-            <LiveInput className="ocdb-pin" inputMode="numeric" aria-label={`${f.name}: number of days`} value={r.v == null ? "" : String(r.v)} onValue={(s) => patch(i, { v: numIn(s) ?? undefined })} />
+          <span className="mcdb-fin days">
+            <LiveInput className="mcdb-pin" inputMode="numeric" aria-label={`${f.name}: number of days`} value={r.v == null ? "" : String(r.v)} onValue={(s) => patch(i, { v: numIn(s) ?? undefined })} />
             <span>days</span>
           </span>
         );
       }
-      return <input type="date" className="ocdb-pin" aria-label={label} value={typeof r.v === "string" ? r.v : ""} onChange={(e) => patch(i, { v: e.target.value || undefined })} />;
+      return <input type="date" className="mcdb-pin" aria-label={label} value={typeof r.v === "string" ? r.v : ""} onChange={(e) => patch(i, { v: e.target.value || undefined })} />;
     }
     if (f.type === "number" || f.type === "progress") {
       const num = (k: "v" | "v2", aria: string) => (
-        <LiveInput className="ocdb-pin" inputMode="decimal" aria-label={aria} placeholder={k === "v" ? "Value" : "and"} value={r[k] == null ? "" : String(r[k])} onValue={(s) => patch(i, { [k]: numIn(s) ?? undefined })} />
+        <LiveInput className="mcdb-pin" inputMode="decimal" aria-label={aria} placeholder={k === "v" ? "Value" : "and"} value={r[k] == null ? "" : String(r[k])} onValue={(s) => patch(i, { [k]: numIn(s) ?? undefined })} />
       );
       return r.op === "between" ? (
-        <span className="ocdb-fin two">
+        <span className="mcdb-fin two">
           {num("v", `${f.name} from`)}
           <span>and</span>
           {num("v2", `${f.name} to`)}
@@ -2792,24 +2792,24 @@ function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: numb
         num("v", label)
       );
     }
-    return <LiveInput className="ocdb-pin" aria-label={label} placeholder="Type a value" value={typeof r.v === "string" ? r.v : ""} onValue={(s) => patch(i, { v: s })} />;
+    return <LiveInput className="mcdb-pin" aria-label={label} placeholder="Type a value" value={typeof r.v === "string" ? r.v : ""} onValue={(s) => patch(i, { v: s })} />;
   };
 
   return (
-    <div className="ocdb-filters" ref={bodyRef}>
-      {rules.length ? <div className="ocdb-mh">{rules.length > 1 ? "Rows that match all of these" : "Rows where"}</div> : null}
+    <div className="mcdb-filters" ref={bodyRef}>
+      {rules.length ? <div className="mcdb-mh">{rules.length > 1 ? "Rows that match all of these" : "Rows where"}</div> : null}
       {rules.map((r, i) => {
         const f = db.fields.find((x) => x.id === r.f)!;
         const ops = filterOps(f.type);
         const ready = ruleReady(f, r);
         const opValue = f.type === "checkbox" ? ((r.vals ?? [])[0] === "false" ? "unchecked" : "checked") : (r.op ?? "");
         return (
-          <div className={"ocdb-frule" + (ready ? "" : " draft")} key={i}>
-            <div className="ocdb-frow">
-              <span className="ocdb-ffield"><Ic i={TYPE_ICON[f.type]} s={14} /><span>{f.name}</span></span>
+          <div className={"mcdb-frule" + (ready ? "" : " draft")} key={i}>
+            <div className="mcdb-frow">
+              <span className="mcdb-ffield"><Ic i={TYPE_ICON[f.type]} s={14} /><span>{f.name}</span></span>
               {ops ? (
                 <select
-                  className="ocdb-fop"
+                  className="mcdb-fop"
                   data-op=""
                   aria-label={`${f.name} condition`}
                   value={opValue}
@@ -2823,24 +2823,24 @@ function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: numb
                   {ops.map((o) => <option key={o} value={o}>{OP_LABEL[o]}</option>)}
                 </select>
               ) : f.type === "checkbox" ? (
-                <select className="ocdb-fop" data-op="" aria-label={`${f.name} condition`} value={opValue} onChange={(e) => patch(i, { vals: [e.target.value === "unchecked" ? "false" : "true"] })}>
+                <select className="mcdb-fop" data-op="" aria-label={`${f.name} condition`} value={opValue} onChange={(e) => patch(i, { vals: [e.target.value === "unchecked" ? "false" : "true"] })}>
                   <option value="checked">is checked</option>
                   <option value="unchecked">is not checked</option>
                 </select>
               ) : (
-                <span className="ocdb-fop static">is any of</span>
+                <span className="mcdb-fop static">is any of</span>
               )}
-              {ops && r.op !== "empty" && !(r.op === "between") ? <span className="ocdb-fval1">{valueEditor(f, r, i)}</span> : null}
-              <button className="ocdb-ib" aria-label={`Remove filter ${filterLabel(f, r)}`} onClick={() => remove(i)}><Ic i={X} s={14} /></button>
+              {ops && r.op !== "empty" && !(r.op === "between") ? <span className="mcdb-fval1">{valueEditor(f, r, i)}</span> : null}
+              <button className="mcdb-ib" aria-label={`Remove filter ${filterLabel(f, r)}`} onClick={() => remove(i)}><Ic i={X} s={14} /></button>
             </div>
             {!ops || r.op === "between" ? valueEditor(f, r, i) : null}
           </div>
         );
       })}
-      <div className="ocdb-mh">{rules.length ? "Add another filter" : "Filter by"}</div>
-      <div className="ocdb-fadd">
+      <div className="mcdb-mh">{rules.length ? "Add another filter" : "Filter by"}</div>
+      <div className="mcdb-fadd">
         {db.fields.map((f) => (
-          <button key={f.id} className="ocdb-btn ghost sm" onClick={() => add(f)} aria-label={`${f.name}: add a filter`}>
+          <button key={f.id} className="mcdb-btn ghost sm" onClick={() => add(f)} aria-label={`${f.name}: add a filter`}>
             <Ic i={TYPE_ICON[f.type]} s={14} />
             {f.name}
           </button>
@@ -2848,8 +2848,8 @@ function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: numb
       </div>
       {rules.length ? (
         <>
-          <div className="ocdb-msep" />
-          <button className="ocdb-mi" onClick={() => { set([]); close(); }}><Ic i={X} />Clear all filters</button>
+          <div className="mcdb-msep" />
+          <button className="mcdb-mi" onClick={() => { set([]); close(); }}><Ic i={X} />Clear all filters</button>
         </>
       ) : null}
     </div>
@@ -2907,11 +2907,11 @@ function NewFieldBody({ ctx, fid, isNew, done, onAdvanced }: { ctx: Ctx; fid: st
     (e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-t="${t}"]`))?.focus();
   };
   return (
-    <div className="ocdb-newf">
-      <div className="ocdb-pad">
+    <div className="mcdb-newf">
+      <div className="mcdb-pad">
         <input
           ref={inputRef}
-          className="ocdb-pin ocdb-newf-name"
+          className="mcdb-pin mcdb-newf-name"
           aria-label="Field name"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -2923,8 +2923,8 @@ function NewFieldBody({ ctx, fid, isNew, done, onAdvanced }: { ctx: Ctx; fid: st
           }}
         />
       </div>
-      <div className="ocdb-mh">Type</div>
-      <div className="ocdb-types" role="radiogroup" aria-label="Field type">
+      <div className="mcdb-mh">Type</div>
+      <div className="mcdb-types" role="radiogroup" aria-label="Field type">
         {types.map((t, i) => (
           <button
             key={t}
@@ -2932,7 +2932,7 @@ function NewFieldBody({ ctx, fid, isNew, done, onAdvanced }: { ctx: Ctx; fid: st
             role="radio"
             aria-checked={f.type === t}
             tabIndex={f.type === t ? 0 : -1}
-            className={"ocdb-type" + (f.type === t ? " on" : "")}
+            className={"mcdb-type" + (f.type === t ? " on" : "")}
             onClick={() => pick(t)}
             onKeyDown={(e) => onRadioKey(e, i)}
           >
@@ -2941,9 +2941,9 @@ function NewFieldBody({ ctx, fid, isNew, done, onAdvanced }: { ctx: Ctx; fid: st
           </button>
         ))}
       </div>
-      <div className="ocdb-newf-ft">
-        <span className="ocdb-hintk"><kbd>Enter</kbd> save{isNew ? <> · <kbd>Esc</kbd> discard</> : null}</span>
-        <button className="ocdb-btn sm primary" onClick={done}>Done</button>
+      <div className="mcdb-newf-ft">
+        <span className="mcdb-hintk"><kbd>Enter</kbd> save{isNew ? <> · <kbd>Esc</kbd> discard</> : null}</span>
+        <button className="mcdb-btn sm primary" onClick={done}>Done</button>
       </div>
     </div>
   );
@@ -2975,11 +2975,11 @@ function DescribeBody({ ctx, fid, done }: { ctx: Ctx; fid: string; done: () => v
   }, [doc, db.id, fid]);
   if (!f) return null;
   return (
-    <div className="ocdb-descb">
-      <div className="ocdb-pad">
+    <div className="mcdb-descb">
+      <div className="mcdb-pad">
         <textarea
           ref={ref}
-          className="ocdb-pin ocdb-desc"
+          className="mcdb-pin mcdb-desc"
           aria-label={`Description of ${f.name}`}
           placeholder="What goes in this field, and how to fill it"
           rows={3}
@@ -2994,10 +2994,10 @@ function DescribeBody({ ctx, fid, done }: { ctx: Ctx; fid: string; done: () => v
           }}
         />
       </div>
-      <div className="ocdb-newf-ft">
-        <span className="ocdb-hintk"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> save · <kbd>Esc</kbd> cancel</span>
-        {f.description ? <button className="ocdb-btn sm ghost" onClick={() => { setText(""); live.current.text = ""; done(); }}>Remove</button> : null}
-        <button className="ocdb-btn sm primary" onClick={done}>Save</button>
+      <div className="mcdb-newf-ft">
+        <span className="mcdb-hintk"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> save · <kbd>Esc</kbd> cancel</span>
+        {f.description ? <button className="mcdb-btn sm ghost" onClick={() => { setText(""); live.current.text = ""; done(); }}>Remove</button> : null}
+        <button className="mcdb-btn sm primary" onClick={done}>Save</button>
       </div>
     </div>
   );
@@ -3028,7 +3028,7 @@ function FieldsBody({ ctx }: { ctx: Ctx }) {
     ids.splice(to, 0, x);
     patchPrefs({ fields: ids });
     setMsg(`${all[from].name} moved to position ${to + 1} of ${all.length}`);
-    if (focusGrip) requestAnimationFrame(() => listRef.current?.querySelector<HTMLElement>(`li[data-fid="${x}"] .ocdb-fgrip`)?.focus());
+    if (focusGrip) requestAnimationFrame(() => listRef.current?.querySelector<HTMLElement>(`li[data-fid="${x}"] .mcdb-fgrip`)?.focus());
   };
   const onGripDown = (e: React.PointerEvent, from: number) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -3057,14 +3057,14 @@ function FieldsBody({ ctx }: { ctx: Ctx }) {
   const hideable = all.filter((f) => f.type !== "title");
   const shownCount = all.filter(isShown).length;
   return (
-    <div className="ocdb-fields">
-      <div className="ocdb-mh">
+    <div className="mcdb-fields">
+      <div className="mcdb-mh">
         <span>{shownCount} of {all.length} shown</span>
         <span className="grow" />
         {hidden.size && hideable.some((f) => hidden.has(f.id)) ? (
-          <button className="ocdb-link" onClick={() => { patchPrefs({ hidden: [] }); setMsg("All fields shown"); }}>Show all</button>
+          <button className="mcdb-link" onClick={() => { patchPrefs({ hidden: [] }); setMsg("All fields shown"); }}>Show all</button>
         ) : (
-          <button className="ocdb-link" onClick={() => { patchPrefs({ hidden: hideable.map((f) => f.id) }); setMsg("Fields hidden, except the title"); }}>Hide all</button>
+          <button className="mcdb-link" onClick={() => { patchPrefs({ hidden: hideable.map((f) => f.id) }); setMsg("Fields hidden, except the title"); }}>Hide all</button>
         )}
       </div>
       <ul ref={listRef} aria-label="Fields in this view">
@@ -3073,7 +3073,7 @@ function FieldsBody({ ctx }: { ctx: Ctx }) {
           return (
             <li key={f.id} data-fid={f.id} className={(on ? "" : "off") + (drop === i ? " drop-b" : "") + (drop === all.length && i === all.length - 1 ? " drop-a" : "")}>
               <button
-                className="ocdb-fgrip"
+                className="mcdb-fgrip"
                 aria-label={`Reorder ${f.name}. Use the up and down arrow keys`}
                 title="Drag to reorder. Arrow keys move it too."
                 onPointerDown={(e) => onGripDown(e, i)}
@@ -3087,10 +3087,10 @@ function FieldsBody({ ctx }: { ctx: Ctx }) {
               </button>
               <Ic i={TYPE_ICON[f.type]} s={14} />
               <span className="lbl">{f.name}</span>
-              <button className="ocdb-ib" aria-label={`Move ${f.name} up`} disabled={i === 0} onClick={() => moveTo(i, i - 1)}><Ic i={ChevronUp} s={14} /></button>
-              <button className="ocdb-ib" aria-label={`Move ${f.name} down`} disabled={i === all.length - 1} onClick={() => moveTo(i, i + 1)}><Ic i={ChevronDown} s={14} /></button>
+              <button className="mcdb-ib" aria-label={`Move ${f.name} up`} disabled={i === 0} onClick={() => moveTo(i, i - 1)}><Ic i={ChevronUp} s={14} /></button>
+              <button className="mcdb-ib" aria-label={`Move ${f.name} down`} disabled={i === all.length - 1} onClick={() => moveTo(i, i + 1)}><Ic i={ChevronDown} s={14} /></button>
               <button
-                className="ocdb-switch"
+                className="mcdb-switch"
                 role="switch"
                 aria-checked={on}
                 aria-label={`Show ${f.name}`}
@@ -3104,7 +3104,7 @@ function FieldsBody({ ctx }: { ctx: Ctx }) {
           );
         })}
       </ul>
-      <div className="ocdb-sr" role="status" aria-live="polite">{msg}</div>
+      <div className="mcdb-sr" role="status" aria-live="polite">{msg}</div>
     </div>
   );
 }
@@ -3113,7 +3113,7 @@ function FieldsBody({ ctx }: { ctx: Ctx }) {
 function SettingsBody({ ctx }: { ctx: Ctx }) {
   const { db, prefs, patchPrefs, view, edit, doc, env } = ctx;
   const radio = (on: boolean, label: ReactNode, icon: LucideIcon, pick: () => void, key: string) => (
-    <button key={key} className="ocdb-mi" role="menuitemradio" aria-checked={on} onClick={pick}>
+    <button key={key} className="mcdb-mi" role="menuitemradio" aria-checked={on} onClick={pick}>
       <Ic i={icon} />
       <span className="lbl">{label}</span>
       {on ? <span className="chk"><Ic i={Check} s={14} /></span> : null}
@@ -3129,10 +3129,10 @@ function SettingsBody({ ctx }: { ctx: Ctx }) {
     const opts = db.fields.filter((f) => f.type === "status" || f.type === "select");
     return (
       <>
-        <div className="ocdb-mh">Group cards by</div>
+        <div className="mcdb-mh">Group cards by</div>
         {opts.map((f) => radio(g?.id === f.id, f.name, TYPE_ICON[f.type], () => patchPrefs({ group: f.id }), f.id))}
-        {!opts.length ? <p className="ocdb-hint" style={{ padding: ".25rem .625rem" }}>No Status or Select field yet.</p> : null}
-        {edit ? <button className="ocdb-mi" onClick={() => add("status", "group")}><Ic i={Plus} />New Status field</button> : null}
+        {!opts.length ? <p className="mcdb-hint" style={{ padding: ".25rem .625rem" }}>No Status or Select field yet.</p> : null}
+        {edit ? <button className="mcdb-mi" onClick={() => add("status", "group")}><Ic i={Plus} />New Status field</button> : null}
       </>
     );
   }
@@ -3142,17 +3142,17 @@ function SettingsBody({ ctx }: { ctx: Ctx }) {
     const opts = db.fields.filter((f) => f.type === "date");
     return (
       <>
-        <div className="ocdb-mh">Show rows by</div>
+        <div className="mcdb-mh">Show rows by</div>
         {opts.map((f) => radio(d?.id === f.id, f.name, TYPE_ICON.date, () => patchPrefs({ date: f.id }), f.id))}
-        {!opts.length ? <p className="ocdb-hint" style={{ padding: ".25rem .625rem" }}>No Date field yet.</p> : null}
-        {edit ? <button className="ocdb-mi" onClick={() => add("date", "date")}><Ic i={Plus} />New Date field</button> : null}
+        {!opts.length ? <p className="mcdb-hint" style={{ padding: ".25rem .625rem" }}>No Date field yet.</p> : null}
+        {edit ? <button className="mcdb-mi" onClick={() => add("date", "date")}><Ic i={Plus} />New Date field</button> : null}
       </>
     );
   }
   const cover = prefs.cover ?? "color";
   return (
     <>
-      <div className="ocdb-mh">Card cover</div>
+      <div className="mcdb-mh">Card cover</div>
       {radio(cover === "color", "Group colour", LayoutGrid, () => patchPrefs({ cover: "color" }), "color")}
       {radio(cover === "none", "None", X, () => patchPrefs({ cover: "none" }), "none")}
       {db.fields.filter((f) => f.type === "url").map((f) => radio(cover === f.id, `Image from ${f.name}`, TYPE_ICON.url, () => patchPrefs({ cover: f.id }), f.id))}
@@ -3181,19 +3181,19 @@ function OptionsEditor({ ctx, f }: { ctx: Ctx; f: DbField }) {
     setMsg(`Added “${v}”`);
   };
   return (
-    <div className="ocdb-opts">
-      <div className="ocdb-mh">{opts.length} {opts.length === 1 ? "option" : "options"}</div>
+    <div className="mcdb-opts">
+      <div className="mcdb-mh">{opts.length} {opts.length === 1 ? "option" : "options"}</div>
       <ul aria-label={`${f.name} options`}>
         {opts.map((o, i) => (
           <li key={o.v}>
             <button
-              className={`ocdb-tone ocdb-c-${o.c}`}
+              className={`mcdb-tone mcdb-c-${o.c}`}
               aria-label={`Colour of ${o.v}: ${TONE_NAME[o.c] ?? o.c}. Change`}
               aria-expanded={tone === o.v}
               onClick={() => setTone(tone === o.v ? null : o.v)}
             />
             <CommitInput
-              className="ocdb-pin"
+              className="mcdb-pin"
               value={o.v}
               ariaLabel={`Option ${i + 1} name`}
               onCommit={(v) => {
@@ -3204,10 +3204,10 @@ function OptionsEditor({ ctx, f }: { ctx: Ctx; f: DbField }) {
                 setMsg(`Renamed to “${nv}”`);
               }}
             />
-            <button className="ocdb-ib" aria-label={`Move ${o.v} up`} disabled={i === 0} onClick={() => write(swap(opts, i, i - 1))}><Ic i={ChevronUp} s={14} /></button>
-            <button className="ocdb-ib" aria-label={`Move ${o.v} down`} disabled={i === opts.length - 1} onClick={() => write(swap(opts, i, i + 1))}><Ic i={ChevronDown} s={14} /></button>
+            <button className="mcdb-ib" aria-label={`Move ${o.v} up`} disabled={i === 0} onClick={() => write(swap(opts, i, i - 1))}><Ic i={ChevronUp} s={14} /></button>
+            <button className="mcdb-ib" aria-label={`Move ${o.v} down`} disabled={i === opts.length - 1} onClick={() => write(swap(opts, i, i + 1))}><Ic i={ChevronDown} s={14} /></button>
             <button
-              className="ocdb-ib"
+              className="mcdb-ib"
               aria-label={`Delete ${o.v}`}
               onClick={() => {
                 const n = used(o.v);
@@ -3218,14 +3218,14 @@ function OptionsEditor({ ctx, f }: { ctx: Ctx; f: DbField }) {
               <Ic i={Trash2} s={14} />
             </button>
             {tone === o.v ? (
-              <div className="ocdb-tones" role="radiogroup" aria-label={`Colour of ${o.v}`}>
+              <div className="mcdb-tones" role="radiogroup" aria-label={`Colour of ${o.v}`}>
                 {TONES.map((t) => (
                   <button
                     key={t}
                     role="radio"
                     aria-checked={o.c === t}
                     aria-label={TONE_NAME[t]}
-                    className={`ocdb-tone ocdb-c-${t}`}
+                    className={`mcdb-tone mcdb-c-${t}`}
                     onClick={() => {
                       write(opts.map((x) => (x.v === o.v ? { ...x, c: t } : x)));
                       setTone(null);
@@ -3239,9 +3239,9 @@ function OptionsEditor({ ctx, f }: { ctx: Ctx; f: DbField }) {
           </li>
         ))}
       </ul>
-      <div className="ocdb-pad ocdb-optadd">
+      <div className="mcdb-pad mcdb-optadd">
         <input
-          className="ocdb-pin"
+          className="mcdb-pin"
           placeholder="Add an option"
           aria-label="New option name"
           value={draft}
@@ -3253,9 +3253,9 @@ function OptionsEditor({ ctx, f }: { ctx: Ctx; f: DbField }) {
             }
           }}
         />
-        <button className="ocdb-btn sm" onClick={add} disabled={!draft.trim()}><Ic i={Plus} s={14} />Add</button>
+        <button className="mcdb-btn sm" onClick={add} disabled={!draft.trim()}><Ic i={Plus} s={14} />Add</button>
       </div>
-      <div className="ocdb-sr" role="status" aria-live="polite">{msg}</div>
+      <div className="mcdb-sr" role="status" aria-live="polite">{msg}</div>
     </div>
   );
 }
@@ -3295,9 +3295,9 @@ function CellEditor({ ctx, f, r, close }: { ctx: Ctx; f: DbField; r: DbRow; clos
     };
     return (
       <>
-        <div className="ocdb-pad">
+        <div className="mcdb-pad">
           <input
-            className="ocdb-pin"
+            className="mcdb-pin"
             placeholder={multi ? "Search or add tags" : "Search or add an option"}
             aria-label="Search options"
             value={q}
@@ -3313,23 +3313,23 @@ function CellEditor({ ctx, f, r, close }: { ctx: Ctx; f: DbField; r: DbRow; clos
             }}
           />
         </div>
-        <div className="ocdb-mh">{multi ? `${f.name} · pick several` : f.name}</div>
+        <div className="mcdb-mh">{multi ? `${f.name} · pick several` : f.name}</div>
         {opts.map((o) => (
-          <button key={o.v} className="ocdb-mi" role={multi ? "menuitemcheckbox" : "menuitemradio"} aria-checked={cur.includes(o.v)} onClick={() => pick(o.v)}>
+          <button key={o.v} className="mcdb-mi" role={multi ? "menuitemcheckbox" : "menuitemradio"} aria-checked={cur.includes(o.v)} onClick={() => pick(o.v)}>
             <Pill label={o.v} c={o.c} st={f.type === "status"} />
             {cur.includes(o.v) ? <span className="chk"><Ic i={Check} s={14} /></span> : null}
           </button>
         ))}
         {q.trim() && !exact ? (
-          <button className="ocdb-mi" onClick={create}>
+          <button className="mcdb-mi" onClick={create}>
             <Ic i={Plus} />
             <span className="lbl">Create “{q.trim()}”</span>
           </button>
         ) : null}
         {!multi && cur.length ? (
           <>
-            <div className="ocdb-msep" />
-            <button className="ocdb-mi" onClick={() => { set(null); close(); }}><Ic i={X} />Clear</button>
+            <div className="mcdb-msep" />
+            <button className="mcdb-mi" onClick={() => { set(null); close(); }}><Ic i={X} />Clear</button>
           </>
         ) : null}
       </>
@@ -3340,23 +3340,23 @@ function CellEditor({ ctx, f, r, close }: { ctx: Ctx; f: DbField; r: DbRow; clos
     return (
       <>
         {people.pickable.length > 6 ? (
-          <div className="ocdb-pad">
-            <input className="ocdb-pin" placeholder="Search people" aria-label="Search people" value={q} autoFocus={!compact} onChange={(e) => setQ(e.target.value)} />
+          <div className="mcdb-pad">
+            <input className="mcdb-pin" placeholder="Search people" aria-label="Search people" value={q} autoFocus={!compact} onChange={(e) => setQ(e.target.value)} />
           </div>
         ) : null}
-        <div className="ocdb-mh">{f.name}</div>
+        <div className="mcdb-mh">{f.name}</div>
         {list.map((u) => (
-          <button key={u.id} className="ocdb-mi" role="menuitemradio" aria-checked={v === u.id} onClick={() => { set(u.id); close(); }}>
+          <button key={u.id} className="mcdb-mi" role="menuitemradio" aria-checked={v === u.id} onClick={() => { set(u.id); close(); }}>
             <Avatar u={u} />
             <span className="lbl">{u.name}{u.id === env.me.id ? " (you)" : ""}</span>
             {v === u.id ? <span className="chk"><Ic i={Check} s={14} /></span> : null}
           </button>
         ))}
-        {!list.length ? <p className="ocdb-hint" style={{ padding: ".375rem .625rem" }}>No one matches.</p> : null}
+        {!list.length ? <p className="mcdb-hint" style={{ padding: ".375rem .625rem" }}>No one matches.</p> : null}
         {v ? (
           <>
-            <div className="ocdb-msep" />
-            <button className="ocdb-mi" onClick={() => { set(null); close(); }}><Ic i={X} />Clear</button>
+            <div className="mcdb-msep" />
+            <button className="mcdb-mi" onClick={() => { set(null); close(); }}><Ic i={X} />Clear</button>
           </>
         ) : null}
       </>
@@ -3366,10 +3366,10 @@ function CellEditor({ ctx, f, r, close }: { ctx: Ctx; f: DbField; r: DbRow; clos
     const quick: [string, LucideIcon, number][] = [["Today", Calendar, 0], ["Tomorrow", Sun, 1], ["Next week", CalendarRange, 7]];
     return (
       <>
-        <div className="ocdb-pad">
+        <div className="mcdb-pad">
           <input
             type="date"
-            className="ocdb-pin"
+            className="mcdb-pin"
             aria-label={f.name}
             defaultValue={typeof v === "string" ? v : ""}
             onChange={(e) => {
@@ -3378,7 +3378,7 @@ function CellEditor({ ctx, f, r, close }: { ctx: Ctx; f: DbField; r: DbRow; clos
           />
         </div>
         {quick.map(([label, I, n]) => (
-          <button key={label} className="ocdb-mi" onClick={() => { set(addDays(n)); close(); }}>
+          <button key={label} className="mcdb-mi" onClick={() => { set(addDays(n)); close(); }}>
             <Ic i={I} />
             {label}
             <span className="mk">{fmtDate(addDays(n))}</span>
@@ -3386,8 +3386,8 @@ function CellEditor({ ctx, f, r, close }: { ctx: Ctx; f: DbField; r: DbRow; clos
         ))}
         {v ? (
           <>
-            <div className="ocdb-msep" />
-            <button className="ocdb-mi" onClick={() => { set(null); close(); }}><Ic i={X} />Clear</button>
+            <div className="mcdb-msep" />
+            <button className="mcdb-mi" onClick={() => { set(null); close(); }}><Ic i={X} />Clear</button>
           </>
         ) : null}
       </>
@@ -3396,9 +3396,9 @@ function CellEditor({ ctx, f, r, close }: { ctx: Ctx; f: DbField; r: DbRow; clos
   if (f.type === "url") {
     return (
       <>
-        <div className="ocdb-pad">
+        <div className="mcdb-pad">
           <input
-            className="ocdb-pin"
+            className="mcdb-pin"
             defaultValue={typeof v === "string" ? v : ""}
             placeholder="https://"
             aria-label="URL"
@@ -3417,11 +3417,11 @@ function CellEditor({ ctx, f, r, close }: { ctx: Ctx; f: DbField; r: DbRow; clos
             }}
           />
         </div>
-        <div className="ocdb-note">Press Enter to save</div>
+        <div className="mcdb-note">Press Enter to save</div>
         {v ? (
           <>
-            <div className="ocdb-msep" />
-            <a className="ocdb-mi" href={safeUrl(String(v))} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}><Ic i={ExternalLink} />Open link</a>
+            <div className="mcdb-msep" />
+            <a className="mcdb-mi" href={safeUrl(String(v))} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}><Ic i={ExternalLink} />Open link</a>
           </>
         ) : null}
       </>
@@ -3444,7 +3444,7 @@ function ProgressEditor({ value, onCommit }: { value: number; onCommit: (n: numb
   ref.current = commit;
   useEffect(() => () => ref.current(), []);
   return (
-    <div className="ocdb-range">
+    <div className="mcdb-range">
       <input type="range" min={0} max={100} step={5} value={n} aria-label="Progress" onChange={(e) => setN(Number(e.target.value))} onPointerUp={commit} onKeyUp={commit} onBlur={commit} />
       <b>{n}%</b>
     </div>
@@ -3478,7 +3478,7 @@ function Peek({ ctx, rowId, onClose, onDelete }: { ctx: Ctx; rowId: string; onCl
     const opener = document.activeElement as HTMLElement | null;
     if (!ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector(".ocdb-pop,.ocdb-sheet,.ocdb-modal")) return;
+      if (document.querySelector(".mcdb-pop,.mcdb-sheet,.mcdb-modal")) return;
       if (e.key === "Escape") return closeRef.current();
       const t = e.target as HTMLElement | null;
       const typing = !!t?.closest?.("input,textarea,[contenteditable='true']");
@@ -3502,34 +3502,34 @@ function Peek({ ctx, rowId, onClose, onDelete }: { ctx: Ctx; rowId: string; onCl
   const Icon = dbIcon(db.icon);
   const title = String(r.v[tf.id] ?? "") || "Untitled";
   return createPortal(
-    <aside ref={ref} tabIndex={-1} role="dialog" className={"ocdb-side ocdb-layer" + (compact ? " ocdb-compact" : "")} aria-label={`${title}: row details`}>
-      <div className="ocdb-shd">
+    <aside ref={ref} tabIndex={-1} role="dialog" className={"mcdb-side mcdb-layer" + (compact ? " mcdb-compact" : "")} aria-label={`${title}: row details`}>
+      <div className="mcdb-shd">
         <Ic i={Icon} s={14} />
         <span>{db.name}</span>
         <span className="grow" />
         {idx >= 0 && list.length > 1 ? (
-          <span className="ocdb-pnav">
-            <span className="ocdb-pcount" aria-live="polite">{idx + 1} of {list.length}</span>
-            <button className="ocdb-ib" data-nav="prev" title="Previous row (K or Alt+Up)" aria-label="Previous row" aria-keyshortcuts="Alt+ArrowUp K" disabled={idx <= 0} onClick={() => go(-1)}>
+          <span className="mcdb-pnav">
+            <span className="mcdb-pcount" aria-live="polite">{idx + 1} of {list.length}</span>
+            <button className="mcdb-ib" data-nav="prev" title="Previous row (K or Alt+Up)" aria-label="Previous row" aria-keyshortcuts="Alt+ArrowUp K" disabled={idx <= 0} onClick={() => go(-1)}>
               <Ic i={ChevronUp} />
             </button>
-            <button className="ocdb-ib" data-nav="next" title="Next row (J or Alt+Down)" aria-label="Next row" aria-keyshortcuts="Alt+ArrowDown J" disabled={idx >= list.length - 1} onClick={() => go(1)}>
+            <button className="mcdb-ib" data-nav="next" title="Next row (J or Alt+Down)" aria-label="Next row" aria-keyshortcuts="Alt+ArrowDown J" disabled={idx >= list.length - 1} onClick={() => go(1)}>
               <Ic i={ChevronDown} />
             </button>
           </span>
         ) : null}
         {edit ? (
-          <button className="ocdb-ib" title="Delete row" aria-label="Delete row" onClick={() => onDelete(r.id)}>
+          <button className="mcdb-ib" title="Delete row" aria-label="Delete row" onClick={() => onDelete(r.id)}>
             <Ic i={Trash2} />
           </button>
         ) : null}
-        <button className="ocdb-ib" aria-label="Close" onClick={onClose}>
+        <button className="mcdb-ib" aria-label="Close" onClick={onClose}>
           <Ic i={X} />
         </button>
       </div>
-      <div className="ocdb-sbd" key={r.id}>
+      <div className="mcdb-sbd" key={r.id}>
         <CommitArea
-          className="ocdb-ptitle"
+          className="mcdb-ptitle"
           value={String(r.v[tf.id] ?? "")}
           readOnly={!edit}
           placeholder="Untitled"
@@ -3538,14 +3538,14 @@ function Peek({ ctx, rowId, onClose, onDelete }: { ctx: Ctx; rowId: string; onCl
           autoFocus={edit && !r.v[tf.id] && !compact}
           onCommit={(x) => setCell(doc, db.id, r.id, tf.id, x)}
         />
-        <div className="ocdb-props">
+        <div className="mcdb-props">
           {db.fields
             .filter((f) => f.id !== tf.id)
             .map((f) => (
               <PeekProp key={f.id} ctx={ctx} f={f} r={r} open={open} people={people} />
             ))}
         </div>
-        <div className="ocdb-notes">
+        <div className="mcdb-notes">
           <CommitArea
             value={db.notes[r.id] ?? ""}
             readOnly={!edit}
@@ -3564,10 +3564,10 @@ function PeekProp({ ctx, f, r, open, people }: { ctx: Ctx; f: DbField; r: DbRow;
   const { doc, db, edit } = ctx;
   const v = r.v[f.id];
   const label = (
-    <div className="ocdb-pk">
+    <div className="mcdb-pk">
       <Ic i={TYPE_ICON[f.type] ?? TYPE_ICON.text} s={14} />
       <span>{f.name}</span>
-      {f.description ? <small className="ocdb-pdesc">{f.description}</small> : null}
+      {f.description ? <small className="mcdb-pdesc">{f.description}</small> : null}
     </div>
   );
   if (f.type === "text" || f.type === "number") {
@@ -3575,7 +3575,7 @@ function PeekProp({ ctx, f, r, open, people }: { ctx: Ctx; f: DbField; r: DbRow;
     return (
       <>
         {label}
-        <div className="ocdb-pv">
+        <div className="mcdb-pv">
           <CommitInput
             value={v == null ? "" : String(v)}
             readOnly={!edit}
@@ -3592,8 +3592,8 @@ function PeekProp({ ctx, f, r, open, people }: { ctx: Ctx; f: DbField; r: DbRow;
     return (
       <>
         {label}
-        <div className="ocdb-pv">
-          <button className={"ocdb-cbx" + (v ? " on" : "")} role="checkbox" aria-checked={!!v} aria-label={f.name} disabled={!edit} onClick={() => setCell(doc, db.id, r.id, f.id, !v)}>
+        <div className="mcdb-pv">
+          <button className={"mcdb-cbx" + (v ? " on" : "")} role="checkbox" aria-checked={!!v} aria-label={f.name} disabled={!edit} onClick={() => setCell(doc, db.id, r.id, f.id, !v)}>
             <Check size={12} strokeWidth={3} />
           </button>
         </div>
@@ -3604,7 +3604,7 @@ function PeekProp({ ctx, f, r, open, people }: { ctx: Ctx; f: DbField; r: DbRow;
     <>
       {label}
       <button
-        className="ocdb-pv"
+        className="mcdb-pv"
         disabled={!edit}
         onClick={(e) => open({ kind: "cell", rowId: r.id, fid: f.id, anchor: e.currentTarget, key: `p${r.id}${f.id}` })}
       >

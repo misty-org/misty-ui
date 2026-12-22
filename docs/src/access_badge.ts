@@ -135,7 +135,7 @@ export const ACCESS_LEVEL_KEYS = Object.freeze({
   read: "access.level.read",
   /** `w:formatting` with no editing restriction — Word's pure formatting
    *  restriction, which is now enforced at the operation
-   *  (`casual_doc_edit::protection`). It is the one state where a reader may write
+   *  (`misty_docs_edit::protection`). It is the one state where a reader may write
    *  whatever they like and may not change how it looks, so neither `full` nor
    *  `read` is true of them: `full` would be the lie this badge exists to stop,
    *  and `read` would stop them typing in a document they can type in. The two

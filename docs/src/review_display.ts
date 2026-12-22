@@ -35,7 +35,7 @@
 //     too; the comment column is the reader's own panel toggle and stays theirs.
 //   * Original — every change REJECTED, view-only. Not a paint style: it is
 //     Reject All, which the engine implements once, applied to a THROWAWAY COPY
-//     (`casual-doc-wasm` `review_display.rs`) and shown through the version
+//     (`misty-docs-wasm` `review_display.rs`) and shown through the version
 //     preview's read-only swap — the editor's existing fail-closed choke point,
 //     so typing, paste, toolbars and the host bridge all refuse by saying it is
 //     the original. The reader's document is never touched; any other mode puts
@@ -46,7 +46,7 @@
 // Simple from No markup. So Suggesting turning the markup on (review UX Q1), the
 // View menu's `view.showChanges` toggle and a version preview leaving can never
 // leave this picker saying something the canvas does not show.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { definePopover } from "./popover_manager";
 import { bindCommand } from "./control_state";
@@ -159,7 +159,7 @@ export function createReviewDisplay(ed: ReviewDisplayContext): ReviewDisplay {
     try {
       // Imported when first asked for, as the version panel's parse is: the
       // engine is already loaded by then, and nothing at boot pays for it.
-      const { open } = await import("../pkg/casual_doc_wasm");
+      const { open } = await import("../pkg/misty_docs_wasm");
       copy = open(ed.takeDraftSnapshot().bytes);
       copy.showAsOriginal();
       return copy;

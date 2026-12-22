@@ -412,7 +412,7 @@ export function isKnownWord(
   if (personal && (mine(personal, word) || mine(personal, typed))) return true;
   if (ignored && (mine(ignored, word) || mine(ignored, typed))) return true;
   // The glossary is matched with the SAME capitalization rule the dictionary
-  // gets, so `OpenDoc` accepts `OPENDOC` and `opendoc` accepts `Opendoc`, and
+  // gets, so `Misty Docs` accepts `MISTY_DOCS` and `misty-docs` accepts `MistyDocs`, and
   // a term recorded in Title case still carries that information.
   if (glossary && matchesWithCase(word, glossary)) return true;
   // The installed language pack. AFTER the dictionary's own tiers and before the
@@ -427,7 +427,7 @@ export function isKnownWord(
   if (stem && supplement && matchesWithCase(stem, supplement)) return true;
   if (stem && personal && personal.has(stem)) return true;
   // A hyphenated compound is correct when every part is (`e-mail`, `well-known`,
-  // and `casual-doc-layout`, which is how the glossary covers a crate name
+  // and `misty-docs-layout`, which is how the glossary covers a crate name
   // without carrying one entry per crate).
   if (word.includes("-")) {
     const parts = word.split("-").filter((part) => part.length > 0);
@@ -784,7 +784,7 @@ export function suggestionsFor(
   if (!lower) return [];
   /** The form to SHOW for a lower-case candidate, or null if nothing knows it.
    *  The glossary is consulted so a mistyped product name suggests the product
-   *  name — `opendco` should offer `opendoc`, which is the first thing anyone
+   *  name — `opendco` should offer `misty-docs`, which is the first thing anyone
    *  will try after the owner asked for the glossary at all. */
   const canonical = (candidate: string): string | null => {
     if (all.has(candidate)) return candidate;

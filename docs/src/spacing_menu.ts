@@ -52,7 +52,7 @@
 // `0` is a real spacing value and the old default was claiming "unset" with it.
 // Every read here tests `>= 0` rather than truthiness for that reason.
 
-import type { EditResult, ParagraphSpacing, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, ParagraphSpacing, WasmDocument } from "../pkg/misty_docs_wasm";
 import { definePopover } from "./popover_manager";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 

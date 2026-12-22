@@ -7,7 +7,7 @@
 // sheet. Every verb is a registered command, and each edit is one engine op with its
 // inverse, so Undo and Redo are the shared `edit.undo`/`edit.redo`.
 //
-// The data sheet is shaped after OpenCalc's chart panel (`webapp/editor.charts.js` and
+// The data sheet is shaped after Misty Sheets's chart panel (`webapp/editor.charts.js` and
 // `buildChartPanel` in its `editor.core.js` at `b23c67c`, webapp/README.md, owner
 // instruction 42): plain text fields committed on OK, Enter to accept, built from
 // nodes. Here it is a grid, categories down and series across, as PowerPoint's Edit
@@ -82,7 +82,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 
-function button(label: string, cls = "op-btn"): HTMLButtonElement {
+function button(label: string, cls = "misty-slides-btn"): HTMLButtonElement {
   const b = el("button", cls, label);
   b.type = "button";
   return b;
@@ -135,8 +135,8 @@ function insertTable(rows: number, cols: number): Promise<void> {
 /// size up to PowerPoint's 75 below it, as Insert Table… does.
 function tablePicker(): void {
   showModal("Insert Table", (body) => {
-    const label = el("p", "op-muted", "1 × 1 Table");
-    const grid = el("div", "op-table-pick");
+    const label = el("p", "misty-slides-muted", "1 × 1 Table");
+    const grid = el("div", "misty-slides-table-pick");
     const cells: HTMLButtonElement[] = [];
     const mark = (r: number, c: number): void => {
       for (const b of cells) b.classList.toggle("is-on", Number(b.dataset.r) <= r && Number(b.dataset.c) <= c);
@@ -144,7 +144,7 @@ function tablePicker(): void {
     };
     for (let r = 0; r < PICK_ROWS; r++) {
       for (let c = 0; c < PICK_COLS; c++) {
-        const b = button("", "op-table-cell");
+        const b = button("", "misty-slides-table-cell");
         b.dataset.r = String(r);
         b.dataset.c = String(c);
         b.setAttribute("aria-label", `${c + 1} by ${r + 1} table`);
@@ -157,21 +157,21 @@ function tablePicker(): void {
     }
     body.appendChild(label);
     body.appendChild(grid);
-    const row = el("div", "op-confirm-actions");
+    const row = el("div", "misty-slides-confirm-actions");
     const num = (v: number, name: string): HTMLInputElement => {
-      const i = el("input", "op-table-size");
+      const i = el("input", "misty-slides-table-size");
       i.type = "number"; i.min = "1"; i.max = "75"; i.value = String(v);
       i.setAttribute("aria-label", name);
       return i;
     };
     const cols = num(5, "Number of columns"), rows = num(2, "Number of rows");
-    const ok = button("Insert", "op-btn");
+    const ok = button("Insert", "misty-slides-btn");
     ok.addEventListener("click", () => {
       const c = Math.max(1, Math.min(75, Number(cols.value) | 0)), r = Math.max(1, Math.min(75, Number(rows.value) | 0));
       closeModal();
       void insertTable(r, c);
     });
-    row.append(el("span", "op-muted", "Columns"), cols, el("span", "op-muted", "Rows"), rows, ok);
+    row.append(el("span", "misty-slides-muted", "Columns"), cols, el("span", "misty-slides-muted", "Rows"), rows, ok);
     body.appendChild(row);
     mark(0, 0);
   });
@@ -192,9 +192,9 @@ function insertChart(kind: number): Promise<void> {
 /// Insert > Chart: the four kinds this build writes.
 function chartPicker(): void {
   showModal("Insert Chart", (body) => {
-    const grid = el("div", "op-layouts");
+    const grid = el("div", "misty-slides-layouts");
     for (const [label, kind] of CHART_KINDS) {
-      const b = button(label, "op-btn op-layout");
+      const b = button(label, "misty-slides-btn misty-slides-layout");
       b.addEventListener("click", () => { closeModal(); void insertChart(kind); });
       grid.appendChild(b);
     }
@@ -248,7 +248,7 @@ async function editCell(s: selection.ShapeBox, row: number, col: number, whole =
   const frame = elementOf(currentScope(), "slide-frame");
   if (!frame) return;
   const k = frame.clientWidth / state.deck.width;
-  const area = el("textarea", "op-cell-editor");
+  const area = el("textarea", "misty-slides-cell-editor");
   area.value = text;
   area.setAttribute("aria-label", `Row ${row + 1}, column ${col + 1}`);
   Object.assign(area.style, {
@@ -309,10 +309,10 @@ function stylesPicker(): Promise<void> {
     const v = await ask<string[]>("table_styles");
     const now = await ask<string>("table_style", [state.current, s.node]);
     showModal("Table Styles", (body) => {
-      const grid = el("div", "op-layouts");
+      const grid = el("div", "misty-slides-layouts");
       for (let i = 0; i + 1 < v.length; i += 2) {
         const id = v[i];
-        const b = button(v[i + 1], "op-btn op-layout");
+        const b = button(v[i + 1], "misty-slides-btn misty-slides-layout");
         if (id === now) { b.classList.add("primary"); b.setAttribute("aria-pressed", "true"); }
         b.addEventListener("click", () => {
           closeModal();
@@ -366,11 +366,11 @@ function editData(nodeArg?: number): Promise<void> {
       series.push({ name: v[at], values: v.slice(at + 1, at + 1 + n) });
     }
     showModal("Edit Data", (body) => {
-      const apply = button("OK", "op-btn primary");
-      const wrap = el("div", "op-sheet-wrap");
-      const sheet = el("table", "op-sheet");
+      const apply = button("OK", "misty-slides-btn primary");
+      const wrap = el("div", "misty-slides-sheet-wrap");
+      const sheet = el("table", "misty-slides-sheet");
       const field = (value: string, label: string, onInput: (x: string) => void): HTMLInputElement => {
-        const i = el("input", "op-sheet-field");
+        const i = el("input", "misty-slides-sheet-field");
         i.type = "text";
         i.value = value;
         i.setAttribute("aria-label", label);
@@ -406,7 +406,7 @@ function editData(nodeArg?: number): Promise<void> {
       render();
       wrap.appendChild(sheet);
       body.appendChild(wrap);
-      const actions = el("div", "op-confirm-actions");
+      const actions = el("div", "misty-slides-confirm-actions");
       const addCat = button("Add Category");
       addCat.addEventListener("click", () => { cats.push(`Category ${cats.length + 1}`); for (const s of series) s.values.push(""); render(); });
       const addSer = button("Add Series");
@@ -424,7 +424,7 @@ function editData(nodeArg?: number): Promise<void> {
       });
       const cancel = button("Cancel");
       cancel.addEventListener("click", closeModal);
-      body.appendChild(el("p", "op-muted", "A chart from the file keeps its number of categories and series, and its embedded workbook as it was."));
+      body.appendChild(el("p", "misty-slides-muted", "A chart from the file keeps its number of categories and series, and its embedded workbook as it was."));
       actions.append(addCat, addSer, cancel, apply);
       body.appendChild(actions);
     });

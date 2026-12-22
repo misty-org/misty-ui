@@ -41,7 +41,7 @@ import { n, t } from "./i18n";
 import { orderedSelectionEnds } from "./caret_navigation";
 import { defineModal } from "./modal";
 import type { ModalController } from "./modal";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { currentScope, defineSlice, elementOf, type DocsScope } from "./scope";
 import { bindCommand } from "./control_state";
 

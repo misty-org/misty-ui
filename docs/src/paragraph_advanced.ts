@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // RM-20: apply-now inspector using the existing transaction and policy route.
 // Readers resolve the caret once per refresh, never once per border/control.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 

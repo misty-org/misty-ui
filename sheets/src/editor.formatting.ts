@@ -295,7 +295,7 @@ export function bdIcon(kind: string): string {
   };
   const bold = boldMap[kind] || [];
   let faint = "";
-  for (const k in seg) faint += `<path d="${seg[k]}" stroke="var(--oc-border-color)" stroke-width="1"/>`;
+  for (const k in seg) faint += `<path d="${seg[k]}" stroke="var(--misty-sheets-border-color)" stroke-width="1"/>`;
   let strong = "";
   for (const k of bold) strong += `<path d="${seg[k]}" stroke="currentColor" stroke-width="2"/>`;
   const clear = kind === "none" || kind === "nodiag"

@@ -15,7 +15,7 @@ import { EditorMarkup } from "./ui/EditorMarkup";
 export type { SheetsHost } from "./src/sheets_host";
 export { warmSheetsEngine };
 
-/** The whole spreadsheet editor (opencalc's), filling its parent, over the workbook its host hands in. Mount it with a
+/** The whole spreadsheet editor (misty-sheets's), filling its parent, over the workbook its host hands in. Mount it with a
  *  `key` per workbook: the host is read once, when it boots. */
 export function SheetsEditor({ host }: { host: SheetsHost }) {
   const latest = useRef(host);
@@ -49,8 +49,8 @@ export function SheetsEditor({ host }: { host: SheetsHost }) {
     });
   }, [scope]);
   return (
-    <div ref={html} className="oc-html">
-      <div ref={body} className="oc-root editor-body">
+    <div ref={html} className="misty-sheets-html">
+      <div ref={body} className="misty-sheets-root editor-body">
         {scope ? (
           <ScopeContext.Provider value={scope}>
             <EditorMarkup />

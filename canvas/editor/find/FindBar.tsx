@@ -19,13 +19,13 @@ import { observeBlocks } from "../lib/blocks";
 import { Modal, ModalHead } from "../components/overlay";
 import "./find.css";
 
-const STORE = "oc:find";
+const STORE = "misty-canvas:find";
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const MAX_TICKS = 400;
 
 function loadOptions(): Options {
   try {
-    const v = JSON.parse(localStorage.getItem(STORE) || "null") as Partial<Options> | null;
+    const v = JSON.parse((localStorage.getItem(STORE) ?? localStorage.getItem("oc:find")) || "null") as Partial<Options> | null;
     if (v) return { ...DEFAULT_OPTIONS, ...v, scope: { ...DEFAULT_OPTIONS.scope, ...(v.scope ?? {}) } };
   } catch {
     /* private mode */
@@ -365,7 +365,7 @@ export function FindBar(p: FindBarProps) {
       placeholder="Find in canvas"
       aria-label="Find in canvas"
       aria-invalid={bad ? true : undefined}
-      aria-describedby="oc-find-count"
+      aria-describedby="misty-canvas-find-count"
       spellCheck={false}
       autoComplete="off"
     />
@@ -392,7 +392,7 @@ export function FindBar(p: FindBarProps) {
       {ticks.map((t, i) => <i key={i} className={t.cur ? "cur" : undefined} style={{ top: `${t.top}%` }} />)}
     </div>
   ) : null;
-  const liveRegion = <span id="oc-find-count" className="fb-sr" aria-live="polite">{live}</span>;
+  const liveRegion = <span id="misty-canvas-find-count" className="fb-sr" aria-live="polite">{live}</span>;
 
   if (p.compact) {
     return (
@@ -502,7 +502,7 @@ export function FindBar(p: FindBarProps) {
 // ---------- DOM: cells, shapes, scrolling ----------
 
 function clearDom() {
-  document.querySelectorAll(".oc-find-cell, .oc-find-shape").forEach((el) => el.classList.remove("oc-find-cell", "oc-find-shape", "cur"));
+  document.querySelectorAll(".misty-canvas-find-cell, .misty-canvas-find-shape").forEach((el) => el.classList.remove("misty-canvas-find-cell", "misty-canvas-find-shape", "cur"));
 }
 
 function cellEl(m: Extract<Match, { kind: "cell" }>): HTMLElement | null {
@@ -526,7 +526,7 @@ function markDom(matches: Match[], cur: number) {
   matches.forEach((m, i) => {
     const el = m.kind === "cell" ? cellEl(m) : m.kind === "shape" ? shapeEl(m) : null;
     if (!el) return;
-    el.classList.add(m.kind === "cell" ? "oc-find-cell" : "oc-find-shape");
+    el.classList.add(m.kind === "cell" ? "misty-canvas-find-cell" : "misty-canvas-find-shape");
     if (i === cur) el.classList.add("cur");
   });
 }

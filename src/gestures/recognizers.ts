@@ -1,7 +1,7 @@
-import { useEffect, useRef, type RefObject } from "react";
-import { arena, type ArenaMember, type PointerPoint } from "./arena";
-import { prepareHaptic, type HapticKind } from "./haptics";
-import { axisAccepts, gestureSlop, lockAxis, touchActionFor, type GestureAxis } from "./axis";
+import { useEffect,useRef,type RefObject } from "react";
+import { arena,type ArenaMember,type PointerPoint } from "./arena";
+import { prepareHaptic,type HapticKind } from "./haptics";
+import { axisAccepts,gestureSlop,lockAxis,touchActionFor,type GestureAxis } from "./axis";
 import { VelocityTracker } from "./velocity";
 import { useTouchPlatform } from "../lib/touch_platform";
 import { readDeviceFrame } from "../touch/device_frame";
@@ -229,40 +229,6 @@ export function useEdgePan(ref: GestureTarget, options: EdgePanOptions): void {
   });
 }
 
-export type SwipeDirection = "left" | "right" | "up" | "down";
-
-export type SwipeOptions = Omit<PanOptions, "onEnd"> & {
-  /** Fewer px a second than this, and a short move, is no swipe. */
-  minVelocity?: number;
-  minDistance?: number;
-  onSwipe: (direction: SwipeDirection, info: PanEndInfo) => void;
-};
-
-/** A flick in one direction: a pan whose release was fast enough, or long enough, to count. */
-export function useSwipe(ref: GestureTarget, options: SwipeOptions): void {
-  const minVelocity = options.minVelocity ?? 300;
-  const minDistance = options.minDistance ?? 48;
-  usePan(ref, {
-    ...options,
-    onEnd: (info) => {
-      if (info.cancelled) return;
-      const horizontal = Math.abs(info.dx) >= Math.abs(info.dy);
-      const distance = horizontal ? info.dx : info.dy;
-      const speed = horizontal ? info.vx : info.vy;
-      if (Math.abs(speed) < minVelocity && Math.abs(distance) < minDistance) return;
-      const sign = Math.abs(speed) >= minVelocity ? Math.sign(speed) : Math.sign(distance);
-      const direction: SwipeDirection = horizontal
-        ? sign > 0
-          ? "right"
-          : "left"
-        : sign > 0
-          ? "down"
-          : "up";
-      options.onSwipe(direction, info);
-    },
-  });
-}
-
 export type LongPressOptions = {
   /**
    * How long the finger rests before it counts, in ms. Left out, it follows the platform: 400ms on
@@ -418,95 +384,4 @@ export function useLongPress(ref: GestureTarget, options: LongPressOptions): voi
       element.style.setProperty("-webkit-touch-callout", previousCallout);
     };
   }, [ref, enabled, platform, latest]);
-}
-
-export type PinchInfo = {
-  scale: number;
-  originX: number;
-  originY: number;
-  event: PointerEvent;
-};
-
-export type PinchOptions = {
-  name?: string;
-  enabled?: boolean;
-  onStart?: (info: PinchInfo) => void;
-  onChange?: (info: PinchInfo) => void;
-  onEnd?: (info: PinchInfo) => void;
-};
-
-/**
- * Two fingers on the element pulled apart or together: it takes the touch as the second finger
- * lands and reports the scale since then and the point between the fingers.
- */
-export function usePinch(ref: GestureTarget, options: PinchOptions): void {
-  const latest = useLatest(options);
-  const enabled = options.enabled ?? true;
-  useEffect(() => {
-    const element = elementOf(ref);
-    if (!element || !enabled) return;
-    let startDistance = 0;
-    let current: PinchInfo | null = null;
-    const measure = (pointers: ReadonlyMap<number, PointerPoint>, event: PointerEvent) => {
-      const [a, b] = [...pointers.values()];
-      if (!a || !b) return null;
-      return {
-        distance: Math.hypot(a.x - b.x, a.y - b.y),
-        info: {
-          scale: 1,
-          originX: (a.x + b.x) / 2,
-          originY: (a.y + b.y) / 2,
-          event,
-        },
-      };
-    };
-    const member: ArenaMember = {
-      state: "failed",
-      requireFail: [],
-      preventScroll: true,
-      move(event) {
-        if (member.state !== "active") return;
-        const measured = measure(arena.pointers, event);
-        if (!measured || startDistance === 0) return;
-        current = {
-          ...measured.info,
-          scale: measured.distance / startDistance,
-        };
-        latest.current.onChange?.(current);
-      },
-      pointerDown(event, pointers) {
-        if (pointers.size !== 2 || !element.contains(event.target as Node)) return;
-        const measured = measure(pointers, event);
-        if (!measured || measured.distance === 0) return;
-        startDistance = measured.distance;
-        arena.request(member, event);
-      },
-      pointerUp() {
-        if (member.state !== "active") return;
-        if (current) latest.current.onEnd?.(current);
-        current = null;
-        arena.fail(member);
-      },
-      win(event) {
-        current = { ...measure(arena.pointers, event)!.info };
-        latest.current.onStart?.(current);
-      },
-      lose() {
-        current = null;
-      },
-      end() {
-        if (current) latest.current.onEnd?.(current);
-        current = null;
-      },
-    };
-    const detach = attach(
-      element,
-      () => {
-        member.name = latest.current.name;
-        return member;
-      },
-      "pan-x pan-y",
-    );
-    return detach;
-  }, [ref, enabled, latest]);
 }

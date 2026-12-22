@@ -34,7 +34,7 @@ export function unknownOf(s: Shape): Unknown | null {
 /** The placeholder for an unknown `type` (8b). Stands in for ShapeView's drawing. */
 export const UnknownShape = memo(function UnknownShape({ s }: { s: Shape }) {
   const x = s.x ?? 0, y = s.y ?? 0, w = Math.max(40, s.w ?? 150), h = Math.max(32, s.h ?? 72);
-  const pid = `ocdg-hatch-${s.id}`;
+  const pid = `mcdg-hatch-${s.id}`;
   const text = typeof s.text === "string" ? s.text.split("\n")[0] : "";
   return (
     <g data-s={s.id} data-unknown="type" style={{ cursor: "move" }}>
@@ -110,7 +110,7 @@ export function PlaceholderPanel({ s, u }: { s: Shape; u: Unknown }) {
   };
   return (
     <>
-      <p className="ocdg-unk">
+      <p className="mcdg-unk">
         {u.what === "library" ? (
           <>
             This shape comes from the {u.library} library (<code>{u.kind}</code>), which isn’t installed here, so it is drawn as a plain box. You can move, resize, rename and connect it. Its other settings are kept for people who have the library.
@@ -121,11 +121,11 @@ export function PlaceholderPanel({ s, u }: { s: Shape; u: Unknown }) {
           </>
         )}
       </p>
-      <section className="ocdg-sec" aria-labelledby="ocdg-s-kept">
-        <h3 className="ocdg-sh" id="ocdg-s-kept">
-          Kept as it is <span className="ocdg-ro">read only</span>
+      <section className="mcdg-sec" aria-labelledby="mcdg-s-kept">
+        <h3 className="mcdg-sh" id="mcdg-s-kept">
+          Kept as it is <span className="mcdg-ro">read only</span>
         </h3>
-        <dl className="ocdg-kept">
+        <dl className="mcdg-kept">
           {keptFields(s, u).map(([k, v], i) => (
             <div key={k + i}>
               <dt>{k}</dt>
@@ -133,7 +133,7 @@ export function PlaceholderPanel({ s, u }: { s: Shape; u: Unknown }) {
             </div>
           ))}
         </dl>
-        <button type="button" className="ocdg-bb ocdg-copy" onClick={() => void copy()}>
+        <button type="button" className="mcdg-bb mcdg-copy" onClick={() => void copy()}>
           {copied ? <Check size={14} strokeWidth={SW} aria-hidden="true" /> : <Copy size={14} strokeWidth={SW} aria-hidden="true" />}
           {copied ? "Copied" : "Copy details"}
         </button>
@@ -143,12 +143,12 @@ export function PlaceholderPanel({ s, u }: { s: Shape; u: Unknown }) {
 }
 
 export const PLACEHOLDER_CSS = `
-.ocdg-unk{margin:0 1rem .5rem;padding:.625rem .75rem;border-radius:.5rem;background:var(--sunk);font-size:.8125rem;color:var(--fg)}
-.ocdg-unk code{font-size:.75rem}
-.ocdg-ro{margin-left:.375rem;font-weight:500;text-transform:none;letter-spacing:0;color:var(--fg-2)}
-.ocdg-kept{margin:0 0 .625rem;font-size:.8125rem}
-.ocdg-kept div{display:flex;justify-content:space-between;gap:.75rem;padding:.25rem 0;border-bottom:1px solid var(--line)}
-.ocdg-kept dt{color:var(--fg-2)}
-.ocdg-kept dd{margin:0;text-align:right;overflow-wrap:anywhere;font-family:var(--mono,ui-monospace,monospace);font-size:.75rem}
-.ocdg-copy{display:inline-flex;align-items:center;gap:.375rem}
+.mcdg-unk{margin:0 1rem .5rem;padding:.625rem .75rem;border-radius:.5rem;background:var(--sunk);font-size:.8125rem;color:var(--fg)}
+.mcdg-unk code{font-size:.75rem}
+.mcdg-ro{margin-left:.375rem;font-weight:500;text-transform:none;letter-spacing:0;color:var(--fg-2)}
+.mcdg-kept{margin:0 0 .625rem;font-size:.8125rem}
+.mcdg-kept div{display:flex;justify-content:space-between;gap:.75rem;padding:.25rem 0;border-bottom:1px solid var(--line)}
+.mcdg-kept dt{color:var(--fg-2)}
+.mcdg-kept dd{margin:0;text-align:right;overflow-wrap:anywhere;font-family:var(--mono,ui-monospace,monospace);font-size:.75rem}
+.mcdg-copy{display:inline-flex;align-items:center;gap:.375rem}
 `;

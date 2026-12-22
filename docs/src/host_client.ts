@@ -140,7 +140,7 @@ export function createHostClient({ frame, editorOrigin, view = globalThis, timeo
       try {
         listener(Object.freeze({ event: message.event as string, detail: message.detail }));
       } catch (err) {
-        console.warn(`opendoc: a ${message.event} listener threw`, err);
+        console.warn(`misty-docs: a ${message.event} listener threw`, err);
       }
     }
   }
@@ -170,7 +170,7 @@ export function createHostClient({ frame, editorOrigin, view = globalThis, timeo
             }),
           );
         } else {
-          reject(new Error(`opendoc: ${type} timed out after ${timeout}ms`));
+          reject(new Error(`misty-docs: ${type} timed out after ${timeout}ms`));
         }
       }, timeout);
       pending.set(rid, { resolve, reject, type, id: body.id ?? null, timer });
@@ -178,7 +178,7 @@ export function createHostClient({ frame, editorOrigin, view = globalThis, timeo
       if (!window_) {
         clearTimeout(timer);
         pending.delete(rid);
-        reject(new Error("opendoc: the editor frame has no window yet"));
+        reject(new Error("misty-docs: the editor frame has no window yet"));
         return;
       }
       window_.postMessage(envelope, editorOrigin);
@@ -207,7 +207,7 @@ export function createHostClient({ frame, editorOrigin, view = globalThis, timeo
       for (const [rid, waiter] of pending) {
         clearTimeout(waiter.timer);
         pending.delete(rid);
-        waiter.reject(new Error("opendoc: the client was disposed"));
+        waiter.reject(new Error("misty-docs: the client was disposed"));
       }
       for (const set of listeners.values()) set.clear();
     },
@@ -232,7 +232,7 @@ export function createHostClient({ frame, editorOrigin, view = globalThis, timeo
   }
   /** Serves a host directory (`docs/175` §7.2) over this client: answers every
    *  `directory-query` with `directory.search` and every `mention` with
-   *  `directory.notify`. What the `<opendoc-editor>` element does with its
+   *  `directory.notify`. What the `<misty-docs-editor>` element does with its
    *  `directory` property, and what a raw `postMessage` host can call too.
    *  Each query aborts the one before it, as the editor's own picker does.
    *  Returns a function that stops serving. */

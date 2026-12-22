@@ -10,7 +10,7 @@ import { renderArrangeMenu, renderPositionGallery, renderRotateMenu } from "./ob
 import { t } from "./i18n";
 import { onButton, closePopover, definePopover, openPopover, popoverIsOpen, registerPopover } from "./popover_manager";
 import { TEXT_STANDARD_COLORS } from "./palettes";
-import type { ShapeFormat, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { ShapeFormat, WasmDocument } from "../pkg/misty_docs_wasm";
 import { currentScope, defineLocal, elementOf } from "./scope";
 
 export interface ShapeChromeSelectedFormat {

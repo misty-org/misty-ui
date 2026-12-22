@@ -12,7 +12,7 @@
 // Cost: ONE `objectFrame` read at pointer-down, memoised on the session. A
 // pointer move does arithmetic and writes two style properties — no engine call,
 // no document walk (`docs/107` §4).
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import {
   SHIFT_SNAP_DEGREES,
   normaliseDegrees,

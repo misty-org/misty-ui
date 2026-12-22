@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Where an installed language pack lives: the `opendoc-proofing` database.
+// Where an installed language pack lives: the `misty-docs-proofing` database.
 //
 // `docs/146` §6, "Storage choices": *"a separate database such as
-// `opendoc-proofing` reduces migration coupling"*. That is a deliberate
+// `misty-docs-proofing` reduces migration coupling"*. That is a deliberate
 // departure from the rule `drafts.mjs` records for the personal dictionary and
-// version history — **one store, the opencalc shape (owner decision D-1)** — and
+// version history — **one store, the misty-sheets shape (owner decision D-1)** — and
 // the reason it is a departure rather than an oversight is a difference in
 // LIFETIME, not in tidiness:
 //
@@ -87,7 +87,9 @@ export interface ProofStoreOptions {
   name?: string;
 }
 
-export const PROOF_DB_NAME = "opendoc-proofing";
+import { officeDatabaseName } from "../../src/lib/office_database";
+
+export const PROOF_DB_NAME = "misty-docs-proofing";
 
 /** Schema 1. Three stores, and the split between them is the same one drafts
  *  and version history use, for the same reason: listing what is installed must
@@ -138,8 +140,9 @@ function upgrade(database: IDBDatabase) {
   }
 }
 
-function openDatabase(indexedDB: IDBFactory | null | undefined, name: string): Promise<IDBDatabase> {
+async function openDatabase(indexedDB: IDBFactory | null | undefined, name: string): Promise<IDBDatabase> {
   if (!indexedDB) throw new Error("this browser has no IndexedDB");
+  if (name === PROOF_DB_NAME) name = await officeDatabaseName(indexedDB, name, "opendoc-proofing");
   return new Promise<IDBDatabase>((resolve, reject) => {
     const rq = indexedDB.open(name, PROOF_DB_VERSION);
     rq.onupgradeneeded = () => upgrade(rq.result);

@@ -36,7 +36,7 @@
 // through `setFoldSet` in one re-layout, with the rule guarded over the wrapper
 // rather than over either printer.
 
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { chevronPlacement, foldCommands, hasChildren, pageCountCaveat, parseOutlineRows } from "./fold_view";
 import type { OutlineRow } from "./fold_view";

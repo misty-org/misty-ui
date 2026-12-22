@@ -3,13 +3,13 @@
 
 // Autosave and crash recovery (`SAVE-01`).
 //
-// Copied from OpenCalc's `webapp/editor.drafts.js` (`SAVE-03`, its docs/83 §4 and
+// Copied from Misty Sheets's `webapp/editor.drafts.js` (`SAVE-03`, its docs/83 §4 and
 // §8 Phase B; webapp/README.md), with what a deck needs changed and nothing else:
 //
 // - **A draft is insurance, not a save.** A copy of the deck written to this
 //   browser's own IndexedDB, offered back on the next open, never applied by itself
 //   and never uploaded. Nothing here fetches.
-// - **The cadence is OpenCalc's, which is its collaboration server's**: write after
+// - **The cadence is Misty Sheets's, which is its collaboration server's**: write after
 //   5 s of quiet, at least every 60 s of steady editing, or every 200 edits; and
 //   once more when the tab is hidden, the last moment a page is reliably given.
 // - **The dirty signal is the engine's edit counter** (`edits_applied`), which counts
@@ -18,7 +18,7 @@
 // - **One slot a tab**, leased over a `BroadcastChannel`, and a slot holding a draft
 //   the bar is offering is never written over.
 //
-// Changed for OpenPresent: the engine runs in a worker, so the counter and the bytes
+// Changed for Misty Slides: the engine runs in a worker, so the counter and the bytes
 // are requests (`{ op: "edits" }`, `{ op: "save" }`); Restore opens a draft in this
 // tab while the deck on screen is unedited, and in a new tab otherwise, so nothing on
 // screen is replaced behind the user's back; and the recovery bar's buttons are our
@@ -73,7 +73,9 @@ const POLICY = Object.freeze({ quiesceMs: 5_000, ceilingMs: 60_000, everyEdits: 
 
 /* ── The store ─────────────────────────────────────────────────────────── */
 
-const DB_NAME = "openpresent-drafts";
+import { officeDatabaseName } from "../../src/lib/office_database";
+
+const DB_NAME = "misty-slides-drafts";
 const DB_VERSION = 1;
 /// The record shape's version. A record from a newer build is listed and left alone.
 const SCHEMA = 1;
@@ -81,17 +83,10 @@ const SCHEMA = 1;
 let storageFault = "";
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-function openDb(): Promise<IDBDatabase> {
-  if (dbPromise) return dbPromise;
-  dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
-    let req: IDBOpenDBRequest;
-    try {
-      if (typeof indexedDB === "undefined" || !indexedDB) throw new Error("no IndexedDB in this browser");
-      req = indexedDB.open(DB_NAME, DB_VERSION);
-    } catch (e: unknown) {
-      reject(e);
-      return;
-    }
+async function openStore(): Promise<IDBDatabase> {
+  const name = await officeDatabaseName(indexedDB, DB_NAME, "openpresent-drafts");
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open(name, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "id" });
@@ -101,6 +96,11 @@ function openDb(): Promise<IDBDatabase> {
     req.onerror = () => reject(req.error || new Error("IndexedDB refused to open"));
     req.onblocked = () => reject(new Error("another tab is holding an older draft store open"));
   });
+}
+
+function openDb(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+  dbPromise = openStore();
   dbPromise.catch(() => {});
   return dbPromise;
 }
@@ -153,7 +153,7 @@ async function putDraft(meta: DraftMeta, bytes: Uint8Array): Promise<void> {
 
 /* ── The lease ─────────────────────────────────────────────────────────── */
 
-const CHANNEL = "openpresent-drafts";
+const CHANNEL = "misty-slides-drafts";
 const LEASE_WAIT_MS = 150;
 let channel: BroadcastChannel | null = null;
 let mySlot: number | null = null;
@@ -318,7 +318,7 @@ function startScheduler(): void {
     if (lastEditsSeen !== null && lastEditsSeen !== (draftedAtEdits ?? savedAtEdits)) writeDraft("hidden", lastEditsSeen).catch(() => {});
   }, { signal });
   // A completed save spends this tab's draft.
-  document.addEventListener("op-saved", async () => {
+  document.addEventListener("misty-slides-saved", async () => {
     const at = await editsApplied();
     if (Number.isFinite(at)) savedAtEdits = at;
     if (draftedAtEdits === null || mySlot === null) return;
@@ -341,7 +341,7 @@ let leaveBaseline = 0;
 let baselineDeck: DeckInfo | null = null;
 
 /// Whether closing the tab now would lose an edit: the deck on screen has changed
-/// since it was opened or saved. A recovered draft counts, as OpenCalc's does: it
+/// since it was opened or saved. A recovered draft counts, as Misty Sheets's does: it
 /// has no file behind it.
 export function isDirty(): boolean {
   if (!state.deck) return false;
@@ -353,14 +353,14 @@ export function isDirty(): boolean {
   return Number.isFinite(now) && now !== leaveBaseline;
 }
 
-/// Copied from OpenCalc's `webapp/editor.core.js` `main()` at `b23c67c` (owner
+/// Copied from Misty Sheets's `webapp/editor.core.js` `main()` at `b23c67c` (owner
 /// instruction 42): the browser decides the wording and ignores any we supply; all a
 /// page can do is say there is something to lose. Nothing is asked when the deck is
 /// unedited, so this never becomes the dialog everybody clicks through.
 function armLeaveWarning(): void {
   const signal = editorSignal();
   // The save's own answer carried the counter, so `editsNow()` is the saved state.
-  document.addEventListener("op-saved", () => {
+  document.addEventListener("misty-slides-saved", () => {
     recoveredUnsaved = false;
     baselineDeck = state.deck;
     leaveBaseline = editsNow();
@@ -401,7 +401,7 @@ let offeredAtOpen: Set<string> | null = null;
 /// Draw the bar from the store; hidden when there is nothing to offer. `atOpen`, only
 /// from `initDrafts`: the drafts found now become the ones the bar may show.
 export async function refreshRecoveryBar(atOpen = false): Promise<DraftMeta[]> {
-  const bar = elementOf(currentScope(), "op-recovery");
+  const bar = elementOf(currentScope(), "misty-slides-recovery");
   if (!bar) return [];
   let rows: DraftMeta[] = [];
   try { rows = (await listDrafts()).filter((r) => r.id !== openedDraftId && r.id !== `slot-${mySlot}`); } catch { rows = []; }
@@ -415,25 +415,25 @@ export async function refreshRecoveryBar(atOpen = false): Promise<DraftMeta[]> {
 
 function entryFor(meta: DraftMeta): HTMLDivElement {
   const row = document.createElement("div");
-  row.className = "op-recovery-row";
+  row.className = "misty-slides-recovery-row";
   row.dataset.draftId = meta.id;
   const strong = document.createElement("strong");
   strong.textContent = "Recovered unsaved work";
   const detail = document.createElement("span");
-  detail.className = "op-recovery-detail";
+  detail.className = "misty-slides-recovery-detail";
   const ahead = typeof meta.ahead === "number" ? meta.ahead : 0;
   // `textContent`: the name came from a file.
   detail.textContent = ` ${meta.name || "Presentation"}, kept at ${timeLabel(meta.at)}, ${ahead} edit${ahead === 1 ? "" : "s"} after the last save.`;
   const note = document.createElement("span");
-  note.className = "op-recovery-note";
+  note.className = "misty-slides-recovery-note";
   const newer = typeof meta.schema !== "number" || meta.schema > SCHEMA;
   note.textContent = newer ? " Written by a newer Misty Slides; download it to keep it." : " Undo history is not recovered.";
   const actions = document.createElement("span");
-  actions.className = "op-recovery-actions";
-  if (!newer) actions.appendChild(button("Restore", "op-btn primary", () => { void restore(meta); }));
-  actions.appendChild(button("Download", "op-btn", () => { void downloadDraft(meta); }));
-  actions.appendChild(button("Discard", "op-btn", () => discard(meta)));
-  actions.appendChild(button("Not now", "op-btn", () => { dismissed.add(meta.id); void refreshRecoveryBar(); }));
+  actions.className = "misty-slides-recovery-actions";
+  if (!newer) actions.appendChild(button("Restore", "misty-slides-btn primary", () => { void restore(meta); }));
+  actions.appendChild(button("Download", "misty-slides-btn", () => { void downloadDraft(meta); }));
+  actions.appendChild(button("Discard", "misty-slides-btn", () => discard(meta)));
+  actions.appendChild(button("Not now", "misty-slides-btn", () => { dismissed.add(meta.id); void refreshRecoveryBar(); }));
   row.append(strong, detail, note, actions);
   return row;
 }
@@ -479,13 +479,13 @@ async function loadHere(meta: DraftMeta): Promise<void> {
 function discard(meta: DraftMeta): void {
   showModal("Discard the recovered work?", (body) => {
     const p = document.createElement("p");
-    p.className = "op-confirm-text";
+    p.className = "misty-slides-confirm-text";
     p.textContent = `The unsaved work in ${meta.name || "Presentation"} from ${timeLabel(meta.at)} is deleted from this browser and cannot be brought back. The presentation open here is not affected.`;
     const actions = document.createElement("div");
-    actions.className = "op-confirm-actions";
+    actions.className = "misty-slides-confirm-actions";
     actions.append(
-      button("Cancel", "op-btn", closeModal),
-      button("Discard", "op-btn primary", () => {
+      button("Cancel", "misty-slides-btn", closeModal),
+      button("Discard", "misty-slides-btn primary", () => {
         closeModal();
         void (async () => {
           try { await deleteDraft(meta.id); } catch (e: unknown) { status(`Could not discard the draft: ${e instanceof Error ? e.message : String(e)}`); return; }

@@ -4,7 +4,7 @@
 // Repainting a page and scrolling a model rectangle, the caret, a marker, a
 // review selection or a Find match into view. Moved out of `main.js` unchanged
 // (docs/177); it reaches the rest of the editor only through the context `ed`.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { docToScroll, scrollToDoc } from "./page_scroll";
 import { scrollLeftFor, scrollTargetFor } from "./scroll_into_view";
 

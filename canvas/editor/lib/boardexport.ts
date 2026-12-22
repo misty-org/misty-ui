@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// DGM-14.6: draw.io and Mermaid board export through the server (`oc_model::diagram_export`):
+// DGM-14.6: draw.io and Mermaid board export through the server (`misty_canvas_model::diagram_export`):
 // `GET /v1/export/board/:id.:ext?ticket=&report=1[&ids=]` answers `{text, report}`.
 import type { DiagramExportReport } from "../../ui/index";
 import { apiFetch } from "./api_fetch";

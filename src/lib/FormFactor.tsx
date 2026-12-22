@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { createContext,useContext,useEffect,type ReactNode } from "react";
 import { followViewportKeyboard } from "../touch/device_frame";
 import { installRevealFocused } from "../touch/reveal_focused";
-import { TouchPlatformContext, detectTouchPlatform, type TouchPlatform } from "./touch_platform";
+import { TouchPlatformContext,detectTouchPlatform,type TouchPlatform } from "./touch_platform";
 
 export type { TouchPlatform } from "./touch_platform";
 
@@ -9,15 +9,6 @@ export type { TouchPlatform } from "./touch_platform";
 export type FormFactor = "desktop" | "touch";
 
 const FormFactorContext = createContext<FormFactor>("desktop");
-
-/**
- * Which form factor this device is, from the screen itself: `touch` where there is no hover and
- * the pointer is a finger, `desktop` everywhere else (a laptop with a touch screen included).
- */
-export function detectFormFactor(): FormFactor {
-  if (typeof window === "undefined" || !window.matchMedia) return "desktop";
-  return window.matchMedia("(hover: none) and (pointer: coarse)").matches ? "touch" : "desktop";
-}
 
 /**
  * Sets the form factor once, at the root, so every shared component draws itself for it: on
@@ -81,11 +72,6 @@ export function FormFactorProvider({
       </TouchPlatformContext.Provider>
     </FormFactorContext.Provider>
   );
-}
-
-/** The form factor the nearest `FormFactorProvider` set: `desktop` without one. */
-export function useFormFactor(): FormFactor {
-  return useContext(FormFactorContext);
 }
 
 /** Whether the shared components are drawn for a touch screen here. */

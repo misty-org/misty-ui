@@ -4,7 +4,7 @@
 //
 // Designed in docs/112; the row is docs/109 #2 / HF-011 / OO-004, and the
 // owner decision that unblocked it is D-1 ("browser storage yes, one store,
-// the opencalc shape"). The problem it closes is that the open document lives
+// the misty-sheets shape"). The problem it closes is that the open document lives
 // in the wasm heap and NOWHERE else: an OOM kill, a wasm trap or a power cut
 // fires no `beforeunload` and leaves no trace of the work.
 //
@@ -27,13 +27,15 @@
 
 import { editorSignal } from "./dom_root";
 
-export const DRAFT_DB_NAME = "opendoc-drafts";
+import { officeDatabaseName } from "../../src/lib/office_database";
+
+export const DRAFT_DB_NAME = "misty-docs-drafts";
 
 /** Version 2 added the personal spelling dictionary (`docs/114` §4); version 3
  *  adds durable version history (`docs/139`/`docs/140`, HF-068 / OO-004).
  *
  *  The store lives in THIS database rather than a second one because there is
- *  one browser-storage decision here (D-1: one store, the opencalc shape) and
+ *  one browser-storage decision here (D-1: one store, the misty-sheets shape) and
  *  a second database would be a second thing to migrate, quota, clear and
  *  explain. `docs/104` HF-068 says it outright: *same store as HF-011 — not a
  *  second store*. The upgrade creates only what is missing, so an existing
@@ -96,7 +98,7 @@ export const LIVE_SLOT_MS = 30_000;
  *  running — waits for nothing. */
 export const LIVE_PING_MS = 600;
 
-export const DRAFT_CHANNEL_NAME = "opendoc-drafts";
+export const DRAFT_CHANNEL_NAME = "misty-docs-drafts";
 
 /** Bounds the store: at most this many tab slots keep a draft. */
 export const MAX_DRAFT_SLOTS = 8;
@@ -110,7 +112,7 @@ export const CEILING_MS = 60_000;
  *  a draft exists, and writes a few hundred bytes. */
 export const HEARTBEAT_MS = 10_000;
 
-const SLOT_STORAGE_KEY = "opendoc.draftSlot";
+const SLOT_STORAGE_KEY = "misty-docs.draftSlot";
 
 const DOCX_FORMAT = "org.openxmlformats.wordprocessingml.document";
 
@@ -118,11 +120,11 @@ const DOCX_FORMAT = "org.openxmlformats.wordprocessingml.document";
  *  them is written as instead (docs/112 §4.2):
  *
  *   * `text.plain` carries no formatting at all;
- *   * `org.casualoffice.normalized-json` measurably drops binary resources.
+ *   * `org.misty.normalized-json` measurably drops binary resources.
  *
  *  Everything else — DOCX, ODT, RTF — is a full-fidelity container, so its
  *  draft is byte-for-byte what Save would have produced. */
-const PROMOTED_SOURCE_FORMATS = new Set(["text.plain", "org.casualoffice.normalized-json"]);
+const PROMOTED_SOURCE_FORMATS = new Set(["text.plain", "org.misty.normalized-json", "org.casualoffice.normalized-json"]);
 
 /** The format a draft of a `sourceFormat` document is written in. */
 export function draftFormatFor(sourceFormat: string | null | undefined): string {
@@ -218,7 +220,7 @@ export function bindDraftFlushOnExit(
  *  throws. A slot id that cannot be persisted still works for this page load. */
 export function draftSlotId(storage: Storage | null | undefined, randomId: () => string = defaultRandomId): string {
   try {
-    const existing = storage?.getItem(SLOT_STORAGE_KEY);
+    const existing = storage?.getItem(SLOT_STORAGE_KEY) ?? storage?.getItem("opendoc.draftSlot");
     if (existing) return existing;
   } catch {
     return randomId();
@@ -648,8 +650,9 @@ export function openDraftDatabase(indexedDB: IDBFactory | undefined = globalThis
 
 /** Opens the shared database. `indexedDB` is injected for the same reason
  *  everywhere here: so the rules run in node with no browser. */
-function openDatabase(indexedDB: IDBFactory | undefined, name: string): Promise<IDBDatabase> {
+async function openDatabase(indexedDB: IDBFactory | undefined, name: string): Promise<IDBDatabase> {
   if (!indexedDB) throw new Error("this browser has no IndexedDB");
+  if (name === DRAFT_DB_NAME) name = await officeDatabaseName(indexedDB, name, "opendoc-drafts");
   return new Promise<IDBDatabase>((resolve, reject) => {
     const rq = indexedDB.open(name, DRAFT_DB_VERSION);
     rq.onupgradeneeded = () => upgradeDraftDatabase(rq.result);

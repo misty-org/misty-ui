@@ -33,7 +33,7 @@ export function fmtNum(n: number): string {
 }
 
 export function friendlyFormulaError(err: string): string {
-  const m = err.replace(/^\[OC-[A-Z0-9-]+\]\s*/, ""); // drop the internal code
+  const m = err.replace(/^\[SHEETS-[A-Z0-9-]+\]\s*/, ""); // drop the internal code
   if (/end of input/i.test(m)) return "the formula looks incomplete — check for a missing value or a closing ‘)’.";
   const match = m.match(/unexpected token:\s*(.+)$/i);
   if (match) {
@@ -93,9 +93,9 @@ export function availableLocales(): string[] {
 export function relabelMenubar(): void {
   menuMnemonics.clear();
   for (const btn of queryAll<HTMLElement>(".menubar .menu-top")) {
-    const english = btn.dataset.ocLabel ?? btn.textContent ?? "";
-    const name = t(`command.${btn.dataset.ocCommand}`, english);
-    const index = Number(btn.dataset.ocMenuIndex ?? -1);
+    const english = btn.dataset.mistySheetsLabel ?? btn.textContent ?? "";
+    const name = t(`command.${btn.dataset.mistySheetsCommand}`, english);
+    const index = Number(btn.dataset.mistySheetsMenuIndex ?? -1);
     let at = [...name].findIndex((ch) => !menuMnemonics.has(ch.toLowerCase()));
     if (at < 0) at = 0; // every letter taken: no mnemonic, but still labelled
     const ch = name[at] ?? "";
@@ -120,17 +120,17 @@ export function relabel(): void {
   // JS rather than carried in the markup, so a language change has to rebuild
   // it. A no-op outside a session.
   renderPresence();
-  for (const node of queryAll<HTMLElement>("[data-oc-label]")) {
+  for (const node of queryAll<HTMLElement>("[data-misty-sheets-label]")) {
     if (node.classList.contains("menu-top")) continue; // handled above
-    const id = node.dataset.ocCommand;
-    const english = node.dataset.ocLabel ?? "";
+    const id = node.dataset.mistySheetsCommand;
+    const english = node.dataset.mistySheetsLabel ?? "";
     const text = id ? t(`command.${id}`, english) : english;
     const slot = node.querySelector(".mi-label");
     if (slot) slot.textContent = text;
     else node.textContent = text;
   }
-  for (const node of queryAll<HTMLElement>("[data-oc-tip]")) {
-    const text = t(`tip.${node.dataset.ocCommand ?? node.id}`, node.dataset.ocTip ?? "");
+  for (const node of queryAll<HTMLElement>("[data-misty-sheets-tip]")) {
+    const text = t(`tip.${node.dataset.mistySheetsCommand ?? node.id}`, node.dataset.mistySheetsTip ?? "");
     // Write it back where the tooltip is actually read from. A tipified node
     // has no `title` any more — setting one would translate nothing and
     // resurrect the native bubble beside our own.

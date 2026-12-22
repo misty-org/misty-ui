@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Compare this document with another one: the chrome over `casual-doc-diff`.
+// Compare this document with another one: the chrome over `misty-docs-diff`.
 //
 // ## What a reader gets (ADR-065)
 //
@@ -48,7 +48,7 @@
 // Pure except where it cannot be: the driver takes its engine, scheduler and
 // clock as arguments, so "parse two documents in slices, report progress, cancel
 // at a boundary" is drivable from node. The DOM half is `bindComparePanel`.
-import type { EditResult } from "../pkg/casual_doc_wasm";
+import type { EditResult } from "../pkg/misty_docs_wasm";
 import { createChangeNavigator, entryLabel, entryText, redlineEntries } from "./diff_canvas";
 import { editRefusalMessage } from "./edit_errors";
 import { n, t } from "./i18n";
@@ -244,7 +244,7 @@ function errorText(error: unknown): string {
  *  rendered the progress bar afterwards — and that is fixed: the progress state
  *  and its Cancel are painted and a frame is yielded BEFORE this is called.
  *
- *  The marks are a real instrument, not test scaffolding: `opendoc.compare.export`
+ *  The marks are a real instrument, not test scaffolding: `misty-docs.compare.export`
  *  is the one document-sized cost on this path and a host profiling a slow
  *  comparison needs to see it by name. They are also what lets the complexity
  *  guard measure a ratio instead of asserting a millisecond budget.
@@ -256,11 +256,11 @@ export function comparableBytes(
   if (!doc) return null;
   for (const mode of ["exact_if_unchanged", "preserve_when_safe", "semantic"]) {
     try {
-      mark("opendoc.compare.export.start");
+      mark("misty-docs.compare.export.start");
       const artifact = doc.exportAs(sourceFormat, mode);
       const bytes = artifact.bytes;
       artifact.free();
-      measure("opendoc.compare.export", "opendoc.compare.export.start");
+      measure("misty-docs.compare.export", "misty-docs.compare.export.start");
       return bytes;
     } catch {
       // Try the next mode. The failure is reported only if every mode fails,
@@ -465,7 +465,7 @@ export async function buildRedline<V extends RedlineView = RedlineView>(io: Buil
  *  as called-but-undeclared — and the extractor is right to say so, because a key
  *  it cannot read is a key no translator is ever shown. These maps are the keys
  *  spelled out once, and `compare_documents.test.mjs` asserts every family the
- *  engine can report has an entry, so a family added to `casual-doc-diff` cannot
+ *  engine can report has an entry, so a family added to `misty-docs-diff` cannot
  *  render as a blank row. */
 export const FAMILY_KEY: Readonly<Record<string, string | undefined>> = Object.freeze({
   block: "compare.family.block",
@@ -504,7 +504,7 @@ export const FINDING_KEY: Readonly<Record<string, string | undefined>> = Object.
 /** `applyDiffAsRevisions`' coded refusals -> catalogue key.
  *
  *  ONE ROUTING MECHANISM, NOT TWO, and this is the half of it that belongs here.
- *  `casual-doc-edit/src/refusal.rs` ships a refusal as `refused: <sentence>\u{1f}<code>`
+ *  `misty-docs-edit/src/refusal.rs` ships a refusal as `refused: <sentence>\u{1f}<code>`
  *  and `to_js` splits the code onto the thrown `Error`; `edit_errors.mjs`'s
  *  `editRefusalMessage` is the one function that turns such a throw into a
  *  sentence, and it takes the code->sentence routing as an argument precisely so
@@ -1031,7 +1031,7 @@ export function bindComparePanel(io: ComparePanelIo): ComparePanel {
       // synchronous O(document) export (`comparableBytes`); one yielded frame
       // is what makes progress and Cancel real before it (SKILL §8).
       renderProgress({ phase: PARSING, done: 0, total: 0 });
-      mark("opendoc.compare.progress");
+      mark("misty-docs.compare.progress");
       await io.yieldToHost();
       if (cancelled) {
         render(mutedNote(t("compare.cancelled")));

@@ -142,7 +142,7 @@
      IT IS A MEMBER OF THE PAPER LAYER, NOT OF THE CHROME PALETTE, and that is
      the load-bearing part rather than an implementation detail. The engine
      fills a tile's raster with the document's own `w:background` — white by
-     default (`Surface::with_background`, `casual-doc-render`) — so the surface
+     default (`Surface::with_background`, `misty-docs-render`) — so the surface
      the CSS paints has to be the same colour as the bitmap laid on top of it or
      a seam appears at every tile edge. And everything painted ONTO that raster
      (the caret, the IME preedit, the review markers, the fold chevron, the four
@@ -2202,7 +2202,7 @@
  * underscore, so `General_Loan_On_lend_and_loan_from_SMSF_Agreement.docx` is a
  * single 48-character word. A `fit-content` card cannot shrink below it, and
  * the text was painted past the card's right edge and clipped mid-word. The
- * measured guard missed it because its fixture was `opendoc-demo.docx`.
+ * measured guard missed it because its fixture was `misty-docs-demo.docx`.
  *
  * `anywhere` rather than `break-word`: `break-word` still lets the unbreakable
  * token set the element's min-content width, so a `fit-content` ancestor keeps
@@ -14360,7 +14360,7 @@
   .od-html .ai-preview-actions .dialog-button{ min-height: var(--h-touch); flex: 1 1 0; }
 }
 
-/* ---- Casual AI as a live co-editor (`docs/183` §23, `ai_coeditor.mjs`) -------
+/* ---- Misty AI as a live co-editor (`docs/183` §23, `ai_coeditor.mjs`) -------
    The POINTER lives in the viewport's scrolling content, so it follows a scroll
    with no work; it is repositioned on every overlay repaint (zoom, re-render)
    and GLIDES only when the AI itself moved. It never takes a pointer event and
@@ -14409,7 +14409,7 @@
   outline-offset: 0;
   border-radius: 2px;
 }
-/* The turn bar: "Casual AI is writing… · Stop · Accept all · Reject all",
+/* The turn bar: "Misty AI is writing… · Stop · Accept all · Reject all",
    centred over the page column, above the status bar. */
 .od-html .ai-turn-bar{
   position: fixed;
@@ -14897,7 +14897,7 @@
 }
 .od-html .dialog-field-note:empty{ display: none; }
 
-/* Ask Casual AI in the header (owner, 2026-11-02; Gemini's placement). */
+/* Ask Misty AI in the header (owner, 2026-11-02; Gemini's placement). */
 .od-html .ai-header-btn{
   display: inline-flex;
   align-items: center;
@@ -15213,7 +15213,7 @@
 }
 
 /* A hidden ribbon group takes no room: `.rgroup`'s display:flex otherwise
-   beats the [hidden] attribute (the Casual AI group shows only with a provider). */
+   beats the [hidden] attribute (the Misty AI group shows only with a provider). */
 .od-html .rgroup[hidden]{ display: none; }
 
 /* Fit a 1280x720 laptop (dialog-fit.spec): the card may use the window less

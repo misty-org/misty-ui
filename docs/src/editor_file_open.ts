@@ -4,8 +4,8 @@
 // document), `openBytes` (parse first, swap only once it parsed), and the
 // header's rename. Moved out of `main.js` unchanged (docs/177); it reaches
 // the rest of the editor only through the context `ed`.
-import { open, openAs } from "../pkg/casual_doc_wasm";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import { open, openAs } from "../pkg/misty_docs_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { ensureDocsWasm } from "./wasm_ready";
 import { importFormatForName } from "./format_io";
 import { populateSaveFormats } from "./save_formats";
@@ -48,8 +48,8 @@ export interface StartupDocument {
 const DEMO_PRESETS: Record<string, DemoPreset> = {
   "1": { src: "./sample.docx", name: "sample.docx" },
   tables: { src: "./sample.docx", name: "sample.docx", tab: "insert" },
-  changes: { src: "./demo.docx", name: "opendoc-demo.docx", review: "suggesting" },
-  comments: { src: "./demo.docx", name: "opendoc-demo.docx", sidebar: true },
+  changes: { src: "./demo.docx", name: "misty-docs-demo.docx", review: "suggesting" },
+  comments: { src: "./demo.docx", name: "misty-docs-demo.docx", sidebar: true },
   find: { src: "./sample.docx", name: "sample.docx", find: true },
   formatting: { src: "./sample.docx", name: "sample.docx", tab: "home", selectAll: true },
   export: { src: "./sample.docx", name: "sample.docx", tab: "view" },
@@ -59,7 +59,7 @@ const DEMO_PRESETS: Record<string, DemoPreset> = {
 // exact content no shipped sample carries.
 const STARTUP_FIXTURES: Record<string, StartupDocument> = {
   // The smaller rich corpus document.
-  rich: { src: "./demo.docx", name: "opendoc-demo.docx" },
+  rich: { src: "./demo.docx", name: "misty-docs-demo.docx" },
   // A document whose styles carry EXPLICIT colors — Word's own built-in #2F5496
   // headings plus a near-black body — because no other fixture does. Every
   // shipped sample leaves style colors automatic, which is why the Styles gallery

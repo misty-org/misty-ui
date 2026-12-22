@@ -49,7 +49,7 @@
 // The style-based path in `toc_navigation.mjs` stays exactly as it is and stays
 // necessary: a hand-built table of contents has no field at all, so nothing here
 // reports it, and following one of its entries is not a field question.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import { currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";

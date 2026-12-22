@@ -36,7 +36,7 @@ import {
   rotationPlan,
 } from "./object_arrange";
 import type { CombinedEditResult, ObjectPositionRead, ObjectTransform, PositionPreset } from "./object_arrange";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface ArrangeObjectRef {
   root: string;

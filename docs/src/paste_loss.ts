@@ -8,7 +8,7 @@
 // is unique per document; one comment has one anchored range; Word duplicates a
 // footnote rather than re-pointing at it; a duplicate field-range marker is
 // rejected by the model outright; one tracked move has one destination).
-// `casual-doc-edit/src/clone.rs` records the reason for each.
+// `misty-docs-edit/src/clone.rs` records the reason for each.
 //
 // This module is the host half: keys in, one localized sentence out. It exists
 // as its own pure module for the reason `status_policy.mjs` and `edit_errors.mjs`

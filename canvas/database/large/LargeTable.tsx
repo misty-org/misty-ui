@@ -9,7 +9,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as Y from "yjs";
 import { ArrowDownToLine, ArrowUpToLine, Pencil, Trash2, X } from "lucide-react";
-import type { BlockEnv, OcUser } from "../../ui/index";
+import type { BlockEnv, CanvasUser } from "../../ui/index";
 import { setCell } from "../model";
 import { sortsOf, titleField } from "../query";
 import type { CellValue, DbField, DbRow, DbSnapshot, ViewPrefs } from "../types";
@@ -30,7 +30,7 @@ export interface LargeCtx {
   compact: boolean;
   rows: DbRow[];
   prefs: ViewPrefs;
-  people: { resolve: (id: unknown) => OcUser | null; pickable: OcUser[] };
+  people: { resolve: (id: unknown) => CanvasUser | null; pickable: CanvasUser[] };
   open: (p: { kind: "cell"; rowId: string; fid: string; anchor: Anchor; key: string }) => void;
   setPeek: (rid: string | null) => void;
   um: Y.UndoManager | null;
@@ -56,7 +56,7 @@ export function countLabel(shown: number, total: number, word = "rows") {
 function BusyChip({ busy }: { busy: SortBusy | null }) {
   if (!busy) return null;
   return (
-    <span className="ocdb-lt-busy" role="status">
+    <span className="mcdb-lt-busy" role="status">
       {busy.label} · {busy.pct}%
       <i style={{ width: busy.pct + "%" }} />
     </span>
@@ -274,24 +274,24 @@ export function LargeTable({ ctx, fields, widthOf, value }: LargeProps) {
   }
 
   const bar = count || selMode ? (
-    <div className="ocdb-lt-selbar" role="toolbar" aria-label="Selected rows">
-      <span className="ocdb-lt-cnt" aria-live="polite">{fmt(count)} selected</span>
-      {!all && count < n ? <button className="ocdb-btn sm ghost" onClick={() => (count ? setAll(true) : selectScreen())}>{count ? `Select all ${fmt(n)}${ctx.rows.length < db.rows.length ? " matching" : ""}` : "Select all"}</button> : null}
-      {edit ? <button className="ocdb-btn sm" disabled={!count} onClick={() => setDialog(true)}><Ic i={Pencil} s={14} />{compact ? "Edit" : "Edit field"}</button> : null}
-      {edit ? <button className="ocdb-btn sm danger" disabled={!count} onClick={del}><Ic i={Trash2} s={14} />Delete</button> : null}
-      <button className="ocdb-btn sm ghost" aria-label="Clear selection" onClick={clear}><Ic i={X} s={14} /></button>
+    <div className="mcdb-lt-selbar" role="toolbar" aria-label="Selected rows">
+      <span className="mcdb-lt-cnt" aria-live="polite">{fmt(count)} selected</span>
+      {!all && count < n ? <button className="mcdb-btn sm ghost" onClick={() => (count ? setAll(true) : selectScreen())}>{count ? `Select all ${fmt(n)}${ctx.rows.length < db.rows.length ? " matching" : ""}` : "Select all"}</button> : null}
+      {edit ? <button className="mcdb-btn sm" disabled={!count} onClick={() => setDialog(true)}><Ic i={Pencil} s={14} />{compact ? "Edit" : "Edit field"}</button> : null}
+      {edit ? <button className="mcdb-btn sm danger" disabled={!count} onClick={del}><Ic i={Trash2} s={14} />Delete</button> : null}
+      <button className="mcdb-btn sm ghost" aria-label="Clear selection" onClick={clear}><Ic i={X} s={14} /></button>
     </div>
   ) : null;
 
   return (
-    <div className={"ocdb-lt" + (compact ? " phone" : "") + (busy ? " busy" : "")} onKeyDown={onKey}>
-      <div className="ocdb-lt-top">
+    <div className={"mcdb-lt" + (compact ? " phone" : "") + (busy ? " busy" : "")} onKeyDown={onKey}>
+      <div className="mcdb-lt-top">
         <BusyChip busy={busy} />
       </div>
       {compact ? null : bar}
       <div
         ref={sc}
-        className="ocdb-lt-sc"
+        className="mcdb-lt-sc"
         role="grid"
         aria-label={db.name || "Database"}
         aria-rowcount={n + 1}
@@ -305,19 +305,19 @@ export function LargeTable({ ctx, fields, widthOf, value }: LargeProps) {
           if (e.clientX > b.left + e.currentTarget.clientWidth) setDrag(true);
         }}
       >
-        <div className="ocdb-lt-sp" style={{ height: headH + n * rowH, width: compact ? "100%" : totalW }}>
+        <div className="mcdb-lt-sp" style={{ height: headH + n * rowH, width: compact ? "100%" : totalW }}>
           {compact ? null : (
-            <div className="ocdb-lt-hd" role="row" aria-rowindex={1} style={{ height: headH, width: totalW }}>
-              <div className="ocdb-lt-fz" style={{ width: frozenW }}>
-                <span role="columnheader" className="ocdb-lt-num">
+            <div className="mcdb-lt-hd" role="row" aria-rowindex={1} style={{ height: headH, width: totalW }}>
+              <div className="mcdb-lt-fz" style={{ width: frozenW }}>
+                <span role="columnheader" className="mcdb-lt-num">
                   {edit ? (
-                    <button className="ocdb-lt-ck" role="checkbox" aria-checked={all ? true : count ? "mixed" : false} aria-label="Select the rows on screen" onClick={() => (count ? clear() : selectScreen())} />
+                    <button className="mcdb-lt-ck" role="checkbox" aria-checked={all ? true : count ? "mixed" : false} aria-label="Select the rows on screen" onClick={() => (count ? clear() : selectScreen())} />
                   ) : "#"}
                 </span>
-                {tf ? <span role="columnheader" className="ocdb-lt-h" style={{ width: widthOf(tf) }}>{tf.name}</span> : null}
+                {tf ? <span role="columnheader" className="mcdb-lt-h" style={{ width: widthOf(tf) }}>{tf.name}</span> : null}
               </div>
               {cols.slice(win.c0, win.c1).map((f, j) => (
-                <span key={f.id} role="columnheader" aria-colindex={win.c0 + j + 3} className="ocdb-lt-h" style={{ left: xs[win.c0 + j], width: widthOf(f) }}>{f.name}</span>
+                <span key={f.id} role="columnheader" aria-colindex={win.c0 + j + 3} className="mcdb-lt-h" style={{ left: xs[win.c0 + j], width: widthOf(f) }}>{f.name}</span>
               ))}
             </div>
           )}
@@ -325,13 +325,13 @@ export function LargeTable({ ctx, fields, widthOf, value }: LargeProps) {
         </div>
       </div>
       {drag || (compact && scrolling) ? (
-        <span className="ocdb-lt-pos" aria-hidden="true" style={{ top: thumbY + (compact ? 0 : 40) }}>
+        <span className="mcdb-lt-pos" aria-hidden="true" style={{ top: thumbY + (compact ? 0 : 40) }}>
           {compact ? `Row ${fmt(topRow)}` : `Row ${fmt(topRow)} of ${fmt(n)}`}
         </span>
       ) : null}
       {compact && scrolling ? (
         <span
-          className="ocdb-lt-grab"
+          className="mcdb-lt-grab"
           style={{ top: thumbY }}
           aria-hidden="true"
           onPointerDown={(e) => {
@@ -350,10 +350,10 @@ export function LargeTable({ ctx, fields, widthOf, value }: LargeProps) {
       {ctx.goto.open ? <GoTo n={n} onGo={(k) => (ctx.goto.set(false), goTo(k))} onClose={() => ctx.goto.set(false)} /> : null}
       {dialog ? <BulkDialog ctx={ctx} count={count} onApply={apply} onClose={() => setDialog(false)} /> : null}
       {run ? (
-        <div className="ocdb-lt-run" role="status">
+        <div className="mcdb-lt-run" role="status">
           {run.label} · {fmt(run.done)} of {fmt(run.total)}
           <i style={{ width: (run.done / Math.max(1, run.total)) * 100 + "%" }} />
-          <button className="ocdb-btn sm ghost" onClick={() => (cancelRef.current = true)}>Cancel</button>
+          <button className="mcdb-btn sm ghost" onClick={() => (cancelRef.current = true)}>Cancel</button>
         </div>
       ) : null}
     </div>
@@ -389,7 +389,7 @@ interface LRowProps {
 const LRow = memo(function LRow(p: LRowProps) {
   const { r, i, tf } = p;
   const title = String(r.v[tf?.id ?? ""] ?? "") || "Untitled";
-  const cls = "ocdb-lt-r" + (p.selected ? " sel" : "") + (p.flash ? " flash" : "");
+  const cls = "mcdb-lt-r" + (p.selected ? " sel" : "") + (p.flash ? " flash" : "");
   const style = { transform: `translateY(${p.y}px)`, height: p.h };
   const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const long = useRef(false);
@@ -399,9 +399,9 @@ const LRow = memo(function LRow(p: LRowProps) {
     return (
       <div className={cls} style={style} role="row" aria-rowindex={i + 2} aria-selected={p.selected} data-row={r.id}>
         {/* A row needs a cell (axe: aria-required-children); the card fills it. */}
-        <div role="gridcell" className="ocdb-lt-cardc">
+        <div role="gridcell" className="mcdb-lt-cardc">
         <button
-          className="ocdb-lt-card"
+          className="mcdb-lt-card"
           data-focus
           onPointerDown={() => {
             long.current = false;
@@ -433,7 +433,7 @@ const LRow = memo(function LRow(p: LRowProps) {
         key={f.id}
         role="gridcell"
         aria-colindex={ci}
-        className={"ocdb-lt-c" + (left == null ? " fz" : "") + (f.type === "number" || f.type === "formula" || f.type === "rollup" ? " num" : "")}
+        className={"mcdb-lt-c" + (left == null ? " fz" : "") + (f.type === "number" || f.type === "formula" || f.type === "rollup" ? " num" : "")}
         style={st}
         tabIndex={-1}
         onDoubleClick={(e) => p.onCell(r, f, e.currentTarget)}
@@ -449,7 +449,7 @@ const LRow = memo(function LRow(p: LRowProps) {
       >
         {isEdit ? (
           <input
-            className="ocdb-lt-in"
+            className="mcdb-lt-in"
             autoFocus
             defaultValue={v == null ? "" : String(v)}
             aria-label={f.name}
@@ -468,11 +468,11 @@ const LRow = memo(function LRow(p: LRowProps) {
   };
   return (
     <div className={cls} style={style} role="row" aria-rowindex={i + 2} aria-selected={p.selected} data-row={r.id}>
-      <div className="ocdb-lt-fz" style={{ width: p.frozenW }}>
+      <div className="mcdb-lt-fz" style={{ width: p.frozenW }}>
         {/* The row header is a cell; the toggle inside it carries the pressed state (axe: aria-allowed-attr). */}
-        <span role="rowheader" className="ocdb-lt-num">
+        <span role="rowheader" className="mcdb-lt-num">
           <button
-            className="ocdb-lt-nb"
+            className="mcdb-lt-nb"
             data-focus
             aria-label={`Row ${i + 1}, ${title}. ${p.selected ? "Selected" : "Select"}`}
             aria-pressed={p.selected}
@@ -493,24 +493,24 @@ function GoTo({ n, onGo, onClose }: { n: number; onGo: (k: number) => void; onCl
   const k = Math.round(Number(v));
   const ok = v.trim() !== "" && k >= 1 && k <= n;
   return (
-    <div className="ocdb-lt-goto" role="dialog" aria-label="Go to row" onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}>
+    <div className="mcdb-lt-goto" role="dialog" aria-label="Go to row" onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}>
       <label>
         Go to row
         <input
-          className="ocdb-pin"
+          className="mcdb-pin"
           autoFocus
           inputMode="numeric"
           value={v}
-          aria-describedby="ocdb-goto-h"
+          aria-describedby="mcdb-goto-h"
           onChange={(e) => setV(e.target.value.replace(/[^\d]/g, ""))}
           onKeyDown={(e) => e.key === "Enter" && ok && onGo(k)}
         />
       </label>
-      <span id="ocdb-goto-h" className="ocdb-hintk">1 to {fmt(n)} · Enter to go</span>
-      <div className="ocdb-fx-ft">
-        <button className="ocdb-btn sm ghost" onClick={() => onGo(1)}><Ic i={ArrowUpToLine} s={14} />Top</button>
-        <button className="ocdb-btn sm ghost" onClick={() => onGo(n)}><Ic i={ArrowDownToLine} s={14} />Bottom</button>
-        <button className="ocdb-btn sm primary" disabled={!ok} onClick={() => onGo(k)}>Go</button>
+      <span id="mcdb-goto-h" className="mcdb-hintk">1 to {fmt(n)} · Enter to go</span>
+      <div className="mcdb-fx-ft">
+        <button className="mcdb-btn sm ghost" onClick={() => onGo(1)}><Ic i={ArrowUpToLine} s={14} />Top</button>
+        <button className="mcdb-btn sm ghost" onClick={() => onGo(n)}><Ic i={ArrowDownToLine} s={14} />Bottom</button>
+        <button className="mcdb-btn sm primary" disabled={!ok} onClick={() => onGo(k)}>Go</button>
       </div>
     </div>
   );
@@ -539,10 +539,10 @@ function BulkDialog({ ctx, count, onApply, onClose }: { ctx: LargeCtx; count: nu
         {opts.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
       </select>
     );
-  } else control = <input className="ocdb-pin" aria-label="New value" type={f?.type === "date" ? "date" : f?.type === "number" || f?.type === "progress" ? "number" : "text"} value={raw} onChange={(e) => setRaw(e.target.value)} />;
+  } else control = <input className="mcdb-pin" aria-label="New value" type={f?.type === "date" ? "date" : f?.type === "number" || f?.type === "progress" ? "number" : "text"} value={raw} onChange={(e) => setRaw(e.target.value)} />;
   return (
-    <div className="ocdb-lt-dlg ocdb-setup" role="dialog" aria-modal="true" aria-label={`Edit ${fmt(count)} rows`} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}>
-      <div className="ocdb-fx-h">Edit {fmt(count)} rows</div>
+    <div className="mcdb-lt-dlg mcdb-setup" role="dialog" aria-modal="true" aria-label={`Edit ${fmt(count)} rows`} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}>
+      <div className="mcdb-fx-h">Edit {fmt(count)} rows</div>
       {filtered ? <p className="note">All rows in the current filter.</p> : null}
       <label>Field
         <select value={fid} onChange={(e) => (setFid(e.target.value), setRaw(""))} autoFocus>{editable.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
@@ -550,9 +550,9 @@ function BulkDialog({ ctx, count, onApply, onClose }: { ctx: LargeCtx; count: nu
       <label>New value{control}</label>
       {filtered ? <p className="note">Rows can leave this filter once they change.</p> : null}
       <p className="note">Undo with Ctrl Z reverts all {fmt(count)} at once.</p>
-      <div className="ocdb-fx-ft">
-        <button className="ocdb-btn sm" onClick={onClose}>Cancel</button>
-        <button className="ocdb-btn sm primary" disabled={!f} onClick={() => f && onApply(f.id, val())}>Set {f?.name ?? "field"} on {fmt(count)} rows</button>
+      <div className="mcdb-fx-ft">
+        <button className="mcdb-btn sm" onClick={onClose}>Cancel</button>
+        <button className="mcdb-btn sm primary" disabled={!f} onClick={() => f && onApply(f.id, val())}>Set {f?.name ?? "field"} on {fmt(count)} rows</button>
       </div>
     </div>
   );

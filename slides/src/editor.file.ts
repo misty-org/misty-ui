@@ -4,10 +4,10 @@
 // The File tab's own verbs (`FILE-01`): rename in the title bar, File > Info's
 // properties and Advanced Properties, Save As, and Print.
 //
-// Rename is OpenCalc's title-strip rename (`webapp/editor.core.js`, `UX-CHR-10`, at
+// Rename is Misty Sheets's title-strip rename (`webapp/editor.core.js`, `UX-CHR-10`, at
 // `b23c67c`; webapp/README.md): the name is a button, swapped for an input while
 // renaming, Enter or a click away commits and Esc cancels. Properties are the engine's
-// (`casual-slide-wasm` `file.rs`): each field change is one edit with an undo step, and
+// (`misty-slides-wasm` `file.rs`): each field change is one edit with an undo step, and
 // a save patches `docProps` through the writer. Every value from the file reaches the
 // page through `textContent` or an input's `value`, never as markup.
 
@@ -118,7 +118,7 @@ export function startRename(): void {
   const input = elementOf<HTMLInputElement>(scope, "doc-rename");
   if (!state.deck || !nameEl || !input) return;
   input.value = stemOf(state.deck.name);
-  // Sized to the label it replaces, so the strip does not jump (OpenCalc's rule).
+  // Sized to the label it replaces, so the strip does not jump (Misty Sheets's rule).
   input.style.width = `${Math.min(420, Math.max(160, nameEl.offsetWidth + 28))}px`;
   input.hidden = false;
   nameEl.hidden = true;
@@ -198,9 +198,9 @@ async function commitField(key: string, value: string): Promise<boolean> {
 
 /// One field: a label and an input that commits on Enter or when it loses focus.
 function fieldRow(key: string, label: string, hint: string, value: unknown, multiline = false): HTMLLabelElement {
-  const row = el("label", "op-prop-row");
-  row.appendChild(el("span", "op-prop-label", label));
-  const input = multiline ? el("textarea", "op-prop-input") : el("input", "op-prop-input");
+  const row = el("label", "misty-slides-prop-row");
+  row.appendChild(el("span", "misty-slides-prop-label", label));
+  const input = multiline ? el("textarea", "misty-slides-prop-input") : el("input", "misty-slides-prop-input");
   if (input instanceof HTMLInputElement) input.type = "text";
   else input.rows = 2;
   input.value = typeof value === "string" ? value : "";
@@ -225,19 +225,19 @@ function fieldRow(key: string, label: string, hint: string, value: unknown, mult
 }
 
 function readOnlyRow(label: string, value: string | undefined): HTMLDivElement {
-  const row = el("div", "op-prop-row");
-  row.append(el("span", "op-prop-label", label), el("span", "op-prop-value", value || "—"));
+  const row = el("div", "misty-slides-prop-row");
+  row.append(el("span", "misty-slides-prop-label", label), el("span", "misty-slides-prop-value", value || "—"));
   return row;
 }
 
 /// Draw File > Info's Properties panel into `host`.
 async function drawInfo(host: HTMLElement): Promise<void> {
-  if (!state.deck) { host.replaceChildren(el("p", "op-muted", "Open a presentation to see its properties.")); return; }
+  if (!state.deck) { host.replaceChildren(el("p", "misty-slides-muted", "Open a presentation to see its properties.")); return; }
   let info: DocumentInfo;
-  try { info = await readInfo(); } catch (e: unknown) { host.replaceChildren(el("p", "op-muted", `The properties could not be read. ${e instanceof Error ? e.message : String(e)}`)); return; }
+  try { info = await readInfo(); } catch (e: unknown) { host.replaceChildren(el("p", "misty-slides-muted", `The properties could not be read. ${e instanceof Error ? e.message : String(e)}`)); return; }
   host.replaceChildren();
   host.appendChild(el("h2", "rb-section-title", "Properties"));
-  const grid = el("div", "op-props");
+  const grid = el("div", "misty-slides-props");
   grid.appendChild(readOnlyRow("Slides", String(info.slides)));
   grid.appendChild(readOnlyRow("Words", String(info.words)));
   for (const [key, label, hint] of FIELDS) {
@@ -246,12 +246,12 @@ async function drawInfo(host: HTMLElement): Promise<void> {
   }
   host.appendChild(grid);
   host.appendChild(el("h2", "rb-section-title", "Related Dates"));
-  const dates = el("div", "op-props");
+  const dates = el("div", "misty-slides-props");
   dates.appendChild(readOnlyRow("Last Modified", dateLabel(info.modified)));
   dates.appendChild(readOnlyRow("Created", dateLabel(info.created)));
   host.appendChild(dates);
   host.appendChild(el("h2", "rb-section-title", "Related People"));
-  const people = el("div", "op-props");
+  const people = el("div", "misty-slides-props");
   const authorField = FIELDS.find((f) => f[0] === "author");
   if (authorField) {
     const [k, label, hint] = authorField;
@@ -264,9 +264,9 @@ async function drawInfo(host: HTMLElement): Promise<void> {
 let infoPage: HTMLElement | null = null;
 
 function infoHost(page: HTMLElement): HTMLElement {
-  let host = page.querySelector<HTMLElement>(".op-info-props");
+  let host = page.querySelector<HTMLElement>(".misty-slides-info-props");
   if (!host) {
-    host = el("div", "rb-section op-info-props");
+    host = el("div", "rb-section misty-slides-info-props");
     page.appendChild(host);
   }
   return host;
@@ -287,7 +287,7 @@ async function advancedProperties(): Promise<void> {
   let info: DocumentInfo;
   try { info = await readInfo(); } catch (e: unknown) { errorDialog("The properties could not be read.", e instanceof Error ? e.message : String(e)); return; }
   showModal(`${deckName} Properties`, (body) => {
-    const tabs = el("div", "op-tabs");
+    const tabs = el("div", "misty-slides-tabs");
     tabs.setAttribute("role", "tablist");
     const panes: Record<string, HTMLElement> = {};
     const show = (id: string) => {
@@ -297,7 +297,7 @@ async function advancedProperties(): Promise<void> {
       for (const [pid, p] of Object.entries(panes)) p.hidden = pid !== id;
     };
     for (const [id, label] of [["summary", "Summary"], ["statistics", "Statistics"], ["custom", "Custom"]] as const) {
-      const b = el("button", "op-tab", label);
+      const b = el("button", "misty-slides-tab", label);
       b.type = "button";
       b.dataset.tab = id;
       b.setAttribute("role", "tab");
@@ -306,11 +306,11 @@ async function advancedProperties(): Promise<void> {
     }
     body.appendChild(tabs);
 
-    const summary = el("div", "op-props");
+    const summary = el("div", "misty-slides-props");
     for (const [key, label, hint] of FIELDS) summary.appendChild(fieldRow(key, label, hint, info[key], key === "comments"));
     panes.summary = summary;
 
-    const stats = el("div", "op-props");
+    const stats = el("div", "misty-slides-props");
     stats.appendChild(readOnlyRow("Created", dateLabel(info.created)));
     stats.appendChild(readOnlyRow("Modified", dateLabel(info.modified)));
     stats.appendChild(readOnlyRow("Last saved by", info.lastModifiedBy));
@@ -322,8 +322,8 @@ async function advancedProperties(): Promise<void> {
 
     panes.custom = customPane(info.custom || []);
     for (const p of Object.values(panes)) body.appendChild(p);
-    const actions = el("div", "op-confirm-actions");
-    const ok = el("button", "op-btn primary", "OK");
+    const actions = el("div", "misty-slides-confirm-actions");
+    const ok = el("button", "misty-slides-btn primary", "OK");
     ok.type = "button";
     ok.addEventListener("click", () => {
       // Commit a field still focused before closing.
@@ -337,17 +337,17 @@ async function advancedProperties(): Promise<void> {
 }
 
 function customPane(list: Array<[string, string, string]>): HTMLDivElement {
-  const pane = el("div", "op-custom");
-  const form = el("div", "op-custom-form");
-  const name = el("input", "op-prop-input");
+  const pane = el("div", "misty-slides-custom");
+  const form = el("div", "misty-slides-custom-form");
+  const name = el("input", "misty-slides-prop-input");
   name.type = "text";
   name.placeholder = "Name";
   name.setAttribute("aria-label", "Name");
   name.maxLength = 255;
-  const kind = el("select", "op-prop-input");
+  const kind = el("select", "misty-slides-prop-input");
   kind.setAttribute("aria-label", "Type");
   for (const [v, label] of KINDS) { const o = el("option", null, label); o.value = v; kind.appendChild(o); }
-  const value = el("input", "op-prop-input");
+  const value = el("input", "misty-slides-prop-input");
   value.type = "text";
   value.placeholder = "Value";
   value.setAttribute("aria-label", "Value");
@@ -356,29 +356,29 @@ function customPane(list: Array<[string, string, string]>): HTMLDivElement {
     value.placeholder = kind.value === "yesno" ? "Yes or No" : "Value";
   };
   kind.addEventListener("change", setValueType);
-  const add = el("button", "op-btn", "Add");
+  const add = el("button", "misty-slides-btn", "Add");
   add.type = "button";
-  const remove = el("button", "op-btn", "Delete");
+  const remove = el("button", "misty-slides-btn", "Delete");
   remove.type = "button";
   for (const i of [name, value]) i.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); add.click(); } });
   form.append(name, kind, value, add, remove);
   pane.appendChild(form);
-  const note = el("p", "op-muted op-custom-note", "");
+  const note = el("p", "misty-slides-muted misty-slides-custom-note", "");
   pane.appendChild(note);
 
-  const table = el("div", "op-custom-list");
+  const table = el("div", "misty-slides-custom-list");
   table.setAttribute("role", "listbox");
   table.setAttribute("aria-label", "Custom properties");
   pane.appendChild(table);
   let rows = list;
   const draw = () => {
     table.replaceChildren();
-    const head = el("div", "op-custom-row op-custom-head");
+    const head = el("div", "misty-slides-custom-row misty-slides-custom-head");
     head.append(el("span", null, "Name"), el("span", null, "Value"), el("span", null, "Type"));
     table.appendChild(head);
-    if (!rows.length) table.appendChild(el("div", "op-muted op-custom-empty", "No custom properties"));
+    if (!rows.length) table.appendChild(el("div", "misty-slides-muted misty-slides-custom-empty", "No custom properties"));
     for (const [n, k, v] of rows) {
-      const row = el("button", "op-custom-row");
+      const row = el("button", "misty-slides-custom-row");
       row.type = "button";
       row.setAttribute("role", "option");
       const kl = KINDS.find((x) => x[0] === k)?.[1] || "Kept as is";
@@ -386,7 +386,7 @@ function customPane(list: Array<[string, string, string]>): HTMLDivElement {
       row.addEventListener("click", () => {
         name.value = n;
         if (k !== "other") { kind.value = k; setValueType(); value.value = v; }
-        for (const r of table.querySelectorAll(".op-custom-row")) r.setAttribute("aria-selected", r === row ? "true" : "false");
+        for (const r of table.querySelectorAll(".misty-slides-custom-row")) r.setAttribute("aria-selected", r === row ? "true" : "false");
       });
       table.appendChild(row);
     }
@@ -431,17 +431,17 @@ async function saveAs(): Promise<void> {
   try { format = (await readInfo()).format || format; } catch { /* the name's */ }
   const macros = format.endsWith("m");
   showModal("Save As", (body) => {
-    const form = el("div", "op-saveas");
-    const nameRow = el("label", "op-prop-row");
-    nameRow.appendChild(el("span", "op-prop-label", "File name"));
-    const name = el("input", "op-prop-input");
+    const form = el("div", "misty-slides-saveas");
+    const nameRow = el("label", "misty-slides-prop-row");
+    nameRow.appendChild(el("span", "misty-slides-prop-label", "File name"));
+    const name = el("input", "misty-slides-prop-input");
     name.type = "text";
     name.value = stemOf(deckName);
     name.spellcheck = false;
     nameRow.appendChild(name);
-    const typeRow = el("label", "op-prop-row");
-    typeRow.appendChild(el("span", "op-prop-label", "Save as type"));
-    const type = el("select", "op-prop-input");
+    const typeRow = el("label", "misty-slides-prop-row");
+    typeRow.appendChild(el("span", "misty-slides-prop-label", "Save as type"));
+    const type = el("select", "misty-slides-prop-input");
     const offered: DeckExtension[] = macros ? ["pptx", "potx", "ppsx", "pptm", "potm", "ppsm"] : ["pptx", "potx", "ppsx"];
     for (const ext of offered) {
       const o = el("option", null, `${TYPES[ext][0]} (*.${ext})`);
@@ -451,7 +451,7 @@ async function saveAs(): Promise<void> {
     const curExt = extensionOf(deckName);
     type.value = curExt && offered.includes(curExt) ? curExt : "pptx";
     typeRow.appendChild(type);
-    const note = el("p", "op-muted", "");
+    const note = el("p", "misty-slides-muted", "");
     const explain = () => {
       note.textContent = macros && !type.value.endsWith("m")
         ? "This presentation has a macro project. A type without macros leaves it out of the copy; it is never run."
@@ -461,11 +461,11 @@ async function saveAs(): Promise<void> {
     explain();
     form.append(nameRow, typeRow, note);
     body.appendChild(form);
-    const actions = el("div", "op-confirm-actions");
-    const cancel = el("button", "op-btn", "Cancel");
+    const actions = el("div", "misty-slides-confirm-actions");
+    const cancel = el("button", "misty-slides-btn", "Cancel");
     cancel.type = "button";
     cancel.addEventListener("click", closeModal);
-    const ok = el("button", "op-btn primary", "Save");
+    const ok = el("button", "misty-slides-btn primary", "Save");
     ok.type = "button";
     const go = async () => {
       const stem = cleanName(stemOf(name.value)) || stemOf(state.deck?.name || deckName);
@@ -478,7 +478,7 @@ async function saveAs(): Promise<void> {
     actions.append(cancel, ok);
     body.appendChild(actions);
   });
-  const input = elementOf(currentScope(), "op-modal-body")?.querySelector<HTMLInputElement>("input");
+  const input = elementOf(currentScope(), "misty-slides-modal-body")?.querySelector<HTMLInputElement>("input");
   input?.focus();
   input?.select();
 }
@@ -494,13 +494,13 @@ async function saveAsType(name: string, ext: DeckExtension, dropMacros: boolean,
     if (hostSave) {
       await hostSave({ bytes, name, mimeType: TYPES[ext][1], format: ext });
       status(`Saved: ${name}`);
-      document.dispatchEvent(new CustomEvent("op-saved"));
+      document.dispatchEvent(new CustomEvent("misty-slides-saved"));
     } else {
       const written = await download(bytes, name, TYPES[ext][1]);
       if (written === null) { status("Save As cancelled"); return; }
       rename(name);
       status(`Saved: ${written}`);
-      document.dispatchEvent(new CustomEvent("op-saved"));
+      document.dispatchEvent(new CustomEvent("misty-slides-saved"));
     }
   } catch (e: unknown) {
     status("Save As failed");
@@ -612,7 +612,7 @@ export function initFile(): void {
   printing = false;
   const signal = editorSignal();
   initRename();
-  document.addEventListener("op-backstage-page", (e: Event) => {
+  document.addEventListener("misty-slides-backstage-page", (e: Event) => {
     const detail = (e as CustomEvent<{ id?: string; page?: HTMLElement } | null>).detail || {};
     const { id, page } = detail;
     if (id !== "info" || !page) { infoPage = null; return; }
@@ -620,12 +620,12 @@ export function initFile(): void {
     void drawInfo(infoHost(page));
   }, { signal });
   // An undo or redo can change a property; the Info page, when it shows, follows.
-  document.addEventListener("op-changed", () => {
+  document.addEventListener("misty-slides-changed", () => {
     if (infoPage && !infoPage.hidden && !infoPage.contains(document.activeElement)) void drawInfo(infoHost(infoPage));
   }, { signal });
   document.addEventListener("keydown", (e) => {
     const mod = e.ctrlKey || e.metaKey;
-    const modal = elementOf(currentScope(), "op-modal");
+    const modal = elementOf(currentScope(), "misty-slides-modal");
     if (modal && !modal.hidden) return;
     if (e.key === "F12" && !mod && !e.altKey) { e.preventDefault(); run("file.save-as"); }
     else if (mod && !e.altKey && !e.shiftKey && (e.key === "p" || e.key === "P")) { e.preventDefault(); run("file.print"); }

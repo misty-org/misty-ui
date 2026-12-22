@@ -261,7 +261,7 @@ export function BlockMenu({ editor, anchor, node, pos, onClose, onComment }: { e
             run(() => {
               // AUTO-06 frame 1c: a rule that starts when an item of this checklist is checked.
               const block = ensureBlockId(editor, pos, node);
-              window.dispatchEvent(new CustomEvent("oc:automate", { detail: { trigger: { kind: "checklist.checked", ...(block ? { block } : {}) } } }));
+              window.dispatchEvent(new CustomEvent("misty-canvas:automate", { detail: { trigger: { kind: "checklist.checked", ...(block ? { block } : {}) } } }));
             })
           }
         >

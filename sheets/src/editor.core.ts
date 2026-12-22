@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-import initWasm, * as wasmModule from "../pkg/casual_calc_wasm";
+import initWasm, * as wasmModule from "../pkg/misty_sheets_wasm";
 import { bodyEl, editorSignal, hasSheetsRoot, htmlEl, query as domQuery, queryAll as domQueryAll, setSheetsRoot, type SheetsRoot } from "./dom_root";
 import { chromeSlice, currentScope, elementOf, maybeCurrentScope } from "./scope";
 import { setRootClass, setRootStyle } from "./root_state";
@@ -105,7 +105,7 @@ export interface GeoState {
   colOf: Map<number, number>;
   rowOf: Map<number, number>;
 }
-// OpenCalc canvas grid editor. The WASM engine owns the workbook, computes the
+// Misty Sheets canvas grid editor. The WASM engine owns the workbook, computes the
 // layout + display text, and recalculates; this file draws the grid and text on
 // a canvas and routes edits back to the engine.
 // The glue + wasm binary are loaded in main() with a build tag on the URL so a
@@ -126,16 +126,16 @@ export interface GeoState {
 // a version it was not written to read.
 declare global {
   // eslint-disable-next-line no-var
-  var __opencalcBuild: string | undefined;
+  var __mistySheetsBuild: string | undefined;
   interface Window {
     __TAURI__?: unknown;
-    __ocInvalidateNfReadout?: () => void;
-    opencalcEditor?: unknown;
+    __mistySheetsInvalidateNfReadout?: () => void;
+    mistySheetsEditor?: unknown;
   }
 }
 
 export const BUILD =
-  globalThis.__opencalcBuild ||
+  globalThis.__mistySheetsBuild ||
   new URL(import.meta.url).searchParams.get("v") ||
   "dev";
 // The topic modules `MNT-005` split this file into.
@@ -143,7 +143,7 @@ export const BUILD =
 // This file keeps the shared mutable state and the 74 functions that write it;
 // everything that only *reads* moved out, so no function body had to change.
 // The imports below are what this file still calls; the re-exports keep the
-// module's public surface — `window.opencalcEditor` is this namespace — exactly
+// module's public surface — `window.mistySheetsEditor` is this namespace — exactly
 // what it was.
 import { register as registerCommand, run as runRegisteredCommand, setRoot as setCommandRoot } from "./commands";
 import { paintList } from "./editor.paintlist";
@@ -550,7 +550,7 @@ import {
 } from "./editor.sheets";
 
 // Browser drafts and crash recovery (`SAVE-03`). Imported for `initDrafts()`,
-// which `main()` calls; the rest is re-exported because `window.opencalcEditor`
+// which `main()` calls; the rest is re-exported because `window.mistySheetsEditor`
 // **is** this namespace, so a host or a test that cannot see the draft state
 // cannot check that autosave is running — and an autosave nobody can observe is
 // how one stops without anybody noticing.
@@ -572,7 +572,7 @@ export function reloadVersionsForTest() {
 // The macro engine (`MACRO-01`, docs/99): a sandboxed worker runs the macro
 // against a copy of the workbook, and the editor replays what it did as one
 // undo step. Re-exported so a host — and the Macros window to come — reaches it
-// on `window.opencalcEditor` like every other verb.
+// on `window.mistySheetsEditor` like every other verb.
 export { MACRO_MAX_OPS, MACRO_TIME_LIMIT_MS, runMacro, runMacroForTest } from "./editor.macros";
 // Open and save off the page's thread (`PERF-16`): whether one is running, Esc's
 // verb, and the switch a test uses to run both on this thread as before.
@@ -1017,7 +1017,7 @@ export async function warmSheetsEngine(): Promise<void> {
   if (sheetsWasmReady) return;
   if (!sheetsWasmPromise) {
     sheetsWasmPromise = Promise.resolve(
-      initWasm(new URL("../pkg/casual_calc_wasm_bg.wasm", import.meta.url)),
+      initWasm(new URL("../pkg/misty_sheets_wasm_bg.wasm", import.meta.url)),
     ).then(
       (result) => {
         sheetsWasmReady = true;
@@ -1063,15 +1063,15 @@ function applyUrlChromeOptions(): void {
     ? params.get("accent")
     : null;
   if (accent) {
-    setRootStyle("html", "--oc-accent-color", accent);
-    setRootStyle("html", "--oc-accent-fill-color", `color-mix(in srgb, ${accent}, #000 25%)`);
+    setRootStyle("html", "--misty-sheets-accent-color", accent);
+    setRootStyle("html", "--misty-sheets-accent-fill-color", `color-mix(in srgb, ${accent}, #000 25%)`);
   }
   const hidden = (params.get("hide") || "")
     .split(",")
     .map((name) => name.trim().toLowerCase())
     .filter((name) => CHROME_REGIONS.includes(name));
   for (const region of hidden) {
-    setRootClass("html", `oc-hide-${region}`, true);
+    setRootClass("html", `misty-sheets-hide-${region}`, true);
   }
 }
 
@@ -1216,7 +1216,7 @@ function explicitMode() {
 /// The frame half of the embedding question, answerable at module-eval time —
 /// which it has to be, because `capabilityModeName` is initialised from
 /// `askedMode()` on the next line but one. The shadow-root half cannot be:
-/// `<opencalc-sheet>` calls `setMountRoot()` *after* this module has finished
+/// `<misty-sheets-sheet>` calls `setMountRoot()` *after* this module has finished
 /// evaluating, so that case is caught there instead.
 function insideAnotherPage() {
   try {
@@ -1235,7 +1235,7 @@ function askedMode() {
   // **An embed that says nothing is an embed, not a standalone editor.**
   //
   // Measured before this line existed: a framed `editor.html` and an
-  // `<opencalc-sheet>` both resolved to `standalone`, so both were
+  // `<misty-sheets-sheet>` both resolved to `standalone`, so both were
   // byte-identical to our own page — `canOpen` true, so `File ▸ New` and
   // `File ▸ Open` were listed *and runnable* and a visitor could replace the
   // host's document from inside the host's own page; `canSaveAs` true, so
@@ -1295,7 +1295,7 @@ export function getCapabilities() {
 
 /// Override individual capabilities, or switch mode outright with `{ mode }`.
 ///
-/// The host surface is `window.opencalcEditor`, which is this module namespace,
+/// The host surface is `window.mistySheetsEditor`, which is this module namespace,
 /// so this *is* the existing surface rather than a new one beside it. Partial
 /// on purpose: a host that wants Download back in an embedded editor says
 /// `{ canSaveAs: true }` and does not have to restate the other five.
@@ -1344,24 +1344,24 @@ export function setCapabilities(partial: Partial<CapabilitiesState> | null | und
 ///
 /// `setNativeChrome` is `TAURI-004`'s, unchanged — the native bar is handed
 /// over by adding a class to the root and the nodes stay in the document.
-/// `oc-chrome-embedded` is its sibling for the third presentation.
+/// `misty-sheets-chrome-embedded` is its sibling for the third presentation.
 ///
-/// **`oc-chrome-embedded` is stamped on this mount, not on the page.**
+/// **`misty-sheets-chrome-embedded` is stamped on this mount, not on the page.**
 ///
 /// It used to go on `document.documentElement` unconditionally, which was
 /// harmless only while the embedded chrome was unreachable from a shadow-root
-/// mount. Now that an `<opencalc-sheet>` resolves to `embedded` by default
+/// mount. Now that an `<misty-sheets-sheet>` resolves to `embedded` by default
 /// (`UX-EMBED-02`), that `<html>` is the *host's*: the class would cross the
 /// shadow boundary in the one direction the boundary exists to prevent and
 /// hide the host's own `.app-header`. `.editor-body` is `<body>` for a page
 /// mount and the shell element for a shadow mount, and it is an ancestor of
-/// `.app-header` in both, so `.oc-chrome-embedded .app-header` still bites
+/// `.app-header` in both, so `.misty-sheets-chrome-embedded .app-header` still bites
 /// without the stylesheet changing.
 /// **Hiding a menu requires evidence that another menu exists** (`UX-CHR-02`).
 ///
 /// `?chrome=native` is a *request*, and it arrives on a URL — anybody who can
 /// hand somebody a link chooses it. `UX-DESK-01` treated it as proof, so
-/// `.oc-chrome-native #menubar { display: none }` fired in an ordinary browser
+/// `.misty-sheets-chrome-native #menubar { display: none }` fired in an ordinary browser
 /// too: the branding strip went, the menu bar went, and **nothing drew a menu
 /// in their place.** No File menu, no View menu, and — because the only theme
 /// control at the time was a `<select>` inside the gear that lived in the
@@ -1379,12 +1379,12 @@ export function setCapabilities(partial: Partial<CapabilitiesState> | null | und
 ///   (`withGlobalTauri` in `desktop/tauri.conf.json`), so this is true before
 ///   this module evaluates. It is the only one that arrives early enough to
 ///   avoid a frame with both bars, which is the whole reason to check it.
-/// - **`window.__opencalcNative`** — the shell's own bridge, and the object
+/// - **`window.__mistySheetsNative`** — the shell's own bridge, and the object
 ///   `applyCommandRules()` already calls `publishMenu()` on. The same
 ///   `BOOTSTRAP` that installs it publishes the menu, so its presence *is* the
 ///   native bar. It is injected on `PageLoadEvent::Finished` — after this
 ///   editor has booted — so it cannot be the only check.
-/// - **`opencalc-native-ready`** — dispatched by that bootstrap once the menu
+/// - **`misty-sheets-native-ready`** — dispatched by that bootstrap once the menu
 ///   has been published. The backstop: a shell that changes how it installs
 ///   itself still lands here.
 ///
@@ -1395,7 +1395,7 @@ let nativeMenuSeen = false;
 
 function nativeMenuIsDrawn() {
   if (nativeMenuSeen) return true;
-  if (typeof window !== "undefined" && (window.__opencalcNative || window.__TAURI__)) {
+  if (typeof window !== "undefined" && (window.__mistySheetsNative || window.__TAURI__)) {
     nativeMenuSeen = true;
   }
   return nativeMenuSeen;
@@ -1413,10 +1413,10 @@ export function applyModeChrome() {
   // nothing replacing it, so it alone waits for the evidence.
   const root = document.documentElement;
   const menuGone = native && nativeMenuIsDrawn();
-  const changed = root.classList.contains("oc-native-menu") !== menuGone;
-  root.classList.toggle("oc-native-menu", menuGone);
-  const scope = ocRoot === document ? document.documentElement : qs(".editor-body");
-  scope?.classList.toggle("oc-chrome-embedded", capabilities.chrome === "embedded");
+  const changed = root.classList.contains("misty-sheets-native-menu") !== menuGone;
+  root.classList.toggle("misty-sheets-native-menu", menuGone);
+  const scope = mistySheetsRoot === document ? document.documentElement : qs(".editor-body");
+  scope?.classList.toggle("misty-sheets-chrome-embedded", capabilities.chrome === "embedded");
   applyModeLabels();
   // The bar's height is the sheet's the moment the bar goes, and that moment is
   // now sometimes *after* boot — the shell's bridge arrives on page-load-finish.
@@ -1430,7 +1430,7 @@ export function applyModeChrome() {
 // re-running it on an event that may never come costs nothing.
 function installNativeReadyListener(): void {
   if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
-    window.addEventListener("opencalc-native-ready", () => {
+    window.addEventListener("misty-sheets-native-ready", () => {
       nativeMenuSeen = true;
       try { applyModeChrome(); } catch {}
     }, { once: true, signal: editorSignal() });
@@ -1451,12 +1451,12 @@ function installNativeReadyListener(): void {
 /// name them in `setCommandRules`, and `CAPABILITY_COMMANDS` matches them with
 /// `/^file\.download/`. Renaming the *menu* must not rename the *command*, or
 /// `canSaveAs` silently stops governing the six entries it exists to govern.
-/// Only `data-oc-label` and the visible text change.
+/// Only `data-misty-sheets-label` and the visible text change.
 ///
-/// `data-oc-label` rather than the rendered text alone, because `relabel()`
+/// `data-misty-sheets-label` rather than the rendered text alone, because `relabel()`
 /// re-derives every label from it on a locale change and would otherwise put
 /// the web wording back in a native window. The web wording is parked in
-/// `data-oc-label-web` the first time this runs, so leaving desktop chrome
+/// `data-misty-sheets-label-web` the first time this runs, so leaving desktop chrome
 /// restores it — `setCapabilities({ mode })` is a host surface and every other
 /// part of this move is reversible.
 const NATIVE_LABELS = {
@@ -1472,11 +1472,11 @@ const NATIVE_LABELS = {
 function applyModeLabels() {
   const native = capabilities.chrome === "native";
   for (const [id, nativeLabel] of Object.entries(NATIVE_LABELS)) {
-    const node = qs(`[data-oc-command="${CSS.escape(id)}"]`);
+    const node = qs(`[data-misty-sheets-command="${CSS.escape(id)}"]`);
     if (!node) continue; // the menu bar is built after the first boot call
-    if (node.dataset.ocLabelWeb === undefined) node.dataset.ocLabelWeb = node.dataset.ocLabel ?? "";
-    const label = native ? nativeLabel : node.dataset.ocLabelWeb;
-    node.dataset.ocLabel = label;
+    if (node.dataset.mistySheetsLabelWeb === undefined) node.dataset.mistySheetsLabelWeb = node.dataset.mistySheetsLabel ?? "";
+    const label = native ? nativeLabel : node.dataset.mistySheetsLabelWeb;
+    node.dataset.mistySheetsLabel = label;
     // The same lookup `relabel()` does, so a catalogue entry for this command
     // still wins and this is not a second translation path.
     const text = t(`command.${id}`, label);
@@ -1533,7 +1533,7 @@ function moveChrome(node: Element, into: Element, before: Element | null): void 
 ///   move it.
 /// - **`#presence`** is the collaborator roster, and `COL-33` put it in the
 ///   menu bar *specifically* so it would not fold away with the page header —
-///   then `.oc-chrome-native #menubar { display: none }` folded the menu bar
+///   then `.misty-sheets-chrome-native #menubar { display: none }` folded the menu bar
 ///   away instead, and took it. Desktop mode has `canShare: true`, so this was
 ///   a session whose participants the desktop user could not see.
 ///
@@ -1606,7 +1606,7 @@ const CAPABILITY_COMMANDS: Partial<Record<keyof CapabilitiesState, RegExp[]>> = 
 ///
 /// Routed through `capabilityForbids` rather than a class set by hand, because
 /// `applyCommandRules()` restores anything it did not itself hide: a
-/// `oc-cmd-hidden` added from outside that function is removed on its next
+/// `misty-sheets-cmd-hidden` added from outside that function is removed on its next
 /// pass. One gate, one table, and `listCommands()`/`menuModel()`/`runCommand`
 /// all agree by construction.
 const CHROME_ONLY = {
@@ -1664,36 +1664,36 @@ function refuse(id: string, message: string): boolean {
 // anywhere on the page (a mouse-up after the pointer leaves the grid), and the
 // clipboard. Anything that *finds* an element in our markup, or parents a
 // floating layer over it, uses these.
-let ocRoot: Document | HTMLElement | ShadowRoot = undefined as unknown as HTMLElement;
+let mistySheetsRoot: Document | HTMLElement | ShadowRoot = undefined as unknown as HTMLElement;
 /// The node floating layers (menus, tooltips, submenus) attach to.
 ///
 /// Inside a shadow root that is the root itself: appending to `document.body`
 /// would put the menu outside the boundary, where our stylesheet does not reach
 /// and the host's does — so it would come out unstyled and inherit theirs.
-export let ocOverlayHost: HTMLElement | ShadowRoot = undefined as unknown as HTMLElement;
+export let mistySheetsOverlayHost: HTMLElement | ShadowRoot = undefined as unknown as HTMLElement;
 /// The element carrying `data-theme` and the accent override.
 ///
 /// The page's `<html>` when running as a page; the host element when embedded,
 /// so a theme switch inside one embedded editor does not restyle the page
 /// around it — or a second editor beside it.
-export let ocThemeHost: HTMLElement = undefined as unknown as HTMLElement;
+export let mistySheetsThemeHost: HTMLElement = undefined as unknown as HTMLElement;
 
 /// Point the editor at a mount root. Called by the embed wrapper before `main`.
 ///
 /// **A root that is not the document decides the mode as well as the DOM.**
 /// `askedMode()` cannot see this case: it runs while this module is still
-/// evaluating, and `<opencalc-sheet>` calls this afterwards — so a shadow-root
+/// evaluating, and `<misty-sheets-sheet>` calls this afterwards — so a shadow-root
 /// embed reached `resolveCapabilities()` as `standalone` and got every
 /// permission there is (`UX-EMBED-02`). An explicit `?mode=` still wins, for
 /// the same reason it does in `askedMode()`: this changes the default, not the
 /// ceiling.
 export function setMountRoot(root: Document | ShadowRoot): void {
-  ocRoot = root;
+  mistySheetsRoot = root;
   // The command registry finds menu and toolbar nodes in this root, not in the
   // page's document, which cannot see into a shadow root.
   setCommandRoot(root);
-  ocOverlayHost = root instanceof Document ? document.body : root;
-  ocThemeHost = root instanceof Document ? document.documentElement : root.host as HTMLElement;
+  mistySheetsOverlayHost = root instanceof Document ? document.body : root;
+  mistySheetsThemeHost = root instanceof Document ? document.documentElement : root.host as HTMLElement;
   if (root !== document && explicitMode() === null) {
     capabilityModeName = "embedded";
     capabilities = resolveCapabilities();
@@ -1703,7 +1703,7 @@ export function setMountRoot(root: Document | ShadowRoot): void {
 /// Whether this editor **is** the page, rather than a part of somebody else's.
 ///
 /// Two ways it is not, and they are the two ways this project is embedded: a
-/// shadow root (`<opencalc-sheet>`, which calls `setMountRoot` before `main`)
+/// shadow root (`<misty-sheets-sheet>`, which calls `setMountRoot` before `main`)
 /// and a frame (the landing page's demo, and any host that iframes
 /// `editor.html`).
 ///
@@ -1713,10 +1713,10 @@ export function setMountRoot(root: Document | ShadowRoot): void {
 /// browser storage as a side effect of being opened". The `ownsFile` capability
 /// says that when a host sets it, but the presets are chosen by `?mode=`, and
 /// **an embed that says nothing gets `standalone`**. So the capability alone
-/// would have every `<opencalc-sheet>` on the web quietly writing its host's
+/// would have every `<misty-sheets-sheet>` on the web quietly writing its host's
 /// document into the visitor's IndexedDB.
 export function editorIsThePage() {
-  if (ocRoot !== document) return false;
+  if (mistySheetsRoot !== document) return false;
   try {
     return window.top === window;
   } catch {
@@ -1725,10 +1725,10 @@ export function editorIsThePage() {
   }
 }
 
-export const qs = <T extends HTMLElement = HTMLElement>(sel: string): T | null => ocRoot.querySelector<T>(sel);
-export const qsa = <T extends HTMLElement = HTMLElement>(sel: string): NodeListOf<T> => ocRoot.querySelectorAll<T>(sel);
+export const qs = <T extends HTMLElement = HTMLElement>(sel: string): T | null => mistySheetsRoot.querySelector<T>(sel);
+export const qsa = <T extends HTMLElement = HTMLElement>(sel: string): NodeListOf<T> => mistySheetsRoot.querySelectorAll<T>(sel);
 /// The focused element *within this mount*. A shadow root reports its own.
-export const activeEl = (): Element | null => ("activeElement" in ocRoot ? ocRoot.activeElement : document.activeElement);
+export const activeEl = (): Element | null => ("activeElement" in mistySheetsRoot ? mistySheetsRoot.activeElement : document.activeElement);
 
 
 // Header strip sizes. Zero when the sheet hides its headers (OOXML's
@@ -2093,32 +2093,32 @@ export let status!: HTMLElement;
 /// editor would paint its canvas from the *host page's* tokens while its chrome
 /// used ours.
 const css = (name: string): string =>
-  getComputedStyle(ocRoot instanceof Document ? document.body : ("host" in ocRoot ? ocRoot.host : ocRoot))
+  getComputedStyle(mistySheetsRoot instanceof Document ? document.body : ("host" in mistySheetsRoot ? mistySheetsRoot.host : mistySheetsRoot))
     .getPropertyValue(name)
     .trim();
 export let colors: Record<string, string> = {};
 export function readColors() {
   colors = {
-    bg: css("--oc-background-color") || "#fff",
-    fg: css("--oc-text-color") || "#0b0d12",
-    muted: css("--oc-muted-text-color") || "#7b8391",
-    grid: css("--oc-gridline-color") || "#f0f1f4",
-    headerBg: css("--oc-surface-color") || "#f6f7f9",
-    accent: css("--oc-accent-color") || "#0e7a55",
-    sel: css("--oc-selection-color") || "rgba(14,122,85,.11)",
+    bg: css("--misty-sheets-background-color") || "#fff",
+    fg: css("--misty-sheets-text-color") || "#0b0d12",
+    muted: css("--misty-sheets-muted-text-color") || "#7b8391",
+    grid: css("--misty-sheets-gridline-color") || "#f0f1f4",
+    headerBg: css("--misty-sheets-surface-color") || "#f6f7f9",
+    accent: css("--misty-sheets-accent-color") || "#0e7a55",
+    sel: css("--misty-sheets-selection-color") || "rgba(14,122,85,.11)",
     // Distinct from the selection tint: a find hit and the active cell must not
     // read as the same thing.
-    findHit: css("--oc-find-highlight-color") || "rgba(245,158,11,.28)",
+    findHit: css("--misty-sheets-find-highlight-color") || "rgba(245,158,11,.28)",
     // Table banding. Deliberately faint and theme-derived: a band is a reading
     // aid, and one strong enough to compete with a fill or a conditional
     // format would make the user's own formatting harder to see, not easier.
-    tableHeader: css("--oc-table-header-color") || "rgba(47,109,246,.16)",
-    tableBand: css("--oc-table-band-color") || "rgba(127,140,170,.09)",
+    tableHeader: css("--misty-sheets-table-header-color") || "rgba(47,109,246,.16)",
+    tableBand: css("--misty-sheets-table-band-color") || "rgba(127,140,170,.09)",
     // Read from the theme rather than hardcoded: the freeze divider sits on the
     // grid, so it has to darken and lighten with it. `colors.freezeLine` was
     // already consulted at the draw site but never populated here, so the
     // fallback was always what showed.
-    freezeLine: css("--oc-freeze-line-color") || "#5f6368",
+    freezeLine: css("--misty-sheets-freeze-line-color") || "#5f6368",
   };
 }
 
@@ -2712,7 +2712,7 @@ export const firstBodyRow = () => geo.rowIdx[state.freeze.fr] ?? state.firstRow;
 // the grid; the toggle stays in the menu bar, which is never hidden, so there
 // is always a way back. Remembered across sessions — it is a workspace
 // preference, not a property of the document.
-const HEADER_COLLAPSE_KEY = "oc.headerCollapsed";
+const HEADER_COLLAPSE_KEY = "misty.sheets.headerCollapsed";
 let headerCollapsed = false;
 /// Is this cell inside the current selection — the anchor range or any banked
 /// range of a multi-range selection (`UX-SEL-06`)?
@@ -3039,7 +3039,7 @@ export function draw() {
   // part of the cell, before the text so they never obscure it.
   ctx.textBaseline = "middle";
   // **The geometry comes from the engine, not from here.** These numbers used
-  // to be written out twice — once in `casual-calc-render` and once in this
+  // to be written out twice — once in `misty-sheets-render` and once in this
   // file — and agreed only because somebody had copied them across, which is
   // the two-renderers-can-disagree shape `conditional.rs` argues against,
   // reintroduced one layer up (`RND-08`). The canvas still paints; it no longer
@@ -3112,7 +3112,7 @@ export function draw() {
   // text pass runs after this, so a selected cell's value stays as readable as
   // an unselected one's.
   //
-  // `--oc-selection-color` is translucent by design (`rgba(…, .10)`), which is
+  // `--misty-sheets-selection-color` is translucent by design (`rgba(…, .10)`), which is
   // what makes one pass serve both cases: over white it composites to exactly
   // the tint this used to draw, and over a table's fill it reads as the same
   // selection rather than replacing the fill.
@@ -3861,8 +3861,8 @@ export function draw() {
       if (lx === undefined || ly === undefined) continue;
       const lw = colWAt(lk.c), lh = rowHAt(lk.r);
       withQuad(lk.r, lk.c, () => {
-        ctx.strokeStyle = getComputedStyle(ocThemeHost)
-          .getPropertyValue("--oc-accent-color").trim() || "#3b82f6";
+        ctx.strokeStyle = getComputedStyle(mistySheetsThemeHost)
+          .getPropertyValue("--misty-sheets-accent-color").trim() || "#3b82f6";
         ctx.lineWidth = 1;
         ctx.beginPath();
         // Sit the rule on the text baseline rather than the cell floor, or it
@@ -4483,7 +4483,7 @@ function stopAutoScroll() { if (autoRaf) { cancelAnimationFrame(autoRaf); autoRa
 
 // Absolute px of the frozen band before `count` lines on this axis.
 
-// Turn an engine parse error ("[OC-FML-0001] unexpected token: Star") into a
+// Turn an engine parse error ("[SHEETS-FML-0001] unexpected token: Star") into a
 // message a spreadsheet user can act on.
 
 // Hidden-region markers: a run of zero-width lines is a hidden band. Draw a
@@ -5044,7 +5044,7 @@ export function buildChartPanel(body: HTMLElement): void {
     body.appendChild(row);
   });
 
-  const add = el("button", "oc-btn", "Add series from selection");
+  const add = el("button", "misty-sheets-btn", "Add series from selection");
   add.addEventListener("click", () => {
     const r = effectiveRange();
     const sheetName = sheetNameAt(state.sheet);
@@ -5786,7 +5786,7 @@ function buildHistoryPanel(body: HTMLElement): void {
     catch (why) { statusError(errText(why)); return; }
 
     const bar = el("div", "hist-actions");
-    const keep = el("button", "oc-btn primary", "Save a version");
+    const keep = el("button", "misty-sheets-btn primary", "Save a version");
     keep.title = "Capture the document as it is now";
     keep.addEventListener("click", () => {
       try {
@@ -6165,7 +6165,7 @@ function buildNotePanel(body: HTMLElement): void {
 
   const actions = el("div", "panel-actions");
   const button = (label: string, cls: string | null, fn: () => void): HTMLButtonElement => {
-    const b = el("button", cls ? `oc-btn ${cls}` : "oc-btn", label);
+    const b = el("button", cls ? `misty-sheets-btn ${cls}` : "misty-sheets-btn", label);
     b.addEventListener("click", fn);
     actions.appendChild(b);
     return b;
@@ -6271,10 +6271,10 @@ function openNoteEditor(row: number, col: number, t: CommentThread | null): void
   // Excel heads a new note with the user's name and keeps an existing note's
   // writer: editing someone's note does not sign it as yours.
   const author = t ? (t.author || "") : commentAuthor();
-  const box = el("div", "oc-note-editor");
-  const head = el("div", "oc-note-author", author ? `${author}:` : "");
+  const box = el("div", "misty-sheets-note-editor");
+  const head = el("div", "misty-sheets-note-author", author ? `${author}:` : "");
   head.hidden = !author;
-  const ta = el("textarea", "oc-note-text");
+  const ta = el("textarea", "misty-sheets-note-text");
   ta.spellcheck = false;
   ta.setAttribute("aria-label", `Note on ${A1(row, col)}`);
   ta.value = t?.text ?? "";
@@ -6344,8 +6344,8 @@ export function closeNoteEditor(save = true) {
 /// it was written, not the thread tooltip's "author: text" line.
 function showNoteTip(row: number, col: number, t: CommentThread): void {
   commentTip.textContent = "";
-  commentTip.classList.add("oc-note-tip");
-  if (t.author) commentTip.appendChild(el("div", "oc-note-author", `${t.author}:`));
+  commentTip.classList.add("misty-sheets-note-tip");
+  if (t.author) commentTip.appendChild(el("div", "misty-sheets-note-author", `${t.author}:`));
   commentTip.appendChild(document.createTextNode(t.text ?? ""));
   commentTip.style.whiteSpace = "pre-wrap";
   // Beside the cell, where the note box opens, not under the pointer: Excel
@@ -6438,7 +6438,7 @@ function initTooltips() {
   tipEl = document.createElement("div");
   tipEl.className = "tooltip";
   tipEl.hidden = true;
-  ocOverlayHost.appendChild(tipEl);
+  mistySheetsOverlayHost.appendChild(tipEl);
   // Promote existing titles to data-tip so the native bubble doesn't also show.
   for (const node of qsa(".toolbar [title], .app-header [title], .formula-bar [title], .side-panel [title]")) {
     tipify(node);
@@ -6488,7 +6488,7 @@ function buildBorderMenu(): void {
     const b = el("button", "bd-cell");
     b.title = BD_TITLES[kind];
     b.setAttribute("aria-label", BD_TITLES[kind]);
-    // oc-safe-html: `bdIcon` returns one of a fixed set of literal SVGs.
+    // misty-sheets-safe-html: `bdIcon` returns one of a fixed set of literal SVGs.
     b.innerHTML = bdIcon(kind);
     b.addEventListener("click", (e) => { e.stopPropagation(); setBorder(kind); menu.hidden = true; canvas.focus(); });
     grid.appendChild(b);
@@ -6514,7 +6514,7 @@ function buildBorderMenu(): void {
       sw.querySelectorAll(".bd-color").forEach((x) => x.classList.remove("on"));
       b.classList.add("on");
       const btn = elementOf(currentScope(), "tb-border");
-      btn?.style.setProperty("--oc-x-border-swatch", c ? "#" + c : "currentColor");
+      btn?.style.setProperty("--misty-sheets-x-border-swatch", c ? "#" + c : "currentColor");
     });
     sw.appendChild(b);
   }
@@ -6631,7 +6631,7 @@ export async function clipToOS(s: CellRect, cut: boolean, grid: SelectionGrid | 
   // all. Checked before the browser path rather than after it, because the
   // browser path does not *throw* there in a way worth falling back from: it
   // rejects, and by then the branch that could have worked has been skipped.
-  const nativeClip = window.__opencalcNative;
+  const nativeClip = window.__mistySheetsNative;
   if (nativeClip && nativeClip.clipboardWrite) {
     try {
       const html = copyHtml();
@@ -6883,11 +6883,11 @@ function armImeHost() {
   if (!imeArmed) {
     imeArmed = true;
     inline.value = "";
-    inline.classList.add("oc-ime-host");
+    inline.classList.add("misty-sheets-ime-host");
     inline.style.display = "block";
     inline.setAttribute("aria-label", canvas.getAttribute("aria-label") || "Spreadsheet grid");
     inline.setAttribute("aria-describedby", "grid-live");
-    canvas.classList.add("oc-keys");
+    canvas.classList.add("misty-sheets-keys");
   }
   placeImeHost();
   inline.focus({ preventScroll: true });
@@ -6896,10 +6896,10 @@ function armImeHost() {
 function disarmImeHost() {
   if (!imeArmed) return;
   imeArmed = false;
-  inline.classList.remove("oc-ime-host");
+  inline.classList.remove("misty-sheets-ime-host");
   inline.removeAttribute("aria-label");
   inline.removeAttribute("aria-describedby");
-  canvas.classList.remove("oc-keys");
+  canvas.classList.remove("misty-sheets-keys");
   if (editSurface !== inline) inline.style.display = "none";
 }
 
@@ -6915,13 +6915,13 @@ function disarmImeHost() {
 /// a cell is open. So it says, and the shell releases the colliding chords for
 /// as long as the edit lasts.
 ///
-/// A no-op in a browser, where `window.__opencalcNative` is absent and the key
+/// A no-op in a browser, where `window.__mistySheetsNative` is absent and the key
 /// already arrives here — which is the behaviour being restored.
 let lastEditingReported: boolean | null = null;
 function pushEditing(editing: boolean): void {
   if (editing === lastEditingReported) return;
   lastEditingReported = editing;
-  const native = window.__opencalcNative;
+  const native = window.__mistySheetsNative;
   if (native && native.setEditing) native.setEditing(editing).catch(() => {});
 }
 
@@ -7794,40 +7794,40 @@ export async function insertFunctionDialog(): Promise<void> {
     onEnter: () => (document.activeElement === search ? go() : apply()),
   });
   const { body } = frame;
-  const form = el("div", "oc-fn");
-  const searchLabel = el("label", "oc-form-label", "Search for a function:");
-  searchLabel.htmlFor = "oc-fn-search";
-  const searchRow = el("div", "oc-fn-search-row");
-  const search = el("input", "oc-form-field");
-  search.id = "oc-fn-search";
+  const form = el("div", "misty-sheets-fn");
+  const searchLabel = el("label", "misty-sheets-form-label", "Search for a function:");
+  searchLabel.htmlFor = "misty-sheets-fn-search";
+  const searchRow = el("div", "misty-sheets-fn-search-row");
+  const search = el("input", "misty-sheets-form-field");
+  search.id = "misty-sheets-fn-search";
   search.type = "text";
   search.spellcheck = false;
   search.placeholder = "Type a brief description of what you want to do and then click Go";
-  const goBtn = el("button", "oc-btn", "Go");
-  goBtn.id = "oc-fn-go";
+  const goBtn = el("button", "misty-sheets-btn", "Go");
+  goBtn.id = "misty-sheets-fn-go";
   searchRow.append(search, goBtn);
-  const catLabel = el("label", "oc-form-label", "Or select a category:");
-  catLabel.htmlFor = "oc-fn-cat";
+  const catLabel = el("label", "misty-sheets-form-label", "Or select a category:");
+  catLabel.htmlFor = "misty-sheets-fn-cat";
   const cat = document.createElement("select");
-  cat.id = "oc-fn-cat";
+  cat.id = "misty-sheets-fn-cat";
   for (const c of cats) {
     const o = document.createElement("option");
     o.value = c; o.textContent = c;
     cat.appendChild(o);
   }
-  const listLabel = el("div", "oc-form-label", "Select a function:");
-  const list = el("div", "fn-list oc-fn-list");
-  list.id = "oc-fn-list";
+  const listLabel = el("div", "misty-sheets-form-label", "Select a function:");
+  const list = el("div", "fn-list misty-sheets-fn-list");
+  list.id = "misty-sheets-fn-list";
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-label", "Select a function");
-  const syntax = el("div", "oc-fn-syntax");
-  syntax.id = "oc-fn-syntax";
-  const desc = el("div", "oc-fn-desc");
-  desc.id = "oc-fn-desc";
+  const syntax = el("div", "misty-sheets-fn-syntax");
+  syntax.id = "misty-sheets-fn-syntax";
+  const desc = el("div", "misty-sheets-fn-desc");
+  desc.id = "misty-sheets-fn-desc";
   form.append(searchLabel, searchRow, catLabel, cat, listLabel, list, syntax, desc);
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   actions.append(ok, cancel);
   body.append(form, actions);
 
@@ -7905,19 +7905,19 @@ function functionArgumentsDialog(name: string): void {
   const sheet = state.sheet;
   const frame = modalFrame("Function Arguments", { onEnter: () => apply() });
   const { body } = frame;
-  const form = el("div", "oc-fa");
-  const head = el("div", "oc-fa-fn", name);
-  const rowsEl = el("div", "oc-fa-rows");
-  const adesc = el("div", "oc-fa-adesc");
-  adesc.id = "oc-fa-adesc";
-  const fdescEl = el("div", "oc-fa-fdesc", fdesc);
-  fdescEl.id = "oc-fa-fdesc";
-  const result = el("div", "oc-fa-result");
-  result.id = "oc-fa-result";
+  const form = el("div", "misty-sheets-fa");
+  const head = el("div", "misty-sheets-fa-fn", name);
+  const rowsEl = el("div", "misty-sheets-fa-rows");
+  const adesc = el("div", "misty-sheets-fa-adesc");
+  adesc.id = "misty-sheets-fa-adesc";
+  const fdescEl = el("div", "misty-sheets-fa-fdesc", fdesc);
+  fdescEl.id = "misty-sheets-fa-fdesc";
+  const result = el("div", "misty-sheets-fa-result");
+  result.id = "misty-sheets-fa-result";
   form.append(head, rowsEl, fdescEl, adesc, result);
-  const actions = el("div", "oc-confirm-actions");
-  const ok = el("button", "oc-btn primary", "OK");
-  const cancel = el("button", "oc-btn", "Cancel");
+  const actions = el("div", "misty-sheets-confirm-actions");
+  const ok = el("button", "misty-sheets-btn primary", "OK");
+  const cancel = el("button", "misty-sheets-btn", "Cancel");
   actions.append(ok, cancel);
   body.append(form, actions);
 
@@ -7936,15 +7936,15 @@ function functionArgumentsDialog(name: string): void {
   };
   const addRow = (i: number): void => {
     const s = specAt(i);
-    const row = el("div", "oc-fa-row");
-    const label = el("label", "oc-fa-name" + (s.optional ? "" : " required"), s.name);
-    const input = el("input", "oc-form-field mono oc-fa-input");
+    const row = el("div", "misty-sheets-fa-row");
+    const label = el("label", "misty-sheets-fa-name" + (s.optional ? "" : " required"), s.name);
+    const input = el("input", "misty-sheets-form-field mono misty-sheets-fa-input");
     input.type = "text";
-    input.id = `oc-fa-arg-${i}`;
+    input.id = `misty-sheets-fa-arg-${i}`;
     input.spellcheck = false;
     input.autocomplete = "off";
     label.htmlFor = input.id;
-    const value = el("span", "oc-fa-value");
+    const value = el("span", "misty-sheets-fa-value");
     row.append(label, input, value);
     rowsEl.appendChild(row);
     input.addEventListener("focus", () => { adesc.textContent = ""; adesc.append(el("b", null, `${s.name}: `), document.createTextNode(s.desc)); });
@@ -8190,7 +8190,7 @@ export function renderTabs(): void {
     let tc = "";
     try { tc = wasm.session_tab_color(i); } catch (_) {}
     if (tc) {
-      b.style.setProperty("--oc-x-tab-color", "#" + tc);
+      b.style.setProperty("--misty-sheets-x-tab-color", "#" + tc);
       b.classList.add("colored");
     }
     if (prot[i]) {
@@ -8221,7 +8221,7 @@ export function renderTabs(): void {
   add.className = "sheet-add";
   add.title = "Add sheet";
   add.setAttribute("aria-label", "Add sheet");
-  // oc-safe-html: a literal SVG icon.
+  // misty-sheets-safe-html: a literal SVG icon.
   add.innerHTML =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
   add.addEventListener("click", () => {
@@ -8240,7 +8240,7 @@ export function renderTabs(): void {
   all.className = "sheet-add sheet-all";
   all.title = "All sheets";
   all.setAttribute("aria-label", "All sheets");
-  // oc-safe-html: a literal SVG icon.
+  // misty-sheets-safe-html: a literal SVG icon.
   all.innerHTML =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="icon-sm"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
   all.addEventListener("click", (e) => {
@@ -8945,7 +8945,7 @@ function wireEvents() {
     // Comment tooltip on hover.
     const hit = !hb && py >= HH && px >= HW ? cellAt(px, py) : null;
     // Every branch below writes plain text; only a note draws itself as one.
-    commentTip.classList.remove("oc-note-tip");
+    commentTip.classList.remove("misty-sheets-note-tip");
     if (noteEditor) {
       // The note being typed is already on screen; a hover copy of its last
       // saved text beside it would be a second, stale note.
@@ -10089,7 +10089,7 @@ function wireEvents() {
   // handlers are not this editor's to silence.
   window.addEventListener("keydown", (e) => {
     if (!imeOwnsKey(e)) return;
-    if (ocRoot !== document && !e.composedPath().includes(ocRoot)) return;
+    if (mistySheetsRoot !== document && !e.composedPath().includes(mistySheetsRoot)) return;
     e.stopImmediatePropagation();
   }, { capture: true, signal: editorSignal() });
   // Every route that gives the grid its keyboard ends in `canvas.focus()` or a
@@ -10372,7 +10372,7 @@ function wireEvents() {
     const sel = menu.querySelector<HTMLSelectElement>(".bd-style");
     if (sel) sel.value = borderStyle;
     const btn = elementOf(currentScope(), "tb-border");
-    btn?.style.setProperty("--oc-x-border-swatch", borderColor ? "#" + borderColor : "currentColor");
+    btn?.style.setProperty("--misty-sheets-x-border-swatch", borderColor ? "#" + borderColor : "currentColor");
   }
   {
     const btn = elementOf(currentScope(), "tb-border");
@@ -10486,7 +10486,7 @@ function wireEvents() {
   // every frame including every scroll frame; without this it would add a wasm
   // call and a `JSON.parse` to a path with a 60fps budget.
   let nfSeen: string | null = null;
-  window.__ocInvalidateNfReadout = () => { nfSeen = null; };
+  window.__mistySheetsInvalidateNfReadout = () => { nfSeen = null; };
   updateNumberFormatReadout = function updateNumberFormatReadout() {
     const label = elementOf(currentScope(), "tb-numfmt-label");
     if (!label || !wasm) return;
@@ -10691,7 +10691,7 @@ function wireEvents() {
   //
   // Two consumers of one fact, which is why they are one poller. The desktop
   // shell's window title is the original (`desktop/src/title.rs` renders
-  // `figures.xlsx — OpenCalc` with an unsaved marker); the browser's document
+  // `figures.xlsx — Misty Sheets` with an unsaved marker); the browser's document
   // strip is `UX-CHR-03`'s, and it exists **because a browser tab has no title
   // bar**. All five applications `docs/88` measures name the document in one,
   // and the desktop shell does too — so the region is deleted there and kept
@@ -10734,7 +10734,7 @@ function wireEvents() {
       if (stateEl) stateEl.textContent = displayState;
       const scope = maybeCurrentScope();
       if (scope) chromeSlice.set(scope, { docName: displayName, docState: displayState });
-      const native = window.__opencalcNative;
+      const native = window.__mistySheetsNative;
       if (native?.setDocument) native.setDocument(name, dirty).catch(() => {});
     };
     publish();
@@ -10800,10 +10800,10 @@ function wireEvents() {
   // Capture phase on `#tb-open`, because every route to File ▸ Open ends in a
   // click on it — the menu item, the header button at :7070, the toolbar. One
   // listener here covers all of them, and a route added later is covered too.
-  // In a browser tab `__opencalcNative` is absent and the input *is* the
+  // In a browser tab `__mistySheetsNative` is absent and the input *is* the
   // picker, so this does nothing.
   elementOf(currentScope(), "tb-open")?.addEventListener("click", (e) => {
-    const native = window.__opencalcNative;
+    const native = window.__mistySheetsNative;
     if (!native?.open) return;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -10962,7 +10962,7 @@ function wireEvents() {
     // Under the ribbon this bar is parked off-screen and only lends the ribbon
     // its controls' popups (borders, colours, merge). Folding it to the phone's
     // width hid the group a popup lives in, and Borders opened as nothing.
-    if (htmlEl().classList.contains("oc-chrome-ribbon")) return;
+    if (htmlEl().classList.contains("misty-sheets-chrome-ribbon")) return;
     for (const c of collapsibles) { if (fits()) break; collapseGroup(c); }
     if (!fits()) overflowToMore();
   }
@@ -11041,9 +11041,9 @@ function wireEvents() {
   // Track whether the user is driving by keyboard, so the grid's focus ring
   // appears for them and not on every mouse click (see the CSS note).
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Tab" || e.key.startsWith("Arrow")) ocThemeHost.dataset.kbnav = "1";
+    if (e.key === "Tab" || e.key.startsWith("Arrow")) mistySheetsThemeHost.dataset.kbnav = "1";
   }, { capture: true, signal: editorSignal() });
-  window.addEventListener("mousedown", () => { delete ocThemeHost.dataset.kbnav; }, { capture: true, signal: editorSignal() });
+  window.addEventListener("mousedown", () => { delete mistySheetsThemeHost.dataset.kbnav; }, { capture: true, signal: editorSignal() });
 
   buildMenuBar();
 
@@ -11059,7 +11059,7 @@ function wireEvents() {
         setHeaderCollapsed(!headerCollapsed);
       });
       let saved = false;
-      try { saved = localStorage.getItem(HEADER_COLLAPSE_KEY) === "1"; } catch {}
+      try { saved = (localStorage.getItem(HEADER_COLLAPSE_KEY) ?? localStorage.getItem("oc.headerCollapsed")) === "1"; } catch {}
       if (saved) setHeaderCollapsed(true);
     }
   }
@@ -11114,14 +11114,14 @@ function wireEvents() {
     const nf = (code: string) => () => setNumberFormat(code);
 
     const showModal = (title: string, html: string): void => {
-      const mt = elementOf(currentScope(), "oc-modal-title");
-      const mb = elementOf(currentScope(), "oc-modal-body");
-      const m = elementOf(currentScope(), "oc-modal");
+      const mt = elementOf(currentScope(), "misty-sheets-modal-title");
+      const mb = elementOf(currentScope(), "misty-sheets-modal-body");
+      const m = elementOf(currentScope(), "misty-sheets-modal");
       if (mt) mt.textContent = title;
-      // oc-safe-html: both callers pass literal markup built in this file
+      // misty-sheets-safe-html: both callers pass literal markup built in this file
       // (the shortcut table and the About text). It must stay that way —
       // this helper is not for anything a document can influence.
-      // oc-safe-html: see the note above.
+      // misty-sheets-safe-html: see the note above.
       if (mb) mb.innerHTML = html;
       if (m) m.hidden = false;
     };
@@ -11171,7 +11171,7 @@ function wireEvents() {
       try { engine = wasm ? String(wasm.version()) : ""; } catch {}
       showModal(`About ${BRAND}`,
         `<p>${htmlText(BRAND)} — a deterministic, embeddable spreadsheet engine for <code>.xlsx</code>, CSV, TSV and PSV.</p>
-         <p style="margin-top:10px;color:var(--oc-muted-text-color)">Engine <b>v${htmlText(engine)}</b> · Alpha · <a href="./index.html">Home</a></p>`);
+         <p style="margin-top:10px;color:var(--misty-sheets-muted-text-color)">Engine <b>v${htmlText(engine)}</b> · Alpha · <a href="./index.html">Home</a></p>`);
     }
 
     type MenuActionTuple = [string, (() => unknown) | null, (string | null)?, (() => boolean)?];
@@ -11590,15 +11590,15 @@ function wireEvents() {
         }
         if (!Array.isArray(it)) {
           const b = document.createElement("button");
-          // oc-safe-html: empty scaffolding; the label is set with textContent below.
+          // misty-sheets-safe-html: empty scaffolding; the label is set with textContent below.
           b.innerHTML = `<span class="mi-check"></span><span class="mi-label"></span><span class="mi-caret">&#9656;</span>`;
-          b.dataset.ocLabel = it.sub;
+          b.dataset.mistySheetsLabel = it.sub;
           const lbl = b.querySelector(".mi-label");
           if (lbl) lbl.textContent = t(`command.${commandId(path, it.sub)}`, it.sub);
           const sub = document.createElement("div"); sub.className = "menu-sub popmenu"; sub.hidden = true;
-          ocOverlayHost.appendChild(sub); subs.push(sub);
-          b.dataset.ocCommand = commandId(path, it.sub);
-          sub.dataset.ocFor = commandId(path, it.sub);
+          mistySheetsOverlayHost.appendChild(sub); subs.push(sub);
+          b.dataset.mistySheetsCommand = commandId(path, it.sub);
+          sub.dataset.mistySheetsFor = commandId(path, it.sub);
           renderItems(sub, it.items, false, commandId(path, it.sub));
           // `positionSub` does the unhiding, because it has to measure the
           // panel to know where to put it and a hidden one measures 0×0.
@@ -11624,14 +11624,14 @@ function wireEvents() {
         }
         const [label, action, key, check] = it;
         const b: CheckButton = document.createElement("button");
-        // oc-safe-html: scaffolding plus a shortcut label from the static
+        // misty-sheets-safe-html: scaffolding plus a shortcut label from the static
         // command table; the menu label itself is set with textContent.
-        // oc-safe-html: see the note above.
+        // misty-sheets-safe-html: see the note above.
         b.innerHTML = `<span class="mi-check"></span><span class="mi-label"></span>${key ? `<span class="mi-key">${key}</span>` : ""}`;
-        b.dataset.ocCommand = commandId(path, label);
-        b.dataset.ocLabel = label;
+        b.dataset.mistySheetsCommand = commandId(path, label);
+        b.dataset.mistySheetsLabel = label;
         const lbl = b.querySelector(".mi-label");
-        if (lbl) lbl.textContent = t(`command.${b.dataset.ocCommand}`, label);
+        if (lbl) lbl.textContent = t(`command.${b.dataset.mistySheetsCommand}`, label);
         if (check) b._check = check;
         if (isTop) b.addEventListener("mouseenter", closeSubs);
         b.addEventListener("click", (e) => { e.stopPropagation(); runItem(action); });
@@ -11659,8 +11659,8 @@ function wireEvents() {
     MENUS.forEach(([name, items], i) => {
       const btn = document.createElement("button");
       btn.className = "menu-top";
-      btn.dataset.ocLabel = name;
-      btn.dataset.ocMenuIndex = String(i);
+      btn.dataset.mistySheetsLabel = name;
+      btn.dataset.mistySheetsMenuIndex = String(i);
       btn.setAttribute("role", "menuitem");
       // Roving tabindex: the bar is one tab stop, not nine — Tab moves past it,
       // arrows move within it, which is what a menubar is supposed to do.
@@ -11668,9 +11668,9 @@ function wireEvents() {
       btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
       const drop = document.createElement("div"); drop.className = "menu-drop popmenu"; drop.hidden = true;
       drop.setAttribute("role", "menu");
-      ocOverlayHost.appendChild(drop);
-      btn.dataset.ocCommand = commandId("", name);
-      drop.dataset.ocFor = commandId("", name);
+      mistySheetsOverlayHost.appendChild(drop);
+      btn.dataset.mistySheetsCommand = commandId("", name);
+      drop.dataset.mistySheetsFor = commandId("", name);
       renderItems(drop, items, true, commandId("", name));
       btn.addEventListener("click", (e) => { e.stopPropagation(); openIdx === i ? closeMenus() : openMenu(i); });
       btn.addEventListener("mouseenter", () => { if (openIdx >= 0 && openIdx !== i) openMenu(i); });
@@ -11697,7 +11697,7 @@ function wireEvents() {
       // overflows. And its drop goes where every other drop lives, because the
       // bar clips its own overflow and would otherwise clip the drop too.
       bar.appendChild(moreMenuBtn);
-      ocOverlayHost.appendChild(moreMenuDrop);
+      mistySheetsOverlayHost.appendChild(moreMenuDrop);
       const barFits = () => bar.scrollWidth <= bar.clientWidth + 1;
       const openFromOverflow = (i: number): void => {
         moreMenuDrop.hidden = true;
@@ -11719,7 +11719,7 @@ function wireEvents() {
           const item = document.createElement("button");
           item.type = "button";
           item.setAttribute("role", "menuitem");
-          item.textContent = b.dataset.ocLabel || (b.textContent ?? "").trim();
+          item.textContent = b.dataset.mistySheetsLabel || (b.textContent ?? "").trim();
           item.addEventListener("click", (e) => { e.stopPropagation(); openFromOverflow(i); });
           moreMenuDrop!.appendChild(item);
         });
@@ -11743,7 +11743,7 @@ function wireEvents() {
       // In the one shell the menu bar is parked off-screen and the ribbon's
       // KeyTips own Alt (UX-SHELL-08); opening an off-screen menu would only
       // move focus somewhere nobody can see.
-      if (htmlEl().classList.contains("oc-chrome-ribbon")) return;
+      if (htmlEl().classList.contains("misty-sheets-chrome-ribbon")) return;
       if (e.key === "Alt") { bar.classList.add("show-mnemonics"); return; }
       if (!e.altKey || e.ctrlKey || e.metaKey) return;
       const i = menuMnemonics.get((e.key || "").toLowerCase());
@@ -11814,9 +11814,9 @@ function wireEvents() {
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(); }, { signal: editorSignal() });
 
     // Help modal close wiring.
-    const modal = elementOf(currentScope(), "oc-modal");
+    const modal = elementOf(currentScope(), "misty-sheets-modal");
     if (modal) {
-      elementOf(currentScope(), "oc-modal-x")?.addEventListener("click", () => { modal.hidden = true; });
+      elementOf(currentScope(), "misty-sheets-modal-x")?.addEventListener("click", () => { modal.hidden = true; });
       modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.hidden = true; }, { signal: editorSignal() });
     }
@@ -11952,7 +11952,7 @@ function wireSettings(): void {
     scrollDamp = v;
     if (scroll) scroll.value = String(v);
     if (scrollVal) scrollVal.textContent = v.toFixed(2);
-    if (persist) localStorage.setItem("oc-scroll", String(v));
+    if (persist) localStorage.setItem("misty-sheets-scroll", String(v));
   };
   scroll?.addEventListener("input", () => setScroll(parseFloat(scroll.value), true));
 
@@ -11963,10 +11963,10 @@ function wireSettings(): void {
   // came up light because nobody had opened a menu yet would be the whole
   // feature lost. `applyTheme` is what records the choice `currentTheme()`
   // reports, so the tick in that menu is right on the first open.
-  applyTheme(localStorage.getItem("oc-theme") || "auto");
-  const accent = localStorage.getItem("oc-accent");
+  applyTheme((localStorage.getItem("misty-sheets-theme") ?? localStorage.getItem("oc-theme")) || "auto");
+  const accent = (localStorage.getItem("misty-sheets-accent") ?? localStorage.getItem("oc-accent"));
   if (accent) applyAccent(accent);
-  const savedScroll = parseFloat(localStorage.getItem("oc-scroll") ?? "");
+  const savedScroll = parseFloat((localStorage.getItem("misty-sheets-scroll") ?? localStorage.getItem("oc-scroll")) ?? "");
   setScroll(Number.isFinite(savedScroll) ? savedScroll : DEFAULT_SCROLL_DAMP, false);
 }
 
@@ -12033,7 +12033,7 @@ function bindElements(): void {
 /// Re-read the theme tokens and repaint.
 ///
 /// The canvas caches them: it paints thousands of cells a frame and cannot ask
-/// for a computed style per cell. So a host changing `--oc-accent-color` restyles the
+/// for a computed style per cell. So a host changing `--misty-sheets-accent-color` restyles the
 /// chrome instantly and would leave the grid on the old colours until something
 /// else forced a repaint — this is what closes that gap.
 
@@ -12632,7 +12632,7 @@ async function main() {
   // `toolbar.bold`), so a host hides a button by name rather than by reaching
   // into the shadow root with a selector that will move.
   for (const node of qsa("[id^='tb-']")) {
-    if (!node.dataset.ocCommand) node.dataset.ocCommand = `toolbar.${node.id.slice(3)}`;
+    if (!node.dataset.mistySheetsCommand) node.dataset.mistySheetsCommand = `toolbar.${node.id.slice(3)}`;
   }
   // There is no `header.open` any more. The branding strip's folder button was
   // a second route to `File ▸ Open` sitting in the one region that should carry
@@ -12651,7 +12651,7 @@ async function main() {
   // therefore never registered for translation, and `tip.*` — a documented
   // part of the SDK's localization surface — silently did nothing for them.
   for (const node of qsa("[title], [data-tip]")) {
-    if (!node.dataset.ocTip) node.dataset.ocTip = node.dataset.tip || node.title;
+    if (!node.dataset.mistySheetsTip) node.dataset.mistySheetsTip = node.dataset.tip || node.title;
   }
   relabel();
   registerShellCommands();
@@ -12820,17 +12820,17 @@ async function main() {
   // make.
   syncVolatileClock();
   if (!sheetsHost()) {
-    await initDrafts().catch((err) => console.error("[opencalc] drafts", err));
+    await initDrafts().catch((err) => console.error("[misty-sheets] drafts", err));
     loadVersions(wasm)
       .then((n) => { if (n) status.textContent = `${n} saved version${n === 1 ? "" : "s"} restored`; })
-      .catch((err) => console.error("[opencalc] versions", err));
+      .catch((err) => console.error("[misty-sheets] versions", err));
   }
 }
 
 export async function bootCoreEditor(root: SheetsRoot, host: SheetsHost): Promise<void> {
-  ocRoot = root.html;
-  ocOverlayHost = root.body;
-  ocThemeHost = root.html;
+  mistySheetsRoot = root.html;
+  mistySheetsOverlayHost = root.body;
+  mistySheetsThemeHost = root.html;
   setCommandRoot(root.html);
   setSheetsHost(host);
   return main();

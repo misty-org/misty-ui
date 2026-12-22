@@ -15,26 +15,26 @@ import { createStore } from "../lib/store";
 
 /** Block ids with changes not sent yet. */
 export const unsentBlocks = createStore<ReadonlySet<string>>(new Set());
-const key = new PluginKey<DecorationSet>("ocUnsent");
-const clearKey = new PluginKey("ocRestored");
+const key = new PluginKey<DecorationSet>("mistyCanvasUnsent");
+const clearKey = new PluginKey("mistyCanvasRestored");
 
 function decorate(doc: import("@tiptap/pm/model").Node, ids: ReadonlySet<string>) {
   if (!ids.size) return DecorationSet.empty;
   const out: Decoration[] = [];
   doc.forEach((n, pos) => {
-    if (ids.has(n.attrs.blockId as string)) out.push(Decoration.node(pos, pos + n.nodeSize, { class: "oc-unsent" }));
+    if (ids.has(n.attrs.blockId as string)) out.push(Decoration.node(pos, pos + n.nodeSize, { class: "misty-canvas-unsent" }));
   });
   return DecorationSet.create(doc, out);
 }
 
 export const OfflineMarks = Extension.create({
-  name: "ocOffline",
+  name: "mistyCanvasOffline",
   addGlobalAttributes() {
     return [
       {
         types: ["image", "fileAttachment"],
         attributes: {
-          // OFF-05: who holds a queued upload (`oc-pending:`); kept on every edit (MOD-01 checks it).
+          // OFF-05: who holds a queued upload (`misty-pending:`); kept on every edit (MOD-01 checks it).
           pendingBy: { default: null, parseHTML: (el) => el.getAttribute("data-pending-by"), renderHTML: (a) => (a.pendingBy ? { "data-pending-by": a.pendingBy } : {}) },
         },
       },

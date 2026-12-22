@@ -15,7 +15,7 @@
 // rewrite. Routing "Not set" and the four saved-count words through the
 // catalogue is a separate change, and mixing it in would have made a pure move
 // unreviewable.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { defineModal, type ModalController, type ModalOptions } from "./modal";
 import { reflectControl } from "./control_state";
 import { currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";

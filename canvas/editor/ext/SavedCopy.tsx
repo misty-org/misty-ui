@@ -98,5 +98,5 @@ export function SavedCopy({ md }: { md: string }) {
   }
   endPara();
   endList();
-  return <div className="oc-ext-copy">{blocks}</div>;
+  return <div className="misty-canvas-ext-copy">{blocks}</div>;
 }

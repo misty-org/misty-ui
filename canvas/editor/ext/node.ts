@@ -50,6 +50,6 @@ export const ExtBlock = Node.create({
     };
   },
   addNodeView() {
-    return ReactNodeViewRenderer(ExtView, { stopEvent: ({ event }) => (event.target as HTMLElement | null)?.closest?.(".oc-ext-chrome") != null });
+    return ReactNodeViewRenderer(ExtView, { stopEvent: ({ event }) => (event.target as HTMLElement | null)?.closest?.(".misty-canvas-ext-chrome") != null });
   },
 });

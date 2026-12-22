@@ -5,7 +5,7 @@
 // PowerPoint has them. Each verb is a registered command and each edit one engine
 // operation, so it is one undo step and saves through the one writer.
 //
-// Shaped after OpenCalc's ribbon galleries (`webapp/ribbon.model.js` at `b23c67c`,
+// Shaped after Misty Sheets's ribbon galleries (`webapp/ribbon.model.js` at `b23c67c`,
 // webapp/README.md): the catalogue comes from the engine (`design_themes`), the page
 // draws swatches from it and keeps no model. The themes are our own palettes, not
 // Microsoft's. No document string reaches the DOM: the names shown are the engine's
@@ -114,7 +114,7 @@ async function themesDialog(): Promise<void> {
   let list: ThemeEntry[];
   try { list = await catalogue(); } catch (e: unknown) { errorDialog("The themes could not be listed.", errMsg(e)); return; }
   showModal("Themes", (body: HTMLElement) => {
-    body.appendChild(el("p", "op-muted", "A theme sets every master's colours and fonts. Undo takes it back."));
+    body.appendChild(el("p", "misty-slides-muted", "A theme sets every master's colours and fonts. Undo takes it back."));
     const grid = el("div", "dz-grid");
     list.forEach((t, i) => grid.appendChild(card(t.name, t.major, t.variants[0], () => {
       current = i;
@@ -129,7 +129,7 @@ async function variantsDialog(): Promise<void> {
   try { list = await catalogue(); } catch (e: unknown) { errorDialog("The variants could not be listed.", errMsg(e)); return; }
   const t = list[current];
   showModal(`Variants: ${t.name}`, (body: HTMLElement) => {
-    body.appendChild(el("p", "op-muted", "A variant changes the colours only; the fonts stay."));
+    body.appendChild(el("p", "misty-slides-muted", "A variant changes the colours only; the fonts stay."));
     const grid = el("div", "dz-grid");
     t.variants.forEach((v, j) => grid.appendChild(card(`${t.name} ${j + 1}`, t.major, v, () => {
       edit(`Variant: ${t.name} ${j + 1}`, "design_apply_theme", [current, j, true], true);
@@ -145,10 +145,10 @@ function fitDialog(cx: number, cy: number, label: string): void {
   if (!state.deck) return;
   if (cx === state.deck.width && cy === state.deck.height) { status("The slides are that size already"); return; }
   showModal("Slide Size", (body: HTMLElement) => {
-    body.appendChild(el("p", "op-confirm-text", "You are scaling to a new slide size. Do you want to maximize the size of your content, or scale it down to make sure it fits on the new slide?"));
-    const actions = el("div", "op-confirm-actions");
+    body.appendChild(el("p", "misty-slides-confirm-text", "You are scaling to a new slide size. Do you want to maximize the size of your content, or scale it down to make sure it fits on the new slide?"));
+    const actions = el("div", "misty-slides-confirm-actions");
     for (const [text, fit, primary] of [["Maximize", 1, false], ["Ensure Fit", 0, true]] as const) {
-      const b = el("button", primary ? "op-btn primary" : "op-btn", text);
+      const b = el("button", primary ? "misty-slides-btn primary" : "misty-slides-btn", text);
       b.type = "button";
       b.addEventListener("click", () => { closeModal(); edit(`Slide Size: ${label}`, "design_slide_size", [cx, cy, fit], true); });
       actions.appendChild(b);
@@ -176,13 +176,13 @@ function customSizeDialog(): void {
     const [wl, w] = numberField("Width (in)", deck.width / EMU_PER_INCH);
     const [hl, h] = numberField("Height (in)", deck.height / EMU_PER_INCH);
     body.append(wl, hl);
-    const note = el("p", "op-muted", `Each side from ${MIN_INCHES} to ${MAX_INCHES} inches.`);
+    const note = el("p", "misty-slides-muted", `Each side from ${MIN_INCHES} to ${MAX_INCHES} inches.`);
     body.appendChild(note);
-    const actions = el("div", "op-confirm-actions");
-    const cancel = el("button", "op-btn", "Cancel");
+    const actions = el("div", "misty-slides-confirm-actions");
+    const cancel = el("button", "misty-slides-btn", "Cancel");
     cancel.type = "button";
     cancel.addEventListener("click", closeModal);
-    const ok = el("button", "op-btn primary", "OK");
+    const ok = el("button", "misty-slides-btn primary", "OK");
     ok.type = "button";
     ok.addEventListener("click", () => {
       const a = Number(w.value), b = Number(h.value);
@@ -245,11 +245,11 @@ function backgroundDialog(): void {
       closeModal();
       edit(label, "design_background", [index, g ? 1 : 0, hex(c1), hex(c2), Number(angle.value)], index < 0);
     };
-    const actions = el("div", "op-confirm-actions");
+    const actions = el("div", "misty-slides-confirm-actions");
     const buttons: [string, string, () => void][] = [
-      ["Reset Background", "op-btn", () => { closeModal(); edit("Reset Background", "design_background", [state.current, 2, 0, 0, 0], false); }],
-      ["Apply to All", "op-btn", () => apply(-1, "Background: all slides")],
-      ["Apply", "op-btn primary", () => apply(state.current, `Background: slide ${state.current + 1}`)],
+      ["Reset Background", "misty-slides-btn", () => { closeModal(); edit("Reset Background", "design_background", [state.current, 2, 0, 0, 0], false); }],
+      ["Apply to All", "misty-slides-btn", () => apply(-1, "Background: all slides")],
+      ["Apply", "misty-slides-btn primary", () => apply(state.current, `Background: slide ${state.current + 1}`)],
     ];
     for (const [text, cls, fn] of buttons) {
       const b = el("button", cls, text);
@@ -286,13 +286,13 @@ export function registerDesignCommands(): void {
   register("design.format-background", { label: "Format Background", enabled: can, run: backgroundDialog });
   // File > New's template tiles (`PAR-18`) show each theme's own colours, from the
   // engine's catalogue, as PowerPoint's New page previews its templates.
-  document.addEventListener("op-backstage-page", async (e: Event) => {
+  document.addEventListener("misty-slides-backstage-page", async (e: Event) => {
     const detail = (e as CustomEvent<{ id?: string }>).detail;
     if (detail?.id !== "new") return;
     let list: ThemeEntry[];
     try { list = await catalogue(); } catch { return; }
     list.forEach((t, i) => {
-      const tile = query<HTMLElement>(`.rb-tile[data-op-proxy="file.new.template.${i}"] .rb-tile-art`);
+      const tile = query<HTMLElement>(`.rb-tile[data-misty-slides-proxy="file.new.template.${i}"] .rb-tile-art`);
       if (!tile || tile.querySelector(".dz-swatches")) return;
       const [dk1, lt1, dk2] = t.variants[0];
       tile.style.backgroundColor = `#${lt1}`;

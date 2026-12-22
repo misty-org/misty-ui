@@ -73,7 +73,7 @@ export function Dock(p: DockProps) {
   const dockRef = useRef<HTMLDivElement>(null);
   // Measured on the board itself (the dock's parent), not the window: side panels and embeds too.
   useLayoutEffect(() => {
-    const el = dockRef.current?.closest<HTMLElement>(".ocbd");
+    const el = dockRef.current?.closest<HTMLElement>(".mcbd");
     if (!el) return;
     const measure = () => {
       const r = remPx();
@@ -106,7 +106,7 @@ export function Dock(p: DockProps) {
   // kept inside the board. Placed when it opens (its min-width, 12.5rem), then by its real width.
   const [moreLeft, setMoreLeft] = useState<number | null>(null);
   const placeMore = (w: number) => {
-    const b = dockRef.current?.closest<HTMLElement>(".ocbd")?.getBoundingClientRect();
+    const b = dockRef.current?.closest<HTMLElement>(".mcbd")?.getBoundingClientRect();
     const m = moreRef.current?.getBoundingClientRect();
     if (!b || !m || p.rail) return null;
     const inset = 0.75 * remPx();
@@ -175,14 +175,14 @@ export function Dock(p: DockProps) {
   const MoreIcon = hiddenActive ? hiddenActive[1] : Ellipsis;
   return (
     <>
-      <div ref={dockRef} className="ocbd-dock" data-centre={centred ? "" : undefined}>
-        <div ref={barRef} className="ocbd-tool" role="toolbar" aria-label="Board tools" aria-orientation={p.rail ? "vertical" : "horizontal"} onKeyDown={barKeys}>
+      <div ref={dockRef} className="mcbd-dock" data-centre={centred ? "" : undefined}>
+        <div ref={barRef} className="mcbd-tool" role="toolbar" aria-label="Board tools" aria-orientation={p.rail ? "vertical" : "horizontal"} onKeyDown={barKeys}>
           {shown.map(([t, I, label, key], i) => [
-            i === 3 ? <span key="vs" className="ocbd-vs" /> : null,
+            i === 3 ? <span key="vs" className="mcbd-vs" /> : null,
             <button
               key={t}
               data-tool={t}
-              className="ocbd-ib"
+              className="mcbd-ib"
               tabIndex={stop === i ? 0 : -1}
               title={`${label} (${key})`}
               aria-label={label}
@@ -194,7 +194,7 @@ export function Dock(p: DockProps) {
             >
               <I size={16} strokeWidth={SW} />
               {p.lock && p.tool === t && t !== "select" && t !== "hand" ? (
-                <span className="ocbd-lk" aria-hidden="true">
+                <span className="mcbd-lk" aria-hidden="true">
                   <Lock size={8} strokeWidth={3} />
                 </span>
               ) : null}
@@ -202,7 +202,7 @@ export function Dock(p: DockProps) {
           ])}
           <button
             ref={moreRef}
-            className="ocbd-ib ocbd-more"
+            className="mcbd-ib mcbd-more"
             tabIndex={stop === shown.length ? 0 : -1}
             title="More tools"
             aria-label={hiddenActive ? `More tools, ${hiddenActive[2]} selected` : "More tools"}
@@ -216,9 +216,9 @@ export function Dock(p: DockProps) {
           </button>
           {p.onLock ? (
             <>
-              <span className="ocbd-vs" />
+              <span className="mcbd-vs" />
               <button
-                className="ocbd-ib ocbd-lockbtn"
+                className="mcbd-ib mcbd-lockbtn"
                 tabIndex={-1}
                 title="Keep tool active (Q)"
                 aria-label="Keep tool active"
@@ -232,24 +232,24 @@ export function Dock(p: DockProps) {
           ) : null}
         </div>
 
-        <div className="ocbd-zoom" role="group" aria-label="Zoom" data-short={fit.zoomFull ? undefined : ""} onKeyDown={zoomKeys}>
+        <div className="mcbd-zoom" role="group" aria-label="Zoom" data-short={fit.zoomFull ? undefined : ""} onKeyDown={zoomKeys}>
           {fit.zoomFull ? (
             <>
-              <button className="ocbd-ib" tabIndex={zt(0)} aria-label="Zoom out" onFocus={() => setZi(0)} onClick={() => p.onZoom(1 / 1.2)} disabled={!p.canOut}>
+              <button className="mcbd-ib" tabIndex={zt(0)} aria-label="Zoom out" onFocus={() => setZi(0)} onClick={() => p.onZoom(1 / 1.2)} disabled={!p.canOut}>
                 <Minus size={14} strokeWidth={SW} />
               </button>
-              <button className="ocbd-zl" tabIndex={zt(1)} title="Zoom to fit (Shift+1)" aria-label={`Zoom ${pct}. Zoom to fit`} aria-keyshortcuts="Shift+1" onFocus={() => setZi(1)} onClick={p.onFit}>
+              <button className="mcbd-zl" tabIndex={zt(1)} title="Zoom to fit (Shift+1)" aria-label={`Zoom ${pct}. Zoom to fit`} aria-keyshortcuts="Shift+1" onFocus={() => setZi(1)} onClick={p.onFit}>
                 {pct}
               </button>
-              <button className="ocbd-ib" tabIndex={zt(2)} aria-label="Zoom in" onFocus={() => setZi(2)} onClick={() => p.onZoom(1.2)} disabled={!p.canIn}>
+              <button className="mcbd-ib" tabIndex={zt(2)} aria-label="Zoom in" onFocus={() => setZi(2)} onClick={() => p.onZoom(1.2)} disabled={!p.canIn}>
                 <Plus size={14} strokeWidth={SW} />
               </button>
-              <span className="ocbd-zs" />
-              <button className="ocbd-ib" tabIndex={zt(4)} title="Minimap (M)" aria-label="Minimap" aria-keyshortcuts="M" aria-pressed={p.mini} onFocus={() => setZi(4)} onClick={p.onMini}>
+              <span className="mcbd-zs" />
+              <button className="mcbd-ib" tabIndex={zt(4)} title="Minimap (M)" aria-label="Minimap" aria-keyshortcuts="M" aria-pressed={p.mini} onFocus={() => setZi(4)} onClick={p.onMini}>
                 <MapIcon size={14} strokeWidth={SW} />
               </button>
               {p.frames?.length ? (
-                <button ref={zoomBtn} className="ocbd-ib" tabIndex={zt(5)} title="Frames" aria-label="Frames" aria-haspopup="menu" aria-expanded={menu === "zoom"} onFocus={() => setZi(5)} onClick={() => open("zoom")}>
+                <button ref={zoomBtn} className="mcbd-ib" tabIndex={zt(5)} title="Frames" aria-label="Frames" aria-haspopup="menu" aria-expanded={menu === "zoom"} onFocus={() => setZi(5)} onClick={() => open("zoom")}>
                   <FrameIcon size={14} strokeWidth={SW} />
                 </button>
               ) : null}
@@ -257,7 +257,7 @@ export function Dock(p: DockProps) {
           ) : (
             <button
               ref={zoomBtn}
-              className="ocbd-zl"
+              className="mcbd-zl"
               title={`Zoom ${pct}`}
               aria-label={`Zoom ${pct}`}
               aria-haspopup="menu"
@@ -278,7 +278,7 @@ export function Dock(p: DockProps) {
       </div>
 
       {menu === "more" ? (
-        <div ref={menuRef} className="ocbd-menu ocbd-moremenu" style={p.rail || moreLeft === null ? undefined : { left: moreLeft }} role="menu" aria-label="More tools" onKeyDown={(e) => menuKeys(e, close)} onBlur={blurClose} onPointerDown={(e) => e.stopPropagation()}>
+        <div ref={menuRef} className="mcbd-menu mcbd-moremenu" style={p.rail || moreLeft === null ? undefined : { left: moreLeft }} role="menu" aria-label="More tools" onKeyDown={(e) => menuKeys(e, close)} onBlur={blurClose} onPointerDown={(e) => e.stopPropagation()}>
           {hidden.map(([t, I, label, key]) => (
             <button
               key={t}
@@ -287,49 +287,49 @@ export function Dock(p: DockProps) {
               aria-label={label}
               aria-keyshortcuts={key}
               tabIndex={-1}
-              className="ocbd-mi"
+              className="mcbd-mi"
               onClick={() => {
                 p.onTool(t);
                 close();
               }}
             >
               <I size={16} strokeWidth={SW} />
-              <span className="ocbd-mil">{label}</span>
-              <kbd className="ocbd-kbd" aria-hidden="true">{key}</kbd>
+              <span className="mcbd-mil">{label}</span>
+              <kbd className="mcbd-kbd" aria-hidden="true">{key}</kbd>
             </button>
           ))}
-          {hidden.length ? <span className="ocbd-ms" role="separator" /> : null}
+          {hidden.length ? <span className="mcbd-ms" role="separator" /> : null}
           <button
             role="menuitemcheckbox"
             aria-checked={p.rail}
             tabIndex={-1}
-            className="ocbd-mi"
+            className="mcbd-mi"
             onClick={() => {
               p.onRail(!p.rail);
               close();
             }}
           >
             <PanelLeft size={16} strokeWidth={SW} />
-            <span className="ocbd-mil">Tools on the left</span>
+            <span className="mcbd-mil">Tools on the left</span>
             {p.rail ? <Check size={16} strokeWidth={SW} aria-hidden="true" /> : null}
           </button>
         </div>
       ) : null}
       {menu === "zoom" ? (
-        <div ref={menuRef} className="ocbd-menu ocbd-zoommenu" role="menu" aria-label="Zoom" onKeyDown={(e) => menuKeys(e, close)} onBlur={blurClose} onPointerDown={(e) => e.stopPropagation()}>
-          <button role="menuitem" tabIndex={-1} className="ocbd-mi" disabled={!p.canIn} onClick={() => p.onZoom(1.2)}>
+        <div ref={menuRef} className="mcbd-menu mcbd-zoommenu" role="menu" aria-label="Zoom" onKeyDown={(e) => menuKeys(e, close)} onBlur={blurClose} onPointerDown={(e) => e.stopPropagation()}>
+          <button role="menuitem" tabIndex={-1} className="mcbd-mi" disabled={!p.canIn} onClick={() => p.onZoom(1.2)}>
             <Plus size={16} strokeWidth={SW} />
             Zoom in
           </button>
-          <button role="menuitem" tabIndex={-1} className="ocbd-mi" disabled={!p.canOut} onClick={() => p.onZoom(1 / 1.2)}>
+          <button role="menuitem" tabIndex={-1} className="mcbd-mi" disabled={!p.canOut} onClick={() => p.onZoom(1 / 1.2)}>
             <Minus size={16} strokeWidth={SW} />
             Zoom out
           </button>
-          <button role="menuitem" tabIndex={-1} className="ocbd-mi" onClick={() => (p.onFit(), close())}>
+          <button role="menuitem" tabIndex={-1} className="mcbd-mi" onClick={() => (p.onFit(), close())}>
             <Maximize size={16} strokeWidth={SW} />
             Zoom to fit
           </button>
-          <button role="menuitemcheckbox" aria-checked={p.mini} tabIndex={-1} className="ocbd-mi" onClick={() => (p.onMini(), close())}>
+          <button role="menuitemcheckbox" aria-checked={p.mini} tabIndex={-1} className="mcbd-mi" onClick={() => (p.onMini(), close())}>
             <MapIcon size={16} strokeWidth={SW} />
             Minimap
           </button>

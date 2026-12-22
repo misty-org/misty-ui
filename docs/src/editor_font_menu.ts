@@ -5,7 +5,7 @@
 // grow and shrink font, change case, and the list marker galleries. Moved out
 // of `main.js` unchanged (docs/177); it reaches the rest of the editor only
 // through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { recaseRichRuns } from "./text_rules";
 import { nextFontSizeStep } from "./style_picker";
 import { onButton, closePopover, registerPopover } from "./popover_manager";

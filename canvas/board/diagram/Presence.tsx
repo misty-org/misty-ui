@@ -66,7 +66,7 @@ export const OrphanLayer = memo(function OrphanLayer({ boardId, shapes, z }: { b
       </g>,
     );
   }
-  return out.length ? <g className="ocdg-orphans">{out}</g> : null;
+  return out.length ? <g className="mcdg-orphans">{out}</g> : null;
 });
 
 /** "Lea is editing this shape too" (10a), for each other person who has a selected shape selected. */
@@ -76,8 +76,8 @@ export function PeerNotice({ peers, ids }: { peers: { id: number; name: string; 
   const first = with_[0]!.name.split(/\s+/)[0];
   const who = with_.length === 1 ? first : `${first} and ${with_.length - 1} other${with_.length > 2 ? "s" : ""}`;
   return (
-    <p className="ocdg-peer" role="status">
-      <span className="ocdg-pav" aria-hidden="true">
+    <p className="mcdg-peer" role="status">
+      <span className="mcdg-pav" aria-hidden="true">
         {with_.slice(0, 3).map((p) => (
           <span key={p.id} style={{ background: p.color }}>{p.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("")}</span>
         ))}
@@ -114,7 +114,7 @@ export function OrphanNotice({ doc, boardId, c, shapes, edit, origin }: { doc: Y
   if (!ends.length) return null;
   const gone = lastSeen(boardId, (c[ends[0]!] as Binding).shapeId)?.name ?? "The shape";
   return (
-    <div className="ocdg-orphan" role="status">
+    <div className="mcdg-orphan" role="status">
       <p>
         <Link2Off size={14} strokeWidth={SW} aria-hidden="true" />
         <span>
@@ -122,27 +122,27 @@ export function OrphanNotice({ doc, boardId, c, shapes, edit, origin }: { doc: Y
         </span>
       </p>
       {edit ? (
-        <div className="ocdg-oa">
-          <button type="button" className="ocdg-bb" onClick={() => setMiss(!reconnect(doc, boardId, c, shapes, origin))}>
+        <div className="mcdg-oa">
+          <button type="button" className="mcdg-bb" onClick={() => setMiss(!reconnect(doc, boardId, c, shapes, origin))}>
             Reconnect
           </button>
-          <button type="button" className="ocdg-bb danger" onClick={() => deleteShape(doc, boardId, c.id, origin)}>
+          <button type="button" className="mcdg-bb danger" onClick={() => deleteShape(doc, boardId, c.id, origin)}>
             Delete connector
           </button>
         </div>
       ) : null}
-      {miss ? <p className="ocdg-hint">No shape near the loose end. Drag the end onto a shape.</p> : null}
+      {miss ? <p className="mcdg-hint">No shape near the loose end. Drag the end onto a shape.</p> : null}
     </div>
   );
 }
 
 export const PRESENCE_CSS = `
-.ocdg-peer{display:flex;align-items:flex-start;gap:.5rem;margin:0 1rem .5rem;padding:.5rem .625rem;border-radius:.5rem;background:var(--sunk);font-size:.75rem;color:var(--fg)}
-.ocdg-pav{display:inline-flex;flex:none}
-.ocdg-pav span{width:1.25rem;height:1.25rem;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:.5625rem;font-weight:600;box-shadow:0 0 0 2px var(--sunk);margin-right:-.25rem}
-.ocdg-orphan{margin:0 1rem .5rem;padding:.625rem .75rem;border-radius:.5rem;background:var(--red-bg);color:var(--red-fg);font-size:.8125rem}
-.ocdg-orphan p{display:flex;gap:.5rem;margin:0}
-.ocdg-orphan svg{margin-top:.1875rem}
-.ocdg-oa{display:flex;gap:.5rem;margin-top:.5rem}
-.ocdg-bb.danger{color:var(--red-fg)}
+.mcdg-peer{display:flex;align-items:flex-start;gap:.5rem;margin:0 1rem .5rem;padding:.5rem .625rem;border-radius:.5rem;background:var(--sunk);font-size:.75rem;color:var(--fg)}
+.mcdg-pav{display:inline-flex;flex:none}
+.mcdg-pav span{width:1.25rem;height:1.25rem;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:.5625rem;font-weight:600;box-shadow:0 0 0 2px var(--sunk);margin-right:-.25rem}
+.mcdg-orphan{margin:0 1rem .5rem;padding:.625rem .75rem;border-radius:.5rem;background:var(--red-bg);color:var(--red-fg);font-size:.8125rem}
+.mcdg-orphan p{display:flex;gap:.5rem;margin:0}
+.mcdg-orphan svg{margin-top:.1875rem}
+.mcdg-oa{display:flex;gap:.5rem;margin-top:.5rem}
+.mcdg-bb.danger{color:var(--red-fg)}
 `;

@@ -20,7 +20,7 @@
 // TBL-02 — without a browser.
 import { t } from "./i18n";
 import { announceTableEdit } from "./table_band";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface TableCommandsContext {
   anchor: { node: string };

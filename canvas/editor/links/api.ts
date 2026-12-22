@@ -65,10 +65,10 @@ export const api = (ticket: string) => ({
 export type Api = ReturnType<typeof api>;
 
 /** Canvases opened recently in this browser (the `[[` picker's "Recent", no server state). */
-const RECENT = "oc.links.recent";
+const RECENT = "misty.canvas.links.recent";
 export function recentCanvases(): Hit[] {
   try {
-    const v = JSON.parse(localStorage.getItem(RECENT) || "[]");
+    const v = JSON.parse((localStorage.getItem(RECENT) ?? localStorage.getItem("oc.links.recent")) || "[]");
     return Array.isArray(v) ? v.filter((h) => h && typeof h.fileId === "string").slice(0, 6) : [];
   } catch {
     return [];

@@ -12,7 +12,7 @@ import { bridge } from "./bridge";
 import { createStore, toast } from "./store";
 import { pendingPreviews, pendingSizes } from "./assets";
 
-/** OFF-05: while offline with a kept copy, uploads wait on the device (`oc-pending:<id>`). */
+/** OFF-05: while offline with a kept copy, uploads wait on the device (`misty-pending:<id>`). */
 export const offlineUploads: { queue: ((f: File) => Promise<{ ref: string; by: string } | null>) | null } = { queue: null };
 
 export const MAX_UPLOAD = 25 * 1024 * 1024; // docs/15 §6

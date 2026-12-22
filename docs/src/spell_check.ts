@@ -71,7 +71,7 @@ import type {
 import { activePackVersion } from "./proof_packs";
 import { dictionaryUrl as bundledDictionaryUrl } from "./asset_urls";
 import { stringIndexToByteOffset } from "./text_rules";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 /** The class the squiggle is painted with. `pointer-events: none` in the
  *  stylesheet, exactly like `.review-comment-marker`: a marker that swallowed

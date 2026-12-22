@@ -4,11 +4,11 @@ import { cn } from "../class_names";
 /**
  * A short list of like rows on one RowGroup's fill, with no edge and no lines between them, such
  * as the engines to set up on first run. The rows are its `li` children, each holding a shared row
- * (`LogoRow`, `ListRow`), whose wash takes the card's curve. `className` is for layout.
+ * (`ListRow`), whose wash takes the card's curve. `className` is for layout.
  *
  * ```tsx
  * <ListCard aria-label="Engines" role="radiogroup">
- *   {engines.map((e) => <li key={e.id}><LogoRow mark={`engine:${e.id}`} … /></li>)}
+ *   {engines.map((e) => <li key={e.id}><ListRow … /></li>)}
  * </ListCard>
  * ```
  */

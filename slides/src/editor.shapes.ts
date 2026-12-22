@@ -71,7 +71,7 @@ interface AdjustGesture {
 const SVG = "http://www.w3.org/2000/svg";
 const EMU_PER_INCH = 914400;
 const ICON_UNITS = 32;            // the size icons are evaluated at
-const RECENT_KEY = "op.shapes.recent";
+const RECENT_KEY = "misty.slides.shapes.recent";
 const RECENT_MAX = 12;
 const GROUP_BIT = 64;             // `ShapeBox::GROUP`
 const CONNECTORS = new Set(["line", "lineInv", "straightConnector1", "bentConnector2", "bentConnector3",
@@ -153,7 +153,7 @@ function isShapeItem(v: unknown): v is ShapeCatalogItem {
 
 function recent(): ShapeCatalogItem[] {
   try {
-    const v: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    const v: unknown = JSON.parse((localStorage.getItem(RECENT_KEY) ?? localStorage.getItem("op.shapes.recent")) || "[]");
     return Array.isArray(v) ? v.filter(isShapeItem).slice(0, RECENT_MAX) : [];
   } catch {
     return [];
@@ -186,12 +186,12 @@ function anchorFor(ids: Element | string[]): DOMRect {
   if (ids instanceof Element) return ids.getBoundingClientRect();
   // The control pressed: a gallery tile or a menu's button.
   const active = document.activeElement;
-  if (active instanceof Element && active.closest(".op-ribbon")) {
+  if (active instanceof Element && active.closest(".misty-slides-ribbon")) {
     const r = active.getBoundingClientRect();
     if (r.width && r.height) return r;
   }
   for (const id of ids) {
-    for (const b of queryAll(`.op-ribbon [data-cmd="${CSS.escape(id)}"]`)) {
+    for (const b of queryAll(`.misty-slides-ribbon [data-cmd="${CSS.escape(id)}"]`)) {
       const r = b.getBoundingClientRect();
       if (r.width && r.height) return r;
     }

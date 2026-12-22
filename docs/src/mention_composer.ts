@@ -12,7 +12,7 @@
 //     than predicted — O(comments), and only when somebody was mentioned;
 //   * whose notice waits for what: the relay's acknowledgement in a room, the
 //     save when standalone (`mention_notices.mjs`).
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import type { DocsScope } from "./scope";
 import { excerptOf } from "./directory";
 import { attachMentionPicker } from "./mention_picker";

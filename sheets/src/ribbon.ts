@@ -106,11 +106,11 @@ interface ShellInstance {
   stop(): void;
 }
 
-const LAYOUT_KEY = "oc.ribbon.layout";
+const LAYOUT_KEY = "misty.sheets.ribbon.layout";
 // Excel's Ribbon Display Options (XL-UX-093): "always" shows the band, "tabs"
 // shows only the tabs and floats the band over the grid when one is clicked.
-const DISPLAY_KEY = "oc.ribbon.display";
-const LABELS_KEY = "oc.ribbon.labels";
+const DISPLAY_KEY = "misty.sheets.ribbon.display";
+const LABELS_KEY = "misty.sheets.ribbon.labels";
 // Group names on, button labels off (owner, 2026-10-14; XL-UX-006/007/010):
 // Excel's captions and dialog launchers, without a word under every icon.
 const LABELS_DEFAULT = "captions";
@@ -122,7 +122,7 @@ export function setChrome(_mode?: string): void { /* one shell: nothing to choos
 export function ribbonRequested(): boolean { return true; }
 
 const store = {
-  get(k: string, d: string): string { try { return localStorage.getItem(k) || d; } catch { return d; } },
+  get(k: string, d: string): string { try { return (localStorage.getItem(k) ?? localStorage.getItem(k.replace(/^misty[.]sheets[.]/, "oc."))) || d; } catch { return d; } },
   set(k: string, v: string): void { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 
@@ -156,13 +156,13 @@ function findById(root: RibbonRoot, id: string): HTMLElement | null {
 /// within its own tree, so a shadow root needs its own copy: the page's is
 /// invisible from inside it, and every icon there drew as nothing.
 async function ensureSprite(root: RibbonRoot): Promise<void> {
-  if (findById(root, "oc-fluent-icons")) return;
+  if (findById(root, "misty-sheets-fluent-icons")) return;
   const svg = await spriteSource();
-  if (!svg || findById(root, "oc-fluent-icons")) return;
+  if (!svg || findById(root, "misty-sheets-fluent-icons")) return;
   const holder = document.createElement("div");
   // The generated Fluent sprite, fetched from this origin, `<symbol>`s and
   // nothing else; `<use href>` only resolves against parsed symbols.
-  // oc-safe-html: static local sprite, no interpolation.
+  // misty-sheets-safe-html: static local sprite, no interpolation.
   holder.innerHTML = svg;
   const sprite = holder.querySelector("svg");
   const parent: ParentNode = isPageRoot(root) ? bodyEl() : root;
@@ -206,7 +206,7 @@ function isDisabled(n: HTMLElement): boolean {
 /* ── One shell per editor ───────────────────────────────────────────────
  *
  * The shell is an *instance*, not module state, because an editor is not
- * always the page. `<opencalc-sheet>` mounts the same editor inside a shadow
+ * always the page. `<misty-sheets-sheet>` mounts the same editor inside a shadow
  * root, and there the page's `document` is the wrong place for every one of
  * the shell's reaches: a `querySelector` does not see into the shadow tree, a
  * class on `<html>` does not style it, a popover appended to `document.body`
@@ -215,8 +215,8 @@ function isDisabled(n: HTMLElement): boolean {
  *
  *  - `root`: the `Document` or the element's `ShadowRoot` — every query, the
  *    icon sprite and the active element go through it;
- *  - `host`: the element carrying the chrome classes (`oc-chrome-ribbon`,
- *    `oc-phone`, `oc-backstage-open`) — `<html>` on the page, the embed's
+ *  - `host`: the element carrying the chrome classes (`misty-sheets-chrome-ribbon`,
+ *    `misty-sheets-phone`, `misty-sheets-backstage-open`) — `<html>` on the page, the embed's
  *    `.editor-body` shell in a shadow root — and, embedded, the layer that
  *    popovers and the File page are appended to.
  *
@@ -277,7 +277,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     else host.classList.toggle(name, on);
   };
   const activeEl = (): Element | null => ("activeElement" in root ? root.activeElement : null) || document.activeElement;
-  const ed = (): RibbonEditorApi | undefined => editor || (window as Window & { opencalcEditor?: RibbonEditorApi }).opencalcEditor;
+  const ed = (): RibbonEditorApi | undefined => editor || (window as Window & { mistySheetsEditor?: RibbonEditorApi }).mistySheetsEditor;
   /// The node an event really started on. A listener on `document` sees an
   /// event from inside a shadow root retargeted to the host element, so
   /// `e.target` cannot say whether a click landed inside a popover.
@@ -510,7 +510,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
   function refocusGrid(): void {
     const active = activeEl();
     if (active?.closest?.('[aria-modal="true"]')) return;
-    const modal = findEl("oc-modal");
+    const modal = findEl("misty-sheets-modal");
     if (modal && !modal.hidden) return;
     findEl("grid")?.focus({ preventScroll: true });
   }
@@ -627,7 +627,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
   /// Excel's split button (AutoSum): the face runs the command in one click,
   /// the arrow beside it — under it, on a large button, with the label — drops
   /// the menu. The face is an ordinary button for the command, so it is what
-  /// `[data-oc-proxy]` finds and it keeps the command's hidden/enabled rules;
+  /// `[data-misty-sheets-proxy]` finds and it keeps the command's hidden/enabled rules;
   /// the arrow follows it (XL-UX-041).
   function splitButton(spec: RibbonButtonSpec & { menu: RibbonMenuEntry[] }, size: "l" | "s"): HTMLDivElement {
     const wrap = h("div", `rb-split rb-split-${size}`);
@@ -658,7 +658,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     const b = h("button", `rb-btn rb-${size}`);
     b.type = "button";
     b.dataset.cmd = spec.id;
-    b.dataset.ocProxy = spec.id;   // forwards to this command; never owns it
+    b.dataset.mistySheetsProxy = spec.id;   // forwards to this command; never owns it
     describe(b, spec.label, descriptionOf(spec.id));
     if (spec.tip) b.dataset.keytip = spec.tip;
     b.setAttribute("aria-label", shortLabel(spec.label));
@@ -681,7 +681,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
       sync.add(() => {
         const src = command(spec.id)?.node;
         if (!src) return;
-        for (const v of ["--oc-x-border-swatch", "--oc-x-font-swatch", "--oc-x-fill-swatch"]) {
+        for (const v of ["--misty-sheets-x-border-swatch", "--misty-sheets-x-font-swatch", "--misty-sheets-x-fill-swatch"]) {
           const val = src.style.getPropertyValue(v);
           if (val && b.style.getPropertyValue("--rb-swatch") !== val) b.style.setProperty("--rb-swatch", val);
         }
@@ -723,7 +723,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     describe(wrap, spec.label, descriptionOf(spec.id));
     if (spec.tip) input.dataset.keytip = spec.tip;
     input.dataset.cmd = spec.id;
-    input.dataset.ocProxy = spec.id;
+    input.dataset.mistySheetsProxy = spec.id;
     if (c?.readOnly) input.readOnly = true;
     const btn = h("button", "rb-combo-caret");
     btn.type = "button";
@@ -799,7 +799,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     const b = h("button", "rb-check");
     b.type = "button";
     b.dataset.cmd = spec.id;
-    b.dataset.ocProxy = spec.id;
+    b.dataset.mistySheetsProxy = spec.id;
     b.setAttribute("role", "checkbox");
     b.setAttribute("aria-checked", "false");
     describe(b, spec.title || spec.label, descriptionOf(spec.id));
@@ -923,7 +923,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     describe(save, "Save (Ctrl+S)", descriptionOf("file.save"));
     save.dataset.keytip = QAT_KEYTIPS[0];
     save.setAttribute("aria-label", "Save");
-    save.dataset.ocProxy = "file.save";
+    save.dataset.mistySheetsProxy = "file.save";
     save.appendChild(icon("save", 16));
     save.addEventListener("click", (e) => { e.stopPropagation(); const id = saveRoute(); if (id) run(id); refocusGrid(); });
     sync.add(() => { save.hidden = !saveRoute(); });
@@ -1073,7 +1073,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
           for (const it of items) {
             const b = h("button", "rb-page-item");
             b.type = "button";
-            b.dataset.ocProxy = it.id;
+            b.dataset.mistySheetsProxy = it.id;
             const text = h("span", "rb-item-text");
             text.append(h("span", "rb-item-label", it.label), h("span", "rb-item-desc", it.desc));
             b.append(icon(it.icon, 20), text);
@@ -1111,7 +1111,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
       const b = h("button", "rb-seg-btn", o.label);
       b.type = "button";
       b.setAttribute("role", "radio");
-      if (o.proxy) b.dataset.ocProxy = o.proxy;
+      if (o.proxy) b.dataset.mistySheetsProxy = o.proxy;
       b.addEventListener("click", () => { o.pick(); paintAll(); });
       buttons.push([b, o.on]);
       seg.appendChild(b);
@@ -1149,7 +1149,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
       const list = h("div", "rb-page-list");
       const b = h("button", "rb-page-item");
       b.type = "button";
-      b.dataset.ocProxy = "file.trust-center";
+      b.dataset.mistySheetsProxy = "file.trust-center";
       const text = h("span", "rb-item-text");
       text.append(h("span", "rb-item-label", "Trust Center Settings…"), h("span", "rb-item-desc", "Sites this device lets a workbook's macros and custom functions connect to"));
       b.append(icon("shield", 20), text);
@@ -1164,7 +1164,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
       const list = h("div", "rb-page-list");
       const b = h("button", "rb-page-item");
       b.type = "button";
-      b.dataset.ocProxy = "tools.settings";
+      b.dataset.mistySheetsProxy = "tools.settings";
       const text = h("span", "rb-item-text");
       text.append(h("span", "rb-item-label", "More settings"), h("span", "rb-item-desc", "Scroll speed, accent colour and other editor preferences"));
       b.append(icon("settings", 20), text);
@@ -1188,7 +1188,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     if (!backstage) return;
     closePop();
     backstage.hidden = false;
-    setHostClass("oc-backstage-open", true);
+    setHostClass("misty-sheets-backstage-open", true);
     backstage.querySelector<HTMLElement>(".rb-rail-item.is-on, .rb-rail-item")?.focus();
   }
 
@@ -1197,7 +1197,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     // Escape, including the one that cancels a cell edit (UX-SHELL-01).
     if (!backstage || backstage.hidden) return;
     backstage.hidden = true;
-    setHostClass("oc-backstage-open", false);
+    setHostClass("misty-sheets-backstage-open", false);
     el?.querySelector<HTMLElement>(".rb-file")?.focus();
   }
 
@@ -1247,7 +1247,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     };
     const paint = () => {
       // Off a phone the bar is not displayed; rebuilding it there is pure cost.
-      if (!host.classList.contains("oc-phone")) return;
+      if (!host.classList.contains("misty-sheets-phone")) return;
       const tab = TABS.find((t) => t.id === current()) || TABS[0];
       pickLabel.textContent = tab.label;
       icons.textContent = "";
@@ -1260,7 +1260,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
         b.type = "button";
         b.title = it.label;
         b.setAttribute("aria-label", shortLabel(it.label));
-        b.dataset.ocProxy = it.id;
+        b.dataset.mistySheetsProxy = it.id;
         b.appendChild(icon(it.icon, 22));
         if (c?.checked) b.setAttribute("aria-pressed", c.checked() ? "true" : "false");
         b.addEventListener("click", (e) => { e.stopPropagation(); runItem(it, b); });
@@ -1312,7 +1312,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     sync.clear();
     const signal = hasSheetsRoot() ? editorSignal() : undefined;
 
-    const ribbonEl: RibbonElement = h("div", "oc-ribbon");
+    const ribbonEl: RibbonElement = h("div", "misty-sheets-ribbon");
     el = ribbonEl;
     screenTipZone(ribbonEl);
     const strip = h("div", "rb-tabs");
@@ -1359,7 +1359,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     buildTitleBar(signal);
     backstage = buildBackstage();
     layer().appendChild(backstage);
-    setHostClass("oc-chrome-ribbon", true);
+    setHostClass("misty-sheets-chrome-ribbon", true);
 
     function select(id: string): void {
       closePop();
@@ -1449,7 +1449,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
       const t = origin(e);
       if (closest(t, ".rb-display-pop")) return;
       if (closest(t, ".rb-pop")) { window.setTimeout(() => peek(false), 0); return; }   // a menu item ran
-      if (closest(t, ".oc-ribbon")) return;
+      if (closest(t, ".misty-sheets-ribbon")) return;
       peek(false);
     };
     document.addEventListener("click", onPeekOutside, { capture: true, signal });
@@ -1515,7 +1515,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
         // clipped by the band's overflow and becomes part of its text.
         const r = n.getBoundingClientRect();
         const badge = h("span", "rb-tip", key);
-        badge.dataset.target = n.dataset.keytipRef || n.dataset.cmd || n.dataset.ocProxy || "";
+        badge.dataset.target = n.dataset.keytipRef || n.dataset.cmd || n.dataset.mistySheetsProxy || "";
         if (isDisabled(n)) badge.classList.add("is-off");
         badge.style.left = `${Math.round(r.left + r.width / 2)}px`;
         badge.style.top = `${Math.round(r.bottom - 8)}px`;
@@ -1585,7 +1585,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
         const k = keyTipChar(e);
         const tab = k && TABS.find((t) => t.key === k);
         if (k === "F") { e.preventDefault(); e.stopPropagation(); altAlone = false; openBackstage(); return; }
-        if (!tab || host.classList.contains("oc-phone")) return;
+        if (!tab || host.classList.contains("misty-sheets-phone")) return;
         e.preventDefault();
         e.stopPropagation();
         altAlone = false;
@@ -1695,8 +1695,8 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
       const off = editorApi?.on?.(name, queueSync);
       if (typeof off === "function") cleanups.push(off);
     }
-    document.addEventListener("oc:command-rules", queueSync, { signal });
-    cleanups.push(() => document.removeEventListener("oc:command-rules", queueSync));
+    document.addEventListener("misty-sheets:command-rules", queueSync, { signal });
+    cleanups.push(() => document.removeEventListener("misty-sheets:command-rules", queueSync));
     // Only a value that actually changed is news. The editor rewrites these
     // attributes on every frame, a scroll included, and each same-value write is
     // still a mutation record — reacting to those re-synced the whole ribbon (and
@@ -1704,7 +1704,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     const obs = new MutationObserver((records) => {
       if (records.some((m) => m.attributeName != null && m.target instanceof Element && m.oldValue !== m.target.getAttribute(m.attributeName))) queueSync();
     });
-    for (const n of $$(".toolbar [data-oc-command], #menubar [data-oc-command]")) {
+    for (const n of $$(".toolbar [data-misty-sheets-command], #menubar [data-misty-sheets-command]")) {
       obs.observe(n, { attributes: true, attributeOldValue: true, attributeFilter: ["disabled", "aria-pressed", "aria-checked", "class", "style"] });
     }
     cleanups.push(() => obs.disconnect());
@@ -1721,7 +1721,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     // window, would draw the desktop band into it. Its own box also refolds the
     // ribbon's groups, since a host resizing its slot fires no window resize.
     const applyPhone = (on: boolean) => {
-      setHostClass("oc-phone", on);
+      setHostClass("misty-sheets-phone", on);
       mobile?._paint?.();   // it skips painting off a phone, so paint on arrival
     };
     if (page) {
@@ -1764,14 +1764,14 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     for (const n of titleBits.splice(0)) n.remove();
     mobile?.remove();
     mobile = null;
-    setHostClass("oc-phone", false);
+    setHostClass("misty-sheets-phone", false);
     backstage?.remove();
     backstage = null;
     el?.remove();
     el = null;
     sync.clear();
-    setHostClass("oc-chrome-ribbon", false);
-    setHostClass("oc-backstage-open", false);
+    setHostClass("misty-sheets-chrome-ribbon", false);
+    setHostClass("misty-sheets-backstage-open", false);
   }
   return { host, start, stop };
 }
@@ -1779,7 +1779,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
 /// Build the shell for one editor. `root` is the `Document` or the embed's
 /// `ShadowRoot`; `host` carries the chrome classes (defaults: `<html>` for the
 /// page, the shadow root's host otherwise); `editor` is the editor's module
-/// namespace for its events (defaults to `window.opencalcEditor`, the page's).
+/// namespace for its events (defaults to `window.mistySheetsEditor`, the page's).
 export async function start({ root, host, editor }: RibbonStartOptions = {}): Promise<RibbonElement | null> {
   const resolvedRoot: RibbonRoot = root ?? htmlEl();
   let s = shells.get(resolvedRoot);

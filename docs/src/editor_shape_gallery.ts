@@ -10,7 +10,7 @@ import { galleryRowStarts, nextGalleryIndex } from "./shape_gallery";
 import { SHAPE_PRESETS } from "./shape_catalogue";
 import { t } from "./i18n";
 import { definePopover, onButton, openPopover, closePopover, popoverIsOpen, registerPopover } from "./popover_manager";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { currentScope, defineLocal, elementOf, type DocsScope } from "./scope";
 
 export interface EditorShapeGalleryEd {

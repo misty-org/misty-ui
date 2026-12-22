@@ -132,7 +132,7 @@ export default function DiagramShell(p: DiagramShellProps) {
     if (!el || !at || reducedMotion() || typeof el.animate !== "function") return;
     const r = at.getBoundingClientRect();
     const a = el.animate([{ clipPath: clipFor(r, innerWidth, innerHeight) }, { clipPath: clipFor({ left: 0, top: 0, right: innerWidth, bottom: innerHeight }, innerWidth, innerHeight) }], { duration: GROW_MS, easing: "cubic-bezier(.2,.8,.2,1)" });
-    el.querySelectorAll<HTMLElement>(".ocdg-side").forEach((s) => s.animate([{ opacity: 0, transform: `translateX(${s.dataset.side === "left" ? -12 : 12}px)` }, { opacity: 1, transform: "none" }], { duration: 160, delay: GROW_MS - 60, easing: "ease-out", fill: "backwards" }));
+    el.querySelectorAll<HTMLElement>(".mcdg-side").forEach((s) => s.animate([{ opacity: 0, transform: `translateX(${s.dataset.side === "left" ? -12 : 12}px)` }, { opacity: 1, transform: "none" }], { duration: 160, delay: GROW_MS - 60, easing: "ease-out", fill: "backwards" }));
     return () => a.cancel();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -181,7 +181,7 @@ export default function DiagramShell(p: DiagramShellProps) {
   foldRun.current = {
     cmd: () => keys.setPalette(true),
     outline: () => setOutline((v) => !v),
-    layout: () => ref.current?.querySelector<HTMLButtonElement>(".ocdg-lb")?.click(),
+    layout: () => ref.current?.querySelector<HTMLButtonElement>(".mcdg-lb")?.click(),
     redo: p.redo.run,
     canRedo: p.redo.can,
   };
@@ -202,55 +202,55 @@ export default function DiagramShell(p: DiagramShellProps) {
   const people = [{ id: -1, name: env.me.name, color: env.me.color }, ...p.peers];
 
   return (
-    <div ref={ref} className={"ocdg" + (phone ? " ocdg-phone" : "")} role="dialog" aria-modal="true" aria-label={`Diagram: ${shown}`} data-board={boardId} onKeyDownCapture={keys.onKeyDownCapture}>
-      <header className="ocdg-top" data-fold={fold}>
-        <button type="button" className="ocdg-back" onClick={p.onBack} aria-keyshortcuts="Escape" aria-label={fold === "narrow" || fold === "tiny" ? "Back to document" : undefined} title="Back to document (Esc)">
+    <div ref={ref} className={"mcdg" + (phone ? " mcdg-phone" : "")} role="dialog" aria-modal="true" aria-label={`Diagram: ${shown}`} data-board={boardId} onKeyDownCapture={keys.onKeyDownCapture}>
+      <header className="mcdg-top" data-fold={fold}>
+        <button type="button" className="mcdg-back" onClick={p.onBack} aria-keyshortcuts="Escape" aria-label={fold === "narrow" || fold === "tiny" ? "Back to document" : undefined} title="Back to document (Esc)">
           <ArrowLeft size={16} strokeWidth={SW} />
           {fold === "narrow" || fold === "tiny" ? null : "Back to document"}
         </button>
-        <span className="ocdg-vs" />
-        <nav className="ocdg-crumb" aria-label="Location" title={ctx.title ? `${ctx.title} / ${shown}` : shown}>
+        <span className="mcdg-vs" />
+        <nav className="mcdg-crumb" aria-label="Location" title={ctx.title ? `${ctx.title} / ${shown}` : shown}>
           {ctx.title && fold !== "narrow" && fold !== "tiny" ? (
             <>
-              <span className="ocdg-doc">{ctx.title}</span>
-              <span className="ocdg-sl" aria-hidden="true">/</span>
+              <span className="mcdg-doc">{ctx.title}</span>
+              <span className="mcdg-sl" aria-hidden="true">/</span>
             </>
           ) : null}
-          <span className="ocdg-name" aria-current="page">{shown}</span>
+          <span className="mcdg-name" aria-current="page">{shown}</span>
         </nav>
-        <span className="ocdg-sp" />
+        <span className="mcdg-sp" />
         {cv ? (
           <>
             {hides("Commands") ? null : fold === "wide" ? (
-              <button type="button" className="ocdg-cmdk" aria-keyshortcuts="Meta+K Control+K" onClick={() => keys.setPalette(true)}>
+              <button type="button" className="mcdg-cmdk" aria-keyshortcuts="Meta+K Control+K" onClick={() => keys.setPalette(true)}>
                 <CmdIcon size={14} strokeWidth={SW} aria-hidden="true" />
                 <span>Commands</span>
-                <span className="ocdg-kbd" aria-hidden="true">⌘K</span>
+                <span className="mcdg-kbd" aria-hidden="true">⌘K</span>
               </button>
             ) : (
-              <button type="button" className="ocdg-ib" aria-label="Commands" title="Commands (⌘K)" aria-keyshortcuts="Meta+K Control+K" onClick={() => keys.setPalette(true)}>
+              <button type="button" className="mcdg-ib" aria-label="Commands" title="Commands (⌘K)" aria-keyshortcuts="Meta+K Control+K" onClick={() => keys.setPalette(true)}>
                 <CmdIcon size={16} strokeWidth={SW} />
               </button>
             )}
             {hides("Outline") ? null : (
-              <button type="button" className="ocdg-ib" aria-label="Outline" title="Outline (Alt+O)" aria-keyshortcuts="Alt+O" aria-pressed={outline} onClick={() => setOutline((v) => !v)}>
+              <button type="button" className="mcdg-ib" aria-label="Outline" title="Outline (Alt+O)" aria-keyshortcuts="Alt+O" aria-pressed={outline} onClick={() => setOutline((v) => !v)}>
                 <ListTree size={16} strokeWidth={SW} />
               </button>
             )}
           </>
         ) : null}
         {budget.chip}
-        <ul className="ocdg-people" aria-label={`${people.length} ${people.length === 1 ? "person" : "people"} here`}>
+        <ul className="mcdg-people" aria-label={`${people.length} ${people.length === 1 ? "person" : "people"} here`}>
           {people.slice(0, fold === "wide" ? 5 : fold === "mid" ? 2 : 1).map((u) => (
-            <li key={u.id} className="ocdg-av" style={{ background: u.color, color: inkOn(u.color) }} title={u.id === -1 ? `${u.name} (you)` : u.name}>
+            <li key={u.id} className="mcdg-av" style={{ background: u.color, color: inkOn(u.color) }} title={u.id === -1 ? `${u.name} (you)` : u.name}>
               <span aria-hidden="true">{initials(u.name)}</span>
-              <span className="ocdg-sr">{u.id === -1 ? `${u.name} (you)` : u.name}</span>
+              <span className="mcdg-sr">{u.id === -1 ? `${u.name} (you)` : u.name}</span>
             </li>
           ))}
           {people.length > (fold === "wide" ? 5 : fold === "mid" ? 2 : 1) ? (
-            <li className="ocdg-av more" title={people.slice(fold === "wide" ? 5 : fold === "mid" ? 2 : 1).map((u) => u.name).join(", ")}>
+            <li className="mcdg-av more" title={people.slice(fold === "wide" ? 5 : fold === "mid" ? 2 : 1).map((u) => u.name).join(", ")}>
               <span aria-hidden="true">+{people.length - (fold === "wide" ? 5 : fold === "mid" ? 2 : 1)}</span>
-              <span className="ocdg-sr">{`and ${people.length - (fold === "wide" ? 5 : fold === "mid" ? 2 : 1)} more`}</span>
+              <span className="mcdg-sr">{`and ${people.length - (fold === "wide" ? 5 : fold === "mid" ? 2 : 1)} more`}</span>
             </li>
           ) : null}
         </ul>
@@ -258,22 +258,22 @@ export default function DiagramShell(p: DiagramShellProps) {
           <>
             {/* On a phone auto-layout waits for a larger screen (11e); the options sheet says so. */}
             {phone ? null : <AutoLayout doc={doc} boardId={boardId} env={env} origin={p.origin} view={p.view} selection={p.selection} undo={p.undo.run} fold={hides("Auto-layout") ? "menu" : fold === "wide" ? undefined : "icon"} />}
-            <button type="button" className="ocdg-ib" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!p.undo.can} onClick={p.undo.run}>
+            <button type="button" className="mcdg-ib" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!p.undo.can} onClick={p.undo.run}>
               <Undo2 size={16} strokeWidth={SW} />
             </button>
             {hides("Redo") ? null : (
-              <button type="button" className="ocdg-ib" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!p.redo.can} onClick={p.redo.run}>
+              <button type="button" className="mcdg-ib" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!p.redo.can} onClick={p.redo.run}>
                 <Redo2 size={16} strokeWidth={SW} />
               </button>
             )}
           </>
         ) : null}
-        <button type="button" className="ocdg-ib" aria-label="Board options" title="Board options" aria-haspopup="menu" aria-expanded={phone ? psheet === "options" : p.menuOpen} onClick={phone ? () => setPsheet("options") : p.onMenu}>
+        <button type="button" className="mcdg-ib" aria-label="Board options" title="Board options" aria-haspopup="menu" aria-expanded={phone ? psheet === "options" : p.menuOpen} onClick={phone ? () => setPsheet("options") : p.onMenu}>
           <Ellipsis size={16} strokeWidth={SW} />
         </button>
       </header>
       {budget.banner}
-      <div className="ocdg-body">
+      <div className="mcdg-body">
         {/* Left: Shapes and Outline tabs for editors; the outline alone for view-only people (10c). */}
         <LeftPanel
           tab={outline ? "outline" : "shapes"}
@@ -283,11 +283,11 @@ export default function DiagramShell(p: DiagramShellProps) {
           onAdd={(k, icon, paths) => p.onAddShape?.(k, icon, paths)}
           flags={env.diagram}
         />
-        <main className="ocdg-mid">
+        <main className="mcdg-mid">
           {p.children}
           {cv && keys.conn ? <ConnectHint canvas={cv} conn={keys.conn} /> : null}
         </main>
-        <aside className="ocdg-side ocdg-right" data-side="right" aria-label="Properties">
+        <aside className="mcdg-side mcdg-right" data-side="right" aria-label="Properties">
           {p.inspector ?? (p.selected?.length ? <Properties doc={doc} boardId={boardId} selected={p.selected} shapes={p.shapes ?? []} edit={edit} origin={p.origin} notice={<PeerNotice peers={p.peers} ids={p.selected.map((s) => s.id)} />} /> : null) ?? <DiagramSettings name={name} heading={ctx.heading} edit={edit} onName={(v) => setBoardName(doc, boardId, v, p.origin)} prefs={p.prefs} onPrefs={p.onPrefs} extra={budget.section} />}
         </aside>
       </div>
@@ -295,7 +295,7 @@ export default function DiagramShell(p: DiagramShellProps) {
       {cv && keys.palette ? <Commands root={ref.current} canvas={cv} edit={edit} onSay={say} onClose={() => keys.setPalette(false)} onOutline={() => setOutline(true)} onShortcuts={() => keys.setSheet(true)} /> : null}
       {budget.dialog}
       {keys.sheet ? <Shortcuts onClose={() => keys.setSheet(false)} /> : null}
-      <div className="ocdg-sr ocdg-live" role="status" aria-live="polite">{said}</div>
+      <div className="mcdg-sr mcdg-live" role="status" aria-live="polite">{said}</div>
       {p.exporting ? <ExportDialog doc={doc} boardId={boardId} env={env} name={shown} selection={p.selection ?? []} onClose={() => p.onExportClose?.()} /> : null}
     </div>
   );
@@ -303,12 +303,12 @@ export default function DiagramShell(p: DiagramShellProps) {
 
 function Switch({ on, label, hint, onChange }: { on: boolean; label: string; hint?: string; onChange: (v: boolean) => void }) {
   return (
-    <button type="button" role="switch" aria-checked={on} className="ocdg-sw" onClick={() => onChange(!on)}>
-      <span className="ocdg-swt">
+    <button type="button" role="switch" aria-checked={on} className="mcdg-sw" onClick={() => onChange(!on)}>
+      <span className="mcdg-swt">
         {label}
-        {hint ? <span className="ocdg-hint">{hint}</span> : null}
+        {hint ? <span className="mcdg-hint">{hint}</span> : null}
       </span>
-      <span className="ocdg-tgl" aria-hidden="true" />
+      <span className="mcdg-tgl" aria-hidden="true" />
     </button>
   );
 }
@@ -319,13 +319,13 @@ function DiagramSettings({ name, heading, edit, onName, prefs, onPrefs, extra }:
   const [v, setV] = useState(name);
   useEffect(() => setV(name), [name]);
   return (
-    <div className="ocdg-panel">
-      <h2 className="ocdg-ph">Diagram</h2>
-      <section className="ocdg-sec">
-        <label className="ocdg-fld">
-          <span className="ocdg-lbl">Name</span>
+    <div className="mcdg-panel">
+      <h2 className="mcdg-ph">Diagram</h2>
+      <section className="mcdg-sec">
+        <label className="mcdg-fld">
+          <span className="mcdg-lbl">Name</span>
           <input
-            className="ocdg-inp"
+            className="mcdg-inp"
             value={v}
             placeholder={heading || "Untitled board"}
             readOnly={!edit}
@@ -340,15 +340,15 @@ function DiagramSettings({ name, heading, edit, onName, prefs, onPrefs, extra }:
             }}
           />
         </label>
-        <p className="ocdg-hint">{name ? "Shown in the top bar." : heading ? "Optional. Without a name the heading above the board is used." : "Optional."}</p>
+        <p className="mcdg-hint">{name ? "Shown in the top bar." : heading ? "Optional. Without a name the heading above the board is used." : "Optional."}</p>
       </section>
-      <section className="ocdg-sec" aria-labelledby="ocdg-s-grid">
-        <h3 className="ocdg-sh" id="ocdg-s-grid">Grid and rulers</h3>
+      <section className="mcdg-sec" aria-labelledby="mcdg-s-grid">
+        <h3 className="mcdg-sh" id="mcdg-s-grid">Grid and rulers</h3>
         <Switch on={prefs.grid} label="Show grid" onChange={(grid) => onPrefs({ grid })} />
-        <label className="ocdg-row">
-          <span className="ocdg-lbl">Grid size</span>
-          <span className="ocdg-unit">
-            <input className="ocdg-inp ocdg-num" type="number" min={5} max={200} step={5} value={prefs.gridSize} onChange={(e) => onPrefs({ gridSize: Math.max(5, Math.min(200, Number(e.target.value) || 20)) })} />
+        <label className="mcdg-row">
+          <span className="mcdg-lbl">Grid size</span>
+          <span className="mcdg-unit">
+            <input className="mcdg-inp mcdg-num" type="number" min={5} max={200} step={5} value={prefs.gridSize} onChange={(e) => onPrefs({ gridSize: Math.max(5, Math.min(200, Number(e.target.value) || 20)) })} />
             px
           </span>
         </label>
@@ -356,14 +356,14 @@ function DiagramSettings({ name, heading, edit, onName, prefs, onPrefs, extra }:
       </section>
       {edit ? (
         <>
-          <section className="ocdg-sec" aria-labelledby="ocdg-s-snap">
-            <h3 className="ocdg-sh" id="ocdg-s-snap">Snapping</h3>
+          <section className="mcdg-sec" aria-labelledby="mcdg-s-snap">
+            <h3 className="mcdg-sh" id="mcdg-s-snap">Snapping</h3>
             <Switch on={prefs.snapGrid} label="Snap to grid" onChange={(snapGrid) => onPrefs({ snapGrid })} />
             <Switch on={prefs.snapShapes} label="Snap to other shapes" hint="Shows guides and equal gaps" onChange={(snapShapes) => onPrefs({ snapShapes })} />
           </section>
-          <section className="ocdg-sec" aria-labelledby="ocdg-s-conn">
-            <h3 className="ocdg-sh" id="ocdg-s-conn">New connectors</h3>
-            <div className="ocdg-seg" role="radiogroup" aria-label="Style">
+          <section className="mcdg-sec" aria-labelledby="mcdg-s-conn">
+            <h3 className="mcdg-sh" id="mcdg-s-conn">New connectors</h3>
+            <div className="mcdg-seg" role="radiogroup" aria-label="Style">
               {CONNECTORS.map(([v, l]) => (
                 <button key={v} type="button" role="radio" data-v={v} aria-checked={prefs.connector === v} onClick={() => onPrefs({ connector: v })}>
                   {l}

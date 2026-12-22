@@ -19,7 +19,7 @@ export async function warmDocsEngine(): Promise<void> {
   await ensureDocsWasm();
 }
 
-/** The whole document editor (opendoc's), filling its parent, over the document its host hands in. Mount it with a
+/** The whole document editor (misty-docs's), filling its parent, over the document its host hands in. Mount it with a
  *  `key` per document: the host is read once, when it boots. */
 export function DocsEditor({ host }: { host: DocsHost }) {
   const latest = useRef(host);

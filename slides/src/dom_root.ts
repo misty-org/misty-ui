@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-/** The editor's own page inside the app's: `.op-html` stands in for `<html>`, `.op-root` for `<body>`,
+/** The editor's own page inside the app's: `.misty-slides-html` stands in for `<html>`, `.misty-slides-root` for `<body>`,
  *  so every lookup and every element the editor adds stays inside the editor that made it. */
 export interface SlidesRoot {
   html: HTMLElement;

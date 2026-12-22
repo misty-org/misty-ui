@@ -49,7 +49,7 @@ export function setView(next: PresentationView): void {
   view = next;
   state.reading = false;
   const scope = currentScope();
-  for (const v of VIEWS) setRootClass("html", `op-view-${v}`, v === next && v !== "normal", scope);
+  for (const v of VIEWS) setRootClass("html", `misty-slides-view-${v}`, v === next && v !== "normal", scope);
   if (next !== "normal") selection.deselect?.();
   render();
   changed();
@@ -226,11 +226,11 @@ export function init(): void {
     setView("normal");
   });
   // Another slide, another deck, an undo: the page and outline follow.
-  document.addEventListener("op-changed", () => {
+  document.addEventListener("misty-slides-changed", () => {
     if (!state.deck) return;
     if (view === "notes" && shownIndex !== state.current) render();
     else if (view === "outline" && shownCount !== state.deck.count) render();
     else if (view === "outline") markCurrent(state.current);
   }, { signal });
-  document.addEventListener("op-slides-built", () => { if (view === "outline" || view === "notes") render(); }, { signal });
+  document.addEventListener("misty-slides-slides-built", () => { if (view === "outline" || view === "notes") render(); }, { signal });
 }

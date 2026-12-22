@@ -6,7 +6,7 @@
 // collapsing groups that do not fit into the overflow menu. Moved out of
 // `main.js` unchanged (docs/177); it reaches the rest of the editor only
 // through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { RECOMMENDED_STYLES, caretContexts, offeredStyleNames, styleMenuGroups } from "./style_picker";
 import type { CaretContextInput } from "./style_picker";
 import { styleDisplayName } from "./style_names";
@@ -121,16 +121,16 @@ export function createRibbon(ed: EditorRibbonEd) {
   function setRibbonCollapsed(collapsed: boolean) {
     ed.ribbonViewCollapsed = collapsed;
     ribbonSlice.set(scope, { collapsed, toggled: true });
-    writePref("opendoc.ribbonCollapsed", collapsed ? "1" : "0");
+    writePref("misty-docs.ribbonCollapsed", collapsed ? "1" : "0");
     if (!collapsed && typeof scheduleRibbonOverflow === "function") scheduleRibbonOverflow();
   }
 
   hooks.toggleRibbonView = () => setRibbonCollapsed(!ed.ribbonViewCollapsed);
-  if (readPref("opendoc.ribbonCollapsed") === "1") setRibbonCollapsed(true);
+  if (readPref("misty-docs.ribbonCollapsed") === "1") setRibbonCollapsed(true);
 
   // --- Home ribbon: Clipboard, Styles gallery, overflow, tooltips (docs/64) ----
   // The Home band mirrors template.png. Every control below maps to a real,
-  // working opendoc action; nothing is a placeholder (docs/64 "no dead controls").
+  // working misty-docs action; nothing is a placeholder (docs/64 "no dead controls").
 
   const pasteBtn = elementOf<HTMLButtonElement>(scope, "pasteBtn")!;
   const cutBtn = elementOf<HTMLButtonElement>(scope, "cutBtn")!;

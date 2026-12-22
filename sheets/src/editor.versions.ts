@@ -62,23 +62,17 @@ interface DeflatedBytes {
   codec: string;
 }
 
-const DB_NAME = "opencalc-versions";
+import { officeDatabaseName } from "../../src/lib/office_database";
+
+const DB_NAME = "misty-sheets-versions";
 const DB_VERSION = 1;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-function open(): Promise<IDBDatabase> {
-  if (dbPromise) return dbPromise;
-  dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
-    let req: IDBOpenDBRequest;
-    try {
-      // Private browsing in some engines does not expose `indexedDB` at all,
-      // and Firefox's private mode throws from `open()` rather than returning a
-      // request that errors. Both are the same answer to the caller, and the
-      // answer is "no history here", never a broken editor.
-      if (typeof indexedDB === "undefined" || !indexedDB) throw new Error("no IndexedDB in this browser");
-      req = indexedDB.open(DB_NAME, DB_VERSION);
-    } catch (e) { reject(e); return; }
+async function openStore(): Promise<IDBDatabase> {
+  const name = await officeDatabaseName(indexedDB, DB_NAME, "opencalc-versions");
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open(name, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "key" });
@@ -89,7 +83,12 @@ function open(): Promise<IDBDatabase> {
     // A tab holding an older version open blocks the upgrade forever, and that
     // is not something the platform resolves on its own.
     req.onblocked = () => reject(new Error("another tab is holding an older database open"));
-  }).catch((e) => { dbPromise = null; throw e; });
+  });
+}
+
+function open(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+  dbPromise = openStore().catch((e) => { dbPromise = null; throw e; });
   return dbPromise;
 }
 

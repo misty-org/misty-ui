@@ -226,7 +226,7 @@ export const OPTIONS: readonly HostOptionRow[] = Object.freeze<HostOptionRow[]>(
     ours: null,
     code: "elsewhere",
     via: null,
-    note: "Spreadsheets are opencalc's (SKILL §1).",
+    note: "Spreadsheets are misty-sheets's (SKILL §1).",
   }),
   Object.freeze({
     option: "permissions.chat",
@@ -514,7 +514,7 @@ export const OPTIONS: readonly HostOptionRow[] = Object.freeze<HostOptionRow[]>(
     via: null,
     note:
       "Their back button exists because their editor REPLACES the host's page — it is a " +
-      "full-window application that has to offer a way out. `<opendoc-editor>` is a region " +
+      "full-window application that has to offer a way out. `<misty-docs-editor>` is a region " +
       "inside the host's own page, where the host's chrome already owns navigation, so a " +
       "second Back inside the frame would be a control the host did not design pointing at a " +
       "page they are already on.",

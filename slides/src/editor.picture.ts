@@ -9,7 +9,7 @@
 // basic Picture Styles, apply on one click.
 //
 // Every verb is a registered command and every change one engine op with its inverse
-// (`casual-slide-wasm` `picture.rs`), so Undo and Redo are the shared ones. Nothing
+// (`misty-slides-wasm` `picture.rs`), so Undo and Redo are the shared ones. Nothing
 // here reads a document string.
 
 import { register } from "./commands";
@@ -55,7 +55,7 @@ interface CropDrag {
 const errMsg = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 const PICTURE = 1024;            // `ShapeBox::PICTURE`
-const MAX_CROP = 99000;          // `casual-slide-wasm` `MAX_CROP`
+const MAX_CROP = 99000;          // `misty-slides-wasm` `MAX_CROP`
 const MAX_PAD = 1000000;         // `MAX_PAD`
 // The crop handles: [x, y] of the side or corner, 0 left/top, 1 right/bottom.
 const HANDLES: readonly [number, number][] = [[0, 0], [0.5, 0], [1, 0], [1, 0.5], [1, 1], [0.5, 1], [0, 1], [0, 0.5]];

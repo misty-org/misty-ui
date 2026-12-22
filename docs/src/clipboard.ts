@@ -54,7 +54,7 @@ export type StructuredBlock = StructuredParagraph | StructuredTable;
 
 export type ExternalFragment = { blocks: StructuredBlock[] };
 
-const MARKER_PREFIX = "opendoc-clipboard-runs:";
+const MARKER_PREFIX = "misty-docs-clipboard-runs:";
 
 export function escapeHtml(text: string): string {
   return text

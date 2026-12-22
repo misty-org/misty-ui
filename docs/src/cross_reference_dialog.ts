@@ -22,7 +22,7 @@ import {
 } from "./cross_reference_model";
 import type { ReferenceTarget } from "./cross_reference_model";
 import { defineModal, type ModalController, type ModalOptions } from "./modal";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 
 /** Every string this dialog composes, as LITERAL `t()` calls.

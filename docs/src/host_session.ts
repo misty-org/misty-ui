@@ -184,7 +184,7 @@ export function createHostSession({
       } catch (err) {
         // A host's own listener throwing must not take down the editor, and must
         // not be reported as an editor error either — it is theirs.
-        console.warn(`opendoc: a ${name} listener threw`, err);
+        console.warn(`misty-docs: a ${name} listener threw`, err);
       }
     }
   }
@@ -209,7 +209,7 @@ export function createHostSession({
       // every command reads as `present: false`, and `execute` refuses with
       // `unknown-command` — where a throw would let one early call take down the
       // embed.
-      console.warn("opendoc: the command registry is not available yet", err);
+      console.warn("misty-docs: the command registry is not available yet", err);
       rows = [];
     }
     for (const command of rows) map.set(command.id, command);
@@ -301,7 +301,7 @@ export function createHostSession({
       return result;
     },
 
-    /** The in-process directory: `window.opendoc.directory = { search, notify }`
+    /** The in-process directory: `window.misty-docs.directory = { search, notify }`
      *  (`docs/175` §7.2). `search(query, {limit, signal})` resolves to
      *  `{people: [{id, name, initials?, avatar?, link?}], more}`; the optional
      *  `notify(notice)` to `{status: "notified" | "needs-access" | "declined"}`.

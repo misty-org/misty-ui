@@ -100,7 +100,7 @@ export function describeMaintenance(row: MaintenanceEntry, now: number) {
   if (typeof sessions === "object") {
     if (sessions.agents) reasons.push(count(sessions.agents, "agent terminal"));
     if (sessions.shells) reasons.push(count(sessions.shells, "running shell"));
-    if (sessions.clients) reasons.push(count(sessions.clients, "Herdr client"));
+    if (sessions.clients) reasons.push(count(sessions.clients, "Terminal"));
     if (sessions.agents + sessions.shells + sessions.clients > 0)
       blockers.push("Active terminal sessions");
   } else if (sessions === "unknown") {

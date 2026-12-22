@@ -2,20 +2,20 @@
    use their own dimensions and zoom. The source SVG size identifies each
    role in the embedded editors, which also run outside Misty. */
 :root:not([data-mobile], [data-form-factor="touch"])
-  :is(.oc-html, .op-html):not([data-form-factor="touch"] *) {
+  :is(.misty-sheets-html, .misty-slides-html):not([data-form-factor="touch"] *) {
   --icon-control: var(--ui-icon);
 }
 
 :root:not([data-mobile], [data-form-factor="touch"])
-  :is(.oc-html, .op-html):not([data-form-factor="touch"] *)
+  :is(.misty-sheets-html, .misty-slides-html):not([data-form-factor="touch"] *)
   :is(.rb-ico[width="16"], .rb-ico[width="18"], .toolbar .icon, .border-menu .bd-cell .icon),
 :root:not([data-mobile], [data-form-factor="touch"])
-  :is(.oc-html, .op-html):not([data-form-factor="touch"] *)
+  :is(.misty-sheets-html, .misty-slides-html):not([data-form-factor="touch"] *)
   .rb-simplified
   :is(.rb-l, .rb-folded, .rb-gal-tile)
   .rb-ico:not(.rb-caret),
 :root:not([data-mobile], [data-form-factor="touch"])
-  .oc-root:not([data-form-factor="touch"] *)
+  .misty-sheets-root:not([data-form-factor="touch"] *)
   :is(button, [role="button"], [role="menuitem"], [role="toolbar"])
   svg.lucide:is([width="16"], [width="17"], [width="18"]) {
   width: var(--ui-icon);
@@ -23,9 +23,9 @@
 }
 
 :root:not([data-mobile], [data-form-factor="touch"])
-  .oc-html :is(.toolbar, .color-menu, .border-menu, .menu):not([data-form-factor="touch"] *) .icon-sm,
+  .misty-sheets-html :is(.toolbar, .color-menu, .border-menu, .menu):not([data-form-factor="touch"] *) .icon-sm,
 :root:not([data-mobile], [data-form-factor="touch"])
-  .oc-root:not([data-form-factor="touch"] *)
+  .misty-sheets-root:not([data-form-factor="touch"] *)
   :is(button, [role="button"], [role="menuitem"], [role="toolbar"])
   svg.lucide:is([width="13"], [width="14"], [width="15"]) {
   width: var(--ui-icon-compact);
@@ -33,13 +33,13 @@
 }
 
 :root:not([data-mobile], [data-form-factor="touch"])
-  :is(.oc-html, .op-html):not([data-form-factor="touch"] *) .rb-ico.rb-caret {
+  :is(.misty-sheets-html, .misty-slides-html):not([data-form-factor="touch"] *) .rb-ico.rb-caret {
   width: var(--ui-icon-detail);
   height: var(--ui-icon-detail);
 }
 
 :root:not([data-mobile], [data-form-factor="touch"])
-  :is(.oc-html, .op-html):not([data-form-factor="touch"] *)
+  :is(.misty-sheets-html, .misty-slides-html):not([data-form-factor="touch"] *)
   :is(.rb-btn, .rb-folded, .rb-rail-item, .rb-page-item, .rb-gal-tile)
   .rb-ico:is([width="20"], [width="24"]) {
   width: var(--ui-icon-leading);

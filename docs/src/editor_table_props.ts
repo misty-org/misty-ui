@@ -16,7 +16,7 @@ import { createTableBordersDialog } from "./table_borders_dialog";
 import { createTablePosition, tablePosition } from "./table_position_dialog";
 import { createTableDrawMode, tableDrawMode } from "./table_draw_mode";
 import { t } from "./i18n";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { commit, currentScope, elementOf } from "./scope";
 import { reflectControl } from "./control_state";
 import { splitCellOnButton, splitCellRegisterModal } from "./split_cell_dialog_wiring";

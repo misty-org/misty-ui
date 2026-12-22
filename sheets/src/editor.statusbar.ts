@@ -5,7 +5,7 @@
 //
 // - **Customize Status Bar** (`XL-UX-030`): right-click the bar for Excel's
 //   checkable list, persisted as an editor preference. Only the entries whose
-//   state exists in OpenCalc are offered (docs/95 rule 9 and the "no dead
+//   state exists in Misty Sheets are offered (docs/95 rule 9 and the "no dead
 //   controls" rule): Excel's Scroll Lock, Fixed Decimal, Overtype Mode, End
 //   Mode, Macro Recording, Selection Mode, Page Number, Upload Status, View
 //   Shortcuts and the Flash Fill / Signatures / Permissions rows describe
@@ -48,7 +48,7 @@ interface ExtendedFocusOptions extends FocusOptions {
 
 // --- Preferences --------------------------------------------------------------
 
-/// Excel's rows that OpenCalc can honour, in Excel's menu order, with Excel's
+/// Excel's rows that Misty Sheets can honour, in Excel's menu order, with Excel's
 /// defaults (support.microsoft.com, "Excel status bar options"). The order of
 /// Zoom Slider and Zoom follows the menu in Excel for Microsoft 365, which puts
 /// the slider first as the bar does [unverified: the support page lists Zoom
@@ -67,14 +67,14 @@ export const STATUS_ITEMS: StatusItem[] = [
   { key: "zoom", label: "Zoom", on: true },
 ];
 
-const PREF_KEY = "oc-status-bar";
+const PREF_KEY = "misty-sheets-status-bar";
 let prefs: Record<string, boolean> | null = null;
 
 function loadPrefs(): Record<string, boolean> {
   const out: Record<string, boolean> = {};
   for (const it of STATUS_ITEMS) out[it.key] = it.on;
   try {
-    const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "{}") as Record<string, unknown>;
+    const saved = JSON.parse((localStorage.getItem(PREF_KEY) ?? localStorage.getItem("oc-status-bar")) || "{}") as Record<string, unknown>;
     for (const it of STATUS_ITEMS) if (typeof saved[it.key] === "boolean") out[it.key] = saved[it.key] as boolean;
   } catch {}
   return out;
@@ -323,7 +323,7 @@ function wireSplitter(): void {
   const setWidth = (px: number): void => {
     const room = track ? tabs.getBoundingClientRect().width + track.getBoundingClientRect().width : px;
     const w = Math.max(MIN_TABS, Math.min(px, room - MIN_TRACK));
-    bar.style.setProperty("--oc-tab-split", `${Math.round(w)}px`);
+    bar.style.setProperty("--misty-sheets-tab-split", `${Math.round(w)}px`);
   };
   let drag: { x: number; w: number } | null = null;
   split.addEventListener("mousedown", (e) => {
@@ -342,7 +342,7 @@ function wireSplitter(): void {
     split.classList.remove("drag");
   }, { signal: editorSignal() });
   // Excel's double-click puts the split back where it started.
-  split.addEventListener("dblclick", () => bar.style.removeProperty("--oc-tab-split"));
+  split.addEventListener("dblclick", () => bar.style.removeProperty("--misty-sheets-tab-split"));
   split.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();

@@ -1,5 +1,3 @@
-import { useEffect, useState, type RefObject } from "react";
-
 function scrolls(element: HTMLElement): boolean {
   if (element.scrollHeight <= element.clientHeight) return false;
   const overflow = getComputedStyle(element).overflowY;
@@ -23,21 +21,4 @@ export function scrollerWithin(target: EventTarget | null, boundary: HTMLElement
 /** Whether a scroller rests at its top, within one pixel. */
 export function atScrollTop(element: HTMLElement | null): boolean {
   return !element || element.scrollTop <= 1;
-}
-
-/**
- * Whether the element scrolls at its very top, kept current as it scrolls: a sheet may be dragged
- * down by its content only from there, and a large title shows only there.
- */
-export function useScrollEdge(ref: RefObject<HTMLElement | null>): boolean {
-  const [top, setTop] = useState(true);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const update = () => setTop(atScrollTop(element));
-    update();
-    element.addEventListener("scroll", update, { passive: true });
-    return () => element.removeEventListener("scroll", update);
-  }, [ref]);
-  return top;
 }

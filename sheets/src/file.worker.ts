@@ -8,7 +8,7 @@
 // compiled module so this is an instantiation, not a compile). The two engines
 // share nothing — no `SharedArrayBuffer` without cross-origin isolation, which
 // the static host cannot send (see `macro.worker.js`) — so a workbook crosses
-// as bounded transfer parts (`casual_calc_model::transfer`), each read on the
+// as bounded transfer parts (`misty_sheets_model::transfer`), each read on the
 // receiving side in a few milliseconds.
 //
 // - **open**: `session_open_as` here, under every admission bound and the
@@ -20,8 +20,8 @@
 // A cancelled job is a terminated worker: nothing here writes anywhere, so
 // there is nothing to undo.
 
-import initWasm, * as wasmGlue from "../pkg/casual_calc_wasm";
-import type { InitInput } from "../pkg/casual_calc_wasm";
+import initWasm, * as wasmGlue from "../pkg/misty_sheets_wasm";
+import type { InitInput } from "../pkg/misty_sheets_wasm";
 
 type WasmModule = typeof wasmGlue;
 
@@ -74,7 +74,7 @@ function postBytes(type: string, bytes: Uint8Array, extra: Record<string, unknow
 
 async function boot(module?: InitInput): Promise<void> {
   await initWasm({
-    module_or_path: module ?? new URL("../pkg/casual_calc_wasm_bg.wasm", import.meta.url),
+    module_or_path: module ?? new URL("../pkg/misty_sheets_wasm_bg.wasm", import.meta.url),
   });
   glue = wasmGlue;
 }

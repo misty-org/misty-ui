@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type * as Y from "yjs";
-import { secondLine, type OcUser, type Role } from "../../ui/index";
+import { secondLine, type CanvasUser, type Role } from "../../ui/index";
 import { peopleRef } from "../lib/people";
 import { Ic } from "../icons";
 import { addMessage, insertMention, mentionQuery, mentionsIn, setResolved, splitMentions, viewMentions, type Message, type Thread } from "../lib/comments";
@@ -16,9 +16,9 @@ export function CommentsPanel(props: {
   threads: Thread[];
   active: string | null;
   role: Role;
-  me: OcUser;
+  me: CanvasUser;
   /** People who can be @mentioned (the host's users plus whoever is here). */
-  users: OcUser[];
+  users: CanvasUser[];
   onActivate(id: string): void;
   onJump(id: string): void;
   onClose(): void;
@@ -114,8 +114,8 @@ function ThreadCard({
   t: Thread;
   active: string | null;
   doc: Y.Doc;
-  me: OcUser;
-  users: OcUser[];
+  me: CanvasUser;
+  users: CanvasUser[];
   canWrite: boolean;
   onActivate(id: string): void;
   onJump(id: string): void;
@@ -163,7 +163,7 @@ function ThreadCard({
     setMq(q);
     setSel(0);
   };
-  const pick = (u: OcUser) => {
+  const pick = (u: CanvasUser) => {
     const el = ta.current;
     if (!el || !mq) return;
     const r = insertMention(draft, mq.start, el.selectionStart ?? draft.length, u.name);
@@ -199,7 +199,7 @@ function ThreadCard({
       </button>
       {t.messages.map((m, i) => {
         // The author's current name (docs/21), not the name stored with the message.
-        const a: OcUser = people ? people.get(m.user, m.name) : { id: m.user, name: m.name, color: m.color };
+        const a: CanvasUser = people ? people.get(m.user, m.name) : { id: m.user, name: m.name, color: m.color };
         const color = m.color;
         return (
           <div className="msg" key={i}>

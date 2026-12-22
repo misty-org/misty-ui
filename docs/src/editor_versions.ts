@@ -5,8 +5,8 @@
 // name prompt, the read-only preview that swaps the canvas onto a version or a
 // redline and back, and the timeline's wiring. Moved out of `main.js`
 // unchanged (docs/177); it reaches the rest of the editor only through `ed`.
-import { open, engineVersion } from "../pkg/casual_doc_wasm";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import { open, engineVersion } from "../pkg/misty_docs_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { createVersionHistory } from "./version_panel";
 import { defineModal, type ModalController } from "./modal";
 import { t } from "./i18n";

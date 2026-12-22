@@ -34,7 +34,7 @@ export interface AutoLayoutProps {
   undo: () => void;
   /**
    * BRD-17: "icon" drops the label; "menu" hides the button (the header's ⋯ opens it through
-   * `.ocdg-lb`); ⇧L and the dialog work the same either way.
+   * `.mcdg-lb`); ⇧L and the dialog work the same either way.
    */
   fold?: "icon" | "menu";
 }
@@ -176,7 +176,7 @@ export default function AutoLayout(p: AutoLayoutProps) {
       <button
         ref={btn}
         type="button"
-        className="ocdg-lb"
+        className="mcdg-lb"
         hidden={p.fold === "menu"}
         aria-label={p.fold === "icon" ? "Auto-layout" : undefined}
         aria-haspopup="dialog"
@@ -189,18 +189,18 @@ export default function AutoLayout(p: AutoLayoutProps) {
         <LayoutDashboard size={16} strokeWidth={SW} />
         {p.fold === "icon" ? null : (
           <>
-            <span className="ocdg-lbt">Auto-layout</span>
+            <span className="mcdg-lbt">Auto-layout</span>
             <ChevronDown size={14} strokeWidth={SW} />
           </>
         )}
       </button>
       {open ? (
-        <div ref={pop} className="ocdg-pop" role="dialog" aria-label="Auto-layout" aria-describedby="ocdg-al-d">
-          <h2 className="ocdg-ph">Auto-layout</h2>
-          <p className="ocdg-hint ocdg-pd" id="ocdg-al-d">Arranges shapes in layers that follow the connectors.</p>
-          <div className="ocdg-pf">
-            <span className="ocdg-lbl" id="ocdg-al-dir">Direction</span>
-            <div className="ocdg-seg" role="radiogroup" aria-labelledby="ocdg-al-dir">
+        <div ref={pop} className="mcdg-pop" role="dialog" aria-label="Auto-layout" aria-describedby="mcdg-al-d">
+          <h2 className="mcdg-ph">Auto-layout</h2>
+          <p className="mcdg-hint mcdg-pd" id="mcdg-al-d">Arranges shapes in layers that follow the connectors.</p>
+          <div className="mcdg-pf">
+            <span className="mcdg-lbl" id="mcdg-al-dir">Direction</span>
+            <div className="mcdg-seg" role="radiogroup" aria-labelledby="mcdg-al-dir">
               {([["down", "Down", ArrowDown], ["right", "Right", ArrowRight]] as const).map(([v, l, I]) => (
                 <button key={v} type="button" role="radio" aria-checked={dir === v} onClick={() => setDir(v)}>
                   <I size={14} strokeWidth={SW} aria-hidden="true" /> {l}
@@ -208,9 +208,9 @@ export default function AutoLayout(p: AutoLayoutProps) {
               ))}
             </div>
           </div>
-          <div className="ocdg-pf">
-            <span className="ocdg-lbl" id="ocdg-al-sp">Spacing</span>
-            <div className="ocdg-seg" role="radiogroup" aria-labelledby="ocdg-al-sp">
+          <div className="mcdg-pf">
+            <span className="mcdg-lbl" id="mcdg-al-sp">Spacing</span>
+            <div className="mcdg-seg" role="radiogroup" aria-labelledby="mcdg-al-sp">
               {([["compact", "Compact"], ["normal", "Normal"], ["roomy", "Roomy"]] as const).map(([v, l]) => (
                 <button key={v} type="button" role="radio" aria-checked={spacing === v} onClick={() => setSpacing(v)}>
                   {l}
@@ -218,47 +218,47 @@ export default function AutoLayout(p: AutoLayoutProps) {
               ))}
             </div>
           </div>
-          <fieldset className="ocdg-pf ocdg-fs">
-            <legend className="ocdg-lbl">Arrange</legend>
-            <label className="ocdg-rad">
-              <input type="radio" name="ocdg-al-scope" checked={scope === "all"} onChange={() => setScope("all")} /> The whole diagram
+          <fieldset className="mcdg-pf mcdg-fs">
+            <legend className="mcdg-lbl">Arrange</legend>
+            <label className="mcdg-rad">
+              <input type="radio" name="mcdg-al-scope" checked={scope === "all"} onChange={() => setScope("all")} /> The whole diagram
             </label>
-            <label className="ocdg-rad" aria-disabled={!canSel}>
-              <input type="radio" name="ocdg-al-scope" checked={scope === "selection"} disabled={!canSel} onChange={() => setScope("selection")} /> Selected shapes
-              {!canSel ? <span className="ocdg-hint ocdg-in">Select two or more first</span> : null}
+            <label className="mcdg-rad" aria-disabled={!canSel}>
+              <input type="radio" name="mcdg-al-scope" checked={scope === "selection"} disabled={!canSel} onChange={() => setScope("selection")} /> Selected shapes
+              {!canSel ? <span className="mcdg-hint mcdg-in">Select two or more first</span> : null}
             </label>
-            <label className="ocdg-rad" aria-disabled={!containers.length}>
-              <input type="radio" name="ocdg-al-scope" checked={scope === "container"} disabled={!containers.length} onChange={() => {
+            <label className="mcdg-rad" aria-disabled={!containers.length}>
+              <input type="radio" name="mcdg-al-scope" checked={scope === "container"} disabled={!containers.length} onChange={() => {
                 setScope("container");
                 setContainer((c) => c || (sel.length === 1 && containers.some((s) => s.id === sel[0]) ? sel[0]! : containers[0]?.id ?? ""));
               }} /> Inside a container…
             </label>
             {scope === "container" ? (
-              <select className="ocdg-inp" aria-label="Container" value={container} onChange={(e) => setContainer(e.target.value)}>
+              <select className="mcdg-inp" aria-label="Container" value={container} onChange={(e) => setContainer(e.target.value)}>
                 {containers.map((s) => (
                   <option key={s.id} value={s.id}>{nameOf(s)}</option>
                 ))}
               </select>
             ) : null}
           </fieldset>
-          <div className="ocdg-pf">
-            <button type="button" role="switch" aria-checked={keepContainers} className="ocdg-sw" onClick={() => setKeepContainers(!keepContainers)}>
-              <span className="ocdg-swt">Keep shapes in their containers</span>
-              <span className="ocdg-tgl" aria-hidden="true" />
+          <div className="mcdg-pf">
+            <button type="button" role="switch" aria-checked={keepContainers} className="mcdg-sw" onClick={() => setKeepContainers(!keepContainers)}>
+              <span className="mcdg-swt">Keep shapes in their containers</span>
+              <span className="mcdg-tgl" aria-hidden="true" />
             </button>
-            <button type="button" role="switch" aria-checked={keepBends} className="ocdg-sw" onClick={() => setKeepBends(!keepBends)}>
-              <span className="ocdg-swt">
+            <button type="button" role="switch" aria-checked={keepBends} className="mcdg-sw" onClick={() => setKeepBends(!keepBends)}>
+              <span className="mcdg-swt">
                 Keep your bends
-                <span className="ocdg-hint">{keepBends ? "On: bends are kept" : "Off: connectors are routed again"}</span>
+                <span className="mcdg-hint">{keepBends ? "On: bends are kept" : "Off: connectors are routed again"}</span>
               </span>
-              <span className="ocdg-tgl" aria-hidden="true" />
+              <span className="mcdg-tgl" aria-hidden="true" />
             </button>
           </div>
-          <div className="ocdg-pa">
-            <button type="button" className="ocdg-pri" disabled={!ready} onClick={preview}>
+          <div className="mcdg-pa">
+            <button type="button" className="mcdg-pri" disabled={!ready} onClick={preview}>
               {dagre ? "Preview" : "Loading…"}
             </button>
-            <span className="ocdg-hint">Nothing changes until you apply.</span>
+            <span className="mcdg-hint">Nothing changes until you apply.</span>
           </div>
         </div>
       ) : null}
@@ -271,7 +271,7 @@ export default function AutoLayout(p: AutoLayoutProps) {
 function Preview({ plan, view, dir, notice, onCancel, onApply }: { plan: LayoutPlan; view?: LayoutView; dir: LayoutOptions["direction"]; notice: string; onCancel: () => void; onApply: () => void }) {
   const [rect, setRect] = useState<DOMRect | null>(null);
   useEffect(() => {
-    const find = () => document.querySelector(".ocdg-mid .ocbd-svg")?.getBoundingClientRect() ?? null;
+    const find = () => document.querySelector(".mcdg-mid .mcbd-svg")?.getBoundingClientRect() ?? null;
     setRect(find());
     const h = () => setRect(find());
     window.addEventListener("resize", h);
@@ -282,7 +282,7 @@ function Preview({ plan, view, dir, notice, onCancel, onApply }: { plan: LayoutP
   return (
     <>
       {rect ? (
-        <svg className="ocdg-prev" data-testid="layout-preview" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }} aria-hidden="true">
+        <svg className="mcdg-prev" data-testid="layout-preview" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }} aria-hidden="true">
           {plan.moves.map((m) => (
             <rect key={"f" + m.id} {...box(m.from)} rx={4} fill="none" stroke="var(--fg-3)" strokeDasharray="4 3" />
           ))}
@@ -291,49 +291,49 @@ function Preview({ plan, view, dir, notice, onCancel, onApply }: { plan: LayoutP
           ))}
         </svg>
       ) : null}
-      <div className="ocdg-pbar" role="region" aria-label="Layout preview">
-        <div className="ocdg-pbt">
+      <div className="mcdg-pbar" role="region" aria-label="Layout preview">
+        <div className="mcdg-pbt">
           <strong>Preview · {dir === "right" ? "left to right" : "top to bottom"}</strong>
           <span>{planSummary(plan)} Dashed outlines show where shapes are now.</span>
-          <span className="ocdg-sr" role="status">{notice}</span>
-          {notice ? <span className="ocdg-pnote" aria-hidden="true">{notice}</span> : null}
+          <span className="mcdg-sr" role="status">{notice}</span>
+          {notice ? <span className="mcdg-pnote" aria-hidden="true">{notice}</span> : null}
         </div>
-        <button type="button" className="ocdg-sec-b" onClick={onCancel} aria-keyshortcuts="Escape">Cancel</button>
-        <button type="button" className="ocdg-pri" onClick={onApply} aria-keyshortcuts="Enter">Apply</button>
+        <button type="button" className="mcdg-sec-b" onClick={onCancel} aria-keyshortcuts="Escape">Cancel</button>
+        <button type="button" className="mcdg-pri" onClick={onApply} aria-keyshortcuts="Enter">Apply</button>
       </div>
     </>
   );
 }
 
 export const LAYOUT_CSS = `
-.ocdg-lb{display:inline-flex;align-items:center;gap:.375rem;height:2rem;padding:0 .5rem 0 .625rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--app);color:var(--fg);font-size:.8125rem;font-weight:500;margin-right:.25rem;white-space:nowrap}
-.ocdg-lb:hover{background:var(--hover)}
-.ocdg-lb[aria-expanded="true"]{background:var(--press)}
-.ocdg-lb:disabled{opacity:.5}
-.ocdg-pop{position:absolute;top:2.75rem;right:6rem;z-index:5;width:19rem;max-width:calc(100vw - 1rem);max-height:calc(100vh - 4rem);overflow:auto;background:var(--pop);border-radius:.75rem;box-shadow:var(--sh-pop);padding:.875rem 0 .75rem}
-.ocdg-pd{padding:0 1rem;margin:-.25rem 0 .5rem}
-.ocdg-pf{padding:.375rem 1rem;display:flex;flex-direction:column;gap:.375rem;border:0;margin:0;min-width:0}
-.ocdg-fs legend{padding:0;margin-bottom:.25rem}
-.ocdg-seg button{display:inline-flex;align-items:center;justify-content:center;gap:.25rem}
-.ocdg-rad{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;min-height:1.75rem;font-size:.8125rem}
-.ocdg-rad[aria-disabled="true"]{color:var(--fg-2)}
-.ocdg-rad input{margin:0;accent-color:var(--accent)}
-.ocdg-in{margin:0 0 0 auto}
-.ocdg-pa{display:flex;align-items:center;gap:.75rem;padding:.625rem 1rem 0;border-top:1px solid var(--line);margin-top:.375rem}
-.ocdg-pri{height:2rem;padding:0 .875rem;border:0;border-radius:.5rem;background:var(--accent);color:var(--accent-fg)!important;font-size:.8125rem;font-weight:500}
-.ocdg-pri:disabled{opacity:.5;cursor:default}
-.ocdg-sec-b{height:2rem;padding:0 .875rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--app);font-size:.8125rem}
-.ocdg-sec-b:hover{background:var(--hover)}
-.ocdg-prev{position:fixed;pointer-events:none;z-index:2;overflow:hidden}
-.ocdg-pbar{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:.5rem;max-width:calc(100% - 2rem);padding:.5rem .5rem .5rem .875rem;background:var(--pop);border-radius:.75rem;box-shadow:var(--sh-pop);font-size:.8125rem}
-.ocdg-pbt{display:flex;flex-direction:column;min-width:0;margin-right:.5rem}
-.ocdg-pbt span{color:var(--fg-2);font-size:.75rem}
-.ocdg-pbt .ocdg-pnote{color:var(--accent)}
+.mcdg-lb{display:inline-flex;align-items:center;gap:.375rem;height:2rem;padding:0 .5rem 0 .625rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--app);color:var(--fg);font-size:.8125rem;font-weight:500;margin-right:.25rem;white-space:nowrap}
+.mcdg-lb:hover{background:var(--hover)}
+.mcdg-lb[aria-expanded="true"]{background:var(--press)}
+.mcdg-lb:disabled{opacity:.5}
+.mcdg-pop{position:absolute;top:2.75rem;right:6rem;z-index:5;width:19rem;max-width:calc(100vw - 1rem);max-height:calc(100vh - 4rem);overflow:auto;background:var(--pop);border-radius:.75rem;box-shadow:var(--sh-pop);padding:.875rem 0 .75rem}
+.mcdg-pd{padding:0 1rem;margin:-.25rem 0 .5rem}
+.mcdg-pf{padding:.375rem 1rem;display:flex;flex-direction:column;gap:.375rem;border:0;margin:0;min-width:0}
+.mcdg-fs legend{padding:0;margin-bottom:.25rem}
+.mcdg-seg button{display:inline-flex;align-items:center;justify-content:center;gap:.25rem}
+.mcdg-rad{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;min-height:1.75rem;font-size:.8125rem}
+.mcdg-rad[aria-disabled="true"]{color:var(--fg-2)}
+.mcdg-rad input{margin:0;accent-color:var(--accent)}
+.mcdg-in{margin:0 0 0 auto}
+.mcdg-pa{display:flex;align-items:center;gap:.75rem;padding:.625rem 1rem 0;border-top:1px solid var(--line);margin-top:.375rem}
+.mcdg-pri{height:2rem;padding:0 .875rem;border:0;border-radius:.5rem;background:var(--accent);color:var(--accent-fg)!important;font-size:.8125rem;font-weight:500}
+.mcdg-pri:disabled{opacity:.5;cursor:default}
+.mcdg-sec-b{height:2rem;padding:0 .875rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--app);font-size:.8125rem}
+.mcdg-sec-b:hover{background:var(--hover)}
+.mcdg-prev{position:fixed;pointer-events:none;z-index:2;overflow:hidden}
+.mcdg-pbar{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:.5rem;max-width:calc(100% - 2rem);padding:.5rem .5rem .5rem .875rem;background:var(--pop);border-radius:.75rem;box-shadow:var(--sh-pop);font-size:.8125rem}
+.mcdg-pbt{display:flex;flex-direction:column;min-width:0;margin-right:.5rem}
+.mcdg-pbt span{color:var(--fg-2);font-size:.75rem}
+.mcdg-pbt .mcdg-pnote{color:var(--accent)}
 /* Editor toasts and dialogs show above diagram mode (the toast's Undo, Import into this diagram). */
-body:has(>.ocdg) .toasts{position:fixed;z-index:1010}
-body:has(>.ocdg) .scrim{position:fixed;z-index:1005}
-body:has(>.ocdg) .modal{position:fixed;z-index:1006}
-@media (max-width:45em){.ocdg-lbt{display:none}.ocdg-pop{right:.5rem}.ocdg-pbar{left:.5rem;right:.5rem;transform:none;flex-wrap:wrap}}
+body:has(>.mcdg) .toasts{position:fixed;z-index:1010}
+body:has(>.mcdg) .scrim{position:fixed;z-index:1005}
+body:has(>.mcdg) .modal{position:fixed;z-index:1006}
+@media (max-width:45em){.mcdg-lbt{display:none}.mcdg-pop{right:.5rem}.mcdg-pbar{left:.5rem;right:.5rem;transform:none;flex-wrap:wrap}}
 `;
 
 let injected = false;
@@ -341,7 +341,7 @@ export function ensureLayoutStyles() {
   if (injected || typeof document === "undefined") return;
   injected = true;
   const s = document.createElement("style");
-  s.setAttribute("data-ocdg-layout", "");
+  s.setAttribute("data-mcdg-layout", "");
   s.textContent = LAYOUT_CSS;
   document.head.appendChild(s);
 }

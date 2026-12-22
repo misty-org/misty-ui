@@ -55,7 +55,7 @@ export default function Present({ doc, shapes, start, onClose }: { doc: Y.Doc; s
   return createPortal(
     <div
       ref={box}
-      className={`ocbd-present${dark ? " dk" : ""}`}
+      className={`mcbd-present${dark ? " dk" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label="Presenting frames"
@@ -69,13 +69,13 @@ export default function Present({ doc, shapes, start, onClose }: { doc: Y.Doc; s
         else if (e.key === "End") setI(frames.length - 1);
       }}
     >
-      <div className="ocbd-pstage">{url ? <img src={url} alt={frameName(cur)} /> : null}</div>
-      <div className="ocbd-pbar">
+      <div className="mcbd-pstage">{url ? <img src={url} alt={frameName(cur)} /> : null}</div>
+      <div className="mcbd-pbar">
         <button type="button" aria-label="Previous frame" disabled={i === 0} onClick={() => go(-1)}>
           <ChevronLeft size={18} strokeWidth={SW} />
         </button>
-        <span className="ocbd-pname" aria-live="polite">
-          {frameName(cur)} <span className="ocbd-pn">{i + 1} / {frames.length}</span>
+        <span className="mcbd-pname" aria-live="polite">
+          {frameName(cur)} <span className="mcbd-pn">{i + 1} / {frames.length}</span>
         </span>
         <button type="button" aria-label="Next frame" disabled={i === frames.length - 1} onClick={() => go(1)}>
           <ChevronRight size={18} strokeWidth={SW} />
@@ -90,23 +90,23 @@ export default function Present({ doc, shapes, start, onClose }: { doc: Y.Doc; s
 }
 
 const CSS = `
-.ocbd-present{position:fixed;inset:0;z-index:2147483000;background:#ffffff;color:#18181b;display:flex;flex-direction:column;outline:none}
-.ocbd-present.dk{background:#141417;color:#ededf0}
-.ocbd-pstage{flex:1;min-height:0;display:grid;place-items:center;padding:3.5rem 3.5rem 1rem}
-.ocbd-pstage img{max-width:100%;max-height:100%;object-fit:contain}
-.ocbd-pbar{align-self:center;display:flex;align-items:center;gap:.25rem;margin:0 0 1.25rem;padding:.25rem;border-radius:.75rem;background:rgba(127,127,140,.14)}
-.ocbd-pbar button{display:grid;place-items:center;width:2.5rem;height:2.5rem;border:0;border-radius:.5rem;background:none;color:inherit;cursor:pointer}
-.ocbd-pbar button:disabled{opacity:.35;cursor:default}
-.ocbd-pbar button:focus-visible{outline:2px solid #2a5ad7;outline-offset:1px}
-.ocbd-pname{padding:0 .75rem;font-size:.875rem;font-weight:600;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
-.ocbd-pn{font-weight:400;opacity:.7;font-variant-numeric:tabular-nums;margin-left:.375rem}
+.mcbd-present{position:fixed;inset:0;z-index:2147483000;background:#ffffff;color:#18181b;display:flex;flex-direction:column;outline:none}
+.mcbd-present.dk{background:#141417;color:#ededf0}
+.mcbd-pstage{flex:1;min-height:0;display:grid;place-items:center;padding:3.5rem 3.5rem 1rem}
+.mcbd-pstage img{max-width:100%;max-height:100%;object-fit:contain}
+.mcbd-pbar{align-self:center;display:flex;align-items:center;gap:.25rem;margin:0 0 1.25rem;padding:.25rem;border-radius:.75rem;background:rgba(127,127,140,.14)}
+.mcbd-pbar button{display:grid;place-items:center;width:2.5rem;height:2.5rem;border:0;border-radius:.5rem;background:none;color:inherit;cursor:pointer}
+.mcbd-pbar button:disabled{opacity:.35;cursor:default}
+.mcbd-pbar button:focus-visible{outline:2px solid #2a5ad7;outline-offset:1px}
+.mcbd-pname{padding:0 .75rem;font-size:.875rem;font-weight:600;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+.mcbd-pn{font-weight:400;opacity:.7;font-variant-numeric:tabular-nums;margin-left:.375rem}
 `;
 let injected = false;
 function ensureStyles() {
   if (injected || typeof document === "undefined") return;
   injected = true;
   const s = document.createElement("style");
-  s.setAttribute("data-ocbd-present", "");
+  s.setAttribute("data-mcbd-present", "");
   s.textContent = CSS;
   document.head.appendChild(s);
 }

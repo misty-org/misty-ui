@@ -7,7 +7,7 @@
 // main.js, which hands them to the command surfaces at boot. Moved out of
 // `main.js` unchanged (docs/177); it reaches the rest of the editor only
 // through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { onButton, closePopover } from "./popover_manager";
 import { reflectControl } from "./control_state";
 import { defineLocal, defineSlice, type DocsScope } from "./scope";

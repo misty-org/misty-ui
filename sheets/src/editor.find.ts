@@ -141,7 +141,7 @@ const fr: FindReplaceState = {
   whole: false,
   options: false,
   tab: "find",
-  /// The open dialog's root inside `#oc-modal-body`, or null.
+  /// The open dialog's root inside `#misty-sheets-modal-body`, or null.
   root: null,
   /// How to put the dialog's controls back in step with `fr`, while open.
   sync: null,
@@ -188,7 +188,7 @@ function goTo(m: FindMatch): void {
 /// the dialog closed). OK returns to Find what with its text selected.
 function say(text: string, icon: "warning" | "info" = "warning"): void {
   if (!text) return;
-  const what = fr.root?.isConnected ? fr.root.querySelector<HTMLInputElement>("#oc-fr-what") : null;
+  const what = fr.root?.isConnected ? fr.root.querySelector<HTMLInputElement>("#misty-sheets-fr-what") : null;
   messageBox(text, { icon, field: what });
 }
 
@@ -249,9 +249,9 @@ function findAll(): void {
   const matches = search();
   findState.matches = matches;
   findState.idx = -1;
-  const wrap = root.querySelector<HTMLElement>(".oc-fr-results-wrap");
-  const tbody = root.querySelector<HTMLTableSectionElement>("#oc-fr-results tbody");
-  const count = root.querySelector<HTMLElement>("#oc-fr-count");
+  const wrap = root.querySelector<HTMLElement>(".misty-sheets-fr-results-wrap");
+  const tbody = root.querySelector<HTMLTableSectionElement>("#misty-sheets-fr-results tbody");
+  const count = root.querySelector<HTMLElement>("#misty-sheets-fr-count");
   if (!wrap || !tbody || !count) return;
   tbody.textContent = "";
   if (!matches.length) {
@@ -267,7 +267,7 @@ function findAll(): void {
   const names = cellNames();
   for (const [i, m] of matches.slice(0, RESULT_ROWS).entries()) {
     const tr = document.createElement("tr");
-    tr.className = "oc-fr-row";
+    tr.className = "misty-sheets-fr-row";
     tr.tabIndex = -1;
     const cells = [book, sheets[m.s] ?? "", names.get(`${m.s}:${m.r}:${m.c}`) ?? "",
       `$${colName(m.c)}$${m.r + 1}`, m.v, m.f.startsWith("=") ? m.f : ""];
@@ -320,13 +320,13 @@ function replaceAll(): void {
   findState.matches = [];
   if (n > 0) say(`All done. We made ${n} replacement${n === 1 ? "" : "s"}.`, "info");
   else say(NOTHING_TO_REPLACE);
-  const wrap = fr.root?.querySelector<HTMLElement>(".oc-fr-results-wrap");
+  const wrap = fr.root?.querySelector<HTMLElement>(".misty-sheets-fr-results-wrap");
   if (wrap) wrap.hidden = true;
 }
 
 /// Open the dialog on `tab`, or switch an open one to it.
 function openDialog(tab: FindTab): void {
-  const modal = elementOf(currentScope(), "oc-modal");
+  const modal = elementOf(currentScope(), "misty-sheets-modal");
   if (fr.root && fr.root.isConnected && modal && !modal.hidden) {
     fr.tab = tab;
     fr.sync?.();
@@ -341,7 +341,7 @@ function openDialog(tab: FindTab): void {
 function focusFirst(): void {
   // Ctrl+H lands the caret in Replace with — the contract UX-KEY-02 set and
   // editor.excel-shortcuts.spec.mjs pins; Ctrl+F lands it in Find what.
-  const target = fr.tab === "replace" ? "#oc-fr-with" : "#oc-fr-what";
+  const target = fr.tab === "replace" ? "#misty-sheets-fr-with" : "#misty-sheets-fr-what";
   const f = fr.root?.querySelector<HTMLInputElement>(target);
   if (!f) return;
   f.focus();
@@ -358,11 +358,11 @@ export function closeFind(): void {
 }
 
 function buildDialog(): void {
-  const modalEl = elementOf(currentScope(), "oc-modal");
-  const bodyEl = elementOf(currentScope(), "oc-modal-body");
-  const boxEl = modalEl?.querySelector<HTMLElement>(".oc-modal-box");
-  const titleEl = elementOf(currentScope(), "oc-modal-title");
-  const xEl = elementOf(currentScope(), "oc-modal-x");
+  const modalEl = elementOf(currentScope(), "misty-sheets-modal");
+  const bodyEl = elementOf(currentScope(), "misty-sheets-modal-body");
+  const boxEl = modalEl?.querySelector<HTMLElement>(".misty-sheets-modal-box");
+  const titleEl = elementOf(currentScope(), "misty-sheets-modal-title");
+  const xEl = elementOf(currentScope(), "misty-sheets-modal-x");
   if (!modalEl || !bodyEl || !boxEl || !titleEl || !xEl) return;
   const modal: HTMLElement = modalEl;
   const body: HTMLElement = bodyEl;
@@ -372,16 +372,16 @@ function buildDialog(): void {
   title.textContent = "Find and Replace";
   body.textContent = "";
 
-  const root = el("div", "oc-fr") as HTMLDivElement;
+  const root = el("div", "misty-sheets-fr") as HTMLDivElement;
   fr.root = root;
 
   // Tabs.
-  const tabs = el("div", "fc-tabs oc-fr-tabs");
+  const tabs = el("div", "fc-tabs misty-sheets-fr-tabs");
   tabs.setAttribute("role", "tablist");
   const tabBtn = (id: FindTab, label: string): HTMLButtonElement => {
     const b = el("button", "fc-tab", label) as HTMLButtonElement;
     b.type = "button";
-    b.id = `oc-fr-tab-${id}`;
+    b.id = `misty-sheets-fr-tab-${id}`;
     b.setAttribute("role", "tab");
     b.addEventListener("click", () => { fr.tab = id; sync(); focusFirst(); });
     tabs.appendChild(b);
@@ -392,39 +392,39 @@ function buildDialog(): void {
 
   // Fields.
   const field = (id: string, label: string): [HTMLLabelElement, HTMLInputElement] => {
-    const l = el("label", "oc-form-label", label) as HTMLLabelElement;
+    const l = el("label", "misty-sheets-form-label", label) as HTMLLabelElement;
     l.htmlFor = id;
     const i = document.createElement("input");
     i.type = "text";
     i.id = id;
-    i.className = "oc-form-field";
+    i.className = "misty-sheets-form-field";
     i.spellcheck = false;
     i.autocomplete = "off";
     return [l, i];
   };
-  const [whatLabel, what] = field("oc-fr-what", "Find what:");
-  const [withLabel, withInput] = field("oc-fr-with", "Replace with:");
+  const [whatLabel, what] = field("misty-sheets-fr-what", "Find what:");
+  const [withLabel, withInput] = field("misty-sheets-fr-with", "Replace with:");
   what.value = fr.what;
   withInput.value = fr.with;
   what.addEventListener("input", () => { fr.what = what.value; });
   withInput.addEventListener("input", () => { fr.with = withInput.value; });
-  const fields = el("div", "oc-fr-fields");
+  const fields = el("div", "misty-sheets-fr-fields");
   fields.append(whatLabel, what, withLabel, withInput);
 
   // Options.
-  const opts = el("div", "oc-fr-options");
-  opts.id = "oc-fr-options";
+  const opts = el("div", "misty-sheets-fr-options");
+  opts.id = "misty-sheets-fr-options";
   const choice = (
     id: string,
     label: string,
     items: [string, string][],
     key: SelectKey,
   ): [HTMLLabelElement, HTMLSelectElement] => {
-    const l = el("label", "oc-form-label", label) as HTMLLabelElement;
+    const l = el("label", "misty-sheets-form-label", label) as HTMLLabelElement;
     l.htmlFor = id;
     const s = document.createElement("select");
     s.id = id;
-    s.className = "oc-form-field";
+    s.className = "misty-sheets-form-field";
     s.dataset.items = JSON.stringify(items);
     s.addEventListener("change", () => {
       if (key === "within") fr.within = s.value as FindWithin;
@@ -433,11 +433,11 @@ function buildDialog(): void {
     });
     return [l, s];
   };
-  const [withinL, within] = choice("oc-fr-within", "Within:", [["sheet", "Sheet"], ["workbook", "Workbook"]], "within");
-  const [searchL, searchSel] = choice("oc-fr-search", "Search:", [["rows", "By Rows"], ["columns", "By Columns"]], "search");
-  const [lookL, lookIn] = choice("oc-fr-lookin", "Look in:", [], "lookIn");
+  const [withinL, within] = choice("misty-sheets-fr-within", "Within:", [["sheet", "Sheet"], ["workbook", "Workbook"]], "within");
+  const [searchL, searchSel] = choice("misty-sheets-fr-search", "Search:", [["rows", "By Rows"], ["columns", "By Columns"]], "search");
+  const [lookL, lookIn] = choice("misty-sheets-fr-lookin", "Look in:", [], "lookIn");
   const check = (id: string, label: string, key: CheckKey): HTMLLabelElement => {
-    const l = el("label", "oc-check") as HTMLLabelElement;
+    const l = el("label", "misty-sheets-check") as HTMLLabelElement;
     const c = document.createElement("input");
     c.type = "checkbox";
     c.id = id;
@@ -446,24 +446,24 @@ function buildDialog(): void {
     l.append(c, document.createTextNode(label));
     return l;
   };
-  const selects = el("div", "oc-fr-selects");
+  const selects = el("div", "misty-sheets-fr-selects");
   selects.append(withinL, within, searchL, searchSel, lookL, lookIn);
-  const checks = el("div", "oc-fr-checks");
-  checks.append(check("oc-fr-case", "Match case", "matchCase"), check("oc-fr-whole", "Match entire cell contents", "whole"));
+  const checks = el("div", "misty-sheets-fr-checks");
+  checks.append(check("misty-sheets-fr-case", "Match case", "matchCase"), check("misty-sheets-fr-whole", "Match entire cell contents", "whole"));
   opts.append(selects, checks);
 
-  const optBtn = el("button", "oc-btn oc-fr-options-btn", "") as HTMLButtonElement;
+  const optBtn = el("button", "misty-sheets-btn misty-sheets-fr-options-btn", "") as HTMLButtonElement;
   optBtn.type = "button";
-  optBtn.setAttribute("aria-controls", "oc-fr-options");
+  optBtn.setAttribute("aria-controls", "misty-sheets-fr-options");
   optBtn.addEventListener("click", () => { fr.options = !fr.options; sync(); });
-  const optRow = el("div", "oc-fr-options-row");
+  const optRow = el("div", "misty-sheets-fr-options-row");
   optRow.append(optBtn);
 
   // Footer, in Excel's order. No button is primary: Find Next is the default
   // (Enter), and Excel draws none of them filled.
-  const actions = el("div", "oc-confirm-actions oc-fr-actions");
+  const actions = el("div", "misty-sheets-confirm-actions misty-sheets-fr-actions");
   const button = (label: string, run: (e: MouseEvent) => void): HTMLButtonElement => {
-    const b = el("button", "oc-btn", label) as HTMLButtonElement;
+    const b = el("button", "misty-sheets-btn", label) as HTMLButtonElement;
     b.type = "button";
     b.addEventListener("click", run);
     actions.appendChild(b);
@@ -476,12 +476,12 @@ function buildDialog(): void {
   button("Close", () => close(true));
 
   // Find All's results.
-  const resultsWrap = el("div", "oc-fr-results-wrap");
+  const resultsWrap = el("div", "misty-sheets-fr-results-wrap");
   resultsWrap.hidden = true;
-  const scroller = el("div", "oc-fr-scroll");
+  const scroller = el("div", "misty-sheets-fr-scroll");
   const table = document.createElement("table");
-  table.id = "oc-fr-results";
-  table.className = "oc-fr-table";
+  table.id = "misty-sheets-fr-results";
+  table.className = "misty-sheets-fr-table";
   const thead = document.createElement("thead");
   const hr = document.createElement("tr");
   for (const h of ["Book", "Sheet", "Name", "Cell", "Value", "Formula"]) {
@@ -492,8 +492,8 @@ function buildDialog(): void {
   thead.appendChild(hr);
   table.append(thead, document.createElement("tbody"));
   scroller.appendChild(table);
-  const count = el("div", "oc-fr-count");
-  count.id = "oc-fr-count";
+  const count = el("div", "misty-sheets-fr-count");
+  count.id = "misty-sheets-fr-count";
   count.setAttribute("role", "status");
   resultsWrap.append(scroller, count);
 
@@ -542,7 +542,7 @@ function buildDialog(): void {
   // Modeless: no backdrop, the grid stays live, and the box can be dragged by
   // its title. The shared frame is reused so the dialog looks like every other
   // one; the class comes off again when anything else takes the frame.
-  modal.classList.add("oc-modeless");
+  modal.classList.add("misty-sheets-modeless");
   box.setAttribute("aria-modal", "false");
   box.style.left = fr.left ?? "";
   box.style.top = fr.top ?? "";
@@ -568,7 +568,7 @@ function buildDialog(): void {
     window.addEventListener("pointerup", up, { signal: editorSignal() });
   };
   title.addEventListener("pointerdown", drag);
-  title.classList.add("oc-drag-handle");
+  title.classList.add("misty-sheets-drag-handle");
 
   // Keys reach the dialog only while focus is inside it; on the grid they
   // belong to the grid, as with Excel's modeless dialog.
@@ -612,8 +612,8 @@ function buildDialog(): void {
     document.removeEventListener("keydown", onKey, true);
     x.removeEventListener("click", onX);
     title.removeEventListener("pointerdown", drag);
-    title.classList.remove("oc-drag-handle");
-    modal.classList.remove("oc-modeless");
+    title.classList.remove("misty-sheets-drag-handle");
+    modal.classList.remove("misty-sheets-modeless");
     box.removeAttribute("aria-modal");
     box.setAttribute("aria-modal", "true");
     box.style.left = "";

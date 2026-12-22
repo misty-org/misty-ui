@@ -1,9 +1,6 @@
-import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import {
-  WorkbenchFirstBot,
-  WorkbenchSetupGuide,
-} from "../src/navigation/onboarding/WorkbenchOnboarding";
+import { afterEach,expect,it,vi } from "vitest";
+import { cleanup,fireEvent,render,screen } from "@testing-library/react";
+import { WorkbenchSetupGuide } from "../src/navigation/onboarding/WorkbenchOnboarding";
 afterEach(cleanup);
 const button = (name: string) => screen.getByRole("button", { name });
 it("only appears with ready, incomplete, undismissed progress and holds progress on refresh", () => {
@@ -92,21 +89,4 @@ it("moves focus out before hiding and offers a context-menu dismissal", async ()
   fireEvent.contextMenu(button("Onboarding checklist"));
   fireEvent.click(await screen.findByRole("menuitem", { name: "Hide from sidebar" }));
   expect(hide).toHaveBeenCalledTimes(2);
-});
-it("offers the three-face card, no Skip without a handler, and a quiet later action", () => {
-  const newBot = vi.fn(),
-    skip = vi.fn();
-  const { rerender, container } = render(
-    <WorkbenchFirstBot pitch onNewBot={newBot} onSkip={skip} />,
-  );
-  expect(container.querySelectorAll("img")).toHaveLength(3);
-  expect(screen.getByText("Your AI teammate")).toBeTruthy();
-  fireEvent.click(button("Skip"));
-  expect(skip).toHaveBeenCalledOnce();
-  rerender(<WorkbenchFirstBot pitch onNewBot={newBot} />);
-  expect(screen.queryByText("Skip")).toBeNull();
-  rerender(<WorkbenchFirstBot pitch={false} onNewBot={newBot} />);
-  expect(screen.queryByText("Your AI teammate")).toBeNull();
-  fireEvent.click(button("New bot"));
-  expect(newBot).toHaveBeenCalledOnce();
 });

@@ -5,7 +5,7 @@
 // Page Down), and Select all. Moved out of `main.js` unchanged (docs/177); it
 // reaches the rest of the editor only through the context `ed`.
 import { selectionMatchesRange } from "./caret_navigation";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface SelectionCommandsPosition {
   node: string;

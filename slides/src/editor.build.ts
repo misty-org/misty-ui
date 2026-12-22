@@ -128,11 +128,11 @@ function layoutPicker(): Promise<void> {
       p.textContent = "Choose a layout for the new slide.";
       body.appendChild(p);
       const grid = document.createElement("div");
-      grid.className = "op-layouts";
+      grid.className = "misty-slides-layouts";
       for (const l of all) {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "op-btn op-layout";
+        b.className = "misty-slides-btn misty-slides-layout";
         b.textContent = l.name;
         b.addEventListener("click", () => { closeModal(); guarded("add a slide", () => newSlideOn(l.ordinal)); });
         grid.appendChild(b);
@@ -154,11 +154,11 @@ function changeLayout(): Promise<void> {
       p.textContent = "Choose a layout for this slide.";
       body.appendChild(p);
       const grid = document.createElement("div");
-      grid.className = "op-layouts";
+      grid.className = "misty-slides-layouts";
       for (const l of all) {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = Number(on) === l.ordinal ? "op-btn op-layout primary" : "op-btn op-layout";
+        b.className = Number(on) === l.ordinal ? "misty-slides-btn misty-slides-layout primary" : "misty-slides-btn misty-slides-layout";
         b.textContent = l.name;
         b.setAttribute("aria-pressed", Number(on) === l.ordinal ? "true" : "false");
         b.addEventListener("click", () => {
@@ -285,7 +285,7 @@ function initDrag(): void {
     const r = li.getBoundingClientRect();
     const i = Number(li.dataset.index);
     // In Slide Sorter the slides run in rows, so the gap is by the side (`UX-006`).
-    const across = htmlEl().classList.contains("op-view-sorter");
+    const across = htmlEl().classList.contains("misty-slides-view-sorter");
     return (across ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2) ? i + 1 : i;   // a gap: before slide i
   };
   const mark = (gap: number | null) => {
@@ -343,7 +343,7 @@ export function init(): void {
   register("insert.shape.arrow", { label: "Arrow", enabled: hasSlide, run: () => insertShape("arrow") });
   register("insert.pictures", { label: "Pictures", enabled: hasSlide, run: pickPicture });
   initDrag();
-  document.addEventListener("op-slides-built", () => { markHidden(); }, { signal: editorSignal() });
+  document.addEventListener("misty-slides-slides-built", () => { markHidden(); }, { signal: editorSignal() });
 }
 
 /// Ctrl+M, from the editor's key handler.

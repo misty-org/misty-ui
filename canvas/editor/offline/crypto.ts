@@ -64,7 +64,7 @@ export async function verifyGrant(jws: string, jwk: JsonWebKey): Promise<GrantCl
   if (parts.length !== 3) return null;
   try {
     const head = JSON.parse(dec.decode(b64u(parts[0])));
-    if (head.alg !== "ES256" || head.typ !== "oc-offline+jwt") return null;
+    if (head.alg !== "ES256" || head.typ !== "misty-canvas-offline+jwt") return null;
     const key = await subtle().importKey("jwk", { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
     const ok = await subtle().verify({ name: "ECDSA", hash: "SHA-256" }, key, b64u(parts[2]) as BufferSource, enc.encode(parts[0] + "." + parts[1]) as BufferSource);
     return ok ? (JSON.parse(dec.decode(b64u(parts[1]))) as GrantClaims) : null;

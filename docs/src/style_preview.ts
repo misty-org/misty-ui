@@ -19,7 +19,7 @@
 
 import { previewInkIsLegible } from "./contrast";
 import { previewPx } from "./style_picker";
-import type { StylePreview } from "../pkg/casual_doc_wasm";
+import type { StylePreview } from "../pkg/misty_docs_wasm";
 import { currentScope, defineLocal, type DocsScope } from "./scope";
 
 export interface ResolvedColor {

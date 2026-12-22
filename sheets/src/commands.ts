@@ -5,7 +5,7 @@
 //
 // One place that answers "what does command X do, and may it run now?" for the
 // ribbon, the File page and command search. Before this, the ribbon looked a
-// command up as whatever DOM node happened to carry its `data-oc-command`, so a
+// command up as whatever DOM node happened to carry its `data-misty-sheets-command`, so a
 // verb that lived only in the right-click menu — Format Cells, Paste Special,
 // Insert Function — simply did not exist as far as the ribbon was concerned:
 // 23 of the 197 it names were absent at boot, and it hid the buttons.
@@ -14,7 +14,7 @@
 //
 //  - **registered** — `register(id, {label, run, ...})`, for commands that have
 //    no menu node of their own. The editor core registers these at boot.
-//  - **owned by a node** — every `[data-oc-command]` in the menus and the
+//  - **owned by a node** — every `[data-misty-sheets-command]` in the menus and the
 //    hidden toolbar. Running one clicks that node, so the behaviour is the
 //    menu's own, never a second copy of it.
 //
@@ -24,7 +24,7 @@
 // it: a registered command's `run` is a closure over that editor's own state.
 //
 // **Node lookup is scoped to the editor's root**, which the editor sets with
-// `setRoot()` when it is mounted. An `<opencalc-sheet>` lives in a shadow root,
+// `setRoot()` when it is mounted. An `<misty-sheets-sheet>` lives in a shadow root,
 // and `document.querySelector` cannot see into one: every node-owned command —
 // most of the ribbon — was absent there.
 
@@ -117,7 +117,7 @@ const scope = (): ParentNode | null => store().root || (hasSheetsRoot() ? htmlEl
 function nodeFor(id: string): HTMLElement | null {
   const r = scope();
   if (!r) return null;
-  return r.querySelector<HTMLElement>(`[data-oc-command="${CSS.escape(id)}"]:not(.oc-ribbon *):not(.rb-backstage *)`);
+  return r.querySelector<HTMLElement>(`[data-misty-sheets-command="${CSS.escape(id)}"]:not(.misty-sheets-ribbon *):not(.rb-backstage *)`);
 }
 
 function isDisabled(n: HTMLElement): boolean {
@@ -147,8 +147,8 @@ export function command(id: string): Command | null {
     label: (n.querySelector(".mi-label")?.textContent || n.getAttribute("aria-label") || n.textContent || "")
       .trim().split(/\s+[—–-]\s+|\s*\(/)[0].trim(),
     run: () => n.click(),
-    hidden: () => n.classList.contains("oc-cmd-hidden"),
-    enabled: () => !isDisabled(n) && !n.classList.contains("oc-cmd-hidden"),
+    hidden: () => n.classList.contains("misty-sheets-cmd-hidden"),
+    enabled: () => !isDisabled(n) && !n.classList.contains("misty-sheets-cmd-hidden"),
     checked: () => {
       const p = n.getAttribute("aria-pressed") ?? n.getAttribute("aria-checked");
       return p === "true";
@@ -178,10 +178,10 @@ export function all(): Command[] {
   }
   const r = scope();
   if (r) {
-    for (const n of r.querySelectorAll<HTMLElement>("[data-oc-command]")) {
-      const id = n.dataset.ocCommand;
+    for (const n of r.querySelectorAll<HTMLElement>("[data-misty-sheets-command]")) {
+      const id = n.dataset.mistySheetsCommand;
       if (!id || out.has(id) || !id.includes(".")) continue;
-      if (n.closest(".oc-ribbon, .rb-backstage")) continue;
+      if (n.closest(".misty-sheets-ribbon, .rb-backstage")) continue;
       const c = command(id);
       if (c && c.label && !c.hidden()) out.set(id, c);
     }

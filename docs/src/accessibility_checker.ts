@@ -20,7 +20,7 @@
 //
 // CONTRAST is the one rule the projection cannot answer, because a screen
 // reader is handed no colours. The engine grades it instead
-// (`accessibilityContrastFindings`, `crates/casual-doc-wasm/src/
+// (`accessibilityContrastFindings`, `crates/misty-docs-wasm/src/
 // accessibility_check.rs`): WCAG 2.1 §1.4.3's 4.5:1, or 3:1 for large text,
 // against the highlight, shading, cell fill or page colour actually behind each
 // run. Word files it as a warning ("Hard-to-read text contrast"), and so does
@@ -34,7 +34,7 @@
 //
 // COST: one O(document) projection walk per check, on request only, never per
 // keystroke.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";

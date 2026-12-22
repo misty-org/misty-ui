@@ -93,7 +93,7 @@
 .vh-nav .count{min-width:3.5rem;text-align:center;border:0;background:none;font:inherit;color:inherit;padding:.25rem;border-radius:.375rem}
 .vh-msg{max-width:46.25rem;margin:1rem auto 0;padding:.625rem .875rem;border-radius:.75rem;font-size:.8125rem;background:var(--amber-bg);color:var(--amber-fg)}
 .vh-main .doc{padding-top:1.75rem}
-.vh-main .oc-prose{caret-color:transparent}
+.vh-main .misty-canvas-prose{caret-color:transparent}
 
 /* text marks: a bar and a sign in the gutter, underline/strike inside (never colour alone) */
 .vh-b{position:relative}
@@ -119,7 +119,7 @@ rect.vh-hl{stroke-width:4px!important}
 
 /* databases (4b) */
 .vh-dbsum{display:flex;gap:.375rem;flex-wrap:wrap;justify-content:flex-end;margin:0 0 .375rem}
-.ocdb.vh-dbx{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent);border-radius:.75rem}
+.mcdb.vh-dbx{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent);border-radius:.75rem}
 tr.vh-ra>td{background:color-mix(in srgb,var(--green-bg) 80%,transparent)!important}
 tr.vh-ra>td[data-c="0"]{box-shadow:inset 3px 0 0 var(--green-fg)}
 tr.vh-ra>td[data-c="0"]::before{content:"+";display:inline-grid;place-items:center;width:1rem;height:1rem;border-radius:.25rem;margin-right:.375rem;background:var(--green-fg);color:var(--app);font-weight:700;font-size:.75rem;float:left;margin-top:.5rem;margin-left:.375rem}

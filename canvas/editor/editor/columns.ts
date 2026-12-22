@@ -300,7 +300,7 @@ function titleWidget(view: EditorView, getPos: () => number | undefined, title: 
   return box;
 }
 
-const key = new PluginKey<DecorationSet>("ocColumns");
+const key = new PluginKey<DecorationSet>("mistyCanvasColumns");
 
 export const ColumnTools = Extension.create({
   name: "columnTools",

@@ -134,7 +134,7 @@ export function parseOutlineRows(rows: readonly string[] | null | undefined): Ou
  * The rows a tree SHOWS: every row except those inside a collapsed subtree.
  *
  * The same one-integer suppression state machine the layout filter runs
- * (`casual-doc-layout/src/fold.rs`), for the same reason — a collapsed heading's
+ * (`misty-docs-layout/src/fold.rs`), for the same reason — a collapsed heading's
  * own row stays visible and everything under it up to the next heading at the
  * same level or higher goes. Running the same rule in both places is what makes
  * the panel agree with the page; running a different one is how everyone else

@@ -1,11 +1,11 @@
-import { Maximize2, Minimize2, X, type LucideIcon } from "lucide-react";
-import { useContext, useState, type CSSProperties, type ReactNode } from "react";
+import { Maximize2,Minimize2,X,type LucideIcon } from "lucide-react";
+import { useContext,useState,type CSSProperties,type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../class_names";
 import { remCss } from "../lib/ui_scale";
 import { IconButton } from "../controls/IconButton";
 import { FramedBar } from "./FramedBar";
-import { HeaderSlot, InPanel } from "./side_panel_context";
+import { HeaderSlot,InPanel } from "./side_panel_context";
 import "./side_panel.css";
 
 /**
@@ -152,17 +152,4 @@ export function SidePanelHeader({
       <>{children}</>
     );
   return slot ? createPortal(children, slot) : null;
-}
-
-/**
- * The control a side panel's header opens with, such as the Files pane's folder picker or the
- * Changes pane's scope. The header starts it where the rows below start their wash, and its
- * text sits where their icons and names start, so the picked name lines up with the list under it.
- */
-export function SidePanelLead({ children }: { children: ReactNode }) {
-  return (
-    <div data-side-panel-lead="" className="flex min-w-0 flex-[0_1_auto]">
-      {children}
-    </div>
-  );
 }

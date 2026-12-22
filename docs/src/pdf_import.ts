@@ -70,8 +70,8 @@
 // of 10") a screen reader reads on demand; the polite live region announces
 // only the phases (reading, laying out, cancelling), so a reader is not handed
 // a number per slice.
-import { openPdfImport, openPdfReflow } from "../pkg/casual_doc_wasm";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import { openPdfImport, openPdfReflow } from "../pkg/misty_docs_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { hostPdfLayout } from "./pdf_commands";
 import { loadPdfModule, pdfModuleLoaded } from "./pdf_module";
 import type { PdfImportJob, PdfModule, PdfModuleLoadIo } from "./pdf_module";
@@ -86,7 +86,7 @@ const ID = "pdfImportDialog";
 /** Marks the end of the reading phase, for the main-thread guards: tasks
  *  before it are the import's (slices on this thread, or nothing but progress
  *  when the worker reads), the task after it is the open and layout. */
-export const FINISH_MARK = "opendoc:pdf-import:finish";
+export const FINISH_MARK = "misty-docs:pdf-import:finish";
 
 /** The progress bar as it shows: determinate with its numbers, or indeterminate. */
 export interface PdfImportBar {
@@ -175,7 +175,7 @@ const MODES: Readonly<Record<PdfImportMode, PdfImportModeWords>> = Object.freeze
  * Fetches the predefined CMaps `names` from the host's source (`pdfCMaps`, a
  * base URL; each file is `<base>/<name>`) into the PDF module. Without a
  * source nothing is fetched and the page that needs one is refused, naming it
- * (`casual-doc-pdf-read` `provision`).
+ * (`misty-docs-pdf-read` `provision`).
  */
 async function provideCMaps(
   module: PdfModule,

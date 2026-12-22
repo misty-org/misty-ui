@@ -74,7 +74,7 @@ export function SheetLink({ doc, block, dbDoc, dbId, env, leader }: Props) {
     };
   }, [doc, block, dbDoc, dbId, canEdit]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="occh-link" role="note">
+    <div className="mcch-link" role="note">
       <Database size={15} aria-hidden="true" />
       <span>
         Live view of <b>{name ?? "a database"}</b>. Edits in its columns go to the database; add your own columns to the right.

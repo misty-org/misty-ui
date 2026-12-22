@@ -8,7 +8,7 @@ import {
   Gauge, Handshake, Hash, Link2, ListChecks, ListTodo, Map as MapIcon, MessageSquare, PartyPopper, Repeat, SquareCheck,
   SquareKanban, Tags, Target, Text, UserPlus, UserRound, X, type LucideIcon, type LucideProps,
 } from "lucide-react";
-import { initials, type OcUser } from "../ui/index";
+import { initials, type CanvasUser } from "../ui/index";
 import type { FieldType } from "./types";
 
 export const SW = 1.75;
@@ -48,9 +48,9 @@ export function avatarInk(bg: string): string {
   return 1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? "#fff" : "#000";
 }
 
-export function Avatar({ u, size = "" }: { u: OcUser; size?: "" | "xs" | "md" }) {
+export function Avatar({ u, size = "" }: { u: CanvasUser; size?: "" | "xs" | "md" }) {
   return (
-    <span className={"ocdb-av " + size} style={{ background: u.color, color: avatarInk(u.color) }} aria-hidden="true">
+    <span className={"mcdb-av " + size} style={{ background: u.color, color: avatarInk(u.color) }} aria-hidden="true">
       {u.avatar ? <img src={u.avatar} alt="" /> : initials(u.name)}
     </span>
   );
@@ -142,10 +142,10 @@ export function Pop({ anchor, compact, title, onClose, alignRight, children, lab
   if (compact) {
     return createPortal(
       <>
-        <div className="ocdb-scrim ocdb-layer" onClick={onClose} />
-        <div ref={ref} className="ocdb-sheet ocdb-layer ocdb-compact" role="dialog" aria-label={label ?? title}>
-          <div className="ocdb-grab" />
-          {title ? <div className="ocdb-sht">{title}</div> : null}
+        <div className="mcdb-scrim mcdb-layer" onClick={onClose} />
+        <div ref={ref} className="mcdb-sheet mcdb-layer mcdb-compact" role="dialog" aria-label={label ?? title}>
+          <div className="mcdb-grab" />
+          {title ? <div className="mcdb-sht">{title}</div> : null}
           {children}
         </div>
       </>,
@@ -155,7 +155,7 @@ export function Pop({ anchor, compact, title, onClose, alignRight, children, lab
   return createPortal(
     <div
       ref={ref}
-      className="ocdb-pop ocdb-layer"
+      className="mcdb-pop mcdb-layer"
       role="dialog"
       aria-label={label ?? title}
       style={pos ? { left: pos.left, top: pos.top } : { left: -9999, top: -9999 }}
@@ -199,20 +199,20 @@ export function Modal({ compact, title, sub, onClose, children, footer }: ModalP
   if (typeof document === "undefined") return null;
   return createPortal(
     <>
-      <div className="ocdb-scrim ocdb-layer" onClick={onClose} />
-      <div ref={ref} tabIndex={-1} className={"ocdb-modal ocdb-layer" + (compact ? " ocdb-compact" : "")} role="dialog" aria-modal="true" aria-label={title} style={{ outline: "none" }}>
-        {compact ? <div className="ocdb-grab" /> : null}
-        <div className="ocdb-mhd">
+      <div className="mcdb-scrim mcdb-layer" onClick={onClose} />
+      <div ref={ref} tabIndex={-1} className={"mcdb-modal mcdb-layer" + (compact ? " mcdb-compact" : "")} role="dialog" aria-modal="true" aria-label={title} style={{ outline: "none" }}>
+        {compact ? <div className="mcdb-grab" /> : null}
+        <div className="mcdb-mhd">
           <div>
             <h2>{title}</h2>
             {sub ? <p>{sub}</p> : null}
           </div>
-          <button className="ocdb-ib" onClick={onClose} aria-label="Close">
+          <button className="mcdb-ib" onClick={onClose} aria-label="Close">
             <Ic i={X} />
           </button>
         </div>
-        <div className="ocdb-mbd">{children}</div>
-        <div className="ocdb-mft">{footer}</div>
+        <div className="mcdb-mbd">{children}</div>
+        <div className="mcdb-mft">{footer}</div>
       </div>
     </>,
     document.body,
@@ -254,7 +254,7 @@ export function CommitInput({ value, onCommit, readOnly, placeholder, className,
   };
   return (
     <input
-      className={className ?? "ocdb-ce"}
+      className={className ?? "mcdb-ce"}
       value={draft ?? value}
       readOnly={readOnly}
       placeholder={placeholder}

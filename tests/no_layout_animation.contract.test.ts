@@ -1,9 +1,9 @@
 // @vitest-environment node
 // It reads the source files from disk, which only Node gives.
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { readdirSync,readFileSync,statSync } from "node:fs";
+import { join,relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe,expect,it } from "vitest";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -12,10 +12,6 @@ const layout =
 
 const frozen = [
   "src/layout/FramedPage.tsx: width",
-  "src/navigation/SpaceRail.tsx: height",
-  "src/navigation/SpaceRail.tsx: padding",
-  "src/navigation/SpaceRail.tsx: width",
-  "src/navigation/SpaceRail.tsx: grid-template-rows",
   "src/patterns/MediaPlayerCard.tsx: grid-template-rows",
   "src/patterns/MediaPlayerCard.tsx: height",
   "src/patterns/MediaPlayerCard.tsx: margin",

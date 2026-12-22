@@ -28,7 +28,7 @@ export function setAssetResolver(fn: ((src: string) => string | null) | null) {
   resolver = fn;
 }
 
-/** OFF-05: images added offline (`oc-pending:<id>`): this device shows its own copy; everyone
+/** OFF-05: images added offline (`misty-pending:<id>`): this device shows its own copy; everyone
  *  else a placeholder until the device uploads it. */
 export const pendingPreviews = new Map<string, string>();
 /** Their sizes (bytes), for the "Waiting to upload" caption. */
@@ -38,7 +38,7 @@ const PENDING_SVG = new URL("./pending.svg", import.meta.url).href;
 export function resolveAsset(src: string): string;
 export function resolveAsset(src: string | null | undefined): string | null | undefined;
 export function resolveAsset(src: string | null | undefined) {
-  if (src && src.startsWith("oc-pending:")) return pendingPreviews.get(src) ?? PENDING_SVG;
+  if (src && (src.startsWith("misty-pending:") || src.startsWith("oc-pending:"))) return pendingPreviews.get(src) ?? PENDING_SVG;
   if (src && resolver) return resolver(src) ?? src;
   if (!src || !ticket || !src.startsWith("/v1/assets/") || /[?&]ticket=/.test(src)) return src;
   return `${src}${src.includes("?") ? "&" : "?"}ticket=${encodeURIComponent(ticket)}`;

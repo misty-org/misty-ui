@@ -30,7 +30,7 @@ import type { createMeasurementUnits } from "./measurement_units";
 import { defineModal } from "./modal";
 import { reflectControl } from "./control_state";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export type PageSetupMeasure = ReturnType<typeof createMeasurementUnits>;
 
@@ -201,7 +201,7 @@ export const pageSetupHooks = defineLocal("pageSetup", () => ({
  *
  *  `null` is None, and None is the EMPTY rule rather than a rule that numbers
  *  nothing: import, layout and export all read the empty value as "no line
- *  numbering" (`casual-doc-layout/src/line_number.rs`), so anything else would
+ *  numbering" (`misty-docs-layout/src/line_number.rs`), so anything else would
  *  read as off here while exporting a `w:lnNumType` no other producer writes. */
 const LINE_NUMBER_MODES = new Map<string, Partial<LineNumberRule> | null>([
   ["none", null],
@@ -864,7 +864,7 @@ export function createPageSetup(io: PageSetupIo): PageSetup {
   // Word's "Printed Watermark": a form that is filled in and then committed, so
   // a MODAL like the page-geometry dialog above rather than a popover like line
   // numbers. The engine has painted `Section::watermark` since the layout half of
-  // OO-006 (`casual-doc-layout/src/watermark.rs`) and nothing could ask for one.
+  // OO-006 (`misty-docs-layout/src/watermark.rs`) and nothing could ask for one.
   //
   // Two deliberate departures from Word, recorded here rather than left to be
   // discovered:

@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "../class_names";
@@ -6,7 +5,7 @@ import { cn } from "../class_names";
 const tileSize = {
   sm: "size-6 [&>*]:max-h-4.5 [&>*]:max-w-4.5",
   md: "size-8 [&>*]:max-h-6 [&>*]:max-w-6",
-  /** A shelf's 72px slot (`ShelfItem`): a mark sits inset, a picture fills it with the tile's corners. */
+  /** A shelf's 72px slot: a mark sits inset, a picture fills it with the tile's corners. */
   tile: "size-16 [&>*]:max-h-10 [&>*]:max-w-10",
   /** A larger 126px slot: the same, twice as large. */
   hero: "size-28 [&>*]:max-h-20 [&>*]:max-w-20",
@@ -43,16 +42,6 @@ export function LogoTile({
       )}
     >
       {children}
-    </span>
-  );
-}
-
-/** "Installed", in the text color with a plain check: done, without a status color. */
-export function CatalogDone({ label = "Installed" }: { label?: string }) {
-  return (
-    <span className="inline-flex h-8 items-center gap-1.5 px-1 text-control text-cream">
-      <Check aria-hidden="true" className="size-4" />
-      {label}
     </span>
   );
 }

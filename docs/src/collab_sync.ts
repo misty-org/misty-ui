@@ -36,7 +36,7 @@
 // Pure apart from the one element it owns; the clock and timers are injected so
 // `collab_sync.test.mjs` can drive "stuck for 5 s" without waiting five seconds.
 
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { CONNECTION_STATE_KEYS } from "./collab_transport";
 import { defineSlice, maybeCurrentScope, type DocsScope } from "./scope";
 

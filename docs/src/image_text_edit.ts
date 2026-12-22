@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Editing the text in a picture (`docs/182` §20b): what the editor does
-// around the engine's image-text line boxes (`casual-doc-wasm`'s
+// around the engine's image-text line boxes (`misty-docs-wasm`'s
 // `image_text.rs`).
 //
 // A scanned PDF page opens as its picture with a line box over each line OCR
@@ -27,12 +27,12 @@
 // Nothing here is shown until a document has image text: the commands sit in
 // the palette and appear in the context menu only over a line box (owner
 // rule: new features must not degrade the UI).
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { readPref, writePref } from "./prefs";
 
 /** The per-viewer preference naming the fill an edit erases with. */
-export const IMAGE_TEXT_MODE_PREF = "opendoc.imageText.mode";
+export const IMAGE_TEXT_MODE_PREF = "misty-docs.imageText.mode";
 /** The fills, in menu order. */
 export const IMAGE_TEXT_MODES = Object.freeze(["fill", "blur", "pixelate"]);
 /** The command ids. */

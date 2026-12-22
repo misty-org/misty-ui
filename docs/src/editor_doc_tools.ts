@@ -4,8 +4,8 @@
 // Formatting marks, measurement units, access chrome, document protection, and
 // Compare documents. Moved out of `main.js` unchanged (docs/177); it reaches
 // the rest of the editor only through the context `ed`.
-import { open, beginVersionDiff, defaultDiffSlice, decimalSeparatorForLanguage, defaultMeasurementUnit, formatMeasurement, measurementUnits, parseMeasurement } from "../pkg/casual_doc_wasm";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import { open, beginVersionDiff, defaultDiffSlice, decimalSeparatorForLanguage, defaultMeasurementUnit, formatMeasurement, measurementUnits, parseMeasurement } from "../pkg/misty_docs_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { bindComparePanel, buildRedline, comparableBytes } from "./compare_documents";
 import type { CompareAnchor, RedlineEngine, RedlineRequest, RedlineView } from "./compare_documents";
 import { mutationBlockedMessage } from "./edit_errors";

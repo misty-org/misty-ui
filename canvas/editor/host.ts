@@ -3,7 +3,7 @@
 
 import * as Y from "yjs";
 import { Awareness } from "y-protocols/awareness";
-import type { OcUser, Role } from "../ui/index";
+import type { CanvasUser, Role } from "../ui/index";
 import { PendingLog } from "./offline/pending";
 import type { Uploaded } from "./lib/bridge";
 import type { Collab, Control, ConnState, Session } from "./lib/session";
@@ -18,7 +18,7 @@ export interface CanvasHostApi {
   /** Downloads the canvas in a format; absent turns exports off. */
   exportFile?(format: ExportFormat, title: string): void;
   /** The people who may be mentioned or assigned (`""` lists everyone). */
-  members?(query: string): Promise<OcUser[] | null>;
+  members?(query: string): Promise<CanvasUser[] | null>;
   /** From a stored reference to a URL this viewer can show. */
   resolveAsset?(src: string): string | null;
   /** Link-card previews. */

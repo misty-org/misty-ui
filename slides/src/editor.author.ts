@@ -3,7 +3,7 @@
 
 // Who comments are signed as (`UX-011`). There is no account in this browser to read a
 // name from, so it is a local setting: asked once inside the Comments pane, never in a
-// browser dialog, and changed from File > Options. As OpenCalc's `commentAuthor`, an
+// browser dialog, and changed from File > Options. As Misty Sheets's `commentAuthor`, an
 // empty name is allowed and signs as "Author" rather than blocking the comment.
 //
 // The author's id is a GUID minted here once and kept, so the deck's author list names
@@ -15,11 +15,11 @@ export interface AuthorIdentity {
   name: string;
 }
 
-const KEY = "openpresent.author";
+const KEY = "misty-slides.author";
 
 function read(): AuthorIdentity | null {
   try {
-    const v: unknown = JSON.parse(localStorage.getItem(KEY) || "null");
+    const v: unknown = JSON.parse((localStorage.getItem(KEY) ?? localStorage.getItem("openpresent.author")) || "null");
     if (
       typeof v === "object" &&
       v !== null &&
@@ -71,7 +71,7 @@ export function setName(name: string): void {
   const a = author();
   a.name = String(name || "").trim().slice(0, 255);
   try { localStorage.setItem(KEY, JSON.stringify(a)); } catch { /* kept for this tab */ }
-  document.dispatchEvent(new CustomEvent("op-author-changed"));
+  document.dispatchEvent(new CustomEvent("misty-slides-author-changed"));
 }
 
 /// The time now, as `xsd:dateTime` in UTC, which the engine is given and never reads.

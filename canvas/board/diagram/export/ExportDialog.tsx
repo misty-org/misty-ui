@@ -3,7 +3,7 @@
 
 // Export dialog (DGM-14.6, approved frames 7f and 7g), from the board options menu in diagram mode.
 // PNG and SVG are the existing board exports (in the browser). draw.io and Mermaid are converted
-// by the server (`env.exportBoard`, `oc_model::diagram_export`), which also reports what changes;
+// by the server (`env.exportBoard`, `misty_canvas_model::diagram_export`), which also reports what changes;
 // Mermaid shows a preview of the text with Copy text.
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as Y from "yjs";
@@ -147,65 +147,65 @@ export default function ExportDialog({ doc, boardId, env, name, selection, onClo
   const counts = useMemo(() => (current && "report" in current ? current.report.counts : null), [current]);
 
   return (
-    <div className="ocdg-scrim" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={box} className="ocdg-dlg ocdg-exp" role="dialog" aria-modal="true" aria-labelledby="ocdg-ex-t">
-        <header className="ocdg-dh">
-          <h2 id="ocdg-ex-t">Export diagram</h2>
-          <button type="button" className="ocdg-ib" aria-label="Close" onClick={onClose}>
+    <div className="mcdg-scrim" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={box} className="mcdg-dlg mcdg-exp" role="dialog" aria-modal="true" aria-labelledby="mcdg-ex-t">
+        <header className="mcdg-dh">
+          <h2 id="mcdg-ex-t">Export diagram</h2>
+          <button type="button" className="mcdg-ib" aria-label="Close" onClick={onClose}>
             <X size={16} strokeWidth={SW} />
           </button>
         </header>
-        <div className="ocdg-fmts" role="radiogroup" aria-label="Format">
+        <div className="mcdg-fmts" role="radiogroup" aria-label="Format">
           {FORMATS.map(({ f, name: n, sub, Icon }) => {
             const off = (f === "drawio" || f === "mmd") && !server;
             return (
-              <button key={f} type="button" role="radio" aria-checked={fmt === f} disabled={off} className="ocdg-fmt" onClick={() => (setFmt(f), setCopied(false))}>
+              <button key={f} type="button" role="radio" aria-checked={fmt === f} disabled={off} className="mcdg-fmt" onClick={() => (setFmt(f), setCopied(false))}>
                 <Icon size={18} strokeWidth={SW} aria-hidden="true" />
-                <span className="ocdg-fn">{n}</span>
-                <span className="ocdg-fs2">{off ? "Needs the canvas server" : sub}</span>
+                <span className="mcdg-fn">{n}</span>
+                <span className="mcdg-fs2">{off ? "Needs the canvas server" : sub}</span>
               </button>
             );
           })}
         </div>
-        <div className="ocdg-row">
-          <span className="ocdg-lbl" id="ocdg-ex-sc">Export</span>
-          <div className="ocdg-seg" role="radiogroup" aria-labelledby="ocdg-ex-sc">
+        <div className="mcdg-row">
+          <span className="mcdg-lbl" id="mcdg-ex-sc">Export</span>
+          <div className="mcdg-seg" role="radiogroup" aria-labelledby="mcdg-ex-sc">
             <button type="button" role="radio" aria-checked={scope === "all"} onClick={() => setScope("all")}>Whole diagram</button>
             <button type="button" role="radio" aria-checked={scope === "selection"} disabled={!selection.length} title={selection.length ? undefined : "Select shapes first"} onClick={() => setScope("selection")}>
               Selection
             </button>
           </div>
         </div>
-        <section className="ocdg-chg" aria-labelledby="ocdg-ex-c" aria-busy={!ready}>
-          <h3 className="ocdg-sh" id="ocdg-ex-c">What changes in {tool}</h3>
-          {current && "error" in current ? <p className="ocdg-err" role="alert">{current.error}</p> : null}
-          {!ready && !(current && "error" in current) ? <p className="ocdg-hint">Checking the diagram…</p> : null}
-          <ul className="ocdg-items" data-testid="export-report">
+        <section className="mcdg-chg" aria-labelledby="mcdg-ex-c" aria-busy={!ready}>
+          <h3 className="mcdg-sh" id="mcdg-ex-c">What changes in {tool}</h3>
+          {current && "error" in current ? <p className="mcdg-err" role="alert">{current.error}</p> : null}
+          {!ready && !(current && "error" in current) ? <p className="mcdg-hint">Checking the diagram…</p> : null}
+          <ul className="mcdg-items" data-testid="export-report">
             {items.map((i) => (
-              <li key={i.code} className="ocdg-item" data-level={i.level} data-code={i.code}>
+              <li key={i.code} className="mcdg-item" data-level={i.level} data-code={i.code}>
                 {i.level === "warn" ? <AlertTriangle size={14} strokeWidth={SW} aria-hidden="true" /> : i.level === "ok" ? <Check size={14} strokeWidth={SW} aria-hidden="true" /> : <Info size={14} strokeWidth={SW} aria-hidden="true" />}
-                <span className="ocdg-it">
+                <span className="mcdg-it">
                   {i.title}
-                  {i.detail ? <span className="ocdg-hint">{i.detail}</span> : null}
-                  {i.examples.length && !i.detail ? <span className="ocdg-hint">{i.examples.join(", ")}</span> : null}
+                  {i.detail ? <span className="mcdg-hint">{i.detail}</span> : null}
+                  {i.examples.length && !i.detail ? <span className="mcdg-hint">{i.examples.join(", ")}</span> : null}
                 </span>
-                {i.code === "kept" && counts ? <span className="ocdg-cnt">{`${counts.shapes} · ${counts.connectors}`}</span> : i.count > 1 ? <span className="ocdg-cnt">{i.count}</span> : null}
+                {i.code === "kept" && counts ? <span className="mcdg-cnt">{`${counts.shapes} · ${counts.connectors}`}</span> : i.count > 1 ? <span className="mcdg-cnt">{i.count}</span> : null}
               </li>
             ))}
           </ul>
           {fmt === "mmd" && current && "text" in current ? (
-            <div className="ocdg-code">
+            <div className="mcdg-code">
               <pre tabIndex={0} aria-label="Mermaid text" data-testid="mermaid-preview">{current.text}</pre>
-              <button type="button" className="ocdg-sec-b" onClick={() => void copy()}>
+              <button type="button" className="mcdg-sec-b" onClick={() => void copy()}>
                 {copied ? <Check size={14} strokeWidth={SW} aria-hidden="true" /> : <Copy size={14} strokeWidth={SW} aria-hidden="true" />}
                 {copied ? "Copied" : "Copy text"}
               </button>
             </div>
           ) : null}
         </section>
-        <footer className="ocdg-df">
-          <button type="button" className="ocdg-sec-b" onClick={onClose}>Cancel</button>
-          <button type="button" className="ocdg-pri" disabled={!ready || busy} onClick={() => void run()}>
+        <footer className="mcdg-df">
+          <button type="button" className="mcdg-sec-b" onClick={onClose}>Cancel</button>
+          <button type="button" className="mcdg-pri" disabled={!ready || busy} onClick={() => void run()}>
             {fmt === "png" || fmt === "svg" ? `Export ${tool}` : action}
           </button>
         </footer>
@@ -215,32 +215,32 @@ export default function ExportDialog({ doc, boardId, env, name, selection, onClo
 }
 
 export const EXPORT_CSS = `
-.ocdg-scrim{position:absolute;inset:0;z-index:20;background:rgba(10,10,15,.32);display:grid;place-items:center;padding:1rem}
-.ocdg-dlg{width:40rem;max-width:100%;max-height:calc(100vh - 2rem);overflow:auto;background:var(--pop);color:var(--fg);border-radius:.875rem;box-shadow:var(--sh-pop);padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.875rem}
-.ocdg-dh{display:flex;align-items:center;justify-content:space-between}
-.ocdg-dh h2{font-size:1rem;font-weight:600;margin:0}
-.ocdg-fmts{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
-.ocdg-fmt{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;padding:.75rem;border:1px solid var(--line-2);border-radius:.625rem;background:var(--app);text-align:left;min-height:5.5rem}
-.ocdg-fmt:hover{background:var(--hover)}
-.ocdg-fmt[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft)}
-.ocdg-fmt:disabled{opacity:.55;cursor:default}
-.ocdg-fn{font-weight:600;font-size:.875rem}
-.ocdg-fs2{font-size:.75rem;color:var(--fg-2)}
-.ocdg-chg{border-top:1px solid var(--line);padding-top:.75rem}
-.ocdg-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.375rem}
-.ocdg-item{display:flex;align-items:flex-start;gap:.5rem;font-size:.8125rem}
-.ocdg-item svg{margin-top:.1875rem;color:var(--fg-2)}
-.ocdg-item[data-level="warn"] svg{color:var(--amber-fg)}
-.ocdg-item[data-level="ok"] svg{color:var(--green-fg)}
-.ocdg-it{display:flex;flex-direction:column;flex:1;min-width:0}
-.ocdg-it .ocdg-hint{margin:0}
-.ocdg-cnt{font-size:.75rem;color:var(--fg-2);font-variant-numeric:tabular-nums;background:var(--sunk);border-radius:1rem;padding:0 .5rem}
-.ocdg-err{color:var(--red-fg);font-size:.8125rem;margin:0 0 .5rem}
-.ocdg-code{margin-top:.75rem;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem}
-.ocdg-code pre{margin:0;width:100%;max-height:12rem;overflow:auto;background:var(--sunk);border-radius:.5rem;padding:.625rem .75rem;font-family:var(--mono);font-size:.75rem;line-height:1.5;white-space:pre}
-.ocdg-code .ocdg-sec-b{display:inline-flex;align-items:center;gap:.375rem}
-.ocdg-df{display:flex;justify-content:flex-end;gap:.5rem}
-@media (max-width:45em){.ocdg-fmts{grid-template-columns:repeat(2,1fr)}}
+.mcdg-scrim{position:absolute;inset:0;z-index:20;background:rgba(10,10,15,.32);display:grid;place-items:center;padding:1rem}
+.mcdg-dlg{width:40rem;max-width:100%;max-height:calc(100vh - 2rem);overflow:auto;background:var(--pop);color:var(--fg);border-radius:.875rem;box-shadow:var(--sh-pop);padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.875rem}
+.mcdg-dh{display:flex;align-items:center;justify-content:space-between}
+.mcdg-dh h2{font-size:1rem;font-weight:600;margin:0}
+.mcdg-fmts{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.mcdg-fmt{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;padding:.75rem;border:1px solid var(--line-2);border-radius:.625rem;background:var(--app);text-align:left;min-height:5.5rem}
+.mcdg-fmt:hover{background:var(--hover)}
+.mcdg-fmt[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft)}
+.mcdg-fmt:disabled{opacity:.55;cursor:default}
+.mcdg-fn{font-weight:600;font-size:.875rem}
+.mcdg-fs2{font-size:.75rem;color:var(--fg-2)}
+.mcdg-chg{border-top:1px solid var(--line);padding-top:.75rem}
+.mcdg-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.375rem}
+.mcdg-item{display:flex;align-items:flex-start;gap:.5rem;font-size:.8125rem}
+.mcdg-item svg{margin-top:.1875rem;color:var(--fg-2)}
+.mcdg-item[data-level="warn"] svg{color:var(--amber-fg)}
+.mcdg-item[data-level="ok"] svg{color:var(--green-fg)}
+.mcdg-it{display:flex;flex-direction:column;flex:1;min-width:0}
+.mcdg-it .mcdg-hint{margin:0}
+.mcdg-cnt{font-size:.75rem;color:var(--fg-2);font-variant-numeric:tabular-nums;background:var(--sunk);border-radius:1rem;padding:0 .5rem}
+.mcdg-err{color:var(--red-fg);font-size:.8125rem;margin:0 0 .5rem}
+.mcdg-code{margin-top:.75rem;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem}
+.mcdg-code pre{margin:0;width:100%;max-height:12rem;overflow:auto;background:var(--sunk);border-radius:.5rem;padding:.625rem .75rem;font-family:var(--mono);font-size:.75rem;line-height:1.5;white-space:pre}
+.mcdg-code .mcdg-sec-b{display:inline-flex;align-items:center;gap:.375rem}
+.mcdg-df{display:flex;justify-content:flex-end;gap:.5rem}
+@media (max-width:45em){.mcdg-fmts{grid-template-columns:repeat(2,1fr)}}
 `;
 
 let injected = false;
@@ -248,7 +248,7 @@ export function ensureExportStyles() {
   if (injected || typeof document === "undefined") return;
   injected = true;
   const s = document.createElement("style");
-  s.setAttribute("data-ocdg-export", "");
+  s.setAttribute("data-mcdg-export", "");
   s.textContent = EXPORT_CSS;
   document.head.appendChild(s);
 }

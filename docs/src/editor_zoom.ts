@@ -10,7 +10,7 @@ import { fitPageIndex, fitZoomFactor, parseZoomInput, reflectZoomMenu } from "./
 import { TWIPS_PER_INCH } from "./units";
 import { anchorPoint, anchorScrollDelta, captureAnchor, sideGutterScroll } from "./zoom_anchor";
 import { createPageInView } from "./page_in_view";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { editorSignal } from "./dom_root";
 import { currentScope, elementOf } from "./scope";
 import { reflectControl } from "./control_state";

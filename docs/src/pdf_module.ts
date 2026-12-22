@@ -15,7 +15,7 @@
 //   * cancellable: an `AbortSignal` stops the fetch, and a cancelled or failed
 //     load leaves nothing behind, so the next PDF open simply tries again;
 //   * wired: on load it hands the PDF module the faces the main module ships
-//     (the standard 14 resolve to Liberation, `casual-doc-pdf-read`
+//     (the standard 14 resolve to Liberation, `misty-docs-pdf-read`
 //     `provision`), and hands the main module the PDF module's half of the
 //     byte-preserving save (`setPdfSavePlanner`): the import's digests, the
 //     plan and the hayro half all live there, so the main module only lays
@@ -28,7 +28,7 @@
 // map stamps the glue, and the wasm fetched here takes the same query, so a
 // deploy can never pair a new glue with a cached old binary.
 
-import { bundledFace, setPdfSavePlanner } from "../pkg/casual_doc_wasm";
+import { bundledFace, setPdfSavePlanner } from "../pkg/misty_docs_wasm";
 
 const WASM = "../pkg-pdf/casual_doc_wasm_pdf_bg.wasm";
 

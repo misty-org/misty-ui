@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // "Search all canvases" (SRCH-04, ADR-065): the pieces of the dialog that are not UI. The host
-// searches (its index, its permissions); OpenCanvas only shows the answer and keeps recent
+// searches (its index, its permissions); Misty Canvas only shows the answer and keeps recent
 // queries in this browser.
 
 export interface Hit {
@@ -83,10 +83,10 @@ export function savedLabel(iso: string | undefined, now = Date.now()): string {
   return `Saved ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
 }
 
-const RECENT = "oc:search:recent";
+const RECENT = "misty-canvas:search:recent";
 export function recents(): string[] {
   try {
-    const v = JSON.parse(localStorage.getItem(RECENT) || "[]") as unknown;
+    const v = JSON.parse((localStorage.getItem(RECENT) ?? localStorage.getItem("oc:search:recent")) || "[]") as unknown;
     return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 5) : [];
   } catch {
     return [];

@@ -19,7 +19,7 @@
 //
 // Cost: O(1) per reflect — a fixed number of engine reads for ONE object. It
 // runs on every repaint while the panel is open, so it must stay that way.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { OBJECT_LABELS } from "./object_traversal";
 import { TWIPS_PER_INCH } from "./units";
 import { readTextBoxBody, writeTextBoxBody } from "./text_box_body";

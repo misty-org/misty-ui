@@ -35,47 +35,47 @@ export function usePhone(): boolean {
 export type PhoneSheet = null | "add" | "outline" | "options" | "shape" | "connect";
 
 export const PHONE_CSS = `
-.ocdg-phone .ocbd-tool,.ocdg-phone .ocbd-zoom,.ocdg-phone .ocbd-swatch,.ocdg-phone .ocdg-rulers,.ocdg-phone .ocdg-cmdk,.ocdg-phone .ocdg-top [aria-label="Outline"],.ocdg-phone .ocdg-top [aria-label="Undo"],.ocdg-phone .ocdg-top [aria-label="Redo"]{display:none}
-.ocdg-phone .ocdg-top{height:3.25rem;padding:0 .25rem}
-.ocdg-phone .ocdg-back{width:2.75rem;height:2.75rem;padding:0;justify-content:center;font-size:0;gap:0}
-.ocdg-phone .ocdg-ib{width:2.75rem;height:2.75rem}
-.ocdg-phone .ocdg-vs{display:none}
-.ocdg-phone .ocdg-crumb{flex-direction:column-reverse;align-items:flex-start;gap:0;line-height:1.2}
-.ocdg-phone .ocdg-doc{display:block;font-size:.6875rem;max-width:11rem}
-.ocdg-phone .ocdg-sl{display:none}
-.ocdg-phone .ocdg-name{max-width:11rem}
-.ocdg-phone .ocdg-people{display:flex}
-.ocdg-ptabs{flex:none;display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--line);background:var(--app);padding:.25rem .5rem calc(.25rem + env(safe-area-inset-bottom,0px));position:relative;z-index:6}
-.ocdg-ptabs button,.ocdg-pact button,.ocdg-pbtn{min-width:2.75rem;min-height:2.75rem;border:0;background:none;border-radius:.75rem;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;color:var(--fg-2);font-size:.6875rem;padding:0 .375rem}
-.ocdg-ptabs button[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}
-.ocdg-ptabs button:disabled{opacity:.4}
-.ocdg-pact{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(4.5rem + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:.125rem;padding:.25rem;border-radius:1rem;background:var(--pop,var(--app));box-shadow:var(--sh-pop)}
-.ocdg-pact button{color:var(--fg)}
-.ocdg-pact button.danger{color:var(--red-fg)}
-.ocdg-pscrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
-.ocdg-psheet{background:var(--app);border-radius:1rem 1rem 0 0;box-shadow:var(--sh-pop);max-height:85vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
-.ocdg-psheet.half{height:55vh}
-.ocdg-pgrab{width:2.25rem;height:.25rem;border-radius:1rem;background:var(--line-2);margin:.5rem auto .25rem}
-.ocdg-phd{display:flex;align-items:center;gap:.5rem;padding:0 .5rem 0 1rem;min-height:3rem}
-.ocdg-phd h2{flex:1;margin:0;font-size:.9375rem}
-.ocdg-pbody{overflow:auto;padding:0 1rem 1rem;flex:1}
-.ocdg-psearch{display:flex;align-items:center;gap:.5rem;height:2.75rem;border:1px solid var(--line-2);border-radius:.75rem;padding:0 .75rem;margin-bottom:.75rem;color:var(--fg-2)}
-.ocdg-psearch input{flex:1;border:0;background:none;font:inherit;font-size:1rem;color:var(--fg);outline:none;min-width:0}
-.ocdg-pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:0 0 .75rem;padding:0;list-style:none}
-.ocdg-pgrid button{width:100%;min-height:4.5rem;border:1px solid var(--line);border-radius:.75rem;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.375rem;font-size:.6875rem;color:var(--fg);padding:.25rem}
-.ocdg-pg{font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-2);margin:.25rem 0 .5rem}
-.ocdg-plist{list-style:none;margin:0;padding:0}
-.ocdg-plist button,.ocdg-plist .ocdg-pli{width:100%;min-height:2.75rem;display:flex;align-items:center;gap:.75rem;border:0;background:none;padding:0 .25rem;font-size:.9375rem;color:var(--fg);text-align:left;border-radius:.5rem}
-.ocdg-plist button:disabled{color:var(--fg-2);cursor:default}
-.ocdg-plist .ocdg-ptag{margin-left:auto;font-size:.75rem;color:var(--fg-2);background:var(--sunk);border-radius:1rem;padding:.125rem .5rem}
-.ocdg-pnote{font-size:.8125rem;color:var(--fg-2);margin:.75rem 0 0;display:flex;gap:.5rem}
-.ocdg-psw{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;min-height:3rem;border:1px solid var(--line);border-radius:.75rem;background:var(--panel);padding:.375rem .75rem;margin-bottom:.75rem;text-align:left;color:var(--fg)}
-.ocdg-psw small{display:block;color:var(--fg-2);font-size:.75rem}
-.ocdg-tones{display:flex;gap:.5rem;flex-wrap:wrap}
-.ocdg-tones button{width:2.75rem;height:2.75rem;border-radius:50%;border:0}
-.ocdg-tones button[aria-pressed="true"]{outline:.15625rem solid var(--accent);outline-offset:.125rem}
-.ocdg-pfield{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.75rem;font-size:.75rem;color:var(--fg-2)}
-.ocdg-pfield input{height:2.75rem;border:1px solid var(--line-2);border-radius:.625rem;padding:0 .75rem;font:inherit;font-size:1rem;background:var(--app);color:var(--fg)}
+.mcdg-phone .mcbd-tool,.mcdg-phone .mcbd-zoom,.mcdg-phone .mcbd-swatch,.mcdg-phone .mcdg-rulers,.mcdg-phone .mcdg-cmdk,.mcdg-phone .mcdg-top [aria-label="Outline"],.mcdg-phone .mcdg-top [aria-label="Undo"],.mcdg-phone .mcdg-top [aria-label="Redo"]{display:none}
+.mcdg-phone .mcdg-top{height:3.25rem;padding:0 .25rem}
+.mcdg-phone .mcdg-back{width:2.75rem;height:2.75rem;padding:0;justify-content:center;font-size:0;gap:0}
+.mcdg-phone .mcdg-ib{width:2.75rem;height:2.75rem}
+.mcdg-phone .mcdg-vs{display:none}
+.mcdg-phone .mcdg-crumb{flex-direction:column-reverse;align-items:flex-start;gap:0;line-height:1.2}
+.mcdg-phone .mcdg-doc{display:block;font-size:.6875rem;max-width:11rem}
+.mcdg-phone .mcdg-sl{display:none}
+.mcdg-phone .mcdg-name{max-width:11rem}
+.mcdg-phone .mcdg-people{display:flex}
+.mcdg-ptabs{flex:none;display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--line);background:var(--app);padding:.25rem .5rem calc(.25rem + env(safe-area-inset-bottom,0px));position:relative;z-index:6}
+.mcdg-ptabs button,.mcdg-pact button,.mcdg-pbtn{min-width:2.75rem;min-height:2.75rem;border:0;background:none;border-radius:.75rem;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;color:var(--fg-2);font-size:.6875rem;padding:0 .375rem}
+.mcdg-ptabs button[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}
+.mcdg-ptabs button:disabled{opacity:.4}
+.mcdg-pact{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(4.5rem + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:.125rem;padding:.25rem;border-radius:1rem;background:var(--pop,var(--app));box-shadow:var(--sh-pop)}
+.mcdg-pact button{color:var(--fg)}
+.mcdg-pact button.danger{color:var(--red-fg)}
+.mcdg-pscrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
+.mcdg-psheet{background:var(--app);border-radius:1rem 1rem 0 0;box-shadow:var(--sh-pop);max-height:85vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+.mcdg-psheet.half{height:55vh}
+.mcdg-pgrab{width:2.25rem;height:.25rem;border-radius:1rem;background:var(--line-2);margin:.5rem auto .25rem}
+.mcdg-phd{display:flex;align-items:center;gap:.5rem;padding:0 .5rem 0 1rem;min-height:3rem}
+.mcdg-phd h2{flex:1;margin:0;font-size:.9375rem}
+.mcdg-pbody{overflow:auto;padding:0 1rem 1rem;flex:1}
+.mcdg-psearch{display:flex;align-items:center;gap:.5rem;height:2.75rem;border:1px solid var(--line-2);border-radius:.75rem;padding:0 .75rem;margin-bottom:.75rem;color:var(--fg-2)}
+.mcdg-psearch input{flex:1;border:0;background:none;font:inherit;font-size:1rem;color:var(--fg);outline:none;min-width:0}
+.mcdg-pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:0 0 .75rem;padding:0;list-style:none}
+.mcdg-pgrid button{width:100%;min-height:4.5rem;border:1px solid var(--line);border-radius:.75rem;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.375rem;font-size:.6875rem;color:var(--fg);padding:.25rem}
+.mcdg-pg{font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-2);margin:.25rem 0 .5rem}
+.mcdg-plist{list-style:none;margin:0;padding:0}
+.mcdg-plist button,.mcdg-plist .mcdg-pli{width:100%;min-height:2.75rem;display:flex;align-items:center;gap:.75rem;border:0;background:none;padding:0 .25rem;font-size:.9375rem;color:var(--fg);text-align:left;border-radius:.5rem}
+.mcdg-plist button:disabled{color:var(--fg-2);cursor:default}
+.mcdg-plist .mcdg-ptag{margin-left:auto;font-size:.75rem;color:var(--fg-2);background:var(--sunk);border-radius:1rem;padding:.125rem .5rem}
+.mcdg-pnote{font-size:.8125rem;color:var(--fg-2);margin:.75rem 0 0;display:flex;gap:.5rem}
+.mcdg-psw{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;min-height:3rem;border:1px solid var(--line);border-radius:.75rem;background:var(--panel);padding:.375rem .75rem;margin-bottom:.75rem;text-align:left;color:var(--fg)}
+.mcdg-psw small{display:block;color:var(--fg-2);font-size:.75rem}
+.mcdg-tones{display:flex;gap:.5rem;flex-wrap:wrap}
+.mcdg-tones button{width:2.75rem;height:2.75rem;border-radius:50%;border:0}
+.mcdg-tones button[aria-pressed="true"]{outline:.15625rem solid var(--accent);outline-offset:.125rem}
+.mcdg-pfield{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.75rem;font-size:.75rem;color:var(--fg-2)}
+.mcdg-pfield input{height:2.75rem;border:1px solid var(--line-2);border-radius:.625rem;padding:0 .75rem;font:inherit;font-size:1rem;background:var(--app);color:var(--fg)}
 `;
 
 let injected = false;
@@ -83,7 +83,7 @@ function ensurePhoneStyles() {
   if (injected || typeof document === "undefined") return;
   injected = true;
   const s = document.createElement("style");
-  s.setAttribute("data-ocdg-phone", "");
+  s.setAttribute("data-mcdg-phone", "");
   s.textContent = PHONE_CSS;
   document.head.appendChild(s);
 }
@@ -132,7 +132,7 @@ interface PhoneProps {
 }
 
 function canvasKey(root: HTMLElement | null, key: string, o: KeyboardEventInit = {}) {
-  const c = root?.querySelector<HTMLElement>(".ocbd");
+  const c = root?.querySelector<HTMLElement>(".mcbd");
   if (!c) return;
   c.focus({ preventScroll: true });
   c.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...o }));
@@ -142,16 +142,16 @@ function Sheet({ title, onClose, half, children }: { title: string; onClose: () 
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.querySelector<HTMLElement>("input,button:not([aria-label='Close'])")?.focus({ preventScroll: true }), []);
   return (
-    <div className="ocdg-pscrim" onClick={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}>
-      <div ref={ref} className={"ocdg-psheet" + (half ? " half" : "")} role="dialog" aria-modal="true" aria-label={title}>
-        <div className="ocdg-pgrab" aria-hidden="true" />
-        <div className="ocdg-phd">
+    <div className="mcdg-pscrim" onClick={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}>
+      <div ref={ref} className={"mcdg-psheet" + (half ? " half" : "")} role="dialog" aria-modal="true" aria-label={title}>
+        <div className="mcdg-pgrab" aria-hidden="true" />
+        <div className="mcdg-phd">
           <h2>{title}</h2>
-          <button type="button" className="ocdg-ib" aria-label="Close" onClick={onClose}>
+          <button type="button" className="mcdg-ib" aria-label="Close" onClick={onClose}>
             <X size={18} strokeWidth={SW} />
           </button>
         </div>
-        <div className="ocdg-pbody">{children}</div>
+        <div className="mcdg-pbody">{children}</div>
       </div>
     </div>
   );
@@ -246,7 +246,7 @@ export function Phone(p: PhoneProps) {
     <>
       <PhoneBar edit={edit} tool={tool} onTool={pick} onAdd={() => setSheet("add")} onOutline={() => setSheet("outline")} undo={p.undo} />
       {node && edit && !sheet ? (
-        <div className="ocdg-pact" role="toolbar" aria-label={`${shapeName(node)} actions`}>
+        <div className="mcdg-pact" role="toolbar" aria-label={`${shapeName(node)} actions`}>
           <button type="button" aria-label="Edit text" onClick={() => canvasKey(p.root(), "Enter")}>
             <Type size={20} strokeWidth={SW} />
           </button>
@@ -267,15 +267,15 @@ export function Phone(p: PhoneProps) {
 
       {sheet === "shape" && node ? (
         <Sheet title={shapeName(node)} onClose={close}>
-          <p className="ocdg-pnote" style={{ marginTop: 0 }}>{kindName(node)} · {links} {links === 1 ? "connection" : "connections"}</p>
-          <label className="ocdg-pfield">
+          <p className="mcdg-pnote" style={{ marginTop: 0 }}>{kindName(node)} · {links} {links === 1 ? "connection" : "connections"}</p>
+          <label className="mcdg-pfield">
             Name
             <input defaultValue={node.text ?? node.label ?? ""} onBlur={(e) => updateShape(doc, boardId, node.id, node.label && !node.text ? { label: e.target.value } : { text: e.target.value }, origin)} onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()} />
           </label>
           {node.type === "rect" || node.type === "ellipse" || node.type === "diamond" ? (
             <>
-              <div className="ocdg-pg" id="ocdg-ptone">Colour</div>
-              <div className="ocdg-tones" role="group" aria-labelledby="ocdg-ptone">
+              <div className="mcdg-pg" id="mcdg-ptone">Colour</div>
+              <div className="mcdg-tones" role="group" aria-labelledby="mcdg-ptone">
                 {TONES.map((c) => (
                   <button key={c} type="button" aria-label={c[0].toUpperCase() + c.slice(1)} aria-pressed={node.fill === c} style={{ background: `var(--${c}-bg)`, boxShadow: `inset 0 0 0 .125rem var(--${c}-fg)` }} onClick={() => updateShape(doc, boardId, node.id, { fill: c }, origin)} />
                 ))}
@@ -287,13 +287,13 @@ export function Phone(p: PhoneProps) {
 
       {sheet === "connect" && node ? (
         <Sheet title={`Connect ${shapeName(node)} to`} onClose={close} half>
-          <ul className="ocdg-plist">
+          <ul className="mcdg-plist">
             {near.map((s) => (
               <li key={s.id}>
                 <button type="button" onClick={() => connectTo(s)}>
                   <Square size={18} strokeWidth={SW} aria-hidden="true" />
                   {shapeName(s)}
-                  <span className="ocdg-ptag">{kindName(s)}</span>
+                  <span className="mcdg-ptag">{kindName(s)}</span>
                 </button>
               </li>
             ))}
@@ -303,21 +303,21 @@ export function Phone(p: PhoneProps) {
 
       {sheet === "add" ? (
         <Sheet title="Add a shape" onClose={close} half>
-          <label className="ocdg-psearch">
+          <label className="mcdg-psearch">
             <Search size={18} strokeWidth={SW} aria-hidden="true" />
             <input aria-label="Search shapes" placeholder="Search shapes" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
           {node ? (
-            <button type="button" role="switch" aria-checked={link} className="ocdg-psw" onClick={() => setLink(!link)}>
+            <button type="button" role="switch" aria-checked={link} className="mcdg-psw" onClick={() => setLink(!link)}>
               <span>
                 Connect it to {shapeName(node)}
                 <small>Placed to the right, with a connector</small>
               </span>
-              <span className="ocdg-tgl" aria-hidden="true" />
+              <span className="mcdg-tgl" aria-hidden="true" />
             </button>
           ) : null}
-          <div className="ocdg-pg">Basic</div>
-          <ul className="ocdg-pgrid">
+          <div className="mcdg-pg">Basic</div>
+          <ul className="mcdg-pgrid">
             {shown.map((s) => (
               <li key={s.id}>
                 <button type="button" onClick={() => add(s.make, s.label)}>
@@ -327,7 +327,7 @@ export function Phone(p: PhoneProps) {
               </li>
             ))}
           </ul>
-          {!shown.length ? <p className="ocdg-pnote">No shapes match.</p> : null}
+          {!shown.length ? <p className="mcdg-pnote">No shapes match.</p> : null}
         </Sheet>
       ) : null}
 
@@ -339,25 +339,25 @@ export function Phone(p: PhoneProps) {
 
       {sheet === "options" ? (
         <Sheet title="Diagram" onClose={close}>
-          <ul className="ocdg-plist">
+          <ul className="mcdg-plist">
             <li><button type="button" onClick={() => setSheet("outline")}><ListTree size={18} strokeWidth={SW} aria-hidden="true" />Outline</button></li>
             <li><button type="button" onClick={() => (close(), canvasKey(p.root(), "!", { shiftKey: true, code: "Digit1" }))}><Maximize size={18} strokeWidth={SW} aria-hidden="true" />Zoom to fit</button></li>
             <li><button type="button" onClick={() => void save("png")}><ImageIcon size={18} strokeWidth={SW} aria-hidden="true" />Export as PNG</button></li>
             <li><button type="button" onClick={() => void save("svg")}><Download size={18} strokeWidth={SW} aria-hidden="true" />Export as SVG</button></li>
           </ul>
-          <div className="ocdg-pg" style={{ marginTop: ".75rem" }}>On a computer</div>
-          <ul className="ocdg-plist">
+          <div className="mcdg-pg" style={{ marginTop: ".75rem" }}>On a computer</div>
+          <ul className="mcdg-plist">
             {([[LayoutGrid, "Auto-layout"], [Upload, "Import draw.io or Excalidraw"], [Waypoints, "Edit connector bends"], [Table2, "Edit attributes and columns"]] as const).map(([I, l]) => (
               <li key={l}>
-                <button type="button" disabled aria-describedby="ocdg-plarge">
+                <button type="button" disabled aria-describedby="mcdg-plarge">
                   <I size={18} strokeWidth={SW} aria-hidden="true" />
                   {l}
-                  <span className="ocdg-ptag">Larger screen</span>
+                  <span className="mcdg-ptag">Larger screen</span>
                 </button>
               </li>
             ))}
           </ul>
-          <p className="ocdg-pnote" id="ocdg-plarge">
+          <p className="mcdg-pnote" id="mcdg-plarge">
             <Monitor size={16} strokeWidth={SW} aria-hidden="true" />
             Big diagrams are easier on a computer. On a phone you can view, move, rename, recolour, add and connect shapes.
           </p>
@@ -371,7 +371,7 @@ export function Phone(p: PhoneProps) {
 export function PhoneBar({ edit, tool, onTool, onAdd, onOutline, undo }: { edit: boolean; tool: "select" | "hand"; onTool: (t: "select" | "hand") => void; onAdd: () => void; onOutline: () => void; undo: { can: boolean; run: () => void } }) {
   ensurePhoneStyles();
   return (
-    <nav className="ocdg-ptabs" aria-label="Diagram tools">
+    <nav className="mcdg-ptabs" aria-label="Diagram tools">
       <button type="button" aria-pressed={tool === "select"} onClick={() => onTool("select")}>
         <MousePointer2 size={20} strokeWidth={SW} aria-hidden="true" />
         Select

@@ -23,7 +23,7 @@ import { t } from "./i18n";
 import { createCaptionDialog } from "./caption_dialog";
 import { createCrossReferenceDialog } from "./cross_reference_dialog";
 import type { registerModal } from "./modal";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface ReferenceSurfaceEntry {
   contextMenu?: unknown;

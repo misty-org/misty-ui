@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // Footnotes and endnotes: the options dialog, Next / Previous note, and Convert
 // (`docs/153` `page.note.settings`, `page.note.goto`, `page.note.convert`;
-// `docs/109` RM-24). The engine half is `casual-doc-wasm` `notes_settings.rs`.
+// `docs/109` RM-24). The engine half is `misty-docs-wasm` `notes_settings.rs`.
 //
 // ---- THE SHAPE, FROM THE REFERENCES ------------------------------------------
 //
@@ -27,7 +27,7 @@
 //
 // Everything that changes the document goes through `runEdit` with the gate, as
 // one undoable step; navigation changes nothing and needs no grant.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { definePopover } from "./popover_manager";
 import { defineModal } from "./modal";

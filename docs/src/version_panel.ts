@@ -150,7 +150,7 @@ import { createSharedHistory } from "./version_shared_part";
 import { fillVersionGrid, optionId, renderVersionRow } from "./version_rows";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 import { bindCommand, controlSlice, type ControlState } from "./control_state";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 type Retention = ReturnType<typeof resolveRetention>;
 type VersionMenuEntry = ContextMenuCommand;

@@ -1,11 +1,8 @@
-# Porting opendoc's editor into `@misty/ui/docs`
+# Porting misty-docs's editor into `@misty/ui/docs`
 
 The rules every ported file follows. The plan is `misty/docs/plans/native-editors/docs-port.md`.
 
-Source: opendoc at commit `106345b` (Apache-2.0), `webapp/`. A checkout is at
-`/private/tmp/claude-501/s/347565359778/scratchpad/upstream/opendoc` (`webapp/src`, `webapp/editor.html`).
-
-The goal: the editor looks and behaves exactly like opendoc's, with nothing lost, in TypeScript, React and Zustand.
+The goal: the editor looks and behaves exactly like misty-docs's, with nothing lost, in TypeScript, React and Zustand.
 It goes in two stages.
 
 ## Stage 1: TypeScript, markup in JSX, behaviour unchanged
@@ -18,7 +15,7 @@ It goes in two stages.
   `EditorMarkup` renders them in order). The markup keeps every id, class and attribute, so the code finds what it
   always found.
 - `webapp/src/style.css`, `fonts.css` and `font_advanced.css` are in `docs/styles/`, already scoped (below).
-- The engine is in `docs/pkg/` (`casual_doc_wasm.js`, its `.d.ts` and the `.wasm`), built from the same commit.
+- The engine is in `docs/pkg/` (`misty_docs_wasm.js`, its `.d.ts` and the `.wasm`), built from the same commit.
 - `assets/`, `locales/`, `dict/` and `packs/` are copied as they were, beside `src/`, so `new URL("../locales",
   import.meta.url)` and the like still resolve.
 
@@ -56,7 +53,7 @@ does, e.g. `installPopoverManager()`), and `main.ts` calls it during boot, in th
 ### TypeScript
 
 - `strict`. No `any`, no `@ts-ignore`, no `@ts-nocheck`. Use `unknown` and narrow where a value really is unknown.
-- The engine's types come from `pkg/casual_doc_wasm.d.ts`; import from `"../pkg/casual_doc_wasm"`.
+- The engine's types come from `pkg/misty_docs_wasm.d.ts`; import from `"../pkg/misty_docs_wasm"`.
 - Imports drop their extension: `"./find_panel.mjs"` becomes `"./find_panel"`.
 - Where a function takes a context object (`ed`, `deps`, `opts`), the module declares the shape it uses as an exported
   interface (`export interface FindPanelDeps { ... }`) next to the function. Don't invent a global context type.
@@ -96,7 +93,7 @@ different.
   share nothing. No module-level mutable state survives.
 - **Handlers are props.** `onClick`, `onChange`, `onKeyDown` and the rest go on the JSX; they call the module's own
   functions or `ed` (components get it from `useEd()`, which is null until the editor has booted: render the control
-  disabled or inert until then, as opendoc's chrome is inert until its engine boots).
+  disabled or inert until then, as misty-docs's chrome is inert until its engine boots).
 - **Modules keep their API.** Other modules call `createX(...)`'s returned functions (`open()`, `reflect()`, ...); keep
   those names and meanings, implemented by setting state. A `reflect()` that wrote to the DOM now writes a slice.
 - **What may stay imperative**: drawing (the page canvases, rulers, caret and selection, the review margin, charts),
@@ -332,4 +329,4 @@ const modal = useModal("wordCount");
    command controls through `useCommandControl` and `bindCommand`, with the reflect path on `reflectControl`.
 5. Strings through `useT()`, keys into `en_strings.ts`, no `data-i18n*` left.
 6. Writes to `.od-html` / `.od-root` through `root_state.ts`.
-7. `python3 -I scripts/port_coverage.py <opendoc>` still reports nothing; `--stage2` shows the module gone or smaller.
+7. `python3 -I scripts/port_coverage.py <misty-docs>` still reports nothing; `--stage2` shows the module gone or smaller.

@@ -37,7 +37,7 @@
 // (`languageSpans`, `spell_check.mjs`), and this dialog says, per language,
 // whether a word list exists — a language with none is marked, never silently
 // unchecked.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";

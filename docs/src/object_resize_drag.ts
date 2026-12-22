@@ -16,7 +16,7 @@
 // Cost: ONE `objectFrame` read at pointer-down and one snap context, both
 // memoised on the session. A pointer move does arithmetic and writes four style
 // properties — no engine call and no document walk (`docs/107` §4).
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { paintSizeReadout } from "./object_guides";
 import { resizeCommitOrigin, resizeFromDrag, resizeRulesFor, snapResizedBox } from "./object_snap";
 import { dragInObjectSpace, rotatedResizePlacement } from "./object_rotate";

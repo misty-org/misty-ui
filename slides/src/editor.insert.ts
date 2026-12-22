@@ -89,11 +89,11 @@ async function wordartDialog(): Promise<void> {
   } catch (e: unknown) { errorDialog("Misty Slides could not list the WordArt styles.", errMsg(e)); return; }
   showModal("WordArt", (body: HTMLElement) => {
     const grid = document.createElement("div");
-    grid.className = "op-layouts";
+    grid.className = "misty-slides-layouts";
     names.forEach((name, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "op-btn op-layout";
+      b.className = "misty-slides-btn misty-slides-layout";
       b.textContent = name;
       b.addEventListener("click", () => { closeModal(); insertWordArt(i); });
       grid.appendChild(b);
@@ -148,7 +148,7 @@ async function linkDialog(): Promise<void> {
     row.className = "fd-buttons";
     const ok = document.createElement("button");
     ok.type = "button";
-    ok.className = "op-btn primary";
+    ok.className = "misty-slides-btn primary";
     ok.textContent = "OK";
     const go = async () => {
       const url = input.value.trim();
@@ -169,7 +169,7 @@ async function linkDialog(): Promise<void> {
       // A link added in this session can go again; one from the file stays (`RIB-04`).
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.className = "op-btn";
+      remove.className = "misty-slides-btn";
       remove.textContent = "Remove Link";
       remove.addEventListener("click", async () => {
         try {
@@ -250,7 +250,7 @@ function headerFooterDialog(): void {
     for (const [label, all, primary] of [["Apply", false, false], ["Apply to All", true, true]] as const) {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = primary ? "op-btn primary" : "op-btn";
+      b.className = primary ? "misty-slides-btn primary" : "misty-slides-btn";
       b.textContent = label;
       b.addEventListener("click", () => go(all));
       row.appendChild(b);

@@ -35,7 +35,7 @@
 // shape that rule exists to refuse. Everything else here is O(stops), and a
 // paragraph's tab stops number in the single digits.
 
-import type { WasmDocument, EditResult } from "../pkg/casual_doc_wasm";
+import type { WasmDocument, EditResult } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import { currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
@@ -108,7 +108,7 @@ export interface TabStopsDialog {
 
 /** The alignments this dialog offers, in Word's order, with the codes
  *  `setTabStop`/`paragraphTabs` speak (`tab_alignment_from_code` in
- *  `casual-doc-wasm/src/lib.rs`).
+ *  `misty-docs-wasm/src/lib.rs`).
  *
  *  `clear` (code 5) is not here: it suppresses an inherited stop rather than
  *  placing one, it has no position of its own to type, and Word does not offer

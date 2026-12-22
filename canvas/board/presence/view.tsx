@@ -47,9 +47,9 @@ export function Cursors({ peers, view, width }: { peers: Peer[]; view: { tx: num
         const shown = now - (moved.current.get(p.id)?.at ?? now) < LABEL_FADE_MS;
         const lx = width && px + 12 + w > width ? -4 - w : 12;
         return (
-          <g key={p.id} className="ocbd-cursor" transform={`translate(${px.toFixed(1)} ${py.toFixed(1)})`} style={{ transition: "transform 80ms linear" }}>
+          <g key={p.id} className="mcbd-cursor" transform={`translate(${px.toFixed(1)} ${py.toFixed(1)})`} style={{ transition: "transform 80ms linear" }}>
             <path d="M0 0 L5.5 15 L8 8.5 L14.5 6 Z" fill={p.color} stroke="var(--app)" strokeWidth="1.2" strokeLinejoin="round" />
-            <g className="ocbd-clabel" opacity={shown ? 1 : 0} style={{ transition: "opacity 400ms ease" }}>
+            <g className="mcbd-clabel" opacity={shown ? 1 : 0} style={{ transition: "opacity 400ms ease" }}>
               <rect x={lx} y="15" width={w} height="20" rx="6" fill={p.color} />
               <text x={lx + 8} y="29" fontSize="11.5" fontWeight="600" fill={inkOn(p.color)}>{short(p.name, 22)}</text>
             </g>
@@ -68,12 +68,12 @@ export function Avatars({ peers, following, onFollow, onGoTo }: { peers: Peer[];
   const more = peers.length - shown.length;
   const who = open === null ? undefined : peers.find((p) => p.id === open);
   return (
-    <div className="ocbd-people" role="group" aria-label="People on this board">
+    <div className="mcbd-people" role="group" aria-label="People on this board">
       {shown.map((p) => (
         <button
           key={p.id}
           type="button"
-          className="ocbd-av"
+          className="mcbd-av"
           aria-label={p.name}
           title={p.name}
           aria-haspopup="menu"
@@ -85,23 +85,23 @@ export function Avatars({ peers, following, onFollow, onGoTo }: { peers: Peer[];
           {initials(p.name)}
         </button>
       ))}
-      {more > 0 ? <span className="ocbd-av more" aria-label={`${more} more`}>+{more}</span> : null}
+      {more > 0 ? <span className="mcbd-av more" aria-label={`${more} more`}>+{more}</span> : null}
       {who ? (
         <>
-          <div className="ocbd-scrim" onPointerDown={() => setOpen(null)} />
+          <div className="mcbd-scrim" onPointerDown={() => setOpen(null)} />
           <div
-            className="ocbd-menu ocbd-avmenu"
+            className="mcbd-menu mcbd-avmenu"
             role="menu"
             aria-label={who.name}
             onKeyDown={(e) => {
               if (e.key === "Escape") (e.stopPropagation(), setOpen(null));
             }}
           >
-            <button role="menuitem" className="ocbd-mi" disabled={!who.vp} onClick={() => (setOpen(null), onFollow(who.id))}>
+            <button role="menuitem" className="mcbd-mi" disabled={!who.vp} onClick={() => (setOpen(null), onFollow(who.id))}>
               <Eye size={16} strokeWidth={SW} />
               Follow
             </button>
-            <button role="menuitem" className="ocbd-mi" disabled={who.x === null} onClick={() => (setOpen(null), onGoTo(who.id))}>
+            <button role="menuitem" className="mcbd-mi" disabled={who.x === null} onClick={() => (setOpen(null), onGoTo(who.id))}>
               <Crosshair size={16} strokeWidth={SW} />
               Go to cursor
             </button>
@@ -115,8 +115,8 @@ export function Avatars({ peers, following, onFollow, onGoTo }: { peers: Peer[];
 /** The frame in their colour while following, with "Following Lea · Stop". */
 export function FollowBanner({ peer, onStop }: { peer: Peer; onStop: () => void }) {
   return (
-    <div className="ocbd-follow" style={{ boxShadow: `inset 0 0 0 2px ${peer.color}` }}>
-      <span className="ocbd-ftag" style={{ background: peer.color, color: inkOn(peer.color) }} role="status">
+    <div className="mcbd-follow" style={{ boxShadow: `inset 0 0 0 2px ${peer.color}` }}>
+      <span className="mcbd-ftag" style={{ background: peer.color, color: inkOn(peer.color) }} role="status">
         Following {short(peer.name, 28)}
         <button type="button" onClick={onStop} aria-label={`Stop following ${peer.name}`}>
           Stop
@@ -127,23 +127,23 @@ export function FollowBanner({ peer, onStop }: { peer: Peer; onStop: () => void 
 }
 
 const CSS = `
-.ocbd-people{display:flex;align-items:center;margin-right:.25rem;position:relative}
-.ocbd-av{width:1.75rem;height:1.75rem;border-radius:50%;border:2px solid var(--app);margin-left:-.375rem;font:inherit;font-size:.6875rem;font-weight:600;display:grid;place-items:center;cursor:pointer;padding:0}
-.ocbd-av:first-child{margin-left:0}
-.ocbd-av.more{background:var(--sunk);color:var(--fg-2);cursor:default}
-.ocbd-av:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ocbd-avmenu{position:absolute;top:calc(100% + .375rem);right:0;left:auto}
-.ocbd-follow{position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit}
-.ocbd-ftag{position:absolute;top:.5rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;padding:.25rem .375rem .25rem .625rem;border-radius:.5rem;font-size:.75rem;font-weight:600;pointer-events:auto;white-space:nowrap}
-.ocbd-ftag button{border:0;border-radius:.375rem;background:rgba(127,127,127,.25);color:inherit;font:inherit;font-size:.75rem;padding:.125rem .5rem;cursor:pointer}
-.ocbd-ftag button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.mcbd-people{display:flex;align-items:center;margin-right:.25rem;position:relative}
+.mcbd-av{width:1.75rem;height:1.75rem;border-radius:50%;border:2px solid var(--app);margin-left:-.375rem;font:inherit;font-size:.6875rem;font-weight:600;display:grid;place-items:center;cursor:pointer;padding:0}
+.mcbd-av:first-child{margin-left:0}
+.mcbd-av.more{background:var(--sunk);color:var(--fg-2);cursor:default}
+.mcbd-av:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mcbd-avmenu{position:absolute;top:calc(100% + .375rem);right:0;left:auto}
+.mcbd-follow{position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit}
+.mcbd-ftag{position:absolute;top:.5rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;padding:.25rem .375rem .25rem .625rem;border-radius:.5rem;font-size:.75rem;font-weight:600;pointer-events:auto;white-space:nowrap}
+.mcbd-ftag button{border:0;border-radius:.375rem;background:rgba(127,127,127,.25);color:inherit;font:inherit;font-size:.75rem;padding:.125rem .5rem;cursor:pointer}
+.mcbd-ftag button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 `;
 let injected = false;
 export function ensurePresenceStyles() {
   if (injected || typeof document === "undefined") return;
   injected = true;
   const s = document.createElement("style");
-  s.setAttribute("data-ocbd-presence", "");
+  s.setAttribute("data-mcbd-presence", "");
   s.textContent = CSS;
   document.head.appendChild(s);
 }

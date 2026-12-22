@@ -302,10 +302,10 @@ export function csv(rows: Row[]): string {
 
 // ---------- pins: per person, in this browser only (decision 7) ----------
 
-const pinKey = (user: string, surface: string) => `oc.graph.pins.${user}.${surface}`;
+const pinKey = (user: string, surface: string) => `misty.canvas.graph.pins.${user}.${surface}`;
 export function loadPins(user: string, surface: string): Map<string, [number, number]> {
   try {
-    const v = JSON.parse(localStorage.getItem(pinKey(user, surface)) || "{}");
+    const v = JSON.parse((localStorage.getItem(pinKey(user, surface)) ?? localStorage.getItem(`oc.graph.pins.${user}.${surface}`)) || "{}");
     if (!v || typeof v !== "object" || Array.isArray(v)) return new Map();
     return new Map(Object.entries(v).filter((e): e is [string, [number, number]] => Array.isArray(e[1]) && e[1].length === 2 && e[1].every(Number.isFinite)));
   } catch {
@@ -315,7 +315,7 @@ export function loadPins(user: string, surface: string): Map<string, [number, nu
 export function savePins(user: string, surface: string, pins: Map<string, [number, number]>) {
   try {
     if (pins.size) localStorage.setItem(pinKey(user, surface), JSON.stringify(Object.fromEntries([...pins].slice(-2000))));
-    else localStorage.removeItem(pinKey(user, surface));
+    else { localStorage.removeItem(pinKey(user, surface)); localStorage.removeItem(`oc.graph.pins.${user}.${surface}`); }
   } catch {
     /* storage off: pins last for this view */
   }

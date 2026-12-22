@@ -1,5 +1,5 @@
 // MIT © 2026 T3 Tools Inc. See NOTICE.
-import { CornerUpRight, ListEnd } from "lucide-react";
+import { CornerUpRight,ListEnd } from "lucide-react";
 import { IconButton } from "../controls/IconButton";
 import { MessageComposerSend } from "./MessageComposer";
 
@@ -105,16 +105,5 @@ export function ComposerFollowUp({
         }
       />
     </>
-  );
-}
-
-/** A quiet live region for new activity in the visible conversation. */
-export function ComposerAnnouncement({
-  ref,
-}: {
-  ref: React.Ref<HTMLDivElement>;
-}) {
-  return (
-    <div ref={ref} aria-live="polite" aria-atomic="true" className="sr-only" />
   );
 }

@@ -364,7 +364,7 @@ export const TABS: RibbonTab[] = [
   { id: "help", label: "Help", key: "Y", groups: [
     { label: "Help", fold: 1, icon: "question_circle", items: [
       L("help.keyboard-shortcuts", "keyboard", "Keyboard Shortcuts"),
-      L("help.about-opencalc", "info", "About"),
+      L("help.about-misty-sheets", "info", "About"),
     ] },
   ] },
 ];
@@ -462,7 +462,7 @@ const KEYTIPS: Record<string, Record<string, string>> = {
     "group:Code": "ZC", "developer.visual-basic": "V", "developer.macros": "PM",
   },
   help: {
-    "group:Help": "ZH", "help.keyboard-shortcuts": "K", "help.about-opencalc": "A",
+    "group:Help": "ZH", "help.keyboard-shortcuts": "K", "help.about-misty-sheets": "A",
   },
 };
 
@@ -627,7 +627,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "developer.macros": "View the list of macros you can work with.",
   // Help
   "help.keyboard-shortcuts": "See the keyboard shortcuts you can use in the workbook.",
-  "help.about-opencalc": "See which version of the app this is.",
+  "help.about-misty-sheets": "See which version of the app this is.",
   // Quick Access Toolbar
   "file.save": "Save your workbook.",
   "edit.undo": "Undo your last action.",

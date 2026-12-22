@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowLeft, ArrowRight, BookOpen, Check, LayoutGrid, Moon, Palette, Sun } from "lucide-react";
+import { ArrowLeft,ArrowRight,BookOpen,Check,LayoutGrid,Moon,Palette,Sun } from "lucide-react";
 
 import "./docs.css";
 
@@ -19,7 +19,6 @@ import {
   NavRow,
   NavRowLabel,
   NoticeViewport,
-  NumberedList,
   PaneLoading,
   Pressable,
   SearchField,
@@ -36,8 +35,8 @@ import {
   notify,
 } from "../src";
 
-import { allExamples, groups, type Example, type PropDoc } from "./content";
-import { guidanceFor, principles } from "./guidance";
+import { allExamples,groups,type Example,type PropDoc } from "./content";
+import { guidanceFor,principles } from "./guidance";
 
 const repository = "https://github.com/misty-org/misty-ui";
 
@@ -267,7 +266,7 @@ function HomePage() {
         />
       </Section>
       <Section title="Before you build">
-        <NumberedList items={principles.map((item) => item.replace(/\*\*|`/g, ""))} />
+        <ol className="list-decimal space-y-2 ps-5">{principles.map((item) => <li key={item}>{item.replace(/\*\*|`/g, "")}</li>)}</ol>
       </Section>
       <Section title="Theme">
         <Text size="body" tone="muted" wrap>

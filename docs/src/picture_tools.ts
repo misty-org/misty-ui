@@ -33,7 +33,7 @@
 // `pictureNaturalSize` and `objectCrop` each O(document) with one walk, and
 // `objectExtent` the same — gathered once per menu build, never per row.
 
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 /** A crop edge the engine stores: at most 100% outset (`CROP_MIN`). */
 const MIN_EDGE = -1;

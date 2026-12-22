@@ -40,7 +40,7 @@
 //
 // Cost: O(1) per call. Nothing here reads the document.
 
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface WrapChoice {
   value: string;

@@ -31,7 +31,7 @@
 // Pure DOM plus an injected engine handle: no module-level state, so a second
 // instance (a second editor on a page) does not share a scale with the first.
 
-import type { EditResult, RulerGeometry, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, RulerGeometry, WasmDocument } from "../pkg/misty_docs_wasm";
 import { currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
 
 /** The tab-stop types, in Word's cycle order, as the engine codes them:

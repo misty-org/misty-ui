@@ -45,7 +45,7 @@
 //
 // **Role-based access control over a capability grant, bounded by delegation.**
 // The roles below are not a second permission model — each is a NAMED SUBSET of
-// the same capability vocabulary `casual_doc_edit::access` enforces, which is
+// the same capability vocabulary `misty_docs_edit::access` enforces, which is
 // what `143` §10 means by "role presets are convenience; the wire carries
 // explicit capabilities". The bound is the textbook one for delegation: a
 // principal may grant only what it holds, and only within what the grantee was
@@ -268,7 +268,7 @@ export function rolesWithin(ceiling: readonly string[] | null | undefined, actor
  *
  * THE ONE PLACE (1) AND (2) FROM THE HEADER ARE DECIDED, so the ribbon, the menu
  * and the palette cannot disagree about it — which is the defect
- * `opendoc-command-surface-parity` records as recurring here.
+ * `misty-docs-command-surface-parity` records as recurring here.
  *
  *   * `present: false` — a room where this participant holds no `manageAccess`.
  *     The owner's decision: "not greyed, not present." Nothing is rendered.

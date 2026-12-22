@@ -27,7 +27,7 @@
 // No DOM and no engine of its own: the document and the edit runner are passed
 // in, so the three rules are unit-testable as plain functions.
 
-import type { EditResult } from "../pkg/casual_doc_wasm";
+import type { EditResult } from "../pkg/misty_docs_wasm";
 
 export interface ReviewTrackingDoc {
   setParagraphTracking(enabled: boolean, date?: string | null): void;

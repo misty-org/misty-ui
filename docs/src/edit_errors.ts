@@ -51,8 +51,8 @@ export interface EditErrorContext {
 
 /** The LOCALISED sentence for a marked refusal, when the host can route its code.
  *
- *  `casual_doc_edit::refusal` splits a marked refusal into a sentence and a
- *  stable dotted code, and `casual-doc-wasm`'s `to_js` puts the code on the
+ *  `misty_docs_edit::refusal` splits a marked refusal into a sentence and a
+ *  stable dotted code, and `misty-docs-wasm`'s `to_js` puts the code on the
  *  thrown `Error`. Until this, the code was set and nothing read it: every
  *  explained refusal reached the reader in the ENGINE's English, in all nineteen
  *  locales, which is the whole reason the code exists ("a host routes the code

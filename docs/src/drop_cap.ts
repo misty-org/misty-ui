@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // Insert ▸ Drop Cap. The engine owns the OOXML representation and layout; this
 // module owns the small modal that reads and writes that public host API.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { defineModal, type ModalController, type ModalOptions } from "./modal";
 import { t } from "./i18n";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";

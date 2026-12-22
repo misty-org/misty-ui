@@ -32,7 +32,7 @@ export function readPref(key: string): string | null;
 export function readPref<F>(key: string, fallback: F, view?: PrefView): string | F;
 export function readPref<F>(key: string, fallback: F | null = null, view: PrefView = globalThis): string | F | null {
   try {
-    const value = view.localStorage.getItem(key);
+    const value = view.localStorage.getItem(key) ?? view.localStorage.getItem(key.replace(/^misty-docs[.]/, "opendoc."));
     return value === null ? fallback : value;
   } catch {
     return fallback;

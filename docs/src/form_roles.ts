@@ -15,12 +15,12 @@
 // ROLES are ONLYOFFICE's roles manager (`btnManager` / "Manage roles" on their
 // Forms tab): named, coloured roles, each control assigned to one, and "View
 // form as" a role so a filler sees and fills only theirs. OOXML has nowhere to
-// keep a role (`crates/casual-doc-wasm/src/form_roles.rs` says so in full), so
+// keep a role (`crates/misty-docs-wasm/src/form_roles.rs` says so in full), so
 // they live in the engine's sidecar keyed by each control's `w:id`, and this
 // module keeps that sidecar in this browser under the file's name and hands it
 // to the engine when the file opens. They do NOT travel inside the .docx, and
 // the dialog says so.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { readPref, writePref } from "./prefs";
 import { defineModal } from "./modal";
@@ -76,7 +76,7 @@ export interface FormRoles {
 
 /** The storage key for a file's roles. */
 export function rolesStorageKey(name: string | null | undefined): string {
-  return `opendoc.formRoles.v1:${String(name || "untitled")}`;
+  return `misty-docs.formRoles.v1:${String(name || "untitled")}`;
 }
 
 /**

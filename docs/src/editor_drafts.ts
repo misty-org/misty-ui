@@ -4,8 +4,8 @@
 // draft slot, the quiesce-driven snapshot in the document's own format, and
 // the boot-time recovery offer. Moved out of `main.js` unchanged (docs/177);
 // it reaches the rest of the editor only through the context `ed`.
-import { engineVersion } from "../pkg/casual_doc_wasm";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import { engineVersion } from "../pkg/misty_docs_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { findingTotals } from "./compat_findings";
 import { downloadNameForFormat, formatInfo } from "./format_io";
 import { ensurePdfSavePlanner, needsPdfSavePlanner } from "./pdf_module";
@@ -95,7 +95,7 @@ export function createDrafts(ed: EditorDraftsEd) {
   // line of shutdown code — took the whole session with it. The `beforeunload`
   // guard above catches a deliberate close and nothing else.
   //
-  // The shape is the sibling's (opencalc `editor.drafts.js`), as owner decision
+  // The shape is the sibling's (misty-sheets `editor.drafts.js`), as owner decision
   // D-1 requires: an IndexedDB store with a meta row and a bytes row per tab
   // slot, written on quiesce with a ceiling, and a boot-time bar that OFFERS the
   // work back and never applies it. The policy lives in `drafts.mjs` where it can
@@ -451,6 +451,7 @@ export function createDrafts(ed: EditorDraftsEd) {
   function rotateDraftSlot() {
     const storage = safeSessionStorage();
     try {
+      storage?.removeItem("misty-docs.draftSlot");
       storage?.removeItem("opendoc.draftSlot");
     } catch {
       /* storage is optional; a session-only slot still works */

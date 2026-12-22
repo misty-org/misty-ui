@@ -6,7 +6,7 @@ import { Badge } from "../../display/Badge";
 import { Text } from "../../display/Text";
 import { hasMark, Mark } from "../../icons/Mark";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
-import type { PluginArtPalette } from "../plugins/PluginCardArt";
+import type { ThemePalette } from "./ThemeArt";
 
 export type HubFallbackKind =
   | "extension"
@@ -28,7 +28,7 @@ export interface HubEntryRowProps {
   /** Fallback Lucide icon when no official mark exists for this item. */
   fallbackIcon?: HubFallbackKind;
   /** Optional 2x2 palette preview for theme packs. */
-  preview?: readonly PluginArtPalette[];
+  preview?: readonly ThemePalette[];
   /** Custom leading icon node if not using Mark/preview. */
   icon?: ReactNode;
   active?: boolean;
@@ -69,7 +69,7 @@ export function HubFallbackGlyph({ kind, className }: { kind: HubFallbackKind; c
   }
 }
 
-function PaletteSwatch({ preview }: { preview: readonly PluginArtPalette[] }) {
+function PaletteSwatch({ preview }: { preview: readonly ThemePalette[] }) {
   const colors = preview.flatMap((p) => [p.background, p.surface, p.accent, p.foreground]).slice(0, 4);
   while (colors.length < 4) colors.push(colors[0] ?? "currentColor");
   return (

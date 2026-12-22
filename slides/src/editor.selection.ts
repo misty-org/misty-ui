@@ -4,7 +4,7 @@
 // Shape selection on the stage: click to select, drag to move, PowerPoint's eight
 // resize handles and one rotate handle, arrow-key nudge, Delete (`VS-06`).
 //
-// Shaped after OpenCalc's `webapp/editor.selection.js` at `b23c67c` (webapp/README.md,
+// Shaped after Misty Sheets's `webapp/editor.selection.js` at `b23c67c` (webapp/README.md,
 // owner instruction 42): the selection lives here and nowhere else, and every verb
 // goes through the command registry. The geometry is new, since a slide's objects are
 // rotated boxes, not cells.
@@ -96,7 +96,7 @@ type DragState =
   | { kind: "resize"; start: Point; origin: ShapeBox; box: ShapeBox; handle: [number, number]; moved?: boolean; guides?: SnapGuide[] }
   | { kind: "rotate"; start: Point; origin: ShapeBox; box: ShapeBox; moved?: boolean; guides?: SnapGuide[] };
 
-// `ShapeBox`'s flag bits in `casual-slide-wasm`.
+// `ShapeBox`'s flag bits in `misty-slides-wasm`.
 const NO_MOVE = 4, NO_RESIZE = 8, NO_ROTATE = 16, KEEP_ASPECT = 32, GROUP = 64, TABLE = 256;
 const PLACEHOLDER = 128;              // `ShapeBox::PLACEHOLDER`: only these prompt
 const ROT_UNIT = 60000;               // `@rot` is in 60000ths of a degree
@@ -789,8 +789,8 @@ export const redoStep = (): Promise<void> => history("redo");
 
 /// Undos and redos sent and not yet answered (`UX-015`). Ctrl+Z then Ctrl+Y pressed
 /// together lost the redo: Redo was enabled from the undo state of the last answer,
-/// which the undo had not given yet, so the redo was refused. As OpenCalc's `doUndo`
-/// and `doRedo` (`opencalc/webapp/editor.selection.js`), the engine's history is the
+/// which the undo had not given yet, so the redo was refused. As Misty Sheets's `doUndo`
+/// and `doRedo` (`misty-sheets/webapp/editor.selection.js`), the engine's history is the
 /// one judge: while a step is on its way both stay enabled and go to the engine, which
 /// applies them in the order sent (one queue, one priority) and does nothing when its
 /// stack is empty.
@@ -829,7 +829,7 @@ async function historyOnce(op: "undo" | "redo"): Promise<void> {
       slides.reloadList(count, slide >= 0 ? slide : state.current);
       return;
     }
-    document.dispatchEvent(new CustomEvent("op-slides-built"));   // a hide undone
+    document.dispatchEvent(new CustomEvent("misty-slides-slides-built"));   // a hide undone
     if (slide >= 0) {
       if (slide !== state.current) slides.go(slide);
       slides.redrawSlide(slide);

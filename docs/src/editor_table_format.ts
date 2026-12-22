@@ -4,7 +4,7 @@
 // popover and the breaks menu. runNodeEdit stays in main.js. Moved out of
 // `main.js` unchanged (docs/177); it reaches the rest of the editor only
 // through the context `ed`.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { bindBreaksMenu } from "./break_commands";
 import { bindRadioGroup } from "./radio_group";
 import { onButton, registerPopover } from "./popover_manager";

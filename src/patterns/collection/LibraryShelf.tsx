@@ -499,20 +499,6 @@ export function LibraryVisualPreview({
   return <LibraryTypeIcon kind={kind} />;
 }
 
-export interface LibraryRecentCardItem {
-  id: string;
-  title: string;
-  kind: LibraryVisualKind;
-  updated: string;
-  thumbnail?: string;
-  onOpen: () => void;
-  onPrepare?: () => void;
-  /** Picks the card without opening it: a single click picks, a double click (or Enter) opens. */
-  onSelect?: () => void;
-  /** The picked card, on the selected row's fill. */
-  selected?: boolean;
-}
-
 export function LibrarySection({
   title,
   count,
@@ -532,52 +518,5 @@ export function LibrarySection({
       </div>
       {children}
     </section>
-  );
-}
-
-export function LibraryRecentShelf({
-  items,
-}: {
-  items: LibraryRecentCardItem[];
-}) {
-  if (items.length === 0) return null;
-  return (
-    <LibrarySection title="Recent">
-      <div className="lib-recent-grid">
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="lib-recent-card"
-            data-selected={item.selected || undefined}
-            onClick={(event) => {
-              if (item.onSelect && event.detail === 1) item.onSelect();
-              else item.onOpen();
-            }}
-            onPointerEnter={item.onPrepare}
-            onFocus={item.onPrepare}
-          >
-            <div className="lib-recent-preview">
-              <LibraryVisualPreview
-                kind={item.kind}
-                size="sm"
-                thumbnail={item.thumbnail}
-              />
-            </div>
-            <div className="lib-recent-footer">
-              <LibraryTypeIcon kind={item.kind} />
-              <div className="lib-recent-meta">
-                <Text size="meta" weight="medium">
-                  {item.title}
-                </Text>
-                <Text size="caption" tone="muted">
-                  {item.updated}
-                </Text>
-              </div>
-            </div>
-          </button>
-        ))}
-      </div>
-    </LibrarySection>
   );
 }

@@ -7,7 +7,7 @@
 // `recoveryRequired` keeps the optimistic document and its log (`docs/169`), so
 // every sentence here says the work is kept, and only a host with `snapshotFor`
 // is described as loading the latest copy (RC-13).
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { refusalAnnouncement } from "./session_access";
 
 export interface RecoverySnapshot {

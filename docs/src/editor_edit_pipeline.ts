@@ -5,7 +5,7 @@
 // and the gates that refuse an edit in Viewing or an untracked one in
 // Suggesting. Moved out of `main.js` unchanged (docs/177); it reaches the
 // rest of the editor only through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { readRevision } from "./edit_errors";
 import { createImageTextEdit } from "./image_text_edit";
 import { editorSignal } from "./dom_root";

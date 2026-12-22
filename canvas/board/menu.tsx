@@ -47,14 +47,14 @@ function Items({ items, open, onItem, onEnter }: { items: MenuEntry[]; open: num
   return (
     <>
       {items.map((e, i) => {
-        if (e === "-") return <span key={i} className="ocbd-msep" role="separator" />;
-        if (!isItem(e)) return <div key={i} className="ocbd-mh">{e.head}</div>;
+        if (e === "-") return <span key={i} className="mcbd-msep" role="separator" />;
+        if (!isItem(e)) return <div key={i} className="mcbd-mh">{e.head}</div>;
         const I = e.icon;
         return (
           <button
             key={i}
             data-mi={i}
-            className={"ocbd-mi" + (e.danger ? " danger" : "") + (open === i ? " open" : "")}
+            className={"mcbd-mi" + (e.danger ? " danger" : "") + (open === i ? " open" : "")}
             role={e.check !== undefined ? "menuitemcheckbox" : "menuitem"}
             aria-checked={e.check !== undefined ? e.check : undefined}
             aria-disabled={e.disabled || undefined}
@@ -66,9 +66,9 @@ function Items({ items, open, onItem, onEnter }: { items: MenuEntry[]; open: num
             onClick={(ev) => onItem(i, ev.currentTarget)}
             onPointerEnter={(ev) => ev.pointerType === "mouse" && onEnter(i, ev.currentTarget)}
           >
-            {e.check !== undefined ? <span className="ocbd-ck">{e.check ? <Check size={14} strokeWidth={SW} /> : null}</span> : I ? <I size={16} strokeWidth={SW} /> : <span className="ocbd-ck" />}
-            <span className="ocbd-mil">{e.label}</span>
-            {e.sub ? <ChevronRight size={14} strokeWidth={SW} className="ocbd-chev" aria-hidden="true" /> : e.kbd ? <kbd className="ocbd-kbd" aria-hidden="true">{kbdLabel(e.kbd)}</kbd> : null}
+            {e.check !== undefined ? <span className="mcbd-ck">{e.check ? <Check size={14} strokeWidth={SW} /> : null}</span> : I ? <I size={16} strokeWidth={SW} /> : <span className="mcbd-ck" />}
+            <span className="mcbd-mil">{e.label}</span>
+            {e.sub ? <ChevronRight size={14} strokeWidth={SW} className="mcbd-chev" aria-hidden="true" /> : e.kbd ? <kbd className="mcbd-kbd" aria-hidden="true">{kbdLabel(e.kbd)}</kbd> : null}
           </button>
         );
       })}
@@ -78,7 +78,7 @@ function Items({ items, open, onItem, onEnter }: { items: MenuEntry[]; open: num
 
 /** Arrow keys, Home and End move between a menu's items; returns true when it handled the key. */
 function moveFocus(e: KeyboardEvent<HTMLDivElement>): boolean {
-  const bs = [...e.currentTarget.querySelectorAll<HTMLElement>(":scope > [role^='menuitem'], :scope > .ocbd-quick > button")];
+  const bs = [...e.currentTarget.querySelectorAll<HTMLElement>(":scope > [role^='menuitem'], :scope > .mcbd-quick > button")];
   const i = bs.indexOf(document.activeElement as HTMLElement);
   const j = e.key === "ArrowDown" ? (i + 1) % bs.length : e.key === "ArrowUp" ? (i - 1 + bs.length) % bs.length : e.key === "Home" ? 0 : e.key === "End" ? bs.length - 1 : -1;
   if (j < 0 || !bs.length) return false;
@@ -175,7 +175,7 @@ export function ContextMenu(p: { items: MenuEntry[]; at: [number, number]; sheet
       e.preventDefault();
       e.stopPropagation();
       p.onClose(true);
-    } else if ((e.key === "Enter" || e.key === " ") && cur?.closest(".ocbd-ctx") === e.currentTarget) {
+    } else if ((e.key === "Enter" || e.key === " ") && cur?.closest(".mcbd-ctx") === e.currentTarget) {
       e.preventDefault();
       e.stopPropagation();
       cur.click();
@@ -207,7 +207,7 @@ export function ContextMenu(p: { items: MenuEntry[]; at: [number, number]; sheet
   return (
     <>
       <div
-        className={"ocbd-scrim" + (p.sheet ? " dim" : "")}
+        className={"mcbd-scrim" + (p.sheet ? " dim" : "")}
         onPointerDown={(e) => {
           e.stopPropagation();
           p.onClose(true);
@@ -219,7 +219,7 @@ export function ContextMenu(p: { items: MenuEntry[]; at: [number, number]; sheet
       />
       <div
         ref={ref}
-        className={"ocbd-menu ocbd-ctx" + (p.sheet ? " sheet" : "")}
+        className={"mcbd-menu mcbd-ctx" + (p.sheet ? " sheet" : "")}
         role="menu"
         aria-label={head ?? p.label}
         style={p.sheet ? undefined : { left: pos[0], top: pos[1] }}
@@ -227,17 +227,17 @@ export function ContextMenu(p: { items: MenuEntry[]; at: [number, number]; sheet
         onPointerDown={(e) => e.stopPropagation()}
         onContextMenu={(e) => e.preventDefault()}
       >
-        {p.sheet ? <span className="ocbd-grab" aria-hidden="true" /> : null}
+        {p.sheet ? <span className="mcbd-grab" aria-hidden="true" /> : null}
         {p.sheet && head ? (
-          <button className="ocbd-mi ocbd-back" role="menuitem" tabIndex={-1} onClick={() => setStack((s) => s.slice(0, -1))}>
+          <button className="mcbd-mi mcbd-back" role="menuitem" tabIndex={-1} onClick={() => setStack((s) => s.slice(0, -1))}>
             <ChevronLeft size={16} strokeWidth={SW} />
             <b>{head}</b>
           </button>
         ) : p.sheet && p.title ? (
-          <div className="ocbd-sheet-h">{p.title}</div>
+          <div className="mcbd-sheet-h">{p.title}</div>
         ) : null}
         {p.sheet && !head && p.quick?.length ? (
-          <div className="ocbd-quick">
+          <div className="mcbd-quick">
             {p.quick.map((q) => (
               <button key={q.label} className={q.danger ? "danger" : undefined} aria-label={q.label} tabIndex={-1} onClick={() => (p.onClose(true), q.run())}>
                 <q.icon size={22} strokeWidth={1.5} />
@@ -255,7 +255,7 @@ export function ContextMenu(p: { items: MenuEntry[]; at: [number, number]; sheet
       {sub && subItems.length ? (
         <div
           ref={subRef}
-          className="ocbd-menu ocbd-ctx ocbd-sub"
+          className="mcbd-menu mcbd-ctx mcbd-sub"
           role="menu"
           aria-label={(items[sub.i] as MenuItem).label}
           style={{ left: subPos?.[0] ?? -9999, top: subPos?.[1] ?? 0 }}
@@ -289,9 +289,9 @@ export function KeysDialog({ onClose }: { onClose: () => void }) {
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
     <>
-      <div className="ocbd-scrim dim" onPointerDown={(e) => (e.stopPropagation(), onClose())} />
+      <div className="mcbd-scrim dim" onPointerDown={(e) => (e.stopPropagation(), onClose())} />
       <div
-        className="ocbd-dlg ocbd-keys"
+        className="mcbd-dlg mcbd-keys"
         role="dialog"
         aria-modal="true"
         aria-label="Keyboard shortcuts"
@@ -304,9 +304,9 @@ export function KeysDialog({ onClose }: { onClose: () => void }) {
           }
         }}
       >
-        <div className="ocbd-dlg-h">
+        <div className="mcbd-dlg-h">
           <h3>Keyboard shortcuts</h3>
-          <button ref={ref} className="ocbd-ib" aria-label="Close" onClick={onClose}>
+          <button ref={ref} className="mcbd-ib" aria-label="Close" onClick={onClose}>
             <X size={16} strokeWidth={SW} />
           </button>
         </div>
@@ -321,7 +321,7 @@ export function KeysDialog({ onClose }: { onClose: () => void }) {
                   <td>{kbdLabel(k)}</td>
                   <td>
                     {d}
-                    {n ? <span className="ocbd-new"> New</span> : null}
+                    {n ? <span className="mcbd-new"> New</span> : null}
                   </td>
                 </tr>
               )),
@@ -349,8 +349,8 @@ export function LinkPop({ at, value, onSave, onClose, check }: { at: [number, nu
   };
   return (
     <>
-      <div className="ocbd-scrim" onPointerDown={(e) => (e.stopPropagation(), onClose())} />
-      <div className="ocbd-linkpop" role="dialog" aria-label="Link" style={{ left: at[0], top: at[1] }} onPointerDown={(e) => e.stopPropagation()}>
+      <div className="mcbd-scrim" onPointerDown={(e) => (e.stopPropagation(), onClose())} />
+      <div className="mcbd-linkpop" role="dialog" aria-label="Link" style={{ left: at[0], top: at[1] }} onPointerDown={(e) => e.stopPropagation()}>
         <label>
           <span>Link</span>
           <input
@@ -372,9 +372,9 @@ export function LinkPop({ at, value, onSave, onClose, check }: { at: [number, nu
           />
         </label>
         {err ? <p role="alert">{err}</p> : null}
-        <div className="ocbd-linkpop-a">
-          {value ? <button className="ocbd-btn" onClick={() => onSave(null)}>Remove</button> : null}
-          <button className="ocbd-btn pri" onClick={save}>Save</button>
+        <div className="mcbd-linkpop-a">
+          {value ? <button className="mcbd-btn" onClick={() => onSave(null)}>Remove</button> : null}
+          <button className="mcbd-btn pri" onClick={save}>Save</button>
         </div>
       </div>
     </>

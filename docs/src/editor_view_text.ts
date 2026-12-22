@@ -25,12 +25,12 @@ import { insertFileLossMessage } from "./paste_loss";
 import { PAGE_GAP_PX, setPageGrid } from "./page_scroll";
 import { stringIndexToByteOffset } from "./text_rules";
 import { toggleBeforeCaret, toggleSelection } from "./unicode_toggle";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 
 /** View preferences: per reader, never in the file (Word keeps both as view
  *  state; ONLYOFFICE keeps Multiple pages in local storage). */
-const PREF_KEY = "opendoc.viewExtras";
+const PREF_KEY = "misty-docs.viewExtras";
 const PREF_DEFAULTS = Object.freeze({ darkDocument: false, multiplePages: false });
 
 /** CSS px per twip at 100% zoom. */

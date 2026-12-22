@@ -4,7 +4,7 @@
 //
 // `SKILL` §9 rule 4 — "built" is not "reachable" — in its most expensive form.
 // `insertBreak("page")` and `insertSectionBreak(start)` have been in
-// `casual-doc-wasm` for some time, with their own refusals, their own undo
+// `misty-docs-wasm` for some time, with their own refusals, their own undo
 // labels and their own engine tests, and the string `insertBreak` did not appear
 // anywhere in `webapp/` at all. So the most-used break in a word processor could
 // not be inserted, and a document could only ever have the sections it was
@@ -48,7 +48,7 @@
 //
 // NO ENGINE CHANGE. Every binding this needs already existed; what was missing
 // was a control, a menu row, a contract row and a chord.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 // The popover registry, imported rather than injected. ESM gives one instance of
 // it, so a popover registered here joins the same list `main.js`'s do and gets

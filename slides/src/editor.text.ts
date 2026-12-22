@@ -12,14 +12,14 @@
 // as slide coordinates and are drawn in an SVG over the slide picture, and
 // keystrokes go to a hidden textarea so the browser's own input methods work.
 // Every edit is one engine call, applied to the deck's model through
-// `casual-slide-transaction`, so it can be undone.
+// `misty-slides-transaction`, so it can be undone.
 // No document string reaches the DOM: the textarea is emptied after each input.
 //
 // Fluid typing: keys typed while the engine is busy are joined into one insert,
 // the stage is redrawn once per insert and the caret drawn with the new picture,
 // and the thumbnail and the shape list wait until typing pauses.
 //
-// Shaped after OpenCalc's in-cell editor (`webapp/editor.edit.js` at `b23c67c`):
+// Shaped after Misty Sheets's in-cell editor (`webapp/editor.edit.js` at `b23c67c`):
 // a hidden input owns focus and IME, and the canvas only draws.
 
 import { state, request, changed, status } from "./editor.core";

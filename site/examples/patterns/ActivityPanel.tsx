@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import {
   ActivityPanel,
-  ActivityMore,
   ActivityRow,
   ActivitySection,
   Button,
@@ -91,7 +90,6 @@ export default function Example() {
                         action={{ label: "Sign in", onSelect: () => undefined }}
                       />
                       <ActivityRow leading={<LetterTile name="Notion" size="glyph" />} label="Notion" />
-                      <ActivityMore label="Show more" onSelect={() => undefined} />
                     </ActivitySection>
                     <ActivitySection title="Context">
                       <ContextUsage

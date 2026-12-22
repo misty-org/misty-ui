@@ -8,7 +8,7 @@
 import { PAGE_WINDOW_OVERSCAN_PX, pageClientRect, pageRangeAt, scrollToDoc } from "./page_scroll";
 import { pageBandLeft } from "./page_scroll";
 import type { buildPageBand } from "./page_scroll";
-import type { PageBitmap, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { PageBitmap, WasmDocument } from "../pkg/misty_docs_wasm";
 
 /** A page's sheet element, carrying the index it was built for. */
 export interface PaintPageWrap extends HTMLDivElement {

@@ -5,7 +5,7 @@
 // pre-edit, and navigating to an anchor. place stays in main.js. Moved out of
 // `main.js` unchanged (docs/177); it reaches the rest of the editor only
 // through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface OverlayPaintPosition {
   node: string;

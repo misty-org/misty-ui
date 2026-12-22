@@ -10,7 +10,7 @@
 // chosen. Word's default target is the margin with one object selected and the
 // selected objects with several; the same rule is `defaultAlignTarget`.
 //
-// The engine (`alignObjects` / `canAlignObjects`, `casual-doc-wasm`'s
+// The engine (`alignObjects` / `canAlignObjects`, `misty-docs-wasm`'s
 // `object_align.rs`) does the geometry and writes every object's anchor in ONE
 // undoable action. This module is the menu: which rows, which target, which
 // reason a row is closed for, and what the status line says afterwards.
@@ -28,7 +28,7 @@
 // for the distributions), each O(selected × document); nothing per row and
 // nothing on a pointer path.
 
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 /** The six alignments and two distributions, in Word's and ONLYOFFICE's order. */
 export const ALIGN_CHOICES = Object.freeze([

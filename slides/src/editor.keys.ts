@@ -8,7 +8,7 @@
 // belongs to PowerPoint, not to the browser: it is taken and the status bar says the
 // command is not available, as its greyed button does.
 //
-// Shaped after OpenCalc's `bindKeys` in `webapp/editor.core.js` at `b23c67c`: keys
+// Shaped after Misty Sheets's `bindKeys` in `webapp/editor.core.js` at `b23c67c`: keys
 // are matched on `KeyboardEvent.code` for punctuation, which is the same key on every
 // layout with Shift held or not, and on `key` for letters. Ctrl and Cmd are one.
 // The browser keeps what it never hands a page (Ctrl+N, Ctrl+T, Ctrl+W).

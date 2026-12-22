@@ -10,7 +10,7 @@ import { clearGuides, paintGuides } from "./object_guides";
 import { pageSnapTargets, snapBox } from "./object_snap";
 import { EMU_PER_TWIP } from "./units";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface ObjectMovesPosition {
   node: string;

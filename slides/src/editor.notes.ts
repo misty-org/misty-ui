@@ -317,7 +317,7 @@ export function init(): void {
   // An undo or redo, another slide: read the notes again; the same text draws nothing.
   let pending = 0;
   const signal = editorSignal();
-  document.addEventListener("op-changed", () => {
+  document.addEventListener("misty-slides-changed", () => {
     window.clearTimeout(pending);
     pending = window.setTimeout(() => { if (!busy) chain = chain.then(() => draw(true)).catch(() => {}); }, 80);
   }, { signal });

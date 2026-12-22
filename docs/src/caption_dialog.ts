@@ -12,7 +12,7 @@
 // The module adopts markup already in `editor.html` by id, the way
 // `drop_cap.mjs` and `bookmark_manager.mjs` do, so the dialog's structure stays
 // readable in the document it renders in and this file stays about behaviour.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import {
   NUMBER_FORMATS,

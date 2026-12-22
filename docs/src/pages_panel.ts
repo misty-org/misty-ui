@@ -154,7 +154,7 @@ export function reflectPagesPanelSelection(scope: DocsScope, pageNumber: number)
 import { docToScroll } from "./page_scroll";
 import { reflectControl } from "./control_state";
 import { currentScope, defineLocal, defineSlice, type DocsScope } from "./scope";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 export type PagesPanelBand = Parameters<typeof docToScroll>[0];
 

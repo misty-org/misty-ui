@@ -14,7 +14,7 @@ import { contextMenuHooks, contextMenuSlice, menuItemAt, type MenuLevelView } fr
 import { createReflowChrome } from "./reflow_chrome";
 import { createFoldChrome } from "./fold_chrome";
 import { commit, elementOf, type DocsScope } from "./scope";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 /** One row of an open menu level, as `normalizeMenuEntries` gives it. */
 export type MenuRenderEntry = ReturnType<typeof normalizeMenuEntries>[number];

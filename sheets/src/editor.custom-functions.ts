@@ -398,7 +398,7 @@ export function customFunctionInfo(): CustomFunctionInfo[] {
 
 // ---- The offer --------------------------------------------------------------
 
-function offerBar(): HTMLElement | null { return elementOf(currentScope(), "oc-cf-bar"); }
+function offerBar(): HTMLElement | null { return elementOf(currentScope(), "misty-sheets-cf-bar"); }
 
 function hideOffer(): void {
   const b = offerBar();
@@ -408,14 +408,14 @@ function hideOffer(): void {
 function offer(instance: number | string): void {
   const b = offerBar();
   if (!b) return;
-  const row = el("div", "oc-recovery-row");
+  const row = el("div", "misty-sheets-recovery-row");
   row.appendChild(el("strong", null, "Custom functions"));
-  row.appendChild(el("span", "oc-recovery-detail", " — This workbook defines its own functions. Cells using them show their saved values until you enable them."));
-  const actions = el("span", "oc-recovery-actions");
-  const yes = el("button", "oc-btn primary", "Enable") as HTMLButtonElement;
-  yes.id = "oc-cf-bar-enable";
-  const no = el("button", "oc-btn", "Not now") as HTMLButtonElement;
-  no.id = "oc-cf-bar-later";
+  row.appendChild(el("span", "misty-sheets-recovery-detail", " — This workbook defines its own functions. Cells using them show their saved values until you enable them."));
+  const actions = el("span", "misty-sheets-recovery-actions");
+  const yes = el("button", "misty-sheets-btn primary", "Enable") as HTMLButtonElement;
+  yes.id = "misty-sheets-cf-bar-enable";
+  const no = el("button", "misty-sheets-btn", "Not now") as HTMLButtonElement;
+  no.id = "misty-sheets-cf-bar-later";
   actions.append(yes, no);
   row.appendChild(actions);
   b.replaceChildren(row);

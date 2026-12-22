@@ -31,10 +31,10 @@
 //
 // The dialogs and the two ribbon popovers, and the functions the command tree in
 // `table_commands.mjs` calls. Every edit is ONE engine call (`table_tools.rs` in
-// `casual-doc-wasm`, over `casual_doc_command::table_tools`) through the editor's
+// `misty-docs-wasm`, over `misty_docs_command::table_tools`) through the editor's
 // one gated `runEdit`, so each is one undo step and every refusal is the engine's
 // own sentence. Nothing here reads the document except through those calls.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import { closePopover, definePopover, popoverIsOpen, type Popover } from "./popover_manager";
@@ -196,7 +196,7 @@ export const INSERT_SHIFTS: readonly string[] = Object.freeze(["right", "down", 
 /** The Delete Cells dialog's four choices, Word's order. */
 export const DELETE_SHIFTS: readonly string[] = Object.freeze(["left", "up", "row", "column"]);
 
-/** The engine's own bounds for a new table (`casual_doc_command::table::MAX_NEW_TABLE`)
+/** The engine's own bounds for a new table (`misty_docs_command::table::MAX_NEW_TABLE`)
  *  and for a converted one (`table_tools::MAX_COLUMNS`, Word's 63). */
 export const MAX_NEW_ROWS = 50;
 export const MAX_NEW_COLUMNS = 20;

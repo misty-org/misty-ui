@@ -46,7 +46,7 @@ import { WRAP_CHOICES, activeWrapChoice, wrapAvailability } from "./object_arran
 import type { ObjectPositionRead } from "./object_arrange";
 import { editorSignal } from "./dom_root";
 import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 /** The chord that moves the keyboard from the document into the bar. */
 export const OBJECT_BAR_CHORD = { key: "F10", altKey: true };

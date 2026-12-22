@@ -1,8 +1,5 @@
-import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
-import { Surface } from "../display/Surface";
-import { PlaceholderIcon } from "./PlaceholderIcon";
-import { logoArtworkSize, LogoInitial, LogoPlate } from "./LogoFallbacks";
+import { logoArtworkSize,LogoInitial,LogoPlate } from "./LogoFallbacks";
 import { glyphSize } from "./glyph_size";
 import type { MarkRender } from "./Mark";
 
@@ -110,35 +107,4 @@ export function AppLogoImage({
   );
   if (render === "color") return framed;
   return <LogoPlate plate={render === "plate-dark" ? "dark" : "light"}>{framed}</LogoPlate>;
-}
-
-/**
- * The logo of one of Misty's own apps (Chat, Projects, Artifacts), which come with Misty and have
- * no artwork from a maker: the app's own glyph (`spaceIcons`), at the larger placeholder size, on a
- * neutral tile of an app logo's size, so it sits in a launcher's grid beside the logos of installed
- * apps. A third-party app's icon is `AppLogoImage`.
- */
-export function MistyAppLogo({
-  icon: Icon,
-  size = "launcher",
-}: {
-  icon: LucideIcon;
-  size?: AppLogoSize;
-}) {
-  const px = logoSize[size];
-  return (
-    <Surface
-      tone="faint"
-      radius="xl"
-      aria-hidden="true"
-      className="grid flex-none place-items-center"
-      style={{ width: px, height: px }}
-    >
-      {typeof px === "string" ? (
-        <Icon aria-hidden="true" className="size-full text-cream" />
-      ) : (
-        <PlaceholderIcon icon={Icon} className="text-cream" />
-      )}
-    </Surface>
-  );
 }

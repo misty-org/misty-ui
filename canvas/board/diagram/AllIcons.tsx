@@ -65,7 +65,7 @@ export function LucideTile({ name, paths, onAdd, hit }: { name: string; paths?: 
   return (
     <button
       type="button"
-      className="ocdg-tile"
+      className="mcdg-tile"
       data-kind={ICON_KIND}
       data-icon={id}
       draggable={!!paths}
@@ -82,7 +82,7 @@ export function LucideTile({ name, paths, onAdd, hit }: { name: string; paths?: 
       }}
       onDragEnd={(e) => e.currentTarget.classList.remove("dragging")}
     >
-      <svg className="ocdg-pv" width={40} height={30} viewBox="0 0 40 30" aria-hidden="true">
+      <svg className="mcdg-pv" width={40} height={30} viewBox="0 0 40 30" aria-hidden="true">
         <rect x={6} y={0} width={28} height={28} rx={7} fill="var(--gray-bg)" />
         <g transform="translate(10 4) scale(0.8333)" fill="none" stroke="var(--gray-fg)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
           {(paths ?? []).map((d, i) => (
@@ -90,8 +90,8 @@ export function LucideTile({ name, paths, onAdd, hit }: { name: string; paths?: 
           ))}
         </g>
       </svg>
-      <span className="ocdg-tl">{nm}</span>
-      {hit?.tag ? <span className="ocdg-tk">{hit.tag}</span> : null}
+      <span className="mcdg-tl">{nm}</span>
+      {hit?.tag ? <span className="mcdg-tk">{hit.tag}</span> : null}
     </button>
   );
 }
@@ -101,14 +101,14 @@ export function LucideResults({ idx, hits, onAdd, limit = 30 }: { idx: LucideInd
   const shown = useMemo(() => hits.slice(0, limit), [hits, limit]);
   const paths = usePaths(idx, shown);
   return (
-    <section className="ocdg-lib" aria-label="All icons">
-      <h3 className="ocdg-lh">All icons</h3>
-      <div className="ocdg-tiles">
+    <section className="mcdg-lib" aria-label="All icons">
+      <h3 className="mcdg-lh">All icons</h3>
+      <div className="mcdg-tiles">
         {shown.map((h) => (
           <LucideTile key={h.name} name={h.name} hit={h} paths={paths[h.name]} onAdd={onAdd} />
         ))}
       </div>
-      {hits.length > limit ? <p className="ocdg-ihint">{`${limit} of ${hits.length} shown. Type more to narrow the search.`}</p> : null}
+      {hits.length > limit ? <p className="mcdg-ihint">{`${limit} of ${hits.length} shown. Type more to narrow the search.`}</p> : null}
     </section>
   );
 }
@@ -149,37 +149,37 @@ export function AllIcons({ open, onToggle, onAdd }: { open: boolean; onToggle: (
   }, [idx, open]);
 
   return (
-    <section className="ocdg-lib" data-library="lucide">
-      <h3 className="ocdg-lh">
+    <section className="mcdg-lib" data-library="lucide">
+      <h3 className="mcdg-lh">
         <button type="button" aria-expanded={open} onClick={onToggle}>
-          <ChevronRight size={14} strokeWidth={SW} className="ocdg-chev" aria-hidden="true" />
+          <ChevronRight size={14} strokeWidth={SW} className="mcdg-chev" aria-hidden="true" />
           <LibraryBig size={14} strokeWidth={SW} aria-hidden="true" />
           <span>All icons</span>
-          <span className="ocdg-cnt">{idx ? idx.icons.length.toLocaleString("en") : "Lucide"}</span>
+          <span className="mcdg-cnt">{idx ? idx.icons.length.toLocaleString("en") : "Lucide"}</span>
         </button>
       </h3>
       {open ? (
         idx ? (
-          <div className="ocdg-all">
-            <select className="ocdg-inp ocdg-allcat" aria-label="Category" value={cat} onChange={(e) => (setCat(e.target.value), setTop(0), box.current && (box.current.scrollTop = 0))}>
+          <div className="mcdg-all">
+            <select className="mcdg-inp mcdg-allcat" aria-label="Category" value={cat} onChange={(e) => (setCat(e.target.value), setTop(0), box.current && (box.current.scrollTop = 0))}>
               <option value="">{`All categories (${idx.icons.length.toLocaleString("en")})`}</option>
               {idx.categories.map((c) => (
                 <option key={c.id} value={c.id}>{`${c.name} (${c.count})`}</option>
               ))}
             </select>
-            <div ref={box} className="ocdg-allg" tabIndex={0} aria-label={`${list.length} icons`} onScroll={(e) => setTop(e.currentTarget.scrollTop)}>
+            <div ref={box} className="mcdg-allg" tabIndex={0} aria-label={`${list.length} icons`} onScroll={(e) => setTop(e.currentTarget.scrollTop)}>
               <div style={{ height: rows * rowH, position: "relative" }}>
-                <div className="ocdg-tiles" style={{ position: "absolute", left: 0, right: 0, top: first * rowH, gridAutoRows: rowH }}>
+                <div className="mcdg-tiles" style={{ position: "absolute", left: 0, right: 0, top: first * rowH, gridAutoRows: rowH }}>
                   {visible.map((r) => (
                     <LucideTile key={r.name} name={r.name} paths={paths[r.name]} onAdd={onAdd} />
                   ))}
                 </div>
               </div>
             </div>
-            <p className="ocdg-ihint">Lucide icons (ISC). Generic only, no product logos.</p>
+            <p className="mcdg-ihint">Lucide icons (ISC). Generic only, no product logos.</p>
           </div>
         ) : (
-          <p className="ocdg-ihint" role="status">Loading icons…</p>
+          <p className="mcdg-ihint" role="status">Loading icons…</p>
         )
       ) : null}
     </section>

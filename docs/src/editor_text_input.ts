@@ -12,7 +12,7 @@ import { readPref, writePref } from "./prefs";
 import { smartQuoteForTyped } from "./text_rules";
 import { orderedSelectionEnds } from "./caret_navigation";
 import { exitEmptyListItem } from "./list_enter";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { editorSignal } from "./dom_root";
 import { elementOf, type DocsScope } from "./scope";
 

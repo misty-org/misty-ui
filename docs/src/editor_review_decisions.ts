@@ -4,7 +4,7 @@
 // comments and changes, and the single-change decisions at the caret
 // (Accept/Reject and Next). Moved out of `main.js` unchanged (docs/177); it
 // reaches the rest of the editor only through the context `ed`.
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { mayDecideReview, reviewDecisionRefusal } from "./review_authority";
 import { formatReviewDate, reviewAuthorColor, reviewAuthorDisplay, reviewAuthorKey, reviewChangeTypeLabel } from "./review_labels";
 import { reviewCurrentTargetIndex } from "./review_target";

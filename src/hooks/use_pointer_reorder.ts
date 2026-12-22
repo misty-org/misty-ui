@@ -1,8 +1,8 @@
 import "../patterns/pointer_reorder.css";
-import { reorderHoveredItem, reorderLayoutRect } from "./pointer_reorder_motion";
+import { reorderHoveredItem,reorderLayoutRect } from "./pointer_reorder_motion";
 import { createDwell } from "./pointer_dwell";
 import { startGesture } from "./pointer_gesture";
-import { usePointerDropTarget, visibleRect, type ReorderDrag } from "./pointer_drop_targets";
+import { usePointerDropTarget,visibleRect,type ReorderDrag } from "./pointer_drop_targets";
 import {
   useEffect,
   useMemo,
@@ -14,16 +14,6 @@ import {
 
 export { usePointerDropTarget } from "./pointer_drop_targets";
 export { createDwell } from "./pointer_dwell";
-
-/**
- * Starts a drag from a press on a row that isn't in a reorder list (a sidebar chat dragged onto
- * the panes). The row, or an ancestor, carries `data-reorder-handle`; a plain click still clicks.
- */
-export function startPointerDrag(event: ReactPointerEvent<HTMLElement>, drag: ReorderDrag) {
-  if (event.button !== 0 || !event.isPrimary || event.metaKey || event.ctrlKey || event.shiftKey)
-    return;
-  startGesture(event, drag);
-}
 
 /**
  * Starts a drag from a pointerdown, or from a pointermove with the primary button held,

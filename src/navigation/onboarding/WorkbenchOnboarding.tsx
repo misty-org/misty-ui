@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
-import { useRef, useState, type ReactNode } from "react";
-import { CheckCircle2, Circle, EyeOff, Plus } from "lucide-react";
+import { useRef,useState,type ReactNode } from "react";
+import { CheckCircle2,Circle,EyeOff } from "lucide-react";
 import { Button } from "../../controls/Button";
 import { Pressable } from "../../controls/Pressable";
 import { Text } from "../../display/Text";
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "../../overlays/ContextMenu";
+import { ContextMenu,ContextMenuContent,ContextMenuTrigger } from "../../overlays/ContextMenu";
 import {
   Dialog,
   DialogContent,
@@ -15,9 +15,6 @@ import {
 } from "../../overlays/Dialog";
 import { MenuItem } from "../../overlays/MenuItem";
 import { Tooltip } from "../../overlays/Tooltip";
-import botA from "./A1.svg?no-inline";
-import botE from "./E1.svg?no-inline";
-import botM from "./M1.svg?no-inline";
 import "./onboarding.css";
 
 export interface WorkbenchStep {
@@ -204,54 +201,5 @@ export function WorkbenchSetupGuide({ ready, dismissed, steps, onHide }: Workben
         )}
       </Dialog>
     </>
-  );
-}
-
-export interface WorkbenchFirstBotProps {
-  pitch: boolean;
-  onNewBot(): void;
-  onSkip?: () => void;
-}
-
-/** The first launch shows three overlapping mascot tiles. Subsequent launches keep the New bot action. */
-export function WorkbenchFirstBot({ pitch, onNewBot, onSkip }: WorkbenchFirstBotProps) {
-  const row = useRef<HTMLDivElement>(null);
-  const hide = onSkip
-    ? () => {
-        focusNext(row.current);
-        onSkip();
-      }
-    : undefined;
-  return (
-    <HideMenu onHide={hide}>
-      {pitch ? (
-        <div ref={row} data-workbench-first-bot="card">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-            <span className="flex shrink-0 -space-x-1" aria-hidden="true">
-              {[botA, botE, botM].map((src) => (
-                <img key={src} src={src} alt="" width={20} height={20} draggable={false} />
-              ))}
-            </span>
-            <div data-first-bot-title="">Your AI teammate</div>
-          </div>
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <Button size="sm" variant="primary" data-new-bot="" icon={Plus} onClick={onNewBot}>
-              New bot
-            </Button>
-            {hide && (
-              <Button size="sm" variant="quiet" onClick={hide}>
-                Skip
-              </Button>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div ref={row} data-workbench-first-bot="quiet">
-          <Button size="sm" variant="quiet" icon={Plus} onClick={onNewBot}>
-            New bot
-          </Button>
-        </div>
-      )}
-    </HideMenu>
   );
 }

@@ -202,7 +202,7 @@ function afterDialog(): void {
     label.appendChild(input);
     const ok = document.createElement("button");
     ok.type = "button";
-    ok.className = "op-btn primary";
+    ok.className = "misty-slides-btn primary";
     ok.textContent = "OK";
     const go = (): void => {
       const sec = Number(input.value);
@@ -260,11 +260,11 @@ async function previewTransition(): Promise<void> {
 function chooser<T>(title: string, items: [string, T, string?][], pick: (value: T) => void): void {
   showModal(title, (body) => {
     const grid = document.createElement("div");
-    grid.className = "op-layouts";
+    grid.className = "misty-slides-layouts";
     for (const [label, value, hint] of items) {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "op-btn op-layout";
+      b.className = "misty-slides-btn misty-slides-layout";
       b.textContent = label;
       if (hint) b.title = hint;
       b.addEventListener("click", () => { closeModal(); pick(value); });
@@ -293,7 +293,7 @@ function durationDialog(title: string, seconds: number, apply: (ms: number) => v
     label.appendChild(input);
     const ok = document.createElement("button");
     ok.type = "button";
-    ok.className = "op-btn primary";
+    ok.className = "misty-slides-btn primary";
     ok.textContent = "OK";
     const go = (): void => {
       const s = Number(input.value);
@@ -403,7 +403,7 @@ function secondsDialog(title: string, seconds: number, min: number, apply: (ms: 
     label.appendChild(input);
     const ok = document.createElement("button");
     ok.type = "button";
-    ok.className = "op-btn primary";
+    ok.className = "misty-slides-btn primary";
     ok.textContent = "OK";
     const go = (): void => {
       const v = Number(input.value);
@@ -659,8 +659,8 @@ export function init(): void {
   register("animations.later", { label: "Move Later", enabled: () => { const t = target(); return t >= 0 && t < list.length - 1; }, run: () => { void moveEffect(target(), target() + 1); } });
   register("animations.remove", { label: "Remove Animation", enabled: () => target() >= 0, run: () => { void removeEffect(target()); } });
   // Undo and redo, another slide, another deck: read again.
-  document.addEventListener("op-slides-built", () => { void read(); }, { signal });
-  document.addEventListener("op-changed", () => {
+  document.addEventListener("misty-slides-slides-built", () => { void read(); }, { signal });
+  document.addEventListener("misty-slides-changed", () => {
     if (state.deck && readFor !== state.current) { chosen = -1; void read(); }
     else if (!state.deck) readFor = -1;
   }, { signal });

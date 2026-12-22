@@ -6,7 +6,7 @@
 // caption and cross-reference commands, and the Symbol / Emoji pickers.
 // Moved out of `main.js` unchanged (docs/177); it reaches the rest of the
 // editor only through the context `ed`.
-import { engineVersion } from "../pkg/casual_doc_wasm";
+import { engineVersion } from "../pkg/misty_docs_wasm";
 import { editRefusalMessage, readRevision } from "./edit_errors";
 import { createAboutDialog } from "./about_dialog";
 import { createBookmarkManager } from "./bookmark_manager";
@@ -25,7 +25,7 @@ import { newestObject, placedObjectIds } from "./placed_objects";
 import { EMU_PER_TWIP } from "./units";
 import { fieldLabel, fieldResultText } from "./field_kinds";
 import { authorNameFor } from "./host_identity";
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import type { BookmarkManagerIo } from "./bookmark_manager";
 import type { PlacedObjectEntry } from "./placed_objects";
 import type { PictureReplaceIo } from "./picture_replace";

@@ -265,8 +265,8 @@ export class Controller {
   /** Which kept canvas this tab's ticket opened (ids only), for a reload without a network. */
   private remember(on: boolean) {
     try {
-      if (on) localStorage.setItem("oc:offline-launch", JSON.stringify({ t: this.s.ticket, h: this.s.host.id, u: this.s.user.id, f: this.s.file.id }));
-      else localStorage.removeItem("oc:offline-launch");
+      if (on) localStorage.setItem("misty-canvas:offline-launch", JSON.stringify({ t: this.s.ticket, h: this.s.host.id, u: this.s.user.id, f: this.s.file.id }));
+      else { localStorage.removeItem("misty-canvas:offline-launch"); localStorage.removeItem("oc:offline-launch"); }
     } catch {
       /* storage blocked: a reload offline shows the error screen */
     }
@@ -577,7 +577,7 @@ export class Controller {
     const id = crypto.randomUUID();
     await this.dev.queueUpload({ id, file: this.s.file.id, name: f.name, mime: f.type, size: f.size, at: Date.now() }, new Uint8Array(await f.arrayBuffer()));
     await this.countUploads();
-    return { ref: "oc-pending:" + id, by: this.s.user.id };
+    return { ref: "misty-pending:" + id, by: this.s.user.id };
   }
 
   private async sendUploads() {
@@ -589,6 +589,7 @@ export class Controller {
       try {
         const up = await bridge.upload(new File([data as BlobPart], u.name, { type: u.mime }), () => undefined);
         rewritePending(this.doc, "oc-pending:" + u.id, up.url);
+        rewritePending(this.doc, "misty-pending:" + u.id, up.url);
         await this.dev.dropUpload(u.id);
         patchView({ uploads: { count: list.length, bytes: list.reduce((n, x) => n + x.size, 0), sent: ++sent } });
       } catch {

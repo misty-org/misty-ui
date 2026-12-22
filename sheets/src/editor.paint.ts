@@ -470,7 +470,7 @@ export function ensureCjkFaces(): Promise<boolean> {
 /// fixture's twelve cells, where one region's are needed. Measured, not
 /// assumed — the browser gate counts the requests.
 function cjkLoadFont(font: string): string {
-  const at = font.indexOf('"OpenCalc CJK ');
+  const at = font.indexOf('"Misty Sheets CJK ');
   if (at < 0) return font;
   const end = font.indexOf('"', at + 1);
   const head = font.slice(0, font.search(/\d[\d.]*px/));
@@ -1246,7 +1246,7 @@ export function paintRefTokens(): void {
 
 /// **What the user chose**, which is not the same as what is on screen.
 ///
-/// `ocThemeHost.dataset.theme` is absent for two different reasons — "Auto",
+/// `mistySheetsThemeHost.dataset.theme` is absent for two different reasons — "Auto",
 /// and "Light" on a build that has not been asked yet — so it cannot answer
 /// this. `View ▸ Theme` ticks the chosen option, and a tick that reads the
 /// *rendered* theme would put the mark on Light whenever the operating system
@@ -1259,7 +1259,7 @@ let themeChoice: string | null = null;
 
 export function currentTheme(): string {
   if (themeChoice === null) {
-    themeChoice = localStorage.getItem("oc-theme") || "auto";
+    themeChoice = (localStorage.getItem("misty-sheets-theme") ?? localStorage.getItem("oc-theme")) || "auto";
   }
   return themeChoice;
 }
@@ -1267,17 +1267,17 @@ export function currentTheme(): string {
 export function applyTheme(theme: string): void {
   themeChoice = theme;
   setRootData("html", "theme", theme === "auto" ? null : theme);
-  localStorage.setItem("oc-theme", theme);
+  localStorage.setItem("misty-sheets-theme", theme);
   readColors();
   draw();
 }
 
 export function applyAccent(color: string): void {
-  setRootStyle("html", "--oc-accent-color", color);
+  setRootStyle("html", "--misty-sheets-accent-color", color);
   // The filled surfaces follow a picked accent too, deepened so white text
   // stays readable on it.
-  setRootStyle("html", "--oc-accent-fill-color", `color-mix(in srgb, ${color}, #000 25%)`);
-  localStorage.setItem("oc-accent", color);
+  setRootStyle("html", "--misty-sheets-accent-fill-color", `color-mix(in srgb, ${color}, #000 25%)`);
+  localStorage.setItem("misty-sheets-accent", color);
   for (const b of queryAll<HTMLButtonElement>("#set-accent button")) {
     b.setAttribute("aria-current", b.dataset.c === color ? "true" : "false");
   }
@@ -1406,7 +1406,7 @@ export async function registerSuppliedFonts(): Promise<void> {
   try {
     const response = await fetch(service, { headers: { accept: "application/json" } });
     if (!response.ok) {
-      console.warn(`[opencalc] font service ${service} answered ${response.status}`);
+      console.warn(`[misty-sheets] font service ${service} answered ${response.status}`);
       return;
     }
     // URLs, taken as given and resolved against this page. The service decides
@@ -1416,18 +1416,18 @@ export async function registerSuppliedFonts(): Promise<void> {
       try {
         const face = await fetch(new URL(url, location.href));
         if (!face.ok) {
-          console.warn(`[opencalc] ${url} answered ${face.status}; not registered`);
+          console.warn(`[misty-sheets] ${url} answered ${face.status}; not registered`);
           continue;
         }
         const bytes = new Uint8Array(await face.arrayBuffer());
         if (!wasm.register_font(bytes)) {
-          console.warn(`[opencalc] ${url} is not a readable font face; ignored`);
+          console.warn(`[misty-sheets] ${url} is not a readable font face; ignored`);
         }
       } catch (why) {
-        console.warn(`[opencalc] could not register ${url}:`, why);
+        console.warn(`[misty-sheets] could not register ${url}:`, why);
       }
     }
   } catch (why) {
-    console.warn(`[opencalc] font service ${service} unreachable:`, why);
+    console.warn(`[misty-sheets] font service ${service} unreachable:`, why);
   }
 }

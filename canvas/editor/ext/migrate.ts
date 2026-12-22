@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Declarative block migrations (BSDK-05, docs/15 §4.2), as `oc_model::ext::migrate` in Rust:
+// Declarative block migrations (BSDK-05, docs/15 §4.2), as `misty_canvas_model::ext::migrate` in Rust:
 // steps from each data version to the next over `{attrs, data}` with JSON-pointer paths
 // (`/attrs/title`, `/data/score`). Ops: set, default, remove, move, copy, map, scale. A step
-// whose source is missing does nothing. Shared cases: crates/oc-model/tests/fixtures/ext.json.
+// whose source is missing does nothing. Shared cases: crates/misty-canvas-model/tests/fixtures/ext.json.
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 type Obj = { [k: string]: Json };

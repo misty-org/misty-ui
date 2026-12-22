@@ -28,7 +28,7 @@
 // by the lines on one page — what a drag-selection already pays — and nothing
 // that walks the document. The commit is one engine call per gesture.
 
-import type { EditResult, WasmDocument } from "../pkg/casual_doc_wasm";
+import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { APPLE_PLATFORM } from "./keyboard";
 import { edgeScrollStep } from "./edge_scroll";
 

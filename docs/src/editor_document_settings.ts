@@ -4,7 +4,7 @@
 // page setup with line numbers and watermark, and header and footer settings.
 // Moved out of `main.js` unchanged (docs/177); it reaches the rest of the
 // editor only through the context `ed`.
-import type { WasmDocument } from "../pkg/casual_doc_wasm";
+import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { createHeaderFooterSettings } from "./header_footer_settings";
 import type { HeaderFooterSettingsIo } from "./header_footer_settings";
 import { createPageSetup } from "./page_setup";

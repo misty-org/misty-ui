@@ -100,7 +100,7 @@ const START_LIMIT_MS = 30_000;
 let compiled: Promise<WebAssembly.Module> | null = null;
 export function engineModule(): Promise<WebAssembly.Module> {
   compiled ??= WebAssembly.compileStreaming(
-    fetch(new URL("../pkg/casual_calc_wasm_bg.wasm", import.meta.url)),
+    fetch(new URL("../pkg/misty_sheets_wasm_bg.wasm", import.meta.url)),
   ).catch((e: unknown) => {
     compiled = null;
     throw e;
@@ -312,7 +312,7 @@ export async function runMacro(source: unknown, opts: MacroRunOptions = {}): Pro
   }
 }
 
-/// The hook the browser suite drives (`window.opencalcEditor.runMacroForTest`).
+/// The hook the browser suite drives (`window.mistySheetsEditor.runMacroForTest`).
 /// The same path as `runMacro`; named for what it is for.
 export function runMacroForTest(source: unknown, opts?: MacroRunOptions): Promise<MacroRunResult> {
   return runMacro(source, opts);

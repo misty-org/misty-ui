@@ -1,14 +1,12 @@
-import { act, cleanup, render } from "@testing-library/react";
+import { act,cleanup,render } from "@testing-library/react";
 import { useRef } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach,describe,expect,it,vi } from "vitest";
 import {
   useEdgePan,
   useLongPress,
   usePan,
-  usePinch,
   type LongPressOptions,
   type PanOptions,
-  type PinchOptions,
 } from "./recognizers";
 import { FormFactorProvider } from "../lib/FormFactor";
 import type { DeviceFrame } from "../touch/device_frame";
@@ -73,12 +71,6 @@ function Press(props: LongPressOptions) {
   const ref = useRef<HTMLDivElement>(null);
   useLongPress(ref, props);
   return <div ref={ref} data-testid="press" />;
-}
-
-function Pinch(props: PinchOptions) {
-  const ref = useRef<HTMLDivElement>(null);
-  usePinch(ref, props);
-  return <div ref={ref} data-testid="pinch" />;
 }
 
 describe("usePan", () => {
@@ -355,26 +347,6 @@ describe("useLongPress on each platform", () => {
     element.dispatchEvent(later);
     expect(later.defaultPrevented).toBe(false);
     pointer("pointerup", element, { x: 50, y: 90 });
-  });
-});
-
-describe("usePinch", () => {
-  it("reports the scale since the second finger landed", () => {
-    const onStart = vi.fn();
-    const onChange = vi.fn();
-    const onEnd = vi.fn();
-    const view = render(<Pinch onStart={onStart} onChange={onChange} onEnd={onEnd} />);
-    const element = view.getByTestId("pinch");
-    pointer("pointerdown", element, { x: 100, y: 100, id: 1 });
-    pointer("pointerdown", element, { x: 200, y: 100, id: 2, primary: false });
-    expect(onStart).toHaveBeenCalledOnce();
-    pointer("pointermove", element, { x: 300, y: 100, id: 2, primary: false });
-    expect(onChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ scale: 2, originX: 200, originY: 100 }),
-    );
-    pointer("pointerup", element, { x: 300, y: 100, id: 2, primary: false });
-    expect(onEnd).toHaveBeenCalledOnce();
-    pointer("pointerup", element, { x: 100, y: 100, id: 1 });
   });
 });
 

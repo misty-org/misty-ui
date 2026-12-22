@@ -111,7 +111,7 @@ export function wasStopped(err: unknown): boolean {
   const msg = err && typeof err === "object" && "message" in err && (err as { message: unknown }).message
     ? (err as { message: unknown }).message
     : err;
-  return /OC-IMP-0007/.test(String(msg));
+  return /SHEETS-IMP-0007/.test(String(msg));
 }
 
 export function clearKeepWaiting(): void {
@@ -128,7 +128,7 @@ export function offerKeepWaiting(what: string, again: () => void): void {
   bar.append(note);
   const btn = document.createElement("button");
   btn.id = "keep-waiting";
-  btn.className = "oc-btn keep-waiting";
+  btn.className = "misty-sheets-btn keep-waiting";
   btn.textContent = "Keep waiting";
   btn.addEventListener("click", () => { btn.remove(); again(); });
   bar.parentNode.insertBefore(btn, bar.nextSibling);
@@ -644,7 +644,7 @@ function shareField(id: string, label: string, value?: string, placeholder?: str
   const input = document.createElement("input");
   input.type = "text";
   input.id = id;
-  input.className = "oc-input";
+  input.className = "misty-sheets-input";
   input.value = value || "";
   if (placeholder) input.placeholder = placeholder;
   // Every field here is an address or an opaque token; a browser that
@@ -657,10 +657,10 @@ function shareField(id: string, label: string, value?: string, placeholder?: str
 }
 
 export function shareDialog(): void {
-  const modal = elementOf(currentScope(), "oc-modal");
-  const body = elementOf(currentScope(), "oc-modal-body");
+  const modal = elementOf(currentScope(), "misty-sheets-modal");
+  const body = elementOf(currentScope(), "misty-sheets-modal-body");
   if (!modal || !body) return;
-  const title = elementOf(currentScope(), "oc-modal-title");
+  const title = elementOf(currentScope(), "misty-sheets-modal-title");
   if (title) title.textContent = t("share.title", "Share this workbook");
   body.textContent = "";
   const close = (): void => { modal.hidden = true; body.textContent = ""; };
@@ -689,9 +689,9 @@ function shareLive(close: () => void): HTMLElement {
       "The link carries the document, not a token — whoever opens it needs one of their own from this deployment."),
   );
 
-  const row = el("div", "oc-confirm-actions");
+  const row = el("div", "misty-sheets-confirm-actions");
   const copy = document.createElement("button");
-  copy.className = "oc-btn";
+  copy.className = "misty-sheets-btn";
   copy.id = "share-copy";
   copy.textContent = "Copy link";
   copy.addEventListener("click", async () => {
@@ -701,7 +701,7 @@ function shareLive(close: () => void): HTMLElement {
     catch { input.select(); copy.textContent = "Press Ctrl+C"; }
   });
   const stop = document.createElement("button");
-  stop.className = "oc-btn primary";
+  stop.className = "misty-sheets-btn primary";
   stop.id = "share-stop";
   stop.textContent = "Stop sharing";
   stop.addEventListener("click", () => {
@@ -764,13 +764,13 @@ function shareStart(close: () => void): HTMLElement {
   ack.appendChild(el("span", "", "I understand, and will check range formulas."));
   box.appendChild(ack);
 
-  const row = el("div", "oc-confirm-actions");
+  const row = el("div", "misty-sheets-confirm-actions");
   const cancel = document.createElement("button");
-  cancel.className = "oc-btn";
+  cancel.className = "misty-sheets-btn";
   cancel.textContent = "Cancel";
   cancel.addEventListener("click", close);
   const start = document.createElement("button");
-  start.className = "oc-btn primary";
+  start.className = "misty-sheets-btn primary";
   start.id = "share-start";
   start.textContent = "Start sharing";
   // Disabled rather than refusing on click: a button that can be pressed and

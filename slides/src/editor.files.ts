@@ -3,7 +3,7 @@
 
 // Opening a file: the picker, and drag and drop onto the window.
 //
-// Shaped after OpenCalc's `webapp/editor.files.js` at `b23c67c` (webapp/README.md):
+// Shaped after Misty Sheets's `webapp/editor.files.js` at `b23c67c` (webapp/README.md):
 // the file is read in the page with `File.arrayBuffer()` and handed to the
 // engine; nothing is uploaded and nothing is fetched. What is a presentation is
 // the engine's to decide, so any dropped file is passed on and a refusal comes
@@ -12,7 +12,7 @@
 import { editorSignal } from "./dom_root";
 import { currentScope, elementOf } from "./scope";
 
-interface OpenPresentNative {
+interface MistySlidesNative {
   save?: (data: Uint8Array, ext: string, name: string) => Promise<string | null> | string | null;
   open?: () => Promise<{ name: string; bytes: ArrayBuffer } | null>;
 }
@@ -21,18 +21,18 @@ export interface InitFilesOptions {
   onOpen: (name: string, bytes: ArrayBuffer) => void | Promise<void>;
 }
 
-function getNative(): OpenPresentNative | undefined {
-  return (globalThis as unknown as { __openpresentNative?: OpenPresentNative }).__openpresentNative;
+function getNative(): MistySlidesNative | undefined {
+  return (globalThis as unknown as { __mistySlidesNative?: MistySlidesNative }).__mistySlidesNative;
 }
 
 let onOpen: ((name: string, bytes: ArrayBuffer) => void | Promise<void>) | null = null;
 
 /// Hand a produced file to whatever can put it somewhere (`VS-04`).
 ///
-/// Copied from OpenCalc's `download` in `webapp/editor.clipboard.js` at `b23c67c`
+/// Copied from Misty Sheets's `download` in `webapp/editor.clipboard.js` at `b23c67c`
 /// (webapp/README.md), with its native hook renamed: Save and every Export funnel
 /// through here, so the desktop shell intercepts at this one point. When the
-/// shell has installed `window.__openpresentNative`, the bytes and the extension
+/// shell has installed `window.__mistySlidesNative`, the bytes and the extension
 /// cross to it, never a path, and its `save` decides where the file goes; its
 /// promise resolves to the written name, or `null` if the user cancelled. In a
 /// browser tab it is an anchor download, and resolves at once.
@@ -60,7 +60,7 @@ export function openFilePicker(): void {
   if (native && native.open) {
     native.open()
       .then((o) => o && onOpen && onOpen(o.name, o.bytes))
-      .catch((e: unknown) => console.error("[openpresent] open", e));
+      .catch((e: unknown) => console.error("[misty-slides] open", e));
     return;
   }
   const input = elementOf<HTMLInputElement>(currentScope(), "file-input");
