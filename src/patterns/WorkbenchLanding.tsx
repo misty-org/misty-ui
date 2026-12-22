@@ -1,4 +1,3 @@
-// Adapted from Orca's Landing and landing-layout. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { Fragment } from "react";
 import {
   ContextMenu,
@@ -30,7 +29,7 @@ export type WorkbenchLandingShortcut = {
 export type WorkbenchLandingProps = {
   /** When resuming a workspace, show its name in place of the product name. */
   workspaceName?: string;
-  /** Match the paired action buttons and workspace shortcuts in Orca’s desktop landing. */
+  /** Paired action buttons and workspace shortcuts on the desktop landing. */
   desktopActions?: boolean;
   /** Previously opened sessions for this local workspace. */
   sessions?: React.ReactNode;
@@ -46,7 +45,6 @@ export type WorkbenchLandingProps = {
   shortcuts?: readonly WorkbenchLandingShortcut[];
 };
 
-// Orca components/onboarding/landing/landing-layout.tsx and ui/ShortcutKeyCombo.tsx
 // at 298e0587. Keep the host's effective bindings, including unassigned chords.
 function LandingBrand({ workspaceName }: { workspaceName?: string }) {
   return (

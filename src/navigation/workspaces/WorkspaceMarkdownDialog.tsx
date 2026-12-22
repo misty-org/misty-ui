@@ -1,4 +1,3 @@
-// Adapted from Orca's TabBar Open Markdown action and quick-open, MIT © 2026 Lovecast Inc.
 import { FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import {

@@ -26,19 +26,19 @@ import { Mark } from "../icons/Mark";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import type { CompanionMood } from "../overlays/CompanionCursor";
 import {
-  FreefallConfirmationPill,
-  type FreefallConfirmationRequest,
-} from "../overlays/FreefallConfirmationPill";
+  BuddyConfirmationPill,
+  type BuddyConfirmationRequest,
+} from "../overlays/BuddyConfirmationPill";
 
-export interface CopilotEngineChoice {
+export interface BuddyEngineChoice {
   id: string;
   name: string;
   installed: boolean;
 }
 
-export type FreefallMode = "background" | "drive" | "dry_run" | "guide";
+export type BuddyMode = "background" | "drive" | "dry_run" | "guide";
 
-export interface CopilotTurnTimings {
+export interface BuddyTurnTimings {
   vadPauseMs: number;
   transcribeMs: number;
   captureMs: number;
@@ -59,7 +59,7 @@ export interface SixClocksMetrics {
   totalMs?: number | null;
 }
 
-export interface DesktopCopilotBarProps {
+export interface BuddyBarProps {
   /** Current draft prompt text. */
   value: string;
   onValueChange: (value: string) => void;
@@ -74,21 +74,21 @@ export interface DesktopCopilotBarProps {
   /** Route & timing metadata for the last completed turn ("local" or "engine"). */
   lastRoute?: "local" | "engine" | string | null;
   lastLatencyMs?: number | null;
-  timings?: CopilotTurnTimings | null;
+  timings?: BuddyTurnTimings | null;
   lastClocks?: SixClocksMetrics | null;
-  /** Active Freefall confirmation countdown request, if paused on a risky action. */
-  pendingConfirmation?: FreefallConfirmationRequest | null;
+  /** Active Buddy confirmation countdown request, if paused on a risky action. */
+  pendingConfirmation?: BuddyConfirmationRequest | null;
   onConfirmAction?: (id: string) => void;
   onCancelAction?: (id: string) => void;
-  /** Local CLI engine selection and Freefall's four modes. */
+  /** Local CLI engine selection and Buddy's four modes. */
   engineId: string;
-  engines: readonly CopilotEngineChoice[];
-  mode: FreefallMode;
+  engines: readonly BuddyEngineChoice[];
+  mode: BuddyMode;
   driveConsent?: boolean;
   privateMode?: boolean;
   speakReplies?: boolean;
   onEngineChange: (engineId: string) => void;
-  onModeChange: (mode: FreefallMode) => void;
+  onModeChange: (mode: BuddyMode) => void;
   onPrivateModeChange?: (enabled: boolean) => void;
   onSpeakRepliesChange?: (enabled: boolean) => void;
   /** Voice and screen controls. */
@@ -110,7 +110,7 @@ export interface DesktopCopilotBarProps {
 }
 
 const MODE_META: Record<
-  FreefallMode,
+  BuddyMode,
   { label: string; short: string; tone: "blue" | "amber" | "teal" | "violet" }
 > = {
   background: { label: "Background", short: "Background", tone: "blue" },
@@ -126,12 +126,12 @@ function formatLatency(ms?: number | null): string | null {
 }
 
 /**
- * Floating always-on-top Freefall desktop command bar for voice and text screen control.
- * Supports Freefall's four modes (`Background`, `Drive`, `Dry-run`, `Guide`), inline confirmation
+ * Floating always-on-top Buddy command bar for voice and text screen control.
+ * Supports Buddy's four modes (`Background`, `Drive`, `Dry-run`, `Guide`), inline confirmation
  * countdown pill, Six Clocks latency breakdown, Private mode, and on-device spoken replies.
  *
  * ```tsx
- * <DesktopCopilotBar
+ * <BuddyBar
  *   value={prompt}
  *   onValueChange={setPrompt}
  *   onSubmit={run}
@@ -149,7 +149,7 @@ function formatLatency(ms?: number | null): string | null {
  * />
  * ```
  */
-export function DesktopCopilotBar({
+export function BuddyBar({
   value,
   onValueChange,
   onSubmit,
@@ -188,7 +188,7 @@ export function DesktopCopilotBar({
   onOpenPermissionSettings,
   onOpenSetup,
   className,
-}: DesktopCopilotBarProps) {
+}: BuddyBarProps) {
   const [showConfig, setShowConfig] = React.useState(false);
   const [showClocks, setShowClocks] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -219,7 +219,7 @@ export function DesktopCopilotBar({
 
   return (
     <div
-      data-slot="desktop-copilot-bar"
+      data-slot="buddy-bar"
       data-mode={mode}
       data-mood={companionMood}
       className={cn("flex w-full flex-col gap-2 p-2 select-none", className)}
@@ -256,7 +256,7 @@ export function DesktopCopilotBar({
       ) : null}
 
       {pendingConfirmation && onConfirmAction && onCancelAction ? (
-        <FreefallConfirmationPill
+        <BuddyConfirmationPill
           request={pendingConfirmation}
           onConfirm={onConfirmAction}
           onCancel={onCancelAction}
@@ -271,7 +271,7 @@ export function DesktopCopilotBar({
                 aria-label="Buddy mode"
                 className="w-36"
                 value={mode}
-                onValueChange={(next) => onModeChange(next as FreefallMode)}
+                onValueChange={(next) => onModeChange(next as BuddyMode)}
                 options={[
                   { value: "background", label: "Background" },
                   { value: "dry_run", label: "Dry-run" },

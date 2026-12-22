@@ -1,4 +1,3 @@
-// Adapted from Orca at 298e0587. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 export type GitHubPRMergeMethod = "merge" | "squash" | "rebase";
 export type GitHubPRMergeMethodSettings = {
   defaultMethod: GitHubPRMergeMethod;

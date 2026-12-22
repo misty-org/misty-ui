@@ -1,5 +1,3 @@
-// Orca's sidebar/workspace-actions/context-menu/AgentRowMenuItems and
-// ResourcePtyGroupRow, adapted to the active workspace. MIT, Copyright (c) 2026 Lovecast Inc.
 import { Tooltip } from "../../overlays/Tooltip";
 import { Copy, Play, RefreshCw, Square } from "lucide-react";
 import { useState } from "react";

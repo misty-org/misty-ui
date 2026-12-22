@@ -1,5 +1,3 @@
-// T3 Code 3230a8a3 GuideStop, GuideExcerpt and GuideNotes adapted to Misty.
-// MIT © 2026 T3 Tools Inc. See NOTICE.
 import { useMemo, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "../../controls/Button";

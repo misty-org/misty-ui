@@ -1,5 +1,3 @@
-// T3 Code IssueListFilterPickers and PullRequestListFilters, adapted for
-// verified project metadata. Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { OptionSelect } from "../../controls/OptionSelect";
 import { SearchField } from "../../controls/SearchField";
 import { DropdownMenu, DropdownMenuContent } from "../../overlays/DropdownMenu";

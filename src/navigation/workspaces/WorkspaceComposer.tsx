@@ -93,7 +93,7 @@ export function WorkspaceComposer({
   const [projectId, setProjectId] = useState(
     editing?.projectId ?? initialProjectId ?? "",
   );
-  // Orca shouldApplyWorkspaceSourceAutoName keeps manual edits when the source changes.
+  // Keep manual edits when the source changes.
   const [suggestion] = useState(() => selectSuggestedCreatureName(names));
   const [typed, setName] = useState<string>();
   const fromFolder = sourceName?.trim().slice(0, 80);

@@ -1,4 +1,3 @@
-// Orca's display limits and whitespace preference, applied to a read-only unified patch.
 import { getLargeDiffRenderLimitFromCounts } from "./source-control/diff/large-diff-render-limit";
 
 export function largePatch(patch: string, added: number, removed: number) {

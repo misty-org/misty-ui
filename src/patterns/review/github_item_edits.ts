@@ -1,5 +1,3 @@
-// Orca task-page-github-status-actions and gh-edit-close-as-duplicate.
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import type { FieldEntry } from "./GitHubItemFields";
 
 export type GitHubCloseReason = "completed" | "not_planned" | "duplicate";

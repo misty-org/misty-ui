@@ -1,4 +1,3 @@
-/* Orca's avatar column and tight two-line card, scoped to Workbench. */
 [data-workbench-bot-group] {
   /* The entire bot group shares one wash through the fold control. */
   --row-tools-ground: transparent;

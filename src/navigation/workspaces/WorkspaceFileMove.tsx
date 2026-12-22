@@ -1,5 +1,3 @@
-// Orca 298e0587 useFileExplorerMoveDrop, with an explicit review and
-// an accessible folder picker for keyboard and context-menu moves.
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, FolderClosed, FolderRoot } from "lucide-react";
 import { Button } from "../../controls/Button";

@@ -1,4 +1,3 @@
-// Adapted from Orca automations/listing. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 export type AutomationListArrowKey = "ArrowUp" | "ArrowDown";
 
 export function isAutomationListArrowKey(key: string): key is AutomationListArrowKey {

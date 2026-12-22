@@ -1,4 +1,3 @@
-// Adapted from Orca's status bar. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 /** Usage row forms, roomiest first: full chips, compact chips, one percentage each. "+N" joins the last. */
 export const USAGE_ROW_LEVELS = [
   { compact: false, tightestOnly: false },

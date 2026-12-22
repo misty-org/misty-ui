@@ -1,5 +1,3 @@
-// Adapted from Orca’s plugin-icon-glyphs. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
-
 import {
   Activity,
   BarChart3,

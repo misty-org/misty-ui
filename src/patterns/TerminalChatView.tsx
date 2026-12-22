@@ -1,4 +1,3 @@
-// Adapted from Orca's terminal-pane native chat view. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { MessagesSquare, SquareTerminal, WandSparkles } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { Button } from "../controls/Button";

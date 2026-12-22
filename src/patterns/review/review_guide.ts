@@ -1,6 +1,3 @@
-// T3 Code 3230a8a3 pullRequestReviewGuide.ts, reviewGuideTour.ts and
-// pullRequestReviewGuideNormalize.ts. MIT © 2026 T3 Tools Inc. See NOTICE.
-// A reviewed reply can name paths and lines, never supply code or commands.
 import { guideRows } from "./guide_excerpts";
 export interface GuideFile {
   path: string;

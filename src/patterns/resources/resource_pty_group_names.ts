@@ -1,4 +1,3 @@
-// Adapted from Orca's resource-pty-group-names. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import type { ResourcePtyGroup } from "./resource_pty_groups";
 
 /** Give same-named workspaces distinct labels: project, then path, then id. */

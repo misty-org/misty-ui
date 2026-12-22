@@ -20,10 +20,10 @@ import { Text } from "../display/Text";
 import { Spinner } from "../feedback/Spinner";
 import type { CompanionMood } from "../overlays/CompanionCursor";
 import {
-  FreefallConfirmationPill,
-  type FreefallConfirmationRequest,
-} from "../overlays/FreefallConfirmationPill";
-import type { FreefallMode } from "./DesktopCopilotBar";
+  BuddyConfirmationPill,
+  type BuddyConfirmationRequest,
+} from "../overlays/BuddyConfirmationPill";
+import type { BuddyMode } from "./BuddyBar";
 
 export interface BuddyProactiveCardItem {
   id: string;
@@ -56,9 +56,9 @@ export interface BuddyNotchIslandProps {
   error?: string;
   caption?: BuddyCaptionState | null;
   companionMood?: CompanionMood;
-  mode: FreefallMode;
-  onModeChange: (mode: FreefallMode) => void;
-  pendingConfirmation?: FreefallConfirmationRequest | null;
+  mode: BuddyMode;
+  onModeChange: (mode: BuddyMode) => void;
+  pendingConfirmation?: BuddyConfirmationRequest | null;
   onConfirmAction?: (id: string) => void;
   onCancelAction?: (id: string) => void;
   proactiveCards?: readonly BuddyProactiveCardItem[];
@@ -75,7 +75,7 @@ export interface BuddyNotchIslandProps {
   className?: string;
 }
 
-const MODE_LABELS: Record<FreefallMode, string> = {
+const MODE_LABELS: Record<BuddyMode, string> = {
   background: "Background",
   guide: "Guide",
   dry_run: "Dry-run",
@@ -196,7 +196,7 @@ export function BuddyNotchIsland({
           <button
             type="button"
             onClick={() => {
-              const order: FreefallMode[] = ["background", "guide", "dry_run", "drive"];
+              const order: BuddyMode[] = ["background", "guide", "dry_run", "drive"];
               const next = order[(order.indexOf(mode) + 1) % order.length];
               onModeChange(next);
             }}
@@ -284,7 +284,7 @@ export function BuddyNotchIsland({
         {/* Inline safety confirmation pill */}
         {pendingConfirmation && onConfirmAction && onCancelAction ? (
           <div className="border-t border-hairline/70 p-2">
-            <FreefallConfirmationPill
+            <BuddyConfirmationPill
               request={pendingConfirmation}
               onConfirm={onConfirmAction}
               onCancel={onCancelAction}

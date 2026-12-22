@@ -158,7 +158,7 @@ export function WorkspaceFileTree({
       },
     },
   );
-  // Orca file-explorer-dotfiles-shortcut.ts. Keep arrow-key navigation
+  // Keep arrow-key navigation
   // in Explorer if hiding dotfiles unmounted its focused row.
   const beforeToggle = useRef<Element | null>(null);
   useLayoutEffect(() => {

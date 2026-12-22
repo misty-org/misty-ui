@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "../overlays/Tooltip";
-import { DesktopCopilotBar, type DesktopCopilotBarProps } from "./DesktopCopilotBar";
+import { BuddyBar, type BuddyBarProps } from "./BuddyBar";
 
 afterEach(cleanup);
 
-function renderBar(props: Partial<DesktopCopilotBarProps> = {}) {
-  const base: DesktopCopilotBarProps = {
+function renderBar(props: Partial<BuddyBarProps> = {}) {
+  const base: BuddyBarProps = {
     value: "",
     onValueChange: vi.fn(),
     onSubmit: vi.fn(),
@@ -30,12 +30,12 @@ function renderBar(props: Partial<DesktopCopilotBarProps> = {}) {
   };
   return render(
     <TooltipProvider>
-      <DesktopCopilotBar {...base} {...props} />
+      <BuddyBar {...base} {...props} />
     </TooltipProvider>,
   );
 }
 
-describe("DesktopCopilotBar", () => {
+describe("BuddyBar", () => {
   it("submits typed commands and shows send button", () => {
     const onSubmit = vi.fn();
     renderBar({ value: "scroll down", onSubmit });
@@ -52,7 +52,7 @@ describe("DesktopCopilotBar", () => {
 
     rerender(
       <TooltipProvider>
-        <DesktopCopilotBar
+        <BuddyBar
           value=""
           onValueChange={vi.fn()}
           onSubmit={vi.fn()}
@@ -116,7 +116,7 @@ describe("DesktopCopilotBar", () => {
     expect(screen.getByText("App response")).toBeTruthy();
   });
 
-  it("renders Freefall confirmation countdown pill and triggers Cancel / Now", () => {
+  it("renders Buddy confirmation countdown pill and triggers Cancel / Now", () => {
     const onConfirmAction = vi.fn();
     const onCancelAction = vi.fn();
     renderBar({

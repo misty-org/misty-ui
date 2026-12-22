@@ -1,4 +1,3 @@
-// Adapted from Orca’s workspace-board. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import {
   useCallback,
   useEffect,

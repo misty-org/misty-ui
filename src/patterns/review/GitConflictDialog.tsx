@@ -1,6 +1,3 @@
-// Orca's conflict editor and conflict actions adapted to Misty's reviewed
-// save and separate Git index operations. MIT, see NOTICE.
-// Copyright (c) 2026 Lovecast Inc.
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "../../controls/Button";

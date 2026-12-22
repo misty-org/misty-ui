@@ -1,4 +1,3 @@
-// Adapted from Orca's marine-creature-names. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 export const MARINE_CREATURE_NAMES_PRIMARY = [
   "Nautilus",
   "Seahorse",

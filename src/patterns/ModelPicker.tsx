@@ -1,4 +1,3 @@
-// Interaction adapted from OpenChamber (MIT, Copyright (c) 2025 Bohdan Triapitsyn).
 import { Gauge } from "lucide-react";
 import * as React from "react";
 import { ChoiceGroup } from "../controls/ChoiceGroup";
@@ -117,7 +116,6 @@ export function ModelPicker(props: ModelPickerProps) {
             setEffortOpen(true);
             return true;
           },
-          // T3 Code TraitsPicker.getReasoningTraitStep (3230a8a3).
           // The CLI catalog already contains only selectable levels in order.
           stepEffort(direction) {
             const levels = props.efforts;
@@ -193,7 +191,6 @@ function ModelList(
     }
     props.setOpen(next);
   };
-  // Adapted from T3 Code ModelPickerContent (3230a8a3, MIT © 2026 T3 Tools Inc.).
   // cmdk's onSelect omits the originating event. Read the modifier before it dispatches.
   const additive = React.useRef(false);
   const providers = [

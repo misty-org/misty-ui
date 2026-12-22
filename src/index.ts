@@ -33,7 +33,7 @@ export { controlFrame, type ControlFrameSize } from "./controls/control_frame";
 
 export * from "./overlays/FloatingPip";
 export * from "./overlays/CompanionCursor";
-export * from "./overlays/FreefallConfirmationPill";
+export * from "./overlays/BuddyConfirmationPill";
 export * from "./overlays/ScreenAnnotationLayer";
 export * from "./overlays/OverlaySide";
 export * from "./overlays/AlertDialog";
@@ -391,7 +391,7 @@ export * from "./navigation/bots/WorkbenchBotRow";
 export * from "./patterns/channel/PrivateHandoff";
 export * from "./patterns/BuddyNotchIsland";
 export * from "./patterns/BuddyRichCard";
-export * from "./patterns/DesktopCopilotBar";
+export * from "./patterns/BuddyBar";
 export * from "./patterns/devices/DeviceHub";
 export * from "./patterns/devices/SimulatorPane";
 

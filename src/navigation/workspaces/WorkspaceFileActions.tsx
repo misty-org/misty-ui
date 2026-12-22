@@ -103,7 +103,7 @@ export function WorkspaceFileMenu({
   move?(): void;
   onFindInFolder?(path: string): void;
 }) {
-  // On a file row Orca creates a sibling. A folder row creates a child.
+  // On a file row this creates a sibling. A folder row creates a child.
   const parent = item.isDir ? path : parentOf(path);
   const expected = item.mutationRevision;
   const unavailable = typeof expected !== "string" || !expected.trim();

@@ -1,4 +1,3 @@
-// Layout adapted from OpenChamber (MIT, Copyright (c) 2025 Bohdan Triapitsyn).
 import { ChevronRight, CircleCheck, CircleDashed, CircleMinus, CircleX } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { withAlternateClick } from "./alternate_click";

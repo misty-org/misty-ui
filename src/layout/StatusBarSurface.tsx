@@ -1,4 +1,3 @@
-// Adapted from Orca's StatusBarSurface. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { cn } from "../class_names";
 import { CompactControls } from "../controls/RowContext";

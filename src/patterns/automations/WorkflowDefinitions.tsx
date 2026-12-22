@@ -1,5 +1,3 @@
-// T3 Code WorkflowDefinitionEditor.tsx (3230a8a3) adapted for Misty.
-// Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { useRef, type ReactNode, type KeyboardEvent } from "react";
 import { FilePlus2, FolderOpen, Import, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "../../controls/Button";

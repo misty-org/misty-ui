@@ -1,5 +1,3 @@
-// Orca 298e0587 components/artifacts/ArtifactPreview and ArtifactDetailDrawer,
-// adapted to the existing static Workbench document. MIT © 2026 Lovecast Inc.
 import { Maximize2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ChoiceGroup } from "../../controls/ChoiceGroup";

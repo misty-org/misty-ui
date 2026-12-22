@@ -1,5 +1,3 @@
-// Orca 298e0587 Linear and Jira issue create/edit actions. MIT © 2026
-// Lovecast Inc. See NOTICE. Preparing an editor never modifies an issue.
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../controls/Button";
 import { Field, FieldError } from "../../controls/Field";

@@ -1,4 +1,3 @@
-// T3 Code sideThreadOpenIntentOf, 3230a8a3. MIT © 2026 T3 Tools Inc.
 import type { KeyboardEvent, MouseEvent } from "react";
 
 export function withAlternateClick(

@@ -1,6 +1,3 @@
-// T3 Code 3230a8a3, secret-provider-onepassword/shared/definition.ts and
-// SecretProviderDialog. MIT, © 2026 T3 Tools Inc. This control only accepts
-// references. Vault reads and their values remain outside the renderer.
 import { useState } from "react";
 import { Button } from "../controls/Button";
 import { Field } from "../controls/Field";

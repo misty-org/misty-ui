@@ -1,4 +1,3 @@
-// Orca terminal-workspace-editor-shortcuts.ts, MIT © 2026 Lovecast Inc.
 import type { Ref } from "react";
 import { FileDiff } from "lucide-react";
 import { IconButton } from "../../controls/IconButton";

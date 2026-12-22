@@ -1,4 +1,3 @@
-/* Orca's Markdown source link decorations on the Workbench CodeMirror surface. */
 .context-editor .misty-document-link {
   color: var(--misty-theme-text-bright);
   text-decoration-line: underline;

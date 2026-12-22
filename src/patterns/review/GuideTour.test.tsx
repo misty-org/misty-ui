@@ -1,5 +1,3 @@
-// T3 Code reviewGuideTour.test and pullRequestReviewGuideNormalize.test with
-// the app's unified patch fixtures. No live checkout or provider calls.
 import {
   cleanup,
   fireEvent,

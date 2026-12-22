@@ -1,4 +1,3 @@
-// Adapted from T3 Code GuestShareControls.tsx (3230a8a3, MIT © 2026 T3 Tools Inc.).
 // The owner reviews the exact scope first. A bearer URL never enters the rendered tree.
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../controls/Button";

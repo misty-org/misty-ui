@@ -1,4 +1,3 @@
-// Adapted from Orca PluginCardArt.tsx. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 export type PluginArtPalette = {
   foreground: string;
   background: string;

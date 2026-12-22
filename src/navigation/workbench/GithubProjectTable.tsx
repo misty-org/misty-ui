@@ -1,4 +1,3 @@
-// Orca github-project/ProjectViewWrapper and useProjectViewTable. MIT © 2026 Lovecast Inc.
 import { useState } from "react";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import {

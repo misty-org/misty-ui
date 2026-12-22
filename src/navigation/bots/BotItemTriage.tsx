@@ -1,5 +1,3 @@
-// Orca 298e0587 shared/bots/bot-item-snooze.ts and BotItemSnooze.tsx.
-// MIT © 2026 Lovecast Inc. See NOTICE.
 import { useState } from "react";
 import { AlarmClock, Check, Undo2 } from "lucide-react";
 import { Button } from "../../controls/Button";

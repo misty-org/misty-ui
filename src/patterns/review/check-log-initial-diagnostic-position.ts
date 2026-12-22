@@ -1,5 +1,3 @@
-// Orca renderer right-sidebar/checks-panel/logs/check-log-initial-diagnostic-position.ts.
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 const PR_CHECK_LOG_TAIL_EARLIER_SEPARATOR = "… earlier errors …";
 export type CheckLogDiagnosticAnchor = {
   start: number;

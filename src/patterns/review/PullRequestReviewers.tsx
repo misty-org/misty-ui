@@ -1,5 +1,4 @@
 // use-gitlab-review-actions. MIT, Copyright (c) 2026 Lovecast Inc., see NOTICE.
-// T3 Code PullRequestReviewerPicker and pullRequestReviewers (3230a8a3).
 // MIT, Copyright (c) 2026 T3 Tools Inc., see NOTICE.
 import {
   type RefObject,
@@ -76,7 +75,7 @@ function identity(person: ReviewerPerson | null) {
   return person ? JSON.stringify([person.id, loginKey(person.login)]) : "";
 }
 
-// Orca normalizes @logins and excludes duplicates, the author and existing
+// Normalize @logins and exclude duplicates, the author and existing
 // requests. Only the inspected provider IDs can reach the confirmation step.
 function combine(
   source: ReviewerSource,

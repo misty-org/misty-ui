@@ -1,4 +1,3 @@
-// Adapted from Orca app-rail/app-rail-overflow. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 /** Initial fallback until the rail measures its CSS width. */
 export const APP_RAIL_SLOT_PX = 52;
 

@@ -1,4 +1,3 @@
-// Adapted from T3 Code VoiceSettingsPanel.ModelCard (3230a8a3, MIT © 2026 T3 Tools Inc.).
 import { useState } from "react";
 import { Button } from "../../controls/Button";
 import { Text } from "../../display/Text";
@@ -73,10 +72,10 @@ export function VoiceModelControl({
             </AlertDialogTitle>
             <AlertDialogDescription>
               {download
-                ? `Misty will download ${size} from Hugging Face to this computer. Desktop Copilot can use installed models as a fallback if its server is unavailable.`
+                ? `Misty will download ${size} from Hugging Face to this computer. Buddy can use installed models as a fallback if its server is unavailable.`
                 : multilingual
-                  ? "Desktop Copilot and draft dictation will use this local model with automatic language detection. You can enable English translation for drafts. Voice calls stay unchanged."
-                  : "Desktop Copilot will switch to local whisper-cli on this computer. This replaces the configured transcription model and sets the language to English. Voice calls stay unchanged."}
+                  ? "Buddy and draft dictation will use this local model with automatic language detection. You can enable English translation for drafts. Voice calls stay unchanged."
+                  : "Buddy will switch to local whisper-cli on this computer. This replaces the configured transcription model and sets the language to English. Voice calls stay unchanged."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

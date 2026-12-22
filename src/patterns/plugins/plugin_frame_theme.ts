@@ -11,12 +11,6 @@ const THEME_VAR_PAIRS: readonly [string, string][] = [
   ["--misty-danger", "--misty-theme-danger"],
   ["--misty-border", "--misty-theme-border"],
   ["--misty-border-strong", "--misty-theme-border-strong"],
-  ["--orca-bg", "--misty-theme-bg"],
-  ["--orca-surface", "--misty-theme-card"],
-  ["--orca-text", "--misty-theme-text"],
-  ["--orca-text-muted", "--misty-theme-text-muted"],
-  ["--orca-danger", "--misty-theme-danger"],
-  ["--orca-border", "--misty-theme-border"],
   ["--font-sans", "--font-sans"],
   ["--font-mono", "--font-mono"],
 ];

@@ -1,4 +1,3 @@
-// Adapted from Orca task-page. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 export function getPageNumbers(current: number, total: number): (number | "ellipsis")[] {
   if (total <= 9) {
     return Array.from({ length: total }, (_, i) => i);

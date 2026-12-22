@@ -64,7 +64,7 @@ function ThreadTime({ at }: { at: Date | string | number }) {
 }
 
 /**
- * One agent thread in a list on a home, as T3 Code lists them: its agent's face (an `AgentFace`
+ * One agent thread in a list on a home: its agent's face (an `AgentFace`
  * at `xs`), its title (bright while something in it is unread), one quiet line under it (`line`:
  * where it is, who runs it and on which computer), and one mark at its end: its state as a
  * `StateMark` (waiting on the person, working, new results, failed), else the time it last moved.

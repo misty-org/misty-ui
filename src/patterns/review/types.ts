@@ -1,4 +1,3 @@
-// Adapted from Orca at 298e0587. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 export type PRCheckDetail = {
   name: string;
   status: "queued" | "in_progress" | "completed";

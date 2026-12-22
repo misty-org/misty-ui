@@ -1,5 +1,3 @@
-// Orca dashboard/board/{AgentKanbanBoard,agent-board-projection,
-// agent-board-filtering}. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useRef, useState, type Ref } from "react";
 import { Bot, RefreshCw, SquareTerminal } from "lucide-react";
 import { Button } from "../../controls/Button";

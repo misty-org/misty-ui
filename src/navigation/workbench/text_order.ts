@@ -1,4 +1,3 @@
-// Adapted from Orca's text-order. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 // Avoid ICU collators: Electron/phone/Node versions differ. Shared sidebar order uses Unicode arithmetic.
 
 const DIGIT_0 = 0x30;

@@ -1,4 +1,3 @@
-// Adapted from Orca's AppWorkspaceShell. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import type { ReactNode } from "react";
 import "../navigation/workbench/workbench.css";
 import { cn } from "../class_names";

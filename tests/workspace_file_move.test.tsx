@@ -1,5 +1,3 @@
-// Orca drag/drop and directory selection against the mounted Misty Explorer.
-// The fake host records reviews and never touches a real file.
 import {
   act,
   cleanup,

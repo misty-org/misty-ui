@@ -1,4 +1,3 @@
-// Adapted from Orca's held-order. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 /** While engaged, retain existing positions, remove departed rows and insert arrivals by next order; reuse equal arrays. */
 export function mergeHeldOrder(held: string[], next: readonly string[]): string[] {
   const nextIds = new Set(next);

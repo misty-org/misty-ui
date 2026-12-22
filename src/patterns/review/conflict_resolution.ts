@@ -1,6 +1,3 @@
-// Orca shared/source-control/listing/source-control-entry-actions.ts and
-// renderer/components/right-sidebar/source-control/listing/conflict-label.ts.
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import type { GitConflictKind } from "./git/status/git-status-types";
 import type { findGitConflictBlocks } from "./conflict_blocks";
 

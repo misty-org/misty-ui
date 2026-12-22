@@ -1,5 +1,3 @@
-// Orca workspace-cleanup-rule-preview-well and workspace-cleanup-workspace-line.
-// Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "../../controls/Button";

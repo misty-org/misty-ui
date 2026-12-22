@@ -5,7 +5,7 @@ import { cn } from "../class_names";
 import { Button } from "../controls/Button";
 import { Text } from "../display/Text";
 
-export interface FreefallConfirmationRequest {
+export interface BuddyConfirmationRequest {
   id: string;
   summary: string;
   reason: string;
@@ -13,31 +13,31 @@ export interface FreefallConfirmationRequest {
   expiresAtMs: number;
 }
 
-export interface FreefallConfirmationPillProps {
-  request: FreefallConfirmationRequest;
+export interface BuddyConfirmationPillProps {
+  request: BuddyConfirmationRequest;
   onConfirm: (id: string) => void;
   onCancel: (id: string) => void;
   className?: string;
 }
 
 /**
- * Freefall confirmation countdown pill: pauses before risky actions (send, delete, purchase,
+ * Buddy confirmation countdown pill: pauses before risky actions (send, delete, purchase,
  * password) with explicit `Cancel` and `Now` actions and automatic deny on countdown expiry.
  *
  * ```tsx
- * <FreefallConfirmationPill
+ * <BuddyConfirmationPill
  *   request={{ id: "1", summary: "Press cmd+delete", reason: "Delete shortcut.", expiresAtMs: Date.now() + 30000 }}
  *   onConfirm={approve}
  *   onCancel={deny}
  * />
  * ```
  */
-export function FreefallConfirmationPill({
+export function BuddyConfirmationPill({
   request,
   onConfirm,
   onCancel,
   className,
-}: FreefallConfirmationPillProps) {
+}: BuddyConfirmationPillProps) {
   const [remainingSec, setRemainingSec] = React.useState(() =>
     Math.max(0, Math.ceil((request.expiresAtMs - Date.now()) / 1000)),
   );
@@ -52,7 +52,7 @@ export function FreefallConfirmationPill({
 
   return (
     <div
-      data-slot="freefall-confirmation-pill"
+      data-slot="buddy-confirmation-pill"
       role="alertdialog"
       aria-label={`Confirm ${request.summary}`}
       className={cn(

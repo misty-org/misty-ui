@@ -1,4 +1,3 @@
-// Adapted from desktop-cc-gui (MIT, Copyright (c) 2026 zhukunpenglinyutong).
 import { FoldChevron } from "../overlays/MenuChevron";
 import { RowControls } from "../controls/RowContext";
 import { useRef, type CSSProperties, type KeyboardEventHandler, type ReactNode } from "react";

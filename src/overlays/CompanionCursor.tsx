@@ -12,7 +12,7 @@ export type CompanionMood =
   | "done";
 
 export interface CompanionCursorProps {
-  /** One of Freefall's seven companion states. */
+  /** One of Buddy's seven companion states. */
   mood: CompanionMood;
   /** Optional short action caption beside the pointer (e.g. "Dry-run: would click"). */
   caption?: string | null;
@@ -68,7 +68,7 @@ const MOOD_STYLE: Record<
 };
 
 /**
- * Freefall's 7-state animated desktop companion cursor: `idle`, `listening` (voice rings),
+ * Buddy's 7-state animated desktop companion cursor: `idle`, `listening` (voice rings),
  * `thinking` (shimmer), `working` (active glide), `paused` (amber still), `error` (red), and
  * `done` (green landed check).
  *

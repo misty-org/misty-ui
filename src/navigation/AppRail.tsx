@@ -1,4 +1,3 @@
-// Adapted from Orca's app rail. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import * as React from "react";
 import {
   Ellipsis,
@@ -186,7 +185,7 @@ export function AppRail({
   const fixed = Number(!!start) + Number(!!space) + 1;
   const shownBottom = bottomItems.slice(0, Math.max(0, capacity - fixed));
   const pinnedItems = items.filter((item) => pinned.includes(item.id));
-  // Orca reserves start, account and More. Here the account may have several
+  // Reserve start, account and More. Here the account may have several
   // controls, already measured separately above, and start is optional.
   const partition = partitionAppRail(
     pinnedItems.length,

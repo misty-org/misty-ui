@@ -1,4 +1,3 @@
-// Adapted from Orca 298e0587. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import React, {
   useCallback,
   useEffect,

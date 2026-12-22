@@ -1,5 +1,3 @@
-// Orca 298e0587 useFileDeletion and file-explorer-batch-deletion. One
-// reviewed prompt per selection. Never silently turn a failure into a retry.
 import { useRef, useState } from "react";
 import {
   Copy,

@@ -23,7 +23,7 @@ import {
   MenuSubmenu,
 } from "../overlays/MenuItem";
 
-// Orca browser-toolbar-profile-sub, constrained to the session the native
+// Constrained to the session the native
 // window owns. These pages have isolated site data even in a named profile.
 export function BrowserPageIdentity({
   profile,
@@ -59,7 +59,7 @@ export function BrowserPageIdentity({
   );
 }
 
-/** Orca’s delayed load hint. Only a host name may be displayed here. */
+/** Delayed load hint. Only a host name may be displayed here. */
 export function BrowserLoadStatus({
   host,
   onReload,

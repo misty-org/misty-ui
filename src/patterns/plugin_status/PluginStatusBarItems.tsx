@@ -1,4 +1,3 @@
-// Adapted from Orca's PluginStatusBarItems. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { CircleDashed } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../controls/Button";

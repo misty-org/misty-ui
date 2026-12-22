@@ -1,5 +1,3 @@
-// T3 Code ThemeEditorPanel.tsx at 3230a8a3. Copyright (c) 2026 T3 Tools Inc.
-// MIT, see NOTICE. Edit one appearance at a time and retain the other half.
 import { useState, type KeyboardEvent } from "react";
 import { Button } from "../controls/Button";
 import { ChoiceGroup } from "../controls/ChoiceGroup";

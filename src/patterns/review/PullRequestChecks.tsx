@@ -1,4 +1,3 @@
-// Adapted from Orca's checks panel, PR toolbar and summary. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import {
   AlertTriangle,
@@ -106,7 +105,7 @@ const presentation = {
   pending: [Clock, "text-tone-amber"],
 } as const;
 
-// Orca shared/source-control/checks/pr-checks-fix-prompt.ts, using the
+// Checks fix prompt helper, using the
 // same provider aliases and human-readable statuses as the visible rows.
 export function brokenPullRequestChecks(checks: readonly PullRequestCheck[]) {
   return checks

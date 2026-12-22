@@ -1,5 +1,3 @@
-// Orca editor/commands/editor-shortcuts.ts next/previous change interaction.
-// MIT, Copyright (c) 2026 Lovecast Inc. See NOTICE.
 import { ArrowDown, ArrowUp, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "../../controls/Button";

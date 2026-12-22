@@ -1,4 +1,3 @@
-// Adapted from Orca at 298e0587. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 /** Content plus occurrence disambiguates duplicate annotations/null-ID jobs without index-only keys reshuffling unrelated rows. */
 export function assignUniqueListKeys<T>(
   items: readonly T[],

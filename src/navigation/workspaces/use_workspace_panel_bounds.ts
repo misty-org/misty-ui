@@ -1,4 +1,3 @@
-// Adapted from Orca workspace-board-sheet-bounds. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useLayoutEffect, useState, type CSSProperties } from "react";
 // Follow the actual shell pane on either sidebar edge. At phone sizes Sheet
 // renders its normal full-screen surface.

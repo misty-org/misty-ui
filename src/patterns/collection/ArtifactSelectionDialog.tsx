@@ -1,6 +1,3 @@
-// Orca 298e0587 components/artifacts/{use-artifact-list-selection,
-// artifact-list-search,ArtifactListSelectionBar}. MIT © 2026 Lovecast Inc.
-// Keep selection independent of the open preview and use only visible rows.
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../controls/Button";
 import { Checkbox } from "../../controls/Checkbox";

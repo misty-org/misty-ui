@@ -1,4 +1,3 @@
-// Orca project-view-reference and github-project/ProjectViewWrapper. MIT © 2026 Lovecast Inc.
 import {
   ProjectDirectory,
   type GithubProjectDirectory,

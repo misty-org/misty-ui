@@ -1,4 +1,3 @@
-// Adapted from Orca at 298e0587. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import type { PRCheckDetail } from "./types";
 
 // Neutral/skipped carry no signal and must sink below success. Map provider values to avoid prototype-name ranks

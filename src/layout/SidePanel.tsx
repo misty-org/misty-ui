@@ -1,4 +1,3 @@
-// Layout adapted from OpenChamber (MIT, Copyright (c) 2025 Bohdan Triapitsyn).
 import { Maximize2, Minimize2, X, type LucideIcon } from "lucide-react";
 import { useContext, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";

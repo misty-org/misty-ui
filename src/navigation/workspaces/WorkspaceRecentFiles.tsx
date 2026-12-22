@@ -1,4 +1,3 @@
-// Adapted from Orca file-actions/quick-open. Copyright (c) 2026 Lovecast Inc. MIT.
 import { History } from "lucide-react";
 import { useState, useEffect, type ReactElement } from "react";
 import { Text } from "../../display/Text";

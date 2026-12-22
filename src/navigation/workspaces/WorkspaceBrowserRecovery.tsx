@@ -1,5 +1,3 @@
-// Orca browser-hydration-state, adapted for Misty's person-only local previews.
-// MIT, Copyright (c) 2026 Lovecast Inc.
 import { ArrowLeft, Globe, History, PanelRight, X } from "lucide-react";
 import { Button } from "../../controls/Button";
 import { IconButton } from "../../controls/IconButton";

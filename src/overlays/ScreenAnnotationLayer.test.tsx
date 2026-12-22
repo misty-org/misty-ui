@@ -11,7 +11,7 @@ describe("ScreenAnnotationLayer", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders all Freefall drawing shapes", () => {
+  it("renders all Buddy drawing shapes", () => {
     const { container } = render(
       <ScreenAnnotationLayer
         items={[
@@ -112,7 +112,7 @@ describe("ScreenAnnotationLayer", () => {
 });
 
 describe("CompanionCursor", () => {
-  it("renders Freefall companion mood and action caption", () => {
+  it("renders Buddy companion mood and action caption", () => {
     const { container } = render(
       <CompanionCursor mood="paused" caption="Paused — you took over" />,
     );

@@ -1754,6 +1754,262 @@
       "doc": "A right-click on a group's label."
     }
   ],
+  "BuddyBar": [
+    {
+      "name": "value",
+      "type": "string",
+      "optional": false,
+      "doc": "Current draft prompt text."
+    },
+    {
+      "name": "onValueChange",
+      "type": "(value: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onSubmit",
+      "type": "(prompt: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": false,
+      "doc": "Live execution state."
+    },
+    {
+      "name": "listening",
+      "type": "boolean",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "answer",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "companionMood",
+      "type": "CompanionMood",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "lastRoute",
+      "type": "string",
+      "optional": true,
+      "doc": "Route & timing metadata for the last completed turn (\"local\" or \"engine\")."
+    },
+    {
+      "name": "lastLatencyMs",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "timings",
+      "type": "BuddyTurnTimings",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "lastClocks",
+      "type": "SixClocksMetrics",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "pendingConfirmation",
+      "type": "BuddyConfirmationRequest",
+      "optional": true,
+      "doc": "Active Buddy confirmation countdown request, if paused on a risky action."
+    },
+    {
+      "name": "onConfirmAction",
+      "type": "(id: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onCancelAction",
+      "type": "(id: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "engineId",
+      "type": "string",
+      "optional": false,
+      "doc": "Local CLI engine selection and Buddy's four modes."
+    },
+    {
+      "name": "engines",
+      "type": "readonly BuddyEngineChoice[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "mode",
+      "type": "BuddyMode",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "driveConsent",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "privateMode",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "speakReplies",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onEngineChange",
+      "type": "(engineId: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onModeChange",
+      "type": "(mode: BuddyMode) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onPrivateModeChange",
+      "type": "(enabled: boolean) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onSpeakRepliesChange",
+      "type": "(enabled: boolean) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "voiceAvailable",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Voice and screen controls."
+    },
+    {
+      "name": "onVoiceToggle",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onStop",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onClearAnnotations",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onDismissResponse",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onHide",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onDragHandleMouseDown",
+      "type": "(event: MouseEvent<HTMLDivElement, MouseEvent>) => void",
+      "optional": true,
+      "doc": "Optional native window drag handler bound to the bar's grip handle."
+    },
+    {
+      "name": "missingScreenRecording",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Optional missing macOS permission callouts."
+    },
+    {
+      "name": "missingAccessibility",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpenPermissionSettings",
+      "type": "(kind: \"screenRecording\" | \"accessibility\") => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpenSetup",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Optional guided drag-to-Settings onboarding trigger."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "BuddyConfirmationPill": [
+    {
+      "name": "request",
+      "type": "BuddyConfirmationRequest",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onConfirm",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onCancel",
+      "type": "(id: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "BuddyNotchIsland": [
     {
       "name": "hasNotch",
@@ -1835,19 +2091,19 @@
     },
     {
       "name": "mode",
-      "type": "FreefallMode",
+      "type": "BuddyMode",
       "optional": false,
       "doc": ""
     },
     {
       "name": "onModeChange",
-      "type": "(mode: FreefallMode) => void",
+      "type": "(mode: BuddyMode) => void",
       "optional": false,
       "doc": ""
     },
     {
       "name": "pendingConfirmation",
-      "type": "FreefallConfirmationRequest",
+      "type": "BuddyConfirmationRequest",
       "optional": true,
       "doc": ""
     },
@@ -3833,7 +4089,7 @@
       "name": "mood",
       "type": "CompanionMood",
       "optional": false,
-      "doc": "One of Freefall's seven companion states."
+      "doc": "One of Buddy's seven companion states."
     },
     {
       "name": "caption",
@@ -4760,236 +5016,6 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": "A line under the list, such as \"Starts Oct 2\"; it stays put as the grid opens."
-    }
-  ],
-  "DesktopCopilotBar": [
-    {
-      "name": "value",
-      "type": "string",
-      "optional": false,
-      "doc": "Current draft prompt text."
-    },
-    {
-      "name": "onValueChange",
-      "type": "(value: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onSubmit",
-      "type": "(prompt: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "busy",
-      "type": "boolean",
-      "optional": false,
-      "doc": "Live execution state."
-    },
-    {
-      "name": "listening",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "status",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "answer",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "error",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "companionMood",
-      "type": "CompanionMood",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "lastRoute",
-      "type": "string",
-      "optional": true,
-      "doc": "Route & timing metadata for the last completed turn (\"local\" or \"engine\")."
-    },
-    {
-      "name": "lastLatencyMs",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "timings",
-      "type": "CopilotTurnTimings",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "lastClocks",
-      "type": "SixClocksMetrics",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "pendingConfirmation",
-      "type": "FreefallConfirmationRequest",
-      "optional": true,
-      "doc": "Active Freefall confirmation countdown request, if paused on a risky action."
-    },
-    {
-      "name": "onConfirmAction",
-      "type": "(id: string) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onCancelAction",
-      "type": "(id: string) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "engineId",
-      "type": "string",
-      "optional": false,
-      "doc": "Local CLI engine selection and Freefall's four modes."
-    },
-    {
-      "name": "engines",
-      "type": "readonly CopilotEngineChoice[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "mode",
-      "type": "FreefallMode",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "driveConsent",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "privateMode",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "speakReplies",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onEngineChange",
-      "type": "(engineId: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onModeChange",
-      "type": "(mode: FreefallMode) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onPrivateModeChange",
-      "type": "(enabled: boolean) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onSpeakRepliesChange",
-      "type": "(enabled: boolean) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "voiceAvailable",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Voice and screen controls."
-    },
-    {
-      "name": "onVoiceToggle",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onStop",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onClearAnnotations",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onDismissResponse",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onHide",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onDragHandleMouseDown",
-      "type": "(event: MouseEvent<HTMLDivElement, MouseEvent>) => void",
-      "optional": true,
-      "doc": "Optional native window drag handler bound to the bar's grip handle."
-    },
-    {
-      "name": "missingScreenRecording",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Optional missing macOS permission callouts."
-    },
-    {
-      "name": "missingAccessibility",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onOpenPermissionSettings",
-      "type": "(kind: \"screenRecording\" | \"accessibility\") => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onOpenSetup",
-      "type": "() => void",
-      "optional": true,
-      "doc": "Optional guided drag-to-Settings onboarding trigger."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
     }
   ],
   "DeviceCommands": [
@@ -6964,32 +6990,6 @@
       "type": "string",
       "optional": true,
       "doc": "Layout only: size and placement."
-    }
-  ],
-  "FreefallConfirmationPill": [
-    {
-      "name": "request",
-      "type": "FreefallConfirmationRequest",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onConfirm",
-      "type": "(id: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onCancel",
-      "type": "(id: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
     }
   ],
   "GetStarted": [
@@ -18276,7 +18276,7 @@
       "name": "desktopActions",
       "type": "boolean",
       "optional": true,
-      "doc": "Match the paired action buttons and workspace shortcuts in Orca’s desktop landing."
+      "doc": "Paired action buttons and workspace shortcuts on the desktop landing."
     },
     {
       "name": "sessions",

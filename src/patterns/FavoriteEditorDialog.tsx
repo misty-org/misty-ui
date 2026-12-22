@@ -1,5 +1,3 @@
-// T3 Code OpenInPicker.tsx, 3230a8a3 (MIT © 2026 T3 Tools Inc.).
-// Only list verified local editors and show the exact checkout before opening.
 import { useRef } from "react";
 import { Button } from "../controls/Button";
 import { ChoiceList } from "../controls/ChoiceList";

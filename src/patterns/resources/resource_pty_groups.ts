@@ -1,4 +1,3 @@
-// Adapted from Orca's resource-pty-view-model. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { qualifyDuplicateWorkspaceNames } from "./resource_pty_group_names";
 
 export interface ResourceSession {

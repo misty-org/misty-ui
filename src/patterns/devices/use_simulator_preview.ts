@@ -1,8 +1,3 @@
-// Orca components/emulator-pane/session/use-emulator-pane-session.ts uses
-// activity-scoped streaming. Hosts without WebCodecs can still pull snapshots.
-// MIT © 2026 Lovecast Inc. See NOTICE.
-// Per-view canvas ownership follows T3 device/deviceStreamSession.ts.
-// MIT © 2026 T3 Tools Inc.
 import {
   useCallback,
   useEffect,

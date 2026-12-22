@@ -1,5 +1,3 @@
-// T3 Code IssueList and PullRequestList interactions on Misty's Workbench rows.
-// Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 import { useRef, useState } from "react";
 import {
   ArrowLeft,

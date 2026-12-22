@@ -1,4 +1,3 @@
-// From Orca's FileExplorerRow and FileExplorerFilesTreePane. MIT, Copyright (c) 2026 Lovecast Inc.
 import { useMemo, useState, useEffect } from "react";
 import {
   ChevronRight,

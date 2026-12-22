@@ -146,7 +146,6 @@ export function ChoiceList({
     >
       {options.map((option, index) => {
         const value = option.value ?? option.label;
-        // Adapted from T3 Code ComposerPendingUserInputPanel.tsx (3230a8a3, MIT © 2026 T3 Tools Inc.).
         return (
           <Fragment key={value}>
             <ChoiceRow

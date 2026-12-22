@@ -1,5 +1,3 @@
-// Orca shared/git/refs/branch-ref-label.ts and repo/CreateFromPicker.
-// MIT, Copyright (c) 2026 Lovecast Inc.
 import type { GitBranchCatalog } from "../../patterns/review/GitBranchPicker";
 
 export function branchRefLabel(ref: string): string {

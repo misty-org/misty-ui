@@ -15,7 +15,7 @@ const optionClass = (selected: boolean) =>
 const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
 /**
- * What a block document's "/" menu holds, as opencanvas's insert menu lays it out: a heading, then
+ * What a block document's "/" menu holds: a heading, then
  * bands of choices one under another (`InsertGroup`s of `InsertTile`s, `InsertChip`s, `InsertRow`s or
  * `InsertCard`s) scrolling together, then `InsertFoot`'s key hints. It goes in a `Popover kind="flush"`
  * anchored at the caret (and the second step or a category's blocks in another beside it). Focus stays

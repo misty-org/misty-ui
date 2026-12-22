@@ -1,5 +1,3 @@
-// T3 Code SnapShotSetupDialog (3230a8a3, MIT © 2026 T3 Tools Inc.).
-// A manual OS permission check is independent from listing or capturing windows.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../controls/Button";
 import { Text } from "../display/Text";

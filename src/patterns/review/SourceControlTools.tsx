@@ -1,4 +1,3 @@
-// Provider discovery adapted from T3 Code SourceControlSettings, MIT © 2026 T3 Tools Inc.
 import { Button } from "../../controls/Button";
 import { Text } from "../../display/Text";
 

@@ -43,7 +43,7 @@ export interface SimulatorContext {
 }
 type Props = DeviceHubProps & { simulator: SimulatorContext };
 
-// Orca keeps in-use devices together. Remember recent selections only while
+// Keep in-use devices together. Remember recent selections only while
 // this pane is open. A saved route must never reattach to a device.
 function groupEmulatorDevices(
   devices: HubDevice[],
@@ -170,7 +170,7 @@ function Viewer(props: Props & { device: HubDevice }) {
   const [tools, setTools] = useState(false);
   const preview = useSimulatorPreview(props, device);
   const [wide, setWide] = useState(false);
-  // Orca use-emulator-pane-controls toggles direction after success only.
+  // Toggle direction after success only.
   const landscape =
     props.orientation === "landscape_left" ||
     ((!props.orientation || props.orientation === "automatic") && wide);

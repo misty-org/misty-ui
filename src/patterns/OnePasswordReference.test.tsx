@@ -1,4 +1,3 @@
-// T3 Code 3230a8a3, secret-provider-onepassword/shared/definition.test.ts.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, it, expect, vi } from "vitest";
 import {

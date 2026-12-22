@@ -1,4 +1,3 @@
-// Orca git-history-graph-svg.tsx with Misty theme colors. MIT, see NOTICE.
 import React from "react";
 import type { GitHistoryGraphColorId } from "./git-history-types";
 import {

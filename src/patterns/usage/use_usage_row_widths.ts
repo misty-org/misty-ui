@@ -1,4 +1,3 @@
-// Adapted from Orca's status bar. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useLayoutEffect, useState, type RefCallback } from "react";
 import type { UsageRowWidths } from "./status_bar_usage_collapse";
 

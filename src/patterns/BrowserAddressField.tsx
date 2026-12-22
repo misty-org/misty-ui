@@ -149,7 +149,7 @@ export function BrowserAddressField(props: Props) {
       !event.metaKey &&
       !event.ctrlKey
     ) {
-      // Orca keeps DOM focus in the field while Tab selects the switch action.
+      // Keep DOM focus in the field while Tab selects the switch action.
       event.preventDefault();
       setSwitchTarget(switchFocused ? undefined : selected.tab);
     } else if (key === "Enter") {

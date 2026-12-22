@@ -183,7 +183,7 @@ export function projectManifest(
   const name = input.name.trim();
   const description = input.description.trim();
   const instructions = input.instructions.replace(/\r\n?/g, "\n").trim();
-  // Orca's skill-bundle-install-contract, plus portable directory checks.
+  // Skill bundle install contract plus portable directory checks.
   if (
     !/^[a-z0-9][a-z0-9-]{0,63}$/.test(name) ||
     name.includes("--") ||

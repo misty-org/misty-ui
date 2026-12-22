@@ -408,7 +408,7 @@ export function WorkbenchSidebar({
       (group.rows.length ||
         (!parsed && (group.tools || group.empty || group.notice))),
   );
-  // Orca's worktree reveal clears filters and expands only the target group.
+  // Worktree reveal clears filters and expands only the target group.
   // Wait for the controlled state to render before moving keyboard focus.
   const [focusRequest, setFocusRequest] = useState(0);
   const focusedRequest = useRef(0);
@@ -587,7 +587,7 @@ export function WorkbenchSidebar({
           parsed={!!parsed}
         />
         {!visible.length && (
-          /* Orca sidebar/worktree-list/listing/EmptyState */
+          /* Empty worktree list state */
           <div
             data-worktree-sidebar-container=""
             className="flex flex-col items-center gap-2 px-4 py-6 text-center"

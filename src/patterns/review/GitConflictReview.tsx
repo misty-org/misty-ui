@@ -11,7 +11,7 @@ import {
   type ConflictNavigationDirection,
 } from "./conflict_blocks";
 
-// Orca combined-diff/review-controls/combined-diff-skipped-conflicts.tsx.
+// Skipped conflicts review control.
 export function SkippedConflictNotice({
   count,
   onReview,

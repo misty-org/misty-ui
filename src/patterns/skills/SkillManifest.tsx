@@ -1,4 +1,3 @@
-// Adapted from Orca skills/catalog/SkillDetailDialog.tsx, 298e0587. MIT © 2026 Lovecast Inc.
 import { Fragment, useState } from "react";
 import { Button } from "../../controls/Button";
 import { Text } from "../../display/Text";

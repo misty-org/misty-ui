@@ -1,5 +1,3 @@
-/* Orca AppRailButton and AppRailFrame. The docked
-   column may collapse to zero. Its contents always keep their own size. */
 :root {
   --app-rail-size: 3.25rem;
 }

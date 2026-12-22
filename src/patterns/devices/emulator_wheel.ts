@@ -1,6 +1,3 @@
-// Orca emulator-pane/input/{emulator-screen-gesture,use-emulator-wheel-gesture}.ts.
-// MIT © 2026 Lovecast Inc. See NOTICE. Android input takes one complete swipe,
-// so coalesce a burst of trackpad samples before releasing it.
 type Point = { x: number; y: number };
 export function bindEmulatorWheel(
   element: HTMLElement,

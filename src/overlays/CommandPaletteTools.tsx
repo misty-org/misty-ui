@@ -1,4 +1,3 @@
-// Adapted from Orca's worktree-jump palette surface. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import { useTouch } from "../lib/FormFactor";
 import { Search } from "lucide-react";
 import { Button, type ButtonProps } from "../controls/Button";

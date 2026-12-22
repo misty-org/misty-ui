@@ -1,4 +1,3 @@
-// Orca shared/time-format/short-time-ago. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 type AgeUnit = "second" | "minute" | "hour" | "day";
 
 const shortUnit = { minute: "m", hour: "h", day: "d" } as const;

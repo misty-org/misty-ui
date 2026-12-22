@@ -1,4 +1,3 @@
-// Adapted from Orca's bot-sidebar-search. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 // The Bots section's search: a bot or group matches by name, a bot also by its purpose.
 // Case- and accent-insensitive substring or word-prefix matching, with no typo tolerance:
 // in a filter that hides everything else, a near-miss reads as a wrong result.

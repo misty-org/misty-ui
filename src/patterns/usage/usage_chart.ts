@@ -1,4 +1,3 @@
-// Adapted from T3 Code, revision 3230a8a3. Copyright (c) 2026 T3 Tools Inc. MIT, see NOTICE.
 type UsageProviderKind = string;
 type DailyTotals = {
   byProvider: ReadonlyMap<string, { totalTokens: number; costUsd: number }>;

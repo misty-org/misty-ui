@@ -1,5 +1,3 @@
-// Orca CsvGrid uses uniform row heights and measured column widths. Misty's
-// viewport computes those two visible ranges without another virtualizer.
 import { useLayoutEffect, useMemo, useState, type RefObject } from "react";
 import type { CsvColumnWidths } from "./csv_column_widths";
 

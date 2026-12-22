@@ -1,4 +1,3 @@
-// Adapted from Orca 298e0587. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 export const COMBINED_DIFF_FILE_TREE_MIN_WIDTH = 200;
 export const COMBINED_DIFF_FILE_TREE_DEFAULT_WIDTH = 256;
 export const COMBINED_DIFF_FILE_TREE_MIN_DIFF_WIDTH = 200;

@@ -1,4 +1,3 @@
-// Orca app-rail/use-app-rail-auto-hide. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 

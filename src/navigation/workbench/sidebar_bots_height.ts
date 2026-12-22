@@ -1,4 +1,3 @@
-// Adapted from Orca 298e0587. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 /** Header plus about one bot row and the gap above the divider, so a dragged-up Bots section stays usable. */
 export const SIDEBAR_BOTS_MIN_HEIGHT = 88;
 /** About three project rows below the Projects header stay visible. */

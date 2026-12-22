@@ -20,7 +20,7 @@ export function explorerKeys(
   onUndoFile?: () => Promise<boolean>,
   onRedoFile?: () => Promise<boolean>,
 ) {
-  // Orca useFileExplorerKeys. Never consume editor, search, or dialog undo.
+  // Never consume editor, search, or dialog undo.
   if (
     !event.defaultPrevented &&
     !event.altKey &&

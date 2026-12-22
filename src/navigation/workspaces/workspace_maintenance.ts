@@ -58,7 +58,7 @@ export interface MaintenanceEntry {
 }
 
 const DAY_MS = 86_400_000;
-// Orca's default inactive threshold. Only a review filter, never a deletion rule.
+// Default inactive threshold. Only a review filter, never a deletion rule.
 const afterDays = 30;
 const finite = (value: number | undefined) =>
   value !== undefined && Number.isFinite(value) ? value : 0;
@@ -92,7 +92,7 @@ export function describeMaintenance(row: MaintenanceEntry, now: number) {
   } else if (git === "folder") details.push("Folder without Git");
   else if (git === "unlinked") details.push("No linked folder");
 
-  // Preserve Orca's protection ordering but expose every warning in the
+  // Preserve protection ordering and expose every warning in the
   // preview. Unknown status is never presented as clean or safe to remove.
   const blockers: string[] = [];
   if (row.active) blockers.push("Open now");

@@ -1,4 +1,3 @@
-// Adapted from Orca’s workspace-board. Copyright (c) 2026 Lovecast Inc. MIT, see NOTICE.
 import {
   type WorkspaceActivity,
   workspaceActivityLabel,
@@ -83,7 +82,7 @@ function indexInFullLane(
   return index === -1 ? fallbackIndex : index;
 }
 
-/** Orca board search shows printed metadata only. A large paste leaves the board intact. */
+/** Board search shows printed metadata only. A large paste leaves the board intact. */
 export function workspaceBoardLanes(
   entries: readonly WorkspaceEntry[],
   projects: readonly WorkspaceProject[],

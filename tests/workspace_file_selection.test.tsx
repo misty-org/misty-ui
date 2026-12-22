@@ -1,4 +1,3 @@
-// Orca file-explorer-selection and useFileExplorerKeys with the mounted Misty tree.
 import { act, createRef } from "react";
 import {
   cleanup,

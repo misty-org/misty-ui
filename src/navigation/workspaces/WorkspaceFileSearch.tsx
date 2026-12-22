@@ -179,7 +179,7 @@ export function WorkspaceFileSearchPane({
       if (call === attempt.current) setBusy(false);
     }
   }
-  // Like Orca's use-combined-search-seed, consume each intent exactly once.
+  // Consume each search intent exactly once.
   // A repeated search can have the same text. Reopening the pane never replays it.
   useEffect(() => {
     if (!seed) return;

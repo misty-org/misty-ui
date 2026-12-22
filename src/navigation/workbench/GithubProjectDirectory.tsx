@@ -1,4 +1,3 @@
-// Orca project-view-discovery, MIT © 2026 Lovecast Inc.
 import { useState } from "react";
 import { Button } from "../../controls/Button";
 import { Input } from "../../controls/Input";
