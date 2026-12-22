@@ -13,8 +13,7 @@
 //   fake control.
 // - **Messages end with the selection** (`XL-UX-032`): the bar shows the cell
 //   mode and brief prompts. A message a command leaves there is taken down by
-//   the next selection change; the few lines that are *states* rather than
-//   messages (the collaboration connection) are written with `holdStatus()`.
+//   the next selection change.
 // - **The tab-row splitter** (`XL-UX-033`, `XL-UX-052`): the horizontal
 //   scrollbar shares the sheet-tab row, and the box between them trades one's
 //   room for the other's.
@@ -134,8 +133,6 @@ function noteLocks(e: Event): void {
 
 // --- Messages that end with the selection ------------------------------------
 
-/// Text nodes written by `holdStatus()`: states, not messages.
-const held = new WeakSet<Node>();
 /// The text of the bar and the selection it was written under. Stamped by a
 /// `MutationObserver` rather than from `draw()`: a command that writes its
 /// message and does not redraw would otherwise be stamped at the *next*
@@ -145,14 +142,6 @@ const held = new WeakSet<Node>();
 /// selection, which is the selection its message is about.
 let seenText: string | null = null;
 let seenAt = "";
-
-/// Write a line that describes a standing state — the collaboration
-/// connection — and so must not be taken down by a selection change.
-export function holdStatus(text: string): void {
-  if (!status) return;
-  status.textContent = text;
-  if (status.firstChild) held.add(status.firstChild);
-}
 
 function selectionKey(): string {
   const s = state.sel, a = state.anchor || s;
@@ -170,8 +159,8 @@ function stamp(): void {
 /// When the selection moves on from the one a message was written under, the
 /// message goes (`XL-UX-032`). Errors (`.err`) have their own rule, scoped to
 /// the active cell (`UX-SHELL-03`); a file job's progress line stays while the
-/// job runs; and a held state stays until something replaces it. A `.warn`
-/// stays too: it is the import report naming what an open did not keep
+/// job runs. A `.warn` stays too:
+/// it is the import report naming what an open did not keep
 /// (`reportImportIssues`), or the time budget's "stopped before it finished"
 /// beside its Keep waiting button — the bar is the only place either is said,
 /// and the "no silent data loss" contract does not end with an arrow key.
@@ -182,7 +171,6 @@ export function dropStaleStatusMessage(): void {
   if (seenText === null || text !== seenText) return;
   if (!text || selectionKey() === seenAt) return;
   if (status.querySelector(".err, .warn") || elementOf(currentScope(), "file-progress")) return;
-  if (status.firstChild && held.has(status.firstChild)) return;
   // End mode is armed until the next arrow, which `setEndMode` clears itself.
   if (state.endMode) return;
   status.textContent = "";

@@ -1199,7 +1199,6 @@ export function openBytes(
 /// A separate question because `false` from an open has always meant "the
 /// file could not be read", and a recovered draft is marked unreadable on it;
 /// a cancelled open says nothing about the file.
-let lastOpenCancelled = false;
 
 /// Open `raw` as `name` **without freezing the editor** (`PERF-16`): the file
 /// is read in a worker under the same bounds and time budget, and installed
@@ -1213,7 +1212,6 @@ export async function openBytesAsync(
   name = "workbook.xlsx",
   budgetMs: number | undefined = undefined,
 ): Promise<boolean> {
-  lastOpenCancelled = false;
   clearKeepWaiting();
   let prep: PreparedOpen;
   try {
@@ -1233,7 +1231,6 @@ export async function openBytesAsync(
     return false;
   }
   if (r.outcome === "cancelled") {
-    lastOpenCancelled = true;
     // Nothing was installed; what is on screen is the workbook as it was.
     status.textContent = "";
     return false;
@@ -1251,7 +1248,6 @@ export async function openBytesAsync(
     "Discard and open",
   ))) {
     r.discard();
-    lastOpenCancelled = true;
     status.textContent = "";
     return false;
   }

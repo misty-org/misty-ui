@@ -3,7 +3,6 @@
 
 import { WordCountStatus } from "./WordCountStatus";
 import { TextLanguageStatus } from "./TextLanguageStatus";
-import { LanguageStatus } from "./LanguageStatus";
 import { DraftStatus } from "./DraftStatus";
 import { PdfLayoutStatus } from "./PdfLayoutStatus";
 import { useElementRef, useSlice } from "../src/scope";
@@ -45,8 +44,6 @@ export function Footer() {
         <TextLanguageStatus />
         {" "}
         <PdfLayoutStatus />
-        {" "}
-        <LanguageStatus />
         {" "}
         <span className="zoom">
           <button ref={useElementRef("zoomOut")} id="zoomOut" type="button" className="zbtn" title={t("ui.zoomOut.title")} aria-label={t("ui.zoomOut.label")}>

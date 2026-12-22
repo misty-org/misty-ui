@@ -35,258 +35,6 @@ export function cjk_region_for(family, text) {
 }
 
 /**
- * Record that everything up to `through` was ordered, the last of it at
- * `revision`.
- *
- * **Cumulative**: chunks before `through` are settled by it without being
- * named, which is what lets a lost acknowledgement heal on the next one rather
- * than stranding a chunk in flight forever.
- * @param {number} through
- * @param {number} revision
- */
-export function collab_acknowledge(through, revision) {
-    wasm.collab_acknowledge(through, revision);
-}
-
-/**
- * Whether this participant is in a session.
- * @returns {boolean}
- */
-export function collab_active() {
-    const ret = wasm.collab_active();
-    return ret !== 0;
-}
-
-/**
- * Join a collaborative session as `client`, starting from `revision`.
- *
- * The revision comes from the server's `Welcome`, alongside the snapshot the
- * document was loaded from: everyone in a session must start from the same
- * one, and a client that guessed would rebase against a history it never saw.
- * @param {number} client
- * @param {number} revision
- */
-export function collab_begin(client, revision) {
-    wasm.collab_begin(client, revision);
-}
-
-/**
- * Leave the session. Local edits stop being tracked for submission.
- */
-export function collab_end() {
-    wasm.collab_end();
-}
-
-/**
- * Take the next chunk of local edits to send, as a JSON `ClientMessage`.
- *
- * Empty string when there is nothing to send **or** a chunk is already in
- * flight — one at a time, by design, because a client with two outstanding
- * chunks cannot say which the server's acknowledgement was for.
- *
- * A whole `ClientMessage`, not the bare `Submission` inside it. The host
- * carries this string to a socket and no further, so the tag that tells the
- * server which message it is has to be put on here — a host that had to wrap
- * it would be reimplementing the protocol in whatever language it is written
- * in, and the first version of this returned the bare submission and produced
- * a chunk the server could not parse at all.
- * @returns {string}
- */
-export function collab_flush() {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.collab_flush();
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
-}
-
-/**
- * Where this participant is looking, and what they are typing, as a JSON
- * `ClientMessage`.
- *
- * A whole message rather than a shape for the host to assemble, for the same
- * reason [`collab_flush`] returns one: the host carries the string to a socket
- * and no further, and a host that had to build the message would be
- * reimplementing the protocol in whatever language it happens to be written
- * in. That is not a hypothetical — the first version of `collab_flush` handed
- * out a bare `Submission` and the server could not parse a single edit any
- * browser ever made.
- *
- * `draft_text` is what is in the cell editor *right now*, or `None` when
- * nothing is being edited — which is how an abandoned edit is cleared
- * everywhere, since each participant owns one presence entry that is
- * overwritten whole. `draft_row`/`draft_col` name the cell the edit belongs
- * to, which is not always the selection: a formula being written wanders off
- * to pick references.
- *
- * The text is bounded here rather than left to the caller, because "the caller
- * remembers to truncate" is a rule with one keystroke between it and a
- * megabyte on the wire.
- *
- * **This does not touch the document.** No operation is recorded, nothing
- * enters the undo history, and nothing becomes outstanding work — a draft is
- * presence (ADR-011), and the whole point is that losing it costs nothing.
- * @param {number} sheet
- * @param {Uint32Array | number[]} selection
- * @param {number} draft_row
- * @param {number} draft_col
- * @param {string | null} [draft_text]
- * @returns {string}
- */
-export function collab_presence(sheet, selection, draft_row, draft_col, draft_text) {
-    let deferred6_0;
-    let deferred6_1;
-    try {
-        const val3 = +sheet;
-        const val4 = +draft_row;
-        const val5 = +draft_col;
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passArray32ToWasm0(selection, wasm.__wbindgen_malloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = isLikeNone(draft_text) ? 0 : passStringToWasm0(draft_text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 4, 4); }
-            throw e;
-        }
-        const ret = wasm.collab_presence(val3, ptr0, len0, val4, val5, ptr1, len1);
-        deferred6_0 = ret[0];
-        deferred6_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred6_0, deferred6_1, 1);
-    }
-}
-
-/**
- * Apply an operation from another participant, arriving at `revision`.
- *
- * `wire` is one `WireOperation` as JSON. It is localised into this workbook's
- * own tables before anything is compared — an interned id is replica-local, so
- * another participant's style 7 is not this one's (COL-12) — and then rebased
- * against every local edit still outstanding, in both directions.
- *
- * # Errors
- *
- * If the JSON is not a `WireOperation`, if there is no session, or if the
- * transform refuses the pair.
- * @param {string} wire
- * @param {number} revision
- * @returns {string}
- */
-export function collab_receive(wire, revision) {
-    let deferred4_0;
-    let deferred4_1;
-    try {
-        const val2 = +revision;
-        const ptr0 = passStringToWasm0(wire, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.collab_receive(ptr0, len0, val2);
-        var ptr3 = ret[0];
-        var len3 = ret[1];
-        if (ret[3]) {
-            ptr3 = 0; len3 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred4_0 = ptr3;
-        deferred4_1 = len3;
-        return getStringFromWasm0(ptr3, len3);
-    } finally {
-        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
-    }
-}
-
-/**
- * Everything still outstanding, to send again after a reconnect.
- *
- * A JSON **array** of messages, oldest first, and the order is not cosmetic:
- * each chunk was written on top of the one before it and only the first names
- * a revision, so delivering them out of order asks the server to resolve a
- * chain whose start it has not seen.
- *
- * A resend reuses each chunk's original sequence number, so a server that
- * already applied one answers `Duplicate` rather than applying it twice. That
- * is what makes reconnecting safe rather than merely likely to work.
- *
- * An array rather than one chunk since ADR-016, which allows several in
- * flight: a client that reconnects mid-flight may have any number of them.
- * @returns {string}
- */
-export function collab_resend() {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.collab_resend();
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
-}
-
-/**
- * Continue an existing session after a reconnect, keeping unsent work.
- *
- * The counterpart to [`collab_begin`], and using the wrong one is the bug this
- * exists to prevent: `collab_begin` starts a participant with nothing
- * outstanding, so calling it on a reconnect silently discards the edits made
- * just before the socket dropped — the ones most likely to be unacknowledged,
- * and the ones a user most recently watched themselves type.
- *
- * The document must **not** be reloaded around this. A resuming client's
- * workbook is continuous; the server sends only what was missed, precisely so
- * the local unsent operations still mean something against it.
- *
- * Returns `false` when there was no session to continue, in which case the
- * caller must join afresh.
- *
- * See [ADR-015](../../../docs/61-COLLABORATION-RESUME.md).
- * @param {number} client
- * @param {number} revision
- * @returns {boolean}
- */
-export function collab_resume(client, revision) {
-    const ret = wasm.collab_resume(client, revision);
-    return ret !== 0;
-}
-
-/**
- * The revision this participant believes the document is at.
- * @returns {number}
- */
-export function collab_revision() {
-    const ret = wasm.collab_revision();
-    return ret;
-}
-
-/**
- * Whether anything is written and not yet acknowledged.
- *
- * What a host shows as "saving", and what tells a user whether closing the tab
- * now would lose something.
- *
- * **Both** places have to be asked. Work made by the editor lands in the
- * session's applied log first and only moves into the collaborative session at
- * the next flush — so between an edit and that flush, which is where a
- * disconnected client spends all of its time, the collaborative session knows
- * nothing about it. Asking only that one reports "nothing unsaved" to somebody
- * who has been typing for a minute into a dropped connection.
- * @returns {boolean}
- */
-export function collab_unacknowledged() {
-    const ret = wasm.collab_unacknowledged();
-    return ret !== 0;
-}
-
-/**
  * Default column width in device pixels at 96 dpi (for the canvas grid).
  * @returns {number}
  */
@@ -302,58 +50,6 @@ export function default_col_px() {
 export function default_row_px() {
     const ret = wasm.default_row_px();
     return ret >>> 0;
-}
-
-/**
- * A short summary of an opened `.xlsx`.
- *
- * Stoppable: see [`render_xlsx`].
- *
- * # Errors
- *
- * If the bytes are not an admissible package, or the import was stopped.
- * @param {Uint8Array | number[]} bytes
- * @returns {string}
- */
-export function describe_xlsx(bytes) {
-    let deferred3_0;
-    let deferred3_1;
-    try {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.describe_xlsx(ptr0, len0);
-        var ptr2 = ret[0];
-        var len2 = ret[1];
-        if (ret[3]) {
-            ptr2 = 0; len2 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
-    } finally {
-        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
-    }
-}
-
-/**
- * Evaluate a single self-contained formula (e.g. `=1+2*3`, `=SUM(1,2,3)`).
- * @param {string} input
- * @returns {string}
- */
-export function eval_formula(input) {
-    let deferred2_0;
-    let deferred2_1;
-    try {
-        const ptr0 = passStringToWasm0(input, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.eval_formula(ptr0, len0);
-        deferred2_0 = ret[0];
-        deferred2_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-    }
 }
 
 /**
@@ -622,35 +318,6 @@ export function general_fit(value, max_chars) {
 }
 
 /**
- * Which scripts in `text` no available face can draw, as JSON:
- * `[{"script":"Thai","sample":"ไ"}]`, empty for the ordinary document.
- *
- * The counterpart to [`register_font`]. Registering is how a host fixes the
- * gap; this is how it finds out there is one, before a user sees a picture of
- * boxes and files a rendering bug.
- *
- * Answers for whatever is registered at the moment of the call, so ask after
- * registering. Only the headless PNG path needs it — the editor draws through
- * the browser, which brings its own faces.
- * @param {string} text
- * @returns {string}
- */
-export function missing_font_scripts(text) {
-    let deferred2_0;
-    let deferred2_1;
-    try {
-        const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.missing_font_scripts(ptr0, len0);
-        deferred2_0 = ret[0];
-        deferred2_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-    }
-}
-
-/**
  * The extensions this build can open, as a JSON array of `".ext"` strings.
  *
  * What a file picker's `accept` list should be. `SessionFormat` cannot
@@ -672,20 +339,6 @@ export function openable_extensions() {
     } finally {
         wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
     }
-}
-
-/**
- * The protocol version this engine speaks.
- *
- * Checked by the server on the first message, so a mismatched pair stops at
- * once rather than proceeding until a missing field produces something more
- * confusing. Exposed because the *client* has to state it, and hard-coding the
- * number in JavaScript is how the two drift.
- * @returns {number}
- */
-export function protocol_version() {
-    const ret = wasm.protocol_version();
-    return ret >>> 0;
 }
 
 /**
@@ -745,15 +398,6 @@ export function register_font_slice(variant, bytes) {
         throw takeFromExternrefTable0(ret[1]);
     }
     return ret[0] >>> 0;
-}
-
-/**
- * How many fonts have been supplied at runtime.
- * @returns {number}
- */
-export function registered_font_count() {
-    const ret = wasm.registered_font_count();
-    return ret >>> 0;
 }
 
 /**
@@ -943,7 +587,7 @@ export function session_adjust_indent(sheet, r0, c0, r1, c1, delta) {
 
 /**
  * [`session_set_clock`] for a session whose values were **already computed
- * under this clock by the editor's file worker** (`PERF-16`): the same
+ * under this clock by the editor's file worker**: the same
  * state, without repeating the full recalculation on the page's thread.
  * The worker calls `session_set_clock(now, seed)` on what it opened, sends
  * the result, and the page adopts the same two numbers.
@@ -1129,56 +773,7 @@ export function session_capture_version(kind, name, at_ms) {
 }
 
 /**
- * The same, recording the collaboration revision the snapshot sits at.
- *
- * A collaborative host knows the revision and a local one does not. Recording
- * it is what makes a version answerable to "was this before or after the
- * change we are looking at", and it is the one fact the op log cannot supply
- * later, because the log will be gone (`SAVE-09`).
- *
- * # Errors
- *
- * As [`session_capture_version`].
- * @param {string} kind
- * @param {string | null | undefined} name
- * @param {number} at_ms
- * @param {number} revision
- * @returns {string}
- */
-export function session_capture_version_at(kind, name, at_ms, revision) {
-    let deferred6_0;
-    let deferred6_1;
-    try {
-        const val3 = +at_ms;
-        const val4 = +revision;
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = isLikeNone(name) ? 0 : passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.session_capture_version_at(ptr0, len0, ptr1, len1, val3, val4);
-        var ptr5 = ret[0];
-        var len5 = ret[1];
-        if (ret[3]) {
-            ptr5 = 0; len5 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred6_0 = ptr5;
-        deferred6_1 = len5;
-        return getStringFromWasm0(ptr5, len5);
-    } finally {
-        wasm.__wbindgen_free(deferred6_0, deferred6_1, 1);
-    }
-}
-
-/**
- * Who last changed a cell, or empty (`HIST-02`).
+ * Who last changed a cell, or empty.
  *
  * Returns the display name. The host's opaque id is what the model *compares*
  * — two people called Alex are two authors — but it is not something to show
@@ -1343,7 +938,7 @@ export function session_cells(sheet, first_row, first_col, last_row, last_col) {
 
 /**
  * The cells of several row bands crossed with several column bands, in one
- * call — what a window with frozen panes is (`PERF-23`).
+ * call — what a window with frozen panes is.
  *
  * `rows` and `cols` are flat `[first, last, first, last, …]` pairs. A frozen
  * row and column make the window four rectangles — the corner, the frozen
@@ -1444,36 +1039,13 @@ export function session_cf_rules(sheet) {
 
 /**
  * How many times conditional-format range statistics have been computed in
- * this page (`PERF-24`). Diagnostics for a test: scrolling an unchanged sheet
+ * this page. Diagnostics for a test: scrolling an unchanged sheet
  * must not move it, and any edit must.
  * @returns {number}
  */
 export function session_cf_stats_computed() {
     const ret = wasm.session_cf_stats_computed();
     return ret;
-}
-
-/**
- * The topmost chart whose frame covers a cell, or `null`.
- *
- * Topmost rather than first: charts overlap, and the one drawn last is the one
- * a click lands on.
- * @param {number} sheet
- * @param {number} row
- * @param {number} col
- * @returns {string}
- */
-export function session_chart_at(sheet, row, col) {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.session_chart_at(sheet, row, col);
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
 }
 
 /**
@@ -1502,7 +1074,7 @@ export function session_chart_defs(sheet) {
  * rectangle. Nothing here is read from a cell, so the payload is a fixed size
  * per chart however much data the chart names.
  *
- * # Why this is not `session_charts` (`CHT-13`)
+ * # Why this is not `session_charts`
  *
  * It used to be, and it also carried `cats` and `series` with **every point
  * resolved**: `Sheet1!$B$2:$B$4` came back as numbers so the canvas would
@@ -1615,18 +1187,6 @@ export function session_clear_cf(sheet, r0, c0, r1, c1) {
 }
 
 /**
- * Clear a column's explicit width, reverting it to the sheet default (undoable).
- * @param {number} sheet
- * @param {number} col
- */
-export function session_clear_col_width(sheet, col) {
-    const ret = wasm.session_clear_col_width(sheet, col);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
  * Clear the *contents* of a range (value + formula) while keeping each cell's
  * style — what the Delete key does in every spreadsheet. A cell with no style
  * is removed entirely; a styled cell is reset to an empty value so its fill,
@@ -1729,18 +1289,6 @@ export function session_clear_print_area(sheet) {
  */
 export function session_clear_range(sheet, r0, c0, r1, c1) {
     const ret = wasm.session_clear_range(sheet, r0, c0, r1, c1);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
- * Clear a row's explicit height, reverting it to the sheet default (undoable).
- * @param {number} sheet
- * @param {number} row
- */
-export function session_clear_row_height(sheet, row) {
-    const ret = wasm.session_clear_row_height(sheet, row);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
@@ -2017,26 +1565,6 @@ export function session_column_stats(sheet, r0, c0, r1, c1) {
     let deferred1_1;
     try {
         const ret = wasm.session_column_stats(sheet, r0, c0, r1, c1);
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
-}
-
-/**
- * A cell's comment text, or `""` if it has none.
- * @param {number} sheet
- * @param {number} row
- * @param {number} col
- * @returns {string}
- */
-export function session_comment_at(sheet, row, col) {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.session_comment_at(sheet, row, col);
         deferred1_0 = ret[0];
         deferred1_1 = ret[1];
         return getStringFromWasm0(ret[0], ret[1]);
@@ -2540,20 +2068,6 @@ export function session_delete_macro(guid) {
 }
 
 /**
- * Delete a defined name in every scope (undoable); recalculates so dependents
- * become `#NAME?`.
- * @param {string} name
- */
-export function session_delete_name(name) {
-    const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.session_delete_name(ptr0, len0);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
  * Delete the one defined name `name` of scope `sheet` (`-1` the workbook) —
  * the Name Manager's Delete, which acts on a row, not on every same-spelled
  * name in the file.
@@ -2603,50 +2117,6 @@ export function session_delete_sheet(index) {
     const ret = wasm.session_delete_sheet(index);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
- * One viewport's worth of paint instructions, as JSON.
- *
- * **Measurement first, bridge second.** `RND-10` defers sharing the display
- * list between the canvas and the PNG renderer on the grounds that "a naive
- * per-frame serialisation would be slower than what it replaces". The native
- * half of that is now measured — `display-list-frame-serialise`, a median
- * 178 µs against a 16.67 ms frame — and the half that was still a guess is the
- * WASM→JS crossing itself, which nothing could measure because nothing crossed.
- *
- * This is the smallest thing that makes that measurable: the same
- * `layout_viewport` the PNG renderer uses, serialised once. It is deliberately
- * **not** wired into the canvas — the editor still paints from its per-cell
- * payload, so this changes no drawing and cannot regress a frame. Whether the
- * canvas moves onto it is the decision this exists to inform, not one it makes.
- *
- * Pixels and a dpi rather than the layout's own units, because every other
- * geometry binding here takes pixels and a caller that had to convert would be
- * the one place that did.
- * @param {number} sheet
- * @param {number} width_px
- * @param {number} height_px
- * @param {number} dpi
- * @returns {string}
- */
-export function session_display_list(sheet, width_px, height_px, dpi) {
-    let deferred2_0;
-    let deferred2_1;
-    try {
-        const ret = wasm.session_display_list(sheet, width_px, height_px, dpi);
-        var ptr1 = ret[0];
-        var len1 = ret[1];
-        if (ret[3]) {
-            ptr1 = 0; len1 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred2_0 = ptr1;
-        deferred2_1 = len1;
-        return getStringFromWasm0(ptr1, len1);
-    } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
     }
 }
 
@@ -2761,7 +2231,7 @@ export function session_evaluate(sheet, text) {
  * of the first exactly once, in the draft of this change.
  * One sheet as a PDF, laid out the way it would print.
  *
- * `IO-14`. The paginator and the PDF writer have been finished and tested
+ * The paginator and the PDF writer have been finished and tested
  * since `IO-03`/`IO-10` — print area, print titles, headers and footers, the
  * field-code language, repeated rows — and **none of it reached anybody**.
  * `misty-sheets-sdk` is `publish = false`, the server has no PDF route, and
@@ -2822,7 +2292,7 @@ export function session_export_pdf_font_needs(sheet_index) {
  * What the printout could not carry, as one sentence, or empty when it carried
  * everything.
  *
- * Deliberately a second call rather than a tuple (`IO-14`). Every other loss in
+ * Deliberately a second call rather than a tuple. Every other loss in
  * this module is asked for the same way — `session_save_loss`,
  * `session_loss_for` — and a host that shows loss has one place to read it
  * from. The PDF backend draws no pictures, so a sheet with images is the
@@ -3022,30 +2492,6 @@ export function session_filter_values(sheet, col) {
 }
 
 /**
- * All cells whose display text contains `query`, as JSON `[{r,c}, …]`.
- * @param {number} sheet
- * @param {string} query
- * @param {boolean} match_case
- * @returns {string}
- */
-export function session_find(sheet, query, match_case) {
-    let deferred4_0;
-    let deferred4_1;
-    try {
-        const val2 = +sheet;
-        const val3 = +match_case;
-        const ptr0 = passStringToWasm0(query, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.session_find(val2, ptr0, len0, val3);
-        deferred4_0 = ret[0];
-        deferred4_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
-    }
-}
-
-/**
  * Excel's Find and Replace search, as JSON
  * `[{"s","r","c","v","f"}, …]` in the order Find Next walks: `v` is the cell
  * as displayed and `f` what you would type into it (Find All's **Value** and
@@ -3077,47 +2523,6 @@ export function session_find_ex(sheet, query, opts) {
         return getStringFromWasm0(ret[0], ret[1]);
     } finally {
         wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
-    }
-}
-
-/**
- * Search a sheet — or the whole workbook — with the options a find bar offers,
- * as JSON `[{r,c,s}, …]`.
- *
- * - `whole_cell`: the cell must equal the query, not merely contain it.
- * - `in_values`: match what the cell *displays* (Excel's "Values" look-in)
- *   rather than what you would type into it.
- * - `all_sheets`: search every sheet, tagging each hit with its sheet index.
- *
- * A wrapper over [`session_find_ex`]'s search, kept for callers of the older
- * signature; there is one matcher.
- * @param {number} sheet
- * @param {string} query
- * @param {boolean} match_case
- * @param {boolean} whole_cell
- * @param {boolean} in_values
- * @param {boolean} all_sheets
- * @param {boolean} wildcards
- * @returns {string}
- */
-export function session_find_opts(sheet, query, match_case, whole_cell, in_values, all_sheets, wildcards) {
-    let deferred8_0;
-    let deferred8_1;
-    try {
-        const val2 = +sheet;
-        const val3 = +match_case;
-        const val4 = +whole_cell;
-        const val5 = +in_values;
-        const val6 = +all_sheets;
-        const val7 = +wildcards;
-        const ptr0 = passStringToWasm0(query, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.session_find_opts(val2, ptr0, len0, val3, val4, val5, val6, val7);
-        deferred8_0 = ret[0];
-        deferred8_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred8_0, deferred8_1, 1);
     }
 }
 
@@ -3283,17 +2688,6 @@ export function session_has_autostart_macros() {
  */
 export function session_has_personal_view(sheet) {
     const ret = wasm.session_has_personal_view(sheet);
-    return ret !== 0;
-}
-
-/**
- * Whether the open workbook carries a VBA project — the question the
- * Developer tab asks before offering **View VBA**. True for a project that
- * will not decode too: the dialog then says why.
- * @returns {boolean}
- */
-export function session_has_vba_project() {
-    const ret = wasm.session_has_vba_project();
     return ret !== 0;
 }
 
@@ -3498,11 +2892,6 @@ export function session_insert_rows(sheet, at, count) {
 /**
  * Replace the workbook with a normalized-model snapshot.
  *
- * What a joining participant is given, and **not** the file: everyone in a
- * session must start from the same revision, and a client that fetched the
- * document itself would arrive at revision zero while the session was at five
- * hundred.
- *
  * # Errors
  *
  * If the bytes are not a snapshot this engine can read — including one written
@@ -3516,35 +2905,6 @@ export function session_load_snapshot(bytes) {
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
-}
-
-/**
- * Whether the macro with this guid asks to run on open.
- * @param {string} guid
- * @returns {boolean}
- */
-export function session_macro_autostart(guid) {
-    const ptr0 = passStringToWasm0(guid, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.session_macro_autostart(ptr0, len0);
-    return ret !== 0;
-}
-
-/**
- * One macro's source, or `None` when no macro has that guid.
- * @param {string} guid
- * @returns {string | undefined}
- */
-export function session_macro_source(guid) {
-    const ptr0 = passStringToWasm0(guid, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.session_macro_source(ptr0, len0);
-    let v2;
-    if (ret[0] !== 0) {
-        v2 = getStringFromWasm0(ret[0], ret[1]);
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    }
-    return v2;
 }
 
 /**
@@ -3659,28 +3019,6 @@ export function session_move_columns(sheet, at, count, before) {
 }
 
 /**
- * Move the rectangle `(r0,c0)..(r1,c1)` so its top-left lands on
- * `(to_row, to_col)`, leaving the source empty — dragging a selection's
- * border (undoable; formula references follow).
- *
- * The destination rectangle is overwritten, blanks included. A destination
- * that would run off the grid is refused by doing nothing.
- * @param {number} sheet
- * @param {number} r0
- * @param {number} c0
- * @param {number} r1
- * @param {number} c1
- * @param {number} to_row
- * @param {number} to_col
- */
-export function session_move_range(sheet, r0, c0, r1, c1, to_row, to_col) {
-    const ret = wasm.session_move_range(sheet, r0, c0, r1, c1, to_row, to_col);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
  * Move the rows `[at, at + count)` so they sit above row `before` — dragging a
  * row header (undoable; formula references follow).
  * @param {number} sheet
@@ -3705,43 +3043,6 @@ export function session_move_sheet(from, to) {
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
-}
-
-/**
- * The target range of a defined name as JSON `{r0,c0,r1,c1}`, or `null` if the
- * name is unknown or refers to something other than a cell/range.
- * @param {string} name
- * @returns {string}
- */
-export function session_name_target(name) {
-    let deferred2_0;
-    let deferred2_1;
-    try {
-        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.session_name_target(ptr0, len0);
-        deferred2_0 = ret[0];
-        deferred2_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-    }
-}
-
-/**
- * Give a version a name, which also promotes nothing — the kind is unchanged.
- *
- * Returns `false` if there is no such version.
- * @param {number} id
- * @param {string} name
- * @returns {boolean}
- */
-export function session_name_version(id, name) {
-    const val2 = +id;
-    const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.session_name_version(val2, ptr0, len0);
-    return ret !== 0;
 }
 
 /**
@@ -3786,28 +3087,6 @@ export function session_new() {
 }
 
 /**
- * Open an `.xlsx` into the editor session.
- *
- * Stoppable: see [`session_set_time_budget_ms`]. A cancelled open reports
- * `SHEETS-IMP-0007` and leaves whatever session was already loaded untouched,
- * because a half-built workbook under the old one's name is worse than no
- * workbook at all.
- *
- * # Errors
- *
- * If the bytes are not a package this build admits, or the open was stopped.
- * @param {Uint8Array | number[]} bytes
- */
-export function session_open(bytes) {
-    const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.session_open(ptr0, len0);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
  * Open bytes whose format is named by a filename extension.
  *
  * **The SDK decides what `ext` means**
@@ -3845,27 +3124,6 @@ export function session_open_as(ext, bytes) {
         throw e;
     }
     const ret = wasm.session_open_as(ptr0, len0, ptr1, len1);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
- * Open delimited text (CSV/TSV/PSV) into the editor session. `delimiter` is the
- * separator byte (e.g. `,`, tab, `|`).
- *
- * Goes through the SDK rather than building a workbook and handing it over,
- * because that is what makes the session **remember it opened a `.csv`** —
- * and so what makes [`session_save`] write one back instead of a package with
- * a `.csv` name on it (`WOPI-05`).
- * @param {Uint8Array | number[]} bytes
- * @param {number} delimiter
- */
-export function session_open_delimited(bytes, delimiter) {
-    const val2 = +delimiter;
-    const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.session_open_delimited(ptr0, len0, val2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
@@ -4060,29 +3318,6 @@ export function session_pivot_blocks(sheet, row, col) {
 }
 
 /**
- * The source header names for a range, before any pivot exists over it — what
- * the "create pivot" dialog lists.
- * @param {number} sheet
- * @param {number} r0
- * @param {number} c0
- * @param {number} r1
- * @param {number} c1
- * @returns {string}
- */
-export function session_pivot_fields_for(sheet, r0, c0, r1, c1) {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.session_pivot_fields_for(sheet, r0, c0, r1, c1);
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
-}
-
-/**
  * The distinct values of one source field, in the order the pivot groups them
  * — the checklist a page filter shows.
  * @param {number} sheet
@@ -4206,8 +3441,8 @@ export function session_preview_line_size(sheet, index, px, columns) {
  *    `grep -rn paginat crates/` finds one comment. The claim in
  *    `docs/12` §6 that "`misty-sheets-layout` + `render` paginate" is not true
  *    of the code, and this function could not have wired up something that
- *    does not exist. There is also no print preview and no page-layout view
- *    (`docs/12` §3.17), so the only thing a user compares the paper against is
+ *    does not exist. There is also no print preview and no page-layout view,
+ * so the only thing a user compares the paper against is
  *    **the screen grid** — and screen fidelity is what column widths, merges
  *    and borders buy.
  * 2. **A paginator here would be a second layout engine for the same grid.**
@@ -4228,7 +3463,7 @@ export function session_preview_line_size(sheet, index, px, columns) {
  * no fit-to-page primitive: "fit this on one page wide" is arithmetic over the
  * grid's own widths against the printable area, and only the engine has both.
  * [`misty_sheets_layout::print::effective_scale`] computes it, and the same
- * function will answer for the PDF writer (`IO-03`).
+ * function will answer for the PDF writer.
  *
  * `zoom` and not `transform: scale()`: a transform does not affect layout, so
  * the browser would paginate the *unscaled* box and the shrunken content would
@@ -4324,20 +3559,6 @@ export function session_protect_sheet(index, password, allowed) {
  */
 export function session_range_bold(sheet, r0, c0, r1, c1) {
     const ret = wasm.session_range_bold(sheet, r0, c0, r1, c1);
-    return ret !== 0;
-}
-
-/**
- * Whether every cell in a range carries a full (four-edge) border.
- * @param {number} sheet
- * @param {number} r0
- * @param {number} c0
- * @param {number} r1
- * @param {number} c1
- * @returns {boolean}
- */
-export function session_range_bordered(sheet, r0, c0, r1, c1) {
-    const ret = wasm.session_range_bordered(sheet, r0, c0, r1, c1);
     return ret !== 0;
 }
 
@@ -4578,7 +3799,7 @@ export function session_refresh_all_pivots() {
 }
 
 /**
- * Forget every custom-function answer and ask again (`MACRO-19`): Excel's
+ * Forget every custom-function answer and ask again: Excel's
  * Enable Content recomputes what the unblocked content feeds.
  */
 export function session_refresh_custom_functions() {
@@ -4727,37 +3948,6 @@ export function session_reorder_cf_rule(sheet, index, up) {
 }
 
 /**
- * Replace `find` with `replace` in every cell of one sheet, returning the
- * count (one undo step). Literal text, substring match — the older signature,
- * now a wrapper over [`session_replace_all_ex`].
- * @param {number} sheet
- * @param {string} find
- * @param {string} replace
- * @param {boolean} match_case
- * @returns {number}
- */
-export function session_replace_all(sheet, find, replace, match_case) {
-    const val3 = +sheet;
-    const val4 = +match_case;
-    let ptr0, len0, ptr1, len1;
-    try {
-        ptr0 = passStringToWasm0(find, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        len0 = WASM_VECTOR_LEN;
-        ptr1 = passStringToWasm0(replace, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        len1 = WASM_VECTOR_LEN;
-    } catch (e) {
-        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-        throw e;
-    }
-    const ret = wasm.session_replace_all(val3, ptr0, len0, ptr1, len1, val4);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return ret[0] >>> 0;
-}
-
-/**
  * Replace every match, workbook-wide if asked, as **one** undo step; returns
  * how many cells changed.
  *
@@ -4795,41 +3985,6 @@ export function session_replace_all_ex(sheet, find, replace, opts) {
         throw takeFromExternrefTable0(ret[1]);
     }
     return ret[0] >>> 0;
-}
-
-/**
- * Replace occurrences of `find` in a single cell's editable text, re-parsing
- * the result. Returns whether the cell changed. A wrapper over
- * [`session_replace_at_ex`].
- * @param {number} sheet
- * @param {number} row
- * @param {number} col
- * @param {string} find
- * @param {string} replace
- * @param {boolean} match_case
- * @returns {boolean}
- */
-export function session_replace_at(sheet, row, col, find, replace, match_case) {
-    const val3 = +sheet;
-    const val4 = +row;
-    const val5 = +col;
-    const val6 = +match_case;
-    let ptr0, len0, ptr1, len1;
-    try {
-        ptr0 = passStringToWasm0(find, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        len0 = WASM_VECTOR_LEN;
-        ptr1 = passStringToWasm0(replace, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        len1 = WASM_VECTOR_LEN;
-    } catch (e) {
-        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-        throw e;
-    }
-    const ret = wasm.session_replace_at(val3, val4, val5, ptr0, len0, ptr1, len1, val6);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return ret[0] !== 0;
 }
 
 /**
@@ -5079,8 +4234,7 @@ export function session_row_px(sheet, first, count) {
 }
 
 /**
- * Which rows a value-set would hide on `col` — **without applying anything**
- * (`COL-32`).
+ * Which rows a value-set would hide on `col` — **without applying anything**.
  *
  * The personal half of filtering needs the same answer the shared path gets,
  * and must not reach it the same way: `session_set_filter_values` writes
@@ -5146,8 +4300,7 @@ export function session_save() {
  * [`session_save_native`] followed the session's *opened* format and
  * [`session_save_delimited`] wrote text, so a build that could
  * [`export_ods`](misty_sheets_sdk::WorkbookSession::save_as) had no route to
- * ODS bytes at all — the engine was capable and no binding could reach it
- * (`IO-07`).
+ * ODS bytes at all — the engine was capable and no binding could reach it.
  *
  * The order a host calls these in:
  *
@@ -5287,8 +4440,8 @@ export function session_save_native() {
 }
 
 /**
- * Record that `index` is the sheet on screen, so a saved file opens on it
- * (`PIPE-05`). Returns whether anything changed.
+ * Record that `index` is the sheet on screen, so a saved file opens on it.
+ * Returns whether anything changed.
  *
  * Not an edit: no undo step, no unsaved-work signal, nothing sent to
  * collaborators, and an opened file nobody edited still saves back as itself
@@ -5349,34 +4502,6 @@ export function session_set_all_row_height(sheet, px) {
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
-}
-
-/**
- * Tell the engine who this session's edits are by (`HIST-02`).
- *
- * `id` is the host's own opaque key — its user id, a JWT subject, anything —
- * and is what identity is decided by. `name` is for display only. A host that
- * has no id passes an empty one, and the name becomes the identity, which is
- * exactly what a host supplying nothing has today.
- *
- * Passing an empty name clears the author, which is what a session that stops
- * being collaborative should do rather than keep stamping a stale name.
- * @param {string} id
- * @param {string} name
- */
-export function session_set_author(id, name) {
-    let ptr0, len0, ptr1, len1;
-    try {
-        ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        len0 = WASM_VECTOR_LEN;
-        ptr1 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        len1 = WASM_VECTOR_LEN;
-    } catch (e) {
-        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-        throw e;
-    }
-    wasm.session_set_author(ptr0, len0, ptr1, len1);
 }
 
 /**
@@ -5502,8 +4627,8 @@ export function session_set_cf_stop(sheet, index, stop) {
  * chart as it was, and keeping it would leave the file disagreeing with
  * itself. Returns the part path dropped, or `""`.
  *
- * **A field the host did not send keeps the value the chart already had**
- * (`CHT-05`). This call replaces the whole chart, and it is what a retitle, a
+ * **A field the host did not send keeps the value the chart already had**.
+ * This call replaces the whole chart, and it is what a retitle, a
  * drag and a resize all route through — so reading an absent `grouping` as
  * "no grouping" would convert a stacked chart into a clustered one because
  * somebody moved it two cells to the left. The panel that cannot yet say
@@ -5634,7 +4759,7 @@ export function session_set_comment(sheet, row, col, text, author, created) {
 }
 
 /**
- * Create the custom-function source `guid` (`MACRO-04`), or replace its name
+ * Create the custom-function source `guid`, or replace its name
  * and source if it exists. One edit, like every library change: undoable,
  * sent to collaborators, refused read-only.
  * @param {string} guid
@@ -6237,7 +5362,7 @@ export function session_set_page_setup(sheet, keys, values) {
 }
 
 /**
- * Hide `rows` on `sheet` **for this participant only** (`COL-32`, docs/71).
+ * Hide `rows` on `sheet` **for this participant only**.
  *
  * Not an edit: no operation is relayed, nothing enters the undo history,
  * nothing is saved, and no cell value moves — the `SUBTOTAL` under a personal
@@ -6418,28 +5543,6 @@ export function session_set_sheet_visibility(index, state) {
     const ptr0 = passStringToWasm0(state, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
     const ret = wasm.session_set_sheet_visibility(val2, ptr0, len0);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
- * Apply bold + an optional solid fill (`RRGGBB` hex, empty for none) to a cell,
- * preserving its value/formula and number format.
- * @param {number} sheet
- * @param {number} row
- * @param {number} col
- * @param {boolean} bold
- * @param {string} fill
- */
-export function session_set_style(sheet, row, col, bold, fill) {
-    const val2 = +sheet;
-    const val3 = +row;
-    const val4 = +col;
-    const val5 = +bold;
-    const ptr0 = passStringToWasm0(fill, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.session_set_style(val2, val3, val4, val5, ptr0, len0);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
@@ -6859,7 +5962,7 @@ export function session_show_outline_level(sheet, level, columns) {
 }
 
 /**
- * The workbook as a snapshot, for handing to a joining participant.
+ * The workbook as a snapshot.
  * @returns {Uint8Array}
  */
 export function session_snapshot() {
@@ -6870,27 +5973,6 @@ export function session_snapshot() {
     var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
     return v1;
-}
-
-/**
- * Sort the rows of a range `[r0..=r1] × [c0..=c1]` by the values in column
- * `key_col`, moving each whole row (values + styles + formula handles) as a
- * unit — one undo step. Blanks sort last in both directions; otherwise numbers
- * order before text, text case-insensitively. Formula handles move verbatim
- * (their references are not re-anchored — sorting a data range is the intent).
- * @param {number} sheet
- * @param {number} r0
- * @param {number} c0
- * @param {number} r1
- * @param {number} c1
- * @param {number} key_col
- * @param {boolean} ascending
- */
-export function session_sort_range(sheet, r0, c0, r1, c1, key_col, ascending) {
-    const ret = wasm.session_sort_range(sheet, r0, c0, r1, c1, key_col, ascending);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
 }
 
 /**
@@ -7124,21 +6206,6 @@ export function session_tables(sheet) {
  */
 export function session_toggle_bold(sheet, r0, c0, r1, c1) {
     const ret = wasm.session_toggle_bold(sheet, r0, c0, r1, c1);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
- * Toggle a full thin box border across a range (one undo step).
- * @param {number} sheet
- * @param {number} r0
- * @param {number} c0
- * @param {number} r1
- * @param {number} c1
- */
-export function session_toggle_border(sheet, r0, c0, r1, c1) {
-    const ret = wasm.session_toggle_border(sheet, r0, c0, r1, c1);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
@@ -7652,60 +6719,6 @@ export function session_vba_modules() {
 }
 
 /**
- * Put a version back exactly as it was, from the host's store.
- *
- * The id, kind, name, capture time and revision all come back with it: a
- * restored history whose ids were renumbered would be a different history, and
- * the id is what the panel and `restore_version` address a version by.
- *
- * Adding an id the store already holds replaces it rather than duplicating,
- * so a host that loads twice — a double `initVersions`, a reconnect — does not
- * end up showing everything twice.
- *
- * # Errors
- *
- * If there is no session, or the metadata is not a version.
- * @param {string} meta
- * @param {Uint8Array | number[]} bytes
- */
-export function session_version_add(meta, bytes) {
-    let ptr0, len0, ptr1, len1;
-    try {
-        ptr0 = passStringToWasm0(meta, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        len0 = WASM_VECTOR_LEN;
-        ptr1 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
-        len1 = WASM_VECTOR_LEN;
-    } catch (e) {
-        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-        throw e;
-    }
-    const ret = wasm.session_version_add(ptr0, len0, ptr1, len1);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
- * One version's snapshot bytes, for the host to write to its own store.
- *
- * # Errors
- *
- * If there is no session, or no version with that id.
- * @param {number} id
- * @returns {Uint8Array}
- */
-export function session_version_bytes(id) {
-    const ret = wasm.session_version_bytes(id);
-    if (ret[3]) {
-        throw takeFromExternrefTable0(ret[2]);
-    }
-    var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v1;
-}
-
-/**
  * Every version a user should see, newest first.
  *
  * Hidden entries are omitted — hiding is the user asking not to see one, and
@@ -7739,28 +6752,6 @@ export function session_versions_bytes() {
 }
 
 /**
- * Every version's metadata, **including hidden ones**, oldest first.
- *
- * Deliberately not [`session_versions`], which omits hidden entries because a
- * panel should not show them. Persistence is a different question: hiding is a
- * display choice the user made and losing it on reload would un-hide
- * everything they had tidied away.
- * @returns {string}
- */
-export function session_versions_manifest() {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.session_versions_manifest();
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
-}
-
-/**
  * A sheet's display switches as JSON `{formulas, zeros}`.
  *
  * Both were imported, exported and never shown: a file saved with "show
@@ -7783,15 +6774,6 @@ export function session_view_options(sheet) {
     } finally {
         wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
     }
-}
-
-/**
- * What the volatile clock currently reads, for a host that wants to check.
- * @returns {number}
- */
-export function session_volatile_now() {
-    const ret = wasm.session_volatile_now();
-    return ret;
 }
 
 /**

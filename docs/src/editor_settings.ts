@@ -7,9 +7,7 @@
 // only through the context `ed`.
 import { refreshStylePreviews } from "./style_preview";
 import { defineModal } from "./modal";
-import { startLocalisation } from "./locale_boot";
 import { localizeShortcutGlyphs } from "./shortcut_labels";
-import { registerPopover } from "./popover_manager";
 import { PRODUCT_DEFAULTS } from "./settings_defaults";
 import { setPaneRenderer, showSettingsPane } from "./file_pane";
 import { engineVersion } from "../pkg/misty_docs_wasm";
@@ -20,7 +18,6 @@ import { setRootAttribute, setRootStyle } from "./root_state";
 import { reflectControl } from "./control_state";
 
 export interface SettingsEdSettings {
-  language?: string;
   theme?: string;
   accent?: string;
   autosave?: boolean;
@@ -277,41 +274,18 @@ export function createSettings(ed: EditorSettingsEd) {
   showSettingsPage("general");
   applySettings();
   booting = false;
-  // After `applySettings`, so the picker is built against the settings that were
-  // actually loaded, and awaited nowhere: the editor draws in English and the
-  // chosen language relabels it when its catalogue lands.
-  // Locale (docs/124). After `applySettings`, so the picker sees the settings
-  // that loaded; awaited nowhere, so the editor draws in English and relabels
-  // when the catalogue lands. The counts are the one surface markup cannot
-  // carry, so re-rendering them is what this hands over.
   setPaneRenderer(() => ed.renderFilePage());
-  void startLocalisation({
-    select: elementOf<HTMLSelectElement>(scope, "languageSelect"),
-    // The footer control is a POPOVER, on the same manager the zoom presets use,
-    // so the two footer controls dismiss, restore focus and stay mutually
-    // exclusive by one implementation rather than two. The module owns the rest
-    // of that control's DOM already, so it looks the elements up itself.
-    registerPopover,
-    settings: ed.settings,
-    saveSettings: ed.saveSettings,
-    onLocalised: () => {
-      // Every relabel re-introduces ⌘ from the catalogue (`105` UX-009, #599).
-      localizeShortcutGlyphs(scope.body, ed.EDITOR_KEYBOARD_PLATFORM);
-      ed.reflowView.setEnabled(); // the width button's label is the STEP's, not markup's
-      ed.pdfCommands?.chip?.reflect(); // the PDF layout chip names its layout in a sentence
-      if (ed.doc) ed.updateStats();
-      // The timeline's rows, day headings and disclosure are all script-built from
-      // locale-shaped values, and the View entry's disabled reason is a sentence —
-      // so this panel is one of the surfaces a relabel has to reach.
-      ed.versionHistory.reflect();
-      // The disabled fields' title is the reason's sentence, which just relabelled.
-      reflectAuthorFields();
-      // The page title is the chosen tab's name; the relabel reset it to General's.
-      showSettingsPage(settingsSlice.get(scope).page);
-      // And the parts of Settings built in script (the add-in rows, the AI
-      // summary) were built in the previous language.
-      announceSettings("relabel", undefined, scope);
-    },
+  // The surfaces script fills in, once the rest of the editor's boot has run.
+  queueMicrotask(() => {
+    // The strings carry ⌘ (`105` UX-009, #599).
+    localizeShortcutGlyphs(scope.body, ed.EDITOR_KEYBOARD_PLATFORM);
+    ed.reflowView.setEnabled();
+    ed.pdfCommands?.chip?.reflect(); // the PDF layout chip names its layout in a sentence
+    if (ed.doc) ed.updateStats();
+    ed.versionHistory.reflect();
+    reflectAuthorFields();
+    showSettingsPage(settingsSlice.get(scope).page);
+    announceSettings("relabel", undefined, scope);
   });
 
   return { applyActiveAuthorToDocument, showSettingsPage, toggleSettings };

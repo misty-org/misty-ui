@@ -64,12 +64,6 @@ export class CellRangeInfo {
      */
     readonly lastRow: number;
     /**
-     * The stable code for [`reason`](Self::reason), for a host that routes it
-     * through its own catalogue so a non-English reader gets the specific
-     * reason rather than a generic one. `""` when there is none.
-     */
-    readonly reasonCode: string;
-    /**
      * Why no rectangle was produced, as a sentence for the reader; `""` when
      * [`found`](Self::found).
      */
@@ -138,7 +132,7 @@ export class EditResult {
     [Symbol.dispose](): void;
     /**
      * The selection anchor's node id: the caret's own node unless this edit
-     * hands back a range (an Undo re-selecting restored text, `docs/109` UX-074).
+     * hands back a range (an Undo re-selecting restored text).
      */
     readonly anchorNode: string;
     /**
@@ -330,7 +324,7 @@ export class LinkHit {
 }
 
 /**
- * A selectable object resolved at a page-local point (docs/85 §3.1): its model
+ * A selectable object resolved at a page-local point: its model
  * `NodeId` (32-hex), an `ObjectKind`-style tag, the 1-based page, placed rect
  * `[page, x, y, w, h]` in twips, and structural capability truth.
  */
@@ -365,7 +359,7 @@ export class ObjectHitPayload {
     readonly canFill: boolean;
     /**
      * Whether this object sits directly in the text and can be dragged to
-     * another place in it (`moveInlineObject`, `docs/109` UX-OB-02).
+     * another place in it (`moveInlineObject`).
      */
     readonly canMoveInText: boolean;
     /**
@@ -417,7 +411,7 @@ export class ObjectHitPayload {
      * Whether a resize of this reference's root must keep its aspect ratio:
      * DrawingML's `noChangeAspect` on the object's frame or on the object, as
      * the file (or this editor's own insert, which writes Word's lock) states it
-     * (`Definitions::locks_aspect_ratio`, `docs/109` FID-AT-09).
+     * (`Definitions::locks_aspect_ratio`).
      *
      * This is Word's "Lock aspect ratio", and Word honours it both ways: a
      * corner drag of a locked object keeps its proportions, and a corner drag of
@@ -795,12 +789,12 @@ export class ShapeFormat {
     set headEnd(value: string | null | undefined);
     /**
      * The outline's dash token (`solid` when unpatterned), when it has an
-     * outline — what Shape Outline ▸ Dashes checks (`docs/109` RM-30).
+     * outline — what Shape Outline ▸ Dashes checks.
      */
     get outlineDash(): string | undefined;
     /**
      * The outline's dash token (`solid` when unpatterned), when it has an
-     * outline — what Shape Outline ▸ Dashes checks (`docs/109` RM-30).
+     * outline — what Shape Outline ▸ Dashes checks.
      */
     set outlineDash(value: string | null | undefined);
     /**
@@ -909,25 +903,7 @@ export class TableInfo {
     readonly gridColumn: number;
     readonly headerRow: boolean;
     /**
-     * Grid columns the caret's merged region covers; 1 for an unmerged cell.
-     */
-    readonly mergeColumns: number;
-    /**
-     * Grid column of the top-left cell of the caret's merged region.
-     */
-    readonly mergeFirstColumn: number;
-    /**
-     * Row index of the top-left cell of the caret's merged region — where an
-     * unmerge has to run from.
-     */
-    readonly mergeFirstRow: number;
-    /**
-     * Rows the caret's merged region covers; 1 for an unmerged cell.
-     */
-    readonly mergeRows: number;
-    /**
-     * Whether the caret's own cell is part of a merged region (`docs/141`
-     * TBL-20).
+     * Whether the caret's own cell is part of a merged region.
      *
      * Not the same question as [`regular`](Self::regular), which is true of the
      * whole table and answers "does a merge exist ANYWHERE in it". Unmerge was
@@ -940,7 +916,7 @@ export class TableInfo {
     /**
      * The column boundaries of this table that no cell straddles, by the grid
      * column on their leading side — the boundaries a column-resize zone may
-     * arm (`docs/141` TBL-20).
+     * arm.
      *
      * A merged table used to disarm the resize zone entirely. Only a boundary a
      * single cell covers BOTH sides of is genuinely ambiguous; every other one
@@ -990,7 +966,7 @@ export class WasmDocument {
     /**
      * The body's text that is hard to read against what is behind it, as a
      * JSON array of `{node, offset, text, foreground, background, ratio,
-     * large}` — the accessibility checker's contrast rule (`docs/109` HF-064).
+     * large}` — the accessibility checker's contrast rule.
      * What is and is not graded is this module's comment. O(body inlines).
      */
     accessibilityContrastFindings(): string;
@@ -1004,34 +980,12 @@ export class WasmDocument {
      * the wasm boundary, parsed, and turned into a DOM node — for a 16,000
      * paragraph document that was 16,384 nodes and 87% of the open time (6.9 s
      * of 7.9 s), and a 65,000 paragraph one exhausted wasm32 memory and aborted
-     * the module (`docs/104` HF-158). Page canvases were virtualized for exactly
+     * the module. Page canvases were virtualized for exactly
      * this reason; the mirror never was.
      *
      * The returned JSON is `{ "total": n, "start": i, "blocks": [...] }`.
      */
     accessibilityTreeWindow(start: number, count: number): string;
-    /**
-     * The document's structure as a **read-only** JSON array of
-     * `A11yBlockJson` nodes in document order — headings (with a 1-based
-     * level), paragraphs, list items (with an `ordered` flag), and tables
-     * (a grid of cell plain-text). A host renders this into an off-screen
-     * ARIA tree so assistive technology can read the canvas document, which
-     * otherwise exposes nothing to a screen reader (docs/67 row 9). The model
-     * stays the source of truth: this is a projection, never an editing
-     * surface (docs/67 Open Risks — "Accessibility bridges cannot become
-     * hidden DOM editors"). Empty paragraphs are omitted as reading noise;
-     * content controls flatten into their blocks; a paragraph inside a table
-     * cell contributes to that cell's text, not a top-level node.
-     *
-     * A paragraph also contributes one `image` node per drawing it holds, so a
-     * figure paragraph — which has no plain text at all, and which the
-     * empty-text skip above used to drop whole — reaches the reader; the block
-     * content of every text box it holds, a text box inside a DrawingML group
-     * included (`109` HF-169); and one `checkbox` node per `w14:checkbox` form
-     * control, with the role, the checked state and the name that control's
-     * private-use glyph cannot carry (`docs/120`).
-     */
-    accessibilityTree(): string;
     /**
      * Returns the current host-supplied review identity as JSON
      * (`{"name":..., "initials":..., "id":...}`), or the JSON literal `null`
@@ -1039,13 +993,6 @@ export class WasmDocument {
      * `setActiveAuthor("")`).
      */
     activeAuthor(): string;
-    /**
-     * [`add_comment`](Self::add_comment) with `@` mentions (`docs/175` §7.3): `mentions` is a
-     * JSON array of `{start, end, link?}`, offsets in UTF-16 code units of `text` — what the
-     * composer measured — and each linked span becomes a hyperlink run to the directory
-     * entry's link. A mention that cannot be placed exactly is refused, never guessed at.
-     */
-    addCommentMentioning(start_node: string, start: number, end_node: string, end: number, text: string, mentions: string, author?: string | null, initials?: string | null, date?: string | null): EditResult;
     /**
      * Creates a comment over a selection that may span multiple paragraphs.
      * The `CommentRangeStart` marker lands in `start_node` at `start`, the
@@ -1117,183 +1064,6 @@ export class WasmDocument {
      */
     adjustListLevel(start_node: string, start_offset: number, end_node: string, end_offset: number, delta: number): EditResult;
     /**
-     * Narrows this replica to the capabilities the room granted this participant —
-     * `152` §10 Q4, the engine half.
-     *
-     * The host calls this after it has **verified** the grant, with the capability set that
-     * came out of the verification. The engine does not parse a token, does not check a
-     * signature and does not read an expiry: it reads no clock and holds no key, which is
-     * the same rule that makes `WasmDocument::adopt_participant_identity` take a number
-     * rather than mint one. ADR-060 records where the signature profile belongs.
-     *
-     * # It can only ever narrow
-     *
-     * The new value is **intersected** with what this replica already holds, so a second
-     * call cannot widen access and a host that re-applies a stale grant cannot restore a
-     * right the room revoked. A participant who needs more than they were granted rejoins;
-     * `143` §10's "losing edit permission leaves the document readable and preserves unsent
-     * local work" is exactly this direction.
-     *
-     * **A document with no session must not call it, and does not need to.** Until it is
-     * called this replica holds every capability, which is the standalone mode: no grant,
-     * nobody to issue one, and the reader holds the bytes (ADR-052, `152` §2a). Local-first
-     * is unchanged by the existence of this seam.
-     *
-     * # What a client may assume from this
-     *
-     * That the relay will refuse what this refuses. **Not** that this is the authority: the
-     * relay keeps its own copy from the grant it verified and judges every submission against
-     * it, so a modified client that skipped this call still cannot write above its level.
-     * What this buys is a chrome that can disable a control *with a reason* instead of
-     * offering a gesture the network will reject.
-     *
-     * # Errors
-     *
-     * An unknown capability name. Unknown names are refused rather than ignored: a host that
-     * misspells `"suggest"` must hear about it, because silently granting less is a bug that
-     * looks like a working read-only mode.
-     *
-     * O(1).
-     */
-    adoptParticipantCapabilities(granted: string[]): void;
-    /**
-     * Moves this replica's minting into the space a relay's participant number implies.
-     *
-     * The host calls this **once**, with the participant number the room assigned it,
-     * before the first edit it intends to share. Everything the editor mints afterwards —
-     * runs, paragraphs, table nodes, comments, bookmarks, notes, header/footer bodies,
-     * numbering, media — lands in a space no other participant can mint in, so two people
-     * editing one document never produce the same id for two different nodes.
-     *
-     * **A document with no session must not call it, and does not need to.** Minting works
-     * with no server and no participant number at all: until this is called the editor
-     * mints in the reserved offline space, which is a space this function can never return.
-     * Local-first is unchanged by the existence of this seam.
-     *
-     * # What it deliberately does not do
-     *
-     * It does **not** re-map ids already minted. An id *is* the identity here, so rewriting
-     * one would leave two replicas disagreeing about the name of a node and make a
-     * byte-comparable snapshot impossible for ever (`150` §9.3). Ids minted before the call
-     * stay where they were; only future ones move.
-     *
-     * # Complexity
-     *
-     * One O(document) walk, to guarantee the counter starts above anything the document
-     * already holds in the space being entered — which is what makes rejoining under a
-     * number this replica held before safe. Called once per join, never per keystroke.
-     *
-     * # Errors
-     *
-     * The two participant numbers that would alias a reserved space (`u64::MAX` and
-     * `u64::MAX - 1`) are refused rather than silently aliased.
-     */
-    adoptParticipantIdentity(participant: bigint): void;
-    /**
-     * Accepts the preview `id`: commits exactly its operations as one undo
-     * step through the editor's choke point. Refused when it is gone, stale,
-     * or the engine refuses it. **O(operations)** plus the re-layout.
-     */
-    aiAccept(id: number): EditResult;
-    /**
-     * Discards the preview `id`. Nothing it compiled is kept. O(1).
-     */
-    aiDiscard(id: number): boolean;
-    /**
-     * `aiPreview` for an ADD-IN (`docs/183` §17): the same compile, authored
-     * `"<add-in name> (add-in)"` rather than "Misty AI", so a reviewer can tell
-     * LanguageTool's suggestion from the assistant's. The editor passes the name
-     * from the add-in's manifest; the engine adds the suffix itself, so no add-in
-     * can sign its changes as a person. An empty name is "Misty AI".
-     * **O(document)**, as `aiPreview`.
-     */
-    aiPreviewFrom(plan: string, access: string, direct: boolean, date: string, add_in: string): string;
-    /**
-     * Compiles an edit plan privately (`docs/181` §4.4): returns the redline
-     * of every affected block, each edit's refusal, the mode and the author,
-     * and a `previewId` when it could be accepted. Changes nothing. `date` is
-     * the suggestion date (ISO 8601). **O(document)** for the clone plus
-     * O(affected blocks).
-     */
-    aiPreview(plan: string, access: string, direct: boolean, date: string): string;
-    /**
-     * The assistant's reads (`docs/178` §4.1), over the live document:
-     * `request` is `{"tool": "outline" | "read" | "search" | "trackedChanges"
-     * | "comments", ...}` with that read's arguments. Returns `{ok, value}` or
-     * `{ok: false, error}` as JSON. **O(document)**: a clone plus the read.
-     */
-    aiRead(request: string, access: string): string;
-    /**
-     * Accepts every suggestion the turn made, as one undo step (direct: no edit).
-     */
-    aiTurnAccept(turn: number): EditResult;
-    /**
-     * The insertion point mapped to now: `{"node","offset"}` JSON. O(commits since).
-     */
-    aiTurnAnchor(turn: number): string;
-    /**
-     * Opens a Misty AI turn (`docs/183` §23): `mode` is `"direct"` or `"suggest"` (the
-     * host's EFFECTIVE mode), `date` the suggestions' ISO date. Ends any open turn. Returns
-     * the turn id. O(1).
-     */
-    aiTurnBegin(mode: string, date: string): number;
-    /**
-     * A comment authored "Misty AI" on `[start, end)` of paragraph `node`, in the turn.
-     */
-    aiTurnComment(turn: number, node: string, start: number, end: number, text: string): EditResult;
-    /**
-     * Deletes a range that may cross paragraphs; the anchor goes to its start.
-     */
-    aiTurnDeleteRange(turn: number, start_node: string, start_offset: number, end_node: string, end_offset: number): EditResult;
-    /**
-     * Closes the turn's writing: `{"turn","mode","commits","group","revisions":[ids]}`.
-     * The turn stays decidable. O(document) for the revision list.
-     */
-    aiTurnEnd(turn: number): string;
-    /**
-     * Inserts an empty `rows` x `columns` table after paragraph `after` (tracked in
-     * suggest mode); `aiTurnTableCells` names its cells.
-     */
-    aiTurnInsertTable(turn: number, after: string, rows: number, columns: number, header: boolean): EditResult;
-    /**
-     * Inserts an empty paragraph after the top-level block holding `block` (a paragraph or
-     * a table id); the anchor goes to it.
-     */
-    aiTurnParagraphAfter(turn: number, block: string): EditResult;
-    /**
-     * Removes `table`: a tracked whole-table deletion (suggest) or `DeleteTable` (direct).
-     */
-    aiTurnRemoveTable(turn: number, table: string): EditResult;
-    /**
-     * Removes `[start, end)` of paragraph `node` before a replacement is written: a
-     * tracked deletion, the anchor where the editor's own Suggesting type-over continues
-     * (the replacement then shows beside the struck text), or a direct one (the anchor at
-     * `start`).
-     */
-    aiTurnReplace(turn: number, node: string, start: number, end: number): EditResult;
-    /**
-     * Reverts the whole turn as one step, sparing the person's own edits. `forget`: a
-     * safety rollback that leaves no undo entry for the turn or the revert.
-     */
-    aiTurnRevert(turn: number, forget: boolean): EditResult;
-    /**
-     * Sets where the turn writes next (no edit). O(1) plus the paragraph lookup.
-     */
-    aiTurnSetAnchor(turn: number, node: string, offset: number): void;
-    /**
-     * `{"open","mode","group","commits","anchor": {"node","offset"} | null}`.
-     */
-    aiTurnState(turn: number): string;
-    /**
-     * `{"table": id | null, "cells": [[paragraphId | null, …], …]}` for the turn's table.
-     */
-    aiTurnTableCells(turn: number): string;
-    /**
-     * Writes `text` at the turn's anchor (`\n` = paragraph break) and advances it.
-     * The result's caret is the AI's new insertion point, not the person's.
-     */
-    aiTurnWrite(turn: number, text: string): EditResult;
-    /**
      * Word's and ONLYOFFICE's Arrange ▸ Align and Distribute, over the
      * floating objects named by `nodes` (a JSON array of node ids), as ONE
      * undoable action.
@@ -1364,36 +1134,6 @@ export class WasmDocument {
      */
     applyDiffAsRevisions(sidecar: string, author: string, date?: string | null): EditResult;
     /**
-     * Sets what this participant may do to what the **room** last said, bounded by the host's
-     * ceiling — `ServerMessage::Welcome`, `Resumed` and `AccessChanged`.
-     *
-     * # Why this is not `adopt_participant_capabilities`
-     *
-     * Because the two inputs are different authorities and composing them the same way is wrong
-     * in one direction each. A host grant may only narrow, so adoption intersects. A room's word
-     * may move a participant **either way** inside what the host allowed — that is the whole of
-     * what a rights change is — so intersecting with the value already held would make every
-     * demotion permanent, and a promotion the relay has already accepted would leave this
-     * replica refusing edits the network would take.
-     *
-     * What is still impossible is widening past the host: the result is intersected with
-     * `host_ceiling`, which only [`WasmDocument::adopt_participant_capabilities`] writes. So a
-     * relay — or anything pretending to be one — can redistribute inside the host's grant and
-     * cannot exceed it, which is the invariant ADR-063 states for the wire value.
-     *
-     * This replica's copy is not an authority in either case, and never was: the relay keeps its
-     * own and judges every submission against it (`misty_docs_edit::access`'s header says so in
-     * as many words). What it buys is a control that disables itself with a reason instead of
-     * offering a gesture the network will refuse.
-     *
-     * # Errors
-     *
-     * An unknown capability name, refused rather than ignored, for the reason adoption gives.
-     *
-     * O(the names).
-     */
-    applyRoomAccess(granted: string[]): void;
-    /**
      * Applies the Borders and Shading dialog in ONE undoable step. `patch` is
      * JSON: `{"scope":"cells"|"table","edges":{"top":"on"|"off",…},"style",
      * "size","color","shading":"none"|"#rrggbb"}`; a line not named is left as
@@ -1423,14 +1163,13 @@ export class WasmDocument {
     /**
      * AutoCorrect's rewrite of the text just typed: [`Self::replace_selection`]
      * under Word's "AutoCorrect" undo step, whose Undo gives back what was typed
-     * with the caret after it rather than selecting it (`docs/109` UX-074).
+     * with the caret after it rather than selecting it.
      */
     autoCorrect(start_node: string, start_offset: number, end_node: string, end_offset: number, text: string): EditResult;
     /**
      * AutoFormat's link over an address just typed or pasted:
      * [`Self::set_hyperlink`] under Word's "AutoFormat" undo step, whose Undo
-     * leaves the caret where it was rather than selecting the address
-     * (`docs/109` UX-074).
+     * leaves the caret where it was rather than selecting the address.
      */
     autoFormatHyperlink(node: string, start: number, end: number, target: string): EditResult;
     /**
@@ -1627,7 +1366,7 @@ export class WasmDocument {
      * `btnChangeShape`): swaps the shape `node`'s outline for the preset
      * `geometry` — the same `a:prstGeom@prst` tokens `insertShape` takes — as
      * one undoable action, keeping everything else the shape has: its size and
-     * position, fill and outline, text, rotation and flips (`docs/109` RM-30).
+     * position, fill and outline, text, rotation and flips.
      *
      * The old preset's adjust values and any custom path are dropped: they are
      * parameters OF the old outline (a rounded rectangle's corner radius means
@@ -1668,11 +1407,6 @@ export class WasmDocument {
      */
     checkProtectionPassword(password: string): string;
     /**
-     * The checked state of the checklist item at `node`: `1` checked, `0`
-     * unchecked, `-1` when the paragraph is not a checklist item.
-     */
-    checkboxStateAt(node: string): number;
-    /**
      * The clickable checkbox markers for every checklist item, as a JSON array of
      * `{ node, page, x, y, w, h, checked }` (page-local twips). The host paints a
      * transparent click target over each (the checkbox glyph itself is baked into
@@ -1695,174 +1429,6 @@ export class WasmDocument {
      * Clears every explicit tab stop over the selection.
      */
     clearTabStops(start_node: string, start_offset: number, end_node: string, end_offset: number): EditResult;
-    /**
-     * An acknowledged-only checkpoint: pending optimistic work is rolled back on a clone.
-     */
-    collabCheckpoint(): Uint8Array;
-    /**
-     * The opening frame: a `Join` this replica's transport writes first and nothing before.
-     *
-     * `identity` is the host's opaque name for the person, `resume_key` the disambiguator this
-     * tab holds for its life, and `revision` the ordered position to be caught up from.
-     *
-     * **The key travels on every join, including the first**, and that is the protocol rather
-     * than a precaution: a key is recorded only by the join that presented it, so a client
-     * which withheld it on its first connection cannot be recognised on its second — it is
-     * handed a fresh `Welcome` and a new participant number, and whatever it had not had
-     * acknowledged is gone with no refusal naming the loss. So this takes the key
-     * unconditionally and the caller cannot forget it.
-     *
-     * `grant` is the host-signed JWT the host's provider handed out **for this join**
-     * (`docs/175` §3.3): carried and never read, stored or logged here. `profile` is a JSON
-     * `{"id","name","initials"?,"color"?,"avatarUrl"?}` the participant **claims**; a room that
-     * requires a grant ignores it and shows the grant's, and an open room shows it marked
-     * unverified with its colour and avatar dropped.
-     *
-     * # Errors
-     *
-     * An empty identity, a resume key over its 128-character bound, a grant over its 8 KiB
-     * bound, or a profile that is not JSON of that shape or breaks a bound (the field is named,
-     * `identity-invalid`). Refused rather than trimmed: these are the host's values, and a
-     * silently altered identity is a participant nobody can match.
-     *
-     * O(1).
-     */
-    collabJoinFrame(identity: string, resume_key: string, revision: number, grant?: string | null, profile?: string | null): Uint8Array;
-    /**
-     * A `Leave` frame: departing deliberately rather than by disconnecting.
-     *
-     * Worth sending even though a disconnect is detected anyway, because the two reach the
-     * other participants differently — a deliberate leave is a clean close the relay answers
-     * at once, and a dropped socket waits on the operating system.
-     *
-     * O(1).
-     */
-    collabLeaveFrame(): Uint8Array;
-    /**
-     * Carries the reader's selection across everything merged since the last call, and
-     * returns it as `{anchor: {node, offset}, focus: {node, offset}, moved}` JSON — `107` P-4.
-     *
-     * The host calls this **synchronously, once per frame that changed the document**,
-     * before it paints and before the next keystroke can read the selection. Without it a
-     * remote insertion earlier in the reader's paragraph left their caret at the old offset,
-     * so two people typing in one paragraph produced the later typist's word reversed on
-     * both screens, and a reader whose paragraph somebody typed into typed into the wrong
-     * place.
-     *
-     * # The boundary rule — where a caret goes when somebody types exactly at it
-     *
-     * A collapsed caret maps with `Affinity::Before`: text another person inserts at the
-     * reader's caret appears *after* the caret, and the reader's next keystroke goes before
-     * it. That keeps each typist's word in one piece when both type at one spot — with
-     * `After` the two words interleave a character at a time. A range maps its earlier end
-     * `After` and its later end `Before`, so text inserted at either edge stays outside the
-     * selection, which is what Word and Google Docs do with a remote insertion at the edge of
-     * your selection.
-     *
-     * A selection end whose paragraph was destroyed moves to the start of the block that now
-     * stands where the removed band began, when that was the body; otherwise it is returned
-     * unmapped with `removed: true` and the host places it (its own fallback validates every
-     * adopted position).
-     *
-     * # Complexity
-     *
-     * O(steps merged since the last call) — one step per arriving keystroke — and **never
-     * O(document)**; plus O(1) to place a caret whose paragraph was removed from the body.
-     *
-     * # Errors
-     *
-     * An end that is not a position this build can read.
-     */
-    collabMapSelection(anchor_node: string, anchor_offset: number, focus_node: string, focus_offset: number): string;
-    /**
-     * The next chunk of this replica's own work to send, or `None` when there is nothing to
-     * send or no room to send it.
-     *
-     * `None` is **not** a fault and the transport must not treat it as one: the session has
-     * stopped, it has desynced, it is waiting for an ordered position a refusal named, 32
-     * chunks are already in flight, or there is simply nothing new. The last of those is the
-     * common case, which is why this is a poll rather than an event.
-     *
-     * O(the chunk).
-     */
-    collabNextChunk(): Uint8Array | undefined;
-    /**
-     * Begins a new room whose seed is this exact document. Call only after host persistence.
-     */
-    collabPrepare(revision: number): void;
-    /**
-     * Feeds one frame from the relay to the session, and applies whatever it carried.
-     *
-     * Returns an `Outcome` as JSON — named in code text and not as a link, because the type
-     * is private and `RUSTDOCFLAGS="-D warnings"` refuses a public item linking to one.
-     * A **refusal is not an error**: it is an outcome with a
-     * code, because the connection survives one and a transport that caught it as an exception
-     * would have to decide what to do with a `StaleBase` — which is exactly the decision this
-     * module exists to keep. The only errors are a frame that could not be read and an arrival
-     * this replica could not merge.
-     *
-     * # Errors
-     *
-     * `ODC-7007` for a frame the codec refused, and the session's own `ODC-7xxx` code for an
-     * arrival that could not be merged, both carrying a sentence a reader can act on.
-     *
-     * O(bytes), plus one `RevisionLog::apply` on the uncontended path.
-     */
-    collabReceiveFrame(frame: Uint8Array | number[]): string;
-    /**
-     * Atomically reloads a checked snapshot and replays safely anchored pending text edits.
-     * Uncertain work remains downloadable through `collabRecoveryDocument`.
-     */
-    collabRecover(snapshot: Uint8Array | number[], revision: number): string;
-    /**
-     * Number of preserved local document snapshots, each directly reopenable.
-     */
-    collabRecoveryCount(): number;
-    /**
-     * A retained original document and its resources in a reopenable snapshot package.
-     */
-    collabRecoveryDocument(index: number): Uint8Array;
-    /**
-     * A `SetAccess` frame: change what **another** participant may do.
-     *
-     * `target` is the participant number a `welcome`'s or `resumed`'s membership list reported,
-     * and `granted` the capability names they should hold. There is deliberately **no actor
-     * argument**: the message has no field for one, and the relay attaches the participant
-     * number of the connection the frame arrived on — so claiming to be somebody else is
-     * unexpressible rather than merely rejected (`152` §2b).
-     *
-     * # What this does NOT do
-     *
-     * Check anything. Building a frame is not a decision, and pretending otherwise here would
-     * put a second implementation of the ceiling rule in the one place that cannot hold it: this
-     * replica knows the ceiling only because a relay told it. The decision is
-     * `ServerSession::set_access`, over `misty_docs_edit::access::refuse_access_change`, and a
-     * request outside the ceiling comes back `ODC-7011`. What the chrome's surface does with the
-     * ceiling is offer the roles that will be accepted, which is a courtesy and not a boundary.
-     *
-     * # Errors
-     *
-     * A capability name this build does not know, and a non-integral or negative participant
-     * number — both refused rather than coerced, for the reason `collab_join_frame` gives about
-     * a guessed position.
-     *
-     * O(the names).
-     */
-    collabSetAccessFrame(target: number, granted: string[]): Uint8Array;
-    /**
-     * Current normalized document with its image and font resources, bounded for sharing.
-     */
-    collabSnapshot(): Uint8Array;
-    /**
-     * One comment thread — the identified comment plus every descendant
-     * reply, ordered root-first by creation order — as a typed JSON array of
-     * `ReviewCommentSummaryJson` (docs/81 REVIEW-GAP-022; docs/68
-     * `commentThread`). Passing a reply's id resolves to that reply's thread
-     * root first, mirroring [`delete_comment`](Self::delete_comment)'s
-     * existing parent-chain walk (matching by either the parent's node id or
-     * its `para_id` join key). Errs if `comment` is not a known comment id.
-     */
-    commentThread(comment: string): string;
     /**
      * The innermost content control at a caret position (a paragraph and a
      * byte offset, as a hit test returns), or `undefined`. An inline control
@@ -1898,8 +1464,7 @@ export class WasmDocument {
      * disagree. See `misty_docs_diff::identity`.
      *
      * Complexity: **O(blocks + text bytes + definitions)**. Call it at SAVE, not
-     * per edit — per-interaction work stays O(1) in document size (`docs/107`
-     * §4), and no editing path calls this.
+     * per edit — per-interaction work stays O(1) in document size, and no editing path calls this.
      */
     contentDigest(): string;
     /**
@@ -2007,7 +1572,7 @@ export class WasmDocument {
      * paragraph, so the host can enter the context it just created.
      *
      * `Edit header` on a document that has none previously had to refuse: the
-     * ops to make one (docs/85 §8.3) exist but nothing called them. The body is
+     * ops to make one exist but nothing called them. The body is
      * created carrying ONE empty paragraph rather than no blocks, because an
      * empty `Vec<BlockNode>` has nowhere to put a caret — the user would enter a
      * header they could not type in.
@@ -2015,7 +1580,7 @@ export class WasmDocument {
      * The section comes from `page`, not from `sections.first()`: on a document
      * whose later section changed orientation, linking the first section meant
      * "add a header" on page 5 created one for pages 1-4 and left page 5 — the
-     * page the user asked about — with nothing (docs/104 T-01). The variant is
+     * page the user asked about — with nothing. The variant is
      * the one that page applies, so adding a header to the first page of a
      * section with `w:titlePg` fills THAT page's band, as Word does.
      *
@@ -2061,8 +1626,7 @@ export class WasmDocument {
     /**
      * Decoration rectangles ([`decorationRects`](Self::decoration_rects)) for
      * many single-paragraph ranges on pages `first_page..=last_page`, answered
-     * from one build of those pages' line boxes (`docs/architecture/180` E2, `109`
-     * HF-411).
+     * from one build of those pages' line boxes.
      *
      * `ranges_json` is `[[node, start, end], …]`. The result is flat: for each
      * range in order, its rectangle count `n`, then `n` five-tuples
@@ -2074,23 +1638,6 @@ export class WasmDocument {
      * This is `O(window + marks)`.
      */
     decorationRectsOnPages(first_page: number, last_page: number, ranges_json: string): Int32Array;
-    /**
-     * Rectangles for a mark that HANGS OFF THE TEXT'S BASELINE over a range —
-     * a spelling or grammar squiggle, a tracked-change or comment underline —
-     * flattened as `[page, x, y, w, h, …]` (page-local twips), one 5-tuple per
-     * covered line-fragment.
-     *
-     * Horizontally identical to [`selectionRects`](Self::selection_rects);
-     * vertically it is the marked run's own text box (its painted baseline
-     * bracketed by its own ascent and descent) rather than the line box. A
-     * host that hangs a decoration off the bottom of a selection rect puts it
-     * at the bottom of the LINE, which walks away from the text as line
-     * spacing grows — measured at 23.3 px below the baseline on a
-     * double-spaced 11pt paragraph against 3.9 px at single. Use
-     * `selectionRects` for a region fill (the selection, a find highlight) and
-     * this for anything anchored to the glyphs.
-     */
-    decorationRects(start_node: string, start_offset: number, end_node: string, end_offset: number): Int32Array;
     /**
      * Document default tab interval in twips. Complexity: O(1).
      */
@@ -2128,7 +1675,7 @@ export class WasmDocument {
      * undoable action.
      *
      * The host used to send every Delete to the selection's ROOT, so deleting
-     * one of two grouped logos deleted both (`docs/109` HF-214: "cannot be
+     * one of two grouped logos deleted both ("cannot be
      * removed" was the mild reading — the picture was removed along with
      * everything grouped with it). The remaining members keep their child-space
      * offsets, so nothing else moves. Deleting the LAST member deletes the group
@@ -2171,7 +1718,7 @@ export class WasmDocument {
      * table's only row (a table's rows are non-empty — delete the table instead).
      * The caret lands in an adjacent surviving row. Errors if not inside a table.
      *
-     * **Merged cells** (`docs/171`): when the row is the top of a vertically
+     * **Merged cells**: when the row is the top of a vertically
      * merged cell that continues below, the merged cell's content and
      * properties move to its first surviving row instead of leaving an orphan
      * continuation and losing the text.
@@ -2267,7 +1814,7 @@ export class WasmDocument {
      * distinguishable from `null`, which is the element being absent.
      *
      * `password` says whether the file carries a Word password verifier with the
-     * restriction. It is kept and saved, never checked (ADR-052), so a host can
+     * restriction. It is kept and saved, never checked, so a host can
      * tell the reader that lifting or changing the restriction here removes it.
      *
      * O(1).
@@ -2317,8 +1864,8 @@ export class WasmDocument {
      * Makes the line box holding `paragraph` editable, or gives an edited
      * one another fill: erases the picture's ink under the box by `mode`
      * (`fill`, `blur` or `pixelate`) in a patch picture placed under the
-     * box, and paints the box's text in the ink's colour, height and weight
-     * (`docs/182` §20b). The picture itself is never changed. One undoable
+     * box, and paints the box's text in the ink's colour, height and weight.
+     * The picture itself is never changed. One undoable
      * action; the caret is left at `paragraph`/`offset`. O(document) to find
      * the box, plus O(box pixels).
      *
@@ -2342,7 +1889,7 @@ export class WasmDocument {
      * original import are not carried through in this first cut (a follow-up wires
      * `write_document_with_retained_parts`).
      *
-     * Authorship is written as Word writes it (`docs/175` §6): `w:author`, `w:initials` and
+     * Authorship is written as Word writes it: `w:author`, `w:initials` and
      * `w:date` on each comment, `w:author` and `w:date` on each tracked change. When the host
      * opted in with `setAuthorPersistence`, the active author also gets a `word/people.xml`
      * `w15:person` with `w15:presenceInfo`; without it, no id of any kind is written.
@@ -2353,7 +1900,7 @@ export class WasmDocument {
      * prefix, and returns whether it is now measured whole.
      *
      * The host drives this from idle time between frames, sizing `blocks` to
-     * the slice of main thread it is willing to spend (`docs/116` §7). Cheap
+     * the slice of main thread it is willing to spend. Cheap
      * and `true` for a document that was never partial, so a host can call it
      * unconditionally rather than branch on how the document opened.
      *
@@ -2407,7 +1954,7 @@ export class WasmDocument {
      * when the definition says it does.
      *
      * **Complexity: O(document)** — one walk of every block surface, carrying
-     * each paragraph (never a by-id lookup per id; see `docs/116`). This is not
+     * each paragraph (never a by-id lookup per id). This is not
      * a keystroke-path accessor: call it once per document revision and keep the
      * membership set, which then answers each click in O(1).
      */
@@ -2450,7 +1997,7 @@ export class WasmDocument {
      *
      * The body's, never another story's: the flat paragraph order appends
      * headers, footers and notes after the body, so its first and last entries
-     * are not the document's edges (`story.rs`, `docs/109` UX-057).
+     * are not the document's edges (`story.rs`).
      */
     firstPosition(): Caret;
     /**
@@ -2497,25 +2044,15 @@ export class WasmDocument {
      * Distinct from `checkboxStateAt` above, which is a CHECKLIST list item —
      * a bullet whose marker happens to be a box. This is Word's content
      * control: a form field with its own checked flag and its own pair of
-     * glyphs (`docs/118` §2).
+     * glyphs.
      */
     formCheckboxAt(node: string, offset: number): string | undefined;
-    /**
-     * Whether the form checkbox `node` is ticked: `1` ticked, `0` not, `-1`
-     * when `node` is not a form checkbox.
-     */
-    formCheckboxChecked(node: string): number;
     /**
      * The form-roles sidecar as JSON: `{roles: [{name, color}], assignments:
      * {"<w:id>": "<role>"}, fillingAs?}`. Not part of the document (this
      * module's comment says why): the host persists it. O(roles + assignments).
      */
     formRoles(): string;
-    /**
-     * The uniform format state of a range (each toggle `true` only when every
-     * covered run sets it) — drives a toolbar's active state and toggle direction.
-     */
-    formatAt(node: string, start: number, end: number): Format;
     /**
      * Like [`format_text`](Self::format_text) but across a selection that may span
      * paragraphs — each covered paragraph's sub-range is formatted, as one
@@ -2590,7 +2127,7 @@ export class WasmDocument {
     /**
      * Ctrl+Enter / Ctrl+Shift+Enter: an explicit **page** or **column** break at
      * the caret — the first two items of both Word's and ONLYOFFICE's Breaks menu
-     * (`docs/130` 4.3, OO-022). `kind` is `"page"` or `"column"`.
+     * (`docs/130` 4.3). `kind` is `"page"` or `"column"`.
      *
      * **No new operation**, and no new layout code either. `w:br` is an inline
      * node, so this is the `InsertInlineObject`/`RemoveInlineObject` pair
@@ -2610,7 +2147,7 @@ export class WasmDocument {
      * Complexity: the site check is one non-recursive pass over the body's
      * top-level blocks (O(top-level blocks)); the operation itself costs what
      * `InsertInlineObject` costs, and this adds no new `find_paragraph_mut` call
-     * site (HF-184).
+     * site.
      */
     insertBreak(node: string, offset: number, kind: string): EditResult;
     /**
@@ -2636,8 +2173,7 @@ export class WasmDocument {
      * Word's own sample data, as one undoable action.
      *
      * `kind` is one of `bar`, `column`, `line`, `area`, `scatter`, `pie`,
-     * `doughnut` — **the seven families this build paints** (tier 1A #744 and
-     * tier 1B #753). A family that is modeled but not painted, or not modeled at
+     * `doughnut` — **the seven families this build paints**. A family that is modeled but not painted, or not modeled at
      * all, is refused with a sentence rather than inserted: a chart with no
      * drawable projection paints a labelled placeholder by design, so inserting
      * one would put an object on the page whose whole content is the words
@@ -2688,7 +2224,7 @@ export class WasmDocument {
      * right), adding a grid column. The caret moves to the new cell in its own
      * row. Errors if the caret is not inside a table.
      *
-     * **Merged cells** (`docs/171`): the column goes at the caret cell's GRID
+     * **Merged cells**: the column goes at the caret cell's GRID
      * edge, so "right of" a merged cell is right of all of it; a cell in another
      * row that straddles that edge grows to cover the new column. A regular
      * table still commits the fine-grained `InsertColumn`, which a concurrent
@@ -2795,8 +2331,7 @@ export class WasmDocument {
      *
      * No new operation: `w:br` is an inline node, so this is
      * [`Operation::InsertInlineObject`] carrying [`InlineNode::Break`], and its
-     * inverse is the existing `RemoveInlineObject`. The closed op set (ADR-030,
-     * invariant I2) stays closed, and undo/redo, review tracking and the
+     * inverse is the existing `RemoveInlineObject`. The closed op set (invariant I2) stays closed, and undo/redo, review tracking and the
      * transaction log all work without knowing this gesture exists.
      *
      * The caret lands after the break, which is the start of the new visual line.
@@ -2818,19 +2353,12 @@ export class WasmDocument {
      */
     insertPlainTextAs(start_node: string, start_offset: number, end_node: string, end_offset: number, text: string, action_kind: string): EditResult;
     /**
-     * Replaces a selection (which may be collapsed) with normalized plain text
-     * as one atomic user action. Newlines become paragraph splits inside the
-     * same operation group, so paste, IME commit, and replace-with-Enter each
-     * consume exactly one undo step.
-     */
-    insertPlainText(start_node: string, start_offset: number, end_node: string, end_offset: number, text: string): EditResult;
-    /**
      * Inserts an empty table row above or below the row containing the caret's
      * paragraph (`below` = after it). The new row mirrors the anchor row's column
      * structure (spans, widths, cell formatting) with empty cells, and the caret
      * lands in its first cell. Errors if the caret is not inside a table.
      *
-     * **Merged cells** (`docs/171`): a vertically merged cell the new row lands
+     * **Merged cells**: a vertically merged cell the new row lands
      * inside grows to cover it; one it lands above or below is untouched. The
      * row is resolved through `misty_docs_edit::table_structure::insert_row`,
      * the one place that rule lives.
@@ -2911,25 +2439,8 @@ export class WasmDocument {
      */
     insertShape(node: string, offset: number, geometry: string): EditResult;
     /**
-     * Additive typed-underline counterpart of [`insert_styled_text`](Self::insert_styled_text).
-     * The extra optional tokens preserve an armed underline style/color without
-     * changing the established host signature.
-     */
-    insertStyledTextWithUnderline(node: string, offset: number, text: string, bold?: boolean | null, italic?: boolean | null, underline?: boolean | null, strike?: boolean | null, size_half_points?: number | null, color?: string | null, highlight?: string | null, vert_align?: string | null, font?: string | null, underline_style?: string | null, underline_color?: string | null): EditResult;
-    /**
-     * Inserts `text` at a collapsed caret carrying explicit run formatting — typing
-     * while Bold/Italic/… is *armed* at the caret. Inserts the text, then formats
-     * exactly the inserted range, as one atomic single-undo action; the caret lands
-     * after the inserted text. A toggle left `undefined` inherits the surrounding
-     * run, so this equals `insertText` when nothing is armed. Consecutive armed
-     * typing coalesces into one run (the second char inserts into the run the first
-     * created).
-     */
-    insertStyledText(node: string, offset: number, text: string, bold?: boolean | null, italic?: boolean | null, underline?: boolean | null, strike?: boolean | null, size_half_points?: number | null, color?: string | null, highlight?: string | null, vert_align?: string | null, font?: string | null): EditResult;
-    /**
      * The Tab key in body text: a real tab character (`InlineNode::Tab`, Word's
-     * `<w:tab/>`) replacing the selection, as one undoable action (`docs/109`
-     * UX-073).
+     * `<w:tab/>`) replacing the selection, as one undoable action.
      *
      * Word, Google Docs and ONLYOFFICE all type a tab here; the editor used to
      * indent the whole paragraph instead, wherever the caret was, so there was
@@ -2937,7 +2448,7 @@ export class WasmDocument {
      * meanings — next cell in a table, demote at the start of a list item,
      * indent over several paragraphs — and calls this for everything else.
      *
-     * No new operation (ADR-030 I2): the tab is the same `InsertInlineObject`
+     * No new operation: the tab is the same `InsertInlineObject`
      * a pasted tab lowers to in `plain_text_ops`, so typing and pasting a tab
      * cannot store it two ways. The caret lands after the tab.
      *
@@ -2973,28 +2484,6 @@ export class WasmDocument {
      */
     insertTableOfContentsWith(node: string, settings: string): EditResult;
     /**
-     * Inserts a table of contents at the caret's top-level block, listing every
-     * heading down to `max_level` (1..=9; Word's "Show levels", defaulting to 3
-     * when `0` is passed).
-     *
-     * Each entry is a `TOC n`-styled paragraph holding the heading's own text, a
-     * right-aligned dot-leader tab, and the page label that page actually
-     * prints. The whole run of entries is one paragraph-spanning complex field,
-     * so it is a live field an update can find again — not frozen text.
-     *
-     * The caret lands at the start of the first entry. One undoable action under
-     * `HistoryKind::FieldChange`.
-     *
-     * **Complexity: O(document)** — see the module note. Never call this from a
-     * keystroke path.
-     *
-     * # Errors
-     * When the caret is not in the document body, when the document has no
-     * headings (there is nothing to list, and an empty table is not an answer),
-     * or when the body is laid out one window at a time.
-     */
-    insertTableOfContents(node: string, max_level: number): EditResult;
-    /**
      * Inserts a fresh `rows`×`cols` table right after the caret's paragraph,
      * with equal columns spanning the width available there and a thin
      * single-line grid so it is visible. The caret lands in the first cell.
@@ -3028,8 +2517,7 @@ export class WasmDocument {
      * declares to a host. The model has carried `Language { value, east_asia,
      * bidi }` since the importer started reading `w:lang`, and the style
      * cascade has carried it through `overlay_run`, but nothing exported it —
-     * so a host spell checker had no way to ask what language to check in
-     * (`docs/114` §4.1, `docs/109` HF-035).
+     * so a host spell checker had no way to ask what language to check in.
      *
      * `""` for a mixed range is deliberate rather than "the first one wins":
      * a caller that gets a tag may apply it to the whole range, and a caller
@@ -3095,10 +2583,6 @@ export class WasmDocument {
      */
     linkAt(page: number, x_twip: number, y_twip: number): LinkHit | undefined;
     /**
-     * Authored bookmark names, sorted for host navigation surfaces.
-     */
-    listBookmarks(): string[];
-    /**
      * All comments and threaded replies, in stable id order, as a typed JSON
      * array of `ReviewCommentSummaryJson`. This is the typed, single-purpose
      * replacement for `reviewSummary`'s nested `comments` array (docs/81
@@ -3159,8 +2643,8 @@ export class WasmDocument {
      * The engine already accepted an arbitrary rectangle: this calls
      * `merge_regular_table_selection(original, r0, r1, c0, c1, …)` unchanged, with
      * the rectangle the selection derives instead of one of the three degenerate
-     * ones a mode string can name (`docs/141` §1.5, row TBL-17). No new operation
-     * — a range is a selection, not an operation (ADR-030 I2).
+     * ones a mode string can name (row TBL-17). No new operation
+     * — a range is a selection, not an operation.
      *
      * # Errors
      * When either endpoint is not in a table, the two are in different tables, the
@@ -3168,17 +2652,6 @@ export class WasmDocument {
      * the table already carries a merge.
      */
     mergeTableCellRange(anchor_node: string, focus_node: string): EditResult;
-    /**
-     * Merges the active table selection mode (`"row"`, `"column"`, `"table"`).
-     * Selected-cell content is preserved by moving it into the top-left merged
-     * cell in reading order.
-     *
-     * **Merged cells** (`docs/171`): the mode's rectangle is the caret's row (or
-     * grid column) expanded until it contains every merged cell it touches — the
-     * same rule a dragged range uses — so a table that already holds a merge
-     * merges again, which it used to refuse outright.
-     */
-    mergeTableSelection(node: string, mode: string): EditResult;
     /**
      * Whether inside/outside margins swap on facing pages.
      */
@@ -3200,7 +2673,7 @@ export class WasmDocument {
      * `undefined` and the move aims at the caret's own x, which is what sets the
      * column on the first press. Ignored for the horizontal directions. The host
      * owns it because only the host sees the gestures that clear it — a
-     * horizontal move, a click, or an edit (HF-164).
+     * horizontal move, a click, or an edit.
      */
     moveCaret(node: string, offset: number, dir: string, goal_x?: number | null): Caret;
     /**
@@ -3209,8 +2682,8 @@ export class WasmDocument {
      *
      * The gesture is the same drag a top-level object gets, and until now it
      * silently moved the whole group: both the drag and the arrow-nudge call
-     * `setObjectAnchorPosition(root, …)`, which is the only move that existed
-     * (`docs/109` HF-173). `ObjectCapabilities::group_child` advertised
+     * `setObjectAnchorPosition(root, …)`, which is the only move that existed.
+     * `ObjectCapabilities::group_child` advertised
      * `can_move: true` the whole time, so the capability was a promise the
      * engine could not keep.
      *
@@ -3300,7 +2773,7 @@ export class WasmDocument {
      * Writes `grid[i].width_twips` and every row's `cells[i].properties.width`,
      * exactly as `setTableColumnWidthAt` does, and commits one
      * `Operation::ReplaceTable` under `HistoryKind::TableResize` — so one drag is
-     * one undo entry. No new engine operation (ADR-030 I2).
+     * one undo entry. No new engine operation.
      */
     moveTableColumnBoundary(node: string, boundary: number, delta_twips: number, mode: string): EditResult;
     /**
@@ -3326,7 +2799,7 @@ export class WasmDocument {
     moveTableColumn(node: string, from: number, to: number): EditResult;
     /**
      * Moves the row at `from` so that it ends up at row index `to` — the commit
-     * behind a drag on the row gutter (`docs/141` §4.2.3). One undoable
+     * behind a drag on the row gutter. One undoable
      * [`Operation::ReplaceTable`] under `HistoryKind::TableStructure`, so a drag
      * is one undo step and no new engine operation is needed.
      *
@@ -3348,48 +2821,6 @@ export class WasmDocument {
      * cell content, so a drag stays O(1) in document size.
      */
     moveTableRow(node: string, from: number, to: number): EditResult;
-    /**
-     * The **NodeId in THIS document** that a change record's story + path names
-     * — the one coordinate a comparison carries that survives into a live
-     * editing session.
-     *
-     * # Why a host cannot do this itself, and why it must not try
-     *
-     * `DiffAnchor` has a `node`, and it is a trap: both sides of a comparison
-     * are parsed by the diff facade and ids are minted per import, so that id
-     * addresses a throwaway parse whose counter restarted at 1. The editor's
-     * own `navigateToReviewAnchor` takes `{node, start, end}` — a byte-for-byte
-     * match for `DiffAnchor` — so handing it one scrolls silently to an
-     * unrelated paragraph that happens to hold the same ordinal id. Wrong
-     * destination, no error, and nothing to tell the reader from.
-     *
-     * `DiffAnchor::path` is the coordinate that survives, and resolving it is
-     * not a walk a host should write: the projection's block sequence is not the
-     * model's block list (a table contributes rows and cells, which are not
-     * `BlockNode`s; a block-level content control contributes itself *and* is
-     * descended into). `misty_docs_diff::projection::block_at_path` reuses the
-     * walk that PRODUCED the path, so producer and resolver cannot disagree —
-     * and `apply_diff_as_revisions` already goes through it. This is that
-     * resolver, exposed, which is all that was ever missing.
-     *
-     * `story` and `path` are the JSON of the anchor's own two fields.
-     *
-     * `None` — never a guess — when either argument is unreadable, when the path
-     * names a row or a cell rather than a block, when it leaves this document's
-     * shape (a stale path against a document edited since the comparison), when
-     * the story is one this document does not have, and when the block it names
-     * is not a paragraph. A caller that gets `None` must decline to navigate;
-     * that is the whole reason this returns an option rather than a best guess.
-     *
-     * Complexity: **O(depth)**. One call per click, so navigation is O(1) in
-     * document size (`docs/107` §4).
-     */
-    nodeAtStoryPath(story: string, path: string): string | undefined;
-    /**
-     * Every footnote and endnote reference in the body, in document order, as
-     * JSON `[{kind, node, offset}]`. O(blocks).
-     */
-    noteReferences(): string;
     /**
      * The footnote (`kind` `"footnote"`) or endnote (`"endnote"`) options the
      * section holding paragraph `node` resolves to, as JSON:
@@ -3485,7 +2916,7 @@ export class WasmDocument {
      *
      * The frontend paints a fixed screen-size grip
      * centered at each — engine-drawn chrome from the object's placed rect, so
-     * it matches the raster with zero drift (docs/58). Empty if `node` is not
+     * it matches the raster with zero drift. Empty if `node` is not
      * placed or its reference has neither a compatible exact-inverse resize
      * command nor a painted rotation.
      */
@@ -3501,7 +2932,7 @@ export class WasmDocument {
      * `objectAt` needs a coordinate, so a keyboard user cannot select an image
      * or text box at all, and a screen reader cannot find a text box while
      * reading body text because it floats above the text layer. This is the
-     * ordered list Tab / Shift+Tab traversal walks (docs/85 §8d, Q1) — Word
+     * ordered list Tab / Shift+Tab traversal walks — Word
      * cycles floating objects with Tab once one is selected, and Word for the
      * web moves between graphics the same way.
      */
@@ -3555,7 +2986,7 @@ export class WasmDocument {
     objectWrap(node: string): string;
     /**
      * The page borders of the section holding `node` — the Page Borders dialog's
-     * read side (HF-193) — as JSON:
+     * read side — as JSON:
      * `{"section": id, "sections": [every section id, in order], "borders": {…}}`,
      * where `borders` is the model's own camelCase `PageBorders` shape (`display`,
      * `offsetFrom`, and `top`/`bottom`/`start`/`end` edges, each absent when unset).
@@ -3588,7 +3019,7 @@ export class WasmDocument {
      * `section` id, so this is safe to call on every zoom and scroll — which the
      * ruler does. Deliberately NOT keyed by a node id: `section_of` builds a
      * paragraph index and walks the document, and per-interaction work must be
-     * O(1) in document size (`docs/107` §4).
+     * O(1) in document size.
      *
      * # Errors
      * When `index` is not a page of this document.
@@ -3626,19 +3057,9 @@ export class WasmDocument {
      */
     paragraphAdvanced(node: string): string;
     /**
-     * The paragraph's border edges as a bitmask — top=1, bottom=2, left=4, right=8 —
-     * for reflecting which edge presets are active in the paragraph menu.
-     */
-    paragraphBorderEdges(node: string): number;
-    /**
      * Returns all effective border properties as JSON. Complexity: O(document).
      */
     paragraphBorders(node: string): string;
-    /**
-     * The paragraph's line-and-page-break flags (keep-with-next, keep-lines,
-     * page-break-before) for reflecting the paragraph-properties inspector.
-     */
-    paragraphFlags(node: string): ParagraphFlags;
     /**
      * The paragraph's indentation (left/right/first-line/hanging, in twips; 0 when
      * unset) — for positioning the ruler's indent markers.
@@ -3648,11 +3069,6 @@ export class WasmDocument {
      * The byte length of paragraph `node`'s text (triple-click paragraph select).
      */
     paragraphLength(node: string): number;
-    /**
-     * The paragraph's shading fill as a packed `0xRRGGBB` int, or `-1` when unset —
-     * for the paragraph-properties inspector's shading swatch.
-     */
-    paragraphShadingAt(node: string): number;
     /**
      * The paragraph's **effective** spacing (space before/after in twips, and
      * line spacing) — for the toolbar's line-&-paragraph-spacing menu to tick a
@@ -3741,8 +3157,7 @@ export class WasmDocument {
      * `textSaveAsPicture`), for a picture: the picture's image file exactly as
      * the package holds it — the original bytes, uncropped, at full
      * resolution, which is what Word saves — or `undefined` when `node` is not
-     * a standalone picture or its bytes are not in the package (`docs/109`
-     * RM-29). Its type is [`picture_media_type`](Self::picture_media_type).
+     * a standalone picture or its bytes are not in the package. Its type is [`picture_media_type`](Self::picture_media_type).
      *
      * **O(document)** for the walk, plus one copy of the image.
      */
@@ -3764,7 +3179,7 @@ export class WasmDocument {
      * The read face of Reset size (ONLYOFFICE's Actual Size, `ImageSettings.js`
      * `setOriginalSize` over `asc_getCropOriginalImageSize`) and of Crop to Fit
      * and Crop to Fill (`asc_cropFit` / `asc_cropFill`), which need the source's
-     * proportions (`docs/109` RM-29). The size is read from the image header on
+     * proportions. The size is read from the image header on
      * each call rather than stored at insert, so it is right for an imported
      * picture as well as for one inserted here.
      *
@@ -3776,7 +3191,7 @@ export class WasmDocument {
      * (1-based), in document order, as a JSON array of
      * `{"node": id, "text": plain text, "language": shared w:lang or ""}` —
      * everything a proofing pass reads about the visible pages, in **one**
-     * call (`docs/architecture/180` E2, `109` HF-411).
+     * call.
      *
      * It replaces a host walk that made about five engine calls per paragraph
      * (`hitTest`, `moveCaret`, `caretRect`, `paragraphLength`, `copyText`,
@@ -3795,7 +3210,7 @@ export class WasmDocument {
      * `O(distance scrolled)` once after a jump.
      *
      * Body only, as before: header, footer, note and text-box stories are
-     * proofed by nothing yet (`docs/146` §8).
+     * proofed by nothing yet.
      */
     proofWindow(first_page: number, last_page: number): string;
     /**
@@ -3863,7 +3278,7 @@ export class WasmDocument {
     /**
      * The over-wide tables on reflow tile `index`, as JSON:
      * `[{ "table": id, "topTwip", "heightTwip", "scrollWidthTwip",
-     * "viewportTwip", "offsetTwip" }]`, top to bottom (`docs/151` §6.3d).
+     * "viewportTwip", "offsetTwip" }]`, top to bottom.
      *
      * In a reflowed column a top-level table keeps the width its document
      * declares (`MeasureFit::Scroll`), and the part past the tile is reached the
@@ -3888,13 +3303,6 @@ export class WasmDocument {
      * (see [`WasmDocument::register_font`]).
      */
     registerFallbackFont(bytes: Uint8Array | number[], scripts: string[]): void;
-    /**
-     * Registers a host-provided font by family (no script-fallback wiring), then
-     * re-paginates. Use when a document names a face the host can supply directly;
-     * for CJK / complex-script coverage prefer
-     * [`register_fallback_font`](Self::register_fallback_font).
-     */
-    registerFont(bytes: Uint8Array | number[]): void;
     /**
      * Registers a bounded batch of host-provided named-family fonts and
      * re-paginates exactly once. `bytes` is the concatenation of every font blob;
@@ -3978,7 +3386,7 @@ export class WasmDocument {
      * rotation and flips, the border, the hyperlink and the alt text — every
      * field but the three below, because the picture node itself is kept and
      * only those three are rewritten. The workaround this replaces (delete, then
-     * insert) lost all of them (`docs/109` HF-252).
+     * insert) lost all of them.
      *
      * Rewritten, each deliberately:
      *
@@ -4023,11 +3431,6 @@ export class WasmDocument {
      * Replaces a selection with `text` (type-over) as one undoable action.
      */
     replaceSelection(start_node: string, start_offset: number, end_node: string, end_offset: number, text: string): EditResult;
-    /**
-     * [`reply_to_comment`](Self::reply_to_comment) with `@` mentions, as
-     * [`add_comment_mentioning`](Self::add_comment_mentioning) takes them.
-     */
-    replyMentioning(parent: string, text: string, mentions: string, author?: string | null, initials?: string | null, date?: string | null): EditResult;
     /**
      * Adds a reply to an existing comment thread.
      */
@@ -4079,11 +3482,6 @@ export class WasmDocument {
      */
     restoreStyleDefault(name: string): EditResult;
     /**
-     * Review inventory for the margin UI. Anchors use the same final-with-markup
-     * byte projection as layout/editing, including collapsed deleted ranges.
-     */
-    reviewSummary(): string;
-    /**
      * The comments that overlap one tracked-change/formatting revision —
      * the typed data (a `ReviewCommentSummaryJson` array, the same shape
      * [`comment_thread`](Self::comment_thread) returns) backing a review UI
@@ -4131,7 +3529,7 @@ export class WasmDocument {
      * `sections.first()` meant every header command edited section 1 no matter
      * which page the user was on, so the edit landed on pages the user was not
      * looking at and the page they WERE looking at never changed (the
-     * body-vs-surface defect class, docs/104 T-01).
+     * body-vs-surface defect class).
      *
      * There is deliberately **no fall-back to `default`** when the page's variant
      * is absent. The layout does not fall back either — `HeaderFooter::select`
@@ -4157,23 +3555,16 @@ export class WasmDocument {
      * (`controller/HeaderFooterTab.js:247`) — and otherwise whether this
      * section declares the page's variant itself. `kind` is the variant the
      * page applies (first page, even page, or default), because linkage is per
-     * variant (`docs/85` §8d Q7). `shown` says whether the band holds anything
+     * variant. `shown` says whether the band holds anything
      * visible, which is what Remove needs to be offered.
      *
      * O(sections).
      */
     runningLinkState(region: string, page: number): string;
     /**
-     * The caret nearest `(x, y)` inside `band` on `page`, snapping from any
-     * point in the band — the resolution to use while that band is open, where
-     * empty space still belongs to the header. `None` if the band has no
-     * content on that page.
-     */
-    runningSnap(page: number, x_twip: number, y_twip: number, band: string): RunningHitPayload | undefined;
-    /**
      * Whether the first page of the section owning `page` uses its own
      * header/footer, and whether even pages do, as JSON `{ firstPage, evenOdd }`
-     * — the read side of Word's two running-content toggles (docs/85 Q6).
+     * — the read side of Word's two running-content toggles.
      *
      * `w:titlePg` is per SECTION, so the answer depends on which page the user is
      * on; `w:evenAndOddHeaders` is document-scoped, as OOXML carries it.
@@ -4278,21 +3669,6 @@ export class WasmDocument {
      */
     setAlignment(start_node: string, start_offset: number, end_node: string, end_offset: number, align: string): EditResult;
     /**
-     * Opts the active author in to `word/people.xml` presence info (`docs/175` §6.2): with a
-     * provider and a user id, a saved DOCX names this author's `w15:person` with
-     * `w15:presenceInfo w15:providerId w15:userId`, which is how Word itself links a signed-in
-     * author to an account. Both empty, or either absent, opts out again.
-     *
-     * **Without this call no id of any kind enters a saved file** — the `68` §1 guarantee,
-     * kept as the default. The host decides, because the file can leave the organisation.
-     *
-     * # Errors
-     *
-     * No active author to attach it to, or a value over its 255-byte bound (a refusal naming
-     * the field, `identity-invalid`, never a truncation).
-     */
-    setAuthorPersistence(provider_id?: string | null, user_id?: string | null): void;
-    /**
      * Applies a border `edges` preset to EVERY cell in the range
      * `anchor_node`..`focus_node`, in one edit and one undo entry. The presets are
      * [`setCellBorder`](Self::set_cell_border)'s, and so is `style`.
@@ -4302,21 +3678,6 @@ export class WasmDocument {
      * `style` is not one of the six line styles.
      */
     setCellBorderRange(anchor_node: string, focus_node: string, edges: string, r: number, g: number, b: number, size_eighth_points: number, style?: string | null): EditResult;
-    /**
-     * Applies a border `edges` preset to the cell containing `node`: `"none"`/`"box"`
-     * clear-or-set the four cell edges; `"top"`/`"bottom"`/`"left"`/`"right"` toggle
-     * one edge. Set edges use a line of `size_eighth_points` in the RGB, drawn in
-     * `style`.
-     *
-     * `style` is one of `single`, `double`, `dotted`, `dashed`, `dotDash`, `dotDotDash` —
-     * the six renderings `misty_docs_layout::flow` can actually draw apart (see
-     * `border_style_token`). Omitting it means `single`, which is what this method did
-     * before it took a style at all, so an existing host keeps working unchanged.
-     *
-     * # Errors
-     * When the cell refuses, or when `style` is not one of the six.
-     */
-    setCellBorder(node: string, edges: string, r: number, g: number, b: number, size_eighth_points: number, style?: string | null): EditResult;
     /**
      * Sets or clears the background shading of EVERY cell in the range
      * `anchor_node`..`focus_node`, in one edit.
@@ -4333,10 +3694,6 @@ export class WasmDocument {
      * When the range refuses (see [`tableCellRange`](Self::table_cell_range)).
      */
     setCellShadingRange(anchor_node: string, focus_node: string, r: number, g: number, b: number, clear: boolean): EditResult;
-    /**
-     * Sets or clears the background shading fill of the cell containing `node`.
-     */
-    setCellShading(node: string, r: number, g: number, b: number, clear: boolean): EditResult;
     /**
      * Sets the text direction (`horizontal`, `rotateDown`, `rotateUp`) of
      * every cell in the range between `anchor` and `focus` (`""` = the
@@ -4355,10 +3712,6 @@ export class WasmDocument {
      * When the range refuses (see [`tableCellRange`](Self::table_cell_range)).
      */
     setCellVerticalAlignRange(anchor_node: string, focus_node: string, align: string): EditResult;
-    /**
-     * Sets the cell's vertical text alignment: `"top"` | `"center"` | `"bottom"`.
-     */
-    setCellVerticalAlign(node: string, align: string): EditResult;
     /**
      * Apply an advanced character patch across paragraphs as one undo action.
      */
@@ -4390,7 +3743,7 @@ export class WasmDocument {
      *
      * O(charts) to find the projection, O(series × rows) to build the new one,
      * plus the one `validate` the operation pays. Independent of document size,
-     * so typing in a cell does not walk the document (`docs/107` §4).
+     * so typing in a cell does not walk the document.
      */
     setChartData(node: string, patch: string): EditResult;
     /**
@@ -4423,7 +3776,7 @@ export class WasmDocument {
     setDocumentProperties(properties_json: string): EditResult;
     /**
      * Installs or lifts the document's editing restriction (Word's
-     * Review ▸ Restrict Editing), as one undoable action — ADR-059.
+     * Review ▸ Restrict Editing), as one undoable action.
      *
      * `edit` is `none`, `readOnly`, `comments`, `trackedChanges` or `forms`;
      * passing `null`/`undefined` removes `w:documentProtection` entirely, which is
@@ -4552,8 +3905,7 @@ export class WasmDocument {
      *
      * Complexity: one full re-layout, which is `O(document)`. A fold is a
      * **gesture**, not an interaction — a host must run it the way it runs a
-     * view change, and it is deliberately not on the keystroke path (`docs/107`
-     * §4). Typing while folded stays `O(edit)`: the fold set is a generation
+     * view change, and it is deliberately not on the keystroke path. Typing while folded stays `O(edit)`: the fold set is a generation
      * input to the galley cache, not a cache bypass.
      */
     setFold(node: string, collapsed: boolean): string;
@@ -4565,13 +3917,6 @@ export class WasmDocument {
      * Sets the font family over the selection (`w:rFonts`).
      */
     setFont(start_node: string, start_offset: number, end_node: string, end_offset: number, family: string): EditResult;
-    /**
-     * Fills as `role` from now on, or as nobody in particular with `None`.
-     *
-     * # Errors
-     * When `role` is not defined.
-     */
-    setFormFillRole(role?: string | null): void;
     /**
      * Replaces the form-roles sidecar.
      *
@@ -4661,8 +4006,8 @@ export class WasmDocument {
     /**
      * Lays the body out as a **reflowed column** of `content_width_twip` instead
      * of on the document's paper, cutting the result into tiles
-     * `tile_height_twip` tall with `gutter_twip` of padding on each side
-     * (ADR-046, `docs/151`). `contentWidthTwip <= 0` returns to `Paged`.
+     * `tile_height_twip` tall with `gutter_twip` of padding on each side.
+     * `contentWidthTwip <= 0` returns to `Paged`.
      *
      * A phone cannot show a 6.5in text column at 390px and stay readable, and
      * the two alternatives are a ~31% zoom (which `view_zoom.mjs` already
@@ -4678,13 +4023,13 @@ export class WasmDocument {
      * Returns a JSON object: `{ "reflow": bool, "approximations": [string] }`.
      * The approximations are **reported, not hidden**, and they are derived from
      * **this document at this measure** rather than recited: a top-level table
-     * wider than the reading column keeps its widths and scrolls sideways
-     * (`docs/151` §6.3d), an image wider than it has been fitted to it
-     * (`docs/166` R-1), a page- or
+     * wider than the reading column keeps its widths and scrolls sideways,
+     * an image wider than it has been fitted to it,
+     * a page- or
      * margin-anchored drawing keeps its paper-relative position (`docs/151` §8
      * item 1 is still open), a footnote lands at a tile bottom rather than a page
      * bottom, and a `PAGE`/`NUMPAGES` field prints a refusal because a tile index
-     * is not a page number (`docs/151` §6.5). A document with none of these gets
+     * is not a page number. A document with none of these gets
      * an empty list, which is the point: the old fixed list told every reader
      * about footnotes whether or not the document had any.
      *
@@ -4694,8 +4039,7 @@ export class WasmDocument {
      * it the way it drives an open (off the main thread where it can be,
      * cancellable, showing progress) and must never drive it straight off a
      * resize event: an un-quantised, un-debounced resize handler here is an
-     * `O(document)` pass per animation frame on the slowest device we support
-     * (`docs/151` §5).
+     * `O(document)` pass per animation frame on the slowest device we support.
      *
      * # Errors
      *
@@ -4822,7 +4166,7 @@ export class WasmDocument {
      * "Tight" on an in-line picture is one gesture, so it is one undo step and
      * one damage set; as two calls (float, then wrap) the host repainted only
      * the second call's pages, and the text did not reflow until the picture
-     * was dragged (`docs/109` OL-04). It applies to a conversion only: an
+     * was dragged. It applies to a conversion only: an
      * object that already floats takes `setObjectWrap`.
      *
      * # Errors
@@ -4837,7 +4181,7 @@ export class WasmDocument {
      * Moves a **floating** object to an absolute page position: `left_emu` /
      * `top_emu` are page-local EMU (the top-left of the object measured from the
      * page edge — a free drag positions relative to the page). Commits one
-     * undoable `SetAnchor` (docs/85 §5.3): the anchor's position becomes
+     * undoable `SetAnchor`: the anchor's position becomes
      * `page`-relative `posOffset`s while wrap, wrap distances, and z-order are
      * preserved. Errors if `node` is not a currently floating object. Object
      * geometry is untracked, so the host blocks this in Suggesting/Viewing mode.
@@ -4847,7 +4191,7 @@ export class WasmDocument {
     /**
      * Resizes an inline drawing / text box to `width_emu` × `height_emu`
      * (`wp:extent`, EMU) as one undoable action — the commit of a handle
-     * drag-resize (docs/85 §5.3, `SetExtent`). A drag previews as host chrome and
+     * drag-resize (`SetExtent`). A drag previews as host chrome and
      * commits exactly once here on release, so a resize is one undo step. Object
      * geometry has no tracked-revision representation, so the host blocks this in
      * Suggesting/Viewing mode before calling. Errors if `node` is not a resizable
@@ -4907,7 +4251,7 @@ export class WasmDocument {
      */
     setObjectRotation(node: string, degrees?: number | null): EditResult;
     /**
-     * Changes a **floating** object's text-wrap mode (docs/85 §5.3), committing
+     * Changes a **floating** object's text-wrap mode, committing
      * one undoable `SetAnchor`. Accepts `"square"`, `"tight"`, `"through"`,
      * `"topAndBottom"`, `"behind"` (wrap-none behind the text), and `"front"`
      * (wrap-none over the text); everything else is ignored. Errors if `node` is
@@ -4971,13 +4315,6 @@ export class WasmDocument {
      */
     setParagraphBorderAdvanced(sn: string, so: number, en: string, eo: number, edges: string, style: string, r: number, g: number, b: number, size: number, padding: number): EditResult;
     /**
-     * Applies a paragraph border `edges` preset over the selection: `"none"` clears
-     * all four edges; `"box"` sets all four; `"top"`/`"bottom"`/`"left"`/`"right"`
-     * toggle that single edge (start = left, end = right). Set edges use a single
-     * line of `size_eighth_points` (eighth-points) in the given RGB.
-     */
-    setParagraphBorder(start_node: string, start_offset: number, end_node: string, end_offset: number, edges: string, r: number, g: number, b: number, size_eighth_points: number): EditResult;
-    /**
      * Sets spacing suppression between same-style paragraphs.
      * Complexity: O(document + selected paragraphs).
      */
@@ -4993,11 +4330,6 @@ export class WasmDocument {
      */
     setParagraphOutlineLevel(sn: string, so: number, en: string, eo: number, level: number): EditResult;
     /**
-     * Sets widow control, same-style spacing and outline level (9 means body text).
-     * Complexity: O(document + selected paragraphs).
-     */
-    setParagraphPagination(sn: string, so: number, en: string, eo: number, widow: boolean, contextual: boolean, outline: number): EditResult;
-    /**
      * Sets the paragraph background shading (`w:shd` fill) over the selection to
      * an RGB, or clears it when `clear` is true.
      */
@@ -5012,7 +4344,7 @@ export class WasmDocument {
     /**
      * Scopes paragraph-formatting tracking to the commands that follow, until it
      * is cleared: `enabled` with the change's `date` while Suggesting, then
-     * `false`. The host wraps ONE command in set/clear (docs/108 phase 2), so the
+     * `false`. The host wraps ONE command in set/clear, so the
      * flag cannot leak into Editing mode or into a review decision.
      */
     setParagraphTracking(enabled: boolean, date?: string | null): void;
@@ -5035,7 +4367,7 @@ export class WasmDocument {
      * forgotten on leaving reflow.
      *
      * Complexity: `O(rows of the table)`. A scroll gesture is an interaction and
-     * must not cost the document (`docs/107` §4); this never walks it.
+     * must not cost the document; this never walks it.
      */
     setReflowTableScroll(index: number, table: string, offset_twip: number): number;
     /**
@@ -5049,7 +4381,7 @@ export class WasmDocument {
      *
      * Unlinking copies the band the page was showing into the section — every
      * inline kind, the page number and the logo included, with fresh ids
-     * (`docs/129` §2) — so nothing on the page changes until the user edits it,
+     * — so nothing on the page changes until the user edits it,
      * and then only this section changes. `(node, offset)` is the caret; when it
      * was in the band, the result's caret is the same place in the band the page
      * shows afterwards. Asking for the state the band is already in is reported
@@ -5100,7 +4432,7 @@ export class WasmDocument {
      * Word's Shape Fill ▸ Gradient: fills a shape with a two-stop gradient from
      * `from` to `to` (`#rrggbb`), linear along `angle_degrees` clockwise from
      * the positive x-axis, or radial from the centre when it is omitted — one
-     * undoable action (`docs/109` RM-30).
+     * undoable action.
      *
      * # Errors
      *
@@ -5112,7 +4444,7 @@ export class WasmDocument {
      * Word's Shape Outline ▸ Dashes and ▸ Arrows, and ONLYOFFICE's line type and
      * begin / end arrow styles: sets the dash pattern and the two line ends of
      * a shape's outline or a picture's border, as one undoable action that keeps
-     * the colour and the weight (`docs/109` RM-30).
+     * the colour and the weight.
      *
      * `dash` is a `DashStyle` token (`dot`, `dash`, `largeDash`, `dashDot`,
      * `largeDashDot`, `largeDashDotDot`, `systemDash`, `systemDot`, …) or
@@ -5149,7 +4481,7 @@ export class WasmDocument {
      */
     setShapeShadow(node: string, options?: string | null): EditResult;
     /**
-     * Toggles the read-only "show changes" markup view (docs/93). When on, a
+     * Toggles the read-only "show changes" markup view. When on, a
      * separate markup layout is built (struck deletions, author-colored/
      * underlined insertions, highlighted comment ranges) and `renderPage` /
      * `pageCount` render from it; caret/selection/hit-test always use the editing
@@ -5201,11 +4533,6 @@ export class WasmDocument {
      */
     setTabStop(start_node: string, start_offset: number, end_node: string, end_offset: number, position_twips: number, align_code: number): EditResult;
     /**
-     * Sets the table's horizontal alignment on the page: `"left"`/`"center"`/
-     * `"right"` (the table containing `node`).
-     */
-    setTableAlignment(node: string, align: string): EditResult;
-    /**
      * Applies a border `edges` preset to the whole table containing `node`:
      * `"none"` clears all; `"box"` sets the four outer edges; `"all"` sets outer +
      * inside gridlines; `"top"`/`"bottom"`/`"left"`/`"right"` toggle one outer edge.
@@ -5215,29 +4542,6 @@ export class WasmDocument {
      * When `node` is not in a table, or when `style` is not one of the six line styles.
      */
     setTableBorder(node: string, edges: string, r: number, g: number, b: number, size_eighth_points: number, style?: string | null): EditResult;
-    /**
-     * Sets uniform default cell margins on the active table; a negative value
-     * clears the table-level default margins.
-     */
-    setTableCellMargins(node: string, margin_twips: number): EditResult;
-    /**
-     * Sets default cell spacing on the active table; a negative value clears it.
-     */
-    setTableCellSpacing(node: string, spacing_twips: number): EditResult;
-    /**
-     * Sets a specific regular-table column's preferred width in twips.
-     */
-    setTableColumnWidthAt(node: string, column: number, width_twips: number): EditResult;
-    /**
-     * Sets the active regular table column's preferred width in twips. Updates
-     * the shared grid and each cell in that visual column so DOCX round-tripping
-     * and layout stay in agreement.
-     */
-    setTableColumnWidth(node: string, width_twips: number): EditResult;
-    /**
-     * Switches table layout between fixed-width and AutoFit-style behavior.
-     */
-    setTableFixedLayout(node: string, fixed: boolean): EditResult;
     /**
      * Changes the table's text wrapping and position (`w:tblpPr`,
      * `w:tblOverlap`) in one undoable step. `patch` is JSON with any of
@@ -5249,14 +4553,6 @@ export class WasmDocument {
      * or nothing would change.
      */
     setTableFloatPosition(node: string, patch: string): EditResult;
-    /**
-     * Sets or clears the current row's repeat-header flag.
-     */
-    setTableHeaderRow(node: string, enabled: boolean): EditResult;
-    /**
-     * Sets the table leading indent in twips.
-     */
-    setTableIndent(node: string, indent_twips: number): EditResult;
     /**
      * Turns one table style option (`w:tblLook`) on or off for the table
      * holding `node`. One undoable step.
@@ -5270,10 +4566,6 @@ export class WasmDocument {
      * `"atLeast"` stores a minimum, and `"exact"` stores an exact height.
      */
     setTableRowHeight(node: string, height_twips: number, rule: string): EditResult;
-    /**
-     * Sets the table's preferred width in twips, or clears it when negative.
-     */
-    setTableWidth(node: string, width_twips: number): EditResult;
     /**
      * Replaces a text box's complete body-property record in one undoable edit.
      */
@@ -5409,7 +4701,7 @@ export class WasmDocument {
      * into normal cells. The top-left cell keeps the merged content; recreated
      * cells are empty but valid.
      *
-     * `0, 0` UNMERGES (`docs/171`): from any row of the merged cell, not only
+     * `0, 0` UNMERGES: from any row of the merged cell, not only
      * its top-left — a merged cell is one cell to the reader wherever the caret
      * sits in it — through `misty_docs_edit::table_structure::unmerge`. Other
      * counts split the cell the caret's merged cell anchors into a grid.
@@ -5491,7 +4783,7 @@ export class WasmDocument {
     suggestCharacterFormat(sn: string, so: number, en: string, eo: number, json: string, date?: string | null): EditResult;
     /**
      * Delete at a paragraph's end, or Backspace at the start of the next, while
-     * Suggesting: marks `node`'s paragraph mark as a tracked deletion (HF-130).
+     * Suggesting: marks `node`'s paragraph mark as a tracked deletion.
      *
      * The author's own pending break is removed outright instead — the paragraph
      * mark counterpart of docs/86 decision 2. A break another reviewer inserted is
@@ -5501,7 +4793,7 @@ export class WasmDocument {
      */
     suggestDeleteParagraphMark(node: string, author?: string | null, date?: string | null): EditResult;
     /**
-     * A deletion across paragraphs while Suggesting (HF-130).
+     * A deletion across paragraphs while Suggesting.
      */
     suggestDeleteRange(start_node: string, start_offset: number, end_node: string, end_offset: number, author?: string | null, date?: string | null): EditResult;
     suggestDelete(node: string, start: number, end: number, author?: string | null, date?: string | null): EditResult;
@@ -5516,7 +4808,7 @@ export class WasmDocument {
      */
     suggestInsert(node: string, offset: number, text: string, author?: string | null, date?: string | null, typing_session?: number | null): EditResult;
     /**
-     * Typing over a selection that spans paragraphs while Suggesting (HF-130): the
+     * Typing over a selection that spans paragraphs while Suggesting: the
      * cross-paragraph deletion plus the typed text as an insertion at its start, in
      * one undo step.
      */
@@ -5526,7 +4818,7 @@ export class WasmDocument {
      */
     suggestReplace(node: string, start: number, end: number, text: string, author?: string | null, date?: string | null, typing_session?: number | null): EditResult;
     /**
-     * Enter while Suggesting (docs/108 phase 2, HF-130): splits the paragraph and
+     * Enter while Suggesting: splits the paragraph and
      * marks the LEADING half's paragraph mark as a tracked insertion, as Word does
      * — the trailing half keeps the original mark. Rejecting it later joins the two
      * halves back with the original properties.
@@ -5537,8 +4829,8 @@ export class WasmDocument {
      */
     suggestStyledInsert(node: string, offset: number, text: string, bold?: boolean | null, italic?: boolean | null, underline?: boolean | null, strike?: boolean | null, size_half_points?: number | null, color?: string | null, highlight?: string | null, vert_align?: string | null, font?: string | null, author?: string | null, date?: string | null, typing_session?: number | null): EditResult;
     /**
-     * [`convertTextToTable`](Self::convert_text_to_table) in Suggesting mode
-     * (`docs/183` §24): the table is a tracked insertion before the paragraphs,
+     * [`convertTextToTable`](Self::convert_text_to_table) in Suggesting mode:
+     * the table is a tracked insertion before the paragraphs,
      * which stay struck through until a reviewer decides, so Reject restores
      * them exactly. `author` and `date` as for the other `suggest*` calls. One
      * undoable step.
@@ -5550,7 +4842,7 @@ export class WasmDocument {
     suggestTextToTable(from: string, to: string, separator: string, character: string, columns: number, autofit: string, author?: string | null, date?: string | null): EditResult;
     /**
      * A tracked underline STYLE or COLOUR change over a range — Suggesting mode's
-     * half of the underline menu (HF-255). The tracked-format delta already
+     * half of the underline menu. The tracked-format delta already
      * carries both (`FormatDelta::underline_style` / `underline_color`, which
      * `typeCharacterText` uses when typing); this is the range entry point the
      * menu was missing, so the chrome stops refusing an edit the review model
@@ -5611,18 +4903,18 @@ export class WasmDocument {
      *
      * `expanded === true` means the rectangle grew past what was dragged to
      * contain a merged cell, so the UI can say so instead of appearing to select
-     * more than the gesture covered (`docs/141` §4.3.5).
+     * more than the gesture covered.
      *
      * Complexity: O(document) to locate the table — the same cost every table
      * facade query already pays, and row TBL-15 is the one that fixes it for all
      * of them — then O(cells of the table) for the rectangle. Nothing here is
-     * quadratic in the document and it adds no `find_paragraph` scan (HF-184).
+     * quadratic in the document and it adds no `find_paragraph` scan.
      */
     tableCellRange(anchor_node: string, focus_node: string): CellRangeInfo;
     /**
      * Every table painted on page `page_number` (1-based) with its column and row
      * boundaries, as JSON — the geometry a pointer-driven table chrome layer
-     * resolves a hover against (`docs/141` D-1).
+     * resolves a hover against.
      *
      * JSON rather than the flat-`Vec<i32>` convention the other geometry calls
      * use, because the payload must carry table **NodeIds** and a caret anchor
@@ -5644,22 +4936,12 @@ export class WasmDocument {
      * the page to read whether it is *regular*, which is a model question the
      * layout cannot answer and which decides whether a column boundary may be
      * dragged at all. That replaces the `R × (C−1)` whole-layout scans
-     * `tableColumnResizeHandles` paid (`109` HF-222): a 20×5 table cost 80 of
+     * `tableColumnResizeHandles` paid: a 20×5 table cost 80 of
      * them, inside a repaint that runs on every caret move, and a hover fires far
      * more often than a caret move. The frontend memoises the answer per page
      * between repaints, so a pointer-move costs nothing at all.
      */
     tableChromeOnPage(page_number: number): string;
-    /**
-     * Internal column-resize edges for the active regular table, flattened as
-     * `[page, x, y, h, column, …]` in page-local twips. `column` is the column to
-     * the left of the edge; resizing it preserves the rest of the table.
-     */
-    tableColumnResizeHandles(node: string): Int32Array;
-    /**
-     * Preferred width for a specific regular-table column, or `-1` when unset.
-     */
-    tableColumnWidthAt(node: string, column: number): number;
     /**
      * The table's text wrapping and position, as JSON: `wrap` (`none` |
      * `around`), `floatable`, `hAlign` (`left|center|right|inside|outside|offset`),
@@ -5680,8 +4962,8 @@ export class WasmDocument {
      * table-selection affordances. Returns an empty/not-found object when the
      * node is outside a table.
      *
-     * Carries per-cell merge state as well as the whole-table `regular` flag
-     * (`docs/141` TBL-20): [`TableInfo::merged`] and the `merge*` rectangle
+     * Carries per-cell merge state as well as the whole-table `regular` flag:
+     * [`TableInfo::merged`] and the `merge*` rectangle
      * answer "is THIS cell merged, and which region", and
      * [`TableInfo::resizable_column_boundaries`] answers "which boundaries may
      * be dragged" — the two questions the UI was previously guessing at from
@@ -5691,7 +4973,7 @@ export class WasmDocument {
      * O(cells of THIS table) for the merge geometry** — one pass over the
      * table's own rows, which is why the merge work is computed from the table
      * already in hand and never by resolving a cell id per cell. This is the
-     * caret path (`docs/107` §4), so the added cost must not grow with the
+     * caret path, so the added cost must not grow with the
      * document, and `table_info_is_linear_in_the_table_not_the_document` holds
      * it by doubling.
      */
@@ -5716,7 +4998,7 @@ export class WasmDocument {
     /**
      * One anchor paragraph node id per cell of the `"row"` / `"column"` /
      * `"table"` selection around `node` — the query the cell-format commands need
-     * to stop applying to exactly one cell (`docs/141` §1.16, `docs/109` HF-219).
+     * to stop applying to exactly one cell.
      *
      * This exposes `table_selection_anchors`, which
      * [`tableSelectionRects`](Self::table_selection_rects) already computes and
@@ -5727,13 +5009,6 @@ export class WasmDocument {
      * selection).
      */
     tableSelectionAnchorNodes(node: string, mode: string): string[];
-    /**
-     * Cell rectangles for a table selection mode (`"row"`, `"column"`, `"table"`)
-     * around `node`, flattened as `[page, x, y, w, h, …]`. This deliberately
-     * reports cell boxes, not text ranges: table column selection is not a
-     * contiguous document text range.
-     */
-    tableSelectionRects(node: string, mode: string): Int32Array;
     tableStyleAt(node: string): string;
     /**
      * Returns authored text-box body properties from any document surface.
@@ -5749,8 +5024,7 @@ export class WasmDocument {
      * (twips) on 1-based `page`, or `undefined` if the point hits no object —
      * the object-selection counterpart of [`hit_test`](Self::hit_test) (docs/85
      * §3.1 `HitTarget::InlineObject`). The frontend calls this *before* text
-     * hit-testing: a hit selects the object as a unit (`Selection::Object`,
-     * docs/58 §3), a miss falls through to a text caret. Read-only; no mutation.
+     * hit-testing: a hit selects the object as a unit (`Selection::Object`), a miss falls through to a text caret. Read-only; no mutation.
      *
      * Scope: inline images/text boxes in top-level body paragraphs
      * (`P1G-OBJ-SELECT`) **and** top-level floating/anchored images and text
@@ -5760,7 +5034,7 @@ export class WasmDocument {
      * `{ node, offset, zone }`, or `None` if the point is in no text box.
      *
      * Separate from [`hit_test`] for the same reason `runningHitTest` is: a
-     * single click on a text box selects the OBJECT (docs/85 §4), so ordinary
+     * single click on a text box selects the OBJECT, so ordinary
      * clicks keep resolving against the body. The host asks for this only once
      * it has entered the box's text.
      *
@@ -5790,8 +5064,8 @@ export class WasmDocument {
     /**
      * Ticks or unticks the form checkbox at `node`, as one undoable action.
      *
-     * Both competitors agree on this interaction, so none of it is invented
-     * (`docs/118` §2). ONLYOFFICE's `CInlineLevelSdt.ToggleCheckBox` flips the
+     * Both competitors agree on this interaction, so none of it is invented.
+     * ONLYOFFICE's `CInlineLevelSdt.ToggleCheckBox` flips the
      * flag and then **rewrites the control's content** to the checked or
      * unchecked symbol — the glyph is content, not decoration — and Word does
      * the same on a click or on Space. So does this: the flag moves and the
@@ -5840,7 +5114,7 @@ export class WasmDocument {
      * Undoes the last user action (one or many ops), returning the restored
      * caret + revision.
      *
-     * All-or-nothing (HF-045). The entry is popped first so the group is not
+     * All-or-nothing. The entry is popped first so the group is not
      * borrowed from the stack it is about to change, but it is **put back
      * unchanged** if the group cannot apply, and `apply_group` has already
      * restored the document by then. So a refused undo costs the user nothing:
@@ -5897,7 +5171,7 @@ export class WasmDocument {
      * `w14:paraId`/`w15:paraIdParent` join keys survive reopen), resolved
      * state, author identity, and any anchor markers are preserved
      * untouched. Reviewer edit permission ("edit your own comment") is host
-     * policy per the identity seam (docs/68), so the engine trusts the
+     * policy per the identity seam, so the engine trusts the
      * caller and does not enforce authorship here.
      */
     updateComment(comment: string, text: string): EditResult;
@@ -5955,17 +5229,10 @@ export class WasmDocument {
      */
     readonly canUndo: boolean;
     /**
-     * The session's state, as JSON, for a chrome that shows it.
-     *
-     * Always answerable, including before a join and after a stop, so the chrome has one thing
-     * to ask rather than three. O(1).
-     */
-    readonly collabState: string;
-    /**
      * Why this document cannot be edited, or the empty string when it can be.
      *
      * One document in the product is read-only: one too large to lay out
-     * whole, which the viewer opens one page-window at a time (`docs/113`).
+     * whole, which the viewer opens one page-window at a time.
      * Every edit is refused at the atomic choke point, with this sentence.
      *
      * It is a getter rather than only an error because a host must be able to
@@ -5992,13 +5259,6 @@ export class WasmDocument {
      * `any` is the state of the ¶ button — true when at least one mark is on.
      */
     readonly formattingMarks: string;
-    /**
-     * The namespace this replica currently mints in, as 16 lowercase hex digits.
-     *
-     * Host-visible so an integration can assert its replicas are partitioned rather than
-     * assume it, and so a support report can say which space a node id came from.
-     */
-    readonly identitySpace: string;
     /**
      * Returns the deterministic import compatibility report as JSON.
      */
@@ -6030,7 +5290,7 @@ export class WasmDocument {
      * printing and `NUMPAGES` were concerned.
      *
      * These pages are always real pages, never estimates. While a long
-     * document is still being measured in the background (`docs/116` §7) this
+     * document is still being measured in the background this
      * is the count of the part measured so far, and
      * [`page_count_is_exact`](Self::page_count_is_exact) is `false`; a host
      * that shows a total to the reader must ask that too, and
@@ -6038,14 +5298,6 @@ export class WasmDocument {
      * show beside a `~`.
      */
     readonly pageCount: number;
-    /**
-     * What this participant is allowed to do, as the capability names a host passes to
-     * `WasmDocument::adopt_participant_capabilities`, sorted.
-     *
-     * Host-visible so chrome can disable a control and *say why*, rather than discovering the
-     * refusal by sending the gesture. Empty means read-only.
-     */
-    readonly participantCapabilities: string[];
     /**
      * How this PDF-origin session was opened: `"flowing"` (the default open)
      * or `"fixed"` ("Keep exact page layout"); empty for a session that is
@@ -6079,8 +5331,7 @@ export class WasmDocument {
      */
     readonly sourceFormat: string;
     /**
-     * Whether the document's Track Changes setting is on (`w:trackRevisions`,
-     * `docs/165` M7): the flag Word saves a document with while tracking is on,
+     * Whether the document's Track Changes setting is on (`w:trackRevisions`): the flag Word saves a document with while tracking is on,
      * and opens it with. The host opens such a document in Suggesting mode. O(1).
      */
     readonly trackRevisions: boolean;
@@ -6126,133 +5377,6 @@ export class WasmExportArtifact {
 }
 
 /**
- * Everyone in the room, and where they are looking.
- *
- * Created on joining a room and **dropped when the connection ends** — presence
- * does not outlive its transport. Holds no document, issues no `Operation`, and
- * reaches no revision log.
- */
-export class WasmRoster {
-    private constructor();
-    free(): void;
-    [Symbol.dispose](): void;
-    /**
-     * `caretFrame` while this participant's assistant is writing at `agent_node` /
-     * `agent_offset` (`docs/178` §10): every other replica draws a "Misty AI" caret
-     * there. An empty `agent_node` is no assistant, exactly `caretFrame`.
-     */
-    caretFrameWithAgent(document: WasmDocument, anchor: string, anchor_offset: number, head: string, head_offset: number, agent_node: string, agent_offset: number): Uint8Array | undefined;
-    /**
-     * Builds a typed, bounded caret frame. Unchanged positions produce no frame.
-     */
-    caretFrame(document: WasmDocument, anchor: string, anchor_offset: number, head: string, head_offset: number): Uint8Array | undefined;
-    /**
-     * Clears transient membership and resends the current position after reconnect.
-     */
-    clear(): void;
-    /**
-     * Forgets `client` — it left, or its connection dropped. Returns whether
-     * anything was held.
-     *
-     * A host calls this on a leave frame **and** on a connection-state change,
-     * which is what ONLYOFFICE's `Remove_ForeignCursor` does: a caret that
-     * outlives its owner is worse than no caret, because the reader believes
-     * somebody is there.
-     */
-    forget(client: bigint): boolean;
-    /**
-     * One participant's payload, exactly as it arrived, or `undefined` if that
-     * participant is not held.
-     *
-     * Bytes, not text: the engine never interprets the payload and this boundary
-     * does not either. A host that put UTF-8 JSON in decodes it itself and knows
-     * what it put there.
-     */
-    payloadOf(client: bigint): Uint8Array | undefined;
-    /**
-     * Records `client`'s presence, replacing whatever that client had.
-     *
-     * `client` is the participant number **the relay assigned**, which the host
-     * takes from the session the frame arrived on and never from the frame's
-     * contents — there is no identity field in a presence frame for a sender to
-     * put a claim in, and this argument is where the receiver supplies the
-     * answer instead.
-     *
-     * `clock` is the sender's own monotonic count of the updates it has sent. It
-     * is not a document revision and is not ordered against edits: presence
-     * merges with nothing, so it needs no position in the total order. An update
-     * whose clock is not newer than the one already held is **ignored** and
-     * reported as `"stale"` — the defect ONLYOFFICE guards with
-     * `participantsTimestamp`, where a roster arriving out of order moves a caret
-     * backwards and leaves it there.
-     *
-     * Returns what happened, so a host repaints only when something moved:
-     * `"joined"`, `"moved"` or `"stale"`.
-     *
-     * Complexity: O(log participants). Nothing about the document is read.
-     *
-     * # Errors
-     *
-     * Throws when the payload is above [`max_presence_bytes`], and when a **new**
-     * participant would take the room past [`max_participants`]. Neither changes
-     * the roster, and a participant already in a full room may still move — the
-     * cap is on membership, not on movement, or every caret in a busy room would
-     * freeze.
-     */
-    presenceUpdate(client: bigint, clock: bigint, payload: Uint8Array | number[]): string;
-    /**
-     * Reads awareness and departures through the engine codec. No browser wire parsing.
-     */
-    receiveFrame(frame: Uint8Array | number[]): void;
-    /**
-     * Maps the roster across edits and returns geometry from the document engine.
-     * A participant whose assistant is writing also carries `agent: {caret}`, the AI
-     * caret's rectangle (`docs/178` §10).
-     */
-    remoteSelections(document: WasmDocument): string;
-    /**
-     * Whether nobody is held — a room this replica is alone in, which under
-     * "one doc, one room" is the ordinary state of a shared document on its
-     * first open rather than an error.
-     */
-    readonly isEmpty: boolean;
-    /**
-     * This replica's own row of [`participants`](Self::participants) as JSON
-     * (`{client, profile?, attested}`), or `null` before the room has welcomed it.
-     */
-    readonly me: string;
-    /**
-     * How many participants are held.
-     */
-    readonly participantCount: number;
-    /**
-     * Everyone held, in participant-number order, as JSON:
-     * `[{"client":n,"clock":n,"payloadBytes":n}]`.
-     *
-     * Participant-number order, not map-iteration order, so two replicas list
-     * the room identically and a reader's sidebar does not reshuffle itself on
-     * every update.
-     *
-     * The payload itself is **not** in this JSON, and that is deliberate: it is
-     * opaque bytes, and the only lossless way to put arbitrary bytes in JSON is
-     * to invent an encoding at the boundary. `payloadBytes` is its length, so a
-     * host can render a participant chip without touching the payload at all,
-     * and [`payload_of`](Self::payload_of) hands back the bytes unchanged for the
-     * ones it wants to draw.
-     *
-     * Complexity: O(participants), capped at [`max_participants`].
-     *
-     * Since `docs/175` §4.3 the list is **everyone present**, not only everyone who has sent a
-     * caret: the relay's participant list joins the caret roster, and each row carries
-     * `profile` (`{id, name, initials?, color?, avatarUrl?}`, when anybody named the person)
-     * and `attested` (whether the host vouched for it). A participant present but caretless has
-     * no `clock` or `payloadBytes`. This replica is included; [`me`](Self::me) says which row
-     * it is.
-     */
-    readonly participants: string;
-}
-
-/**
  * A resumable comparison of two checkpoints.
  *
  * Owns both parsed sides, so it references nothing in the live editing session
@@ -6262,40 +5386,6 @@ export class WasmVersionDiff {
     private constructor();
     free(): void;
     [Symbol.dispose](): void;
-    /**
-     * The projected text of one block on one SIDE of this comparison — the
-     * **context** a unified diff puts around a change.
-     *
-     * `side` is `"left"` (the older state) or `"right"` (the newer), matching
-     * [`begin_version_diff`]'s orientation. `story` and `path` are the JSON of a
-     * change record's `DiffAnchor.story` and `DiffAnchor.path`, which is what a
-     * JS host already holds — so a caller walks a path's last index ±1, ±2 to
-     * ask for the neighbours, and the `None` at the end of a sibling list is
-     * what tells it where the document stops.
-     *
-     * # Why this and not a wider sidecar
-     *
-     * A change record names only what CHANGED. GitHub's unified diff is
-     * recognisable because of the lines around each change, and those lines are
-     * unchanged blocks: there is nothing in the sidecar to render them from, and
-     * putting them there would mean emitting K neighbours per change for a
-     * reader who expands none of them. This is the pull half of the same data,
-     * and the engine is where it is cheap: the two parsed sides are already
-     * resident.
-     *
-     * `None` when the side is not `"left"`/`"right"`, when either argument is
-     * not readable as its type, when the path names a row or a cell rather than
-     * a block, when it leaves the document's shape — which is exactly how a
-     * caller discovers it has reached the first or last sibling — and when the
-     * block it names is not a paragraph. Every one of those is a legitimate
-     * answer to "is there a block here", so none of them throws.
-     *
-     * Complexity: **O(depth + the block's inlines)** per call. Deliberately not
-     * O(document) and deliberately not cached: a reader expanding context is an
-     * interaction, and `docs/107` §4 holds per-interaction work to O(1) in
-     * document size.
-     */
-    blockTextAt(side: string, story: string, path: string): string | undefined;
     /**
      * Blocks projected so far. Real progress: it counts work actually done.
      */
@@ -6348,7 +5438,7 @@ export function beginVersionDiff(left: Uint8Array | number[], right: Uint8Array 
 
 /**
  * The bytes of a face this module ships, for the PDF module's standard-14
- * resolver (`misty-docs-pdf-read` `provision`): `Liberation Sans`, `Serif` or
+ * resolver (in the PDF reader): `Liberation Sans`, `Serif` or
  * `Mono` in any style. `None` for anything else. O(face bytes): a copy.
  *
  * Read through the layout crate's own functions (`fonts::family_name`,
@@ -6356,7 +5446,7 @@ export function beginVersionDiff(left: Uint8Array | number[], right: Uint8Array 
  * holding `include_bytes!` (or a table of them, `FAMILIES`) is emitted again
  * in every crate that names it. Naming the twelve `LIBERATION_*` constants
  * linked a second 4.35 MB copy; naming `FAMILIES` a second copy of every face
- * (measured, `docs/182` §17a).
+ * (measured).
  */
 export function bundledFace(family: string, bold: boolean, italic: boolean): Uint8Array | undefined;
 
@@ -6444,27 +5534,6 @@ export function engineVersion(): string;
 export function formatMeasurement(twips: number, unit_id: string, separator: string): string;
 
 /**
- * The most participants one room's roster will hold, for the same reason.
- *
- * Past this a participant is refused rather than the roster growing without
- * limit: the roster is fanned out to everyone, so the cost of the *n*-th
- * participant is paid *n* times.
- */
-export function maxParticipants(): number;
-
-/**
- * The most bytes one participant's presence payload may carry, for a host that
- * would otherwise hardcode it.
- *
- * Published rather than written into the chrome because the engine owns the
- * bound: a number typed into a JS file is a number with no committed artifact
- * behind it (`105` EV-002). A host that composes a payload checks it against
- * this before sending, so an oversized caret is caught where it can be fixed
- * instead of refused at the far end.
- */
-export function maxPresenceBytes(): number;
-
-/**
  * Every unit a chooser should offer, in order, as JSON.
  *
  * `[{"id","suffix","decimalPlaces","stepTwip"}]` — the stable id to persist and
@@ -6483,14 +5552,6 @@ export function maxPresenceBytes(): number;
  * decimal for that reason, not out of neglect.
  */
 export function measurementUnits(): string;
-
-/**
- * An empty roster, for a host that has just joined a room.
- *
- * A document in mode 1 — a file opened with no link and no embedding host — does
- * not call this and needs nothing from it.
- */
-export function newRoster(): WasmRoster;
 
 /**
  * Auto-detects a registered document format, imports it, and paginates it.
@@ -6602,7 +5663,6 @@ export interface InitOutput {
     readonly __wbg_textmatch_free: (a: number, b: number) => void;
     readonly __wbg_wasmdocument_free: (a: number, b: number) => void;
     readonly __wbg_wasmexportartifact_free: (a: number, b: number) => void;
-    readonly __wbg_wasmroster_free: (a: number, b: number) => void;
     readonly __wbg_wasmversiondiff_free: (a: number, b: number) => void;
     readonly beginVersionDiff: (a: number, b: number, c: number, d: number) => number;
     readonly bundledFace: (a: number, b: number, c: number, d: number) => [number, number];
@@ -6617,7 +5677,6 @@ export interface InitOutput {
     readonly cellrangeinfo_lastColumn: (a: number) => number;
     readonly cellrangeinfo_lastRow: (a: number) => number;
     readonly cellrangeinfo_reason: (a: number) => [number, number];
-    readonly cellrangeinfo_reasonCode: (a: number) => [number, number];
     readonly cellrangeinfo_rowCount: (a: number) => number;
     readonly cellrangeinfo_table: (a: number) => [number, number];
     readonly celltextrange_endNode: (a: number) => [number, number];
@@ -6671,10 +5730,7 @@ export interface InitOutput {
     readonly linkhit_targetPage: (a: number) => number;
     readonly linkhit_tooltip: (a: number) => [number, number];
     readonly linkhit_url: (a: number) => [number, number];
-    readonly maxParticipants: () => number;
-    readonly maxPresenceBytes: () => number;
     readonly measurementUnits: () => [number, number];
-    readonly newRoster: () => number;
     readonly objecthitpayload_anchored: (a: number) => number;
     readonly objecthitpayload_canAltText: (a: number) => number;
     readonly objecthitpayload_canCrop: (a: number) => number;
@@ -6791,10 +5847,6 @@ export interface InitOutput {
     readonly tableinfo_found: (a: number) => number;
     readonly tableinfo_gridColumn: (a: number) => number;
     readonly tableinfo_headerRow: (a: number) => number;
-    readonly tableinfo_mergeColumns: (a: number) => number;
-    readonly tableinfo_mergeFirstColumn: (a: number) => number;
-    readonly tableinfo_mergeFirstRow: (a: number) => number;
-    readonly tableinfo_mergeRows: (a: number) => number;
     readonly tableinfo_merged: (a: number) => number;
     readonly tableinfo_regular: (a: number) => number;
     readonly tableinfo_resizableColumnBoundaries: (a: number) => [number, number];
@@ -6811,42 +5863,17 @@ export interface InitOutput {
     readonly textmatch_startNode: (a: number) => [number, number];
     readonly textmatch_startOffset: (a: number) => number;
     readonly wasmdocument_accessibilityContrastFindings: (a: number) => [number, number];
-    readonly wasmdocument_accessibilityTree: (a: number) => [number, number];
     readonly wasmdocument_accessibilityTreeWindow: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_activeAuthor: (a: number) => [number, number];
     readonly wasmdocument_addComment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number) => [number, number, number];
-    readonly wasmdocument_addCommentMentioning: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number) => [number, number, number];
     readonly wasmdocument_addParagraphsToContents: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
     readonly wasmdocument_addTextToShape: (a: number, b: number, c: number) => [number, number, number];
     readonly wasmdocument_adjacentNote: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number, number];
     readonly wasmdocument_adjustIndent: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
     readonly wasmdocument_adjustListLevel: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
-    readonly wasmdocument_adoptParticipantCapabilities: (a: number, b: number, c: number) => [number, number];
-    readonly wasmdocument_adoptParticipantIdentity: (a: number, b: bigint) => [number, number];
-    readonly wasmdocument_aiAccept: (a: number, b: number) => [number, number, number];
-    readonly wasmdocument_aiDiscard: (a: number, b: number) => number;
-    readonly wasmdocument_aiPreview: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number];
-    readonly wasmdocument_aiPreviewFrom: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number];
-    readonly wasmdocument_aiRead: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly wasmdocument_aiTurnAccept: (a: number, b: number) => [number, number, number];
-    readonly wasmdocument_aiTurnAnchor: (a: number, b: number) => [number, number, number, number];
-    readonly wasmdocument_aiTurnBegin: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
-    readonly wasmdocument_aiTurnComment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
-    readonly wasmdocument_aiTurnDeleteRange: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
-    readonly wasmdocument_aiTurnEnd: (a: number, b: number) => [number, number, number, number];
-    readonly wasmdocument_aiTurnInsertTable: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
-    readonly wasmdocument_aiTurnParagraphAfter: (a: number, b: number, c: number, d: number) => [number, number, number];
-    readonly wasmdocument_aiTurnRemoveTable: (a: number, b: number, c: number, d: number) => [number, number, number];
-    readonly wasmdocument_aiTurnReplace: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
-    readonly wasmdocument_aiTurnRevert: (a: number, b: number, c: number) => [number, number, number];
-    readonly wasmdocument_aiTurnSetAnchor: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly wasmdocument_aiTurnState: (a: number, b: number) => [number, number, number, number];
-    readonly wasmdocument_aiTurnTableCells: (a: number, b: number) => [number, number, number, number];
-    readonly wasmdocument_aiTurnWrite: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly wasmdocument_alignObjects: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly wasmdocument_alignmentAt: (a: number, b: number, c: number, d: number) => [number, number];
     readonly wasmdocument_applyDiffAsRevisions: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
-    readonly wasmdocument_applyRoomAccess: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_applyTableBorders: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly wasmdocument_applyTableProperties: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly wasmdocument_applyTableStyle: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
@@ -6881,25 +5908,10 @@ export interface InitOutput {
     readonly wasmdocument_changeShape: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly wasmdocument_chartData: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_checkProtectionPassword: (a: number, b: number, c: number) => [number, number];
-    readonly wasmdocument_checkboxStateAt: (a: number, b: number, c: number) => number;
     readonly wasmdocument_checklistMarkers: (a: number) => [number, number];
     readonly wasmdocument_clearFormatting: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly wasmdocument_clearParagraphFormatting: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly wasmdocument_clearTabStops: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
-    readonly wasmdocument_collabCheckpoint: (a: number) => [number, number, number, number];
-    readonly wasmdocument_collabJoinFrame: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number, number];
-    readonly wasmdocument_collabLeaveFrame: (a: number) => [number, number];
-    readonly wasmdocument_collabMapSelection: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number, number];
-    readonly wasmdocument_collabNextChunk: (a: number) => [number, number];
-    readonly wasmdocument_collabPrepare: (a: number, b: number) => [number, number];
-    readonly wasmdocument_collabReceiveFrame: (a: number, b: number, c: number) => [number, number, number, number];
-    readonly wasmdocument_collabRecover: (a: number, b: number, c: number, d: number) => [number, number, number, number];
-    readonly wasmdocument_collabRecoveryCount: (a: number) => number;
-    readonly wasmdocument_collabRecoveryDocument: (a: number, b: number) => [number, number, number, number];
-    readonly wasmdocument_collabSetAccessFrame: (a: number, b: number, c: number, d: number) => [number, number, number, number];
-    readonly wasmdocument_collabSnapshot: (a: number) => [number, number, number, number];
-    readonly wasmdocument_collabState: (a: number) => [number, number];
-    readonly wasmdocument_commentThread: (a: number, b: number, c: number) => [number, number, number, number];
     readonly wasmdocument_contentControlAt: (a: number, b: number, c: number, d: number) => [number, number];
     readonly wasmdocument_contentControls: (a: number) => [number, number];
     readonly wasmdocument_contentDigest: (a: number) => [number, number];
@@ -6919,7 +5931,6 @@ export interface InitOutput {
     readonly wasmdocument_decideMovePair: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly wasmdocument_decideRevision: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly wasmdocument_decideRevisionGroup: (a: number, b: number, c: number, d: number) => [number, number, number];
-    readonly wasmdocument_decorationRects: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly wasmdocument_decorationRectsOnPages: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly wasmdocument_defaultTabStop: (a: number) => number;
     readonly wasmdocument_deleteBackward: (a: number, b: number, c: number, d: number) => [number, number, number];
@@ -6965,16 +5976,13 @@ export interface InitOutput {
     readonly wasmdocument_foldState: (a: number) => [number, number];
     readonly wasmdocument_foldToLevel: (a: number, b: number) => [number, number, number, number];
     readonly wasmdocument_formCheckboxAt: (a: number, b: number, c: number, d: number) => [number, number];
-    readonly wasmdocument_formCheckboxChecked: (a: number, b: number, c: number) => number;
     readonly wasmdocument_formRoles: (a: number) => [number, number];
-    readonly wasmdocument_formatAt: (a: number, b: number, c: number, d: number, e: number) => number;
     readonly wasmdocument_formatSelection: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number];
     readonly wasmdocument_formatText: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly wasmdocument_formattingMarks: (a: number) => [number, number];
     readonly wasmdocument_groupObjects: (a: number, b: number, c: number) => [number, number, number];
     readonly wasmdocument_hitTest: (a: number, b: number, c: number, d: number) => number;
     readonly wasmdocument_hyperlinkTouches: (a: number, b: number, c: number, d: number, e: number) => number;
-    readonly wasmdocument_identitySpace: (a: number) => [number, number];
     readonly wasmdocument_imageTextState: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_importReportJson: (a: number) => [number, number];
     readonly wasmdocument_inTable: (a: number, b: number, c: number) => number;
@@ -6992,18 +6000,14 @@ export interface InitOutput {
     readonly wasmdocument_insertImage: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number];
     readonly wasmdocument_insertLineBreak: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly wasmdocument_insertPictureContentControl: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number];
-    readonly wasmdocument_insertPlainText: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly wasmdocument_insertPlainTextAs: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number];
     readonly wasmdocument_insertRow: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly wasmdocument_insertRunningPageNumber: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => [number, number, number];
     readonly wasmdocument_insertSectionBreak: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly wasmdocument_insertShape: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
-    readonly wasmdocument_insertStyledText: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number) => [number, number, number];
-    readonly wasmdocument_insertStyledTextWithUnderline: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number, t: number, u: number, v: number, w: number) => [number, number, number];
     readonly wasmdocument_insertTab: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly wasmdocument_insertTable: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly wasmdocument_insertTableCells: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
-    readonly wasmdocument_insertTableOfContents: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly wasmdocument_insertTableOfContentsWith: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly wasmdocument_insertText: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly wasmdocument_insertTextBox: (a: number, b: number, c: number, d: number) => [number, number, number];
@@ -7014,7 +6018,6 @@ export interface InitOutput {
     readonly wasmdocument_lineNumbering: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_lineSpacingAt: (a: number, b: number, c: number) => number;
     readonly wasmdocument_linkAt: (a: number, b: number, c: number, d: number) => number;
-    readonly wasmdocument_listBookmarks: (a: number) => [number, number];
     readonly wasmdocument_listComments: (a: number) => [number, number];
     readonly wasmdocument_listFormatAt: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_listLevelAt: (a: number, b: number, c: number) => number;
@@ -7024,7 +6027,6 @@ export interface InitOutput {
     readonly wasmdocument_listStyles: (a: number) => [number, number];
     readonly wasmdocument_listTableStyles: (a: number) => [number, number];
     readonly wasmdocument_mergeTableCellRange: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
-    readonly wasmdocument_mergeTableSelection: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly wasmdocument_mirroredMargins: (a: number) => number;
     readonly wasmdocument_missingCoverage: (a: number) => [number, number];
     readonly wasmdocument_moveCaret: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
@@ -7035,8 +6037,6 @@ export interface InitOutput {
     readonly wasmdocument_moveTableColumn: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly wasmdocument_moveTableColumnBoundary: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly wasmdocument_moveTableRow: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
-    readonly wasmdocument_nodeAtStoryPath: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly wasmdocument_noteReferences: (a: number) => [number, number];
     readonly wasmdocument_noteSettings: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
     readonly wasmdocument_objectAt: (a: number, b: number, c: number, d: number) => number;
     readonly wasmdocument_objectCrop: (a: number, b: number, c: number) => [number, number];
@@ -7060,17 +6060,13 @@ export interface InitOutput {
     readonly wasmdocument_pageSetupSections: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_pageSize: (a: number, b: number) => [number, number, number];
     readonly wasmdocument_paragraphAdvanced: (a: number, b: number, c: number) => [number, number];
-    readonly wasmdocument_paragraphBorderEdges: (a: number, b: number, c: number) => number;
     readonly wasmdocument_paragraphBorders: (a: number, b: number, c: number) => [number, number];
-    readonly wasmdocument_paragraphFlags: (a: number, b: number, c: number) => number;
     readonly wasmdocument_paragraphIndent: (a: number, b: number, c: number) => number;
     readonly wasmdocument_paragraphLength: (a: number, b: number, c: number) => number;
-    readonly wasmdocument_paragraphShadingAt: (a: number, b: number, c: number) => number;
     readonly wasmdocument_paragraphSpacing: (a: number, b: number, c: number) => number;
     readonly wasmdocument_paragraphStyleAt: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_paragraphTabs: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_paragraphTabsWithLeaders: (a: number, b: number, c: number) => [number, number];
-    readonly wasmdocument_participantCapabilities: (a: number) => [number, number];
     readonly wasmdocument_pasteExternalStructured: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly wasmdocument_pasteRichRuns: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly wasmdocument_pasteStructured: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
@@ -7090,7 +6086,6 @@ export interface InitOutput {
     readonly wasmdocument_referenceTargets: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_reflowTableOverflows: (a: number, b: number) => [number, number];
     readonly wasmdocument_registerFallbackFont: (a: number, b: number, c: number, d: number, e: number) => void;
-    readonly wasmdocument_registerFont: (a: number, b: number, c: number) => void;
     readonly wasmdocument_registerFonts: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly wasmdocument_removeContentControl: (a: number, b: number, c: number) => [number, number, number];
     readonly wasmdocument_removeHyperlink: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
@@ -7104,20 +6099,17 @@ export interface InitOutput {
     readonly wasmdocument_replaceRanges: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number];
     readonly wasmdocument_replaceRangesEach: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number];
     readonly wasmdocument_replaceSelection: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
-    readonly wasmdocument_replyMentioning: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number, number];
     readonly wasmdocument_replyToComment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number];
     readonly wasmdocument_resizeObject: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly wasmdocument_resolveClick: (a: number, b: number, c: number, d: number) => number;
     readonly wasmdocument_restartList: (a: number, b: number, c: number) => [number, number, number];
     readonly wasmdocument_restoreImageText: (a: number, b: number, c: number) => [number, number, number];
     readonly wasmdocument_restoreStyleDefault: (a: number, b: number, c: number) => [number, number, number];
-    readonly wasmdocument_reviewSummary: (a: number) => [number, number];
     readonly wasmdocument_revisionThread: (a: number, b: number, c: number) => [number, number, number, number];
     readonly wasmdocument_runningBands: (a: number, b: number) => [number, number];
     readonly wasmdocument_runningContentCaret: (a: number, b: number, c: number, d: number) => number;
     readonly wasmdocument_runningHitTest: (a: number, b: number, c: number, d: number) => number;
     readonly wasmdocument_runningLinkState: (a: number, b: number, c: number, d: number) => [number, number];
-    readonly wasmdocument_runningSnap: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
     readonly wasmdocument_runningVariants: (a: number, b: number) => [number, number];
     readonly wasmdocument_searchableText: (a: number) => [number, number];
     readonly wasmdocument_sectionLayout: (a: number, b: number, c: number) => [number, number];
@@ -7131,13 +6123,9 @@ export interface InitOutput {
     readonly wasmdocument_selectionRunStyle: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => number;
     readonly wasmdocument_setActiveAuthor: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly wasmdocument_setAlignment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
-    readonly wasmdocument_setAuthorPersistence: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly wasmdocument_setCellBorder: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number];
     readonly wasmdocument_setCellBorderRange: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number, number];
-    readonly wasmdocument_setCellShading: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly wasmdocument_setCellShadingRange: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly wasmdocument_setCellTextDirection: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
-    readonly wasmdocument_setCellVerticalAlign: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly wasmdocument_setCellVerticalAlignRange: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly wasmdocument_setCharacterFormat: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly wasmdocument_setChartData: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
@@ -7155,7 +6143,6 @@ export interface InitOutput {
     readonly wasmdocument_setFoldSet: (a: number, b: number, c: number) => [number, number, number, number];
     readonly wasmdocument_setFont: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly wasmdocument_setFontSize: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
-    readonly wasmdocument_setFormFillRole: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_setFormRoles: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_setFormattingMarks: (a: number, b: number, c: number) => [number, number, number, number];
     readonly wasmdocument_setHighlight: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
@@ -7188,12 +6175,10 @@ export interface InitOutput {
     readonly wasmdocument_setPageBreakBefore: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
     readonly wasmdocument_setPageColor: (a: number, b: number, c: number) => [number, number, number];
     readonly wasmdocument_setPageSetup: (a: number, b: number, c: number) => [number, number, number];
-    readonly wasmdocument_setParagraphBorder: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number, number];
     readonly wasmdocument_setParagraphBorderAdvanced: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number) => [number, number, number];
     readonly wasmdocument_setParagraphContextualSpacing: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
     readonly wasmdocument_setParagraphDirection: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
     readonly wasmdocument_setParagraphOutlineLevel: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
-    readonly wasmdocument_setParagraphPagination: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number];
     readonly wasmdocument_setParagraphShading: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number];
     readonly wasmdocument_setParagraphStyle: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly wasmdocument_setParagraphTracking: (a: number, b: number, c: number, d: number) => void;
@@ -7215,19 +6200,10 @@ export interface InitOutput {
     readonly wasmdocument_setSuppressLineNumbers: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
     readonly wasmdocument_setTabStop: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly wasmdocument_setTabStopWithLeader: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number];
-    readonly wasmdocument_setTableAlignment: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly wasmdocument_setTableBorder: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number];
-    readonly wasmdocument_setTableCellMargins: (a: number, b: number, c: number, d: number) => [number, number, number];
-    readonly wasmdocument_setTableCellSpacing: (a: number, b: number, c: number, d: number) => [number, number, number];
-    readonly wasmdocument_setTableColumnWidth: (a: number, b: number, c: number, d: number) => [number, number, number];
-    readonly wasmdocument_setTableColumnWidthAt: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
-    readonly wasmdocument_setTableFixedLayout: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly wasmdocument_setTableFloatPosition: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
-    readonly wasmdocument_setTableHeaderRow: (a: number, b: number, c: number, d: number) => [number, number, number];
-    readonly wasmdocument_setTableIndent: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly wasmdocument_setTableLookOption: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly wasmdocument_setTableRowHeight: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
-    readonly wasmdocument_setTableWidth: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly wasmdocument_setTextBoxBodyProperties: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly wasmdocument_setTextColor: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number];
     readonly wasmdocument_setTextDirection: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
@@ -7269,14 +6245,11 @@ export interface InitOutput {
     readonly wasmdocument_tableCellRangeAnchorNodes: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly wasmdocument_tableCellRangeRects: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly wasmdocument_tableChromeOnPage: (a: number, b: number) => [number, number];
-    readonly wasmdocument_tableColumnResizeHandles: (a: number, b: number, c: number) => [number, number];
-    readonly wasmdocument_tableColumnWidthAt: (a: number, b: number, c: number, d: number) => number;
     readonly wasmdocument_tableFloatPosition: (a: number, b: number, c: number) => [number, number, number, number];
     readonly wasmdocument_tableInfo: (a: number, b: number, c: number) => number;
     readonly wasmdocument_tableLookOptions: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_tableOfContentsSettings: (a: number, b: number, c: number) => [number, number, number, number];
     readonly wasmdocument_tableSelectionAnchorNodes: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly wasmdocument_tableSelectionRects: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly wasmdocument_tableStyleAt: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_textBoxBodyProperties: (a: number, b: number, c: number) => [number, number];
     readonly wasmdocument_textBoxCaret: (a: number, b: number, c: number) => number;
@@ -7307,19 +6280,6 @@ export interface InitOutput {
     readonly wasmexportartifact_reportJson: (a: number) => [number, number];
     readonly wasmexportartifact_suggestedExtension: (a: number) => [number, number];
     readonly wasmexportartifact_version: (a: number) => [number, number];
-    readonly wasmroster_caretFrame: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number, number];
-    readonly wasmroster_caretFrameWithAgent: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number, number];
-    readonly wasmroster_clear: (a: number) => void;
-    readonly wasmroster_forget: (a: number, b: bigint) => number;
-    readonly wasmroster_isEmpty: (a: number) => number;
-    readonly wasmroster_me: (a: number) => [number, number];
-    readonly wasmroster_participantCount: (a: number) => number;
-    readonly wasmroster_participants: (a: number) => [number, number];
-    readonly wasmroster_payloadOf: (a: number, b: bigint) => [number, number];
-    readonly wasmroster_presenceUpdate: (a: number, b: bigint, c: bigint, d: number, e: number) => [number, number, number, number];
-    readonly wasmroster_receiveFrame: (a: number, b: number, c: number) => [number, number];
-    readonly wasmroster_remoteSelections: (a: number, b: number) => [number, number];
-    readonly wasmversiondiff_blockTextAt: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly wasmversiondiff_blocksProjected: (a: number) => number;
     readonly wasmversiondiff_blocksTotal: (a: number) => number;
     readonly wasmversiondiff_cancel: (a: number) => void;

@@ -1,21 +1,53 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The English a script-side string is written down in, once (docs/124 §3.1).
+// Every sentence the editor can say, once. English is the only language Docs ships.
 //
-// Markup declares its own English beside its `data-i18n` attribute, where it
-// is readable in place. A script has nowhere to put it, so it goes here: one
-// file a translator's tooling reads, one file `build-locale.mjs` merges into
-// `locales/en.json`, and one place a reviewer can see every sentence the
-// editor can say without reading 17,000 lines to find them.
-//
-// A `t("key")` whose key is absent from here fails the build. That is what
-// stops a call site from inventing a key no translator will ever be shown.
-//
-// PLURALS are families, not strings: `.one`, `.other`, and whatever else a
-// language needs. English declares the two it has; a Russian catalogue adds
-// `.few` and `.many` without any call site changing, which is the entire
-// reason plural selection lives in the seam (`i18n.mjs`).
+// PLURALS are families, not strings: `.one` and `.other`, picked in `i18n.ts`.
 export const EN_STRINGS = Object.freeze({
+  "autoCorrectDialog.capitalise": "Capitalise the first letter of sentences",
+  "autoCorrectDialog.capitaliseCells": "Capitalise the first letter of table cells",
+  "autoCorrectDialog.dashes": "Replace hyphens (--) with a dash (—)",
+  "autoCorrectDialog.hyperlinks": "Internet and e-mail addresses with hyperlinks",
+  "autoCorrectDialog.lists": "Automatic bulleted and numbered lists",
+  "autoCorrectDialog.replace": "Replace text as you type",
+  "autoCorrectDialog.smartQuotes": "Replace \"straight quotes\" with “smart quotes”",
+  "dropCap.dropped": "Dropped",
+  "dropCap.inMargin": "In margin",
+  "fieldList.activeAuthor": "The active author",
+  "fieldList.author": "Author",
+  "fieldList.currentPageNumberUpdates": "Current page number, updates as pages reflow",
+  "fieldList.currentTime": "Current time",
+  "fieldList.documentSFileName": "This document’s file name",
+  "fieldList.fileName": "File name",
+  "fieldList.numberPages": "Number of pages",
+  "fieldList.time": "Time",
+  "fieldList.todaySDate": "Today’s date",
+  "fieldList.totalPageCountUpdates": "Total page count, updates as pages reflow",
+  "reviewDisplay.allMarkup": "All markup",
+  "reviewDisplay.noMarkup": "No markup",
+  "reviewDisplay.original": "Original",
+  "reviewDisplay.simpleMarkup": "Simple markup",
+  "tablePositionDialog.align.bottom": "Bottom",
+  "tablePositionDialog.align.center": "Center",
+  "tablePositionDialog.align.inside": "Inside",
+  "tablePositionDialog.align.left": "Left",
+  "tablePositionDialog.align.offset": "Offset",
+  "tablePositionDialog.align.outside": "Outside",
+  "tablePositionDialog.align.right": "Right",
+  "tablePositionDialog.align.top": "Top",
+  "tablePositionDialog.allowOverlap": "Allow overlap",
+  "tablePositionDialog.bottom": "Bottom",
+  "tablePositionDialog.left": "Left",
+  "tablePositionDialog.moveWithText": "Move with text",
+  "tablePositionDialog.offset": "Offset",
+  "tablePositionDialog.position": "Position",
+  "tablePositionDialog.relative.column": "Column",
+  "tablePositionDialog.relative.margin": "Margin",
+  "tablePositionDialog.relative.page": "Page",
+  "tablePositionDialog.relative.paragraph": "Paragraph",
+  "tablePositionDialog.relativeTo": "Relative to",
+  "tablePositionDialog.right": "Right",
+  "tablePositionDialog.top": "Top",
   "linkChip.edit": "Edit",
   "linkChip.externalLink": "External link",
   "linkChip.open": "Open",
@@ -137,7 +169,6 @@ export const EN_STRINGS = Object.freeze({
   "settingsD3.appliesLive": "Changes apply as you make them",
   "settingsD3.draftsHelp": "Kept in this browser for up to 24 hours, never uploaded.",
   "settingsD3.grammarHelp": "Doubled words, a/an, agreement and punctuation, in blue.",
-  "settingsD3.languageHelp": "Languages other than English are machine-translated.",
   "settingsD3.links": "Links",
   "settingsD3.listsHelp": "Typing 1. or - and a space starts a list.",
   "settingsD3.renderingLocal": "Local, on this device",
@@ -806,7 +837,6 @@ export const EN_STRINGS = Object.freeze({
   "status.state.downloaded": "Downloaded",
   "table.styleNamed": "Table style: {name}",
   "status.characters.noSpaces": "{count} characters (no spaces)",
-  "settings.language.systemDefault": "System default ({name})",
   // Page Setup builds two of its strings rather than declaring them in markup:
   // the Section dropdown's options are one per section, and the preview's label
   // reads out whatever the size fields currently say.
@@ -1071,15 +1101,6 @@ export const EN_STRINGS = Object.freeze({
   "compare.kind.move_to": "Moved to here",
   "compare.kind.formatting": "Reformatted",
   // ---- Breaks ---------------------------------------------------------------
-  //
-  // The six NAMES are not here, and that is deliberate. They live beside their
-  // `data-i18n` attributes on the popover rows in `editor.html`, which is where
-  // markup's English belongs (`docs/124` §3.1) — and `build-locale.mjs` refuses a
-  // key declared in both places, correctly, because two declarations are two
-  // chances to disagree. `break_commands.mjs` reads them back through `t()` for
-  // the command palette, which works for the same reason every markup key works:
-  // the extractor puts them in `locales/en.json` and the fallback chain ends
-  // there.
   //
   // They are FLAT names with the kind spelled out — Google Docs' Insert ▸ Break
   // rather than Word's "Section Breaks" heading over bare "Next Page" rows —
@@ -3200,8 +3221,6 @@ export const EN_STRINGS = Object.freeze({
   "protect.passwordUnverifiable": "This restriction carries a password this editor cannot check. Changing or stopping the restriction here removes that password.",
   "protect.stop": "Stop protection",
   "protect.title": "Restrict editing",
-  "settings.language.label": "Language",
-  "settings.language.note": "Translations other than English are machine-produced and have not been reviewed by a native speaker.",
   "textLanguageDialog.applyButton": "Apply",
   "textLanguageDialog.cancel": "Cancel",
   "textLanguageDialog.close.label": "Close language",
@@ -3210,8 +3229,6 @@ export const EN_STRINGS = Object.freeze({
   "textLanguageDialog.list.label": "Languages",
   "textLanguageDialog.search": "Search languages",
   "textLanguageDialog.title": "Language",
-  "ui.language.title": "Language",
-  "ui.language.label": "Language",
   "textLanguageStatus.title": "Text language — click to change",
   "textLanguageStatus.label": "Text language — click to change",
   "ui.editingMode.label": "Editing mode",

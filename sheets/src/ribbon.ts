@@ -1765,5 +1765,3 @@ export function stop(root?: RibbonRoot): void {
   s.stop();
   shells.delete(resolvedRoot);
 }
-
-export function toggle(on: boolean, opts?: RibbonStartOptions): void { if (on) void start(opts); else stop(opts?.root); }

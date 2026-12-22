@@ -9,7 +9,6 @@ import { elementOf, useElementRef, useScope, useSlice } from "../src/scope";
 import { settingsHooks, settingsSlice } from "../src/editor_settings";
 import { measurementUnitsLocal, measurementUnitsSlice } from "../src/measurement_units";
 import { runCommand } from "../src/control_state";
-import { LanguagePicker } from "./LanguagePicker";
 
 const TABS = [
   { page: "general", panel: "settingsPageGeneral", icon: "tune", label: "settingsNav.general" },
@@ -85,8 +84,8 @@ function ThemeOption({ option, theme }: { option: (typeof THEMES)[number]; theme
 }
 
 /** `editor.html` line 465: Settings, the dialog that is also the File page's Settings pane, from `settingsSlice`
- *  (`editor_settings.ts`). The language and units pickers' options, the AutoCorrect switches and the AutoCorrect
- *  options button are still written by their own modules (`locale_boot.ts`, `measurement_units.ts`,
+ *  (`editor_settings.ts`). The units picker's options, the AutoCorrect switches and the AutoCorrect
+ *  options button are still written by their own modules (`measurement_units.ts`,
  *  `editor_text_input.ts`, `autocorrect_dialog.ts`). */
 export function SettingsPanel() {
   const unitSelect = useElementRef<HTMLSelectElement>("measurementUnitSelect");
@@ -199,20 +198,6 @@ export function SettingsPanel() {
                       <ThemeOption key={option.theme} option={option} theme={theme} />
                     ))}
                   </div>
-                </div>
-              </div>
-              <div className="settings-row">
-                <div className="settings-row-label">
-                  <label className="settings-label" htmlFor="languageSelect">
-                    {t("settings.language.label")}
-                  </label>
-                  {" "}
-                  <small className="settings-help" id="languageNote">
-                    {t("settingsD3.languageHelp")}
-                  </small>
-                </div>
-                <div className="settings-row-control">
-                  <LanguagePicker />
                 </div>
               </div>
               <div className="settings-row">

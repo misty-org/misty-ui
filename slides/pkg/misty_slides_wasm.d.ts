@@ -25,7 +25,7 @@ export function add_animation(index: number, node: number, kind: number, start: 
 export function add_comment(index: number, node: number, x: number, y: number, text: string, author_id: string, author: string, id: string, created: string): boolean;
 
 /**
- * Arrange > Rotate > Flip Horizontal or Flip Vertical (`UX-006`): one undo step.
+ * Arrange > Rotate > Flip Horizontal or Flip Vertical: one undo step.
  *
  * # Errors
  *
@@ -34,7 +34,7 @@ export function add_comment(index: number, node: number, x: number, y: number, t
 export function arrange_flip(index: number, node: number, horizontal: boolean): boolean;
 
 /**
- * Arrange (`UX-006`): move shape `node` of slide `index` in z-order, `order` 0 Bring
+ * Arrange: move shape `node` of slide `index` in z-order, `order` 0 Bring
  * to Front, 1 Bring Forward, 2 Send Backward, 3 Send to Back. One undo step.
  *
  * # Errors
@@ -45,7 +45,7 @@ export function arrange_order(index: number, node: number, order: number): boole
 
 /**
  * Put slide `index` on layout `layout`, an ordinal from `slide_layouts`, remapping its
- * placeholders (`PAR-07`, Home > Layout): one undo step. `false` when it is already on
+ * placeholders (Home > Layout): one undo step. `false` when it is already on
  * it.
  *
  * # Errors
@@ -80,71 +80,6 @@ export function clipboard_slides(): number;
 export function close(): void;
 
 /**
- * Own chunks through `through` are committed; the room is at `revision`.
- */
-export function collab_acknowledge(through: bigint, revision: bigint): void;
-
-/**
- * Start a shared session as participant `client` at `revision` (`COL-04`): the deck
- * open must be the room's, its seed with its log replayed.
- *
- * # Errors
- *
- * `SLIDES-WSM-0001` with no deck; `SLIDES-COL-0004` for a participant number out of range.
- */
-export function collab_begin(client: bigint, revision: bigint): void;
-
-/**
- * End the shared session.
- */
-export function collab_end(): void;
-
-/**
- * The next submission to send, as its JSON message; empty when there is none.
- *
- * # Errors
- *
- * `SLIDES-WSM-0001` with no deck; `SLIDES-COL-0003` for an edit with no wire form.
- */
-export function collab_flush(): string;
-
-/**
- * Where a caret at `offset` in a shape moves to after the last arrival.
- */
-export function collab_map_offset(part: number, node: number, offset: number): number;
-
-/**
- * This participant's presence as the JSON message to send: the slide, the selected
- * shapes, and the caret (`node` 0 for none) with the selection's other end.
- */
-export function collab_presence(slide: number, shapes: Uint32Array | number[], node: number, offset: number, anchor: number): string;
-
-/**
- * Apply another participant's operations, a JSON array, at `revision`. Returns the
- * slide indexes they touched, `-2` for one not named.
- *
- * # Errors
- *
- * `SLIDES-COL-0002` when this copy no longer agrees and must join again; `SLIDES-COL-0004`
- * for a malformed message.
- */
-export function collab_receive(ops: string, revision: bigint): Int32Array;
-
-/**
- * Replay a room's log, a JSON array, on the deck just opened from its seed.
- *
- * # Errors
- *
- * `SLIDES-COL-0002` when an operation does not apply.
- */
-export function collab_replay(ops: string): void;
-
-/**
- * Whether any own edit is not yet acknowledged.
- */
-export function collab_unacknowledged(): boolean;
-
-/**
  * How many comment threads each slide has, in slide order.
  *
  * # Errors
@@ -164,7 +99,7 @@ export function comment_counts(): Uint32Array;
 export function copy_shapes(index: number, nodes: Uint32Array | number[]): number;
 
 /**
- * Copy slides `indices` to the engine's clipboard for the thumbnail pane (`PAR-10`),
+ * Copy slides `indices` to the engine's clipboard for the thumbnail pane,
  * which outlives the deck; how many it holds.
  *
  * # Errors
@@ -242,11 +177,6 @@ export function design_background(index: number, kind: number, a: number, b: num
 export function design_slide_size(cx: number, cy: number, fit: number): boolean;
 
 /**
- * The first master's twelve theme colours now, `0xRRGGBB`; empty with no theme.
- */
-export function design_theme_colors(): Uint32Array;
-
-/**
  * The built-in themes, one line each: `name|major|minor|variants`, the variants
  * separated by `;`, each twelve `RRGGBB` separated by `,`. Static data of our own;
  * nothing from the document.
@@ -306,7 +236,7 @@ export function edit_break_typing(): void;
 export function edit_table(index: number, node: number, what: number, at: number): boolean;
 
 /**
- * Edits applied since the deck opened; counts up, never down (autosave, `SAVE-01`).
+ * Edits applied since the deck opened; counts up, never down (autosave).
  */
 export function edits_applied(): number;
 
@@ -320,7 +250,7 @@ export function edits_applied(): number;
 export function export_pdf(): Uint8Array;
 
 /**
- * Find (`UX-006`): every place `query` occurs, five numbers a match: `[slide, part,
+ * Find: every place `query` occurs, five numbers a match: `[slide, part,
  * node, start, end]`.
  *
  * # Errors
@@ -346,7 +276,7 @@ export function font_face_bytes(name: string): Uint8Array;
 export function font_families(): string;
 
 /**
- * Group the top-level shapes `nodes` of slide `index` (`PAR-03`, Ctrl+G): one undo
+ * Group the top-level shapes `nodes` of slide `index` (Ctrl+G): one undo
  * step. Returns the new group's node.
  *
  * # Errors
@@ -358,8 +288,8 @@ export function group_selection(index: number, nodes: Uint32Array | number[]): n
 
 /**
  * The shapes directly inside group `group` of slide `index`, as [`slide_shapes`]
- * gives a slide's, each box on the slide: a second click in a group picks one
- * (`UX-015`). Empty for a node that is not a group.
+ * gives a slide's, each box on the slide: a second click in a group picks one.
+ * Empty for a node that is not a group.
  *
  * # Errors
  *
@@ -368,7 +298,7 @@ export function group_selection(index: number, nodes: Uint32Array | number[]): n
 export function group_shapes(index: number, group: number): Float64Array;
 
 /**
- * Insert > Header & Footer (`UX-006`) on slide `index`, or on every slide with `all`:
+ * Insert > Header & Footer on slide `index`, or on every slide with `all`:
  * `date` and `footer` as fixed text (empty to take them away), the slide number, and
  * "Don't show on title slide". One undo step.
  *
@@ -438,7 +368,7 @@ export function insert_shape(index: number, kind: number, x: number, y: number, 
 export function insert_table(index: number, rows: number, columns: number, x: number, y: number, cx: number, cy: number): number;
 
 /**
- * Insert > WordArt (`UX-006`): style `style` of [`WORDART_STYLES`] at this box
+ * Insert > WordArt: style `style` of [`WORDART_STYLES`] at this box
  * (EMU) on slide `index`, on top: one undo step. Returns its node.
  *
  * # Errors
@@ -446,11 +376,6 @@ export function insert_table(index: number, rows: number, columns: number, x: nu
  * `SLIDES-WSM-0006` for a style that is not one.
  */
 export function insert_wordart(index: number, style: number, x: number, y: number, cx: number, cy: number): number;
-
-/**
- * The width of the picture the last [`render_slide_rgba`] returned.
- */
-export function last_rgba_width(): number;
 
 /**
  * Move effect `from` of slide `index` to `to`.
@@ -519,7 +444,7 @@ export function open(bytes: Uint8Array | number[]): void;
 export function open_blank(): void;
 
 /**
- * File > New from a template (`PAR-18`): the blank presentation in built-in theme
+ * File > New from a template: the blank presentation in built-in theme
  * `theme` (an index of `design_themes`), replacing any deck open before.
  *
  * # Errors
@@ -530,7 +455,7 @@ export function open_blank(): void;
 export function open_template(theme: number): void;
 
 /**
- * Animation Painter (`UX-006`): shape `to` on slide `index` gets shape `from`'s
+ * Animation Painter: shape `to` on slide `index` gets shape `from`'s
  * effects in place of its own.
  *
  * # Errors
@@ -578,11 +503,6 @@ export function preset_icon(name: string, w: number, h: number): string;
  * gallery (`SHAPE-01`).
  */
 export function preset_names(): string[];
-
-/**
- * The collaboration protocol's version.
- */
-export function protocol_version(): number;
 
 /**
  * Redo the latest undone edit. Returns the slide it changed, or -1.
@@ -651,17 +571,6 @@ export function render_slide_png(index: number, width: number): Uint8Array;
 export function render_slide_png_hiding(index: number, width: number, nodes: Uint32Array | number[]): Uint8Array;
 
 /**
- * Draw slide `index` (from 0) about `width` pixels wide, as straight RGBA. The
- * width actually drawn is `pixels.length / 4 / height`; ask
- * [`last_rgba_width`] for it.
- *
- * # Errors
- *
- * As [`render_slide_png`], and `SLIDES-WSM-0003` if the picture cannot be read back.
- */
-export function render_slide_rgba(index: number, width: number): Uint8Array;
-
-/**
  * The Animation Styles gallery: shape `node`'s effects become `kind`; -1 removes them.
  *
  * # Errors
@@ -671,7 +580,7 @@ export function render_slide_rgba(index: number, width: number): Uint8Array;
 export function replace_animation(index: number, node: number, kind: number): boolean;
 
 /**
- * Replace All (`UX-006`): every match of `query` becomes `with`, one undo step;
+ * Replace All: every match of `query` becomes `with`, one undo step;
  * returns the count.
  *
  * # Errors
@@ -681,7 +590,7 @@ export function replace_animation(index: number, node: number, kind: number): bo
 export function replace_text_all(query: string, _with: string, match_case: boolean): number;
 
 /**
- * Replace (`UX-006`): the match at `[start, end)` of a shape becomes `with`.
+ * Replace: the match at `[start, end)` of a shape becomes `with`.
  *
  * # Errors
  *
@@ -708,7 +617,7 @@ export function reply_comment(index: number, thread: string, text: string, autho
 export function reset_picture(index: number, node: number, and_size: boolean): boolean;
 
 /**
- * Home > Reset (`UX-006`): slide `index`'s placeholders back to their layout's
+ * Home > Reset: slide `index`'s placeholders back to their layout's
  * position, size and look. One undo step.
  *
  * # Errors
@@ -748,7 +657,7 @@ export function save_deck(): Uint8Array;
 export function save_deck_as(extension: string, drop_macros: boolean): Uint8Array;
 
 /**
- * Add Section at slide `index` (`UX-006`), with ids the page makes: `id` for it, and
+ * Add Section at slide `index`, with ids the page makes: `id` for it, and
  * `default_id` for the "Default Section" a deck with none gets before it.
  *
  * # Errors
@@ -758,7 +667,7 @@ export function save_deck_as(extension: string, drop_macros: boolean): Uint8Arra
 export function section_add(index: number, name: string, id: string, default_id: string): boolean;
 
 /**
- * Remove section `at` (`UX-006`); its slides join the section before it.
+ * Remove section `at`; its slides join the section before it.
  *
  * # Errors
  *
@@ -767,7 +676,7 @@ export function section_add(index: number, name: string, id: string, default_id:
 export function section_remove(at: number): boolean;
 
 /**
- * Rename section `at` (`UX-006`).
+ * Rename section `at`.
  *
  * # Errors
  *
@@ -785,7 +694,7 @@ export function section_rename(at: number, name: string): boolean;
 export function selection_list(index: number): string;
 
 /**
- * Effect Options, Duration and Delay of effect `at` on slide `index` (`UX-006`):
+ * Effect Options, Duration and Delay of effect `at` on slide `index`:
  * `option` as [`misty_slides_transaction::EffectOption::from_code`] numbers it (99
  * keeps the effect's own), `ms` and `delay` in milliseconds.
  *
@@ -844,7 +753,7 @@ export function set_document_property(key: string, value: string): boolean;
 
 /**
  * Crop: picture `node` cropped to `l, t, r, b` and placed at `x, y, cx, cy`, as one
- * undo step (`UX-003`).
+ * undo step.
  *
  * # Errors
  *
@@ -862,7 +771,7 @@ export function set_picture_crop(index: number, node: number, l: number, t: numb
 export function set_picture_style(index: number, node: number, name: string): boolean;
 
 /**
- * Give shape `node` of slide `index` this alt text (`PAR-44`); empty removes it. One
+ * Give shape `node` of slide `index` this alt text; empty removes it. One
  * undo step.
  *
  * # Errors
@@ -890,7 +799,7 @@ export function set_shape_fill(index: number, node: number, spec: string): boole
 export function set_shape_hidden(index: number, node: number, hidden: boolean): boolean;
 
 /**
- * Insert > Link (`UX-006`): shape `node` of slide `index` links to `url` on a click,
+ * Insert > Link: shape `node` of slide `index` links to `url` on a click,
  * or, with an empty `url`, its link is taken away. One undo step. Stored, never
  * fetched.
  *
@@ -977,7 +886,7 @@ export function set_table_cell_text(index: number, node: number, row: number, co
 export function set_table_style(index: number, node: number, style: string): boolean;
 
 /**
- * Advance Slide on slide `index` (`UX-004`): `on_click`, and after `after_ms`
+ * Advance Slide on slide `index`: `on_click`, and after `after_ms`
  * milliseconds, `u32::MAX` for no timer.
  *
  * # Errors
@@ -987,7 +896,7 @@ export function set_table_style(index: number, node: number, style: string): boo
 export function set_transition_advance(index: number, on_click: boolean, after_ms: number): boolean;
 
 /**
- * Shape `node` of slide `index`'s alt text (`PAR-44`); empty when it has none.
+ * Shape `node` of slide `index`'s alt text; empty when it has none.
  *
  * # Errors
  *
@@ -1024,7 +933,7 @@ export function shape_link(index: number, node: number): string | undefined;
 export function shape_name(index: number, node: number): string;
 
 /**
- * How each slide advances in a slide show (`UX-004`), two numbers a slide in order:
+ * How each slide advances in a slide show, two numbers a slide in order:
  * 1 when a click advances it (else 0), then Advance Slide After in milliseconds plus
  * one, 0 for none.
  *
@@ -1059,7 +968,7 @@ export function show_plan(): Uint32Array;
 export function slide_animations(index: number): Float64Array;
 
 /**
- * Slide `index`'s comment threads, JSON (`UX-011`).
+ * Slide `index`'s comment threads, JSON.
  *
  * # Errors
  *
@@ -1118,7 +1027,7 @@ export function slide_layouts(): string[];
 export function slide_notes(index: number): string;
 
 /**
- * Slide `index` in Outline View (`UX-006`): `[part, title, body]`, a node being -1
+ * Slide `index` in Outline View: `[part, title, body]`, a node being -1
  * where the slide has no such placeholder.
  *
  * # Errors
@@ -1147,7 +1056,7 @@ export function slide_palette(index: number): string[];
 export function slide_report(index: number): string[];
 
 /**
- * The deck's sections for the thumbnail pane (`UX-006`): two strings a section, its
+ * The deck's sections for the thumbnail pane: two strings a section, its
  * name (document text) and the place of its first slide.
  *
  * # Errors
@@ -1242,7 +1151,7 @@ export function text_body_runs(part: number, node: number): string;
 export function text_caret(index: number, part: number, node: number, offset: number): Float64Array;
 
 /**
- * Change Case over `[start, end)` (`PAR-20`): `mode` `sentence`, `lower`, `upper`,
+ * Change Case over `[start, end)`: `mode` `sentence`, `lower`, `upper`,
  * `title` or `toggle`. One undo step; each run keeps its look.
  *
  * # Errors
@@ -1326,7 +1235,7 @@ export function text_navigate(index: number, part: number, node: number, offset:
 export function text_offset_near(index: number, part: number, node: number, x: number, y: number): number;
 
 /**
- * Paste formatted text from another application over `[start, end)` (`PAR-11`), one
+ * Paste formatted text from another application over `[start, end)`, one
  * undo step: `texts` the runs, `looks` five numbers a run (bold, italic, underline as
  * -1 unsaid, 0 or 1; size in hundredths of a point and colour as `0xRRGGBB`, -1
  * unsaid), `lists` two a pasted paragraph (0 plain, 1 bulleted, 2 numbered; level).
@@ -1341,7 +1250,7 @@ export function text_paste_rich(part: number, node: number, start: number, end: 
 
 /**
  * Replace a shape's whole text, a line feed starting a paragraph, as one undo step
- * (`UX-006`, Outline View).
+ * (Outline View).
  *
  * # Errors
  *
@@ -1369,7 +1278,7 @@ export function text_run_state(part: number, node: number, offset: number): stri
 export function text_selection(index: number, part: number, node: number, start: number, end: number): Float64Array;
 
 /**
- * The Font dialog's OK over `[start, end)` (`PAR-20`): `fields` alternate a name and
+ * The Font dialog's OK over `[start, end)`: `fields` alternate a name and
  * its value, as [`Viewer::set_font`] reads them. One undo step.
  *
  * # Errors
@@ -1383,7 +1292,7 @@ export function text_set_font(part: number, node: number, start: number, end: nu
  * Paragraph alignment (`what` 0: `l`, `ctr`, `r`, `just`), Bullets (`what` 1: `on`,
  * `off`, `toggle` or a gallery style), Numbering (`what` 2: `toggle`, `off` or a
  * scheme), List Level (`what` 3: `up`, `down`) or Line Spacing (`what` 4: lines) for
- * the paragraphs `[start, end)` touches (`PAR-06`).
+ * the paragraphs `[start, end)` touches.
  *
  * # Errors
  *
@@ -1467,7 +1376,7 @@ export function undo(): number;
 export function undo_state(): Uint8Array;
 
 /**
- * Ungroup group `node` of slide `index` (`PAR-03`, Ctrl+Shift+G): one undo step.
+ * Ungroup group `node` of slide `index` (Ctrl+Shift+G): one undo step.
  * Returns the children's nodes, back to front.
  *
  * # Errors
@@ -1482,7 +1391,7 @@ export function ungroup_shape(index: number, node: number): Uint32Array;
 export function version(): string;
 
 /**
- * The WordArt gallery's names, in order, for the page (`UX-006`).
+ * The WordArt gallery's names, in order, for the page.
  */
 export function wordart_styles(): string[];
 
@@ -1499,15 +1408,6 @@ export interface InitOutput {
     readonly clipboard_shapes: () => number;
     readonly clipboard_slides: () => number;
     readonly close: () => void;
-    readonly collab_acknowledge: (a: bigint, b: bigint) => void;
-    readonly collab_begin: (a: bigint, b: bigint) => [number, number];
-    readonly collab_end: () => void;
-    readonly collab_flush: () => [number, number, number, number];
-    readonly collab_map_offset: (a: number, b: number, c: number) => number;
-    readonly collab_presence: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
-    readonly collab_receive: (a: number, b: number, c: bigint) => [number, number, number, number];
-    readonly collab_replay: (a: number, b: number) => [number, number];
-    readonly collab_unacknowledged: () => number;
     readonly comment_counts: () => [number, number, number, number];
     readonly copy_shapes: (a: number, b: number, c: number) => [number, number, number];
     readonly copy_slides: (a: number, b: number) => [number, number, number];
@@ -1518,7 +1418,6 @@ export interface InitOutput {
     readonly design_apply_theme: (a: number, b: number, c: number) => [number, number, number];
     readonly design_background: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly design_slide_size: (a: number, b: number, c: number) => [number, number, number];
-    readonly design_theme_colors: () => [number, number];
     readonly design_themes: () => [number, number];
     readonly document_info: () => [number, number, number, number];
     readonly drag_shape_handle: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
@@ -1542,7 +1441,6 @@ export interface InitOutput {
     readonly insert_shape: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly insert_table: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly insert_wordart: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
-    readonly last_rgba_width: () => number;
     readonly move_animation: (a: number, b: number, c: number) => [number, number, number];
     readonly move_shape_z: (a: number, b: number, c: number) => [number, number, number];
     readonly move_slide: (a: number, b: number) => [number, number];
@@ -1557,7 +1455,6 @@ export interface InitOutput {
     readonly picture_crop: (a: number, b: number) => [number, number, number, number];
     readonly preset_icon: (a: number, b: number, c: number, d: number) => [number, number];
     readonly preset_names: () => [number, number];
-    readonly protocol_version: () => number;
     readonly redo: () => [number, number, number];
     readonly register_font_slice: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly remove_animation: (a: number, b: number) => [number, number, number];
@@ -1565,7 +1462,6 @@ export interface InitOutput {
     readonly rename_shape: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly render_slide_png: (a: number, b: number) => [number, number, number, number];
     readonly render_slide_png_hiding: (a: number, b: number, c: number, d: number) => [number, number, number, number];
-    readonly render_slide_rgba: (a: number, b: number) => [number, number, number, number];
     readonly replace_animation: (a: number, b: number, c: number) => [number, number, number];
     readonly replace_text_all: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly replace_text_one: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];

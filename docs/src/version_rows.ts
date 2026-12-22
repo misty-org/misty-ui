@@ -24,7 +24,7 @@ export interface VersionGridSection<R extends TimelineRow = TimelineRow> {
 export interface FillVersionGridOptions<R extends TimelineRow = TimelineRow> {
   namedOnly: boolean;
   empty: string;
-  renderRow: (row: R, heading: string) => HTMLElement;
+  renderRow: (row: R) => HTMLElement;
 }
 
 export interface VersionRowContext {

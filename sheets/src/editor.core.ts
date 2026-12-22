@@ -483,7 +483,6 @@ export {
   switchSheet,
 } from "./editor.sheets";
 
-export let init: typeof initWasm = initWasm;
 export let wasm: WasmModule = wasmModule;
 
 let sheetsWasmPromise: Promise<unknown> | null = null;
@@ -720,7 +719,6 @@ export const CHART_HANDLE = 4;
 // size of the range its series named — 2 MB a frame for a chart on an empty
 // sheet whose series name whole columns. A byte count is the thing that was
 // wrong; a wall-clock assertion on it would be flaky.
-let chartPayloadBytes = 0;
 
 // Every chart on the sheet, at its anchored cells.
 //
@@ -736,7 +734,6 @@ function drawCharts(withQuad: (row: number, col: number, fn: () => void) => void
   // rectangle out of eight integers of the answer (`CHT-13`).
   try {
     const payload = wasm.session_chart_frames(state.sheet);
-    chartPayloadBytes = payload.length;
     charts = JSON.parse(payload);
   } catch { return; }
   for (const [index, ch] of charts.entries()) {
@@ -10317,7 +10314,6 @@ async function main() {
   initPaintFontListener();
   initCommandPolicy();
   initDialogs();
-  init = initWasm;
   wasm = wasmModule;
   // Resolved against **this module**, not the page. A bare relative string is
   // resolved against the document, so the binary was fetched from wherever the

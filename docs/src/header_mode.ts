@@ -197,9 +197,7 @@ export function installHeaderModeMenu({
     if (menu.hidden) button.click();
   });
 
-  // The rows are the state; observe the attribute that carries the mode. The
-  // menu's own text is observed too, because a locale change rewrites the row
-  // labels in place (`localizeTree`) and the button repeats one of them.
+  // The rows are the state; observe the attribute that carries the mode, and the text the button repeats.
   const observer = new MutationObserver(sync);
   observer.observe(menu, { subtree: true, attributes: true, attributeFilter: ["aria-checked"], characterData: true, childList: true });
   sync();

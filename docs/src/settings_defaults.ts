@@ -13,7 +13,6 @@
 
 export interface EditorSettings {
   theme: string;
-  language: string;
   accent: string;
   authorName: string;
   authorInitials: string;
@@ -33,10 +32,6 @@ export interface EditorSettings {
 /** The product's own opening position, before any host has spoken. */
 export const PRODUCT_DEFAULTS: Readonly<EditorSettings> = Object.freeze({
   theme: "system",
-  // "" means follow the browser. A person who has never touched this gets
-  // their own language if we ship it, and a person who chose one keeps it even
-  // on a machine whose browser disagrees (docs/124 §5).
-  language: "",
   accent: "#3355c4",
   authorName: "",
   authorInitials: "",

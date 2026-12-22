@@ -147,8 +147,6 @@ export interface PdfCommandsIo {
     handle: undefined,
     options: PdfOpenOptions,
   ): Promise<unknown>;
-  search?: () => string;
-  view?: { readonly location?: { readonly search?: string } };
 }
 
 /** One registry row these commands offer. */
@@ -178,12 +176,8 @@ export interface PdfSummaryAction {
  * @param {object} io
  * @param {object} io.pdfImport `createPdfImport`'s controller.
  * @param {Function} io.openBytes `editor_file_open.mjs`'s open, with `options.prepare`.
- * @param {() => string} [io.search] the page's query (the host's options).
- * @param {object} [io.view] `window`: its `location`.
  */
 export function createPdfCommands(ed: PdfCommandsEditor, io: PdfCommandsIo) {
-  const view = io.view ?? globalThis;
-  const search = io.search ?? (() => view.location?.search ?? "");
 
   const state = (): PdfSessionState => ({
     pdfOrigin: Boolean(ed.doc?.pdfOrigin),

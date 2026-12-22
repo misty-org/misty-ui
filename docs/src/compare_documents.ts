@@ -454,16 +454,7 @@ export async function buildRedline<V extends RedlineView = RedlineView>(io: Buil
   }
 }
 
-/** Family and kind -> catalogue key, WRITTEN OUT.
- *
- *  `t(`compare.family.${family}`)` would be shorter and is wrong: the extractor
- *  that builds `locales/en.json` finds keys by scanning for `t("literal")`, so a
- *  composed key is collected as the key `compare.family.${family}` and reported
- *  as called-but-undeclared — and the extractor is right to say so, because a key
- *  it cannot read is a key no translator is ever shown. These maps are the keys
- *  spelled out once, and `compare_documents.test.mjs` asserts every family the
- *  engine can report has an entry, so a family added to `misty-docs-diff` cannot
- *  render as a blank row. */
+/** Family and kind -> string key. Every family the engine can report needs an entry, or it renders as a blank row. */
 export const FAMILY_KEY: Readonly<Record<string, string | undefined>> = Object.freeze({
   block: "compare.family.block",
   text: "compare.family.text",

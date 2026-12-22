@@ -21,6 +21,7 @@ type LanguageSelectionEd = Parameters<typeof createLanguageSelection>[0];
 type ExitEmptyListItemEd = Parameters<typeof exitEmptyListItem>[0];
 
 export interface EditorTextInputEd extends Omit<AutoCorrectDialogEd, "pagesEl">, Omit<LanguageSelectionEd, "pagesEl">, ExitEmptyListItemEd {
+  pagesEl: HTMLElement | null;
   scope: DocsScope;
   doc: WasmDocument | null;
   selection: { anchor: { node: string; offset: number }; focus: { node: string; offset: number } } | null;

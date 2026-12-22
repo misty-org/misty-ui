@@ -466,7 +466,7 @@ export function createTouchSelection(io: TouchSelectionIo) {
   }
 
   function placeHandle(pages: readonly (TouchSelectionPage | undefined)[], which: TouchHandleWhich, rect: number[]) {
-    const [pageNumber, x, y, w, h] = rect;
+    const [pageNumber, x, y, , h] = rect;
     const page = pages[pageNumber - 1];
     if (!page?.overlay) return;
     const { rect: box, sx, sy } = io.scaleOf(page);

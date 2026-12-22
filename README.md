@@ -10,8 +10,8 @@
   <a href="https://discord.gg/B5WgSw6uX">Discord</a>
 </p>
 
-`@misty/ui` is the component library and design system behind [Misty](https://github.com/misty-org/misty), its
-website and the apps built for it. It's React 19 and Tailwind CSS 4, with a dark and a light theme, and every
+`@misty/ui` is the component library and design system behind [Misty](https://github.com/misty-org/misty) and
+its website. It's React 19 and Tailwind CSS 4, with a dark and a light theme, and every
 component is documented from its source.
 
 ## Install

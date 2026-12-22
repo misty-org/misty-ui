@@ -75,7 +75,6 @@ import { BulletGalleryMenu } from "./BulletGalleryMenu";
 import { NumberGalleryMenu } from "./NumberGalleryMenu";
 import { ZoomMenu } from "./ZoomMenu";
 import { PdfLayoutMenu } from "./PdfLayoutMenu";
-import { LanguageMenu } from "./LanguageMenu";
 import { HeaderModeMenu } from "./HeaderModeMenu";
 import { FontAdvancedDialog } from "./FontAdvancedDialog";
 import { TableInsertDialog } from "./TableInsertDialog";
@@ -190,7 +189,6 @@ export function EditorMarkup() {
       <NumberGalleryMenu />
       <ZoomMenu />
       <PdfLayoutMenu />
-      <LanguageMenu />
       <HeaderModeMenu />
       <FontAdvancedDialog />
       <TableInsertDialog />

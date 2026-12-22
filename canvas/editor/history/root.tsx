@@ -316,17 +316,6 @@ export default function HistoryRoot(p: HistoryProps) {
     );
   };
 
-  const empty = (icon: string, tone: string, title: string, sub: string, action?: React.ReactNode) => (
-    <div className="vh-empty">
-      <span className={`vh-ei tone-${tone}`}>
-        <Ic name={icon} size={20} />
-      </span>
-      <h3>{title}</h3>
-      <p>{sub}</p>
-      {action}
-    </div>
-  );
-
   let body: React.ReactNode;
   if (list.s === "loading") body = <div className="vh-note" aria-busy="true">Loading versions…</div>;
   else if (list.s === "error")

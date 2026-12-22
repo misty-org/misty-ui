@@ -124,14 +124,6 @@ export interface PaintViewport {
   h: number;
 }
 
-export interface MoveGhostRect {
-  axis: "col" | "row";
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
 export interface TableOutline {
   border: string;
   r0: number;
@@ -185,8 +177,6 @@ interface FontNeedEntry {
 }
 
 export type WithQuadFn = (row: number, col: number, fn: () => void) => void;
-export type PerQuadFn = (fn: () => void) => void;
-
 export function imageFor(part: string): HTMLImageElement | false | null {
   const hit = imageCache.get(part);
   if (hit !== undefined) return hit;
@@ -831,7 +821,6 @@ export function drawMoveDropIndicator(v: PaintViewport): void {
 }
 
 /// What the last frame actually lifted; null when it lifted nothing.
-let lastGhost: MoveGhostRect | null = null;
 
 /// The band the user is dragging, lifted off the sheet and tracking the pointer.
 ///
@@ -853,7 +842,6 @@ let lastGhost: MoveGhostRect | null = null;
 /// transform applies to the destination and not to them, so they are scaled by
 /// the transform's own factors (`dpr * zoom`) rather than assumed to be 1:1.
 export function drawMoveGhost(v: PaintViewport): void {
-  lastGhost = null;
   const d = state.moveDrag;
   // No pointer yet: the grab is armed but the pointer has not moved, and a
   // ghost sitting exactly on its source is just a blurrier sheet.
@@ -913,7 +901,6 @@ export function drawMoveGhost(v: PaintViewport): void {
   ctx.strokeRect(src.x + dx + 0.75, src.y + dy + 0.75, src.w - 1.5, src.h - 1.5);
   ctx.restore();
 
-  lastGhost = { axis: d.axis, x: src.x + dx, y: src.y + dy, w: src.w, h: src.h };
 }
 
 export function drawFreezeDividers(v: PaintViewport): void {

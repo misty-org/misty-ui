@@ -25,13 +25,7 @@ import { defineModal, type ModalController, type ModalOptions } from "./modal";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 
-/** Every string this dialog composes, as LITERAL `t()` calls.
- *
- *  Spelled out rather than built as `t(`crossRefDialog.refTo.${name}`)`, which
- *  reads better and does not work: `build-locale.mjs` extracts keys by reading
- *  the call sites, so an interpolated key is invisible to it and the build
- *  reports it as "called but undeclared". `file_pane.mjs` records the same
- *  lesson. A key a tool cannot see is a key no translator is ever shown. */
+/** Every string this dialog composes. */
 const REF_TO_TEXT: Readonly<Record<string, () => string>> = Object.freeze({
   entireCaption: () => t("crossRefDialog.refTo.entireCaption"),
   labelAndNumber: () => t("crossRefDialog.refTo.labelAndNumber"),

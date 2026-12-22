@@ -179,13 +179,7 @@ export const PANEL_PANES: Readonly<Record<string, PanelPane>> = Object.freeze({
   "help.commands": { id: "commands", panel: "cmdPalette", modal: "cmdPalette" },
 });
 
-/** Each pane's text, as LITERAL `t()` calls.
- *
- *  Spelled out rather than built as `t(`filePane.${id}.label`)`, which reads
- *  better and does not work: `build-locale.mjs` extracts keys by reading the
- *  call sites, so an interpolated key is invisible to it — it reported
- *  "2 called but undeclared: filePane.${id}.label" and the locale coverage test
- *  failed. A key a tool cannot see is a key no translator is ever shown.
+/** Each pane's text.
  *
  *  `new` and `export` carry no blurb: their panes explain themselves with a
  *  template gallery and a format grid. */

@@ -34,12 +34,6 @@ interface Family {
  *  raw identifier. It is left out of the sentence and the sentence still names
  *  what it does know, which is better than printing `trackedMove` at a user.
  */
-// Every key is written out LITERALLY. `t(`paste.loss.${key}`)` reads identically
-// and is wrong: `build-locale.mjs` extracts the catalogue by scanning for `t("…")`
-// and cannot see an interpolated key, so the five nouns would never reach
-// `locales/en.json` and would print as raw identifiers in all nineteen languages.
-// The thunk is what keeps the lookup lazy — this table is built at import, before
-// any catalogue is installed.
 const FAMILIES: Family[] = [
   { key: "bookmark", label: () => t("paste.loss.bookmark") },
   { key: "comment", label: () => t("paste.loss.comment") },

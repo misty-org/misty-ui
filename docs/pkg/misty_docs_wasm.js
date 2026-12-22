@@ -138,24 +138,6 @@ export class CellRangeInfo {
         return ret >>> 0;
     }
     /**
-     * The stable code for [`reason`](Self::reason), for a host that routes it
-     * through its own catalogue so a non-English reader gets the specific
-     * reason rather than a generic one. `""` when there is none.
-     * @returns {string}
-     */
-    get reasonCode() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.cellrangeinfo_reasonCode(this.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
-    }
-    /**
      * Why no rectangle was produced, as a sentence for the reader; `""` when
      * [`found`](Self::found).
      * @returns {string}
@@ -360,7 +342,7 @@ export class EditResult {
     }
     /**
      * The selection anchor's node id: the caret's own node unless this edit
-     * hands back a range (an Undo re-selecting restored text, `docs/109` UX-074).
+     * hands back a range (an Undo re-selecting restored text).
      * @returns {string}
      */
     get anchorNode() {
@@ -849,7 +831,7 @@ export class LinkHit {
 if (Symbol.dispose) LinkHit.prototype[Symbol.dispose] = LinkHit.prototype.free;
 
 /**
- * A selectable object resolved at a page-local point (docs/85 §3.1): its model
+ * A selectable object resolved at a page-local point: its model
  * `NodeId` (32-hex), an `ObjectKind`-style tag, the 1-based page, placed rect
  * `[page, x, y, w, h]` in twips, and structural capability truth.
  */
@@ -921,7 +903,7 @@ export class ObjectHitPayload {
     }
     /**
      * Whether this object sits directly in the text and can be dragged to
-     * another place in it (`moveInlineObject`, `docs/109` UX-OB-02).
+     * another place in it (`moveInlineObject`).
      * @returns {boolean}
      */
     get canMoveInText() {
@@ -1021,7 +1003,7 @@ export class ObjectHitPayload {
      * Whether a resize of this reference's root must keep its aspect ratio:
      * DrawingML's `noChangeAspect` on the object's frame or on the object, as
      * the file (or this editor's own insert, which writes Word's lock) states it
-     * (`Definitions::locks_aspect_ratio`, `docs/109` FID-AT-09).
+     * (`Definitions::locks_aspect_ratio`).
      *
      * This is Word's "Lock aspect ratio", and Word honours it both ways: a
      * corner drag of a locked object keeps its proportions, and a corner drag of
@@ -1223,12 +1205,6 @@ if (Symbol.dispose) PageSize.prototype[Symbol.dispose] = PageSize.prototype.free
  * A paragraph's line-and-page-break flags, for the paragraph-properties inspector.
  */
 export class ParagraphFlags {
-    static __wrap(ptr) {
-        const obj = Object.create(ParagraphFlags.prototype);
-        obj.__wbg_ptr = ptr;
-        ParagraphFlagsFinalization.register(obj, obj.__wbg_ptr, obj);
-        return obj;
-    }
     __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
         this.__wbg_ptr = 0;
@@ -2021,7 +1997,7 @@ export class ShapeFormat {
     }
     /**
      * The outline's dash token (`solid` when unpatterned), when it has an
-     * outline — what Shape Outline ▸ Dashes checks (`docs/109` RM-30).
+     * outline — what Shape Outline ▸ Dashes checks.
      * @returns {string | undefined}
      */
     get outlineDash() {
@@ -2089,7 +2065,7 @@ export class ShapeFormat {
     }
     /**
      * The outline's dash token (`solid` when unpatterned), when it has an
-     * outline — what Shape Outline ▸ Dashes checks (`docs/109` RM-30).
+     * outline — what Shape Outline ▸ Dashes checks.
      * @param {string | null} [arg0]
      */
     set outlineDash(arg0) {
@@ -2380,41 +2356,7 @@ export class TableInfo {
         return ret !== 0;
     }
     /**
-     * Grid columns the caret's merged region covers; 1 for an unmerged cell.
-     * @returns {number}
-     */
-    get mergeColumns() {
-        const ret = wasm.tableinfo_mergeColumns(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * Grid column of the top-left cell of the caret's merged region.
-     * @returns {number}
-     */
-    get mergeFirstColumn() {
-        const ret = wasm.tableinfo_mergeFirstColumn(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * Row index of the top-left cell of the caret's merged region — where an
-     * unmerge has to run from.
-     * @returns {number}
-     */
-    get mergeFirstRow() {
-        const ret = wasm.tableinfo_mergeFirstRow(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * Rows the caret's merged region covers; 1 for an unmerged cell.
-     * @returns {number}
-     */
-    get mergeRows() {
-        const ret = wasm.tableinfo_mergeRows(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * Whether the caret's own cell is part of a merged region (`docs/141`
-     * TBL-20).
+     * Whether the caret's own cell is part of a merged region.
      *
      * Not the same question as [`regular`](Self::regular), which is true of the
      * whole table and answers "does a merge exist ANYWHERE in it". Unmerge was
@@ -2437,7 +2379,7 @@ export class TableInfo {
     /**
      * The column boundaries of this table that no cell straddles, by the grid
      * column on their leading side — the boundaries a column-resize zone may
-     * arm (`docs/141` TBL-20).
+     * arm.
      *
      * A merged table used to disarm the resize zone entirely. Only a boundary a
      * single cell covers BOTH sides of is genuinely ambiguous; every other one
@@ -2625,7 +2567,7 @@ export class WasmDocument {
     /**
      * The body's text that is hard to read against what is behind it, as a
      * JSON array of `{node, offset, text, foreground, background, ratio,
-     * large}` — the accessibility checker's contrast rule (`docs/109` HF-064).
+     * large}` — the accessibility checker's contrast rule.
      * What is and is not graded is this module's comment. O(body inlines).
      * @returns {string}
      */
@@ -2651,7 +2593,7 @@ export class WasmDocument {
      * the wasm boundary, parsed, and turned into a DOM node — for a 16,000
      * paragraph document that was 16,384 nodes and 87% of the open time (6.9 s
      * of 7.9 s), and a 65,000 paragraph one exhausted wasm32 memory and aborted
-     * the module (`docs/104` HF-158). Page canvases were virtualized for exactly
+     * the module. Page canvases were virtualized for exactly
      * this reason; the mirror never was.
      *
      * The returned JSON is `{ "total": n, "start": i, "blocks": [...] }`.
@@ -2664,40 +2606,6 @@ export class WasmDocument {
         let deferred1_1;
         try {
             const ret = wasm.wasmdocument_accessibilityTreeWindow(this.__wbg_ptr, start, count);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
-    }
-    /**
-     * The document's structure as a **read-only** JSON array of
-     * `A11yBlockJson` nodes in document order — headings (with a 1-based
-     * level), paragraphs, list items (with an `ordered` flag), and tables
-     * (a grid of cell plain-text). A host renders this into an off-screen
-     * ARIA tree so assistive technology can read the canvas document, which
-     * otherwise exposes nothing to a screen reader (docs/67 row 9). The model
-     * stays the source of truth: this is a projection, never an editing
-     * surface (docs/67 Open Risks — "Accessibility bridges cannot become
-     * hidden DOM editors"). Empty paragraphs are omitted as reading noise;
-     * content controls flatten into their blocks; a paragraph inside a table
-     * cell contributes to that cell's text, not a top-level node.
-     *
-     * A paragraph also contributes one `image` node per drawing it holds, so a
-     * figure paragraph — which has no plain text at all, and which the
-     * empty-text skip above used to drop whole — reaches the reader; the block
-     * content of every text box it holds, a text box inside a DrawingML group
-     * included (`109` HF-169); and one `checkbox` node per `w14:checkbox` form
-     * control, with the role, the checked state and the name that control's
-     * private-use glyph cannot carry (`docs/120`).
-     * @returns {string}
-     */
-    accessibilityTree() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.wasmdocument_accessibilityTree(this.__wbg_ptr);
             deferred1_0 = ret[0];
             deferred1_1 = ret[1];
             return getStringFromWasm0(ret[0], ret[1]);
@@ -2723,57 +2631,6 @@ export class WasmDocument {
         } finally {
             wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
-    }
-    /**
-     * [`add_comment`](Self::add_comment) with `@` mentions (`docs/175` §7.3): `mentions` is a
-     * JSON array of `{start, end, link?}`, offsets in UTF-16 code units of `text` — what the
-     * composer measured — and each linked span becomes a hyperlink run to the directory
-     * entry's link. A mention that cannot be placed exactly is refused, never guessed at.
-     * @param {string} start_node
-     * @param {number} start
-     * @param {string} end_node
-     * @param {number} end
-     * @param {string} text
-     * @param {string} mentions
-     * @param {string | null} [author]
-     * @param {string | null} [initials]
-     * @param {string | null} [date]
-     * @returns {EditResult}
-     */
-    addCommentMentioning(start_node, start, end_node, end, text, mentions, author, initials, date) {
-        const val8 = +start;
-        const val9 = +end;
-        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6;
-        try {
-            ptr0 = passStringToWasm0(start_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(end_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
-            ptr3 = passStringToWasm0(mentions, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len3 = WASM_VECTOR_LEN;
-            ptr4 = isLikeNone(author) ? 0 : passStringToWasm0(author, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len4 = WASM_VECTOR_LEN;
-            ptr5 = isLikeNone(initials) ? 0 : passStringToWasm0(initials, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len5 = WASM_VECTOR_LEN;
-            ptr6 = isLikeNone(date) ? 0 : passStringToWasm0(date, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len6 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr6) { wasm.__wbindgen_free(ptr6, len6 * 1, 1); }
-            if (ptr5) { wasm.__wbindgen_free(ptr5, len5 * 1, 1); }
-            if (ptr4) { wasm.__wbindgen_free(ptr4, len4 * 1, 1); }
-            if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_addCommentMentioning(this.__wbg_ptr, ptr0, len0, val8, ptr1, len1, val9, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
     }
     /**
      * Creates a comment over a selection that may span multiple paragraphs.
@@ -3009,548 +2866,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Narrows this replica to the capabilities the room granted this participant —
-     * `152` §10 Q4, the engine half.
-     *
-     * The host calls this after it has **verified** the grant, with the capability set that
-     * came out of the verification. The engine does not parse a token, does not check a
-     * signature and does not read an expiry: it reads no clock and holds no key, which is
-     * the same rule that makes `WasmDocument::adopt_participant_identity` take a number
-     * rather than mint one. ADR-060 records where the signature profile belongs.
-     *
-     * # It can only ever narrow
-     *
-     * The new value is **intersected** with what this replica already holds, so a second
-     * call cannot widen access and a host that re-applies a stale grant cannot restore a
-     * right the room revoked. A participant who needs more than they were granted rejoins;
-     * `143` §10's "losing edit permission leaves the document readable and preserves unsent
-     * local work" is exactly this direction.
-     *
-     * **A document with no session must not call it, and does not need to.** Until it is
-     * called this replica holds every capability, which is the standalone mode: no grant,
-     * nobody to issue one, and the reader holds the bytes (ADR-052, `152` §2a). Local-first
-     * is unchanged by the existence of this seam.
-     *
-     * # What a client may assume from this
-     *
-     * That the relay will refuse what this refuses. **Not** that this is the authority: the
-     * relay keeps its own copy from the grant it verified and judges every submission against
-     * it, so a modified client that skipped this call still cannot write above its level.
-     * What this buys is a chrome that can disable a control *with a reason* instead of
-     * offering a gesture the network will reject.
-     *
-     * # Errors
-     *
-     * An unknown capability name. Unknown names are refused rather than ignored: a host that
-     * misspells `"suggest"` must hear about it, because silently granting less is a bug that
-     * looks like a working read-only mode.
-     *
-     * O(1).
-     * @param {string[]} granted
-     */
-    adoptParticipantCapabilities(granted) {
-        const ptr0 = passArrayJsValueToWasm0(granted, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_adoptParticipantCapabilities(this.__wbg_ptr, ptr0, len0);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
-        }
-    }
-    /**
-     * Moves this replica's minting into the space a relay's participant number implies.
-     *
-     * The host calls this **once**, with the participant number the room assigned it,
-     * before the first edit it intends to share. Everything the editor mints afterwards —
-     * runs, paragraphs, table nodes, comments, bookmarks, notes, header/footer bodies,
-     * numbering, media — lands in a space no other participant can mint in, so two people
-     * editing one document never produce the same id for two different nodes.
-     *
-     * **A document with no session must not call it, and does not need to.** Minting works
-     * with no server and no participant number at all: until this is called the editor
-     * mints in the reserved offline space, which is a space this function can never return.
-     * Local-first is unchanged by the existence of this seam.
-     *
-     * # What it deliberately does not do
-     *
-     * It does **not** re-map ids already minted. An id *is* the identity here, so rewriting
-     * one would leave two replicas disagreeing about the name of a node and make a
-     * byte-comparable snapshot impossible for ever (`150` §9.3). Ids minted before the call
-     * stay where they were; only future ones move.
-     *
-     * # Complexity
-     *
-     * One O(document) walk, to guarantee the counter starts above anything the document
-     * already holds in the space being entered — which is what makes rejoining under a
-     * number this replica held before safe. Called once per join, never per keystroke.
-     *
-     * # Errors
-     *
-     * The two participant numbers that would alias a reserved space (`u64::MAX` and
-     * `u64::MAX - 1`) are refused rather than silently aliased.
-     * @param {bigint} participant
-     */
-    adoptParticipantIdentity(participant) {
-        const ret = wasm.wasmdocument_adoptParticipantIdentity(this.__wbg_ptr, participant);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
-        }
-    }
-    /**
-     * Accepts the preview `id`: commits exactly its operations as one undo
-     * step through the editor's choke point. Refused when it is gone, stale,
-     * or the engine refuses it. **O(operations)** plus the re-layout.
-     * @param {number} id
-     * @returns {EditResult}
-     */
-    aiAccept(id) {
-        const ret = wasm.wasmdocument_aiAccept(this.__wbg_ptr, id);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Discards the preview `id`. Nothing it compiled is kept. O(1).
-     * @param {number} id
-     * @returns {boolean}
-     */
-    aiDiscard(id) {
-        const ret = wasm.wasmdocument_aiDiscard(this.__wbg_ptr, id);
-        return ret !== 0;
-    }
-    /**
-     * `aiPreview` for an ADD-IN (`docs/183` §17): the same compile, authored
-     * `"<add-in name> (add-in)"` rather than "Misty AI", so a reviewer can tell
-     * LanguageTool's suggestion from the assistant's. The editor passes the name
-     * from the add-in's manifest; the engine adds the suffix itself, so no add-in
-     * can sign its changes as a person. An empty name is "Misty AI".
-     * **O(document)**, as `aiPreview`.
-     * @param {string} plan
-     * @param {string} access
-     * @param {boolean} direct
-     * @param {string} date
-     * @param {string} add_in
-     * @returns {string}
-     */
-    aiPreviewFrom(plan, access, direct, date, add_in) {
-        let deferred6_0;
-        let deferred6_1;
-        try {
-            const val5 = +direct;
-            let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
-            try {
-                ptr0 = passStringToWasm0(plan, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len0 = WASM_VECTOR_LEN;
-                ptr1 = passStringToWasm0(access, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len1 = WASM_VECTOR_LEN;
-                ptr2 = passStringToWasm0(date, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len2 = WASM_VECTOR_LEN;
-                ptr3 = passStringToWasm0(add_in, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len3 = WASM_VECTOR_LEN;
-            } catch (e) {
-                if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
-                if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-                if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-                if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-                throw e;
-            }
-            const ret = wasm.wasmdocument_aiPreviewFrom(this.__wbg_ptr, ptr0, len0, ptr1, len1, val5, ptr2, len2, ptr3, len3);
-            deferred6_0 = ret[0];
-            deferred6_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred6_0, deferred6_1, 1);
-        }
-    }
-    /**
-     * Compiles an edit plan privately (`docs/181` §4.4): returns the redline
-     * of every affected block, each edit's refusal, the mode and the author,
-     * and a `previewId` when it could be accepted. Changes nothing. `date` is
-     * the suggestion date (ISO 8601). **O(document)** for the clone plus
-     * O(affected blocks).
-     * @param {string} plan
-     * @param {string} access
-     * @param {boolean} direct
-     * @param {string} date
-     * @returns {string}
-     */
-    aiPreview(plan, access, direct, date) {
-        let deferred5_0;
-        let deferred5_1;
-        try {
-            const val4 = +direct;
-            let ptr0, len0, ptr1, len1, ptr2, len2;
-            try {
-                ptr0 = passStringToWasm0(plan, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len0 = WASM_VECTOR_LEN;
-                ptr1 = passStringToWasm0(access, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len1 = WASM_VECTOR_LEN;
-                ptr2 = passStringToWasm0(date, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len2 = WASM_VECTOR_LEN;
-            } catch (e) {
-                if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-                if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-                if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-                throw e;
-            }
-            const ret = wasm.wasmdocument_aiPreview(this.__wbg_ptr, ptr0, len0, ptr1, len1, val4, ptr2, len2);
-            deferred5_0 = ret[0];
-            deferred5_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
-        }
-    }
-    /**
-     * The assistant's reads (`docs/178` §4.1), over the live document:
-     * `request` is `{"tool": "outline" | "read" | "search" | "trackedChanges"
-     * | "comments", ...}` with that read's arguments. Returns `{ok, value}` or
-     * `{ok: false, error}` as JSON. **O(document)**: a clone plus the read.
-     * @param {string} request
-     * @param {string} access
-     * @returns {string}
-     */
-    aiRead(request, access) {
-        let deferred3_0;
-        let deferred3_1;
-        try {
-            let ptr0, len0, ptr1, len1;
-            try {
-                ptr0 = passStringToWasm0(request, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len0 = WASM_VECTOR_LEN;
-                ptr1 = passStringToWasm0(access, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len1 = WASM_VECTOR_LEN;
-            } catch (e) {
-                if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-                if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-                throw e;
-            }
-            const ret = wasm.wasmdocument_aiRead(this.__wbg_ptr, ptr0, len0, ptr1, len1);
-            deferred3_0 = ret[0];
-            deferred3_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
-        }
-    }
-    /**
-     * Accepts every suggestion the turn made, as one undo step (direct: no edit).
-     * @param {number} turn
-     * @returns {EditResult}
-     */
-    aiTurnAccept(turn) {
-        const ret = wasm.wasmdocument_aiTurnAccept(this.__wbg_ptr, turn);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * The insertion point mapped to now: `{"node","offset"}` JSON. O(commits since).
-     * @param {number} turn
-     * @returns {string}
-     */
-    aiTurnAnchor(turn) {
-        let deferred2_0;
-        let deferred2_1;
-        try {
-            const ret = wasm.wasmdocument_aiTurnAnchor(this.__wbg_ptr, turn);
-            var ptr1 = ret[0];
-            var len1 = ret[1];
-            if (ret[3]) {
-                ptr1 = 0; len1 = 0;
-                throw takeFromExternrefTable0(ret[2]);
-            }
-            deferred2_0 = ptr1;
-            deferred2_1 = len1;
-            return getStringFromWasm0(ptr1, len1);
-        } finally {
-            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-        }
-    }
-    /**
-     * Opens a Misty AI turn (`docs/183` §23): `mode` is `"direct"` or `"suggest"` (the
-     * host's EFFECTIVE mode), `date` the suggestions' ISO date. Ends any open turn. Returns
-     * the turn id. O(1).
-     * @param {string} mode
-     * @param {string} date
-     * @returns {number}
-     */
-    aiTurnBegin(mode, date) {
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(mode, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(date, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_aiTurnBegin(this.__wbg_ptr, ptr0, len0, ptr1, len1);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return ret[0] >>> 0;
-    }
-    /**
-     * A comment authored "Misty AI" on `[start, end)` of paragraph `node`, in the turn.
-     * @param {number} turn
-     * @param {string} node
-     * @param {number} start
-     * @param {number} end
-     * @param {string} text
-     * @returns {EditResult}
-     */
-    aiTurnComment(turn, node, start, end, text) {
-        const val3 = +turn;
-        const val4 = +start;
-        const val5 = +end;
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_aiTurnComment(this.__wbg_ptr, val3, ptr0, len0, val4, val5, ptr1, len1);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Deletes a range that may cross paragraphs; the anchor goes to its start.
-     * @param {number} turn
-     * @param {string} start_node
-     * @param {number} start_offset
-     * @param {string} end_node
-     * @param {number} end_offset
-     * @returns {EditResult}
-     */
-    aiTurnDeleteRange(turn, start_node, start_offset, end_node, end_offset) {
-        const val3 = +turn;
-        const val4 = +start_offset;
-        const val5 = +end_offset;
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(start_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(end_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_aiTurnDeleteRange(this.__wbg_ptr, val3, ptr0, len0, val4, ptr1, len1, val5);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Closes the turn's writing: `{"turn","mode","commits","group","revisions":[ids]}`.
-     * The turn stays decidable. O(document) for the revision list.
-     * @param {number} turn
-     * @returns {string}
-     */
-    aiTurnEnd(turn) {
-        let deferred2_0;
-        let deferred2_1;
-        try {
-            const ret = wasm.wasmdocument_aiTurnEnd(this.__wbg_ptr, turn);
-            var ptr1 = ret[0];
-            var len1 = ret[1];
-            if (ret[3]) {
-                ptr1 = 0; len1 = 0;
-                throw takeFromExternrefTable0(ret[2]);
-            }
-            deferred2_0 = ptr1;
-            deferred2_1 = len1;
-            return getStringFromWasm0(ptr1, len1);
-        } finally {
-            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-        }
-    }
-    /**
-     * Inserts an empty `rows` x `columns` table after paragraph `after` (tracked in
-     * suggest mode); `aiTurnTableCells` names its cells.
-     * @param {number} turn
-     * @param {string} after
-     * @param {number} rows
-     * @param {number} columns
-     * @param {boolean} header
-     * @returns {EditResult}
-     */
-    aiTurnInsertTable(turn, after, rows, columns, header) {
-        const val2 = +turn;
-        const val3 = +rows;
-        const val4 = +columns;
-        const val5 = +header;
-        const ptr0 = passStringToWasm0(after, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_aiTurnInsertTable(this.__wbg_ptr, val2, ptr0, len0, val3, val4, val5);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Inserts an empty paragraph after the top-level block holding `block` (a paragraph or
-     * a table id); the anchor goes to it.
-     * @param {number} turn
-     * @param {string} block
-     * @returns {EditResult}
-     */
-    aiTurnParagraphAfter(turn, block) {
-        const val2 = +turn;
-        const ptr0 = passStringToWasm0(block, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_aiTurnParagraphAfter(this.__wbg_ptr, val2, ptr0, len0);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Removes `table`: a tracked whole-table deletion (suggest) or `DeleteTable` (direct).
-     * @param {number} turn
-     * @param {string} table
-     * @returns {EditResult}
-     */
-    aiTurnRemoveTable(turn, table) {
-        const val2 = +turn;
-        const ptr0 = passStringToWasm0(table, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_aiTurnRemoveTable(this.__wbg_ptr, val2, ptr0, len0);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Removes `[start, end)` of paragraph `node` before a replacement is written: a
-     * tracked deletion, the anchor where the editor's own Suggesting type-over continues
-     * (the replacement then shows beside the struck text), or a direct one (the anchor at
-     * `start`).
-     * @param {number} turn
-     * @param {string} node
-     * @param {number} start
-     * @param {number} end
-     * @returns {EditResult}
-     */
-    aiTurnReplace(turn, node, start, end) {
-        const val2 = +turn;
-        const val3 = +start;
-        const val4 = +end;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_aiTurnReplace(this.__wbg_ptr, val2, ptr0, len0, val3, val4);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Reverts the whole turn as one step, sparing the person's own edits. `forget`: a
-     * safety rollback that leaves no undo entry for the turn or the revert.
-     * @param {number} turn
-     * @param {boolean} forget
-     * @returns {EditResult}
-     */
-    aiTurnRevert(turn, forget) {
-        const ret = wasm.wasmdocument_aiTurnRevert(this.__wbg_ptr, turn, forget);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Sets where the turn writes next (no edit). O(1) plus the paragraph lookup.
-     * @param {number} turn
-     * @param {string} node
-     * @param {number} offset
-     */
-    aiTurnSetAnchor(turn, node, offset) {
-        const val2 = +turn;
-        const val3 = +offset;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_aiTurnSetAnchor(this.__wbg_ptr, val2, ptr0, len0, val3);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
-        }
-    }
-    /**
-     * `{"open","mode","group","commits","anchor": {"node","offset"} | null}`.
-     * @param {number} turn
-     * @returns {string}
-     */
-    aiTurnState(turn) {
-        let deferred2_0;
-        let deferred2_1;
-        try {
-            const ret = wasm.wasmdocument_aiTurnState(this.__wbg_ptr, turn);
-            var ptr1 = ret[0];
-            var len1 = ret[1];
-            if (ret[3]) {
-                ptr1 = 0; len1 = 0;
-                throw takeFromExternrefTable0(ret[2]);
-            }
-            deferred2_0 = ptr1;
-            deferred2_1 = len1;
-            return getStringFromWasm0(ptr1, len1);
-        } finally {
-            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-        }
-    }
-    /**
-     * `{"table": id | null, "cells": [[paragraphId | null, …], …]}` for the turn's table.
-     * @param {number} turn
-     * @returns {string}
-     */
-    aiTurnTableCells(turn) {
-        let deferred2_0;
-        let deferred2_1;
-        try {
-            const ret = wasm.wasmdocument_aiTurnTableCells(this.__wbg_ptr, turn);
-            var ptr1 = ret[0];
-            var len1 = ret[1];
-            if (ret[3]) {
-                ptr1 = 0; len1 = 0;
-                throw takeFromExternrefTable0(ret[2]);
-            }
-            deferred2_0 = ptr1;
-            deferred2_1 = len1;
-            return getStringFromWasm0(ptr1, len1);
-        } finally {
-            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-        }
-    }
-    /**
-     * Writes `text` at the turn's anchor (`\n` = paragraph break) and advances it.
-     * The result's caret is the AI's new insertion point, not the person's.
-     * @param {number} turn
-     * @param {string} text
-     * @returns {EditResult}
-     */
-    aiTurnWrite(turn, text) {
-        const val2 = +turn;
-        const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_aiTurnWrite(this.__wbg_ptr, val2, ptr0, len0);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * Word's and ONLYOFFICE's Arrange ▸ Align and Distribute, over the
      * floating objects named by `nodes` (a JSON array of node ids), as ONE
      * undoable action.
@@ -3686,44 +3001,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Sets what this participant may do to what the **room** last said, bounded by the host's
-     * ceiling — `ServerMessage::Welcome`, `Resumed` and `AccessChanged`.
-     *
-     * # Why this is not `adopt_participant_capabilities`
-     *
-     * Because the two inputs are different authorities and composing them the same way is wrong
-     * in one direction each. A host grant may only narrow, so adoption intersects. A room's word
-     * may move a participant **either way** inside what the host allowed — that is the whole of
-     * what a rights change is — so intersecting with the value already held would make every
-     * demotion permanent, and a promotion the relay has already accepted would leave this
-     * replica refusing edits the network would take.
-     *
-     * What is still impossible is widening past the host: the result is intersected with
-     * `host_ceiling`, which only [`WasmDocument::adopt_participant_capabilities`] writes. So a
-     * relay — or anything pretending to be one — can redistribute inside the host's grant and
-     * cannot exceed it, which is the invariant ADR-063 states for the wire value.
-     *
-     * This replica's copy is not an authority in either case, and never was: the relay keeps its
-     * own and judges every submission against it (`misty_docs_edit::access`'s header says so in
-     * as many words). What it buys is a control that disables itself with a reason instead of
-     * offering a gesture the network will refuse.
-     *
-     * # Errors
-     *
-     * An unknown capability name, refused rather than ignored, for the reason adoption gives.
-     *
-     * O(the names).
-     * @param {string[]} granted
-     */
-    applyRoomAccess(granted) {
-        const ptr0 = passArrayJsValueToWasm0(granted, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_applyRoomAccess(this.__wbg_ptr, ptr0, len0);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
-        }
-    }
-    /**
      * Applies the Borders and Shading dialog in ONE undoable step. `patch` is
      * JSON: `{"scope":"cells"|"table","edges":{"top":"on"|"off",…},"style",
      * "size","color","shading":"none"|"#rrggbb"}`; a line not named is left as
@@ -3817,7 +3094,7 @@ export class WasmDocument {
     /**
      * AutoCorrect's rewrite of the text just typed: [`Self::replace_selection`]
      * under Word's "AutoCorrect" undo step, whose Undo gives back what was typed
-     * with the caret after it rather than selecting it (`docs/109` UX-074).
+     * with the caret after it rather than selecting it.
      * @param {string} start_node
      * @param {number} start_offset
      * @param {string} end_node
@@ -3851,8 +3128,7 @@ export class WasmDocument {
     /**
      * AutoFormat's link over an address just typed or pasted:
      * [`Self::set_hyperlink`] under Word's "AutoFormat" undo step, whose Undo
-     * leaves the caret where it was rather than selecting the address
-     * (`docs/109` UX-074).
+     * leaves the caret where it was rather than selecting the address.
      * @param {string} node
      * @param {number} start
      * @param {number} end
@@ -4373,7 +3649,7 @@ export class WasmDocument {
      * `btnChangeShape`): swaps the shape `node`'s outline for the preset
      * `geometry` — the same `a:prstGeom@prst` tokens `insertShape` takes — as
      * one undoable action, keeping everything else the shape has: its size and
-     * position, fill and outline, text, rotation and flips (`docs/109` RM-30).
+     * position, fill and outline, text, rotation and flips.
      *
      * The old preset's adjust values and any custom path are dropped: they are
      * parameters OF the old outline (a rounded rectangle's corner radius means
@@ -4462,18 +3738,6 @@ export class WasmDocument {
         } finally {
             wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
         }
-    }
-    /**
-     * The checked state of the checklist item at `node`: `1` checked, `0`
-     * unchecked, `-1` when the paragraph is not a checklist item.
-     * @param {string} node
-     * @returns {number}
-     */
-    checkboxStateAt(node) {
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_checkboxStateAt(this.__wbg_ptr, ptr0, len0);
-        return ret;
     }
     /**
      * The clickable checkbox markers for every checklist item, as a JSON array of
@@ -4573,392 +3837,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * An acknowledged-only checkpoint: pending optimistic work is rolled back on a clone.
-     * @returns {Uint8Array}
-     */
-    collabCheckpoint() {
-        const ret = wasm.wasmdocument_collabCheckpoint(this.__wbg_ptr);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v1;
-    }
-    /**
-     * The opening frame: a `Join` this replica's transport writes first and nothing before.
-     *
-     * `identity` is the host's opaque name for the person, `resume_key` the disambiguator this
-     * tab holds for its life, and `revision` the ordered position to be caught up from.
-     *
-     * **The key travels on every join, including the first**, and that is the protocol rather
-     * than a precaution: a key is recorded only by the join that presented it, so a client
-     * which withheld it on its first connection cannot be recognised on its second — it is
-     * handed a fresh `Welcome` and a new participant number, and whatever it had not had
-     * acknowledged is gone with no refusal naming the loss. So this takes the key
-     * unconditionally and the caller cannot forget it.
-     *
-     * `grant` is the host-signed JWT the host's provider handed out **for this join**
-     * (`docs/175` §3.3): carried and never read, stored or logged here. `profile` is a JSON
-     * `{"id","name","initials"?,"color"?,"avatarUrl"?}` the participant **claims**; a room that
-     * requires a grant ignores it and shows the grant's, and an open room shows it marked
-     * unverified with its colour and avatar dropped.
-     *
-     * # Errors
-     *
-     * An empty identity, a resume key over its 128-character bound, a grant over its 8 KiB
-     * bound, or a profile that is not JSON of that shape or breaks a bound (the field is named,
-     * `identity-invalid`). Refused rather than trimmed: these are the host's values, and a
-     * silently altered identity is a participant nobody can match.
-     *
-     * O(1).
-     * @param {string} identity
-     * @param {string} resume_key
-     * @param {number} revision
-     * @param {string | null} [grant]
-     * @param {string | null} [profile]
-     * @returns {Uint8Array}
-     */
-    collabJoinFrame(identity, resume_key, revision, grant, profile) {
-        const val5 = +revision;
-        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
-        try {
-            ptr0 = passStringToWasm0(identity, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(resume_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-            ptr2 = isLikeNone(grant) ? 0 : passStringToWasm0(grant, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
-            ptr3 = isLikeNone(profile) ? 0 : passStringToWasm0(profile, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len3 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_collabJoinFrame(this.__wbg_ptr, ptr0, len0, ptr1, len1, val5, ptr2, len2, ptr3, len3);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        var v6 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v6;
-    }
-    /**
-     * A `Leave` frame: departing deliberately rather than by disconnecting.
-     *
-     * Worth sending even though a disconnect is detected anyway, because the two reach the
-     * other participants differently — a deliberate leave is a clean close the relay answers
-     * at once, and a dropped socket waits on the operating system.
-     *
-     * O(1).
-     * @returns {Uint8Array}
-     */
-    collabLeaveFrame() {
-        const ret = wasm.wasmdocument_collabLeaveFrame(this.__wbg_ptr);
-        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v1;
-    }
-    /**
-     * Carries the reader's selection across everything merged since the last call, and
-     * returns it as `{anchor: {node, offset}, focus: {node, offset}, moved}` JSON — `107` P-4.
-     *
-     * The host calls this **synchronously, once per frame that changed the document**,
-     * before it paints and before the next keystroke can read the selection. Without it a
-     * remote insertion earlier in the reader's paragraph left their caret at the old offset,
-     * so two people typing in one paragraph produced the later typist's word reversed on
-     * both screens, and a reader whose paragraph somebody typed into typed into the wrong
-     * place.
-     *
-     * # The boundary rule — where a caret goes when somebody types exactly at it
-     *
-     * A collapsed caret maps with `Affinity::Before`: text another person inserts at the
-     * reader's caret appears *after* the caret, and the reader's next keystroke goes before
-     * it. That keeps each typist's word in one piece when both type at one spot — with
-     * `After` the two words interleave a character at a time. A range maps its earlier end
-     * `After` and its later end `Before`, so text inserted at either edge stays outside the
-     * selection, which is what Word and Google Docs do with a remote insertion at the edge of
-     * your selection.
-     *
-     * A selection end whose paragraph was destroyed moves to the start of the block that now
-     * stands where the removed band began, when that was the body; otherwise it is returned
-     * unmapped with `removed: true` and the host places it (its own fallback validates every
-     * adopted position).
-     *
-     * # Complexity
-     *
-     * O(steps merged since the last call) — one step per arriving keystroke — and **never
-     * O(document)**; plus O(1) to place a caret whose paragraph was removed from the body.
-     *
-     * # Errors
-     *
-     * An end that is not a position this build can read.
-     * @param {string} anchor_node
-     * @param {number} anchor_offset
-     * @param {string} focus_node
-     * @param {number} focus_offset
-     * @returns {string}
-     */
-    collabMapSelection(anchor_node, anchor_offset, focus_node, focus_offset) {
-        let deferred6_0;
-        let deferred6_1;
-        try {
-            const val3 = +anchor_offset;
-            const val4 = +focus_offset;
-            let ptr0, len0, ptr1, len1;
-            try {
-                ptr0 = passStringToWasm0(anchor_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len0 = WASM_VECTOR_LEN;
-                ptr1 = passStringToWasm0(focus_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-                len1 = WASM_VECTOR_LEN;
-            } catch (e) {
-                if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-                if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-                throw e;
-            }
-            const ret = wasm.wasmdocument_collabMapSelection(this.__wbg_ptr, ptr0, len0, val3, ptr1, len1, val4);
-            var ptr5 = ret[0];
-            var len5 = ret[1];
-            if (ret[3]) {
-                ptr5 = 0; len5 = 0;
-                throw takeFromExternrefTable0(ret[2]);
-            }
-            deferred6_0 = ptr5;
-            deferred6_1 = len5;
-            return getStringFromWasm0(ptr5, len5);
-        } finally {
-            wasm.__wbindgen_free(deferred6_0, deferred6_1, 1);
-        }
-    }
-    /**
-     * The next chunk of this replica's own work to send, or `None` when there is nothing to
-     * send or no room to send it.
-     *
-     * `None` is **not** a fault and the transport must not treat it as one: the session has
-     * stopped, it has desynced, it is waiting for an ordered position a refusal named, 32
-     * chunks are already in flight, or there is simply nothing new. The last of those is the
-     * common case, which is why this is a poll rather than an event.
-     *
-     * O(the chunk).
-     * @returns {Uint8Array | undefined}
-     */
-    collabNextChunk() {
-        const ret = wasm.wasmdocument_collabNextChunk(this.__wbg_ptr);
-        let v1;
-        if (ret[0] !== 0) {
-            v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        }
-        return v1;
-    }
-    /**
-     * Begins a new room whose seed is this exact document. Call only after host persistence.
-     * @param {number} revision
-     */
-    collabPrepare(revision) {
-        const ret = wasm.wasmdocument_collabPrepare(this.__wbg_ptr, revision);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
-        }
-    }
-    /**
-     * Feeds one frame from the relay to the session, and applies whatever it carried.
-     *
-     * Returns an `Outcome` as JSON — named in code text and not as a link, because the type
-     * is private and `RUSTDOCFLAGS="-D warnings"` refuses a public item linking to one.
-     * A **refusal is not an error**: it is an outcome with a
-     * code, because the connection survives one and a transport that caught it as an exception
-     * would have to decide what to do with a `StaleBase` — which is exactly the decision this
-     * module exists to keep. The only errors are a frame that could not be read and an arrival
-     * this replica could not merge.
-     *
-     * # Errors
-     *
-     * `ODC-7007` for a frame the codec refused, and the session's own `ODC-7xxx` code for an
-     * arrival that could not be merged, both carrying a sentence a reader can act on.
-     *
-     * O(bytes), plus one `RevisionLog::apply` on the uncontended path.
-     * @param {Uint8Array | number[]} frame
-     * @returns {string}
-     */
-    collabReceiveFrame(frame) {
-        let deferred3_0;
-        let deferred3_1;
-        try {
-            const ptr0 = passArray8ToWasm0(frame, wasm.__wbindgen_malloc);
-            const len0 = WASM_VECTOR_LEN;
-            const ret = wasm.wasmdocument_collabReceiveFrame(this.__wbg_ptr, ptr0, len0);
-            var ptr2 = ret[0];
-            var len2 = ret[1];
-            if (ret[3]) {
-                ptr2 = 0; len2 = 0;
-                throw takeFromExternrefTable0(ret[2]);
-            }
-            deferred3_0 = ptr2;
-            deferred3_1 = len2;
-            return getStringFromWasm0(ptr2, len2);
-        } finally {
-            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
-        }
-    }
-    /**
-     * Atomically reloads a checked snapshot and replays safely anchored pending text edits.
-     * Uncertain work remains downloadable through `collabRecoveryDocument`.
-     * @param {Uint8Array | number[]} snapshot
-     * @param {number} revision
-     * @returns {string}
-     */
-    collabRecover(snapshot, revision) {
-        let deferred4_0;
-        let deferred4_1;
-        try {
-            const val2 = +revision;
-            const ptr0 = passArray8ToWasm0(snapshot, wasm.__wbindgen_malloc);
-            const len0 = WASM_VECTOR_LEN;
-            const ret = wasm.wasmdocument_collabRecover(this.__wbg_ptr, ptr0, len0, val2);
-            var ptr3 = ret[0];
-            var len3 = ret[1];
-            if (ret[3]) {
-                ptr3 = 0; len3 = 0;
-                throw takeFromExternrefTable0(ret[2]);
-            }
-            deferred4_0 = ptr3;
-            deferred4_1 = len3;
-            return getStringFromWasm0(ptr3, len3);
-        } finally {
-            wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
-        }
-    }
-    /**
-     * Number of preserved local document snapshots, each directly reopenable.
-     * @returns {number}
-     */
-    collabRecoveryCount() {
-        const ret = wasm.wasmdocument_collabRecoveryCount(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * A retained original document and its resources in a reopenable snapshot package.
-     * @param {number} index
-     * @returns {Uint8Array}
-     */
-    collabRecoveryDocument(index) {
-        const ret = wasm.wasmdocument_collabRecoveryDocument(this.__wbg_ptr, index);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v1;
-    }
-    /**
-     * A `SetAccess` frame: change what **another** participant may do.
-     *
-     * `target` is the participant number a `welcome`'s or `resumed`'s membership list reported,
-     * and `granted` the capability names they should hold. There is deliberately **no actor
-     * argument**: the message has no field for one, and the relay attaches the participant
-     * number of the connection the frame arrived on — so claiming to be somebody else is
-     * unexpressible rather than merely rejected (`152` §2b).
-     *
-     * # What this does NOT do
-     *
-     * Check anything. Building a frame is not a decision, and pretending otherwise here would
-     * put a second implementation of the ceiling rule in the one place that cannot hold it: this
-     * replica knows the ceiling only because a relay told it. The decision is
-     * `ServerSession::set_access`, over `misty_docs_edit::access::refuse_access_change`, and a
-     * request outside the ceiling comes back `ODC-7011`. What the chrome's surface does with the
-     * ceiling is offer the roles that will be accepted, which is a courtesy and not a boundary.
-     *
-     * # Errors
-     *
-     * A capability name this build does not know, and a non-integral or negative participant
-     * number — both refused rather than coerced, for the reason `collab_join_frame` gives about
-     * a guessed position.
-     *
-     * O(the names).
-     * @param {number} target
-     * @param {string[]} granted
-     * @returns {Uint8Array}
-     */
-    collabSetAccessFrame(target, granted) {
-        const val2 = +target;
-        const ptr0 = passArrayJsValueToWasm0(granted, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_collabSetAccessFrame(this.__wbg_ptr, val2, ptr0, len0);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        var v3 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v3;
-    }
-    /**
-     * Current normalized document with its image and font resources, bounded for sharing.
-     * @returns {Uint8Array}
-     */
-    collabSnapshot() {
-        const ret = wasm.wasmdocument_collabSnapshot(this.__wbg_ptr);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v1;
-    }
-    /**
-     * The session's state, as JSON, for a chrome that shows it.
-     *
-     * Always answerable, including before a join and after a stop, so the chrome has one thing
-     * to ask rather than three. O(1).
-     * @returns {string}
-     */
-    get collabState() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.wasmdocument_collabState(this.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
-    }
-    /**
-     * One comment thread — the identified comment plus every descendant
-     * reply, ordered root-first by creation order — as a typed JSON array of
-     * `ReviewCommentSummaryJson` (docs/81 REVIEW-GAP-022; docs/68
-     * `commentThread`). Passing a reply's id resolves to that reply's thread
-     * root first, mirroring [`delete_comment`](Self::delete_comment)'s
-     * existing parent-chain walk (matching by either the parent's node id or
-     * its `para_id` join key). Errs if `comment` is not a known comment id.
-     * @param {string} comment
-     * @returns {string}
-     */
-    commentThread(comment) {
-        let deferred3_0;
-        let deferred3_1;
-        try {
-            const ptr0 = passStringToWasm0(comment, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len0 = WASM_VECTOR_LEN;
-            const ret = wasm.wasmdocument_commentThread(this.__wbg_ptr, ptr0, len0);
-            var ptr2 = ret[0];
-            var len2 = ret[1];
-            if (ret[3]) {
-                ptr2 = 0; len2 = 0;
-                throw takeFromExternrefTable0(ret[2]);
-            }
-            deferred3_0 = ptr2;
-            deferred3_1 = len2;
-            return getStringFromWasm0(ptr2, len2);
-        } finally {
-            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
-        }
-    }
-    /**
      * The innermost content control at a caret position (a paragraph and a
      * byte offset, as a hit test returns), or `undefined`. An inline control
      * counts from its start to its end inclusive; a paragraph inside a block
@@ -5019,8 +3897,7 @@ export class WasmDocument {
      * disagree. See `misty_docs_diff::identity`.
      *
      * Complexity: **O(blocks + text bytes + definitions)**. Call it at SAVE, not
-     * per edit — per-interaction work stays O(1) in document size (`docs/107`
-     * §4), and no editing path calls this.
+     * per edit — per-interaction work stays O(1) in document size, and no editing path calls this.
      * @returns {string}
      */
     contentDigest() {
@@ -5389,7 +4266,7 @@ export class WasmDocument {
      * paragraph, so the host can enter the context it just created.
      *
      * `Edit header` on a document that has none previously had to refuse: the
-     * ops to make one (docs/85 §8.3) exist but nothing called them. The body is
+     * ops to make one exist but nothing called them. The body is
      * created carrying ONE empty paragraph rather than no blocks, because an
      * empty `Vec<BlockNode>` has nowhere to put a caret — the user would enter a
      * header they could not type in.
@@ -5397,7 +4274,7 @@ export class WasmDocument {
      * The section comes from `page`, not from `sections.first()`: on a document
      * whose later section changed orientation, linking the first section meant
      * "add a header" on page 5 created one for pages 1-4 and left page 5 — the
-     * page the user asked about — with nothing (docs/104 T-01). The variant is
+     * page the user asked about — with nothing. The variant is
      * the one that page applies, so adding a header to the first page of a
      * section with `w:titlePg` fills THAT page's band, as Word does.
      *
@@ -5539,8 +4416,7 @@ export class WasmDocument {
     /**
      * Decoration rectangles ([`decorationRects`](Self::decoration_rects)) for
      * many single-paragraph ranges on pages `first_page..=last_page`, answered
-     * from one build of those pages' line boxes (`docs/architecture/180` E2, `109`
-     * HF-411).
+     * from one build of those pages' line boxes.
      *
      * `ranges_json` is `[[node, start, end], …]`. The result is flat: for each
      * range in order, its rectangle count `n`, then `n` five-tuples
@@ -5564,46 +4440,6 @@ export class WasmDocument {
         var v4 = getArrayI32FromWasm0(ret[0], ret[1]).slice();
         wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
         return v4;
-    }
-    /**
-     * Rectangles for a mark that HANGS OFF THE TEXT'S BASELINE over a range —
-     * a spelling or grammar squiggle, a tracked-change or comment underline —
-     * flattened as `[page, x, y, w, h, …]` (page-local twips), one 5-tuple per
-     * covered line-fragment.
-     *
-     * Horizontally identical to [`selectionRects`](Self::selection_rects);
-     * vertically it is the marked run's own text box (its painted baseline
-     * bracketed by its own ascent and descent) rather than the line box. A
-     * host that hangs a decoration off the bottom of a selection rect puts it
-     * at the bottom of the LINE, which walks away from the text as line
-     * spacing grows — measured at 23.3 px below the baseline on a
-     * double-spaced 11pt paragraph against 3.9 px at single. Use
-     * `selectionRects` for a region fill (the selection, a find highlight) and
-     * this for anything anchored to the glyphs.
-     * @param {string} start_node
-     * @param {number} start_offset
-     * @param {string} end_node
-     * @param {number} end_offset
-     * @returns {Int32Array}
-     */
-    decorationRects(start_node, start_offset, end_node, end_offset) {
-        const val3 = +start_offset;
-        const val4 = +end_offset;
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(start_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(end_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_decorationRects(this.__wbg_ptr, ptr0, len0, val3, ptr1, len1, val4);
-        var v5 = getArrayI32FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-        return v5;
     }
     /**
      * Document default tab interval in twips. Complexity: O(1).
@@ -5700,7 +4536,7 @@ export class WasmDocument {
      * undoable action.
      *
      * The host used to send every Delete to the selection's ROOT, so deleting
-     * one of two grouped logos deleted both (`docs/109` HF-214: "cannot be
+     * one of two grouped logos deleted both ("cannot be
      * removed" was the mild reading — the picture was removed along with
      * everything grouped with it). The remaining members keep their child-space
      * offsets, so nothing else moves. Deleting the LAST member deletes the group
@@ -5787,7 +4623,7 @@ export class WasmDocument {
      * table's only row (a table's rows are non-empty — delete the table instead).
      * The caret lands in an adjacent surviving row. Errors if not inside a table.
      *
-     * **Merged cells** (`docs/171`): when the row is the top of a vertically
+     * **Merged cells**: when the row is the top of a vertically
      * merged cell that continues below, the merged cell's content and
      * properties move to its first surviving row instead of leaving an orphan
      * continuation and losing the text.
@@ -6035,7 +4871,7 @@ export class WasmDocument {
      * distinguishable from `null`, which is the element being absent.
      *
      * `password` says whether the file carries a Word password verifier with the
-     * restriction. It is kept and saved, never checked (ADR-052), so a host can
+     * restriction. It is kept and saved, never checked, so a host can
      * tell the reader that lifting or changing the restriction here removes it.
      *
      * O(1).
@@ -6156,8 +4992,8 @@ export class WasmDocument {
      * Makes the line box holding `paragraph` editable, or gives an edited
      * one another fill: erases the picture's ink under the box by `mode`
      * (`fill`, `blur` or `pixelate`) in a patch picture placed under the
-     * box, and paints the box's text in the ink's colour, height and weight
-     * (`docs/182` §20b). The picture itself is never changed. One undoable
+     * box, and paints the box's text in the ink's colour, height and weight.
+     * The picture itself is never changed. One undoable
      * action; the caret is left at `paragraph`/`offset`. O(document) to find
      * the box, plus O(box pixels).
      *
@@ -6193,7 +5029,7 @@ export class WasmDocument {
      * Why this document cannot be edited, or the empty string when it can be.
      *
      * One document in the product is read-only: one too large to lay out
-     * whole, which the viewer opens one page-window at a time (`docs/113`).
+     * whole, which the viewer opens one page-window at a time.
      * Every edit is refused at the atomic choke point, with this sentence.
      *
      * It is a getter rather than only an error because a host must be able to
@@ -6262,7 +5098,7 @@ export class WasmDocument {
      * original import are not carried through in this first cut (a follow-up wires
      * `write_document_with_retained_parts`).
      *
-     * Authorship is written as Word writes it (`docs/175` §6): `w:author`, `w:initials` and
+     * Authorship is written as Word writes it: `w:author`, `w:initials` and
      * `w:date` on each comment, `w:author` and `w:date` on each tracked change. When the host
      * opted in with `setAuthorPersistence`, the active author also gets a `word/people.xml`
      * `w15:person` with `w15:presenceInfo`; without it, no id of any kind is written.
@@ -6282,7 +5118,7 @@ export class WasmDocument {
      * prefix, and returns whether it is now measured whole.
      *
      * The host drives this from idle time between frames, sizing `blocks` to
-     * the slice of main thread it is willing to spend (`docs/116` §7). Cheap
+     * the slice of main thread it is willing to spend. Cheap
      * and `true` for a document that was never partial, so a host can call it
      * unconditionally rather than branch on how the document opened.
      *
@@ -6347,7 +5183,7 @@ export class WasmDocument {
      * when the definition says it does.
      *
      * **Complexity: O(document)** — one walk of every block surface, carrying
-     * each paragraph (never a by-id lookup per id; see `docs/116`). This is not
+     * each paragraph (never a by-id lookup per id). This is not
      * a keystroke-path accessor: call it once per document revision and keep the
      * membership set, which then answers each click in O(1).
      * @returns {string[]}
@@ -6479,7 +5315,7 @@ export class WasmDocument {
      *
      * The body's, never another story's: the flat paragraph order appends
      * headers, footers and notes after the body, so its first and last entries
-     * are not the document's edges (`story.rs`, `docs/109` UX-057).
+     * are not the document's edges (`story.rs`).
      * @returns {Caret}
      */
     firstPosition() {
@@ -6579,7 +5415,7 @@ export class WasmDocument {
      * Distinct from `checkboxStateAt` above, which is a CHECKLIST list item —
      * a bullet whose marker happens to be a box. This is Word's content
      * control: a form field with its own checked flag and its own pair of
-     * glyphs (`docs/118` §2).
+     * glyphs.
      * @param {string} node
      * @param {number} offset
      * @returns {string | undefined}
@@ -6595,18 +5431,6 @@ export class WasmDocument {
             wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
         }
         return v3;
-    }
-    /**
-     * Whether the form checkbox `node` is ticked: `1` ticked, `0` not, `-1`
-     * when `node` is not a form checkbox.
-     * @param {string} node
-     * @returns {number}
-     */
-    formCheckboxChecked(node) {
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_formCheckboxChecked(this.__wbg_ptr, ptr0, len0);
-        return ret;
     }
     /**
      * The form-roles sidecar as JSON: `{roles: [{name, color}], assignments:
@@ -6625,22 +5449,6 @@ export class WasmDocument {
         } finally {
             wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
-    }
-    /**
-     * The uniform format state of a range (each toggle `true` only when every
-     * covered run sets it) — drives a toolbar's active state and toggle direction.
-     * @param {string} node
-     * @param {number} start
-     * @param {number} end
-     * @returns {Format}
-     */
-    formatAt(node, start, end) {
-        const val2 = +start;
-        const val3 = +end;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_formatAt(this.__wbg_ptr, ptr0, len0, val2, val3);
-        return Format.__wrap(ret);
     }
     /**
      * Like [`format_text`](Self::format_text) but across a selection that may span
@@ -6790,25 +5598,6 @@ export class WasmDocument {
         return ret !== 0;
     }
     /**
-     * The namespace this replica currently mints in, as 16 lowercase hex digits.
-     *
-     * Host-visible so an integration can assert its replicas are partitioned rather than
-     * assume it, and so a support report can say which space a node id came from.
-     * @returns {string}
-     */
-    get identitySpace() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.wasmdocument_identitySpace(this.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
-    }
-    /**
      * The state of the image-text line box holding `paragraph`:
      * `"unedited"` (its text unpainted over the picture's pixels),
      * `"edited"` (a patch under it, its text painted), or `""` when the
@@ -6879,7 +5668,7 @@ export class WasmDocument {
     /**
      * Ctrl+Enter / Ctrl+Shift+Enter: an explicit **page** or **column** break at
      * the caret — the first two items of both Word's and ONLYOFFICE's Breaks menu
-     * (`docs/130` 4.3, OO-022). `kind` is `"page"` or `"column"`.
+     * (`docs/130` 4.3). `kind` is `"page"` or `"column"`.
      *
      * **No new operation**, and no new layout code either. `w:br` is an inline
      * node, so this is the `InsertInlineObject`/`RemoveInlineObject` pair
@@ -6899,7 +5688,7 @@ export class WasmDocument {
      * Complexity: the site check is one non-recursive pass over the body's
      * top-level blocks (O(top-level blocks)); the operation itself costs what
      * `InsertInlineObject` costs, and this adds no new `find_paragraph_mut` call
-     * site (HF-184).
+     * site.
      * @param {string} node
      * @param {number} offset
      * @param {string} kind
@@ -6987,8 +5776,7 @@ export class WasmDocument {
      * Word's own sample data, as one undoable action.
      *
      * `kind` is one of `bar`, `column`, `line`, `area`, `scatter`, `pie`,
-     * `doughnut` — **the seven families this build paints** (tier 1A #744 and
-     * tier 1B #753). A family that is modeled but not painted, or not modeled at
+     * `doughnut` — **the seven families this build paints**. A family that is modeled but not painted, or not modeled at
      * all, is refused with a sentence rather than inserted: a chart with no
      * drawable projection paints a labelled placeholder by design, so inserting
      * one would put an object on the page whose whole content is the words
@@ -7061,7 +5849,7 @@ export class WasmDocument {
      * right), adding a grid column. The caret moves to the new cell in its own
      * row. Errors if the caret is not inside a table.
      *
-     * **Merged cells** (`docs/171`): the column goes at the caret cell's GRID
+     * **Merged cells**: the column goes at the caret cell's GRID
      * edge, so "right of" a merged cell is right of all of it; a cell in another
      * row that straddles that edge grows to cover the new column. A regular
      * table still commits the fine-grained `InsertColumn`, which a concurrent
@@ -7344,8 +6132,7 @@ export class WasmDocument {
      *
      * No new operation: `w:br` is an inline node, so this is
      * [`Operation::InsertInlineObject`] carrying [`InlineNode::Break`], and its
-     * inverse is the existing `RemoveInlineObject`. The closed op set (ADR-030,
-     * invariant I2) stays closed, and undo/redo, review tracking and the
+     * inverse is the existing `RemoveInlineObject`. The closed op set (invariant I2) stays closed, and undo/redo, review tracking and the
      * transaction log all work without knowing this gesture exists.
      *
      * The caret lands after the break, which is the start of the new visual line.
@@ -7441,47 +6228,12 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Replaces a selection (which may be collapsed) with normalized plain text
-     * as one atomic user action. Newlines become paragraph splits inside the
-     * same operation group, so paste, IME commit, and replace-with-Enter each
-     * consume exactly one undo step.
-     * @param {string} start_node
-     * @param {number} start_offset
-     * @param {string} end_node
-     * @param {number} end_offset
-     * @param {string} text
-     * @returns {EditResult}
-     */
-    insertPlainText(start_node, start_offset, end_node, end_offset, text) {
-        const val4 = +start_offset;
-        const val5 = +end_offset;
-        let ptr0, len0, ptr1, len1, ptr2, len2;
-        try {
-            ptr0 = passStringToWasm0(start_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(end_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_insertPlainText(this.__wbg_ptr, ptr0, len0, val4, ptr1, len1, val5, ptr2, len2);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * Inserts an empty table row above or below the row containing the caret's
      * paragraph (`below` = after it). The new row mirrors the anchor row's column
      * structure (spans, widths, cell formatting) with empty cells, and the caret
      * lands in its first cell. Errors if the caret is not inside a table.
      *
-     * **Merged cells** (`docs/171`): a vertically merged cell the new row lands
+     * **Merged cells**: a vertically merged cell the new row lands
      * inside grows to cover it; one it lands above or below is untouched. The
      * row is resolved through `misty_docs_edit::table_structure::insert_row`,
      * the one place that rule lives.
@@ -7652,121 +6404,8 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Additive typed-underline counterpart of [`insert_styled_text`](Self::insert_styled_text).
-     * The extra optional tokens preserve an armed underline style/color without
-     * changing the established host signature.
-     * @param {string} node
-     * @param {number} offset
-     * @param {string} text
-     * @param {boolean | null} [bold]
-     * @param {boolean | null} [italic]
-     * @param {boolean | null} [underline]
-     * @param {boolean | null} [strike]
-     * @param {number | null} [size_half_points]
-     * @param {string | null} [color]
-     * @param {string | null} [highlight]
-     * @param {string | null} [vert_align]
-     * @param {string | null} [font]
-     * @param {string | null} [underline_style]
-     * @param {string | null} [underline_color]
-     * @returns {EditResult}
-     */
-    insertStyledTextWithUnderline(node, offset, text, bold, italic, underline, strike, size_half_points, color, highlight, vert_align, font, underline_style, underline_color) {
-        const val9 = +offset;
-        const val10 = +(isLikeNone(size_half_points) ? Number.MAX_SAFE_INTEGER : (size_half_points) >>> 0);
-        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7;
-        try {
-            ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-            ptr2 = isLikeNone(color) ? 0 : passStringToWasm0(color, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
-            ptr3 = isLikeNone(highlight) ? 0 : passStringToWasm0(highlight, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len3 = WASM_VECTOR_LEN;
-            ptr4 = isLikeNone(vert_align) ? 0 : passStringToWasm0(vert_align, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len4 = WASM_VECTOR_LEN;
-            ptr5 = isLikeNone(font) ? 0 : passStringToWasm0(font, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len5 = WASM_VECTOR_LEN;
-            ptr6 = isLikeNone(underline_style) ? 0 : passStringToWasm0(underline_style, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len6 = WASM_VECTOR_LEN;
-            ptr7 = isLikeNone(underline_color) ? 0 : passStringToWasm0(underline_color, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len7 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr7) { wasm.__wbindgen_free(ptr7, len7 * 1, 1); }
-            if (ptr6) { wasm.__wbindgen_free(ptr6, len6 * 1, 1); }
-            if (ptr5) { wasm.__wbindgen_free(ptr5, len5 * 1, 1); }
-            if (ptr4) { wasm.__wbindgen_free(ptr4, len4 * 1, 1); }
-            if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_insertStyledTextWithUnderline(this.__wbg_ptr, ptr0, len0, val9, ptr1, len1, isLikeNone(bold) ? 0xFFFFFF : bold ? 1 : 0, isLikeNone(italic) ? 0xFFFFFF : italic ? 1 : 0, isLikeNone(underline) ? 0xFFFFFF : underline ? 1 : 0, isLikeNone(strike) ? 0xFFFFFF : strike ? 1 : 0, val10, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Inserts `text` at a collapsed caret carrying explicit run formatting — typing
-     * while Bold/Italic/… is *armed* at the caret. Inserts the text, then formats
-     * exactly the inserted range, as one atomic single-undo action; the caret lands
-     * after the inserted text. A toggle left `undefined` inherits the surrounding
-     * run, so this equals `insertText` when nothing is armed. Consecutive armed
-     * typing coalesces into one run (the second char inserts into the run the first
-     * created).
-     * @param {string} node
-     * @param {number} offset
-     * @param {string} text
-     * @param {boolean | null} [bold]
-     * @param {boolean | null} [italic]
-     * @param {boolean | null} [underline]
-     * @param {boolean | null} [strike]
-     * @param {number | null} [size_half_points]
-     * @param {string | null} [color]
-     * @param {string | null} [highlight]
-     * @param {string | null} [vert_align]
-     * @param {string | null} [font]
-     * @returns {EditResult}
-     */
-    insertStyledText(node, offset, text, bold, italic, underline, strike, size_half_points, color, highlight, vert_align, font) {
-        const val7 = +offset;
-        const val8 = +(isLikeNone(size_half_points) ? Number.MAX_SAFE_INTEGER : (size_half_points) >>> 0);
-        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5;
-        try {
-            ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-            ptr2 = isLikeNone(color) ? 0 : passStringToWasm0(color, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
-            ptr3 = isLikeNone(highlight) ? 0 : passStringToWasm0(highlight, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len3 = WASM_VECTOR_LEN;
-            ptr4 = isLikeNone(vert_align) ? 0 : passStringToWasm0(vert_align, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len4 = WASM_VECTOR_LEN;
-            ptr5 = isLikeNone(font) ? 0 : passStringToWasm0(font, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len5 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr5) { wasm.__wbindgen_free(ptr5, len5 * 1, 1); }
-            if (ptr4) { wasm.__wbindgen_free(ptr4, len4 * 1, 1); }
-            if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_insertStyledText(this.__wbg_ptr, ptr0, len0, val7, ptr1, len1, isLikeNone(bold) ? 0xFFFFFF : bold ? 1 : 0, isLikeNone(italic) ? 0xFFFFFF : italic ? 1 : 0, isLikeNone(underline) ? 0xFFFFFF : underline ? 1 : 0, isLikeNone(strike) ? 0xFFFFFF : strike ? 1 : 0, val8, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * The Tab key in body text: a real tab character (`InlineNode::Tab`, Word's
-     * `<w:tab/>`) replacing the selection, as one undoable action (`docs/109`
-     * UX-073).
+     * `<w:tab/>`) replacing the selection, as one undoable action.
      *
      * Word, Google Docs and ONLYOFFICE all type a tab here; the editor used to
      * indent the whole paragraph instead, wherever the caret was, so there was
@@ -7774,7 +6413,7 @@ export class WasmDocument {
      * meanings — next cell in a table, demote at the start of a list item,
      * indent over several paragraphs — and calls this for everything else.
      *
-     * No new operation (ADR-030 I2): the tab is the same `InsertInlineObject`
+     * No new operation: the tab is the same `InsertInlineObject`
      * a pasted tab lowers to in `plain_text_ops`, so typing and pasting a tab
      * cannot store it two ways. The caret lands after the tab.
      *
@@ -7878,40 +6517,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Inserts a table of contents at the caret's top-level block, listing every
-     * heading down to `max_level` (1..=9; Word's "Show levels", defaulting to 3
-     * when `0` is passed).
-     *
-     * Each entry is a `TOC n`-styled paragraph holding the heading's own text, a
-     * right-aligned dot-leader tab, and the page label that page actually
-     * prints. The whole run of entries is one paragraph-spanning complex field,
-     * so it is a live field an update can find again — not frozen text.
-     *
-     * The caret lands at the start of the first entry. One undoable action under
-     * `HistoryKind::FieldChange`.
-     *
-     * **Complexity: O(document)** — see the module note. Never call this from a
-     * keystroke path.
-     *
-     * # Errors
-     * When the caret is not in the document body, when the document has no
-     * headings (there is nothing to list, and an empty table is not an answer),
-     * or when the body is laid out one window at a time.
-     * @param {string} node
-     * @param {number} max_level
-     * @returns {EditResult}
-     */
-    insertTableOfContents(node, max_level) {
-        const val2 = +max_level;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_insertTableOfContents(this.__wbg_ptr, ptr0, len0, val2);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * Inserts a fresh `rows`×`cols` table right after the caret's paragraph,
      * with equal columns spanning the width available there and a thin
      * single-line grid so it is visible. The caret lands in the first cell.
@@ -7993,8 +6598,7 @@ export class WasmDocument {
      * declares to a host. The model has carried `Language { value, east_asia,
      * bidi }` since the importer started reading `w:lang`, and the style
      * cascade has carried it through `overlay_run`, but nothing exported it —
-     * so a host spell checker had no way to ask what language to check in
-     * (`docs/114` §4.1, `docs/109` HF-035).
+     * so a host spell checker had no way to ask what language to check in.
      *
      * `""` for a mixed range is deliberate rather than "the first one wins":
      * a caller that gets a tag may apply it to the whole range, and a caller
@@ -8146,16 +6750,6 @@ export class WasmDocument {
         return ret === 0 ? undefined : LinkHit.__wrap(ret);
     }
     /**
-     * Authored bookmark names, sorted for host navigation surfaces.
-     * @returns {string[]}
-     */
-    listBookmarks() {
-        const ret = wasm.wasmdocument_listBookmarks(this.__wbg_ptr);
-        var v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
-        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-        return v1;
-    }
-    /**
      * All comments and threaded replies, in stable id order, as a typed JSON
      * array of `ReviewCommentSummaryJson`. This is the typed, single-purpose
      * replacement for `reviewSummary`'s nested `comments` array (docs/81
@@ -8304,8 +6898,8 @@ export class WasmDocument {
      * The engine already accepted an arbitrary rectangle: this calls
      * `merge_regular_table_selection(original, r0, r1, c0, c1, …)` unchanged, with
      * the rectangle the selection derives instead of one of the three degenerate
-     * ones a mode string can name (`docs/141` §1.5, row TBL-17). No new operation
-     * — a range is a selection, not an operation (ADR-030 I2).
+     * ones a mode string can name (row TBL-17). No new operation
+     * — a range is a selection, not an operation.
      *
      * # Errors
      * When either endpoint is not in a table, the two are in different tables, the
@@ -8328,37 +6922,6 @@ export class WasmDocument {
             throw e;
         }
         const ret = wasm.wasmdocument_mergeTableCellRange(this.__wbg_ptr, ptr0, len0, ptr1, len1);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Merges the active table selection mode (`"row"`, `"column"`, `"table"`).
-     * Selected-cell content is preserved by moving it into the top-left merged
-     * cell in reading order.
-     *
-     * **Merged cells** (`docs/171`): the mode's rectangle is the caret's row (or
-     * grid column) expanded until it contains every merged cell it touches — the
-     * same rule a dragged range uses — so a table that already holds a merge
-     * merges again, which it used to refuse outright.
-     * @param {string} node
-     * @param {string} mode
-     * @returns {EditResult}
-     */
-    mergeTableSelection(node, mode) {
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(mode, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_mergeTableSelection(this.__wbg_ptr, ptr0, len0, ptr1, len1);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -8395,7 +6958,7 @@ export class WasmDocument {
      * `undefined` and the move aims at the caret's own x, which is what sets the
      * column on the first press. Ignored for the horizontal directions. The host
      * owns it because only the host sees the gestures that clear it — a
-     * horizontal move, a click, or an edit (HF-164).
+     * horizontal move, a click, or an edit.
      * @param {string} node
      * @param {number} offset
      * @param {string} dir
@@ -8428,8 +6991,8 @@ export class WasmDocument {
      *
      * The gesture is the same drag a top-level object gets, and until now it
      * silently moved the whole group: both the drag and the arrow-nudge call
-     * `setObjectAnchorPosition(root, …)`, which is the only move that existed
-     * (`docs/109` HF-173). `ObjectCapabilities::group_child` advertised
+     * `setObjectAnchorPosition(root, …)`, which is the only move that existed.
+     * `ObjectCapabilities::group_child` advertised
      * `can_move: true` the whole time, so the capability was a promise the
      * engine could not keep.
      *
@@ -8597,7 +7160,7 @@ export class WasmDocument {
      * Writes `grid[i].width_twips` and every row's `cells[i].properties.width`,
      * exactly as `setTableColumnWidthAt` does, and commits one
      * `Operation::ReplaceTable` under `HistoryKind::TableResize` — so one drag is
-     * one undo entry. No new engine operation (ADR-030 I2).
+     * one undo entry. No new engine operation.
      * @param {string} node
      * @param {number} boundary
      * @param {number} delta_twips
@@ -8661,7 +7224,7 @@ export class WasmDocument {
     }
     /**
      * Moves the row at `from` so that it ends up at row index `to` — the commit
-     * behind a drag on the row gutter (`docs/141` §4.2.3). One undoable
+     * behind a drag on the row gutter. One undoable
      * [`Operation::ReplaceTable`] under `HistoryKind::TableStructure`, so a drag
      * is one undo step and no new engine operation is needed.
      *
@@ -8696,82 +7259,6 @@ export class WasmDocument {
             throw takeFromExternrefTable0(ret[1]);
         }
         return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * The **NodeId in THIS document** that a change record's story + path names
-     * — the one coordinate a comparison carries that survives into a live
-     * editing session.
-     *
-     * # Why a host cannot do this itself, and why it must not try
-     *
-     * `DiffAnchor` has a `node`, and it is a trap: both sides of a comparison
-     * are parsed by the diff facade and ids are minted per import, so that id
-     * addresses a throwaway parse whose counter restarted at 1. The editor's
-     * own `navigateToReviewAnchor` takes `{node, start, end}` — a byte-for-byte
-     * match for `DiffAnchor` — so handing it one scrolls silently to an
-     * unrelated paragraph that happens to hold the same ordinal id. Wrong
-     * destination, no error, and nothing to tell the reader from.
-     *
-     * `DiffAnchor::path` is the coordinate that survives, and resolving it is
-     * not a walk a host should write: the projection's block sequence is not the
-     * model's block list (a table contributes rows and cells, which are not
-     * `BlockNode`s; a block-level content control contributes itself *and* is
-     * descended into). `misty_docs_diff::projection::block_at_path` reuses the
-     * walk that PRODUCED the path, so producer and resolver cannot disagree —
-     * and `apply_diff_as_revisions` already goes through it. This is that
-     * resolver, exposed, which is all that was ever missing.
-     *
-     * `story` and `path` are the JSON of the anchor's own two fields.
-     *
-     * `None` — never a guess — when either argument is unreadable, when the path
-     * names a row or a cell rather than a block, when it leaves this document's
-     * shape (a stale path against a document edited since the comparison), when
-     * the story is one this document does not have, and when the block it names
-     * is not a paragraph. A caller that gets `None` must decline to navigate;
-     * that is the whole reason this returns an option rather than a best guess.
-     *
-     * Complexity: **O(depth)**. One call per click, so navigation is O(1) in
-     * document size (`docs/107` §4).
-     * @param {string} story
-     * @param {string} path
-     * @returns {string | undefined}
-     */
-    nodeAtStoryPath(story, path) {
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(story, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(path, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_nodeAtStoryPath(this.__wbg_ptr, ptr0, len0, ptr1, len1);
-        let v3;
-        if (ret[0] !== 0) {
-            v3 = getStringFromWasm0(ret[0], ret[1]);
-            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        }
-        return v3;
-    }
-    /**
-     * Every footnote and endnote reference in the body, in document order, as
-     * JSON `[{kind, node, offset}]`. O(blocks).
-     * @returns {string}
-     */
-    noteReferences() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.wasmdocument_noteReferences(this.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
     }
     /**
      * The footnote (`kind` `"footnote"`) or endnote (`"endnote"`) options the
@@ -8978,7 +7465,7 @@ export class WasmDocument {
      *
      * The frontend paints a fixed screen-size grip
      * centered at each — engine-drawn chrome from the object's placed rect, so
-     * it matches the raster with zero drift (docs/58). Empty if `node` is not
+     * it matches the raster with zero drift. Empty if `node` is not
      * placed or its reference has neither a compatible exact-inverse resize
      * command nor a painted rotation.
      * @param {string} node
@@ -9003,7 +7490,7 @@ export class WasmDocument {
      * `objectAt` needs a coordinate, so a keyboard user cannot select an image
      * or text box at all, and a screen reader cannot find a text box while
      * reading body text because it floats above the text layer. This is the
-     * ordered list Tab / Shift+Tab traversal walks (docs/85 §8d, Q1) — Word
+     * ordered list Tab / Shift+Tab traversal walks — Word
      * cycles floating objects with Tab once one is selected, and Word for the
      * web moves between graphics the same way.
      * @returns {string}
@@ -9123,7 +7610,7 @@ export class WasmDocument {
     }
     /**
      * The page borders of the section holding `node` — the Page Borders dialog's
-     * read side (HF-193) — as JSON:
+     * read side — as JSON:
      * `{"section": id, "sections": [every section id, in order], "borders": {…}}`,
      * where `borders` is the model's own camelCase `PageBorders` shape (`display`,
      * `offsetFrom`, and `top`/`bottom`/`start`/`end` edges, each absent when unset).
@@ -9188,7 +7675,7 @@ export class WasmDocument {
      * printing and `NUMPAGES` were concerned.
      *
      * These pages are always real pages, never estimates. While a long
-     * document is still being measured in the background (`docs/116` §7) this
+     * document is still being measured in the background this
      * is the count of the part measured so far, and
      * [`page_count_is_exact`](Self::page_count_is_exact) is `false`; a host
      * that shows a total to the reader must ask that too, and
@@ -9219,7 +7706,7 @@ export class WasmDocument {
      * `section` id, so this is safe to call on every zoom and scroll — which the
      * ruler does. Deliberately NOT keyed by a node id: `section_of` builds a
      * paragraph index and walks the document, and per-interaction work must be
-     * O(1) in document size (`docs/107` §4).
+     * O(1) in document size.
      *
      * # Errors
      * When `index` is not a page of this document.
@@ -9315,18 +7802,6 @@ export class WasmDocument {
         }
     }
     /**
-     * The paragraph's border edges as a bitmask — top=1, bottom=2, left=4, right=8 —
-     * for reflecting which edge presets are active in the paragraph menu.
-     * @param {string} node
-     * @returns {number}
-     */
-    paragraphBorderEdges(node) {
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_paragraphBorderEdges(this.__wbg_ptr, ptr0, len0);
-        return ret;
-    }
-    /**
      * Returns all effective border properties as JSON. Complexity: O(document).
      * @param {string} node
      * @returns {string}
@@ -9344,18 +7819,6 @@ export class WasmDocument {
         } finally {
             wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
         }
-    }
-    /**
-     * The paragraph's line-and-page-break flags (keep-with-next, keep-lines,
-     * page-break-before) for reflecting the paragraph-properties inspector.
-     * @param {string} node
-     * @returns {ParagraphFlags}
-     */
-    paragraphFlags(node) {
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_paragraphFlags(this.__wbg_ptr, ptr0, len0);
-        return ParagraphFlags.__wrap(ret);
     }
     /**
      * The paragraph's indentation (left/right/first-line/hanging, in twips; 0 when
@@ -9379,18 +7842,6 @@ export class WasmDocument {
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wasmdocument_paragraphLength(this.__wbg_ptr, ptr0, len0);
         return ret >>> 0;
-    }
-    /**
-     * The paragraph's shading fill as a packed `0xRRGGBB` int, or `-1` when unset —
-     * for the paragraph-properties inspector's shading swatch.
-     * @param {string} node
-     * @returns {number}
-     */
-    paragraphShadingAt(node) {
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_paragraphShadingAt(this.__wbg_ptr, ptr0, len0);
-        return ret;
     }
     /**
      * The paragraph's **effective** spacing (space before/after in twips, and
@@ -9462,20 +7913,6 @@ export class WasmDocument {
         var v2 = getArrayI32FromWasm0(ret[0], ret[1]).slice();
         wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
         return v2;
-    }
-    /**
-     * What this participant is allowed to do, as the capability names a host passes to
-     * `WasmDocument::adopt_participant_capabilities`, sorted.
-     *
-     * Host-visible so chrome can disable a control and *say why*, rather than discovering the
-     * refusal by sending the gesture. Empty means read-only.
-     * @returns {string[]}
-     */
-    get participantCapabilities() {
-        const ret = wasm.wasmdocument_participantCapabilities(this.__wbg_ptr);
-        var v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
-        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-        return v1;
     }
     /**
      * Editing-mode paste of **externally**-parsed structure (foreign HTML: an
@@ -9674,8 +8111,7 @@ export class WasmDocument {
      * `textSaveAsPicture`), for a picture: the picture's image file exactly as
      * the package holds it — the original bytes, uncropped, at full
      * resolution, which is what Word saves — or `undefined` when `node` is not
-     * a standalone picture or its bytes are not in the package (`docs/109`
-     * RM-29). Its type is [`picture_media_type`](Self::picture_media_type).
+     * a standalone picture or its bytes are not in the package. Its type is [`picture_media_type`](Self::picture_media_type).
      *
      * **O(document)** for the walk, plus one copy of the image.
      * @param {string} node
@@ -9721,7 +8157,7 @@ export class WasmDocument {
      * The read face of Reset size (ONLYOFFICE's Actual Size, `ImageSettings.js`
      * `setOriginalSize` over `asc_getCropOriginalImageSize`) and of Crop to Fit
      * and Crop to Fill (`asc_cropFit` / `asc_cropFill`), which need the source's
-     * proportions (`docs/109` RM-29). The size is read from the image header on
+     * proportions. The size is read from the image header on
      * each call rather than stored at insert, so it is right for an imported
      * picture as well as for one inserted here.
      *
@@ -9742,7 +8178,7 @@ export class WasmDocument {
      * (1-based), in document order, as a JSON array of
      * `{"node": id, "text": plain text, "language": shared w:lang or ""}` —
      * everything a proofing pass reads about the visible pages, in **one**
-     * call (`docs/architecture/180` E2, `109` HF-411).
+     * call.
      *
      * It replaces a host walk that made about five engine calls per paragraph
      * (`hitTest`, `moveCaret`, `caretRect`, `paragraphLength`, `copyText`,
@@ -9761,7 +8197,7 @@ export class WasmDocument {
      * `O(distance scrolled)` once after a jump.
      *
      * Body only, as before: header, footer, note and text-box stories are
-     * proofed by nothing yet (`docs/146` §8).
+     * proofed by nothing yet.
      * @param {number} first_page
      * @param {number} last_page
      * @returns {string}
@@ -9942,7 +8378,7 @@ export class WasmDocument {
     /**
      * The over-wide tables on reflow tile `index`, as JSON:
      * `[{ "table": id, "topTwip", "heightTwip", "scrollWidthTwip",
-     * "viewportTwip", "offsetTwip" }]`, top to bottom (`docs/151` §6.3d).
+     * "viewportTwip", "offsetTwip" }]`, top to bottom.
      *
      * In a reflowed column a top-level table keeps the width its document
      * declares (`MeasureFit::Scroll`), and the part past the tile is reached the
@@ -9994,18 +8430,6 @@ export class WasmDocument {
             throw e;
         }
         wasm.wasmdocument_registerFallbackFont(this.__wbg_ptr, ptr0, len0, ptr1, len1);
-    }
-    /**
-     * Registers a host-provided font by family (no script-fallback wiring), then
-     * re-paginates. Use when a document names a face the host can supply directly;
-     * for CJK / complex-script coverage prefer
-     * [`register_fallback_font`](Self::register_fallback_font).
-     * @param {Uint8Array | number[]} bytes
-     */
-    registerFont(bytes) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        wasm.wasmdocument_registerFont(this.__wbg_ptr, ptr0, len0);
     }
     /**
      * Registers a bounded batch of host-provided named-family fonts and
@@ -10235,7 +8659,7 @@ export class WasmDocument {
      * rotation and flips, the border, the hyperlink and the alt text — every
      * field but the three below, because the picture node itself is kept and
      * only those three are rewritten. The workaround this replaces (delete, then
-     * insert) lost all of them (`docs/109` HF-252).
+     * insert) lost all of them.
      *
      * Rewritten, each deliberately:
      *
@@ -10401,47 +8825,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * [`reply_to_comment`](Self::reply_to_comment) with `@` mentions, as
-     * [`add_comment_mentioning`](Self::add_comment_mentioning) takes them.
-     * @param {string} parent
-     * @param {string} text
-     * @param {string} mentions
-     * @param {string | null} [author]
-     * @param {string | null} [initials]
-     * @param {string | null} [date]
-     * @returns {EditResult}
-     */
-    replyMentioning(parent, text, mentions, author, initials, date) {
-        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5;
-        try {
-            ptr0 = passStringToWasm0(parent, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(mentions, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
-            ptr3 = isLikeNone(author) ? 0 : passStringToWasm0(author, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len3 = WASM_VECTOR_LEN;
-            ptr4 = isLikeNone(initials) ? 0 : passStringToWasm0(initials, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len4 = WASM_VECTOR_LEN;
-            ptr5 = isLikeNone(date) ? 0 : passStringToWasm0(date, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len5 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr5) { wasm.__wbindgen_free(ptr5, len5 * 1, 1); }
-            if (ptr4) { wasm.__wbindgen_free(ptr4, len4 * 1, 1); }
-            if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_replyMentioning(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * Adds a reply to an existing comment thread.
      * @param {string} parent
      * @param {string} text
@@ -10579,23 +8962,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Review inventory for the margin UI. Anchors use the same final-with-markup
-     * byte projection as layout/editing, including collapsed deleted ranges.
-     * @returns {string}
-     */
-    reviewSummary() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.wasmdocument_reviewSummary(this.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
-    }
-    /**
      * The comments that overlap one tracked-change/formatting revision —
      * the typed data (a `ReviewCommentSummaryJson` array, the same shape
      * [`comment_thread`](Self::comment_thread) returns) backing a review UI
@@ -10677,7 +9043,7 @@ export class WasmDocument {
      * `sections.first()` meant every header command edited section 1 no matter
      * which page the user was on, so the edit landed on pages the user was not
      * looking at and the page they WERE looking at never changed (the
-     * body-vs-surface defect class, docs/104 T-01).
+     * body-vs-surface defect class).
      *
      * There is deliberately **no fall-back to `default`** when the page's variant
      * is absent. The layout does not fall back either — `HeaderFooter::select`
@@ -10721,7 +9087,7 @@ export class WasmDocument {
      * (`controller/HeaderFooterTab.js:247`) — and otherwise whether this
      * section declares the page's variant itself. `kind` is the variant the
      * page applies (first page, even page, or default), because linkage is per
-     * variant (`docs/85` §8d Q7). `shown` says whether the band holds anything
+     * variant. `shown` says whether the band holds anything
      * visible, which is what Remove needs to be offered.
      *
      * O(sections).
@@ -10745,29 +9111,9 @@ export class WasmDocument {
         }
     }
     /**
-     * The caret nearest `(x, y)` inside `band` on `page`, snapping from any
-     * point in the band — the resolution to use while that band is open, where
-     * empty space still belongs to the header. `None` if the band has no
-     * content on that page.
-     * @param {number} page
-     * @param {number} x_twip
-     * @param {number} y_twip
-     * @param {string} band
-     * @returns {RunningHitPayload | undefined}
-     */
-    runningSnap(page, x_twip, y_twip, band) {
-        const val2 = +page;
-        const val3 = +x_twip;
-        const val4 = +y_twip;
-        const ptr0 = passStringToWasm0(band, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_runningSnap(this.__wbg_ptr, val2, val3, val4, ptr0, len0);
-        return ret === 0 ? undefined : RunningHitPayload.__wrap(ret);
-    }
-    /**
      * Whether the first page of the section owning `page` uses its own
      * header/footer, and whether even pages do, as JSON `{ firstPage, evenOdd }`
-     * — the read side of Word's two running-content toggles (docs/85 Q6).
+     * — the read side of Word's two running-content toggles.
      *
      * `w:titlePg` is per SECTION, so the answer depends on which page the user is
      * on; `w:evenAndOddHeaders` is document-scoped, as OOXML carries it.
@@ -11162,39 +9508,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Opts the active author in to `word/people.xml` presence info (`docs/175` §6.2): with a
-     * provider and a user id, a saved DOCX names this author's `w15:person` with
-     * `w15:presenceInfo w15:providerId w15:userId`, which is how Word itself links a signed-in
-     * author to an account. Both empty, or either absent, opts out again.
-     *
-     * **Without this call no id of any kind enters a saved file** — the `68` §1 guarantee,
-     * kept as the default. The host decides, because the file can leave the organisation.
-     *
-     * # Errors
-     *
-     * No active author to attach it to, or a value over its 255-byte bound (a refusal naming
-     * the field, `identity-invalid`, never a truncation).
-     * @param {string | null} [provider_id]
-     * @param {string | null} [user_id]
-     */
-    setAuthorPersistence(provider_id, user_id) {
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = isLikeNone(provider_id) ? 0 : passStringToWasm0(provider_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = isLikeNone(user_id) ? 0 : passStringToWasm0(user_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_setAuthorPersistence(this.__wbg_ptr, ptr0, len0, ptr1, len1);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
-        }
-    }
-    /**
      * Applies a border `edges` preset to EVERY cell in the range
      * `anchor_node`..`focus_node`, in one edit and one undo entry. The presets are
      * [`setCellBorder`](Self::set_cell_border)'s, and so is `style`.
@@ -11241,53 +9554,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Applies a border `edges` preset to the cell containing `node`: `"none"`/`"box"`
-     * clear-or-set the four cell edges; `"top"`/`"bottom"`/`"left"`/`"right"` toggle
-     * one edge. Set edges use a line of `size_eighth_points` in the RGB, drawn in
-     * `style`.
-     *
-     * `style` is one of `single`, `double`, `dotted`, `dashed`, `dotDash`, `dotDotDash` —
-     * the six renderings `misty_docs_layout::flow` can actually draw apart (see
-     * `border_style_token`). Omitting it means `single`, which is what this method did
-     * before it took a style at all, so an existing host keeps working unchanged.
-     *
-     * # Errors
-     * When the cell refuses, or when `style` is not one of the six.
-     * @param {string} node
-     * @param {string} edges
-     * @param {number} r
-     * @param {number} g
-     * @param {number} b
-     * @param {number} size_eighth_points
-     * @param {string | null} [style]
-     * @returns {EditResult}
-     */
-    setCellBorder(node, edges, r, g, b, size_eighth_points, style) {
-        const val4 = +r;
-        const val5 = +g;
-        const val6 = +b;
-        const val7 = +size_eighth_points;
-        let ptr0, len0, ptr1, len1, ptr2, len2;
-        try {
-            ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(edges, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-            ptr2 = isLikeNone(style) ? 0 : passStringToWasm0(style, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_setCellBorder(this.__wbg_ptr, ptr0, len0, ptr1, len1, val4, val5, val6, val7, ptr2, len2);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * Sets or clears the background shading of EVERY cell in the range
      * `anchor_node`..`focus_node`, in one edit.
      *
@@ -11326,28 +9592,6 @@ export class WasmDocument {
             throw e;
         }
         const ret = wasm.wasmdocument_setCellShadingRange(this.__wbg_ptr, ptr0, len0, ptr1, len1, val3, val4, val5, val6);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Sets or clears the background shading fill of the cell containing `node`.
-     * @param {string} node
-     * @param {number} r
-     * @param {number} g
-     * @param {number} b
-     * @param {boolean} clear
-     * @returns {EditResult}
-     */
-    setCellShading(node, r, g, b, clear) {
-        const val2 = +r;
-        const val3 = +g;
-        const val4 = +b;
-        const val5 = +clear;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_setCellShading(this.__wbg_ptr, ptr0, len0, val2, val3, val4, val5);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -11420,30 +9664,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Sets the cell's vertical text alignment: `"top"` | `"center"` | `"bottom"`.
-     * @param {string} node
-     * @param {string} align
-     * @returns {EditResult}
-     */
-    setCellVerticalAlign(node, align) {
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(align, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_setCellVerticalAlign(this.__wbg_ptr, ptr0, len0, ptr1, len1);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * Apply an advanced character patch across paragraphs as one undo action.
      * @param {string} sn
      * @param {number} so
@@ -11502,7 +9722,7 @@ export class WasmDocument {
      *
      * O(charts) to find the projection, O(series × rows) to build the new one,
      * plus the one `validate` the operation pays. Independent of document size,
-     * so typing in a cell does not walk the document (`docs/107` §4).
+     * so typing in a cell does not walk the document.
      * @param {string} node
      * @param {string} patch
      * @returns {EditResult}
@@ -11611,7 +9831,7 @@ export class WasmDocument {
     }
     /**
      * Installs or lifts the document's editing restriction (Word's
-     * Review ▸ Restrict Editing), as one undoable action — ADR-059.
+     * Review ▸ Restrict Editing), as one undoable action.
      *
      * `edit` is `none`, `readOnly`, `comments`, `trackedChanges` or `forms`;
      * passing `null`/`undefined` removes `w:documentProtection` entirely, which is
@@ -11847,8 +10067,7 @@ export class WasmDocument {
      *
      * Complexity: one full re-layout, which is `O(document)`. A fold is a
      * **gesture**, not an interaction — a host must run it the way it runs a
-     * view change, and it is deliberately not on the keystroke path (`docs/107`
-     * §4). Typing while folded stays `O(edit)`: the fold set is a generation
+     * view change, and it is deliberately not on the keystroke path. Typing while folded stays `O(edit)`: the fold set is a generation
      * input to the galley cache, not a cache bypass.
      * @param {string} node
      * @param {boolean} collapsed
@@ -11936,21 +10155,6 @@ export class WasmDocument {
             throw takeFromExternrefTable0(ret[1]);
         }
         return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Fills as `role` from now on, or as nobody in particular with `None`.
-     *
-     * # Errors
-     * When `role` is not defined.
-     * @param {string | null} [role]
-     */
-    setFormFillRole(role) {
-        var ptr0 = isLikeNone(role) ? 0 : passStringToWasm0(role, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        var len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_setFormFillRole(this.__wbg_ptr, ptr0, len0);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
-        }
     }
     /**
      * Replaces the form-roles sidecar.
@@ -12198,8 +10402,8 @@ export class WasmDocument {
     /**
      * Lays the body out as a **reflowed column** of `content_width_twip` instead
      * of on the document's paper, cutting the result into tiles
-     * `tile_height_twip` tall with `gutter_twip` of padding on each side
-     * (ADR-046, `docs/151`). `contentWidthTwip <= 0` returns to `Paged`.
+     * `tile_height_twip` tall with `gutter_twip` of padding on each side.
+     * `contentWidthTwip <= 0` returns to `Paged`.
      *
      * A phone cannot show a 6.5in text column at 390px and stay readable, and
      * the two alternatives are a ~31% zoom (which `view_zoom.mjs` already
@@ -12215,13 +10419,13 @@ export class WasmDocument {
      * Returns a JSON object: `{ "reflow": bool, "approximations": [string] }`.
      * The approximations are **reported, not hidden**, and they are derived from
      * **this document at this measure** rather than recited: a top-level table
-     * wider than the reading column keeps its widths and scrolls sideways
-     * (`docs/151` §6.3d), an image wider than it has been fitted to it
-     * (`docs/166` R-1), a page- or
+     * wider than the reading column keeps its widths and scrolls sideways,
+     * an image wider than it has been fitted to it,
+     * a page- or
      * margin-anchored drawing keeps its paper-relative position (`docs/151` §8
      * item 1 is still open), a footnote lands at a tile bottom rather than a page
      * bottom, and a `PAGE`/`NUMPAGES` field prints a refusal because a tile index
-     * is not a page number (`docs/151` §6.5). A document with none of these gets
+     * is not a page number. A document with none of these gets
      * an empty list, which is the point: the old fixed list told every reader
      * about footnotes whether or not the document had any.
      *
@@ -12231,8 +10435,7 @@ export class WasmDocument {
      * it the way it drives an open (off the main thread where it can be,
      * cancellable, showing progress) and must never drive it straight off a
      * resize event: an un-quantised, un-debounced resize handler here is an
-     * `O(document)` pass per animation frame on the slowest device we support
-     * (`docs/151` §5).
+     * `O(document)` pass per animation frame on the slowest device we support.
      *
      * # Errors
      *
@@ -12606,7 +10809,7 @@ export class WasmDocument {
      * "Tight" on an in-line picture is one gesture, so it is one undo step and
      * one damage set; as two calls (float, then wrap) the host repainted only
      * the second call's pages, and the text did not reflow until the picture
-     * was dragged (`docs/109` OL-04). It applies to a conversion only: an
+     * was dragged. It applies to a conversion only: an
      * object that already floats takes `setObjectWrap`.
      *
      * # Errors
@@ -12645,7 +10848,7 @@ export class WasmDocument {
      * Moves a **floating** object to an absolute page position: `left_emu` /
      * `top_emu` are page-local EMU (the top-left of the object measured from the
      * page edge — a free drag positions relative to the page). Commits one
-     * undoable `SetAnchor` (docs/85 §5.3): the anchor's position becomes
+     * undoable `SetAnchor`: the anchor's position becomes
      * `page`-relative `posOffset`s while wrap, wrap distances, and z-order are
      * preserved. Errors if `node` is not a currently floating object. Object
      * geometry is untracked, so the host blocks this in Suggesting/Viewing mode.
@@ -12691,7 +10894,7 @@ export class WasmDocument {
     /**
      * Resizes an inline drawing / text box to `width_emu` × `height_emu`
      * (`wp:extent`, EMU) as one undoable action — the commit of a handle
-     * drag-resize (docs/85 §5.3, `SetExtent`). A drag previews as host chrome and
+     * drag-resize (`SetExtent`). A drag previews as host chrome and
      * commits exactly once here on release, so a resize is one undo step. Object
      * geometry has no tracked-revision representation, so the host blocks this in
      * Suggesting/Viewing mode before calling. Errors if `node` is not a resizable
@@ -12811,7 +11014,7 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Changes a **floating** object's text-wrap mode (docs/85 §5.3), committing
+     * Changes a **floating** object's text-wrap mode, committing
      * one undoable `SetAnchor`. Accepts `"square"`, `"tight"`, `"through"`,
      * `"topAndBottom"`, `"behind"` (wrap-none behind the text), and `"front"`
      * (wrap-none over the text); everything else is ignored. Errors if `node` is
@@ -13013,49 +11216,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Applies a paragraph border `edges` preset over the selection: `"none"` clears
-     * all four edges; `"box"` sets all four; `"top"`/`"bottom"`/`"left"`/`"right"`
-     * toggle that single edge (start = left, end = right). Set edges use a single
-     * line of `size_eighth_points` (eighth-points) in the given RGB.
-     * @param {string} start_node
-     * @param {number} start_offset
-     * @param {string} end_node
-     * @param {number} end_offset
-     * @param {string} edges
-     * @param {number} r
-     * @param {number} g
-     * @param {number} b
-     * @param {number} size_eighth_points
-     * @returns {EditResult}
-     */
-    setParagraphBorder(start_node, start_offset, end_node, end_offset, edges, r, g, b, size_eighth_points) {
-        const val4 = +start_offset;
-        const val5 = +end_offset;
-        const val6 = +r;
-        const val7 = +g;
-        const val8 = +b;
-        const val9 = +size_eighth_points;
-        let ptr0, len0, ptr1, len1, ptr2, len2;
-        try {
-            ptr0 = passStringToWasm0(start_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(end_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(edges, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_setParagraphBorder(this.__wbg_ptr, ptr0, len0, val4, ptr1, len1, val5, ptr2, len2, val6, val7, val8, val9);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * Sets spacing suppression between same-style paragraphs.
      * Complexity: O(document + selected paragraphs).
      * @param {string} sn
@@ -13149,41 +11309,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Sets widow control, same-style spacing and outline level (9 means body text).
-     * Complexity: O(document + selected paragraphs).
-     * @param {string} sn
-     * @param {number} so
-     * @param {string} en
-     * @param {number} eo
-     * @param {boolean} widow
-     * @param {boolean} contextual
-     * @param {number} outline
-     * @returns {EditResult}
-     */
-    setParagraphPagination(sn, so, en, eo, widow, contextual, outline) {
-        const val3 = +so;
-        const val4 = +eo;
-        const val5 = +widow;
-        const val6 = +contextual;
-        const val7 = +outline;
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(sn, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(en, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_setParagraphPagination(this.__wbg_ptr, ptr0, len0, val3, ptr1, len1, val4, val5, val6, val7);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * Sets the paragraph background shading (`w:shd` fill) over the selection to
      * an RGB, or clears it when `clear` is true.
      * @param {string} start_node
@@ -13258,7 +11383,7 @@ export class WasmDocument {
     /**
      * Scopes paragraph-formatting tracking to the commands that follow, until it
      * is cleared: `enabled` with the change's `date` while Suggesting, then
-     * `false`. The host wraps ONE command in set/clear (docs/108 phase 2), so the
+     * `false`. The host wraps ONE command in set/clear, so the
      * flag cannot leak into Editing mode or into a review decision.
      * @param {boolean} enabled
      * @param {string | null} [date]
@@ -13314,7 +11439,7 @@ export class WasmDocument {
      * forgotten on leaving reflow.
      *
      * Complexity: `O(rows of the table)`. A scroll gesture is an interaction and
-     * must not cost the document (`docs/107` §4); this never walks it.
+     * must not cost the document; this never walks it.
      * @param {number} index
      * @param {string} table
      * @param {number} offset_twip
@@ -13365,7 +11490,7 @@ export class WasmDocument {
      *
      * Unlinking copies the band the page was showing into the section — every
      * inline kind, the page number and the logo included, with fresh ids
-     * (`docs/129` §2) — so nothing on the page changes until the user edits it,
+     * — so nothing on the page changes until the user edits it,
      * and then only this section changes. `(node, offset)` is the caret; when it
      * was in the band, the result's caret is the same place in the band the page
      * shows afterwards. Asking for the state the band is already in is reported
@@ -13492,7 +11617,7 @@ export class WasmDocument {
      * Word's Shape Fill ▸ Gradient: fills a shape with a two-stop gradient from
      * `from` to `to` (`#rrggbb`), linear along `angle_degrees` clockwise from
      * the positive x-axis, or radial from the centre when it is omitted — one
-     * undoable action (`docs/109` RM-30).
+     * undoable action.
      *
      * # Errors
      *
@@ -13530,7 +11655,7 @@ export class WasmDocument {
      * Word's Shape Outline ▸ Dashes and ▸ Arrows, and ONLYOFFICE's line type and
      * begin / end arrow styles: sets the dash pattern and the two line ends of
      * a shape's outline or a picture's border, as one undoable action that keeps
-     * the colour and the weight (`docs/109` RM-30).
+     * the colour and the weight.
      *
      * `dash` is a `DashStyle` token (`dot`, `dash`, `largeDash`, `dashDot`,
      * `largeDashDot`, `largeDashDotDot`, `systemDash`, `systemDot`, …) or
@@ -13637,7 +11762,7 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Toggles the read-only "show changes" markup view (docs/93). When on, a
+     * Toggles the read-only "show changes" markup view. When on, a
      * separate markup layout is built (struck deletions, author-colored/
      * underlined insertions, highlighted comment ranges) and `renderPage` /
      * `pageCount` render from it; caret/selection/hit-test always use the editing
@@ -13851,31 +11976,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Sets the table's horizontal alignment on the page: `"left"`/`"center"`/
-     * `"right"` (the table containing `node`).
-     * @param {string} node
-     * @param {string} align
-     * @returns {EditResult}
-     */
-    setTableAlignment(node, align) {
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(align, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_setTableAlignment(this.__wbg_ptr, ptr0, len0, ptr1, len1);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * Applies a border `edges` preset to the whole table containing `node`:
      * `"none"` clears all; `"box"` sets the four outer edges; `"all"` sets outer +
      * inside gridlines; `"top"`/`"bottom"`/`"left"`/`"right"` toggle one outer edge.
@@ -13918,91 +12018,6 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Sets uniform default cell margins on the active table; a negative value
-     * clears the table-level default margins.
-     * @param {string} node
-     * @param {number} margin_twips
-     * @returns {EditResult}
-     */
-    setTableCellMargins(node, margin_twips) {
-        const val2 = +margin_twips;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_setTableCellMargins(this.__wbg_ptr, ptr0, len0, val2);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Sets default cell spacing on the active table; a negative value clears it.
-     * @param {string} node
-     * @param {number} spacing_twips
-     * @returns {EditResult}
-     */
-    setTableCellSpacing(node, spacing_twips) {
-        const val2 = +spacing_twips;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_setTableCellSpacing(this.__wbg_ptr, ptr0, len0, val2);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Sets a specific regular-table column's preferred width in twips.
-     * @param {string} node
-     * @param {number} column
-     * @param {number} width_twips
-     * @returns {EditResult}
-     */
-    setTableColumnWidthAt(node, column, width_twips) {
-        const val2 = +column;
-        const val3 = +width_twips;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_setTableColumnWidthAt(this.__wbg_ptr, ptr0, len0, val2, val3);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Sets the active regular table column's preferred width in twips. Updates
-     * the shared grid and each cell in that visual column so DOCX round-tripping
-     * and layout stay in agreement.
-     * @param {string} node
-     * @param {number} width_twips
-     * @returns {EditResult}
-     */
-    setTableColumnWidth(node, width_twips) {
-        const val2 = +width_twips;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_setTableColumnWidth(this.__wbg_ptr, ptr0, len0, val2);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Switches table layout between fixed-width and AutoFit-style behavior.
-     * @param {string} node
-     * @param {boolean} fixed
-     * @returns {EditResult}
-     */
-    setTableFixedLayout(node, fixed) {
-        const val2 = +fixed;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_setTableFixedLayout(this.__wbg_ptr, ptr0, len0, val2);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
      * Changes the table's text wrapping and position (`w:tblpPr`,
      * `w:tblOverlap`) in one undoable step. `patch` is JSON with any of
      * [`tableFloatPosition`](Self::table_float_position)'s fields; a field not
@@ -14028,38 +12043,6 @@ export class WasmDocument {
             throw e;
         }
         const ret = wasm.wasmdocument_setTableFloatPosition(this.__wbg_ptr, ptr0, len0, ptr1, len1);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Sets or clears the current row's repeat-header flag.
-     * @param {string} node
-     * @param {boolean} enabled
-     * @returns {EditResult}
-     */
-    setTableHeaderRow(node, enabled) {
-        const val2 = +enabled;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_setTableHeaderRow(this.__wbg_ptr, ptr0, len0, val2);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Sets the table leading indent in twips.
-     * @param {string} node
-     * @param {number} indent_twips
-     * @returns {EditResult}
-     */
-    setTableIndent(node, indent_twips) {
-        const val2 = +indent_twips;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_setTableIndent(this.__wbg_ptr, ptr0, len0, val2);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -14117,22 +12100,6 @@ export class WasmDocument {
             throw e;
         }
         const ret = wasm.wasmdocument_setTableRowHeight(this.__wbg_ptr, ptr0, len0, val3, ptr1, len1);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return EditResult.__wrap(ret[0]);
-    }
-    /**
-     * Sets the table's preferred width in twips, or clears it when negative.
-     * @param {string} node
-     * @param {number} width_twips
-     * @returns {EditResult}
-     */
-    setTableWidth(node, width_twips) {
-        const val2 = +width_twips;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_setTableWidth(this.__wbg_ptr, ptr0, len0, val2);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -14589,7 +12556,7 @@ export class WasmDocument {
      * into normal cells. The top-left cell keeps the merged content; recreated
      * cells are empty but valid.
      *
-     * `0, 0` UNMERGES (`docs/171`): from any row of the merged cell, not only
+     * `0, 0` UNMERGES: from any row of the merged cell, not only
      * its top-left — a merged cell is one cell to the reader wherever the caret
      * sits in it — through `misty_docs_edit::table_structure::unmerge`. Other
      * counts split the cell the caret's merged cell anchors into a grid.
@@ -14791,7 +12758,7 @@ export class WasmDocument {
     }
     /**
      * Delete at a paragraph's end, or Backspace at the start of the next, while
-     * Suggesting: marks `node`'s paragraph mark as a tracked deletion (HF-130).
+     * Suggesting: marks `node`'s paragraph mark as a tracked deletion.
      *
      * The author's own pending break is removed outright instead — the paragraph
      * mark counterpart of docs/86 decision 2. A break another reviewer inserted is
@@ -14825,7 +12792,7 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * A deletion across paragraphs while Suggesting (HF-130).
+     * A deletion across paragraphs while Suggesting.
      * @param {string} start_node
      * @param {number} start_offset
      * @param {string} end_node
@@ -14984,7 +12951,7 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Typing over a selection that spans paragraphs while Suggesting (HF-130): the
+     * Typing over a selection that spans paragraphs while Suggesting: the
      * cross-paragraph deletion plus the typed text as an insertion at its start, in
      * one undo step.
      * @param {string} start_node
@@ -15064,7 +13031,7 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Enter while Suggesting (docs/108 phase 2, HF-130): splits the paragraph and
+     * Enter while Suggesting: splits the paragraph and
      * marks the LEADING half's paragraph mark as a tracked insertion, as Word does
      * — the trailing half keeps the original mark. Rejecting it later joins the two
      * halves back with the original properties.
@@ -15155,8 +13122,8 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * [`convertTextToTable`](Self::convert_text_to_table) in Suggesting mode
-     * (`docs/183` §24): the table is a tracked insertion before the paragraphs,
+     * [`convertTextToTable`](Self::convert_text_to_table) in Suggesting mode:
+     * the table is a tracked insertion before the paragraphs,
      * which stay struck through until a reviewer decides, so Reject restores
      * them exactly. `author` and `date` as for the other `suggest*` calls. One
      * undoable step.
@@ -15210,7 +13177,7 @@ export class WasmDocument {
     }
     /**
      * A tracked underline STYLE or COLOUR change over a range — Suggesting mode's
-     * half of the underline menu (HF-255). The tracked-format delta already
+     * half of the underline menu. The tracked-format delta already
      * carries both (`FormatDelta::underline_style` / `underline_color`, which
      * `typeCharacterText` uses when typing); this is the range entry point the
      * menu was missing, so the chrome stops refusing an edit the review model
@@ -15380,12 +13347,12 @@ export class WasmDocument {
      *
      * `expanded === true` means the rectangle grew past what was dragged to
      * contain a merged cell, so the UI can say so instead of appearing to select
-     * more than the gesture covered (`docs/141` §4.3.5).
+     * more than the gesture covered.
      *
      * Complexity: O(document) to locate the table — the same cost every table
      * facade query already pays, and row TBL-15 is the one that fixes it for all
      * of them — then O(cells of the table) for the rectangle. Nothing here is
-     * quadratic in the document and it adds no `find_paragraph` scan (HF-184).
+     * quadratic in the document and it adds no `find_paragraph` scan.
      * @param {string} anchor_node
      * @param {string} focus_node
      * @returns {CellRangeInfo}
@@ -15408,7 +13375,7 @@ export class WasmDocument {
     /**
      * Every table painted on page `page_number` (1-based) with its column and row
      * boundaries, as JSON — the geometry a pointer-driven table chrome layer
-     * resolves a hover against (`docs/141` D-1).
+     * resolves a hover against.
      *
      * JSON rather than the flat-`Vec<i32>` convention the other geometry calls
      * use, because the payload must carry table **NodeIds** and a caret anchor
@@ -15430,7 +13397,7 @@ export class WasmDocument {
      * the page to read whether it is *regular*, which is a model question the
      * layout cannot answer and which decides whether a column boundary may be
      * dragged at all. That replaces the `R × (C−1)` whole-layout scans
-     * `tableColumnResizeHandles` paid (`109` HF-222): a 20×5 table cost 80 of
+     * `tableColumnResizeHandles` paid: a 20×5 table cost 80 of
      * them, inside a repaint that runs on every caret move, and a hover fires far
      * more often than a caret move. The frontend memoises the answer per page
      * between repaints, so a pointer-move costs nothing at all.
@@ -15448,34 +13415,6 @@ export class WasmDocument {
         } finally {
             wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
-    }
-    /**
-     * Internal column-resize edges for the active regular table, flattened as
-     * `[page, x, y, h, column, …]` in page-local twips. `column` is the column to
-     * the left of the edge; resizing it preserves the rest of the table.
-     * @param {string} node
-     * @returns {Int32Array}
-     */
-    tableColumnResizeHandles(node) {
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_tableColumnResizeHandles(this.__wbg_ptr, ptr0, len0);
-        var v2 = getArrayI32FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-        return v2;
-    }
-    /**
-     * Preferred width for a specific regular-table column, or `-1` when unset.
-     * @param {string} node
-     * @param {number} column
-     * @returns {number}
-     */
-    tableColumnWidthAt(node, column) {
-        const val2 = +column;
-        const ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmdocument_tableColumnWidthAt(this.__wbg_ptr, ptr0, len0, val2);
-        return ret;
     }
     /**
      * The table's text wrapping and position, as JSON: `wrap` (`none` |
@@ -15518,8 +13457,8 @@ export class WasmDocument {
      * table-selection affordances. Returns an empty/not-found object when the
      * node is outside a table.
      *
-     * Carries per-cell merge state as well as the whole-table `regular` flag
-     * (`docs/141` TBL-20): [`TableInfo::merged`] and the `merge*` rectangle
+     * Carries per-cell merge state as well as the whole-table `regular` flag:
+     * [`TableInfo::merged`] and the `merge*` rectangle
      * answer "is THIS cell merged, and which region", and
      * [`TableInfo::resizable_column_boundaries`] answers "which boundaries may
      * be dragged" — the two questions the UI was previously guessing at from
@@ -15529,7 +13468,7 @@ export class WasmDocument {
      * O(cells of THIS table) for the merge geometry** — one pass over the
      * table's own rows, which is why the merge work is computed from the table
      * already in hand and never by resolving a cell id per cell. This is the
-     * caret path (`docs/107` §4), so the added cost must not grow with the
+     * caret path, so the added cost must not grow with the
      * document, and `table_info_is_linear_in_the_table_not_the_document` holds
      * it by doubling.
      * @param {string} node
@@ -15591,7 +13530,7 @@ export class WasmDocument {
     /**
      * One anchor paragraph node id per cell of the `"row"` / `"column"` /
      * `"table"` selection around `node` — the query the cell-format commands need
-     * to stop applying to exactly one cell (`docs/141` §1.16, `docs/109` HF-219).
+     * to stop applying to exactly one cell.
      *
      * This exposes `table_selection_anchors`, which
      * [`tableSelectionRects`](Self::table_selection_rects) already computes and
@@ -15618,32 +13557,6 @@ export class WasmDocument {
         }
         const ret = wasm.wasmdocument_tableSelectionAnchorNodes(this.__wbg_ptr, ptr0, len0, ptr1, len1);
         var v3 = getArrayJsValueFromWasm0(ret[0], ret[1]);
-        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-        return v3;
-    }
-    /**
-     * Cell rectangles for a table selection mode (`"row"`, `"column"`, `"table"`)
-     * around `node`, flattened as `[page, x, y, w, h, …]`. This deliberately
-     * reports cell boxes, not text ranges: table column selection is not a
-     * contiguous document text range.
-     * @param {string} node
-     * @param {string} mode
-     * @returns {Int32Array}
-     */
-    tableSelectionRects(node, mode) {
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(mode, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmdocument_tableSelectionRects(this.__wbg_ptr, ptr0, len0, ptr1, len1);
-        var v3 = getArrayI32FromWasm0(ret[0], ret[1]).slice();
         wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
         return v3;
     }
@@ -15701,8 +13614,7 @@ export class WasmDocument {
      * (twips) on 1-based `page`, or `undefined` if the point hits no object —
      * the object-selection counterpart of [`hit_test`](Self::hit_test) (docs/85
      * §3.1 `HitTarget::InlineObject`). The frontend calls this *before* text
-     * hit-testing: a hit selects the object as a unit (`Selection::Object`,
-     * docs/58 §3), a miss falls through to a text caret. Read-only; no mutation.
+     * hit-testing: a hit selects the object as a unit (`Selection::Object`), a miss falls through to a text caret. Read-only; no mutation.
      *
      * Scope: inline images/text boxes in top-level body paragraphs
      * (`P1G-OBJ-SELECT`) **and** top-level floating/anchored images and text
@@ -15712,7 +13624,7 @@ export class WasmDocument {
      * `{ node, offset, zone }`, or `None` if the point is in no text box.
      *
      * Separate from [`hit_test`] for the same reason `runningHitTest` is: a
-     * single click on a text box selects the OBJECT (docs/85 §4), so ordinary
+     * single click on a text box selects the OBJECT, so ordinary
      * clicks keep resolving against the body. The host asks for this only once
      * it has entered the box's text.
      *
@@ -15805,8 +13717,8 @@ export class WasmDocument {
     /**
      * Ticks or unticks the form checkbox at `node`, as one undoable action.
      *
-     * Both competitors agree on this interaction, so none of it is invented
-     * (`docs/118` §2). ONLYOFFICE's `CInlineLevelSdt.ToggleCheckBox` flips the
+     * Both competitors agree on this interaction, so none of it is invented.
+     * ONLYOFFICE's `CInlineLevelSdt.ToggleCheckBox` flips the
      * flag and then **rewrites the control's content** to the checked or
      * unchecked symbol — the glyph is content, not decoration — and Word does
      * the same on a click or on Space. So does this: the flag moves and the
@@ -15868,8 +13780,7 @@ export class WasmDocument {
         return EditResult.__wrap(ret[0]);
     }
     /**
-     * Whether the document's Track Changes setting is on (`w:trackRevisions`,
-     * `docs/165` M7): the flag Word saves a document with while tracking is on,
+     * Whether the document's Track Changes setting is on (`w:trackRevisions`): the flag Word saves a document with while tracking is on,
      * and opens it with. The host opens such a document in Suggesting mode. O(1).
      * @returns {boolean}
      */
@@ -16115,7 +14026,7 @@ export class WasmDocument {
      * Undoes the last user action (one or many ops), returning the restored
      * caret + revision.
      *
-     * All-or-nothing (HF-045). The entry is popped first so the group is not
+     * All-or-nothing. The entry is popped first so the group is not
      * borrowed from the stack it is about to change, but it is **put back
      * unchanged** if the group cannot apply, and `apply_group` has already
      * restored the document by then. So a refused undo costs the user nothing:
@@ -16214,7 +14125,7 @@ export class WasmDocument {
      * `w14:paraId`/`w15:paraIdParent` join keys survive reopen), resolved
      * state, author identity, and any anchor markers are preserved
      * untouched. Reviewer edit permission ("edit your own comment") is host
-     * policy per the identity seam (docs/68), so the engine trusts the
+     * policy per the identity seam, so the engine trusts the
      * caller and does not enforce authorship here.
      * @param {string} comment
      * @param {string} text
@@ -16471,311 +14382,6 @@ export class WasmExportArtifact {
 if (Symbol.dispose) WasmExportArtifact.prototype[Symbol.dispose] = WasmExportArtifact.prototype.free;
 
 /**
- * Everyone in the room, and where they are looking.
- *
- * Created on joining a room and **dropped when the connection ends** — presence
- * does not outlive its transport. Holds no document, issues no `Operation`, and
- * reaches no revision log.
- */
-export class WasmRoster {
-    static __wrap(ptr) {
-        const obj = Object.create(WasmRoster.prototype);
-        obj.__wbg_ptr = ptr;
-        WasmRosterFinalization.register(obj, obj.__wbg_ptr, obj);
-        return obj;
-    }
-    __destroy_into_raw() {
-        const ptr = this.__wbg_ptr;
-        this.__wbg_ptr = 0;
-        WasmRosterFinalization.unregister(this);
-        return ptr;
-    }
-    free() {
-        const ptr = this.__destroy_into_raw();
-        wasm.__wbg_wasmroster_free(ptr, 0);
-    }
-    /**
-     * `caretFrame` while this participant's assistant is writing at `agent_node` /
-     * `agent_offset` (`docs/178` §10): every other replica draws a "Misty AI" caret
-     * there. An empty `agent_node` is no assistant, exactly `caretFrame`.
-     * @param {WasmDocument} document
-     * @param {string} anchor
-     * @param {number} anchor_offset
-     * @param {string} head
-     * @param {number} head_offset
-     * @param {string} agent_node
-     * @param {number} agent_offset
-     * @returns {Uint8Array | undefined}
-     */
-    caretFrameWithAgent(document, anchor, anchor_offset, head, head_offset, agent_node, agent_offset) {
-        _assertClass(document, WasmDocument);
-        const val4 = +anchor_offset;
-        const val5 = +head_offset;
-        const val6 = +agent_offset;
-        let ptr0, len0, ptr1, len1, ptr2, len2;
-        try {
-            ptr0 = passStringToWasm0(anchor, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(head, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(agent_node, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmroster_caretFrameWithAgent(this.__wbg_ptr, document.__wbg_ptr, ptr0, len0, val4, ptr1, len1, val5, ptr2, len2, val6);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        let v7;
-        if (ret[0] !== 0) {
-            v7 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        }
-        return v7;
-    }
-    /**
-     * Builds a typed, bounded caret frame. Unchanged positions produce no frame.
-     * @param {WasmDocument} document
-     * @param {string} anchor
-     * @param {number} anchor_offset
-     * @param {string} head
-     * @param {number} head_offset
-     * @returns {Uint8Array | undefined}
-     */
-    caretFrame(document, anchor, anchor_offset, head, head_offset) {
-        _assertClass(document, WasmDocument);
-        const val3 = +anchor_offset;
-        const val4 = +head_offset;
-        let ptr0, len0, ptr1, len1;
-        try {
-            ptr0 = passStringToWasm0(anchor, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(head, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmroster_caretFrame(this.__wbg_ptr, document.__wbg_ptr, ptr0, len0, val3, ptr1, len1, val4);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        let v5;
-        if (ret[0] !== 0) {
-            v5 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        }
-        return v5;
-    }
-    /**
-     * Clears transient membership and resends the current position after reconnect.
-     */
-    clear() {
-        wasm.wasmroster_clear(this.__wbg_ptr);
-    }
-    /**
-     * Forgets `client` — it left, or its connection dropped. Returns whether
-     * anything was held.
-     *
-     * A host calls this on a leave frame **and** on a connection-state change,
-     * which is what ONLYOFFICE's `Remove_ForeignCursor` does: a caret that
-     * outlives its owner is worse than no caret, because the reader believes
-     * somebody is there.
-     * @param {bigint} client
-     * @returns {boolean}
-     */
-    forget(client) {
-        const ret = wasm.wasmroster_forget(this.__wbg_ptr, client);
-        return ret !== 0;
-    }
-    /**
-     * Whether nobody is held — a room this replica is alone in, which under
-     * "one doc, one room" is the ordinary state of a shared document on its
-     * first open rather than an error.
-     * @returns {boolean}
-     */
-    get isEmpty() {
-        const ret = wasm.wasmroster_isEmpty(this.__wbg_ptr);
-        return ret !== 0;
-    }
-    /**
-     * This replica's own row of [`participants`](Self::participants) as JSON
-     * (`{client, profile?, attested}`), or `null` before the room has welcomed it.
-     * @returns {string}
-     */
-    get me() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.wasmroster_me(this.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
-    }
-    /**
-     * How many participants are held.
-     * @returns {number}
-     */
-    get participantCount() {
-        const ret = wasm.wasmroster_participantCount(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * Everyone held, in participant-number order, as JSON:
-     * `[{"client":n,"clock":n,"payloadBytes":n}]`.
-     *
-     * Participant-number order, not map-iteration order, so two replicas list
-     * the room identically and a reader's sidebar does not reshuffle itself on
-     * every update.
-     *
-     * The payload itself is **not** in this JSON, and that is deliberate: it is
-     * opaque bytes, and the only lossless way to put arbitrary bytes in JSON is
-     * to invent an encoding at the boundary. `payloadBytes` is its length, so a
-     * host can render a participant chip without touching the payload at all,
-     * and [`payload_of`](Self::payload_of) hands back the bytes unchanged for the
-     * ones it wants to draw.
-     *
-     * Complexity: O(participants), capped at [`max_participants`].
-     *
-     * Since `docs/175` §4.3 the list is **everyone present**, not only everyone who has sent a
-     * caret: the relay's participant list joins the caret roster, and each row carries
-     * `profile` (`{id, name, initials?, color?, avatarUrl?}`, when anybody named the person)
-     * and `attested` (whether the host vouched for it). A participant present but caretless has
-     * no `clock` or `payloadBytes`. This replica is included; [`me`](Self::me) says which row
-     * it is.
-     * @returns {string}
-     */
-    get participants() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.wasmroster_participants(this.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
-    }
-    /**
-     * One participant's payload, exactly as it arrived, or `undefined` if that
-     * participant is not held.
-     *
-     * Bytes, not text: the engine never interprets the payload and this boundary
-     * does not either. A host that put UTF-8 JSON in decodes it itself and knows
-     * what it put there.
-     * @param {bigint} client
-     * @returns {Uint8Array | undefined}
-     */
-    payloadOf(client) {
-        const ret = wasm.wasmroster_payloadOf(this.__wbg_ptr, client);
-        let v1;
-        if (ret[0] !== 0) {
-            v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        }
-        return v1;
-    }
-    /**
-     * Records `client`'s presence, replacing whatever that client had.
-     *
-     * `client` is the participant number **the relay assigned**, which the host
-     * takes from the session the frame arrived on and never from the frame's
-     * contents — there is no identity field in a presence frame for a sender to
-     * put a claim in, and this argument is where the receiver supplies the
-     * answer instead.
-     *
-     * `clock` is the sender's own monotonic count of the updates it has sent. It
-     * is not a document revision and is not ordered against edits: presence
-     * merges with nothing, so it needs no position in the total order. An update
-     * whose clock is not newer than the one already held is **ignored** and
-     * reported as `"stale"` — the defect ONLYOFFICE guards with
-     * `participantsTimestamp`, where a roster arriving out of order moves a caret
-     * backwards and leaves it there.
-     *
-     * Returns what happened, so a host repaints only when something moved:
-     * `"joined"`, `"moved"` or `"stale"`.
-     *
-     * Complexity: O(log participants). Nothing about the document is read.
-     *
-     * # Errors
-     *
-     * Throws when the payload is above [`max_presence_bytes`], and when a **new**
-     * participant would take the room past [`max_participants`]. Neither changes
-     * the roster, and a participant already in a full room may still move — the
-     * cap is on membership, not on movement, or every caret in a busy room would
-     * freeze.
-     * @param {bigint} client
-     * @param {bigint} clock
-     * @param {Uint8Array | number[]} payload
-     * @returns {string}
-     */
-    presenceUpdate(client, clock, payload) {
-        let deferred5_0;
-        let deferred5_1;
-        try {
-            const val2 = BigInt.asIntN(64, client);
-            const val3 = BigInt.asIntN(64, clock);
-            const ptr0 = passArray8ToWasm0(payload, wasm.__wbindgen_malloc);
-            const len0 = WASM_VECTOR_LEN;
-            const ret = wasm.wasmroster_presenceUpdate(this.__wbg_ptr, val2, val3, ptr0, len0);
-            var ptr4 = ret[0];
-            var len4 = ret[1];
-            if (ret[3]) {
-                ptr4 = 0; len4 = 0;
-                throw takeFromExternrefTable0(ret[2]);
-            }
-            deferred5_0 = ptr4;
-            deferred5_1 = len4;
-            return getStringFromWasm0(ptr4, len4);
-        } finally {
-            wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
-        }
-    }
-    /**
-     * Reads awareness and departures through the engine codec. No browser wire parsing.
-     * @param {Uint8Array | number[]} frame
-     */
-    receiveFrame(frame) {
-        const ptr0 = passArray8ToWasm0(frame, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmroster_receiveFrame(this.__wbg_ptr, ptr0, len0);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
-        }
-    }
-    /**
-     * Maps the roster across edits and returns geometry from the document engine.
-     * A participant whose assistant is writing also carries `agent: {caret}`, the AI
-     * caret's rectangle (`docs/178` §10).
-     * @param {WasmDocument} document
-     * @returns {string}
-     */
-    remoteSelections(document) {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            _assertClass(document, WasmDocument);
-            const ret = wasm.wasmroster_remoteSelections(this.__wbg_ptr, document.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
-    }
-}
-if (Symbol.dispose) WasmRoster.prototype[Symbol.dispose] = WasmRoster.prototype.free;
-
-/**
  * A resumable comparison of two checkpoints.
  *
  * Owns both parsed sides, so it references nothing in the live editing session
@@ -16797,66 +14403,6 @@ export class WasmVersionDiff {
     free() {
         const ptr = this.__destroy_into_raw();
         wasm.__wbg_wasmversiondiff_free(ptr, 0);
-    }
-    /**
-     * The projected text of one block on one SIDE of this comparison — the
-     * **context** a unified diff puts around a change.
-     *
-     * `side` is `"left"` (the older state) or `"right"` (the newer), matching
-     * [`begin_version_diff`]'s orientation. `story` and `path` are the JSON of a
-     * change record's `DiffAnchor.story` and `DiffAnchor.path`, which is what a
-     * JS host already holds — so a caller walks a path's last index ±1, ±2 to
-     * ask for the neighbours, and the `None` at the end of a sibling list is
-     * what tells it where the document stops.
-     *
-     * # Why this and not a wider sidecar
-     *
-     * A change record names only what CHANGED. GitHub's unified diff is
-     * recognisable because of the lines around each change, and those lines are
-     * unchanged blocks: there is nothing in the sidecar to render them from, and
-     * putting them there would mean emitting K neighbours per change for a
-     * reader who expands none of them. This is the pull half of the same data,
-     * and the engine is where it is cheap: the two parsed sides are already
-     * resident.
-     *
-     * `None` when the side is not `"left"`/`"right"`, when either argument is
-     * not readable as its type, when the path names a row or a cell rather than
-     * a block, when it leaves the document's shape — which is exactly how a
-     * caller discovers it has reached the first or last sibling — and when the
-     * block it names is not a paragraph. Every one of those is a legitimate
-     * answer to "is there a block here", so none of them throws.
-     *
-     * Complexity: **O(depth + the block's inlines)** per call. Deliberately not
-     * O(document) and deliberately not cached: a reader expanding context is an
-     * interaction, and `docs/107` §4 holds per-interaction work to O(1) in
-     * document size.
-     * @param {string} side
-     * @param {string} story
-     * @param {string} path
-     * @returns {string | undefined}
-     */
-    blockTextAt(side, story, path) {
-        let ptr0, len0, ptr1, len1, ptr2, len2;
-        try {
-            ptr0 = passStringToWasm0(side, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(story, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(path, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
-        } catch (e) {
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
-            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
-            throw e;
-        }
-        const ret = wasm.wasmversiondiff_blockTextAt(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
-        let v4;
-        if (ret[0] !== 0) {
-            v4 = getStringFromWasm0(ret[0], ret[1]);
-            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        }
-        return v4;
     }
     /**
      * Blocks projected so far. Real progress: it counts work actually done.
@@ -16966,7 +14512,7 @@ export function beginVersionDiff(left, right) {
 
 /**
  * The bytes of a face this module ships, for the PDF module's standard-14
- * resolver (`misty-docs-pdf-read` `provision`): `Liberation Sans`, `Serif` or
+ * resolver (in the PDF reader): `Liberation Sans`, `Serif` or
  * `Mono` in any style. `None` for anything else. O(face bytes): a copy.
  *
  * Read through the layout crate's own functions (`fonts::family_name`,
@@ -16974,7 +14520,7 @@ export function beginVersionDiff(left, right) {
  * holding `include_bytes!` (or a table of them, `FAMILIES`) is emitted again
  * in every crate that names it. Naming the twelve `LIBERATION_*` constants
  * linked a second 4.35 MB copy; naming `FAMILIES` a second copy of every face
- * (measured, `docs/182` §17a).
+ * (measured).
  * @param {string} family
  * @param {boolean} bold
  * @param {boolean} italic
@@ -17188,35 +14734,6 @@ export function formatMeasurement(twips, unit_id, separator) {
 }
 
 /**
- * The most participants one room's roster will hold, for the same reason.
- *
- * Past this a participant is refused rather than the roster growing without
- * limit: the roster is fanned out to everyone, so the cost of the *n*-th
- * participant is paid *n* times.
- * @returns {number}
- */
-export function maxParticipants() {
-    const ret = wasm.maxParticipants();
-    return ret >>> 0;
-}
-
-/**
- * The most bytes one participant's presence payload may carry, for a host that
- * would otherwise hardcode it.
- *
- * Published rather than written into the chrome because the engine owns the
- * bound: a number typed into a JS file is a number with no committed artifact
- * behind it (`105` EV-002). A host that composes a payload checks it against
- * this before sending, so an oversized caret is caught where it can be fixed
- * instead of refused at the far end.
- * @returns {number}
- */
-export function maxPresenceBytes() {
-    const ret = wasm.maxPresenceBytes();
-    return ret >>> 0;
-}
-
-/**
  * Every unit a chooser should offer, in order, as JSON.
  *
  * `[{"id","suffix","decimalPlaces","stepTwip"}]` — the stable id to persist and
@@ -17246,18 +14763,6 @@ export function measurementUnits() {
     } finally {
         wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
     }
-}
-
-/**
- * An empty roster, for a host that has just joined a room.
- *
- * A document in mode 1 — a file opened with no link and no embedding host — does
- * not call this and needs nothing from it.
- * @returns {WasmRoster}
- */
-export function newRoster() {
-    const ret = wasm.newRoster();
-    return WasmRoster.__wrap(ret);
 }
 
 /**
@@ -17544,9 +15049,6 @@ const WasmDocumentFinalization = (typeof FinalizationRegistry === 'undefined')
 const WasmExportArtifactFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_wasmexportartifact_free(ptr, 1));
-const WasmRosterFinalization = (typeof FinalizationRegistry === 'undefined')
-    ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_wasmroster_free(ptr, 1));
 const WasmVersionDiffFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_wasmversiondiff_free(ptr, 1));

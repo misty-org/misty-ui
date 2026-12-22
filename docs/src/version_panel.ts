@@ -794,14 +794,6 @@ export function createVersionHistory({
     write({ summary: words.kept, detail: words.detail, policy: words.policy });
   }
 
-  /** Repaints and, if that took the keyboard out of the panel, puts it back on the grid:
-   *  a page that lands while the reader is arrowing must not drop them on `<body>`. */
-  function rerender() {
-    const had = Boolean(panel()?.contains(document.activeElement));
-    renderList();
-    if (had && !panel()?.contains(document.activeElement)) focusGrid();
-  }
-
   /** Re-reads the timeline from the store and repaints. O(versions). */
   async function refresh() {
     const ready = await ensureStore();

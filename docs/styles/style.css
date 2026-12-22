@@ -10407,40 +10407,6 @@
   white-space: nowrap;
 }
 
-/* Footer zoom control (Word/Docs place zoom in the status bar). */
-.misty-docs-html .footer /* The language control in the status bar. A glyph plus the ENDONYM,
-.misty-docs-html because
-   "Deutsch" tells a German reader what they will get and "DE" does not. */
-.footer-language{
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.125rem 0.375rem;
-  border: 0;
-  border-radius: var(--r-xs);
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.misty-docs-html .footer-language:hover,
-.misty-docs-html .footer-language:focus-visible{
-  background: var(--surface-2, var(--surface));
-}
-
-.misty-docs-html .footer-language .ms{
-  font-size: var(--icon-sm);
-  line-height: 1;
-}
-
-.misty-docs-html .footer-language-label{
-  max-width: 12ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* The TEXT language at the caret (RM-42). The interface-language control's
    shape, but not its class: that one is deliberately kept below 700px as the way
    out of an unreadable interface, and this one is information, so it sheds with
@@ -10568,25 +10534,6 @@
     display: none;
   }
 
-  /* …with ONE exception, and it is the whole reason this control sits in the
-     status bar. Every other priority-2 item is a count — information a narrow
-     window can do without. This one is the way OUT of a language you cannot
-     read, and the alternative route is a dialog written in that language, so
-     shedding it takes the escape hatch away exactly where it is hardest to
-     replace. It survives narrowed to its glyph, which costs the row ~28px
-     instead of the ~110px the endonym needs, and the list it opens names every
-     language including the one in force. */
-  .misty-docs-html .footer .footer-language{
-    display: inline-flex;
-    /* A real touch target on a row of 13px text. */
-    min-width: 1.5rem;
-    min-height: var(--h-dense);
-    justify-content: center;
-  }
-
-  .misty-docs-html .footer-language-label{
-    display: none;
-  }
 }
 
 /* Condense before clipping: the same compaction the phone tier already used,
@@ -12250,51 +12197,6 @@
 
 .misty-docs-html .zoom-menu [aria-checked="true"] .menu-check{
   opacity: 1;
-}
-
-/* ---- Footer language picker ------------------------------------------------
-   Zoom's neighbour, and deliberately zoom's shape: the same anchored menu, the
-   same tick on the current choice. The note about machine translation is the
-   one thing the list is not — it is prose about the choice rather than a choice
-   — so it sits below the scroll region and stays put while nineteen endonyms
-   move under it. */
-.misty-docs-html .language-menu{
-  display: flex;
-  flex-direction: column;
-  min-width: 13rem;
-  /* Shorter than a full-height menu on purpose: the control is at the BOTTOM of
-     the window, so a menu tall enough to need the whole viewport is one whose
-     first rows are painted over the document it belongs to. */
-  max-height: min(56vh, calc(100vh - 1rem));
-  overflow: hidden;
-}
-
-.misty-docs-html .language-menu-list{
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.misty-docs-html .language-option{
-  /* 24px of pointer target on a row of 13px text, which is the touch floor the
-     footer's other controls already meet. */
-  min-height: var(--h-dense);
-}
-
-.misty-docs-html .language-option[aria-checked="true"]{
-  color: var(--accent-text);
-}
-
-.misty-docs-html .language-option[aria-checked="true"] .menu-check{
-  opacity: 1;
-}
-
-.misty-docs-html .language-menu-note{
-  flex: 0 0 auto;
-  max-width: 34ch;
-  margin: 0.25rem 0.25rem 1px;
-  padding-top: 0.375rem;
-  border-top: 1px solid var(--line);
-  white-space: normal;
 }
 
 /* ==== L7 paste-options chip (docs/184 D-12, audit CRITIC-10) — BEGIN =======

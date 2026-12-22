@@ -469,7 +469,7 @@ function __wbg_get_imports() {
     };
     return {
         __proto__: null,
-        "./casual_doc_wasm_pdf_bg.js": import0,
+        "./misty_docs_wasm_pdf_bg.js": import0,
     };
 }
 

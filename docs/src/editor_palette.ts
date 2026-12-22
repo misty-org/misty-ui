@@ -113,8 +113,6 @@ export interface EditorPaletteEd {
     available(): boolean;
     unavailableReason(): string;
     toggle(): Promise<unknown>;
-    saveSharedRefusal(): string;
-    saveShared(): Promise<unknown>;
   };
   propertiesUi: { toggle(open: boolean): void };
   objectInsert: { pasteAsPicture(): Promise<unknown>; openPictureFromUrl(): unknown };

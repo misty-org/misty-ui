@@ -11,152 +11,6 @@
 export function cjk_region_for(family: string, text: string): string;
 
 /**
- * Record that everything up to `through` was ordered, the last of it at
- * `revision`.
- *
- * **Cumulative**: chunks before `through` are settled by it without being
- * named, which is what lets a lost acknowledgement heal on the next one rather
- * than stranding a chunk in flight forever.
- */
-export function collab_acknowledge(through: number, revision: number): void;
-
-/**
- * Whether this participant is in a session.
- */
-export function collab_active(): boolean;
-
-/**
- * Join a collaborative session as `client`, starting from `revision`.
- *
- * The revision comes from the server's `Welcome`, alongside the snapshot the
- * document was loaded from: everyone in a session must start from the same
- * one, and a client that guessed would rebase against a history it never saw.
- */
-export function collab_begin(client: number, revision: number): void;
-
-/**
- * Leave the session. Local edits stop being tracked for submission.
- */
-export function collab_end(): void;
-
-/**
- * Take the next chunk of local edits to send, as a JSON `ClientMessage`.
- *
- * Empty string when there is nothing to send **or** a chunk is already in
- * flight — one at a time, by design, because a client with two outstanding
- * chunks cannot say which the server's acknowledgement was for.
- *
- * A whole `ClientMessage`, not the bare `Submission` inside it. The host
- * carries this string to a socket and no further, so the tag that tells the
- * server which message it is has to be put on here — a host that had to wrap
- * it would be reimplementing the protocol in whatever language it is written
- * in, and the first version of this returned the bare submission and produced
- * a chunk the server could not parse at all.
- */
-export function collab_flush(): string;
-
-/**
- * Where this participant is looking, and what they are typing, as a JSON
- * `ClientMessage`.
- *
- * A whole message rather than a shape for the host to assemble, for the same
- * reason [`collab_flush`] returns one: the host carries the string to a socket
- * and no further, and a host that had to build the message would be
- * reimplementing the protocol in whatever language it happens to be written
- * in. That is not a hypothetical — the first version of `collab_flush` handed
- * out a bare `Submission` and the server could not parse a single edit any
- * browser ever made.
- *
- * `draft_text` is what is in the cell editor *right now*, or `None` when
- * nothing is being edited — which is how an abandoned edit is cleared
- * everywhere, since each participant owns one presence entry that is
- * overwritten whole. `draft_row`/`draft_col` name the cell the edit belongs
- * to, which is not always the selection: a formula being written wanders off
- * to pick references.
- *
- * The text is bounded here rather than left to the caller, because "the caller
- * remembers to truncate" is a rule with one keystroke between it and a
- * megabyte on the wire.
- *
- * **This does not touch the document.** No operation is recorded, nothing
- * enters the undo history, and nothing becomes outstanding work — a draft is
- * presence (ADR-011), and the whole point is that losing it costs nothing.
- */
-export function collab_presence(sheet: number, selection: Uint32Array | number[], draft_row: number, draft_col: number, draft_text?: string | null): string;
-
-/**
- * Apply an operation from another participant, arriving at `revision`.
- *
- * `wire` is one `WireOperation` as JSON. It is localised into this workbook's
- * own tables before anything is compared — an interned id is replica-local, so
- * another participant's style 7 is not this one's (COL-12) — and then rebased
- * against every local edit still outstanding, in both directions.
- *
- * # Errors
- *
- * If the JSON is not a `WireOperation`, if there is no session, or if the
- * transform refuses the pair.
- */
-export function collab_receive(wire: string, revision: number): string;
-
-/**
- * Everything still outstanding, to send again after a reconnect.
- *
- * A JSON **array** of messages, oldest first, and the order is not cosmetic:
- * each chunk was written on top of the one before it and only the first names
- * a revision, so delivering them out of order asks the server to resolve a
- * chain whose start it has not seen.
- *
- * A resend reuses each chunk's original sequence number, so a server that
- * already applied one answers `Duplicate` rather than applying it twice. That
- * is what makes reconnecting safe rather than merely likely to work.
- *
- * An array rather than one chunk since ADR-016, which allows several in
- * flight: a client that reconnects mid-flight may have any number of them.
- */
-export function collab_resend(): string;
-
-/**
- * Continue an existing session after a reconnect, keeping unsent work.
- *
- * The counterpart to [`collab_begin`], and using the wrong one is the bug this
- * exists to prevent: `collab_begin` starts a participant with nothing
- * outstanding, so calling it on a reconnect silently discards the edits made
- * just before the socket dropped — the ones most likely to be unacknowledged,
- * and the ones a user most recently watched themselves type.
- *
- * The document must **not** be reloaded around this. A resuming client's
- * workbook is continuous; the server sends only what was missed, precisely so
- * the local unsent operations still mean something against it.
- *
- * Returns `false` when there was no session to continue, in which case the
- * caller must join afresh.
- *
- * See [ADR-015](../../../docs/61-COLLABORATION-RESUME.md).
- */
-export function collab_resume(client: number, revision: number): boolean;
-
-/**
- * The revision this participant believes the document is at.
- */
-export function collab_revision(): number;
-
-/**
- * Whether anything is written and not yet acknowledged.
- *
- * What a host shows as "saving", and what tells a user whether closing the tab
- * now would lose something.
- *
- * **Both** places have to be asked. Work made by the editor lands in the
- * session's applied log first and only moves into the collaborative session at
- * the next flush — so between an edit and that flush, which is where a
- * disconnected client spends all of its time, the collaborative session knows
- * nothing about it. Asking only that one reports "nothing unsaved" to somebody
- * who has been typing for a minute into a dropped connection.
- */
-export function collab_unacknowledged(): boolean;
-
-/**
  * Default column width in device pixels at 96 dpi (for the canvas grid).
  */
 export function default_col_px(): number;
@@ -165,22 +19,6 @@ export function default_col_px(): number;
  * Default row height in device pixels at 96 dpi.
  */
 export function default_row_px(): number;
-
-/**
- * A short summary of an opened `.xlsx`.
- *
- * Stoppable: see [`render_xlsx`].
- *
- * # Errors
- *
- * If the bytes are not an admissible package, or the import was stopped.
- */
-export function describe_xlsx(bytes: Uint8Array | number[]): string;
-
-/**
- * Evaluate a single self-contained formula (e.g. `=1+2*3`, `=SUM(1,2,3)`).
- */
-export function eval_formula(input: string): string;
 
 /**
  * The CSS font stack for a requested family (the deterministic bundled
@@ -276,20 +114,6 @@ export function function_catalog(): string;
 export function general_fit(value: number, max_chars: number): string;
 
 /**
- * Which scripts in `text` no available face can draw, as JSON:
- * `[{"script":"Thai","sample":"ไ"}]`, empty for the ordinary document.
- *
- * The counterpart to [`register_font`]. Registering is how a host fixes the
- * gap; this is how it finds out there is one, before a user sees a picture of
- * boxes and files a rendering bug.
- *
- * Answers for whatever is registered at the moment of the call, so ask after
- * registering. Only the headless PNG path needs it — the editor draws through
- * the browser, which brings its own faces.
- */
-export function missing_font_scripts(text: string): string;
-
-/**
  * The extensions this build can open, as a JSON array of `".ext"` strings.
  *
  * What a file picker's `accept` list should be. `SessionFormat` cannot
@@ -300,16 +124,6 @@ export function missing_font_scripts(text: string): string;
  * simply absent, and one it learns appears here the day it does.
  */
 export function openable_extensions(): string;
-
-/**
- * The protocol version this engine speaks.
- *
- * Checked by the server on the first message, so a mismatched pair stops at
- * once rather than proceeding until a missing field produces something more
- * confusing. Exposed because the *client* has to state it, and hard-coding the
- * number in JavaScript is how the two drift.
- */
-export function protocol_version(): number;
 
 /**
  * Supply a font for rendering, ahead of the bundled ones.
@@ -342,11 +156,6 @@ export function register_font(bytes: Uint8Array | number[]): boolean;
  * than stored.
  */
 export function register_font_slice(variant: string, bytes: Uint8Array | number[]): number;
-
-/**
- * How many fonts have been supplied at runtime.
- */
-export function registered_font_count(): number;
 
 /**
  * Open an `.xlsx` and render a viewport of the first sheet to PNG bytes.
@@ -408,7 +217,7 @@ export function session_adjust_indent(sheet: number, r0: number, c0: number, r1:
 
 /**
  * [`session_set_clock`] for a session whose values were **already computed
- * under this clock by the editor's file worker** (`PERF-16`): the same
+ * under this clock by the editor's file worker**: the same
  * state, without repeating the full recalculation on the page's thread.
  * The worker calls `session_set_clock(now, seed)` on what it opened, sends
  * the result, and the page adopts the same two numbers.
@@ -491,21 +300,7 @@ export function session_can_undo(): boolean;
 export function session_capture_version(kind: string, name: string | null | undefined, at_ms: number): string;
 
 /**
- * The same, recording the collaboration revision the snapshot sits at.
- *
- * A collaborative host knows the revision and a local one does not. Recording
- * it is what makes a version answerable to "was this before or after the
- * change we are looking at", and it is the one fact the op log cannot supply
- * later, because the log will be gone (`SAVE-09`).
- *
- * # Errors
- *
- * As [`session_capture_version`].
- */
-export function session_capture_version_at(kind: string, name: string | null | undefined, at_ms: number, revision: number): string;
-
-/**
- * Who last changed a cell, or empty (`HIST-02`).
+ * Who last changed a cell, or empty.
  *
  * Returns the display name. The host's opaque id is what the model *compares*
  * — two people called Alex are two authors — but it is not something to show
@@ -566,7 +361,7 @@ export function session_cells(sheet: number, first_row: number, first_col: numbe
 
 /**
  * The cells of several row bands crossed with several column bands, in one
- * call — what a window with frozen panes is (`PERF-23`).
+ * call — what a window with frozen panes is.
  *
  * `rows` and `cols` are flat `[first, last, first, last, …]` pairs. A frozen
  * row and column make the window four rectangles — the corner, the frozen
@@ -610,18 +405,10 @@ export function session_cf_rules(sheet: number): string;
 
 /**
  * How many times conditional-format range statistics have been computed in
- * this page (`PERF-24`). Diagnostics for a test: scrolling an unchanged sheet
+ * this page. Diagnostics for a test: scrolling an unchanged sheet
  * must not move it, and any edit must.
  */
 export function session_cf_stats_computed(): number;
-
-/**
- * The topmost chart whose frame covers a cell, or `null`.
- *
- * Topmost rather than first: charts overlap, and the one drawn last is the one
- * a click lands on.
- */
-export function session_chart_at(sheet: number, row: number, col: number): string;
 
 /**
  * Every chart's *definition* on a sheet, as JSON.
@@ -636,7 +423,7 @@ export function session_chart_defs(sheet: number): string;
  * rectangle. Nothing here is read from a cell, so the payload is a fixed size
  * per chart however much data the chart names.
  *
- * # Why this is not `session_charts` (`CHT-13`)
+ * # Why this is not `session_charts`
  *
  * It used to be, and it also carried `cats` and `series` with **every point
  * resolved**: `Sheet1!$B$2:$B$4` came back as numbers so the canvas would
@@ -697,11 +484,6 @@ export function session_clear_all_personal_views(): void;
 export function session_clear_cf(sheet: number, r0: number, c0: number, r1: number, c1: number): void;
 
 /**
- * Clear a column's explicit width, reverting it to the sheet default (undoable).
- */
-export function session_clear_col_width(sheet: number, col: number): void;
-
-/**
  * Clear the *contents* of a range (value + formula) while keeping each cell's
  * style — what the Delete key does in every spreadsheet. A cell with no style
  * is removed entirely; a styled cell is reset to an empty value so its fill,
@@ -752,11 +534,6 @@ export function session_clear_print_area(sheet: number): void;
  * Clear every cell in a range (one undo step).
  */
 export function session_clear_range(sheet: number, r0: number, c0: number, r1: number, c1: number): void;
-
-/**
- * Clear a row's explicit height, reverting it to the sheet default (undoable).
- */
-export function session_clear_row_height(sheet: number, row: number): void;
 
 /**
  * Let long jobs run to completion again.
@@ -907,11 +684,6 @@ export function session_col_width_chars(sheet: number, col: number): number;
  * the rectangle) is then a ceiling rather than a fact.
  */
 export function session_column_stats(sheet: number, r0: number, c0: number, r1: number, c1: number): string;
-
-/**
- * A cell's comment text, or `""` if it has none.
- */
-export function session_comment_at(sheet: number, row: number, col: number): string;
 
 /**
  * A cell's whole thread as JSON, or `null` if it has none:
@@ -1083,12 +855,6 @@ export function session_delete_columns(sheet: number, at: number, count: number)
 export function session_delete_macro(guid: string): void;
 
 /**
- * Delete a defined name in every scope (undoable); recalculates so dependents
- * become `#NAME?`.
- */
-export function session_delete_name(name: string): void;
-
-/**
  * Delete the one defined name `name` of scope `sheet` (`-1` the workbook) —
  * the Name Manager's Delete, which acts on a row, not on every same-spelled
  * name in the file.
@@ -1109,28 +875,6 @@ export function session_delete_rows(sheet: number, at: number, count: number): v
  * Delete a sheet (never the last remaining one).
  */
 export function session_delete_sheet(index: number): void;
-
-/**
- * One viewport's worth of paint instructions, as JSON.
- *
- * **Measurement first, bridge second.** `RND-10` defers sharing the display
- * list between the canvas and the PNG renderer on the grounds that "a naive
- * per-frame serialisation would be slower than what it replaces". The native
- * half of that is now measured — `display-list-frame-serialise`, a median
- * 178 µs against a 16.67 ms frame — and the half that was still a guess is the
- * WASM→JS crossing itself, which nothing could measure because nothing crossed.
- *
- * This is the smallest thing that makes that measurable: the same
- * `layout_viewport` the PNG renderer uses, serialised once. It is deliberately
- * **not** wired into the canvas — the editor still paints from its per-cell
- * payload, so this changes no drawing and cannot regress a frame. Whether the
- * canvas moves onto it is the decision this exists to inform, not one it makes.
- *
- * Pixels and a dpi rather than the layout's own units, because every other
- * geometry binding here takes pixels and a caller that had to convert would be
- * the one place that did.
- */
-export function session_display_list(sheet: number, width_px: number, height_px: number, dpi: number): string;
 
 /**
  * The workbook's document properties, as JSON.
@@ -1185,7 +929,7 @@ export function session_evaluate(sheet: number, text: string): string;
  * of the first exactly once, in the draft of this change.
  * One sheet as a PDF, laid out the way it would print.
  *
- * `IO-14`. The paginator and the PDF writer have been finished and tested
+ * The paginator and the PDF writer have been finished and tested
  * since `IO-03`/`IO-10` — print area, print titles, headers and footers, the
  * field-code language, repeated rows — and **none of it reached anybody**.
  * `misty-sheets-sdk` is `publish = false`, the server has no PDF route, and
@@ -1223,7 +967,7 @@ export function session_export_pdf_font_needs(sheet_index: number): string;
  * What the printout could not carry, as one sentence, or empty when it carried
  * everything.
  *
- * Deliberately a second call rather than a tuple (`IO-14`). Every other loss in
+ * Deliberately a second call rather than a tuple. Every other loss in
  * this module is asked for the same way — `session_save_loss`,
  * `session_loss_for` — and a host that shows loss has one place to read it
  * from. The PDF backend draws no pictures, so a sheet with images is the
@@ -1313,31 +1057,12 @@ export function session_filter_regions(sheet: number): string;
 export function session_filter_values(sheet: number, col: number): string;
 
 /**
- * All cells whose display text contains `query`, as JSON `[{r,c}, …]`.
- */
-export function session_find(sheet: number, query: string, match_case: boolean): string;
-
-/**
  * Excel's Find and Replace search, as JSON
  * `[{"s","r","c","v","f"}, …]` in the order Find Next walks: `v` is the cell
  * as displayed and `f` what you would type into it (Find All's **Value** and
  * **Formula** columns). `opts` is described at [`session_replace_all_ex`].
  */
 export function session_find_ex(sheet: number, query: string, opts: string): string;
-
-/**
- * Search a sheet — or the whole workbook — with the options a find bar offers,
- * as JSON `[{r,c,s}, …]`.
- *
- * - `whole_cell`: the cell must equal the query, not merely contain it.
- * - `in_values`: match what the cell *displays* (Excel's "Values" look-in)
- *   rather than what you would type into it.
- * - `all_sheets`: search every sheet, tagging each hit with its sheet index.
- *
- * A wrapper over [`session_find_ex`]'s search, kept for callers of the older
- * signature; there is one matcher.
- */
-export function session_find_opts(sheet: number, query: string, match_case: boolean, whole_cell: boolean, in_values: boolean, all_sheets: boolean, wildcards: boolean): string;
 
 /**
  * The format the session saves as: `xlsx`, `csv`, `tsv`, `psv` or `txt`.
@@ -1410,13 +1135,6 @@ export function session_has_autostart_macros(): boolean;
  * offers to clear it.
  */
 export function session_has_personal_view(sheet: number): boolean;
-
-/**
- * Whether the open workbook carries a VBA project — the question the
- * Developer tab asks before offering **View VBA**. True for a project that
- * will not decode too: the dialog then says why.
- */
-export function session_has_vba_project(): boolean;
 
 /**
  * Whether a sheet hides its row and column headers.
@@ -1505,27 +1223,12 @@ export function session_insert_rows(sheet: number, at: number, count: number): v
 /**
  * Replace the workbook with a normalized-model snapshot.
  *
- * What a joining participant is given, and **not** the file: everyone in a
- * session must start from the same revision, and a client that fetched the
- * document itself would arrive at revision zero while the session was at five
- * hundred.
- *
  * # Errors
  *
  * If the bytes are not a snapshot this engine can read — including one written
  * by a different `SCHEMA_VERSION`, which is refused rather than half-loaded.
  */
 export function session_load_snapshot(bytes: Uint8Array | number[]): void;
-
-/**
- * Whether the macro with this guid asks to run on open.
- */
-export function session_macro_autostart(guid: string): boolean;
-
-/**
- * One macro's source, or `None` when no macro has that guid.
- */
-export function session_macro_source(guid: string): string | undefined;
 
 /**
  * The library as JSON: `{"macros":[{guid,name,source,autostart}],
@@ -1576,16 +1279,6 @@ export function session_merges(sheet: number): string;
 export function session_move_columns(sheet: number, at: number, count: number, before: number): void;
 
 /**
- * Move the rectangle `(r0,c0)..(r1,c1)` so its top-left lands on
- * `(to_row, to_col)`, leaving the source empty — dragging a selection's
- * border (undoable; formula references follow).
- *
- * The destination rectangle is overwritten, blanks included. A destination
- * that would run off the grid is refused by doing nothing.
- */
-export function session_move_range(sheet: number, r0: number, c0: number, r1: number, c1: number, to_row: number, to_col: number): void;
-
-/**
  * Move the rows `[at, at + count)` so they sit above row `before` — dragging a
  * row header (undoable; formula references follow).
  */
@@ -1595,19 +1288,6 @@ export function session_move_rows(sheet: number, at: number, count: number, befo
  * Move a sheet from index `from` to index `to` (tab reorder).
  */
 export function session_move_sheet(from: number, to: number): void;
-
-/**
- * The target range of a defined name as JSON `{r0,c0,r1,c1}`, or `null` if the
- * name is unknown or refers to something other than a cell/range.
- */
-export function session_name_target(name: string): string;
-
-/**
- * Give a version a name, which also promotes nothing — the kind is unchanged.
- *
- * Returns `false` if there is no such version.
- */
-export function session_name_version(id: number, name: string): boolean;
 
 /**
  * All defined names as JSON `[{name, refersTo, sheet, scope, comment, hidden}, …]`:
@@ -1633,20 +1313,6 @@ export function session_needs_recalculation(): boolean;
 export function session_new(): void;
 
 /**
- * Open an `.xlsx` into the editor session.
- *
- * Stoppable: see [`session_set_time_budget_ms`]. A cancelled open reports
- * `SHEETS-IMP-0007` and leaves whatever session was already loaded untouched,
- * because a half-built workbook under the old one's name is worse than no
- * workbook at all.
- *
- * # Errors
- *
- * If the bytes are not a package this build admits, or the open was stopped.
- */
-export function session_open(bytes: Uint8Array | number[]): void;
-
-/**
  * Open bytes whose format is named by a filename extension.
  *
  * **The SDK decides what `ext` means**
@@ -1670,17 +1336,6 @@ export function session_open(bytes: Uint8Array | number[]): void;
  * format, or if the open was stopped ([`session_set_time_budget_ms`]).
  */
 export function session_open_as(ext: string, bytes: Uint8Array | number[]): void;
-
-/**
- * Open delimited text (CSV/TSV/PSV) into the editor session. `delimiter` is the
- * separator byte (e.g. `,`, tab, `|`).
- *
- * Goes through the SDK rather than building a workbook and handing it over,
- * because that is what makes the session **remember it opened a `.csv`** —
- * and so what makes [`session_save`] write one back instead of a package with
- * a `.csv` name on it (`WOPI-05`).
- */
-export function session_open_delimited(bytes: Uint8Array | number[], delimiter: number): void;
 
 /**
  * The session's import report, as JSON for [`session_receive_finish_opened`]:
@@ -1759,12 +1414,6 @@ export function session_pivot_at(sheet: number, row: number, col: number): strin
 export function session_pivot_blocks(sheet: number, row: number, col: number): string;
 
 /**
- * The source header names for a range, before any pivot exists over it — what
- * the "create pivot" dialog lists.
- */
-export function session_pivot_fields_for(sheet: number, r0: number, c0: number, r1: number, c1: number): string;
-
-/**
  * The distinct values of one source field, in the order the pivot groups them
  * — the checklist a page filter shows.
  */
@@ -1832,8 +1481,8 @@ export function session_preview_line_size(sheet: number, index: number, px: numb
  *    `grep -rn paginat crates/` finds one comment. The claim in
  *    `docs/12` §6 that "`misty-sheets-layout` + `render` paginate" is not true
  *    of the code, and this function could not have wired up something that
- *    does not exist. There is also no print preview and no page-layout view
- *    (`docs/12` §3.17), so the only thing a user compares the paper against is
+ *    does not exist. There is also no print preview and no page-layout view,
+ * so the only thing a user compares the paper against is
  *    **the screen grid** — and screen fidelity is what column widths, merges
  *    and borders buy.
  * 2. **A paginator here would be a second layout engine for the same grid.**
@@ -1854,7 +1503,7 @@ export function session_preview_line_size(sheet: number, index: number, px: numb
  * no fit-to-page primitive: "fit this on one page wide" is arithmetic over the
  * grid's own widths against the printable area, and only the engine has both.
  * [`misty_sheets_layout::print::effective_scale`] computes it, and the same
- * function will answer for the PDF writer (`IO-03`).
+ * function will answer for the PDF writer.
  *
  * `zoom` and not `transform: scale()`: a transform does not affect layout, so
  * the browser would paginate the *unscaled* box and the shrunken content would
@@ -1897,11 +1546,6 @@ export function session_protect_sheet(index: number, password: string, allowed: 
  * Whether every cell in a range is bold (used for the toolbar toggle state).
  */
 export function session_range_bold(sheet: number, r0: number, c0: number, r1: number, c1: number): boolean;
-
-/**
- * Whether every cell in a range carries a full (four-edge) border.
- */
-export function session_range_bordered(sheet: number, r0: number, c0: number, r1: number, c1: number): boolean;
 
 /**
  * `locked` / `formula_hidden` across a whole range, as JSON
@@ -2017,7 +1661,7 @@ export function session_redo_label(): string;
 export function session_refresh_all_pivots(): string;
 
 /**
- * Forget every custom-function answer and ask again (`MACRO-19`): Excel's
+ * Forget every custom-function answer and ask again: Excel's
  * Enable Content recomputes what the unblocked content feeds.
  */
 export function session_refresh_custom_functions(): void;
@@ -2074,13 +1718,6 @@ export function session_rename_table(sheet: number, row: number, col: number, na
 export function session_reorder_cf_rule(sheet: number, index: number, up: boolean): void;
 
 /**
- * Replace `find` with `replace` in every cell of one sheet, returning the
- * count (one undo step). Literal text, substring match — the older signature,
- * now a wrapper over [`session_replace_all_ex`].
- */
-export function session_replace_all(sheet: number, find: string, replace: string, match_case: boolean): number;
-
-/**
  * Replace every match, workbook-wide if asked, as **one** undo step; returns
  * how many cells changed.
  *
@@ -2093,13 +1730,6 @@ export function session_replace_all(sheet: number, find: string, replace: string
  * it would change, so a replace never lands half done.
  */
 export function session_replace_all_ex(sheet: number, find: string, replace: string, opts: string): number;
-
-/**
- * Replace occurrences of `find` in a single cell's editable text, re-parsing
- * the result. Returns whether the cell changed. A wrapper over
- * [`session_replace_at_ex`].
- */
-export function session_replace_at(sheet: number, row: number, col: number, find: string, replace: string, match_case: boolean): boolean;
 
 /**
  * Replace the matches in one cell under the same options as
@@ -2190,8 +1820,7 @@ export function session_row_pinned(sheet: number, first: number, count: number):
 export function session_row_px(sheet: number, first: number, count: number): string;
 
 /**
- * Which rows a value-set would hide on `col` — **without applying anything**
- * (`COL-32`).
+ * Which rows a value-set would hide on `col` — **without applying anything**.
  *
  * The personal half of filtering needs the same answer the shared path gets,
  * and must not reach it the same way: `session_set_filter_values` writes
@@ -2229,8 +1858,7 @@ export function session_save(): Uint8Array;
  * [`session_save_native`] followed the session's *opened* format and
  * [`session_save_delimited`] wrote text, so a build that could
  * [`export_ods`](misty_sheets_sdk::WorkbookSession::save_as) had no route to
- * ODS bytes at all — the engine was capable and no binding could reach it
- * (`IO-07`).
+ * ODS bytes at all — the engine was capable and no binding could reach it.
  *
  * The order a host calls these in:
  *
@@ -2301,8 +1929,8 @@ export function session_save_loss_for(ext: string): string;
 export function session_save_native(): Uint8Array;
 
 /**
- * Record that `index` is the sheet on screen, so a saved file opens on it
- * (`PIPE-05`). Returns whether anything changed.
+ * Record that `index` is the sheet on screen, so a saved file opens on it.
+ * Returns whether anything changed.
  *
  * Not an edit: no undo step, no unsaved-work signal, nothing sent to
  * collaborators, and an opened file nobody edited still saves back as itself
@@ -2327,19 +1955,6 @@ export function session_set_all_col_width(sheet: number, px: number): void;
  * Set every row's height to `px` (the sheet default, clearing overrides).
  */
 export function session_set_all_row_height(sheet: number, px: number): void;
-
-/**
- * Tell the engine who this session's edits are by (`HIST-02`).
- *
- * `id` is the host's own opaque key — its user id, a JWT subject, anything —
- * and is what identity is decided by. `name` is for display only. A host that
- * has no id passes an empty one, and the name becomes the identity, which is
- * exactly what a host supplying nothing has today.
- *
- * Passing an empty name clears the author, which is what a session that stops
- * being collaborative should do rather than keep stamping a stale name.
- */
-export function session_set_author(id: string, name: string): void;
 
 /**
  * Apply a border placement across a range (one undo step) with a chosen line
@@ -2385,8 +2000,8 @@ export function session_set_cf_stop(sheet: number, index: number, stop: boolean)
  * chart as it was, and keeping it would leave the file disagreeing with
  * itself. Returns the part path dropped, or `""`.
  *
- * **A field the host did not send keeps the value the chart already had**
- * (`CHT-05`). This call replaces the whole chart, and it is what a retitle, a
+ * **A field the host did not send keeps the value the chart already had**.
+ * This call replaces the whole chart, and it is what a retitle, a
  * drag and a resize all route through — so reading an absent `grouping` as
  * "no grouping" would convert a stacked chart into a clustered one because
  * somebody moved it two cells to the left. The panel that cannot yet say
@@ -2434,7 +2049,7 @@ export function session_set_col_width_range(sheet: number, c0: number, c1: numbe
 export function session_set_comment(sheet: number, row: number, col: number, text: string, author: string, created: string): void;
 
 /**
- * Create the custom-function source `guid` (`MACRO-04`), or replace its name
+ * Create the custom-function source `guid`, or replace its name
  * and source if it exists. One edit, like every library change: undoable,
  * sent to collaborators, refused read-only.
  */
@@ -2616,7 +2231,7 @@ export function session_set_number_format(sheet: number, r0: number, c0: number,
 export function session_set_page_setup(sheet: number, keys: string[], values: string[]): void;
 
 /**
- * Hide `rows` on `sheet` **for this participant only** (`COL-32`, docs/71).
+ * Hide `rows` on `sheet` **for this participant only**.
  *
  * Not an edit: no operation is relayed, nothing enters the undo history,
  * nothing is saved, and no cell value moves — the `SUBTOTAL` under a personal
@@ -2691,12 +2306,6 @@ export function session_set_sheet_protected(index: number, on: boolean): void;
  * workbook with nothing on screen has no way back.
  */
 export function session_set_sheet_visibility(index: number, state: string): void;
-
-/**
- * Apply bold + an optional solid fill (`RRGGBB` hex, empty for none) to a cell,
- * preserving its value/formula and number format.
- */
-export function session_set_style(sheet: number, row: number, col: number, bold: boolean, fill: string): void;
 
 /**
  * Set (or, with an empty/invalid string, clear) a sheet's tab color. Accepts
@@ -2867,18 +2476,9 @@ export function session_shift_cells(sheet: number, r0: number, c0: number, r1: n
 export function session_show_outline_level(sheet: number, level: number, columns: boolean): void;
 
 /**
- * The workbook as a snapshot, for handing to a joining participant.
+ * The workbook as a snapshot.
  */
 export function session_snapshot(): Uint8Array;
-
-/**
- * Sort the rows of a range `[r0..=r1] × [c0..=c1]` by the values in column
- * `key_col`, moving each whole row (values + styles + formula handles) as a
- * unit — one undo step. Blanks sort last in both directions; otherwise numbers
- * order before text, text case-insensitively. Formula handles move verbatim
- * (their references are not re-anchored — sorting a data range is the intent).
- */
-export function session_sort_range(sheet: number, r0: number, c0: number, r1: number, c1: number, key_col: number, ascending: boolean): void;
 
 /**
  * Sort a range by up to several key columns, each with its own direction.
@@ -2960,11 +2560,6 @@ export function session_tables(sheet: number): string;
  * Toggle bold across a range (one undo step).
  */
 export function session_toggle_bold(sheet: number, r0: number, c0: number, r1: number, c1: number): void;
-
-/**
- * Toggle a full thin box border across a range (one undo step).
- */
-export function session_toggle_border(sheet: number, r0: number, c0: number, r1: number, c1: number): void;
 
 /**
  * Toggle italic across a range (one undo step).
@@ -3189,32 +2784,6 @@ export function session_validation_prompt(sheet: number, row: number, col: numbe
 export function session_vba_modules(): string;
 
 /**
- * Put a version back exactly as it was, from the host's store.
- *
- * The id, kind, name, capture time and revision all come back with it: a
- * restored history whose ids were renumbered would be a different history, and
- * the id is what the panel and `restore_version` address a version by.
- *
- * Adding an id the store already holds replaces it rather than duplicating,
- * so a host that loads twice — a double `initVersions`, a reconnect — does not
- * end up showing everything twice.
- *
- * # Errors
- *
- * If there is no session, or the metadata is not a version.
- */
-export function session_version_add(meta: string, bytes: Uint8Array | number[]): void;
-
-/**
- * One version's snapshot bytes, for the host to write to its own store.
- *
- * # Errors
- *
- * If there is no session, or no version with that id.
- */
-export function session_version_bytes(id: number): Uint8Array;
-
-/**
  * Every version a user should see, newest first.
  *
  * Hidden entries are omitted — hiding is the user asking not to see one, and
@@ -3232,16 +2801,6 @@ export function session_versions(): string;
 export function session_versions_bytes(): number;
 
 /**
- * Every version's metadata, **including hidden ones**, oldest first.
- *
- * Deliberately not [`session_versions`], which omits hidden entries because a
- * panel should not show them. Persistence is a different question: hiding is a
- * display choice the user made and losing it on reload would un-hide
- * everything they had tidied away.
- */
-export function session_versions_manifest(): string;
-
-/**
  * A sheet's display switches as JSON `{formulas, zeros}`.
  *
  * Both were imported, exported and never shown: a file saved with "show
@@ -3252,11 +2811,6 @@ export function session_versions_manifest(): string;
  * the file and nothing on screen.
  */
 export function session_view_options(sheet: number): string;
-
-/**
- * What the volatile clock currently reads, for a host that wants to check.
- */
-export function session_volatile_now(): number;
 
 /**
  * Set the region Han characters in a Latin-font cell default to — Excel's
@@ -3326,21 +2880,8 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly cjk_region_for: (a: number, b: number, c: number, d: number) => [number, number];
-    readonly collab_acknowledge: (a: number, b: number) => void;
-    readonly collab_active: () => number;
-    readonly collab_begin: (a: number, b: number) => void;
-    readonly collab_end: () => void;
-    readonly collab_flush: () => [number, number];
-    readonly collab_presence: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
-    readonly collab_receive: (a: number, b: number, c: number) => [number, number, number, number];
-    readonly collab_resend: () => [number, number];
-    readonly collab_resume: (a: number, b: number) => number;
-    readonly collab_revision: () => number;
-    readonly collab_unacknowledged: () => number;
     readonly default_col_px: () => number;
     readonly default_row_px: () => number;
-    readonly describe_xlsx: (a: number, b: number) => [number, number, number, number];
-    readonly eval_formula: (a: number, b: number) => [number, number];
     readonly font_css_stack: (a: number, b: number) => [number, number];
     readonly font_css_stack_for: (a: number, b: number, c: number, d: number) => [number, number];
     readonly font_families: () => [number, number];
@@ -3352,12 +2893,9 @@ export interface InitOutput {
     readonly formula_ref_spans: (a: number, b: number) => [number, number];
     readonly function_catalog: () => [number, number];
     readonly general_fit: (a: number, b: number) => [number, number];
-    readonly missing_font_scripts: (a: number, b: number) => [number, number];
     readonly openable_extensions: () => [number, number];
-    readonly protocol_version: () => number;
     readonly register_font: (a: number, b: number) => number;
     readonly register_font_slice: (a: number, b: number, c: number, d: number) => [number, number, number];
-    readonly registered_font_count: () => number;
     readonly render_xlsx: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
     readonly session_active_sheet: () => number;
     readonly session_add_cf: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number];
@@ -3373,7 +2911,6 @@ export interface InitOutput {
     readonly session_can_redo: () => number;
     readonly session_can_undo: () => number;
     readonly session_capture_version: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
-    readonly session_capture_version_at: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly session_cell_author: (a: number, b: number, c: number) => [number, number];
     readonly session_cell_format: (a: number, b: number, c: number) => [number, number];
     readonly session_cell_input: (a: number, b: number, c: number) => [number, number];
@@ -3385,13 +2922,11 @@ export interface InitOutput {
     readonly session_center_across_runs: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_cf_rules: (a: number) => [number, number];
     readonly session_cf_stats_computed: () => number;
-    readonly session_chart_at: (a: number, b: number, c: number) => [number, number];
     readonly session_chart_defs: (a: number) => [number, number];
     readonly session_chart_frames: (a: number) => [number, number];
     readonly session_chart_items: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly session_clear_all_personal_views: () => [number, number];
     readonly session_clear_cf: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly session_clear_col_width: (a: number, b: number) => [number, number];
     readonly session_clear_contents: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_clear_filter: (a: number) => [number, number];
     readonly session_clear_filter_rules: (a: number) => [number, number];
@@ -3400,7 +2935,6 @@ export interface InitOutput {
     readonly session_clear_personal_view: (a: number) => [number, number];
     readonly session_clear_print_area: (a: number) => [number, number];
     readonly session_clear_range: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly session_clear_row_height: (a: number, b: number) => [number, number];
     readonly session_clear_time_budget: () => void;
     readonly session_clear_validation: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_clip_clear: () => void;
@@ -3416,7 +2950,6 @@ export interface InitOutput {
     readonly session_col_width: (a: number, b: number) => number;
     readonly session_col_width_chars: (a: number, b: number) => number;
     readonly session_column_stats: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly session_comment_at: (a: number, b: number, c: number) => [number, number];
     readonly session_comment_thread: (a: number, b: number, c: number) => [number, number];
     readonly session_comments: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_convert_text_to_numbers: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
@@ -3437,12 +2970,10 @@ export interface InitOutput {
     readonly session_delete_chart: (a: number, b: number) => [number, number];
     readonly session_delete_columns: (a: number, b: number, c: number) => [number, number];
     readonly session_delete_macro: (a: number, b: number) => [number, number];
-    readonly session_delete_name: (a: number, b: number) => [number, number];
     readonly session_delete_name_in: (a: number, b: number, c: number) => [number, number];
     readonly session_delete_pivot: (a: number, b: number) => [number, number];
     readonly session_delete_rows: (a: number, b: number, c: number) => [number, number];
     readonly session_delete_sheet: (a: number) => [number, number];
-    readonly session_display_list: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly session_doc_properties: () => [number, number];
     readonly session_duplicate_sheet: (a: number) => [number, number, number];
     readonly session_edge: (a: number, b: number, c: number, d: number, e: number) => [number, number];
@@ -3457,9 +2988,7 @@ export interface InitOutput {
     readonly session_filter_range_for: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_filter_regions: (a: number) => [number, number];
     readonly session_filter_values: (a: number, b: number) => [number, number];
-    readonly session_find: (a: number, b: number, c: number, d: number) => [number, number];
     readonly session_find_ex: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly session_find_opts: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number];
     readonly session_format: () => [number, number];
     readonly session_format_content_type: () => [number, number];
     readonly session_frozen: (a: number) => [number, number];
@@ -3470,7 +2999,6 @@ export interface InitOutput {
     readonly session_group_undo_since: (a: number) => number;
     readonly session_has_autostart_macros: () => number;
     readonly session_has_personal_view: (a: number) => number;
-    readonly session_has_vba_project: () => number;
     readonly session_headers_hidden: (a: number) => number;
     readonly session_hide_cols: (a: number, b: number, c: number) => [number, number];
     readonly session_hide_rows: (a: number, b: number, c: number) => [number, number];
@@ -3483,25 +3011,18 @@ export interface InitOutput {
     readonly session_insert_columns: (a: number, b: number, c: number) => [number, number];
     readonly session_insert_rows: (a: number, b: number, c: number) => [number, number];
     readonly session_load_snapshot: (a: number, b: number) => [number, number];
-    readonly session_macro_autostart: (a: number, b: number) => number;
-    readonly session_macro_source: (a: number, b: number) => [number, number];
     readonly session_macros: () => [number, number];
     readonly session_merge_cells: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_merge_cells_discarding: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_merge_hidden_count: (a: number, b: number, c: number, d: number, e: number) => number;
     readonly session_merges: (a: number) => [number, number];
     readonly session_move_columns: (a: number, b: number, c: number, d: number) => [number, number];
-    readonly session_move_range: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly session_move_rows: (a: number, b: number, c: number, d: number) => [number, number];
     readonly session_move_sheet: (a: number, b: number) => [number, number];
-    readonly session_name_target: (a: number, b: number) => [number, number];
-    readonly session_name_version: (a: number, b: number, c: number) => number;
     readonly session_names: () => [number, number];
     readonly session_needs_recalculation: () => number;
     readonly session_new: () => void;
-    readonly session_open: (a: number, b: number) => [number, number];
     readonly session_open_as: (a: number, b: number, c: number, d: number) => [number, number];
-    readonly session_open_delimited: (a: number, b: number, c: number) => [number, number];
     readonly session_opened_report: () => [number, number];
     readonly session_outline: (a: number, b: number, c: number, d: number) => [number, number];
     readonly session_page_breaks: (a: number) => [number, number];
@@ -3510,7 +3031,6 @@ export interface InitOutput {
     readonly session_paste_tsv: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_pivot_at: (a: number, b: number, c: number) => [number, number];
     readonly session_pivot_blocks: (a: number, b: number, c: number) => [number, number];
-    readonly session_pivot_fields_for: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_pivot_items: (a: number, b: number, c: number) => [number, number];
     readonly session_pivots: (a: number) => [number, number];
     readonly session_plan_restore: (a: number) => [number, number, number, number];
@@ -3519,7 +3039,6 @@ export interface InitOutput {
     readonly session_print_scope: (a: number) => [number, number];
     readonly session_protect_sheet: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_range_bold: (a: number, b: number, c: number, d: number, e: number) => number;
-    readonly session_range_bordered: (a: number, b: number, c: number, d: number, e: number) => number;
     readonly session_range_protection: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_range_stats: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_read_only: () => number;
@@ -3540,9 +3059,7 @@ export interface InitOutput {
     readonly session_rename_sheet: (a: number, b: number, c: number) => [number, number];
     readonly session_rename_table: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_reorder_cf_rule: (a: number, b: number, c: number) => [number, number];
-    readonly session_replace_all: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly session_replace_all_ex: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
-    readonly session_replace_at: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
     readonly session_replace_at_ex: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly session_reply_comment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number];
     readonly session_resolve_comment: (a: number, b: number, c: number, d: number) => [number, number];
@@ -3566,7 +3083,6 @@ export interface InitOutput {
     readonly session_set_align: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly session_set_all_col_width: (a: number, b: number) => [number, number];
     readonly session_set_all_row_height: (a: number, b: number) => [number, number];
-    readonly session_set_author: (a: number, b: number, c: number, d: number) => void;
     readonly session_set_border: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number];
     readonly session_set_calculation_mode: (a: number, b: number) => void;
     readonly session_set_cell: (a: number, b: number, c: number, d: number, e: number) => [number, number];
@@ -3613,7 +3129,6 @@ export interface InitOutput {
     readonly session_set_row_height_range: (a: number, b: number, c: number, d: number) => [number, number];
     readonly session_set_sheet_protected: (a: number, b: number) => [number, number];
     readonly session_set_sheet_visibility: (a: number, b: number, c: number) => [number, number];
-    readonly session_set_style: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
     readonly session_set_tab_color: (a: number, b: number, c: number) => [number, number];
     readonly session_set_table_headers: (a: number, b: number, c: number, d: number) => [number, number];
     readonly session_set_table_style: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
@@ -3632,7 +3147,6 @@ export interface InitOutput {
     readonly session_shift_cells: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly session_show_outline_level: (a: number, b: number, c: number) => [number, number];
     readonly session_snapshot: () => [number, number, number, number];
-    readonly session_sort_range: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly session_sort_range_multi: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number];
     readonly session_special_cells: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number];
     readonly session_spill_owners: (a: number, b: number, c: number, d: number, e: number) => [number, number];
@@ -3643,7 +3157,6 @@ export interface InitOutput {
     readonly session_table_totals: (a: number, b: number, c: number, d: number) => [number, number];
     readonly session_tables: (a: number) => [number, number];
     readonly session_toggle_bold: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly session_toggle_border: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_toggle_italic: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly session_toggle_outline: (a: number, b: number, c: number) => [number, number];
     readonly session_toggle_page_break: (a: number, b: number, c: number) => [number, number];
@@ -3671,13 +3184,9 @@ export interface InitOutput {
     readonly session_validation_messages: (a: number, b: number, c: number) => [number, number];
     readonly session_validation_prompt: (a: number, b: number, c: number) => [number, number];
     readonly session_vba_modules: () => [number, number];
-    readonly session_version_add: (a: number, b: number, c: number, d: number) => [number, number];
-    readonly session_version_bytes: (a: number) => [number, number, number, number];
     readonly session_versions: () => [number, number];
     readonly session_versions_bytes: () => number;
-    readonly session_versions_manifest: () => [number, number];
     readonly session_view_options: (a: number) => [number, number];
-    readonly session_volatile_now: () => number;
     readonly set_cjk_default_region: (a: number, b: number) => number;
     readonly sheet_name_quoted: (a: number, b: number) => [number, number];
     readonly theme_colors: () => [number, number];

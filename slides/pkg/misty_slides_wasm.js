@@ -75,7 +75,7 @@ export function add_comment(index, node, x, y, text, author_id, author, id, crea
 }
 
 /**
- * Arrange > Rotate > Flip Horizontal or Flip Vertical (`UX-006`): one undo step.
+ * Arrange > Rotate > Flip Horizontal or Flip Vertical: one undo step.
  *
  * # Errors
  *
@@ -94,7 +94,7 @@ export function arrange_flip(index, node, horizontal) {
 }
 
 /**
- * Arrange (`UX-006`): move shape `node` of slide `index` in z-order, `order` 0 Bring
+ * Arrange: move shape `node` of slide `index` in z-order, `order` 0 Bring
  * to Front, 1 Bring Forward, 2 Send Backward, 3 Send to Back. One undo step.
  *
  * # Errors
@@ -115,7 +115,7 @@ export function arrange_order(index, node, order) {
 
 /**
  * Put slide `index` on layout `layout`, an ordinal from `slide_layouts`, remapping its
- * placeholders (`PAR-07`, Home > Layout): one undo step. `false` when it is already on
+ * placeholders (Home > Layout): one undo step. `false` when it is already on
  * it.
  *
  * # Errors
@@ -180,158 +180,6 @@ export function close() {
 }
 
 /**
- * Own chunks through `through` are committed; the room is at `revision`.
- * @param {bigint} through
- * @param {bigint} revision
- */
-export function collab_acknowledge(through, revision) {
-    wasm.collab_acknowledge(through, revision);
-}
-
-/**
- * Start a shared session as participant `client` at `revision` (`COL-04`): the deck
- * open must be the room's, its seed with its log replayed.
- *
- * # Errors
- *
- * `SLIDES-WSM-0001` with no deck; `SLIDES-COL-0004` for a participant number out of range.
- * @param {bigint} client
- * @param {bigint} revision
- */
-export function collab_begin(client, revision) {
-    const ret = wasm.collab_begin(client, revision);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
- * End the shared session.
- */
-export function collab_end() {
-    wasm.collab_end();
-}
-
-/**
- * The next submission to send, as its JSON message; empty when there is none.
- *
- * # Errors
- *
- * `SLIDES-WSM-0001` with no deck; `SLIDES-COL-0003` for an edit with no wire form.
- * @returns {string}
- */
-export function collab_flush() {
-    let deferred2_0;
-    let deferred2_1;
-    try {
-        const ret = wasm.collab_flush();
-        var ptr1 = ret[0];
-        var len1 = ret[1];
-        if (ret[3]) {
-            ptr1 = 0; len1 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred2_0 = ptr1;
-        deferred2_1 = len1;
-        return getStringFromWasm0(ptr1, len1);
-    } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-    }
-}
-
-/**
- * Where a caret at `offset` in a shape moves to after the last arrival.
- * @param {number} part
- * @param {number} node
- * @param {number} offset
- * @returns {number}
- */
-export function collab_map_offset(part, node, offset) {
-    const ret = wasm.collab_map_offset(part, node, offset);
-    return ret >>> 0;
-}
-
-/**
- * This participant's presence as the JSON message to send: the slide, the selected
- * shapes, and the caret (`node` 0 for none) with the selection's other end.
- * @param {number} slide
- * @param {Uint32Array | number[]} shapes
- * @param {number} node
- * @param {number} offset
- * @param {number} anchor
- * @returns {string}
- */
-export function collab_presence(slide, shapes, node, offset, anchor) {
-    let deferred6_0;
-    let deferred6_1;
-    try {
-        const val2 = +slide;
-        const val3 = +node;
-        const val4 = +offset;
-        const val5 = +anchor;
-        const ptr0 = passArray32ToWasm0(shapes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.collab_presence(val2, ptr0, len0, val3, val4, val5);
-        deferred6_0 = ret[0];
-        deferred6_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred6_0, deferred6_1, 1);
-    }
-}
-
-/**
- * Apply another participant's operations, a JSON array, at `revision`. Returns the
- * slide indexes they touched, `-2` for one not named.
- *
- * # Errors
- *
- * `SLIDES-COL-0002` when this copy no longer agrees and must join again; `SLIDES-COL-0004`
- * for a malformed message.
- * @param {string} ops
- * @param {bigint} revision
- * @returns {Int32Array}
- */
-export function collab_receive(ops, revision) {
-    const val2 = BigInt.asIntN(64, revision);
-    const ptr0 = passStringToWasm0(ops, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.collab_receive(ptr0, len0, val2);
-    if (ret[3]) {
-        throw takeFromExternrefTable0(ret[2]);
-    }
-    var v3 = getArrayI32FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-    return v3;
-}
-
-/**
- * Replay a room's log, a JSON array, on the deck just opened from its seed.
- *
- * # Errors
- *
- * `SLIDES-COL-0002` when an operation does not apply.
- * @param {string} ops
- */
-export function collab_replay(ops) {
-    const ptr0 = passStringToWasm0(ops, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.collab_replay(ptr0, len0);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-/**
- * Whether any own edit is not yet acknowledged.
- * @returns {boolean}
- */
-export function collab_unacknowledged() {
-    const ret = wasm.collab_unacknowledged();
-    return ret !== 0;
-}
-
-/**
  * How many comment threads each slide has, in slide order.
  *
  * # Errors
@@ -372,7 +220,7 @@ export function copy_shapes(index, nodes) {
 }
 
 /**
- * Copy slides `indices` to the engine's clipboard for the thumbnail pane (`PAR-10`),
+ * Copy slides `indices` to the engine's clipboard for the thumbnail pane,
  * which outlives the deck; how many it holds.
  *
  * # Errors
@@ -537,17 +385,6 @@ export function design_slide_size(cx, cy, fit) {
 }
 
 /**
- * The first master's twelve theme colours now, `0xRRGGBB`; empty with no theme.
- * @returns {Uint32Array}
- */
-export function design_theme_colors() {
-    const ret = wasm.design_theme_colors();
-    var v1 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-    return v1;
-}
-
-/**
  * The built-in themes, one line each: `name|major|minor|variants`, the variants
  * separated by `;`, each twelve `RRGGBB` separated by `,`. Static data of our own;
  * nothing from the document.
@@ -679,7 +516,7 @@ export function edit_table(index, node, what, at) {
 }
 
 /**
- * Edits applied since the deck opened; counts up, never down (autosave, `SAVE-01`).
+ * Edits applied since the deck opened; counts up, never down (autosave).
  * @returns {number}
  */
 export function edits_applied() {
@@ -706,7 +543,7 @@ export function export_pdf() {
 }
 
 /**
- * Find (`UX-006`): every place `query` occurs, five numbers a match: `[slide, part,
+ * Find: every place `query` occurs, five numbers a match: `[slide, part,
  * node, start, end]`.
  *
  * # Errors
@@ -782,7 +619,7 @@ export function font_families() {
 }
 
 /**
- * Group the top-level shapes `nodes` of slide `index` (`PAR-03`, Ctrl+G): one undo
+ * Group the top-level shapes `nodes` of slide `index` (Ctrl+G): one undo
  * step. Returns the new group's node.
  *
  * # Errors
@@ -806,8 +643,8 @@ export function group_selection(index, nodes) {
 
 /**
  * The shapes directly inside group `group` of slide `index`, as [`slide_shapes`]
- * gives a slide's, each box on the slide: a second click in a group picks one
- * (`UX-015`). Empty for a node that is not a group.
+ * gives a slide's, each box on the slide: a second click in a group picks one.
+ * Empty for a node that is not a group.
  *
  * # Errors
  *
@@ -827,7 +664,7 @@ export function group_shapes(index, group) {
 }
 
 /**
- * Insert > Header & Footer (`UX-006`) on slide `index`, or on every slide with `all`:
+ * Insert > Header & Footer on slide `index`, or on every slide with `all`:
  * `date` and `footer` as fixed text (empty to take them away), the slide number, and
  * "Don't show on title slide". One undo step.
  *
@@ -1026,7 +863,7 @@ export function insert_table(index, rows, columns, x, y, cx, cy) {
 }
 
 /**
- * Insert > WordArt (`UX-006`): style `style` of [`WORDART_STYLES`] at this box
+ * Insert > WordArt: style `style` of [`WORDART_STYLES`] at this box
  * (EMU) on slide `index`, on top: one undo step. Returns its node.
  *
  * # Errors
@@ -1046,15 +883,6 @@ export function insert_wordart(index, style, x, y, cx, cy) {
         throw takeFromExternrefTable0(ret[1]);
     }
     return ret[0] >>> 0;
-}
-
-/**
- * The width of the picture the last [`render_slide_rgba`] returned.
- * @returns {number}
- */
-export function last_rgba_width() {
-    const ret = wasm.last_rgba_width();
-    return ret >>> 0;
 }
 
 /**
@@ -1184,7 +1012,7 @@ export function open_blank() {
 }
 
 /**
- * File > New from a template (`PAR-18`): the blank presentation in built-in theme
+ * File > New from a template: the blank presentation in built-in theme
  * `theme` (an index of `design_themes`), replacing any deck open before.
  *
  * # Errors
@@ -1201,7 +1029,7 @@ export function open_template(theme) {
 }
 
 /**
- * Animation Painter (`UX-006`): shape `to` on slide `index` gets shape `from`'s
+ * Animation Painter: shape `to` on slide `index` gets shape `from`'s
  * effects in place of its own.
  *
  * # Errors
@@ -1314,15 +1142,6 @@ export function preset_names() {
     var v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v1;
-}
-
-/**
- * The collaboration protocol's version.
- * @returns {number}
- */
-export function protocol_version() {
-    const ret = wasm.protocol_version();
-    return ret >>> 0;
 }
 
 /**
@@ -1479,28 +1298,6 @@ export function render_slide_png_hiding(index, width, nodes) {
 }
 
 /**
- * Draw slide `index` (from 0) about `width` pixels wide, as straight RGBA. The
- * width actually drawn is `pixels.length / 4 / height`; ask
- * [`last_rgba_width`] for it.
- *
- * # Errors
- *
- * As [`render_slide_png`], and `SLIDES-WSM-0003` if the picture cannot be read back.
- * @param {number} index
- * @param {number} width
- * @returns {Uint8Array}
- */
-export function render_slide_rgba(index, width) {
-    const ret = wasm.render_slide_rgba(index, width);
-    if (ret[3]) {
-        throw takeFromExternrefTable0(ret[2]);
-    }
-    var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v1;
-}
-
-/**
  * The Animation Styles gallery: shape `node`'s effects become `kind`; -1 removes them.
  *
  * # Errors
@@ -1520,7 +1317,7 @@ export function replace_animation(index, node, kind) {
 }
 
 /**
- * Replace All (`UX-006`): every match of `query` becomes `with`, one undo step;
+ * Replace All: every match of `query` becomes `with`, one undo step;
  * returns the count.
  *
  * # Errors
@@ -1552,7 +1349,7 @@ export function replace_text_all(query, _with, match_case) {
 }
 
 /**
- * Replace (`UX-006`): the match at `[start, end)` of a shape becomes `with`.
+ * Replace: the match at `[start, end)` of a shape becomes `with`.
  *
  * # Errors
  *
@@ -1645,7 +1442,7 @@ export function reset_picture(index, node, and_size) {
 }
 
 /**
- * Home > Reset (`UX-006`): slide `index`'s placeholders back to their layout's
+ * Home > Reset: slide `index`'s placeholders back to their layout's
  * position, size and look. One undo step.
  *
  * # Errors
@@ -1730,7 +1527,7 @@ export function save_deck_as(extension, drop_macros) {
 }
 
 /**
- * Add Section at slide `index` (`UX-006`), with ids the page makes: `id` for it, and
+ * Add Section at slide `index`, with ids the page makes: `id` for it, and
  * `default_id` for the "Default Section" a deck with none gets before it.
  *
  * # Errors
@@ -1766,7 +1563,7 @@ export function section_add(index, name, id, default_id) {
 }
 
 /**
- * Remove section `at` (`UX-006`); its slides join the section before it.
+ * Remove section `at`; its slides join the section before it.
  *
  * # Errors
  *
@@ -1783,7 +1580,7 @@ export function section_remove(at) {
 }
 
 /**
- * Rename section `at` (`UX-006`).
+ * Rename section `at`.
  *
  * # Errors
  *
@@ -1832,7 +1629,7 @@ export function selection_list(index) {
 }
 
 /**
- * Effect Options, Duration and Delay of effect `at` on slide `index` (`UX-006`):
+ * Effect Options, Duration and Delay of effect `at` on slide `index`:
  * `option` as [`misty_slides_transaction::EffectOption::from_code`] numbers it (99
  * keeps the effect's own), `ms` and `delay` in milliseconds.
  *
@@ -1976,7 +1773,7 @@ export function set_document_property(key, value) {
 
 /**
  * Crop: picture `node` cropped to `l, t, r, b` and placed at `x, y, cx, cy`, as one
- * undo step (`UX-003`).
+ * undo step.
  *
  * # Errors
  *
@@ -2023,7 +1820,7 @@ export function set_picture_style(index, node, name) {
 }
 
 /**
- * Give shape `node` of slide `index` this alt text (`PAR-44`); empty removes it. One
+ * Give shape `node` of slide `index` this alt text; empty removes it. One
  * undo step.
  *
  * # Errors
@@ -2089,7 +1886,7 @@ export function set_shape_hidden(index, node, hidden) {
 }
 
 /**
- * Insert > Link (`UX-006`): shape `node` of slide `index` links to `url` on a click,
+ * Insert > Link: shape `node` of slide `index` links to `url` on a click,
  * or, with an empty `url`, its link is taken away. One undo step. Stored, never
  * fetched.
  *
@@ -2289,7 +2086,7 @@ export function set_table_style(index, node, style) {
 }
 
 /**
- * Advance Slide on slide `index` (`UX-004`): `on_click`, and after `after_ms`
+ * Advance Slide on slide `index`: `on_click`, and after `after_ms`
  * milliseconds, `u32::MAX` for no timer.
  *
  * # Errors
@@ -2309,7 +2106,7 @@ export function set_transition_advance(index, on_click, after_ms) {
 }
 
 /**
- * Shape `node` of slide `index`'s alt text (`PAR-44`); empty when it has none.
+ * Shape `node` of slide `index`'s alt text; empty when it has none.
  *
  * # Errors
  *
@@ -2411,7 +2208,7 @@ export function shape_name(index, node) {
 }
 
 /**
- * How each slide advances in a slide show (`UX-004`), two numbers a slide in order:
+ * How each slide advances in a slide show, two numbers a slide in order:
  * 1 when a click advances it (else 0), then Advance Slide After in milliseconds plus
  * one, 0 for none.
  *
@@ -2474,7 +2271,7 @@ export function slide_animations(index) {
 }
 
 /**
- * Slide `index`'s comment threads, JSON (`UX-011`).
+ * Slide `index`'s comment threads, JSON.
  *
  * # Errors
  *
@@ -2607,7 +2404,7 @@ export function slide_notes(index) {
 }
 
 /**
- * Slide `index` in Outline View (`UX-006`): `[part, title, body]`, a node being -1
+ * Slide `index` in Outline View: `[part, title, body]`, a node being -1
  * where the slide has no such placeholder.
  *
  * # Errors
@@ -2666,7 +2463,7 @@ export function slide_report(index) {
 }
 
 /**
- * The deck's sections for the thumbnail pane (`UX-006`): two strings a section, its
+ * The deck's sections for the thumbnail pane: two strings a section, its
  * name (document text) and the place of its first slide.
  *
  * # Errors
@@ -2903,7 +2700,7 @@ export function text_caret(index, part, node, offset) {
 }
 
 /**
- * Change Case over `[start, end)` (`PAR-20`): `mode` `sentence`, `lower`, `upper`,
+ * Change Case over `[start, end)`: `mode` `sentence`, `lower`, `upper`,
  * `title` or `toggle`. One undo step; each run keeps its look.
  *
  * # Errors
@@ -3101,7 +2898,7 @@ export function text_offset_near(index, part, node, x, y) {
 }
 
 /**
- * Paste formatted text from another application over `[start, end)` (`PAR-11`), one
+ * Paste formatted text from another application over `[start, end)`, one
  * undo step: `texts` the runs, `looks` five numbers a run (bold, italic, underline as
  * -1 unsaid, 0 or 1; size in hundredths of a point and colour as `0xRRGGBB`, -1
  * unsaid), `lists` two a pasted paragraph (0 plain, 1 bulleted, 2 numbered; level).
@@ -3148,7 +2945,7 @@ export function text_paste_rich(part, node, start, end, texts, looks, lists) {
 
 /**
  * Replace a shape's whole text, a line feed starting a paragraph, as one undo step
- * (`UX-006`, Outline View).
+ * (Outline View).
  *
  * # Errors
  *
@@ -3216,7 +3013,7 @@ export function text_selection(index, part, node, start, end) {
 }
 
 /**
- * The Font dialog's OK over `[start, end)` (`PAR-20`): `fields` alternate a name and
+ * The Font dialog's OK over `[start, end)`: `fields` alternate a name and
  * its value, as [`Viewer::set_font`] reads them. One undo step.
  *
  * # Errors
@@ -3248,7 +3045,7 @@ export function text_set_font(part, node, start, end, fields) {
  * Paragraph alignment (`what` 0: `l`, `ctr`, `r`, `just`), Bullets (`what` 1: `on`,
  * `off`, `toggle` or a gallery style), Numbering (`what` 2: `toggle`, `off` or a
  * scheme), List Level (`what` 3: `up`, `down`) or Line Spacing (`what` 4: lines) for
- * the paragraphs `[start, end)` touches (`PAR-06`).
+ * the paragraphs `[start, end)` touches.
  *
  * # Errors
  *
@@ -3456,7 +3253,7 @@ export function undo_state() {
 }
 
 /**
- * Ungroup group `node` of slide `index` (`PAR-03`, Ctrl+Shift+G): one undo step.
+ * Ungroup group `node` of slide `index` (Ctrl+Shift+G): one undo step.
  * Returns the children's nodes, back to front.
  *
  * # Errors
@@ -3494,7 +3291,7 @@ export function version() {
 }
 
 /**
- * The WordArt gallery's names, in order, for the page (`UX-006`).
+ * The WordArt gallery's names, in order, for the page.
  * @returns {string[]}
  */
 export function wordart_styles() {
