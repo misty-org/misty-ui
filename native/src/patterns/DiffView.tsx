@@ -4,6 +4,8 @@ import type { DiffInput } from "../../../src/patterns/diff_input";
 import { diffRows, parseDiff, type DiffLineRef, type DiffRow } from "../../../src/patterns/diff_model";
 import { Text } from "../display/Text";
 import { cn } from "../lib/class_names";
+import { hidden } from "../lib/hidden";
+import { keyboardDismissMode } from "../lib/keyboard";
 
 type Line = Exclude<DiffRow, { kind: "gap" }>;
 
@@ -115,7 +117,7 @@ export function DiffView({
       ListHeaderComponent={header}
       ListFooterComponent={footer}
       keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="interactive"
+      keyboardDismissMode={keyboardDismissMode}
       contentContainerClassName="pb-10"
       style={{ width }}
     />
@@ -125,7 +127,7 @@ export function DiffView({
       <Text
         mono
         size="caption"
-        accessibilityElementsHidden
+        {...hidden()}
         className="absolute opacity-0"
         onLayout={(event) => setLetter(event.nativeEvent.layout.width / 20)}
       >

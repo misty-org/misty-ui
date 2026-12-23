@@ -1,18 +1,22 @@
 import {
   Fragment,
+  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
+  type ComponentProps,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../class_names";
 import { Surface } from "../display/Surface";
 import { Text } from "../display/Text";
 import { Separator } from "./Separator";
 import { SidePanel, SidePanelHeader } from "./SidePanel";
-import { SplitHandle, SplitPane, SplitPanes } from "./SplitHandle";
+import { SplitHandle, SplitPane, SplitPanes, type SplitPanesHandle } from "./SplitHandle";
 import "./editor_dock_layout.css";
 
 /** One of the four dockable edges around the Editor's code surface. */
@@ -89,11 +93,68 @@ function defaultAreaBlockSize(count: number, index: number, saved?: readonly num
   return 100 / count;
 }
 
+/** Whole-number-safe percentages that always add up to 100. */
+function shares(sizes: readonly number[]): number[] {
+  const total = sizes.reduce((sum, size) => sum + size, 0);
+  return total > 0 ? sizes.map((size) => (size / total) * 100) : [...sizes];
+}
+
+/**
+ * Split panes that follow `sizes` when they change from outside (a reset, a preset, or a pane that
+ * was added or hidden), so the panes never have to be built again to take new sizes.
+ */
+function DockPanes({
+  sizes,
+  ...props
+}: { sizes: readonly number[] } & Omit<ComponentProps<typeof SplitPanes>, "ref">) {
+  const group = useRef<SplitPanesHandle>(null);
+  const wanted = sizes.join(",");
+  useLayoutEffect(() => {
+    const next = wanted.split(",").map(Number);
+    const now = group.current?.getLayout();
+    if (!now || now.length !== next.length) return;
+    if (next.some((size, index) => Math.abs(size - now[index]!) > 0.1)) {
+      group.current?.setLayout(next);
+    }
+  }, [wanted]);
+  return <SplitPanes ref={group} {...props} />;
+}
+
+/**
+ * Holds a block's page element while the block is docked here. The block itself is drawn once, in
+ * that element, so moving it to another area keeps what was typed, selected and scrolled in it.
+ */
+function DockSlot({ host }: { host: HTMLElement }) {
+  const slot = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    slot.current?.append(host);
+    for (const [element, top, left] of scrolled.get(host) ?? []) {
+      element.scrollTop = top;
+      element.scrollLeft = left;
+    }
+    scrolled.delete(host);
+    return () => {
+      const kept: [Element, number, number][] = [];
+      for (const element of host.querySelectorAll("*")) {
+        if (element.scrollTop || element.scrollLeft) {
+          kept.push([element, element.scrollTop, element.scrollLeft]);
+        }
+      }
+      scrolled.set(host, kept);
+    };
+  }, [host]);
+  return <div ref={slot} className="flex h-full min-h-0 min-w-0 flex-1 flex-col" />;
+}
+
+/** Where each block was scrolled when it was last taken out of the page to be moved. */
+const scrolled = new WeakMap<HTMLElement, [Element, number, number][]>();
+
 /**
  * The Editor page's four-area docking layout built on `SplitPanes` and `SidePanel`: left, right,
  * top and bottom tool areas around a central code surface, counting as a single pane in the
  * window. People drag a block's header between any of the four areas or beside another block,
  * resize every split via its hairline seam, and hide or restore blocks without leaving the page.
+ * The code surface and the other blocks keep their state while a block is hidden, shown or moved.
  * Not for top-level window docking (that stays with the app shell) or a single side panel beside
  * a chat (use `FramedPage` with `SidePanel`).
  */
@@ -115,6 +176,28 @@ export function EditorDockLayout<Id extends string = string>({
     y: number;
     spot: DropSpot<Id> | null;
   } | null>(null);
+
+  // Several panes can report sizes in one update, so each builds on what the others just said.
+  const latestSizes = useRef(sizes);
+  useEffect(() => {
+    latestSizes.current = sizes;
+  }, [sizes]);
+  const changeSizes = (change: (current: EditorDockSizes) => EditorDockSizes) => {
+    if (!onSizesChange) return;
+    latestSizes.current = change(latestSizes.current ?? {});
+    onSizesChange(latestSizes.current);
+  };
+
+  const hosts = useRef(new Map<Id, HTMLElement>());
+  const hostOf = (id: Id) => {
+    let host = hosts.current.get(id);
+    if (!host) {
+      host = document.createElement("div");
+      host.className = "flex h-full min-h-0 min-w-0 flex-1 flex-col";
+      hosts.current.set(id, host);
+    }
+    return host;
+  };
 
   const visibleOn = (side: EditorDockSide): Id[] =>
     areas[side].filter((id) => Boolean(blocks[id]));
@@ -269,17 +352,20 @@ export function EditorDockLayout<Id extends string = string>({
   const renderArea = (side: EditorDockSide, ids: Id[]) => {
     const horizontal = isHorizontalSide(side);
     const savedArea = sizes?.areas?.[side];
+    const areaSizes = shares(
+      ids.map((_, index) => defaultAreaBlockSize(ids.length, index, savedArea)),
+    );
     return (
-      <SplitPanes
-        key={`${side}:${ids.join(",")}`}
+      <DockPanes
+        sizes={areaSizes}
         direction={horizontal ? "horizontal" : "vertical"}
         className="h-full min-h-0 min-w-0 overflow-hidden"
         onLayout={(layout) => {
-          if (!onSizesChange || layout.length !== ids.length) return;
-          onSizesChange({
-            ...sizes,
-            areas: { ...sizes?.areas, [side]: layout },
-          });
+          if (layout.length !== ids.length) return;
+          changeSizes((current) => ({
+            ...current,
+            areas: { ...current.areas, [side]: layout },
+          }));
         }}
       >
         {ids.map((id, index) => (
@@ -296,14 +382,14 @@ export function EditorDockLayout<Id extends string = string>({
               id={`${side}-${id}`}
               order={index}
               minSize={16}
-              defaultSize={defaultAreaBlockSize(ids.length, index, savedArea)}
+              defaultSize={areaSizes[index]}
               className="flex min-h-0 min-w-0 flex-col overflow-hidden"
             >
-              {renderBlock(id)}
+              <DockSlot host={hostOf(id)} />
             </SplitPane>
           </Fragment>
         ))}
-      </SplitPanes>
+      </DockPanes>
     );
   };
 
@@ -320,22 +406,29 @@ export function EditorDockLayout<Id extends string = string>({
     100 - (topIds.length ? topSize : 0) - (bottomIds.length ? bottomSize : 0),
   );
 
-  const verticalKey = `${topIds.length > 0 ? "t" : ""}-c-${bottomIds.length > 0 ? "b" : ""}`;
-  const horizontalKey = `${leftIds.length > 0 ? "l" : ""}-m-${rightIds.length > 0 ? "r" : ""}`;
+  const columnSizes = shares([
+    ...(topIds.length ? [topSize] : []),
+    centerHeight,
+    ...(bottomIds.length ? [bottomSize] : []),
+  ]);
+  const rowSizes = shares([
+    ...(leftIds.length ? [leftSize] : []),
+    middleWidth,
+    ...(rightIds.length ? [rightSize] : []),
+  ]);
 
   const middleColumn = (
-    <SplitPanes
-      key={verticalKey}
+    <DockPanes
+      sizes={columnSizes}
       direction="vertical"
       className="h-full min-h-0 min-w-0 overflow-hidden"
       onLayout={(layout) => {
-        if (!onSizesChange) return;
-        let cursor = 0;
-        const next: EditorDockSizes = { ...sizes };
-        if (topIds.length) next.top = layout[cursor++];
-        cursor += 1;
-        if (bottomIds.length) next.bottom = layout[cursor++];
-        onSizesChange(next);
+        if (layout.length !== columnSizes.length) return;
+        changeSizes((current) => ({
+          ...current,
+          ...(topIds.length ? { top: layout[0] } : {}),
+          ...(bottomIds.length ? { bottom: layout[layout.length - 1] } : {}),
+        }));
       }}
     >
       {topIds.length > 0 ? (
@@ -344,7 +437,7 @@ export function EditorDockLayout<Id extends string = string>({
             id="editor-dock-top"
             order={0}
             minSize={14}
-            defaultSize={topSize}
+            defaultSize={columnSizes[0]}
             className="flex min-h-0 min-w-0 flex-col overflow-hidden"
           >
             {renderArea("top", topIds)}
@@ -361,7 +454,7 @@ export function EditorDockLayout<Id extends string = string>({
         id="editor-dock-center"
         order={1}
         minSize={25}
-        defaultSize={centerHeight}
+        defaultSize={columnSizes[topIds.length ? 1 : 0]}
         className="flex min-h-0 min-w-0 flex-col overflow-hidden"
       >
         <div
@@ -383,14 +476,14 @@ export function EditorDockLayout<Id extends string = string>({
             id="editor-dock-bottom"
             order={2}
             minSize={14}
-            defaultSize={bottomSize}
+            defaultSize={columnSizes[columnSizes.length - 1]}
             className="flex min-h-0 min-w-0 flex-col overflow-hidden"
           >
             {renderArea("bottom", bottomIds)}
           </SplitPane>
         </>
       ) : null}
-    </SplitPanes>
+    </DockPanes>
   );
 
   const draggedDef = drag ? blocks[drag.block] : undefined;
@@ -398,18 +491,17 @@ export function EditorDockLayout<Id extends string = string>({
 
   return (
     <div ref={rootRef} data-slot="editor-dock-layout" className={cn("misty-editor-dock", className)}>
-      <SplitPanes
-        key={horizontalKey}
+      <DockPanes
+        sizes={rowSizes}
         direction="horizontal"
         className="h-full min-h-0 min-w-0 overflow-hidden"
         onLayout={(layout) => {
-          if (!onSizesChange) return;
-          let cursor = 0;
-          const next: EditorDockSizes = { ...sizes };
-          if (leftIds.length) next.left = layout[cursor++];
-          cursor += 1;
-          if (rightIds.length) next.right = layout[cursor++];
-          onSizesChange(next);
+          if (layout.length !== rowSizes.length) return;
+          changeSizes((current) => ({
+            ...current,
+            ...(leftIds.length ? { left: layout[0] } : {}),
+            ...(rightIds.length ? { right: layout[layout.length - 1] } : {}),
+          }));
         }}
       >
         {leftIds.length > 0 ? (
@@ -418,7 +510,7 @@ export function EditorDockLayout<Id extends string = string>({
               id="editor-dock-left"
               order={0}
               minSize={12}
-              defaultSize={leftSize}
+              defaultSize={rowSizes[0]}
               className="flex min-h-0 min-w-0 flex-col overflow-hidden"
             >
               {renderArea("left", leftIds)}
@@ -435,7 +527,7 @@ export function EditorDockLayout<Id extends string = string>({
           id="editor-dock-middle"
           order={1}
           minSize={30}
-          defaultSize={middleWidth}
+          defaultSize={rowSizes[leftIds.length ? 1 : 0]}
           className="flex min-h-0 min-w-0 flex-col overflow-hidden"
         >
           {middleColumn}
@@ -452,14 +544,17 @@ export function EditorDockLayout<Id extends string = string>({
               id="editor-dock-right"
               order={2}
               minSize={16}
-              defaultSize={rightSize}
+              defaultSize={rowSizes[rowSizes.length - 1]}
               className="flex min-h-0 min-w-0 flex-col overflow-hidden"
             >
               {renderArea("right", rightIds)}
             </SplitPane>
           </>
         ) : null}
-      </SplitPanes>
+      </DockPanes>
+      {[...leftIds, ...rightIds, ...topIds, ...bottomIds]
+        .sort()
+        .map((id) => createPortal(renderBlock(id), hostOf(id), id))}
       {drag?.spot ? (
         <div className="misty-editor-dock-drop" style={drag.spot.box} aria-hidden="true" />
       ) : null}

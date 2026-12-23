@@ -11,19 +11,20 @@ import {
   DialogDescription,
   DialogFooter,
 } from "../../overlays/Dialog";
-
-type Base = { commentId: string; revision: string };
-export type GithubCommentEdit = Base & { kind: "edit"; body: string };
-export type GithubCommentChange =
-  GithubCommentEdit | (Base & { kind: "delete" });
+import {
+  commentCanSave,
+  type CommentBase,
+  type GithubCommentEdit,
+} from "./comment_edits";
+export type { GithubCommentChange, GithubCommentEdit } from "./comment_edits";
 
 export function GithubCommentEditor(
-  props: Base & {
+  props: CommentBase & {
     viewer: string;
     body: string;
     busy?: boolean;
     onEdit?: (action: GithubCommentEdit) => Promise<boolean>;
-    onDelete?: (action: Base & { kind: "delete" }) => Promise<boolean>;
+    onDelete?: (action: CommentBase & { kind: "delete" }) => Promise<boolean>;
   },
 ) {
   const [choice, choose] = useState<"edit" | "delete">();
@@ -35,10 +36,7 @@ export function GithubCommentEditor(
   if (!onEdit && !onDelete) return null;
   const editing = choice === "edit";
   const pending = saving || !!busy;
-  const valid =
-    !!text.trim() &&
-    text.trim() !== body.trim() &&
-    new TextEncoder().encode(text.trim()).length <= 65536;
+  const valid = commentCanSave(text, body);
   const close = () => {
     setUnconfirmed(false);
     choose(undefined);

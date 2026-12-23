@@ -6,6 +6,7 @@ import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture
 import { Text } from "../display/Text";
 import { Icon } from "../icons/Icon";
 import { cn } from "../lib/class_names";
+import { hidden } from "../lib/hidden";
 import { springs } from "../lib/motion";
 import { Press } from "./Press";
 
@@ -36,7 +37,7 @@ export function SwipeRow({ actions, children }: SwipeRowProps) {
       }}
       onSwipeableClose={() => setOpen(false)}
       renderRightActions={() => (
-        <View className="flex-row" accessibilityElementsHidden={!open} importantForAccessibility={open ? "auto" : "no-hide-descendants"}>
+        <View className="flex-row" {...hidden(!open)}>
           {actions.map((action) => (
             <Press
               key={action.label}

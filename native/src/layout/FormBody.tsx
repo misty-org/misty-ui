@@ -3,6 +3,7 @@ import { View, type ViewStyle } from "react-native";
 import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cn } from "../lib/class_names";
+import { keyboardDismissMode } from "../lib/keyboard";
 
 /** What stays between the buttons and the keyboard. */
 const gap = 9;
@@ -31,7 +32,7 @@ export function FormBody({ foot, footClassName, clear = 54, contentStyle, childr
         bottomOffset={(foot ? footHeight - spare : 0) + clear}
         extraKeyboardSpace={-spare}
         keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
+        keyboardDismissMode={keyboardDismissMode}
         alwaysBounceVertical={false}
       >
         {children}

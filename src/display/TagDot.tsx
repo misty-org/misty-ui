@@ -1,20 +1,25 @@
 import { cn } from "../class_names";
 import type { ItemTone } from "../icons/item_tones";
 import { Tooltip } from "../overlays/Tooltip";
+import { tagToneName } from "./tag_tones";
+
+export { tagToneName };
 
 /** Finder's tag colors by its numbers, 1 to 7; 0 is a tag with no color. */
-const tagTones: ReadonlyArray<{ name: string; dot: string; tone?: ItemTone }> = [
-  { name: "Gray", dot: "bg-tag-gray" },
-  { name: "Green", dot: "bg-tag-green", tone: "green" },
-  { name: "Purple", dot: "bg-tag-purple", tone: "violet" },
-  { name: "Blue", dot: "bg-tag-blue", tone: "blue" },
-  { name: "Yellow", dot: "bg-tag-yellow", tone: "amber" },
-  { name: "Red", dot: "bg-tag-red", tone: "red" },
-  { name: "Orange", dot: "bg-tag-orange", tone: "orange" },
+const tagTones: ReadonlyArray<{ dot: string; tone?: ItemTone }> = [
+  { dot: "bg-tag-gray" },
+  { dot: "bg-tag-green", tone: "green" },
+  { dot: "bg-tag-purple", tone: "violet" },
+  { dot: "bg-tag-blue", tone: "blue" },
+  { dot: "bg-tag-yellow", tone: "amber" },
+  { dot: "bg-tag-red", tone: "red" },
+  { dot: "bg-tag-orange", tone: "orange" },
 ];
 
 function tagTone(color: number) {
-  return Number.isInteger(color) && color >= 1 && color <= 7 ? tagTones[color - 1] : null;
+  return Number.isInteger(color) && color >= 1 && color <= 7
+    ? tagTones[color - 1]
+    : null;
 }
 
 /**
@@ -23,14 +28,6 @@ function tagTone(color: number) {
  */
 export function tagToneItem(color: number): ItemTone | undefined {
   return tagTone(color)?.tone;
-}
-
-/**
- * The name of a Finder tag color, by Finder's number (1 Gray, 2 Green, 3 Purple, 4 Blue, 5 Yellow,
- * 6 Red, 7 Orange), for a menu of colors to pick. Any other number is "No color".
- */
-export function tagToneName(color: number): string {
-  return tagTone(color)?.name ?? "No color";
 }
 
 /** A Finder tag: its name and its color, by Finder's number (0 for none). */
@@ -59,9 +56,21 @@ function Dot({ color, className }: { color: number; className?: string }) {
  * number draws a hollow ring, a tag with no color). `label` is its accessible name, usually the
  * tag's name. Several tags on one item are `TagDots`, never a row of these.
  */
-export function TagDot({ color, label, className }: { color: number; label: string; className?: string }) {
+export function TagDot({
+  color,
+  label,
+  className,
+}: {
+  color: number;
+  label: string;
+  className?: string;
+}) {
   return (
-    <span role="img" aria-label={label} className={cn("inline-flex shrink-0", className)}>
+    <span
+      role="img"
+      aria-label={label}
+      className={cn("inline-flex shrink-0", className)}
+    >
       <Dot color={color} />
     </span>
   );
@@ -73,7 +82,9 @@ const mostDots = 3;
 /** "Work", "Work and Home", "Work, Home and Later". */
 function tagList(tags: ReadonlyArray<FinderTagMark>) {
   const names = tags.map((tag) => tag.name);
-  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return names.length < 2
+    ? (names[0] ?? "")
+    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 /**
@@ -108,7 +119,14 @@ export function TagDots({
           <Dot
             key={`${tag.name}-${index}`}
             color={tag.color}
-            className={shown.length > 1 ? cn("ring-2", ring === "card" ? "ring-charcoal-card" : "ring-charcoal-bg") : undefined}
+            className={
+              shown.length > 1
+                ? cn(
+                    "ring-2",
+                    ring === "card" ? "ring-charcoal-card" : "ring-charcoal-bg",
+                  )
+                : undefined
+            }
           />
         ))}
       </span>

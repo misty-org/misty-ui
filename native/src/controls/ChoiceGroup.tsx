@@ -7,6 +7,9 @@ import { Text } from "../display/Text";
 import { springs } from "../lib/motion";
 import { Press } from "./Press";
 
+/** About how wide a letter of a label is, before iOS makes text larger. */
+const glyph = 9.5;
+
 export type Choice<Value extends string> = { value: Value; label: string; count?: number };
 
 /** A few choices of equal width where one is picked. Its fill slides to the picked one. */
@@ -26,6 +29,8 @@ export function ChoiceGroup<Value extends string>({
   const still = useReducedMotion();
   const [width, setWidth] = useState(0);
   const each = width / options.length;
+  // Large text stops growing where the longest label would be cut, so they all keep one size.
+  const fits = Math.max(1, ...(width ? [Math.min(...options.map(({ label: text, count }) => (each - (count ? 46 : 20)) / (text.length * glyph)))] : []));
   const picked = options.findIndex((option) => option.value === value);
   const at = useSharedValue(picked);
   useEffect(() => {
@@ -58,7 +63,7 @@ export function ChoiceGroup<Value extends string>({
               onChange(option.value);
             }}
           >
-            <Text oneLine weight="medium" tone={selected ? "bright" : "muted"} className="shrink">{option.label}</Text>
+            <Text oneLine maxFontSizeMultiplier={fits} weight="medium" tone={selected ? "bright" : "muted"} className="shrink">{option.label}</Text>
             <CountMark count={option.count ?? 0} />
           </Press>
         );

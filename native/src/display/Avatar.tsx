@@ -1,6 +1,7 @@
 import { Image, View } from "react-native";
 import { hashSeed } from "../../../src/icons/bot_sprites";
 import { cn } from "../lib/class_names";
+import { hidden } from "../lib/hidden";
 import { Text } from "./Text";
 
 const sizes = {
@@ -30,10 +31,10 @@ export type AvatarProps = {
 /** A person's face. Without a picture it is their initial on a tone that is always theirs. */
 export function Avatar({ id, name, size = "md", picture }: AvatarProps) {
   if (picture)
-    return <Image accessibilityElementsHidden source={{ uri: picture }} className={cn("rounded-full bg-control-hover", sizes[size].box)} />;
+    return <Image {...hidden()} source={{ uri: picture }} className={cn("rounded-full bg-control-hover", sizes[size].box)} />;
   return (
     <View
-      accessibilityElementsHidden
+      {...hidden()}
       className={cn("items-center justify-center rounded-full", sizes[size].box, tones[hashSeed(id) % tones.length])}
     >
       <Text allowFontScaling={false} weight="semibold" className={cn(sizes[size].text, "text-avatar-ink")}>

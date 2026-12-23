@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { Modal, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { Text } from "../display/Text";
+import { keyboardDismissMode } from "../lib/keyboard";
 import { rubberBand, springs } from "../lib/motion";
 import { onceSheetsLeft, sheetLeaves } from "../lib/sheets_leaving";
 
@@ -25,7 +26,10 @@ export type BottomSheetProps = {
 /** Misty's sheet: the page's own color with a hairline edge, rising on a spring and dragged away. */
 export function BottomSheet({ open, onClose, title, label, full, footer, children }: BottomSheetProps) {
   const { height } = useWindowDimensions();
-  const { top, bottom } = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
+  // A page under a call’s strip has no room to leave at its top, but a sheet still covers the whole screen.
+  const top = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
+  const { bottom } = insets;
   const keyboard = useReanimatedKeyboardAnimation();
   const [mounted, setMounted] = useState(false);
   const leaves = mounted && !open;
@@ -58,7 +62,7 @@ export function BottomSheet({ open, onClose, title, label, full, footer, childre
     .activeOffsetY([-12, 12])
     .hitSlop(scrolls ? { top: 0, height: 64 } : undefined)
     .onChange((event) => {
-      offset.set(event.translationY > 0 ? event.translationY : -rubberBand(-event.translationY, height));
+      offset.set(event.translationY > 0 ? event.translationY : rubberBand(event.translationY, height));
     })
     .onEnd((event) => {
       if (event.translationY > 120 || event.velocityY > 700) scheduleOnRN(onClose);
@@ -70,7 +74,7 @@ export function BottomSheet({ open, onClose, title, label, full, footer, childre
 
   if (!mounted) return null;
   return (
-    <Modal transparent visible animationType="none" statusBarTranslucent onRequestClose={onClose}>
+    <Modal transparent visible animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1, justifyContent: "flex-end" }}>
         <Animated.View style={scrim} className="absolute inset-0 bg-scrim">
           <Pressable accessibilityLabel="Close" accessibilityRole="button" onPress={onClose} style={{ flex: 1 }} />
@@ -81,7 +85,8 @@ export function BottomSheet({ open, onClose, title, label, full, footer, childre
             accessibilityLabel={label ?? title}
             onAccessibilityEscape={onClose}
             onLayout={(event) => tall.set(event.nativeEvent.layout.height)}
-            style={[{ maxHeight: tallest, height: full ? tallest : undefined }, sheet]}
+            // A part of a pixel under it would show the page.
+            style={[{ maxHeight: tallest, height: full ? tallest : undefined, marginBottom: -StyleSheet.hairlineWidth }, sheet]}
             className="overflow-hidden rounded-t-[24px] border-[0.5px] border-b-0 border-charcoal-border-strong bg-charcoal-card"
           >
             <View className="h-5 items-center justify-center">
@@ -98,7 +103,7 @@ export function BottomSheet({ open, onClose, title, label, full, footer, childre
               onLayout={(event) => setShown(event.nativeEvent.layout.height)}
               onContentSizeChange={(_, size) => setHeld(size)}
               keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="interactive"
+              keyboardDismissMode={keyboardDismissMode}
             >
               {children}
             </ScrollView>

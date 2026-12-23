@@ -96,6 +96,9 @@ ${[...fixed]
 
 @layer theme {
   :root {
+    @variant android {
+      --font-mono: "monospace";
+    }
     @variant dark {
 ${rows(dark)}
     }

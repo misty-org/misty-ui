@@ -7,6 +7,7 @@ import { IconButton } from "../controls/IconButton";
 import { Text } from "../display/Text";
 import { FormBody } from "../layout/FormBody";
 import { cn } from "../lib/class_names";
+import { hidden } from "../lib/hidden";
 
 export type StepPageProps = {
   /** Goes to the page before; Back shows only when it is given. */
@@ -53,7 +54,7 @@ export function StepPage({ onBack, steps = 1, current = 0, icon, title, line, ch
       <FormBody foot={actions} footClassName="px-4" clear={clear} contentStyle={{ paddingTop: 18, paddingBottom: 27, paddingHorizontal: 18 }}>
         <Animated.View key={title} entering={still ? undefined : FadeInDown.duration(260)} className="gap-6">
           <View className="gap-1.5 px-1">
-            {icon ? <View accessibilityElementsHidden className="mb-3 items-start">{icon}</View> : null}
+            {icon ? <View {...hidden()} className="mb-3 items-start">{icon}</View> : null}
             <Text size="display" tone="bright" weight="semibold" accessibilityRole="header">{title}</Text>
             {line ? <Text size="body" tone="muted">{line}</Text> : null}
           </View>

@@ -10,25 +10,17 @@ import { notify } from "../../feedback/Notices";
 import { PaneLoading } from "../../feedback/PaneLoading";
 import { useConfirmDelete } from "../../overlays/ConfirmDeleteDialog";
 import {
+  checkJobFailed,
+  type CheckJob,
+  type CheckLogDetails,
+  type CheckViewer,
+} from "./check_log";
+export type { CheckJob, CheckLogDetails, CheckViewer } from "./check_log";
+import {
   findInitialCheckLogDiagnostic,
   measureInitialCheckLogScrollTop,
 } from "./check-log-initial-diagnostic-position";
 
-export type CheckJob = {
-  id: number;
-  name: string;
-  state: string;
-  failedSteps: string[];
-};
-export type CheckViewer = { id: number; login: string };
-export type CheckLogDetails = {
-  jobs: CheckJob[];
-  selected: number | null;
-  viewer: CheckViewer | null;
-  excerpt: { text: string; truncated: boolean } | null;
-  logUnavailable: boolean;
-  hasMore: boolean;
-};
 export type CheckLogSource = {
   key: string;
   canRerun: boolean;
@@ -128,11 +120,7 @@ export function PullRequestCheckLog({
     };
   }, [selection, revision]);
   const job = details?.jobs.find((row) => row.id === details.selected);
-  const failed =
-    job &&
-    ["failure", "failed", "timed_out", "cancelled", "canceled"].includes(
-      job.state,
-    );
+  const failed = job && checkJobFailed(job);
   const viewer = details?.viewer;
   function rerun(chosen: CheckJob, as: CheckViewer) {
     const request = generation.current;

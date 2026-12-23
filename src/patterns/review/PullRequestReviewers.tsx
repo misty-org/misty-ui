@@ -27,23 +27,23 @@ import {
   CommandItem,
   CommandList,
 } from "../../overlays/Command";
+import {
+  combineReviewers,
+  isTeam,
+  loginKey,
+  reviewerCandidateKey,
+  type ReviewerCatalog,
+  type ReviewerChange,
+  type ReviewerPage,
+  type ReviewerPerson,
+} from "./reviewer_catalog";
+export { reviewerCandidateKey } from "./reviewer_catalog";
+export type {
+  ReviewerChange,
+  ReviewerPage,
+  ReviewerPerson,
+} from "./reviewer_catalog";
 
-export type ReviewerPerson = { id: number; login: string };
-export type ReviewerPage = {
-  viewer: ReviewerPerson | null;
-  requested: ReviewerPerson[];
-  candidates: ReviewerPerson[];
-  hasMore: boolean;
-  /** Absent on GitLab and on hosts without GitHub team support. */
-  teamsAvailable?: boolean;
-};
-export type ReviewerChange = {
-  viewer: ReviewerPerson;
-  expected: ReviewerPerson[];
-  person: ReviewerPerson;
-  page: number;
-  action: "request" | "remove";
-};
 export type ReviewerSource = {
   key: string;
   number: number;
@@ -56,64 +56,6 @@ export type ReviewerSource = {
   read(page: number): Promise<ReviewerPage>;
   change(update: ReviewerChange): Promise<void>;
 };
-type Option = { person: ReviewerPerson; page: number };
-type Catalog = Omit<ReviewerPage, "candidates"> & {
-  page: number;
-  candidates: Option[];
-};
-const loginKey = (s: string) => s.trim().replace(/^@/, "").toLowerCase();
-const isTeam = (person: ReviewerPerson) => person.login.includes("/");
-
-// GitHub assigns user IDs and team IDs independently.
-export function reviewerCandidateKey(person: ReviewerPerson) {
-  return (isTeam(person) ? "team:" : "user:") + person.id;
-}
-
-function identity(person: ReviewerPerson | null) {
-  return person ? JSON.stringify([person.id, loginKey(person.login)]) : "";
-}
-
-// Normalize @logins and exclude duplicates, the author and existing
-// requests. Only the inspected provider IDs can reach the confirmation step.
-function combine(
-  source: ReviewerSource,
-  page: number,
-  result: ReviewerPage,
-  previous?: Catalog,
-): Catalog {
-  const { viewer, requested, hasMore } = result;
-  if (
-    previous &&
-    (identity(previous.viewer) !== identity(viewer) ||
-      JSON.stringify(previous.requested.map(identity).sort()) !==
-        JSON.stringify(requested.map(identity).sort()))
-  )
-    throw Error("Reviewer list changed");
-  const seen = new Set([loginKey(source.author)]);
-  const ids = new Set<string>();
-  const teamsAvailable =
-    previous?.teamsAvailable === false ? false : result.teamsAvailable;
-  const candidates: Option[] = [];
-  for (const person of requested) {
-    seen.add(loginKey(person.login));
-    ids.add(reviewerCandidateKey(person));
-  }
-  for (const row of [
-    ...(previous?.candidates ?? []),
-    ...result.candidates.map((person) => ({ person, page })),
-  ]) {
-    const key = loginKey(row.person.login);
-    const id = reviewerCandidateKey(row.person);
-    if (isTeam(row.person) && (source.provider !== "GitHub" || !teamsAvailable))
-      continue;
-    if (!key || seen.has(key) || ids.has(id)) continue;
-    seen.add(key);
-    ids.add(id);
-    candidates.push(row);
-  }
-  return { viewer, requested, candidates, hasMore, page, teamsAvailable };
-}
-
 function ReviewerDialog({
   source: incoming,
   trigger,
@@ -131,14 +73,14 @@ function ReviewerDialog({
   const alive = useRef(false);
   const fetching = useRef(false);
   const writing = useRef(false);
-  const [catalog, setCatalog] = useState<Catalog>();
+  const [catalog, setCatalog] = useState<ReviewerCatalog>();
   const [choice, select] = useState<ReviewerChange>();
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(false);
   const visible = () =>
     alive.current && incoming.key === source.key && source.current();
-  const read = async (previous?: Catalog) => {
+  const read = async (previous?: ReviewerCatalog) => {
     if (fetching.current || writing.current || !visible()) return;
     const page = (previous?.page ?? 0) + 1;
     if (page > 100) return;
@@ -147,7 +89,8 @@ function ReviewerDialog({
     setBusy(true);
     try {
       const result = await source.read(page);
-      if (visible()) setCatalog(combine(source, page, result, previous));
+      if (visible())
+        setCatalog(combineReviewers(source, page, result, previous));
     } catch {
       if (visible()) {
         setCatalog(undefined);

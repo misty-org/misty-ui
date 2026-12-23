@@ -48,26 +48,35 @@ export function NavGroup({
   title,
   open,
   onToggle,
+  onLongPress,
+  end,
   children,
 }: {
   title: string;
   open: boolean;
   onToggle: () => void;
+  onLongPress?: () => void;
+  /** Its own control, such as one that adds to it. */
+  end?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <View className="pt-2">
-      <Press
-        scrolls
-        accessibilityLabel={title}
-        accessibilityState={{ expanded: open }}
-        wash="rounded-md bg-row-active"
-        className="mx-2 min-h-8 flex-row items-center gap-1 self-start rounded-md px-2"
-        onPress={onToggle}
-      >
-        <Text size="meta" tone="muted" weight="medium">{title}</Text>
-        <Icon icon={open ? ChevronDown : ChevronRight} size="detail" color="cream-muted" />
-      </Press>
+      <View className="mx-2 flex-row items-center justify-between">
+        <Press
+          scrolls
+          accessibilityLabel={title}
+          accessibilityState={{ expanded: open }}
+          wash="rounded-md bg-row-active"
+          className="min-h-8 shrink flex-row items-center gap-1 rounded-md px-2"
+          onPress={onToggle}
+          onLongPress={onLongPress}
+        >
+          <Text size="meta" tone="muted" weight="medium">{title}</Text>
+          <Icon icon={open ? ChevronDown : ChevronRight} size="detail" color="cream-muted" />
+        </Press>
+        {end ? <View className="-my-1">{end}</View> : null}
+      </View>
       {children}
     </View>
   );

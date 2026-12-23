@@ -6,6 +6,7 @@ import { IconButton } from "../controls/IconButton";
 import { Press } from "../controls/Press";
 import { Text } from "../display/Text";
 import { cn } from "../lib/class_names";
+import { hidden } from "../lib/hidden";
 
 export * from "../../../src/patterns/day_strings";
 
@@ -42,7 +43,7 @@ export function MonthGrid({
         <IconButton label="Previous month" icon={ChevronLeft} onPress={() => onMonthChange(dayString(addMonths(first, -1)))} />
         <IconButton label="Next month" icon={ChevronRight} onPress={() => onMonthChange(dayString(addMonths(first, 1)))} />
       </View>
-      <View accessibilityElementsHidden className="flex-row">
+      <View {...hidden()} className="flex-row">
         {week.map((at) => (
           <Text key={at} size="caption" tone="muted" className="flex-1 text-center">
             {addDays(start, at).toLocaleDateString(undefined, { weekday: "narrow" })}

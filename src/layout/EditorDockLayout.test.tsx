@@ -48,7 +48,70 @@ function renderDock(
   );
 }
 
+/** Fields the test types into, so a rebuilt block or code surface shows up as lost text. */
+function Dock({ areas }: { areas: EditorDockAreas<Block> }) {
+  const field = (label: string) => <input aria-label={label} />;
+  return (
+    <TooltipProvider>
+      <EditorDockLayout<Block>
+        areas={areas}
+        blocks={{
+          files: { id: "files", name: "Files", icon: FolderOpen, content: field("files") },
+          terminal: {
+            id: "terminal",
+            name: "Terminal",
+            icon: SquareTerminal,
+            content: field("terminal"),
+          },
+          agent: { id: "agent", name: "Agent", icon: MessageCircle, content: field("agent") },
+        }}
+        center={field("code")}
+      />
+    </TooltipProvider>
+  );
+}
+
 describe("EditorDockLayout", () => {
+  it.each<[string, EditorDockAreas<Block>]>([
+    ["hiding the left area", { left: [], right: ["agent"], top: [], bottom: ["terminal"] }],
+    ["hiding the bottom area", { left: ["files"], right: ["agent"], top: [], bottom: [] }],
+    ["stacking", { left: [], right: ["files", "agent"], top: [], bottom: ["terminal"] }],
+    ["moving the block", { left: ["files", "agent"], right: [], top: [], bottom: ["terminal"] }],
+    ["adding an area", { left: ["files"], right: [], top: ["agent"], bottom: ["terminal"] }],
+  ])("keeps what was typed when %s", (_, next) => {
+    const view = render(
+      <Dock areas={{ left: ["files"], right: ["agent"], top: [], bottom: ["terminal"] }} />,
+    );
+    const agent = screen.getByLabelText<HTMLInputElement>("agent");
+    const code = screen.getByLabelText<HTMLInputElement>("code");
+    fireEvent.change(agent, { target: { value: "half a message" } });
+    fireEvent.change(code, { target: { value: "half a line" } });
+    view.rerender(<Dock areas={next} />);
+    expect(screen.getByLabelText("agent")).toBe(agent);
+    expect(screen.getByLabelText("code")).toBe(code);
+    expect(agent.value).toBe("half a message");
+    expect(code.value).toBe("half a line");
+    expect(agent.isConnected).toBe(true);
+  });
+
+  it("takes new sizes without rebuilding", () => {
+    const areas: EditorDockAreas<Block> = { left: ["files"], right: [], top: [], bottom: [] };
+    const dock = (left: number) => (
+      <TooltipProvider>
+        <EditorDockLayout<Block>
+          areas={areas}
+          sizes={{ left }}
+          blocks={{ files: { id: "files", name: "Files", icon: FolderOpen, content: null } }}
+          center={null}
+        />
+      </TooltipProvider>
+    );
+    const view = render(dock(40));
+    view.rerender(dock(20));
+    const pane = view.container.querySelector<HTMLElement>("[data-panel-id=editor-dock-left]");
+    expect(Number(pane?.dataset.panelSize)).toBeCloseTo(20, 0);
+  });
+
   it("renders all four areas around the center surface", () => {
     renderDock({
       left: ["files"],

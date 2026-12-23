@@ -13,6 +13,8 @@ export function MessageComposer({
   sendLabel = "Send",
   onStop,
   held,
+  ready,
+  leading,
   items,
   context,
   inputRef,
@@ -28,6 +30,10 @@ export function MessageComposer({
   onStop?: () => void;
   /** The message can't go yet, such as while a file is being added. */
   held?: boolean;
+  /** There is something to send without words, such as a file. */
+  ready?: boolean;
+  /** A button before the text, where there are no controls under it. */
+  leading?: ReactNode;
   /** The controls under the text. Without any, Send sits beside it. */
   items?: ReactNode;
   /** What the message goes with, over its text, such as the message it answers. */
@@ -38,7 +44,7 @@ export function MessageComposer({
 }) {
   const muted = useThemeColor("cream-muted");
   const bright = useThemeColor("cream-bright");
-  const empty = !value.trim();
+  const empty = !value.trim() && !ready;
   const stops = Boolean(onStop) && empty;
   const button = (
     <IconButton
@@ -77,6 +83,7 @@ export function MessageComposer({
         </>
       ) : (
         <View className="flex-row items-end gap-2">
+          {leading ? <View className="pb-0.5">{leading}</View> : null}
           {field}
           <View className="pb-0.5">{button}</View>
         </View>

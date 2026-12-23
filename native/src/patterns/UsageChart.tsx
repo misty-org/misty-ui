@@ -7,6 +7,7 @@ import { formatTokens, formatUsd } from "../../../src/patterns/usage/usage_forma
 import { periodLabel, periodSummary } from "../../../src/patterns/usage/usage_summary";
 import { Text } from "../display/Text";
 import { cn } from "../lib/class_names";
+import { hidden } from "../lib/hidden";
 import { useThemeColor } from "../lib/theme";
 
 const fills = ["bg-state-working", "bg-tone-green", "bg-state-waiting", "bg-cream-bright", "bg-state-failed"];
@@ -48,7 +49,7 @@ export function UsageChart({ report, providers, metric, label }: { report: Usage
         </View>
       </View>
       <View className="flex-row gap-2">
-        <View className="h-44 justify-between" accessibilityElementsHidden>
+        <View className="h-44 justify-between" {...hidden()}>
           {[...scale.ticks].reverse().map((tick) => (
             <Text key={tick} size="caption" tone="muted" className="text-right tabular-nums">{format(tick)}</Text>
           ))}
@@ -84,7 +85,7 @@ export function UsageChart({ report, providers, metric, label }: { report: Usage
               <Line x1={stepX * at} x2={stepX * at} y1={0} y2={VIEW_HEIGHT} stroke={cursor} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
             </Svg>
           </View>
-          <View className="flex-row justify-between gap-1" accessibilityElementsHidden>
+          <View className="flex-row justify-between gap-1" {...hidden()}>
             {[...new Set([0, Math.floor(last / 2), last])].map((index) => (
               <Text key={index} size="caption" tone="muted">{periodLabel(periods[index] ?? "", false)}</Text>
             ))}

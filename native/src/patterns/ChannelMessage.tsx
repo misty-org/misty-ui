@@ -3,6 +3,7 @@ import { CornerUpRight, MessagesSquare } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { View, type ViewProps } from "react-native";
 import { Press } from "../controls/Press";
+import { useRoleColor } from "../display/RoleDot";
 import { Text } from "../display/Text";
 import { Icon } from "../icons/Icon";
 import { cn } from "../lib/class_names";
@@ -11,6 +12,8 @@ export type ChannelMessageProps = Pick<ViewProps, "accessibilityActions" | "onAc
   /** The sender's face at 40pt. Not drawn when `grouped`. */
   avatar: ReactNode;
   name: string;
+  /** Their role's color, for the name. */
+  nameColor?: string;
   time: string;
   /** The message as VoiceOver reads it. */
   spoken: string;
@@ -32,6 +35,7 @@ export type ChannelMessageProps = Pick<ViewProps, "accessibilityActions" | "onAc
 export function ChannelMessage({
   avatar,
   name,
+  nameColor,
   time,
   spoken,
   grouped,
@@ -44,6 +48,7 @@ export function ChannelMessage({
   onLongPress,
   ...accessibility
 }: ChannelMessageProps) {
+  const tint = useRoleColor(nameColor);
   return (
     <Press
       scrolls
@@ -77,7 +82,7 @@ export function ChannelMessage({
           <View accessible accessibilityLabel={spoken} {...accessibility}>
             {grouped ? null : (
               <View className="flex-row items-baseline gap-2">
-                <Text oneLine size="body" tone="bright" weight="semibold" className="shrink" onPress={onOpenPerson}>{name}</Text>
+                <Text oneLine size="body" tone="bright" weight="semibold" className="shrink" style={tint ? { color: tint } : undefined} onPress={onOpenPerson}>{name}</Text>
                 <Text size="caption" tone="muted">{time}</Text>
               </View>
             )}

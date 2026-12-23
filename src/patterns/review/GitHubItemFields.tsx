@@ -4,8 +4,22 @@ import { Pencil, Tags, UserRoundPlus } from "lucide-react";
 import type {
   IssueReactionPage,
   ReviewReactionAction,
-} from "./CommentReactions";
-import type { GithubCommentChange } from "./GithubCommentEditor";
+} from "./comment_reactions";
+import type { GithubCommentChange } from "./comment_edits";
+import {
+  extendItemFields,
+  type FieldEntry,
+  type ItemField,
+  type ItemFieldCatalog,
+  type ItemFieldChange,
+  type ItemFieldPage,
+} from "./item_fields";
+export type {
+  FieldEntry,
+  ItemField,
+  ItemFieldChange,
+  ItemFieldPage,
+} from "./item_fields";
 import { GitHubItemEditor } from "./GitHubItemEditor";
 import type { GitHubItemDetails, GitHubItemUpdate } from "./github_item_edits";
 export type { GitHubItemDetails, GitHubItemUpdate } from "./github_item_edits";
@@ -32,24 +46,6 @@ import {
   CommandList,
 } from "../../overlays/Command";
 
-export type ItemField = "labels" | "assignees";
-export type FieldEntry = { id: number; name: string };
-export interface ItemFieldPage {
-  viewer: FieldEntry;
-  selected: FieldEntry[];
-  revision: string;
-  candidates: FieldEntry[];
-  hasMore: boolean;
-}
-export interface ItemFieldChange {
-  viewer: FieldEntry;
-  field: ItemField;
-  revision: string;
-  page: number;
-  action: "add" | "remove";
-  expected: FieldEntry[];
-  value: FieldEntry;
-}
 export interface ItemFieldSource {
   key: string;
   item: string;
@@ -67,38 +63,6 @@ export interface ItemFieldSource {
   change(change: ItemFieldChange): Promise<void>;
 }
 
-type Catalog = Omit<ItemFieldPage, "candidates"> & {
-  page: number;
-  candidates: { value: FieldEntry; page: number }[];
-};
-function extend(
-  page: number,
-  result: ItemFieldPage,
-  previous?: Catalog,
-): Catalog {
-  const { viewer, revision, selected, hasMore } = result;
-  if (
-    previous &&
-    JSON.stringify([viewer, revision, selected]) !==
-      JSON.stringify([previous.viewer, previous.revision, previous.selected])
-  )
-    throw Error("Item changed");
-  const seen = new Set(selected.map((item) => item.id));
-  const names = new Set(selected.map((item) => item.name.toLowerCase()));
-  const candidates = [];
-  for (const row of [
-    ...(previous?.candidates ?? []),
-    ...result.candidates.map((value) => ({ page, value })),
-  ]) {
-    const name = row.value.name.toLowerCase();
-    if (seen.has(row.value.id) || names.has(name)) continue;
-    seen.add(row.value.id);
-    names.add(name);
-    candidates.push(row);
-  }
-  return { viewer, revision, selected, hasMore, page, candidates };
-}
-
 function FieldDialog({
   source,
   field,
@@ -112,7 +76,7 @@ function FieldDialog({
   onClose(): void;
   onRefresh(): void;
 }) {
-  const [catalog, setCatalog] = useState<Catalog>();
+  const [catalog, setCatalog] = useState<ItemFieldCatalog>();
   const [choice, select] = useState<ItemFieldChange>();
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -121,7 +85,7 @@ function FieldDialog({
   const fetching = useRef(false);
   const sending = useRef(false);
   const visible = () => alive.current && source.current();
-  const read = async (previous?: Catalog) => {
+  const read = async (previous?: ItemFieldCatalog) => {
     if (!visible() || fetching.current || sending.current) return;
     const page = (previous?.page ?? 0) + 1;
     if (page > 100) return;
@@ -130,7 +94,7 @@ function FieldDialog({
     setBusy(true);
     try {
       const loaded = await source.read(field, page);
-      if (visible()) setCatalog(extend(page, loaded, previous));
+      if (visible()) setCatalog(extendItemFields(page, loaded, previous));
     } catch {
       if (visible()) {
         setCatalog(undefined);

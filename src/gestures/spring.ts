@@ -126,7 +126,7 @@ export function springEasing(config: SpringConfig): {
   const { values, duration } = springPath(config, 0, 1, 0, rest);
   const stride = Math.max(1, Math.round(values.length / 40));
   const points: number[] = [];
-  for (let index = 0; index < values.length; index += stride) points.push(values[index]);
+  for (let index = 0; index < values.length; index += stride) points.push(values[index]!);
   if (points[points.length - 1] !== 1) points.push(1);
   const text = points.map((value) => Number(value.toFixed(4)).toString()).join(", ");
   return { easing: `linear(${text})`, duration: Math.round(duration * 1000) };
@@ -137,6 +137,7 @@ export function springEasing(config: SpringConfig): {
  * first, giving way more the further it goes, never past `dimension`. `overshoot` may be negative.
  */
 export function rubberBand(overshoot: number, dimension: number, constant = 0.55): number {
+  "worklet"; // The phone app follows the finger with it off the JavaScript thread.
   if (dimension <= 0) return 0;
   const distance = Math.abs(overshoot);
   const banded = (1 - 1 / ((distance * constant) / dimension + 1)) * dimension;

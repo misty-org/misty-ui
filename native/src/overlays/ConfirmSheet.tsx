@@ -31,7 +31,8 @@ export function ConfirmSheet({
   cancel?: string;
   disabled?: boolean;
   onConfirm: () => unknown;
-  children?: ReactNode;
+  /** Given a function, it gets what the button does, for a field's Return key. */
+  children?: ReactNode | ((submit: () => void) => ReactNode);
 }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -55,6 +56,9 @@ export function ConfirmSheet({
       setBusy(false);
     }
   };
+  const submit = () => {
+    if (!busy && !disabled) void act();
+  };
   return (
     <BottomSheet
       open={open}
@@ -63,12 +67,12 @@ export function ConfirmSheet({
       footer={
         <ButtonPair className="px-3 pt-4">
           <Button size="lg" variant="quiet" label={cancel} disabled={busy} onPress={close} />
-          <Button size="lg" variant={danger ? "danger" : "primary"} label={confirm} busy={busy} disabled={disabled} onPress={() => void act()} />
+          <Button size="lg" variant={danger ? "danger" : "primary"} label={confirm} busy={busy} disabled={disabled} onPress={submit} />
         </ButtonPair>
       }
     >
       {body ? <Text tone="muted" className="px-4">{body}</Text> : null}
-      {children ? <View className="gap-4 px-3 pt-3">{children}</View> : null}
+      {children ? <View className="gap-4 px-3 pt-3">{typeof children === "function" ? children(submit) : children}</View> : null}
       {problem ? <Text size="meta" tone="danger" className="px-4 pt-3">{problem}</Text> : null}
     </BottomSheet>
   );

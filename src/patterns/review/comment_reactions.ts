@@ -28,3 +28,16 @@ export type CommentReactionSummary = {
   canUpdate?: boolean;
   items: CommentReaction[];
 };
+/** An issue, then its comments, with what people answered them with. */
+export interface IssueReactionPage {
+  title: string;
+  state: string;
+  rows: {
+    id: string;
+    author: string;
+    body: string;
+    summary: CommentReactionSummary;
+    canUpdate?: boolean;
+    canDelete?: boolean;
+  }[];
+}

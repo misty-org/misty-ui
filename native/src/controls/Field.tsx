@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { AccessibilityInfo, View, type TextInputInstance, type TextInputProps } from "react-native";
 import { Text } from "../display/Text";
 import { cn } from "../lib/class_names";
+import { hidden } from "../lib/hidden";
 import { IconButton } from "./IconButton";
 import { TextField } from "./TextField";
 
@@ -23,7 +24,7 @@ export function Field({ label, hint, error, end, className, ...props }: FieldPro
   }, [error]);
   return (
     <View className="gap-1.5">
-      <Text size="meta" tone="muted" weight="medium" accessibilityElementsHidden className="px-1">{label}</Text>
+      <Text size="meta" tone="muted" weight="medium" {...hidden()} className="px-1">{label}</Text>
       <View className="justify-center">
         <TextField
           placeholder=""

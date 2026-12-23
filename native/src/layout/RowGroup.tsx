@@ -57,7 +57,7 @@ function Name({ label, line, icon, iconColor, face, lines, danger, children }: N
 export type GroupRowProps = Named & {
   /** What it is set to, or how it is, muted at the row's end. */
   value?: string;
-  tone?: "muted" | "done";
+  tone?: "muted" | "done" | "danger";
   /** Its own control at the end, on a row that isn't pressed itself, or a badge. */
   end?: ReactNode;
   /** What a badge at the end says, for VoiceOver. */

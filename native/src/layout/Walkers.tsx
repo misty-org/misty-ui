@@ -16,6 +16,7 @@ import {
 } from "../../../src/layout/toolbar_walkers";
 import { BotIcon } from "../icons/BotIcon";
 import { Mark } from "../icons/Mark";
+import { hidden } from "../lib/hidden";
 
 type Drawn = Pose & { x: number };
 const standing: Drawn = { x: 0, lift: 0, rot: 0, sx: 1, sy: 1 };
@@ -99,8 +100,7 @@ export function Walkers({ ids, paused }: { ids: readonly string[]; paused?: bool
   return (
     <View
       pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hidden()}
       className="flex-1 self-stretch opacity-90"
       onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
     >

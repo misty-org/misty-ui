@@ -17,9 +17,9 @@ import {
 export type {
   CommentReaction,
   CommentReactionSummary,
+  IssueReactionPage,
   ReviewReactionAction,
 } from "./comment_reactions";
-
 
 export function CommentReactions({
   commentId,
@@ -172,17 +172,4 @@ export function CommentReactions({
       })}
     </div>
   );
-}
-
-export interface IssueReactionPage {
-  title: string;
-  state: string;
-  rows: {
-    id: string;
-    author: string;
-    body: string;
-    summary: CommentReactionSummary;
-    canUpdate?: boolean;
-    canDelete?: boolean;
-  }[];
 }

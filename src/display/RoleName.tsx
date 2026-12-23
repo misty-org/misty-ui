@@ -1,36 +1,25 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "../class_names";
+import { isRoleColor } from "./role_colors";
 
-/**
- * The swatches a role's color picker offers first: the app's pastels, the same ones a person's
- * avatar wears. A role may also take any other color.
- */
-export const roleColorPresets = [
-  "#eab7ab",
-  "#f0c38e",
-  "#f0d58c",
-  "#c5cf8e",
-  "#a0c4d4",
-  "#d3b3c9",
-  "#d5c9b8",
-] as const;
-
-/** A role color as the server stores it: "#rrggbb", or empty for none. */
-export function isRoleColor(value: string): boolean {
-  return /^#[0-9a-f]{6}$/i.test(value);
-}
+export { isRoleColor, roleColorPresets } from "./role_colors";
 
 /**
  * The style that carries a role's color to the parts below. Any color a Space picks is mixed a
  * little toward the theme's text, the way the item tones are, so a dark red stays readable on
  * the dark theme and a pale yellow on the light one.
  */
-export function roleColorStyle(color: string | undefined): CSSProperties | undefined {
-  return color && isRoleColor(color) ? ({ "--role-color": color } as CSSProperties) : undefined;
+export function roleColorStyle(
+  color: string | undefined,
+): CSSProperties | undefined {
+  return color && isRoleColor(color)
+    ? ({ "--role-color": color } as CSSProperties)
+    : undefined;
 }
 
-const coloredText = "text-[color-mix(in_srgb,var(--role-color)_78%,var(--misty-theme-text))]";
+const coloredText =
+  "text-[color-mix(in_srgb,var(--role-color)_78%,var(--misty-theme-text))]";
 
 /**
  * A person's name in their highest colored role's color, as in a message's header, a reply's
@@ -85,7 +74,10 @@ export function RoleMention(props: { color?: string; label: string }) {
       className={cn(
         "inline-flex items-center rounded-sm px-1 py-0.5 font-medium",
         style
-          ? cn(coloredText, "bg-[color-mix(in_srgb,var(--role-color)_16%,transparent)]")
+          ? cn(
+              coloredText,
+              "bg-[color-mix(in_srgb,var(--role-color)_16%,transparent)]",
+            )
           : "bg-mention-bg/35 text-cream-bright",
       )}
     >

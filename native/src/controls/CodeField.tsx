@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AccessibilityInfo, TextInput, View } from "react-native";
 import { Text } from "../display/Text";
 import { cn } from "../lib/class_names";
+import { hidden } from "../lib/hidden";
 
 /**
  * A short code of digits, one box each. iOS fills it from a message or the password manager, and
@@ -41,7 +42,7 @@ export function CodeField({
           <View
             key={index}
             pointerEvents="none"
-            accessibilityElementsHidden
+            {...hidden()}
             className={cn(
               "h-13 flex-1 items-center justify-center rounded-lg border bg-row-active",
               error ? "border-danger" : focused && index === Math.min(value.length, length - 1) ? "border-cream-muted" : "border-transparent",

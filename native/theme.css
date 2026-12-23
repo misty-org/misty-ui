@@ -29,6 +29,9 @@
 
 @layer theme {
   :root {
+    @variant android {
+      --font-mono: "monospace";
+    }
     @variant dark {
       --color-charcoal-workspace: #0f0f11;
       --color-sidebar: #0f0f11;

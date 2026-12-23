@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "../class_names";
 import { Tooltip } from "../overlays/Tooltip";
+import { priorityBars, priorityBarsFilled, taskMarkPaths } from "./task_mark_shapes";
 import { taskPriorityName, taskStatusName, type TaskPriority, type TaskStatus } from "./task_words";
 
 export {
@@ -65,14 +66,14 @@ function StatusGlyph({ status }: { status: TaskStatus }) {
     return (
       <>
         <circle {...ring} className="stroke-state-working" />
-        <path d="M9 5.8 A3.2 3.2 0 0 1 9 12.2 Z" className="fill-state-working" />
+        <path d={taskMarkPaths.inProgress} className="fill-state-working" />
       </>
     );
   if (status === "in_review")
     return (
       <>
         <circle {...ring} className="stroke-state-waiting" />
-        <path d="M9 9 L9 5.8 A3.2 3.2 0 1 1 5.8 9 Z" className="fill-state-waiting" />
+        <path d={taskMarkPaths.inReview} className="fill-state-waiting" />
       </>
     );
   const done = status === "done";
@@ -81,7 +82,7 @@ function StatusGlyph({ status }: { status: TaskStatus }) {
       <circle {...ring} className={done ? "stroke-state-done" : "stroke-cream-muted"} />
       <path
         {...stroke}
-        d={done ? "m6.2 9.1 2 2 3.7-4" : "m6.7 6.7 4.6 4.6M11.3 6.7l-4.6 4.6"}
+        d={done ? taskMarkPaths.done : taskMarkPaths.canceled}
         className={done ? "stroke-state-done" : "stroke-cream-muted"}
       />
     </>
@@ -118,18 +119,6 @@ export function TaskStatusMark({ status, label, bare, className }: { status: Tas
   );
 }
 
-const bars = [
-  { x: 3.8, y: 10.4, height: 4.1 },
-  { x: 7.9, y: 7.4, height: 7.1 },
-  { x: 12, y: 4.4, height: 10.1 },
-] as const;
-
-const barsFilled: Record<Exclude<TaskPriority, "urgent" | "none">, number> = {
-  high: 3,
-  medium: 2,
-  low: 1,
-};
-
 const priorityBarFill: Record<Exclude<TaskPriority, "urgent" | "none">, string> = {
   high: "fill-tone-orange",
   medium: "fill-tone-amber",
@@ -141,25 +130,25 @@ function PriorityGlyph({ priority }: { priority: TaskPriority }) {
     return (
       <>
         <rect x="3" y="3" width="12" height="12" rx="3.5" fill="none" strokeWidth="1.25" className="stroke-tone-red" />
-        <path d="M9 6.2v3.3" {...stroke} className="stroke-tone-red" />
+        <path d={taskMarkPaths.urgent} {...stroke} className="stroke-tone-red" />
         <circle cx="9" cy="11.7" r="0.85" className="fill-tone-red" />
       </>
     );
   if (priority === "none")
     return (
       <path
-        d="M3.6 9h1.9M8.05 9h1.9M12.5 9h1.9"
+        d={taskMarkPaths.none}
         fill="none"
         strokeWidth="1.3"
         strokeLinecap="round"
         className="stroke-cream-muted"
       />
     );
-  const filled = barsFilled[priority];
+  const filled = priorityBarsFilled[priority];
   const barTone = priorityBarFill[priority];
   return (
     <>
-      {bars.map((bar, index) => (
+      {priorityBars.map((bar, index) => (
         <rect
           key={bar.x}
           x={bar.x}

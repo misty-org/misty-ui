@@ -3,6 +3,7 @@ import { RotateCw } from "lucide-react-native";
 import { useRef, useState, type ReactNode } from "react";
 import { View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { Icon } from "../icons/Icon";
+import { hidden } from "../lib/hidden";
 import { Spinner } from "./Spinner";
 
 /** How far a list is pulled down before letting go reads it again. */
@@ -45,7 +46,7 @@ export function usePullToRefresh({ busy, onRefresh }: { busy: boolean; onRefresh
         <Spinner label="Reading again" />
       </View>
     ) : (
-      <View accessibilityElementsHidden pointerEvents="none" className="absolute inset-x-0 -top-11 h-11 items-center justify-center">
+      <View {...hidden()} pointerEvents="none" className="absolute inset-x-0 -top-11 h-11 items-center justify-center">
         <Icon icon={RotateCw} color={ready ? "cream-bright" : "cream-muted"} />
       </View>
     ),

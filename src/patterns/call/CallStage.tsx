@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent } from "../../overlays/DropdownMenu";
 import { MenuTrigger } from "../../overlays/MenuTrigger";
 import { Popover, PopoverContent, PopoverTrigger } from "../../overlays/Popover";
 import { Tooltip } from "../../overlays/Tooltip";
+import { handWords } from "./hand_place";
 import { RailDeviceMenu, useAudioRail } from "./RailAudioControls";
 
 /** How many columns the tiles take, by how many people are in the call. */
@@ -265,7 +266,7 @@ export function CallTile({
         {hand ? (
           <span className="flex shrink-0 items-center gap-0.5 text-[var(--tone-waiting)]">
             <Hand
-              aria-label={handPlace ? `Hand raised, ${ordinal(handPlace)} in line` : "Hand raised"}
+              aria-label={handWords(handPlace)}
             />
             {handPlace ? <span aria-hidden="true">{handPlace}</span> : null}
           </span>
@@ -299,12 +300,6 @@ export function CallTile({
       ) : null}
     </figure>
   );
-}
-
-function ordinal(place: number): string {
-  const tens = place % 100;
-  if (tens >= 11 && tens <= 13) return `${place}th`;
-  return `${place}${["th", "st", "nd", "rd"][place % 10] ?? "th"}`;
 }
 
 export interface CallBarProps {

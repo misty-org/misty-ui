@@ -17,6 +17,7 @@
     "./conversation": "./src/patterns/channel/conversation_contract.ts",
     "./diff-input": "./src/patterns/diff_input.ts",
     "./review": "./src/patterns/review_contract.ts",
+    "./tasks": "./src/patterns/task_contract.ts",
     "./usage": "./src/patterns/usage_contract.ts",
     "./canvas": {
       "types": "./canvas/index.tsx",

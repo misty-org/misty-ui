@@ -107,21 +107,22 @@ export function TaskGroupHeading({
   onToggle,
 }: {
   title: string;
-  count: number;
+  /** Left out while it isn't known. */
+  count?: number;
   open: boolean;
   onToggle: () => void;
 }) {
   return (
     <Press
       scrolls
-      accessibilityLabel={`${title}, ${count} ${count === 1 ? "task" : "tasks"}`}
+      accessibilityLabel={count === undefined ? title : `${title}, ${count} ${count === 1 ? "task" : "tasks"}`}
       accessibilityState={{ expanded: open }}
       wash="rounded-md bg-row-active"
       className="mx-2 mt-2 min-h-8 flex-row items-center gap-1.5 self-start rounded-md px-2"
       onPress={onToggle}
     >
       <Text size="meta" tone="muted" weight="medium">{title}</Text>
-      <Text size="meta" tone="muted" className="tabular-nums">{count}</Text>
+      {count === undefined ? null : <Text size="meta" tone="muted" className="tabular-nums">{count}</Text>}
       <Icon icon={open ? ChevronDown : ChevronRight} size="detail" color="cream-muted" />
     </Press>
   );

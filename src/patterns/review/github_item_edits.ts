@@ -1,4 +1,4 @@
-import type { FieldEntry } from "./GitHubItemFields";
+import type { FieldEntry } from "./item_fields";
 
 export type GitHubCloseReason = "completed" | "not_planned" | "duplicate";
 export interface GitHubItemDetails {
