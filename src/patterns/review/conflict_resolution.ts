@@ -1,5 +1,5 @@
 import type { GitConflictKind } from "./git/status/git-status-types";
-import type { findGitConflictBlocks } from "./conflict_blocks";
+import { findGitConflictBlocks } from "./conflict_blocks";
 
 export type GitConflictFile = {
   revision: string;
@@ -68,6 +68,17 @@ export function resolveBlock(
     ...replacement,
     ...lines.slice(close + 1),
   ].join("\n");
+}
+
+/** A file with each of its conflicts resolved as chosen, in the order they stand in it. */
+export function resolveBlocks(text: string, choices: readonly BlockChoice[]) {
+  const blocks = findGitConflictBlocks(text, "file");
+  if (blocks.length !== choices.length) return;
+  // From the last, so the lines of the ones before it stay where they are.
+  return blocks.reduceRight(
+    (resolved, block, index) => resolveBlock(resolved, block, choices[index]!),
+    text,
+  );
 }
 
 // Browser textareas expose only LF. Retain each untouched logical line's

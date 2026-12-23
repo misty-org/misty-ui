@@ -24,7 +24,7 @@ import {
 import { DropdownMenu, DropdownMenuContent } from "../../overlays/DropdownMenu";
 import { MenuItem } from "../../overlays/MenuItem";
 import { MenuTrigger } from "../../overlays/MenuTrigger";
-import type { PullRequestMergeOptions } from "./PullRequestActionDialog";
+import type { PullRequestMergeOptions } from "./pull_request_actions";
 import {
   normalizeGitHubPRMergeMethodSettings,
   resolveGitHubPRMergeMethods,

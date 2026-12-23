@@ -16,31 +16,15 @@ import { CodeBlock } from "../../display/CodeBlock";
 import {
   CommentReactions,
   type ReviewReactionAction,
-  type CommentReactionSummary,
 } from "./CommentReactions";
+import {
+  threadLabel,
+  type PullRequestThread,
+  type ReviewThreadAction,
+} from "./review_threads";
 export type { ReviewReactionAction } from "./CommentReactions";
+export type { PullRequestThread, ReviewThreadAction } from "./review_threads";
 
-export interface PullRequestThread {
-  id: string;
-  path: string;
-  start?: number | null;
-  line?: number | null;
-  left?: boolean;
-  outdated?: boolean;
-  resolved: boolean;
-  hunk?: string | null;
-  moreReplies?: boolean;
-  comments: {
-    id: string | null;
-    author: string;
-    reactions?: CommentReactionSummary | null;
-    body: string;
-    createdAt?: string | null;
-    url?: string | null;
-  }[];
-}
-export type ReviewThreadAction =
-  { kind: "reply"; body: string } | { kind: "resolve" | "reopen" };
 export interface PullRequestThreadsProps {
   open: boolean;
   focused?: boolean;
@@ -67,17 +51,14 @@ function ConversationThread({
   thread: PullRequestThread;
   props: PullRequestThreadsProps;
 }) {
-  const { id, path, start, line, comments, resolved } = thread;
+  const { id, comments, resolved } = thread;
   const root = comments[0];
   const draft = Object.hasOwn(props.drafts, id) ? (props.drafts[id] ?? "") : "";
   const [expanded, setExpanded] = useState(
     !!props.focused || !resolved || !!draft,
   );
   const [replying, setReplying] = useState(!!draft);
-  const range = line
-    ? ":" + (start && start !== line ? start + "–" : "") + line
-    : "";
-  const label = (path || "Review thread") + range;
+  const label = threadLabel(thread);
   const link = root?.url;
   const provider = link?.startsWith("https://gitlab.com/")
     ? "GitLab"

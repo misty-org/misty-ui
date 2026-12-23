@@ -1,8 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import * as React from "react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { MenuItem } from "../../overlays/MenuItem";
 import { CollectionItems } from "./CollectionItems";
-import type { CollectionItem } from "./collection_item_types";
+import { useCollectionDropPlaces } from "./collection_drag";
+import { collectionItemDomId, type CollectionItem } from "./collection_item_types";
+
+const originalElementsFromPoint = document.elementsFromPoint;
 
 beforeAll(() => {
   Element.prototype.setPointerCapture ??= () => undefined;
@@ -14,6 +18,7 @@ afterEach(async () => {
   cleanup();
   document.documentElement.style.removeProperty("--spacing");
   vi.restoreAllMocks();
+  document.elementsFromPoint = originalElementsFromPoint;
   localStorage.clear();
   await new Promise((resolve) => setTimeout(resolve, 0));
 });
@@ -340,4 +345,153 @@ it.each([36, 32, 35.2])("follows scrolling at a %fpx row height before a second 
   await frame();
   expect(names()[0]).not.toBe("row-0");
   expect(names()).toContain("row-200");
+});
+
+function pointer(element: EventTarget, type: string, x: number, y: number, extra: MouseEventInit = {}) {
+  const event = new MouseEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    clientX: x,
+    clientY: y,
+    button: 0,
+    buttons: type === "pointerup" ? 0 : 1,
+    ...extra,
+  });
+  Object.defineProperties(event, { pointerId: { value: 1 }, isPrimary: { value: true } });
+  act(() => {
+    element.dispatchEvent(event);
+  });
+}
+
+function dragTo(source: Element, target: () => Element | null) {
+  document.elementsFromPoint = () => {
+    const found = target();
+    return found ? [found] : [];
+  };
+  pointer(source, "pointerdown", 10, 10);
+  pointer(window, "pointermove", 60, 60);
+  pointer(window, "pointerup", 60, 60);
+}
+
+it("drops dragged items on a folder or the open folder, carrying the picked items together", () => {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 800));
+  const onDrop = vi.fn();
+  render(
+    <div data-testid="outside">
+      <CollectionItems
+        selectedIds={["a", "b"]}
+        drag={{ onDrop, where: "home" }}
+        items={[item("a"), item("b"), item("c"), item("folder", { dropTarget: true })]}
+      />
+    </div>,
+  );
+  const rowOf = (name: string) => screen.getByRole("button", { name }).closest("tr")!;
+  dragTo(rowOf("a"), () => rowOf("folder"));
+  expect(onDrop).toHaveBeenLastCalledWith("folder", ["a", "b"], false);
+  expect(document.querySelector(".pointer-reorder-preview")).toBeNull();
+  dragTo(rowOf("c"), () => rowOf("c"));
+  expect(onDrop).toHaveBeenCalledTimes(1);
+  dragTo(rowOf("c"), () => rowOf("c"));
+  pointer(rowOf("c"), "pointerdown", 10, 10, { altKey: true });
+  pointer(window, "pointermove", 60, 60, { altKey: true });
+  pointer(window, "pointerup", 60, 60, { altKey: true });
+  expect(onDrop).toHaveBeenLastCalledWith(null, ["c"], true);
+});
+
+it("drops grid cards dragged onto a folder card", () => {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 800));
+  const onDrop = vi.fn();
+  render(
+    <CollectionItems
+      view="grid"
+      gridLayout="icons"
+      drag={{ onDrop }}
+      items={[item("pic"), item("album", { dropTarget: true })]}
+    />,
+  );
+  const tile = (name: string) => screen.getByRole("button", { name }).parentElement!;
+  dragTo(tile("pic"), () => tile("album"));
+  expect(onDrop).toHaveBeenCalledWith("album", ["pic"], false);
+});
+
+function Places({
+  onDrop,
+  canDrop,
+  onDwell,
+}: {
+  onDrop: (place: string, ids: ReadonlyArray<string>, copy: boolean) => void;
+  canDrop?: (place: string) => boolean;
+  onDwell?: (place: string) => void;
+}) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  useCollectionDropPlaces(ref, { onDrop, canDrop, onDwell });
+  return (
+    <div ref={ref}>
+      <div data-collection-place="trash">Trash</div>
+      <div data-collection-place="locked">Locked</div>
+      <span>Nowhere</span>
+    </div>
+  );
+}
+
+it("lets places outside a collection take its dragged items", async () => {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 800));
+  let now = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  const onDrop = vi.fn();
+  const onPlace = vi.fn();
+  const onDwell = vi.fn();
+  render(
+    <>
+      <CollectionItems drag={{ onDrop }} items={[item("a"), item("b")]} />
+      <Places onDrop={onPlace} canDrop={(place) => place !== "locked"} onDwell={onDwell} />
+    </>,
+  );
+  const row = screen.getByRole("button", { name: "a" }).closest("tr")!;
+  dragTo(row, () => screen.getByText("Trash"));
+  expect(onPlace).toHaveBeenCalledExactlyOnceWith("trash", ["a"], false);
+  dragTo(row, () => screen.getByText("Locked"));
+  dragTo(row, () => screen.getByText("Nowhere"));
+  dragTo(row, () => null);
+  expect(onPlace).toHaveBeenCalledOnce();
+  document.elementsFromPoint = () => [screen.getByText("Trash")];
+  pointer(row, "pointerdown", 10, 10);
+  pointer(window, "pointermove", 60, 60);
+  for (const at of [140, 280, 420, 560, 600]) {
+    now = at;
+    await frame();
+  }
+  expect(onDwell).toHaveBeenCalledWith("trash");
+  act(() => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  });
+  pointer(window, "pointerup", 60, 60);
+  expect(onPlace).toHaveBeenCalledOnce();
+});
+
+it.each(["list", "grid"] as const)("tells a screen reader which items are picked in the %s", (view) => {
+  const items = [item("/a b/one.txt", { title: "One" }), item("/a b/two.txt", { title: "Two" })];
+  const { rerender } = render(
+    <CollectionItems view={view} gridLayout="icons" idBase="files" selectedIds={["/a b/two.txt"]} items={items} />,
+  );
+  const grid = screen.getByRole("grid");
+  expect(grid.getAttribute("aria-multiselectable")).toBe("true");
+  const header = view === "list" ? 1 : 0;
+  expect(grid.getAttribute("aria-rowcount")).toBe(String(2 + header));
+  const rows = items.map((each) => document.getElementById(collectionItemDomId("files", each.id))!);
+  expect(rows.map((row) => row.getAttribute("aria-selected"))).toEqual(["false", "true"]);
+  expect(rows.map((row) => row.getAttribute("aria-rowindex"))).toEqual([String(1 + header), String(2 + header)]);
+  for (const row of rows) {
+    expect(row.id).not.toMatch(/\s/);
+    expect(within(grid).getAllByRole("row")).toContain(row);
+    expect(within(row).getAllByRole(view === "list" ? "cell" : "gridcell").length).toBeGreaterThan(0);
+  }
+  rerender(<CollectionItems view={view} gridLayout="icons" selectedIds={["/a b/two.txt"]} items={items} />);
+  expect(screen.queryByRole("grid")).toBeNull();
+  expect(screen.getByRole("button", { name: "One" }).closest("[aria-selected]")).toBeNull();
+});
+
+it("gives different items different element ids", () => {
+  expect(collectionItemDomId("b", "a b")).not.toBe(collectionItemDomId("b", "a-b"));
+  expect(collectionItemDomId("b", "a.20.b")).not.toBe(collectionItemDomId("b", "a b"));
 });

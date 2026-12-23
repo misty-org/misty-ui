@@ -60,6 +60,11 @@ export type CollectionItem = {
    */
   frames?: string[];
   snippetAt?: string;
+  /**
+   * A folder: with CollectionItems' `drag`, dragged items may be dropped on it. Leave it out for
+   * anything that can't hold other items.
+   */
+  dropTarget?: boolean;
 };
 
 /** The icon slot's glyph color: the item's tone, or the muted default. */
@@ -111,4 +116,12 @@ export function compareCollectionValues(
           sensitivity: "base",
         });
   return descending ? -comparison : comparison;
+}
+
+/**
+ * The element id of one item drawn by CollectionItems with `idBase`, for `aria-activedescendant`
+ * on the focused area around it. An item's own id may hold spaces, which an element id can't.
+ */
+export function collectionItemDomId(base: string, id: string) {
+  return `${base}-${id.replace(/[^A-Za-z0-9_-]/g, (letter) => `.${letter.charCodeAt(0).toString(16)}.`)}`;
 }

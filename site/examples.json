@@ -55,6 +55,13 @@
     "wide": false,
     "order": 3
   },
+  "controls/DateTimeField": {
+    "name": "DateTimeField",
+    "file": "controls/DateTimeField.tsx",
+    "about": "A moment, or a day alone, picked with the system's own picker.",
+    "wide": false,
+    "order": 11
+  },
   "controls/DisclosureButton": {
     "name": "DisclosureButton",
     "file": "controls/DisclosureButton.tsx",
@@ -686,6 +693,13 @@
     "wide": false,
     "order": 18
   },
+  "layout/PathField": {
+    "name": "PathField",
+    "file": "layout/PathField.tsx",
+    "about": "The path bar of Files: press a folder to open it, or the empty part to type a path.",
+    "wide": false,
+    "order": 6
+  },
   "layout/PathLine": {
     "name": "PathLine",
     "file": "layout/PathLine.tsx",
@@ -942,6 +956,13 @@
     "wide": false,
     "order": 3
   },
+  "patterns/CollectionItemsDrag": {
+    "name": "CollectionItems (drag)",
+    "file": "patterns/collection/collection_drag.ts",
+    "about": "Files that move by dragging: drop on a folder or the background, ⌥ to copy. Tags sit after the name.",
+    "wide": true,
+    "order": 4
+  },
   "patterns/CollectionItemsGrouped": {
     "name": "CollectionItems (grouped)",
     "file": "patterns/collection/CollectionItems.tsx",
@@ -962,6 +983,13 @@
     "about": "A whole collection page; narrow the box to watch the bar give way.",
     "wide": true,
     "order": 1
+  },
+  "patterns/ColumnBrowser": {
+    "name": "ColumnBrowser",
+    "file": "patterns/ColumnBrowser.tsx",
+    "about": "Finder's column view: pick a folder and its items open in the next column.",
+    "wide": true,
+    "order": 24
   },
   "patterns/ComputerRow": {
     "name": "ComputerRow",
@@ -1098,6 +1126,13 @@
     "file": "patterns/people/PersonRow.tsx",
     "about": "",
     "order": 16
+  },
+  "patterns/PhotoMap": {
+    "name": "PhotoMap",
+    "file": "patterns/PhotoMap.tsx",
+    "about": "Where pictures were taken, as pins that group as they crowd.",
+    "wide": true,
+    "order": 18
   },
   "patterns/PictureEditorDialog": {
     "name": "PictureEditorDialog",

@@ -2,7 +2,7 @@ export const walkerSize = 22;
 
 const gravity = 900;
 
-export type MoveKind = "idle" | "walk" | "dance" | "slide" | "air";
+export type MoveKind = "idle" | "walk" | "dance" | "air";
 type Phase = "crouch" | "fly" | "land";
 
 export interface Move {
@@ -11,7 +11,6 @@ export interface Move {
   dur: number;
   speed: number;
   dir: 1 | -1;
-  dist: number;
   vx: number;
   vy: number;
   spin: number;
@@ -47,7 +46,6 @@ function blank(kind: MoveKind, dir: 1 | -1): Move {
     dur: 0,
     speed: 0,
     dir,
-    dist: 0,
     vx: 0,
     vy: 0,
     spin: 0,
@@ -74,14 +72,6 @@ const plans: ReadonlyArray<{ weight: number; make: (dir: 1 | -1, random: Random)
       ...blank("walk", dir),
       dur: between(random, 2.5, 6),
       speed: between(random, 22, 34),
-    }),
-  },
-  {
-    weight: 1.5,
-    make: (dir, random) => ({
-      ...blank("slide", dir),
-      dur: 0.55,
-      dist: between(random, 60, 100),
     }),
   },
   { weight: 2, make: (dir, random) => hop(dir, random, between(random, 5, 9)) },
@@ -137,13 +127,6 @@ export function stepWalker(
     pose.sx = 1 + Math.sin(phase * 2) * 0.04;
     pose.sy = 1 - Math.sin(phase * 2) * 0.04;
     done = move.t >= move.dur;
-  } else if (move.kind === "slide") {
-    const u = Math.min(1, move.t / move.dur);
-    walker.x += move.dir * ((3 * (1 - u) ** 2 * move.dist) / move.dur) * dt;
-    pose.rot = move.dir * 13 * (1 - u);
-    pose.sx = 1 + 0.18 * (1 - u);
-    pose.sy = 1 - 0.1 * (1 - u);
-    done = u >= 1;
   } else if (move.phase === "crouch") {
     const u = Math.min(1, move.t / move.crouch);
     pose.sy = 1 - 0.22 * u;

@@ -1,4 +1,4 @@
-import { revertHunk } from "./DiffView";
+import { revertHunk } from "./diff_model";
 import {
   cleanup,
   fireEvent,

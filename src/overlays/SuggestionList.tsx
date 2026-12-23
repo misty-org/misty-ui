@@ -48,8 +48,8 @@ type SuggestionItemBaseProps = Omit<React.ComponentPropsWithoutRef<"div">, "role
 };
 
 type SuggestionItemProps = SuggestionItemBaseProps & {
-  /** The 18px icon (or an avatar) the row starts with. */
-  icon: MenuIcon;
+  /** Optional 18px icon (or avatar) the row starts with. */
+  icon?: MenuIcon;
   /** The row's text, which fades at its end when the list is narrow. */
   label: React.ReactNode;
   /**
@@ -89,7 +89,7 @@ function SuggestionItem({
       }}
       {...props}
     >
-      <MenuIconSlot icon={icon} />
+      {icon ? <MenuIconSlot icon={icon} /> : null}
       <OverflowFadeText className={menuLabelTextClass}>{label}</OverflowFadeText>
       {detail ? (
         <OverflowFadeText

@@ -15,20 +15,15 @@ import {
 import {
   DiffFileList,
   DiffView,
-  diffFilesFromPatch,
   type DiffDisplay,
-  type DiffFile,
-  type DiffInput,
   type DiffViewProps,
 } from "./DiffView";
+import type { DiffInput, TurnReviewFile } from "./diff_input";
+import { diffFilesFromPatch } from "./diff_model";
 import {
   formatTurnReviewComment,
   reviewHunkExcerpt,
 } from "./turn_review_excerpt";
-
-export interface TurnReviewFile extends DiffFile {
-  changes: readonly DiffInput[];
-}
 
 /** Resolve on selection, then repeat the live check on explicit activation.
  * Both stages share a lifetime so a stale selection cannot navigate. */

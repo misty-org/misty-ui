@@ -7,7 +7,10 @@ import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { Text } from "../display/Text";
 import { StateMark } from "../display/StateMark";
 import { Dialog,DialogBody,DialogContent,DialogHeader,DialogTitle } from "../overlays/Dialog";
+import { taskWords, type TurnTaskState } from "./turn_task_words";
 import "./tool_timeline.css";
+
+export type { TurnTaskState };
 
 /**
  * How an agent's turn shows its work, in the order it happened: what the agent wrote, in full,
@@ -387,9 +390,6 @@ export function TurnChanges(props: { files: TurnChange[]; action?: ReactNode }) 
   );
 }
 
-/** Where one task of a turn's list is. */
-export type TurnTaskState = "pending" | "working" | "waiting" | "done" | "failed" | "skipped";
-
 /** One task of a `TurnTasks` list. */
 export type TurnTask = {
   id: string;
@@ -408,15 +408,6 @@ const taskMarks: Record<TurnTaskState, ReactNode> = {
   done: <CircleCheck aria-hidden="true" />,
   failed: <CircleX aria-hidden="true" />,
   skipped: <CircleMinus aria-hidden="true" />,
-};
-
-const taskWords: Record<TurnTaskState, string> = {
-  pending: "Not started",
-  working: "In progress",
-  waiting: "Waiting",
-  done: "Done",
-  failed: "Failed",
-  skipped: "Skipped",
 };
 
 /**

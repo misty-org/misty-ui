@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { SectionHeading } from "../../layout/SectionHeading";
@@ -15,6 +16,7 @@ import {
   type CollectionColumnWidths,
   type CollectionSort,
 } from "./CollectionItemsTable";
+import { useCollectionDrag, type CollectionDrag } from "./collection_drag";
 import {
   compareCollectionValues,
   hasItemActions,
@@ -38,18 +40,21 @@ function groupRuns(items: CollectionItem[]): GroupRun[] | null {
 
 /**
  * A collection's items as a sortable table (`view="list"`) or a grid of cards, each opening on a
- * press, with its actions in one ⋯ and on a right-click. In the list, the header sits right on
- * its hairline, and every column's right edge is a seam the person drags (or moves with the arrow
- * keys) to size it, as in Kura, its line running down through the rows while the list is hovered;
- * a double-click on a seam fits the columns to the page again. The list keeps its own step in from each side, so
- * put it flush in its pane, with no padding around it: the header's hairline then runs to both
- * edges and its seams meet the bar's hairline above. Only the rows in view are drawn, so a
+ * press, with its actions in one ⋯ and on a right-click. With `drag` they move by dragging: onto
+ * an item marked `dropTarget` (a folder) or onto the background (the open folder), ⌥ making it a
+ * copy. In the list, the header sits right on its hairline, and every column's right edge is a
+ * seam the person drags (or moves with the arrow keys) to size it, its line running down through
+ * the rows while the list is hovered; a double-click on a seam fits the columns to the page again.
+ * The list keeps its own step in from each side, so put it flush in its pane, with no padding
+ * around it: the header's hairline then runs to both edges and its seams meet the bar's hairline
+ * above. Only the rows in view are drawn, so a
  * collection of thousands stays quick: the scroller around it keeps its full height, `reveal`
  * brings an item that isn't drawn into view, and `onShownOrder` says the order the items are
  * drawn in and how many sit in a row, for a caller that moves a selection with the arrow keys.
  * Icon tiles keep room for a two-line name, so every tile is one height. In a grid, items that
  * carry a `group` sit under its heading, each run of them its own grid that draws only the rows in
- * view, such as photos under the month they were taken. For a tree, use TreeRow.
+ * view, such as photos under the month they were taken. For Finder's column view use
+ * ColumnBrowser; for a tree, TreeRow.
  */
 export function CollectionItems({
   items,
@@ -69,11 +74,13 @@ export function CollectionItems({
   selectedIds = [],
   onSelect,
   remember,
+  drag,
   sort: controlledSort,
   onSortChange,
   ordered = false,
   onShownOrder,
   reveal,
+  idBase,
 }: {
   items: CollectionItem[];
   categoryLabel?: string;
@@ -112,8 +119,15 @@ export function CollectionItems({
    */
   remember?: string;
   /**
-   * The order, held by the caller instead of here, for a page that also sorts from a menu (Kura's
-   * ⋯ › Sort): the header sorts through `onSortChange` too. Null keeps the items' own order.
+   * Moves items by dragging them with the pointer (never the native drag loop). The picked items
+   * go together when one of them is dragged, and they dim while they move. Items with
+   * `dropTarget` and the background take the drop: `onDrop(target, ids, copy)`, with `target`
+   * null for the background and `copy` true while ⌥ is held. `canDrop` refuses a folder.
+   */
+  drag?: CollectionDrag;
+  /**
+   * The order, held by the caller instead of here, for a page that also sorts from a menu
+   * (⋯ › Sort): the header sorts through `onSortChange` too. Null keeps the items' own order.
    */
   sort?: { key: string; descending: boolean } | null;
   onSortChange?: (sort: { key: string; descending: boolean } | null) => void;
@@ -133,7 +147,27 @@ export function CollectionItems({
    * the arrow keys just moved to: items out of view aren't drawn.
    */
   reveal?: string;
+  /**
+   * Makes the list or the `icons` grid a selectable grid for a screen reader: each item gets the
+   * element id `collectionItemDomId(idBase, item.id)` and says whether it is picked. For an area
+   * that keeps the focus itself, moves the selection with keys and names the current item with
+   * `aria-activedescendant`.
+   */
+  idBase?: string;
 }) {
+  const movable = drag !== undefined;
+  const titles = useMemo(
+    () => new Map(movable ? items.map((item) => [item.id, item.title] as const) : []),
+    [movable, items],
+  );
+  const { listProps, itemProps } = useCollectionDrag(
+    drag,
+    selectedIds,
+    (id) => titles.get(id) ?? id,
+  );
+  const dragItem = drag
+    ? (item: CollectionItem) => itemProps(item.id, item.dropTarget === true)
+    : undefined;
   const hasActions = items.some(hasItemActions);
   const hasCreators = items.some((item) => item.creator !== undefined);
   const scope = [
@@ -277,6 +311,14 @@ export function CollectionItems({
     if (!reporting || !perRow) return;
     reportOrder.current?.(latestIds.current, perRow);
   }, [reporting, shownKey, perRow]);
+  const region = (content: ReactNode) =>
+    drag ? (
+      <div {...listProps} className="flex min-h-full min-w-0 flex-1 flex-col">
+        {content}
+      </div>
+    ) : (
+      content
+    );
   const grid = (shown: CollectionItem[], first: boolean) =>
     gridLayout === "icons" ? (
       <CollectionIconGrid
@@ -284,8 +326,10 @@ export function CollectionItems({
         zoom={zoom}
         selectedIds={selectedIds}
         onSelect={onSelect}
+        dragItem={dragItem}
         reveal={reveal}
         onPerRow={first ? setGridPerRow : undefined}
+        idBase={idBase}
       />
     ) : (
       <CollectionItemsGrid
@@ -296,14 +340,15 @@ export function CollectionItems({
         titleLines={cardTitleLines}
         selectedIds={selectedIds}
         onSelect={onSelect}
+        dragItem={dragItem}
         reveal={reveal}
         onPerRow={first ? setGridPerRow : undefined}
       />
     );
   if (view === "grid") {
     const runs = groupRuns(orderedItems);
-    if (!runs) return grid(orderedItems, true);
-    return (
+    if (!runs) return region(grid(orderedItems, true));
+    return region(
       <div className="flex min-w-0 flex-col gap-4">
         {runs.map((run, index) => (
           <section key={`${run.title}:${index}`} aria-label={run.title} className="min-w-0">
@@ -311,10 +356,10 @@ export function CollectionItems({
             {grid(run.items, index === 0)}
           </section>
         ))}
-      </div>
+      </div>,
     );
   }
-  return (
+  return region(
     <CollectionItemsTable
       items={orderedItems}
       columns={allColumns}
@@ -328,9 +373,11 @@ export function CollectionItems({
       }
       selectedIds={selectedIds}
       onSelect={onSelect}
+      dragItem={dragItem}
       widths={widths}
       onWidthsChange={setWidths}
       reveal={reveal}
-    />
+      idBase={idBase}
+    />,
   );
 }

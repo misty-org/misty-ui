@@ -1,0 +1,56 @@
+import type { LucideIcon } from "lucide-react-native";
+import { View } from "react-native";
+import { Button } from "../controls/Button";
+import { OptionRow } from "../controls/OptionRow";
+import { Icon } from "../icons/Icon";
+import { BottomSheet } from "./BottomSheet";
+
+export type ActionRow = {
+  label: string;
+  /** A quiet word at the row's end. */
+  detail?: string;
+  icon?: LucideIcon;
+  /** Given for a choice: whether it is the one picked. */
+  selected?: boolean;
+  danger?: boolean;
+  onPress: () => void;
+};
+
+/** A menu as rows rising from the bottom of the screen. Picking one closes it. */
+export function ActionSheet({
+  open,
+  onClose,
+  label,
+  rows,
+}: {
+  open: boolean;
+  onClose: () => void;
+  label: string;
+  rows: readonly ActionRow[];
+}) {
+  return (
+    <BottomSheet
+      open={open}
+      onClose={onClose}
+      label={label}
+      footer={<Button size="lg" variant="secondary" label="Cancel" onPress={onClose} className="mx-3 mt-2" />}
+    >
+      <View className="gap-0.5">
+        {rows.map((row) => (
+          <OptionRow
+            key={row.label}
+            label={row.label}
+            detail={row.detail}
+            mark={row.icon ? <Icon icon={row.icon} color={row.danger ? "danger" : "cream-muted"} /> : undefined}
+            selected={row.selected}
+            danger={row.danger}
+            onPress={() => {
+              onClose();
+              row.onPress();
+            }}
+          />
+        ))}
+      </View>
+    </BottomSheet>
+  );
+}

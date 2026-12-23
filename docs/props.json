@@ -3100,10 +3100,16 @@
       "doc": "Keeps the header sort and the widths the columns were dragged to in `misty.db` under this key; without it they last for the page."
     },
     {
+      "name": "drag",
+      "type": "CollectionDrag",
+      "optional": true,
+      "doc": "Moves items by dragging them with the pointer (never the native drag loop). The picked items go together when one of them is dragged, and they dim while they move. Items with `dropTarget` and the background take the drop: `onDrop(target, ids, copy)`, with `target` null for the background and `copy` true while ⌥ is held. `canDrop` refuses a folder."
+    },
+    {
       "name": "sort",
       "type": "{ key: string; descending: boolean; }",
       "optional": true,
-      "doc": "The order, held by the caller instead of here, for a page that also sorts from a menu (Kura's ⋯ › Sort): the header sorts through `onSortChange` too. Null keeps the items' own order."
+      "doc": "The order, held by the caller instead of here, for a page that also sorts from a menu (⋯ › Sort): the header sorts through `onSortChange` too. Null keeps the items' own order."
     },
     {
       "name": "onSortChange",
@@ -3128,6 +3134,12 @@
       "type": "string",
       "optional": true,
       "doc": "Scrolls the item with this id into view each time it changes to a new id, such as the one the arrow keys just moved to: items out of view aren't drawn."
+    },
+    {
+      "name": "idBase",
+      "type": "string",
+      "optional": true,
+      "doc": "Makes the list or the `icons` grid a selectable grid for a screen reader: each item gets the element id `collectionItemDomId(idBase, item.id)` and says whether it is picked. For an area that keeps the focus itself, moves the selection with keys and names the current item with `aria-activedescendant`."
     }
   ],
   "CollectionPage": [],
@@ -3257,6 +3269,56 @@
       "type": "boolean",
       "optional": true,
       "doc": "A radio in a `radiogroup` instead of a toggle: the picked swatch is `aria-checked` rather than `aria-pressed`, with the same mark."
+    }
+  ],
+  "ColumnBrowser": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "The browser's accessible name, such as \"Columns\"."
+    },
+    {
+      "name": "columns",
+      "type": "readonly ColumnBrowserColumn[]",
+      "optional": false,
+      "doc": "The folders open from left to right, each with what's picked in it."
+    },
+    {
+      "name": "onSelect",
+      "type": "(column: number, id: string, event: MouseEvent<Element, MouseEvent> | KeyboardEvent<Ele…",
+      "optional": false,
+      "doc": "A row was picked, by a click or a key: the caller decides what that does to the selection (⇧ and ⌘ on the event extend it) and which columns follow."
+    },
+    {
+      "name": "onOpen",
+      "type": "(column: number, id: string) => void",
+      "optional": false,
+      "doc": "Double-click, Enter or ⌘↓ on a row."
+    },
+    {
+      "name": "menu",
+      "type": "(column: number, id: string) => ReactNode",
+      "optional": true,
+      "doc": "A row's actions as menu rows (MenuItem…), opened by a right-click on it."
+    },
+    {
+      "name": "preview",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Shown as the last column, for a picked file: its preview and facts."
+    },
+    {
+      "name": "drag",
+      "type": "CollectionDrag",
+      "optional": true,
+      "doc": "Moves rows by dragging them onto a folder row or a column, as CollectionItems' `drag`."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
     }
   ],
   "CombinedDiffViewer": [
@@ -4378,6 +4440,38 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": "A line under the list, such as \"Starts Oct 2\"; it stays put as the grid opens."
+    }
+  ],
+  "DateTimeField": [
+    {
+      "name": "onChange",
+      "type": "(value: number | null) => void",
+      "optional": false,
+      "doc": "The moment picked, in this computer's time zone, or null once the field is cleared."
+    },
+    {
+      "name": "variant",
+      "type": "\"address\" | \"title\" | \"default\" | \"toolbar\" | \"bare\" | \"smoke\" | \"compact\"",
+      "optional": true,
+      "doc": "default is the framed eight-step field. Compact uses six steps for a row of small controls. Its height and corners are fixed: never set them with className. title is a heading written where it stands, as Textarea's title is: no frame and no fill, its text starting on the same line as the text under it (a description), so the two read as one place to write: `<Input variant=\"title\" aria-label=\"Task title\" value={title} onChange={…} />`."
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "optional": false,
+      "doc": "The moment shown, in milliseconds since the epoch; null leaves the field empty."
+    },
+    {
+      "name": "containerClassName",
+      "type": "string",
+      "optional": true,
+      "doc": "Sizes a password field and its eye together."
+    },
+    {
+      "name": "dateOnly",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Picks a day alone, with no time."
     }
   ],
   "DeviceCommands": [
@@ -9532,6 +9626,56 @@
       "doc": "Layout only."
     }
   ],
+  "PathField": [
+    {
+      "name": "segments",
+      "type": "readonly PathFieldSegment[]",
+      "optional": false,
+      "doc": "The open folder's path, one segment per folder from the top."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "Accessible name, e.g. \"Path\"."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "optional": true,
+      "doc": "The path as text, put in the box when the person starts typing one."
+    },
+    {
+      "name": "onSubmit",
+      "type": "(text: string) => void",
+      "optional": true,
+      "doc": "Goes to a typed path. Without it the path can't be typed."
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "editRequest",
+      "type": "number",
+      "optional": true,
+      "doc": "Starts typing when this changes to a new value, such as a Go to folder shortcut."
+    },
+    {
+      "name": "framed",
+      "type": "boolean",
+      "optional": true,
+      "doc": "A field's frame instead of the fill: a hairline around the card's color. Pair it with a `framed` SearchField beside it."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only: width, flex or margins. Its height and corners are the shared field frame's."
+    }
+  ],
   "PathLine": [
     {
       "name": "segments",
@@ -9720,6 +9864,32 @@
       "type": "string",
       "optional": true,
       "doc": "Layout only."
+    }
+  ],
+  "PhotoMap": [
+    {
+      "name": "points",
+      "type": "readonly PhotoMapPoint[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "styles",
+      "type": "{ light: string; dark: string; }",
+      "optional": false,
+      "doc": "The map's look, a map style URL for each theme; the host picks the map service."
+    },
+    {
+      "name": "onSelect",
+      "type": "(ids: string[]) => void",
+      "optional": false,
+      "doc": "The points under a pin or a group of pins the person chose."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "Names the map for assistive technology."
     }
   ],
   "PickerList": [],

@@ -12,39 +12,20 @@ import { ChoiceGroup } from "../../controls/ChoiceGroup";
 import { Field } from "../../controls/Field";
 import { Switch } from "../../controls/Switch";
 import { Text } from "../../display/Text";
-import { PullRequestChecks, type PullRequestCheck } from "./PullRequestChecks";
+import { PullRequestChecks } from "./PullRequestChecks";
+import type { PullRequestCheck } from "./pull_request_checks";
+import type { GitHubPRMergeMethod } from "./pull-request-merge-methods";
 import {
-  normalizeGitHubPRMergeMethodSettings,
-  resolveGitHubPRMergeMethods,
-  type GitHubPRMergeMethod,
-} from "./pull-request-merge-methods";
+  hasMergeConflict,
+  mergeChoices,
+  mergeMethodLabels as labels,
+  mergeWords,
+  pullRequestActionExplanations as explanations,
+  pullRequestActionTitles as titles,
+  type PullRequestAction,
+  type PullRequestMergeOptions,
+} from "./pull_request_actions";
 
-const titles = {
-  merge: "Merge",
-  ready: "Mark ready for review",
-  draft: "Convert to draft",
-  close: "Close pull request",
-  reopen: "Reopen pull request",
-  "disable-auto": "Disable auto-merge",
-};
-const labels = { merge: "Merge commit", rebase: "Rebase", squash: "Squash" };
-const explanations = {
-  ready: "Reviewers can now start reviewing this pull request.",
-  draft: "This stops the pull request from merging until it is marked ready.",
-  close: "This closes the pull request and keeps its branch.",
-  reopen: "This returns the pull request to the open list.",
-  "disable-auto":
-    "The repository will stop merging this request automatically.",
-};
-
-export type PullRequestAction = keyof typeof titles;
-export type PullRequestMergeOptions = {
-  viewerDefaultMergeMethod?: string | null;
-  mergeCommitAllowed: boolean;
-  squashMergeAllowed: boolean;
-  rebaseMergeAllowed: boolean;
-  viewerPermission?: string | null;
-};
 export interface PullRequestActionDialogProps {
   number: number;
   title: string;
@@ -102,21 +83,9 @@ export function PullRequestActionDialog({
       live = false;
     };
   }, [load]);
-  const settings = preferences
-    ? normalizeGitHubPRMergeMethodSettings({
-        ...preferences,
-        defaultMethod: preferences.viewerDefaultMergeMethod,
-      })
-    : undefined;
-  const { methods, defaultMethod } = resolveGitHubPRMergeMethods(settings);
-  const selected = choice && methods.includes(choice) ? choice : defaultMethod;
+  const { methods, selected, unavailable } = mergeChoices(preferences, choice);
   const waiting = !!load && preferences === undefined;
-  const unavailable =
-    !!preferences &&
-    !preferences.mergeCommitAllowed &&
-    !preferences.rebaseMergeAllowed &&
-    !preferences.squashMergeAllowed;
-  const conflict = merge && mergeState === "DIRTY";
+  const conflict = merge && hasMergeConflict(mergeState);
   const disabled = pending || waiting || unavailable || conflict;
   const confirm = async () => {
     if (disabled || submitted.current) return;
@@ -164,18 +133,17 @@ export function PullRequestActionDialog({
               {checks?.length ? <PullRequestChecks checks={checks} /> : null}
               {waiting && (
                 <Text size="meta" tone="muted">
-                  Checking merge options…
+                  {mergeWords.reading}
                 </Text>
               )}
               {preferences === null && (
                 <Text size="meta" tone="waiting" wrap>
-                  Couldn’t read repository preferences. GitHub will check your
-                  selection.
+                  {mergeWords.unread}
                 </Text>
               )}
               {unavailable ? (
                 <Text size="meta" tone="waiting" wrap>
-                  The repository has no enabled merge method.
+                  {mergeWords.noMethod}
                 </Text>
               ) : (
                 load &&
@@ -195,14 +163,11 @@ export function PullRequestActionDialog({
               )}
               {conflict ? (
                 <Text size="meta" tone="waiting" wrap>
-                  Resolve conflicts and refresh before merging.
+                  {mergeWords.conflict}
                 </Text>
               ) : (
                 allowAuto && (
-                  <Field
-                    label="Auto-merge when requirements pass"
-                    layout="inline"
-                  >
+                  <Field label={mergeWords.auto} layout="inline">
                     <Switch
                       checked={auto}
                       disabled={disabled}
@@ -213,8 +178,7 @@ export function PullRequestActionDialog({
               )}
               {auto && (
                 <Text size="meta" tone="muted" wrap>
-                  The provider can merge immediately if all requirements are
-                  met.
+                  {mergeWords.autoNow}
                 </Text>
               )}
             </>
@@ -240,7 +204,7 @@ export function PullRequestActionDialog({
             onClick={() => void confirm()}
             disabled={disabled}
           >
-            {auto ? "Enable auto-merge" : titles[action]}
+            {auto ? mergeWords.enableAuto : titles[action]}
           </Button>
         </DialogFooter>
       </DialogContent>

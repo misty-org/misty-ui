@@ -11,6 +11,7 @@ import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { Tooltip } from "../../overlays/Tooltip";
 import { cn } from "../../class_names";
 import { CollectionItemActions } from "./CollectionItemActions";
+import type { CollectionDragItemProps } from "./collection_drag";
 import {
   autoFillCount,
   childStride,
@@ -140,6 +141,7 @@ export function CollectionItemsGrid({
   titleLines = 1,
   selectedIds = [],
   onSelect,
+  dragItem,
   reveal,
   onPerRow,
 }: {
@@ -151,6 +153,8 @@ export function CollectionItemsGrid({
   titleLines?: 1 | 2;
   selectedIds?: string[];
   onSelect?: (event: MouseEvent, id: string, onOpen: () => void) => void;
+  /** What each card carries to be dragged (CollectionItems' `drag`). */
+  dragItem?: (item: CollectionItem) => CollectionDragItemProps | undefined;
   /** Scrolls this item's card into view whenever it changes to a new id. */
   reveal?: string;
   /** Told how many cards sit in a row, as it changes. */
@@ -207,6 +211,7 @@ export function CollectionItemsGrid({
         );
         return (
           <Card
+            {...dragItem?.(item)}
             key={item.id}
             data-selected={picked.has(item.id) || undefined}
             className={cardClass}

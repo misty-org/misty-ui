@@ -29,70 +29,8 @@ import { Badge } from "../../display/Badge";
 import { Text } from "../../display/Text";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { RowGroup } from "../../layout/RowGroup";
-import { assignUniqueListKeys } from "./details-list-keys";
-import { sortChecksBySeverity } from "./pr-check-severity-order";
 import { getCheckStatusLabel } from "./pr-check-status-label";
-import {
-  classifyCheckOutcome,
-  getProviderChecksLabel,
-  getProviderChecksOutcome,
-  summarizeProviderChecks,
-} from "./provider-check-summary";
-import type { PRCheckDetail } from "./types";
-
-export type PullRequestCheck = {
-  name: string;
-  status: string;
-  providerStatus?: string | null;
-  url?: string | null;
-};
-
-// Native clients prior to providerStatus return pass / fail / pending.
-function detail(check: PullRequestCheck): PRCheckDetail {
-  const state = (check.providerStatus || check.status).toLowerCase();
-  let conclusion: PRCheckDetail["conclusion"];
-  switch (state) {
-    case "successful":
-    case "success":
-    case "pass":
-      conclusion = "success";
-      break;
-    case "failed":
-    case "failure":
-    case "fail":
-    case "error":
-    case "stale":
-    case "startup_failure":
-      conclusion = "failure";
-      break;
-    case "stopped":
-    case "canceled":
-    case "cancelled":
-      conclusion = "cancelled";
-      break;
-    case "manual":
-    case "action_required":
-      conclusion = "action_required";
-      break;
-    case "timed_out":
-    case "skipped":
-    case "neutral":
-      conclusion = state;
-      break;
-    case "completed":
-      conclusion = "neutral";
-      break;
-    default:
-      conclusion = "pending";
-  }
-  const status =
-    conclusion !== "pending"
-      ? "completed"
-      : state === "queued"
-        ? "queued"
-        : "in_progress";
-  return { name: check.name, status, conclusion, url: check.url ?? null };
-}
+import { checkList, type PullRequestCheck } from "./pull_request_checks";
 
 const presentation = {
   success: [CircleCheck, "text-tone-green"],
@@ -104,19 +42,6 @@ const presentation = {
   action_required: [AlertTriangle, "text-tone-amber"],
   pending: [Clock, "text-tone-amber"],
 } as const;
-
-// Checks fix prompt helper, using the
-// same provider aliases and human-readable statuses as the visible rows.
-export function brokenPullRequestChecks(checks: readonly PullRequestCheck[]) {
-  return checks
-    .map(detail)
-    .filter((check) => classifyCheckOutcome(check) === "failed")
-    .map((check) => ({
-      name: check.name,
-      status: getCheckStatusLabel(check),
-      url: check.url,
-    }));
-}
 
 export interface PullRequestChecksProps {
   /** Reveal this PR’s full list and return focus to the checks heading. */
@@ -151,27 +76,13 @@ export function PullRequestChecks({
     heading.current.scrollIntoView?.({ block: "nearest" });
   });
   if (!checks.length) return null;
-  const list = checks.map(detail);
-  const summary = summarizeProviderChecks(list);
-  const outcome = getProviderChecksOutcome(summary);
-  const tone =
-    outcome === "success"
-      ? "green"
-      : outcome === "failure"
-        ? "red"
-        : outcome === "pending"
-          ? "amber"
-          : undefined;
-  const label = getProviderChecksLabel(summary);
+  const { summary, tone, label, rows } = checkList(checks);
   const badge = (
     <Badge tone={tone} className="tabular-nums" aria-label={label}>
       {compact ? `${summary.passed}/${summary.total}` : label}
     </Badge>
   );
   if (compact) return badge;
-  const rows = assignUniqueListKeys(sortChecksBySeverity(list), (check) =>
-    JSON.stringify([check.name, check.url]),
-  );
   const showLinks =
     onOpen && rows.some(({ item }) => /^https?:\/\//i.test(item.url ?? ""));
   return (

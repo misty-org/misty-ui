@@ -5,7 +5,7 @@ Third-party marks
 
 The artwork in src/icons/marks/ is each brand's own and only names its product. The marks belong to
 their owners; using one names the product and doesn't brand anything else. Where each came from is in
-src/icons/marks.json (`source`).
+src/icons/marks.json (`source`). native/ holds copies of the agents' marks.
 
 lobe-icons (https://github.com/lobehub/lobe-icons)
   The engine and provider marks whose `source` names lobe-icons are taken from
@@ -64,6 +64,10 @@ Canvas, Docs, Sheets and Slides
   The editors in canvas/, docs/, sheets/ and slides/ are adapted from OpenCanvas, OpenDoc, OpenCalc
   and OpenPresent (https://github.com/CasualOffice) and changed for Misty. Apache License 2.0, in the
   LICENSE beside each. Copyright 2026 CasualOffice; Copyright 2026 the OpenSlide authors, CasualOffice.
+
+MapLibre GL JS (https://github.com/maplibre/maplibre-gl-js)
+  PhotoMap draws with MapLibre GL JS, a package this library depends on. BSD 3-Clause License,
+  Copyright (c) 2023, MapLibre contributors; it contains code Copyright (c) 2020, Mapbox.
 
 Fonts and data
   Under the SIL Open Font License 1.1 (https://openfontlicense.org), with its text beside the fonts:

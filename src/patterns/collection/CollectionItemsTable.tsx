@@ -19,6 +19,7 @@ import {
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { cn } from "../../class_names";
 import { CollectionItemActions } from "./CollectionItemActions";
+import type { CollectionDragItemProps } from "./collection_drag";
 import {
   childStride,
   useCollectionStep,
@@ -27,6 +28,7 @@ import {
 } from "./collection_virtual";
 import {
   collectionIconTone,
+  collectionItemDomId,
   type CollectionColumn,
   type CollectionItem,
 } from "./collection_item_types";
@@ -83,7 +85,7 @@ const clampWidth = (key: string, width: number) =>
   );
 
 /**
- * The seam at a column's right edge, as Kura's: a hairline that shows while the table is
+ * The seam at a column's right edge: a hairline that shows while the table is
  * hovered (carried down through the rows by `columnLineClass`) and stays bright while it is dragged. It runs the header's whole height, meeting the
  * bar's hairline above and the header's below, never stopping short of either. Dragging it (or the arrow keys while it holds
  * focus) sizes the column before it; a double-click puts every column back to fit the page.
@@ -211,9 +213,11 @@ export function CollectionItemsTable({
   onSort,
   selectedIds = [],
   onSelect,
+  dragItem,
   widths,
   onWidthsChange,
   reveal,
+  idBase,
 }: {
   items: CollectionItem[];
   /** Visible columns, including the name column. */
@@ -231,6 +235,8 @@ export function CollectionItemsTable({
   onSort: (sort: CollectionSort | null) => void;
   selectedIds?: string[];
   onSelect?: (event: MouseEvent, id: string, onOpen: () => void) => void;
+  /** What each row carries to be dragged (CollectionItems' `drag`). */
+  dragItem?: (item: CollectionItem) => CollectionDragItemProps | undefined;
   /**
    * The widths the person dragged the columns to. Empty, the table fits the page, the name taking
    * what the other columns leave.
@@ -240,6 +246,8 @@ export function CollectionItemsTable({
   onWidthsChange?: (widths: CollectionColumnWidths) => void;
   /** Scrolls this item's row into view whenever it changes to a new id. */
   reveal?: string;
+  /** Makes the table a selectable grid whose rows have element ids (CollectionItems' `idBase`). */
+  idBase?: string;
 }) {
   const picked = new Set(selectedIds);
   const step = useCollectionStep();
@@ -377,6 +385,9 @@ export function CollectionItemsTable({
     >
       <Table
         unwrapped
+        role={idBase ? "grid" : undefined}
+        aria-multiselectable={idBase ? true : undefined}
+        aria-rowcount={idBase ? items.length + 1 : undefined}
         className={cn(
           "flex-1 border-separate border-spacing-0",
           fixed && "table-fixed",
@@ -401,7 +412,10 @@ export function CollectionItemsTable({
           </colgroup>
         ) : null}
         <TableHeader>
-          <TableRow className="group/head [&>th]:border-b [&>th]:border-charcoal-border [&>th]:px-0">
+          <TableRow
+            aria-rowindex={idBase ? 1 : undefined}
+            className="group/head [&>th]:border-b [&>th]:border-charcoal-border [&>th]:px-0"
+          >
             {headGutter}
             {columns.map((column) => (
               <SortHeader
@@ -436,7 +450,7 @@ export function CollectionItemsTable({
         </TableHeader>
         <TableBody ref={virtual.ref}>
           {spacer(virtual.before, "before")}
-          {shownItems.map((item) => {
+          {shownItems.map((item, index) => {
             const open = (event: MouseEvent) => {
               if (item.selectable && onSelect)
                 onSelect(event, item.id, item.onOpen);
@@ -444,7 +458,15 @@ export function CollectionItemsTable({
             };
             return (
               <TableRow
+                {...dragItem?.(item)}
                 key={item.id}
+                {...(idBase
+                  ? {
+                      id: collectionItemDomId(idBase, item.id),
+                      "aria-rowindex": virtual.start + index + 2,
+                      "aria-selected": picked.has(item.id),
+                    }
+                  : undefined)}
                 data-collection-row=""
                 data-selected={picked.has(item.id) || undefined}
                 className={cn(rowClass, icons === true && iconRowClass)}

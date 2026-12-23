@@ -1,11 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  parseDiffFromFile,
-  parsePatchFiles,
   registerCustomCSSVariableTheme,
   type DiffLineAnnotation,
   type FileDiffMetadata,
-  type Hunk,
   type SelectedLineRange,
 } from "@pierre/diffs";
 import { FileDiff } from "@pierre/diffs/react";
@@ -19,7 +16,8 @@ import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { FoldChevron } from "../overlays/MenuChevron";
 import { uiPx } from "../lib/ui_scale";
 import { ToolLines, ToolPath } from "./ToolTimeline";
-import { withoutTrimChanges } from "./review/combined_diff_display";
+import type { DiffFile, DiffInput } from "./diff_input";
+import { countLines, hunkEnd, parseDiff, type DiffLineRef, type DiffSide } from "./diff_model";
 import "./diff_view.css";
 
 const mistyDiffTheme = "misty";
@@ -40,33 +38,11 @@ registerCustomCSSVariableTheme(mistyDiffTheme, {
   "token-deleted": "var(--tone-failed)",
 });
 
-/** Which side of a diff a line number counts on: the file before the change, or after it. */
-export type DiffSide = "old" | "new";
-
-/** One line of a diff, by its side and its number on that side. */
-export interface DiffLineRef {
-  side: DiffSide;
-  line: number;
-}
-
-/** A diff's input: the file before and after (null where it didn't exist), or a unified patch. */
-export type DiffInput =
-  | { path: string; previousPath?: string; before: string | null; after: string | null }
-  | { patch: string; path?: string };
-
 /** One action on a hunk, such as Revert. */
 export interface DiffHunkAction {
   label: string;
   variant?: ButtonVariant;
   onSelect(hunk: number): void;
-}
-
-/** One file in a change, for DiffFileList. */
-export interface DiffFile {
-  path: string;
-  previousPath?: string;
-  added?: number;
-  removed?: number;
 }
 
 /** Device-backed review controls shared by a turn, Changes and Git. */
@@ -111,56 +87,6 @@ export interface DiffViewProps {
 type LineNote = { at: DiffLineRef; hunk: number } | { at: DiffLineRef; content: ReactNode };
 
 const sideOf = (side: DiffSide) => (side === "old" ? "deletions" : "additions");
-
-function parseInput(input: DiffInput, hideWhitespace: boolean): FileDiffMetadata | null {
-  if ("patch" in input) {
-    const files = parsePatchFiles(input.patch).flatMap((patch) => patch.files);
-    const file = files.find((file) => file.name === input.path) ?? files[0];
-    if (!file || !hideWhitespace) return file ?? null;
-    // A CLI can supply the whole turn. Never let filtering one file silently
-    // substitute another, or treat the next file header as changed code.
-    for (const part of input.patch.split(/(?=^diff --git )/m)) {
-      const patch = withoutTrimChanges(part);
-      if (!patch) continue;
-      const shown = parsePatchFiles(patch)
-        .flatMap((entry) => entry.files)
-        .find((candidate) => candidate.name === file.name);
-      if (shown) return shown;
-    }
-    return null;
-  }
-  return parseDiffFromFile(
-    input.before == null ? null : { name: input.previousPath ?? input.path, contents: input.before },
-    input.after == null ? null : { name: input.path, contents: input.after },
-    { ignoreWhitespace: hideWhitespace },
-  );
-}
-
-function countLines(diff: FileDiffMetadata) {
-  return diff.hunks.reduce(
-    (sum, hunk) => ({ added: sum.added + hunk.additionLines, removed: sum.removed + hunk.deletionLines }),
-    { added: 0, removed: 0 },
-  );
-}
-
-function hunkEnd(hunk: Hunk): DiffLineRef {
-  let next = hunk.additionStart;
-  let prev = hunk.deletionStart;
-  let end: DiffLineRef = { side: "new", line: hunk.additionStart + Math.max(hunk.additionCount - 1, 0) };
-  for (const part of hunk.hunkContent) {
-    if (part.type === "context") {
-      next += part.lines;
-      prev += part.lines;
-      continue;
-    }
-    end = part.additions > 0
-      ? { side: "new", line: next + part.additions - 1 }
-      : { side: "old", line: prev + part.deletions - 1 };
-    next += part.additions;
-    prev += part.deletions;
-  }
-  return end;
-}
 
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
@@ -261,7 +187,7 @@ export function DiffView({
 }: DiffViewProps) {
   const [ref, width] = useWidth();
   const diff = useMemo(
-    () => (replacement ? null : parseInput(input, hideWhitespace)),
+    () => (replacement ? null : parseDiff(input, hideWhitespace)),
     [input, replacement, hideWhitespace],
   );
   const counts = useMemo(() => (diff ? countLines(diff) : undefined), [diff]);
@@ -360,50 +286,6 @@ export function DiffView({
       ) : null)}
     </section>
   );
-}
-
-/**
- * The file after a change with one of its hunks put back as it was before, by the hunk's index as
- * `DiffView` numbers them (its `hunkActions` get the same index): for a Revert on a hunk. The caller
- * writes the text it returns.
- */
-export function revertHunk(
-  path: string,
-  before: string,
-  after: string,
-  hunk: number,
-  hideWhitespace = false,
-): string {
-  const diff = parseInput({ path, before, after }, hideWhitespace);
-  const found = diff?.hunks[hunk];
-  if (!found) return after;
-  const lines = (text: string) => text.split(/(?<=\n)/).filter((line, index, all) => line || index < all.length - 1);
-  const old = lines(before);
-  const next = lines(after);
-  if (hideWhitespace) {
-    // Ignored edits can precede this hunk or sit inside its context. Use the
-    // displayed hunk coordinates and leave those unreviewed lines intact.
-    for (const part of [...found.hunkContent].reverse()) {
-      if (part.type === "context") continue;
-      next.splice(
-        part.additionLineIndex,
-        part.additions,
-        ...old.slice(part.deletionLineIndex, part.deletionLineIndex + part.deletions),
-      );
-    }
-    return next.join("");
-  }
-  const from = found.additionCount ? found.additionStart - 1 : found.additionStart;
-  const take = found.deletionCount ? found.deletionStart - 1 : found.deletionStart;
-  next.splice(from, found.additionCount, ...old.slice(take, take + found.deletionCount));
-  return next.join("");
-}
-
-/** The files a unified patch changes, with the lines each added and removed, for DiffFileList. */
-export function diffFilesFromPatch(patch: string): DiffFile[] {
-  return parsePatchFiles(patch)
-    .flatMap((parsed) => parsed.files)
-    .map((file) => ({ path: file.name, previousPath: file.prevName, ...countLines(file) }));
 }
 
 /**

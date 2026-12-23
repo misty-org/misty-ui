@@ -21,21 +21,14 @@ import {
   flattenSourceControlTree,
   collectSourceControlTreeFileEntries,
 } from "./source-control/listing/source-control-tree";
+import {
+  entryMark,
+  workingTreeHeadings as headings,
+  type WorkingTreeArea as Area,
+  type WorkingTreeEntry,
+} from "./working_tree_entries";
+export type { WorkingTreeEntry } from "./working_tree_entries";
 
-export type WorkingTreeEntry = {
-  path: string;
-  status?: string;
-  added?: number;
-  removed?: number;
-};
-type Area = "staged" | "unstaged" | "untracked" | "conflicts" | "base";
-const headings = {
-  conflicts: "Conflicts",
-  staged: "Staged",
-  unstaged: "Changes",
-  untracked: "Untracked",
-  base: "Files",
-};
 const tones = {
   conflicts: "danger",
   staged: "added",
@@ -59,15 +52,7 @@ export interface WorkingTreeFilesProps {
 }
 
 function FileStats({ entry }: { entry: WorkingTreeEntry }) {
-  const code = entry.status?.trim().toUpperCase().slice(0, 1);
-  const tone =
-    code === "A" || code === "U" || code === "?"
-      ? "green"
-      : code === "D"
-        ? "red"
-        : code === "R" || code === "C"
-          ? "blue"
-          : "amber";
+  const { code, tone } = entryMark(entry.status);
   return (
     <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
       {!!entry.added && (

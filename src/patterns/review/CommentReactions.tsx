@@ -8,36 +8,19 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "../../overlays/Popover";
+import {
+  reactions,
+  type CommentReactionSummary,
+  type ReactionKind as Kind,
+  type ReviewReactionAction,
+} from "./comment_reactions";
+export type {
+  CommentReaction,
+  CommentReactionSummary,
+  ReviewReactionAction,
+} from "./comment_reactions";
 
-const reactions = [
-  ["+1", "👍", "thumbs up"],
-  ["-1", "👎", "thumbs down"],
-  ["laugh", "😄", "laugh"],
-  ["confused", "😕", "confused"],
-  ["heart", "❤️", "heart"],
-  ["hooray", "🎉", "hooray"],
-  ["rocket", "🚀", "rocket"],
-  ["eyes", "👀", "eyes"],
-] as const;
-type Kind = (typeof reactions)[number][0];
-export type CommentReaction = {
-  content: Kind;
-  count: number;
-  viewerHasReacted: boolean;
-};
-export type ReviewReactionAction = {
-  kind: "reaction";
-  commentId: string;
-  revision: string;
-  content: Kind;
-  reacted: boolean;
-};
-export type CommentReactionSummary = {
-  revision: string;
-  viewer: string;
-  canUpdate?: boolean;
-  items: CommentReaction[];
-};
+
 export function CommentReactions({
   commentId,
   author,
