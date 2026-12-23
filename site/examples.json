@@ -625,6 +625,13 @@
     "wide": true,
     "order": 21
   },
+  "layout/EditorDockLayout": {
+    "name": "EditorDockLayout",
+    "file": "layout/EditorDockLayout.tsx",
+    "about": "Four dockable areas (left, right, top, bottom) around the Editor's code surface.",
+    "wide": true,
+    "order": 15
+  },
   "layout/FloatingPanel": {
     "name": "FloatingPanel",
     "file": "layout/FloatingPanel.tsx",
@@ -1018,6 +1025,47 @@
     "about": "The files a chat changed, and one file's changes with Revert on each hunk.",
     "wide": true,
     "order": 48
+  },
+  "patterns/EditorBlameMarker": {
+    "name": "EditorBlameMarker",
+    "file": "patterns/editor/EditorBlameMarker.tsx",
+    "about": "Compact Git blame marker showing author, date, and commit tooltip.",
+    "wide": false,
+    "order": 75
+  },
+  "patterns/EditorErrorList": {
+    "name": "EditorErrorList",
+    "file": "patterns/editor/EditorErrorList.tsx",
+    "about": "Grouped language server diagnostics list with severity filters and jump-to-line rows.",
+    "wide": true,
+    "order": 73
+  },
+  "patterns/EditorGhostSuggestion": {
+    "name": "EditorGhostSuggestion",
+    "file": "patterns/editor/EditorGhostSuggestion.tsx",
+    "about": "Grey inline completion suggestion text rendered at the editor caret.",
+    "order": 72
+  },
+  "patterns/EditorInlineEditBox": {
+    "name": "EditorInlineEditBox",
+    "file": "patterns/editor/EditorInlineEditBox.tsx",
+    "about": "Inline prompt box rendered over a code selection to apply an AI edit.",
+    "wide": true,
+    "order": 71
+  },
+  "patterns/EditorKeepUndoBar": {
+    "name": "EditorKeepUndoBar",
+    "file": "patterns/editor/EditorKeepUndoBar.tsx",
+    "about": "Review bar above an open file for keeping or undoing agent edits in place.",
+    "wide": true,
+    "order": 70
+  },
+  "patterns/EditorRebaseList": {
+    "name": "EditorRebaseList",
+    "file": "patterns/editor/EditorRebaseList.tsx",
+    "about": "Interactive Git rebase commit list with pointer drag, keyboard reorder, and action pickers.",
+    "wide": true,
+    "order": 74
   },
   "patterns/EmojiPicker": {
     "name": "EmojiPicker",

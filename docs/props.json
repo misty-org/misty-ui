@@ -5562,6 +5562,308 @@
     }
   ],
   "DropdownMenuTrigger": [],
+  "EditorBlameMarker": [
+    {
+      "name": "author",
+      "type": "string",
+      "optional": false,
+      "doc": "Author display name."
+    },
+    {
+      "name": "date",
+      "type": "string",
+      "optional": false,
+      "doc": "Compact formatted date or relative time."
+    },
+    {
+      "name": "shortSha",
+      "type": "string",
+      "optional": false,
+      "doc": "Short commit SHA shown in tooltip and optional click action."
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "optional": false,
+      "doc": "Commit subject shown in the tooltip."
+    },
+    {
+      "name": "onSelect",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Opens the commit diff when clicked."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "EditorDockLayout": [
+    {
+      "name": "areas",
+      "type": "EditorDockAreas<Id>",
+      "optional": false,
+      "doc": "Which block IDs are docked into each of the four areas."
+    },
+    {
+      "name": "blocks",
+      "type": "Readonly<Partial<Record<Id, EditorDockBlock<Id>>>>",
+      "optional": false,
+      "doc": "Definition for every block ID that can appear in `areas`."
+    },
+    {
+      "name": "center",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": "The center code surface (single or split editor)."
+    },
+    {
+      "name": "sizes",
+      "type": "EditorDockSizes",
+      "optional": true,
+      "doc": "Optional saved percentages for outer edges and stacked blocks."
+    },
+    {
+      "name": "onSizesChange",
+      "type": "(sizes: EditorDockSizes) => void",
+      "optional": true,
+      "doc": "Called whenever the user drags a split handle to resize an area or its blocks."
+    },
+    {
+      "name": "onMoveBlock",
+      "type": "(block: Id, side: EditorDockSide, target?: Id | undefined, before?: boolean | undefined…",
+      "optional": true,
+      "doc": "Called when a block is dragged onto another area or reordered beside a sibling block."
+    },
+    {
+      "name": "onCloseBlock",
+      "type": "(block: Id) => void",
+      "optional": true,
+      "doc": "Called when the user closes a docked block from its header or Escape."
+    },
+    {
+      "name": "onResetSizes",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Optional double-click reset callback for outer split handles."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "EditorErrorList": [
+    {
+      "name": "items",
+      "type": "readonly EditorDiagnosticItem[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "filter",
+      "type": "EditorDiagnosticFilter",
+      "optional": true,
+      "doc": "Controlled severity filter; omit to manage filter state internally."
+    },
+    {
+      "name": "onFilterChange",
+      "type": "(filter: EditorDiagnosticFilter) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "(item: EditorDiagnosticItem) => void",
+      "optional": false,
+      "doc": "Jump to the diagnostic's file, line, and column."
+    },
+    {
+      "name": "headerEnd",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional status/header controls rendered at the right end of the filter bar."
+    },
+    {
+      "name": "emptyLine",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional empty state line when there are no diagnostics."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "EditorGhostSuggestion": [
+    {
+      "name": "text",
+      "type": "string",
+      "optional": false,
+      "doc": "Suggested completion text shown in muted monospace after the caret."
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional subtle key hint shown after a single-line suggestion (e.g. \"Tab\")."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "EditorInlineEditBox": [
+    {
+      "name": "value",
+      "type": "string",
+      "optional": false,
+      "doc": "Current instruction text typed by the person."
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "selectionLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "Selected range description, e.g. \"Lines 12–18\"."
+    },
+    {
+      "name": "sourceLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "Name of the active backend/model (e.g. OpenRouter model or local agent fallback)."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "doc": "Error text from the last attempt, if any."
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Whether an edit proposal is currently being generated."
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "doc": "Placeholder instruction inside the prompt field."
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void",
+      "optional": false,
+      "doc": "Dismisses the inline edit box without applying changes."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "optional": false,
+      "doc": "Submits the prompt to generate an inline edit."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "EditorKeepUndoBar": [
+    {
+      "name": "count",
+      "type": "number",
+      "optional": false,
+      "doc": "Number of pending review hunks in the open file."
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "optional": true,
+      "doc": "Optional 1-based index of the active hunk."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "File path or short name being reviewed."
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Disable actions while an undo/keep write is running."
+    },
+    {
+      "name": "onPrevious",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Jump to the previous changed hunk."
+    },
+    {
+      "name": "onNext",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Jump to the next changed hunk."
+    },
+    {
+      "name": "onUndoAll",
+      "type": "() => void",
+      "optional": false,
+      "doc": "Undo all pending agent edits in this file."
+    },
+    {
+      "name": "onKeepAll",
+      "type": "() => void",
+      "optional": false,
+      "doc": "Keep all pending agent edits in this file."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "EditorRebaseList": [
+    {
+      "name": "entries",
+      "type": "readonly EditorRebaseEntry[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(next: EditorRebaseEntry[]) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "Emoji": [
     {
       "name": "emoji",
