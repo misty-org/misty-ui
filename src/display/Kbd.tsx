@@ -1,9 +1,13 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "../class_names";
+import { shortcutHint } from "../lib/shortcuts";
 
 export interface KbdProps extends HTMLAttributes<HTMLElement> {
-  /** The shortcut as it reads, such as "⌘N", "⇧⌘T" or "Ctrl+Alt". One cap holds the whole chord. */
+  /**
+   * The shortcut as it reads, such as "⌘N", "⇧⌘T" or "Ctrl+Alt". One cap holds the whole chord.
+   * macOS symbols are drawn as key names on Windows and Linux ("⌘N" as "Ctrl+N").
+   */
   children: string;
   /**
    * `micro` for a hint among caption-size text or at the end of a row (a palette's foot of key
@@ -44,7 +48,7 @@ export function Kbd({
         className,
       )}
     >
-      {children}
+      {shortcutHint(children)}
     </kbd>
   );
 }

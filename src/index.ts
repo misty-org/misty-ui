@@ -361,7 +361,7 @@ export type { ProjectSkillDraft } from "./patterns/skills/skill_manifest";
 export type { DiscoveredSkill } from "./patterns/skills/skills_filter";
 export * from "./navigation/onboarding/WorkbenchOnboarding";
 
-export * from "./patterns/channel/PrivateHandoff";
+export * from "./patterns/channel/PrivateRequestPane";
 export * from "./patterns/BuddyNotchIsland";
 export * from "./patterns/BuddyRichCard";
 export * from "./patterns/BuddyBar";

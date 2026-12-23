@@ -8,7 +8,7 @@ type MistyMarkProps = Omit<SVGProps<SVGSVGElement>, "width" | "height"> & {
 /**
  * Misty's mark, drawn in the current text color: an M whose left stroke curls into a drop. It is
  * two strokes with round ends, the same shape the menu bar icon draws natively
- * (`src-tauri/features/app/tray_mark.rs`). It stands bare, never on a tile.
+ * (`desktop/src-tauri/src/app/tray_mark.rs`). It stands bare, never on a tile.
  *
  * `<MistyMark size={16} />` or `<MistyMark className="size-5" />`
  */

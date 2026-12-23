@@ -90,9 +90,11 @@ export function startGesture(
     if (active) {
       delete document.documentElement.dataset.pointerDragging;
       window.dispatchEvent(new CustomEvent("misty:pointer-reorder", { detail: false }));
+      // It runs a moment later, when the page can be gone.
+      const page = window;
       const releaseClickGuard = () => {
-        window.removeEventListener("click", suppressClick, true);
-        window.removeEventListener("pointerdown", releaseClickGuard, true);
+        page.removeEventListener("click", suppressClick, true);
+        page.removeEventListener("pointerdown", releaseClickGuard, true);
       };
       const suppressClick = (click: MouseEvent) => {
         if (click.detail === 0) return;

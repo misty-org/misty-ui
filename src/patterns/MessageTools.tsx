@@ -31,7 +31,7 @@ export type MessageTool = {
  * with who wrote the message (a thread with an agent is a session of its own), but the bar is one.
  * The order is fixed so a tool sits in one place everywhere: React, Reply, Edit, Create thread,
  * Pin, Copy, Select text (on a touch screen only, where a long press opens the tools rather than
- * selecting), Hand off, then a reply's own (Good response, Bad response, Ask again, Try again),
+ * selecting), then a reply's own (Good response, Bad response, Ask again, Try again),
  * and Delete last. Leave out a tool that doesn't apply; never reorder. It goes in
  * `ChannelMessage`'s `tools`, which sizes its buttons. `lead` is a quick tool that opens its own
  * popup, such as the emoji picker's trigger; it comes first.

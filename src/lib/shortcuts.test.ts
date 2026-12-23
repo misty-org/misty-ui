@@ -8,6 +8,7 @@ import {
   normalizeShortcut,
   parseShortcut,
   shortcutFromEvent,
+  shortcutHint,
   shortcutMatchesEvent,
 } from "./shortcuts";
 
@@ -115,6 +116,19 @@ describe("formatShortcut", () => {
     expect(formatShortcutLabel("Ctrl+Comma", "windows")).toBe("Ctrl+,");
     expect(formatShortcutLabel("Ctrl+Enter", "windows")).toBe("Ctrl+Enter");
     expect(formatShortcutLabel("Ctrl+PageDown", "windows")).toBe("Ctrl+Page Down");
+  });
+});
+
+describe("shortcutHint", () => {
+  it("names macOS symbols on Windows and Linux", () => {
+    expect(shortcutHint("⌘⇧D", "macos")).toBe("⌘⇧D");
+    expect(shortcutHint("⇧⌘T", "windows")).toBe("Ctrl+Shift+T");
+    expect(shortcutHint("⌘⌥C", "linux")).toBe("Ctrl+Alt+C");
+    expect(shortcutHint("⌘↵", "windows")).toBe("Ctrl+Enter");
+    expect(shortcutHint("⌘⌫", "windows")).toBe("Ctrl+Backspace");
+    expect(shortcutHint("⌘", "windows")).toBe("Ctrl");
+    expect(shortcutHint("↵", "windows")).toBe("↵");
+    expect(shortcutHint("Ctrl+K", "windows")).toBe("Ctrl+K");
   });
 });
 

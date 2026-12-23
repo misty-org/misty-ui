@@ -40,7 +40,7 @@ export function WorkbenchMentionActions({
   );
 }
 
-export interface PrivateHandoffProps {
+export interface PrivateRequestPaneProps {
   agent: string;
   destination: string;
   prompt: string;
@@ -58,7 +58,7 @@ export interface PrivateHandoffProps {
 }
 
 /** The local work surface has no send action. A reply always returns to a human composer. */
-export function PrivateHandoff({
+export function PrivateRequestPane({
   agent,
   destination,
   prompt,
@@ -73,16 +73,16 @@ export function PrivateHandoff({
   onRun,
   onChange,
   onReturn,
-}: PrivateHandoffProps) {
+}: PrivateRequestPaneProps) {
   const review = status === "review";
   const remaining = 3000 - result.length;
   return (
     <section
-      data-slot="private-handoff"
+      data-slot="private-request"
       aria-label="Private Workbench request"
-      className="misty-scrollbar-stable @container/handoff h-full min-h-0 overflow-y-auto"
+      className="misty-scrollbar-stable @container/request h-full min-h-0 overflow-y-auto"
     >
-      <div className="mx-auto grid w-full max-w-2xl min-w-0 grid-cols-1 gap-4 p-2 @[16rem]/handoff:p-4">
+      <div className="mx-auto grid w-full max-w-2xl min-w-0 grid-cols-1 gap-4 p-2 @[16rem]/request:p-4">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <Button icon={ArrowLeft} variant="quiet" onClick={onBack}>
             Back to chat

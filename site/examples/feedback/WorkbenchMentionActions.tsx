@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Text, WorkbenchMentionActions } from "../../../src";
 export const meta = {
   name: "WorkbenchMentionActions",
-  file: "patterns/channel/PrivateHandoff.tsx",
-  about: "A deliberate handoff to a local agent while composing a message.",
+  file: "patterns/channel/PrivateRequestPane.tsx",
+  about: "A deliberate request to a local agent while composing a message.",
   wide: true,
   order: 22,
 };

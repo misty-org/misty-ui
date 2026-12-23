@@ -293,3 +293,34 @@ function namedKeycap(key: string): string {
   };
   return names[key] ?? (key.length === 1 ? key.toUpperCase() : canonicalKey(key));
 }
+
+const macKeyNames: Record<string, string> = {
+  "⌘": "Ctrl",
+  "⌃": "Ctrl",
+  "⌥": "Alt",
+  "⇧": "Shift",
+  "⌫": "Backspace",
+  "⌦": "Delete",
+  "⇥": "Tab",
+};
+
+/**
+ * A shortcut hint written with macOS symbols, as this system reads it: "⌘⇧D" becomes
+ * "Ctrl+Shift+D" on Windows and Linux. Text without those symbols stays as it is.
+ */
+export function shortcutHint(
+  text: string,
+  platform: ShortcutPlatform = detectShortcutPlatform(),
+): string {
+  if (platform === "macos" || !/[⌘⌃⌥⇧⌫⌦⇥]/.test(text)) return text;
+  const held = new Set<string>();
+  let key = "";
+  for (const symbol of text) {
+    if ("⌘⌃⌥⇧".includes(symbol)) held.add(macKeyNames[symbol]);
+    else key += macKeyNames[symbol] ?? symbol;
+  }
+  if (held.size && key === "↵") key = "Enter";
+  return [...["Ctrl", "Alt", "Shift"].filter((name) => held.has(name)), key]
+    .filter(Boolean)
+    .join("+");
+}

@@ -1,3 +1,10 @@
+// Shortcut hints read as they do on a Mac unless a test says otherwise.
+if (typeof navigator !== "undefined")
+  Object.defineProperty(Object.getPrototypeOf(navigator), "platform", {
+    configurable: true,
+    get: () => "MacIntel",
+  });
+
 if (typeof globalThis.ResizeObserver === "undefined") {
   globalThis.ResizeObserver = class ResizeObserver {
     constructor(private readonly callback: ResizeObserverCallback) {}

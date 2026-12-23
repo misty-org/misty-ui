@@ -550,6 +550,11 @@ export function TabStrip(props: TabStripProps) {
             : // Compact tabs take their width from their name, which a size container would ignore.
               cn("@container/tab", tabFloor(tab, selected) === 9 ? "min-w-9" : "min-w-24"),
         )}
+        // A new tab opens from no width, so the strip can only scroll all of it into view now.
+        onAnimationEnd={(event) => {
+          if (selected && event.target === event.currentTarget)
+            event.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+        }}
         onAuxClick={(event) => {
           if (event.button === 1 && closable) props.onClose?.(tab.id);
         }}

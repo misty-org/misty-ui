@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import {
-  PrivateHandoff,
+  PrivateRequestPane,
   WorkbenchMentionActions,
-} from "../src/patterns/channel/PrivateHandoff";
+} from "../src/patterns/channel/PrivateRequestPane";
 
 afterEach(cleanup);
 it("requires explicit actions for opening, running and returning a draft", () => {
@@ -27,20 +27,20 @@ it("requires explicit actions for opening, running and returning a draft", () =>
   expect(onOpen).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Open in Workbench" }));
   expect(onOpen).toHaveBeenCalledWith("a");
-  rerender(<PrivateHandoff {...props} status="draft" />);
+  rerender(<PrivateRequestPane {...props} status="draft" />);
   fireEvent.keyDown(screen.getByLabelText("Agent request"), { key: "Enter" });
   expect(props.onRun).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Run locally" }));
   expect(props.onRun).toHaveBeenCalledOnce();
   rerender(
-    <PrivateHandoff
+    <PrivateRequestPane
       {...props}
       status="running"
       approvals={<span>Approve edit</span>}
     />,
   );
   expect(screen.getByText("Approve edit")).toBeTruthy();
-  rerender(<PrivateHandoff {...props} status="review" />);
+  rerender(<PrivateRequestPane {...props} status="review" />);
   expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
   expect(props.onReturn).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Use draft in chat" }));
@@ -58,11 +58,11 @@ it("protects newer drafts and prevents oversized returns", () => {
     onReturn: vi.fn(),
   };
   const { rerender } = render(
-    <PrivateHandoff {...props} status="review" warning="Draft changed." />,
+    <PrivateRequestPane {...props} status="review" warning="Draft changed." />,
   );
   fireEvent.click(screen.getByText("Use draft in chat"));
   rerender(
-    <PrivateHandoff {...props} status="review" result={"a".repeat(3001)} />,
+    <PrivateRequestPane {...props} status="review" result={"a".repeat(3001)} />,
   );
   fireEvent.click(screen.getByText("Use draft in chat"));
   expect(props.onReturn).not.toHaveBeenCalled();

@@ -41,7 +41,7 @@ export function CallStage({
           <View key={index} className="min-h-0 flex-1 flex-row gap-2">{row}</View>
         ))
       )}
-      {pip ? <View className="absolute right-2 bottom-2 h-36 w-26">{pip}</View> : null}
+      {pip ? <View className="absolute right-2 bottom-2 h-36 w-26 rounded-xl bg-charcoal-bg">{pip}</View> : null}
     </View>
   );
 }

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { PrivateHandoff, WorkbenchMentionActions } from "../../../src";
+import { PrivateRequestPane, WorkbenchMentionActions } from "../../../src";
 export const meta = {
-  name: "PrivateHandoff",
-  file: "patterns/channel/PrivateHandoff.tsx",
+  name: "PrivateRequestPane",
+  file: "patterns/channel/PrivateRequestPane.tsx",
   about: "A local Workbench request and a reply for a person to review.",
   wide: true,
   order: 21,
@@ -13,7 +13,7 @@ export default function Example() {
   const [prompt, setPrompt] = useState("Summarize the launch notes.");
   const [reply, setReply] = useState("The new version is ready for review.");
   return show ? (
-    <PrivateHandoff
+    <PrivateRequestPane
       agent="Scout"
       destination="#launch"
       prompt={prompt}

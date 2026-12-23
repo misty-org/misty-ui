@@ -10547,7 +10547,7 @@
       "doc": "Layout only: margins or placement."
     }
   ],
-  "PrivateHandoff": [
+  "PrivateRequestPane": [
     {
       "name": "agent",
       "type": "string",

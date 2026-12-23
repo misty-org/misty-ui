@@ -481,9 +481,9 @@
     "wide": false,
     "order": 4
   },
-  "feedback/PrivateHandoff": {
-    "name": "PrivateHandoff",
-    "file": "patterns/channel/PrivateHandoff.tsx",
+  "feedback/PrivateRequestPane": {
+    "name": "PrivateRequestPane",
+    "file": "patterns/channel/PrivateRequestPane.tsx",
     "about": "A local Workbench request and a reply for a person to review.",
     "wide": true,
     "order": 21
@@ -558,8 +558,8 @@
   },
   "feedback/WorkbenchMentionActions": {
     "name": "WorkbenchMentionActions",
-    "file": "patterns/channel/PrivateHandoff.tsx",
-    "about": "A deliberate handoff to a local agent while composing a message.",
+    "file": "patterns/channel/PrivateRequestPane.tsx",
+    "about": "A deliberate request to a local agent while composing a message.",
     "wide": true,
     "order": 22
   },
