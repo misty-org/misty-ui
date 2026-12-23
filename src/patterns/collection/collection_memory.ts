@@ -5,7 +5,7 @@ type View = "grid" | "list";
 
 /**
  * What a person chose for a collection whose caller passed a `remember` key: its view, its
- * header sort and its column widths. Kept for this device (see setUiStorage).
+ * header sort, its columns and their widths. Kept for this device (see setUiStorage).
  */
 export type CollectionMemory = {
   view?: View;
@@ -13,6 +13,8 @@ export type CollectionMemory = {
   tableSort?: { key: string; descending: boolean; scope: string };
   /** The widths, in pixels, the person dragged the table's columns to, by column key. */
   widths?: Record<string, number>;
+  /** The keys of the columns the person shows after the name, in their order. */
+  columns?: string[];
 };
 
 const record = (value: unknown) =>
@@ -42,6 +44,10 @@ export const collectionMemory = createUiMemory<CollectionMemory>({
       );
       if (kept.length) entry.widths = Object.fromEntries(kept);
     }
+    if (Array.isArray(saved.columns))
+      entry.columns = [
+        ...new Set(saved.columns.filter((key): key is string => typeof key === "string")),
+      ];
     return entry;
   },
 });

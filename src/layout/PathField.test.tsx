@@ -24,6 +24,28 @@ describe("PathField", () => {
     expect(screen.getAllByRole("button")).toHaveLength(2);
   });
 
+  it("tells a press with a key held or the middle button from a plain one", () => {
+    const pressed = vi.fn();
+    render(
+      <PathField
+        label="Path"
+        segments={[{ label: "ana", onSelect: (event) => pressed(event.metaKey, event.button) }]}
+      />,
+    );
+    const folder = screen.getByRole("button", { name: "ana" });
+    const aux = (button: number) =>
+      fireEvent(folder, new MouseEvent("auxclick", { bubbles: true, button }));
+    fireEvent.click(folder);
+    fireEvent.click(folder, { metaKey: true });
+    aux(1);
+    aux(2);
+    expect(pressed.mock.calls).toEqual([
+      [false, 0],
+      [true, 0],
+      [false, 1],
+    ]);
+  });
+
   it("marks the last folder as the current location when it opens", () => {
     render(
       <PathField

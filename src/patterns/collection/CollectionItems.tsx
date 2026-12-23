@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -8,6 +9,8 @@ import {
 } from "react";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { SectionHeading } from "../../layout/SectionHeading";
+import { cn } from "../../class_names";
+import { CollectionBoxLayer } from "./CollectionBoxLayer";
 import { CollectionCreator, CollectionItemsGrid } from "./CollectionCards";
 import { CollectionIconGrid, type CollectionZoom } from "./CollectionIconGrid";
 import { collectionMemory, rememberCollection } from "./collection_memory";
@@ -16,6 +19,7 @@ import {
   type CollectionColumnWidths,
   type CollectionSort,
 } from "./CollectionItemsTable";
+import { useCollectionBox } from "./collection_box";
 import { useCollectionDrag, type CollectionDrag } from "./collection_drag";
 import {
   compareCollectionValues,
@@ -53,7 +57,9 @@ function groupRuns(items: CollectionItem[]): GroupRun[] | null {
  * drawn in and how many sit in a row, for a caller that moves a selection with the arrow keys.
  * Icon tiles keep room for a two-line name, so every tile is one height. In a grid, items that
  * carry a `group` sit under its heading, each run of them its own grid that draws only the rows in
- * view, such as photos under the month they were taken. For Finder's column view use
+ * view, such as photos under the month they were taken. With `onBoxSelect`, a box drawn from empty
+ * space picks the items it touches, those scrolled out of view too; with `chooseColumns` the person
+ * picks the list's columns from its header and drags them into order. For Finder's column view use
  * ColumnBrowser; for a tree, TreeRow.
  */
 export function CollectionItems({
@@ -81,6 +87,8 @@ export function CollectionItems({
   onShownOrder,
   reveal,
   idBase,
+  onBoxSelect,
+  chooseColumns = false,
 }: {
   items: CollectionItem[];
   categoryLabel?: string;
@@ -114,7 +122,7 @@ export function CollectionItems({
   selectedIds?: string[];
   onSelect?: (event: MouseEvent, id: string, onOpen: () => void) => void;
   /**
-   * Keeps the header sort and the widths the columns were dragged to in
+   * Keeps the header sort, the columns chosen and the widths they were dragged to in
    * `misty.db` under this key; without it they last for the page.
    */
   remember?: string;
@@ -154,6 +162,19 @@ export function CollectionItems({
    * `aria-activedescendant`.
    */
   idBase?: string;
+  /**
+   * Lets the person draw a box from empty space over `selectable` items: Shift adds them to the
+   * selection, ⌘ (Ctrl) switches each one, the edges scroll and Escape drops the box. Told the
+   * whole new selection once, as the box is let go, the item nearest the pointer last; told an
+   * empty one for a plain press on empty space.
+   */
+  onBoxSelect?: (ids: string[]) => void;
+  /**
+   * The list's header lets the person choose its columns (its ⋯, or a right-click) and put them in
+   * order (dragging a header, or ⌥⇧ and an arrow key). The name always shows, first. A column
+   * marked `hidden` is offered but starts left out. Kept under `remember`.
+   */
+  chooseColumns?: boolean;
 }) {
   const movable = drag !== undefined;
   const titles = useMemo(
@@ -168,6 +189,15 @@ export function CollectionItems({
   const dragItem = drag
     ? (item: CollectionItem) => itemProps(item.id, item.dropTarget === true)
     : undefined;
+  const { box, boxRef } = useCollectionBox(selectedIds, onBoxSelect);
+  const dragRef = listProps.ref;
+  const regionRef = useCallback(
+    (node: HTMLElement | null) => {
+      dragRef?.(node);
+      boxRef(node);
+    },
+    [dragRef, boxRef],
+  );
   const hasActions = items.some(hasItemActions);
   const hasCreators = items.some((item) => item.creator !== undefined);
   const scope = [
@@ -250,23 +280,25 @@ export function CollectionItems({
     ),
     sortValue: (item) => item.sortValues?.[label] ?? item.metadata?.[label],
   }));
-  const metadataColumns = [
+  const everyColumn = [
     ...baseColumns.filter((column) => column.key !== "updated"),
     ...extraColumns,
     ...baseColumns.filter(
       (column) => column.key === "updated" && showLastActivity,
     ),
   ];
-  const allColumns: CollectionColumn[] = [
-    {
-      key: "name",
-      label: "Name",
-      render: (item) => item.title,
-      sortValue: (item) => item.title,
-    },
-    ...metadataColumns,
-  ];
-  const selectedColumn = allColumns.find(
+  const nameColumn: CollectionColumn = {
+    key: "name",
+    label: "Name",
+    render: (item) => item.title,
+    sortValue: (item) => item.title,
+  };
+  const [localColumns, setLocalColumns] = useState<string[] | undefined>(undefined);
+  const chosen = chooseColumns ? (remember ? remembered?.columns : localColumns) : undefined;
+  const metadataColumns = chosen
+    ? chosen.flatMap((key) => everyColumn.find((column) => column.key === key) ?? [])
+    : everyColumn.filter((column) => !column.hidden);
+  const selectedColumn = [nameColumn, ...everyColumn].find(
     (column) => column.key === activeSort?.key,
   );
   const sorted = useRef<{
@@ -274,6 +306,12 @@ export function CollectionItems({
     by: string;
     result: CollectionItem[];
   } | null>(null);
+  const setColumns = (next: string[] | undefined) =>
+    remember ? rememberCollection(remember, { columns: next }) : setLocalColumns(next);
+  const resetColumns = () => {
+    setColumns(undefined);
+    setWidths({});
+  };
   const sortBy =
     !ordered && activeSort && selectedColumn
       ? `${scope}\n${activeSort.key}\n${activeSort.descending}`
@@ -312,9 +350,14 @@ export function CollectionItems({
     reportOrder.current?.(latestIds.current, perRow);
   }, [reporting, shownKey, perRow]);
   const region = (content: ReactNode) =>
-    drag ? (
-      <div {...listProps} className="flex min-h-full min-w-0 flex-1 flex-col">
+    drag || box ? (
+      <div
+        {...listProps}
+        ref={regionRef}
+        className={cn("flex min-h-full min-w-0 flex-1 flex-col", box && "relative")}
+      >
         {content}
+        {box ? <CollectionBoxLayer box={box} /> : null}
       </div>
     ) : (
       content
@@ -330,6 +373,7 @@ export function CollectionItems({
         reveal={reveal}
         onPerRow={first ? setGridPerRow : undefined}
         idBase={idBase}
+        box={box}
       />
     ) : (
       <CollectionItemsGrid
@@ -343,6 +387,7 @@ export function CollectionItems({
         dragItem={dragItem}
         reveal={reveal}
         onPerRow={first ? setGridPerRow : undefined}
+        box={box}
       />
     );
   if (view === "grid") {
@@ -362,7 +407,7 @@ export function CollectionItems({
   return region(
     <CollectionItemsTable
       items={orderedItems}
-      columns={allColumns}
+      columns={[nameColumn, ...metadataColumns]}
       metadataColumns={metadataColumns}
       hasActions={hasActions}
       stickyActions={stickyActions}
@@ -378,6 +423,17 @@ export function CollectionItems({
       onWidthsChange={setWidths}
       reveal={reveal}
       idBase={idBase}
+      box={box}
+      choice={
+        chooseColumns
+          ? {
+              all: everyColumn,
+              shown: metadataColumns.map((column) => column.key),
+              onChange: setColumns,
+              onReset: chosen || Object.keys(widths).length ? resetColumns : undefined,
+            }
+          : undefined
+      }
     />,
   );
 }

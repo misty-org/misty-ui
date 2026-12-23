@@ -11,6 +11,7 @@ import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { Tooltip } from "../../overlays/Tooltip";
 import { cn } from "../../class_names";
 import { CollectionItemActions } from "./CollectionItemActions";
+import { useBoxPicked, type CollectionBox } from "./collection_box";
 import type { CollectionDragItemProps } from "./collection_drag";
 import {
   autoFillCount,
@@ -144,6 +145,7 @@ export function CollectionItemsGrid({
   dragItem,
   reveal,
   onPerRow,
+  box,
 }: {
   items: CollectionItem[];
   hasCreators: boolean;
@@ -159,8 +161,9 @@ export function CollectionItemsGrid({
   reveal?: string;
   /** Told how many cards sit in a row, as it changes. */
   onPerRow?: (perRow: number) => void;
+  /** The box that picks items by drawing over them (CollectionItems' `onBoxSelect`). */
+  box?: CollectionBox;
 }) {
-  const picked = new Set(selectedIds);
   const stage = layout === "stage";
   const step = useCollectionStep();
   // Preserve the fixed 126px stage image. Only the card chrome, type and
@@ -176,6 +179,7 @@ export function CollectionItemsGrid({
     measure: childStride,
   });
   useRevealItem(reveal, items, virtual.reveal, virtual.ready);
+  const isPicked = useBoxPicked(box, { items, at: virtual.at }, selectedIds);
   const perRow = virtual.perRow;
   useLayoutEffect(() => {
     if (perRow) onPerRow?.(perRow);
@@ -193,7 +197,7 @@ export function CollectionItemsGrid({
         paddingBottom: virtual.after || undefined,
       }}
     >
-      {items.slice(virtual.start, virtual.end).map((item) => {
+      {items.slice(virtual.start, virtual.end).map((item, index) => {
         const open = (event: MouseEvent) => {
           if (item.selectable && onSelect)
             onSelect(event, item.id, item.onOpen);
@@ -213,7 +217,8 @@ export function CollectionItemsGrid({
           <Card
             {...dragItem?.(item)}
             key={item.id}
-            data-selected={picked.has(item.id) || undefined}
+            data-collection-item=""
+            data-selected={isPicked(item, virtual.start + index) || undefined}
             className={cardClass}
             onPointerEnter={item.onPrepare}
             onFocus={item.onPrepare}

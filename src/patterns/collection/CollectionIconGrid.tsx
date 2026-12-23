@@ -3,6 +3,7 @@ import { cn } from "../../class_names";
 import { Pressable } from "../../controls/Pressable";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { CollectionItemActions } from "./CollectionItemActions";
+import { useBoxPicked, type CollectionBox } from "./collection_box";
 import type { CollectionDragItemProps } from "./collection_drag";
 import {
   autoFillCount,
@@ -58,6 +59,7 @@ export function CollectionIconGrid({
   reveal,
   onPerRow,
   idBase,
+  box,
 }: {
   items: CollectionItem[];
   zoom?: CollectionZoom;
@@ -71,8 +73,9 @@ export function CollectionIconGrid({
   onPerRow?: (perRow: number) => void;
   /** Makes the tiles rows of a selectable grid with element ids (CollectionItems' `idBase`). */
   idBase?: string;
+  /** The box that picks items by drawing over them (CollectionItems' `onBoxSelect`). */
+  box?: CollectionBox;
 }) {
-  const picked = new Set(selectedIds);
   const step = useCollectionStep();
   const virtual = useVirtualItems({
     count: items.length,
@@ -81,6 +84,7 @@ export function CollectionIconGrid({
     measure: childStride,
   });
   useRevealItem(reveal, items, virtual.reveal, virtual.ready);
+  const isPicked = useBoxPicked(box, { items, at: virtual.at }, selectedIds);
   const perRow = virtual.perRow;
   const cell = idBase ? "gridcell" : undefined;
   useEffect(() => {
@@ -110,6 +114,7 @@ export function CollectionIconGrid({
           else item.onOpen();
         };
         const actions = hasItemActions(item);
+        const picked = isPicked(item, virtual.start + index);
         const face = (
           <Pressable
             aria-label={item.title}
@@ -137,15 +142,16 @@ export function CollectionIconGrid({
           <div
             {...dragItem?.(item)}
             key={item.id}
+            data-collection-item=""
             {...(idBase
               ? {
                   id: collectionItemDomId(idBase, item.id),
                   role: "row",
                   "aria-rowindex": virtual.start + index + 1,
-                  "aria-selected": picked.has(item.id),
+                  "aria-selected": picked,
                 }
               : undefined)}
-            data-selected={picked.has(item.id) || undefined}
+            data-selected={picked || undefined}
             className={cn(
               "group/row relative min-w-0 rounded-lg transition-colors",
               "hover:bg-row-hover has-[:focus-visible]:bg-row-hover data-[selected]:bg-row-active",

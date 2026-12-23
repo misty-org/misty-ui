@@ -12,6 +12,8 @@ export type ActionRow = {
   icon?: LucideIcon;
   /** Given for a choice: whether it is the one picked. */
   selected?: boolean;
+  /** The choice stands alone, to turn on or off, so it ends in a box and not a bullet. */
+  many?: boolean;
   danger?: boolean;
   onPress: () => void;
 };
@@ -36,13 +38,15 @@ export function ActionSheet({
       footer={<Button size="lg" variant="secondary" label="Cancel" onPress={onClose} className="mx-3 mt-2" />}
     >
       <View className="gap-0.5">
-        {rows.map((row) => (
+        {rows.map((row, index) => (
           <OptionRow
-            key={row.label}
+            // Two folders on the way to a page can have the same name.
+            key={`${index}-${row.label}`}
             label={row.label}
             detail={row.detail}
             mark={row.icon ? <Icon icon={row.icon} color={row.danger ? "danger" : "cream-muted"} /> : undefined}
             selected={row.selected}
+            many={row.many}
             danger={row.danger}
             onPress={() => {
               onClose();

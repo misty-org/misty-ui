@@ -15,6 +15,12 @@ keep the names and looks of `@misty/ui`, so [DESIGN.md](../DESIGN.md) holds here
   `ButtonPair` stacks its buttons, and a `GroupRow` and an `OptionRow` put their value under their name.
 - iOS drops a page raised while a sheet is still leaving. Sheets wait for each other by themselves; for
   anything else a sheet's button raises, such as the photo picker, use `afterSheet`.
+- `EmptyState` takes a `line` for what to do about it, as the desktop's does.
+- A list of files and folders uses `ChatRow` with a `FileKindMark`, or `FileCard`. Both draw a folder
+  and show a small picture of the file. `ActionBar` holds what can be done with the picked ones.
+- `ProgressRow` shows a copy, an upload or a download with its stop button, then how it ended.
+- `usePullToRefresh` reads a list again when it is pulled down. Use it instead of iOS's own spinner,
+  and offer the same in a menu, because VoiceOver can't pull.
 - Emoji are the phone's own, where the desktop draws Twemoji.
 
 Not here yet: syntax colors in code and diffs, calls, and the task board, calendar and timeline. Labels too long for a line end in an ellipsis here, where the

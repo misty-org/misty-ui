@@ -30,6 +30,11 @@ export type CollectionDrag = {
   /** Whether a folder takes the items now being dragged; a refused folder doesn't light up. */
   canDrop?(target: string): boolean;
   /**
+   * Whether the open folder itself takes the items, ⌥ held when `copy`: for a collection whose
+   * items may lie deeper than the folder it shows, such as what a search found.
+   */
+  canDropHere?(ids: ReadonlyArray<string>, copy: boolean): boolean;
+  /**
    * The open folder, as a key. The items may be let go anywhere the drag reaches, including this
    * collection after it has moved on to another folder: they land back in the folder they came
    * from only as a copy.
@@ -172,6 +177,7 @@ export function useCollectionDrag(
       const id = zone?.dataset.collectionZone ?? "";
       if (lifted?.from === fromKey(current.where ?? instance, id) && !copyHeld) return null;
       if (id && current.canDrop?.(id) === false) return null;
+      if (!id && current.canDropHere?.(ids, copyHeld) === false) return null;
       return {
         id,
         after: false,

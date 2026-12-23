@@ -30,7 +30,7 @@ export function usePointerDrag(drag: ReorderDrag, onLift?: () => () => void) {
   };
 }
 
-export function usePointerReorder(options: {
+export function usePointerReorder<T extends HTMLElement = HTMLDivElement>(options: {
   scope: string;
   axis: "x" | "y";
   hitArea?: "item" | "header";
@@ -53,7 +53,7 @@ export function usePointerReorder(options: {
   pastEnd?: "end" | "start";
 }) {
   const dwell = useRef(createDwell());
-  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const [element, setElement] = useState<T | null>(null);
   const ref = useMemo(() => ({ current: element }), [element]);
   const cancel = useRef<(() => void) | undefined>(undefined);
   const items = () =>
@@ -125,7 +125,7 @@ export function usePointerReorder(options: {
     onDragStartCapture: (event: React.DragEvent) => {
       if ((event.target as Element).closest("[data-reorder-handle]")) event.preventDefault();
     },
-    onPointerDownCapture: (event: ReactPointerEvent<HTMLDivElement>) => {
+    onPointerDownCapture: (event: ReactPointerEvent<T>) => {
       if (
         event.button !== 0 ||
         event.isPrimary === false ||
@@ -150,7 +150,7 @@ export function usePointerReorder(options: {
       event.stopPropagation();
       cancel.current = startGesture(event, { ...drag, scope: options.scope });
     },
-    onKeyDownCapture: (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    onKeyDownCapture: (event: ReactKeyboardEvent<T>) => {
       if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return;
       if ((event.target as Element).closest("input, textarea, [contenteditable=true]")) return;
       const item = (event.target as Element).closest<HTMLElement>("[data-reorder-item]");

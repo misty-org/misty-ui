@@ -14,6 +14,8 @@ export type ChatRowProps = Pick<ViewProps, "accessibilityRole" | "accessibilityS
   when?: string;
   unread?: number;
   muted?: boolean;
+  /** What else VoiceOver says, such as what is at the end. */
+  hint?: string;
   /** Something other than a count at the end, such as a check. */
   end?: ReactNode;
   onPress?: () => void;
@@ -21,12 +23,12 @@ export type ChatRowProps = Pick<ViewProps, "accessibilityRole" | "accessibilityS
 };
 
 /** A person or a group in a list: their face, name and a line under it. */
-export function ChatRow({ face, name, line, when, unread = 0, muted, end, ...press }: ChatRowProps) {
+export function ChatRow({ face, name, line, when, unread = 0, muted, hint, end, ...press }: ChatRowProps) {
   const waiting = muted ? 0 : unread;
   return (
     <Press
       scrolls
-      accessibilityLabel={[name, line, when, waiting ? `${waiting} unread` : "", muted ? "muted" : ""].filter(Boolean).join(", ")}
+      accessibilityLabel={[name, line, when, hint, waiting ? `${waiting} unread` : "", muted ? "muted" : ""].filter(Boolean).join(", ")}
       // With nothing to open it is only a line in a list.
       accessibilityRole={press.onPress ? "button" : "text"}
       wash={press.onPress ? "rounded-lg bg-row-active" : ""}

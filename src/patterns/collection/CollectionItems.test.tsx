@@ -398,6 +398,24 @@ it("drops dragged items on a folder or the open folder, carrying the picked item
   expect(onDrop).toHaveBeenLastCalledWith(null, ["c"], true);
 });
 
+it("asks whether the open folder takes the items, wherever they came from", () => {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 800));
+  const onDrop = vi.fn();
+  const canDropHere = vi.fn((ids: ReadonlyArray<string>) => !ids.includes("kept"));
+  render(
+    <>
+      <CollectionItems drag={{ onDrop: vi.fn(), where: "found" }} items={[item("a"), item("kept")]} />
+      <CollectionItems drag={{ onDrop, where: "home", canDropHere }} items={[item("there")]} />
+    </>,
+  );
+  const rowOf = (name: string) => screen.getByRole("button", { name }).closest("tr")!;
+  dragTo(rowOf("kept"), () => rowOf("there"));
+  expect(canDropHere).toHaveBeenLastCalledWith(["kept"], false);
+  expect(onDrop).not.toHaveBeenCalled();
+  dragTo(rowOf("a"), () => rowOf("there"));
+  expect(onDrop).toHaveBeenLastCalledWith(null, ["a"], false);
+});
+
 it("drops grid cards dragged onto a folder card", () => {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 800));
   const onDrop = vi.fn();

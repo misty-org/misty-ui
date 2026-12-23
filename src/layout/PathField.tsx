@@ -12,8 +12,12 @@ export type PathFieldSegment = {
   id?: string;
   icon?: IconSource;
   label: string;
-  /** Opens this folder. Without it the segment is plain text, such as a list that has no folders. */
-  onSelect?: () => void;
+  /**
+   * Opens this folder. Without it the segment is plain text, such as a list that has no folders.
+   * The press says how: with ⌘ or Ctrl held, or the middle button (`event.button` is 1), a caller
+   * with tabs opens it in a new one.
+   */
+  onSelect?: (event: React.MouseEvent) => void;
 };
 
 export type PathFieldProps = {
@@ -172,6 +176,9 @@ export function PathField({
                       "focus-visible:bg-control-hover focus-visible:text-cream-bright",
                     )}
                     onClick={segment.onSelect}
+                    onAuxClick={(event) => {
+                      if (event.button === 1) segment.onSelect?.(event);
+                    }}
                     onDoubleClick={(event) => event.stopPropagation()}
                   >
                     {body}

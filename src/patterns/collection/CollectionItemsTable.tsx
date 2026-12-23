@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import {
+  useId,
   useRef,
   useState,
   type KeyboardEvent,
@@ -16,9 +17,17 @@ import {
   TableHeader,
   TableRow,
 } from "../../display/Table";
+import { reorderIds, usePointerReorder } from "../../hooks/use_pointer_reorder";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
+import { RowActions } from "../../overlays/RowActions";
 import { cn } from "../../class_names";
+import {
+  CollectionColumnRows,
+  shiftColumn,
+  type CollectionColumnChoice,
+} from "./CollectionColumnMenu";
 import { CollectionItemActions } from "./CollectionItemActions";
+import { useBoxPicked, type CollectionBox } from "./collection_box";
 import type { CollectionDragItemProps } from "./collection_drag";
 import {
   childStride,
@@ -136,6 +145,7 @@ function SortHeader({
   onSort,
   fixed,
   seam,
+  movable,
   cellRef,
 }: {
   column: CollectionColumn;
@@ -144,6 +154,8 @@ function SortHeader({
   /** The columns have the widths the person dragged them to. */
   fixed: boolean;
   seam: ReactNode;
+  /** The person can drag the header, or move it with the keyboard, to another place. */
+  movable: boolean;
   cellRef: (cell: HTMLTableCellElement | null) => void;
 }) {
   const selected = sort?.key === column.key;
@@ -151,6 +163,7 @@ function SortHeader({
   return (
     <TableHead
       ref={cellRef}
+      data-reorder-item={movable ? column.key : undefined}
       className={cn(
         "relative",
         fixed
@@ -165,6 +178,8 @@ function SortHeader({
       aria-label={column.label}
     >
       <Pressable
+        data-reorder-handle={movable ? "" : undefined}
+        aria-keyshortcuts={movable ? "Alt+Shift+ArrowLeft Alt+Shift+ArrowRight" : undefined}
         className={cn(
           "group/sort flex h-8 w-full min-w-0 items-center gap-1 px-2",
           "font-medium text-cream-muted hover:text-cream focus-visible:text-cream",
@@ -218,6 +233,8 @@ export function CollectionItemsTable({
   onWidthsChange,
   reveal,
   idBase,
+  box,
+  choice,
 }: {
   items: CollectionItem[];
   /** Visible columns, including the name column. */
@@ -248,8 +265,11 @@ export function CollectionItemsTable({
   reveal?: string;
   /** Makes the table a selectable grid whose rows have element ids (CollectionItems' `idBase`). */
   idBase?: string;
+  /** The box that picks items by drawing over them (CollectionItems' `onBoxSelect`). */
+  box?: CollectionBox;
+  /** Which columns show and their order, chosen from the header (CollectionItems' `chooseColumns`). */
+  choice?: CollectionColumnChoice;
 }) {
-  const picked = new Set(selectedIds);
   const step = useCollectionStep();
   const virtual = useVirtualItems({
     count: items.length,
@@ -257,6 +277,20 @@ export function CollectionItemsTable({
     measure: (body) => childStride(body, 1, ":scope > tr[data-collection-row]"),
   });
   useRevealItem(reveal, items, virtual.reveal, virtual.ready);
+  const isPicked = useBoxPicked(box, { items, at: virtual.at }, selectedIds);
+  const aimed = useRef<string | undefined>(undefined);
+  const reorder = usePointerReorder<HTMLTableRowElement>({
+    scope: `collection-columns-${useId()}`,
+    axis: "x",
+    getDrag: (key) => ({
+      id: key,
+      label: columns.find((column) => column.key === key)?.label ?? key,
+    }),
+    onDrop: (drag, target, after) =>
+      choice?.onChange(reorderIds(choice.shown, [drag.id], target, after)),
+    onKeyboardMove: (key, direction) =>
+      choice?.onChange(shiftColumn(choice.shown, key, direction)),
+  });
   const shownItems = items.slice(virtual.start, virtual.end);
   const cells = useRef(new Map<string, HTMLTableCellElement>());
   const [draft, setDraft] = useState<CollectionColumnWidths | null>(null);
@@ -273,13 +307,16 @@ export function CollectionItemsTable({
     held[key] ??
     cells.current.get(key)?.getBoundingClientRect().width ??
     MIN_COLUMN_WIDTH * 2;
-  const measured = (): CollectionColumnWidths =>
-    Object.fromEntries(
+  /** Every shown column's width, with those kept for columns that are hidden now. */
+  const measured = (): CollectionColumnWidths => ({
+    ...held,
+    ...Object.fromEntries(
       columns.map((column) => [
         column.key,
         clampWidth(column.key, widthOf(column.key)),
       ]),
-    );
+    ),
+  });
   const total = columns.reduce(
     (sum, column) => sum + (fixed ? widthOf(column.key) : 0),
     0,
@@ -359,8 +396,24 @@ export function CollectionItemsTable({
     <TableHead aria-hidden="true" data-gutter="" className="w-2 p-0" />
   );
   const rowGutter = (
-    <TableCell aria-hidden="true" data-gutter="" className="w-2 p-0" />
+    <TableCell
+      aria-hidden="true"
+      data-gutter=""
+      data-reorder-ignore={box ? "" : undefined}
+      className="w-2 p-0"
+    />
   );
+  const chooser = choice ? (
+    <RowActions
+      label="Columns"
+      onOpenChange={(open) => {
+        if (!open) aimed.current = undefined;
+      }}
+    >
+      {() => <CollectionColumnRows choice={choice} aimed={aimed.current} />}
+    </RowActions>
+  ) : null;
+  const chooserInActions = hasActions && !stickyActions;
   const restRow = (height: number | "100%", key: string) => (
     <tr key={key} aria-hidden="true" style={{ height }}>
       <td className="p-0" />
@@ -413,8 +466,16 @@ export function CollectionItemsTable({
         ) : null}
         <TableHeader>
           <TableRow
+            {...(choice ? reorder : undefined)}
             aria-rowindex={idBase ? 1 : undefined}
-            className="group/head [&>th]:border-b [&>th]:border-charcoal-border [&>th]:px-0"
+            className={cn(
+              "group/head [&>th]:border-b [&>th]:border-charcoal-border [&>th]:px-0",
+              choice && "group/row",
+            )}
+            onContextMenuCapture={(event) => {
+              const cell = (event.target as Element).closest<HTMLElement>("[data-reorder-item]");
+              if (cell) aimed.current = cell.dataset.reorderItem;
+            }}
           >
             {headGutter}
             {columns.map((column) => (
@@ -425,6 +486,7 @@ export function CollectionItemsTable({
                 onSort={onSort}
                 fixed={fixed}
                 seam={seamFor(column)}
+                movable={choice !== undefined && column.key !== "name"}
                 cellRef={(cell) => {
                   if (cell) cells.current.set(column.key, cell);
                   else cells.current.delete(column.key);
@@ -434,18 +496,31 @@ export function CollectionItemsTable({
             {filler}
             {hasActions && (
               <TableHead
+                aria-label="Actions"
                 className={cn(
                   "w-10",
                   stickyActions &&
                     "sticky right-0 z-10 bg-charcoal-workspace text-right",
                 )}
               >
-                <span className={stickyActions ? "px-2" : "sr-only"}>
-                  Actions
-                </span>
+                {chooser && chooserInActions ? (
+                  <div className="flex justify-end px-2">{chooser}</div>
+                ) : (
+                  <span className={stickyActions ? "px-2" : "sr-only"}>
+                    Actions
+                  </span>
+                )}
               </TableHead>
             )}
-            {headGutter}
+            {chooser && !chooserInActions ? (
+              <TableHead aria-label="Columns" data-gutter="" className="relative w-2 p-0">
+                <div className="absolute right-2 top-0 grid h-8 place-items-center">
+                  {chooser}
+                </div>
+              </TableHead>
+            ) : (
+              headGutter
+            )}
           </TableRow>
         </TableHeader>
         <TableBody ref={virtual.ref}>
@@ -456,6 +531,7 @@ export function CollectionItemsTable({
                 onSelect(event, item.id, item.onOpen);
               else item.onOpen();
             };
+            const picked = isPicked(item, virtual.start + index);
             return (
               <TableRow
                 {...dragItem?.(item)}
@@ -464,11 +540,11 @@ export function CollectionItemsTable({
                   ? {
                       id: collectionItemDomId(idBase, item.id),
                       "aria-rowindex": virtual.start + index + 2,
-                      "aria-selected": picked.has(item.id),
+                      "aria-selected": picked,
                     }
                   : undefined)}
                 data-collection-row=""
-                data-selected={picked.has(item.id) || undefined}
+                data-selected={picked || undefined}
                 className={cn(rowClass, icons === true && iconRowClass)}
                 onPointerEnter={item.onPrepare}
                 onFocus={item.onPrepare}

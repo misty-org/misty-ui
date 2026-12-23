@@ -278,6 +278,7 @@ export * from "./patterns/home/ComputerRow";
 export * from "./patterns/diff_input";
 export { diffFilesFromPatch, revertHunk, type DiffLineRef, type DiffSide } from "./patterns/diff_model";
 export * from "./patterns/DiffView";
+export { workspaceChanges, type WorkspaceChange } from "./navigation/workspaces/workspace_change";
 export * from "./patterns/ActivityPanel";
 export * from "./patterns/ActivityDetails";
 

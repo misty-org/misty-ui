@@ -94,6 +94,8 @@ export type CollectionColumn = {
   label: string;
   render: (item: CollectionItem) => ReactNode;
   sortValue: (item: CollectionItem) => string | number | undefined;
+  /** Left out until the person chooses it (CollectionItems' `chooseColumns`). */
+  hidden?: boolean;
 };
 
 export function compareCollectionValues(

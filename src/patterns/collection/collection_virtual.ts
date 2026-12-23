@@ -48,6 +48,13 @@ function scrollParent(element: HTMLElement) {
   return null;
 }
 
+/** The nearest ancestor that scrolls, even while its content is too short to. */
+export function scrollHolder(element: HTMLElement) {
+  for (let node = element.parentElement; node; node = node.parentElement)
+    if (scrolls(getComputedStyle(node).overflowY)) return node;
+  return null;
+}
+
 /** Pixels in one step of the spacing scale (`--spacing`), for grids sized in steps. */
 export function spacingPixels(element: HTMLElement) {
   const step = cssLengthPx(getComputedStyle(element).getPropertyValue("--spacing"));
@@ -275,6 +282,11 @@ export function useVirtualItems(options: VirtualItemsOptions) {
     [element, self, view],
   );
 
+  const at = useCallback(() => {
+    const now = state.current;
+    return element && now.ready ? { element, perRow: now.perRow, stride: now.stride } : null;
+  }, [element]);
+
   return {
     ref: setElement,
     /** Items in a row as drawn, once the width is known; 0 before. */
@@ -286,6 +298,8 @@ export function useVirtualItems(options: VirtualItemsOptions) {
     before,
     after,
     reveal,
+    /** Where the rows lie, drawn or not: row n starts n strides below the element's top. */
+    at,
   };
 }
 
