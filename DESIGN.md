@@ -268,7 +268,6 @@ The everyday components, several of which have no doc comment in the catalog yet
 | The Editor page's four dockable tool areas (left, right, top, bottom) around the code surface | `EditorDockLayout` built on `SplitPanes` and `SidePanel` | Extending window-level docking or hand-built drop panels |
 | Reviewing agent edits in place inside an open file | `EditorKeepUndoBar` above the code editor (`Undo all` left, `Keep all` right) paired with `@codemirror/merge` | Hand-built accept/reject strips or inline colors |
 | Inline AI code edit prompt over a selection | `EditorInlineEditBox` (`Cancel` left, `Apply edit` right, no `Sparkles` icon) | A custom floating `<input>` or popover form |
-| Inline AI code completion ghost text | `EditorGhostSuggestion` (muted monospace at the caret) | Hardcoded opacity or Tailwind gray spans |
 | Language server diagnostics and problems in Editor | `EditorErrorList` (severity `ChoiceGroup`, file `SectionHeading`s, `ListRow`s jumping to line and column) | Hand-built error tables or custom severity badges |
 | Interactive Git rebase plan in Editor | `EditorRebaseList` (pointer drag + `Alt+Shift+Arrow` via `usePointerReorder`, `OptionSelect` per commit) | HTML5 `draggable` lists or raw `<select>` pickers |
 | Git blame gutter annotations in Editor | `EditorBlameMarker` (`Pressable` + `Tooltip` opening the commit diff) | Hand-styled clickable spans or `title=` attributes |

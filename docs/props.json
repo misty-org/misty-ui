@@ -5700,26 +5700,6 @@
       "doc": ""
     }
   ],
-  "EditorGhostSuggestion": [
-    {
-      "name": "text",
-      "type": "string",
-      "optional": false,
-      "doc": "Suggested completion text shown in muted monospace after the caret."
-    },
-    {
-      "name": "hint",
-      "type": "string",
-      "optional": true,
-      "doc": "Optional subtle key hint shown after a single-line suggestion (e.g. \"Tab\")."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "EditorInlineEditBox": [
     {
       "name": "value",
@@ -5800,6 +5780,12 @@
       "type": "string",
       "optional": true,
       "doc": "File path or short name being reviewed."
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "optional": true,
+      "doc": "Shown in place of the number of changes, such as \"New file\" or \"Deleted\"."
     },
     {
       "name": "busy",
@@ -7116,7 +7102,7 @@
     },
     {
       "name": "onDelete",
-      "type": "(action: Base & { kind: \"delete\"; }) => Promise<boolean>",
+      "type": "(action: CommentBase & { kind: \"delete\"; }) => Promise<boolean>",
       "optional": true,
       "doc": ""
     }

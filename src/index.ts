@@ -214,7 +214,6 @@ export * from "./patterns/ApprovalActions";
 export * from "./patterns/FindBar";
 export * from "./patterns/editor/EditorKeepUndoBar";
 export * from "./patterns/editor/EditorInlineEditBox";
-export * from "./patterns/editor/EditorGhostSuggestion";
 export * from "./patterns/editor/EditorErrorList";
 export * from "./patterns/editor/EditorRebaseList";
 export * from "./patterns/editor/EditorBlameMarker";

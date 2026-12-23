@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
 import { cn } from "../../class_names";
 import { IconButton } from "../../controls/IconButton";
-import { Input } from "../../controls/Input";
+import { Textarea } from "../../controls/Textarea";
 import { OptionSelect } from "../../controls/OptionSelect";
 import { Surface } from "../../display/Surface";
 import { Text } from "../../display/Text";
@@ -15,6 +15,8 @@ export interface EditorRebaseEntry {
   subject: string;
   author?: string;
   action: EditorRebaseAction;
+  /** The commit's whole message. A reword starts from it. */
+  message?: string;
   /** Optional replacement commit message when `action === "reword"`. */
   newMessage?: string;
 }
@@ -126,7 +128,9 @@ export function EditorRebaseList({
                     updateEntry(entry.sha, {
                       action: value as EditorRebaseAction,
                       newMessage:
-                        value === "reword" ? (entry.newMessage ?? entry.subject) : entry.newMessage,
+                        value === "reword"
+                          ? (entry.newMessage ?? entry.message ?? entry.subject)
+                          : entry.newMessage,
                     })
                   }
                 />
@@ -160,9 +164,10 @@ export function EditorRebaseList({
             </div>
             {entry.action === "reword" ? (
               <div className="pl-6" data-reorder-ignore="">
-                <Input
+                <Textarea
+                  rows={3}
                   aria-label={`New message for ${entry.shortSha}`}
-                  value={entry.newMessage ?? entry.subject}
+                  value={entry.newMessage ?? entry.message ?? entry.subject}
                   disabled={disabled}
                   onChange={(event) => updateEntry(entry.sha, { newMessage: event.target.value })}
                   placeholder="New commit message"

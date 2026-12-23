@@ -1,20 +1,3 @@
-.misty-editor-ghost {
-  font-family: var(--font-mono);
-  color: var(--misty-theme-text-muted);
-  opacity: 0.72;
-  white-space: pre;
-  pointer-events: none;
-  user-select: none;
-}
-
-.misty-editor-ghost-hint {
-  margin-left: 0.375rem;
-  font-family: var(--font-sans);
-  font-size: var(--text-micro);
-  color: var(--misty-theme-text-muted);
-  opacity: 0.8;
-}
-
 /* Styling hooks for @codemirror/merge and @marimo-team/codemirror-ai inside Misty's code surface. */
 [data-misty-editor] .cm-changedLine {
   background: color-mix(in srgb, var(--tone-added) 14%, transparent);
@@ -33,14 +16,16 @@
   background: color-mix(in srgb, var(--tone-failed) 24%, transparent);
 }
 
-[data-misty-editor] .cm-merge-revert {
+[data-misty-editor] .cm-merge-revert,
+[data-misty-editor] .cm-chunkButtons {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   padding: 0.125rem 0.25rem;
 }
 
-[data-misty-editor] .cm-merge-revert button {
+[data-misty-editor] .cm-merge-revert button,
+[data-misty-editor] .cm-chunkButtons button {
   border-radius: var(--ui-control-radius);
   padding: 0.125rem 0.5rem;
   font-family: var(--font-sans);
@@ -52,7 +37,8 @@
   color: var(--misty-theme-text-bright);
 }
 
-[data-misty-editor] .cm-merge-revert button:hover {
+[data-misty-editor] .cm-merge-revert button:hover,
+[data-misty-editor] .cm-chunkButtons button:hover {
   background: var(--color-control-hover);
 }
 

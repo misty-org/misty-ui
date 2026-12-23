@@ -106,7 +106,8 @@ export function GitCommitGraph({
         {rows.map(({ historyItem: item, ...lanes }, index) => {
           const commit = commits[index]!;
           const chosen = selected === item.id;
-          const ref = item.references?.[0];
+          const refs = item.references ?? [];
+          const shown = refs.slice(0, 2);
           const date = commit.dateIso && formatDate?.(commit.dateIso);
           return (
             <GitCommitMenu key={item.id} commit={commit} {...actions}>
@@ -118,7 +119,7 @@ export function GitCommitGraph({
                   item.subject,
                   item.author,
                   item.displayId,
-                  ref?.name,
+                  ...refs.map((ref) => ref.name),
                   date,
                 ]
                   .filter(Boolean)
@@ -150,10 +151,22 @@ export function GitCommitGraph({
                     viewModel={{ historyItem: item, ...lanes }}
                   />
                 </span>
-                {ref && (
-                  <span className="hidden max-w-[30%] items-center gap-1 text-meta text-tone-teal @2xs/graph:flex">
-                    <DecorationMark tag={ref.category === "tags"} />
-                    <OverflowFadeText full>{ref.name}</OverflowFadeText>
+                {shown.length > 0 && (
+                  <span className="hidden max-w-[45%] items-center gap-1.5 text-meta text-tone-teal @2xs/graph:flex">
+                    {shown.map((ref) => (
+                      <span
+                        key={ref.id}
+                        className="flex min-w-0 items-center gap-1"
+                      >
+                        <DecorationMark tag={ref.category === "tags"} />
+                        <OverflowFadeText full>{ref.name}</OverflowFadeText>
+                      </span>
+                    ))}
+                    {refs.length > shown.length && (
+                      <Text size="meta" tone="muted" className="shrink-0">
+                        +{refs.length - shown.length}
+                      </Text>
+                    )}
                   </span>
                 )}
                 <OverflowFadeText full className="min-w-0 flex-1">

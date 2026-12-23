@@ -7,6 +7,7 @@ import {
   Hash,
   MoreHorizontal,
   Sparkles,
+  Tag,
   Undo2,
 } from "lucide-react";
 import { notify } from "../../feedback/Notices";
@@ -27,6 +28,9 @@ export interface GitCommitActions {
   onCherryPick?(commit: CommitGraphEntry): void;
   onRevert?(commit: CommitGraphEntry): void;
   onCreateBranch?(commit: CommitGraphEntry): void;
+  onCreateTag?(commit: CommitGraphEntry): void;
+  /** Cherry-pick and revert compare a merge commit with its first parent. */
+  allowMerges?: boolean;
 }
 
 async function copyCommit(text: string) {
@@ -47,8 +51,10 @@ export function GitCommitMenu({
   onCherryPick,
   onRevert,
   onCreateBranch,
+  onCreateTag,
+  allowMerges = false,
 }: GitCommitActions & { commit: CommitGraphEntry; children?: ReactElement }) {
-  const merge = (commit.parentIds?.length ?? 0) > 1;
+  const merge = !allowMerges && (commit.parentIds?.length ?? 0) > 1;
   const reason = merge
     ? "Choose a non-merge commit. Merge commits require a mainline parent."
     : undefined;
@@ -59,6 +65,13 @@ export function GitCommitMenu({
           icon={GitBranchPlus}
           label="Create branch here"
           onSelect={() => onCreateBranch(commit)}
+        />
+      )}
+      {onCreateTag && (
+        <MenuItem
+          icon={Tag}
+          label="Create tag here"
+          onSelect={() => onCreateTag(commit)}
         />
       )}
       {onCherryPick && (
@@ -79,7 +92,7 @@ export function GitCommitMenu({
           onSelect={() => onRevert(commit)}
         />
       )}
-      {(onCreateBranch || onCherryPick || onRevert) && <MenuSeparator />}
+      {(onCreateBranch || onCreateTag || onCherryPick || onRevert) && <MenuSeparator />}
       {onOpenRemote && (
         <MenuItem
           icon={Globe}

@@ -30,7 +30,7 @@ export interface EditorInlineEditBoxProps {
 /**
  * Inline edit prompt surface rendered inside the Editor over a code selection. Lets the person
  * describe a change, shows whether OpenRouter or the local agent will answer, and places Cancel on
- * the left and Apply on the right.
+ * the left and Apply on the right. Escape cancels too, also while an edit is being written.
  */
 export function EditorInlineEditBox({
   value,
@@ -64,7 +64,9 @@ export function EditorInlineEditBox({
       </div>
       <Input
         value={value}
-        disabled={busy}
+        autoFocus
+        // Not disabled: Escape still has to stop the request.
+        readOnly={busy}
         placeholder={placeholder}
         aria-label="Inline edit instruction"
         onChange={(event) => onChange(event.target.value)}
@@ -84,19 +86,12 @@ export function EditorInlineEditBox({
         </Text>
       ) : null}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          {busy ? <Spinner /> : null}
-        </div>
+        <div className="flex items-center gap-1.5">{busy ? <Spinner /> : null}</div>
         <div className="flex items-center gap-1.5">
           <Button size="sm" variant="quiet" onClick={onCancel}>
             Cancel
           </Button>
-          <Button
-            size="sm"
-            variant="primary"
-            disabled={busy || !value.trim()}
-            onClick={onSubmit}
-          >
+          <Button size="sm" variant="primary" disabled={busy || !value.trim()} onClick={onSubmit}>
             Apply edit
           </Button>
         </div>

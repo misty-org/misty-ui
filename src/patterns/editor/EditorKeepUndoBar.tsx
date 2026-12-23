@@ -13,6 +13,8 @@ export interface EditorKeepUndoBarProps {
   current?: number;
   /** File path or short name being reviewed. */
   label?: string;
+  /** Shown in place of the number of changes, such as "New file" or "Deleted". */
+  summary?: string;
   /** Disable actions while an undo/keep write is running. */
   busy?: boolean;
   /** Jump to the previous changed hunk. */
@@ -35,6 +37,7 @@ export function EditorKeepUndoBar({
   count,
   current,
   label,
+  summary: givenSummary,
   busy = false,
   onPrevious,
   onNext,
@@ -43,9 +46,10 @@ export function EditorKeepUndoBar({
   className,
 }: EditorKeepUndoBarProps) {
   const summary =
-    current && count > 0
+    givenSummary ??
+    (current && count > 0
       ? `${current} of ${count} ${count === 1 ? "change" : "changes"}`
-      : `${count} ${count === 1 ? "change" : "changes"}`;
+      : `${count} ${count === 1 ? "change" : "changes"}`);
   return (
     <Surface
       tone="card"

@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "../../overlays/Tooltip";
-import { EditorGhostSuggestion } from "./EditorGhostSuggestion";
 import { EditorInlineEditBox } from "./EditorInlineEditBox";
 import { EditorKeepUndoBar } from "./EditorKeepUndoBar";
 
@@ -49,9 +48,28 @@ describe("Editor AI primitives", () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
-  it("renders EditorGhostSuggestion text and Tab hint", () => {
-    render(<EditorGhostSuggestion text="return null;" hint="Tab" />);
-    expect(screen.getByText("return null;")).toBeTruthy();
-    expect(screen.getByText("Tab")).toBeTruthy();
+  it("stops a request with Escape while an edit is being written", () => {
+    const onCancel = vi.fn();
+    render(
+      <EditorInlineEditBox
+        busy
+        value="x"
+        onChange={vi.fn()}
+        onCancel={onCancel}
+        onSubmit={vi.fn()}
+      />,
+    );
+    const input = screen.getByLabelText<HTMLInputElement>("Inline edit instruction");
+    expect(input.disabled).toBe(false);
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  it("says when a whole file is new", () => {
+    render(
+      <EditorKeepUndoBar count={0} summary="New file" onUndoAll={vi.fn()} onKeepAll={vi.fn()} />,
+    );
+    expect(screen.getByText("New file")).toBeTruthy();
+    expect(screen.queryByText("0 changes")).toBeNull();
   });
 });

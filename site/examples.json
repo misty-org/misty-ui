@@ -1040,12 +1040,6 @@
     "wide": true,
     "order": 73
   },
-  "patterns/EditorGhostSuggestion": {
-    "name": "EditorGhostSuggestion",
-    "file": "patterns/editor/EditorGhostSuggestion.tsx",
-    "about": "Grey inline completion suggestion text rendered at the editor caret.",
-    "order": 72
-  },
   "patterns/EditorInlineEditBox": {
     "name": "EditorInlineEditBox",
     "file": "patterns/editor/EditorInlineEditBox.tsx",
