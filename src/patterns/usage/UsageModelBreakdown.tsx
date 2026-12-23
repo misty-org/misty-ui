@@ -3,7 +3,7 @@ import { Button } from "../../controls/Button";
 import { Field } from "../../controls/Field";
 import { Input } from "../../controls/Input";
 import { Text } from "../../display/Text";
-import { formatCount, formatPercent, formatUsd } from "./usage_format";
+import { modelFacts } from "./usage_summary";
 import {
   USAGE_PRICE_FIELDS,
   isUsagePriceEdit,
@@ -84,35 +84,10 @@ export function UsageModelBreakdown({
   price?: UsageModelPriceOverride;
   onSave: (price: UsageModelPriceOverride | undefined) => void;
 }) {
-  const { tokens } = model;
-  const input =
-    tokens.uncachedInputTokens +
-    tokens.cachedInputTokens +
-    tokens.cacheCreationTokens;
-  const pricedTokens = model.totalTokens - model.unpricedTokens;
-  const thinking = Math.min(tokens.outputTokens, tokens.reasoningTokens);
-  const fields = [
-    ["Input", formatCount(tokens.uncachedInputTokens)],
-    ["Cache read", formatCount(tokens.cachedInputTokens)],
-    ["Cache write", formatCount(tokens.cacheCreationTokens)],
-    ["Output", formatCount(tokens.outputTokens - thinking)],
-    ["Reasoning", formatCount(thinking)],
-    [
-      "Cache hit rate",
-      input ? formatPercent(tokens.cachedInputTokens / input) : "Unavailable",
-    ],
-    [
-      "Cost per million",
-      pricedTokens > 0
-        ? formatUsd((model.costUsd / pricedTokens) * 1_000_000)
-        : "Unpriced",
-    ],
-    ["Unpriced tokens", formatCount(model.unpricedTokens)],
-  ] as const;
   return (
     <div className="grid gap-4 px-2 pb-4 pt-2">
       <dl className="grid grid-cols-2 gap-3 @lg/usage-dashboard:grid-cols-4">
-        {fields.map(([name, value]) => (
+        {modelFacts(model).map(([name, value]) => (
           <div key={name} className="min-w-0">
             <dt>
               <Text size="caption" tone="muted">

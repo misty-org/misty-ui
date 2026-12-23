@@ -1,4 +1,4 @@
-import type { GitBranchCatalog } from "../../patterns/review/GitBranchPicker";
+import type { GitBranchCatalog } from "../../patterns/review/branch_catalog";
 
 export function branchRefLabel(ref: string): string {
   return ref.replace(/^refs\/(heads|remotes)\//, "");

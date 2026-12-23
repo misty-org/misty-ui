@@ -15,7 +15,8 @@ import {
 import { Details, LiveCheck } from "./UsageRosterPanel";
 import { UsageModelBreakdown } from "./UsageModelBreakdown";
 import { UsageHistoryChart, seriesTone } from "./UsageHistoryChart";
-import { formatCount, formatUsd } from "./usage_format";
+import { formatCount } from "./usage_format";
+import { modelCost, usageSummary } from "./usage_summary";
 import {
   rosterRows,
   type UsageProvider,
@@ -59,14 +60,8 @@ function History({
     (id) => !options.hiddenProviders.includes(id),
   );
   const { totals } = report;
-  const models = [...totals.models].sort((a, b) =>
-    cost
-      ? b.costUsd - a.costUsd || b.totalTokens - a.totalTokens
-      : b.totalTokens - a.totalTokens || b.costUsd - a.costUsd,
-  );
-  const unpriced = models.reduce((n, m) => n + m.unpricedRecords, 0);
-  const priced = totals.records > unpriced;
-  const savings = totals.costQuality.cacheSavingsUsd;
+  const { models, priced, headline, beside, runs, savings, unpricedNote } =
+    usageSummary(report, cost ? "cost" : "tokens");
   return (
     <>
       <Text size="meta" tone="muted" wrap>
@@ -128,33 +123,23 @@ function History({
         <>
           <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 tabular-nums">
             <Text size="title" weight="semibold">
-              {cost
-                ? priced
-                  ? formatUsd(totals.costUsd)
-                  : "Unpriced"
-                : formatCount(totals.totalTokens) + " tokens"}
+              {headline}
             </Text>
             <Text size="body" tone="muted">
-              {cost
-                ? formatCount(totals.totalTokens) + " tokens"
-                : priced
-                  ? formatUsd(totals.costUsd) + " priced"
-                  : "Unpriced"}
+              {beside}
             </Text>
             <Text size="body" tone="muted">
-              {formatCount(totals.records)}{" "}
-              {totals.records === 1 ? "run" : "runs"}
+              {runs}
             </Text>
-            {savings > 0 && (
+            {savings && (
               <Text size="meta" tone="added">
-                {formatUsd(savings)} estimated cache savings
+                {savings}
               </Text>
             )}
           </div>
-          {unpriced > 0 && (
+          {unpricedNote && (
             <Text size="meta" tone="muted" wrap>
-              {formatCount(unpriced)} {unpriced === 1 ? "run has" : "runs have"}{" "}
-              no price. Costs include only priced usage.
+              {unpricedNote}
             </Text>
           )}
           {(!cost || priced) && (
@@ -176,10 +161,7 @@ function History({
                 const price = Object.hasOwn(options.overrides, model.model)
                   ? options.overrides[model.model]
                   : undefined;
-                const amount =
-                  model.unpricedRecords === model.records
-                    ? "Unpriced"
-                    : formatUsd(model.costUsd);
+                const amount = modelCost(model);
                 return (
                   <div key={key} className="min-w-0 py-1">
                     <Button

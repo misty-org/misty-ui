@@ -80,4 +80,5 @@ export * from "./patterns/SuggestionRows";
 export * from "./patterns/TaskDescription";
 export * from "./patterns/TaskRow";
 export * from "./patterns/ToolTimeline";
+export * from "./patterns/UsageChart";
 export * from "./patterns/approval_choices";

@@ -683,7 +683,7 @@
   "ApprovalActions": [
     {
       "name": "choices",
-      "type": "{ actions: { decision: Decision; label: string; description: string | undefined; warnin…",
+      "type": "{ actions: { decision: ApprovalDecision; label: string; description: string | undefined…",
       "optional": false,
       "doc": ""
     },
@@ -695,7 +695,7 @@
     },
     {
       "name": "onChoose",
-      "type": "(decision: Decision) => void",
+      "type": "(decision: ApprovalDecision) => void",
       "optional": false,
       "doc": ""
     }
@@ -703,7 +703,7 @@
   "ApprovalWarnings": [
     {
       "name": "choices",
-      "type": "{ actions: { decision: Decision; label: string; description: string | undefined; warnin…",
+      "type": "{ actions: { decision: ApprovalDecision; label: string; description: string | undefined…",
       "optional": false,
       "doc": ""
     }
@@ -3097,7 +3097,7 @@
       "name": "remember",
       "type": "string",
       "optional": true,
-      "doc": "Keeps the header sort and the widths the columns were dragged to in `misty.db` under this key; without it they last for the page."
+      "doc": "Keeps the header sort, the columns chosen and the widths they were dragged to in `misty.db` under this key; without it they last for the page."
     },
     {
       "name": "drag",
@@ -3140,6 +3140,18 @@
       "type": "string",
       "optional": true,
       "doc": "Makes the list or the `icons` grid a selectable grid for a screen reader: each item gets the element id `collectionItemDomId(idBase, item.id)` and says whether it is picked. For an area that keeps the focus itself, moves the selection with keys and names the current item with `aria-activedescendant`."
+    },
+    {
+      "name": "onBoxSelect",
+      "type": "(ids: string[]) => void",
+      "optional": true,
+      "doc": "Lets the person draw a box from empty space over `selectable` items: Shift adds them to the selection, ⌘ (Ctrl) switches each one, the edges scroll and Escape drops the box. Told the whole new selection once, as the box is let go, the item nearest the pointer last; told an empty one for a plain press on empty space."
+    },
+    {
+      "name": "chooseColumns",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The list's header lets the person choose its columns (its ⋯, or a right-click) and put them in order (dragging a header, or ⌥⇧ and an arrow key). The name always shows, first. A column marked `hidden` is offered but starts left out. Kept under `remember`."
     }
   ],
   "CollectionPage": [],
@@ -3295,6 +3307,18 @@
       "type": "(column: number, id: string) => void",
       "optional": false,
       "doc": "Double-click, Enter or ⌘↓ on a row."
+    },
+    {
+      "name": "onSpace",
+      "type": "(column: number) => void",
+      "optional": true,
+      "doc": "The empty space of a column was clicked, below its rows."
+    },
+    {
+      "name": "openKeys",
+      "type": "boolean",
+      "optional": true,
+      "doc": "False where the page has its own use for Enter and for keys with ⌘, Ctrl or ⌥: they are left to it, and the arrows still move."
     },
     {
       "name": "menu",
@@ -13024,8 +13048,8 @@
     {
       "name": "icon",
       "type": "MenuIcon",
-      "optional": false,
-      "doc": "The 18px icon (or an avatar) the row starts with."
+      "optional": true,
+      "doc": "Optional 18px icon (or avatar) the row starts with."
     },
     {
       "name": "label",
@@ -15435,7 +15459,7 @@
   "WorkingTreeFiles": [
     {
       "name": "area",
-      "type": "Area",
+      "type": "WorkingTreeArea",
       "optional": false,
       "doc": ""
     },

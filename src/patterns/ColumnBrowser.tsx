@@ -41,6 +41,13 @@ export type ColumnBrowserProps = {
   ) => void;
   /** Double-click, Enter or ⌘↓ on a row. */
   onOpen: (column: number, id: string) => void;
+  /** The empty space of a column was clicked, below its rows. */
+  onSpace?: (column: number) => void;
+  /**
+   * False where the page has its own use for Enter and for keys with ⌘, Ctrl or ⌥: they are left to
+   * it, and the arrows still move.
+   */
+  openKeys?: boolean;
   /** A row's actions as menu rows (MenuItem…), opened by a right-click on it. */
   menu?: (column: number, id: string) => ReactNode;
   /** Shown as the last column, for a picked file: its preview and facts. */
@@ -80,6 +87,8 @@ export function ColumnBrowser({
   columns,
   onSelect,
   onOpen,
+  onSpace,
+  openKeys = true,
   menu,
   preview,
   drag,
@@ -157,6 +166,11 @@ export function ColumnBrowser({
 
   const keyDown = (index: number) => (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
+    if (
+      !openKeys &&
+      (event.key === "Enter" || event.metaKey || event.ctrlKey || event.altKey)
+    )
+      return;
     const rows: ColumnBrowserRow[] = columns[index]?.rows ?? [];
     const at = cursorOf(index);
     const atIndex = rows.findIndex((row) => row.id === at);
@@ -246,6 +260,7 @@ export function ColumnBrowser({
           onKeyDown={keyDown(index)}
           onPick={(id, event) => pick(index, id, event)}
           onOpen={(id) => onOpen(index, id)}
+          onSpace={onSpace && (() => onSpace(index))}
           onMenu={(id, event) => {
             setMenuFor({ column: index, id });
             if (!column.selected.includes(id)) pick(index, id, event);

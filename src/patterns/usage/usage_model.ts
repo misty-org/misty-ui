@@ -31,7 +31,9 @@ export function percentage(value: number, display: UsageDisplay) {
 }
 
 // No snapshot is evidence for a new quota period. Keep expired readings out of the headline.
-export function rosterRows(providers: readonly UsageProvider[], now: number) {
+export function rosterRows<
+  Provider extends Pick<UsageProvider, "windows" | "error">,
+>(providers: readonly Provider[], now: number) {
   return providers
     .map((provider) => {
       const windows = provider.windows
@@ -58,7 +60,7 @@ export function rosterRows(providers: readonly UsageProvider[], now: number) {
     .sort((a, b) => b.highest - a.highest);
 }
 
-export type UsageRow = ReturnType<typeof rosterRows>[number];
+export type UsageRow = ReturnType<typeof rosterRows<UsageProvider>>[number];
 
 export function resetLabel(time: number, now: number) {
   const minutes = Math.max(1, Math.ceil((time - now) / 60_000));

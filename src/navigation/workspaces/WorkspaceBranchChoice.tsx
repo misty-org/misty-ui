@@ -14,7 +14,7 @@ import {
 } from "../../overlays/Command";
 import { MenuTrigger } from "../../overlays/MenuTrigger";
 import { Popover, PopoverContent } from "../../overlays/Popover";
-import type { GitBranchCatalog } from "../../patterns/review/GitBranchPicker";
+import type { GitBranchCatalog } from "../../patterns/review/branch_catalog";
 import {
   createBranchOptions,
   type ComposerRefMode,

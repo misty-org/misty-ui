@@ -180,7 +180,7 @@ const isChip = (id: string | undefined): boolean => Boolean(id?.startsWith(chipP
 const chipGroup = (id: string) => id.slice(chipPrefix.length);
 
 const tabClass = cn(
-  "group/tab @container/tab relative flex h-8 w-38 flex-initial snap-start items-center",
+  "group/tab relative flex h-8 w-38 flex-initial snap-start items-center",
   "rounded-(--ui-control-radius) hover:bg-row-hover data-[selected]:bg-row-active",
   "data-[reorder-target]:bg-control-active data-[reorder-target]:ring-1 data-[reorder-target]:ring-inset data-[reorder-target]:ring-cream-muted",
   "transition-none",
@@ -449,13 +449,15 @@ export function TabStrip(props: TabStripProps) {
     drop() {},
   });
 
+  // The Search tabs button narrows a full row, which can push a compact strip's open tab past the edge.
+  const narrowed = props.compact && overflowing;
   useEffect(() => {
     if (!props.active) return;
     list.current
       ?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(props.active)}"]`)
       ?.closest<HTMLElement>("[data-reorder-item]")
       ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [props.active, props.tabs.length]);
+  }, [props.active, props.tabs.length, narrowed]);
 
   const focusTab = (id: string) =>
     requestAnimationFrame(() =>
@@ -545,9 +547,8 @@ export function TabStrip(props: TabStripProps) {
           tabClass,
           props.compact
             ? "w-auto max-w-44 min-w-0 shrink-0"
-            : tabFloor(tab, selected) === 9
-              ? "min-w-9"
-              : "min-w-24",
+            : // Compact tabs take their width from their name, which a size container would ignore.
+              cn("@container/tab", tabFloor(tab, selected) === 9 ? "min-w-9" : "min-w-24"),
         )}
         onAuxClick={(event) => {
           if (event.button === 1 && closable) props.onClose?.(tab.id);
@@ -698,7 +699,9 @@ export function TabStrip(props: TabStripProps) {
         fade
         onOverflowChange={setOverflowing}
         className={cn(
-          "flex-[0_1_auto] snap-x snap-mandatory scroll-px-4 gap-1 self-stretch",
+          "flex-[0_1_auto] scroll-px-4 gap-1 self-stretch",
+          // Snapping to a wide compact tab's start would cut off the open tab's end.
+          !props.compact && "snap-x snap-mandatory",
           // Keep both rounded edges inside the scrollport, even when the
           // pane seam is a fraction taller than the control inset.
           props.windowEdge && "-my-[var(--pane-seam-top,0px)] py-[var(--pane-seam-top,0px)]",
@@ -715,7 +718,8 @@ export function TabStrip(props: TabStripProps) {
             role="tablist"
             aria-label={props.label}
             className={cn(
-              "flex min-w-0 flex-[0_1_auto] items-center gap-1",
+              "flex items-center gap-1",
+              props.compact ? "flex-none" : "min-w-0 flex-[0_1_auto]",
               (!props.after || props.inline) && "snap-end",
             )}
             style={

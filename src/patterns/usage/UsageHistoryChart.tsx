@@ -7,7 +7,8 @@ import {
   VIEW_WIDTH,
   type UsageChartMetric,
 } from "./usage_chart";
-import { formatDayShort, formatTokens, formatUsd } from "./usage_format";
+import { formatTokens, formatUsd } from "./usage_format";
+import { periodLabel, periodSummary } from "./usage_summary";
 import type { UsageDashboardReport } from "./usage_dashboard_types";
 
 const tones = [
@@ -21,17 +22,6 @@ export function seriesTone(index: number) {
   return tones[index % tones.length];
 }
 
-function dateLabel(period: string, full: boolean) {
-  if (!period.includes("T")) return formatDayShort(period);
-  return new Date(period).toLocaleString(undefined, {
-    ...(full
-      ? ({ month: "short", day: "numeric", timeZoneName: "short" } as const)
-      : {}),
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
 export function UsageHistoryChart({
   report,
   providers,
@@ -43,7 +33,7 @@ export function UsageHistoryChart({
   metric: UsageChartMetric;
   label: (provider: string) => string;
 }) {
-  const { periods, byPeriod, missing, priced } = report;
+  const { periods, byPeriod } = report;
   const { scale, stepX, paths, columns } = useMemo(
     () => buildChart(periods, byPeriod, metric, providers, new Set()),
     [periods, byPeriod, metric, providers],
@@ -61,16 +51,7 @@ export function UsageHistoryChart({
   const column = columns[selected];
   const period = periods[selected]!;
   const format = metric === "tokens" ? formatTokens : formatUsd;
-  const incomplete = metric === "cost" && missing.has(period);
-  const unknown = incomplete && !priced.has(period);
-  const total = unknown
-    ? "Unpriced"
-    : format(column?.total ?? 0) + (incomplete ? " priced" : "");
-  const detail =
-    dateLabel(period, true) +
-    " · " +
-    total +
-    (metric === "tokens" ? " tokens" : "");
+  const detail = periodSummary(report, period, column?.total ?? 0, metric);
   const color = (id: string) => seriesTone(report.providers.indexOf(id));
   return (
     <div className="grid min-w-0 gap-2">
@@ -187,7 +168,7 @@ export function UsageHistoryChart({
           <div className="mt-2 flex justify-between gap-1">
             {[0, Math.floor(last / 2), last].map((i) => (
               <Text key={i} size="caption" tone="muted">
-                {dateLabel(periods[i]!, false)}
+                {periodLabel(periods[i]!, false)}
               </Text>
             ))}
           </div>

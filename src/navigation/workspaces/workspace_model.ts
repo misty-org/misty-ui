@@ -1,25 +1,28 @@
 import { Circle, CircleCheck, CircleDot, CircleDashed } from "lucide-react";
 import { compareSidebarText } from "../workbench/text_order";
+import {
+  workspaceStatusNames,
+  type WorkspaceEntry,
+  type WorkspaceGrouping,
+} from "./workspace_entry";
 
-export const workspaceStatuses = [
-  { id: "todo", label: "Todo", icon: Circle },
-  { id: "in-progress", label: "In progress", icon: CircleDot },
-  { id: "in-review", label: "In review", icon: CircleDashed },
-  { id: "completed", label: "Done", icon: CircleCheck },
-] as const;
-export type WorkspaceStatus = (typeof workspaceStatuses)[number]["id"];
-export type WorkspaceGrouping = "none" | "workspace-status" | "project";
-export type WorkspaceDraft = {
-  name: string;
-  status: WorkspaceStatus;
-  projectId?: string;
+export type {
+  WorkspaceDraft,
+  WorkspaceEntry,
+  WorkspaceGrouping,
+  WorkspaceStatus,
+} from "./workspace_entry";
+
+const icons = {
+  todo: Circle,
+  "in-progress": CircleDot,
+  "in-review": CircleDashed,
+  completed: CircleCheck,
 };
-export type WorkspaceEntry = WorkspaceDraft & {
-  id: string;
-  lastActivityAt: number;
-  visitedAt?: number;
-  archived?: boolean;
-};
+export const workspaceStatuses = workspaceStatusNames.map((status) => ({
+  ...status,
+  icon: icons[status.id],
+}));
 export type WorkspaceProject = { id: string; name: string };
 export function workspaceStatus(id: string) {
   return (

@@ -154,6 +154,7 @@ export function ColumnBrowserList({
   onKeyDown,
   onPick,
   onOpen,
+  onSpace,
   onMenu,
   reveal,
 }: {
@@ -177,6 +178,7 @@ export function ColumnBrowserList({
   onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
   onPick: (id: string, event: MouseEvent) => void;
   onOpen: (id: string) => void;
+  onSpace?: () => void;
   onMenu: (id: string, event: MouseEvent) => void;
   /** Scrolls this row into view each time a new one is handed in. */
   reveal?: { row: number };
@@ -236,6 +238,9 @@ export function ColumnBrowserList({
           className="group/column flex h-full w-60 shrink-0 flex-col gap-0.5 overflow-y-auto p-1 outline-none"
           onFocus={onFocus}
           onKeyDown={onKeyDown}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) onSpace?.();
+          }}
         >
           {column.error ? (
             <Text size="meta" tone="muted" wrap className="px-2 py-2">

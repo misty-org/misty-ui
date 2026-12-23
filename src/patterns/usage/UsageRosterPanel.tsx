@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { ArrowLeft, ChartNoAxesCombined, ChevronRight, RefreshCw, Settings } from "lucide-react";
+import {
+  ArrowLeft,
+  ChartNoAxesCombined,
+  ChevronRight,
+  RefreshCw,
+  Settings,
+} from "lucide-react";
 import { Button } from "../../controls/Button";
 import { ChoiceGroup } from "../../controls/ChoiceGroup";
 import { IconButton } from "../../controls/IconButton";
@@ -14,12 +20,7 @@ import {
   type UsageDisplay,
   type UsageRow,
 } from "./usage_model";
-
-function emptyMessage(provider: UsageRow) {
-  if (provider.expired)
-    return "The last limit reset. Waiting for a new CLI reading.";
-  return provider.note || "Waiting for the first CLI reading.";
-}
+import { emptyUsage } from "./usage_summary";
 
 export function LiveCheck({ row, busy }: { row: UsageRow; busy?: boolean }) {
   const [review, setReview] = useState(false);
@@ -79,7 +80,7 @@ export function Details({
       )}
       {!row.windows.length && !row.error && (
         <Text size="meta" tone="muted" wrap>
-          {emptyMessage(row)}
+          {emptyUsage(row)}
         </Text>
       )}
       {row.plan && <Text size="meta">{row.plan}</Text>}
@@ -225,7 +226,7 @@ export function UsageRosterPanel({
               )}
               {!row.windows.length && !row.error && !busy && (
                 <Text size="caption" tone="muted" wrap>
-                  {emptyMessage(row)}
+                  {emptyUsage(row)}
                 </Text>
               )}
               {row.windows.length > 0 && (
@@ -256,7 +257,11 @@ export function UsageRosterPanel({
       )}
       {onDashboard && (
         <PopoverClose asChild>
-          <Button icon={ChartNoAxesCombined} variant="secondary" onClick={onDashboard}>
+          <Button
+            icon={ChartNoAxesCombined}
+            variant="secondary"
+            onClick={onDashboard}
+          >
             Usage dashboard
           </Button>
         </PopoverClose>

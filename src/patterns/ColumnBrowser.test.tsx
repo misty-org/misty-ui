@@ -311,3 +311,38 @@ it("starts no drag from a modified press, and hands rows leaving the window to t
   pointer(window, "pointerup", -5, 60);
   expect(onDrop).not.toHaveBeenCalled();
 });
+
+it("tells when a column's empty space is clicked, and leaves the page the keys it asks for", () => {
+  const onSpace = vi.fn();
+  const onOpen = vi.fn();
+  const onSelect = vi.fn();
+  const onPageKey = vi.fn();
+  render(
+    <div onKeyDown={(event) => onPageKey(event.key, event.defaultPrevented)}>
+      <ColumnBrowser
+        label="Columns"
+        columns={[{ id: "root", rows: tree.root, selected: ["docs"] }]}
+        onSelect={onSelect}
+        onOpen={onOpen}
+        onSpace={onSpace}
+        openKeys={false}
+      />
+    </div>,
+  );
+  fireEvent.click(screen.getByText("Docs"));
+  expect(onSpace).not.toHaveBeenCalled();
+  fireEvent.click(column(0));
+  expect(onSpace).toHaveBeenCalledWith(0);
+  onSelect.mockClear();
+  fireEvent.keyDown(column(0), { key: "Enter" });
+  fireEvent.keyDown(column(0), { key: "ArrowUp", metaKey: true });
+  expect(onOpen).not.toHaveBeenCalled();
+  expect(onSelect).not.toHaveBeenCalled();
+  fireEvent.keyDown(column(0), { key: "ArrowDown" });
+  expect(onSelect).toHaveBeenCalledTimes(1);
+  expect(onPageKey.mock.calls).toEqual([
+    ["Enter", false],
+    ["ArrowUp", false],
+    ["ArrowDown", true],
+  ]);
+});

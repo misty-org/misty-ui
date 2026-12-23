@@ -14,6 +14,8 @@ const byAlias = new Map(
   Object.values(markArt).flatMap((mark) => mark.aliases.map((alias) => [alias, mark] as const)),
 );
 
+export const hasMark = (of: string | undefined): of is string => Boolean(of && (markArt[of] ?? byAlias.get(of) ?? pictures[of]));
+
 /** An agent's own logo, by the alias the desktop asks for it by, such as `engine:claude`. */
 export function Mark({ of, size = 18 }: { of: string; size?: number }) {
   const color = useThemeColor("cream-bright");

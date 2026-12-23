@@ -14,30 +14,16 @@ import {
 import { MenuTrigger } from "../../overlays/MenuTrigger";
 import { Popover, PopoverContent } from "../../overlays/Popover";
 import {
-  branchPickerRows,
-  type BranchPickerRow,
-} from "./source-control/branches/branch-picker-rows";
-import type { BranchSwitchTarget } from "./source-control/branches/branch-switch-target";
+  branchChange,
+  branchIndex,
+  branchRowText,
+  branchRows,
+  type GitBranchCatalog,
+  type GitBranchChange,
+} from "./branch_catalog";
+import type { BranchPickerRow } from "./source-control/branches/branch-picker-rows";
 
-export interface GitBranchCatalog {
-  current: string | null;
-  /** Full remote-tracking ref of the current local branch, when configured. */
-  upstream?: string | null;
-  head: string;
-  branches: {
-    name: string;
-    localName: string;
-    remote: boolean;
-    occupied: boolean;
-    oid: string;
-    committedAt?: number | null;
-  }[];
-}
-export type GitBranchChange = BranchSwitchTarget & {
-  current: string | null;
-  head: string;
-  targetOid?: string;
-};
+export type { GitBranchCatalog, GitBranchChange };
 
 /** A lazy, searchable list of local and already fetched remote refs. */
 export function GitBranchPicker({
@@ -76,50 +62,13 @@ export function GitBranchPicker({
       alive = false;
     };
   }, [open, load]);
-  const index = useMemo(() => {
-    const local: BranchPickerRow[] = [];
-    const names = new Set<string>();
-    const refDetails: { refName: string; localBranchName: string }[] = [];
-    for (const item of catalog?.branches ?? []) {
-      if (item.remote) {
-        refDetails.push({
-          refName: "refs/remotes/" + item.name,
-          localBranchName: item.localName,
-        });
-      } else {
-        names.add(item.name);
-        const row: BranchPickerRow = {
-          label: item.name,
-          target: { kind: "local", name: item.name },
-          current: item.name === catalog?.current,
-          occupied: item.occupied,
-        };
-        if (row.current) local.unshift(row);
-        else local.push(row);
-      }
-    }
-    return { local, names, refDetails };
-  }, [catalog]);
-  const rows = branchPickerRows(
-    index.local,
-    index.names,
-    { refDetails: index.refDetails },
-    query,
-  );
+  const index = useMemo(() => branchIndex(catalog), [catalog]);
+  const rows = branchRows(index, query);
   const pick = (row: BranchPickerRow) => {
-    if (!open || disabled || !catalog || row.occupied || row.current) return;
-    const { kind, name } = row.target;
-    const found = catalog.branches.find(
-      (item) => item.name === name && item.remote === (kind === "remote"),
-    );
-    if (kind !== "new" && !found) return;
+    const change = open && !disabled && catalog && branchChange(catalog, row);
+    if (!change) return;
     setOpen(false);
-    onPick({
-      ...row.target,
-      current: catalog.current,
-      head: catalog.head,
-      targetOid: kind === "new" ? undefined : found?.oid,
-    });
+    onPick(change);
   };
   return (
     <Popover
@@ -178,22 +127,9 @@ export function GitBranchPicker({
                     <CommandItem
                       key={row.target.kind + ":" + row.label}
                       value={row.target.kind + ":" + row.label}
-                      label={
-                        row.target.kind === "new"
-                          ? "Create and switch to " + row.label
-                          : row.label
-                      }
+                      {...branchRowText(row)}
                       checked={!!row.current}
                       disabled={disabled || row.occupied || row.current}
-                      description={
-                        row.occupied
-                          ? "In another worktree"
-                          : row.target.kind === "remote"
-                            ? "Track remote branch"
-                            : row.current
-                              ? "Current branch"
-                              : undefined
-                      }
                       onSelect={() => pick(row)}
                     />
                   ))}
