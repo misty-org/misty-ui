@@ -181,6 +181,13 @@
     "wide": false,
     "order": 4
   },
+  "controls/Stepper": {
+    "name": "Stepper",
+    "file": "controls/Stepper.tsx",
+    "about": "Increment and decrement a bounded numeric value in the shared control frame.",
+    "wide": false,
+    "order": 29
+  },
   "controls/SwipeRow": {
     "name": "SwipeRow",
     "file": "controls/SwipeRow.tsx",
@@ -375,6 +382,13 @@
     "about": "",
     "wide": false,
     "order": 11
+  },
+  "display/RuleChecklist": {
+    "name": "RuleChecklist",
+    "file": "display/RuleChecklist.tsx",
+    "about": "",
+    "wide": false,
+    "order": 40
   },
   "display/SpaceIcons": {
     "name": "spaceIcons",
@@ -777,6 +791,13 @@
     "wide": true,
     "order": 2
   },
+  "layout/Walkers": {
+    "name": "Walkers",
+    "file": "layout/Walkers.tsx",
+    "about": "",
+    "wide": true,
+    "order": 18
+  },
   "layout/WorkspaceToolbar": {
     "name": "WorkspaceToolbar",
     "file": "layout/WorkspaceToolbar.tsx",
@@ -927,6 +948,34 @@
     "about": "An agent chat's Activity, docked beside it: its session's stats, where it works, what it made and changed.",
     "wide": true,
     "order": 50
+  },
+  "patterns/AutomationTimeEditor": {
+    "name": "AutomationTimeEditor",
+    "file": "patterns/AutomationTimeEditor.tsx",
+    "about": "Shared schedule picker for Bot automations supporting interval, daily, weekdays, monthly, and 5-field cron modes with timezone and next-run previews.",
+    "wide": false,
+    "order": 79
+  },
+  "patterns/BotCard": {
+    "name": "BotCard",
+    "file": "patterns/BotCard.tsx",
+    "about": "Signed Bot approval and summary card with permission mode, device, Space, sites, limits, automations, and signature provenance.",
+    "wide": false,
+    "order": 77
+  },
+  "patterns/BotExchangeCard": {
+    "name": "BotExchangeCard",
+    "file": "patterns/BotExchangeCard.tsx",
+    "about": "Shared Bot-to-Bot exchange card rendered identically in both Bots' chats, with expandable taint, device, duration, and cost details.",
+    "wide": false,
+    "order": 78
+  },
+  "patterns/CalendarWeekGrid": {
+    "name": "CalendarWeekGrid",
+    "file": "patterns/CalendarWeekGrid.tsx",
+    "about": "Seven-day private calendar week view with due-items strip, usable hours shading, muted events, checkable Bot and owner work sessions, and a shortfall callout.",
+    "wide": true,
+    "order": 76
   },
   "patterns/CallDockCard": {
     "name": "CallDockCard",
@@ -1121,6 +1170,13 @@
     "about": "",
     "wide": false,
     "order": 18
+  },
+  "patterns/MemoryTree": {
+    "name": "MemoryTree",
+    "file": "patterns/MemoryTree.tsx",
+    "about": "Zoomable hierarchical Memory tree with Space switcher, breadcrumb zoom trail, visibility markers, read-only teammate branches, and search jump.",
+    "wide": true,
+    "order": 75
   },
   "patterns/MessageActions": {
     "name": "MessageActions",

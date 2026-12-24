@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import {
   ChevronRight,
   File,
@@ -22,7 +22,13 @@ import type {
 import type { ExplorerSelection } from "./WorkspaceFileSelection";
 interface BranchProps extends Pick<
   WorkspaceFileTreeProps,
-  "list" | "selected" | "fileIcon" | "onOpen" | "onCopyPath" | "onReveal"
+  | "list"
+  | "liveRevision"
+  | "selected"
+  | "fileIcon"
+  | "onOpen"
+  | "onCopyPath"
+  | "onReveal"
 > {
   selection: ExplorerSelection;
   start?: ReturnType<typeof useWorkspaceFileActions>["start"];
@@ -34,7 +40,7 @@ interface BranchProps extends Pick<
   toggle(relative: string): void;
 }
 export function Branch(props: BranchProps) {
-  const { relative, list } = props;
+  const { relative, list, liveRevision } = props;
   const [page, setPage] = useState(1);
   const [reload, setReload] = useState(0);
   const [all, setItems] = useState<readonly WorkspaceFileEntry[] | null>();
@@ -64,6 +70,22 @@ export function Branch(props: BranchProps) {
       live = false;
     };
   }, [list, relative, reload]);
+  const listed = useRef(liveRevision);
+  useEffect(() => {
+    if (listed.current === liveRevision) return;
+    listed.current = liveRevision;
+    let live = true;
+    void list(relative).then(
+      (next) => {
+        if (live) setItems(next);
+      },
+      // The folder itself may be gone, which the folder above shows.
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [list, relative, liveRevision]);
   const depth = relative ? relative.split("/").length : 0;
   if (items === undefined)
     return <PaneLoading inline label="Read workspace files" />;

@@ -13,9 +13,9 @@ import {
 } from "./tracker_choices";
 import { clampAutomationListSearchQueryInput } from "./list_controls";
 import type { TrackerRecord } from "./tracker_groups";
-import type { viewFilters } from "./TrackerViews";
+import { labelLimit, type TrackerFilterValues } from "./tracker_views";
 
-export type InboxFilters = ReturnType<typeof viewFilters> & { choices: string };
+export type InboxFilters = TrackerFilterValues & { choices: string };
 export type ProjectOption = { projectId: string; project: string };
 
 export function TrackerFilters({
@@ -35,7 +35,7 @@ export function TrackerFilters({
   const visibleProjects = projects.filter(
     (p) => !hiddenProjects.includes(p.projectId),
   );
-  const limit = prs ? 10 : 20;
+  const limit = labelLimit(prs);
   const names = [...new Set(rows.flatMap((row) => row.labels))].sort();
   const visible = issueFilterLabelChoices(
     names.map((name) => ({ name, color: null })),

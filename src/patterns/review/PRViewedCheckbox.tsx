@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { cn } from "../../class_names";
 import { Pressable } from "../../controls/Pressable";
 import { Tooltip } from "../../overlays/Tooltip";
-import type { PRLineDraft } from "./PRLineComment";
+import type { PRLineDraft, PRLineNote } from "./line_notes";
 
 export interface PRFileReview {
   label: string;
@@ -19,14 +19,7 @@ export interface PRFileReview {
   onViewedChange?(path: string, viewed: boolean): Promise<boolean>;
 }
 
-export interface PRLineNote extends PRLineDraft {
-  id: string;
-  author: string;
-  resolved?: boolean;
-  threadId?: string;
-  /** null denotes page one. Absence means this is not a thread root. */
-  threadCursor?: string | null;
-}
+export type { PRLineNote };
 
 function PRViewedCheckbox({
   checked,

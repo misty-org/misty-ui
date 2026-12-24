@@ -76,6 +76,8 @@ export interface WorkspaceFileTreeProps {
   prepareMove?: PrepareWorkspaceFileMove;
   commandsRef?: Ref<WorkspaceFileTreeCommands>;
   sourceRevision?: number;
+  /** Lists the open folders again in place, keeping the selection and scroll position. */
+  liveRevision?: number;
   title: string;
   selected?: string;
   list(relative: string): Promise<readonly WorkspaceFileEntry[]>;

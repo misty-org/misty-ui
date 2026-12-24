@@ -3,7 +3,7 @@ import { Linking, ScrollView, View } from "react-native";
 import { Text } from "../display/Text";
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const jumbo = /^(?:\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*\s*){1,3}$/u;
+const jumbo = /^(?:\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*\s*){1,27}$/u;
 
 const emoji = /(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*)/u;
 
@@ -13,7 +13,7 @@ const withEmoji = (words: string): ReactNode[] =>
 
 /**
  * A message's words. It draws `code`, **bold**, links, fenced blocks and the `mentions` it is told of
- * ("Ana Ruiz" for "@Ana Ruiz"). One to three emoji on their own are drawn large.
+ * ("Ana Ruiz" for "@Ana Ruiz"). Emoji on their own are drawn large.
  */
 export function MessageText({
   text,

@@ -15,6 +15,8 @@ type FieldProps = {
    * read out with it. Clear it once the value changes.
    */
   error?: React.ReactNode;
+  /** What to know before typing, under the control. An error takes its place. */
+  hint?: React.ReactNode;
   /** "stacked" puts the control under the label; "inline" puts it on the right (switches, selects). */
   layout?: "stacked" | "inline";
   className?: string;
@@ -44,12 +46,13 @@ function FieldError({
 }
 
 /** Label, control and its error, wired for assistive technology. Forms use this. */
-function Field({ label, error, layout = "stacked", className, children }: FieldProps) {
+function Field({ label, error, hint, layout = "stacked", className, children }: FieldProps) {
   const generatedId = React.useId();
   const id = children.props.id ?? generatedId;
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
   const describedBy =
-    [children.props["aria-describedby"], error ? errorId : undefined].filter(Boolean).join(" ") ||
+    [children.props["aria-describedby"], error ? errorId : hint ? hintId : undefined].filter(Boolean).join(" ") ||
     undefined;
   const control = React.cloneElement(children, {
     id,
@@ -74,6 +77,11 @@ function Field({ label, error, layout = "stacked", className, children }: FieldP
         </div>
       )}
       <FieldError id={errorId} message={error} />
+      {hint && !error ? (
+        <p id={hintId} data-slot="field-hint" className="m-0 text-meta text-cream-muted">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }

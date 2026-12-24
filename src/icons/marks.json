@@ -10,6 +10,17 @@
     ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
   },
+  "aider": {
+    "name": "Aider",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:aider"
+    ],
+    "source": "The brand's own artwork (github.com/Aider-AI/aider)"
+  },
   "airtable": {
     "name": "Airtable",
     "kinds": [
@@ -47,6 +58,17 @@
       "engine:amp"
     ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
+  "ante": {
+    "name": "Ante",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:ante"
+    ],
+    "source": "The brand's own artwork: the mark of Antigma Labs, Ante's maker (antigma.ai)"
   },
   "anthropic": {
     "name": "Anthropic",
@@ -98,6 +120,28 @@
     ],
     "render": "theme",
     "source": "simple-icons (CC0)"
+  },
+  "aug": {
+    "name": "Auggie",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:aug"
+    ],
+    "source": "The brand's own artwork: the mark of Augment Code, Auggie's maker (augmentcode.com)"
+  },
+  "autohand": {
+    "name": "Autohand Code",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:autohand"
+    ],
+    "source": "The brand's own artwork (github.com/autohandai/code-cli)"
   },
   "aws": {
     "name": "AWS",
@@ -352,6 +396,17 @@
     ],
     "source": "The brand's own artwork"
   },
+  "continue": {
+    "name": "Continue",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:continue"
+    ],
+    "source": "The brand's own artwork (github.com/continuedev/continue)"
+  },
   "copilot-color": {
     "name": "GitHub Copilot",
     "kinds": [
@@ -371,6 +426,17 @@
     ],
     "render": "color",
     "source": "The brand's own artwork"
+  },
+  "crush": {
+    "name": "Crush",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:crush"
+    ],
+    "source": "The brand's own artwork (github.com/charmbracelet/crush)"
   },
   "cursor": {
     "name": "Cursor",
@@ -421,6 +487,17 @@
     ],
     "render": "color",
     "source": "The brand's own artwork"
+  },
+  "droid": {
+    "name": "Droid",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:droid"
+    ],
+    "source": "The brand's own artwork: the mark of Factory, Droid's maker (factory.ai)"
   },
   "dropbox": {
     "name": "Dropbox",
@@ -514,6 +591,28 @@
       "brand"
     ],
     "render": "theme",
+    "source": "The brand's own artwork"
+  },
+  "freebuff": {
+    "name": "Freebuff",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:freebuff"
+    ],
+    "source": "The brand's own artwork (freebuff.com)"
+  },
+  "fx": {
+    "name": "fx",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:fx"
+    ],
     "source": "The brand's own artwork"
   },
   "gemini": {
@@ -767,6 +866,17 @@
       "internetarchive"
     ],
     "source": "The brand's own artwork"
+  },
+  "jcode": {
+    "name": "jcode",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:jcode"
+    ],
+    "source": "The brand's own artwork (github.com/1jehuang/jcode)"
   },
   "jira": {
     "name": "Jira",
@@ -1090,6 +1200,17 @@
     "render": "theme",
     "source": "The brand's own artwork"
   },
+  "openclaude": {
+    "name": "OpenClaude",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:openclaude"
+    ],
+    "source": "The brand's own artwork (openclaude.twigpine.com, formerly openclaude.gitlawb.com)"
+  },
   "openclaw-color": {
     "name": "OpenClaw",
     "kinds": [
@@ -1197,6 +1318,17 @@
     "render": "theme",
     "source": "simple-icons (CC0)"
   },
+  "prime-agent": {
+    "name": "Prime Agent",
+    "kinds": [
+      "engine"
+    ],
+    "render": "theme",
+    "aliases": [
+      "engine:prime-agent"
+    ],
+    "source": "The brand's own artwork: the mark of Prime Intellect, Prime Agent's maker (primeintellect.ai)"
+  },
   "prime-video": {
     "name": "Prime Video",
     "kinds": [
@@ -1243,6 +1375,17 @@
     ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
   },
+  "reasonix": {
+    "name": "Reasonix",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:reasonix"
+    ],
+    "source": "The brand's own artwork (github.com/esengine/DeepSeek-Reasonix)"
+  },
   "reddit": {
     "name": "Reddit",
     "kinds": [
@@ -1250,6 +1393,17 @@
     ],
     "render": "color",
     "source": "The brand's own artwork"
+  },
+  "rovo": {
+    "name": "Rovo Dev",
+    "kinds": [
+      "engine"
+    ],
+    "render": "color",
+    "aliases": [
+      "engine:rovo"
+    ],
+    "source": "The brand's own artwork (atlassian.com/software/rovo-dev)"
   },
   "safari": {
     "name": "Safari",

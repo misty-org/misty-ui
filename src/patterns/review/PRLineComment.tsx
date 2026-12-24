@@ -17,15 +17,10 @@ import {
   DialogBody,
   DialogFooter,
 } from "../../overlays/Dialog";
+import type { PRLineDraft } from "./line_notes";
 import { reviewExcerpt, reviewLines } from "./pr-review-comment-lines";
 
-export type PRLineDraft = {
-  path: string;
-  left: boolean;
-  line: number;
-  startLine?: number;
-  body: string;
-};
+export type { PRLineDraft };
 
 export type PRLineTarget = {
   path: string;

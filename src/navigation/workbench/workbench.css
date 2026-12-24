@@ -1,21 +1,23 @@
 /* The title strip and pane masks inherit Misty's window height, seams and radius. */
-[data-slot="app-workspace-shell"] {
+/* The sidebar's sizes go to the sidebar and the title strip, the only two that read them. Every page
+   inherits from the shell, so sizes that change there with the page would restyle all of them. */
+[data-slot="app-workspace-shell"] :is(.misty-sidebar-drawer, [data-window-toolbar]) {
   --sidebar-min: calc(var(--spacing) * 45);
 }
 [data-slot="app-workspace-shell"]:is(
     [data-shell-mode="workbench"],
     [data-shell-mode="terminal"]
-  ) {
+  )
+  :is(.misty-sidebar-drawer, [data-window-toolbar]) {
   --workbench-list-max: max(200px, calc(100vw - 320px));
   --sidebar-min: min(230px, var(--workbench-list-max));
-  --workbench-list-width: min(
-    max(var(--sidebar-min), var(--shell-side-tabs, 280px)),
-    var(--workbench-list-max)
-  );
 }
 :is([data-shell-mode="workbench"], [data-shell-mode="terminal"])
   .misty-sidebar-drawer {
-  --sidebar-w: var(--workbench-list-width);
+  --sidebar-w: min(
+    max(var(--sidebar-min), var(--shell-side-tabs, 280px)),
+    var(--workbench-list-max)
+  );
 }
 [data-slot="app-workspace-shell"][data-shell-mode]
   [data-slot="status-bar-surface"] {

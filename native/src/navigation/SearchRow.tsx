@@ -31,10 +31,12 @@ export type SearchRowProps = {
   /** Something other than the time at the end, such as a spinner. */
   end?: ReactNode;
   onPress: () => void;
+  /** Shows more about it. VoiceOver offers it as an action. */
+  onLongPress?: () => void;
 };
 
 /** One thing a search found, whatever it is. */
-export function SearchRow({ mark, title, excerpt, detail, when, end, onPress }: SearchRowProps) {
+export function SearchRow({ mark, title, excerpt, detail, when, end, onPress, onLongPress }: SearchRowProps) {
   const large = useLargeText();
   const at = when ? <Text size="caption" tone="muted">{when}</Text> : null;
   return (
@@ -43,7 +45,10 @@ export function SearchRow({ mark, title, excerpt, detail, when, end, onPress }: 
       accessibilityLabel={[plain(title), excerpt && plain(excerpt), detail, when].filter(Boolean).join(", ")}
       wash="rounded-lg bg-row-active"
       className="mx-2 min-h-12 flex-row items-center gap-3 rounded-lg px-2 py-1.5"
+      accessibilityActions={onLongPress ? [{ name: "longpress", label: "More about it" }] : undefined}
+      onAccessibilityAction={({ nativeEvent }) => nativeEvent.actionName === "longpress" && onLongPress?.()}
       onPress={onPress}
+      onLongPress={onLongPress}
     >
       <View className="w-8 items-center">{mark}</View>
       <View className="min-w-0 flex-1">

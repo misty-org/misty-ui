@@ -62,8 +62,7 @@ export function allowsSinglePullRequestMerge(input: {
   );
 }
 
-// T3 githubStackActions.ts validates an update-branch against the last layer
-// and every unmerged head. A merged prefix can supply the old parent for
+// An update-branch is validated against the last layer and every unmerged head. A merged prefix can supply the old parent for
 // rebasing the first open layer. Drafts are writable even before review.
 export function stackRebaseScope(
   stack: PullRequestStack,
@@ -96,4 +95,66 @@ export function stackRebaseScope(
     }
   }
   return { layers, blocker };
+}
+
+export const stackBlockers: Record<PullRequestStackMergeBlocker, string> = {
+  "not-in-stack": "Refresh to check this pull request’s stack.",
+  "no-open-layers": "Select an open pull request to merge through it.",
+  "closed-layers":
+    "Reopen the closed pull requests below this one before merging.",
+  "draft-layers": "Mark the drafts in this merge ready for review first.",
+  "missing-revisions": "Refresh the stack to verify the missing revisions.",
+};
+
+export type StackAction = "merge" | "enable" | "disable" | "rebase";
+
+/** Only someone who can write to the repository changes a stack. */
+export const mayChangeStack = (
+  options: { viewerPermission?: string | null } | null | undefined,
+) =>
+  !!options &&
+  ["WRITE", "MAINTAIN", "ADMIN"].includes(options.viewerPermission ?? "");
+
+export const stackPermission = {
+  unread: "Couldn’t verify permissions. Close and reopen to retry.",
+  none: "GitHub write access is required to change this stack.",
+  noMethod: "This repository has no enabled merge method.",
+};
+
+/** What is said before a stack is changed. */
+export function stackWords(
+  action: StackAction,
+  stack: PullRequestStack,
+  number: number,
+  remote: string,
+): { title: string; body: string; warning?: string; confirm: string } {
+  const which = `stack #${stack.number} through #${number}`;
+  switch (action) {
+    case "rebase":
+      return {
+        title: `Rebase ${which}`,
+        body: `As @${stack.viewer}, rebase these open branches from bottom to top onto ${stack.base} in a temporary checkout. Only branches in ${remote} are eligible.`,
+        warning:
+          "This rewrites remote branch history and may restart checks. The atomic force-with-lease push updates all changed branches together or none. Your local checkout stays unchanged.",
+        confirm: "Confirm stack rebase",
+      };
+    case "disable":
+      return {
+        title: `Cancel auto-merge for ${which}`,
+        body: `As @${stack.viewer} on ${remote}, turn off auto-merge on #${number} and the layers it covers. This cannot undo a completed merge or cancel separate requests on other layers.`,
+        confirm: "Confirm cancellation",
+      };
+    case "enable":
+      return {
+        title: `Auto-merge ${which}`,
+        body: `As @${stack.viewer} on ${remote}, allow GitHub to merge through #${number} into ${stack.base} when requirements pass. It may merge immediately. Higher layers stay out of this request.`,
+        confirm: "Confirm stack auto-merge",
+      };
+    case "merge":
+      return {
+        title: `Merge ${which}`,
+        body: `Merge into ${stack.base} on ${remote} as @${stack.viewer}. GitHub will process these revisions in order. Higher layers stay out of this merge.`,
+        confirm: "Confirm stack merge",
+      };
+  }
 }

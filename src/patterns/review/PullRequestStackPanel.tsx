@@ -30,20 +30,15 @@ import {
   resolveGitHubPRMergeMethods,
 } from "./pull-request-merge-methods";
 import {
+  mayChangeStack,
   pullRequestStackMergeScope,
+  stackBlockers,
+  stackPermission,
   stackRebaseScope,
+  stackWords,
   type PullRequestStack,
   type StackMergeMethod,
 } from "./pull_request_stack";
-
-const reasons = {
-  "not-in-stack": "Refresh to check this pull request’s stack.",
-  "no-open-layers": "Select an open pull request to merge through it.",
-  "closed-layers":
-    "Reopen the closed pull requests below this one before merging.",
-  "draft-layers": "Mark the drafts in this merge ready for review first.",
-  "missing-revisions": "Refresh the stack to verify the missing revisions.",
-};
 
 export interface PullRequestStackPanelProps {
   stack?: PullRequestStack;
@@ -182,7 +177,7 @@ export function PullRequestStackPanel(props: PullRequestStackPanelProps) {
         {armed
           ? `Auto-merge is enabled through #${number} into ${stack.base}.`
           : blocker
-            ? reasons[blocker]
+            ? stackBlockers[blocker]
             : `Into ${stack.base} from ${layers.map((layer) => "#" + layer.number).join(", ")}`}
       </Text>
       {reviewing === "rebase" && rebase && !rebase.blocker && (
@@ -215,7 +210,7 @@ function StackConfirmation({
 }) {
   const rebase = reviewing === "rebase";
   const cancel = reviewing === "disable";
-  const enable = reviewing === "enable";
+  const words = stackWords(reviewing ?? "merge", stack, number, remote);
   const [options, setOptions] = useState<PullRequestMergeOptions | null>();
   const [choice, setChoice] = useState<StackMergeMethod>();
   const submitted = useRef(false);
@@ -233,9 +228,7 @@ function StackConfirmation({
       active = false;
     };
   }, [readOptions]);
-  const permitted =
-    !!options &&
-    ["WRITE", "MAINTAIN", "ADMIN"].includes(options.viewerPermission ?? "");
+  const permitted = mayChangeStack(options);
   const settings =
     options &&
     normalizeGitHubPRMergeMethodSettings({
@@ -269,32 +262,15 @@ function StackConfirmation({
     >
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle>
-            {rebase
-              ? "Rebase"
-              : cancel
-                ? "Cancel auto-merge for"
-                : enable
-                  ? "Auto-merge"
-                  : "Merge"}{" "}
-            stack #{stack.number} through #{number}
-          </DialogTitle>
+          <DialogTitle>{words.title}</DialogTitle>
         </DialogHeader>
         <DialogBody className="grid min-w-0 gap-3">
           <Text size="body" wrap>
-            {rebase
-              ? `As @${stack.viewer}, rebase these open branches from bottom to top onto ${stack.base} in a temporary checkout. Only branches in ${remote} are eligible.`
-              : cancel
-                ? `As @${stack.viewer} on ${remote}, turn off auto-merge on #${number} and the layers it covers. This cannot undo a completed merge or cancel separate requests on other layers.`
-                : enable
-                  ? `As @${stack.viewer} on ${remote}, allow GitHub to merge through #${number} into ${stack.base} when requirements pass. It may merge immediately. Higher layers stay out of this request.`
-                  : `Merge into ${stack.base} on ${remote} as @${stack.viewer}. GitHub will process these revisions in order. Higher layers stay out of this merge.`}
+            {words.body}
           </Text>
-          {rebase && (
+          {words.warning && (
             <Text size="body" tone="waiting" wrap>
-              This rewrites remote branch history and may restart checks. The
-              atomic force-with-lease push updates all changed branches together
-              or none. Your local checkout stays unchanged.
+              {words.warning}
             </Text>
           )}
           {layers.map((layer) => (
@@ -329,10 +305,10 @@ function StackConfirmation({
           ) : (
             <Text size="meta" tone="waiting" wrap>
               {!options
-                ? "Couldn’t verify permissions. Close and reopen to retry."
+                ? stackPermission.unread
                 : !permitted
-                  ? "GitHub write access is required to change this stack."
-                  : "This repository has no enabled merge method."}
+                  ? stackPermission.none
+                  : stackPermission.noMethod}
             </Text>
           )}
         </DialogBody>
@@ -349,13 +325,7 @@ function StackConfirmation({
             disabled={!available || busy}
             onClick={() => void confirm()}
           >
-            {rebase
-              ? "Confirm stack rebase"
-              : cancel
-                ? "Confirm cancellation"
-                : enable
-                  ? "Confirm stack auto-merge"
-                  : "Confirm stack merge"}
+            {words.confirm}
           </Button>
         </DialogFooter>
       </DialogContent>

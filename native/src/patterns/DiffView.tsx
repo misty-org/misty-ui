@@ -4,16 +4,18 @@ import type { DiffInput } from "../../../src/patterns/diff_input";
 import { diffRows, parseDiff, type DiffLineRef, type DiffRow } from "../../../src/patterns/diff_model";
 import { Text } from "../display/Text";
 import { cn } from "../lib/class_names";
+import { useDiffColors } from "../lib/diff_colors";
 import { hidden } from "../lib/hidden";
 import { keyboardDismissMode } from "../lib/keyboard";
 
 type Line = Exclude<DiffRow, { kind: "gap" }>;
 
-const looks = {
-  context: { sign: " ", spoken: "", row: "", signColor: "text-cream-muted", word: "" },
-  added: { sign: "+", spoken: "Added", row: "bg-tone-added/14", signColor: "text-tone-added", word: "bg-tone-added/30" },
-  removed: { sign: "−", spoken: "Removed", row: "bg-tone-removed/13", signColor: "text-tone-removed", word: "bg-tone-removed/30" },
+const signs = {
+  context: { sign: " ", spoken: "" },
+  added: { sign: "+", spoken: "Added" },
+  removed: { sign: "−", spoken: "Removed" },
 } as const;
+const unchanged = { row: "", text: "text-cream-muted", word: "" } as const;
 
 /** A tab is two spaces wide here: a phone has no room for more. */
 const shownText = (text: string) => text.replaceAll("\t", "  ");
@@ -23,12 +25,14 @@ export const lineRef = (line: Line): DiffLineRef =>
   line.kind === "removed" ? { side: "old", line: line.old ?? 0 } : { side: "new", line: line.new ?? 0 };
 
 const CodeRow = memo(function CodeRow({ line, digits, wide, active, onPress }: { line: Line; digits: number; wide?: boolean; active?: boolean; onPress?: (at: DiffLineRef) => void }) {
-  const look = looks[line.kind];
+  const colors = useDiffColors();
+  const look = line.kind === "context" ? unchanged : colors[line.kind];
+  const { sign, spoken: kind } = signs[line.kind];
   const at = lineRef(line);
   const words = (
     <View className={cn("flex-row px-2", look.row, active && "bg-row-active")}>
       <Text mono size="micro" tone="muted" style={{ minWidth: digits * 8 }} className="pt-[2px] text-right tabular-nums">{at.line}</Text>
-      <Text mono size="caption" tone={null} className={cn("w-5 text-center", look.signColor)}>{look.sign}</Text>
+      <Text mono size="caption" tone={null} className={cn("w-5 text-center", look.text)}>{sign}</Text>
       <Text mono selectable={!onPress} size="caption" numberOfLines={wide ? 1 : undefined} className={wide ? undefined : "min-w-0 flex-1"}>
         {line.parts?.map((part, index) => (
           <Text key={index} mono size={null} tone={null} className={part.changed ? look.word : undefined}>{shownText(part.text)}</Text>
@@ -36,7 +40,7 @@ const CodeRow = memo(function CodeRow({ line, digits, wide, active, onPress }: {
       </Text>
     </View>
   );
-  const spoken = `${look.spoken ? `${look.spoken}, line` : "Line"} ${at.line}: ${line.text.trim() || "empty"}`;
+  const spoken = `${kind ? `${kind}, line` : "Line"} ${at.line}: ${line.text.trim() || "empty"}`;
   if (!onPress) return <View accessible accessibilityLabel={spoken}>{words}</View>;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={spoken} accessibilityHint="Comments on this line" onPress={() => onPress(at)}>{words}</Pressable>

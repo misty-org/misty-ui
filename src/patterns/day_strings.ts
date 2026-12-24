@@ -36,3 +36,10 @@ export function weekStartOf(date: Date, weekStart: WeekStart): Date {
   const back = (date.getDay() - weekStart + 7) % 7;
   return addDays(date, -back);
 }
+
+const weekdayFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+/** A day as a short label for a picker's row: "Mon, Oct 13". */
+export function dayLabel(day: DayString) {
+  return weekdayFormat.format(dayDate(day));
+}

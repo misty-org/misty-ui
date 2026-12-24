@@ -6,20 +6,9 @@ import { OptionSelect } from "../../controls/OptionSelect";
 import { Surface } from "../../display/Surface";
 import { Text } from "../../display/Text";
 import { reorderIds, usePointerReorder } from "../../hooks/use_pointer_reorder";
+import { rebaseActions, type EditorRebaseAction, type EditorRebaseEntry } from "./rebase_entries";
 
-export type EditorRebaseAction = "pick" | "reword" | "edit" | "squash" | "fixup" | "drop";
-
-export interface EditorRebaseEntry {
-  sha: string;
-  shortSha: string;
-  subject: string;
-  author?: string;
-  action: EditorRebaseAction;
-  /** The commit's whole message. A reword starts from it. */
-  message?: string;
-  /** Optional replacement commit message when `action === "reword"`. */
-  newMessage?: string;
-}
+export type { EditorRebaseAction, EditorRebaseEntry };
 
 export interface EditorRebaseListProps {
   entries: readonly EditorRebaseEntry[];
@@ -27,15 +16,6 @@ export interface EditorRebaseListProps {
   disabled?: boolean;
   className?: string;
 }
-
-const ACTION_OPTIONS: ReadonlyArray<{ value: EditorRebaseAction; label: string }> = [
-  { value: "pick", label: "Pick" },
-  { value: "reword", label: "Reword" },
-  { value: "edit", label: "Edit" },
-  { value: "squash", label: "Squash" },
-  { value: "fixup", label: "Fixup" },
-  { value: "drop", label: "Drop" },
-];
 
 /**
  * Interactive rebase commit list supporting pointer drag reordering, keyboard reordering
@@ -122,7 +102,7 @@ export function EditorRebaseList({
                 <OptionSelect
                   aria-label={`Action for ${entry.shortSha}`}
                   value={entry.action}
-                  options={ACTION_OPTIONS}
+                  options={rebaseActions}
                   disabled={disabled}
                   onValueChange={(value) =>
                     updateEntry(entry.sha, {

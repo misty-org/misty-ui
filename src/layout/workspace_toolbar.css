@@ -35,13 +35,16 @@
   }
 }
 
-/* Keep the expanded drawer's anchor even when collapse temporarily pins the rail. */
-[data-slot="app-workspace-shell"][data-shell-side="left"]:not([data-rail-only]) {
+/* Keep the expanded drawer's anchor even when collapse temporarily pins the rail. The rail's width is
+   given to the toolbar and not to the shell: every page inherits from the shell, so changing it there
+   on the way to another page would restyle all of them. */
+[data-slot="app-workspace-shell"][data-shell-side="left"]:not([data-rail-only])
+  > [data-window-toolbar="beside-drawer"] {
   --toolbar-rail-width: var(--app-rail-size);
-  &[data-rail-auto-hide] {
+  [data-rail-auto-hide] > & {
     --toolbar-rail-width: 0px;
   }
-  & > [data-window-toolbar="beside-drawer"]:not([data-window-toolbar-centered]) > .misty-sidebar-head {
+  &:not([data-window-toolbar-centered]) > .misty-sidebar-head {
     min-inline-size: calc(var(--toolbar-rail-width) + var(--sidebar-min));
     justify-content: center;
   }
@@ -127,8 +130,6 @@
 }
 
 [data-toolbar-walkers] {
-  --walker-size: 22px;
-  --walker-floor: 4px;
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -143,24 +144,6 @@
   );
   &[data-hidden] {
     display: none;
-  }
-  & [data-walker] {
-    position: absolute;
-    left: 0;
-    bottom: var(--walker-floor);
-    inline-size: var(--walker-size);
-    block-size: var(--walker-size);
-    will-change: transform;
-  }
-  & [data-walker-body] {
-    display: block;
-    inline-size: var(--walker-size);
-    block-size: var(--walker-size);
-    transform-origin: 50% 100%;
-    opacity: 0.9;
-  }
-  & [data-walker-body] > * {
-    display: block;
   }
 }
 

@@ -18,7 +18,7 @@ import {
   type DiffDisplay,
   type DiffViewProps,
 } from "./DiffView";
-import type { DiffInput, TurnReviewFile } from "./diff_input";
+import type { TurnReviewFile } from "./diff_input";
 import { diffFilesFromPatch } from "./diff_model";
 import {
   formatTurnReviewComment,

@@ -1,13 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { BotIcon } from "../icons/BotIcon";
-import { Mark } from "../icons/Mark";
-import {
-  nextMove,
-  startingMove,
-  stepWalker,
-  walkerSize,
-  type WalkerState,
-} from "./toolbar_walkers";
+import { walkerSize } from "./toolbar_walkers";
+import { WalkerSprites, moveSprite, standingSprites } from "./walker_sprites";
 
 const controls = "button,[role=button],a,input,[data-workspace-command]";
 
@@ -54,17 +47,7 @@ export function ToolbarWalkers({ marks }: { marks: readonly string[] }) {
     const root = host?.parentElement;
     if (!host || !root || still || !crew) return;
     let region = measure(root);
-    const sprites = [...host.querySelectorAll<HTMLElement>("[data-walker]")].map((node, index) => {
-      const span = Math.max(0, region.right - region.left - walkerSize);
-      const state: WalkerState = {
-        x: region.left + ((index + 0.5) / marks.length) * span,
-        y: 0,
-        vy: 0,
-        dir: index % 2 ? 1 : -1,
-        move: startingMove(Math.random),
-      };
-      return { node, body: node.firstElementChild as HTMLElement, state };
-    });
+    const sprites = standingSprites(host, region.left, region.right);
     let last = performance.now();
     let measured = -Infinity;
     let frame = 0;
@@ -89,15 +72,7 @@ export function ToolbarWalkers({ marks }: { marks: readonly string[] }) {
         host.style.setProperty("--cover-left", `${region.coverLeft}px`);
         host.style.setProperty("--cover-right", `${region.coverRight}px`);
       }
-      for (const sprite of sprites) {
-        const { pose, done } = stepWalker(sprite.state, dt, region.left, region.right);
-        sprite.node.style.transform = `translate3d(${sprite.state.x.toFixed(1)}px, ${(-pose.lift).toFixed(1)}px, 0)`;
-        sprite.body.style.transform = `rotate(${pose.rot.toFixed(1)}deg) scale(${pose.sx.toFixed(3)}, ${pose.sy.toFixed(3)})`;
-        if (done) {
-          if (Math.random() < 0.5) sprite.state.dir = Math.random() < 0.5 ? 1 : -1;
-          sprite.state.move = nextMove(sprite.state.dir, Math.random);
-        }
-      }
+      for (const sprite of sprites) moveSprite(sprite, dt, region.left, region.right);
       frame = window.requestAnimationFrame(tick);
     };
     function stop() {
@@ -124,27 +99,7 @@ export function ToolbarWalkers({ marks }: { marks: readonly string[] }) {
   if (still || !marks.length) return null;
   return (
     <div ref={layer} aria-hidden="true" data-toolbar-walkers="">
-      {marks.map((id) => (
-        <span key={id} data-walker="">
-          <span data-walker-body="">
-            {id.startsWith("bot:") ? (
-              (() => {
-                const [, seed = id, variant] = id.split(":");
-                return (
-                  <BotIcon
-                    state="idle"
-                    seed={seed}
-                    variant={variant || undefined}
-                    size={walkerSize + 4}
-                  />
-                );
-              })()
-            ) : (
-              <Mark of={id} size={walkerSize} aria-hidden />
-            )}
-          </span>
-        </span>
-      ))}
+      <WalkerSprites ids={marks} />
     </div>
   );
 }

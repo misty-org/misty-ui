@@ -13,7 +13,7 @@ const column = "grid gap-3";
 export default function Example() {
   return (
     <div className={column}>
-      <Field label="Space name">
+      <Field label="Space name" hint="Such as your team or your project">
         <Input defaultValue="Research" />
       </Field>
       <Field label="Email" error="That doesn't look like an email address">

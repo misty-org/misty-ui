@@ -1,4 +1,4 @@
-import { ChevronRight, Folder } from "lucide-react-native";
+import { ChevronDown, ChevronRight, Folder } from "lucide-react-native";
 import { View } from "react-native";
 import { Press } from "../controls/Press";
 import type { RowActions } from "../controls/SwipeRow";
@@ -20,6 +20,12 @@ export type ExplorerRowProps = RowActions & {
   found?: { line: number; text: string; highlight?: [number, number] };
   /** The row before it found a line in the same file, so only the line is shown. */
   same?: boolean;
+  /** How deep it is in a tree, for a folder and its files under each other. */
+  depth?: number;
+  /** Given for a folder in a tree: whether what is in it shows. */
+  expanded?: boolean;
+  /** It is the one that is open next to the tree. */
+  selected?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
 };
@@ -28,7 +34,7 @@ export type ExplorerRowProps = RowActions & {
 const before = 24;
 
 /** A file or a folder in a workspace. */
-export function ExplorerRow({ name, kind, folder, ignored, found, same, onPress, onLongPress, ...rowActions }: ExplorerRowProps) {
+export function ExplorerRow({ name, kind, folder, ignored, found, same, depth = 0, expanded, selected, onPress, onLongPress, ...rowActions }: ExplorerRowProps) {
   const large = useLargeText();
   const [from, to] = found?.highlight ?? [0, 0];
   const start = Math.max(0, from - before);
@@ -42,8 +48,10 @@ export function ExplorerRow({ name, kind, folder, ignored, found, same, onPress,
       {...rowActions}
       scrolls
       accessibilityLabel={[name, kind ? undefined : "folder", folder && `in ${folder}`, ignored && "ignored by Git", found && `line ${found.line}, ${found.text.trim()}`].filter(Boolean).join(", ")}
+      accessibilityState={{ expanded, selected }}
       wash="bg-row-active"
-      className={cn("flex-row items-center gap-3 bg-charcoal-bg px-4", same ? "min-h-10 py-1" : "min-h-12 py-1.5")}
+      style={depth ? { paddingLeft: 16 + Math.min(depth, 12) * 14 } : undefined}
+      className={cn("flex-row items-center gap-3 px-4", selected ? "bg-row-active" : "bg-charcoal-bg", same ? "min-h-10 py-1" : "min-h-12 py-1.5")}
       onPress={onPress}
       onLongPress={onLongPress}
     >
@@ -61,7 +69,7 @@ export function ExplorerRow({ name, kind, folder, ignored, found, same, onPress,
           </Text>
         ) : null}
       </View>
-      {found ? <Text size="caption" tone="muted" className="tabular-nums">{found.line}</Text> : kind ? null : <Icon icon={ChevronRight} size="detail" color="cream-muted" />}
+      {found ? <Text size="caption" tone="muted" className="tabular-nums">{found.line}</Text> : kind ? null : <Icon icon={expanded ? ChevronDown : ChevronRight} size="detail" color="cream-muted" />}
     </Press>
   );
 }

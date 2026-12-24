@@ -6,7 +6,7 @@ import {
   type TrackerProject,
 } from "../src/navigation/workbench/TrackerInbox";
 import { trackerGroups } from "../src/navigation/workbench/tracker_groups";
-import { viewFilters } from "../src/navigation/workbench/TrackerViews";
+import { viewFilters } from "../src/navigation/workbench/tracker_views";
 afterEach(cleanup);
 const row = (
   number: number,

@@ -15,37 +15,30 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../overlays/Dialog";
-
-export type ExternalIssueTarget =
-  { kind: "create"; key: string } | { kind: "edit"; key: string; id: string };
-export type ExternalIssueSnapshot = {
-  viewer: string;
-  project: string;
-  title: string;
-  description: string | null;
-  priority: number | null;
-  types: { id: string; name: string }[];
-  workflow?: {
-    id: string;
-    name: string;
-    options: { id: string; name: string; toId: string; to: string }[];
-  } | null;
-  revision: string;
-  ticket: string;
-};
-export type ExternalIssueChange = Pick<
+import {
+  EXTERNAL_TITLE_LIMIT,
+  externalIssueEdits,
+  externalIssueWords,
+  externalPriorities,
+  externalTrackerName,
+  startedChange,
+  transitionLabel,
+  validExternalKey,
+  type ExternalIssueChange,
+  type ExternalIssueSnapshot,
+  type ExternalIssueTarget,
+  type ExternalTrackerProvider,
+} from "./external_issue";
+export type {
+  ExternalIssueChange,
   ExternalIssueSnapshot,
-  "revision" | "ticket" | "title" | "description" | "priority"
-> & {
-  target: ExternalIssueTarget;
-  issueType: string | null;
-  transitionId?: string;
-};
+  ExternalIssueTarget,
+} from "./external_issue";
+
 export interface ExternalIssueActions {
   prepare(target: ExternalIssueTarget): Promise<ExternalIssueSnapshot>;
   save(change: ExternalIssueChange): Promise<string>;
 }
-const priorities = ["No priority", "Urgent", "High", "Medium", "Low"];
 
 export function ExternalIssueEditor({
   provider,
@@ -55,7 +48,7 @@ export function ExternalIssueEditor({
   onClose,
   onSuccess,
 }: {
-  provider: "linear" | "jira";
+  provider: ExternalTrackerProvider;
   site?: string;
   initial: ExternalIssueTarget;
   actions: ExternalIssueActions;
@@ -63,7 +56,7 @@ export function ExternalIssueEditor({
   onSuccess(key: string): void;
 }) {
   const linear = provider === "linear";
-  const brand = linear ? "Linear" : "Jira";
+  const brand = externalTrackerName(provider);
   const creating = initial.kind === "create";
   const [key, setKey] = useState(initial.key);
   const [editor, setEditor] = useState<ExternalIssueSnapshot>();
@@ -84,23 +77,10 @@ export function ExternalIssueEditor({
       const source = await initialRead.current(target);
       if (request.current !== id) return;
       setEditor(source);
-      const { ticket, revision, title, description, priority } = source;
-      setDraft({
-        target,
-        ticket,
-        revision,
-        title,
-        description,
-        priority,
-        issueType: source.types.length === 1 ? source.types[0].id : null,
-      });
+      setDraft(startedChange(target, source));
     } catch {
       if (request.current === id)
-        setError(
-          "Couldn’t read this " +
-            (creating ? (linear ? "team" : "project") : "issue") +
-            ". Check the key and your tracker permissions.",
-        );
+        setError(externalIssueWords.unread(provider, creating));
     } finally {
       if (request.current === id) {
         request.current = undefined;
@@ -116,32 +96,16 @@ export function ExternalIssueEditor({
   }, [initial]);
   const change = (values: Partial<ExternalIssueChange>) =>
     setDraft((previous) => previous && { ...previous, ...values });
-  const validKey = /^(?=[A-Z0-9_]*[A-Z])[A-Z0-9][A-Z0-9_]{0,63}$/.test(
-    key.trim().toUpperCase(),
-  );
-  const workflow = !creating ? editor?.workflow : undefined;
-  const transition = workflow?.options.find(
-    (row) => row.id === draft?.transitionId,
-  );
-  const title =
-    draft?.title === editor?.title ? draft?.title : draft?.title.trim();
-  const fieldsChanged =
-    editor &&
-    draft &&
-    (editor.title !== title ||
-      editor.description !== draft.description ||
-      editor.priority !== draft.priority);
-  const jiraMove = !linear && !!transition;
-  const oversized =
-    new TextEncoder().encode(draft?.description || "").length > 32000;
-  const valid = !!(
-    !oversized &&
-    (fieldsChanged || transition) &&
-    (!draft?.transitionId || transition) &&
-    !(fieldsChanged && jiraMove) &&
-    draft?.title.trim() &&
-    (!editor?.types.length || draft.issueType)
-  );
+  const validKey = validExternalKey(key);
+  const {
+    workflow,
+    transition,
+    title,
+    fieldsChanged,
+    jiraMove,
+    oversized,
+    valid,
+  } = externalIssueEdits(provider, editor, draft);
   const selectedType = editor?.types.find((row) => row.id === draft?.issueType);
   async function commit() {
     if (!draft || !editor || !valid || !review || spent || request.current)
@@ -160,11 +124,7 @@ export function ExternalIssueEditor({
     } catch {
       if (request.current === id) {
         setReview(false);
-        setError(
-          "Couldn’t verify the change. Your draft is still here. Check " +
-            brand +
-            " before reopening the editor to avoid a duplicate.",
-        );
+        setError(externalIssueWords.unsure(provider));
       }
     } finally {
       if (request.current === id) {
@@ -238,7 +198,7 @@ export function ExternalIssueEditor({
                 </Text>
                 {draft.priority !== null && (
                   <Text size="meta" wrap>
-                    {priorities[draft.priority]}
+                    {externalPriorities[draft.priority]}
                   </Text>
                 )}
                 {draft.description !== editor.description && (
@@ -270,10 +230,7 @@ export function ExternalIssueEditor({
                         { value: "", label: workflow.name },
                         ...workflow.options.map((row) => ({
                           value: row.id,
-                          label:
-                            row.name === row.to
-                              ? row.to
-                              : row.name + " → " + row.to,
+                          label: transitionLabel(row),
                         })),
                       ]}
                       onValueChange={(value) =>
@@ -284,8 +241,7 @@ export function ExternalIssueEditor({
                 )}
                 {workflow && !linear && (
                   <Text size="meta" tone="muted" wrap>
-                    Change status separately from text edits. Use Jira for
-                    transitions that require additional fields.
+                    {externalIssueWords.statusApart}
                   </Text>
                 )}
                 {editor.types.length > 0 && (
@@ -317,23 +273,20 @@ export function ExternalIssueEditor({
                   <Input
                     autoFocus
                     value={draft.title}
-                    maxLength={255}
+                    maxLength={EXTERNAL_TITLE_LIMIT}
                     readOnly={spent || jiraMove}
                     onChange={(e) => change({ title: e.target.value })}
                   />
                 </Field>
                 {draft.description === null ? (
                   <Text size="meta" tone="muted" wrap>
-                    The original description has rich formatting or is too long.
-                    Editing the title leaves it intact.
+                    {externalIssueWords.richText}
                   </Text>
                 ) : (
                   <Field
                     label="Description"
                     error={
-                      oversized
-                        ? "Keep the description under 32 KB."
-                        : undefined
+                      oversized ? externalIssueWords.oversized : undefined
                     }
                   >
                     <Textarea
@@ -351,7 +304,7 @@ export function ExternalIssueEditor({
                       aria-label="Priority"
                       value={String(draft.priority)}
                       disabled={spent}
-                      options={priorities.map((label, index) => ({
+                      options={externalPriorities.map((label, index) => ({
                         label,
                         value: String(index),
                       }))}

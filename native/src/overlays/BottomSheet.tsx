@@ -27,9 +27,9 @@ export type BottomSheetProps = {
 export function BottomSheet({ open, onClose, title, label, full, footer, children }: BottomSheetProps) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  // A page under a call’s strip has no room to leave at its top, but a sheet still covers the whole screen.
+  // A page under a call’s strip or above a bar of its own has no room to leave there, but a sheet still covers the whole screen.
   const top = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
-  const { bottom } = insets;
+  const bottom = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0);
   const keyboard = useReanimatedKeyboardAnimation();
   const [mounted, setMounted] = useState(false);
   const leaves = mounted && !open;

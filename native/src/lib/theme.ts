@@ -15,6 +15,10 @@ export type ThemeColor =
   | "state-waiting"
   | "state-failed"
   | "state-done"
+  | "tone-added"
+  | "tone-removed"
+  | "tone-changed"
+  | "tone-merged"
   | `tone-${"blue" | "red" | "green" | "orange" | "violet" | "pink" | "amber" | "teal"}`;
 
 /** A theme color as a value, for the few places a class can't reach, such as a drawing's stroke. */

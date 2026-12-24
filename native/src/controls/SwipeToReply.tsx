@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { Reply } from "lucide-react-native";
 import type { ReactNode } from "react";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { Icon } from "../icons/Icon";
@@ -14,24 +14,28 @@ const tick = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 export function SwipeToReply({ onReply, children }: { onReply: () => void; children: ReactNode }) {
   const offset = useSharedValue(0);
   const armed = useSharedValue(false);
-  const pull = Gesture.Pan()
-    .activeOffsetX(-16)
-    .failOffsetX(10)
-    .failOffsetY([-10, 10])
-    .onUpdate((event) => {
+  const pull = usePanGesture({
+    activeOffsetX: -16,
+    failOffsetX: 10,
+    failOffsetY: [-10, 10],
+    onUpdate: (event) => {
+      "worklet";
       const pulled = Math.max(0, -event.translationX - 16);
       offset.set(-(pulled < reach ? pulled : reach + (pulled - reach) * 0.2));
       const now = pulled >= reach;
       if (now && !armed.get()) scheduleOnRN(tick);
       armed.set(now);
-    })
-    .onEnd(() => {
-      if (armed.get()) scheduleOnRN(onReply);
-    })
-    .onFinalize(() => {
+    },
+    onDeactivate: (event) => {
+      "worklet";
+      if (armed.get() && !event.canceled) scheduleOnRN(onReply);
+    },
+    onFinalize: () => {
+      "worklet";
       armed.set(false);
       offset.set(withSpring(0, springs.snappy));
-    });
+    },
+  });
   const row = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
   const glyph = useAnimatedStyle(() => ({ opacity: Math.min(1, -offset.get() / reach) }));
   return (

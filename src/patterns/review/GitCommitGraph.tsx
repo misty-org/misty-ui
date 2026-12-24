@@ -8,58 +8,14 @@ import { Pressable } from "../../controls/Pressable";
 import { Text } from "../../display/Text";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { GitHistoryGraphSvg } from "./source-control/history/GitHistoryGraphSvg";
-import {
-  buildDefaultGitHistoryColorMap,
-  buildGitHistoryViewModels,
-} from "./source-control/history/git-history-graph";
-import { parseGitDecorationRefs } from "./source-control/history/git-history-decorations";
+import { commitGraphRows, commitRefs, type CommitGraphEntry } from "./commit_graph";
 
-export interface CommitGraphEntry {
-  sha: string;
-  shortSha: string;
-  subject: string;
-  author: string;
-  dateIso: string;
-  parentIds?: string[];
-  decorations?: string;
-  body?: string;
-}
+export type { CommitGraphEntry };
 
-function references(commit: CommitGraphEntry) {
-  return parseGitDecorationRefs(commit.decorations ?? "", commit.sha, ", ");
-}
 
 function DecorationMark({ tag }: { tag: boolean }) {
   const Icon = tag ? Tag : GitBranch;
   return <Icon aria-hidden size={12} className="size-(--ui-icon-detail)" />;
-}
-
-function rowsFor(commits: readonly CommitGraphEntry[]) {
-  const items = commits.map((commit) => ({
-    id: commit.sha,
-    displayId: commit.shortSha,
-    subject: commit.subject,
-    message: commit.body || commit.subject,
-    author: commit.author,
-    parentIds: commit.parentIds ?? [],
-    references: references(commit),
-  }));
-  const tip = commits[0];
-  const currentRef = tip && {
-    id:
-      tip.decorations?.match(/(?:^|, )HEAD -> ([^ ]+?)(?:, |$)/)?.[1] ?? "HEAD",
-    name: "HEAD",
-    revision: tip.sha,
-  };
-  const remoteRef = items
-    .flatMap((item) => item.references)
-    .find((ref) => ref.category === "remote branches");
-  return buildGitHistoryViewModels(
-    items,
-    buildDefaultGitHistoryColorMap({ currentRef, remoteRef }),
-    currentRef,
-    remoteRef,
-  );
 }
 
 /** Use a continuous lane for each parent. Never wire across rows omitted by a text filter. */
@@ -76,7 +32,7 @@ export function GitCommitGraph({
   onSelect(sha: string): void;
   formatDate?(iso: string): string;
 }) {
-  const rows = useMemo(() => rowsFor(commits), [commits]);
+  const rows = useMemo(() => commitGraphRows(commits), [commits]);
   const width = useMemo(
     () =>
       11 *
@@ -217,7 +173,7 @@ export function GitCommitDetails({
   parentLoaded(sha: string): boolean;
   comparison?: { parentNumber: number; onChange(number: number): void };
 }) {
-  const refs = references(commit);
+  const refs = commitRefs(commit);
   return (
     <div className="flex max-h-36 min-w-0 shrink-0 flex-col gap-1 overflow-y-auto px-3 pb-2">
       <div className="flex min-w-0 flex-wrap items-center gap-1">

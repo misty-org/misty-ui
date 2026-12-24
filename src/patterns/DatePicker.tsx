@@ -7,6 +7,7 @@ import {
   addDays,
   addMonths,
   dayDate,
+  dayLabel,
   dayString,
   startOfDay,
   weekStartOf,
@@ -15,7 +16,7 @@ import {
 } from "./day_strings";
 import { Command, CommandInput, CommandItem, CommandList, CommandSeparator } from "../overlays/Command";
 
-export { addDays, dayDate, dayString, weekStartOf, type DayString, type WeekStart } from "./day_strings";
+export { addDays, dayDate, dayLabel, dayString, weekStartOf, type DayString, type WeekStart } from "./day_strings";
 
 const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const monthNames = [
@@ -109,15 +110,9 @@ export function parseDateQuery(
   return null;
 }
 
-const weekdayFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
 const longFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
 const narrowFormat = new Intl.DateTimeFormat(undefined, { weekday: "narrow" });
-
-/** A day as a short label for a picker's row: "Mon, Oct 13". */
-export function dayLabel(day: DayString) {
-  return weekdayFormat.format(dayDate(day));
-}
 
 export type MonthGridProps = {
   /** The month shown, as any day in it. */

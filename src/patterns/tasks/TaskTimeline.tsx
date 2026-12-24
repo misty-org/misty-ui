@@ -17,6 +17,7 @@ import {
   dayString,
   type DayString,
 } from "../DatePicker";
+import { daysBetween } from "./schedule_lanes";
 import { rangeWords, type ScheduledTask } from "./TaskCalendar";
 
 const span = 91;
@@ -27,10 +28,6 @@ const zoomColumnSteps: Record<TimelineZoom, number> = {
   month: 11,
   quarter: 7,
 };
-
-function between(from: DayString, to: DayString) {
-  return Math.round((dayDate(to).getTime() - dayDate(from).getTime()) / 86_400_000);
-}
 
 type Grip = "move" | "start" | "end";
 
@@ -123,7 +120,7 @@ export function TaskTimeline({
 
   const sorted = [...items].sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
   const column = `calc(var(--spacing) * ${zoomColumnSteps[zoom]})`;
-  const todayIndex = today >= from && today <= to ? between(from, today) : -1;
+  const todayIndex = today >= from && today <= to ? daysBetween(from, today) : -1;
 
   return (
     <div data-slot="task-timeline" aria-label={label} className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -208,8 +205,8 @@ export function TaskTimeline({
           </div>
           {sorted.map((item) => {
             const shown = preview?.id === item.id ? { ...item, ...preview } : item;
-            const left = between(from, shown.start);
-            const length = between(shown.start, shown.end) + 1;
+            const left = daysBetween(from, shown.start);
+            const length = daysBetween(shown.start, shown.end) + 1;
             const inView = shown.end >= from && shown.start <= to;
             const narrow = length < 3;
             const barStart = Math.max(0, left);

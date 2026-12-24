@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react-native";
+import type { ReactNode } from "react";
 import { View } from "react-native";
 import { Button } from "../controls/Button";
 import { OptionRow } from "../controls/OptionRow";
@@ -10,6 +11,8 @@ export type ActionRow = {
   /** A quiet word at the row's end. */
   detail?: string;
   icon?: LucideIcon;
+  /** A face in place of a glyph. */
+  face?: ReactNode;
   /** Given for a choice: whether it is the one picked. */
   selected?: boolean;
   /** The choice stands alone, to turn on or off, so it ends in a box and not a bullet. */
@@ -44,7 +47,7 @@ export function ActionSheet({
             key={`${index}-${row.label}`}
             label={row.label}
             detail={row.detail}
-            mark={row.icon ? <Icon icon={row.icon} color={row.danger ? "danger" : "cream-muted"} /> : undefined}
+            mark={row.face ?? (row.icon ? <Icon icon={row.icon} color={row.danger ? "danger" : "cream-muted"} /> : undefined)}
             selected={row.selected}
             many={row.many}
             danger={row.danger}

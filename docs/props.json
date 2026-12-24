@@ -902,6 +902,56 @@
       "doc": ""
     }
   ],
+  "AutomationTimeEditor": [
+    {
+      "name": "value",
+      "type": "AutomationScheduleValue",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(next: AutomationScheduleValue) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "timezone",
+      "type": "string",
+      "optional": false,
+      "doc": "Timezone displayed alongside the run preview, e.g. \"America/Los_Angeles (PST)\"."
+    },
+    {
+      "name": "nextRuns",
+      "type": "readonly string[]",
+      "optional": false,
+      "doc": "Up to 3 upcoming formatted run times supplied by the caller."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional validation error message (for example, an invalid cron expression)."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "Avatar": [
     {
       "name": "size",
@@ -1090,6 +1140,244 @@
       "type": "ItemTone",
       "optional": true,
       "doc": "A colored mark whose color says what it is, such as a file's kind or a status: the tone's text over a faint fill and subtle border of it, in place of the variant's."
+    }
+  ],
+  "BotCard": [
+    {
+      "name": "face",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Custom Bot face element overriding the default 24px BotIcon or AgentFace."
+    },
+    {
+      "name": "onConfirm",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Primary right-aligned confirmation or re-sign handler."
+    },
+    {
+      "name": "confirmLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "Override for the primary action label (defaults to \"Re-sign\" when needed, else \"Confirm\")."
+    },
+    {
+      "name": "onEdit",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Left-aligned Edit handler."
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Left-aligned Cancel handler."
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Disables action buttons while saving or signing."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "botSeed",
+      "type": "string",
+      "optional": true,
+      "doc": "Deterministic sprite seed for BotIcon."
+    },
+    {
+      "name": "botVariant",
+      "type": "string",
+      "optional": true,
+      "doc": "The face the owner picked, instead of the one `botSeed` gives."
+    },
+    {
+      "name": "engineMark",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional engine mark id for AgentFace."
+    },
+    {
+      "name": "jobSummary",
+      "type": "string",
+      "optional": false,
+      "doc": "Plain-language summary of the Bot's job."
+    },
+    {
+      "name": "permissionMode",
+      "type": "BotPermissionMode",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "defaultDevice",
+      "type": "string",
+      "optional": false,
+      "doc": "Default computer where this Bot executes runs."
+    },
+    {
+      "name": "usualSpace",
+      "type": "string",
+      "optional": false,
+      "doc": "Usual Space where this Bot collaborates."
+    },
+    {
+      "name": "siteScope",
+      "type": "BotSiteScope",
+      "optional": false,
+      "doc": "Web access policy: listed owner sites or open web."
+    },
+    {
+      "name": "listedSites",
+      "type": "readonly string[]",
+      "optional": true,
+      "doc": "Specific sites listed under the Bot's policy when siteScope is \"my_sites\" (or pinned sites)."
+    },
+    {
+      "name": "projects",
+      "type": "readonly string[]",
+      "optional": false,
+      "doc": "Projects this Bot may work inside."
+    },
+    {
+      "name": "dailyLimit",
+      "type": "BotDailyLimit",
+      "optional": false,
+      "doc": "Daily working time and optional spend cap."
+    },
+    {
+      "name": "automationsSummary",
+      "type": "string",
+      "optional": false,
+      "doc": "Plain-language summary of scheduled automations, e.g. \"2 schedules, next at 09:00\"."
+    },
+    {
+      "name": "signature",
+      "type": "BotCardSignature",
+      "optional": false,
+      "doc": "Signed card provenance details."
+    }
+  ],
+  "BotExchangeCard": [
+    {
+      "name": "sender",
+      "type": "BotExchangeParticipant",
+      "optional": false,
+      "doc": "Bot that initiated the question or delegated job."
+    },
+    {
+      "name": "receiver",
+      "type": "BotExchangeParticipant",
+      "optional": false,
+      "doc": "Bot that received the question or job."
+    },
+    {
+      "name": "kind",
+      "type": "BotExchangeKind",
+      "optional": false,
+      "doc": "Whether the sender asked a question (\"asked\") or handed off a job (\"gave_job\")."
+    },
+    {
+      "name": "prompt",
+      "type": "string",
+      "optional": false,
+      "doc": "Summary question or job prompt sent between the Bots."
+    },
+    {
+      "name": "response",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Response returned by the receiving Bot."
+    },
+    {
+      "name": "status",
+      "type": "BotExchangeStatus",
+      "optional": false,
+      "doc": "Current execution status of the exchange."
+    },
+    {
+      "name": "statusLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional custom status label replacing the default sentence-case label."
+    },
+    {
+      "name": "taints",
+      "type": "readonly BotExchangeTaint[]",
+      "optional": true,
+      "doc": "Data provenance taint labels attached to the exchange."
+    },
+    {
+      "name": "device",
+      "type": "string",
+      "optional": true,
+      "doc": "Device where the receiving Bot ran."
+    },
+    {
+      "name": "duration",
+      "type": "string",
+      "optional": true,
+      "doc": "Elapsed duration label, e.g. \"18s\"."
+    },
+    {
+      "name": "cost",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional run cost label, e.g. \"$0.04\"."
+    },
+    {
+      "name": "timestamp",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional timestamp label."
+    },
+    {
+      "name": "detailsOpen",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Controlled open state for the expandable Details section."
+    },
+    {
+      "name": "defaultDetailsOpen",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Uncontrolled initial open state for the expandable Details section."
+    },
+    {
+      "name": "onDetailsOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "extraDetails",
+      "type": "readonly PropertyListItem[]",
+      "optional": true,
+      "doc": "Additional metadata rows shown inside Details."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
     }
   ],
   "BotIcon": [
@@ -2004,6 +2292,110 @@
       "type": "\"button\" | \"submit\" | \"reset\"",
       "optional": true,
       "doc": "Defaults to \"button\": a form's submit button says `type=\"submit\"`."
+    }
+  ],
+  "CalendarWeekGrid": [
+    {
+      "name": "weekStart",
+      "type": "string",
+      "optional": false,
+      "doc": "First day of the 7-day week to render."
+    },
+    {
+      "name": "onWeekChange",
+      "type": "(nextWeekStart: string) => void",
+      "optional": true,
+      "doc": "Called when navigating to another week (previous, today, next)."
+    },
+    {
+      "name": "dueItems",
+      "type": "readonly CalendarDueItem[]",
+      "optional": false,
+      "doc": "Assignments and tasks due during or near the week; shown in the all-day strip and shortfall callout."
+    },
+    {
+      "name": "events",
+      "type": "readonly CalendarMutedEvent[]",
+      "optional": true,
+      "doc": "Existing muted calendar events shown behind work sessions."
+    },
+    {
+      "name": "sessions",
+      "type": "readonly CalendarWorkSession[]",
+      "optional": false,
+      "doc": "Checkable Bot and owner work sessions scheduled across the week."
+    },
+    {
+      "name": "usableHours",
+      "type": "UsableHoursWindow",
+      "optional": true,
+      "doc": "Hours of the day where work may be scheduled; outside hours are softly shaded."
+    },
+    {
+      "name": "startHour",
+      "type": "number",
+      "optional": true,
+      "doc": "First visible hour on the grid (0 to 23). Defaults to 7."
+    },
+    {
+      "name": "endHour",
+      "type": "number",
+      "optional": true,
+      "doc": "Last visible hour on the grid (1 to 24). Defaults to 22."
+    },
+    {
+      "name": "today",
+      "type": "string",
+      "optional": true,
+      "doc": "Override for the current day highlight; defaults to today."
+    },
+    {
+      "name": "onOpenDueItem",
+      "type": "(item: CalendarDueItem) => void",
+      "optional": true,
+      "doc": "Called when a due item is opened."
+    },
+    {
+      "name": "onOpenEvent",
+      "type": "(event: CalendarMutedEvent) => void",
+      "optional": true,
+      "doc": "Called when a muted calendar event is opened."
+    },
+    {
+      "name": "onSelectSession",
+      "type": "(session: CalendarWorkSession) => void",
+      "optional": true,
+      "doc": "Called when a work session card is clicked."
+    },
+    {
+      "name": "onToggleSessionComplete",
+      "type": "(sessionId: string, completed: boolean) => void",
+      "optional": true,
+      "doc": "Called when a work session checkbox is toggled."
+    },
+    {
+      "name": "onMoveSession",
+      "type": "(session: CalendarWorkSession) => void",
+      "optional": true,
+      "doc": "Called when the Move control on a work session is clicked."
+    },
+    {
+      "name": "onOpenAttachedPage",
+      "type": "(page: CalendarAttachedPage, session: CalendarWorkSession) => void",
+      "optional": true,
+      "doc": "Called when an attached Space page pill on a work session is clicked."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "Accessible name for the weekly calendar view."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
     }
   ],
   "CallBar": [
@@ -6248,6 +6640,12 @@
       "doc": "What went wrong with this field, shown right under the control in the danger color and read out with it. Clear it once the value changes."
     },
     {
+      "name": "hint",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "What to know before typing, under the control. An error takes its place."
+    },
+    {
       "name": "layout",
       "type": "\"stacked\" | \"inline\"",
       "optional": true,
@@ -6957,6 +7355,18 @@
       "doc": ""
     },
     {
+      "name": "onCreateTag",
+      "type": "(commit: CommitGraphEntry) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "allowMerges",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Cherry-pick and revert compare a merge commit with its first parent."
+    },
+    {
       "name": "commit",
       "type": "CommitGraphEntry",
       "optional": false,
@@ -7266,15 +7676,15 @@
   "GitSequencerBar": [
     {
       "name": "operation",
-      "type": "\"cherryPick\" | \"revert\"",
+      "type": "\"cherryPick\" | \"revert\" | \"merge\" | \"rebase\"",
       "optional": false,
       "doc": ""
     },
     {
       "name": "sha",
       "type": "string",
-      "optional": false,
-      "doc": ""
+      "optional": true,
+      "doc": "The commit being applied, when there is one."
     },
     {
       "name": "canContinue",
@@ -7283,10 +7693,22 @@
       "doc": ""
     },
     {
+      "name": "reason",
+      "type": "string",
+      "optional": true,
+      "doc": "Why it paused, in place of the usual line."
+    },
+    {
       "name": "onContinue",
       "type": "() => void",
       "optional": false,
       "doc": ""
+    },
+    {
+      "name": "onSkip",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Only a rebase can leave the current commit out."
     },
     {
       "name": "onAbort",
@@ -7311,22 +7733,16 @@
   ],
   "HeroPage": [
     {
-      "name": "backdrop",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Drawn behind everything, such as Misty drifting around the page."
-    },
-    {
-      "name": "nav",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "The bar floating over the page, such as the signed-out pages' nav."
-    },
-    {
       "name": "onBack",
       "type": "() => void",
       "optional": true,
-      "doc": "Goes back to the page that asked; Back shows at the top-left, under the bar, when given."
+      "doc": "Goes back to the page that asked; Back shows at the top-left when given."
+    },
+    {
+      "name": "mark",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "The product's mark, standing bare over the heading."
     },
     {
       "name": "title",
@@ -7338,25 +7754,25 @@
       "name": "tagline",
       "type": "string",
       "optional": true,
-      "doc": "The muted line that finishes the heading, such as the product's tagline."
+      "doc": "The muted line under the heading, such as the product's tagline."
+    },
+    {
+      "name": "crew",
+      "type": "readonly string[]",
+      "optional": true,
+      "doc": "Who walks along the line under the heading, as `Walkers` takes them."
     },
     {
       "name": "actions",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
-      "doc": "The page's buttons, centered under the heading."
-    },
-    {
-      "name": "footnote",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "The small print at the start of the bottom line, such as the copyright."
+      "doc": "The page's buttons, one under the other and as wide as the column: the primary one first."
     },
     {
       "name": "legal",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "The small print at its end, such as the terms."
+      "doc": "The small print under the buttons, such as the terms."
     }
   ],
   "HubEntryRow": [
@@ -7904,7 +8320,7 @@
       "name": "children",
       "type": "string",
       "optional": false,
-      "doc": "The shortcut as it reads, such as \"⌘N\", \"⇧⌘T\" or \"Ctrl+Alt\". One cap holds the whole chord."
+      "doc": "The shortcut as it reads, such as \"⌘N\", \"⇧⌘T\" or \"Ctrl+Alt\". One cap holds the whole chord. macOS symbols are drawn as key names on Windows and Linux (\"⌘N\" as \"Ctrl+N\")."
     },
     {
       "name": "size",
@@ -8545,6 +8961,116 @@
     {
       "name": "onOpen",
       "type": "() => void",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "MemoryTree": [
+    {
+      "name": "root",
+      "type": "MemoryTreeNode",
+      "optional": false,
+      "doc": "Root node for the active Space (e.g. Space -> You / Teammates -> nested folders -> files)."
+    },
+    {
+      "name": "rootSwitcher",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional custom root switcher control (e.g. Space dropdown trigger)."
+    },
+    {
+      "name": "spaces",
+      "type": "readonly MemoryTreeSpace[]",
+      "optional": true,
+      "doc": "Convenience Space list when a built-in OptionSelect root switcher is desired."
+    },
+    {
+      "name": "activeSpaceId",
+      "type": "string",
+      "optional": true,
+      "doc": "Active Space id paired with `spaces`."
+    },
+    {
+      "name": "onSpaceChange",
+      "type": "(spaceId: string) => void",
+      "optional": true,
+      "doc": "Called when the person switches Spaces in the built-in switcher."
+    },
+    {
+      "name": "zoomedNodeId",
+      "type": "string",
+      "optional": true,
+      "doc": "Controlled zoomed node id; omit to manage zoom state internally starting at `root.id`."
+    },
+    {
+      "name": "onZoomChange",
+      "type": "(nodeId: string) => void",
+      "optional": true,
+      "doc": "Called whenever the person zooms into or backs out of a node."
+    },
+    {
+      "name": "selectedId",
+      "type": "string",
+      "optional": true,
+      "doc": "Currently selected node id (typically a memory file)."
+    },
+    {
+      "name": "onSelect",
+      "type": "(node: MemoryTreeNode) => void",
+      "optional": true,
+      "doc": "Called when a file or node is selected."
+    },
+    {
+      "name": "highlightedId",
+      "type": "string",
+      "optional": true,
+      "doc": "Node id highlighted from a search jump."
+    },
+    {
+      "name": "searchable",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Enables the built-in search jump field when true or when `onSearchChange` is passed."
+    },
+    {
+      "name": "searchQuery",
+      "type": "string",
+      "optional": true,
+      "doc": "Controlled search query for jumping to nodes."
+    },
+    {
+      "name": "onSearchChange",
+      "type": "(query: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "searchPlaceholder",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "renderNodeMenu",
+      "type": "(node: MemoryTreeNode) => ReactNode",
+      "optional": true,
+      "doc": "Optional context/overflow menu items for each node row."
+    },
+    {
+      "name": "emptyTitle",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional empty state title when the zoomed folder has no items."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "Accessible label for the tree container."
+    },
+    {
+      "name": "className",
+      "type": "string",
       "optional": true,
       "doc": ""
     }
@@ -11998,6 +12524,32 @@
       "doc": ""
     }
   ],
+  "RuleChecklist": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "The rules' name for screen readers, such as \"Password rules\"."
+    },
+    {
+      "name": "rules",
+      "type": "readonly { label: string; met: boolean; }[]",
+      "optional": false,
+      "doc": "Each rule in a few words, and whether what is typed meets it."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "optional": true,
+      "doc": "Set it as the field's `aria-describedby`."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
+    }
+  ],
   "SafeArea": [],
   "ScreenAnnotationLayer": [
     {
@@ -13220,34 +13772,28 @@
   ],
   "StepPage": [
     {
-      "name": "nav",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "The bar floating over the page, such as the signed-out pages' nav."
-    },
-    {
       "name": "label",
       "type": "string",
-      "optional": false,
+      "optional": true,
       "doc": "What the steps are of, for screen readers, such as \"Setup steps\"."
     },
     {
       "name": "steps",
       "type": "number",
-      "optional": false,
+      "optional": true,
       "doc": "How many steps there are. With one, no progress shows."
     },
     {
       "name": "current",
       "type": "number",
-      "optional": false,
+      "optional": true,
       "doc": "The step shown, from 0."
     },
     {
       "name": "onBack",
       "type": "() => void",
       "optional": true,
-      "doc": "Goes to the step before; Back shows only when it is given."
+      "doc": "Goes to the page before; Back shows only when it is given."
     },
     {
       "name": "icon",
@@ -13259,19 +13805,117 @@
       "name": "title",
       "type": "string",
       "optional": false,
-      "doc": "The step's heading. It rises into place again each time it changes."
+      "doc": "The step's heading. It fades in again, with its line, each time it changes."
+    },
+    {
+      "name": "line",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "The muted line that finishes the heading, such as what the step is for."
     },
     {
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
+      "optional": true,
       "doc": "The step's content, under its heading."
     },
     {
       "name": "actions",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "The buttons that move on, sharing the row under the content: the primary one last."
+    },
+    {
+      "name": "foot",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Small print under the buttons, such as the way to the other page."
+    }
+  ],
+  "Stepper": [
+    {
+      "name": "label",
+      "type": "string",
       "optional": false,
-      "doc": "The buttons that move on, at the bar's end: the primary one last."
+      "doc": "Accessible label describing the numeric value (e.g. \"Interval count\")."
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: number) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional unit displayed beside the number (e.g. \"minutes\", \"hours\")."
+    },
+    {
+      "name": "formatValue",
+      "type": "(value: number) => string",
+      "optional": true,
+      "doc": "Custom formatter for the displayed value."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "optional": true,
+      "doc": "Control height matching adjacent fields and buttons. Defaults to \"md\"."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "aria-describedby",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "aria-invalid",
+      "type": "boolean | \"true\" | \"false\"",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
     }
   ],
   "StepProgress": [
@@ -15606,6 +16250,20 @@
       "type": "() => void",
       "optional": false,
       "doc": ""
+    }
+  ],
+  "Walkers": [
+    {
+      "name": "ids",
+      "type": "readonly string[]",
+      "optional": false,
+      "doc": "Who walks: `engine:<id>` for an agent's mark and `bot:<seed>[:variant]` for a bot."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
     }
   ],
   "WordGrid": [

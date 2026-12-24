@@ -13,84 +13,20 @@ import { MenuItem, MenuSeparator } from "../../overlays/MenuItem";
 import { MenuTrigger } from "../../overlays/MenuTrigger";
 import { ConfirmDeleteDialog } from "../../overlays/ConfirmDeleteDialog";
 import { RenameItemDialog } from "../../patterns/RenameItemDialog";
-import { isAutomationListSearchQueryTooLarge } from "./list_controls";
-import type { TrackerState } from "./TrackerInbox";
+import {
+  matchesView,
+  suggestedViewName,
+  withSavedView,
+  type TrackerPreferences,
+  type TrackerView,
+} from "./tracker_views";
+export type { TrackerPreferences, TrackerView } from "./tracker_views";
 
-export interface TrackerPreferences {
-  query: string;
-  label: string;
-  /** Older saved views carry only the first label. */
-  labels?: string[];
-  hiddenProjects?: string[];
-  author?: string;
-  person: string;
-  involvement: string;
-  order: string;
-  draft: string;
-  state: TrackerState;
-}
-export type TrackerView = {
-  id: string;
-  name: string;
-  preferences: TrackerPreferences;
-};
 export interface TrackerViewStore {
   views: readonly TrackerView[];
   persist(
     update: (current: readonly TrackerView[]) => readonly TrackerView[],
   ): void;
-}
-
-const SAVED_VIEW_NAME_MAX_LENGTH = 80;
-function savedViewNameError(
-  name: string,
-  views: readonly TrackerView[],
-  editingId?: string,
-) {
-  const trimmed = name.trim();
-  if (!trimmed) return "Enter a name for this view.";
-  if (trimmed.length > SAVED_VIEW_NAME_MAX_LENGTH)
-    return "Use 80 characters or fewer.";
-  return views.some(
-    (view) =>
-      view.id !== editingId &&
-      view.name.toLowerCase() === trimmed.toLowerCase(),
-  )
-    ? "A view with this name already exists."
-    : null;
-}
-
-export function viewFilters(prefs: TrackerPreferences) {
-  const {
-    label,
-    labels,
-    hiddenProjects,
-    author,
-    state: _state,
-    ...rest
-  } = prefs;
-  return {
-    ...rest,
-    labels: labels ?? (label ? [label] : []),
-    author: author ?? "",
-    hiddenProjects: hiddenProjects ?? [],
-  };
-}
-
-function matches(view: TrackerView, prefs: TrackerPreferences) {
-  const saved = viewFilters(view.preferences);
-  const current = viewFilters(prefs);
-  return (
-    view.preferences.state === prefs.state &&
-    (Object.keys(current) as (keyof typeof current)[]).every((key) => {
-      const value = current[key];
-      const previous = saved[key];
-      return Array.isArray(value) && Array.isArray(previous)
-        ? value.length === previous.length &&
-            value.every((entry) => previous.includes(entry))
-        : value === previous;
-    })
-  );
 }
 
 export function TrackerViews({
@@ -114,40 +50,20 @@ export function TrackerViews({
   const [deleting, setDeleting] = useState<TrackerView | null>(null);
   const selected =
     views.find((view) => view.id === selectedId) ??
-    views.find((view) => matches(view, preferences));
-  const modified = selected && !matches(selected, preferences);
+    views.find((view) => matchesView(view, preferences));
+  const modified = selected && !matchesView(selected, preferences);
   const label = prs ? "Saved pull request views" : "Saved issue views";
-  const suggested =
-    preferences.involvement === "reviewing"
-      ? prs
-        ? "PRs requesting my review"
-        : "Issues assigned to me"
-      : "";
+  const suggested = suggestedViewName(preferences.involvement, prs);
   const saveName = async (name: string) => {
     if (!editor) return;
     const id = editor.id ?? crypto.randomUUID();
-    persist((current) => {
-      const error = savedViewNameError(name, current, editor.id);
-      if (error) throw new Error(error);
-      if (
-        (!editor.id || editor.update) &&
-        isAutomationListSearchQueryTooLarge(preferences.query)
-      )
-        throw new Error("Search text exceeds 2 KB.");
-      if (editor.id && !current.some((view) => view.id === editor.id))
-        throw new Error("This view was removed. Save it as a new view.");
-      return editor.id
-        ? current.map((view) =>
-            view.id === id
-              ? {
-                  ...view,
-                  name,
-                  preferences: editor.update ? preferences : view.preferences,
-                }
-              : view,
-          )
-        : [...current, { id, name, preferences }];
-    });
+    persist((current) =>
+      withSavedView(
+        current,
+        { id, name, preferences },
+        editor.id ? { update: editor.update } : undefined,
+      ),
+    );
     setSelectedId(id);
   };
   return (

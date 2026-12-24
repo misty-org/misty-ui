@@ -41,6 +41,39 @@ it("expands only the requested directory and navigates parent and child rows by 
   expect(screen.queryByRole("button", { name: "Open src/demo.ts" })).toBeNull();
 });
 
+it("shows files made elsewhere in place, without closing folders or moving focus", async () => {
+  let made = false;
+  const list = vi.fn(async (path: string) =>
+    path
+      ? [file]
+      : made
+        ? [folder, { name: "new.ts", isDir: false }]
+        : [folder],
+  );
+  const tree = (liveRevision: number) => (
+    <WorkspaceFileTree
+      title="Preview"
+      list={list}
+      liveRevision={liveRevision}
+      onOpen={vi.fn()}
+      onQuickOpen={vi.fn()}
+    />
+  );
+  const view = render(tree(0));
+  fireEvent.click(await screen.findByRole("button", { name: "Expand src" }));
+  const open = await screen.findByRole("button", { name: "Open src/demo.ts" });
+  open.focus();
+  expect(list).toHaveBeenCalledTimes(2);
+  made = true;
+  view.rerender(tree(1));
+  await screen.findByRole("button", { name: "Open new.ts" });
+  expect(button("Open src/demo.ts")).toBe(open);
+  expect(document.activeElement).toBe(open);
+  list.mockRejectedValue(new Error("busy"));
+  await act(async () => view.rerender(tree(2)));
+  expect(button("Open src/demo.ts")).toBe(open);
+});
+
 it("reveals a deeply nested selection and retries a denied listing on demand", async () => {
   const list = vi
     .fn(async (path: string) => (path ? [file] : [folder]))

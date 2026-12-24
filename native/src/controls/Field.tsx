@@ -42,16 +42,20 @@ export function Field({ label, hint, error, end, className, ...props }: FieldPro
   );
 }
 
-/** A password, hidden until its eye is pressed. `fresh` is for making one, so iOS offers a strong one. */
-export function PasswordField({ fresh, ...props }: Omit<FieldProps, "end" | "secureTextEntry"> & { fresh?: boolean }) {
+/**
+ * A password, hidden until its eye is pressed. `fresh` is for making one, so iOS offers a strong one. `foreign` is for
+ * another service's password or key, which the phone shouldn't offer to save as Misty's.
+ */
+export function PasswordField({ fresh, foreign, ...props }: Omit<FieldProps, "end" | "secureTextEntry"> & { fresh?: boolean; foreign?: boolean }) {
   const [shown, setShown] = useState(false);
   return (
     <Field
       autoCapitalize="none"
       autoCorrect={false}
       spellCheck={false}
-      autoComplete={fresh ? "new-password" : "current-password"}
-      textContentType={fresh ? "newPassword" : "password"}
+      autoComplete={foreign ? "off" : fresh ? "new-password" : "current-password"}
+      // iOS shows what is typed in the clear when a hidden field has no type at all.
+      textContentType={foreign ? "oneTimeCode" : fresh ? "newPassword" : "password"}
       {...props}
       secureTextEntry={!shown}
       end={<IconButton label={shown ? "Hide password" : "Show password"} icon={shown ? EyeOff : Eye} onPress={() => setShown(!shown)} />}

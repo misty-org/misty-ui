@@ -25,11 +25,15 @@ import {
   type InboxFilters,
   type ProjectOption,
 } from "./TrackerFilters";
+import { TrackerViews, type TrackerViewStore } from "./TrackerViews";
 import {
+  filterCount,
+  unfiltered,
   viewFilters,
-  TrackerViews,
-  type TrackerViewStore,
-} from "./TrackerViews";
+  viewPreferences,
+  type TrackerState,
+} from "./tracker_views";
+export type { TrackerState } from "./tracker_views";
 export type {
   TrackerView,
   TrackerPreferences,
@@ -42,7 +46,6 @@ export type {
   TrackerRecord,
   TrackerProject,
 } from "./tracker_groups";
-export type TrackerState = "open" | "closed" | "merged" | "all";
 export type TrackerTarget = {
   projectId: string;
   url: string;
@@ -80,17 +83,7 @@ interface TrackerInboxProps {
   onRefresh?(): void;
 }
 
-const initial: InboxFilters = {
-  query: "",
-  choices: "",
-  labels: [],
-  hiddenProjects: [],
-  author: "",
-  person: "",
-  involvement: "all",
-  order: "involvement",
-  draft: "",
-};
+const initial: InboxFilters = { ...unfiltered, choices: "" };
 const pageSize = 25;
 
 /** Returns from a project review to the inbox with its search and page intact. */
@@ -182,15 +175,7 @@ export function TrackerInbox({
         ),
     });
   };
-  const active = [
-    preferences.author,
-    preferences.draft,
-    preferences.labels.length,
-    preferences.hiddenProjects.length,
-    preferences.person,
-    preferences.involvement !== "all",
-    preferences.order !== "involvement",
-  ].filter(Boolean).length;
+  const active = filterCount(preferences);
   const hasMore = projects.some(
     (p) =>
       p.next && !problems.some((problem) => problem.projectId === p.projectId),
@@ -239,11 +224,7 @@ export function TrackerInbox({
             <TrackerViews
               store={savedViews}
               prs={prs}
-              preferences={{
-                ...preferences,
-                label: filters.labels[0] ?? "",
-                state: filter,
-              }}
+              preferences={viewPreferences(preferences, filter)}
               onApply={(prefs) => {
                 update({ ...viewFilters(prefs), choices: "" });
                 if (prefs.state !== filter) onFilter(prefs.state);

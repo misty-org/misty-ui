@@ -10,6 +10,14 @@ export type {
   ExternalIssueSnapshot,
   ExternalIssueChange,
 } from "./ExternalIssueEditor";
+import type {
+  ExternalTrackerIssue,
+  ExternalTrackerProvider,
+} from "./external_issue";
+export type {
+  ExternalTrackerIssue,
+  ExternalTrackerProvider,
+} from "./external_issue";
 import { Button } from "../../controls/Button";
 import { ChoiceGroup } from "../../controls/ChoiceGroup";
 import { Field, FieldError } from "../../controls/Field";
@@ -27,19 +35,6 @@ import {
   DialogTitle,
 } from "../../overlays/Dialog";
 
-export type ExternalTrackerProvider = "linear" | "jira";
-export interface ExternalTrackerIssue {
-  id?: string;
-  trackerRef: string;
-  linked: boolean;
-  key: string;
-  title: string;
-  description?: string | null;
-  assignee?: string | null;
-  state: string;
-  priority?: string | null;
-  url: string;
-}
 export type TrackerToken = {
   accessToken: string;
   siteUrl?: string;

@@ -16,6 +16,7 @@ import {
   type DayString,
   type WeekStart,
 } from "../DatePicker";
+import { daysBetween, monthWeeks, placeWeek } from "./schedule_lanes";
 
 /** One task on a `TaskCalendar` or a `TaskTimeline`: from `start` to `end`, both days, inclusive. */
 export type ScheduledTask = {
@@ -37,10 +38,6 @@ const monthFormat = new Intl.DateTimeFormat(undefined, { month: "long", year: "n
 const dayTitleFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
 const narrowRange = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
-function between(from: DayString, to: DayString) {
-  return Math.round((dayDate(to).getTime() - dayDate(from).getTime()) / 86_400_000);
-}
-
 export function rangeWords(item: Pick<ScheduledTask, "start" | "end">) {
   return item.start === item.end
     ? narrowRange.format(dayDate(item.start))
@@ -49,26 +46,6 @@ export function rangeWords(item: Pick<ScheduledTask, "start" | "end">) {
 
 function closed(status: TaskStatus) {
   return status === "done" || status === "canceled";
-}
-
-type Placed = { item: ScheduledTask; from: number; to: number; lane: number };
-
-function placeWeek(items: ReadonlyArray<ScheduledTask>, weekFirst: DayString): Placed[] {
-  const weekLast = dayString(addDays(dayDate(weekFirst), 6));
-  const inWeek = items
-    .filter((item) => item.start <= weekLast && item.end >= weekFirst)
-    .sort((a, b) => a.start.localeCompare(b.start) || between(b.start, b.end) - between(a.start, a.end));
-  const lanes: number[] = [];
-  return inWeek.map((item) => {
-    const from = Math.max(0, between(weekFirst, item.start));
-    const to = Math.min(6, between(weekFirst, item.end));
-    let lane = lanes.findIndex((end) => end < from);
-    if (lane < 0) {
-      lane = lanes.length;
-      lanes.push(to);
-    } else lanes[lane] = to;
-    return { item, from, to, lane };
-  });
 }
 
 type Drag = { id: string; grab: DayString; over: DayString | null };
@@ -110,10 +87,8 @@ export function TaskCalendar({
 }) {
   const shown = dayDate(month);
   const first = new Date(shown.getFullYear(), shown.getMonth(), 1);
-  const last = new Date(shown.getFullYear(), shown.getMonth() + 1, 0);
   const start = weekStartOf(first, weekStart);
-  const weeks: DayString[] = [];
-  for (let day = start; day <= last; day = addDays(day, 7)) weeks.push(dayString(day));
+  const weeks = monthWeeks(month, weekStart);
   const today = dayString(new Date());
   const [drag, setDrag] = React.useState<Drag | null>(null);
   const dragged = React.useRef(false);
@@ -151,7 +126,7 @@ export function TaskCalendar({
       setDrag(null);
       if (!moved) return;
       const over = dayAt(up.clientX, up.clientY);
-      if (over && over !== grab) onMove(item.id, between(grab, over));
+      if (over && over !== grab) onMove(item.id, daysBetween(grab, over));
     };
     const cancel = () => {
       window.removeEventListener("pointermove", onPointerMove);

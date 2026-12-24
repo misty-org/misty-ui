@@ -12,6 +12,8 @@ export type IconButtonProps = Omit<PressProps, "children" | "wash"> & {
   variant?: "quiet" | "secondary" | "primary";
   /** Something it opens is in use, such as a filter. */
   active?: boolean;
+  /** Something new waits behind it. The label says so too. */
+  dot?: boolean;
 };
 
 const colors: Record<"quiet" | "secondary" | "primary", ThemeColor> = {
@@ -21,7 +23,7 @@ const colors: Record<"quiet" | "secondary" | "primary", ThemeColor> = {
 };
 
 /** The one icon-only button. It draws at 36pt and answers a finger over 45. */
-export function IconButton({ label, icon, variant = "quiet", active, disabled, className, ...props }: IconButtonProps) {
+export function IconButton({ label, icon, variant = "quiet", active, dot, disabled, className, ...props }: IconButtonProps) {
   return (
     <Press
       hitSlop={5}
@@ -40,6 +42,7 @@ export function IconButton({ label, icon, variant = "quiet", active, disabled, c
     >
       <View>
         <Icon icon={icon} color={active ? "cream-bright" : colors[variant]} />
+        {dot ? <View className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-state-waiting" /> : null}
       </View>
     </Press>
   );

@@ -1,0 +1,31 @@
+:is([data-toolbar-walkers], [data-walkers]) {
+  --walker-size: 22px;
+  --walker-floor: 4px;
+  & [data-walker] {
+    position: absolute;
+    left: 0;
+    bottom: var(--walker-floor);
+    inline-size: var(--walker-size);
+    block-size: var(--walker-size);
+    will-change: transform;
+  }
+  & [data-walker-body] {
+    display: block;
+    inline-size: var(--walker-size);
+    block-size: var(--walker-size);
+    transform-origin: 50% 100%;
+    opacity: 0.9;
+  }
+  & [data-walker-body] > * {
+    display: block;
+  }
+}
+
+/* Room for the highest hop, which is 15px off the ground. */
+[data-walkers] {
+  --walker-floor: 2px;
+  position: relative;
+  block-size: 44px;
+  overflow: hidden;
+  pointer-events: none;
+}

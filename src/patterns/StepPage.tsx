@@ -5,74 +5,77 @@ import { StepProgress } from "../feedback/StepProgress";
 import { PageEnter } from "../layout/PageEnter";
 
 export type StepPageProps = {
-  /** The bar floating over the page, such as the signed-out pages' nav. */
-  nav?: ReactNode;
   /** What the steps are of, for screen readers, such as "Setup steps". */
-  label: string;
+  label?: string;
   /** How many steps there are. With one, no progress shows. */
-  steps: number;
+  steps?: number;
   /** The step shown, from 0. */
-  current: number;
-  /** Goes to the step before; Back shows only when it is given. */
+  current?: number;
+  /** Goes to the page before; Back shows only when it is given. */
   onBack?: () => void;
   /** The step's glyph, standing bare over its heading: never on a tile, card or well. */
   icon?: ReactNode;
-  /** The step's heading. It rises into place again each time it changes. */
+  /** The step's heading. It fades in again, with its line, each time it changes. */
   title: string;
+  /** The muted line that finishes the heading, such as what the step is for. */
+  line?: ReactNode;
   /** The step's content, under its heading. */
-  children: ReactNode;
-  /** The buttons that move on, at the bar's end: the primary one last. */
-  actions: ReactNode;
+  children?: ReactNode;
+  /** The buttons that move on, sharing the row under the content: the primary one last. */
+  actions?: ReactNode;
+  /** Small print under the buttons, such as the way to the other page. */
+  foot?: ReactNode;
 };
 
 /**
- * A page of a few steps on the window's surface, such as first-run setup: one calm column in the
- * middle of the window, the step's glyph standing bare over its centered heading, then its
- * content; along the bottom, under a hairline, Back at the start, the steps' progress in the
- * middle (only when there is more than one) and the buttons that move on at the end. The column
- * scrolls when the step is taller than the window; the bar stays put.
+ * One step of getting in or getting set up, such as signing in or making the first Space: a narrow
+ * column in the middle of the window with the heading and the line that explains it, what the step
+ * asks, then the buttons that move on. Back stands at the top-left and the steps' progress beside
+ * it in the middle, only when there is more than one. The page scrolls when a step is taller than
+ * the window. The phone's steps have the same order.
  *
  * ```tsx
- * <StepPage nav={<WelcomeNav />} label="Setup steps" steps={3} current={index} icon={<Cpu />}
- *   onBack={index > 0 ? back : undefined} title={step.title} actions={<Button …>Continue</Button>}>
+ * <StepPage label="Setup steps" steps={3} current={index} onBack={index > 0 ? back : undefined}
+ *   title="Create your Space" line="It can be just for you."
+ *   actions={<Button variant="primary" size="lg" …>Create Space</Button>}>
  *   {content}
  * </StepPage>
  * ```
  */
-export function StepPage(props: StepPageProps) {
+export function StepPage({ label = "Steps", steps = 1, current = 0, ...props }: StepPageProps) {
   return (
-    <div className="relative flex h-full min-h-0 flex-col bg-window-chrome">
-      {props.nav}
-      <div className="flex min-h-0 flex-1 overflow-y-auto px-5 pb-8 pt-20">
-        <PageEnter className="m-auto flex w-full max-w-104 flex-col gap-5">
-          <div className="flex flex-col items-center gap-4 text-center">
-            {props.icon ? (
-              <span aria-hidden="true" className="flex text-cream-bright">
-                {props.icon}
-              </span>
-            ) : null}
-            <PageEnter
-              as="h1"
-              key={props.title}
-              className="text-display font-medium leading-tight tracking-[-0.02em] text-cream-bright"
-            >
-              {props.title}
-            </PageEnter>
-          </div>
-          {props.children}
-        </PageEnter>
-      </div>
-      <div className="relative flex h-16 shrink-0 items-center gap-2 border-t border-charcoal-border px-5">
+    <div className="flex h-full min-h-0 flex-col bg-window-chrome pt-2">
+      <div className="relative flex h-8 shrink-0 items-center px-4">
         {props.onBack ? <BackButton onClick={props.onBack} /> : null}
-        {props.steps > 1 ? (
+        {steps > 1 ? (
           <StepProgress
-            label={props.label}
-            steps={props.steps}
-            current={props.current}
+            label={label}
+            steps={steps}
+            current={current}
             className="absolute left-1/2 w-24 flex-none -translate-x-1/2"
           />
         ) : null}
-        <div className="ml-auto flex items-center gap-2">{props.actions}</div>
+      </div>
+      <div data-slot="step-page" className="flex min-h-0 flex-1 overflow-y-auto px-6 pb-12 pt-6">
+        <PageEnter
+          data-slot="step-page-content"
+          className="m-auto flex w-full max-w-90 flex-col gap-6"
+        >
+          <PageEnter key={props.title} className="flex flex-col gap-1.5">
+            {props.icon ? (
+              <span aria-hidden="true" className="mb-3 flex text-cream-bright [&>svg]:size-9">
+                {props.icon}
+              </span>
+            ) : null}
+            <h1 className="text-display font-semibold leading-tight tracking-[-0.02em] text-cream-bright">
+              {props.title}
+            </h1>
+            {props.line ? <p className="text-body text-cream-muted">{props.line}</p> : null}
+          </PageEnter>
+          {props.children}
+          {props.actions ? <div className="flex gap-2 *:flex-1">{props.actions}</div> : null}
+          {props.foot ? <p className="text-control text-cream-muted">{props.foot}</p> : null}
+        </PageEnter>
       </div>
     </div>
   );

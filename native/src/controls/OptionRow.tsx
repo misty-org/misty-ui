@@ -37,6 +37,7 @@ export function OptionRow({ label, line, mark, detail, selected, many, danger, d
   const choice = selected !== undefined;
   // Beside a large detail, the label would have no room.
   const stacks = useLargeText();
+  const beside = Boolean(detail) && !stacks;
   return (
     <Press
       scrolls
@@ -49,12 +50,13 @@ export function OptionRow({ label, line, mark, detail, selected, many, danger, d
       onPress={onPress}
     >
       {mark}
-      <View className="min-w-0 flex-1">
+      {/* A long detail goes on below before it squeezes the label. */}
+      <View className={beside ? "max-w-[68%] shrink-0" : "min-w-0 flex-1"}>
         <Text className={cn(danger && "text-danger")}>{label}</Text>
         {line ? <Text size="meta" tone="muted">{line}</Text> : null}
         {detail && stacks ? <Text size="meta" tone="muted">{detail}</Text> : null}
       </View>
-      {detail && !stacks ? <Text size="meta" tone="muted">{detail}</Text> : null}
+      {beside ? <Text size="meta" tone="muted" className="min-w-0 flex-1 text-right">{detail}</Text> : null}
       {choice ? many ? <CheckMark checked={selected} /> : <MenuBullet selected={selected} /> : null}
     </Press>
   );

@@ -1,4 +1,4 @@
 import { useWindowDimensions } from "react-native";
 
-/** Whether iOS is set to one of its accessibility text sizes, where things side by side no longer fit and go under each other. */
-export const useLargeText = () => useWindowDimensions().fontScale > 1.5;
+/** Whether the phone is set to text so large that things side by side no longer fit, so they go under each other. */
+export const useLargeText = () => useWindowDimensions().fontScale >= 1.3;
