@@ -238,11 +238,7 @@ export function WorkspaceFileBatchDialog({
             disabled={pending || !!error}
             onClick={() => void submit()}
           >
-            {singleFolder
-              ? "Duplicate folder"
-              : folders
-                ? "Duplicate items"
-                : "Duplicate files"}
+            Duplicate
           </Button>
         </DialogFooter>
       </DialogContent>

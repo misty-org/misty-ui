@@ -329,17 +329,20 @@ export function ExternalTracker(props: Props) {
               <ConnectionForm {...props} />
             ))}
         </DialogBody>
-        <DialogFooter>
-          <Button
-            variant="quiet"
-            disabled={!!props.busy}
-            onClick={() => {
-              setConfirm(false);
-              props.onRefresh();
-            }}
-          >
-            Refresh connection
-          </Button>
+        <DialogFooter
+          start={
+            <Button
+              variant="quiet"
+              disabled={!!props.busy}
+              onClick={() => {
+                setConfirm(false);
+                props.onRefresh();
+              }}
+            >
+              Refresh
+            </Button>
+          }
+        >
           <Button onClick={props.onClose}>Close</Button>
         </DialogFooter>
       </DialogContent>

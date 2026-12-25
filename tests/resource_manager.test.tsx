@@ -102,7 +102,7 @@ it("previews cleanup, protects active work and requires confirmation before endi
   fireEvent.click(await screen.findByRole("button", { name: "End Build" }));
   await screen.findByRole("alertdialog");
   expect(end).not.toHaveBeenCalled();
-  fireEvent.click(button("End terminal"));
+  fireEvent.click(button("End"));
   await waitFor(() => expect(end.mock.calls).toEqual([[shell]]));
   await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
 });
@@ -112,7 +112,7 @@ it("keeps the confirmation open on native failure", async () => {
   choose("PTYs");
   fireEvent.click(button("End Shell"));
   await screen.findByRole("alertdialog");
-  fireEvent.click(button("End terminal"));
+  fireEvent.click(button("End"));
   expect(
     await screen.findByText("Terminal permission was revoked."),
   ).toBeTruthy();

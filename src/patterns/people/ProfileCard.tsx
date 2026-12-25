@@ -188,7 +188,8 @@ export function ProfileCardName({
  * A group of the card's rows (MenuItem, MenuSubmenu): a RowGroup set into the card, apart from
  * the next group by a step: the person's own (Edit profile, Status), the account's, then help and
  * signing out. A group that can grow long (the Spaces or projects to switch between) is `scroll`: it
- * keeps its place in the card and scrolls inside once it reaches 324px.
+ * keeps its place in the card and scrolls inside once it reaches 324px. A group that leads the
+ * card, with no header over it, keeps the same step from the card's top edge as from its sides.
  */
 export function ProfileCardGroup({
   children,
@@ -198,7 +199,7 @@ export function ProfileCardGroup({
   scroll?: boolean;
 }) {
   return (
-    <RowGroup className={cn("mx-2 mb-2", scroll && "max-h-72 overflow-y-auto")}>
+    <RowGroup className={cn("mx-2 mb-2 first:mt-2", scroll && "max-h-72 overflow-y-auto")}>
       {children}
     </RowGroup>
   );

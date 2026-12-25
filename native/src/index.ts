@@ -48,6 +48,7 @@ export * from "./icons/MistyMark";
 export * from "./icons/project_icons";
 export * from "./layout/FormBody";
 export * from "./layout/KeyboardPage";
+export * from "./layout/Pane";
 export * from "./layout/RowGroup";
 export * from "./layout/SectionHeading";
 export * from "./layout/Walkers";

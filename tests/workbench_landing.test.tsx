@@ -15,7 +15,7 @@ it("opens the primary action alone without reserving a shortcut list", () => {
       actions={[{ label: "Add project", icon: FolderPlus, onClick: add }]}
     />,
   );
-  expect(screen.getByRole("heading", { name: "MISTY" })).toBeTruthy();
+  expect(screen.queryByRole("heading")).toBeNull();
   expect(screen.getByText(description)).toBeTruthy();
   const action = screen.getByRole("button", { name: "Add project" });
   expect(action.getAttribute("data-variant")).toBe("primary");

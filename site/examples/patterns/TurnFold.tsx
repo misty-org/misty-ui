@@ -33,7 +33,7 @@ function TimelineDemo() {
   return (
     <div className="grid gap-2">
       <TurnFold
-        summary="Made 1 edit and ran 2 commands, 1 failed"
+        summary="Read order.ts, edited side_panel.css, ran 2 commands, 1 failed"
         pictures={[
           { src: screen("60"), label: "Captured the window" },
           { src: screen("90"), label: "Captured the window" },
@@ -45,10 +45,25 @@ function TimelineDemo() {
         <>
           <ToolList label="Steps">
             <li>
-              <ToolRow name="Explored" target="4 files, 2 searches" />
+              <ToolRow
+                kind="thought"
+                name="Thought"
+                said="The shadow comes from the shared styles, not the card"
+              />
             </li>
             <li>
               <ToolRow
+                kind="read"
+                name="Read"
+                target={<ToolPath path="src/shared/ui/layout/order.ts" />}
+              />
+            </li>
+            <li>
+              <ToolRow kind="web" name="Searched" target="css box-shadow inheritance" />
+            </li>
+            <li>
+              <ToolRow
+                kind="edit"
                 name="Edited"
                 target={<ToolPath path="src/shared/ui/layout/side_panel.css" />}
                 meta={<ToolLines added={2} removed={6} />}
@@ -64,18 +79,31 @@ function TimelineDemo() {
               ) : null}
             </li>
             <li>
-              <ToolRow name="Ran" target="npm test" meta="exit 1" state="failed" />
+              <ToolRow
+                kind="command"
+                name="Ran"
+                target="npm test"
+                meta="Failed"
+                state="failed"
+                under="1 snapshot is out of date"
+              />
             </li>
             <li>
-              <ToolRow name="Ran" target="npm run design:catalog" state="running" />
+              <ToolRow kind="command" name="Ran" target="npm run design:catalog" state="running" />
             </li>
             <li>
-              <ToolRow name="Wants to run" target="npm test -- --update" state="waiting" />
+              <ToolRow
+                kind="command"
+                name="Wants to run"
+                target="npm test -- --update"
+                state="waiting"
+              />
             </li>
           </ToolList>
         </>
       ) : null}
       <ToolRow
+        kind="edit"
         name="Edited"
         target={<ToolPath path="src/shared/ui/layout/side_panel.css" />}
         meta={<ToolLines added={23} />}
@@ -92,6 +120,7 @@ function TimelineDemo() {
       />
       <TurnStatus
         phrase="Running npm test"
+        kind="command"
         elapsed="1m 12s"
         open={statusOpen}
         onToggle={() => setStatusOpen(!statusOpen)}

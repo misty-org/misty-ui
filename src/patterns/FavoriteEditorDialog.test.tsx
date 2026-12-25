@@ -32,20 +32,20 @@ it("shows the literal checkout with focus on Cancel and requires a separate Open
   expect(props.onSelect).toHaveBeenCalledWith("zed");
   expect(props.onOpen).not.toHaveBeenCalled();
   rerender(<FavoriteEditorDialog {...props} selected="zed" />);
-  fireEvent.click(button("Open in Zed"));
+  fireEvent.click(button("Open"));
   expect(props.onOpen).toHaveBeenCalledOnce();
   rerender(<FavoriteEditorDialog {...props} selected="zed" opening />);
-  fireEvent.click(button("Open in Zed"));
+  fireEvent.click(button("Open"));
   expect(props.onOpen).toHaveBeenCalledOnce();
 });
 it("does not open a missing, unverified or failed destination", () => {
   const props = input();
   const view = render(<FavoriteEditorDialog {...props} loading />);
-  fireEvent.click(button("Open in Cursor"));
+  fireEvent.click(button("Open"));
   view.rerender(<FavoriteEditorDialog {...props} selected="unavailable" />);
   fireEvent.click(button("Open"));
   view.rerender(<FavoriteEditorDialog {...props} error="Check the editor" />);
   expect(screen.getByRole("alert").textContent).toBe("Check the editor");
-  fireEvent.click(button("Open in Cursor"));
+  fireEvent.click(button("Open"));
   expect(props.onOpen).not.toHaveBeenCalled();
 });

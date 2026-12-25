@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   CalendarWeekGrid,
+  type CalendarAllDayEvent,
   type CalendarDueItem,
   type CalendarMutedEvent,
   type CalendarWorkSession,
@@ -9,7 +10,7 @@ import {
 export const meta = {
   name: "CalendarWeekGrid",
   file: "patterns/CalendarWeekGrid.tsx",
-  about: "Seven-day private calendar week view with due-items strip, usable hours shading, muted events, checkable Bot and owner work sessions, and a shortfall callout.",
+  about: "A private calendar's days side by side over the hours: what takes whole days on top, tinted events, work sessions that can be checked off, the time it is now, and what won't fit.",
   wide: true,
   order: 76,
 };
@@ -32,6 +33,10 @@ const DUE_ITEMS: readonly CalendarDueItem[] = [
     shortfallMinutes: 90,
     shortfallReason: "Only 30 minutes of usable time remain before the deadline.",
   },
+];
+
+const ALL_DAY: readonly CalendarAllDayEvent[] = [
+  { id: "all-1", title: "Release freeze", day: "2026-12-24", lastDay: "2026-12-26" },
 ];
 
 const EVENTS: readonly CalendarMutedEvent[] = [
@@ -87,9 +92,11 @@ export default function Example() {
         onWeekChange={setWeekStart}
         today="2026-12-22"
         dueItems={DUE_ITEMS}
+        allDayEvents={ALL_DAY}
         events={EVENTS}
         sessions={sessions}
         usableHours={{ startHour: 9, endHour: 18 }}
+        shadeHours
         startHour={8}
         endHour={19}
         onToggleSessionComplete={(id, completed) =>

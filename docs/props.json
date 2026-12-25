@@ -329,6 +329,12 @@
       "doc": "Defaults to \"button\": a form's submit button says `type=\"submit\"`."
     },
     {
+      "name": "fill",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills what holds it, however wide. Only for a button that stands as a row or a tile: a select's trigger, a row of a list or a popup's menu, a launcher's tile. Every other button stops at `--ui-button-max`, a share of what holds it (styles/desktop.css), or at its own label when that is longer."
+    },
+    {
       "name": "size",
       "type": "IconButtonSize",
       "optional": true,
@@ -992,6 +998,12 @@
       "type": "\"button\" | \"submit\" | \"reset\"",
       "optional": true,
       "doc": "Defaults to \"button\": a form's submit button says `type=\"submit\"`."
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills what holds it, however wide. Only for a button that stands as a row or a tile: a select's trigger, a row of a list or a popup's menu, a launcher's tile. Every other button stops at `--ui-button-max`, a share of what holds it (styles/desktop.css), or at its own label when that is longer."
     },
     {
       "name": "size",
@@ -2270,6 +2282,12 @@
       "doc": "Gives way first when its bar runs short: it narrows below its label, which fades out at the cut (an `OverflowFadeText` label), as a breadcrumb's folder does."
     },
     {
+      "name": "fill",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills what holds it, however wide. Only for a button that stands as a row or a tile: a select's trigger, a row of a list or a popup's menu, a launcher's tile. Every other button stops at `--ui-button-max`, a share of what holds it (styles/desktop.css), or at its own label when that is longer."
+    },
+    {
       "name": "snug",
       "type": "boolean",
       "optional": true,
@@ -2294,18 +2312,198 @@
       "doc": "Defaults to \"button\": a form's submit button says `type=\"submit\"`."
     }
   ],
+  "ButtonStack": [
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": "The buttons. Down a stack the primary one comes first; along a `row` it comes last."
+    },
+    {
+      "name": "row",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Side by side in equal parts, such as Cancel and Continue under a form, wrapping when they don't fit."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
+    }
+  ],
+  "CalendarBlock": [
+    {
+      "name": "tone",
+      "type": "CalendarTone",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Open beside the calendar: filled with its whole color."
+    },
+    {
+      "name": "past",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Over already, so it sits back."
+    },
+    {
+      "name": "plain",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Leaves the tint out, for a timed item on one line of a month."
+    },
+    {
+      "name": "from",
+      "type": "\"before\"",
+      "optional": true,
+      "doc": "Runs in from the day before, or on to the day after: that end is cut square, with no bar."
+    },
+    {
+      "name": "to",
+      "type": "\"after\"",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "CalendarMonthGrid": [
+    {
+      "name": "month",
+      "type": "string",
+      "optional": false,
+      "doc": "The month shown, as any day in it."
+    },
+    {
+      "name": "weekStart",
+      "type": "WeekStart",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "weekends",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Leaves Saturdays and Sundays out when false."
+    },
+    {
+      "name": "events",
+      "type": "readonly CalendarMutedEvent[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "allDayEvents",
+      "type": "readonly CalendarAllDayEvent[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "sessions",
+      "type": "readonly CalendarWorkSession[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "dueItems",
+      "type": "readonly CalendarDueItem[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "today",
+      "type": "string",
+      "optional": true,
+      "doc": "Override for the current day; defaults to today in `timeZone`."
+    },
+    {
+      "name": "timeZone",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "selectedId",
+      "type": "string",
+      "optional": true,
+      "doc": "The item open beside the grid, by its id."
+    },
+    {
+      "name": "onOpenEvent",
+      "type": "(event: CalendarMutedEvent) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpenAllDayEvent",
+      "type": "(event: CalendarAllDayEvent) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onSelectSession",
+      "type": "(session: CalendarWorkSession) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpenDueItem",
+      "type": "(item: CalendarDueItem) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpenDay",
+      "type": "(day: string) => void",
+      "optional": true,
+      "doc": "Called when a day's number, or the \"2 more\" under its items, is pressed."
+    },
+    {
+      "name": "onAddOn",
+      "type": "(day: string) => void",
+      "optional": true,
+      "doc": "Called when the empty part of a day is pressed."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "CalendarWeekGrid": [
     {
       "name": "weekStart",
       "type": "string",
       "optional": false,
-      "doc": "First day of the 7-day week to render."
+      "doc": "The first day shown: a week's first day, or the one day of a day view."
+    },
+    {
+      "name": "days",
+      "type": "number",
+      "optional": true,
+      "doc": "How many days are shown from `weekStart` on, 1 to 14. Defaults to a week."
+    },
+    {
+      "name": "weekends",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Leaves Saturdays and Sundays out when false."
     },
     {
       "name": "onWeekChange",
       "type": "(nextWeekStart: string) => void",
       "optional": true,
-      "doc": "Called when navigating to another week (previous, today, next)."
+      "doc": "Draws the grid's own title and its previous, Today and next controls, and is called with the week they move to. Leave it out when the page around the grid has those in its own bar."
     },
     {
       "name": "dueItems",
@@ -2317,7 +2515,13 @@
       "name": "events",
       "type": "readonly CalendarMutedEvent[]",
       "optional": true,
-      "doc": "Existing muted calendar events shown behind work sessions."
+      "doc": "The owner's timed events."
+    },
+    {
+      "name": "allDayEvents",
+      "type": "readonly CalendarAllDayEvent[]",
+      "optional": true,
+      "doc": "Events that take whole days, as bars over the hours."
     },
     {
       "name": "sessions",
@@ -2329,7 +2533,19 @@
       "name": "usableHours",
       "type": "UsableHoursWindow",
       "optional": true,
-      "doc": "Hours of the day where work may be scheduled; outside hours are softly shaded."
+      "doc": "Hours of the day where work may be scheduled."
+    },
+    {
+      "name": "shadeHours",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Softly shades the hours outside `usableHours`."
+    },
+    {
+      "name": "showShortfalls",
+      "type": "boolean",
+      "optional": true,
+      "doc": "The \"What won't fit\" callout over the days. Turn it off where the page lists it elsewhere."
     },
     {
       "name": "startHour",
@@ -2350,6 +2566,18 @@
       "doc": "Override for the current day highlight; defaults to today."
     },
     {
+      "name": "timeZone",
+      "type": "string",
+      "optional": true,
+      "doc": "The calendar's time zone, as an IANA name. Its short name heads the hour column (\"PST\") and the line marking now is read in it. Defaults to the computer's own."
+    },
+    {
+      "name": "selectedId",
+      "type": "string",
+      "optional": true,
+      "doc": "The item open beside the grid, by its id. It is filled with its whole color."
+    },
+    {
       "name": "onOpenDueItem",
       "type": "(item: CalendarDueItem) => void",
       "optional": true,
@@ -2359,7 +2587,13 @@
       "name": "onOpenEvent",
       "type": "(event: CalendarMutedEvent) => void",
       "optional": true,
-      "doc": "Called when a muted calendar event is opened."
+      "doc": "Called when a timed event is opened."
+    },
+    {
+      "name": "onOpenAllDayEvent",
+      "type": "(event: CalendarAllDayEvent) => void",
+      "optional": true,
+      "doc": "Called when an all-day event is opened."
     },
     {
       "name": "onSelectSession",
@@ -2384,6 +2618,24 @@
       "type": "(page: CalendarAttachedPage, session: CalendarWorkSession) => void",
       "optional": true,
       "doc": "Called when an attached Space page pill on a work session is clicked."
+    },
+    {
+      "name": "onAddAt",
+      "type": "(day: string, minute: number) => void",
+      "optional": true,
+      "doc": "Called when an empty half hour is pressed, with its day and its first minute of the day."
+    },
+    {
+      "name": "onAddAllDay",
+      "type": "(day: string) => void",
+      "optional": true,
+      "doc": "Called when the empty all-day row over a day is pressed."
+    },
+    {
+      "name": "onOpenDay",
+      "type": "(day: string) => void",
+      "optional": true,
+      "doc": "Called when a day's name is pressed, to show that day alone."
     },
     {
       "name": "label",
@@ -3577,6 +3829,12 @@
       "type": "boolean",
       "optional": true,
       "doc": "A field's frame instead of the fill: a hairline around the card's color, as Kura's search. The edge turns strong under the pointer and while typing."
+    },
+    {
+      "name": "wide",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills its place instead of stopping at `--ui-field-max` (styles/form_widths.css), for the search that stands over a pane's list and shares its edges."
     }
   ],
   "CollectionSortMenu": [
@@ -4574,6 +4832,12 @@
       "doc": "Defaults to \"button\": a form's submit button says `type=\"submit\"`."
     },
     {
+      "name": "fill",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills what holds it, however wide. Only for a button that stands as a row or a tile: a select's trigger, a row of a list or a popup's menu, a launcher's tile. Every other button stops at `--ui-button-max`, a share of what holds it (styles/desktop.css), or at its own label when that is longer."
+    },
+    {
       "name": "size",
       "type": "IconButtonSize",
       "optional": true,
@@ -4867,9 +5131,9 @@
     },
     {
       "name": "variant",
-      "type": "\"address\" | \"title\" | \"default\" | \"toolbar\" | \"bare\" | \"smoke\" | \"compact\"",
+      "type": "\"address\" | \"title\" | \"default\" | \"quiet\" | \"toolbar\" | \"bare\" | \"smoke\" | \"compact\"",
       "optional": true,
-      "doc": "default is the framed eight-step field. Compact uses six steps for a row of small controls. Its height and corners are fixed: never set them with className. title is a heading written where it stands, as Textarea's title is: no frame and no fill, its text starting on the same line as the text under it (a description), so the two read as one place to write: `<Input variant=\"title\" aria-label=\"Task title\" value={title} onChange={…} />`."
+      "doc": "default is the framed eight-step field. Compact uses six steps for a row of small controls. Its height and corners are fixed: never set them with className. title is a heading written where it stands, as Textarea's title is: no frame and no fill, its text starting on the same line as the text under it (a description), so the two read as one place to write: `<Input variant=\"title\" aria-label=\"Task title\" value={title} onChange={…} />`. quiet is a fact edited where it stands (an event's time, its link): plain text that takes a soft fill under the pointer and while typing."
     },
     {
       "name": "value",
@@ -5045,7 +5309,7 @@
       "name": "size",
       "type": "DialogSize",
       "optional": true,
-      "doc": "sm 384, md 512 (default), lg 672, xl 896, or `media` for a large viewer."
+      "doc": "sm 384, md 512 (default), lg 672, xl 896, or `media` for a large viewer. A form of short fields takes sm, which they fill; from lg up a field stops at its own limit. `form` is the column signing in stands in, where the fields and the buttons share one width."
     },
     {
       "name": "layout",
@@ -5307,6 +5571,12 @@
       "type": "\"button\" | \"submit\" | \"reset\"",
       "optional": true,
       "doc": "Defaults to \"button\": a form's submit button says `type=\"submit\"`."
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills what holds it, however wide. Only for a button that stands as a row or a tile: a select's trigger, a row of a list or a popup's menu, a launcher's tile. Every other button stops at `--ui-button-max`, a share of what holds it (styles/desktop.css), or at its own label when that is longer."
     },
     {
       "name": "size",
@@ -6646,6 +6916,12 @@
       "doc": "What to know before typing, under the control. An error takes its place."
     },
     {
+      "name": "wide",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills its shell instead of stopping at `--ui-field-max` (styles/form_widths.css): for a line of writing that stands over a Textarea, such as a title over its description. A Field that holds a Textarea fills on its own."
+    },
+    {
       "name": "layout",
       "type": "\"stacked\" | \"inline\"",
       "optional": true,
@@ -7766,7 +8042,7 @@
       "name": "actions",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
-      "doc": "The page's buttons, one under the other and as wide as the column: the primary one first."
+      "doc": "The page's buttons, one under the other and sharing one width: the primary one first."
     },
     {
       "name": "legal",
@@ -7868,7 +8144,7 @@
     },
     {
       "name": "actionVariant",
-      "type": "\"primary\" | \"secondary\" | \"quiet\"",
+      "type": "\"quiet\" | \"primary\" | \"secondary\"",
       "optional": true,
       "doc": ""
     },
@@ -8131,6 +8407,12 @@
       "doc": "Defaults to \"button\": a form's submit button says `type=\"submit\"`."
     },
     {
+      "name": "fill",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills what holds it, however wide. Only for a button that stands as a row or a tile: a select's trigger, a row of a list or a popup's menu, a launcher's tile. Every other button stops at `--ui-button-max`, a share of what holds it (styles/desktop.css), or at its own label when that is longer."
+    },
+    {
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
@@ -8296,15 +8578,55 @@
   "Input": [
     {
       "name": "variant",
-      "type": "\"address\" | \"title\" | \"default\" | \"toolbar\" | \"bare\" | \"smoke\" | \"compact\"",
+      "type": "\"address\" | \"title\" | \"default\" | \"quiet\" | \"toolbar\" | \"bare\" | \"smoke\" | \"compact\"",
       "optional": true,
-      "doc": "default is the framed eight-step field. Compact uses six steps for a row of small controls. Its height and corners are fixed: never set them with className. title is a heading written where it stands, as Textarea's title is: no frame and no fill, its text starting on the same line as the text under it (a description), so the two read as one place to write: `<Input variant=\"title\" aria-label=\"Task title\" value={title} onChange={…} />`."
+      "doc": "default is the framed eight-step field. Compact uses six steps for a row of small controls. Its height and corners are fixed: never set them with className. title is a heading written where it stands, as Textarea's title is: no frame and no fill, its text starting on the same line as the text under it (a description), so the two read as one place to write: `<Input variant=\"title\" aria-label=\"Task title\" value={title} onChange={…} />`. quiet is a fact edited where it stands (an event's time, its link): plain text that takes a soft fill under the pointer and while typing."
     },
     {
       "name": "containerClassName",
       "type": "string",
       "optional": true,
       "doc": "Sizes a password field and its eye together."
+    }
+  ],
+  "InspectorRow": [
+    {
+      "name": "icon",
+      "type": "IconSource",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
+    }
+  ],
+  "InspectorSection": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": "What the group is, for screen readers."
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
     }
   ],
   "IssueStateIcon": [
@@ -9303,6 +9625,12 @@
       "doc": "Defaults to \"button\": a form's submit button says `type=\"submit\"`."
     },
     {
+      "name": "fill",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills what holds it, however wide. Only for a button that stands as a row or a tile: a select's trigger, a row of a list or a popup's menu, a launcher's tile. Every other button stops at `--ui-button-max`, a share of what holds it (styles/desktop.css), or at its own label when that is longer."
+    },
+    {
       "name": "caption",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
@@ -9565,6 +9893,12 @@
       "type": "\"button\" | \"submit\" | \"reset\"",
       "optional": true,
       "doc": "Defaults to \"button\": a form's submit button says `type=\"submit\"`."
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills what holds it, however wide. Only for a button that stands as a row or a tile: a select's trigger, a row of a list or a popup's menu, a launcher's tile. Every other button stops at `--ui-button-max`, a share of what holds it (styles/desktop.css), or at its own label when that is longer."
     },
     {
       "name": "size",
@@ -9919,6 +10253,24 @@
       "type": "string",
       "optional": false,
       "doc": "What the grid picks, for screen readers (\"Due date\")."
+    },
+    {
+      "name": "look",
+      "type": "\"sidebar\" | \"picker\"",
+      "optional": true,
+      "doc": "`sidebar` is a calendar's own month beside its days: the arrows alone over it while it is on `value`'s month, two letters to a weekday, today's number on red as in the calendar, and the days in `band` as one bar."
+    },
+    {
+      "name": "band",
+      "type": "{ from: string; to: string; }",
+      "optional": true,
+      "doc": "The days the calendar beside it shows, first and last."
+    },
+    {
+      "name": "today",
+      "type": "string",
+      "optional": true,
+      "doc": "Today, where the calendar's time zone has another than this computer's."
     }
   ],
   "NavBranch": [
@@ -12712,7 +13064,7 @@
     },
     {
       "name": "variant",
-      "type": "\"secondary\" | \"quiet\" | \"field\"",
+      "type": "\"quiet\" | \"secondary\" | \"field\"",
       "optional": true,
       "doc": ""
     },
@@ -12771,6 +13123,12 @@
       "type": "boolean",
       "optional": true,
       "doc": "A field's frame instead of the fill: a hairline around the card's color, as Kura's search. The edge turns strong under the pointer and while typing."
+    },
+    {
+      "name": "wide",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Fills its place instead of stopping at `--ui-field-max` (styles/form_widths.css), for the search that stands over a pane's list and shares its edges."
     }
   ],
   "SecretField": [
@@ -13826,6 +14184,12 @@
       "doc": "The buttons that move on, sharing the row under the content: the primary one last."
     },
     {
+      "name": "wide",
+      "type": "boolean",
+      "optional": true,
+      "doc": "A wider column for a step that lists things, such as the agents to set up; its buttons then stand at the end."
+    },
+    {
       "name": "foot",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
@@ -14238,7 +14602,7 @@
   "TabGroupDot": [
     {
       "name": "color",
-      "type": "\"green\" | \"red\" | \"blue\" | \"orange\" | \"pink\" | \"grey\" | \"yellow\" | \"purple\" | \"cyan\"",
+      "type": "\"blue\" | \"green\" | \"purple\" | \"orange\" | \"yellow\" | \"red\" | \"pink\" | \"grey\" | \"cyan\"",
       "optional": false,
       "doc": ""
     },
@@ -14252,13 +14616,13 @@
   "TabGroupSwatches": [
     {
       "name": "value",
-      "type": "\"green\" | \"red\" | \"blue\" | \"orange\" | \"pink\" | \"grey\" | \"yellow\" | \"purple\" | \"cyan\"",
+      "type": "\"blue\" | \"green\" | \"purple\" | \"orange\" | \"yellow\" | \"red\" | \"pink\" | \"grey\" | \"cyan\"",
       "optional": false,
       "doc": ""
     },
     {
       "name": "onChange",
-      "type": "(color: \"green\" | \"red\" | \"blue\" | \"orange\" | \"pink\" | \"grey\" | \"yellow\" | \"purple\" | \"…",
+      "type": "(color: \"blue\" | \"green\" | \"purple\" | \"orange\" | \"yellow\" | \"red\" | \"pink\" | \"grey\" | \"…",
       "optional": false,
       "doc": ""
     }
@@ -14410,6 +14774,18 @@
       "type": "string",
       "optional": false,
       "doc": ""
+    },
+    {
+      "name": "shape",
+      "type": "\"square\" | \"dot\"",
+      "optional": true,
+      "doc": "`square` is a calendar's color, as large as a row's icon, beside the calendar's name."
+    },
+    {
+      "name": "hollow",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Only the edge in its color, for a calendar that is turned off."
     },
     {
       "name": "className",
@@ -15283,9 +15659,9 @@
   "Textarea": [
     {
       "name": "variant",
-      "type": "\"canvas\" | \"code\" | \"title\" | \"default\" | \"composer\"",
+      "type": "\"canvas\" | \"code\" | \"title\" | \"default\" | \"quiet\" | \"composer\"",
       "optional": true,
-      "doc": "default for prose, code for config and command editors, composer inside a MessageComposer, whose placeholder stays while it has focus and goes only once something is typed. title is a heading edited where it stands, such as a task's title on its page: no frame, the title role, growing onto as many lines as it takes. canvas is text typed in place on a canvas (a whiteboard's note, a shape's label): no frame and no fill, placed absolutely over the shape, its size, font and color the drawing's own, set through `style` as the shape and the zoom say."
+      "doc": "default for prose, code for config and command editors, composer inside a MessageComposer, whose placeholder stays while it has focus and goes only once something is typed. title is a heading edited where it stands, such as a task's title on its page: no frame, the title role, growing onto as many lines as it takes. quiet is a note written where it stands, plain text that takes a soft fill under the pointer and while typing, as Input's quiet does. canvas is text typed in place on a canvas (a whiteboard's note, a shape's label): no frame and no fill, placed absolutely over the shape, its size, font and color the drawing's own, set through `style` as the shape and the zoom say."
     }
   ],
   "ThemeEditorDialog": [
@@ -15338,6 +15714,44 @@
       "type": "() => void",
       "optional": false,
       "doc": ""
+    }
+  ],
+  "TimeField": [
+    {
+      "name": "value",
+      "type": "string",
+      "optional": false,
+      "doc": "The time as \"HH:MM\", in 24 hours."
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string) => void",
+      "optional": false,
+      "doc": "Called with the new time once it is typed and left, or on Enter."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "doc": "Its accessible name, \"Start time\"."
+    },
+    {
+      "name": "near",
+      "type": "string",
+      "optional": true,
+      "doc": "The time a bare hour is read next to, such as the start for an end. Defaults to `value`."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": "Layout only."
     }
   ],
   "TogglePills": [
@@ -15440,6 +15854,12 @@
       "type": "string",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "plain",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
     }
   ],
   "ToolPath": [
@@ -15451,6 +15871,12 @@
     }
   ],
   "ToolRow": [
+    {
+      "name": "kind",
+      "type": "StepKind",
+      "optional": true,
+      "doc": "What sort of step it is, for its glyph."
+    },
     {
       "name": "name",
       "type": "string",
@@ -15467,7 +15893,7 @@
       "name": "said",
       "type": "string",
       "optional": true,
-      "doc": "The step in the engine's own words, such as the description a command came with (\"Look for the playlist folder\"): it takes the place of the verb and the target, across both columns, in the verb's muted tone. `name` still names the step for assistive technology."
+      "doc": "The step in the engine's own words, such as the description a command came with (\"Look for the playlist folder\") or what it was thinking: it takes the place of the verb and the target, in the verb's muted tone. `name` still names the step for assistive technology."
     },
     {
       "name": "meta",
@@ -15480,6 +15906,12 @@
       "type": "\"waiting\" | \"done\" | \"failed\" | \"running\"",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "under",
+      "type": "string",
+      "optional": true,
+      "doc": "One quiet line that shows while the row is closed, such as why the step failed."
     },
     {
       "name": "open",
@@ -15509,7 +15941,7 @@
       "name": "pictures",
       "type": "TurnPicture[]",
       "optional": true,
-      "doc": "Pictures the step took, as thumbnails after a bare row (never inside a ToolList)."
+      "doc": "Pictures the step took, as thumbnails after a row on its own (never inside a ToolList)."
     }
   ],
   "ToolSuspense": [
@@ -15978,6 +16410,12 @@
       "doc": ""
     },
     {
+      "name": "kind",
+      "type": "StepKind",
+      "optional": true,
+      "doc": "What sort of step is running, for its glyph."
+    },
+    {
       "name": "elapsed",
       "type": "string",
       "optional": true,
@@ -16317,7 +16755,7 @@
       "name": "workspaceName",
       "type": "string",
       "optional": true,
-      "doc": "When resuming a workspace, show its name in place of the product name."
+      "doc": "When resuming a workspace, its name as the heading. Otherwise there is none."
     },
     {
       "name": "desktopActions",
@@ -17024,12 +17462,6 @@
       "doc": ""
     },
     {
-      "name": "saveLabel",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
       "name": "onSave",
       "type": "(draft: WorkspaceDraft) => void",
       "optional": false,
@@ -17420,6 +17852,12 @@
       "type": "number",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "liveRevision",
+      "type": "number",
+      "optional": true,
+      "doc": "Lists the open folders again in place, keeping the selection and scroll position."
     },
     {
       "name": "title",

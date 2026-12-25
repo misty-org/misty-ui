@@ -117,7 +117,8 @@ export function OpenSourceLicenses({
                       <Button
                         variant="quiet"
                         justify="start"
-                        className="min-w-0 flex-1"
+                        className="flex-1"
+                        fill
                         shrink
                         aria-expanded={open}
                         aria-label={title}
@@ -160,7 +161,11 @@ export function OpenSourceLicenses({
               })
             )}
             {filtered.length > limit && (
-              <Button variant="secondary" onClick={() => setLimit(limit + pageSize)}>
+              <Button
+                variant="secondary"
+                className="justify-self-center"
+                onClick={() => setLimit(limit + pageSize)}
+              >
                 Show more notices
               </Button>
             )}

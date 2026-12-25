@@ -170,20 +170,22 @@ export function ThemeEditorDialog({
             )}
           </div>
         </DialogBody>
-        <DialogFooter>
-          <Button
-            variant="quiet"
-            className="mr-auto"
-            disabled={!draft[mode]}
-            onClick={() => {
-              const reset = { ...draft };
-              delete reset[mode];
-              setDraft(reset);
-            }}
-          >
-            {mode === "dark" ? "Reset dark" : "Reset light"}
-          </Button>
-          <Button variant="secondary" onClick={onClose}>
+        <DialogFooter
+          start={
+            <Button
+              variant="quiet"
+              disabled={!draft[mode]}
+              onClick={() => {
+                const reset = { ...draft };
+                delete reset[mode];
+                setDraft(reset);
+              }}
+            >
+              {mode === "dark" ? "Reset dark" : "Reset light"}
+            </Button>
+          }
+        >
+          <Button variant="quiet" onClick={onClose}>
             Cancel
           </Button>
           <Button
@@ -193,7 +195,7 @@ export function ThemeEditorDialog({
               if (valid) onApply(valid);
             }}
           >
-            Apply colors
+            Apply
           </Button>
         </DialogFooter>
       </DialogContent>

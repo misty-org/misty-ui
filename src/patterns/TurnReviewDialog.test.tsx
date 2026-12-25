@@ -77,7 +77,7 @@ it("quotes the exact hunk in an editable review across files, only on explicit c
   });
   expect(onDraft).not.toHaveBeenCalled();
   fireEvent.click(
-    screen.getByRole("button", { name: "Add 2 comments to prompt" }),
+    screen.getByRole("button", { name: "Add to prompt" }),
   );
   expect(onDraft).toHaveBeenCalledWith(
     expect.stringContaining("@@ -21,1 +21,1 @@\n-a\n+b"),

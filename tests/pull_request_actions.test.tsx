@@ -49,7 +49,7 @@ it("loads allowed methods, selects the repository preference, and requires confi
   fireEvent.click(screen.getByRole("radio", { name: "Squash" }));
   fireEvent.click(screen.getByRole("switch"));
   expect(props.onSubmit).not.toHaveBeenCalled();
-  fireEvent.click(button("Enable auto-merge"));
+  fireEvent.click(button("Enable"));
   await waitFor(() => expect(props.onClose).toHaveBeenCalledTimes(1));
   expect(props.onSubmit).toHaveBeenCalledExactlyOnceWith("squash", true);
 });
@@ -74,7 +74,8 @@ it("does not retry a failed merge or dismiss the reviewed commit on failure", as
 });
 it("confirms a state change without a merge probe or auto-merge", async () => {
   const props = example({ action: "close" });
-  fireEvent.click(button("Close pull request"));
+  // The corner button is also named Close, so press the one whose text says it.
+  fireEvent.click(screen.getByText("Close"));
   await waitFor(() => expect(props.onClose).toHaveBeenCalledOnce());
   expect(props.readOptions).not.toHaveBeenCalled();
   expect(props.onSubmit).toHaveBeenCalledExactlyOnceWith(undefined, false);

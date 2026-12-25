@@ -249,7 +249,7 @@ export function ArtifactSelectionDialog({
             disabled={!count || busy || blocked}
             onClick={() => void download()}
           >
-            {busy ? "Preparing " + progress + " of " + count : "Download ZIP"}
+            {busy ? "Preparing " + progress + " of " + count : "Download"}
           </Button>
         </DialogFooter>
       </DialogContent>

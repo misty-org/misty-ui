@@ -306,7 +306,7 @@ function ReviewerDialog({
               disabled={busy}
               onClick={() => void confirm()}
             >
-              {remove ? "Remove request" : "Request review"}
+              {remove ? "Remove" : "Request"}
             </Button>
           )}
         </DialogFooter>

@@ -37,6 +37,16 @@ export interface CalendarMutedEvent {
   calendarName?: string;
 }
 
+/** An event that takes whole days, drawn over the hours as one bar across the days it covers. */
+export interface CalendarAllDayEvent {
+  id: string;
+  title: string;
+  /** The first day it covers. */
+  day: DayString;
+  /** The last day it covers, the same as `day` for a single one. */
+  lastDay: DayString;
+}
+
 export interface CalendarAttachedPage {
   id: string;
   title: string;
@@ -82,6 +92,14 @@ export interface UsableHoursWindow extends UsableHoursRange {
   byWeekday?: Partial<Record<number, UsableHoursRange | null>>;
 }
 
+/** Consecutive days from `first` on, without Saturdays and Sundays when `weekends` is false. */
+export function daysFrom(first: DayString, count: number, weekends = true): readonly DayString[] {
+  const start = dayDate(first);
+  const days = Array.from({ length: count }, (_, index) => addDays(start, index));
+  const shown = weekends ? days : days.filter((day) => day.getDay() % 6 !== 0);
+  return (shown.length ? shown : days).map(dayString);
+}
+
 /** Returns the 7 consecutive DayStrings starting at weekStart. */
 export function weekDaysFrom(weekStart: DayString): readonly DayString[] {
   const first = dayDate(weekStart);
@@ -94,6 +112,41 @@ export function formatMinuteOfDay(minute: number): string {
   const hours = Math.floor(clamped / 60);
   const mins = clamped % 60;
   return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+}
+
+let twelveHours: boolean | undefined;
+
+/** Whether the person's own locale counts hours to twelve. */
+function countsToTwelve(): boolean {
+  twelveHours ??= Boolean(
+    new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12,
+  );
+  return twelveHours;
+}
+
+/** A time as the person's locale tells it, as short as it can be: "8 AM", "8:30 PM" or "20:30". */
+export function formatClock(minute: number): string {
+  if (!countsToTwelve()) return formatMinuteOfDay(minute % (24 * 60));
+  const [time, half] = clockParts(minute);
+  return `${time} ${half}`;
+}
+
+function clockParts(minute: number): [time: string, half: "AM" | "PM"] {
+  const rounded = Math.max(0, Math.round(minute)) % (24 * 60);
+  const hour = Math.floor(rounded / 60);
+  const mins = rounded % 60;
+  const time = `${hour % 12 || 12}${mins ? `:${String(mins).padStart(2, "0")}` : ""}`;
+  return [time, hour < 12 ? "AM" : "PM"];
+}
+
+/** A range as the person's locale tells it, naming the half of the day once: "8–9 AM". */
+export function formatClockRange(startMinute: number, endMinute: number): string {
+  if (!countsToTwelve()) return `${formatClock(startMinute)}–${formatClock(endMinute)}`;
+  const [start, startHalf] = clockParts(startMinute);
+  const [end, endHalf] = clockParts(endMinute);
+  return startHalf === endHalf
+    ? `${start}–${end} ${endHalf}`
+    : `${start} ${startHalf}–${end} ${endHalf}`;
 }
 
 /** Formats an hour number (0..23) as "HH:00". */

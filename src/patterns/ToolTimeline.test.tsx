@@ -81,6 +81,19 @@ describe("ToolRow", () => {
   });
 });
 
+describe("ToolRow's kind and reason", () => {
+  it("leads with its kind's glyph and says why it failed only while closed", () => {
+    const row = (open: boolean) => (
+      <ToolRow kind="command" name="Ran" target="npm test" state="failed" under="missing module" open={open} onToggle={vi.fn()} />
+    );
+    const { container, rerender } = render(row(false));
+    expect(container.querySelector("svg.misty-step-glyph")).toBeTruthy();
+    expect(screen.getByText("missing module")).toBeTruthy();
+    rerender(row(true));
+    expect(screen.queryByText("missing module")).toBeNull();
+  });
+});
+
 describe("ToolPath and ToolLines", () => {
   it("dims the folder and keeps a bare name whole", () => {
     const { container, rerender } = render(<ToolPath path={"src\\lib\\a.ts"} />);
@@ -132,7 +145,7 @@ describe("TurnChanges", () => {
     render(
       <TurnChanges
         files={[
-          { path: "src/a.ts", added: 2, removed: 1, onOpen },
+          { path: "/repo/src/a.ts", shown: "src/a.ts", added: 2, removed: 1, onOpen },
           { path: "b.ts", added: 5 },
         ]}
         action={<span>Review changes</span>}
@@ -140,6 +153,7 @@ describe("TurnChanges", () => {
     );
     const section = screen.getByRole("region", { name: "Changed files" });
     expect(section.textContent).toContain("2 files changed");
+    expect(section.textContent).not.toContain("/repo");
     expect(section.textContent).toContain("Review changes");
     fireEvent.click(within(section).getByRole("button", { name: /a\.ts/ }));
     expect(onOpen).toHaveBeenCalled();

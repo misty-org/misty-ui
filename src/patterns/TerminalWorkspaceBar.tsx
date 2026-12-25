@@ -61,7 +61,7 @@ export function TerminalPaneBar({
               shrink
               aria-label={`Focus ${title}`}
               aria-pressed={focused}
-              className="gap-2 overflow-hidden px-2"
+              className="max-w-full gap-2 overflow-hidden px-2"
               onClick={onFocusPane}
             >
               {content}

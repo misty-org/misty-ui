@@ -278,7 +278,12 @@ export function PullRequestThreads(props: PullRequestThreadsProps) {
             </Text>
           ) : null}
           {onMore && (
-            <Button size="sm" disabled={busy} onClick={onMore}>
+            <Button
+              size="sm"
+              className="self-center"
+              disabled={busy}
+              onClick={onMore}
+            >
               Load more threads
             </Button>
           )}

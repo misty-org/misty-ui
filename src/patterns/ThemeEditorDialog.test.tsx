@@ -85,11 +85,11 @@ it("retains the other half across edits, validation and reset, then applies expl
   expect(screen.getByRole("alert").textContent).toMatch(/other appearance/);
   click("Canvas #eef7fb");
   change("Choose accent color", "#787878");
-  click("Apply colors");
+  click("Apply");
   expect(onApply).not.toHaveBeenCalled();
   mode("Dark");
   click("Reset dark");
-  click("Apply colors");
+  click("Apply");
   expect(onApply).toHaveBeenCalledExactlyOnceWith({
     light: { canvas: "#eef7fb", accent: "#787878" },
   });

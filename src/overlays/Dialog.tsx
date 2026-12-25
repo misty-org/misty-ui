@@ -117,7 +117,7 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
  * (a picker, a list), xl 896 (a layout chooser, help), and `media`, a large viewer that takes
  * the window less a margin, for images, documents and previews.
  */
-export type DialogSize = "sm" | "md" | "lg" | "xl" | "media";
+export type DialogSize = "form" | "sm" | "md" | "lg" | "xl" | "media";
 
 /**
  * `flow` (default): the whole dialog scrolls when it is taller than the window. `scroll`: the
@@ -127,8 +127,9 @@ export type DialogSize = "sm" | "md" | "lg" | "xl" | "media";
 export type DialogLayout = "flow" | "scroll";
 
 const dialogSizeClass: Record<DialogSize, string> = {
-  sm: "max-w-sm",
-  md: "max-w-lg",
+  form: "max-w-[calc(var(--ui-form-max)+var(--dialog-inset)*2+2px)] [--ui-button-max:100%] [--ui-field-max:100%]",
+  sm: "max-w-sm [--ui-field-max:100%]",
+  md: "max-w-lg [--ui-field-max:100%]",
   lg: "max-w-2xl",
   xl: "max-w-4xl",
   media:
@@ -139,7 +140,11 @@ const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
     container?: HTMLElement | null;
-    /** sm 384, md 512 (default), lg 672, xl 896, or `media` for a large viewer. */
+    /**
+     * sm 384, md 512 (default), lg 672, xl 896, or `media` for a large viewer. A form of short
+     * fields takes sm, which they fill; from lg up a field stops at its own limit. `form` is the
+     * column signing in stands in, where the fields and the buttons share one width.
+     */
     size?: DialogSize;
     /** `scroll` keeps the header and footer fixed and scrolls the DialogBody. */
     layout?: DialogLayout;
@@ -307,7 +312,9 @@ const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
     data-slot="dialog-header"
     className={cn(
       "flex shrink-0 flex-col gap-1 text-left",
-      "not-group-data-[sheet]/dialog:-mx-(--dialog-inset) not-group-data-[sheet]/dialog:border-b not-group-data-[sheet]/dialog:border-charcoal-border not-group-data-[sheet]/dialog:px-(--dialog-inset) not-group-data-[sheet]/dialog:pb-3.5 not-group-data-[sheet]/dialog:pr-12",
+      "not-group-data-[sheet]/dialog:pr-8",
+      // A line only where the body scrolls under it.
+      "not-group-data-[sheet]/dialog:group-data-[layout=scroll]/dialog:-mx-(--dialog-inset) not-group-data-[sheet]/dialog:group-data-[layout=scroll]/dialog:border-b not-group-data-[sheet]/dialog:group-data-[layout=scroll]/dialog:border-charcoal-border not-group-data-[sheet]/dialog:group-data-[layout=scroll]/dialog:px-(--dialog-inset) not-group-data-[sheet]/dialog:group-data-[layout=scroll]/dialog:pb-3.5",
       "group-data-[sheet]/dialog:h-(--ui-header) group-data-[sheet]/dialog:flex-row",
       "group-data-[sheet]/dialog:items-center group-data-[sheet]/dialog:pl-3 group-data-[sheet]/dialog:pr-14",
       "group-data-[sheet]/dialog:border-b group-data-[sheet]/dialog:border-charcoal-border",
@@ -347,9 +354,11 @@ const DialogBody = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement
 DialogBody.displayName = "DialogBody";
 
 /**
- * The dialog's buttons, right-aligned: a quiet Cancel, then its one primary action. Every button in
- * it is the footer's one size (40.5px), whatever size it asks for. `start` holds what belongs at
- * the footer's other end, such as a "Create more" switch, left as it is.
+ * The dialog's buttons, right-aligned: Cancel, then its one primary action. They read as one set,
+ * whatever size or variant they ask for: one height, one padding, each as wide as its label, and
+ * every button but the action in the same soft fill. Keep labels to a word or two: the title already
+ * says what is being made, so the action is "Create", never "Create workspace". `start` holds what belongs at the footer's other end, such
+ * as a "Create more" switch or a Reset, as wide as its label.
  */
 const DialogFooter = ({
   className,
@@ -363,7 +372,8 @@ const DialogFooter = ({
       data-slot="dialog-footer"
       className={cn(
         "flex shrink-0 items-center justify-end gap-(--ui-row-gap)",
-        "not-group-data-[sheet]/dialog:-mx-(--dialog-inset) not-group-data-[sheet]/dialog:border-t not-group-data-[sheet]/dialog:border-charcoal-border not-group-data-[sheet]/dialog:px-(--dialog-inset) not-group-data-[sheet]/dialog:pt-3.5",
+        "not-group-data-[sheet]/dialog:pt-1",
+        "not-group-data-[sheet]/dialog:group-data-[layout=scroll]/dialog:-mx-(--dialog-inset) not-group-data-[sheet]/dialog:group-data-[layout=scroll]/dialog:border-t not-group-data-[sheet]/dialog:group-data-[layout=scroll]/dialog:border-charcoal-border not-group-data-[sheet]/dialog:group-data-[layout=scroll]/dialog:px-(--dialog-inset) not-group-data-[sheet]/dialog:group-data-[layout=scroll]/dialog:pt-3.5",
         "group-data-[sheet]/dialog:border-t group-data-[sheet]/dialog:border-charcoal-border",
         "group-data-[sheet]/dialog:px-3 group-data-[sheet]/dialog:py-2",
         touch && "mt-auto flex-col items-stretch justify-start",
@@ -372,7 +382,9 @@ const DialogFooter = ({
       {...props}
     >
       {start ? (
-        <div className={cn("flex min-w-0 items-center gap-(--ui-row-gap)", !touch && "mr-auto")}>{start}</div>
+        <div className={cn("flex min-w-fit items-center gap-(--ui-row-gap)", !touch && "mr-auto")}>
+          <FooterControls side="start">{start}</FooterControls>
+        </div>
       ) : null}
       <FooterControls>{children}</FooterControls>
     </div>

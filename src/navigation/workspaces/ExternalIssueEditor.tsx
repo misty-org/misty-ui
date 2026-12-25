@@ -346,7 +346,7 @@ export function ExternalIssueEditor({
               disabled={!valid || !!busy}
               onClick={() => setReview(true)}
             >
-              Review changes
+              Review
             </Button>
           )}
           {draft && review && (
@@ -355,9 +355,7 @@ export function ExternalIssueEditor({
               disabled={!valid || !!busy || spent}
               onClick={() => void commit()}
             >
-              {creating
-                ? "Create issue in " + brand
-                : "Save changes in " + brand}
+              {creating ? "Create" : "Save"}
             </Button>
           )}
         </DialogFooter>

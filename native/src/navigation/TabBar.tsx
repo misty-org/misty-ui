@@ -47,9 +47,9 @@ export function TabBar<Value extends string>({
     <View
       pointerEvents="box-none"
       style={{ bottom: Math.max(bottom, 9) }}
-      className={cn("absolute inset-x-0 flex-row px-4", action ? "justify-between" : "justify-center")}
+      className={cn("absolute inset-x-0 flex-row gap-2 px-4", action ? "justify-between" : "justify-center")}
     >
-      <View accessibilityRole="tablist" className={cn(surface, "w-60 flex-row gap-1 p-1")}>
+      <View accessibilityRole="tablist" className={cn(surface, "w-60 shrink flex-row gap-1 p-1")}>
         {items.map((item) => {
           const selected = item.value === value;
           return (

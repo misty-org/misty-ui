@@ -333,9 +333,7 @@ export function TurnReviewDialog({
                 onClose();
               }}
             >
-              {drafts.length > 1
-                ? `Add ${drafts.length} comments to prompt`
-                : "Add to prompt"}
+              Add to prompt
             </Button>
           )}
         </DialogFooter>

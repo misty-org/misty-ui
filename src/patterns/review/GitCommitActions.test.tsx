@@ -127,7 +127,7 @@ it("validates the branch in both the field and submit handler, then clears it wh
   const field = screen.getByRole("textbox", {
     name: "Branch name",
   }) as HTMLInputElement;
-  const submit = screen.getByRole("button", { name: "Create branch" });
+  const submit = screen.getByRole("button", { name: "Create" });
   expect(submit.hasAttribute("disabled")).toBe(true);
   for (const name of [
     "main",

@@ -1,0 +1,29 @@
+/*
+ * Every framed control stops at --ui-field-max, however wide the page, panel or dialog that holds
+ * it. The limit is inherited, so a shell that is already as narrow as its form (a small dialog, a
+ * form column) or a control that has to span (`wide`) sets it to 100% and what it holds fills it.
+ * Writing keeps the full width: a textarea, and the Field around one. An input edited in place
+ * (title, quiet, bare) or in a browser bar (address) has no frame, so it fills its place too.
+ */
+@layer components {
+  :where(
+    [data-slot="field"]:not(:has([data-slot="textarea"])),
+    [data-slot="input"]:is(
+        [data-variant="default"],
+        [data-variant="compact"],
+        [data-variant="toolbar"],
+        [data-variant="smoke"]
+      ),
+    /* A password box and its eye, which stand in one frame. */
+    :has(> [data-slot="input"] + span [data-icon-button]),
+    [data-slot="select-trigger"],
+    [data-slot="search-field"],
+    [data-slot="secret-field"],
+    [data-slot="shortcut-field"],
+    [data-slot="choice-group"][data-fill],
+    [data-slot="slider"],
+    [data-slot="progress"]:not([data-variant="media"])
+  ) {
+    max-width: var(--ui-field-max);
+  }
+}

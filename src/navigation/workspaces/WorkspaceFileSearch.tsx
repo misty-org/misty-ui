@@ -312,6 +312,7 @@ export function WorkspaceFileSearchPane({
         data-combined-search-field=""
       >
         <SearchField
+          wide
           ref={field}
           autoFocus
           value={query}

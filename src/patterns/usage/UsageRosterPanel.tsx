@@ -54,6 +54,7 @@ export function LiveCheck({ row, busy }: { row: UsageRow; busy?: boolean }) {
     <Button
       icon={RefreshCw}
       variant="secondary"
+      className="justify-self-start"
       disabled={busy}
       onClick={() => setReview(true)}
     >
@@ -197,6 +198,7 @@ export function UsageRosterPanel({
                   iconEnd={ChevronRight}
                   justify="start"
                   className="flex-1"
+                  fill
                   shrink
                   onClick={() => onSelect(row.id)}
                 >

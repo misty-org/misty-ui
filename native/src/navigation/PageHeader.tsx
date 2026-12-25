@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronLeft } from "lucide-react-native";
+import { ChevronDown, ChevronLeft, X } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,6 +6,7 @@ import { IconButton } from "../controls/IconButton";
 import { Press } from "../controls/Press";
 import { Text } from "../display/Text";
 import { Icon } from "../icons/Icon";
+import { useFirstInPane } from "../layout/Pane";
 import { cn } from "../lib/class_names";
 
 /** The bar over a pushed page: Back, what the page is, and its own controls. */
@@ -28,8 +29,12 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   const { top } = useSafeAreaInsets();
+  const first = useFirstInPane();
+  // A step back inside the page still shows. Only leaving it does not.
+  const leaves = Boolean(onBack) && first?.leave === onBack;
+  const back = leaves && !first?.closes ? undefined : onBack;
   const spoken = line ? `${title}, ${line}` : title;
-  const middle = cn("min-w-0 flex-1 flex-row items-center gap-2 rounded-lg py-0.5", !onBack && "pl-2");
+  const middle = cn("min-w-0 flex-1 flex-row items-center gap-2 rounded-lg py-0.5", !back && "pl-2");
   const inside = (
     <>
       {leading}
@@ -42,7 +47,7 @@ export function PageHeader({
   return (
     <View style={{ paddingTop: top }} className="border-b-[0.5px] border-charcoal-border bg-charcoal-bg">
       <View className="min-h-12 flex-row items-center gap-2 px-2 py-1">
-        {onBack ? <IconButton label="Back" icon={ChevronLeft} onPress={onBack} /> : null}
+        {back ? <IconButton label={leaves ? "Close" : "Back"} icon={leaves ? X : ChevronLeft} onPress={back} /> : null}
         {onPress ? (
           <Press accessibilityLabel={spoken} className={middle} onPress={onPress}>{inside}</Press>
         ) : (

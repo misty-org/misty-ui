@@ -23,6 +23,7 @@ export function CommitHistoryMore({
       <Button
         variant="quiet"
         size="sm"
+        className="self-center"
         disabled={loading}
         aria-busy={loading}
         onClick={onLoad}

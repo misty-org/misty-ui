@@ -21,12 +21,14 @@ export type ChatRowProps = Pick<ViewProps, "accessibilityRole" | "accessibilityS
   hint?: string;
   /** Something other than a count at the end, such as a check. */
   end?: ReactNode;
+  /** Its page is open beside the list. */
+  active?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
 };
 
 /** A person or a group in a list: their face, name and a line under it. */
-export function ChatRow({ face, name, nameColor, line, when, unread = 0, muted, hint, end, ...press }: ChatRowProps) {
+export function ChatRow({ face, name, nameColor, line, when, unread = 0, muted, hint, end, active, ...press }: ChatRowProps) {
   const waiting = muted ? 0 : unread;
   const tint = useRoleColor(nameColor);
   return (
@@ -36,6 +38,7 @@ export function ChatRow({ face, name, nameColor, line, when, unread = 0, muted, 
       // With nothing to open it is only a line in a list.
       accessibilityRole={press.onPress ? "button" : "text"}
       wash={press.onPress ? "rounded-lg bg-row-active" : ""}
+      active={active}
       className={cn("mx-2 min-h-12 flex-row items-center gap-3 rounded-lg px-2 py-1.5", muted && "opacity-55")}
       {...press}
     >

@@ -29,6 +29,11 @@
   --ui-icon-inset: calc(var(--spacing) * 2);
   --ui-control-gap: calc(var(--spacing) * 1.5);
   --ui-row-gap: calc(var(--spacing) * 2);
+  /* The widest a button gets. A phone's buttons may span it; desktop.css sets the desktop's limit. */
+  --ui-button-max: 26.25rem;
+  /* The widest a field gets, and the column a sign-in or setup form stands in. */
+  --ui-field-max: 26.25rem;
+  --ui-form-max: 26.25rem;
   --ui-icon: 1.125rem;
   --ui-icon-compact: 1.125rem;
   --ui-icon-detail: 0.984375rem;

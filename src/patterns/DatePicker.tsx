@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, CalendarDays, X } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from "lucide-react";
 import * as React from "react";
 import { cn } from "../class_names";
 import { IconButton } from "../controls/IconButton";
@@ -14,6 +14,7 @@ import {
   type DayString,
   type WeekStart,
 } from "./day_strings";
+import { calendarNowFill } from "./CalendarBlock";
 import { Command, CommandInput, CommandItem, CommandList, CommandSeparator } from "../overlays/Command";
 
 export { addDays, dayDate, dayLabel, dayString, weekStartOf, type DayString, type WeekStart } from "./day_strings";
@@ -113,6 +114,7 @@ export function parseDateQuery(
 const longFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
 const narrowFormat = new Intl.DateTimeFormat(undefined, { weekday: "narrow" });
+const shortFormat = new Intl.DateTimeFormat(undefined, { weekday: "short" });
 
 export type MonthGridProps = {
   /** The month shown, as any day in it. */
@@ -129,6 +131,15 @@ export type MonthGridProps = {
   onPick(day: DayString): void;
   /** What the grid picks, for screen readers ("Due date"). */
   label: string;
+  /**
+   * `sidebar` is a calendar's own month beside its days: the arrows alone over it while it is on `value`'s month, two letters to
+   * a weekday, today's number on red as in the calendar, and the days in `band` as one bar.
+   */
+  look?: "picker" | "sidebar";
+  /** The days the calendar beside it shows, first and last. */
+  band?: { from: DayString; to: DayString };
+  /** Today, where the calendar's time zone has another than this computer's. */
+  today?: DayString;
 };
 
 /**
@@ -136,8 +147,9 @@ export type MonthGridProps = {
  * side, the weekdays' initials from the person's own first day of the week, then six weeks of days.
  * Days of the months either side are muted, today is bright, the picked day is filled with the
  * primary look, and days out of `min`…`max` are disabled. Arrow keys move a day or a week, Page
- * Up and Page Down a month, Enter picks. A picker's own grid sits in a `DatePickerMenu`; a whole
- * month of tasks is a calendar page instead.
+ * Up and Page Down a month, Enter picks. A picker's own grid sits in a `DatePickerMenu`, and
+ * `look="sidebar"` stands beside a calendar to jump around it; a whole month of tasks is a
+ * calendar page instead.
  */
 export function MonthGrid({
   month,
@@ -149,11 +161,15 @@ export function MonthGrid({
   weekStart = 1,
   onPick,
   label,
+  look = "picker",
+  band,
+  today: givenToday,
 }: MonthGridProps) {
+  const sidebar = look === "sidebar";
   const shown = dayDate(month);
   const first = new Date(shown.getFullYear(), shown.getMonth(), 1);
   const start = weekStartOf(first, weekStart);
-  const today = dayString(new Date());
+  const today = givenToday ?? dayString(new Date());
   const days = Array.from({ length: 42 }, (_, index) => dayString(addDays(start, index)));
   const [focus, setFocus] = React.useState<DayString>(value ?? today);
   const grid = React.useRef<HTMLDivElement>(null);
@@ -182,29 +198,43 @@ export function MonthGrid({
       move(dayString(addMonths(dayDate(focus), event.key === "PageUp" ? -1 : 1)));
     }
   };
-  const weekdays = Array.from({ length: 7 }, (_, index) => narrowFormat.format(addDays(start, index)));
+  const weekdays = Array.from({ length: 7 }, (_, index) =>
+    sidebar
+      ? shortFormat.format(addDays(start, index)).slice(0, 2)
+      : narrowFormat.format(addDays(start, index)),
+  );
+  const inBand = (day: DayString) => Boolean(band && day >= band.from && day <= band.to);
   return (
-    <div data-slot="month-grid" className="grid gap-1 p-1">
-      <div className="flex h-8 items-center gap-1 pl-2">
-        <Text size="control" weight="medium" className="min-w-0 flex-1">
-          {monthFormat.format(shown)}
+    <div data-slot="month-grid" data-look={look} className="grid gap-1 p-1">
+      <div className={cn("flex items-center gap-1 pl-2", sidebar ? "h-7" : "h-8")}>
+        <Text
+          size={sidebar ? "meta" : "control"}
+          weight="medium"
+          className="min-w-0 flex-1"
+        >
+          {/* The calendar beside it names the month, until its arrows browse to another. */}
+          {sidebar && inMonth(value) ? null : monthFormat.format(shown)}
         </Text>
         <IconButton label="Previous month" size="sm" onClick={() => onMonthChange(dayString(addMonths(first, -1)))}>
-          <ChevronLeft />
+          {sidebar ? <ChevronUp /> : <ChevronLeft />}
         </IconButton>
         <IconButton label="Next month" size="sm" onClick={() => onMonthChange(dayString(addMonths(first, 1)))}>
-          <ChevronRight />
+          {sidebar ? <ChevronDown /> : <ChevronRight />}
         </IconButton>
       </div>
       <div aria-hidden className="grid grid-cols-7">
         {weekdays.map((name, index) => (
-          <span key={index} className="grid h-6 place-items-center text-caption text-cream-muted">
+          <span key={index} className={cn(
+              "grid h-6 place-items-center text-cream-muted",
+              sidebar ? "text-micro" : "text-caption",
+            )}
+          >
             {name}
           </span>
         ))}
       </div>
-      <div ref={grid} role="grid" aria-label={label} className="grid grid-cols-7 gap-px" onKeyDown={onKeyDown}>
-        {days.map((day) => {
+      <div ref={grid} role="grid" aria-label={label} className={cn("grid grid-cols-7", sidebar ? "gap-y-px" : "gap-px")} onKeyDown={onKeyDown}>
+        {days.map((day, index) => {
           const date = dayDate(day);
           const outside = date.getMonth() !== shown.getMonth();
           const picked = day === value;
@@ -223,16 +253,35 @@ export function MonthGrid({
               onClick={() => onPick(day)}
               onFocus={() => setFocus(day)}
               className={cn(
-                "relative grid h-8 place-items-center rounded-md text-meta tabular-nums outline-none transition-colors",
+                "group/day relative grid place-items-center tabular-nums outline-none transition-colors",
+                sidebar ? "h-6 text-caption" : "h-8 rounded-md text-meta",
+                sidebar && inBand(day) && "bg-control-hover",
+                sidebar && (day === band?.from || index % 7 === 0) && "rounded-l-md",
+                sidebar && (day === band?.to || index % 7 === 6) && "rounded-r-md",
                 outside ? "text-cream-muted" : "text-cream",
                 day === today && !picked && "font-semibold text-cream-bright",
-                picked
+                sidebar
+                  ? null
+                  : picked
                   ? "bg-cream-bright text-charcoal-bg"
                   : "hover:bg-control-hover focus-visible:bg-control-hover",
                 disabled && "pointer-events-none opacity-40",
               )}
             >
-              {date.getDate()}
+              {sidebar ? (
+                <span
+                  className={cn(
+                    "grid h-5 min-w-5 place-items-center rounded-sm px-0.5",
+                    day === today
+                      ? calendarNowFill
+                      : "group-hover/day:bg-control-hover group-focus-visible/day:bg-control-hover",
+                  )}
+                >
+                  {date.getDate()}
+                </span>
+              ) : (
+                date.getDate()
+              )}
               {marked.includes(day) && !picked ? (
                 <span aria-hidden className="absolute bottom-1 size-1 rounded-full bg-cream-muted" />
               ) : null}

@@ -61,6 +61,7 @@ export function ProjectDirectory({
                 <Button
                   key={item.url}
                   variant="quiet"
+                  fill
                   disabled={busy}
                   onClick={() => onChoose(item.url)}
                 >

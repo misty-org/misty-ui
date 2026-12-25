@@ -43,16 +43,17 @@ export function useCompactControls(): boolean {
   return useContext(Compact);
 }
 
-const InFooter = createContext(false);
+const InFooter = createContext<false | "start" | "end">(false);
 
 /**
- * DialogFooter and AlertDialogFooter align footer actions to md on desktop and lg on touch.
+ * DialogFooter and AlertDialogFooter give every button in them one size and one look: md on desktop, lg on
+ * touch, with the same padding, each as wide as its own label.
  */
-export function FooterControls({ children }: { children: ReactNode }) {
-  return <InFooter.Provider value>{children}</InFooter.Provider>;
+export function FooterControls({ side = "end", children }: { side?: "start" | "end"; children: ReactNode }) {
+  return <InFooter.Provider value={side}>{children}</InFooter.Provider>;
 }
 
-/** Whether the control sits in a dialog's footer, so it takes the footer's size. */
-export function useFooterControls(): boolean {
+/** Which end of a dialog's footer the control sits at, if any, so it takes the footer's size and look. */
+export function useFooterControls(): false | "start" | "end" {
   return useContext(InFooter);
 }

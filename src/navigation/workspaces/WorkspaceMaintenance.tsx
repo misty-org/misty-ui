@@ -301,7 +301,7 @@ export function WorkspaceMaintenance(props: Props) {
                         props.onClearRun?.();
                       }}
                     >
-                      Back to review
+                      Back
                     </Button>
                   )}
                   <Button variant="primary" onClick={props.onClose}>
@@ -355,7 +355,7 @@ export function WorkspaceMaintenance(props: Props) {
                   props.onRun?.(selectedItems);
                 }}
               >
-                Confirm cleanup
+                Clean up
               </Button>
             </DialogFooter>
           </>
@@ -526,11 +526,11 @@ export function WorkspaceMaintenance(props: Props) {
               )}
               {props.onInspector && (
                 <Button variant="secondary" onClick={props.onInspector}>
-                  Inspect terminals
+                  Terminals
                 </Button>
               )}
               <Button variant="secondary" onClick={props.onBoard}>
-                Workspace board
+                Board
               </Button>
               {canCleanup && selectedItems.length > 0 && (
                 <Button
@@ -538,7 +538,7 @@ export function WorkspaceMaintenance(props: Props) {
                   disabled={props.busy}
                   onClick={() => setStep("confirm")}
                 >
-                  Review cleanup ({selectedItems.length})
+                  Review {selectedItems.length}
                 </Button>
               )}
             </DialogFooter>

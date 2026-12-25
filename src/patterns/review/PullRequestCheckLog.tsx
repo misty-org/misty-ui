@@ -138,7 +138,7 @@ export function PullRequestCheckLog({
         as.login +
         ". " +
         impact,
-      confirmLabel: "Rerun job",
+      confirmLabel: "Rerun",
       onConfirm: async () => {
         if (
           request !== generation.current ||

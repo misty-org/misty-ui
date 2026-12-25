@@ -11,7 +11,6 @@ import { MenuTrigger } from "../overlays/MenuTrigger";
 import { Button } from "../controls/Button";
 import { Kbd } from "../display/Kbd";
 import { Text } from "../display/Text";
-import { MistyMark } from "../icons/MistyMark";
 
 export type WorkbenchLandingAction = {
   label: string;
@@ -27,7 +26,7 @@ export type WorkbenchLandingShortcut = {
 };
 
 export type WorkbenchLandingProps = {
-  /** When resuming a workspace, show its name in place of the product name. */
+  /** When resuming a workspace, its name as the heading. Otherwise there is none. */
   workspaceName?: string;
   /** Paired action buttons and workspace shortcuts on the desktop landing. */
   desktopActions?: boolean;
@@ -44,29 +43,6 @@ export type WorkbenchLandingProps = {
   /** Shortcuts already registered by the host. */
   shortcuts?: readonly WorkbenchLandingShortcut[];
 };
-
-// Keep the host's effective bindings, including unassigned chords.
-function LandingBrand({ workspaceName }: { workspaceName?: string }) {
-  return (
-    <>
-      <div
-        data-slot="landing-brand"
-        className="flex size-[5rem] shrink-0 items-center justify-center rounded-2xl border border-charcoal-border/80 bg-charcoal-card bg-linear-to-b from-charcoal-hover/80 to-charcoal-bg shadow-sm"
-      >
-        <MistyMark className="size-[3rem] text-cream-bright" />
-      </div>
-      <Text
-        as="h1"
-        tone="bright"
-        bare={!workspaceName}
-        full={!!workspaceName}
-        className="m-0 max-w-full text-4xl font-bold tracking-tight"
-      >
-        {workspaceName ?? "MISTY"}
-      </Text>
-    </>
-  );
-}
 
 function ShortcutKeyCombo({ keys }: { keys: string }) {
   const separated = keys.includes("+") && keys !== "+";
@@ -94,7 +70,7 @@ function ShortcutKeyCombo({ keys }: { keys: string }) {
   );
 }
 
-/** An empty pane centers the brand and registered actions. Auto margins let short panes scroll. */
+/** An empty pane centers one line and the registered actions, with no logo or product name. Auto margins let short panes scroll. */
 export function WorkbenchLanding({
   workspaceName,
   desktopActions = false,
@@ -128,7 +104,16 @@ export function WorkbenchLanding({
     >
       <div className="m-auto w-full max-w-lg shrink-0 px-3 @sm/landing:px-[1.5rem]">
         <div className="flex flex-col items-center gap-[1rem] py-[2rem]">
-          <LandingBrand workspaceName={workspaceName} />
+          {workspaceName ? (
+            <Text
+              as="h1"
+              tone="bright"
+              full
+              className="m-0 max-w-full text-4xl font-bold tracking-tight"
+            >
+              {workspaceName}
+            </Text>
+          ) : null}
           <Text
             as="p"
             bare

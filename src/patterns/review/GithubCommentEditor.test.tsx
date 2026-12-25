@@ -17,7 +17,7 @@ it("keeps an unconfirmed edit available to copy and blocks repeated writes", asy
   fireEvent.click(button("Edit comment"));
   const body = await screen.findByRole("textbox");
   fireEvent.change(body, { target: { value: "Updated" } });
-  const submit = button("Save on GitHub");
+  const submit = button("Save");
   fireEvent.click(submit);
   expect((await screen.findByRole("alert")).textContent).toContain(
     "Copy your draft",
@@ -39,7 +39,7 @@ it("requires explicit delete confirmation and blocks an uncertain retry", async 
   fireEvent.click(button("Delete comment"));
   expect(await screen.findByText("Initial")).toBeTruthy();
   expect(onDelete).not.toHaveBeenCalled();
-  const submit = button("Delete on GitHub");
+  const submit = button("Delete");
   fireEvent.click(submit);
   expect((await screen.findByRole("alert")).textContent).toContain("Refresh");
   expect(submit.hasAttribute("disabled")).toBe(true);

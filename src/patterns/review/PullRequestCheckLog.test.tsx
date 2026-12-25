@@ -68,7 +68,7 @@ it("keeps failed step details available when a log expires and never automatical
   fireEvent.click(screen.getByRole("button", { name: "Rerun job" }));
   const dialog = await screen.findByRole("alertdialog");
   expect(current.rerun).not.toHaveBeenCalled();
-  fireEvent.click(within(dialog).getByText("Rerun job"));
+  fireEvent.click(within(dialog).getByText("Rerun"));
   await screen.findByText(/Rerun unconfirmed/);
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   expect(current.rerun).toHaveBeenCalledExactlyOnceWith(job, viewer);

@@ -208,7 +208,7 @@ export function ResourceManager({
     const ended = await confirm({
       title: `End “${session.label}”?`,
       what: `This stops the terminal in ${session.folder || "its private folder"} and its running commands. Unsaved work may be lost. This can’t be undone.`,
-      confirmLabel: "End terminal",
+      confirmLabel: "End",
       onConfirm: () => onEnd(session),
     });
     setConfirming(false);
@@ -306,6 +306,7 @@ export function ResourceManager({
                 {onDashboard && (
                   <Button
                     variant="quiet"
+                    fill
                     icon={Bot}
                     iconEnd={ChevronRight}
                     onClick={() => {
@@ -319,6 +320,7 @@ export function ResourceManager({
                 {sessions && (
                   <Button
                     variant="quiet"
+                    fill
                     icon={SquareTerminal}
                     iconEnd={ChevronRight}
                     onClick={() => setPage("ptys")}

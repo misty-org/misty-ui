@@ -53,6 +53,12 @@ const inputVariants = {
     "placeholder:text-cream-muted hover:border-charcoal-active focus:border-cream-muted",
     "disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger",
   ],
+  quiet: [
+    "h-7 w-full min-w-0 rounded-md bg-transparent px-1.5 text-control text-cream",
+    "outline-none transition-colors placeholder:text-cream-muted",
+    "hover:bg-row-hover focus:bg-control-hover",
+    "disabled:pointer-events-none disabled:opacity-50 aria-invalid:text-danger",
+  ],
   bare: [
     "w-full min-w-0 bg-transparent text-control text-cream outline-none placeholder:text-cream-muted",
     "disabled:pointer-events-none disabled:opacity-50",
@@ -65,7 +71,9 @@ type InputProps = React.ComponentProps<"input"> & {
    * height and corners are fixed: never set them with className. title is a heading written where
    * it stands, as Textarea's title is: no frame and no fill, its text starting on the same line as
    * the text under it (a description), so the two read as one place to write:
-   * `<Input variant="title" aria-label="Task title" value={title} onChange={…} />`.
+   * `<Input variant="title" aria-label="Task title" value={title} onChange={…} />`. quiet is a
+   * fact edited where it stands (an event's time, its link): plain text that takes a soft fill
+   * under the pointer and while typing.
    */
   variant?: keyof typeof inputVariants;
   /** Sizes a password field and its eye together. */

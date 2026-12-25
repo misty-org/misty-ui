@@ -147,7 +147,7 @@ export function GithubCommentEditor(
               disabled={pending || unconfirmed || (editing && !valid)}
               onClick={() => void commit()}
             >
-              {editing ? "Save on GitHub" : "Delete on GitHub"}
+              {editing ? "Save" : "Delete"}
             </Button>
           </DialogFooter>
         </DialogContent>

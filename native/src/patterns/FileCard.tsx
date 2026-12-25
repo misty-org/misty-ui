@@ -20,18 +20,21 @@ export type FileCardProps = {
   hint?: string;
   /** Given while several are being picked: whether this one is. */
   selected?: boolean;
+  /** It is open beside the list. */
+  active?: boolean;
   className?: string;
   onPress: () => void;
   onLongPress?: () => void;
 };
 
 /** A file as a picture of its first page, or a folder, with its name under it. */
-export function FileCard({ kind, kindName, name, line, cover, end, hint, selected, className, onPress, onLongPress }: FileCardProps) {
+export function FileCard({ kind, kindName, name, line, cover, end, hint, selected, active, className, onPress, onLongPress }: FileCardProps) {
   return (
     <Press
       scrolls
       accessibilityRole={selected === undefined ? "button" : "checkbox"}
-      accessibilityState={{ checked: selected }}
+      active={active}
+      accessibilityState={{ checked: selected, selected: active }}
       accessibilityLabel={[name, kindName, line, hint].filter(Boolean).join(", ")}
       wash="rounded-xl bg-row-active"
       className={cn("rounded-xl p-1.5", className)}

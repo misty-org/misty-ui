@@ -102,7 +102,7 @@ export function PropertyList({ items, layout = "side", label, className }: Prope
               layout === "grouped" ? "text-cream-muted" : "text-cream",
               (layout === "side" || layout === "grouped") && "flex-1 justify-end text-right",
               layout === "info" && "block [overflow-wrap:anywhere]",
-              layout === "rail" && "flex-wrap [&>*]:w-full [&>*]:min-w-0",
+              layout === "rail" && "flex-wrap [&>*]:w-full [&>*]:min-w-0 [&>[data-slot=button]]:max-w-none",
             )}
           >
             {layout === "info" && (typeof item.value === "string" || typeof item.value === "number") ? (

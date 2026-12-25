@@ -13,6 +13,13 @@
     "wide": true,
     "order": 0
   },
+  "controls/ButtonStack": {
+    "name": "ButtonStack",
+    "file": "controls/ButtonStack.tsx",
+    "about": "One width down the stack, or equal parts of a row.",
+    "wide": true,
+    "order": 5
+  },
   "controls/Checkbox": {
     "name": "Checkbox",
     "file": "controls/Checkbox.tsx",
@@ -207,6 +214,13 @@
     "about": "",
     "wide": false,
     "order": 11
+  },
+  "controls/TimeField": {
+    "name": "TimeField",
+    "file": "controls/TimeField.tsx",
+    "about": "A time edited where it stands, typed in any usual form.",
+    "wide": false,
+    "order": 12
   },
   "display/AgentFace": {
     "name": "AgentFace",
@@ -673,6 +687,13 @@
     "wide": true,
     "order": 8
   },
+  "layout/InspectorRow": {
+    "name": "InspectorRow",
+    "file": "layout/InspectorRow.tsx",
+    "about": "An item's facts, each edited where it stands beside a small icon, in groups closed by a hairline.",
+    "wide": false,
+    "order": 30
+  },
   "layout/LargeTitleHeader": {
     "name": "LargeTitleHeader",
     "file": "layout/LargeTitleHeader.tsx",
@@ -970,10 +991,24 @@
     "wide": false,
     "order": 78
   },
+  "patterns/CalendarBlock": {
+    "name": "CalendarBlock",
+    "file": "patterns/CalendarBlock.tsx",
+    "about": "One item on a calendar: a soft tint of its color with a solid bar, dimmed once it is over and filled while it is open.",
+    "wide": false,
+    "order": 78
+  },
+  "patterns/CalendarMonthGrid": {
+    "name": "CalendarMonthGrid",
+    "file": "patterns/CalendarMonthGrid.tsx",
+    "about": "A private calendar's month: six weeks of days with their items a line each, and a count of what doesn't fit.",
+    "wide": true,
+    "order": 77
+  },
   "patterns/CalendarWeekGrid": {
     "name": "CalendarWeekGrid",
     "file": "patterns/CalendarWeekGrid.tsx",
-    "about": "Seven-day private calendar week view with due-items strip, usable hours shading, muted events, checkable Bot and owner work sessions, and a shortfall callout.",
+    "about": "A private calendar's days side by side over the hours: what takes whole days on top, tinted events, work sessions that can be checked off, the time it is now, and what won't fit.",
     "wide": true,
     "order": 76
   },

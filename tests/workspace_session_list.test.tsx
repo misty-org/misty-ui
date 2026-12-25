@@ -56,7 +56,7 @@ it("offers reconnect for live detached sessions and requires a separate, explici
   fireEvent.click(btn("Cancel"));
   expect(props.onStop).not.toHaveBeenCalled();
   fireEvent.click(btn("Stop Claude Code"));
-  fireEvent.click(btn("Stop agent"));
+  fireEvent.click(btn("Stop"));
   await waitFor(() =>
     expect(props.onStop).toHaveBeenCalledExactlyOnceWith(props.sessions[0]),
   );
@@ -71,8 +71,8 @@ it("invalidates a pending stop when a working session pauses for input", () => {
       sessions={[{ ...props.sessions[0]!, state: "blocked" }]}
     />,
   );
-  expect(btn("Stop agent").hasAttribute("disabled")).toBe(true);
+  expect(btn("Stop").hasAttribute("disabled")).toBe(true);
   expect(screen.getByRole("alert").textContent).toContain("changed");
-  fireEvent.click(btn("Stop agent"));
+  fireEvent.click(btn("Stop"));
   expect(props.onStop).not.toHaveBeenCalled();
 });

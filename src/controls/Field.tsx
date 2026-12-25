@@ -17,6 +17,12 @@ type FieldProps = {
   error?: React.ReactNode;
   /** What to know before typing, under the control. An error takes its place. */
   hint?: React.ReactNode;
+  /**
+   * Fills its shell instead of stopping at `--ui-field-max` (styles/form_widths.css): for a line
+   * of writing that stands over a Textarea, such as a title over its description. A Field that
+   * holds a Textarea fills on its own.
+   */
+  wide?: boolean;
   /** "stacked" puts the control under the label; "inline" puts it on the right (switches, selects). */
   layout?: "stacked" | "inline";
   className?: string;
@@ -46,7 +52,7 @@ function FieldError({
 }
 
 /** Label, control and its error, wired for assistive technology. Forms use this. */
-function Field({ label, error, hint, layout = "stacked", className, children }: FieldProps) {
+function Field({ label, error, hint, layout = "stacked", wide = false, className, children }: FieldProps) {
   const generatedId = React.useId();
   const id = children.props.id ?? generatedId;
   const errorId = `${id}-error`;
@@ -60,7 +66,7 @@ function Field({ label, error, hint, layout = "stacked", className, children }: 
     "aria-invalid": error ? true : children.props["aria-invalid"],
   });
   return (
-    <div data-slot="field" className={cn("grid gap-1.5", className)}>
+    <div data-slot="field" className={cn("grid gap-1.5", wide && "[--ui-field-max:100%]", className)}>
       {layout === "stacked" ? (
         <>
           <Label htmlFor={id} className="text-cream">

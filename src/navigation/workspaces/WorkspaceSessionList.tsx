@@ -192,7 +192,7 @@ export function WorkspaceSessionStop({
         (target.folder || "its private folder") +
         " and its running commands. Unsaved work may be lost."
       }
-      confirmLabel={isAgent(target) ? "Stop agent" : "Stop terminal"}
+      confirmLabel="Stop"
       confirmDisabled={busy || changed}
       onOpenChange={(open) => {
         if (!open) onCancel();

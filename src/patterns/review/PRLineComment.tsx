@@ -236,7 +236,7 @@ export function PRLineComment({
               variant={target.privateOnly ? "primary" : "secondary"}
               onClick={() => void submit(onKeepPrivate)}
             >
-              Keep private note
+              Keep private
             </Button>
           )}
           {!target.privateOnly && (
@@ -245,7 +245,7 @@ export function PRLineComment({
               variant="primary"
               onClick={() => void submit(onPost)}
             >
-              Post to {provider}
+              Post
             </Button>
           )}
         </DialogFooter>

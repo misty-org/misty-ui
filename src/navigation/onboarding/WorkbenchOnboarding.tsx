@@ -141,21 +141,22 @@ export function WorkbenchSetupGuide({ ready, dismissed, steps, onHide }: Workben
         }}
       >
         {active && (
-          <DialogContent>
+          <DialogContent size="sm">
             <DialogHeader>
               <DialogTitle>Onboarding checklist</DialogTitle>
             </DialogHeader>
-            <DialogBody className="flex flex-col gap-2">
-              <Text size="meta" tone="muted">
+            <DialogBody className="flex flex-col gap-1">
+              <Text size="meta" tone="muted" className="mb-1">
                 {done} of {steps.length} complete
               </Text>
               {steps.map((step) => {
                 const Icon = step.done ? CheckCircle2 : Circle;
                 return (
-                  <div key={step.id} className="flex flex-col gap-1">
+                  <div key={step.id} className="flex flex-col">
                     <Button
                       variant={step === active ? "secondary" : "quiet"}
                       justify="start"
+                      fill
                       icon={Icon}
                       aria-pressed={step === active}
                       aria-label={step.name + (step.done ? ", complete" : "")}
@@ -164,7 +165,7 @@ export function WorkbenchSetupGuide({ ready, dismissed, steps, onHide }: Workben
                       {step.name}
                     </Button>
                     {step === active && (
-                      <div className="flex flex-col items-start gap-2 py-2 pl-3">
+                      <div className="flex flex-col items-start gap-2 pt-1 pb-3 pl-6">
                         <Text size="meta" tone="muted" wrap>
                           {step.description}
                         </Text>
@@ -184,16 +185,20 @@ export function WorkbenchSetupGuide({ ready, dismissed, steps, onHide }: Workben
                 );
               })}
             </DialogBody>
-            <DialogFooter>
-              <Button
-                variant="quiet"
-                onClick={() => {
-                  close();
-                  hide();
-                }}
-              >
-                Hide from sidebar
-              </Button>
+            <DialogFooter
+              start={
+                <Button
+                  variant="quiet"
+                  aria-label="Hide from sidebar"
+                  onClick={() => {
+                    close();
+                    hide();
+                  }}
+                >
+                  Hide
+                </Button>
+              }
+            >
               <Button onClick={close}>Done</Button>
             </DialogFooter>
           </DialogContent>

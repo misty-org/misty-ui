@@ -46,6 +46,8 @@ export type TaskRowProps = RowActions &
     onStatus?: () => void;
     /** Given while several are picked: whether this one is. Its box takes the status mark's place. */
     checked?: boolean;
+    /** Its page is open beside the list. */
+    active?: boolean;
     /** How deep it is under the task it is a part of. */
     depth?: number;
     /** Given for a task whose subtasks can show under it. */
@@ -103,7 +105,7 @@ export function TaskFactLine({ taskKey, hideKey, status, priority, labels = [], 
 }
 
 /** One task in a list: its status and title, then its key, priority and what else it has in one quiet line. */
-export function TaskRow({ onPress, onLongPress, onStatus, checked, depth = 0, expanded, onExpand, accessibilityActions = [], onAccessibilityAction, ...facts }: TaskRowProps) {
+export function TaskRow({ onPress, onLongPress, onStatus, checked, active, depth = 0, expanded, onExpand, accessibilityActions = [], onAccessibilityAction, ...facts }: TaskRowProps) {
   const { title, status, assignee } = facts;
   const picking = checked !== undefined;
   const folds = onExpand ? { name: "expand", label: expanded ? "Hide subtasks" : "Show subtasks" } : undefined;
@@ -112,7 +114,8 @@ export function TaskRow({ onPress, onLongPress, onStatus, checked, depth = 0, ex
       scrolls
       accessibilityRole={picking ? "checkbox" : "button"}
       accessibilityLabel={spokenTask(facts)}
-      accessibilityState={{ checked, expanded }}
+      active={active}
+      accessibilityState={{ checked, expanded, selected: active }}
       accessibilityActions={folds ? [...accessibilityActions, folds] : accessibilityActions}
       onAccessibilityAction={(event) => (event.nativeEvent.actionName === "expand" ? onExpand?.() : onAccessibilityAction?.(event))}
       wash="bg-row-active"

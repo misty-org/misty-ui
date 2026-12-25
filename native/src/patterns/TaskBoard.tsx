@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { Plus, type LucideIcon } from "lucide-react-native";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { FlatList, ScrollView, useWindowDimensions, View, type FlatListInstance, type ScrollViewInstance, type ViewInstance } from "react-native";
+import { FlatList, ScrollView, View, type FlatListInstance, type ScrollViewInstance, type ViewInstance } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { Button } from "../controls/Button";
 import { CheckMark } from "../controls/CheckMark";
@@ -11,6 +11,7 @@ import { Press } from "../controls/Press";
 import type { RowActions } from "../controls/SwipeRow";
 import { TaskStatusMark, type TaskStatus } from "../display/TaskMarks";
 import { Text } from "../display/Text";
+import { usePaneWidth } from "../layout/Pane";
 import { cn } from "../lib/class_names";
 import { isClosedTask, spokenTask, TaskFactLine, type TaskFactsShown } from "./TaskRow";
 
@@ -61,7 +62,7 @@ export function TaskBoard<Item extends { id: string }>({
   /** What each column leaves free at its end. */
   room?: number;
 }) {
-  const width = Math.min(320, useWindowDimensions().width * 0.84);
+  const width = Math.min(320, usePaneWidth() * 0.84);
   const [held, setHeld] = useState<string>();
   const [place, setPlace] = useState<Place>();
   const root = useRef<ViewInstance>(null);

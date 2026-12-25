@@ -21,6 +21,8 @@ const sizes: Record<ButtonSize, { frame: string; corner: string; slop: number }>
   md: { frame: "min-h-8 px-2.5 rounded-lg", corner: "rounded-lg", slop: 5 },
   lg: { frame: "min-h-10 px-3.5 rounded-lg", corner: "rounded-lg", slop: 0 },
 };
+/** The widest any button gets. It is wider than any phone, so only an iPad's page meets it. */
+const widest = "max-w-[420px]";
 
 export type ButtonProps = Omit<PressProps, "children" | "wash"> & {
   label: string;
@@ -44,7 +46,7 @@ export function Button({ label, variant = "secondary", size = "md", icon, busy, 
       accessibilityLabel={props.accessibilityLabel ?? label}
       accessibilityState={{ disabled: Boolean(disabled || busy), busy }}
       wash={cn(look.wash, corner)}
-      className={cn("flex-row items-center justify-center gap-1.5 py-1", frame, look.rest, disabled && "opacity-50", className)}
+      className={cn("flex-row items-center justify-center gap-1.5 py-1", widest, frame, look.rest, disabled && "opacity-50", className)}
     >
       {busy ? <Spinner color={look.icon} /> : icon ? <Icon icon={icon} color={look.icon} /> : null}
       <Text weight="medium" oneLine={!large} className={cn(look.text, large && "shrink text-center")}>{label}</Text>

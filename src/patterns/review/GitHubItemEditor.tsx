@@ -241,10 +241,10 @@ export function GitHubItemEditor({
     }
   };
   const action = reopen
-    ? "Reopen issue"
+    ? "Reopen"
     : status
-      ? "Close issue"
-      : "Save changes";
+      ? "Close"
+      : "Save";
   const heading = discard
     ? "Discard changes?"
     : operation
@@ -332,7 +332,7 @@ export function GitHubItemEditor({
                   </>
                 ) : !status ? (
                   <>
-                    <Field label="Title">
+                    <Field wide label="Title">
                       <Input
                         autoFocus
                         disabled={busy}
@@ -401,7 +401,7 @@ export function GitHubItemEditor({
                 Keep editing
               </Button>
               <Button variant="danger" onClick={onClose}>
-                Discard changes
+                Discard
               </Button>
             </>
           ) : (
@@ -432,7 +432,7 @@ export function GitHubItemEditor({
                   disabled={busy || !base || (!status && !dirty)}
                   onClick={() => void review()}
                 >
-                  Review changes
+                  Review
                 </Button>
               )}
             </>

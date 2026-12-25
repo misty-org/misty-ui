@@ -32,7 +32,7 @@ it("keeps preview text inert, waits for a note and requires a separate explicit 
   expect(modal.getByLabelText("Draft preview").hasAttribute("readonly")).toBe(
     true,
   );
-  const action = modal.getByRole("button", { name: "Create private draft" });
+  const action = modal.getByRole("button", { name: "Create draft" });
   fireEvent.click(action);
   expect(save).not.toHaveBeenCalled();
   fireEvent.click(modal.getByLabelText("Include line text"));

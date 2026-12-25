@@ -18,17 +18,20 @@ export type NavRowProps = {
   hint?: string;
   /** What sits at its end in place of a count, such as who is in a voice channel. */
   end?: ReactNode;
+  /** Its page is open beside the list. */
+  active?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
 };
 
 /** One place in a list of them, such as a channel or a person. Unread, its name brightens. */
-export function NavRow({ mark, label, unread = 0, muted, hint, end, onPress, onLongPress }: NavRowProps) {
+export function NavRow({ mark, label, unread = 0, muted, hint, end, active, onPress, onLongPress }: NavRowProps) {
   const waiting = muted ? 0 : unread;
   return (
     <Press
       scrolls
       accessibilityLabel={[label, hint, waiting ? `${waiting} unread` : "", muted ? "muted" : ""].filter(Boolean).join(", ")}
+      active={active}
       wash="rounded-lg bg-row-active"
       className={cn("mx-2 min-h-10 flex-row items-center gap-3 rounded-lg px-2 py-1", muted && "opacity-55")}
       onPress={onPress}

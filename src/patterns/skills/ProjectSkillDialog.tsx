@@ -122,7 +122,7 @@ export function ProjectSkillDialog({
                   onChange={(e) => setName(e.target.value)}
                 />
               </Field>
-              <Field label="Description">
+              <Field wide label="Description">
                 <Input
                   value={description}
                   placeholder="When should someone use this skill?"
@@ -168,11 +168,11 @@ export function ProjectSkillDialog({
               variant="primary"
               onClick={() => void create()}
             >
-              Create skill
+              Create
             </Button>
           ) : (
             <Button key="review" variant="primary" onClick={prepare}>
-              Review SKILL.md
+              Review
             </Button>
           )}
         </DialogFooter>

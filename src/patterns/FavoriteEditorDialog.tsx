@@ -106,7 +106,7 @@ export function FavoriteEditorDialog({
             disabled={!!error || !choice || !path || loading || opening}
             onClick={onOpen}
           >
-            {choice ? "Open in " + choice.label : "Open"}
+            Open
           </Button>
         </DialogFooter>
       </DialogContent>

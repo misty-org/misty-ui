@@ -142,6 +142,7 @@ export function WorkingTreeToolbar(props: WorkingTreeToolbarProps) {
       </div>
       <div className="flex min-w-0 items-center gap-1.5">
         <SearchField
+          wide
           framed
           containerClassName="min-w-0 flex-1"
           value={query}

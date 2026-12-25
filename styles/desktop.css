@@ -19,6 +19,14 @@
   --ui-bar-inset: var(--ui-control-inset);
   --ui-control-gap: var(--spacing);
   --ui-row-gap: var(--ui-control-inset);
+  /* The widest a button gets: three fifths of what holds it, between 40 and 52 steps
+     (176px and 229px). Button applies it, and nothing else sets a button's widest. */
+  --ui-button-max: clamp(calc(var(--spacing) * 40), 60%, calc(var(--spacing) * 52));
+  /* The widest a field gets, 80 steps (352px): form_widths.css applies it to every framed control.
+     And the column a sign-in or setup form stands in, 64 steps (282px), which its fields and
+     buttons all fill, so their edges line up. */
+  --ui-field-max: calc(var(--spacing) * 80);
+  --ui-form-max: calc(var(--spacing) * 64);
   --ui-rail-pitch: 2.75rem;
   --ui-control-glyph: 1.125rem;
   --ui-icon: 1rem;
@@ -62,6 +70,9 @@
   --ui-icon-inset: calc(var(--spacing) * 2);
   --ui-control-gap: calc(var(--spacing) * 1.5);
   --ui-row-gap: calc(var(--spacing) * 2);
+  --ui-button-max: 26.25rem;
+  --ui-field-max: 26.25rem;
+  --ui-form-max: 26.25rem;
   --ui-icon: 1.125rem;
   --ui-icon-compact: 1.125rem;
   --ui-icon-detail: 0.984375rem;

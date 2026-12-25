@@ -12,6 +12,15 @@ export const pullRequestActionTitles = {
   reopen: "Reopen pull request",
   "disable-auto": "Disable auto-merge",
 };
+/** The footer's button: the title above it already says what it acts on. */
+export const pullRequestActionVerbs = {
+  merge: "Merge",
+  ready: "Mark ready",
+  draft: "Convert",
+  close: "Close",
+  reopen: "Reopen",
+  "disable-auto": "Disable",
+};
 export const mergeMethodLabels = {
   merge: "Merge commit",
   rebase: "Rebase",
@@ -35,7 +44,7 @@ export const mergeWords = {
   conflict: "Resolve conflicts and refresh before merging.",
   auto: "Auto-merge when requirements pass",
   autoNow: "The provider can merge immediately if all requirements are met.",
-  enableAuto: "Enable auto-merge",
+  enableAuto: "Enable",
 };
 
 export type PullRequestAction = keyof typeof pullRequestActionTitles;

@@ -146,7 +146,7 @@ function ActionSheet({
           data-slot="action-sheet-cancel"
           className="sticky bottom-0 flex shrink-0 flex-col items-stretch bg-charcoal-card px-2 pt-1 pb-2"
         >
-          <Button variant="quiet" size="lg" onClick={() => setOpen(false)}>
+          <Button variant="quiet" size="lg" fill onClick={() => setOpen(false)}>
             {cancelLabel}
           </Button>
         </div>

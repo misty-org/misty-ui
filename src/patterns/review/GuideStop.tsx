@@ -192,7 +192,11 @@ export function GuideStop({
         </div>
       ))}
       {stop.files.length > limit && (
-        <Button variant="quiet" onClick={() => show(limit + 30)}>
+        <Button
+          variant="quiet"
+          className="justify-self-center"
+          onClick={() => show(limit + 30)}
+        >
           Show more files
         </Button>
       )}

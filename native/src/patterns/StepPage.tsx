@@ -52,7 +52,7 @@ export function StepPage({ onBack, steps = 1, current = 0, icon, title, line, ch
         <View className="w-10" />
       </View>
       <FormBody foot={actions} footClassName="px-4" clear={clear} contentStyle={{ paddingTop: 18, paddingBottom: 27, paddingHorizontal: 18 }}>
-        <Animated.View key={title} entering={still ? undefined : FadeInDown.duration(260)} className="gap-6">
+        <Animated.View key={title} entering={still ? undefined : FadeInDown.duration(260)} className="w-full max-w-[420px] gap-6 self-center">
           <View className="gap-1.5 px-1">
             {icon ? <View {...hidden()} className="mb-3 items-start">{icon}</View> : null}
             <Text size="display" tone="bright" weight="semibold" accessibilityRole="header">{title}</Text>

@@ -114,6 +114,7 @@ function History({
       {report.providers.length > 0 && !visible.length && (
         <Button
           variant="secondary"
+          className="justify-self-start"
           onClick={() => onChange({ ...options, hiddenProviders: [] })}
         >
           Show all providers
@@ -166,6 +167,7 @@ function History({
                   <div key={key} className="min-w-0 py-1">
                     <Button
                       className="w-full"
+                      fill
                       variant="quiet"
                       justify="between"
                       aria-expanded={open}

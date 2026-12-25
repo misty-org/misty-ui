@@ -68,6 +68,7 @@ export function MemberListHeader(props: {
       {searchOpen && onSearchChange ? (
         <div className="px-2.5 pb-2.5">
           <SearchField
+            wide
             autoFocus
             aria-label="Filter members"
             placeholder="Find a member"

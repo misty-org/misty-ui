@@ -27,7 +27,7 @@ export function WorkbenchMentionActions({
           variant="quiet"
           iconEnd={ArrowUpRight}
           onClick={() => onOpen(agent.id)}
-          className="max-w-full"
+          className="min-w-0 max-w-full"
         >
           <Text>
             {agents.length === 1
@@ -155,7 +155,6 @@ export function PrivateRequestPane({
           {review ? (
             <Button
               variant="primary"
-              className="max-w-full"
               onClick={onReturn}
               disabled={!!warning || remaining < 0 || !result.trim()}
             >

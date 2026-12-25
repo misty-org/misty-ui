@@ -136,25 +136,25 @@ export function stackWords(
         body: `As @${stack.viewer}, rebase these open branches from bottom to top onto ${stack.base} in a temporary checkout. Only branches in ${remote} are eligible.`,
         warning:
           "This rewrites remote branch history and may restart checks. The atomic force-with-lease push updates all changed branches together or none. Your local checkout stays unchanged.",
-        confirm: "Confirm stack rebase",
+        confirm: "Rebase",
       };
     case "disable":
       return {
         title: `Cancel auto-merge for ${which}`,
         body: `As @${stack.viewer} on ${remote}, turn off auto-merge on #${number} and the layers it covers. This cannot undo a completed merge or cancel separate requests on other layers.`,
-        confirm: "Confirm cancellation",
+        confirm: "Turn off",
       };
     case "enable":
       return {
         title: `Auto-merge ${which}`,
         body: `As @${stack.viewer} on ${remote}, allow GitHub to merge through #${number} into ${stack.base} when requirements pass. It may merge immediately. Higher layers stay out of this request.`,
-        confirm: "Confirm stack auto-merge",
+        confirm: "Auto-merge",
       };
     case "merge":
       return {
         title: `Merge ${which}`,
         body: `Merge into ${stack.base} on ${remote} as @${stack.viewer}. GitHub will process these revisions in order. Higher layers stay out of this merge.`,
-        confirm: "Confirm stack merge",
+        confirm: "Merge",
       };
   }
 }

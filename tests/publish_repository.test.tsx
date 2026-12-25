@@ -59,14 +59,14 @@ it("reviews private HTTPS by default and reports an empty repository without a p
   fireEvent.change(input, { target: { value: "demo" } });
   fireEvent.keyDown(input, { key: "Enter" });
   expect(onPublish).not.toHaveBeenCalled();
-  await click("Review publication");
+  await click("Review");
   expect(
     screen.getByText(
       /origin to \/workspace using https:\/\/github.com\/octocat\/demo.git/,
     ),
   ).toBeTruthy();
   expect(onPublish).not.toHaveBeenCalled();
-  await click("Publish private repository");
+  await click("Publish");
   expect(onPublish).toHaveBeenCalledExactlyOnceWith({
     expected: host,
     name: "demo",

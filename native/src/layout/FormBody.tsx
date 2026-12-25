@@ -4,6 +4,7 @@ import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboa
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cn } from "../lib/class_names";
 import { keyboardDismissMode } from "../lib/keyboard";
+import { formWidth } from "./Pane";
 
 /** What stays between the buttons and the keyboard. */
 const gap = 9;
@@ -28,7 +29,7 @@ export function FormBody({ foot, footClassName, clear = 54, contentStyle, childr
     <View className="flex-1">
       <KeyboardAwareScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={contentStyle}
+        contentContainerStyle={[{ width: "100%", maxWidth: formWidth, alignSelf: "center" }, contentStyle]}
         bottomOffset={(foot ? footHeight - spare : 0) + clear}
         extraKeyboardSpace={-spare}
         keyboardShouldPersistTaps="handled"
@@ -39,7 +40,9 @@ export function FormBody({ foot, footClassName, clear = 54, contentStyle, childr
       </KeyboardAwareScrollView>
       {foot ? (
         <KeyboardStickyView offset={{ opened: spare }} onLayout={(event) => setFootHeight(event.nativeEvent.layout.height)}>
-          <View className={cn("gap-2 bg-charcoal-bg pt-2", footClassName)} style={{ paddingBottom: room }}>{foot}</View>
+          <View className={cn("bg-charcoal-bg pt-2", footClassName)} style={{ paddingBottom: room }}>
+            <View className="w-full max-w-[420px] gap-2 self-center">{foot}</View>
+          </View>
         </KeyboardStickyView>
       ) : null}
     </View>

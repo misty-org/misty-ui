@@ -215,6 +215,7 @@ export function ChoiceGroup<T extends string>({
       aria-label={label}
       data-slot="choice-group"
       data-size={size}
+      data-fill={fill && track !== "tabs" && track !== "grid" ? "" : undefined}
       className={cn(
         "min-w-0 shrink-0",
         track === "grid" ? "grid grid-cols-2 gap-1" : "flex",

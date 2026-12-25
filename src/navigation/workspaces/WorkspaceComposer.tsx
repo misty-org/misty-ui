@@ -6,7 +6,6 @@ import {
   Shuffle,
 } from "lucide-react";
 import { WorkspaceAgentMark } from "./WorkspaceAgentMark";
-import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { Button } from "../../controls/Button";
 import { Field } from "../../controls/Field";
 import { IconButton } from "../../controls/IconButton";
@@ -63,7 +62,6 @@ export interface WorkspaceComposerProps {
   sourceName?: string;
   busy?: boolean;
   canSave?: boolean;
-  saveLabel?: string;
   onSave(draft: WorkspaceDraft): void;
   onClose(): void;
 }
@@ -82,7 +80,6 @@ export function WorkspaceComposer({
   sourceName,
   busy = false,
   canSave = true,
-  saveLabel,
   onSave,
   onClose,
 }: WorkspaceComposerProps) {
@@ -290,7 +287,7 @@ export function WorkspaceComposer({
               </Text>
             )}
           </div>
-          <DialogFooter className="shrink-0 pt-2.5">
+          <DialogFooter className="shrink-0 pt-5">
             <Button
               type="button"
               disabled={busy}
@@ -299,10 +296,8 @@ export function WorkspaceComposer({
             >
               Cancel
             </Button>
-            <Button type="submit" variant="primary" disabled={invalid} shrink>
-              <OverflowFadeText full>
-                {saveLabel ?? (editing ? "Save changes" : "Create workspace")}
-              </OverflowFadeText>
+            <Button type="submit" variant="primary" disabled={invalid}>
+              {editing ? "Save" : "Create"}
             </Button>
           </DialogFooter>
         </form>

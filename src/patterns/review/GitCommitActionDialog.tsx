@@ -29,7 +29,7 @@ const actions = {
   },
   branch: {
     title: "Create branch here",
-    confirm: "Create branch",
+    confirm: "Create",
     description:
       "Create a local branch at this commit. Your current checkout stays unchanged.",
   },

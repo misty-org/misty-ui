@@ -31,14 +31,17 @@ export function PassingNotice({ message, tone = "default", action, onClose, goes
       accessibilityLiveRegion="polite"
       entering={still ? undefined : FadeInUp.duration(180)}
       exiting={still ? undefined : FadeOutUp.duration(140)}
+      pointerEvents="box-none"
       style={{ top: top + 4.5 }}
-      className="absolute inset-x-3 flex-row items-start gap-1 rounded-xl border-[0.5px] border-charcoal-border-strong bg-charcoal-card py-2 pr-1.5 pl-3.5"
+      className="absolute inset-x-3 items-center"
     >
-      <View className="min-w-0 flex-1 gap-2 py-1.5">
-        <Text size="meta" tone={tone === "error" ? "danger" : "default"}>{message}</Text>
-        {action ? <Button size="sm" label={action.label} onPress={action.onPress} className="self-start" /> : null}
+      <View className="w-full max-w-[480px] flex-row items-start gap-1 rounded-xl border-[0.5px] border-charcoal-border-strong bg-charcoal-card py-2 pr-1.5 pl-3.5">
+        <View className="min-w-0 flex-1 gap-2 py-1.5">
+          <Text size="meta" tone={tone === "error" ? "danger" : "default"}>{message}</Text>
+          {action ? <Button size="sm" label={action.label} onPress={action.onPress} className="self-start" /> : null}
+        </View>
+        <IconButton label="Close" icon={X} onPress={onClose} />
       </View>
-      <IconButton label="Close" icon={X} onPress={onClose} />
     </Animated.View>
   );
 }

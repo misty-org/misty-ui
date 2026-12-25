@@ -23,6 +23,11 @@ type SearchFieldProps = Omit<React.ComponentProps<"input">, "size" | "type"> & {
    * edge turns strong under the pointer and while typing.
    */
   framed?: boolean;
+  /**
+   * Fills its place instead of stopping at `--ui-field-max` (styles/form_widths.css), for the
+   * search that stands over a pane's list and shares its edges.
+   */
+  wide?: boolean;
 };
 
 /** Sets a React-controlled input's text as if typed, so its own `onChange` sees the change. */
@@ -39,7 +44,7 @@ function typeInto(input: HTMLInputElement, text: string) {
  * clears it too.
  */
 const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
-  ({ className, containerClassName, onClear, onKeyDown, findScope, framed = false, ...props }, ref) => {
+  ({ className, containerClassName, onClear, onKeyDown, findScope, framed = false, wide = false, ...props }, ref) => {
     const inner = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inner.current as HTMLInputElement);
     const filled = props.value !== undefined ? String(props.value) !== "" : undefined;
@@ -61,6 +66,7 @@ const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
             ? "border-charcoal-border bg-charcoal-card hover:border-charcoal-border-strong focus-within:border-charcoal-border-strong"
             : "border-transparent bg-cream/5 hover:bg-cream/8 focus-within:border-cream/14 focus-within:bg-cream/8",
           props.disabled && "pointer-events-none opacity-50",
+          wide && "[--ui-field-max:100%]",
           containerClassName,
         )}
       >

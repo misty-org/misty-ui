@@ -156,7 +156,9 @@ export function StatusBarUsageArea(props: StatusBarUsageAreaProps) {
           <PopoverTrigger asChild>
             <Button
               data-usage-trigger=""
-              className="gap-(--ui-row-gap)"
+              // The strip measures what fits by itself, so the button takes all it is given.
+              className="max-w-full gap-(--ui-row-gap)"
+              justify="start"
               variant="quiet"
               size="sm"
               shrink

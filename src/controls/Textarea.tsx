@@ -17,6 +17,11 @@ const textareaVariants = {
     "hover:border-charcoal-active focus:border-cream-muted",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger",
   ],
+  quiet: [
+    "block w-full resize-none field-sizing-content min-h-7 rounded-md bg-transparent px-1.5 py-1",
+    "text-control text-cream outline-none transition-colors placeholder:text-cream-muted",
+    "hover:bg-row-hover focus:bg-control-hover disabled:cursor-not-allowed disabled:opacity-50",
+  ],
   title: [
     "w-full resize-none field-sizing-content overflow-hidden bg-transparent text-title font-semibold",
     "text-cream-bright caret-cream outline-none placeholder:text-cream-muted",
@@ -38,7 +43,8 @@ type TextareaProps = React.ComponentProps<"textarea"> & {
    * default for prose, code for config and command editors, composer inside a MessageComposer,
    * whose placeholder stays while it has focus and goes only once something is typed. title is a
    * heading edited where it stands, such as a task's title on its page: no frame, the title role,
-   * growing onto as many lines as it takes. canvas is text typed in place on a canvas (a
+   * growing onto as many lines as it takes. quiet is a note written where it stands, plain text
+   * that takes a soft fill under the pointer and while typing, as Input's quiet does. canvas is text typed in place on a canvas (a
    * whiteboard's note, a shape's label): no frame and no fill, placed absolutely over the shape,
    * its size, font and color the drawing's own, set through `style` as the shape and the zoom say.
    */

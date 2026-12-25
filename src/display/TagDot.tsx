@@ -6,14 +6,14 @@ import { tagToneName } from "./tag_tones";
 export { tagToneName };
 
 /** Finder's tag colors by its numbers, 1 to 7; 0 is a tag with no color. */
-const tagTones: ReadonlyArray<{ dot: string; tone?: ItemTone }> = [
-  { dot: "bg-tag-gray" },
-  { dot: "bg-tag-green", tone: "green" },
-  { dot: "bg-tag-purple", tone: "violet" },
-  { dot: "bg-tag-blue", tone: "blue" },
-  { dot: "bg-tag-yellow", tone: "amber" },
-  { dot: "bg-tag-red", tone: "red" },
-  { dot: "bg-tag-orange", tone: "orange" },
+const tagTones: ReadonlyArray<{ dot: string; edge: string; tone?: ItemTone }> = [
+  { dot: "bg-tag-gray", edge: "border-tag-gray" },
+  { dot: "bg-tag-green", edge: "border-tag-green", tone: "green" },
+  { dot: "bg-tag-purple", edge: "border-tag-purple", tone: "violet" },
+  { dot: "bg-tag-blue", edge: "border-tag-blue", tone: "blue" },
+  { dot: "bg-tag-yellow", edge: "border-tag-yellow", tone: "amber" },
+  { dot: "bg-tag-red", edge: "border-tag-red", tone: "red" },
+  { dot: "bg-tag-orange", edge: "border-tag-orange", tone: "orange" },
 ];
 
 function tagTone(color: number) {
@@ -59,10 +59,16 @@ function Dot({ color, className }: { color: number; className?: string }) {
 export function TagDot({
   color,
   label,
+  shape = "dot",
+  hollow = false,
   className,
 }: {
   color: number;
   label: string;
+  /** `square` is a calendar's color, as large as a row's icon, beside the calendar's name. */
+  shape?: "dot" | "square";
+  /** Only the edge in its color, for a calendar that is turned off. */
+  hollow?: boolean;
   className?: string;
 }) {
   return (
@@ -71,7 +77,14 @@ export function TagDot({
       aria-label={label}
       className={cn("inline-flex shrink-0", className)}
     >
-      <Dot color={color} />
+      <Dot
+        color={color}
+        className={cn(
+          shape === "square" && "size-3.5 rounded-sm",
+          hollow && "bg-transparent border-2 opacity-70",
+          hollow && tagTone(color)?.edge,
+        )}
+      />
     </span>
   );
 }

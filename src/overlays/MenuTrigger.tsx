@@ -210,6 +210,7 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
           variant={(variant === "overlay" ? "quiet" : variant) ?? "quiet"}
           size={size ?? "md"}
           icon={icon}
+          fill
           aria-label={value === undefined ? undefined : label}
           className={cn(
             fit ? "shrink-0" : "min-w-0",

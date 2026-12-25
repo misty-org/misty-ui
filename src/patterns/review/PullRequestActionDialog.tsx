@@ -22,6 +22,7 @@ import {
   mergeWords,
   pullRequestActionExplanations as explanations,
   pullRequestActionTitles as titles,
+  pullRequestActionVerbs as verbs,
   type PullRequestAction,
   type PullRequestMergeOptions,
 } from "./pull_request_actions";
@@ -204,7 +205,7 @@ export function PullRequestActionDialog({
             onClick={() => void confirm()}
             disabled={disabled}
           >
-            {auto ? mergeWords.enableAuto : titles[action]}
+            {auto ? mergeWords.enableAuto : verbs[action]}
           </Button>
         </DialogFooter>
       </DialogContent>

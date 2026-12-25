@@ -60,7 +60,10 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
 /** sm (384) for a short confirmation, md (512, the default) when it holds more. */
 type AlertDialogSize = "sm" | "md";
 
-const alertDialogSizeClass: Record<AlertDialogSize, string> = { sm: "max-w-sm", md: "max-w-lg" };
+const alertDialogSizeClass: Record<AlertDialogSize, string> = {
+  sm: "max-w-sm [--ui-field-max:100%]",
+  md: "max-w-lg [--ui-field-max:100%]",
+};
 
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
@@ -125,8 +128,8 @@ const AlertDialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDiv
 AlertDialogHeader.displayName = "AlertDialogHeader";
 
 /**
- * Buttons at the end of the dialog, right-aligned: Cancel, then the action. Every button in it is
- * the footer's one size (40.5px), whatever size it asks for.
+ * Buttons at the end of the dialog, right-aligned: Cancel, then the action, sized and filled as one
+ * set, as DialogFooter's are.
  */
 const AlertDialogFooter = ({
   className,
@@ -138,8 +141,8 @@ const AlertDialogFooter = ({
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        "flex items-center justify-end gap-2",
-        !touch && "-mx-5 border-t border-charcoal-border px-5 pt-3.5",
+        "flex items-center justify-end gap-(--ui-row-gap)",
+        !touch && "pt-1",
         touch && "flex-col items-stretch justify-start",
         className,
       )}

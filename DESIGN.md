@@ -165,6 +165,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | Job | Use | Not |
 | --- | --- | --- |
 | Any button with a label | `Button` `variant` primary / secondary (default) / quiet / danger, `size` sm / md / lg, `icon`, `iconEnd` | A styled `<button>`, size or padding classes |
+| The buttons that act for a page, a card or a form | `ButtonStack`: in the middle, sharing one width; `row` puts them side by side | `w-full` or `flex-1` buttons, a grid of buttons |
 | An icon-only button | `IconButton` with `label` (its tooltip and accessible name), icon as children, size md (sm only for an inline closer) | `Button` with only an icon, `title=` |
 | Going back a page or a step | `BackButton`: a bare left chevron, named Back in its tooltip | A "Back" label, an arrow, a button of a feature's own |
 | A clickable surface (a card, a tile) | `Pressable` / `Surface` with `wash` | Hover classes on a div |
@@ -259,7 +260,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | Messages that arrived below while the person reads further up | `NewMessagesLine` (`count`, `onPress`) in the `ComposerDock`, after `TypingLine`: a small centered pill at the foot, "3 new messages" as a solid secondary button with no outline, shown only while scrolled up, gone once the newest message is in view; pressing it scrolls down | A line across the chat, a count badge, an amber mark |
 | A channel's messages (Space chat) | `ChannelMessage` with `ChannelMessageText`, `ChannelReply` over a reply, `ChannelReactions` of `ReactionChip`s, `ThreadRepliesButton`; days and unread with `ChannelDivider` | Hand-built message rows |
 | A message's own tools, in any chat (a person's or an agent's) | `MessageTools` in the `ChannelMessage`'s `tools` (a few quick buttons, then ⋯ with every tool) and `MessageToolRows` in its right-click `ContextMenuContent`, in the one fixed order: React, Reply, Edit, Create thread, Pin, Copy, a reply's own (Good, Bad, Ask again, Try again), Delete last | A bar of a chat's own, a different set or order for agents, buttons that only show for one kind of sender |
-| An agent's turn in a chat | What it wrote, in full, between its runs of steps; each run behind its own quiet `TurnFold` line saying in counted words what it did ("Searched the web, read 2 pages, 1 failed"), the run being worked on open until the turn ends, opening to its `ToolList` table, the turn's thinking as the first row of its first table (a bare Thought line only when the turn took no steps), a `ToolRow` per step (a command by the description the engine gave it, a run of reads and searches as one Explored row), each opening to its `ToolBody`, with the pictures its steps took as `TurnPictures` after the table; the agent's task list, whichever engine or Misty keeps it, as one `TurnTasks` card (while it runs, or after if unfinished); then, last, one `TurnStatus` line, with no mark before it, naming the running step and how long it has run (which shows no row of its own until it ends) and opening to its live output; once the turn has ended nothing in it moves, and a step it never finished shows as failed; a question or approval as a `QuestionPanel` card, the primary action first | A spinner or dot before the status line's words, thinking as a line of its own beside a run's fold, a run's table left open by default, a running step shown both as a row and in the status line, a moving highlight on a turn that has ended, a task list squeezed into one line by the composer |
+| An agent's turn in a chat | What it wrote, in full, between its runs of steps; each run of two or more behind its own quiet `TurnFold` line saying what it did, naming the one thing of a kind and counting several ("Read 3 files, edited cart.ts, ran npm test, 1 failed"), a step on its own as a plain line with no fold or table; the run being worked on shows its latest five steps until the turn ends; it opens to its `ToolList` table, a `ToolRow` per step with a column each for its kind's glyph, what it did (muted), then exactly what it acted on (the file from the project's folder, the command, the search, the site), or a command by the description the engine gave it, why it failed under it; the turn's thinking is the first of those rows and shows the thought itself; each opens to its `ToolBody`, set in to its words, with the pictures its steps took as `TurnPictures` after the table; the agent's task list, whichever engine or Misty keeps it, as one `TurnTasks` card (while it runs, or after if unfinished); then, last, one `TurnStatus` line, led by the running step's own glyph, naming the running step and how long it has run (which shows no row of its own until it ends) and opening to its live output; once the turn has ended nothing in it moves, and a step it never finished shows as failed; a question or approval as a `QuestionPanel` card, the primary action first | A step that names only its kind ("Read a file", "Used a tool") when the engine said which, several steps merged into one row, a spinner or dot before the status line's words, thinking as a line of its own beside a run's fold, a finished run left open by default, a running step shown both as a row and in the status line, a moving highlight on a turn that has ended, a task list squeezed into one line by the composer |
 | Picking an emoji | `EmojiPicker`, handed the caller's emoji (`sections`, `search`) | A grid of styled buttons in a popover |
 | An emoji shown anywhere (a reaction, a message, a status) | `Emoji` for one, `EmojiText` for text with emoji among its words: the bundled Twemoji set, the same on macOS, Windows and Linux | The emoji as plain text, left to each system's font |
 | A chat's composer | `MessageComposer variant="dock"` in a `ComposerDock` after the chat's scroller (`composerScrollClass`): a card floating at the chat's foot over the messages, which scroll on under it with no band above it and nothing showing beside or under it, set in from the pane's sides and bottom, one step brighter with a hairline edge, its bar's controls on one line with the sidebar's profile row | A foot flush across the pane under a hairline, a hand-made box, a shadow |
@@ -375,6 +376,20 @@ The everyday components, several of which have no doc comment in the catalog yet
 - Four roles and three sizes: primary (at most one per surface), secondary (a soft fill, never an outlined
   box), quiet, and danger (only where something is deleted), at 27, 36 and 40.5px, with 40.5 only in dialogs and
   empty states.
+- A button is as wide as its label. Where its column would stretch it, it stops at `--ui-button-max`
+  (`styles/desktop.css`): three fifths of what holds it, between 40 and 52 steps (176 and 229px). A longer label
+  still shows in full. On touch the limit is 420px.
+  Never set a button's width in a feature. A page's or a form's buttons go in a `ButtonStack`, in the middle and
+  sharing one width. `fill` lifts the limit, only for a button that stands as a row or a tile: a list's or popup
+  menu's row, a launcher's tile, a value in a property list. `MenuTrigger` fills on its own.
+- Every framed control (fields, search boxes, selects, filled segmented controls, sliders, progress) stops at
+  `--ui-field-max`, 80 steps (352px), applied in one place, `styles/form_widths.css`. On touch the limit is 420px.
+  A `Textarea` keeps the full width. `wide` on a `Field` or a `SearchField` lifts the limit, only for a title over
+  its description or a search over a pane's list.
+- One form, one width: a `StepPage` and `DialogContent size="form"` are a column of `--ui-form-max`, 64 steps
+  (282px), that the fields, buttons and dividers all fill, so their edges line up. `StepPage wide` is for a step
+  that lists things. A dialog of short fields takes `size="sm"`, which they fill; from `lg` up fields stop at their
+  limit.
 - Buttons keep the system's shape: no `rounded-full` or circular icon buttons, except inside the phone's `TabBar` pill.
 - A button that submits or commits something (Continue, Save, Create, Send, Sign in, Install, Get,
   Delete, a dialog's or a form's action) is its words alone: no `icon`, no `iconEnd` and no glyph
@@ -516,9 +531,18 @@ its root. Every piece keeps its desktop drawing exactly as it was when the form 
 
 - Every touch surface comes from `@misty/ui`'s touch pieces; a feature never adds its own gesture handler.
 - Navigation is a stack with swipe-back; nothing on the phone is a column beside the work.
+- An iPad's window that is at least 800 wide shows the tabs in a column at the start (320, or 360 from 1100) and the
+  open page beside it. What the list opens takes the place of what was open; what a page opens slides over that page.
+  The row of the open page keeps its fill (`active`). The first page there has no Back; a board or calendar has the
+  whole window until something is opened, and that page has Close. Calls and Editor take the whole window. Narrower
+  windows are the phone's.
+- A page asks `usePaneWidth()` how wide it is, never the window. Reading (a conversation, a task, an issue) stays
+  within `readingWidth`, 768; settings and forms within `formWidth`, 672; a sheet within 560; a notice within 480.
 - The phone's Spaces tab keeps the desktop's frame: the Space rail on the window's color, and the open Space in
   an inset `PaneFrame` beside it, its corners rounded toward the rail, flush into the screen's far edge.
 - Menus are action sheets, dialogs are sheets, hover doesn't exist.
+- A button is at most 420 wide, at every size. On an iPad, the buttons at the foot of a page or sheet stay together in the
+  middle, and a step's heading and fields share their width.
 - Motion is springs from the shared presets, on the compositor.
 - Haptics mark detents, thresholds and confirmations only.
 
@@ -626,9 +650,12 @@ several there is a `RowGroupSection` of rows.
 
 ### A dialog
 
-`Dialog` → `DialogHeader`/`DialogTitle` → `DialogBody` → `DialogFooter` with a quiet Cancel then the one primary
-(or danger) action. The footer makes every button in it one size, `lg` (40.5px), so a third button the
-feature adds (Keep files) matches the other two; never size a footer's buttons yourself.
+`Dialog` → `DialogHeader`/`DialogTitle` → `DialogBody` → `DialogFooter` with Cancel then the one primary
+(or danger) action. The footer makes its buttons one set: `md` tall on desktop and `lg` on touch, one
+padding, each as wide as its own label, and everything but the action in one soft fill, so a third button the feature adds (Keep files)
+matches the other two. Never size a footer's buttons yourself. The action is a verb alone (Create, Save,
+Delete), since the title names the thing. What isn't an answer to the dialog (Reset, Copy, a
+"Create more" switch) goes in `start`. Hairlines part the header and footer only in a dialog that scrolls.
 
 ## Changing the system
 

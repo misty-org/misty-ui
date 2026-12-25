@@ -75,6 +75,13 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
    */
   shrink?: boolean;
   /**
+   * Fills what holds it, however wide. Only for a button that stands as a row or a tile: a
+   * select's trigger, a row of a list or a popup's menu, a launcher's tile. Every other button
+   * stops at `--ui-button-max`, a share of what holds it (styles/desktop.css), or at its own
+   * label when that is longer.
+   */
+  fill?: boolean;
+  /**
    * Hugs a picture at its start (a Space's mark, a person's face), as a breadcrumb's place does:
    * the picture sits near the button's edge, so the button's edge lines up with the page's gutter.
    */
@@ -92,6 +99,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const baseClass = cn(
   "group/button inline-flex shrink-0 items-center border border-transparent",
+  "min-w-min max-w-(--ui-button-max)",
   "bg-clip-padding text-control font-medium whitespace-nowrap",
   "cursor-pointer transition-none outline-none select-none",
   "disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed",
@@ -233,6 +241,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       iconEnd,
       caption,
       shrink = false,
+      fill = false,
       snug = false,
       widthOf,
       asChild = false,
@@ -256,20 +265,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ) : (
         children
       );
-    const resolvedVariant = variant ?? "secondary";
     const onRow = useOnRow();
     const compact = useCompactControls();
     const inFooter = useFooterControls();
     const touch = useTouch();
-    const resolvedSize = compact
-      ? "sm"
-      : inFooter
-        ? touch
-          ? "lg"
-          : size === "sm"
-            ? "sm"
-            : "md"
-        : (size ?? "md");
+    // A footer's buttons read as one set: one height, one padding, each as wide as its own label and
+    // never narrower. An IconButton there keeps its square.
+    const footerSide = !touch && !fill && !("data-icon-button" in props) && inFooter;
+    const resolvedVariant =
+      footerSide === "end" && variant === "quiet" ? "secondary" : (variant ?? "secondary");
+    const resolvedSize = compact ? "sm" : inFooter ? (touch ? "lg" : "md") : (size ?? "md");
     const resolvedJustify = justify ?? "center";
     const press = usePressRef(ref);
     usePressFeedback(press.own, { kind: "control" });
@@ -287,8 +292,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           resolvedJustify,
           cn(
             caption != null && "h-12 min-w-24 flex-col gap-0",
+            fill && "min-w-0 max-w-none",
             shrink && "min-w-0 shrink",
+            // Content too wide for it is cut at its end, never at both sides.
+            shrink && resolvedJustify === "center" && "justify-center-safe",
             snug && snugClass[resolvedSize],
+            footerSide && "[--ui-control-inset:0.625rem]",
+            footerSide && "max-w-full",
+            footerSide === "end" && "min-w-14",
+            // Its bare label, not its unseen edge, lines up with the dialog's content.
+            footerSide === "start" && resolvedVariant === "quiet" && "first:-ml-2.5",
             className,
           ),
         )}

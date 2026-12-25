@@ -49,6 +49,21 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "Delete" }).className).toContain("text-danger");
   });
 
+  it("stops at the shared limit, unless it stands as a row or a tile", () => {
+    render(
+      <>
+        <Button>Save</Button>
+        <Button fill>Every issue</Button>
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button.className).toContain("max-w-(--ui-button-max)");
+    expect(button.className).toContain("min-w-min");
+    const row = screen.getByRole("button", { name: "Every issue" });
+    expect(row.className).toContain("max-w-none");
+    expect(row.className).not.toContain("--ui-button-max");
+  });
+
   it("draws icons on either side of the label", () => {
     render(
       <Button icon={Plus} iconEnd={<ArrowRight />}>

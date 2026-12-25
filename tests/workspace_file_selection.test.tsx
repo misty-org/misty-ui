@@ -143,7 +143,7 @@ it("supports manual selection with no modifier and waits for explicit duplicate 
   expect(dialog.getByText("b")).toBeTruthy();
   expect(prepare).toHaveBeenCalledWith("duplicate", expect.any(Array));
   expect(submit).not.toHaveBeenCalled();
-  fireEvent.click(dialog.getByRole("button", { name: "Duplicate files" }));
+  fireEvent.click(dialog.getByRole("button", { name: "Duplicate" }));
   await waitFor(() => expect(submit).toHaveBeenCalledOnce());
 });
 it("keeps selection while opening a member context menu, excluding unselected entries", async () => {

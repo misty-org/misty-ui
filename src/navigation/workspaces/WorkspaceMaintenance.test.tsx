@@ -126,11 +126,11 @@ describe("WorkspaceMaintenance", () => {
       }),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Review cleanup (2)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review 2" }));
     expect(screen.getByText("Confirm workspace cleanup")).toBeTruthy();
     expect(onRun).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Confirm cleanup" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clean up" }));
     expect(onRun).toHaveBeenCalledWith([
       { kind: "workspace", id: "a", action: "remove-worktree" },
       { kind: "stale", id: "stale-1", action: "prune-stale" },

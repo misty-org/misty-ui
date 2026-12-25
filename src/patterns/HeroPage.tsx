@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { BackButton } from "../controls/BackButton";
+import { ButtonStack } from "../controls/ButtonStack";
 import { PageEnter } from "../layout/PageEnter";
 import { Walkers } from "../layout/Walkers";
 
@@ -15,7 +16,7 @@ export type HeroPageProps = {
   tagline?: string;
   /** Who walks along the line under the heading, as `Walkers` takes them. */
   crew?: readonly string[];
-  /** The page's buttons, one under the other and as wide as the column: the primary one first. */
+  /** The page's buttons, one under the other and sharing one width: the primary one first. */
   actions: ReactNode;
   /** The small print under the buttons, such as the terms. */
   legal?: ReactNode;
@@ -55,7 +56,7 @@ export function HeroPage(props: HeroPageProps) {
         {props.crew?.length ? (
           <Walkers ids={props.crew} className="mt-6 border-b border-charcoal-border" />
         ) : null}
-        <div className="mt-8 grid w-full gap-2">{props.actions}</div>
+        <ButtonStack className="mt-8">{props.actions}</ButtonStack>
         {props.legal ? (
           <p className="mt-6 text-caption leading-5 text-cream-muted">{props.legal}</p>
         ) : null}

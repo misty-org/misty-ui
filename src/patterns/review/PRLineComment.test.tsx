@@ -31,7 +31,7 @@ it("requires an explicit side and line when a selection crosses versions", async
   fireEvent.change(screen.getByLabelText("Comment"), {
     target: { value: "Check the return." },
   });
-  const post = screen.getByRole("button", { name: "Post to GitHub" });
+  const post = screen.getByRole("button", { name: "Post" });
   expect(post.hasAttribute("disabled")).toBe(true);
   fireEvent.click(screen.getByRole("radio", { name: "Modified" }));
   fireEvent.change(screen.getByLabelText("Line"), { target: { value: "11" } });
@@ -68,7 +68,7 @@ it("asks for one explicit GitLab anchor instead of truncating a selected range",
   fireEvent.change(screen.getByLabelText("Comment"), {
     target: { value: "Please restore this example" },
   });
-  const post = screen.getByRole("button", { name: "Post to GitLab" });
+  const post = screen.getByRole("button", { name: "Post" });
   expect(post.hasAttribute("disabled")).toBe(true);
   fireEvent.change(screen.getByLabelText("Line"), { target: { value: "2" } });
   fireEvent.click(post);

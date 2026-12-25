@@ -87,7 +87,7 @@ export function BottomSheet({ open, onClose, title, label, full, footer, childre
             onLayout={(event) => tall.set(event.nativeEvent.layout.height)}
             // A part of a pixel under it would show the page.
             style={[{ maxHeight: tallest, height: full ? tallest : undefined, marginBottom: -StyleSheet.hairlineWidth }, sheet]}
-            className="overflow-hidden rounded-t-[24px] border-[0.5px] border-b-0 border-charcoal-border-strong bg-charcoal-card"
+            className="w-full max-w-[560px] self-center overflow-hidden rounded-t-[24px] border-[0.5px] border-b-0 border-charcoal-border-strong bg-charcoal-card"
           >
             <View className="h-5 items-center justify-center">
               <View className="h-1 w-9 rounded-full bg-control-active" />
@@ -107,7 +107,9 @@ export function BottomSheet({ open, onClose, title, label, full, footer, childre
             >
               {children}
             </ScrollView>
-            <Animated.View style={lift}>{footer}</Animated.View>
+            <Animated.View style={lift}>
+              <View className="w-full max-w-[444px] self-center">{footer}</View>
+            </Animated.View>
           </Animated.View>
         </GestureDetector>
       </GestureHandlerRootView>

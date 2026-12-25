@@ -46,9 +46,9 @@ it("preserves a rich Jira document through a title-only edit and keeps the revie
   fireEvent.change(screen.getByLabelText("Title"), {
     target: { value: "Clearer title" },
   });
-  fireEvent.click(button("Review changes"));
+  fireEvent.click(button("Review"));
   expect(save).not.toHaveBeenCalled();
-  fireEvent.click(button("Save changes in Jira"));
+  fireEvent.click(button("Save"));
   await waitFor(() => expect(success).toHaveBeenCalledExactlyOnceWith("QA-6"));
   expect(save).toHaveBeenCalledExactlyOnceWith({
     target: initial,
@@ -69,8 +69,8 @@ it("measures UTF-8 before offering a review or spending a one-use ticket", async
   const text = screen.getByLabelText("Description");
   fireEvent.change(text, { target: { value: "文".repeat(11000) } });
   expect(screen.getByText(/32 KB/)).toBeTruthy();
-  expect(button("Review changes").hasAttribute("disabled")).toBe(true);
+  expect(button("Review").hasAttribute("disabled")).toBe(true);
   fireEvent.change(text, { target: { value: "文".repeat(10000) } });
-  expect(button("Review changes").hasAttribute("disabled")).toBe(false);
+  expect(button("Review").hasAttribute("disabled")).toBe(false);
   expect(save).not.toHaveBeenCalled();
 });

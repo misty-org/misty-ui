@@ -62,6 +62,7 @@ export function CombinedDiffFiles({
       >
         <div className="flex shrink-0 items-center gap-1 p-2">
           <SearchField
+            wide
             aria-label="Filter changed files"
             placeholder="Filter files"
             containerClassName="min-w-0 flex-1"

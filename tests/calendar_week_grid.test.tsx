@@ -79,6 +79,7 @@ describe("CalendarWeekGrid", () => {
         events={events}
         sessions={sessions}
         usableHours={{ startHour: 9, endHour: 17 }}
+        shadeHours
         startHour={8}
         endHour={19}
         onWeekChange={onWeekChange}
@@ -152,5 +153,24 @@ describe("CalendarWeekGrid", () => {
     );
 
     expect(screen.queryByRole("region", { name: "What won't fit" })).toBeNull();
+  });
+
+  it("draws what takes whole days over the hours, and only the days asked for", () => {
+    const onOpenAllDayEvent = vi.fn();
+    render(
+      <CalendarWeekGrid
+        weekStart="2026-12-21"
+        days={3}
+        dueItems={[]}
+        sessions={[]}
+        allDayEvents={[
+          { id: "all-1", title: "Offsite", day: "2026-12-22", lastDay: "2026-12-23" },
+        ]}
+        onOpenAllDayEvent={onOpenAllDayEvent}
+      />,
+    );
+    expect(document.querySelectorAll("[data-calendar-column]").length).toBe(3);
+    fireEvent.click(screen.getByText("Offsite"));
+    expect(onOpenAllDayEvent).toHaveBeenCalledWith(expect.objectContaining({ id: "all-1" }));
   });
 });

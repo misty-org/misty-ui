@@ -1,11 +1,4 @@
-import {
-  ArrowRightLeft,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  FileText,
-  TriangleAlert,
-} from "lucide-react";
+import { ArrowRightLeft, ChevronLeft, ChevronRight, FileText, TriangleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../class_names";
 import { Button } from "../controls/Button";
@@ -18,15 +11,30 @@ import { Badge } from "../display/Badge";
 import { Surface } from "../display/Surface";
 import { Text } from "../display/Text";
 import { BotIcon } from "../icons/BotIcon";
+import { useNow } from "../hooks/use_now";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
+import {
+  CalendarBlock,
+  CalendarLineBlock,
+  calendarDetailClass,
+  calendarNowFill,
+  calendarTitleClass,
+  placeCalendarLines,
+  type CalendarLine,
+  type CalendarTone,
+} from "./CalendarBlock";
 import { addDays, dayDate, dayString, type DayString } from "./day_strings";
 import {
+  daysFrom,
+  formatClock,
+  formatClockRange,
   formatHourLabel,
   formatMinuteRange,
   formatShortDuration,
   isHourUsable,
   shortfallDueItems,
   weekDaysFrom,
+  type CalendarAllDayEvent,
   type CalendarAttachedPage,
   type CalendarDueItem,
   type CalendarMutedEvent,
@@ -36,12 +44,16 @@ import {
 } from "./calendar_plan_model";
 
 export {
+  daysFrom,
+  formatClock,
+  formatClockRange,
   formatHourLabel,
   formatMinuteRange,
   formatShortDuration,
   isHourUsable,
   shortfallDueItems,
   weekDaysFrom,
+  type CalendarAllDayEvent,
   type CalendarAttachedPage,
   type CalendarDueItem,
   type CalendarMutedEvent,
@@ -50,29 +62,59 @@ export {
   type UsableHoursWindow,
 };
 
+/** The color each kind of item has, in a week and in a month alike. */
+export const calendarTones = {
+  event: "blue",
+  session: "green",
+  bot: "purple",
+  due: "orange",
+} as const satisfies Record<string, CalendarTone>;
+
 export interface CalendarWeekGridProps {
-  /** First day of the 7-day week to render. */
+  /** The first day shown: a week's first day, or the one day of a day view. */
   weekStart: DayString;
-  /** Called when navigating to another week (previous, today, next). */
+  /** How many days are shown from `weekStart` on, 1 to 14. Defaults to a week. */
+  days?: number;
+  /** Leaves Saturdays and Sundays out when false. */
+  weekends?: boolean;
+  /**
+   * Draws the grid's own title and its previous, Today and next controls, and is called with the
+   * week they move to. Leave it out when the page around the grid has those in its own bar.
+   */
   onWeekChange?: (nextWeekStart: DayString) => void;
   /** Assignments and tasks due during or near the week; shown in the all-day strip and shortfall callout. */
   dueItems: readonly CalendarDueItem[];
-  /** Existing muted calendar events shown behind work sessions. */
+  /** The owner's timed events. */
   events?: readonly CalendarMutedEvent[];
+  /** Events that take whole days, as bars over the hours. */
+  allDayEvents?: readonly CalendarAllDayEvent[];
   /** Checkable Bot and owner work sessions scheduled across the week. */
   sessions: readonly CalendarWorkSession[];
-  /** Hours of the day where work may be scheduled; outside hours are softly shaded. */
+  /** Hours of the day where work may be scheduled. */
   usableHours?: UsableHoursWindow;
+  /** Softly shades the hours outside `usableHours`. */
+  shadeHours?: boolean;
+  /** The "What won't fit" callout over the days. Turn it off where the page lists it elsewhere. */
+  showShortfalls?: boolean;
   /** First visible hour on the grid (0 to 23). Defaults to 7. */
   startHour?: number;
   /** Last visible hour on the grid (1 to 24). Defaults to 22. */
   endHour?: number;
   /** Override for the current day highlight; defaults to today. */
   today?: DayString;
+  /**
+   * The calendar's time zone, as an IANA name. Its short name heads the hour column ("PST") and the
+   * line marking now is read in it. Defaults to the computer's own.
+   */
+  timeZone?: string;
+  /** The item open beside the grid, by its id. It is filled with its whole color. */
+  selectedId?: string;
   /** Called when a due item is opened. */
   onOpenDueItem?: (item: CalendarDueItem) => void;
-  /** Called when a muted calendar event is opened. */
+  /** Called when a timed event is opened. */
   onOpenEvent?: (event: CalendarMutedEvent) => void;
+  /** Called when an all-day event is opened. */
+  onOpenAllDayEvent?: (event: CalendarAllDayEvent) => void;
   /** Called when a work session card is clicked. */
   onSelectSession?: (session: CalendarWorkSession) => void;
   /** Called when a work session checkbox is toggled. */
@@ -81,6 +123,12 @@ export interface CalendarWeekGridProps {
   onMoveSession?: (session: CalendarWorkSession) => void;
   /** Called when an attached Space page pill on a work session is clicked. */
   onOpenAttachedPage?: (page: CalendarAttachedPage, session: CalendarWorkSession) => void;
+  /** Called when an empty half hour is pressed, with its day and its first minute of the day. */
+  onAddAt?: (day: DayString, minute: number) => void;
+  /** Called when the empty all-day row over a day is pressed. */
+  onAddAllDay?: (day: DayString) => void;
+  /** Called when a day's name is pressed, to show that day alone. */
+  onOpenDay?: (day: DayString) => void;
   /** Accessible name for the weekly calendar view. */
   label?: string;
   className?: string;
@@ -105,6 +153,43 @@ function formatWeekTitle(days: readonly DayString[]): string {
   return `${rangeStartFormat.format(first)} – ${rangeEndFormat.format(last)}`;
 }
 
+/** The day and the minute of the day it is in a time zone. */
+export function zoneNow(at: number, timeZone: string | undefined): { day: DayString; minute: number } {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(new Date(at));
+    const read = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((part) => part.type === type)?.value ?? "";
+    return {
+      day: `${read("year")}-${read("month")}-${read("day")}`,
+      minute: Number(read("hour")) * 60 + Number(read("minute")),
+    };
+  } catch {
+    const date = new Date(at);
+    return { day: dayString(date), minute: date.getHours() * 60 + date.getMinutes() };
+  }
+}
+
+/** A time zone's short name, such as "PST", or its offset where it has none. */
+function zoneLabel(at: number, timeZone: string | undefined): string {
+  try {
+    return (
+      new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" })
+        .formatToParts(new Date(at))
+        .find((part) => part.type === "timeZoneName")?.value ?? ""
+    );
+  } catch {
+    return "";
+  }
+}
+
 function clampPosition(
   startMinute: number,
   endMinute: number,
@@ -121,11 +206,67 @@ function clampPosition(
   };
 }
 
+type TimedEntry =
+  | { kind: "event"; id: string; startMinute: number; endMinute: number; event: CalendarMutedEvent }
+  | {
+      kind: "session";
+      id: string;
+      startMinute: number;
+      endMinute: number;
+      session: CalendarWorkSession;
+    };
+
 /**
- * Seven-day private calendar week view with an all-day due-items strip, usable-hours background
- * shading, muted calendar events, checkable Bot and owner work sessions (with Bot face,
- * moved-session badges, attached-page pills, and Move/Complete callbacks), and a dedicated
- * "What won't fit" shortfall callout when any due item lacks free time.
+ * Sets what overlaps side by side, as calendars do: each entry gets the first column free at its
+ * start, and every entry of one run of overlaps shares the run's number of columns.
+ */
+function sideBySide(entries: readonly TimedEntry[]) {
+  const sorted = [...entries].sort(
+    (a, b) => a.startMinute - b.startMinute || b.endMinute - a.endMinute,
+  );
+  const placed: { entry: TimedEntry; column: number; columns: number }[] = [];
+  let run: typeof placed = [];
+  let ends: number[] = [];
+  let runEnd = -1;
+  const close = () => {
+    for (const place of run) place.columns = ends.length;
+    run = [];
+    ends = [];
+  };
+  for (const entry of sorted) {
+    if (run.length && entry.startMinute >= runEnd) close();
+    let column = ends.findIndex((end) => end <= entry.startMinute);
+    if (column < 0) column = ends.length;
+    ends[column] = entry.endMinute;
+    const place = { entry, column, columns: 1 };
+    run.push(place);
+    placed.push(place);
+    runEnd = Math.max(runEnd, entry.endMinute);
+  }
+  close();
+  return placed;
+}
+
+/** What this long or shorter reads on one line, and what is under an hour keeps one line of title. */
+const LINE_MINUTES = 30;
+
+/** How many lines of a title fit over its time, at an hour's 48px. */
+function titleLines(minutes: number): number {
+  return Math.max(1, Math.min(6, Math.floor((minutes * 0.8 - 6) / 16) - 1));
+}
+
+/**
+ * A private calendar's days side by side, a week, a few days or one: each day's name with today's
+ * number on red, a row for what takes the whole day or is due that day, then the hours down the
+ * page under the calendar's time zone, with a red line across the days where now is. Each item is
+ * a soft tint of its kind's color (`calendarTones`) with a solid bar at its start: events, and the
+ * work sessions of the owner and Bots, which are checked off in place and carry the Bot's face, a
+ * note that it was moved, its attached page and Move. What is over is dimmed, what is open beside
+ * the grid is filled, and what overlaps sits side by side. `shadeHours` shades the hours no work
+ * is planned in, and a "What won't fit" callout stands over the days when a due item lacks free
+ * time. The grid is flush, with no frame of its own, so the page's bar above it carries the month
+ * and the way to other weeks; pass `onWeekChange` only where nothing around it does. A whole month
+ * is `CalendarMonthGrid`.
  *
  * ```tsx
  * <CalendarWeekGrid weekStart="2026-12-21" dueItems={due} events={events} sessions={sessions}
@@ -134,25 +275,43 @@ function clampPosition(
  */
 export function CalendarWeekGrid({
   weekStart,
+  days: dayCount = 7,
+  weekends = true,
   onWeekChange,
   dueItems,
   events = [],
+  allDayEvents = [],
   sessions,
   usableHours = { startHour: 8, endHour: 19 },
+  shadeHours = false,
+  showShortfalls = true,
   startHour = 7,
   endHour = 22,
   today: givenToday,
+  timeZone,
+  selectedId,
   onOpenDueItem,
   onOpenEvent,
+  onOpenAllDayEvent,
   onSelectSession,
   onToggleSessionComplete,
   onMoveSession,
   onOpenAttachedPage,
+  onAddAt,
+  onAddAllDay,
+  onOpenDay,
   label = "Private calendar week",
   className,
 }: CalendarWeekGridProps) {
-  const days = React.useMemo(() => weekDaysFrom(weekStart), [weekStart]);
-  const today = givenToday ?? dayString(new Date());
+  const shownCount = Math.max(1, Math.min(14, Math.floor(dayCount)));
+  const days = React.useMemo(
+    () => daysFrom(weekStart, shownCount, weekends || shownCount === 1),
+    [weekStart, shownCount, weekends],
+  );
+  const clock = useNow();
+  const current = zoneNow(clock, timeZone);
+  const today = givenToday ?? current.day;
+  const zone = zoneLabel(clock, timeZone);
   const shortfalls = React.useMemo(() => shortfallDueItems(dueItems), [dueItems]);
 
   const safeStart = Math.max(0, Math.min(22, Math.floor(startHour)));
@@ -163,28 +322,237 @@ export function CalendarWeekGrid({
   );
   const gridStartMinute = safeStart * 60;
   const gridEndMinute = safeEnd * 60;
+  const nowPercent =
+    current.minute >= gridStartMinute && current.minute < gridEndMinute
+      ? ((current.minute - gridStartMinute) / (gridEndMinute - gridStartMinute)) * 100
+      : null;
+  const nowShown = nowPercent !== null && days.includes(today);
+  const isPast = (day: DayString, endMinute: number) =>
+    day < today || (day === today && endMinute <= current.minute);
 
+  // The hours open a little before now, or before the usable hours on a week without today.
+  const scroller = React.useRef<HTMLDivElement>(null);
+  const opensAt = days.includes(today)
+    ? Math.min(current.minute / 60 - 3, usableHours.endHour - 4)
+    : usableHours.startHour - 1;
+  React.useLayoutEffect(() => {
+    const element = scroller.current;
+    const row = element?.querySelector<HTMLElement>("[data-usable]")?.offsetHeight ?? 0;
+    if (element && row) element.scrollTop = Math.max(0, opensAt - safeStart) * row;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the grid first appears
+  }, []);
+
+  const columns = {
+    gridTemplateColumns: `calc(var(--spacing) * 15) repeat(${days.length}, minmax(0, 1fr))`,
+  };
   const summaryParts = [
     `${dueItems.length} ${dueItems.length === 1 ? "due item" : "due items"}`,
     `${sessions.length} ${sessions.length === 1 ? "session" : "sessions"}`,
   ];
 
+  const lines = placeCalendarLines(
+    [
+      ...allDayEvents.map(
+        (event): CalendarLine => ({
+          id: event.id,
+          title: event.title,
+          tone: calendarTones.event,
+          day: event.day,
+          lastDay: event.lastDay,
+          past: event.lastDay < today,
+          onOpen: onOpenAllDayEvent && (() => onOpenAllDayEvent(event)),
+        }),
+      ),
+      ...dueItems.map(
+        (item): CalendarLine => ({
+          id: item.id,
+          title: item.title,
+          tone: calendarTones.due,
+          day: item.dueDay,
+          lastDay: item.dueDay,
+          timeLabel: item.dueTimeLabel,
+          done: item.completed,
+          past: item.dueDay < today,
+          shortfall: item.shortfall,
+          href: item.href,
+          onOpen: onOpenDueItem && (() => onOpenDueItem(item)),
+        }),
+      ),
+    ],
+    days,
+  );
+  const lineRows = lines.reduce((most, item) => Math.max(most, item.row + 1), 1);
+
+  const eventBlock = (event: CalendarMutedEvent) => {
+    const minutes = event.endMinute - event.startMinute;
+    const short = minutes <= LINE_MINUTES;
+    const body = (
+      <span
+        className={cn(
+          "flex h-full min-w-0 px-1.5",
+          short ? "items-center gap-1.5" : "flex-col py-1",
+        )}
+      >
+        <OverflowFadeText
+          full
+          lines={short ? 1 : titleLines(minutes)}
+          className={cn("min-w-0", calendarTitleClass)}
+        >
+          {event.title}
+        </OverflowFadeText>
+        <OverflowFadeText className={cn("min-w-0", short && "flex-1", calendarDetailClass)}>
+          {short
+            ? formatClock(event.startMinute)
+            : formatClockRange(event.startMinute, event.endMinute)}
+        </OverflowFadeText>
+      </span>
+    );
+    return (
+      <CalendarBlock
+        tone={calendarTones.event}
+        selected={event.id === selectedId}
+        past={isPast(event.day, event.endMinute)}
+        data-slot="calendar-muted-event"
+        data-calendar-item={event.id}
+        className="h-full"
+      >
+        {onOpenEvent ? (
+          <Pressable
+            onClick={() => onOpenEvent(event)}
+            className="block h-full min-w-0 flex-1 text-left"
+          >
+            {body}
+          </Pressable>
+        ) : (
+          <div className="min-w-0 flex-1">{body}</div>
+        )}
+      </CalendarBlock>
+    );
+  };
+
+  const sessionBlock = (session: CalendarWorkSession) => {
+    const completed = Boolean(session.completed);
+    const bot = session.actor === "bot";
+    const minutes = session.endMinute - session.startMinute;
+    const short = minutes <= LINE_MINUTES;
+    const extras = !short && minutes >= 75 && (session.movedNote || session.attachedPage);
+    const face = !bot ? null : session.botMark ? (
+      <AgentFace size="glyph" mark={session.botMark} />
+    ) : (
+      <BotIcon
+        size={14}
+        animated={false}
+        variant={session.botVariant}
+        seed={session.botSeed ?? session.botName ?? session.id}
+      />
+    );
+    const time = short
+      ? formatClock(session.startMinute)
+      : formatClockRange(session.startMinute, session.endMinute);
+    return (
+      <CalendarBlock
+        tone={bot ? calendarTones.bot : calendarTones.session}
+        selected={session.id === selectedId}
+        past={completed || isPast(session.day, session.endMinute)}
+        data-slot="calendar-work-session"
+        data-calendar-item={session.id}
+        data-session-id={session.id}
+        data-actor={session.actor}
+        className="group/session @container/session h-full"
+      >
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className={cn("flex min-h-0 min-w-0 flex-1 gap-1.5 pl-1.5", short && "items-center")}>
+            <Checkbox
+              checked={completed}
+              aria-label={`Mark ${session.title} complete`}
+              onCheckedChange={(checked) => onToggleSessionComplete?.(session.id, checked === true)}
+              className={cn(
+                "size-3 [&_svg]:size-2.5 @max-[4.5rem]/session:hidden",
+                "border-(--event-detail) hover:border-(--event-title)",
+                "data-[state=checked]:border-transparent data-[state=checked]:bg-(--event-detail)",
+                "data-[state=checked]:text-charcoal-bg",
+                !short && "mt-1.5",
+              )}
+            />
+            <Pressable
+              onClick={() => onSelectSession?.(session)}
+              className={cn(
+                "flex h-full min-w-0 flex-1 pr-1 text-left",
+                short ? "items-center gap-1.5" : "flex-col py-1",
+              )}
+            >
+              <OverflowFadeText
+                full
+                lines={short ? 1 : extras ? 1 : titleLines(minutes)}
+                className={cn("min-w-0 max-w-full", calendarTitleClass, completed && "line-through")}
+              >
+                {session.title}
+              </OverflowFadeText>
+              <span className={cn("flex min-w-0 max-w-full items-center gap-1", short && "flex-1")}>
+                {face ? <span className="flex shrink-0 items-center">{face}</span> : null}
+                <OverflowFadeText className={cn("min-w-0", calendarDetailClass)}>
+                  {time}
+                </OverflowFadeText>
+              </span>
+            </Pressable>
+          </div>
+          {extras ? (
+            <div className="flex min-w-0 shrink-0 flex-col items-start pb-1 pl-1.5">
+              {session.movedNote ? (
+                <OverflowFadeText full className={cn("max-w-full", calendarDetailClass)}>
+                  {session.movedNote}
+                </OverflowFadeText>
+              ) : null}
+              {session.attachedPage ? (
+                <Pressable
+                  aria-label={`Open ${session.attachedPage.title}`}
+                  disabled={!onOpenAttachedPage}
+                  onClick={() => onOpenAttachedPage?.(session.attachedPage!, session)}
+                  className={cn(
+                    "flex max-w-full items-center gap-1 rounded-sm hover:text-(--event-title) disabled:opacity-100",
+                    calendarDetailClass,
+                  )}
+                >
+                  <FileText aria-hidden="true" className="size-(--ui-icon-detail) shrink-0" />
+                  <OverflowFadeText className="min-w-0">{session.attachedPage.title}</OverflowFadeText>
+                </Pressable>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        {onMoveSession && !short ? (
+          // Over the block's corner, so the title keeps the block's whole width at rest.
+          <span className="absolute right-0.5 top-0.5 rounded-md bg-charcoal-card opacity-0 transition-opacity group-hover/session:opacity-100 focus-within:opacity-100">
+            <IconButton
+              size="sm"
+              variant="quiet"
+              label={`Move ${session.title}`}
+              onClick={() => onMoveSession(session)}
+            >
+              <ArrowRightLeft />
+            </IconButton>
+          </span>
+        ) : null}
+      </CalendarBlock>
+    );
+  };
+
   return (
     <section
       aria-label={label}
       data-slot="calendar-week-grid"
-      className={cn("flex min-h-0 min-w-0 flex-1 flex-col gap-3", className)}
+      className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className)}
     >
-      <div className="flex shrink-0 items-center justify-between gap-3">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <Text size="control" weight="semibold" tone="bright" className="shrink-0">
-            {formatWeekTitle(days)}
-          </Text>
-          <Text size="meta" tone="muted" className="min-w-0 tabular-nums">
-            {summaryParts.join(", ")}
-          </Text>
-        </div>
-        {onWeekChange ? (
+      {onWeekChange ? (
+        <div className="flex shrink-0 items-center justify-between gap-3 px-3 py-2">
+          <div className="flex min-w-0 items-baseline gap-2">
+            <Text size="control" weight="semibold" tone="bright" className="shrink-0">
+              {formatWeekTitle(days)}
+            </Text>
+            <Text size="meta" tone="muted" className="min-w-0 tabular-nums">
+              {summaryParts.join(", ")}
+            </Text>
+          </div>
           <div className="flex shrink-0 items-center gap-0.5">
             <IconButton
               label="Previous week"
@@ -202,10 +570,10 @@ export function CalendarWeekGrid({
               <ChevronRight />
             </IconButton>
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
-      {shortfalls.length > 0 ? (
+      {showShortfalls && shortfalls.length > 0 ? (
         <Surface
           tone="card"
           edge="hairline"
@@ -214,10 +582,13 @@ export function CalendarWeekGrid({
           data-slot="calendar-shortfall"
           role="region"
           aria-label="What won't fit"
-          className="grid gap-2 p-3"
+          className="mx-3 mb-3 mt-1 grid shrink-0 gap-2 p-3"
         >
           <div className="flex items-center gap-2">
-            <TriangleAlert aria-hidden="true" className="size-(--ui-icon) shrink-0 text-state-waiting" />
+            <TriangleAlert
+              aria-hidden="true"
+              className="size-(--ui-icon) shrink-0 text-state-waiting"
+            />
             <Text size="control" weight="semibold" tone="bright" className="min-w-0 flex-1">
               What won't fit
             </Text>
@@ -275,340 +646,259 @@ export function CalendarWeekGrid({
         </Surface>
       ) : null}
 
-      <Surface
-        tone="page"
-        edge="hairline"
-        radius="xl"
-        className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      <div
+        ref={scroller}
+        data-slot="calendar-week-scroller"
+        className="min-h-0 flex-1 overflow-y-auto"
       >
-        <div className="grid shrink-0 grid-cols-8 border-b border-charcoal-border bg-charcoal-card">
-          <div className="flex items-center px-2 py-2">
-            <Text size="caption" tone="muted">
-              Time
-            </Text>
+        <div className="sticky top-0 z-[3] bg-charcoal-bg">
+          <div
+            data-slot="calendar-day-names"
+            className="grid border-b border-charcoal-border"
+            style={columns}
+          >
+            <div className="flex items-center justify-end pr-2">
+              <Text size="micro" tone="muted" className="tabular-nums">
+                {zone}
+              </Text>
+            </div>
+            {days.map((day) => {
+              const date = dayDate(day);
+              const isToday = day === today;
+              const name = (
+                <>
+                  <span>{weekdayFormat.format(date)}</span>
+                  <span
+                    className={cn(
+                      "grid h-5 shrink-0 place-items-center rounded-sm tabular-nums",
+                      isToday && cn("min-w-5 px-0.5 font-semibold", calendarNowFill),
+                    )}
+                  >
+                    {date.getDate()}
+                  </span>
+                </>
+              );
+              const look = cn(
+                "flex h-8 w-full items-center justify-center gap-1 text-caption",
+                isToday ? "font-medium text-cream-bright" : "text-cream-muted",
+              );
+              return (
+                <div key={day} data-calendar-day-header={day} className="min-w-0">
+                  {onOpenDay ? (
+                    <Pressable
+                      wash="text"
+                      aria-label={fullDayFormat.format(date)}
+                      onClick={() => onOpenDay(day)}
+                      className={look}
+                    >
+                      {name}
+                    </Pressable>
+                  ) : (
+                    <div className={look}>{name}</div>
+                  )}
+                </div>
+              );
+            })}
           </div>
-          {days.map((day) => {
-            const date = dayDate(day);
-            const isToday = day === today;
-            return (
-              <div
-                key={day}
-                data-calendar-day-header={day}
-                className="flex items-center justify-between gap-1 border-l border-charcoal-border px-2 py-2"
-              >
-                <Text size="caption" tone={isToday ? "bright" : "muted"}>
-                  {weekdayFormat.format(date)}
+
+          <div
+            data-slot="calendar-due-strip"
+            className="relative max-h-36 overflow-y-auto border-b border-charcoal-border"
+          >
+            <div aria-hidden={!onAddAllDay} className="absolute inset-0 grid" style={columns}>
+              <span />
+              {days.map((day) => {
+                const cell = "block size-full border-l border-charcoal-border";
+                return onAddAllDay ? (
+                  <button
+                    key={day}
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={`Add all day, ${fullDayFormat.format(dayDate(day))}`}
+                    onClick={() => onAddAllDay(day)}
+                    className={cn(cell, "cursor-default outline-none")}
+                  />
+                ) : (
+                  <span key={day} className={cell} />
+                );
+              })}
+            </div>
+            <div
+              className="pointer-events-none relative grid gap-y-0.5 py-0.75"
+              style={{ ...columns, gridTemplateRows: `repeat(${lineRows}, auto)` }}
+            >
+              <span className="flex h-5 items-center justify-end pr-2">
+                <Text size="micro" tone="muted">
+                  All-day
                 </Text>
-                <span
+              </span>
+              {lines.map((item) => (
+                <div
+                  key={`${item.line.id}:${item.start}`}
+                  data-due-day={item.line.day}
+                  style={{ gridColumn: `${item.start + 2} / ${item.end + 3}`, gridRow: item.row + 1 }}
                   className={cn(
-                    "grid size-6 shrink-0 place-items-center rounded-full text-caption tabular-nums",
-                    isToday ? "bg-cream-bright font-semibold text-charcoal-bg" : "text-cream",
+                    "pointer-events-auto min-w-0",
+                    !item.from && "pl-0.5",
+                    !item.to && "pr-1.5",
                   )}
                 >
-                  {date.getDate()}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        <div
-          data-slot="calendar-due-strip"
-          className="grid shrink-0 grid-cols-8 border-b border-charcoal-border bg-charcoal-card"
-        >
-          <div className="flex items-start px-2 py-2">
-            <Text size="caption" tone="muted">
-              Due
-            </Text>
+                  <CalendarLineBlock
+                    line={item.line}
+                    selected={item.line.id === selectedId}
+                    from={item.from}
+                    to={item.to}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
-          {days.map((day) => {
-            const itemsForDay = dueItems.filter((item) => item.dueDay === day);
-            return (
-              <div
-                key={day}
-                data-due-day={day}
-                className="flex min-w-0 flex-col gap-1 border-l border-charcoal-border p-1.5"
-              >
-                {itemsForDay.map((item) => {
-                  const hasShortfall = Boolean(item.shortfall && !item.completed);
-                  const content = (
-                    <span className="grid min-w-0 gap-0.5">
-                      <span className="flex min-w-0 items-center gap-1">
-                        <OverflowFadeText
-                          full
-                          className={cn(
-                            "min-w-0 flex-1 text-caption font-medium",
-                            item.completed ? "text-cream-muted line-through" : "text-cream-bright",
-                          )}
-                        >
-                          {item.title}
-                        </OverflowFadeText>
-                        {item.href || onOpenDueItem ? (
-                          <ExternalLink
-                            aria-hidden="true"
-                            className="size-(--ui-icon-detail) shrink-0 text-cream-muted"
-                          />
-                        ) : null}
-                      </span>
-                      <span className="flex flex-wrap items-center gap-1">
-                        {item.dueTimeLabel ? (
-                          <Text size="micro" tone="muted" className="tabular-nums">
-                            {item.dueTimeLabel}
-                          </Text>
-                        ) : null}
-                        {item.linkLabel ? (
-                          <Text size="micro" tone="muted">
-                            {item.linkLabel}
-                          </Text>
-                        ) : null}
-                        {hasShortfall ? <Badge tone="amber">Shortfall</Badge> : null}
-                      </span>
-                    </span>
-                  );
-                  return (
-                    <Surface
-                      key={item.id}
-                      tone={hasShortfall ? "card" : "faint"}
-                      edge="hairline"
-                      state={hasShortfall ? "waiting" : undefined}
-                      radius="md"
-                      className="min-w-0 overflow-hidden"
-                    >
-                      {onOpenDueItem ? (
-                        <Pressable
-                          wash="control"
-                          onClick={() => onOpenDueItem(item)}
-                          className="block w-full min-w-0 px-2 py-1"
-                        >
-                          {content}
-                        </Pressable>
-                      ) : item.href ? (
-                        <InlineLink asChild className="block w-full min-w-0 px-2 py-1 no-underline">
-                          <a href={item.href}>{content}</a>
-                        </InlineLink>
-                      ) : (
-                        <div className="px-2 py-1">{content}</div>
-                      )}
-                    </Surface>
-                  );
-                })}
-              </div>
-            );
-          })}
         </div>
 
-        <div
-          data-slot="calendar-hour-grid"
-          className="grid min-h-0 flex-1 grid-cols-8 overflow-y-auto"
-        >
-          <div className="grid">
-            {hours.map((hour) => (
-              <div
-                key={hour}
-                className="flex h-12 items-start justify-end border-b border-charcoal-border px-2 pt-1 last:border-b-0"
-              >
-                <Text size="caption" tone="muted" className="tabular-nums">
-                  {formatHourLabel(hour)}
+        <div data-slot="calendar-hour-grid" className="relative grid" style={columns}>
+          <div className="relative grid">
+            {hours.map((hour, index) => (
+              <div key={hour} className="flex h-11 items-start justify-end pr-2">
+                {/* A label sits on its hour's line, so the first one would be cut off. The one
+                    next to now gives way to the time it is. */}
+                <Text
+                  size="micro"
+                  tone="muted"
+                  className={cn(
+                    "-translate-y-1/2 tabular-nums",
+                    (index === 0 || (nowShown && Math.abs(hour * 60 - current.minute) < 20)) &&
+                      "invisible",
+                  )}
+                >
+                  {formatClock(hour * 60)}
                 </Text>
               </div>
             ))}
           </div>
 
           {days.map((day) => {
-            const dayEvents = events.filter((event) => event.day === day);
-            const daySessions = sessions.filter((session) => session.day === day);
+            const timed: TimedEntry[] = [
+              ...events
+                .filter((event) => event.day === day)
+                .map(
+                  (event): TimedEntry => ({
+                    kind: "event",
+                    id: event.id,
+                    startMinute: event.startMinute,
+                    endMinute: event.endMinute,
+                    event,
+                  }),
+                ),
+              ...sessions
+                .filter((session) => session.day === day)
+                .map(
+                  (session): TimedEntry => ({
+                    kind: "session",
+                    id: session.id,
+                    startMinute: session.startMinute,
+                    endMinute: session.endMinute,
+                    session,
+                  }),
+                ),
+            ];
+            const dayName = fullDayFormat.format(dayDate(day));
             return (
               <div
                 key={day}
                 data-calendar-column={day}
-                aria-label={fullDayFormat.format(dayDate(day))}
+                aria-label={dayName}
                 className="relative grid min-w-0 border-l border-charcoal-border"
               >
                 {hours.map((hour) => {
                   const usable = isHourUsable(day, hour, usableHours);
-                  return (
-                    <div
+                  const cell = cn(
+                    "block h-11 w-full border-b border-charcoal-border last:border-b-0",
+                    shadeHours && !usable && "bg-row-hover",
+                  );
+                  return onAddAt ? (
+                    <button
                       key={hour}
+                      type="button"
+                      tabIndex={-1}
                       data-usable={usable ? "true" : "false"}
-                      className={cn(
-                        "h-12 border-b border-charcoal-border last:border-b-0",
-                        usable ? "bg-charcoal-bg" : "bg-row-hover",
-                      )}
+                      aria-label={`Add at ${formatClock(hour * 60)}, ${dayName}`}
+                      onClick={(event) => {
+                        const box = event.currentTarget.getBoundingClientRect();
+                        const late = box.height > 0 && event.clientY - box.top > box.height / 2;
+                        onAddAt(day, hour * 60 + (late ? 30 : 0));
+                      }}
+                      className={cn(cell, "cursor-default outline-none")}
                     />
+                  ) : (
+                    <div key={hour} data-usable={usable ? "true" : "false"} className={cell} />
                   );
                 })}
 
-                {dayEvents.map((event) => {
-                  const pos = clampPosition(
-                    event.startMinute,
-                    event.endMinute,
-                    gridStartMinute,
-                    gridEndMinute,
-                  );
-                  if (!pos) return null;
-                  const body = (
-                    <span className="grid min-w-0 gap-0.5 px-1.5 py-1">
-                      <OverflowFadeText full className="text-caption text-cream-muted">
-                        {event.title}
-                      </OverflowFadeText>
-                      <Text size="micro" tone="muted" className="tabular-nums">
-                        {formatMinuteRange(event.startMinute, event.endMinute)}
-                      </Text>
-                    </span>
-                  );
-                  return (
-                    <div
-                      key={event.id}
-                      data-slot="calendar-muted-event"
-                      style={{
-                        top: `${pos.topPercent}%`,
-                        height: `${pos.heightPercent}%`,
-                      }}
-                      className="absolute inset-x-1 overflow-hidden py-0.5"
-                    >
-                      <Surface
-                        tone="faint"
-                        edge="hairline"
-                        radius="md"
-                        className="h-full min-w-0 overflow-hidden"
+                {/* The room at a day's end stays free, so there is always a place to press. */}
+                <div className="pointer-events-none absolute inset-y-0 left-0 right-1.5">
+                  {sideBySide(timed).map(({ entry, column, columns: across }) => {
+                    const pos = clampPosition(
+                      entry.startMinute,
+                      entry.endMinute,
+                      gridStartMinute,
+                      gridEndMinute,
+                    );
+                    if (!pos) return null;
+                    return (
+                      <div
+                        key={`${entry.kind}:${entry.id}`}
+                        style={{
+                          top: `${pos.topPercent}%`,
+                          height: `${pos.heightPercent}%`,
+                          left: `${(column / across) * 100}%`,
+                          width: `${100 / across}%`,
+                        }}
+                        className="pointer-events-auto absolute pb-0.5 pl-0.5 pt-px"
                       >
-                        {onOpenEvent ? (
-                          <Pressable
-                            wash="row"
-                            onClick={() => onOpenEvent(event)}
-                            className="block size-full min-w-0"
-                          >
-                            {body}
-                          </Pressable>
-                        ) : (
-                          body
-                        )}
-                      </Surface>
-                    </div>
-                  );
-                })}
+                        {entry.kind === "event"
+                          ? eventBlock(entry.event)
+                          : sessionBlock(entry.session)}
+                      </div>
+                    );
+                  })}
+                </div>
 
-                {daySessions.map((session) => {
-                  const pos = clampPosition(
-                    session.startMinute,
-                    session.endMinute,
-                    gridStartMinute,
-                    gridEndMinute,
-                  );
-                  if (!pos) return null;
-                  const completed = Boolean(session.completed);
-                  return (
-                    <div
-                      key={session.id}
-                      data-slot="calendar-work-session"
-                      data-session-id={session.id}
-                      data-actor={session.actor}
-                      style={{
-                        top: `${pos.topPercent}%`,
-                        height: `${pos.heightPercent}%`,
-                      }}
-                      className="absolute inset-x-1 overflow-hidden py-0.5"
-                    >
-                      <Surface
-                        tone="card"
-                        edge="strong"
-                        radius="md"
-                        dimmed={completed}
-                        className="flex h-full min-w-0 flex-col gap-1 overflow-hidden p-1.5"
-                      >
-                        <div className="flex min-w-0 items-start gap-1.5">
-                          <Checkbox
-                            checked={completed}
-                            aria-label={`Mark ${session.title} complete`}
-                            onCheckedChange={(checked) =>
-                              onToggleSessionComplete?.(session.id, checked === true)
-                            }
-                            className="mt-0.5"
-                          />
-                          <Pressable
-                            wash="text"
-                            onClick={() => onSelectSession?.(session)}
-                            className="grid min-w-0 flex-1 gap-0.5"
-                          >
-                            <span className="flex min-w-0 items-center gap-1">
-                              {session.actor === "bot" ? (
-                                session.botMark ? (
-                                  <AgentFace size="glyph" mark={session.botMark} />
-                                ) : (
-                                  <BotIcon
-                                    size={16}
-                                    animated={false}
-                                    variant={session.botVariant}
-                                    seed={session.botSeed ?? session.botName ?? session.id}
-                                  />
-                                )
-                              ) : null}
-                              <OverflowFadeText
-                                full
-                                className={cn(
-                                  "min-w-0 flex-1 text-caption font-medium",
-                                  completed ? "text-cream-muted line-through" : "text-cream-bright",
-                                )}
-                              >
-                                {session.title}
-                              </OverflowFadeText>
-                            </span>
-                            <Text size="micro" tone="muted" className="tabular-nums">
-                              {session.actor === "bot" && session.botName
-                                ? `${session.botName}, ${formatMinuteRange(session.startMinute, session.endMinute)}`
-                                : formatMinuteRange(session.startMinute, session.endMinute)}
-                            </Text>
-                          </Pressable>
-                          {onMoveSession ? (
-                            <IconButton
-                              size="sm"
-                              variant="quiet"
-                              label={`Move ${session.title}`}
-                              onClick={() => onMoveSession(session)}
-                            >
-                              <ArrowRightLeft />
-                            </IconButton>
-                          ) : null}
-                        </div>
-
-                        {session.movedNote || session.attachedPage ? (
-                          <div className="flex min-w-0 flex-wrap items-center gap-1">
-                            {session.movedNote ? (
-                              <Badge tone="amber">{session.movedNote}</Badge>
-                            ) : null}
-                            {session.attachedPage ? (
-                              onOpenAttachedPage ? (
-                                <Pressable
-                                  wash="control"
-                                  aria-label={`Open ${session.attachedPage.title}`}
-                                  onClick={() =>
-                                    onOpenAttachedPage(session.attachedPage!, session)
-                                  }
-                                  className="rounded-sm"
-                                >
-                                  <Badge variant="outline">
-                                    <FileText aria-hidden="true" />
-                                    {session.attachedPage.title}
-                                  </Badge>
-                                </Pressable>
-                              ) : (
-                                <Badge variant="outline">
-                                  <FileText aria-hidden="true" />
-                                  {session.attachedPage.title}
-                                </Badge>
-                              )
-                            ) : null}
-                          </div>
-                        ) : null}
-                      </Surface>
-                    </div>
-                  );
-                })}
+                {nowShown && day === today ? (
+                  <div
+                    data-slot="calendar-now-line"
+                    aria-hidden="true"
+                    style={{ top: `${nowPercent}%` }}
+                    className="pointer-events-none absolute inset-x-0 z-[2] flex -translate-y-1/2 items-center"
+                  >
+                    <span className="-ml-px h-2.5 w-0.75 shrink-0 rounded-full bg-tone-red" />
+                    <span className="h-0.5 flex-1 bg-tone-red" />
+                  </div>
+                ) : null}
               </div>
             );
           })}
+
+          {nowShown ? (
+            <div
+              style={{ ...columns, top: `${nowPercent}%` }}
+              className="pointer-events-none absolute inset-x-0 z-[1] grid -translate-y-1/2 items-center"
+            >
+              <span className="flex justify-end pr-1">
+                <span
+                  data-slot="calendar-now-label"
+                  className={cn(
+                    "whitespace-nowrap rounded-sm px-1 text-micro font-medium tabular-nums",
+                    calendarNowFill,
+                  )}
+                >
+                  {formatClock(current.minute)}
+                </span>
+              </span>
+              <span aria-hidden="true" className="col-span-full col-start-2 h-px bg-tone-red/35" />
+            </div>
+          ) : null}
         </div>
-      </Surface>
+      </div>
     </section>
   );
 }

@@ -313,7 +313,7 @@ export function PublishRepositoryDialog({
           )}
           {step === "repository" && (
             <Button variant="primary" disabled={!valid} onClick={inspect}>
-              Review publication
+              Review
             </Button>
           )}
           {step === "review" && (
@@ -322,9 +322,7 @@ export function PublishRepositoryDialog({
               disabled={pending || !canPublish}
               onClick={() => void publish()}
             >
-              {review?.visibility === "public"
-                ? "Publish public repository"
-                : "Publish private repository"}
+              Publish
             </Button>
           )}
           {step === "result" && (

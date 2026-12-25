@@ -84,6 +84,7 @@ export function CommandPaletteDestinations({
           <Button
             key={item.id}
             icon={item.icon}
+            fill
             variant={touch ? "quiet" : "secondary"}
             className={
               touch

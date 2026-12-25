@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
 import { BackButton } from "../controls/BackButton";
+import { cn } from "../class_names";
+import { ButtonStack } from "../controls/ButtonStack";
 import { StepProgress } from "../feedback/StepProgress";
 import { PageEnter } from "../layout/PageEnter";
 
@@ -23,13 +25,15 @@ export type StepPageProps = {
   children?: ReactNode;
   /** The buttons that move on, sharing the row under the content: the primary one last. */
   actions?: ReactNode;
+  /** A wider column for a step that lists things, such as the agents to set up; its buttons then stand at the end. */
+  wide?: boolean;
   /** Small print under the buttons, such as the way to the other page. */
   foot?: ReactNode;
 };
 
 /**
  * One step of getting in or getting set up, such as signing in or making the first Space: a narrow
- * column in the middle of the window with the heading and the line that explains it, what the step
+ * column in the middle of the window, whose fields and buttons share one width, with the heading and the line that explains it, what the step
  * asks, then the buttons that move on. Back stands at the top-left and the steps' progress beside
  * it in the middle, only when there is more than one. The page scrolls when a step is taller than
  * the window. The phone's steps have the same order.
@@ -42,7 +46,7 @@ export type StepPageProps = {
  * </StepPage>
  * ```
  */
-export function StepPage({ label = "Steps", steps = 1, current = 0, ...props }: StepPageProps) {
+export function StepPage({ label = "Steps", steps = 1, current = 0, wide = false, ...props }: StepPageProps) {
   return (
     <div className="flex h-full min-h-0 flex-col bg-window-chrome pt-2">
       <div className="relative flex h-8 shrink-0 items-center px-4">
@@ -59,7 +63,11 @@ export function StepPage({ label = "Steps", steps = 1, current = 0, ...props }: 
       <div data-slot="step-page" className="flex min-h-0 flex-1 overflow-y-auto px-6 pb-12 pt-6">
         <PageEnter
           data-slot="step-page-content"
-          className="m-auto flex w-full max-w-90 flex-col gap-6"
+          className={cn(
+            "m-auto flex w-full flex-col gap-6",
+            // Everything a form's column holds fills it, so the fields and the buttons line up.
+            wide ? "max-w-90" : "max-w-(--ui-form-max) [--ui-button-max:100%] [--ui-field-max:100%]",
+          )}
         >
           <PageEnter key={props.title} className="flex flex-col gap-1.5">
             {props.icon ? (
@@ -73,7 +81,7 @@ export function StepPage({ label = "Steps", steps = 1, current = 0, ...props }: 
             {props.line ? <p className="text-body text-cream-muted">{props.line}</p> : null}
           </PageEnter>
           {props.children}
-          {props.actions ? <div className="flex gap-2 *:flex-1">{props.actions}</div> : null}
+          {props.actions ? <ButtonStack row className={wide ? "justify-end" : undefined}>{props.actions}</ButtonStack> : null}
           {props.foot ? <p className="text-control text-cream-muted">{props.foot}</p> : null}
         </PageEnter>
       </div>

@@ -298,7 +298,7 @@ it("requires a folder duplicate review and retains the single duplicate contract
   });
   expect(single).not.toHaveBeenCalled();
   const dialog = within(await screen.findByRole("dialog"));
-  fireEvent.click(dialog.getByRole("button", { name: "Duplicate folder" }));
+  fireEvent.click(dialog.getByRole("button", { name: "Duplicate" }));
   await waitFor(() => expect(single).toHaveBeenCalledExactlyOnceWith(""));
 });
 it("reviews mixed duplicates once with D only inside the focused tree", async () => {
@@ -314,7 +314,7 @@ it("reviews mixed duplicates once with D only inside the focused tree", async ()
     choices("one"),
   ]);
   expect(batch).not.toHaveBeenCalled();
-  await next("Duplicate items");
+  await next("Duplicate");
   await waitFor(() => expect(batch).toHaveBeenCalledOnce());
 });
 it("rejects unsafe receipts, path aliases, recursive and excessive selections", () => {

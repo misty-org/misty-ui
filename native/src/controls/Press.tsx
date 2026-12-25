@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { cn } from "../lib/class_names";
 
@@ -8,6 +8,8 @@ export type PressProps = Omit<PressableProps, "children" | "style"> & {
   wash?: string;
   /** Sits in something that scrolls: the fill waits, so starting a scroll doesn't flash it. */
   scrolls?: boolean;
+  /** What it opens is open beside it, so the fill stays. */
+  active?: boolean;
   /** For a size or place that is measured, not chosen. */
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
@@ -17,6 +19,7 @@ export type PressProps = Omit<PressableProps, "children" | "style"> & {
 export function Press({
   wash = "bg-control-active rounded-lg",
   scrolls,
+  active,
   className,
   children,
   onPressIn,
@@ -28,6 +31,7 @@ export function Press({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={active === undefined ? undefined : { selected: active }}
       unstable_pressDelay={scrolls ? 100 : 0}
       {...props}
       onPressIn={(event) => {
@@ -40,6 +44,7 @@ export function Press({
       }}
       className={className}
     >
+      {active ? <View pointerEvents="none" className={cn("absolute inset-0", wash)} /> : null}
       <Animated.View pointerEvents="none" style={fill} className={cn("absolute inset-0", wash)} />
       {children}
     </Pressable>

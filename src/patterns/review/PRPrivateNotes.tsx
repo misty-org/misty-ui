@@ -127,14 +127,17 @@ export function PRPrivateNotes({
               </Text>
             )}
           </DialogBody>
-          <DialogFooter className="flex-wrap">
-            <Button
-              variant="quiet"
-              disabled={!rows.length}
-              onClick={() => setPending(rows)}
-            >
-              Clear notes
-            </Button>
+          <DialogFooter
+            start={
+              <Button
+                variant="quiet"
+                disabled={!rows.length}
+                onClick={() => setPending(rows)}
+              >
+                Clear notes
+              </Button>
+            }
+          >
             <Button
               icon={Copy}
               variant="secondary"
@@ -151,7 +154,7 @@ export function PRPrivateNotes({
                 else setProblem("Refresh the original review to continue.");
               }}
             >
-              Prepare private draft
+              Create draft
             </Button>
           </DialogFooter>
         </DialogContent>

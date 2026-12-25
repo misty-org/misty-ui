@@ -1,29 +1,41 @@
 import {
+  AppWindow,
+  BookOpen,
   Bot,
   Brain,
+  CircleCheck,
+  CircleUser,
+  Compass,
+  Eye,
   FileDiff,
   FileText,
-  Galaxy,
-  Hash,
-  Volume2,
   FolderOpen,
+  Galaxy,
   Gauge,
+  Globe,
   Globe2,
-  MessagesSquare,
-  SquareTerminal,
-  Compass,
-  LayoutGrid,
-  SquareKanban,
-  LibraryBig,
-  Layers,
-  MessageCircle,
-  Search,
-  Laptop,
-  CircleUser,
+  Hash,
   House,
+  Laptop,
+  Layers,
+  LayoutGrid,
+  LibraryBig,
+  ListTodo,
+  MessageCircle,
+  MessagesSquare,
+  Search,
+  Send,
   Smartphone,
+  SquareKanban,
+  SquarePen,
+  SquareTerminal,
+  Terminal,
+  Trash2,
+  Volume2,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
+import type { StepKind } from "../patterns/step_kinds";
 import { AndroidMark, AppleMark, LinuxMark, WindowsMark } from "./PlatformMarks";
 
 /** App identity shared by navigation, tabs, launchers, and Discover. */
@@ -67,6 +79,25 @@ export const spaceIcons = {
   /** A Direct chat between two people in a Space, in tabs and pickers. */
   dm: MessageCircle,
 } satisfies Record<string, LucideIcon>;
+
+/** What each kind of step in an agent's turn did, one glyph a kind wherever its steps show. */
+export const stepIcons = {
+  command: Terminal,
+  read: Eye,
+  search: Search,
+  edit: SquarePen,
+  web: Globe,
+  browser: AppWindow,
+  tasks: ListTodo,
+  agent: Bot,
+  delete: Trash2,
+  send: Send,
+  question: MessageCircle,
+  skill: BookOpen,
+  thought: Brain,
+  finish: CircleCheck,
+  other: Wrench,
+} satisfies Record<StepKind, LucideIcon>;
 
 /** Operating system logos for device pickers and computer lists. */
 export const deviceIcons = {

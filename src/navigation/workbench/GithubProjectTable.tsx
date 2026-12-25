@@ -150,6 +150,7 @@ export function GithubProjectTable({
                 <TableCell>
                   <Button
                     variant="quiet"
+                    fill
                     icon={ExternalLink}
                     disabled={busy}
                     onClick={() => onOpen(row.url)}
@@ -171,6 +172,7 @@ export function GithubProjectTable({
                     <TableCell key={field.id}>
                       <Button
                         variant="quiet"
+                        fill
                         disabled={busy || row.limited}
                         aria-label={
                           "Edit " +

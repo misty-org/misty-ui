@@ -6,29 +6,36 @@ import { cn } from "../class_names";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { Text } from "../display/Text";
 import { StateMark } from "../display/StateMark";
+import { stepIcons } from "../icons/app_icons";
 import { Dialog,DialogBody,DialogContent,DialogHeader,DialogTitle } from "../overlays/Dialog";
+import type { StepKind } from "./step_kinds";
 import { taskWords, type TurnTaskState } from "./turn_task_words";
 import "./tool_timeline.css";
 
-export type { TurnTaskState };
+export type { StepKind, TurnTaskState };
 
 /**
  * How an agent's turn shows its work, in the order it happened: what the agent wrote, in full,
- * then each run of steps after it as one table (ToolList) under its own TurnFold: a block with a hairline
- * edge on the frame's color, one row per step (ToolRow) split by hairlines, what it did in a
- * column as wide as the table's longest verb and what it acted on beside it, so every action reads on its own line. Rows carry
- * no icon. A row that has more to show opens a ToolBody under it, inside the table. The pictures
- * a run took follow its table (TurnPictures). Near the live turn's end, its task list
- * (TurnTasks), then its one status line (TurnStatus), the step running now, always last. Once
- * the turn ends nothing in it moves.
+ * then each run of steps after it, folded behind one quiet line (TurnFold) that opens to a table
+ * (ToolList) of one row per step (ToolRow): its kind's glyph, what it did, muted, then what it
+ * acted on by name ("Edited cart.ts +2 −1"). A step on its own is a plain line with no fold or
+ * table around it. A row that has more to show
+ * opens a ToolBody under it, set in to the row's words. The pictures a run took follow it
+ * (TurnPictures). Near the live turn's end, its task list (TurnTasks), then its one status line
+ * (TurnStatus), the step running now, always last. Once the turn ends nothing in it moves.
  *
  * ```tsx
  * <ToolList label="Steps">
- *   <li><ToolRow name="Edited" target={<ToolPath path="src/auth/session.ts" />} /></li>
- *   <li><ToolRow name="Ran" target="npm test" meta="12s" open={o} onToggle={t} controls="out" /></li>
+ *   <li><ToolRow kind="edit" name="Edited" target={<ToolPath path="src/auth/session.ts" />} /></li>
+ *   <li><ToolRow kind="command" name="Ran" target="npm test" meta="12s" open={o} onToggle={t} controls="out" /></li>
  * </ToolList>
  * ```
  */
+
+function StepGlyph({ kind }: { kind: StepKind }) {
+  const Glyph = stepIcons[kind];
+  return <Glyph aria-hidden="true" className="misty-step-glyph" />;
+}
 
 /**
  * A quiet line that folds a run of steps away under it, in the muted text: what they did, in
@@ -131,86 +138,93 @@ export function TurnPictures(props: { pictures: TurnPicture[] }) {
 
 /**
  * A run of steps as one table: a block with a hairline edge on the frame's color, its rows split
- * by hairlines. Each child is an `li` holding a ToolRow and, when open, its ToolBody. A note the
- * agent wrote between steps ends the table; the steps after it start a new one.
+ * by hairlines, with a column each for the glyph, what a step did, what it acted on and its end.
+ * Each child is an `li` holding a ToolRow and, when open, its ToolBody. `plain` drops the table
+ * around a step that stands on its own.
  */
-export function ToolList(props: { label: string; children: ReactNode; id?: string }) {
+export function ToolList(props: {
+  label: string;
+  children: ReactNode;
+  id?: string;
+  plain?: boolean;
+}) {
   return (
-    <ol id={props.id} className="misty-tool-list" aria-label={props.label}>
+    <ol
+      id={props.id}
+      className="misty-tool-list"
+      data-plain={props.plain || undefined}
+      aria-label={props.label}
+    >
       {props.children}
     </ol>
   );
 }
 
 /**
- * One step on one line, 36px in a table: what it did (muted, in a column as wide as the table's longest
- * verb), what it acted on (full color, fading at the edge), and its end (a duration, a count,
- * line changes). A step the engine described in its own words shows those (`said`) in place of
- * the verb and the target. Rows carry no icon. A row that opens shows a chevron at its end on hover and while open. A running step's verb
- * moves with a highlight, a failed one is red, one waiting on the person amber. Outside a ToolList
- * it stands alone as a bare 27px line as wide as its words, with its chevron right after them, such
- * as the turn's thinking or a run of one step between two notes ("Edited workers.rs +23"). The
- * turn's quiet lines (this one, a `TurnFold` and the `TurnStatus`) are 27px, so a run of them reads
- * close together. While a row is open, nothing in it is cut: what it acted on wraps onto as many
- * lines as it needs, and the row grows to hold them.
+ * One step on one line: its kind's glyph, what it did (muted), what it acted on (full color,
+ * fading at the edge) and its end (line changes, a duration). In a table each has its column; on
+ * its own the line reads as one sentence, only as wide as its words. A step the engine described in its own words shows those (`said`) in
+ * place of the verb and the target. A row that opens shows a chevron after its words on hover,
+ * focus and while open. A running step's words move with a highlight, a failed one's glyph and
+ * verb are red with why under it (`under`), one waiting on the person is amber. While a row is
+ * open, nothing in it is cut: what it acted on wraps onto as many lines as it needs.
  */
 export function ToolRow(props: {
+  /** What sort of step it is, for its glyph. */
+  kind?: StepKind;
   name: string;
   target?: ReactNode;
   /**
    * The step in the engine's own words, such as the description a command came with ("Look for
-   * the playlist folder"): it takes the place of the verb and the target, across both columns, in
-   * the verb's muted tone. `name` still names the step for assistive technology.
+   * the playlist folder") or what it was thinking: it takes the place of the verb and the target,
+   * in the verb's muted tone. `name` still names the step for assistive technology.
    */
   said?: string;
   meta?: ReactNode;
   state?: "running" | "done" | "failed" | "waiting";
+  /** One quiet line that shows while the row is closed, such as why the step failed. */
+  under?: string;
   /** Given with onToggle, the row opens its body. */
   open?: boolean;
   onToggle?(): void;
   onAlternateToggle?(): void;
   /** The id of the body it opens. */
   controls?: string;
-  /** Pictures the step took, as thumbnails after a bare row (never inside a ToolList). */
+  /** Pictures the step took, as thumbnails after a row on its own (never inside a ToolList). */
   pictures?: TurnPicture[];
 }) {
-  const content = props.said ? (
-    <>
-      {props.open ? (
-        <span className="misty-tool-row-said" data-whole="">
-          {props.said}
-        </span>
-      ) : (
-        <OverflowFadeText className="misty-tool-row-said">{props.said}</OverflowFadeText>
-      )}
-      <span className="sr-only">, {props.name}</span>
-      {props.state === "failed" ? <span className="sr-only">, failed</span> : null}
-      {props.state === "waiting" ? <span className="sr-only">, waiting for you</span> : null}
-      <span className="misty-tool-row-meta">
-        {props.meta}
-        {props.onToggle ? (
-          <ChevronRight aria-hidden="true" className="misty-tool-row-chevron" />
-        ) : null}
+  const part = (className: string, words: ReactNode) =>
+    props.open ? (
+      <span className={className} data-whole="">
+        {words}
       </span>
-    </>
-  ) : (
+    ) : (
+      <OverflowFadeText className={className}>{words}</OverflowFadeText>
+    );
+  const content = (
     <>
-      <span className="misty-tool-row-name">{props.name}</span>
-      {props.open ? (
-        <span className="misty-tool-row-target" data-whole="">
-          {props.target}
-        </span>
+      {props.kind ? <StepGlyph kind={props.kind} /> : null}
+      {props.said ? (
+        <>
+          {part("misty-tool-row-said", props.said)}
+          <span className="sr-only">, {props.name}</span>
+        </>
       ) : (
-        <OverflowFadeText className="misty-tool-row-target">{props.target}</OverflowFadeText>
+        <>
+          <span className="misty-tool-row-name">{props.name}</span>
+          {props.target ? part("misty-tool-row-target", props.target) : null}
+        </>
       )}
       {props.state === "failed" ? <span className="sr-only">, failed</span> : null}
       {props.state === "waiting" ? <span className="sr-only">, waiting for you</span> : null}
-      <span className="misty-tool-row-meta">
-        {props.meta}
-        {props.onToggle ? (
-          <ChevronRight aria-hidden="true" className="misty-tool-row-chevron" />
-        ) : null}
-      </span>
+      {props.meta || props.onToggle ? (
+        <span className="misty-tool-row-meta">
+          {props.meta}
+          {props.onToggle ? (
+            <ChevronRight aria-hidden="true" className="misty-tool-row-chevron" />
+          ) : null}
+        </span>
+      ) : null}
     </>
   );
   const shared = {
@@ -231,7 +245,7 @@ export function ToolRow(props: {
   ) : (
     <div {...shared}>{content}</div>
   );
-  return props.pictures?.length ? (
+  const line = props.pictures?.length ? (
     <div className="misty-turn-line">
       {row}
       <TurnPictures pictures={props.pictures} />
@@ -239,12 +253,19 @@ export function ToolRow(props: {
   ) : (
     row
   );
+  return props.under && !props.open ? (
+    <>
+      {line}
+      <OverflowFadeText as="div" className="misty-tool-under">
+        {props.under}
+      </OverflowFadeText>
+    </>
+  ) : (
+    line
+  );
 }
 
-/**
- * A path as a row shows it: only the file's name, so a step reads "Edited workers.rs" and the
- * table's column reads as a list of files; the folder shows, muted, in a turn's changed files.
- */
+/** A path as a row shows it: its folder muted, so the file's own name stands out ("src/auth/session.ts"). */
 export function ToolPath({ path }: { path: string }) {
   const cut = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
   if (cut < 0 || cut === path.length - 1) return <>{path}</>;
@@ -268,8 +289,8 @@ export function ToolLines(props: { added?: number; removed?: number }) {
 }
 
 /**
- * What an opened row shows, under it inside the table, set off by a hairline. Code inside keeps
- * its own monospace; prose is the row's size.
+ * What an opened row shows, under it and set in to its words. Code inside keeps its own frame and
+ * monospace; prose is a step smaller than the row.
  */
 export function ToolBody(props: { children: ReactNode }) {
   return <div className="misty-tool-body">{props.children}</div>;
@@ -279,13 +300,16 @@ export function ToolBody(props: { children: ReactNode }) {
  * The one line under a live turn that says what it is doing now ("Running npm test", "Waiting for
  * you", "Retrying, attempt 2 of 5"), with a moving highlight, and how long that step has worked. It
  * keeps its height, so the turn never jumps as it changes. Rows above it only record what happened;
- * nothing else in the turn spins. `waiting` turns the phrase amber and stills it. The phrase
- * leads the line with no mark before it: its moving highlight already says the turn is working.
+ * nothing else in the turn spins. `waiting` turns the phrase amber and stills it. Its glyph is the
+ * running step's own (`kind`), so the line stands in the same columns as the rows above it and
+ * becomes one of them when the step ends.
  * With `onToggle` the line opens what is running now (its live output), with the chevron after
  * the time.
  */
 export function TurnStatus(props: {
   phrase: string;
+  /** What sort of step is running, for its glyph. */
+  kind?: StepKind;
   /** How long the running step has worked, such as "1m 12s". */
   elapsed?: string;
   /** More facts after the time, such as the tokens so far. */
@@ -299,6 +323,7 @@ export function TurnStatus(props: {
 }) {
   const content = (
     <>
+      {props.kind ? <StepGlyph kind={props.kind} /> : null}
       <OverflowFadeText
         className={cn("misty-turn-status-phrase", !props.waiting && "misty-turn-fold-live")}
         data-waiting={props.waiting || undefined}
@@ -334,6 +359,8 @@ export function TurnStatus(props: {
 /** One file a turn changed, for TurnChanges. */
 export type TurnChange = {
   path: string;
+  /** The path as the row says it, such as from the project's own folder. */
+  shown?: string;
   added?: number;
   removed?: number;
   /** Opens the file or its diff. */
@@ -342,7 +369,7 @@ export type TurnChange = {
 
 /**
  * What a finished turn changed, closing it: "2 files changed" with one action at its end (Review
- * changes), then the files as a table like the turn's steps, each with its full path and the lines
+ * changes), then the files as a table with a hairline edge, each with its full path and the lines
  * it added and removed. Shows nothing when the turn changed no files.
  */
 export function TurnChanges(props: { files: TurnChange[]; action?: ReactNode }) {
@@ -354,12 +381,12 @@ export function TurnChanges(props: { files: TurnChange[]; action?: ReactNode }) 
         <span>{count === 1 ? "1 file changed" : `${count} files changed`}</span>
         {props.action ? <span className="misty-turn-changes-action">{props.action}</span> : null}
       </div>
-      <ol className="misty-tool-list" aria-label="Changed files">
+      <ol className="misty-turn-files" aria-label="Changed files">
         {props.files.map((file) => {
           const content = (
             <>
               <OverflowFadeText className="misty-tool-row-target">
-                <ToolPath path={file.path} />
+                <ToolPath path={file.shown ?? file.path} />
               </OverflowFadeText>
               <span className="misty-tool-row-meta">
                 <ToolLines added={file.added} removed={file.removed} />
@@ -371,14 +398,13 @@ export function TurnChanges(props: { files: TurnChange[]; action?: ReactNode }) 
               {file.onOpen ? (
                 <Pressable
                   className="misty-tool-row"
-                  data-file=""
                   data-expandable=""
                   onClick={file.onOpen}
                 >
                   {content}
                 </Pressable>
               ) : (
-                <div className="misty-tool-row" data-file="">
+                <div className="misty-tool-row">
                   {content}
                 </div>
               )}

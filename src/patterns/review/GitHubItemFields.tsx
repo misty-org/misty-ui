@@ -170,8 +170,8 @@ function FieldDialog({
       ? "Unassign"
       : "Assign"
     : remove
-      ? "Remove label"
-      : "Add label";
+      ? "Remove"
+      : "Add";
   return (
     <Dialog
       open

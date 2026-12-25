@@ -67,9 +67,9 @@ it("shuffles without submitting and accepts a workspace before any project or fo
   expect(name.value).not.toBe(original);
   expect(save).not.toHaveBeenCalled();
   fireEvent.change(name, { target: { value: " DeSIGn " } });
-  expect(button("Create workspace").hasAttribute("disabled")).toBe(true);
+  expect(button("Create").hasAttribute("disabled")).toBe(true);
   fireEvent.change(name, { target: { value: " New site " } });
-  fireEvent.click(button("Create workspace"));
+  fireEvent.click(button("Create"));
   expect(save).toHaveBeenCalledExactlyOnceWith({
     name: "New site",
     projectId: undefined,
@@ -94,7 +94,7 @@ it("preserves an existing project during rename without exposing its id when una
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "Release" },
   });
-  fireEvent.click(button("Save changes"));
+  fireEvent.click(button("Save"));
   expect(save).toHaveBeenCalledExactlyOnceWith({
     name: "Release",
     status: "in-progress",
@@ -227,7 +227,7 @@ it("adopts linked source names until a person chooses their own, and blocks dupl
   );
   expect(field().value).toBe("Search update");
   expect(field().disabled).toBe(true);
-  fireEvent.click(button("Create workspace"));
+  fireEvent.click(button("Create"));
   expect(common.onSave).not.toHaveBeenCalled();
 });
 

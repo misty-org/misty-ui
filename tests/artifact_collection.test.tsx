@@ -114,7 +114,7 @@ it("checks a range in either direction, prunes hidden rows and submits exact ver
   });
   expect(checkbox("gamma.html").getAttribute("aria-checked")).toBe("false");
   expect(save).not.toHaveBeenCalled();
-  fireEvent.click(button("Download ZIP"));
+  fireEvent.click(button("Download"));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
   expect(save).toHaveBeenCalledExactlyOnceWith(
     [rows[1]],
@@ -135,9 +135,9 @@ it("clears changed versions and cancels an active preparation without a second c
       rows.map((row) => ({ ...row, version: 2 })),
     ),
   );
-  expect(button("Download ZIP").hasAttribute("disabled")).toBe(true);
+  expect(button("Download").hasAttribute("disabled")).toBe(true);
   fireEvent.click(checkbox("visible files"));
-  fireEvent.click(button("Download ZIP"));
+  fireEvent.click(button("Download"));
   expect(save).toHaveBeenCalledOnce();
   const signal = save.mock.calls[0] as unknown as [unknown, AbortSignal];
   expect(signal[1].aborted).toBe(false);
@@ -152,7 +152,7 @@ it("blocks excess bytes, huge filters and hidden selection and keeps failed requ
     dialog(save, vi.fn(), [{ ...rows[0], size: 33 * 1024 * 1024 }]),
   );
   fireEvent.click(checkbox("visible files"));
-  expect(button("Download ZIP").hasAttribute("disabled")).toBe(true);
+  expect(button("Download").hasAttribute("disabled")).toBe(true);
   rerender(dialog(save));
   fireEvent.change(screen.getByLabelText("Filter files"), {
     target: { value: "💡".repeat(1000) },
@@ -162,7 +162,7 @@ it("blocks excess bytes, huge filters and hidden selection and keeps failed requ
     target: { value: "" },
   });
   fireEvent.click(checkbox("visible files"));
-  fireEvent.click(button("Download ZIP"));
+  fireEvent.click(button("Download"));
   await screen.findByText(/Couldn’t download/);
   expect(screen.queryByText(/private endpoint/)).toBeNull();
   expect(checkbox("visible files").getAttribute("aria-checked")).toBe("true");

@@ -145,7 +145,7 @@ export function WorkspaceReviewNote({
           }
         >
           <Button disabled={busy || disabled || !note.trim()} onClick={onSave}>
-            Create private draft
+            Create draft
           </Button>
         </DialogFooter>
       </DialogContent>
