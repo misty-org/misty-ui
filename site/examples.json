@@ -653,13 +653,6 @@
     "wide": true,
     "order": 21
   },
-  "layout/EditorDockLayout": {
-    "name": "EditorDockLayout",
-    "file": "layout/EditorDockLayout.tsx",
-    "about": "Four dockable areas (left, right, top, bottom) around the Editor's code surface.",
-    "wide": true,
-    "order": 15
-  },
   "layout/FloatingPanel": {
     "name": "FloatingPanel",
     "file": "layout/FloatingPanel.tsx",
@@ -734,13 +727,6 @@
     "about": "The window's tab panes; its margins are 0 today, so it shows as a plain box.",
     "wide": false,
     "order": 18
-  },
-  "layout/PathField": {
-    "name": "PathField",
-    "file": "layout/PathField.tsx",
-    "about": "The path bar of Files: press a folder to open it, or the empty part to type a path.",
-    "wide": false,
-    "order": 6
   },
   "layout/PathLine": {
     "name": "PathLine",
@@ -1075,13 +1061,6 @@
     "wide": true,
     "order": 1
   },
-  "patterns/ColumnBrowser": {
-    "name": "ColumnBrowser",
-    "file": "patterns/ColumnBrowser.tsx",
-    "about": "Finder's column view: pick a folder and its items open in the next column.",
-    "wide": true,
-    "order": 24
-  },
   "patterns/ComputerRow": {
     "name": "ComputerRow",
     "file": "patterns/home/ComputerRow.tsx",
@@ -1110,40 +1089,12 @@
     "wide": true,
     "order": 48
   },
-  "patterns/EditorBlameMarker": {
-    "name": "EditorBlameMarker",
-    "file": "patterns/editor/EditorBlameMarker.tsx",
-    "about": "Compact Git blame marker showing author, date, and commit tooltip.",
-    "wide": false,
-    "order": 75
-  },
-  "patterns/EditorErrorList": {
-    "name": "EditorErrorList",
-    "file": "patterns/editor/EditorErrorList.tsx",
-    "about": "Grouped language server diagnostics list with severity filters and jump-to-line rows.",
-    "wide": true,
-    "order": 73
-  },
-  "patterns/EditorInlineEditBox": {
-    "name": "EditorInlineEditBox",
-    "file": "patterns/editor/EditorInlineEditBox.tsx",
-    "about": "Inline prompt box rendered over a code selection to apply an AI edit.",
-    "wide": true,
-    "order": 71
-  },
   "patterns/EditorKeepUndoBar": {
     "name": "EditorKeepUndoBar",
     "file": "patterns/editor/EditorKeepUndoBar.tsx",
     "about": "Review bar above an open file for keeping or undoing agent edits in place.",
     "wide": true,
     "order": 70
-  },
-  "patterns/EditorRebaseList": {
-    "name": "EditorRebaseList",
-    "file": "patterns/editor/EditorRebaseList.tsx",
-    "about": "Interactive Git rebase commit list with pointer drag, keyboard reorder, and action pickers.",
-    "wide": true,
-    "order": 74
   },
   "patterns/EmojiPicker": {
     "name": "EmojiPicker",
@@ -1259,13 +1210,6 @@
     "file": "patterns/people/PersonRow.tsx",
     "about": "",
     "order": 16
-  },
-  "patterns/PhotoMap": {
-    "name": "PhotoMap",
-    "file": "patterns/PhotoMap.tsx",
-    "about": "Where pictures were taken, as pins that group as they crowd.",
-    "wide": true,
-    "order": 18
   },
   "patterns/PictureEditorDialog": {
     "name": "PictureEditorDialog",

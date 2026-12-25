@@ -4,7 +4,7 @@ import { Button } from "../../controls/Button";
 import { IconButton } from "../../controls/IconButton";
 import { Surface } from "../../display/Surface";
 import { Text } from "../../display/Text";
-import "./editor_ai.css";
+import "./editor_review.css";
 
 export interface EditorKeepUndoBarProps {
   /** Number of pending review hunks in the open file. */

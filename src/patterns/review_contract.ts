@@ -9,7 +9,6 @@ export { clampAutomationListSearchQueryInput, isAutomationListSearchQueryTooLarg
 export { issueFilterAssigneeChoices, issueFilterLabelChoices } from "../navigation/workbench/tracker_choices";
 export { trackerGroups, type TrackerPage, type TrackerProject, type TrackerRecord } from "../navigation/workbench/tracker_groups";
 export * from "../navigation/workbench/tracker_views";
-export * from "./editor/rebase_entries";
 export * from "./review/branch_catalog";
 export * from "./review/combined_diff_display";
 export * from "./review/check_log";

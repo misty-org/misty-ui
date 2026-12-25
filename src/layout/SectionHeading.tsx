@@ -47,8 +47,8 @@ export type SectionHeadingProps = {
   /** The heading level. Defaults to h2. */
   as?: "h2" | "h3";
   /**
-   * The title bright and semibold instead of muted, as a file manager's sidebar sections (Kura's
-   * Quick access, Tags, Devices), where the heading leads its rows rather than sitting back.
+   * The title bright and semibold instead of muted, as in the Calendar's side panel, where the
+   * heading leads its rows rather than sitting back.
    */
   strong?: boolean;
   /**

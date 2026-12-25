@@ -59,8 +59,7 @@ function groupRuns(items: CollectionItem[]): GroupRun[] | null {
  * carry a `group` sit under its heading, each run of them its own grid that draws only the rows in
  * view, such as photos under the month they were taken. With `onBoxSelect`, a box drawn from empty
  * space picks the items it touches, those scrolled out of view too; with `chooseColumns` the person
- * picks the list's columns from its header and drags them into order. For Finder's column view use
- * ColumnBrowser; for a tree, TreeRow.
+ * picks the list's columns from its header and drags them into order. For a tree use TreeRow.
  */
 export function CollectionItems({
   items,

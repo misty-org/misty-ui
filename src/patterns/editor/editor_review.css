@@ -1,4 +1,4 @@
-/* Styling hooks for @codemirror/merge and @marimo-team/codemirror-ai inside Misty's code surface. */
+/* Styling hooks for @codemirror/merge inside Misty's code surface. */
 [data-misty-editor] .cm-changedLine {
   background: color-mix(in srgb, var(--tone-added) 14%, transparent);
 }
@@ -40,10 +40,4 @@
 [data-misty-editor] .cm-merge-revert button:hover,
 [data-misty-editor] .cm-chunkButtons button:hover {
   background: var(--color-control-hover);
-}
-
-[data-misty-editor] .cm-ghostText,
-[data-misty-editor] .cm-inline-suggestion {
-  color: var(--misty-theme-text-muted);
-  opacity: 0.72;
 }

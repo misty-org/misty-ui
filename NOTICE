@@ -65,10 +65,6 @@ Canvas, Docs, Sheets and Slides
   and OpenPresent (https://github.com/CasualOffice) and changed for Misty. Apache License 2.0, in the
   LICENSE beside each. Copyright 2026 CasualOffice; Copyright 2026 the OpenSlide authors, CasualOffice.
 
-MapLibre GL JS (https://github.com/maplibre/maplibre-gl-js)
-  PhotoMap draws with MapLibre GL JS, a package this library depends on. BSD 3-Clause License,
-  Copyright (c) 2023, MapLibre contributors; it contains code Copyright (c) 2020, Mapbox.
-
 Fonts and data
   Under the SIL Open Font License 1.1 (https://openfontlicense.org), with its text beside the fonts:
     Inter, Copyright 2016 The Inter Project Authors

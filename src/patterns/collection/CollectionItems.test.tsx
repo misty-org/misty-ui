@@ -3,7 +3,6 @@ import * as React from "react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { MenuItem } from "../../overlays/MenuItem";
 import { CollectionItems } from "./CollectionItems";
-import { useCollectionDropPlaces } from "./collection_drag";
 import { collectionItemDomId, type CollectionItem } from "./collection_item_types";
 
 const originalElementsFromPoint = document.elementsFromPoint;
@@ -430,61 +429,6 @@ it("drops grid cards dragged onto a folder card", () => {
   const tile = (name: string) => screen.getByRole("button", { name }).parentElement!;
   dragTo(tile("pic"), () => tile("album"));
   expect(onDrop).toHaveBeenCalledWith("album", ["pic"], false);
-});
-
-function Places({
-  onDrop,
-  canDrop,
-  onDwell,
-}: {
-  onDrop: (place: string, ids: ReadonlyArray<string>, copy: boolean) => void;
-  canDrop?: (place: string) => boolean;
-  onDwell?: (place: string) => void;
-}) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  useCollectionDropPlaces(ref, { onDrop, canDrop, onDwell });
-  return (
-    <div ref={ref}>
-      <div data-collection-place="trash">Trash</div>
-      <div data-collection-place="locked">Locked</div>
-      <span>Nowhere</span>
-    </div>
-  );
-}
-
-it("lets places outside a collection take its dragged items", async () => {
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 800));
-  let now = 0;
-  vi.spyOn(performance, "now").mockImplementation(() => now);
-  const onDrop = vi.fn();
-  const onPlace = vi.fn();
-  const onDwell = vi.fn();
-  render(
-    <>
-      <CollectionItems drag={{ onDrop }} items={[item("a"), item("b")]} />
-      <Places onDrop={onPlace} canDrop={(place) => place !== "locked"} onDwell={onDwell} />
-    </>,
-  );
-  const row = screen.getByRole("button", { name: "a" }).closest("tr")!;
-  dragTo(row, () => screen.getByText("Trash"));
-  expect(onPlace).toHaveBeenCalledExactlyOnceWith("trash", ["a"], false);
-  dragTo(row, () => screen.getByText("Locked"));
-  dragTo(row, () => screen.getByText("Nowhere"));
-  dragTo(row, () => null);
-  expect(onPlace).toHaveBeenCalledOnce();
-  document.elementsFromPoint = () => [screen.getByText("Trash")];
-  pointer(row, "pointerdown", 10, 10);
-  pointer(window, "pointermove", 60, 60);
-  for (const at of [140, 280, 420, 560, 600]) {
-    now = at;
-    await frame();
-  }
-  expect(onDwell).toHaveBeenCalledWith("trash");
-  act(() => {
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-  });
-  pointer(window, "pointerup", 60, 60);
-  expect(onPlace).toHaveBeenCalledOnce();
 });
 
 it.each(["list", "grid"] as const)("tells a screen reader which items are picked in the %s", (view) => {

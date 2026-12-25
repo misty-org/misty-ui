@@ -7,7 +7,6 @@ import {
   useState,
   useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
-  type RefObject,
 } from "react";
 import { createDwell } from "../../hooks/pointer_dwell";
 import { startGesture } from "../../hooks/pointer_gesture";
@@ -18,13 +17,13 @@ import {
 } from "../../hooks/pointer_drop_targets";
 
 /**
- * Moving items by dragging them (CollectionItems, ColumnBrowser): drop them on a folder or on the
+ * Moving items by dragging them (CollectionItems): drop them on a folder or on the
  * open folder's background. ⌥ (Alt) held as they land makes it a copy.
  */
 export type CollectionDrag = {
   /**
    * The items landed: `target` is the id of the folder they were dropped on, or null for the open
-   * folder (the background). A ColumnBrowser column's background is that column's `id`.
+   * folder (the background).
    */
   onDrop(target: string | null, ids: string[], copy: boolean): void;
   /** Whether a folder takes the items now being dragged; a refused folder doesn't light up. */
@@ -268,56 +267,4 @@ export function useCollectionDrag(
       : undefined;
 
   return { listProps, itemProps };
-}
-
-/**
- * Places outside a collection that take its dragged items, such as a sidebar's folders or the
- * open folder's whole pane (which takes them even while it is empty or still loading). Each
- * place inside `ref` is an element marked `data-collection-place` with its key; a collection's
- * own items under the pointer take the drop first. A drag rested on a place calls `onDwell`, so
- * it can open while still held. Not for putting a list in order: that is usePointerReorder.
- */
-export function useCollectionDropPlaces(
-  ref: RefObject<HTMLElement | null>,
-  options: {
-    /** Whether `place` takes the items, ⌥ held when `copy`; a refused place doesn't light up. */
-    canDrop?(place: string, ids: ReadonlyArray<string>, copy: boolean): boolean;
-    onDrop(place: string, ids: ReadonlyArray<string>, copy: boolean): void;
-    onDwell?(place: string): void;
-  },
-) {
-  const latest = useRef(options);
-  latest.current = options;
-  const dwell = useRef(createDwell());
-  useEffect(() => {
-    trackCopyKey();
-  }, []);
-  usePointerDropTarget(ref, {
-    scope: collectionDragScope,
-    hit(x, y, moving): ReorderHit | null {
-      const root = ref.current;
-      if (!root) return null;
-      const top = document
-        .elementsFromPoint(x, y)
-        .find((node): node is HTMLElement => node instanceof HTMLElement && root.contains(node));
-      const list = top?.closest<HTMLElement>(`[data-reorder-list="${collectionDragScope}"]`);
-      if (!top || (list && root.contains(list) && list !== root)) {
-        dwell.current(null, () => undefined);
-        return null;
-      }
-      const place = top.closest<HTMLElement>("[data-collection-place]");
-      if (!place || !root.contains(place)) {
-        dwell.current(null, () => undefined);
-        return null;
-      }
-      const key = place.dataset.collectionPlace!;
-      dwell.current(key, (id) => latest.current.onDwell?.(id));
-      const ids = moving.ids ?? [moving.id];
-      if (latest.current.canDrop?.(key, ids, copyHeld) === false) return null;
-      return { id: key, after: false, rect: visibleRect(place), axis: "y", box: true };
-    },
-    drop(moving, hit) {
-      latest.current.onDrop(hit.id, moving.ids ?? [moving.id], copyHeld);
-    },
-  });
 }

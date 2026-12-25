@@ -1,0 +1,18 @@
+[data-browser-favorite] :is(img, svg) {
+  width: var(--ui-icon);
+  height: var(--ui-icon);
+}
+
+[data-browser-swatch] {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--tone-group-ink);
+}
+[data-browser-swatch] svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}

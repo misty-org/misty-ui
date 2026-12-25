@@ -32,7 +32,7 @@ function over(anchor: BrowserSearchAnchor) {
 }
 
 /**
- * Where an address or a search is typed. It opens over the sidebar's address field and runs on
+ * Where an address or a search is typed. It opens over the address field and runs on
  * across the page, or in the middle of the window for a new tab.
  */
 export function BrowserSearchPanel({
