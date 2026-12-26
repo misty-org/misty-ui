@@ -4,6 +4,8 @@
 /* Misty Canvas editor chrome. Ported from the approved UI-02 prototype
    (docs/prototypes/ui-02-approved.html); tokens come from @misty/canvas/ui. */
 
+/* Resets sit under every class, so Misty's own components keep their look inside a page. */
+@layer base{
 .misty-canvas-root *{box-sizing:border-box}
 .misty-canvas-root{height:100%;margin:0}
 .misty-canvas-root{overscroll-behavior-x:none} /* a sideways swipe never turns into browser Back */
@@ -13,7 +15,6 @@
 .misty-canvas-root button,.misty-canvas-root input,.misty-canvas-root select,.misty-canvas-root textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .misty-canvas-root button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .misty-canvas-root button:disabled{cursor:default}
-.misty-canvas-root :focus-visible{outline:2px solid var(--accent-ring);outline-offset:1px;border-radius:.375rem}
 .misty-canvas-root svg.lucide{flex:none;display:block}
 /* SCALE-02: Lucide sizes (px attributes) mapped 1:1 to rem, so icons grow with the reader's text size; zero specificity. */
 .misty-canvas-root :where(svg.lucide[width="9"]){width:0.5625rem;height:0.5625rem}
@@ -32,6 +33,7 @@
 .misty-canvas-root :where(svg.lucide[width="28"]){width:1.75rem;height:1.75rem}
 .misty-canvas-root :where(svg.lucide[width="32"]){width:2rem;height:2rem}
 .misty-canvas-root :where(svg.lucide[width="40"]){width:2.5rem;height:2.5rem}
+}
 .spin{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.misty-canvas-root *,.misty-canvas-root *::before,.misty-canvas-root *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

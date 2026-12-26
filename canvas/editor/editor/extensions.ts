@@ -207,65 +207,74 @@ export interface CanvasExtensionOptions {
   me: Pick<CanvasUser, "id" | "name" | "color">;
 }
 
+/** Collaborators' carets, named and in their own color. */
+export const carets = (c: Omit<CanvasExtensionOptions, "doc">) =>
+  CollaborationCaret.configure({
+    provider: { awareness: c.awareness },
+    user: { id: c.me.id, name: c.me.name, color: c.me.color, role: c.role },
+    render: (u: Record<string, string>) => {
+      const c = document.createElement("span");
+      c.className = "collaboration-carets__caret";
+      c.style.borderColor = u.color;
+      if (u.id) c.dataset.uid = u.id;
+      const l = document.createElement("div");
+      l.className = "collaboration-carets__label";
+      l.style.background = u.color;
+      l.style.color = readableOn(u.color);
+      l.textContent = caretCaption(u as { id?: string; name?: string; detail?: string });
+      c.append(l);
+      return c;
+    },
+    selectionRender: (u: Record<string, string>) => ({
+      nodeName: "span",
+      class: "collaboration-carets__selection",
+      style: `background-color: color-mix(in srgb, ${u.color} 20%, transparent)`,
+      "data-user": u.name,
+    }),
+  });
+
+/** Every node and mark a canvas file can hold, to read and write one. */
+export const canvasNodes = (): AnyExtension[] => [
+  ...BASE_EXTENSIONS,
+  CanvasCodeBlock,
+  BlockId,
+  TaskList,
+  TaskItem.configure({ nested: true }),
+  ...TableNodes,
+  Highlight,
+  MentionNode,
+  DateMention,
+  CanvasLink,
+  TextColorMark,
+  Callout,
+  Toggle,
+  ToggleSummary,
+  ToggleContent,
+  Columns,
+  Column,
+  Bookmark,
+  Embed,
+  FileAttachment,
+  CanvasImage,
+  Database,
+  Board,
+  Spreadsheet,
+  Chart,
+  CommentMark,
+];
+
 export function canvasExtensions(c: CanvasExtensionOptions): AnyExtension[] {
   return [
-    ...BASE_EXTENSIONS,
-    CanvasCodeBlock,
-    BlockId,
+    ...canvasNodes(),
     Collaboration.configure({ document: c.doc, field: "content", ySyncOptions: deferFirstRender() }),
-    CollaborationCaret.configure({
-      provider: { awareness: c.awareness },
-      user: { id: c.me.id, name: c.me.name, color: c.me.color, role: c.role },
-      render: (u: Record<string, string>) => {
-        const c = document.createElement("span");
-        c.className = "collaboration-carets__caret";
-        c.style.borderColor = u.color;
-        if (u.id) c.dataset.uid = u.id;
-        const l = document.createElement("div");
-        l.className = "collaboration-carets__label";
-        l.style.background = u.color;
-        l.style.color = readableOn(u.color);
-        l.textContent = caretCaption(u as { id?: string; name?: string; detail?: string });
-        c.append(l);
-        return c;
-      },
-      selectionRender: (u: Record<string, string>) => ({
-        nodeName: "span",
-        class: "collaboration-carets__selection",
-        style: `background-color: color-mix(in srgb, ${u.color} 20%, transparent)`,
-        "data-user": u.name,
-      }),
-    }),
-    TaskList,
-    TaskItem.configure({ nested: true }),
-    ...TableNodes,
-    Highlight,
+    carets(c),
     Placeholder.configure({
       includeChildren: true,
       showOnlyCurrent: true,
       placeholder: ({ node }) =>
         node.type.name === "heading" ? "Heading" : node.type.name === "toggleSummary" ? "Toggle" : "Type '/' for blocks",
     }),
-    MentionNode,
-    DateMention,
-    CanvasLink,
-    TextColorMark,
-    Callout,
-    Toggle,
-    ToggleSummary,
-    ToggleContent,
-    Columns,
-    Column,
     ColumnTools,
-    Bookmark,
-    Embed,
-    FileAttachment,
-    CanvasImage,
-    Database,
-    Board,
-    Spreadsheet,
-    Chart,
-    CommentMark,
     FileDrop,
     PasteUrl,
     EditorKeys,

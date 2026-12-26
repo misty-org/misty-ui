@@ -3598,6 +3598,24 @@
       "type": "() => void",
       "optional": false,
       "doc": ""
+    },
+    {
+      "name": "shortcut",
+      "type": "string",
+      "optional": true,
+      "doc": "The key that opens it, for its tooltip."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": true,
+      "doc": ""
     }
   ],
   "CollectionItems": [

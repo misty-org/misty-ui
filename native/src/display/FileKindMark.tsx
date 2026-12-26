@@ -2,11 +2,11 @@ import {
   File,
   FileText,
   FileType,
+  NotebookText,
   Folder,
   Image,
   PenTool,
   Presentation,
-  Shapes,
   Table2,
   Video,
   type LucideIcon,
@@ -14,17 +14,19 @@ import {
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { Icon } from "../icons/Icon";
+import { Text } from "./Text";
 import { cn } from "../lib/class_names";
 import type { ThemeColor } from "../lib/theme";
 
-export type FileKind = "docs" | "canvas" | "whiteboard" | "sheets" | "slides" | "video" | "image" | "note" | "file";
+export type FileKind = "notebook" | "page" | "docs" | "whiteboard" | "sheets" | "slides" | "video" | "image" | "note" | "file";
 /** What a list of files and folders can mark. */
 export type FileMarkKind = FileKind | "folder";
 
 const looks: Record<FileMarkKind, { icon: LucideIcon; color: ThemeColor; wash: string }> = {
   folder: { icon: Folder, color: "cream-muted", wash: "bg-cream-muted" },
   docs: { icon: FileText, color: "tone-blue", wash: "bg-tone-blue" },
-  canvas: { icon: Shapes, color: "tone-violet", wash: "bg-tone-violet" },
+  notebook: { icon: NotebookText, color: "tone-violet", wash: "bg-tone-violet" },
+  page: { icon: File, color: "cream", wash: "bg-cream" },
   whiteboard: { icon: PenTool, color: "tone-teal", wash: "bg-tone-teal" },
   sheets: { icon: Table2, color: "tone-green", wash: "bg-tone-green" },
   slides: { icon: Presentation, color: "tone-amber", wash: "bg-tone-amber" },
@@ -36,10 +38,18 @@ const looks: Record<FileMarkKind, { icon: LucideIcon; color: ThemeColor; wash: s
 
 /**
  * What kind of file it is, or that it is a folder, as its glyph on a wash of the kind's color. `bare`
- * leaves the wash out. A `picture` of the file fills the mark in place of the glyph.
+ * leaves the wash out. A `picture` of the file fills the mark in place of the glyph, and so does the
+ * `emoji` someone gave it.
  */
-export function FileKindMark({ kind, bare, picture }: { kind: FileMarkKind; bare?: boolean; picture?: ReactNode }) {
+export function FileKindMark({ kind, bare, picture, emoji }: { kind: FileMarkKind; bare?: boolean; picture?: ReactNode; emoji?: string }) {
   const { icon, color, wash } = looks[kind];
+  if (emoji) {
+    return (
+      <View className={bare ? undefined : "size-9 items-center justify-center"}>
+        <Text size={bare ? "meta" : "title"}>{emoji}</Text>
+      </View>
+    );
+  }
   if (bare) return <Icon icon={icon} size="detail" color={color} />;
   return (
     <View className="size-9 items-center justify-center overflow-hidden rounded-lg">

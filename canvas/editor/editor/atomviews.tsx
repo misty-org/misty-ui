@@ -12,7 +12,7 @@ import { Ic, ICONS } from "../icons";
 import { useBridge, bridge } from "../lib/bridge";
 import { EMBED_ALLOW, EMBED_SANDBOX, hostOf, providerLabel, resolveEmbed } from "../lib/embeds";
 import { toast, useStore } from "../lib/store";
-import { cancelUpload, retryUpload, uploadInto, uploadNow, uploadStore, type UploadState } from "../lib/uploads";
+import { cancelUpload, dropBlock, retryUpload, uploadInto, uploadNow, uploadStore, type UploadState } from "../lib/uploads";
 import { assetVersion, resolveAsset } from "../lib/assets";
 import { Popover } from "../components/overlay";
 import { safeHref, safeImageSrc } from "../lib/urls";
@@ -275,7 +275,7 @@ export function FileView({ node, updateAttributes, editor, getPos, selected }: R
       }
       case "delete": {
         if (at === undefined) return;
-        editor.chain().focus().deleteRange({ from: at, to: at + node.nodeSize }).run();
+        editor.chain().focus().command(({ tr }) => !!dropBlock(tr, at, node.nodeSize)).run();
         toast(`Deleted “${name || "file"}”`, { icon: "trash-2", action: { label: "Undo", run: () => editor.commands.undo() } });
         return;
       }

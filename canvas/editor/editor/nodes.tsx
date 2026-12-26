@@ -614,6 +614,12 @@ function BoardView({ node, editor, getPos }: ReactNodeViewProps) {
         const at = pos.current();
         const n = typeof at === "number" ? editor.state.doc.nodeAt(at) : null;
         if (!n || n.type.name !== "board") return;
+        const $at = editor.state.doc.resolve(at!);
+        if ($at.parent.type.name === "row") {
+          const own = ($at.parent.attrs.id as string | null) ?? newBlockId();
+          if (!$at.parent.attrs.id) editor.view.dispatch(editor.state.tr.setNodeMarkup($at.before(), undefined, { ...$at.parent.attrs, id: own }));
+          return copyLinkTo(own, shapeId);
+        }
         let id = n.attrs.blockId as string | null;
         if (!id) {
           id = newBlockId();

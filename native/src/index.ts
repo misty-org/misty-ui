@@ -95,7 +95,7 @@ export * from "./patterns/MessageText";
 export * from "./patterns/MonthGrid";
 export * from "./patterns/PhoneBotCard";
 export * from "./patterns/PhoneDayPlan";
-export * from "./patterns/PhoneMemoryTree";
+export * from "./patterns/PhoneMemoryGraph";
 export * from "./patterns/PlanCard";
 export * from "./patterns/QuestionPanel";
 export * from "./patterns/LinkCard";

@@ -11,6 +11,8 @@ export type FileCardProps = {
   /** The kind in a word, for VoiceOver. */
   kindName: string;
   name: string;
+  /** The emoji someone gave it. */
+  emoji?: string;
   line: string;
   /** A picture of the file that fills the card's top. Without one, its kind is shown there. */
   cover?: ReactNode;
@@ -28,7 +30,7 @@ export type FileCardProps = {
 };
 
 /** A file as a picture of its first page, or a folder, with its name under it. */
-export function FileCard({ kind, kindName, name, line, cover, end, hint, selected, active, className, onPress, onLongPress }: FileCardProps) {
+export function FileCard({ kind, kindName, name, emoji, line, cover, end, hint, selected, active, className, onPress, onLongPress }: FileCardProps) {
   return (
     <Press
       scrolls
@@ -42,7 +44,7 @@ export function FileCard({ kind, kindName, name, line, cover, end, hint, selecte
       onLongPress={onLongPress}
     >
       <View className="aspect-[4/3] items-center justify-center overflow-hidden rounded-lg border-[0.5px] border-charcoal-border-strong bg-row-hover">
-        {cover ?? <FileKindMark kind={kind} />}
+        {cover ?? <FileKindMark kind={kind} emoji={emoji} />}
         {selected === undefined ? null : (
           <View className="absolute top-1.5 right-1.5 rounded-sm bg-charcoal-bg">
             <CheckMark checked={selected} />
@@ -50,7 +52,7 @@ export function FileCard({ kind, kindName, name, line, cover, end, hint, selecte
         )}
       </View>
       <View className="flex-row items-center gap-1.5 px-0.5 pt-1.5">
-        <FileKindMark bare kind={kind} />
+        <FileKindMark bare kind={kind} emoji={emoji} />
         <Text oneLine size="meta" weight="medium" className="min-w-0 flex-1">{name}</Text>
         {end}
       </View>

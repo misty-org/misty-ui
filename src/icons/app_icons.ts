@@ -156,4 +156,6 @@ export const chatToolIcons = {
   sideChat: MessageCircle,
   /** What the agent left running: commands, helpers and subagents. */
   tasks: Layers,
+  /** What the agent wrote down for this workspace. */
+  memory: Brain,
 } satisfies Record<string, LucideIcon>;

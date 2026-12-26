@@ -65,11 +65,18 @@ export function CollectionFilterMenu({
   groups,
   active,
   onReset,
+  shortcut,
+  open,
+  onOpenChange,
 }: {
   label: string;
   groups: CollectionFilterGroup[];
   active: boolean;
   onReset: () => void;
+  /** The key that opens it, for its tooltip. */
+  shortcut?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const filterCount = groups.filter((group) =>
     group.picked
@@ -78,10 +85,11 @@ export function CollectionFilterMenu({
         group.value !== (group.defaultValue ?? group.options[0]?.value),
   ).length;
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <IconButton
           label={label}
+          shortcut={shortcut}
           className="relative"
           data-active={active || undefined}
           aria-description={`${filterCount} active filters`}

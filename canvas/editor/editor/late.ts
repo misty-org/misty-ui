@@ -55,7 +55,7 @@ export function dateItems(query: string, now = new Date()): MentionItem[] {
   return out;
 }
 
-function linkPlugins(editor: Editor): Plugin[] {
+export function linkPlugins(editor: Editor): Plugin[] {
   const type = editor.schema.marks.link;
   if (!type) return [];
   const ext = Link.configure(LINK_OPTIONS);

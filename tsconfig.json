@@ -26,6 +26,7 @@
     "scripts",
     "tests",
     "canvas",
+    "page",
     "docs",
     "sheets",
     "slides"

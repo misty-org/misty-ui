@@ -8,6 +8,7 @@
 // person uploading: other people only ever see the finished URL.
 import type { Editor } from "@tiptap/core";
 import type { JSONContent } from "@tiptap/core";
+import type { Transaction } from "@tiptap/pm/state";
 import { bridge } from "./bridge";
 import { createStore, toast } from "./store";
 
@@ -73,6 +74,13 @@ async function run(id: string) {
 /** Retries a failed upload. */
 export const retryUpload = (id: string) => void run(id);
 
+/** Removes a block; on a page, with the row that held only it. */
+export function dropBlock(tr: Transaction, pos: number, size: number): Transaction {
+  const $at = tr.doc.resolve(pos);
+  const alone = $at.parent.type.name === "row" && $at.parent.childCount === 1 && $at.node($at.depth - 1).childCount > 1;
+  return alone ? tr.delete($at.before(), $at.after()) : tr.delete(pos, pos + size);
+}
+
 /** Forgets a failed upload and removes its block. */
 export function cancelUpload(id: string) {
   const u = uploadStore.get()[id];
@@ -80,7 +88,7 @@ export function cancelUpload(id: string) {
   const { state } = u.editor;
   state.doc.descendants((n, pos) => {
     if (n.attrs.upload === id) {
-      u.editor.view.dispatch(state.tr.delete(pos, pos + n.nodeSize));
+      u.editor.view.dispatch(dropBlock(state.tr, pos, n.nodeSize));
       return false;
     }
     return true;
@@ -102,8 +110,9 @@ function accept(files: File[]): File[] {
   return ok;
 }
 
-/** Inserts one block per file (images inline, everything else as attachments) and uploads them. */
-export function insertUploads(editor: Editor, files: File[], at?: number, forceKind?: "image" | "file"): boolean {
+/** Inserts one block per file (images inline, everything else as attachments) and uploads them.
+ *  `place` puts the blocks in the document itself, for a page, whose blocks stand in rows. */
+export function insertUploads(editor: Editor, files: File[], at?: number, forceKind?: "image" | "file", place?: (nodes: JSONContent[]) => void): boolean {
   const list = accept(files);
   if (!list.length) return files.length > 0;
   const ids: string[] = [];
@@ -115,10 +124,13 @@ export function insertUploads(editor: Editor, files: File[], at?: number, forceK
       ? { type: "image", attrs: { src: "", alt: f.name.replace(/\.[^.]+$/, ""), caption: "", upload: id } }
       : { type: "fileAttachment", attrs: { name: f.name, size: f.size, mime: f.type, url: "", upload: id } };
   });
-  const chain = editor.chain().focus();
-  if (at === undefined) chain.insertContent(nodes);
-  else chain.insertContentAt(at, nodes);
-  chain.run();
+  if (place) place(nodes);
+  else {
+    const chain = editor.chain().focus();
+    if (at === undefined) chain.insertContent(nodes);
+    else chain.insertContentAt(at, nodes);
+    chain.run();
+  }
   ids.forEach((id) => void run(id));
   return true;
 }

@@ -19,13 +19,17 @@
     "./review": "./src/patterns/review_contract.ts",
     "./tasks": "./src/patterns/task_contract.ts",
     "./usage": "./src/patterns/usage_contract.ts",
-    "./canvas": {
-      "types": "./canvas/index.tsx",
-      "default": "./canvas/index.tsx"
-    },
     "./canvas/engine": {
       "types": "./canvas/engine.ts",
       "default": "./canvas/engine.ts"
+    },
+    "./page": {
+      "types": "./page/index.tsx",
+      "default": "./page/index.tsx"
+    },
+    "./page/engine": {
+      "types": "./page/engine.ts",
+      "default": "./page/engine.ts"
     },
     "./docs": {
       "types": "./docs/index.tsx",
@@ -55,6 +59,7 @@
   "files": [
     "src",
     "canvas",
+    "page",
     "styles",
     "assets",
     "NOTICE",
