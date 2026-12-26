@@ -1,0 +1,19 @@
+[data-slot="calendar-week-grid"],
+[data-slot="calendar-month-grid"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+html[data-calendar-drag] *,
+html[data-calendar-drag] {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+html[data-calendar-drag="move"] * {
+  cursor: grabbing !important;
+}
+html[data-calendar-drag="rows"] * {
+  cursor: ns-resize !important;
+}
+html[data-calendar-drag="columns"] * {
+  cursor: ew-resize !important;
+}

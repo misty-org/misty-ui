@@ -21,7 +21,7 @@ interface ProjectSourceAction {
 const actions: readonly ProjectSourceAction[] = [
   {
     id: "blank",
-    title: "New project",
+    title: "New team",
     description: "Start with a name and no repository.",
     icon: FolderPlus,
   },
@@ -146,7 +146,7 @@ export function ProjectSourcePicker({
       </Pressable>
     );
   }
-  const label = linking ? "Repository sources" : "Project sources";
+  const label = linking ? "Repository sources" : "Team sources";
   return (
     <div
       className="flex min-w-0 flex-col gap-3"

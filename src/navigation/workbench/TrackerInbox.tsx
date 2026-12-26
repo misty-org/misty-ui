@@ -97,7 +97,7 @@ export function TrackerBack({
   return (
     <div className="flex min-w-0 items-center gap-2">
       <Button icon={ArrowLeft} variant="quiet" onClick={onBack}>
-        All projects
+        All teams
       </Button>
       <Text weight="medium" className="min-w-0">
         {project}
@@ -191,7 +191,7 @@ export function TrackerInbox({
     list.current?.querySelectorAll<HTMLButtonElement>("[data-entry]");
   return (
     <section
-      aria-label={"All project " + label}
+      aria-label={"All team " + label}
       className="@container flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto"
     >
       <div className="grid min-w-0 grid-cols-1 items-center gap-2 @2xl:grid-cols-2">
@@ -290,7 +290,7 @@ export function TrackerInbox({
           {pending
             ? ", loading " +
               pending +
-              (pending === 1 ? " project" : " projects")
+              (pending === 1 ? " team" : " teams")
             : ""}
         </Text>
         <div className="flex min-w-0 flex-wrap items-center gap-1">
@@ -301,7 +301,7 @@ export function TrackerInbox({
               onClick={onRetry}
               disabled={!!pending}
             >
-              Retry projects
+              Retry teams
             </Button>
           )}
           {hasMore && onLoadMore && (
@@ -355,7 +355,7 @@ export function TrackerInbox({
       ))}
       {projects.some((p) => !p.viewer) && (
         <Text wrap size="meta" tone="muted">
-          Personal filters are unavailable for projects without a provider
+          Personal filters are unavailable for teams without a provider
           identity.
         </Text>
       )}

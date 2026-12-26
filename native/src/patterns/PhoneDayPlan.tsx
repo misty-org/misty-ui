@@ -6,7 +6,7 @@ import {
   FileText,
   TriangleAlert,
 } from "lucide-react-native";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { addDays, dayDate, dayString, type DayString } from "../../../src/patterns/day_strings";
 import {
@@ -42,6 +42,8 @@ export interface PhoneDayPlanProps {
   onSelectDay: (day: DayString) => void;
   /** Optional week navigation handler for previous/next week arrows. */
   onWeekChange?: (nextWeekStart: DayString) => void;
+  /** What else can be done, before the week arrows. */
+  actions?: ReactNode;
   /** Due items across the week (used for day dots, day due section, and shortfall callout). */
   dueItems: readonly CalendarDueItem[];
   /** Muted calendar events across the week. */
@@ -74,6 +76,7 @@ export function PhoneDayPlan({
   selectedDay,
   onSelectDay,
   onWeekChange,
+  actions,
   dueItems,
   events = [],
   sessions,
@@ -121,20 +124,23 @@ export function PhoneDayPlan({
           <Text size="page" weight="semibold" tone="bright" accessibilityRole="header" className="min-w-0 flex-1">
             {headingDate}
           </Text>
-          {onWeekChange ? (
-            <View className="flex-row items-center gap-1">
-              <IconButton
-                label="Previous week"
-                icon={ChevronLeft}
-                onPress={() => onWeekChange(dayString(addDays(dayDate(weekStart), -7)))}
-              />
-              <IconButton
-                label="Next week"
-                icon={ChevronRight}
-                onPress={() => onWeekChange(dayString(addDays(dayDate(weekStart), 7)))}
-              />
-            </View>
-          ) : null}
+          <View className="flex-row items-center gap-1">
+            {actions}
+            {onWeekChange ? (
+              <>
+                <IconButton
+                  label="Previous week"
+                  icon={ChevronLeft}
+                  onPress={() => onWeekChange(dayString(addDays(dayDate(weekStart), -7)))}
+                />
+                <IconButton
+                  label="Next week"
+                  icon={ChevronRight}
+                  onPress={() => onWeekChange(dayString(addDays(dayDate(weekStart), 7)))}
+                />
+              </>
+            ) : null}
+          </View>
         </View>
 
         <View accessibilityRole="tablist" className="flex-row items-center gap-1">

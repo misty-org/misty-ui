@@ -14,6 +14,7 @@ afterEach(cleanup);
 
 it("lists statuses and priorities in their order with their own words", () => {
   expect(taskStatuses.map(taskStatusName)).toEqual([
+    "Triage",
     "Backlog",
     "Todo",
     "In progress",

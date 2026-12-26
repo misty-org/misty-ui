@@ -126,7 +126,15 @@ export interface CalendarLine {
   shortfall?: boolean;
   href?: string;
   onOpen?: () => void;
+  /** The one being dragged, where it would land: it stands out and goes first. */
+  lifted?: boolean;
+  /** Left behind, faded, while it is dragged. */
+  held?: boolean;
 }
+
+/** What a dragged item looks like where it would land, and what stays where it was. */
+export const calendarLiftedClass = "shadow-md ring-1 ring-(--event-tone)";
+export const calendarHeldClass = "opacity-40";
 
 export function CalendarLineBlock({
   line,
@@ -175,7 +183,11 @@ export function CalendarLineBlock({
       from={from}
       to={to}
       data-calendar-item={line.id}
-      className="@container/line h-5"
+      className={cn(
+        "@container/line h-5",
+        line.lifted && calendarLiftedClass,
+        line.held && calendarHeldClass,
+      )}
     >
       {line.onOpen ? (
         <Pressable onClick={line.onOpen} className={hit}>
@@ -202,6 +214,34 @@ export interface PlacedCalendarLine {
   to?: "after";
 }
 
+/** The end of an item that is pulled to make it longer or shorter, over its edge. */
+export function CalendarEdge({
+  edge,
+  axis,
+  onPress,
+  onOpen,
+}: {
+  edge: "start" | "end";
+  axis: "rows" | "columns";
+  onPress: (event: React.PointerEvent<HTMLElement>, edge: "start" | "end") => void;
+  /** A press that doesn't pull opens the item, as the rest of it does. */
+  onOpen?: () => void;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      data-calendar-edge={edge}
+      onPointerDown={(event) => onPress(event, edge)}
+      onClick={onOpen}
+      className={cn(
+        "pointer-events-auto absolute z-[1]",
+        axis === "rows" ? "inset-x-0 h-1.5 cursor-ns-resize" : "inset-y-0 w-1.5 cursor-ew-resize",
+        axis === "rows" ? (edge === "start" ? "top-0" : "bottom-0") : edge === "start" ? "left-0" : "right-0",
+      )}
+    />
+  );
+}
+
 /** Sets lines under one another over a run of days: the longest first, each in the first free row. */
 export function placeCalendarLines(
   lines: readonly CalendarLine[],
@@ -225,6 +265,7 @@ export function placeCalendarLines(
   }
   placed.sort(
     (a, b) =>
+      Number(b.line.lifted ?? false) - Number(a.line.lifted ?? false) ||
       a.start - b.start ||
       b.end - a.end ||
       (a.line.startMinute ?? -1) - (b.line.startMinute ?? -1) ||

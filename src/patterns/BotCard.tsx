@@ -58,14 +58,14 @@ export interface BotCardProps extends BotCardData {
 
 /**
  * Signed Bot approval and summary card displaying the Bot's face, job summary, permission mode,
- * default device, usual Space, web access scope and listed sites, projects, daily limit,
+ * default device, usual Space, web access scope and listed sites, folders, teams, daily limit,
  * automations summary, and signed card provenance. Left-aligns Cancel and Edit; right-aligns
  * the text-only primary Confirm or Re-sign action.
  *
  * ```tsx
  * <BotCard name="Release Bot" jobSummary="Prepares release notes" permissionMode="ask"
  *   defaultDevice="MacBook Pro" usualSpace="Engineering" siteScope="my_sites"
- *   listedSites={["github.com"]} projects={["misty"]} dailyLimit={{ workingTime: "2 hours", dollars: "$15" }}
+ *   listedSites={["github.com"]} folders={["/code/misty"]} teams={["Website"]} dailyLimit={{ workingTime: "2 hours", dollars: "$15" }}
  *   automationsSummary="Weekdays at 09:00" signature={{ version: 3, signerDevice: "MacBook Pro" }}
  *   onCancel={close} onEdit={edit} onConfirm={confirm} />
  * ```
@@ -82,7 +82,8 @@ export function BotCard({
   usualSpace,
   siteScope,
   listedSites = [],
-  projects,
+  folders,
+  teams,
   dailyLimit,
   automationsSummary,
   signature,
@@ -113,7 +114,8 @@ export function BotCard({
     { label: "Default device", value: defaultDevice },
     { label: "Usual Space", value: usualSpace },
     { label: "Sites", value: sitesValue },
-    { label: "Projects", value: projects.length > 0 ? projects.join(", ") : "None" },
+    { label: "Folders", value: folders.length > 0 ? folders.join(", ") : "None" },
+    { label: "Teams", value: teams.length > 0 ? teams.join(", ") : "Every team" },
     { label: "Daily limit", value: formatDailyLimit(dailyLimit) },
     { label: "Automations", value: automationsSummary },
   ];

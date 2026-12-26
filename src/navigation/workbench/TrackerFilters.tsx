@@ -93,14 +93,14 @@ export function TrackerFilters({
       {(projects.length > 1 || hiddenProjects.length > 0) && (
         <DropdownMenu>
           <MenuTrigger
-            label="Projects"
+            label="Teams"
             value={
               hiddenProjects.length
-                ? visibleProjects.length + " projects"
-                : "All projects"
+                ? visibleProjects.length + " teams"
+                : "All teams"
             }
           />
-          <DropdownMenuContent aria-label="Projects">
+          <DropdownMenuContent aria-label="Teams">
             <MenuCheckItem
               label="Show all"
               checked={!hiddenProjects.length}

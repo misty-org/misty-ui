@@ -12,7 +12,8 @@ const baseProps: BotCardProps = {
   usualSpace: "Engineering",
   siteScope: "my_sites",
   listedSites: ["github.com", "docs.mistysys.com"],
-  projects: ["misty", "misty-ui"],
+  folders: ["/Users/ana/code/misty"],
+  teams: ["Website"],
   dailyLimit: { workingTime: "2 hours", dollars: "$15" },
   automationsSummary: "Weekdays at 09:00",
   signature: {
@@ -43,7 +44,7 @@ describe("BotCard", () => {
     expect(screen.getByText("Engineering")).toBeTruthy();
     expect(screen.getByText("My sites")).toBeTruthy();
     expect(screen.getByText("github.com, docs.mistysys.com")).toBeTruthy();
-    expect(screen.getByText("misty, misty-ui")).toBeTruthy();
+    expect(screen.getByText("Website")).toBeTruthy();
     expect(screen.getByText("2 hours, $15 max")).toBeTruthy();
     expect(screen.getByText("Weekdays at 09:00")).toBeTruthy();
     expect(screen.getByText("Version 3, signed on MacBook Pro")).toBeTruthy();

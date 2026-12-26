@@ -28,6 +28,7 @@ function Drawing({ name, bare, children }: { name: string; bare?: boolean; child
 }
 
 const statusTone: Record<TaskStatus, ThemeColor> = {
+  triage: "state-waiting",
   backlog: "cream-muted",
   todo: "cream-muted",
   in_progress: "state-working",
@@ -36,12 +37,13 @@ const statusTone: Record<TaskStatus, ThemeColor> = {
   canceled: "cream-muted",
 };
 
-/** Where a task stands: a dashed ring, a ring, a half, three quarters, a check or a cross. */
+/** Where a task stands: arrows both ways, a dashed ring, a ring, a half, three quarters, a check or a cross. */
 export function TaskStatusMark({ status, bare }: { status: TaskStatus; bare?: boolean }) {
   const color = useThemeColor(statusTone[status]);
   return (
     <Drawing name={taskStatusName(status)} bare={bare}>
       <Circle cx={9} cy={9} r={6.8} fill="none" strokeWidth={1.25} stroke={color} strokeDasharray={status === "backlog" ? "2.1 2.2" : undefined} />
+      {status === "triage" ? <Path {...line} d={taskMarkPaths.triage} stroke={color} /> : null}
       {status === "in_progress" ? <Path d={taskMarkPaths.inProgress} fill={color} /> : null}
       {status === "in_review" ? <Path d={taskMarkPaths.inReview} fill={color} /> : null}
       {status === "done" ? <Path {...line} d={taskMarkPaths.done} stroke={color} /> : null}

@@ -29,6 +29,8 @@ export interface SearchablePickerOption {
   icon?: MenuIcon;
   /** More words the search matches besides the label. */
   keywords?: ReadonlyArray<string>;
+  /** Muted text at the row's end that says where it belongs, such as the Space a Project is in. */
+  detail?: string;
   disabled?: boolean;
   /** Why a disabled option can't be picked, in a tooltip. */
   reason?: string;
@@ -178,6 +180,7 @@ export function SearchablePicker(props: SearchablePickerProps) {
                         keywords={[option.label, ...(option.keywords ?? [])]}
                         icon={option.icon}
                         label={option.label}
+                        shortcut={option.detail ? <span className="tracking-normal">{option.detail}</span> : undefined}
                         checked={option.value === props.value}
                         disabled={option.disabled}
                         reason={option.reason}

@@ -1,8 +1,16 @@
 /** Where a task stands, in the order a task moves through them. */
-export type TaskStatus = "backlog" | "todo" | "in_progress" | "in_review" | "done" | "canceled";
+export type TaskStatus =
+  | "triage"
+  | "backlog"
+  | "todo"
+  | "in_progress"
+  | "in_review"
+  | "done"
+  | "canceled";
 
 /** Every status, in its order: the order of a status menu, a list's groups and a board's columns. */
 export const taskStatuses: ReadonlyArray<TaskStatus> = [
+  "triage",
   "backlog",
   "todo",
   "in_progress",
@@ -12,6 +20,7 @@ export const taskStatuses: ReadonlyArray<TaskStatus> = [
 ];
 
 const statusNames: Record<TaskStatus, string> = {
+  triage: "Triage",
   backlog: "Backlog",
   todo: "Todo",
   in_progress: "In progress",

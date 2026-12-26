@@ -46,8 +46,10 @@ export interface BotCardData {
   siteScope: BotSiteScope;
   /** Specific sites listed under the Bot's policy when siteScope is "my_sites" (or pinned sites). */
   listedSites?: readonly string[];
-  /** Projects this Bot may work inside. */
-  projects: readonly string[];
+  /** Folders this Bot may code in. */
+  folders: readonly string[];
+  /** Teams this Bot is kept to. Without any, it works with every team of its Space. */
+  teams: readonly string[];
   /** Daily working time and optional spend cap. */
   dailyLimit: BotDailyLimit;
   /** Plain-language summary of scheduled automations, e.g. "2 schedules, next at 09:00". */

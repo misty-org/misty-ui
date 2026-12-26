@@ -1,17 +1,16 @@
-import { CalendarDays, Check, Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../class_names";
 import { Surface } from "../../display/Surface";
 import { Text } from "../../display/Text";
-import { TagDots } from "../../display/TagDot";
 import { PriorityMark, TaskStatusMark, type TaskStatus } from "../../display/TaskMarks";
 import { usePointerReorder } from "../../hooks/use_pointer_reorder";
-import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { SectionHeading, type SectionHeadingAction } from "../../layout/SectionHeading";
 import { RowActions } from "../../overlays/RowActions";
+import { Tooltip } from "../../overlays/Tooltip";
+import { CardChip, DueFact, LabelsFact, PlaceFact } from "./TaskFactChips";
 import {
   TaskChecklistCount,
-  TaskDue,
   TaskEndMark,
   TaskFieldChips,
   TaskRepeats,
@@ -137,16 +136,20 @@ export function TaskBoard({
  * their own; then its `footer` (a quiet Add task button). The whole well takes a dropped card, so
  * an empty column can be filled.
  * `id` is what `onMove` names as the column. `count` may be more than the cards drawn (a column of
- * done tasks shows its latest).
+ * done tasks shows its latest). `folded` is only its heading in a framed row, as Linear lists the
+ * columns with nothing in them, so the ones that hold work have the room; it takes a card all the
+ * same.
  */
 export function TaskBoardColumn({
   id,
   status,
+  mark,
   title,
   count,
   onAdd,
   addLabel = "New task",
   action,
+  folded = false,
   footer,
   children,
 }: {
@@ -154,6 +157,8 @@ export function TaskBoardColumn({
   /** The status the column holds, drawn as its heading's mark. Leave it out for a column of
    * something else, such as an assignee. */
   status?: TaskStatus;
+  /** What the column holds when that isn't a status: a face, a priority or a label's dot. */
+  mark?: React.ReactNode;
   title: string;
   count?: number;
   onAdd?: () => void;
@@ -161,6 +166,7 @@ export function TaskBoardColumn({
   addLabel?: string;
   /** The heading's one action in place of the +, such as Archive all completed on a done column. */
   action?: SectionHeadingAction;
+  folded?: boolean;
   footer?: React.ReactNode;
   children?: React.ReactNode;
 }) {
@@ -202,6 +208,23 @@ export function TaskBoardColumn({
     },
     [setList],
   );
+  const heading = (
+    <SectionHeading
+      title={title}
+      count={count}
+      as="h3"
+      mark={status ? <TaskStatusMark status={status} bare /> : mark}
+      action={action ?? (onAdd ? { label: addLabel, icon: Plus, onSelect: onAdd } : undefined)}
+    />
+  );
+  if (folded)
+    return (
+      <div ref={listRef} {...listProps} data-task-column={id} role="group" aria-label={title}>
+        <Surface edge="hairline" radius="lg">
+          {heading}
+        </Surface>
+      </div>
+    );
   return (
     <Surface
       as="section"
@@ -212,15 +235,7 @@ export function TaskBoardColumn({
       aria-label={title}
       className="flex h-full min-h-0 min-w-0 flex-col"
     >
-      <div className="shrink-0 px-2 pt-1">
-        <SectionHeading
-          title={title}
-          count={count}
-          as="h3"
-          mark={status ? <TaskStatusMark status={status} bare /> : undefined}
-          action={action ?? (onAdd ? { label: addLabel, icon: Plus, onSelect: onAdd } : undefined)}
-        />
-      </div>
+      <div className="shrink-0 px-2 pt-1">{heading}</div>
       <div
         ref={listRef}
         {...listProps}
@@ -239,18 +254,20 @@ export type TaskCardProps = TaskFacts & {
   id: string;
   /** Its status: a done or canceled card goes quiet, its title muted. */
   status?: TaskStatus;
+  /** Draws its status mark before its title. */
+  showStatus?: boolean;
 };
 
 /**
- * One task on a `TaskBoard`, as Kaneo's cards: a card with a hairline edge on the card fill, its
+ * One task on a `TaskBoard`: a card with a hairline edge on the card fill, laid out as Linear's: its
  * key at the top left and, at the top right, a state while one holds and the face of whoever has
- * it; its title under that, medium and bright, three lines at most; and along its foot, starting at
- * its left, its facts as small framed chips in Kaneo's order: priority, due date, repeats, subtasks,
- * checklist, labels (two, then "+N") and fields (two). An overdue date turns the
- * failed tone. A done or canceled card goes quiet: its title muted and its foot left out. The edge
- * turns strong under the pointer and on the open card (`selected`). A press opens it; a drag moves
- * it (see `TaskBoard`). With a `menu`, the ⋯ takes the face's place on hover and focus, and the
- * same menu opens on a right-click.
+ * it; its title under that, medium and bright, three lines at most, after its status with
+ * `showStatus`; then its facts as small framed chips: priority, due date, project, labels (two, then
+ * "+N"), fields (two), subtasks, checklist and repeats; and last, quiet, the day it was made. An
+ * overdue date turns the failed tone. A done or canceled card goes quiet: its title muted and its
+ * chips left out. The edge turns strong under the pointer and on the open card (`selected`). A press
+ * opens it; a drag moves it (see `TaskBoard`). With a `menu`, the ⋯ stands before the face on hover
+ * and focus, and the same menu opens on a right-click.
  *
  * Only on a board: a task in a list is a `TaskRow`.
  */
@@ -259,6 +276,8 @@ export function TaskCard({
   taskKey,
   title,
   status,
+  showStatus = false,
+  places,
   priority,
   subtasks,
   labels,
@@ -269,6 +288,7 @@ export function TaskCard({
   checklist,
   repeats,
   fields,
+  moments,
   hideKey = false,
   checked = false,
   controls,
@@ -283,20 +303,6 @@ export function TaskCard({
   const press = onOpen ? () => onOpen() : undefined;
   const face = assignee != null ? <span className="flex">{assignee}</span> : null;
   const priorityMark = <PriorityMark priority={priority} />;
-  const dueMark = due ? (
-    <span className={cn("inline-flex items-center gap-1", dueTone === "overdue" && "text-state-failed")}>
-      <CalendarDays aria-hidden="true" />
-      <TaskDue due={due} tone={dueTone === "overdue" ? "overdue" : undefined} label={dueLabel} />
-    </span>
-  ) : null;
-  const shownLabels = labels?.slice(0, 2) ?? [];
-  const labelMarks = shownLabels.length ? (
-    <span className="inline-flex min-w-0 items-center gap-1.5">
-      <TagDots tags={shownLabels} ring="card" />
-      <OverflowFadeText className="min-w-0 max-w-36">{shownLabels.map((label) => label.name).join(", ")}</OverflowFadeText>
-      {labels && labels.length > 2 ? <span className="shrink-0">{`+${labels.length - 2}`}</span> : null}
-    </span>
-  ) : null;
   const foot = quiet
     ? []
     : [
@@ -305,14 +311,16 @@ export function TaskCard({
             {controls?.priority ? controls.priority(priorityMark) : priorityMark}
           </CardChip>
         ) : null,
-        dueMark ? (
-          <CardChip key="due" controlled={Boolean(controls?.due)}>
-            {controls?.due ? controls.due(dueMark) : dueMark}
-          </CardChip>
+        due ? (
+          <DueFact key="due" due={due} tone={dueTone} label={dueLabel} control={controls?.due} />
         ) : null,
-        repeats ? (
-          <CardChip key="repeats">
-            <TaskRepeats repeats={repeats} />
+        ...(places ?? []).map(({ name, mark }) => <PlaceFact key={`place:${name}`} place={name} mark={mark} />),
+        labels?.length ? (
+          <LabelsFact key="labels" labels={labels} control={controls?.labels} />
+        ) : null,
+        fields?.length ? (
+          <CardChip key="fields">
+            <TaskFieldChips fields={fields} most={2} />
           </CardChip>
         ) : null,
         subtasks ? (
@@ -325,14 +333,9 @@ export function TaskCard({
             <TaskChecklistCount checklist={checklist} />
           </CardChip>
         ) : null,
-        labelMarks ? (
-          <CardChip key="labels" controlled={Boolean(controls?.labels)} shrink>
-            {controls?.labels ? controls.labels(labelMarks) : labelMarks}
-          </CardChip>
-        ) : null,
-        fields?.length ? (
-          <CardChip key="fields">
-            <TaskFieldChips fields={fields} most={2} />
+        repeats ? (
+          <CardChip key="repeats">
+            <TaskRepeats repeats={repeats} />
           </CardChip>
         ) : null,
       ].filter(Boolean);
@@ -375,34 +378,39 @@ export function TaskCard({
           {hideKey ? "" : taskKey}
         </Text>
         {state ? <TaskEndMark state={state} /> : null}
-        {face && controls?.assignee ? (
-          <span className="pointer-events-auto flex shrink-0">{controls.assignee(face)}</span>
+        {withMenu ? (
+          <span data-reorder-ignore className="pointer-events-auto flex">
+            <RowActions label={menuLabel ?? `Actions for ${taskKey}`}>{menu}</RowActions>
+          </span>
         ) : null}
-        {(face && !controls?.assignee) || withMenu ? (
-          <span className="grid shrink-0 place-items-center [&>*]:col-start-1 [&>*]:row-start-1">
-            {face && !controls?.assignee ? (
-              <span
-                className={cn(
-                  "flex",
-                  withMenu && [
-                    "group-hover/row:invisible group-focus-within/row:invisible",
-                    "group-has-[[data-state=open]]/row:invisible group-has-[[data-context-open]]/row:invisible",
-                  ],
-                )}
-              >
-                {face}
-              </span>
-            ) : null}
-            {withMenu ? (
-              <span data-reorder-ignore className="pointer-events-auto flex">
-                <RowActions label={menuLabel ?? `Actions for ${taskKey}`}>{menu}</RowActions>
-              </span>
-            ) : null}
+        {face ? (
+          <span className={cn("flex shrink-0", controls?.assignee && "pointer-events-auto")}>
+            {controls?.assignee ? controls.assignee(face) : face}
           </span>
         ) : null}
       </span>
-      <div className="pointer-events-none relative mt-1 min-w-0">
-        <Text size="control" weight={quiet ? "regular" : "medium"} tone={quiet ? "muted" : "bright"} lines={3}>
+      <div className="pointer-events-none relative mt-1 flex min-w-0 items-start gap-1.5">
+        {showStatus && status ? (
+          <span
+            className={cn(
+              "-ml-1 flex h-[1lh] shrink-0 items-center text-control",
+              controls?.status && "pointer-events-auto",
+            )}
+          >
+            {controls?.status ? (
+              controls.status(<TaskStatusMark status={status} />)
+            ) : (
+              <TaskStatusMark status={status} />
+            )}
+          </span>
+        ) : null}
+        <Text
+          size="control"
+          weight={quiet ? "regular" : "medium"}
+          tone={quiet ? "muted" : "bright"}
+          lines={3}
+          className="min-w-0 flex-1"
+        >
           {title}
         </Text>
       </div>
@@ -411,35 +419,15 @@ export function TaskCard({
           {foot}
         </span>
       ) : null}
+      {moments?.length ? (
+        <span className="pointer-events-none relative mt-2 flex min-w-0 flex-wrap gap-x-3 text-caption text-cream-muted">
+          {moments.map((moment) => (
+            <Tooltip key={moment.name} content={moment.label}>
+              <span>{`${moment.name} ${moment.value}`}</span>
+            </Tooltip>
+          ))}
+        </span>
+      ) : null}
     </div>
-  );
-}
-
-/**
- * One fact at a card's foot, framed as Kaneo's chips are: a hairline edge with the card's corners
- * for chips, holding its mark and words in the caption role. A chip that is a control (`controlled`,
- * a picker's `TaskChip`, a hover list) takes the pointer; the rest let a press through to the card.
- */
-function CardChip({
-  controlled = false,
-  shrink = false,
-  children,
-}: {
-  controlled?: boolean;
-  shrink?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <span
-      data-slot="task-card-chip"
-      className={cn(
-        "inline-flex h-6 items-center rounded-sm px-1 hairline-outline outline-charcoal-border",
-        "[&_[data-slot=task-due]]:text-caption [&_[data-slot=task-subtasks]]:text-caption",
-        shrink ? "min-w-0 shrink" : "shrink-0",
-        controlled && "pointer-events-auto",
-      )}
-    >
-      {children}
-    </span>
   );
 }

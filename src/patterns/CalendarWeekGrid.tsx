@@ -15,14 +15,30 @@ import { useNow } from "../hooks/use_now";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import {
   CalendarBlock,
+  CalendarEdge,
   CalendarLineBlock,
   calendarDetailClass,
+  calendarHeldClass,
+  calendarLiftedClass,
   calendarNowFill,
   calendarTitleClass,
   placeCalendarLines,
   type CalendarLine,
   type CalendarTone,
 } from "./CalendarBlock";
+import {
+  dayUnder,
+  drawnRange,
+  isTimed,
+  movedTo,
+  rangeOn,
+  resizedTo,
+  useCalendarGesture,
+  type CalendarChange,
+  type CalendarLanding,
+  type CalendarPoint,
+  type CalendarRange,
+} from "./calendar_drag";
 import { addDays, dayDate, dayString, type DayString } from "./day_strings";
 import {
   daysFrom,
@@ -43,6 +59,7 @@ import {
   type UsableHoursWindow,
 } from "./calendar_plan_model";
 
+export type { CalendarChange, CalendarRange };
 export {
   daysFrom,
   formatClock,
@@ -123,10 +140,19 @@ export interface CalendarWeekGridProps {
   onMoveSession?: (session: CalendarWorkSession) => void;
   /** Called when an attached Space page pill on a work session is clicked. */
   onOpenAttachedPage?: (page: CalendarAttachedPage, session: CalendarWorkSession) => void;
-  /** Called when an empty half hour is pressed, with its day and its first minute of the day. */
-  onAddAt?: (day: DayString, minute: number) => void;
-  /** Called when the empty all-day row over a day is pressed. */
-  onAddAllDay?: (day: DayString) => void;
+  /**
+   * Called with the hours, or the whole days, drawn across the empty calendar, and with the half
+   * hour or the day that is double-clicked.
+   */
+  onAdd?: (range: CalendarRange) => void;
+  /** Called when the empty calendar is clicked once. */
+  onPressEmpty?: () => void;
+  /** Lets items be dragged to another time or day, and longer or shorter by their edges. */
+  onReschedule?: (change: CalendarChange) => void;
+  /** Called when a drag takes hold of an item, before anything moves. */
+  onHold?: (id: string) => void;
+  /** Called when a dragged item is held at the side, to go to the days before or after. */
+  onTurn?: (direction: -1 | 1) => void;
   /** Called when a day's name is pressed, to show that day alone. */
   onOpenDay?: (day: DayString) => void;
   /** Accessible name for the weekly calendar view. */
@@ -247,6 +273,19 @@ function sideBySide(entries: readonly TimedEntry[]) {
   return placed;
 }
 
+/** What is being dragged over the calendar, and where it would land. */
+interface Held {
+  /** Empty for new hours being drawn. */
+  id: string;
+  how: "move" | "resize" | "draw";
+  title: string;
+  tone: CalendarTone;
+  landing: CalendarLanding;
+}
+
+/** How long an item is held at the side before the calendar turns, in milliseconds. */
+const TURN_AFTER = 800;
+
 /** What this long or shorter reads on one line, and what is under an hour keeps one line of title. */
 const LINE_MINUTES = 30;
 
@@ -264,7 +303,9 @@ function titleLines(minutes: number): number {
  * note that it was moved, its attached page and Move. What is over is dimmed, what is open beside
  * the grid is filled, and what overlaps sits side by side. `shadeHours` shades the hours no work
  * is planned in, and a "What won't fit" callout stands over the days when a due item lacks free
- * time. The grid is flush, with no frame of its own, so the page's bar above it carries the month
+ * time. With `onReschedule` an item is dragged to another time, day or the all-day row and pulled
+ * longer or shorter by its edges, and with `onAdd` new hours are drawn on the empty calendar. The
+ * grid is flush, with no frame of its own, so the page's bar above it carries the month
  * and the way to other weeks; pass `onWeekChange` only where nothing around it does. A whole month
  * is `CalendarMonthGrid`.
  *
@@ -297,8 +338,11 @@ export function CalendarWeekGrid({
   onToggleSessionComplete,
   onMoveSession,
   onOpenAttachedPage,
-  onAddAt,
-  onAddAllDay,
+  onAdd,
+  onPressEmpty,
+  onReschedule,
+  onHold,
+  onTurn,
   onOpenDay,
   label = "Private calendar week",
   className,
@@ -342,6 +386,121 @@ export function CalendarWeekGrid({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the grid first appears
   }, []);
 
+  const root = React.useRef<HTMLElement>(null);
+  const [held, setHeld] = React.useState<Held | null>(null);
+  const follow = useCalendarGesture();
+  // A drag outlives the render it began in: the calendar can turn under it.
+  const latest = React.useRef({ onAdd, onReschedule, onHold, onTurn });
+  latest.current = { onAdd, onReschedule, onHold, onTurn };
+  const movable = Boolean(onReschedule);
+
+  const pointAt = (x: number, y: number): CalendarPoint | null => {
+    const hourGrid = root.current?.querySelector('[data-slot="calendar-hour-grid"]');
+    const strip = root.current?.querySelector('[data-slot="calendar-due-strip"]');
+    if (!hourGrid || !strip) return null;
+    const day = dayUnder(hourGrid, x);
+    const box = hourGrid.getBoundingClientRect();
+    if (!day || !box.height) return null;
+    return {
+      day,
+      minute: gridStartMinute + ((y - box.top) / box.height) * (gridEndMinute - gridStartMinute),
+      whole: y < strip.getBoundingClientRect().bottom,
+    };
+  };
+
+  /** Scrolls the hours while the pointer is held at their top or bottom. */
+  const glide = (y: number) => {
+    const element = scroller.current;
+    const strip = root.current?.querySelector('[data-slot="calendar-due-strip"]');
+    if (!element || !strip) return;
+    const top = strip.getBoundingClientRect().bottom;
+    const { bottom } = element.getBoundingClientRect();
+    if (y > bottom - 32) element.scrollTop += Math.min(12, Math.ceil((y - bottom + 32) / 4));
+    else if (y > top && y < top + 24) element.scrollTop -= Math.ceil((top + 24 - y) / 4);
+  };
+
+  const hold = (next: Held) =>
+    setHeld((current) =>
+      current && JSON.stringify(current) === JSON.stringify(next) ? current : next,
+    );
+
+  /** Takes hold of an item by its middle, or by the edge it is pulled by. */
+  const grab = (
+    press: React.PointerEvent<HTMLElement>,
+    item: { id: string; title: string; tone: CalendarTone; from: CalendarRange; wholeOnly?: boolean },
+    edge?: "start" | "end",
+  ) => {
+    const start = pointAt(press.clientX, press.clientY);
+    if (!start) return;
+    const { id, title, tone, from, wholeOnly } = item;
+    let landing: CalendarLanding | null = null;
+    let side: -1 | 0 | 1 = 0;
+    let sideSince = 0;
+    follow(press, {
+      cursor: !edge ? "move" : isTimed(from) ? "rows" : "columns",
+      onDrag: (x, y) => {
+        if (!landing) latest.current.onHold?.(id);
+        if (isTimed(from) || !wholeOnly) glide(y);
+        const box = root.current?.querySelector('[data-slot="calendar-hour-grid"]');
+        const gutter = box?.querySelector("[data-calendar-column]");
+        if (!edge && box && gutter) {
+          const at =
+            x < gutter.getBoundingClientRect().left
+              ? -1
+              : x > box.getBoundingClientRect().right - 8
+                ? 1
+                : 0;
+          const now = performance.now();
+          if (at !== side) {
+            side = at;
+            sideSince = now;
+          } else if (at && now - sideSince > TURN_AFTER) {
+            sideSince = now;
+            latest.current.onTurn?.(at);
+          }
+        }
+        const to = pointAt(x, y);
+        if (!to) return;
+        landing = edge
+          ? resizedTo(id, from, edge, start, to)
+          : movedTo(id, from, start, to, wholeOnly);
+        hold({ id, how: edge ? "resize" : "move", title, tone, landing });
+      },
+      onEnd: (dropped) => {
+        setHeld(null);
+        if (dropped && landing?.change) latest.current.onReschedule?.(landing.change);
+      },
+    });
+  };
+
+  /** Draws new hours, or whole days, from an empty place on. */
+  const draw = (press: React.PointerEvent<HTMLElement>) => {
+    const start = pointAt(press.clientX, press.clientY);
+    if (!start) return;
+    let at: CalendarRange | null = null;
+    follow(press, {
+      cursor: "draw",
+      onDrag: (x, y) => {
+        if (!start.whole) glide(y);
+        const to = pointAt(x, y);
+        if (!to) return;
+        at = drawnRange(start, to);
+        hold({
+          id: "",
+          how: "draw",
+          title: "New item",
+          tone: "gray",
+          landing: { at, change: null },
+        });
+      },
+      onEnd: (dropped) => {
+        setHeld(null);
+        if (dropped && at) latest.current.onAdd?.(at);
+      },
+    });
+  };
+  const landed = held?.landing.at;
+
   const columns = {
     gridTemplateColumns: `calc(var(--spacing) * 15) repeat(${days.length}, minmax(0, 1fr))`,
   };
@@ -378,15 +537,36 @@ export function CalendarWeekGrid({
           onOpen: onOpenDueItem && (() => onOpenDueItem(item)),
         }),
       ),
-    ],
+    ]
+      .map((line): CalendarLine => {
+        if (!held || !landed || line.id !== held.id) return line;
+        if (held.how === "resize") {
+          return { ...line, day: landed.day, lastDay: landed.lastDay, lifted: true };
+        }
+        return held.landing.change ? { ...line, held: true } : line;
+      })
+      .concat(
+        held &&
+          landed &&
+          !isTimed(landed) &&
+          (held.how === "draw" || (held.how === "move" && held.landing.change))
+          ? [{ id: held.id, title: held.title, tone: held.tone, ...landed, lifted: true }]
+          : [],
+      ),
     days,
   );
+  const dueIds = new Set(dueItems.map((item) => item.id));
   const lineRows = lines.reduce((most, item) => Math.max(most, item.row + 1), 1);
 
-  const eventBlock = (event: CalendarMutedEvent) => {
-    const minutes = event.endMinute - event.startMinute;
+  const timedBody = (
+    title: string,
+    minutes: number,
+    startMinute: number,
+    endMinute: number,
+    live: boolean,
+  ) => {
     const short = minutes <= LINE_MINUTES;
-    const body = (
+    return (
       <span
         className={cn(
           "flex h-full min-w-0 px-1.5",
@@ -398,14 +578,63 @@ export function CalendarWeekGrid({
           lines={short ? 1 : titleLines(minutes)}
           className={cn("min-w-0", calendarTitleClass)}
         >
-          {event.title}
+          {title}
         </OverflowFadeText>
         <OverflowFadeText className={cn("min-w-0", short && "flex-1", calendarDetailClass)}>
-          {short
-            ? formatClock(event.startMinute)
-            : formatClockRange(event.startMinute, event.endMinute)}
+          {short && !live ? formatClock(startMinute) : formatClockRange(startMinute, endMinute)}
         </OverflowFadeText>
       </span>
+    );
+  };
+
+  /** The dragged item, or the new hours, on one of the days it would take. */
+  const liftedBlock = (day: DayString) => {
+    if (!held || !landed || held.how === "resize" || !isTimed(landed)) return null;
+    const part = rangeOn(landed, day);
+    if (!part) return null;
+    const pos = clampPosition(part.startMinute, part.endMinute, gridStartMinute, gridEndMinute);
+    if (!pos) return null;
+    return (
+      <div
+        data-slot="calendar-lifted"
+        style={{ top: `${pos.topPercent}%`, height: `${pos.heightPercent}%` }}
+        className="absolute inset-x-0 z-[2] pb-0.5 pl-0.5 pt-px"
+      >
+        <CalendarBlock tone={held.tone} className={cn("h-full", calendarLiftedClass)}>
+          {timedBody(
+            held.title,
+            part.endMinute - part.startMinute,
+            landed.startMinute,
+            landed.endMinute,
+            true,
+          )}
+        </CalendarBlock>
+      </div>
+    );
+  };
+
+  /** All of a timed item, from the parts of it on the days shown. */
+  const timedRangeOf = (id: string): CalendarRange => {
+    const parts = [...events, ...sessions]
+      .filter((item) => item.id === id)
+      .sort((a, b) => a.day.localeCompare(b.day));
+    const first = parts[0]!;
+    const last = parts.at(-1)!;
+    return {
+      day: first.day,
+      startMinute: first.startMinute,
+      lastDay: last.day,
+      endMinute: last.endMinute,
+    };
+  };
+
+  const eventBlock = (event: CalendarMutedEvent) => {
+    const body = timedBody(
+      event.title,
+      event.endMinute - event.startMinute,
+      event.startMinute,
+      event.endMinute,
+      held?.id === event.id,
     );
     return (
       <CalendarBlock
@@ -539,6 +768,7 @@ export function CalendarWeekGrid({
 
   return (
     <section
+      ref={root}
       aria-label={label}
       data-slot="calendar-week-grid"
       className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className)}
@@ -705,17 +935,23 @@ export function CalendarWeekGrid({
             data-slot="calendar-due-strip"
             className="relative max-h-36 overflow-y-auto border-b border-charcoal-border"
           >
-            <div aria-hidden={!onAddAllDay} className="absolute inset-0 grid" style={columns}>
+            <div aria-hidden={!onAdd} className="absolute inset-0 grid" style={columns}>
               <span />
               {days.map((day) => {
                 const cell = "block size-full border-l border-charcoal-border";
-                return onAddAllDay ? (
+                return onAdd ? (
                   <button
                     key={day}
                     type="button"
                     tabIndex={-1}
                     aria-label={`Add all day, ${fullDayFormat.format(dayDate(day))}`}
-                    onClick={() => onAddAllDay(day)}
+                    onPointerDown={draw}
+                    onDoubleClick={() => onAdd({ day, lastDay: day })}
+                    onClick={(event) => {
+                      // A click with no pointer behind it comes from a screen reader.
+                      if (event.detail === 0) onAdd({ day, lastDay: day });
+                      else onPressEmpty?.();
+                    }}
                     className={cn(cell, "cursor-default outline-none")}
                   />
                 ) : (
@@ -732,25 +968,59 @@ export function CalendarWeekGrid({
                   All-day
                 </Text>
               </span>
-              {lines.map((item) => (
-                <div
-                  key={`${item.line.id}:${item.start}`}
-                  data-due-day={item.line.day}
-                  style={{ gridColumn: `${item.start + 2} / ${item.end + 3}`, gridRow: item.row + 1 }}
-                  className={cn(
-                    "pointer-events-auto min-w-0",
-                    !item.from && "pl-0.5",
-                    !item.to && "pr-1.5",
-                  )}
-                >
-                  <CalendarLineBlock
-                    line={item.line}
-                    selected={item.line.id === selectedId}
-                    from={item.from}
-                    to={item.to}
-                  />
-                </div>
-              ))}
+              {lines.map((item) => {
+                const { line } = item;
+                const due = dueIds.has(line.id);
+                const drag = movable
+                  ? (press: React.PointerEvent<HTMLElement>, edge?: "start" | "end") =>
+                      grab(
+                        press,
+                        {
+                          id: line.id,
+                          title: line.title,
+                          tone: line.tone,
+                          from: { day: line.day, lastDay: line.lastDay },
+                          wholeOnly: due,
+                        },
+                        edge,
+                      )
+                  : undefined;
+                const pull = due ? undefined : drag;
+                return (
+                  <div
+                    key={`${line.id}:${item.start}${line.lifted ? ":lifted" : ""}`}
+                    data-due-day={line.day}
+                    style={{
+                      gridColumn: `${item.start + 2} / ${item.end + 3}`,
+                      gridRow: item.row + 1,
+                    }}
+                    onPointerDown={drag && ((press) => drag(press))}
+                    className={cn(
+                      "pointer-events-auto relative min-w-0",
+                      !item.from && "pl-0.5",
+                      !item.to && "pr-1.5",
+                    )}
+                  >
+                    <CalendarLineBlock
+                      line={line}
+                      selected={line.id === selectedId}
+                      from={item.from}
+                      to={item.to}
+                    />
+                    {pull && !item.from ? (
+                      <CalendarEdge
+                        edge="start"
+                        axis="columns"
+                        onPress={pull}
+                        onOpen={line.onOpen}
+                      />
+                    ) : null}
+                    {pull && !item.to ? (
+                      <CalendarEdge edge="end" axis="columns" onPress={pull} onOpen={line.onOpen} />
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -777,29 +1047,35 @@ export function CalendarWeekGrid({
           </div>
 
           {days.map((day) => {
+            // One being pulled stands at its new length, among what it now overlaps.
+            const pulled = held?.how === "resize" && landed && isTimed(landed) ? held.id : null;
+            const part = pulled && landed ? rangeOn(landed, day) : null;
+            const onDay = <Item extends CalendarMutedEvent | CalendarWorkSession>(
+              items: readonly Item[],
+            ): Item[] => {
+              const shown = items.filter((item) => item.day === day && item.id !== pulled);
+              const own = part && items.find((item) => item.id === pulled);
+              return own ? [...shown, { ...own, day, ...part }] : shown;
+            };
             const timed: TimedEntry[] = [
-              ...events
-                .filter((event) => event.day === day)
-                .map(
-                  (event): TimedEntry => ({
-                    kind: "event",
-                    id: event.id,
-                    startMinute: event.startMinute,
-                    endMinute: event.endMinute,
-                    event,
-                  }),
-                ),
-              ...sessions
-                .filter((session) => session.day === day)
-                .map(
-                  (session): TimedEntry => ({
-                    kind: "session",
-                    id: session.id,
-                    startMinute: session.startMinute,
-                    endMinute: session.endMinute,
-                    session,
-                  }),
-                ),
+              ...onDay(events).map(
+                (event): TimedEntry => ({
+                  kind: "event",
+                  id: event.id,
+                  startMinute: event.startMinute,
+                  endMinute: event.endMinute,
+                  event,
+                }),
+              ),
+              ...onDay(sessions).map(
+                (session): TimedEntry => ({
+                  kind: "session",
+                  id: session.id,
+                  startMinute: session.startMinute,
+                  endMinute: session.endMinute,
+                  session,
+                }),
+              ),
             ];
             const dayName = fullDayFormat.format(dayDate(day));
             return (
@@ -815,17 +1091,26 @@ export function CalendarWeekGrid({
                     "block h-11 w-full border-b border-charcoal-border last:border-b-0",
                     shadeHours && !usable && "bg-row-hover",
                   );
-                  return onAddAt ? (
+                  return onAdd ? (
                     <button
                       key={hour}
                       type="button"
                       tabIndex={-1}
                       data-usable={usable ? "true" : "false"}
                       aria-label={`Add at ${formatClock(hour * 60)}, ${dayName}`}
-                      onClick={(event) => {
+                      onPointerDown={draw}
+                      onDoubleClick={(event) => {
                         const box = event.currentTarget.getBoundingClientRect();
                         const late = box.height > 0 && event.clientY - box.top > box.height / 2;
-                        onAddAt(day, hour * 60 + (late ? 30 : 0));
+                        const startMinute = hour * 60 + (late ? 30 : 0);
+                        onAdd({ day, lastDay: day, startMinute, endMinute: startMinute + 30 });
+                      }}
+                      onClick={(event) => {
+                        // A click with no pointer behind it comes from a screen reader.
+                        if (event.detail === 0) {
+                          const startMinute = hour * 60;
+                          onAdd({ day, lastDay: day, startMinute, endMinute: startMinute + 30 });
+                        } else onPressEmpty?.();
                       }}
                       className={cn(cell, "cursor-default outline-none")}
                     />
@@ -844,23 +1129,63 @@ export function CalendarWeekGrid({
                       gridEndMinute,
                     );
                     if (!pos) return null;
+                    const source = entry.kind === "event" ? entry.event : entry.session;
+                    const open =
+                      entry.kind === "event"
+                        ? onOpenEvent && (() => onOpenEvent(entry.event))
+                        : onSelectSession && (() => onSelectSession(entry.session));
+                    const drag = movable
+                      ? (press: React.PointerEvent<HTMLElement>, edge?: "start" | "end") =>
+                          grab(
+                            press,
+                            {
+                              id: entry.id,
+                              title: source.title,
+                              tone:
+                                entry.kind === "event"
+                                  ? calendarTones.event
+                                  : entry.session.actor === "bot"
+                                    ? calendarTones.bot
+                                    : calendarTones.session,
+                              from: timedRangeOf(entry.id),
+                            },
+                            edge,
+                          )
+                      : undefined;
+                    // An item that runs on past the days shown, or past midnight, has no end here.
+                    const whole = drag && (pulled === entry.id ? landed : timedRangeOf(entry.id));
+                    const starts =
+                      whole?.day === day && !(day === days[0] && entry.startMinute === 0);
+                    const ends =
+                      whole?.lastDay === day && !(day === days.at(-1) && entry.endMinute === 1440);
                     return (
                       <div
                         key={`${entry.kind}:${entry.id}`}
+                        onPointerDown={drag && ((press) => drag(press))}
                         style={{
                           top: `${pos.topPercent}%`,
                           height: `${pos.heightPercent}%`,
                           left: `${(column / across) * 100}%`,
                           width: `${100 / across}%`,
                         }}
-                        className="pointer-events-auto absolute pb-0.5 pl-0.5 pt-px"
+                        className={cn(
+                          "pointer-events-auto absolute pb-0.5 pl-0.5 pt-px",
+                          held?.how === "move" && held.id === entry.id && calendarHeldClass,
+                        )}
                       >
                         {entry.kind === "event"
                           ? eventBlock(entry.event)
                           : sessionBlock(entry.session)}
+                        {drag && starts && entry.endMinute - entry.startMinute >= LINE_MINUTES ? (
+                          <CalendarEdge edge="start" axis="rows" onPress={drag} onOpen={open} />
+                        ) : null}
+                        {drag && ends ? (
+                          <CalendarEdge edge="end" axis="rows" onPress={drag} onOpen={open} />
+                        ) : null}
                       </div>
                     );
                   })}
+                  {liftedBlock(day)}
                 </div>
 
                 {nowShown && day === today ? (

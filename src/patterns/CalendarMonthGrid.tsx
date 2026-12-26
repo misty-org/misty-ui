@@ -3,12 +3,26 @@ import { cn } from "../class_names";
 import { Pressable } from "../controls/Pressable";
 import { useNow } from "../hooks/use_now";
 import {
+  CalendarEdge,
   CalendarLineBlock,
   calendarNowFill,
   placeCalendarLines,
   type CalendarLine,
 } from "./CalendarBlock";
 import { calendarTones, zoneNow } from "./CalendarWeekGrid";
+import {
+  DAY_MINUTES,
+  dayAfter,
+  dayUnder,
+  drawnRange,
+  movedTo,
+  resizedTo,
+  useCalendarGesture,
+  type CalendarChange,
+  type CalendarLanding,
+  type CalendarPoint,
+  type CalendarRange,
+} from "./calendar_drag";
 import {
   daysFrom,
   type CalendarAllDayEvent,
@@ -47,10 +61,24 @@ export interface CalendarMonthGridProps {
   onOpenDueItem?: (item: CalendarDueItem) => void;
   /** Called when a day's number, or the "2 more" under its items, is pressed. */
   onOpenDay?: (day: DayString) => void;
-  /** Called when the empty part of a day is pressed. */
-  onAddOn?: (day: DayString) => void;
+  /** Called with the days drawn across the empty calendar, and with a day that is double-clicked. */
+  onAdd?: (range: CalendarRange) => void;
+  /** Called when the empty calendar is clicked once. */
+  onPressEmpty?: () => void;
+  /** Lets items be dragged to another day, keeping their time, and whole days pulled by their ends. */
+  onReschedule?: (change: CalendarChange) => void;
+  /** Called when a drag takes hold of an item, before anything moves. */
+  onHold?: (id: string) => void;
   label?: string;
   className?: string;
+}
+
+/** What is being dragged over the month, and where it would land. */
+interface Held {
+  /** Empty for new days being drawn. */
+  id: string;
+  how: "move" | "resize" | "draw";
+  landing: CalendarLanding;
 }
 
 /** How many one-line items fit under the day's number in a week of the month. */
@@ -81,12 +109,13 @@ function useRoomForLines(grid: React.RefObject<HTMLDivElement | null>) {
  * each with its number at the end (today's on red, the first of a month with its name) and its
  * items a line each, in the same colors as `CalendarWeekGrid`. What takes whole days is a tinted
  * bar across them, what has a time is its bar, time and title, and what doesn't fit is counted
- * ("2 more"), which opens the day. Days of the months either side sit back. It is flush, with no
+ * ("2 more"), which opens the day. With `onReschedule` an item is dragged to another day, and with
+ * `onAdd` new days are drawn on the empty calendar. Days of the months either side sit back. It is flush, with no
  * frame or title of its own. A small month to pick a day from is `MonthGrid`.
  *
  * ```tsx
  * <CalendarMonthGrid month="2026-12-24" events={events} sessions={sessions} dueItems={due}
- *   onOpenEvent={open} onOpenDay={showDay} onAddOn={add} />
+ *   onOpenEvent={open} onOpenDay={showDay} onAdd={add} onReschedule={move} />
  * ```
  */
 export function CalendarMonthGrid({
@@ -105,7 +134,10 @@ export function CalendarMonthGrid({
   onSelectSession,
   onOpenDueItem,
   onOpenDay,
-  onAddOn,
+  onAdd,
+  onPressEmpty,
+  onReschedule,
+  onHold,
   label = "Private calendar month",
   className,
 }: CalendarMonthGridProps) {
@@ -121,7 +153,87 @@ export function CalendarMonthGrid({
   const isPast = (day: DayString, endMinute: number) =>
     day < today || (day === today && endMinute <= now.minute);
 
-  const lines: CalendarLine[] = [
+  const [held, setHeld] = React.useState<Held | null>(null);
+  const follow = useCalendarGesture();
+  const latest = React.useRef({ onAdd, onReschedule, onHold });
+  latest.current = { onAdd, onReschedule, onHold };
+  const movable = Boolean(onReschedule);
+
+  const pointAt = (x: number, y: number): CalendarPoint | null => {
+    const rows = [...(grid.current?.querySelectorAll<HTMLElement>("[data-calendar-week]") ?? [])];
+    const row = rows.find((week) => y < week.getBoundingClientRect().bottom) ?? rows.at(-1);
+    const day = row && dayUnder(row, x);
+    return day ? { day, minute: 0, whole: true } : null;
+  };
+  const hold = (next: Held) =>
+    setHeld((current) =>
+      current && JSON.stringify(current) === JSON.stringify(next) ? current : next,
+    );
+
+  /** Takes hold of an item by its middle, or by the end it is pulled by. */
+  const grab = (
+    press: React.PointerEvent<HTMLElement>,
+    line: CalendarLine,
+    edge?: "start" | "end",
+  ) => {
+    const start = pointAt(press.clientX, press.clientY);
+    if (!start) return;
+    const from = { day: line.day, lastDay: line.lastDay };
+    let landing: CalendarLanding | null = null;
+    follow(press, {
+      cursor: edge ? "columns" : "move",
+      onDrag: (x, y) => {
+        if (!landing) latest.current.onHold?.(line.id);
+        const to = pointAt(x, y);
+        if (!to) return;
+        landing = edge
+          ? resizedTo(line.id, from, edge, start, to)
+          : movedTo(line.id, from, start, to, true);
+        hold({ id: line.id, how: edge ? "resize" : "move", landing });
+      },
+      onEnd: (dropped) => {
+        setHeld(null);
+        if (dropped && landing?.change) latest.current.onReschedule?.(landing.change);
+      },
+    });
+  };
+
+  /** Draws new days from an empty place on. */
+  const draw = (press: React.PointerEvent<HTMLElement>) => {
+    const start = pointAt(press.clientX, press.clientY);
+    if (!start) return;
+    let at: CalendarRange | null = null;
+    follow(press, {
+      cursor: "draw",
+      onDrag: (x, y) => {
+        const to = pointAt(x, y);
+        if (!to) return;
+        at = drawnRange(start, to);
+        hold({ id: "", how: "draw", landing: { at, change: null } });
+      },
+      onEnd: (dropped) => {
+        setHeld(null);
+        if (dropped && at) latest.current.onAdd?.(at);
+      },
+    });
+  };
+
+  /** The items as they stand during a drag: one that moves is drawn where it would land as well. */
+  const whileHeld = (line: CalendarLine): CalendarLine[] => {
+    if (!held || line.id !== held.id) return [line];
+    const { change } = held.landing;
+    if (change?.kind !== "shift") return [line];
+    const landed = {
+      ...line,
+      day: dayAfter(line.day, change.startBy / DAY_MINUTES),
+      lastDay: dayAfter(line.lastDay, change.endBy / DAY_MINUTES),
+      lifted: true,
+    };
+    return held.how === "resize" ? [landed] : [{ ...line, held: true }, landed];
+  };
+
+  const dueIds = new Set(dueItems.map((item) => item.id));
+  const items: CalendarLine[] = [
     ...allDayEvents.map((event) => ({
       id: event.id,
       title: event.title,
@@ -165,6 +277,11 @@ export function CalendarMonthGrid({
       onOpen: onSelectSession && (() => onSelectSession(session)),
     })),
   ];
+  const lines = items.flatMap(whileHeld);
+  if (held?.how === "draw") {
+    lines.push({ id: "", title: "New item", tone: "gray", ...held.landing.at, lifted: true });
+  }
+  const target = held && (held.how === "draw" || held.landing.change) ? held.landing.at : null;
   const columns = { gridTemplateColumns: `repeat(${weeks[0]!.length}, minmax(0, 1fr))` };
 
   return (
@@ -214,15 +331,24 @@ export function CalendarMonthGrid({
             >
               <div className="absolute inset-0 grid" style={columns}>
                 {days.map((day) => {
-                  const cell = "block size-full border-l border-charcoal-border first:border-l-0";
-                  return onAddOn ? (
+                  const cell = cn(
+                    "block size-full border-l border-charcoal-border first:border-l-0",
+                    target && day >= target.day && day <= target.lastDay && "bg-row-hover",
+                  );
+                  return onAdd ? (
                     <button
                       key={day}
                       type="button"
                       tabIndex={-1}
                       data-calendar-column={day}
                       aria-label={`Add on ${fullDayFormat.format(dayDate(day))}`}
-                      onClick={() => onAddOn(day)}
+                      onPointerDown={draw}
+                      onDoubleClick={() => onAdd({ day, lastDay: day })}
+                      onClick={(event) => {
+                        // A click with no pointer behind it comes from a screen reader.
+                        if (event.detail === 0) onAdd({ day, lastDay: day });
+                        else onPressEmpty?.();
+                      }}
                       className={cn(cell, "cursor-default outline-none")}
                     />
                   ) : (
@@ -280,27 +406,51 @@ export function CalendarMonthGrid({
                   className="h-5.5"
                 />
                 {placed.filter(fits).map((item) => {
+                  const { line } = item;
                   const outside = dayDate(days[item.start]!).getMonth() !== shown.getMonth();
+                  const drag = movable
+                    ? (press: React.PointerEvent<HTMLElement>, edge?: "start" | "end") =>
+                        grab(press, line, edge)
+                    : undefined;
+                  const pull =
+                    line.startMinute === undefined && !dueIds.has(line.id) ? drag : undefined;
                   return (
                     <div
-                      key={`${item.line.id}:${item.start}`}
+                      key={`${line.id}:${item.start}${line.lifted ? ":lifted" : ""}`}
+                      onPointerDown={drag && ((press) => drag(press))}
                       style={{
                         gridColumn: `${item.start + 1} / ${item.end + 2}`,
                         gridRow: item.row + 2,
                       }}
                       className={cn(
-                        "pointer-events-auto h-5.5 min-w-0 pb-0.5",
+                        "pointer-events-auto relative h-5.5 min-w-0 pb-0.5",
                         !item.from && "pl-1",
                         !item.to && "pr-1",
                         outside && item.start === item.end && "opacity-60",
                       )}
                     >
                       <CalendarLineBlock
-                        line={item.line}
-                        selected={item.line.id === selectedId}
+                        line={line}
+                        selected={line.id === selectedId}
                         from={item.from}
                         to={item.to}
                       />
+                      {pull && !item.from ? (
+                        <CalendarEdge
+                          edge="start"
+                          axis="columns"
+                          onPress={pull}
+                          onOpen={line.onOpen}
+                        />
+                      ) : null}
+                      {pull && !item.to ? (
+                        <CalendarEdge
+                          edge="end"
+                          axis="columns"
+                          onPress={pull}
+                          onOpen={line.onOpen}
+                        />
+                      ) : null}
                     </div>
                   );
                 })}

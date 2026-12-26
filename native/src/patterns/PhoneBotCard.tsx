@@ -56,7 +56,7 @@ export interface PhoneBotCardProps extends BotCardData {
 
 /**
  * Signed Bot summary and approval card for phone. Shows the Bot face, job summary, permission
- * mode badge, default device, usual Space, web access sites, projects, daily limit, automations
+ * mode badge, default device, usual Space, web access sites, folders, teams, daily limit, automations
  * summary, and signed card provenance with Cancel/Edit on the left and Confirm/Re-sign on the right.
  */
 export function PhoneBotCard({
@@ -69,7 +69,8 @@ export function PhoneBotCard({
   usualSpace,
   siteScope,
   listedSites = [],
-  projects,
+  folders,
+  teams,
   dailyLimit,
   automationsSummary,
   signature,
@@ -116,7 +117,8 @@ export function PhoneBotCard({
         <GroupRow label="Default device" value={defaultDevice} />
         <GroupRow label="Usual Space" value={usualSpace} />
         <GroupRow label="Sites" value={sitesText} />
-        <GroupRow label="Projects" value={projects.length > 0 ? projects.join(", ") : "None"} />
+        <GroupRow label="Folders" value={folders.length > 0 ? folders.join(", ") : "None"} />
+        <GroupRow label="Teams" value={teams.length > 0 ? teams.join(", ") : "Every team"} />
         <GroupRow label="Daily limit" value={formatDailyLimit(dailyLimit)} />
         <GroupRow label="Automations" value={automationsSummary} />
       </View>

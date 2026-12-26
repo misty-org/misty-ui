@@ -19,7 +19,8 @@ export default function Example() {
         usualSpace="Engineering"
         siteScope="my_sites"
         listedSites={["github.com", "docs.mistysys.com"]}
-        projects={["misty", "misty-ui"]}
+        folders={["/Users/ana/code/misty"]}
+        teams={["Website"]}
         dailyLimit={{ workingTime: "2 hours", dollars: "$15" }}
         automationsSummary="Weekdays at 09:00"
         signature={{

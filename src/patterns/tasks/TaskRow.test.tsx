@@ -56,7 +56,7 @@ it("shows its facts in words its marks are named by", () => {
       due="Dec 5"
       dueTone="overdue"
       dueLabel="Due Friday, December 5"
-      place="Website"
+      places={[{ name: "Website" }]}
     />,
   );
   expect(screen.getByRole("img", { name: "2 of 4 subtasks done" }).textContent).toBe("2/4");
@@ -66,8 +66,7 @@ it("shows its facts in words its marks are named by", () => {
   expect(screen.getByText("Ana's face")).toBeTruthy();
   expect(screen.getByText("Size L")).toBeTruthy();
   expect(screen.getByText("Team")).toBeTruthy();
-  expect(screen.getByText("Area Web")).toBeTruthy();
-  expect(screen.getByText("+1")).toBeTruthy();
+  expect(screen.getByText("+2")).toBeTruthy();
   expect(screen.getByText("Dec 5")).toBeTruthy();
   expect(screen.getByText("Website")).toBeTruthy();
   expect(screen.queryByRole("button", { name: /HAR-9/ })).toBeNull();
@@ -224,8 +223,8 @@ it("says when a task is over", () => {
 it("draws the end mark only when there is something to show", () => {
   const { container, rerender } = render(<TaskEndMark />);
   expect(container.textContent).toBe("");
-  rerender(<TaskEndMark due="Today" dueTone="today" />);
-  expect(screen.getByText("Today")).toBeTruthy();
+  rerender(<TaskEndMark state={{ kind: "working" }} />);
+  expect(screen.getByRole("img", { name: "Working" })).toBeTruthy();
   rerender(<TaskDue due="Soon" tone="soon" />);
   expect(screen.getByText("Soon")).toBeTruthy();
 });

@@ -13,14 +13,19 @@ import { rowShape, rowShapeTwoLine } from "../../display/row_shape";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { FoldChevron } from "../../overlays/MenuChevron";
 import { RowActions } from "../../overlays/RowActions";
+import { Checkbox } from "../../controls/Checkbox";
 import { SwipeRow, type SwipeActions } from "../../controls/SwipeRow";
 import { useTouch } from "../../lib/FormFactor";
 import { Tooltip } from "../../overlays/Tooltip";
+import { DueFact, LabelsFact, PlaceFact } from "./TaskFactChips";
 import { TaskHoverList, type TaskHoverItem } from "./TaskHoverList";
 import { usePressFeedback } from "../../touch/press";
 
 /** A task's subtasks: how many are done out of how many, and, to list them on hover, which. */
 export type TaskSubtasks = { done: number; total: number; items?: ReadonlyArray<TaskHoverItem> };
+
+/** A moment of a task: what it says ("Created"), the short day, and the day in full. */
+export type TaskMoment = { name: string; value: string; label: string };
 
 /** The facts every task view shows the same way: a row, a card. */
 export type TaskFacts = {
@@ -52,6 +57,11 @@ export type TaskFacts = {
   repeats?: string;
   /** Its own fields' values, `name` and `value` each, the first few as chips then "+N". */
   fields?: ReadonlyArray<{ name: string; value: string }>;
+  /** Moments of its own, such as when it was made: at a row's end ("Dec 26"), at a card's foot
+   * ("Created Dec 26"), each named in full in its tooltip. */
+  moments?: ReadonlyArray<TaskMoment>;
+  /** What it belongs to, such as its team, its project or a cycle: a name each, with its icon. */
+  places?: ReadonlyArray<{ name: string; mark?: React.ReactNode }>;
   /** Leave the key out, when the person has hidden keys. */
   hideKey?: boolean;
   /** Picked among several for one action: a check before it and the picked fill. */
@@ -82,6 +92,7 @@ export type TaskFacts = {
 };
 
 export type TaskControls = {
+  status?(mark: React.ReactElement): React.ReactNode;
   priority?(mark: React.ReactElement): React.ReactNode;
   assignee?(face: React.ReactNode): React.ReactNode;
   due?(text: React.ReactElement): React.ReactNode;
@@ -109,7 +120,7 @@ export const TaskChip = React.forwardRef<
     }}
     onPointerDown={(event) => event.stopPropagation()}
     className={cn(
-      "pointer-events-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center gap-1 rounded-sm px-0.5 outline-none",
+      "pointer-events-auto inline-flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-0.5 outline-none",
       "transition-colors hover:bg-control-hover focus-visible:bg-control-hover data-[state=open]:bg-control-active",
       className,
     )}
@@ -179,7 +190,7 @@ export function TaskRepeats({ repeats }: { repeats: string }) {
   );
 }
 
-/** A task's own fields as quiet chips, "Name value", the first `most` then "+N" naming the rest. */
+/** A task's own fields as round chips, "Name value", the first `most` then "+N" naming the rest. */
 export function TaskFieldChips({
   fields,
   most,
@@ -194,7 +205,7 @@ export function TaskFieldChips({
       {shown.map((field) => (
         <span
           key={field.name}
-          className="inline-flex min-w-0 max-w-40 items-center gap-1 rounded-sm bg-row-hover px-1.5 text-caption text-cream-muted"
+          className="inline-flex h-6 min-w-0 max-w-40 items-center rounded-full px-2 text-caption text-cream-muted hairline-outline outline-charcoal-border-strong"
         >
           <OverflowFadeText>{field.value ? `${field.name} ${field.value}` : field.name}</OverflowFadeText>
         </span>
@@ -219,12 +230,13 @@ export type TaskRowProps = TaskFacts & {
   fold?: { open: boolean; onToggle(): void };
   /** Reserve the fold chevron's space even on rows without subtasks so keys stay aligned. */
   foldGutter?: boolean;
-  /** Always keep the end date/state column's width so avatars stay aligned when no due date is set. */
-  alignEnd?: boolean;
   /** Leave its status mark out, where the list's heading already names the status. */
   hideStatus?: boolean;
-  /** Where it lives, such as its project's name: a muted column before the end mark. */
-  place?: string;
+  /**
+   * Picks it among several, from a checkbox before its priority that shows under the pointer and
+   * while it is `checked`. The press's event tells a ⇧-press, which picks everything up to it.
+   */
+  onCheck?: (event: React.MouseEvent) => void;
   /** Layout only. */
   className?: string;
 } & Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "children" | "className">;
@@ -260,21 +272,9 @@ export function TaskSubtaskCount({ subtasks, onPress }: { subtasks: TaskSubtasks
   return <Tooltip content={name}>{mark}</Tooltip>;
 }
 
-/** The one mark at a task's end: its state while one holds, else its due date. */
-export function TaskEndMark({
-  state,
-  due,
-  dueTone,
-  dueLabel,
-}: {
-  state?: TaskFacts["state"];
-  due?: string;
-  dueTone?: TaskFacts["dueTone"];
-  dueLabel?: string;
-}) {
-  if (state) return <StateMark kind={state.kind} label={state.label} />;
-  if (!due) return null;
-  return <TaskDue due={due} tone={dueTone} label={dueLabel} />;
+/** A state that holds a task for now, such as the agent on it working. */
+export function TaskEndMark({ state }: { state?: TaskFacts["state"] }) {
+  return state ? <StateMark kind={state.kind} label={state.label} /> : null;
 }
 
 function hasMenu(menu: TaskFacts["menu"]) {
@@ -282,18 +282,18 @@ function hasMenu(menu: TaskFacts["menu"]) {
 }
 
 /**
- * One task in a list, as Linear's rows read: a 36px row of its priority, its key (muted, in
- * tabular numbers), its status, then its title, fading at its edge. After the title its facts sit
- * in a fixed order, each only when it has one: the subtasks done ("2/4"), its labels as
- * `TagDots` and the face of whoever has it. The row ends in
- * one mark in a column of its own, so marks line up down the list: a state while one holds (the
- * agent on it working), else the due date. With a `menu`, the ⋯ takes that mark's place on hover
- * and focus, and the same menu opens on a right-click. `selected` is the open task's neutral fill;
- * a done or canceled task's title goes muted. Its marks name themselves in tooltips; a press
- * anywhere on the row opens it.
+ * One task in a list, as Linear's rows read: its priority, its key (muted, in tabular numbers), its
+ * status, then its title, fading at its edge, and right after it how many of its subtasks and
+ * checklist items are done. Its other facts sit at the row's end, each only when it has one: its
+ * labels, its project, its own fields and its due date as the same framed chips a `TaskCard` has,
+ * the face of whoever has it, and last the day it was made, so days line up down the list. Chips
+ * that would squeeze a long title drop off the end, the fields first. A narrow list keeps its
+ * titles and lets the lesser facts go: the fields and the project, the labels, then the dates. A state (the agent on it working) stands in for the due date. With a `menu`, the ⋯
+ * takes the last day's place on hover and focus, and the same menu opens on a right-click.
+ * `selected` is the open task's neutral fill; a done or canceled task's title goes muted. Its marks
+ * name themselves in tooltips; a press anywhere on the row opens it.
  *
- * Rows sit under a `SectionHeading` per status, its `mark` the group's `TaskStatusMark`. A task on
- * a board is a `TaskCard`; a subtask in a task's details is a `ListRow` in a `RowGroup`.
+ * Rows sit in a `TaskGroupCard` per status. A task on a board is a `TaskCard`.
  *
  * ```tsx
  * <TaskRow taskKey="HAR-22" title="Build the new homepage" status="in_progress" priority="high"
@@ -322,9 +322,10 @@ export function TaskRow({
   depth = 0,
   fold,
   foldGutter = false,
-  alignEnd = false,
   hideStatus = false,
-  place,
+  onCheck,
+  moments,
+  places,
   state,
   onOpen,
   selected = false,
@@ -338,30 +339,35 @@ export function TaskRow({
   const rowRef = React.useRef<HTMLDivElement>(null);
   usePressFeedback(rowRef, { kind: "row", enabled: Boolean(onOpen) });
   const withMenu = hasMenu(menu);
-  const dueInMeta = Boolean(due && !state && (controls?.due || alignEnd));
-  const hasEnd = Boolean(state || (due && !dueInMeta));
+  const dueShown = Boolean(due && !state);
   const open = onOpen ? (event: React.MouseEvent) => onOpen(event) : undefined;
-  const hasMeta =
-    Boolean(subtasks) ||
-    Boolean(checklist) ||
-    Boolean(repeats) ||
-    Boolean(fields?.length) ||
-    Boolean(labels?.length) ||
-    dueInMeta ||
-    alignEnd ||
-    assignee != null;
   const priorityMark = <PriorityMark priority={priority} />;
-  const dots = labels?.length ? <TagDots tags={labels} /> : null;
   const face = assignee != null ? <span className="flex shrink-0">{assignee}</span> : null;
-  const slot = (width: string, node: React.ReactNode, atEnd = false) =>
-    alignEnd ? (
-      <span className={cn("flex shrink-0 items-center", width, atEnd ? "justify-end" : "justify-start")}>
-        {node}
+  const shownFace = face && controls?.assignee ? controls.assignee(face) : face;
+  const statusMark = <TaskStatusMark status={status} />;
+  const shownStatus = controls?.status ? controls.status(statusMark) : statusMark;
+  const openFromStatus = controls?.status ? undefined : open;
+  const counts = (
+    <>
+      {subtasks ? <TaskSubtaskCount subtasks={subtasks} onPress={onOpen ? () => onOpen() : undefined} /> : null}
+      {checklist ? <TaskChecklistCount checklist={checklist} /> : null}
+      {repeats ? <TaskRepeats repeats={repeats} /> : null}
+    </>
+  );
+  const chips = Boolean(fields?.length || labels?.length || places?.length);
+  const last = moments?.at(-1);
+  const day = (moment: TaskMoment, className?: string) => (
+    <Tooltip key={moment.label} content={moment.label}>
+      <span
+        className={cn(
+          "w-13 text-right whitespace-nowrap tabular-nums @max-[34rem]/task:hidden",
+          className,
+        )}
+      >
+        {moment.value}
       </span>
-    ) : (
-      node
-    );
-  const dueText = due ? <TaskDue due={due} tone={dueTone} label={dueLabel} /> : null;
+    </Tooltip>
+  );
   const row = (
     <div
       {...rest}
@@ -373,11 +379,12 @@ export function TaskRow({
       data-status={status}
       style={depth ? { paddingInlineStart: `calc(var(--spacing) * ${2 + Math.min(depth, 6) * 4})` } : undefined}
       className={cn(
-        "group/row relative",
+        "group/row relative @container/task",
         rowShape,
-        "[content-visibility:auto] [contain-intrinsic-block-size:auto_calc(var(--spacing)*8)]",
-        "text-control text-cream transition-colors",
-        "hover:bg-control-hover has-[[data-task-open]:focus-visible]:bg-control-hover",
+        "h-10 gap-3",
+        "[content-visibility:auto] [contain-intrinsic-block-size:auto_calc(var(--spacing)*9)]",
+        "text-control text-cream",
+        "transition-colors hover:bg-control-hover has-[[data-task-open]:focus-visible]:bg-control-hover",
         "data-[selected]:bg-control-active",
         className,
       )}
@@ -392,8 +399,27 @@ export function TaskRow({
           className="absolute inset-0 cursor-pointer rounded-md outline-none"
         />
       ) : null}
-      <span className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-2">
-        {checked ? (
+      <span
+        className={cn(
+          "pointer-events-none relative flex min-w-0 flex-auto items-center gap-2",
+          // A title gives way only once the chips have, and then leaves room for one or two.
+          chips && "@min-[34rem]/task:max-w-[calc(100%-18rem)] @min-[34rem]/task:shrink-0",
+        )}
+      >
+        {onCheck ? (
+          <Checkbox
+            checked={checked}
+            aria-label={`Pick ${taskKey}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onCheck(event);
+            }}
+            className={cn(
+              "pointer-events-auto",
+              !checked && "opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100",
+            )}
+          />
+        ) : checked ? (
           <span aria-label="Picked" role="img" className="flex shrink-0 text-cream-bright">
             <Check aria-hidden="true" />
           </span>
@@ -414,89 +440,91 @@ export function TaskRow({
         ) : foldGutter ? (
           <span aria-hidden="true" className="w-4 shrink-0" />
         ) : null}
-        <span className="pointer-events-auto flex" onClick={controls?.priority ? undefined : open}>
+        <span className="pointer-events-auto flex shrink-0" onClick={controls?.priority ? undefined : open}>
           {controls?.priority ? controls.priority(priorityMark) : priorityMark}
         </span>
         {hideKey ? null : (
-          <span className="w-14 shrink-0 whitespace-nowrap text-meta tabular-nums text-cream-muted">
+          <span className="min-w-14 shrink-0 whitespace-nowrap text-meta tabular-nums text-cream-muted @max-[28rem]/task:hidden">
             {taskKey}
           </span>
         )}
         {hideStatus ? null : (
-          <span className="pointer-events-auto flex" onClick={open}>
-            <TaskStatusMark status={status} />
+          <span className="pointer-events-auto flex shrink-0" onClick={openFromStatus}>
+            {shownStatus}
           </span>
         )}
         <OverflowFadeText
           className={cn(
-            "min-w-0 flex-1",
-            taskIsClosed(status)
-              ? "text-cream-muted"
-              : selected
-                ? "text-cream-bright"
-                : "text-cream",
+            "min-w-0",
+            taskIsClosed(status) ? "text-cream-muted" : selected ? "text-cream-bright" : "text-cream",
           )}
         >
           {title}
         </OverflowFadeText>
-      </span>
-      {hasMeta ? (
         <span
-          data-slot="task-row-meta"
-          className="relative flex shrink-0 items-center gap-3 pl-3 text-meta text-cream-muted"
+          className="pointer-events-auto ml-1 flex shrink-0 items-center gap-2.5 @max-[34rem]/task:hidden"
           onClick={open}
         >
-          {repeats ? <TaskRepeats repeats={repeats} /> : null}
-          {slot(
-            "w-14",
-            subtasks ? <TaskSubtaskCount subtasks={subtasks} onPress={onOpen ? () => onOpen() : undefined} /> : null,
-          )}
-          {checklist ? <TaskChecklistCount checklist={checklist} /> : null}
-          {fields?.length ? <TaskFieldChips fields={fields} most={3} /> : null}
-          {slot("w-11", dots ? (controls?.labels ? controls.labels(dots) : dots) : null, true)}
-          {slot("w-6", face ? (controls?.assignee ? controls.assignee(face) : face) : null)}
-          {slot(
-            "w-20",
-            dueInMeta && dueText ? (controls?.due ? controls.due(dueText) : dueText) : null,
-            true,
-          )}
+          {counts}
         </span>
-      ) : null}
-      {place ? (
-        <span className="relative flex w-28 shrink-0 pl-3 text-meta text-cream-muted" onClick={open}>
-          <OverflowFadeText className="min-w-0 flex-1">{place}</OverflowFadeText>
-        </span>
-      ) : null}
-      {hasEnd || withMenu || alignEnd ? (
-        <span
-          data-slot="task-row-end"
-          className={cn(
-            "relative grid h-6 shrink-0 items-center justify-items-end [&>*]:col-start-1 [&>*]:row-start-1",
-            alignEnd ? "w-8" : "w-18",
-          )}
-        >
-          {hasEnd ? (
-            <span
-              className={cn(
-                "flex items-center justify-end",
-                withMenu && [
-                  "group-hover/row:invisible group-focus-within/row:invisible",
-                  "group-has-[[data-state=open]]/row:invisible group-has-[[data-context-open]]/row:invisible",
-                ],
-              )}
-            >
-              <TaskEndMark state={state} due={dueInMeta ? undefined : due} dueTone={dueTone} dueLabel={dueLabel} />
-            </span>
-          ) : null}
-          {withMenu ? (
-            <span className="flex items-center justify-end">
-              <RowActions label={menuLabel ?? `Actions for ${taskKey}`}>{menu}</RowActions>
-            </span>
-          ) : null}
-        </span>
-      ) : null}
+      </span>
+      <span
+        data-slot="task-row-meta"
+        className="relative ml-auto flex min-w-0 items-center justify-end gap-1.5 text-meta text-cream-muted"
+        onClick={open}
+      >
+        {chips ? (
+          // One line of chips: those that don't fit wrap under it, out of sight.
+          <span className="flex h-6 min-w-0 flex-wrap justify-end gap-x-1.5 gap-y-2 overflow-hidden">
+            {labels?.length ? (
+              <LabelsFact labels={labels} control={controls?.labels} className="@max-[44rem]/task:hidden" />
+            ) : null}
+            {places?.map(({ name, mark }) => (
+              <PlaceFact key={name} place={name} mark={mark} className="@max-[52rem]/task:hidden" />
+            ))}
+            {fields?.length ? (
+              <span className="contents @max-[56rem]/task:hidden">
+                <TaskFieldChips fields={fields} most={2} />
+              </span>
+            ) : null}
+          </span>
+        ) : null}
+        {dueShown && due ? (
+          <DueFact
+            due={due}
+            tone={dueTone}
+            label={dueLabel}
+            control={controls?.due}
+            className="@max-[34rem]/task:hidden"
+          />
+        ) : null}
+        {state ? <TaskEndMark state={state} /> : null}
+        {shownFace}
+        {moments?.slice(0, -1).map((moment) => day(moment))}
+        {last || withMenu ? (
+          <span
+            data-slot="task-row-end"
+            className="grid h-6 shrink-0 items-center justify-items-end [&>*]:col-start-1 [&>*]:row-start-1"
+          >
+            {last
+              ? day(
+                  last,
+                  withMenu
+                    ? cn(
+                        "group-hover/row:invisible group-focus-within/row:invisible",
+                        "group-has-[[data-state=open]]/row:invisible group-has-[[data-context-open]]/row:invisible",
+                      )
+                    : undefined,
+                )
+              : null}
+            {withMenu ? <RowActions label={menuLabel ?? `Actions for ${taskKey}`}>{menu}</RowActions> : null}
+          </span>
+        ) : null}
+      </span>
     </div>
   );
+  const dots = labels?.length ? <TagDots tags={labels} /> : null;
+  const dueText = due && dueShown ? <TaskDue due={due} tone={dueTone} label={dueLabel} /> : null;
   const touchRow = (
     <div
       {...rest}
@@ -552,8 +580,8 @@ export function TaskRow({
           {controls?.priority ? controls.priority(priorityMark) : priorityMark}
         </span>
         {hideStatus ? null : (
-          <span className="pointer-events-auto flex shrink-0" onClick={open}>
-            <TaskStatusMark status={status} />
+          <span className="pointer-events-auto flex shrink-0" onClick={openFromStatus}>
+            {shownStatus}
           </span>
         )}
         <OverflowFadeText
@@ -568,9 +596,9 @@ export function TaskRow({
         >
           {title}
         </OverflowFadeText>
-        {hasEnd ? (
+        {state ? (
           <span className="flex shrink-0 items-center justify-end">
-            <TaskEndMark state={state} due={dueInMeta ? undefined : due} dueTone={dueTone} dueLabel={dueLabel} />
+            <TaskEndMark state={state} />
           </span>
         ) : null}
         {withMenu ? (
@@ -579,20 +607,22 @@ export function TaskRow({
           </span>
         ) : null}
       </span>
-      {!hideKey || hasMeta || place ? (
+      {!hideKey || subtasks || checklist || repeats || labels?.length || places?.length || dueShown || face ? (
         <span
           data-slot="task-row-meta"
           className="relative flex min-w-0 items-center gap-2.5 pl-6 text-caption text-cream-muted"
           onClick={open}
         >
           {hideKey ? null : <span className="shrink-0 tabular-nums">{taskKey}</span>}
-          {repeats ? <TaskRepeats repeats={repeats} /> : null}
-          {subtasks ? <TaskSubtaskCount subtasks={subtasks} onPress={onOpen ? () => onOpen() : undefined} /> : null}
-          {checklist ? <TaskChecklistCount checklist={checklist} /> : null}
+          {counts}
           {dots ? (controls?.labels ? controls.labels(dots) : dots) : null}
-          {place ? <OverflowFadeText className="min-w-0 flex-1">{place}</OverflowFadeText> : <span className="flex-1" />}
-          {dueInMeta && dueText ? (controls?.due ? controls.due(dueText) : dueText) : null}
-          {face ? (controls?.assignee ? controls.assignee(face) : face) : null}
+          {places?.length ? (
+            <OverflowFadeText className="min-w-0 flex-1">{places.map(({ name }) => name).join(", ")}</OverflowFadeText>
+          ) : (
+            <span className="flex-1" />
+          )}
+          {dueText ? (controls?.due ? controls.due(dueText) : dueText) : null}
+          {shownFace}
         </span>
       ) : null}
     </div>

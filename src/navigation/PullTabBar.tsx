@@ -26,6 +26,7 @@ export function PullTabBar({
   label,
   children,
   trailing,
+  tools,
   className,
 }: {
   /** Accessible name of the tab strip. */
@@ -33,6 +34,8 @@ export function PullTabBar({
   children: ReactNode;
   /** Appears after the tabs and stays visible on overflow, such as "+ New view". */
   trailing?: ReactNode;
+  /** What acts on the open tab, such as its search and filter, at the bar's far end. */
+  tools?: ReactNode;
   /** Layout only. */
   className?: string;
 }) {
@@ -49,6 +52,9 @@ export function PullTabBar({
         {children}
       </SidewaysScroll>
       {trailing != null && <div className="shrink-0">{trailing}</div>}
+      {tools != null && (
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 self-center pl-2">{tools}</div>
+      )}
     </div>
   );
 }

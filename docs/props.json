@@ -1264,10 +1264,16 @@
       "doc": "Specific sites listed under the Bot's policy when siteScope is \"my_sites\" (or pinned sites)."
     },
     {
-      "name": "projects",
+      "name": "folders",
       "type": "readonly string[]",
       "optional": false,
-      "doc": "Projects this Bot may work inside."
+      "doc": "Folders this Bot may code in."
+    },
+    {
+      "name": "teams",
+      "type": "readonly string[]",
+      "optional": false,
+      "doc": "Teams this Bot is kept to. Without any, it works with every team of its Space."
     },
     {
       "name": "dailyLimit",
@@ -2380,10 +2386,28 @@
       "doc": "Called when a day's number, or the \"2 more\" under its items, is pressed."
     },
     {
-      "name": "onAddOn",
-      "type": "(day: string) => void",
+      "name": "onAdd",
+      "type": "(range: CalendarRange) => void",
       "optional": true,
-      "doc": "Called when the empty part of a day is pressed."
+      "doc": "Called with the days drawn across the empty calendar, and with a day that is double-clicked."
+    },
+    {
+      "name": "onPressEmpty",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Called when the empty calendar is clicked once."
+    },
+    {
+      "name": "onReschedule",
+      "type": "(change: CalendarChange) => void",
+      "optional": true,
+      "doc": "Lets items be dragged to another day, keeping their time, and whole days pulled by their ends."
+    },
+    {
+      "name": "onHold",
+      "type": "(id: string) => void",
+      "optional": true,
+      "doc": "Called when a drag takes hold of an item, before anything moves."
     },
     {
       "name": "label",
@@ -2538,16 +2562,34 @@
       "doc": "Called when an attached Space page pill on a work session is clicked."
     },
     {
-      "name": "onAddAt",
-      "type": "(day: string, minute: number) => void",
+      "name": "onAdd",
+      "type": "(range: CalendarRange) => void",
       "optional": true,
-      "doc": "Called when an empty half hour is pressed, with its day and its first minute of the day."
+      "doc": "Called with the hours, or the whole days, drawn across the empty calendar, and with the half hour or the day that is double-clicked."
     },
     {
-      "name": "onAddAllDay",
-      "type": "(day: string) => void",
+      "name": "onPressEmpty",
+      "type": "() => void",
       "optional": true,
-      "doc": "Called when the empty all-day row over a day is pressed."
+      "doc": "Called when the empty calendar is clicked once."
+    },
+    {
+      "name": "onReschedule",
+      "type": "(change: CalendarChange) => void",
+      "optional": true,
+      "doc": "Lets items be dragged to another time or day, and longer or shorter by their edges."
+    },
+    {
+      "name": "onHold",
+      "type": "(id: string) => void",
+      "optional": true,
+      "doc": "Called when a drag takes hold of an item, before anything moves."
+    },
+    {
+      "name": "onTurn",
+      "type": "(direction: 1 | -1) => void",
+      "optional": true,
+      "doc": "Called when a dragged item is held at the side, to go to the days before or after."
     },
     {
       "name": "onOpenDay",
@@ -11851,6 +11893,12 @@
       "doc": "Appears after the tabs and stays visible on overflow, such as \"+ New view\"."
     },
     {
+      "name": "tools",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "What acts on the open tab, such as its search and filter, at the bar's far end."
+    },
+    {
       "name": "className",
       "type": "string",
       "optional": true,
@@ -14414,6 +14462,12 @@
       "doc": "The status the column holds, drawn as its heading's mark. Leave it out for a column of something else, such as an assignee."
     },
     {
+      "name": "mark",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "What the column holds when that isn't a status: a face, a priority or a label's dot."
+    },
+    {
       "name": "title",
       "type": "string",
       "optional": false,
@@ -14442,6 +14496,12 @@
       "type": "SectionHeadingAction",
       "optional": true,
       "doc": "The heading's one action in place of the +, such as Archive all completed on a done column."
+    },
+    {
+      "name": "folded",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
     },
     {
       "name": "footer",
@@ -14592,6 +14652,18 @@
       "doc": "Its own fields' values, `name` and `value` each, the first few as chips then \"+N\"."
     },
     {
+      "name": "moments",
+      "type": "readonly TaskMoment[]",
+      "optional": true,
+      "doc": "Moments of its own, such as when it was made: at a row's end (\"Dec 26\"), at a card's foot (\"Created Dec 26\"), each named in full in its tooltip."
+    },
+    {
+      "name": "places",
+      "type": "readonly { name: string; mark?: ReactNode; }[]",
+      "optional": true,
+      "doc": "What it belongs to, such as its team, its project or a cycle: a name each, with its icon."
+    },
+    {
       "name": "hideKey",
       "type": "boolean",
       "optional": true,
@@ -14656,6 +14728,12 @@
       "type": "TaskStatus",
       "optional": true,
       "doc": "Its status: a done or canceled card goes quiet, its title muted."
+    },
+    {
+      "name": "showStatus",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Draws its status mark before its title."
     }
   ],
   "TaskChecklistCount": [
@@ -14700,24 +14778,6 @@
       "type": "{ kind: StateMarkKind; label?: string | undefined; }",
       "optional": true,
       "doc": ""
-    },
-    {
-      "name": "due",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "dueTone",
-      "type": "\"overdue\" | \"soon\" | \"today\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "dueLabel",
-      "type": "string",
-      "optional": true,
-      "doc": ""
     }
   ],
   "TaskFieldChips": [
@@ -14738,8 +14798,8 @@
     {
       "name": "header",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
+      "optional": true,
+      "doc": "Left out over a list that isn't grouped."
     },
     {
       "name": "open",
@@ -14868,6 +14928,18 @@
       "doc": "Its own fields' values, `name` and `value` each, the first few as chips then \"+N\"."
     },
     {
+      "name": "moments",
+      "type": "readonly TaskMoment[]",
+      "optional": true,
+      "doc": "Moments of its own, such as when it was made: at a row's end (\"Dec 26\"), at a card's foot (\"Created Dec 26\"), each named in full in its tooltip."
+    },
+    {
+      "name": "places",
+      "type": "readonly { name: string; mark?: ReactNode; }[]",
+      "optional": true,
+      "doc": "What it belongs to, such as its team, its project or a cycle: a name each, with its icon."
+    },
+    {
       "name": "hideKey",
       "type": "boolean",
       "optional": true,
@@ -14946,22 +15018,16 @@
       "doc": "Reserve the fold chevron's space even on rows without subtasks so keys stay aligned."
     },
     {
-      "name": "alignEnd",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Always keep the end date/state column's width so avatars stay aligned when no due date is set."
-    },
-    {
       "name": "hideStatus",
       "type": "boolean",
       "optional": true,
       "doc": "Leave its status mark out, where the list's heading already names the status."
     },
     {
-      "name": "place",
-      "type": "string",
+      "name": "onCheck",
+      "type": "(event: MouseEvent<Element, MouseEvent>) => void",
       "optional": true,
-      "doc": "Where it lives, such as its project's name: a muted column before the end mark."
+      "doc": "Picks it among several, from a checkbox before its priority that shows under the pointer and while it is `checked`. The press's event tells a ⇧-press, which picks everything up to it."
     },
     {
       "name": "className",

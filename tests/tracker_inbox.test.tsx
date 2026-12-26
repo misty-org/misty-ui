@@ -199,7 +199,7 @@ it("applies every selected label and keeps hidden projects out of the active sca
   fireEvent.keyDown(screen.getByRole("menu", { name: "Labels" }), {
     key: "Escape",
   });
-  menu("Projects");
+  menu("Teams");
   fireEvent.click(await screen.findByRole("menuitemcheckbox", { name: "red" }));
   expect(onScan).toHaveBeenLastCalledWith(
     expect.objectContaining({ active: true, hiddenProjects: ["red"] }),

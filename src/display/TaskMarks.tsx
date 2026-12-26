@@ -59,6 +59,13 @@ const ring = { cx: 9, cy: 9, r: 6.8, fill: "none", strokeWidth: 1.25 } as const;
 const stroke = { fill: "none", strokeWidth: 1.3, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 function StatusGlyph({ status }: { status: TaskStatus }) {
+  if (status === "triage")
+    return (
+      <>
+        <circle {...ring} className="stroke-state-waiting" />
+        <path {...stroke} d={taskMarkPaths.triage} className="stroke-state-waiting" />
+      </>
+    );
   if (status === "backlog")
     return <circle {...ring} strokeDasharray="2.1 2.2" className="stroke-cream-muted" />;
   if (status === "todo") return <circle {...ring} className="stroke-cream-muted" />;
@@ -90,8 +97,9 @@ function StatusGlyph({ status }: { status: TaskStatus }) {
 }
 
 /**
- * Where a task stands, as Linear marks it, in the 18px glyph box: a dashed ring in the muted text
- * for the backlog, a plain ring for todo, a ring with a small half disc in the working tone while
+ * Where a task stands, as Linear marks it, in the 18px glyph box: a ring with arrows both ways in
+ * the waiting tone while a team has yet to take it (triage), a dashed ring in the muted text for the
+ * backlog, a plain ring for todo, a ring with a small half disc in the working tone while
  * it is in progress, a small three-quarter disc in the waiting tone while it is in review, a ring
  * with a check in the done tone once done, and a ring with a cross in the muted text once
  * canceled. Every mark is a thin ring and a light stroke, never a solid disc, so a column of them

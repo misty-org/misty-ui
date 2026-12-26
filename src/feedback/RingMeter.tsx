@@ -31,10 +31,10 @@ export function RingMeter({
         r={radius}
         fill="none"
         strokeWidth="2"
-        className="stroke-charcoal-border"
+        className="stroke-charcoal-border-strong"
         strokeDasharray={value === undefined ? "2 2" : undefined}
       />
-      {value !== undefined ? (
+      {fraction > 0 ? (
         <circle
           cx="8"
           cy="8"

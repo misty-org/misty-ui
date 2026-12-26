@@ -2,6 +2,7 @@ import type { TaskPriority } from "./task_words";
 
 /** The drawings inside a task's marks, in their 18px box. */
 export const taskMarkPaths = {
+  triage: "M6 9h6M7.6 7.3 5.9 9l1.7 1.7M10.4 7.3 12.1 9l-1.7 1.7",
   inProgress: "M9 5.8 A3.2 3.2 0 0 1 9 12.2 Z",
   inReview: "M9 9 L9 5.8 A3.2 3.2 0 1 1 5.8 9 Z",
   done: "m6.2 9.1 2 2 3.7-4",
