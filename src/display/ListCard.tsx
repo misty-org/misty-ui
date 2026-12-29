@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../class_names";
+import { rowGroupShape } from "./row_shape";
 
 /**
  * A short list of like rows on one RowGroup's fill, with no edge and no lines between them, such
@@ -18,8 +19,8 @@ export const ListCard = React.forwardRef<HTMLUListElement, React.HTMLAttributes<
       ref={ref}
       data-slot="list-card"
       className={cn(
-        "m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-0.5 overflow-hidden rounded-xl",
-        "bg-row-hover p-1",
+        "m-0 list-none overflow-hidden bg-row-hover",
+        rowGroupShape,
         className,
       )}
       {...props}

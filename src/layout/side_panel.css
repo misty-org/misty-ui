@@ -16,8 +16,6 @@
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--color-pane);
-  outline: var(--hairline) solid color-mix(in srgb, var(--misty-theme-text) 9%, transparent);
-  outline-offset: calc(-1 * var(--hairline));
 }
 .misty-side-panel[data-floating][data-expanded] {
   left: 0.5rem;
@@ -51,6 +49,7 @@
 .misty-side-panel-name {
   display: flex;
   flex: 0 1 auto;
+  padding-inline-start: var(--ui-control-inset);
   min-width: 0;
   align-items: center;
   gap: 0.5rem;

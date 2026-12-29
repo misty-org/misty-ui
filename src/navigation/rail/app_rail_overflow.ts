@@ -1,5 +1,9 @@
 /** Initial fallback until the rail measures its CSS width. */
 export const APP_RAIL_SLOT_PX = 52;
+/** The room between the Space's tray and the person's own places. */
+export const APP_RAIL_GAP_PX = 9;
+/** The room over the Space's tray. */
+export const APP_RAIL_TRAY_PX = 6;
 
 /** Whole slots that fit in the toolbar's content height (padding already excluded). */
 export function appRailSlotCapacity(contentHeightPx: number, slotPx = APP_RAIL_SLOT_PX): number {

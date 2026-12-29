@@ -24,6 +24,6 @@ keep the names and looks of `@misty/ui`, so [DESIGN.md](../DESIGN.md) holds here
   and offer the same in a menu, because VoiceOver can't pull.
 - Emoji are the phone's own, where the desktop draws Twemoji.
 
-Not here yet: syntax colors in code and diffs, and the task board, calendar and timeline. Labels too long for a line end in an ellipsis here, where the
+Not here yet: syntax colors in code and diffs. Labels too long for a line end in an ellipsis here, where the
 desktop fades them. Window chrome, the browser, tooltips, resizers and other desktop-only pieces have
 no place on a phone.

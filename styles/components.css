@@ -153,9 +153,9 @@
 }
 
 @utility hairline-outline {
-  /* Touch surfaces use their fill. Keep edges that communicate state. */
-  &:not(:where([data-form-factor="touch"] *)),
-  &:is([data-selected], [aria-selected="true"], [aria-pressed="true"], [aria-invalid="true"]) {
+  /* Flat surfaces rely on fill rather than gray outlines; only mark invalid state. */
+  outline: none;
+  &:is([aria-invalid="true"]) {
     outline-style: solid;
     outline-width: var(--hairline);
     outline-offset: calc(-1 * var(--hairline));
@@ -164,9 +164,8 @@
 
 @utility popup-edge {
   &:not(:where([data-form-factor="touch"] *)) {
-    border: 1px solid transparent;
-    outline: 1px solid color-mix(in srgb, currentColor 24%, transparent) !important;
-    outline-offset: -1px !important;
+    border: 0;
+    outline: none !important;
   }
 }
 
@@ -297,17 +296,9 @@
 }
 
 /*
- * Rows on a group's fill (RowGroup, ListCard, ChoiceList, DisclosureList) take the group's own
- * curve: its 14px corners less its 4.5px inset, so a hovered or picked row's wash follows the
- * group's edge instead of reading as a square cut inside it.
+ * Rows keep `--ui-row-radius`, and containers (`RowGroup`, `ListCard`, `ChoiceList`, menus) derive
+ * `--ui-group-radius = --ui-row-radius + --ui-group-inset` so nested corners are always concentric.
  */
-:is([data-slot="row-group"], [data-slot="list-card"], [data-slot="choice-list"], [data-slot="disclosure-list"])
-  :is([data-slot="list-row"], [data-slot="settings-row"], [data-slot="choice-row"]),
-[data-slot="disclosure-list"] [data-slot="disclosure"] > [data-slot="pressable"],
-:is([data-slot="row-group"], [data-slot="list-card"])
-  [data-slot="list-row-open"]::after {
-  border-radius: var(--radius-lg);
-}
 
 /* Keep WebKit's native play-button shadow overlay hidden on background videos (e.g. Low Power Mode). */
 [data-content-backdrop] video::-webkit-media-controls,

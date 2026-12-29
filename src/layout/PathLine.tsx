@@ -23,6 +23,11 @@ export type PathLineSegment = {
    * with no chevron of its own. Ignored when the segment has a `menu` or a `picker`.
    */
   onSelect?: () => void;
+  /**
+   * The segment drawn by its owner, for one that keeps a menu and its state together (the computer
+   * a chat runs on). Its trigger is a `PathLineButton`. `label` still says what it reads.
+   */
+  control?: React.ReactNode;
 };
 
 /** A SearchablePicker opened from a path line segment, which is its trigger. */
@@ -76,6 +81,33 @@ const openerClass = cn(
   "data-[state=open]:bg-control-active data-[state=open]:text-cream",
 );
 
+/** An icon and a name that fades, no wider than its `PathLine` allows. */
+function SegmentBody({ icon, label }: { icon?: IconSource; label: string }) {
+  return (
+    <>
+      {renderIcon(icon, "size-(--ui-icon-compact) shrink-0")}
+      <OverflowFadeText data-path-label="" full className="max-w-(--path-label-max,none)">
+        {label}
+      </OverflowFadeText>
+    </>
+  );
+}
+
+/** A segment of a `PathLine` that opens something: the trigger inside a segment's own `control`. */
+export const PathLineButton = React.forwardRef<
+  HTMLButtonElement,
+  Omit<React.ComponentProps<"button">, "children" | "className"> & {
+    icon?: IconSource;
+    label: string;
+  }
+>(function PathLineButton({ icon, label, ...props }, ref) {
+  return (
+    <button ref={ref} type="button" className={openerClass} {...props}>
+      <SegmentBody icon={icon} label={label} />
+    </button>
+  );
+});
+
 /**
  * Where something works, as one quiet line: "Space › folder" under the composer. Each segment
  * fades instead of wrapping, and the longest name shortens first. Segments with a menu or a picker
@@ -120,62 +152,50 @@ export function PathLine({ segments, label, className }: PathLineProps) {
     return () => observer.disconnect();
   }, [measure]);
 
-  const labelStyle = cap === null ? undefined : { maxWidth: cap };
-
   return (
     <div
       ref={rootRef}
       role="group"
       aria-label={label}
       data-slot="path-line"
+      style={cap === null ? undefined : ({ "--path-label-max": `${cap}px` } as React.CSSProperties)}
       className={cn(
         "flex h-6 min-w-0 items-center gap-1 overflow-hidden font-sans text-meta text-cream-muted",
         className,
       )}
     >
       {segments.map((segment, index) => {
-        const body = (
-          <>
-            {renderIcon(segment.icon)}
-            <OverflowFadeText data-path-label="" full style={labelStyle}>
-              {segment.label}
-            </OverflowFadeText>
-          </>
-        );
+        const { icon, label: name } = segment;
         return (
           <React.Fragment key={segment.id ?? index}>
             {index > 0 ? (
               <ChevronRight aria-hidden="true" className="size-(--ui-icon-detail) shrink-0 text-cream-muted" />
             ) : null}
-            {segment.picker ? (
+            {segment.control ? (
+              segment.control
+            ) : segment.picker ? (
               <SearchablePicker
                 {...segment.picker}
                 label={segment.picker.label ?? segment.label}
                 side="top"
                 align="start"
-                trigger={
-                  <button type="button" className={openerClass}>
-                    {body}
-                  </button>
-                }
+                trigger={<PathLineButton icon={icon} label={name} />}
               />
             ) : segment.menu ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button type="button" className={openerClass}>
-                    {body}
-                  </button>
+                  <PathLineButton icon={icon} label={name} />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" side="top">
                   {segment.menu}
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : segment.onSelect ? (
-              <button type="button" className={openerClass} onClick={segment.onSelect}>
-                {body}
-              </button>
+              <PathLineButton icon={icon} label={name} onClick={segment.onSelect} />
             ) : (
-              <span className={segmentClass}>{body}</span>
+              <span className={segmentClass}>
+                <SegmentBody icon={icon} label={name} />
+              </span>
             )}
           </React.Fragment>
         );

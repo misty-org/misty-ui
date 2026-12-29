@@ -148,7 +148,7 @@ function WorkspaceLane({
     <section
       data-workspace-status={status.id}
       aria-label={status.label}
-      className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-md border border-t-2 border-charcoal-border bg-charcoal-bg"
+      className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-md bg-charcoal-bg"
     >
       <div
         role="separator"
@@ -220,7 +220,7 @@ function WorkspaceLane({
                 aria-label={item.name}
                 aria-pressed={selection.has(item.id)}
                 aria-current={item.id === current ? "page" : undefined}
-                className="flex min-w-0 flex-1 items-center gap-(--ui-row-gap) rounded-(--ui-control-radius) border border-charcoal-border bg-charcoal-card py-2 pl-(--ui-control-inset) pr-8 text-left text-cream aria-pressed:bg-charcoal-hover aria-current:border-charcoal-border-strong"
+                className="flex min-w-0 flex-1 items-center gap-(--ui-row-gap) rounded-(--ui-control-radius) bg-charcoal-card py-2 pl-(--ui-control-inset) pr-8 text-left text-cream aria-pressed:bg-charcoal-hover aria-current:bg-charcoal-hover"
                 onClick={(event) => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey)
                     toggle(item.id);

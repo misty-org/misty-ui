@@ -146,7 +146,6 @@ const sides = (count: number) =>
     true,
   );
 const newKinds: [NewKind, string, string][] = [
-  ["page", "Page", "subpage"],
   ["docs", "Doc", "word document"],
   ["sheets", "Sheet", "excel spreadsheet"],
   ["slides", "Slides", "powerpoint deck presentation"],
@@ -421,14 +420,18 @@ export function AskList({ asked, keys }: { asked: Asked | null; keys: AskKeys })
   };
   if (!shown) return null;
   const { rect, items } = shown;
-  const above = innerHeight - rect.bottom < 340 && rect.top > innerHeight - rect.bottom;
+  // The room on each side of the caret, less the gap to it (6px) and to the window's edge (8px).
+  const below = innerHeight - rect.bottom - 14;
+  const over = rect.top - 14;
+  const above = below < 340 && over > below;
   return createPortal(
     <SuggestionList
       followSelection
       aria-label={shown.label}
-      className="misty-scrollbar fixed z-(--stack-pane-top) max-h-80 w-72 overflow-y-auto"
+      className="misty-scrollbar fixed z-(--stack-pane-top) w-72 max-w-[calc(100vw-16px)] overflow-y-auto"
       style={{
-        left: Math.max(8, Math.min(rect.left, innerWidth - 300)),
+        left: `clamp(8px, ${rect.left}px, calc(100vw - var(--spacing) * 72 - 8px))`,
+        maxHeight: `min(calc(var(--spacing) * 80), ${above ? over : below}px)`,
         ...(above ? { bottom: innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }),
       }}
     >

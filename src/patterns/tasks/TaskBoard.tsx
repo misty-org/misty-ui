@@ -350,12 +350,10 @@ export function TaskCard({
       data-checked={checked || undefined}
       data-status={status}
       className={cn(
-        "group/row relative flex min-w-0 flex-col rounded-lg bg-charcoal-card p-3",
+        "group/row relative flex min-w-0 flex-col rounded-lg bg-charcoal-card p-3 transition-colors",
         "[content-visibility:auto] [contain-intrinsic-block-size:auto_calc(var(--spacing)*20)]",
-        "data-[checked]:bg-control-active",
-        "hairline-outline outline-charcoal-border transition-colors",
-        "hover:outline-charcoal-border-strong has-[[data-task-open]:focus-visible]:outline-charcoal-border-strong",
-        "data-[selected]:outline-charcoal-border-strong",
+        "hover:bg-row-hover has-[[data-task-open]:focus-visible]:bg-row-hover",
+        "data-[selected]:bg-control-hover data-[checked]:bg-control-active",
       )}
     >
       {onOpen ? (

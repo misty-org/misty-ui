@@ -1,6 +1,8 @@
 import * as React from "react";
 import { cn } from "../class_names";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
+import { rowGroupShape } from "./row_shape";
+import { RowItem } from "./RowItem";
 
 export type PropertyListItem = {
   /** Stable key; defaults to the label. */
@@ -61,62 +63,79 @@ export function PropertyList({ items, layout = "side", label, className }: Prope
         "m-0 grid min-w-0",
         layout === "info" ? "gap-1.5 text-meta" : "text-control",
         layout === "stacked" && "gap-2",
-        layout === "grouped" && "grid-cols-[minmax(0,1fr)] gap-0.5 rounded-xl bg-row-hover p-1",
+        layout === "grouped" && cn(rowGroupShape, "bg-row-hover"),
         layout === "rail" && "gap-0.5",
         className,
       )}
     >
-      {items.map((item) => (
-        <div
-          key={item.id ?? item.label}
-          className={cn(
-            "min-w-0",
-            layout === "side"
-              ? "flex h-8 items-center gap-4"
-              : layout === "grouped"
-                ? "flex h-8 items-center gap-4 rounded-lg pr-2 pl-3"
-              : layout === "info"
+      {items.map((item) => {
+        const content = (
+          <>
+            <dt
+              className={cn(
+                "m-0 min-w-0",
+                layout === "grouped" ? "text-cream" : "text-cream-muted",
+                layout === "side" || layout === "grouped"
+                  ? "max-w-[50%] shrink-0"
+                  : layout === "rail"
+                    ? "text-caption"
+                    : "text-meta",
+                layout === "info" && "text-right",
+              )}
+            >
+              {layout === "info" ? item.label : <OverflowFadeText full>{item.label}</OverflowFadeText>}
+            </dt>
+            <dd
+              className={cn(
+                "m-0 flex min-w-0 items-center",
+                layout === "grouped" ? "text-cream-muted" : "text-cream",
+                (layout === "side" || layout === "grouped") && "flex-1 justify-end text-right",
+                layout === "info" && "block [overflow-wrap:anywhere]",
+                layout === "rail" && "flex-wrap [&>*]:w-full [&>*]:min-w-0 [&>[data-slot=button]]:max-w-none",
+              )}
+            >
+              {layout === "info" && (typeof item.value === "string" || typeof item.value === "number") ? (
+                item.value
+              ) : typeof item.value === "string" || typeof item.value === "number" ? (
+                <OverflowFadeText full>{item.value}</OverflowFadeText>
+              ) : item.full ? (
+                <OverflowFadeText full={item.full}>{item.value}</OverflowFadeText>
+              ) : (
+                item.value
+              )}
+            </dd>
+          </>
+        );
+        if (layout === "side" || layout === "grouped" || layout === "rail") {
+          return (
+            <RowItem
+              key={item.id ?? item.label}
+              slotName="property-row"
+              multiline={layout === "rail"}
+              group={false}
+              className={cn(
+                layout === "side" && "-mx-(--ui-row-inset)",
+                layout === "rail" && "grid grid-cols-[--spacing(21)_minmax(0,1fr)] py-0",
+              )}
+            >
+              {content}
+            </RowItem>
+          );
+        }
+        return (
+          <div
+            key={item.id ?? item.label}
+            className={cn(
+              "min-w-0",
+              layout === "info"
                 ? "grid grid-cols-[--spacing(18)_minmax(0,1fr)] items-baseline gap-3"
-                : layout === "rail"
-                  ? "grid min-h-8 grid-cols-[--spacing(21)_minmax(0,1fr)] items-center"
-                  : "grid gap-0.5",
-          )}
-        >
-          <dt
-            className={cn(
-              "m-0 min-w-0",
-              layout === "grouped" ? "text-cream" : "text-cream-muted",
-              layout === "side" || layout === "grouped"
-                ? "max-w-[50%] shrink-0"
-                : layout === "rail"
-                  ? "pl-2 text-caption"
-                  : "text-meta",
-              layout === "info" && "text-right",
+                : "grid gap-0.5",
             )}
           >
-            {layout === "info" ? item.label : <OverflowFadeText full>{item.label}</OverflowFadeText>}
-          </dt>
-          <dd
-            className={cn(
-              "m-0 flex min-w-0 items-center",
-              layout === "grouped" ? "text-cream-muted" : "text-cream",
-              (layout === "side" || layout === "grouped") && "flex-1 justify-end text-right",
-              layout === "info" && "block [overflow-wrap:anywhere]",
-              layout === "rail" && "flex-wrap [&>*]:w-full [&>*]:min-w-0 [&>[data-slot=button]]:max-w-none",
-            )}
-          >
-            {layout === "info" && (typeof item.value === "string" || typeof item.value === "number") ? (
-              item.value
-            ) : typeof item.value === "string" || typeof item.value === "number" ? (
-              <OverflowFadeText full>{item.value}</OverflowFadeText>
-            ) : item.full ? (
-              <OverflowFadeText full={item.full}>{item.value}</OverflowFadeText>
-            ) : (
-              item.value
-            )}
-          </dd>
-        </div>
-      ))}
+            {content}
+          </div>
+        );
+      })}
     </dl>
   );
 }

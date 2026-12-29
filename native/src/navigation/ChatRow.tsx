@@ -6,7 +6,7 @@ import { useRoleColor } from "../display/RoleDot";
 import { Text } from "../display/Text";
 import { cn } from "../lib/class_names";
 
-export type ChatRowProps = Pick<ViewProps, "accessibilityRole" | "accessibilityState"> & {
+export type ChatRowProps = Pick<ViewProps, "accessibilityRole" | "accessibilityState" | "accessibilityActions" | "onAccessibilityAction"> & {
   /** Their face, 36pt wide. */
   face: ReactNode;
   name: string;

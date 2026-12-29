@@ -5,11 +5,11 @@ import { cn } from "../../class_names";
 import { Emoji } from "../../display/Emoji";
 import { Pressable } from "../../controls/Pressable";
 import { IconButton } from "../../controls/IconButton";
-import { CompactControls } from "../../controls/RowContext";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { RoleName } from "../../display/RoleName";
 import { Text } from "../../display/Text";
 import { Tooltip } from "../../overlays/Tooltip";
+import { MessageBar, MessageFrame, messageReveal, MessageTime } from "../MessageFrame";
 import { MentionMark } from "./ChannelLayout";
 
 /**
@@ -17,10 +17,9 @@ import { MentionMark } from "./ChannelLayout";
  * sides, short of the scrollbar's gutter (`misty-scrollbar-stable` on the scroller keeps that gutter
  * even while the list doesn't scroll). `grouped` folds it under the sender's previous message: no
  * face or name, its short time in the face's column on hover. `tools` are the message's own buttons
- * (reactions, reply, edit, its ⋯), drawn 27px in a small bar at its top right while it is hovered,
- * has keyboard focus or has a menu open (`active`); a click never holds the wash. `mentioned` marks
- * a message that names the reader; `editing` washes the one being edited; `pending` dims one still
- * being sent.
+ * (`MessageTools`), in a `MessageBar` at its top right that is seen only while the message is in use;
+ * a click never holds the wash. `mentioned` marks a message that names the reader; `editing` washes
+ * the one being edited; `pending` dims one still being sent.
  */
 export function ChannelMessage({
   avatar,
@@ -31,11 +30,9 @@ export function ChannelMessage({
   timeFull,
   dateTime,
   shortTime,
-  outgoing,
   grouped = false,
   reply,
   tools,
-  active = false,
   mentioned = false,
   editing = false,
   pending = false,
@@ -44,10 +41,9 @@ export function ChannelMessage({
   after,
   className,
   ...props
-}: Omit<ComponentProps<"div">, "children"> & {
+}: Omit<ComponentProps<typeof MessageFrame>, "children"> & {
   /** The sender's face at 45px (an Avatar lg, or an agent's mark). Unused when grouped. */
   avatar?: ReactNode;
-  name: string;
   /** The sender's highest colored role's color. */
   color?: string;
   /** A small mark after the name, such as a Badge saying the sender is an agent. */
@@ -60,12 +56,11 @@ export function ChannelMessage({
   dateTime: string;
   /** The time alone ("3:45 PM"), shown in the face's column of a grouped message on hover. */
   shortTime?: string;
-  outgoing?: boolean;
   grouped?: boolean;
   /** A ChannelReply over the message, when it answers another. */
   reply?: ReactNode;
+  /** The message's `MessageTools`. */
   tools?: ReactNode;
-  active?: boolean;
   mentioned?: boolean;
   editing?: boolean;
   pending?: boolean;
@@ -78,17 +73,13 @@ export function ChannelMessage({
 }) {
   if (!ready) return null;
   return (
-    <div
-      role="article"
-      data-message=""
-      data-outgoing={outgoing || undefined}
-      data-active={active || undefined}
-      tabIndex={-1}
-      aria-label={`Message from ${name}`}
+    <MessageFrame
+      name={name}
       className={cn(
-        "group/message relative mx-2 grid grid-cols-[--spacing(10)_minmax(0,1fr)] gap-x-4 rounded-lg px-3 outline-none",
+        "mx-2 grid grid-cols-[--spacing(10)_minmax(0,1fr)] gap-x-4 rounded-lg px-3",
         grouped ? "mt-0.5 items-baseline py-1" : "mt-2 py-2 first:mt-0",
         "hover:bg-row-hover focus-visible:bg-row-hover has-[:focus-visible]:bg-row-hover data-[active]:bg-row-hover",
+        "has-[[data-slot=message-bar]_[aria-expanded=true]]:bg-row-hover",
         mentioned &&
           "bg-[color-mix(in_srgb,var(--tone-waiting)_8%,transparent)]",
         editing && "bg-row-hover",
@@ -106,7 +97,7 @@ export function ChannelMessage({
             size="micro"
             tone="muted"
             dateTime={dateTime}
-            className="whitespace-nowrap tabular-nums opacity-0 group-hover/message:opacity-100 group-data-[active]/message:opacity-100"
+            className={cn("whitespace-nowrap tabular-nums", messageReveal)}
           >
             {shortTime ?? time}
           </Text>
@@ -116,47 +107,25 @@ export function ChannelMessage({
       </div>
       <div className={cn("min-w-0", pending && "opacity-60")}>
         {grouped ? null : (
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="mb-1 flex min-w-0 max-w-full items-center gap-2">
             <OverflowFadeText className="min-w-0 shrink text-body">
               <RoleName color={color} weight="semibold">
                 {name}
               </RoleName>
             </OverflowFadeText>
             {badge}
-            <Tooltip content={timeFull ?? time}>
-              <Text
-                as="time"
-                bare
-                size="caption"
-                tone="muted"
-                dateTime={dateTime}
-                className="shrink-0"
-              >
-                {time}
-              </Text>
-            </Tooltip>
+            <MessageTime time={time} timeFull={timeFull} dateTime={dateTime} />
           </div>
         )}
         {children}
         {after ? (
-          <div className="grid min-w-0 grid-cols-1 justify-items-start gap-1 pt-1">
+          <div className="grid min-w-0 max-w-full grid-cols-1 justify-items-start gap-1 pt-1">
             {after}
           </div>
         ) : null}
       </div>
-      {tools ? (
-        <div
-          className={cn(
-            "absolute -top-3 right-3 z-[var(--stack-raised)] flex items-center gap-0.5 rounded-md bg-charcoal-card p-0.5 hairline-outline outline-charcoal-border",
-            "pointer-events-none opacity-0 group-hover/message:pointer-events-auto group-hover/message:opacity-100 group-focus-visible/message:pointer-events-auto group-focus-visible/message:opacity-100 group-has-[:focus-visible]/message:pointer-events-auto group-has-[:focus-visible]/message:opacity-100 group-data-[active]/message:pointer-events-auto group-data-[active]/message:opacity-100",
-          )}
-          role="toolbar"
-          aria-label="Message actions"
-        >
-          <CompactControls>{tools}</CompactControls>
-        </div>
-      ) : null}
-    </div>
+      <MessageBar place="corner">{tools}</MessageBar>
+    </MessageFrame>
   );
 }
 
@@ -293,10 +262,10 @@ export function ReactionChip(props: {
       disabled={props.disabled}
       onClick={props.onToggle}
       className={cn(
-        "flex h-7 items-center gap-1.5 rounded-md px-2 hairline-outline",
+        "flex h-7 items-center gap-1.5 rounded-md px-2",
         props.mine
-          ? "bg-control-active outline-cream-muted text-cream-bright hover:bg-control-hover"
-          : "bg-row-hover outline-transparent text-cream hover:bg-control-hover hover:outline-charcoal-border-strong",
+          ? "bg-control-active text-cream-bright hover:bg-control-hover"
+          : "bg-row-hover text-cream hover:bg-control-hover",
       )}
     >
       <span aria-hidden="true" className="text-control leading-none">

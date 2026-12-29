@@ -7,15 +7,11 @@ import { cn } from "../class_names";
  */
 
 /**
- * Card and edge, with no shadow. The edge is `popup-edge` (components.css): a 1px line drawn as
- * an outline over the card's own rim, above everything inside it. Never a `ring-` (a box shadow
- * outside the card, which leaves a dark seam where it meets the card's rounded corner) or a
- * colored border (contents painted over it thin it at the corners). The global popup rule in
- * overlays.css draws the same edge on every popup primitive and clips contents to the rounded
- * edge, so call sites need no `overflow-hidden` for corners.
+ * Flat elevated sheet, with no gray outline, border, or shadow. The card fill separates every
+ * popup from the surface behind it, and overlays.css clips contents to the rounded corners.
  */
 export const popupSurfaceClass =
-  "misty-scrollbar-rounded rounded-xl bg-charcoal-card text-cream popup-edge";
+  "misty-scrollbar-rounded rounded-(--ui-group-radius) bg-charcoal-card text-cream popup-edge";
 
 /**
  * Fade and a short slide away from the anchor, from literal keyframes in styles.css.
@@ -26,7 +22,8 @@ export const popupMotionClass = "misty-popup-motion";
 /** Padding and row rhythm shared by every list of menu rows. The one column may shrink to the
  * menu's width: a fading label doesn't wrap, so an `auto` column would grow to fit the
  * longest one and push every row's right side (shortcuts, radio bullets) out of view. */
-export const menuListClass = "grid grid-cols-[minmax(0,1fr)] gap-0.5 p-1";
+export const menuListClass =
+  "grid grid-cols-[minmax(0,1fr)] gap-0.5 p-(--ui-group-inset)";
 
 export const menuContentClass = cn(
   "relative layer-menu max-h-[calc(100dvh-var(--spacing)*8)] w-auto min-w-32",
@@ -45,10 +42,19 @@ export const menuCardClass = cn(
   "relative layer-menu max-h-[calc(100dvh-var(--spacing)*8)] w-72",
   "overflow-x-hidden overflow-y-auto data-[state=closed]:overflow-hidden",
   popupSurfaceClass,
+  "rounded-(--ui-card-radius)",
   popupMotionClass,
 );
 
-export const popoverContentClass = `layer-popover ${popupSurfaceClass} ${popupMotionClass}`;
+/**
+ * A popover never outgrows the window: no wider or taller than the room Radix measures beside its
+ * trigger, scrolling inside instead.
+ */
+export const popoverContentClass = cn(
+  "layer-popover max-w-(--radix-popover-content-available-width)",
+  popupSurfaceClass,
+  popupMotionClass,
+);
 
 /**
  * The popover widths, the same three menus use, so popups across Misty line up. `trigger` matches
@@ -65,16 +71,25 @@ export const popoverSizeClass: Record<PopoverSize, string> = {
 
 /**
  * What a popover holds, which sets its padding and rhythm:
- * - `panel`: a header (title and close), a line or a few controls, actions at the end. 13.5px in.
+ * - `panel`: a header (title and close), a line or a few controls, actions at the end. Every
+ *   one is `--ui-popup-inset` in on all sides, and what it holds adds no outer padding of its own.
+ *   Its one column may shrink to the popover's width, as a menu's does, so a long label fades
+ *   instead of running past the edge.
  * - `list`: menu-like rows, 4.5px in, scrolling past the menu height.
  * - `flush`: edge to edge, for a picker (its search is the top row) or content that draws its own
  *   rows, such as an upload list.
  */
 export type PopoverKind = "panel" | "list" | "flush";
 export const popoverKindClass: Record<PopoverKind, string> = {
-  panel: "grid max-h-[min(--spacing(144),calc(100dvh-var(--spacing)*8))] gap-1 overflow-y-auto p-3",
-  list: cn(menuListClass, "max-h-[calc(100dvh-var(--spacing)*8)] overflow-y-auto"),
-  flush: "flex max-h-[min(--spacing(112),calc(100dvh-var(--spacing)*8))] flex-col overflow-hidden p-0",
+  panel: cn(
+    "grid grid-cols-[minmax(0,1fr)] gap-1 overflow-y-auto p-(--ui-popup-inset)",
+    "max-h-[min(--spacing(144),var(--radix-popover-content-available-height))]",
+  ),
+  list: cn(menuListClass, "max-h-(--radix-popover-content-available-height) overflow-y-auto"),
+  flush: cn(
+    "flex flex-col overflow-hidden p-0",
+    "max-h-[min(--spacing(112),var(--radix-popover-content-available-height))]",
+  ),
 };
 
 /** A picker's search, the popover's top row with a line under it (CommandInput, PickerSearch). */
@@ -90,8 +105,8 @@ export const pickerSearchInputClass = cn(
  * Radix menus and cmdk mark state with different attributes, so each adds its own.
  */
 export const menuRowClass = cn(
-  "relative flex min-h-(--ui-menu-height) w-full cursor-pointer select-none items-center",
-  "gap-(--ui-row-gap) rounded-md px-(--ui-control-inset) py-1 text-left text-control text-cream outline-none",
+  "relative flex min-h-(--ui-row-height) w-full cursor-pointer select-none items-center",
+  "gap-(--ui-row-gap) rounded-(--ui-row-radius) px-(--ui-row-inset) py-1 text-left text-control text-cream outline-none",
   "transition-colors [&_svg]:pointer-events-none [&_svg]:shrink-0",
   "[&>svg.lucide:not([class*='size-'])]:size-(--ui-icon-compact)",
   "data-[variant=danger]:text-danger",

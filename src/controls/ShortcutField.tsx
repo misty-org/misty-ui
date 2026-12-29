@@ -161,10 +161,10 @@ const ShortcutField = React.forwardRef<HTMLButtonElement, ShortcutFieldProps>(
           data-invalid={invalid || undefined}
           className={cn(
             controlFrame.md,
-            "relative flex w-full min-w-0 items-center border border-charcoal-border-strong",
+            "relative flex w-full min-w-0 items-center border border-transparent",
             "bg-charcoal-card text-control transition-colors",
-            "hover:border-charcoal-active focus-within:border-cream-muted",
-            "data-[recording]:border-cream-muted data-[invalid]:border-danger",
+            "hover:bg-control-hover focus-within:bg-control-hover",
+            "data-[recording]:bg-control-hover data-[invalid]:border-danger",
             disabled && "pointer-events-none opacity-50",
           )}
         >

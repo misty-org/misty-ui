@@ -587,7 +587,7 @@ export function DocsSearch({
       <Pressable
         wash="control"
         onClick={() => setOpen(true)}
-        className="flex h-8 w-full items-center gap-2 rounded-md border border-charcoal-border px-2 text-left"
+        className="flex h-8 w-full items-center gap-2 rounded-md bg-charcoal-card px-2 text-left"
       >
         <Search className="text-cream-muted" />
         <Text size="control" tone="muted" className="min-w-0 flex-1">

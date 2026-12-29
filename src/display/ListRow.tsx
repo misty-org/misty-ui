@@ -11,7 +11,7 @@ import { RowActions } from "../overlays/RowActions";
 import { StateMark, type StateMarkKind } from "./StateMark";
 import { SwipeRow, type SwipeActions } from "../controls/SwipeRow";
 import { useTouch } from "../lib/FormFactor";
-import { rowShape, rowShapeTwoLine } from "./row_shape";
+import { RowItem } from "./RowItem";
 import { usePressFeedback } from "../touch/press";
 
 /**
@@ -207,22 +207,20 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
       </>
     );
     const row = (
-      <div
+      <RowItem
         {...rest}
         ref={rowRef}
-        data-slot="list-row"
-        data-touch-row={touch ? "" : undefined}
-        data-selected={selected || undefined}
+        slotName="list-row"
+        multiline={Boolean(description)}
+        hover="control"
+        selected={selected}
+        disabled={disabled}
+        touchRow={touch}
         data-checked={checked || undefined}
-        data-disabled={disabled || undefined}
         data-two-line={description ? true : undefined}
         className={cn(
-          "group/row relative",
-          description ? rowShapeTwoLine : rowShape,
-          "text-control text-cream transition-colors",
-          "hover:bg-control-hover has-[:focus-visible]:bg-control-hover",
-          "data-[selected]:bg-control-active data-[selected]:text-cream-bright",
-          "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+          "text-control text-cream",
+          "data-[selected]:text-cream-bright",
           className,
         )}
       >
@@ -294,7 +292,7 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
             ) : null}
           </span>
         ) : null}
-      </div>
+      </RowItem>
     );
     if (!touch || !swipe) return row;
     return (

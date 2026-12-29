@@ -8,10 +8,10 @@ import {
 afterEach(cleanup);
 it("retains the original Misty actions for requests without native options", () => {
   expect(approvalChoices([]).actions.map((a) => a.decision)).toEqual([
-    "allow_once",
+    "deny",
     "allow_thread",
     "allow_always",
-    "deny",
+    "allow_once",
   ]);
 });
 it("keeps native labels separate from the decision, limits plain warning text and ignores disabled input", () => {

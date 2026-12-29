@@ -68,7 +68,7 @@ function WithProvider({ children }: { children: React.ReactNode }) {
 const tooltipContentClass = cn(
   popupSurfaceClass,
   popupMotionClass,
-  "layer-tooltip flex max-w-80 items-baseline gap-2 rounded-md px-2 py-1",
+  "layer-tooltip flex max-w-[min(--spacing(80),var(--radix-tooltip-content-available-width))] items-baseline gap-2 rounded-md px-2 py-1",
   "text-meta font-normal select-none [overflow-wrap:anywhere]",
 );
 
@@ -182,6 +182,16 @@ function openOnKeyboardFocusOnly(event: React.FocusEvent<HTMLElement>) {
 }
 
 /**
+ * Menu triggers call `event.preventDefault()` on `pointerdown`, which stops Radix's own
+ * `composeEventHandlers` tooltip closer from running. Dismiss any open tooltip in capture phase.
+ */
+function dismissTooltipOnPress() {
+  if (typeof document !== "undefined") {
+    document.dispatchEvent(new CustomEvent("tooltip.open"));
+  }
+}
+
+/**
  * `<Tooltip content="New chat" shortcut="⌘N"><Button … /></Tooltip>`. On a touch screen, where
  * nothing hovers, it draws only its child, except that on Android a `longPress` tooltip shows for
  * a moment after a long press on its element, as Material's do.
@@ -207,7 +217,11 @@ function Tooltip({
   return (
     <WithProvider>
       <TooltipPrimitive.Root {...control}>
-        <TooltipPrimitive.Trigger asChild onFocus={openOnKeyboardFocusOnly}>
+        <TooltipPrimitive.Trigger
+          asChild
+          onFocus={openOnKeyboardFocusOnly}
+          onPointerDownCapture={dismissTooltipOnPress}
+        >
           {children}
         </TooltipPrimitive.Trigger>
         <TooltipBubble side={side} align={align} shortcut={shortcut}>

@@ -20,7 +20,8 @@ export interface ConversationAuthor {
 
 /**
  * Returns `true` ONLY when a message was authored by the viewing human.
- * Authorship is independent of layout. Every sender uses the same left column.
+ * Authorship is independent of layout. A channel keeps every sender in the same left column; a chat
+ * with an agent puts the reader's own messages at the right (`side` on ChannelMessage).
  */
 export function isOutgoingConversationMessage(
   author: Pick<ConversationAuthor, "role" | "userId">,

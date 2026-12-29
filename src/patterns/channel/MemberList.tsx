@@ -8,6 +8,7 @@ import { SearchField } from "../../controls/SearchField";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import type { AvatarSize } from "../../display/Avatar";
 import { RoleName } from "../../display/RoleName";
+import { rowShapeTwoLine } from "../../display/row_shape";
 import { Text } from "../../display/Text";
 import { PaneLoading } from "../../feedback/PaneLoading";
 
@@ -310,10 +311,12 @@ export function MemberRow({
     <Pressable
       type="button"
       wash="row"
+      data-row-item=""
       onClick={onOpen}
       {...rest}
       className={cn(
-        "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left",
+        rowShapeTwoLine,
+        "w-full text-left",
         presence === "offline" && "opacity-45 hover:opacity-100 data-[state=open]:opacity-100",
         className,
       )}

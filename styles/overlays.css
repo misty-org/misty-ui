@@ -13,9 +13,8 @@
     [role="menu"],
     [data-popup-surface]
   ):not(:where([data-form-factor="touch"] *, [data-slot="action-sheet-page"])) {
-  border: 1px solid transparent;
-  outline: 1px solid color-mix(in srgb, currentColor 24%, transparent) !important;
-  outline-offset: -1px !important;
+  border: 0;
+  outline: none !important;
   --tw-ring-shadow: 0 0 #0000;
   box-shadow: none;
 }
@@ -124,8 +123,9 @@
     ):not([data-state="closed"]) {
     animation-name: misty-overlay-fade-in;
   }
+  /* Unmount popups immediately on close instead of holding Radix Presence / pointer locks. */
   .misty-popup-motion[data-state="closed"] {
-    animation: misty-overlay-fade-out 100ms ease-in forwards;
+    animation: none;
   }
   /* Tooltips contain text only. Leave the controls behind them reachable,
      and drop the label as soon as its trigger loses hover or focus. */
@@ -149,7 +149,7 @@
     animation: misty-overlay-fade-in 160ms ease-out;
   }
   .misty-dialog-motion[data-state="closed"] {
-    animation: misty-overlay-fade-out 120ms ease-in forwards;
+    animation: none;
   }
 }
 

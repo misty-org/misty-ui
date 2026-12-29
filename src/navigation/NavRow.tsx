@@ -9,12 +9,8 @@ import {
 
 import { cn } from "../class_names";
 import { useTouch } from "../lib/FormFactor";
-import {
-  rowShapeFace,
-  rowShape,
-  rowShapeNav,
-  rowShapeTwoLine,
-} from "../display/row_shape";
+import { RowItem } from "../display/RowItem";
+import { rowShape, rowShapeTwoLine } from "../display/row_shape";
 import { Pressable } from "../controls/Pressable";
 import {
   OverflowFadeText,
@@ -51,10 +47,9 @@ export type NavRowProps = Omit<ComponentPropsWithoutRef<"button">, "ref"> & {
    */
   still?: boolean;
   /**
-   * A part of the row above it that opens a page of its own, such as a thread under its agent, inside a NavBranch:
-   * no mark of its own, its label lined up with the label of the row it belongs to. The row and
-   * its fill start past the branch's lines, so the open row's fill never covers them. Never a row
-   * of chips.
+   * A part of the row above it that opens a page of its own, such as a thread under its folder or
+   * agent, inside a NavBranch: indented under the parent row with no divider line. Never a row of
+   * chips.
    * `"face"` is for a row under one that leads with a face rather than a glyph (a thread under its
    * agent in the sidebar), so its label lines up past the wider face instead of sitting under it.
    */
@@ -120,13 +115,7 @@ export function NavRow({
   const classes = cn(
     "group/nav-row flex-none",
     nested === "face" ? "ms-6.5 w-auto" : nested ? "ms-6 w-auto" : "w-full",
-    tall
-      ? rowShapeTwoLine
-      : face
-        ? rowShapeFace
-        : compact
-          ? rowShape
-          : rowShapeNav,
+    tall ? rowShapeTwoLine : rowShape,
     "text-left text-control",
     hover === "wash" && current ? toneText[tone].bright : toneText[tone].quiet,
     filled && "bg-row-active",
@@ -142,9 +131,11 @@ export function NavRow({
   if (still) {
     const { type: _type, ...rest } = props;
     return (
-      <div
-        data-slot="nav-row"
-        data-touch-row={touchRow}
+      <RowItem
+        slotName="nav-row"
+        multiline={Boolean(tall)}
+        group={false}
+        touchRow={Boolean(touchRow !== undefined)}
         {...(rest as HTMLAttributes<HTMLDivElement>)}
         aria-current={current ? "page" : undefined}
         className={classes}
@@ -159,6 +150,7 @@ export function NavRow({
       press="row"
       selected={selected}
       aria-current={current ? "page" : undefined}
+      data-row-item=""
       data-nav-row=""
       data-nav-nested={nested || undefined}
       data-face={face || undefined}
@@ -212,15 +204,12 @@ export function NavList({
 }
 
 /**
- * Rows that belong to the row above them, set in under it beside one straight hairline, as a docs
- * sidebar's pages sit under their section: the line runs down from under the parent's mark, past
- * every row, ending with the last one, with no elbows or branches. Put it right after the parent
- * row, and give each child `NavRow` `nested` (or `nested="face"`, matching `under`). `under="face"`
- * runs the line under a face (a thread under its agent) rather than a glyph. Each row opens a page of
- * its own; a section of the open page is never one, since the page scrolls. The rows keep NavList's
- * 2.25px between them, and the branch keeps the same 2.25px from its parent row wherever it is
- * placed: as the parent's sibling in a NavList, or wrapped with it in an element of its own (a row
- * that drags with its branch).
+ * Rows that belong to the row above them, indented under it with no vertical divider line. Put it
+ * right after the parent row, and give each child `NavRow` `nested` (or `nested="face"`). Each row
+ * opens a page of its own; a section of the open page is never one, since the page scrolls. The
+ * rows keep NavList's 2.25px between them, and the branch keeps the same 2.25px from its parent
+ * row wherever it is placed: as the parent's sibling in a NavList, or wrapped with it in an
+ * element of its own (a row that drags with its branch).
  */
 export function NavBranch({
   under = "glyph",
@@ -304,7 +293,7 @@ export function NavGroupHeading({
       data-slot="nav-group-heading"
       {...props}
       className={cn(
-        "flex h-8 items-center justify-between gap-1 pl-(--ui-icon-inset) opacity-80",
+        "flex h-(--ui-heading-height) items-center justify-between gap-1 pl-(--ui-icon-inset) opacity-80",
         tone === "chrome" ? chromeMuted : "text-cream-muted",
         className,
       )}

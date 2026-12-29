@@ -1,0 +1,79 @@
+/* The level slider: one pill whose fill is lit by its level. Everything moves by transform, opacity
+ * or clip-path, so the popup around it is never laid out again while it plays. */
+.misty-level {
+  --level-height: 1.75rem;
+  --level-tone: var(--color-tone-blue);
+}
+
+/* A comet's tail: faint where it starts, all its light gathered at the thumb. */
+.misty-level-fill {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--color-tone-blue) 20%, transparent),
+    color-mix(in oklab, var(--level-tail, var(--level-tone)) 70%, transparent) calc(var(--level-x, 0px) * 0.55),
+    var(--level-tone) var(--level-x, 0px)
+  );
+}
+
+/* Two soft lights that drift through the fill, so its color is never still. */
+.misty-level-light {
+  position: absolute;
+  inset-block: -60%;
+  width: 45%;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.2), transparent);
+  animation: misty-level-drift 5.5s ease-in-out infinite alternate;
+}
+.misty-level-light + .misty-level-light {
+  animation-duration: 7.5s;
+  animation-delay: -3s;
+  animation-direction: alternate-reverse;
+}
+
+/* The top level only: a light that keeps sweeping along the whole pill. */
+.misty-level-sheen {
+  position: absolute;
+  inset-block: 0;
+  width: 34%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.38), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+.misty-level[data-top="true"] .misty-level-sheen {
+  opacity: 1;
+  animation: misty-level-sweep 2.2s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+
+/* The light the thumb throws on what is around it. */
+.misty-level-halo {
+  background: radial-gradient(closest-side, var(--level-tone), transparent);
+  transform: scale(0.88);
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1.4);
+}
+.misty-level:hover .misty-level-halo,
+.misty-level:has(:focus-visible) .misty-level-halo {
+  transform: scale(1.12);
+}
+
+.misty-level-name {
+  animation: misty-level-name 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .misty-level-light,
+  .misty-level[data-top="true"] .misty-level-sheen,
+  .misty-level-name {
+    animation: none;
+  }
+  .misty-level[data-top="true"] .misty-level-sheen {
+    opacity: 0;
+  }
+}
+:root[data-reduce-motion="true"] .misty-level-light,
+:root[data-reduce-motion="true"] .misty-level[data-top="true"] .misty-level-sheen,
+:root[data-reduce-motion="true"] .misty-level-name {
+  animation: none;
+}
+:root[data-reduce-motion="true"] .misty-level[data-top="true"] .misty-level-sheen {
+  opacity: 0;
+}

@@ -4,14 +4,15 @@ import {
   SlidersHorizontal,
   PanelLeftDashed,
   PanelRightDashed,
-  Pin,
   PinOff,
 } from "lucide-react";
 import { cssLengthPx } from "../lib/ui_scale";
 import { IconButton } from "../controls/IconButton";
 import { AppRailFrame } from "./rail/AppRailFrame";
 import {
+  APP_RAIL_GAP_PX,
   APP_RAIL_SLOT_PX,
+  APP_RAIL_TRAY_PX,
   appRailSlotCapacity,
   partitionAppRail,
 } from "./rail/app_rail_overflow";
@@ -40,6 +41,8 @@ export type AppRailItem = {
   shortcut?: string;
   hint?: string;
   count?: number;
+  /** Destinations that belong together. The first group stands in the Space's tray when there is one. */
+  group?: string;
   /** Direct clicks supply modifier keys. Menu selections have no click context. */
   onSelect: (event?: Pick<MouseEvent, "ctrlKey" | "metaKey">) => void;
 };
@@ -49,8 +52,12 @@ export type AppRailProps = {
   side: "left" | "right";
   /** One mode trigger above the destinations. */
   start?: React.ReactNode;
-  /** Space picker when the sidebar is closed or the terminal fills the page. */
+  /** The open Space's picture. It heads a tray that holds the first group, like a folder. */
   space?: React.ReactNode;
+  /** Whether the tray is open. Folded, only the Space's picture shows. */
+  spaceOpen?: boolean;
+  /** The Space's picture or gradient as a CSS `background-image`. The open tray wears it, blurred. */
+  spaceTint?: string;
   /** One settings or account trigger against the bottom edge. */
   end?: React.ReactNode;
   /** Optional lower controls that move into More only at extremely short heights. */
@@ -58,7 +65,7 @@ export type AppRailProps = {
   /** Float above workspace content on edge hover and keyboard focus. */
   autoHide?: boolean;
   onAutoHideChange?: (enabled: boolean) => void;
-  /** Additional window options at the bottom of More. */
+  /** Additional window options at the bottom of More and of the right-click menus. */
   moreOptions?: React.ReactNode;
   /** All destinations in display order, including unpinned ones. */
   items: readonly AppRailItem[];
@@ -93,7 +100,10 @@ function controls(root: HTMLElement) {
     root.querySelectorAll<HTMLElement>(
       'button:enabled, a[href], [role="button"]',
     ),
-  ).filter((node) => node.getAttribute("aria-disabled") !== "true");
+  ).filter(
+    (node) =>
+      node.getAttribute("aria-disabled") !== "true" && !node.closest("[inert]"),
+  );
 }
 
 function setTabStop(buttons: HTMLElement[], target: HTMLElement | null) {
@@ -116,18 +126,27 @@ function restoreMenuFocus(event: Event, trigger: HTMLElement | null) {
   });
 }
 
+/** Whether an item is the first of its group, with another group before it. */
+const startsGroup = (list: readonly AppRailItem[], index: number) =>
+  index > 0 && list[index]!.group !== list[index - 1]!.group;
+
 /**
  * A vertical toolbar with evenly spaced controls for the window's destinations. Arrow keys move through both
- * fixed triggers and visible pins. More lists every destination and keeps Customize open
- * for several changes. The caller owns navigation, pin storage and any sidebar behavior.
+ * fixed triggers and visible pins. With groups, the first one stands in the Space's tray, which folds like
+ * a folder, and the rest follow right under it. Only the account stands at the bottom. More shows only
+ * while it holds a destination, one that is hidden or doesn't fit. A right-click on a destination, or on
+ * the free room, chooses what the rail shows. The caller owns navigation, pin storage, whether the tray is
+ * open and any sidebar behavior.
  */
 export function AppRail({
   side,
   start,
   space,
+  spaceOpen = true,
+  spaceTint,
   end,
   moreOptions,
-  items,
+  items: all,
   pinned,
   onPinnedChange,
   bottomItems = [],
@@ -142,6 +161,7 @@ export function AppRail({
   const [height, setHeight] = React.useState(Infinity);
   const foot = React.useRef<HTMLDivElement>(null);
   const [footHeight, setFootHeight] = React.useState(0);
+  const [moreOpen, setMoreOpen] = React.useState(false);
   const [menuTop, setMenuTop] = React.useState<number | null>(null);
   const [offset, setOffset] = React.useState(0);
   const inward = side === "left" ? "right" : "left";
@@ -180,22 +200,47 @@ export function AppRail({
     return () => observer.disconnect();
   }, [!!end]);
 
-  const reserved = end ? Math.max(slotPx, footHeight) : 0;
+  const inLowerGroup = (item: AppRailItem) => item.group !== all[0]?.group;
+  // What a folded tray holds is neither on the rail nor in More: it is in the tray.
+  const folded = !!space && !spaceOpen;
+  const items = folded
+    ? all.filter((item) => inLowerGroup(item) || !pinned.includes(item.id))
+    : all;
+  const pinnedItems = items.filter((item) => pinned.includes(item.id));
+  // The gap between the groups keeps its height even when a whole group is hidden.
+  const parted = all.some(inLowerGroup);
+  const reserved =
+    (end ? Math.max(slotPx, footHeight) : 0) + (parted ? APP_RAIL_GAP_PX : 0) +
+    (space ? APP_RAIL_TRAY_PX : 0);
   const capacity = appRailSlotCapacity(height - reserved, slotPx);
   const fixed = Number(!!start) + Number(!!space) + 1;
-  const shownBottom = bottomItems.slice(0, Math.max(0, capacity - fixed));
-  const pinnedItems = items.filter((item) => pinned.includes(item.id));
+  // With nothing to hold, More gives its slot up.
+  const allFit =
+    pinnedItems.length === items.length &&
+    fixed - 1 + items.length + bottomItems.length <= capacity;
+  const shownBottom = allFit
+    ? bottomItems
+    : bottomItems.slice(0, Math.max(0, capacity - fixed));
   // Reserve start, account and More. Here the account may have several
   // controls, already measured separately above, and start is optional.
   const partition = partitionAppRail(
     pinnedItems.length,
     capacity - shownBottom.length + (3 - fixed),
   );
-  const visible = pinnedItems.slice(0, partition.shownDestinations);
+  const visible = allFit
+    ? pinnedItems
+    : pinnedItems.slice(0, partition.shownDestinations);
+  const firstLower = visible.findIndex(inLowerGroup);
+  const gapAt = firstLower < 0 ? visible.length : firstLower;
+  const inTray = folded
+    ? all.filter((item) => !inLowerGroup(item) && pinned.includes(item.id))
+    : visible.slice(0, gapAt);
   const hidden = [
     ...items.filter((item) => !visible.includes(item)),
     ...bottomItems.slice(shownBottom.length),
   ];
+  // It also stays while its menu is open, so showing the last hidden page doesn't close the menu.
+  const showMore = hidden.length > 0 || moreOpen;
   const compactSlot = Math.max(
     24,
     Math.min(slotPx, (height - reserved) / fixed),
@@ -215,19 +260,20 @@ export function AppRail({
   React.useLayoutEffect(() => {
     const rail = root.current!;
     const buttons = controls(rail);
+    const current = buttons.find((button) =>
+      button.hasAttribute("aria-current"),
+    );
     const last = lastFocused.current;
     if (last && !buttons.includes(last)) {
-      lastFocused.current = more.current;
+      const next = more.current ?? current ?? buttons[0] ?? null;
+      lastFocused.current = next;
       if (
         hadFocus.current &&
         rail.ownerDocument.activeElement === rail.ownerDocument.body
       ) {
-        more.current?.focus({ preventScroll: true });
+        next?.focus({ preventScroll: true });
       }
     }
-    const current = buttons.find((button) =>
-      button.hasAttribute("aria-current"),
-    );
     setTabStop(buttons, lastFocused.current ?? current ?? buttons[0] ?? null);
   });
 
@@ -309,7 +355,7 @@ export function AppRail({
   );
   const customize = (
     <>
-      {items.map((item) => (
+      {all.map((item) => (
         <MenuCheckItem
           key={item.id}
           icon={<>{item.icon}</>}
@@ -331,8 +377,34 @@ export function AppRail({
       )}
     </>
   );
-  const onlyCustomize = !!onAutoHideChange && !hidden.length;
-  const [direct, setDirect] = React.useState(false);
+  const row = (item: AppRailItem) => (
+      <div key={item.id} data-rail-control={item.id}>
+        <RailContextMenu trigger={destination(item)}>
+          <ContextMenuContent aria-label={item.label + " shortcuts"}>
+            <MenuItem
+              icon={PinOff}
+              label={"Unpin " + item.label}
+              onSelect={() => togglePin(item.id, false)}
+            />
+            <MenuSeparator />
+            <MenuSubmenu icon={SlidersHorizontal} label="Customize">
+              {customize}
+            </MenuSubmenu>
+            {moreOptions && <MenuSeparator />}
+            {moreOptions}
+          </ContextMenuContent>
+        </RailContextMenu>
+      </div>
+  );
+  const gap = parted ? (
+    <RailContextMenu trigger={<div aria-hidden data-rail-gap="" />}>
+      <ContextMenuContent aria-label="Customize">
+        {customize}
+        {moreOptions && <MenuSeparator />}
+        {moreOptions}
+      </ContextMenuContent>
+    </RailContextMenu>
+  ) : null;
   return (
     <AppRailFrame side={side} autoHide={autoHide}>
       <div
@@ -345,108 +417,94 @@ export function AppRail({
         className="scrollbar-none flex h-full min-h-0 shrink-0 flex-col items-center overflow-y-auto"
       >
         {start && <div data-rail-control="mode">{start}</div>}
-        {space && <div data-rail-control="space">{space}</div>}
-        {visible.map((item) => (
-          <div key={item.id} data-rail-control={item.id}>
-            <RailContextMenu trigger={destination(item)}>
-              <ContextMenuContent aria-label={item.label + " shortcuts"}>
-                <MenuItem
-                  icon={PinOff}
-                  label={"Unpin " + item.label}
-                  onSelect={() => togglePin(item.id, false)}
-                />
-                {hidden
-                  .filter(
-                    (entry) =>
-                      items.includes(entry) && !pinned.includes(entry.id),
-                  )
-                  .map((entry) => (
-                    <MenuItem
-                      key={entry.id}
-                      icon={Pin}
-                      label={"Pin " + entry.label}
-                      onSelect={() => togglePin(entry.id, true)}
-                    />
-                  ))}
-              </ContextMenuContent>
-            </RailContextMenu>
+        {space ? (
+          <div data-rail-tray={spaceOpen && gapAt > 0 ? "open" : "folded"}>
+            {spaceTint && (
+              <div aria-hidden data-rail-tray-tint="">
+                <div style={{ backgroundImage: spaceTint }} />
+              </div>
+            )}
+            <div data-rail-control="space">{space}</div>
+            {/* Its pages stay in place while folded, so the tray can glide both ways. */}
+            <div data-rail-tray-pages="" inert={folded} aria-hidden={folded}>
+              <div>{inTray.map(row)}</div>
+            </div>
           </div>
-        ))}
-        <div data-rail-control="more">
-          <DropdownMenu
-            modal={false}
-            onOpenChange={(open) => {
-              if (open) setDirect(onlyCustomize);
-              setOffset(0);
-              setMenuTop(
-                open
-                  ? (more.current?.getBoundingClientRect().top ?? null)
-                  : null,
-              );
-            }}
-          >
-            <DropdownMenuTrigger asChild>
-              <IconButton
-                ref={more}
-                data-app-rail-item="more"
-                label={
-                  onlyCustomize
-                    ? "Customize"
-                    : hiddenActive
-                      ? `More, ${hiddenActive.label}`
-                      : "More"
-                }
-                tooltipSide={inward}
-                data-active={!!hiddenActive}
-                aria-current={hiddenActive ? "page" : undefined}
-                count={hiddenCount}
-              >
-                <Ellipsis aria-hidden="true" />
-              </IconButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              aria-label={direct ? "Customize" : "All destinations"}
-              className="w-52"
-              side={inward}
-              sideOffset={8}
-              align="start"
-              alignOffset={offset}
-              sticky="always"
-              onCloseAutoFocus={(event) =>
-                restoreMenuFocus(event, more.current)
-              }
+        ) : (
+          visible.slice(0, gapAt).map(row)
+        )}
+        {visible.slice(gapAt).map(row)}
+        {showMore && (
+          <div data-rail-control="more">
+            <DropdownMenu
+              modal={false}
+              onOpenChange={(open) => {
+                setMoreOpen(open);
+                setOffset(0);
+                setMenuTop(
+                  open
+                    ? (more.current?.getBoundingClientRect().top ?? null)
+                    : null,
+                );
+              }}
             >
-              {!direct &&
-                menuItems.map((item) => (
-                  <MenuItem
-                    key={item.id}
-                    icon={<>{item.icon}</>}
-                    label={item.label}
-                    aria-current={item.active ? "page" : undefined}
-                    count={
-                      item.count ? (
-                        <CountMark
-                          count={item.count}
-                          label={`${item.count} unread`}
-                        />
-                      ) : null
-                    }
-                    onSelect={() => item.onSelect()}
-                  />
-                ))}
-              {!direct && menuItems.length > 0 && <MenuSeparator />}
-              {direct ? (
-                customize
-              ) : (
+              <DropdownMenuTrigger asChild>
+                <IconButton
+                  ref={more}
+                  data-app-rail-item="more"
+                  label={
+                    hiddenActive ? `More, ${hiddenActive.label}` : "More"
+                  }
+                  tooltipSide={inward}
+                  data-active={!!hiddenActive}
+                  aria-current={hiddenActive ? "page" : undefined}
+                  count={hiddenCount}
+                >
+                  <Ellipsis aria-hidden="true" />
+                </IconButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                aria-label="All destinations"
+                className="w-52"
+                side={inward}
+                sideOffset={8}
+                align="start"
+                alignOffset={offset}
+                sticky="always"
+                onCloseAutoFocus={(event) =>
+                  restoreMenuFocus(event, more.current)
+                }
+              >
+                {menuItems.map((item, index) => (
+                    <React.Fragment key={item.id}>
+                      {startsGroup(menuItems, index) && <MenuSeparator />}
+                      <MenuItem
+                        icon={<>{item.icon}</>}
+                        label={item.label}
+                        aria-current={item.active ? "page" : undefined}
+                        count={
+                          item.count ? (
+                            <CountMark
+                              count={item.count}
+                              label={`${item.count} unread`}
+                            />
+                          ) : null
+                        }
+                        onSelect={() => item.onSelect()}
+                      />
+                    </React.Fragment>
+                  ))}
+                {menuItems.length > 0 && <MenuSeparator />}
                 <MenuSubmenu icon={SlidersHorizontal} label="Customize">
                   {customize}
                 </MenuSubmenu>
-              )}
-              {moreOptions && <MenuSeparator />}
-              {moreOptions}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+                {moreOptions && <MenuSeparator />}
+                {moreOptions}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
+        {gap}
         <div className="mt-auto flex shrink-0 flex-col items-center">
           {shownBottom.map((item) => (
             <div key={item.id} data-rail-control={item.id}>

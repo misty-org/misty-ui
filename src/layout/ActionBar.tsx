@@ -22,7 +22,7 @@ export type { ActionBarMeasure, ActionBarPlacement, ActionBarPlan } from "./acti
 
 /**
  * An icon given to a shared component: a component such as a Lucide icon (`Folder`), or an element
- * for marks that need props (`<Mark of="engine:claude" />`). Components get the size from their slot.
+ * for marks that need props (`<AgentLogo agent="claude" />`). Components get the size from their slot.
  */
 export type IconSource =
   | React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>
@@ -76,6 +76,11 @@ export type ActionBarItem = {
   group?: string;
   /** When "always", the item is always placed inside the ⋯ overflow menu. */
   overflow?: "always";
+  /**
+   * `end` stands the item at the bar's far edge, just before `end`, and it still gives way like any
+   * other (a composer's model, beside its send button). Give these last in `items`.
+   */
+  place?: "end";
 };
 
 export type ActionBarProps = {
@@ -341,6 +346,28 @@ export function ActionBar({
   const folded = items.filter((item) => plan.placements[item.id] === "folded");
   const heightClass = size === "sm" ? "h-6" : "h-8";
 
+  const trailing = items.find(
+    (item) => item.place === "end" && plan.placements[item.id] !== "folded",
+  )?.id;
+  const more =
+    folded.length > 0 ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton label="More" size={size} variant="quiet" className="shrink-0">
+            <MoreHorizontal aria-hidden="true" />
+          </IconButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {folded.map((item, index) => (
+            <React.Fragment key={item.id}>
+              {index > 0 && item.group !== folded[index - 1]!.group ? <MenuSeparator /> : null}
+              <FoldedItem item={item} />
+            </React.Fragment>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null;
+
   return (
     <div
       ref={rootRef}
@@ -367,11 +394,16 @@ export function ActionBar({
           items.slice(0, index).some((before) => plan.placements[before.id] !== "folded");
         return (
           <React.Fragment key={item.id}>
+            {item.id === trailing ? more : null}
             {stepped ? <ToolbarDivider /> : null}
             <div
               data-action-bar-item={item.id}
               data-mode={placement}
-              className={cn("flex items-center", shrinking ? "min-w-0 shrink" : "shrink-0")}
+              className={cn(
+                "flex items-center",
+                shrinking ? "min-w-0 shrink" : "shrink-0",
+                item.id === trailing && "ml-auto",
+              )}
               style={
                 shrinking ? { width: plan.shrinkWidth!, maxWidth: plan.shrinkWidth! } : undefined
               }
@@ -381,28 +413,12 @@ export function ActionBar({
           </React.Fragment>
         );
       })}
-      {folded.length > 0 ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <IconButton label="More" size={size} variant="quiet" className="shrink-0">
-              <MoreHorizontal aria-hidden="true" />
-            </IconButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {folded.map((item, index) => (
-              <React.Fragment key={item.id}>
-                {index > 0 && item.group !== folded[index - 1]!.group ? <MenuSeparator /> : null}
-                <FoldedItem item={item} />
-              </React.Fragment>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : null}
+      {trailing ? null : more}
       {end ? (
         <div
           ref={endRef}
           data-action-bar-end=""
-          className="ml-auto flex shrink-0 items-center gap-2"
+          className={cn("flex shrink-0 items-center gap-2", !trailing && "ml-auto")}
         >
           {end}
         </div>

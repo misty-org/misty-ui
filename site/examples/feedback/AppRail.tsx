@@ -1,57 +1,66 @@
 import React from "react";
+import { Bot, Brain, Library, List, MessagesSquare } from "lucide-react";
 import {
-  Activity,
-  Folder,
-  Library,
-  MessageCircle,
-  PanelsTopLeft,
-  Settings,
-} from "lucide-react";
-import { AppRail, IconButton, Surface, Text } from "../../../src";
+  AppRail,
+  Avatar,
+  AvatarFallback,
+  IconButton,
+  Surface,
+  Text,
+} from "../../../src";
 
 export const meta = {
   name: "AppRail",
   file: "navigation/AppRail.tsx",
-  about: "Use More to open a destination or customize the pins.",
+  about:
+    "The Space's picture opens and folds a tray with the Space's own places. The places that follow the person everywhere stand right under it.",
   wide: false,
   order: 16,
 };
 
+const gradient =
+  "linear-gradient(140deg, var(--color-tone-green), color-mix(in srgb, var(--color-tone-blue) 70%, black))";
+
 const destinations = [
-  { id: "chats", label: "Chats", icon: <MessageCircle />, count: 2 },
-  { id: "projects", label: "Projects", icon: <Folder /> },
-  { id: "library", label: "Library", icon: <Library /> },
-  { id: "activity", label: "Activity", icon: <Activity /> },
+  { id: "tasks", label: "Tasks", icon: <List />, group: "space" },
+  {
+    id: "social",
+    label: "Social",
+    icon: <MessagesSquare />,
+    group: "space",
+    count: 2,
+  },
+  { id: "library", label: "Library", icon: <Library />, group: "space" },
+  { id: "bots", label: "Bots", icon: <Bot />, group: "yours", count: 1 },
+  { id: "memory", label: "Memory", icon: <Brain />, group: "yours" },
 ];
 
 export default function AppRailDemo() {
-  const [pinned, setPinned] = React.useState(["chats", "projects", "library"]);
+  const [pinned, setPinned] = React.useState(destinations.map(({ id }) => id));
   const [hidden, setHidden] = React.useState(false);
-  const [page, setPage] = React.useState("Projects");
+  const [page, setPage] = React.useState("Tasks");
+  const [open, setOpen] = React.useState(true);
+  const inSpace = destinations.some(({ label, group }) => label === page && group === "space");
   return (
-    <Surface tone="chrome" radius="lg" className="flex h-80 w-64">
+    <Surface tone="chrome" radius="lg" className="flex h-[28rem] w-64">
       <AppRail
         side="left"
         autoHide={hidden}
         onAutoHideChange={setHidden}
-        start={
+        space={
           <IconButton
-            label="Home"
+            label="Acme"
             tooltipSide="right"
-            onClick={() => setPage("Home")}
+            aria-current={!open && inSpace ? "page" : undefined}
+            onClick={() => setOpen(!open)}
           >
-            <PanelsTopLeft aria-hidden="true" />
+            <Avatar shape="tile" className="size-full rounded-[inherit]">
+              <AvatarFallback className="text-white" style={{ background: gradient }}>A</AvatarFallback>
+            </Avatar>
           </IconButton>
         }
-        end={
-          <IconButton
-            label="Settings"
-            tooltipSide="right"
-            onClick={() => setPage("Settings")}
-          >
-            <Settings aria-hidden="true" />
-          </IconButton>
-        }
+        spaceOpen={open}
+        spaceTint={gradient}
         items={destinations.map((item) => ({
           ...item,
           active: page === item.label,

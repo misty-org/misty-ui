@@ -199,7 +199,12 @@ export function ProfileCardGroup({
   scroll?: boolean;
 }) {
   return (
-    <RowGroup className={cn("mx-2 mb-2 first:mt-2", scroll && "max-h-72 overflow-y-auto")}>
+    <RowGroup
+      className={cn(
+        "mx-(--ui-card-inset) mb-(--ui-card-inset) first:mt-(--ui-card-inset)",
+        scroll && "max-h-72 overflow-y-auto",
+      )}
+    >
       {children}
     </RowGroup>
   );

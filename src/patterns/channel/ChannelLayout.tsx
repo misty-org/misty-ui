@@ -1,5 +1,5 @@
 import { useId, useMemo, type ReactNode } from "react";
-import { ArrowDown, type LucideIcon } from "lucide-react";
+import { ArrowDown, MoreHorizontal, type LucideIcon } from "lucide-react";
 
 import { cn } from "../../class_names";
 import { BackButton } from "../../controls/BackButton";
@@ -11,6 +11,7 @@ import { ToolbarDivider } from "../../layout/Separator";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { Text } from "../../display/Text";
 import { PlaceholderIcon } from "../../icons/PlaceholderIcon";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../../overlays/DropdownMenu";
 import { reorderIds, usePointerReorder } from "../../hooks/use_pointer_reorder";
 import { createUiMemory } from "../../lib/ui_memory";
 import { useTouch } from "../../lib/FormFactor";
@@ -85,7 +86,9 @@ function iconOnly(item: ActionBarItem): ActionBarItem {
  * give way into a ⋯ menu, lowest priority first. It never wraps. The person drags the icons into
  * their own order (or moves one with ⌥⇧ and an arrow); the order is kept for the device and is the
  * same in every chat. On a touch screen, where the chat is a page of a `StackNavigator`, the bar
- * leads with Back whenever there is a page under it, and its icons stay where they are.
+ * leads with Back whenever there is a page under it, and its icons stay where they are. A chat the
+ * sidebar already places (a Build thread) shows its name, a ⋯ right after it (`menu`) of what can be
+ * done to it, and as `actions` only the icons that open a panel beside it.
  */
 export function ChannelHeader(props: {
   /** In-row conversation navigation in place of the static title. */
@@ -100,6 +103,8 @@ export function ChannelHeader(props: {
    */
   thread?: string;
   topic?: string;
+  /** What can be done to the chat, as menu rows behind a ⋯ right after its name. What opens a panel stays in `actions`. */
+  menu?: ReactNode;
   /** The chat's icon buttons, which fold into ⋯ as room runs out; a toggle that is on is `pressed`. */
   actions?: ReadonlyArray<ActionBarItem>;
   /** Accessible name of the actions toolbar. Default "Chat actions". */
@@ -149,7 +154,13 @@ export function ChannelHeader(props: {
                   weight="semibold"
                   tone="bright"
                   full
-                  className={props.topic || props.thread ? "min-w-0 shrink sm:shrink-0" : "min-w-0 sm:min-w-32 flex-1"}
+                  className={
+                    props.menu
+                      ? "min-w-0 shrink"
+                      : props.topic || props.thread
+                        ? "min-w-0 shrink sm:shrink-0"
+                        : "min-w-0 sm:min-w-32 flex-1"
+                  }
                 >
                   {props.name}
                 </Text>
@@ -172,6 +183,16 @@ export function ChannelHeader(props: {
                       {props.topic}
                     </OverflowFadeText>
                   </>
+                ) : null}
+                {props.menu ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <IconButton label={`${props.name} actions`} variant="quiet" className="text-cream-muted">
+                        <MoreHorizontal />
+                      </IconButton>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start">{props.menu}</DropdownMenuContent>
+                  </DropdownMenu>
                 ) : null}
               </>
             )}

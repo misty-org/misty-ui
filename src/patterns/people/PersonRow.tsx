@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "../../class_names";
 import { Pressable } from "../../controls/Pressable";
 import { RowTools } from "../../controls/RowTools";
+import { RowItem } from "../../display/RowItem";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { RowActions } from "../../overlays/RowActions";
 import { SwipeRow, type SwipeActions } from "../../controls/SwipeRow";
@@ -65,20 +66,20 @@ export function PersonRow({
 }: PersonRowProps) {
   const touch = useTouch();
   const row = (
-    <div
-      data-slot="person-row"
-      data-selected={selected || undefined}
+    <RowItem
+      slotName="person-row"
+      multiline
+      hover="control"
+      selected={selected}
+      touchRow={touch}
       className={cn(
-        "group/row relative flex h-12 min-w-0 items-center gap-1 rounded-lg pr-1.5",
-        selected
-          ? "bg-control-active"
-          : "hover:bg-control-hover has-[[data-state=open]]:bg-control-hover",
+        !selected && "has-[[data-state=open]]:bg-control-hover",
         away && "opacity-55 hover:opacity-100 has-[[data-state=open]]:opacity-100",
         className,
       )}
     >
       <Pressable
-        className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-lg pl-2 text-left"
+        className="flex min-w-0 flex-1 items-center gap-(--ui-row-gap) self-stretch text-left after:absolute after:inset-0 after:rounded-md after:content-['']"
         onClick={onOpen}
         disabled={!onOpen}
         aria-current={selected || undefined}
@@ -95,10 +96,14 @@ export function PersonRow({
           ) : null}
         </span>
       </Pressable>
-      {actions ? <span className="flex shrink-0 items-center gap-1">{actions}</span> : null}
+      {actions ? <span className="relative flex shrink-0 items-center gap-1">{actions}</span> : null}
       {tools ? <RowTools reveal="hover">{tools}</RowTools> : null}
-      {menu ? <RowActions label={`${name} actions`}>{menu}</RowActions> : null}
-    </div>
+      {menu ? (
+        <span className="relative flex shrink-0 items-center">
+          <RowActions label={`${name} actions`}>{menu}</RowActions>
+        </span>
+      ) : null}
+    </RowItem>
   );
   if (!touch || (!swipe && !tools)) return row;
   return (

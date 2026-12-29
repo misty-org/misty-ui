@@ -1,7 +1,7 @@
 import { Children, type ReactNode } from "react";
 
 import { cn } from "../../class_names";
-import { rowShape, rowShapeTwoLine } from "../../display/row_shape";
+import { RowItem } from "../../display/RowItem";
 import { StateMark } from "../../display/StateMark";
 import { deviceIcons, type DevicePlatform } from "../../icons/app_icons";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
@@ -64,16 +64,14 @@ export function ComputerRow({
   const rows = Children.toArray(children).filter(Boolean);
   return (
     <div data-slot="computer" className={cn("grid gap-0.5", className)}>
-      <div
-        data-slot="computer-row"
-        data-touch-row={touch ? "" : undefined}
-        data-selected={selected || undefined}
+      <RowItem
+        slotName="computer-row"
+        multiline={Boolean(line)}
+        hover="control"
+        selected={selected}
+        touchRow={touch}
         className={cn(
-          "group/row relative",
-          line ? rowShapeTwoLine : rowShape,
-          "text-control text-cream transition-colors",
-          "hover:bg-control-hover has-[:focus-visible]:bg-control-hover",
-          "data-[selected]:bg-control-active",
+          "text-control text-cream",
           asleep && "opacity-55 hover:opacity-100 has-[[data-state=open]]:opacity-100",
         )}
       >
@@ -84,7 +82,7 @@ export function ComputerRow({
           aria-current={selected ? "true" : undefined}
           aria-label={line ? `${name}, ${line}` : undefined}
           className={cn(
-            "flex min-w-0 flex-1 cursor-pointer items-center gap-2 self-stretch text-left outline-none disabled:cursor-default",
+            "flex min-w-0 flex-1 cursor-pointer items-center gap-(--ui-row-gap) self-stretch text-left outline-none disabled:cursor-default",
             "after:absolute after:inset-0 after:rounded-md after:content-['']",
           )}
         >
@@ -124,7 +122,7 @@ export function ComputerRow({
             ) : null}
           </span>
         ) : null}
-      </div>
+      </RowItem>
       {rows.length ? (
         <div
           role="group"

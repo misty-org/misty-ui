@@ -14,9 +14,9 @@
   --workspace-tab-muted: #a2a2aa;
   --misty-theme-bg: #0f0f11;
   --misty-theme-sidebar: #0f0f11;
-  --misty-theme-card: #0f0f11;
-  --misty-theme-border: #1c1c20;
-  --misty-theme-border-strong: #2a2a30;
+  --misty-theme-card: #151518;
+  --misty-theme-border: #242429;
+  --misty-theme-border-strong: #323239;
   --misty-theme-hover: #26262a;
   --misty-theme-active: #3a3a40;
   --misty-theme-text: #e6e6e9;
@@ -24,9 +24,21 @@
   --misty-theme-text-muted: #8a8a93;
   --misty-theme-danger: #e2806e;
   --ui-control-radius: var(--radius-md);
+  --ui-row-radius: var(--ui-control-radius);
   --ui-control-inset: calc(var(--spacing) * 2.5);
   --ui-bar-inset: calc(var(--spacing) * 3);
+  /* The room at both ends of every header row. */
+  --ui-header-inset: calc(var(--spacing) * 3);
+  /* The horizontal padding shared by normal page content across the app. */
+  --ui-page-inset: calc(var(--spacing) * 4);
   --ui-icon-inset: calc(var(--spacing) * 2);
+  --ui-row-inset: var(--ui-icon-inset);
+  --ui-group-inset: var(--spacing);
+  /* The one padding of every popup panel. */
+  --ui-popup-inset: calc(var(--spacing) * 3);
+  --ui-group-radius: calc(var(--ui-row-radius) + var(--ui-group-inset));
+  --ui-card-inset: var(--ui-row-inset);
+  --ui-card-radius: calc(var(--ui-group-radius) + var(--ui-card-inset));
   --ui-control-gap: calc(var(--spacing) * 1.5);
   --ui-row-gap: calc(var(--spacing) * 2);
   /* The widest a button gets. A phone's buttons may span it; desktop.css sets the desktop's limit. */
@@ -40,6 +52,11 @@
   --ui-icon-leading: 1.3125rem;
   --ui-menu-height: calc(var(--spacing) * 7.5);
   --ui-nav-height: calc(var(--spacing) * 9);
+  --ui-row-height: var(--ui-nav-height);
+  --ui-control-size-small: calc(var(--spacing) * 6);
+  /* One height for what stands in a row and isn't pressed: a badge, a count, a key hint, a mark. */
+  --ui-tag-size: calc(var(--spacing) * 5);
+  --ui-heading-height: calc(var(--spacing) * 8);
   --ui-header: calc(var(--spacing) * 12);
   --ui-window-header: calc(var(--spacing) * 10);
   --ui-bottom-bar: calc(var(--spacing) * 8);
@@ -62,9 +79,9 @@
   --misty-theme-workspace: #fbfbfc;
   --misty-theme-bg: #fbfbfc;
   --misty-theme-sidebar: #fbfbfc;
-  --misty-theme-card: #fbfbfc;
-  --misty-theme-border: #e0e0e5;
-  --misty-theme-border-strong: #cdcdd4;
+  --misty-theme-card: #f4f4f6;
+  --misty-theme-border: #dcdce2;
+  --misty-theme-border-strong: #c5c5ce;
   --misty-theme-hover: #e4e4e8;
   --misty-theme-active: #d8d8de;
   --misty-theme-text: #26262a;

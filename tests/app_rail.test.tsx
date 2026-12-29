@@ -104,6 +104,12 @@ it("forwards Ctrl and Command on pins and leaves menu selections argument-free",
           icon: <span aria-hidden>C</span>,
           onSelect: select,
         },
+        {
+          id: "library",
+          label: "Library",
+          icon: <span aria-hidden>L</span>,
+          onSelect: vi.fn(),
+        },
       ]}
       pinned={["chats"]}
       onPinnedChange={vi.fn()}
@@ -430,26 +436,27 @@ it.each(["left", "right"] as const)(
     }
   },
 );
-it("keeps Customize in place after unpinning the only item, with no duplicated rows", async () => {
-  render(<WorkbenchRail />);
-  key(button("Customize"), "Enter");
-  const item = await screen.findByRole("menuitemcheckbox", {
-    name: "Documents",
-  });
-  fireEvent.click(item);
-  expect(item.getAttribute("aria-checked")).toBe("false");
-  expect(screen.queryByRole("menuitem", { name: "Documents" })).toBeNull();
-  expect(
-    screen.getByRole("menuitemcheckbox", { name: "Auto-hide rail" }),
-  ).toBeTruthy();
-  key(item, "Escape");
-  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+it("keeps More only while it holds a page, and never closes its open menu", async () => {
+  render(<WorkbenchRail pin={false} />);
   key(button("More"), "Enter");
   expect(
     await screen.findByRole("menuitem", { name: "Documents" }),
   ).toBeTruthy();
+  key(screen.getByRole("menuitem", { name: "Customize" }), "ArrowRight");
+  const item = await screen.findByRole("menuitemcheckbox", {
+    name: "Documents",
+  });
+  expect(
+    screen.getByRole("menuitemcheckbox", { name: "Auto-hide rail" }),
+  ).toBeTruthy();
+  fireEvent.click(item);
+  expect(item.getAttribute("aria-checked")).toBe("true");
+  key(item, "Escape");
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+  expect(button("Documents")).toBeTruthy();
 });
-it("folds pins before the bottom controls and always keeps the account available", async () => {
+it("folds into More only when the rail is too short and always keeps the account available", async () => {
   vi.stubGlobal("ResizeObserver", undefined);
   const open = vi.fn();
   render(<WorkbenchRail open={open} />);
@@ -457,8 +464,9 @@ it("folds pins before the bottom controls and always keeps the account available
   const bounds = vi.spyOn(rail, "getBoundingClientRect");
   bounds.mockReturnValue(new DOMRect(0, 0, 48, 192));
   fireEvent.resize(window);
-  expect(screen.queryByRole("button", { name: "Documents" })).toBeNull();
+  expect(button("Documents")).toBeTruthy();
   expect(button("Shortcuts")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "More" })).toBeNull();
   bounds.mockReturnValue(new DOMRect(0, 0, 48, 144));
   fireEvent.resize(window);
   expect(screen.queryByRole("button", { name: "Shortcuts" })).toBeNull();
@@ -468,7 +476,7 @@ it("folds pins before the bottom controls and always keeps the account available
   expect(open).toHaveBeenCalledTimes(1);
 });
 
-it("renders all pinned destinations in one flat list with More last and no divider", () => {
+it("renders all pinned destinations in one flat list with no More and no gap", () => {
   const select = vi.fn();
   const labels = ["Work", "Tasks", "Hub", "Chats", "Library"];
   render(
@@ -486,11 +494,111 @@ it("renders all pinned destinations in one flat list with More last and no divid
     />,
   );
   const rail = screen.getByRole("toolbar");
-  expect(rail.querySelector("[data-rail-divider]")).toBeNull();
+  expect(rail.querySelector("[data-rail-gap]")).toBeNull();
   const ordered = Array.from(rail.querySelectorAll("[data-rail-control]")).map(
     (node) => node.getAttribute("data-rail-control"),
   );
-  expect(ordered).toEqual(["work", "tasks", "hub", "chats", "library", "more"]);
+  expect(ordered).toEqual(["work", "tasks", "hub", "chats", "library"]);
   fireEvent.click(button("Chats"));
   expect(select).toHaveBeenCalledWith("Chats");
+});
+
+it("puts the Space's places in its tray and the person's own right under it", async () => {
+  const items = ["Work:space", "Social:space", "Bots:yours", "Hub:yours"].map(
+    (entry) => {
+      const [label, group] = entry.split(":") as [string, string];
+      return {
+        id: label,
+        label,
+        group,
+        icon: <span aria-hidden>{label[0]}</span>,
+        onSelect: vi.fn(),
+      };
+    },
+  );
+  const { container, rerender } = render(
+    <AppRail
+      side="left"
+      space={<IconButton label="Acme">A</IconButton>}
+      items={items}
+      pinned={items.map(({ id }) => id)}
+      onPinnedChange={vi.fn()}
+    />,
+  );
+  const order = () =>
+    [
+      ...container.querySelectorAll("[data-rail-control], [data-rail-gap]"),
+    ].map((node) => node.getAttribute("data-rail-control") ?? "gap");
+  expect(order()).toEqual([
+    "space",
+    "Work",
+    "Social",
+    "Bots",
+    "Hub",
+    "gap",
+  ]);
+  const tray = container.querySelector("[data-rail-tray]")!;
+  expect(tray.getAttribute("data-rail-tray")).toBe("open");
+  expect(tray.querySelectorAll("[data-rail-control]")).toHaveLength(3);
+  fireEvent.contextMenu(container.querySelector("[data-rail-gap]")!);
+  const bots = await screen.findByRole("menuitemcheckbox", { name: "Bots" });
+  expect(bots.getAttribute("aria-checked")).toBe("true");
+  key(bots, "Escape");
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+
+  rerender(
+    <AppRail
+      side="left"
+      space={<IconButton label="Acme">A</IconButton>}
+      items={items}
+      pinned={["Bots", "Hub"]}
+      onPinnedChange={vi.fn()}
+    />,
+  );
+  expect(order()).toEqual(["space", "Bots", "Hub", "more", "gap"]);
+  key(button("More"), "Enter");
+  await screen.findByRole("menuitem", { name: "Work" });
+  expect(screen.getAllByRole("separator")).toHaveLength(2);
+});
+
+it("folds the Space's places away without moving them into More", () => {
+  const items = ["Work:space", "Social:space", "Bots:yours"].map((entry) => {
+    const [label, group] = entry.split(":") as [string, string];
+    return { id: label, label, group, icon: <span aria-hidden />, onSelect: vi.fn() };
+  });
+  const rail = (spaceOpen: boolean, pinned: string[]) => (
+    <AppRail
+      side="left"
+      space={<IconButton label="Acme">A</IconButton>}
+      spaceOpen={spaceOpen}
+      items={items}
+      pinned={pinned}
+      onPinnedChange={vi.fn()}
+    />
+  );
+  const { rerender } = render(rail(false, ["Work", "Social", "Bots"]));
+  expect(screen.queryByRole("button", { name: "Work" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+  expect(button("Acme")).toBeTruthy();
+  expect(button("Bots")).toBeTruthy();
+  rerender(rail(true, ["Work", "Social", "Bots"]));
+  expect(button("Work")).toBeTruthy();
+  rerender(rail(false, ["Work", "Bots"]));
+  expect(button("More")).toBeTruthy();
+});
+
+it("wears the Space's colors behind its tray, unseen by assistive technology", () => {
+  const { container } = render(
+    <AppRail
+      side="left"
+      space={<IconButton label="Acme">A</IconButton>}
+      spaceTint={'url("blob:picture")'}
+      items={[{ id: "Work", label: "Work", group: "space", icon: <span />, onSelect: vi.fn() }]}
+      pinned={["Work"]}
+      onPinnedChange={vi.fn()}
+    />,
+  );
+  const tint = container.querySelector("[data-rail-tray-tint]")!;
+  expect(tint.getAttribute("aria-hidden")).toBe("true");
+  expect((tint.firstElementChild as HTMLElement).style.backgroundImage).toContain("blob:picture");
 });

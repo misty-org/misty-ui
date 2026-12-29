@@ -1,19 +1,22 @@
 :root {
-  --misty-scrollbar-size: 0.75rem;
-  --misty-scrollbar-inset: 0.1875rem;
+  --misty-scrollbar-size: 0.4375rem;
+  --misty-scrollbar-inset: 0.125rem;
   --misty-scrollbar-end: 0.25rem;
+  --misty-scrollbar-thumb: color-mix(in srgb, var(--misty-theme-text, #e6e6e9) 18%, transparent);
+  --misty-scrollbar-thumb-hover: color-mix(in srgb, var(--misty-theme-text, #e6e6e9) 34%, transparent);
+  --misty-scrollbar-thumb-active: color-mix(in srgb, var(--misty-theme-text, #e6e6e9) 48%, transparent);
 }
 
 @layer base {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--misty-theme-active, #737373) var(--misty-theme-bg, transparent);
-  }
-
-  @supports selector(::-webkit-scrollbar) {
+  @supports not selector(::-webkit-scrollbar) {
     * {
-      scrollbar-width: auto;
-      scrollbar-color: auto;
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+
+    *:hover,
+    [data-scrolling] {
+      scrollbar-color: var(--misty-scrollbar-thumb) transparent;
     }
   }
 
@@ -27,33 +30,65 @@
     background: transparent;
   }
 
+  ::-webkit-scrollbar-track:vertical {
+    margin-top: var(--misty-scrollbar-end);
+    margin-bottom: var(--misty-scrollbar-end);
+  }
+
+  ::-webkit-scrollbar-track:horizontal {
+    margin-left: var(--misty-scrollbar-end);
+    margin-right: var(--misty-scrollbar-end);
+  }
+
   ::-webkit-scrollbar-thumb {
+    min-height: 1.5rem;
+    min-width: 1.5rem;
     border: var(--misty-scrollbar-inset) solid transparent;
     border-radius: 62.4375rem;
-    background-color: var(--misty-theme-active, #737373);
+    background-color: transparent;
     background-clip: padding-box;
   }
 
+  *:hover::-webkit-scrollbar-thumb,
+  [data-scrolling]::-webkit-scrollbar-thumb {
+    background-color: var(--misty-scrollbar-thumb);
+  }
+
   ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--misty-theme-text-muted, #999);
+    background-color: var(--misty-scrollbar-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--misty-scrollbar-thumb-active);
   }
 }
 
 @layer components {
   .misty-scrollbar-floating::-webkit-scrollbar {
-    width: 1rem;
+    width: var(--misty-scrollbar-size);
+    height: var(--misty-scrollbar-size);
   }
   .misty-scrollbar-floating::-webkit-scrollbar-track,
   .misty-scrollbar-floating::-webkit-scrollbar-corner {
     background: transparent;
   }
   .misty-scrollbar-floating::-webkit-scrollbar-thumb {
-    border: 0.3125rem solid transparent;
+    min-height: 1.5rem;
+    min-width: 1.5rem;
+    border: var(--misty-scrollbar-inset) solid transparent;
+    border-radius: 62.4375rem;
     background-clip: padding-box;
-    background-color: color-mix(in srgb, var(--misty-theme-active, #737373) 55%, transparent);
+    background-color: transparent;
+  }
+  .misty-scrollbar-floating:hover::-webkit-scrollbar-thumb,
+  .misty-scrollbar-floating[data-scrolling]::-webkit-scrollbar-thumb {
+    background-color: var(--misty-scrollbar-thumb);
   }
   .misty-scrollbar-floating::-webkit-scrollbar-thumb:hover {
-    background-color: var(--misty-theme-active, #737373);
+    background-color: var(--misty-scrollbar-thumb-hover);
+  }
+  .misty-scrollbar-floating::-webkit-scrollbar-thumb:active {
+    background-color: var(--misty-scrollbar-thumb-active);
   }
 
   .misty-scrollbar-rounded::-webkit-scrollbar-track:vertical,

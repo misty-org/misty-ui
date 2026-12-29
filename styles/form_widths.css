@@ -15,7 +15,7 @@
         [data-variant="smoke"]
       ),
     /* A password box and its eye, which stand in one frame. */
-    :has(> [data-slot="input"] + span [data-icon-button]),
+    [data-slot="password-input"],
     [data-slot="select-trigger"],
     [data-slot="search-field"],
     [data-slot="secret-field"],
@@ -25,5 +25,11 @@
     [data-slot="progress"]:not([data-variant="media"])
   ) {
     max-width: var(--ui-field-max);
+  }
+
+  /* Inline question and approval cards are already bounded by the transcript measure, so fields inside them share the card's edges. */
+  [data-slot="question-panel"],
+  [data-slot="approval-card"] {
+    --ui-field-max: 100%;
   }
 }

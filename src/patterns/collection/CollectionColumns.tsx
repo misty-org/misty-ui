@@ -11,7 +11,7 @@ export function CollectionPage({ className, children, ...props }: ComponentProps
       )}
       {...props}
     >
-      <div className="misty-scrollbar-flush flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-5">
+      <div className="misty-scrollbar-flush flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-(--ui-page-inset) pt-4 pb-5">
         {children}
       </div>
     </div>

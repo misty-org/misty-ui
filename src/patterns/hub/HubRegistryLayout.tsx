@@ -91,7 +91,7 @@ export function HubRegistryLayout({
             defaultSize={DEFAULT_LIST_SIZE}
             minSize={20}
             maxSize={65}
-            className="misty-scrollbar-stable flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-4 py-3.5"
+            className="misty-scrollbar-stable flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-(--ui-page-inset) py-3.5"
           >
             {listBody}
           </SplitPane>
@@ -116,7 +116,7 @@ export function HubRegistryLayout({
           </SplitPane>
         </SplitPanes>
       ) : (
-        <div className="misty-scrollbar-stable flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-3.5">
+        <div className="misty-scrollbar-stable flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-(--ui-page-inset) py-3.5">
           {listBody}
         </div>
       )}

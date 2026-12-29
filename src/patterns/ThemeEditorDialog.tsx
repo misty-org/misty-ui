@@ -150,7 +150,7 @@ export function ThemeEditorDialog({
             {control("canvas", "Canvas")}
             {control("accent", "Accent")}
             {!ready ? (
-              <Text role="alert" size="control" tone="danger">
+              <Text role="alert" size="control" tone="danger" wrap>
                 {!chromeColorLiteral(selected.canvas) ||
                 !chromeColorLiteral(selected.accent)
                   ? "Use a # followed by six hexadecimal digits."
@@ -159,12 +159,12 @@ export function ThemeEditorDialog({
                     : "Choose a darker canvas for readable text."}
               </Text>
             ) : !valid ? (
-              <Text role="alert" tone="danger" size="control">
+              <Text role="alert" tone="danger" size="control" wrap>
                 Check the other appearance before applying.
               </Text>
             ) : null}
             {error && (
-              <Text role="alert" tone="danger" size="control">
+              <Text role="alert" tone="danger" size="control" wrap>
                 {error}
               </Text>
             )}

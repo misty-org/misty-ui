@@ -15,23 +15,20 @@ describe("popup edges", () => {
     expect(popupSurfaceClass).not.toMatch(/(?<![\w-])border(?:-|\b)/);
   });
 
-  it("the global popup rule and popup-edge draw the same outline over a transparent border", () => {
-    const edge = [
-      "border: 1px solid transparent;",
-      "outline: 1px solid color-mix(in srgb, currentColor 24%, transparent) !important;",
-      "outline-offset: -1px !important;",
-    ];
+  it("the global popup rule and popup-edge draw flat sheets with no border or gray outline", () => {
+    const flat = ["border: 0;", "outline: none !important;"];
     const overlays = read("styles/overlays.css");
     const utility = read("styles/components.css").match(/@utility popup-edge \{[^}]*\}/)?.[0];
     expect(utility).toBeTruthy();
-    for (const line of edge) {
+    for (const line of flat) {
       expect(overlays).toContain(line);
       expect(utility).toContain(line);
     }
     const chrome = overlays.match(/\)\s*\{([^}]*)\}/)?.[1] ?? "";
-    expect(chrome).not.toMatch(/border:\s*1px solid (?!transparent)/);
+    expect(chrome).not.toMatch(/border:\s*1px/);
+    expect(chrome).not.toMatch(/outline:\s*1px/);
     expect(chrome).toContain("box-shadow: none;");
-    expect(chrome).toContain(edge[1]);
+    expect(chrome).toContain("outline: none !important;");
   });
 
   it("every Radix popup that sets an inline outline is covered by the edge rule", () => {

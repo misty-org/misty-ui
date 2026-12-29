@@ -138,7 +138,7 @@ export function WorkspaceSymbolPicker({
                   {error}
                 </Text>
               ) : lookup && filter.length < 2 ? (
-                <Text className="block p-3" size="meta" tone="muted">
+                <Text className="block p-3" size="meta" tone="muted" wrap>
                   Enter at least two characters.
                 </Text>
               ) : !visible ? (
@@ -149,6 +149,7 @@ export function WorkspaceSymbolPicker({
                   role="status"
                   size="meta"
                   tone="muted"
+                  wrap
                 >
                   {filter
                     ? "No matching symbols"

@@ -26,7 +26,7 @@ export function CardChip({
     <span
       data-slot="task-card-chip"
       className={cn(
-        "inline-flex h-6 items-center rounded-sm px-1 text-caption hairline-outline outline-charcoal-border",
+        "inline-flex h-(--ui-control-size-small) items-center rounded-sm bg-row-hover px-1.5 text-caption",
         "[&_[data-slot=task-due]]:text-caption [&_[data-slot=task-subtasks]]:text-caption",
         shrink ? "min-w-0 shrink" : "shrink-0",
         controlled && "pointer-events-auto",

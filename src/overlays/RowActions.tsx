@@ -203,7 +203,7 @@ function DesktopRowActions({ label, children, width, onOpenChange, className }: 
             data-reorder-ignore=""
             data-context-open={contextOpen || undefined}
             className={cn(
-              "opacity-0 transition-opacity focus-visible:opacity-100",
+              "opacity-0 focus-visible:opacity-100",
               "group-hover/row:opacity-100 group-focus-within/row:opacity-100",
               "data-[state=open]:opacity-100 data-[context-open]:opacity-100",
               className,

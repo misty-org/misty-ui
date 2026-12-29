@@ -12,7 +12,7 @@ export type MessageTool = {
   /** What it does, in sentence case: the button's tooltip and the menu row's text. */
   label: string;
   onSelect: () => void;
-  /** Also a button in the bar, before the ⋯. At most three tools are, counting `lead`. */
+  /** Also a button in the bar, before the ⋯. At most four tools are, counting `lead`. */
   quick?: boolean;
   /** A toggle (a thumbs up given): its button fills and its menu row is checked. */
   pressed?: boolean;
@@ -26,29 +26,25 @@ export type MessageTool = {
 
 /**
  * A message's own tools, the same in every chat, a person's or an agent's: its few quick tools as
- * buttons (React, Reply or Edit, Create thread), then a ⋯ that lists every tool, and the same rows
- * on a right-click (`MessageToolRows` in the row's `ContextMenuContent`). What a tool does may differ
- * with who wrote the message (a thread with an agent is a session of its own), but the bar is one.
- * The order is fixed so a tool sits in one place everywhere: React, Reply, Edit, Create thread,
- * Pin, Copy, Select text (on a touch screen only, where a long press opens the tools rather than
- * selecting), then a reply's own (Good response, Bad response, Ask again, Try again),
- * and Delete last. Leave out a tool that doesn't apply; never reorder. It goes in
- * `ChannelMessage`'s `tools`, which sizes its buttons. `lead` is a quick tool that opens its own
+ * buttons (React, Reply or Edit, Create thread, Copy), then a ⋯ that lists every tool, left out when
+ * the buttons already are every tool, and the same rows on a right-click (`MessageToolRows` in the
+ * row's `ContextMenuContent`). What a tool does may differ with who wrote the message (a thread with
+ * an agent is a session of its own), but the bar is one. The order is fixed so a tool sits in one
+ * place everywhere: React, Reply, Edit, Create thread, Pin, Copy, Select text (on a touch screen
+ * only, where a long press opens the tools rather than selecting), Ask again, a reply's own (Good
+ * response, Bad response, Scroll to its start), and Delete last. Leave out a tool that doesn't apply; never reorder. It goes in the `tools` of a
+ * `ChannelMessage` or an `AgentTurn`, whose `MessageBar` sizes its buttons, shows them only while the
+ * message is in use and keeps them while the ⋯ is open. `lead` is a quick tool that opens its own
  * popup, such as the emoji picker's trigger; it comes first.
  */
 export function MessageTools({
   tools,
   lead,
-  open,
-  onOpenChange,
 }: {
   tools: readonly MessageTool[];
   lead?: React.ReactNode;
-  /** The ⋯ menu open or shut, so the message stays lit while it is. */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
 }) {
-  const quick = tools.filter((tool) => tool.quick).slice(0, lead ? 2 : 3);
+  const quick = tools.filter((tool) => tool.quick).slice(0, lead ? 3 : 4);
   return (
     <>
       {lead}
@@ -68,8 +64,8 @@ export function MessageTools({
           </IconButton>
         );
       })}
-      {tools.length ? (
-        <DropdownMenu open={open} onOpenChange={onOpenChange}>
+      {tools.length > quick.length ? (
+        <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <IconButton label="More">
               <MoreHorizontal />

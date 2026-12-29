@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "../class_names";
+import { RowItem } from "../display/RowItem";
 import { renderIcon, type IconSource } from "./ActionBar";
 
 /**
@@ -23,7 +24,7 @@ export function InspectorSection({
       aria-label={label}
       data-slot="inspector-section"
       className={cn(
-        "flex min-w-0 flex-col border-b border-charcoal-border px-2 py-1.5 last:border-b-0",
+        "flex min-w-0 flex-col border-b border-charcoal-border px-1 py-1.5 last:border-b-0",
         className,
       )}
     >
@@ -56,17 +57,21 @@ export function InspectorRow({
   className?: string;
 }) {
   return (
-    <div
-      data-slot="inspector-row"
-      className={cn("flex min-h-7 min-w-0 items-start gap-0.5", className)}
+    <RowItem
+      slotName="inspector-row"
+      multiline
+      group={false}
+      className={cn("items-start py-0", className)}
     >
       <span
         aria-hidden="true"
-        className="grid h-7 w-6 shrink-0 place-items-center text-cream-muted"
+        className="grid h-(--ui-row-height) w-5 shrink-0 place-items-center text-cream-muted"
       >
         {icon ? renderIcon(icon, "size-(--ui-icon-compact)") : null}
       </span>
-      <div className="flex min-h-7 min-w-0 flex-1 flex-wrap items-center">{children}</div>
-    </div>
+      <div className="flex min-h-(--ui-row-height) min-w-0 flex-1 flex-wrap items-center">
+        {children}
+      </div>
+    </RowItem>
   );
 }

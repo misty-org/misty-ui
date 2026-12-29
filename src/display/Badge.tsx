@@ -7,7 +7,7 @@ import type { ItemTone } from "../icons/item_tones";
 
 const badgeVariants = cva(
   [
-    "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden",
+    "group/badge inline-flex h-(--ui-tag-size) w-fit shrink-0 items-center justify-center gap-1 overflow-hidden",
     "whitespace-nowrap rounded-sm border border-transparent px-1.5 text-caption font-normal",
     "[&>svg]:pointer-events-none [&>svg]:size-3",
   ],
@@ -16,7 +16,7 @@ const badgeVariants = cva(
       variant: {
         default: "bg-charcoal-active text-cream-bright",
         secondary: "bg-charcoal-card text-cream",
-        outline: "border-charcoal-border text-cream",
+        outline: "bg-row-hover text-cream",
         /** A count over an icon or beside a filter: a small round bubble. */
         count: "h-4 min-w-4 rounded-full bg-charcoal-active px-1 text-micro text-cream-bright",
       },

@@ -270,7 +270,7 @@ export function TaskTimeline({
                             "group/bar absolute top-2 flex h-6 min-w-0 cursor-grab items-center gap-1.5 rounded-sm px-2 text-caption outline-none transition-colors",
                             isClosed
                               ? "bg-row-hover text-cream-muted hover:bg-control-hover focus-visible:bg-control-hover"
-                              : "bg-charcoal-card hairline-outline outline-charcoal-border text-cream hover:bg-control-hover focus-visible:bg-control-hover",
+                              : "bg-charcoal-card text-cream hover:bg-control-hover focus-visible:bg-control-hover",
                             preview?.id === item.id && "cursor-grabbing",
                           )}
                           style={{

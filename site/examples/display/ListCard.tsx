@@ -1,13 +1,19 @@
-import { ListCard, ListRow } from "../../../src";
+import { AgentLogo, ListCard, ListRow } from "../../../src";
 
 export const meta = { name: "ListCard", file: "display/ListCard.tsx", about: "", wide: false, order: 4 };
+
+const agents = [
+  { id: "claude", name: "Claude Code" },
+  { id: "codex", name: "Codex" },
+  { id: "agy", name: "Antigravity" },
+];
 
 export default function Example() {
   return (
     <ListCard>
-      {["Claude Code", "Codex", "Antigravity"].map((name) => (
-        <li key={name}>
-          <ListRow label={name} onOpen={() => {}} />
+      {agents.map(({ id, name }) => (
+        <li key={id}>
+          <ListRow leading={<AgentLogo agent={id} />} label={name} onOpen={() => {}} />
         </li>
       ))}
     </ListCard>

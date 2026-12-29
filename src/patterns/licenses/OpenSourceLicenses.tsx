@@ -102,7 +102,7 @@ export function OpenSourceLicenses({
                 Loading notices…
               </Text>
             ) : filtered.length === 0 ? (
-              <Text size="body" className="p-2">
+              <Text size="body" className="p-2" wrap>
                 No licenses match that search.
               </Text>
             ) : (

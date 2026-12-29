@@ -273,7 +273,7 @@ function ReviewerDialog({
                 </CommandList>
               </Command>
               {catalog.hasMore && catalog.page >= 100 && (
-                <Text size="meta" tone="muted">
+                <Text size="meta" tone="muted" wrap>
                   More members are available on {source.provider}.
                 </Text>
               )}

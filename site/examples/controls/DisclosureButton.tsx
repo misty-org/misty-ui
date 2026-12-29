@@ -16,11 +16,11 @@ function DisclosureDemo() {
   return (
     <div className={column}>
       <DisclosureButton open={open} onClick={() => setOpen(!open)}>
-        More engines
+        More settings
       </DisclosureButton>
       {open ? (
         <Text size="meta" tone="muted">
-          Antigravity
+          Dictation language
         </Text>
       ) : null}
     </div>

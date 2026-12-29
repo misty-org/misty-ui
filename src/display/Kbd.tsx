@@ -40,11 +40,11 @@ export function Kbd({
       data-slot="kbd"
       {...props}
       className={cn(
-        "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm border",
-        "border-charcoal-border px-1 font-sans text-caption font-normal tracking-wide",
+        "inline-flex h-(--ui-tag-size) min-w-(--ui-tag-size) shrink-0 items-center justify-center rounded-sm",
+        "bg-row-hover px-1 font-sans text-caption font-normal tracking-wide",
         "whitespace-nowrap text-cream-muted",
         size === "micro" && "text-micro tracking-normal",
-        !outline && "border-transparent",
+        !outline && "bg-transparent",
         className,
       )}
     >

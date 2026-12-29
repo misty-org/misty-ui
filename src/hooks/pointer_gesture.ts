@@ -90,21 +90,18 @@ export function startGesture(
     if (active) {
       delete document.documentElement.dataset.pointerDragging;
       window.dispatchEvent(new CustomEvent("misty:pointer-reorder", { detail: false }));
-      // It runs a moment later, when the page can be gone.
-      const page = window;
-      const releaseClickGuard = () => {
-        page.removeEventListener("click", suppressClick, true);
-        page.removeEventListener("pointerdown", releaseClickGuard, true);
-      };
+      // It ends a moment later, when the page can be gone, so ending it asks nothing of the page.
+      const clickGuard = new AbortController();
+      const whileGuarded = { capture: true, signal: clickGuard.signal };
       const suppressClick = (click: MouseEvent) => {
         if (click.detail === 0) return;
         click.preventDefault();
         click.stopImmediatePropagation();
-        releaseClickGuard();
+        clickGuard.abort();
       };
-      window.addEventListener("click", suppressClick, true);
-      window.addEventListener("pointerdown", releaseClickGuard, true);
-      setTimeout(releaseClickGuard, 500);
+      window.addEventListener("click", suppressClick, whileGuarded);
+      window.addEventListener("pointerdown", () => clickGuard.abort(), whileGuarded);
+      setTimeout(() => clickGuard.abort(), 500);
       announce(commit && current ? `${drag.label} moved.` : "Reordering cancelled.");
     }
     cancelCurrent = undefined;

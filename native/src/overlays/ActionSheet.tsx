@@ -25,18 +25,21 @@ export type ActionRow = {
 export function ActionSheet({
   open,
   onClose,
-  label,
+  title,
+  label = title,
   rows,
 }: {
   open: boolean;
   onClose: () => void;
-  label: string;
+  /** Shown over the rows, when they need one. */
+  title?: string;
   rows: readonly ActionRow[];
-}) {
+} & ({ label: string } | { title: string; label?: string })) {
   return (
     <BottomSheet
       open={open}
       onClose={onClose}
+      title={title}
       label={label}
       footer={<Button size="lg" variant="secondary" label="Cancel" onPress={onClose} className="mx-3 mt-2" />}
     >

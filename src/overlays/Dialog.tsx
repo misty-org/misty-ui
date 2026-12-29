@@ -34,8 +34,9 @@ function cleanupPointerEvents() {
   }
 }
 
-if (typeof window !== "undefined") {
-  window.addEventListener("pointerdown", cleanupPointerEvents, { capture: true, passive: true });
+function schedulePointerEventsCleanup() {
+  cleanupPointerEvents();
+  queueMicrotask(cleanupPointerEvents);
 }
 
 const DesktopDialog = ({
@@ -44,16 +45,8 @@ const DesktopDialog = ({
   ...props
 }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root>) => {
   React.useEffect(() => {
-    if (!open) {
-      cleanupPointerEvents();
-      const t1 = window.setTimeout(cleanupPointerEvents, 50);
-      const t2 = window.setTimeout(cleanupPointerEvents, 200);
-      const t3 = window.setTimeout(cleanupPointerEvents, 350);
-      return () => {
-        window.clearTimeout(t1);
-        window.clearTimeout(t2);
-        window.clearTimeout(t3);
-      };
+    if (open === false) {
+      schedulePointerEventsCleanup();
     }
   }, [open]);
 
@@ -61,10 +54,7 @@ const DesktopDialog = ({
     (nextOpen: boolean) => {
       onOpenChange?.(nextOpen);
       if (!nextOpen) {
-        cleanupPointerEvents();
-        window.setTimeout(cleanupPointerEvents, 50);
-        window.setTimeout(cleanupPointerEvents, 200);
-        window.setTimeout(cleanupPointerEvents, 350);
+        schedulePointerEventsCleanup();
       }
     },
     [onOpenChange],
@@ -102,8 +92,7 @@ const DialogOverlay = React.forwardRef<
     data-slot="dialog-overlay"
     className={cn(
       "fixed inset-0 layer-dialog-backdrop bg-scrim duration-160",
-      "data-[state=open]:animate-in data-[state=closed]:animate-out",
-      "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "data-[state=open]:animate-in data-[state=open]:fade-in-0",
       "data-[state=closed]:pointer-events-none",
       className,
     )}
@@ -188,10 +177,7 @@ const DialogContent = React.forwardRef<
     const touch = useTouch();
     React.useEffect(() => {
       return () => {
-        cleanupPointerEvents();
-        window.setTimeout(cleanupPointerEvents, 50);
-        window.setTimeout(cleanupPointerEvents, 200);
-        window.setTimeout(cleanupPointerEvents, 350);
+        schedulePointerEventsCleanup();
       };
     }, []);
 
@@ -265,7 +251,7 @@ const DialogContent = React.forwardRef<
                 ? "flex flex-col overflow-hidden"
                 : "grid grid-cols-[minmax(0,1fr)] overflow-y-auto",
               "max-h-[calc(100dvh-var(--spacing)*16-var(--misty-modal-inset-top,0px))] w-[calc(100%-var(--spacing)*8)]",
-              "misty-scrollbar-rounded rounded-2xl border border-charcoal-border",
+              "misty-scrollbar-rounded rounded-2xl",
               sheet
                 ? "gap-0 bg-charcoal-bg [--dialog-inset:0px]"
                 : "gap-4 bg-charcoal-card p-(--dialog-inset) [--dialog-inset:--spacing(5)]",

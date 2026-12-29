@@ -340,7 +340,7 @@ export function UrlPop({
           }}
         />
         {wrong ? (
-          <Text as="p" size="meta" tone="danger" className="mt-1.5">
+          <Text as="p" size="meta" tone="danger" className="mt-1.5" wrap>
             {bookmark
               ? "That isn’t a web address."
               : "Only YouTube, Vimeo, Loom, Figma and Google Maps links can be embedded."}

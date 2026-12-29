@@ -45,8 +45,8 @@ import {
 export type CollectionSort = { key: string; descending: boolean };
 
 const rowClass = cn(
-  "group/row h-8 cursor-pointer border-0 transition-none",
-  "[&>td]:h-8 [&>td]:py-0 [&>td:not([data-gutter])]:px-2",
+  "group/row h-(--ui-row-height) cursor-pointer border-0 transition-none",
+  "[&>td]:h-(--ui-row-height) [&>td]:py-0 [&>td:not([data-gutter])]:px-(--ui-row-inset)",
   "[&>td]:border-t-2 [&>td]:border-transparent [&>td]:bg-clip-padding",
   "[&>td:nth-child(2)]:rounded-l-md [&>td:nth-last-child(2)]:rounded-r-md",
   "[--row-wash:transparent]",
@@ -570,7 +570,7 @@ export function CollectionItemsTable({
                         aria-hidden="true"
                         data-slot="collection-row-icon"
                         className={cn(
-                          "grid size-(--ui-icon) shrink-0 place-items-center",
+                          "flex size-5 shrink-0 items-center justify-center",
                           "[&_img]:size-(--ui-icon) [&_img]:object-contain",
                           collectionIconTone(item),
                         )}

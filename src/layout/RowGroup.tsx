@@ -1,6 +1,7 @@
 import type { ComponentProps, HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "../class_names";
+import { rowGroupShape } from "../display/row_shape";
 import { SectionHeading, type SectionHeadingAction } from "./SectionHeading";
 
 /**
@@ -27,7 +28,8 @@ export function RowGroup({
       role={Tag === "ul" ? undefined : "group"}
       data-slot="row-group"
       className={cn(
-        "m-0 grid min-w-0 list-none grid-cols-[minmax(0,1fr)] gap-0.5 rounded-xl bg-row-hover p-1",
+        "m-0 list-none bg-row-hover",
+        rowGroupShape,
         className,
       )}
       {...props}

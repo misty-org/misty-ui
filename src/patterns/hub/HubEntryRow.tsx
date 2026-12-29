@@ -3,6 +3,7 @@ import { Palette, Plug, Puzzle, Server, Sparkles, Terminal, FileCode2 } from "lu
 import { cn } from "../../class_names";
 import { Button } from "../../controls/Button";
 import { Badge } from "../../display/Badge";
+import { RowItem } from "../../display/RowItem";
 import { Text } from "../../display/Text";
 import { hasMark, Mark } from "../../icons/Mark";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
@@ -75,7 +76,7 @@ function PaletteSwatch({ preview }: { preview: readonly ThemePalette[] }) {
   return (
     <span
       aria-hidden
-      className="grid size-8 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden rounded-md border border-charcoal-border"
+      className="grid size-8 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden rounded-md"
     >
       {colors.map((color, idx) => (
         <span
@@ -121,7 +122,9 @@ export function HubEntryRow({
   const showOfficialMark = Boolean(mark && hasMark(mark));
 
   return (
-    <div
+    <RowItem
+      slotName="hub-entry-row"
+      multiline
       role="button"
       tabIndex={0}
       aria-pressed={active}
@@ -134,11 +137,10 @@ export function HubEntryRow({
       }}
       style={index !== undefined ? { animationDelay: `${delayMs}ms` } : undefined}
       className={cn(
-        "misty-hub-row flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-left outline-none",
-        "outline-none",
+        "misty-hub-row cursor-pointer text-left outline-none",
         active
-          ? "border-charcoal-border-strong bg-row-active"
-          : "border-charcoal-border bg-charcoal-card hover:border-charcoal-border-strong hover:bg-row-hover",
+          ? "bg-row-active"
+          : "bg-charcoal-card hover:bg-row-hover",
         className,
       )}
     >
@@ -153,7 +155,7 @@ export function HubEntryRow({
           <Mark of={mark} size={20} aria-hidden />
         </span>
       ) : (
-        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-charcoal-border bg-row-hover">
+        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-row-hover">
           <HubFallbackGlyph kind={fallbackIcon} />
         </span>
       )}
@@ -217,6 +219,6 @@ export function HubEntryRow({
           {actionLabel}
         </Button>
       ) : null}
-    </div>
+    </RowItem>
   );
 }

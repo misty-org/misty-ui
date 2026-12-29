@@ -132,8 +132,9 @@ export type MonthGridProps = {
   /** What the grid picks, for screen readers ("Due date"). */
   label: string;
   /**
-   * `sidebar` is a calendar's own month beside its days: the arrows alone over it while it is on `value`'s month, two letters to
-   * a weekday, today's number on red as in the calendar, and the days in `band` as one bar.
+   * `sidebar` is a calendar's own month beside its days: its month and year on the left of its
+   * arrows, two letters to a weekday, today's number on red as in the calendar, and the days in
+   * `band` as one bar.
    */
   look?: "picker" | "sidebar";
   /** The days the calendar beside it shows, first and last. */
@@ -210,10 +211,10 @@ export function MonthGrid({
         <Text
           size={sidebar ? "meta" : "control"}
           weight="medium"
+          tone={sidebar ? "bright" : undefined}
           className="min-w-0 flex-1"
         >
-          {/* The calendar beside it names the month, until its arrows browse to another. */}
-          {sidebar && inMonth(value) ? null : monthFormat.format(shown)}
+          {monthFormat.format(shown)}
         </Text>
         <IconButton label="Previous month" size="sm" onClick={() => onMonthChange(dayString(addMonths(first, -1)))}>
           {sidebar ? <ChevronUp /> : <ChevronLeft />}

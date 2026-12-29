@@ -10,9 +10,9 @@ const inputVariants = {
   default: [
     controlFrame.md,
     fieldInset.md,
-    "w-full min-w-0 border border-charcoal-border-strong bg-charcoal-card",
+    "w-full min-w-0 border border-transparent bg-charcoal-card",
     "text-control text-cream transition-colors outline-none",
-    "placeholder:text-cream-muted hover:border-charcoal-active focus:border-cream-muted",
+    "placeholder:text-cream-muted hover:bg-control-hover focus:bg-control-hover",
     "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
     "aria-invalid:border-danger",
   ],
@@ -25,9 +25,9 @@ const inputVariants = {
   ],
   toolbar: [
     controlFrame.md,
-    "w-full min-w-0 border border-cream/7 bg-transparent px-(--ui-icon-inset)",
+    "w-full min-w-0 border border-transparent bg-row-hover px-(--ui-icon-inset)",
     "text-control text-cream outline-none transition-colors placeholder:text-cream-muted",
-    "hover:bg-cream/3 focus:bg-cream/4",
+    "hover:bg-control-hover focus:bg-control-hover",
     "disabled:pointer-events-none disabled:opacity-50",
   ],
   title: [
@@ -40,17 +40,17 @@ const inputVariants = {
   smoke: [
     controlFrame.md,
     fieldInset.md,
-    "w-full min-w-0 border border-white/18 bg-white/6",
-    "text-art-white outline-none placeholder:text-cream-muted",
-    "focus:border-white/55",
+    "w-full min-w-0 border border-transparent bg-white/8",
+    "text-art-white outline-none transition-colors placeholder:text-cream-muted",
+    "hover:bg-white/12 focus:bg-white/14",
     "disabled:pointer-events-none disabled:opacity-50",
   ],
   compact: [
     controlFrame.sm,
     fieldInset.sm,
-    "w-full min-w-0 border border-charcoal-border-strong bg-charcoal-card",
+    "w-full min-w-0 border border-transparent bg-charcoal-card",
     "text-caption text-cream transition-colors outline-none",
-    "placeholder:text-cream-muted hover:border-charcoal-active focus:border-cream-muted",
+    "placeholder:text-cream-muted hover:bg-control-hover focus:bg-control-hover",
     "disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger",
   ],
   quiet: [
@@ -78,10 +78,15 @@ type InputProps = React.ComponentProps<"input"> & {
   variant?: keyof typeof inputVariants;
   /** Sizes a password field and its eye together. */
   containerClassName?: string;
+  /**
+   * Fills its shell instead of stopping at `--ui-field-max` (styles/form_widths.css), for inputs
+   * inside compact cards or inline prompts.
+   */
+  wide?: boolean;
 };
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, containerClassName, type, variant = "default", ...props }, ref) => {
+  ({ className, containerClassName, type, variant = "default", wide = false, ...props }, ref) => {
     const [revealed, setRevealed] = React.useState(false);
     const password = type === "password";
     const field = (
@@ -89,7 +94,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={password && revealed ? "text" : type}
         data-slot="input"
         data-variant={variant}
-        className={cn(inputVariants[variant], className, password && "pr-8")}
+        className={cn(inputVariants[variant], wide && "[--ui-field-max:100%]", className, password && "pr-8")}
         ref={ref}
         {...props}
       />
@@ -97,7 +102,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     if (!password) return field;
     const Icon = revealed ? EyeOff : Eye;
     return (
-      <div className={cn("relative w-full min-w-0", containerClassName)}>
+      <div data-slot="password-input" className={cn("relative w-full min-w-0", containerClassName)}>
         {field}
         <span className="absolute inset-y-0 right-1 flex items-center">
           <IconButton

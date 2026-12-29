@@ -2,6 +2,7 @@ import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../class_names";
 import { asKbd } from "../display/Kbd";
+import { AgentLogo } from "../icons/AgentLogo";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import {
   ContextMenuCheckboxItem,
@@ -38,7 +39,7 @@ import { Tooltip } from "./Tooltip";
 
 /**
  * A row's leading 18px icon. Pass the icon itself (`icon={Pencil}`); an element such as a brand
- * mark (`icon={<Mark of="engine:claude" />}`) works too.
+ * mark (`icon={<AgentLogo agent="claude" />}`) works too.
  */
 type MenuIcon =
   LucideIcon | React.ComponentType<{ className?: string }> | React.ReactElement;
@@ -295,6 +296,10 @@ function sameIcon(a: unknown, b: unknown): boolean {
   );
 }
 
+/** An agent's logo says which agent a row is, so it always shows: with one row, or two of one maker. */
+const showsAgents = (icons: unknown[]) =>
+  icons.some((icon) => React.isValidElement(icon) && icon.type === AgentLogo);
+
 /** True when every row has an icon and no two are the same, so the icons tell them apart. */
 function iconsTellApart(icons: unknown[]): boolean {
   if (
@@ -309,7 +314,7 @@ function iconsTellApart(icons: unknown[]): boolean {
 
 /**
  * A set of MenuRadioItems where exactly one is picked, such as a sort order. Its rows are text
- * alone unless each has an icon of its own: a list of efforts or models, each with the same mark,
+ * alone unless each has an icon of its own (an `AgentLogo` always shows): a list of efforts or models, each with the same mark,
  * reads better without them.
  *
  * ```tsx
@@ -324,8 +329,9 @@ function MenuRadioGroup({ children, showIcons, ...props }: MenuRadioGroupProps) 
   const Group = (
     kind === "context" ? ContextMenuRadioGroup : DropdownMenuRadioGroup
   ) as typeof DropdownMenuRadioGroup;
+  const icons = rowIcons(children);
   return (
-    <RadioIconsContext.Provider value={showIcons ?? iconsTellApart(rowIcons(children))}>
+    <RadioIconsContext.Provider value={showIcons ?? (showsAgents(icons) || iconsTellApart(icons))}>
       <Group {...props}>{children}</Group>
     </RadioIconsContext.Provider>
   );

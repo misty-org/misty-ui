@@ -41,7 +41,7 @@ export function IndicatorDot({
                     ? "bg-state-done"
                     : "bg-cream-bright",
             )
-          : cn("-top-1 -right-1.5", countTagClass),
+          : cn("-top-1 -right-1.5 h-4 min-w-4", countTagClass),
         className,
       )}
     >

@@ -119,7 +119,7 @@ export function BrowserFavoritesBar({
   return (
     <div
       data-browser-favorites=""
-      className="flex min-w-0 flex-none items-center gap-(--ui-row-gap) px-(--ui-bar-inset) pb-1"
+      className="flex min-w-0 flex-none items-center gap-(--ui-row-gap) px-(--ui-header-inset) pb-1"
     >
       {favorites.length ? (
         <SidewaysScroll fade className="min-w-0">

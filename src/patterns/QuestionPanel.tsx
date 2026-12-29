@@ -3,7 +3,7 @@ import { Paperclip, X } from "lucide-react";
 import { Button } from "../controls/Button";
 import { FieldError } from "../controls/Field";
 import { IconButton } from "../controls/IconButton";
-import { Surface } from "../display/Surface";
+import { Surface, type SurfaceState } from "../display/Surface";
 import { Text } from "../display/Text";
 
 /** Review the exact text included with a question answer before sending it to the CLI. */
@@ -93,9 +93,11 @@ export type QuestionPanelProps = {
   actions?: ReactNode;
   /** Why answering failed, shown under the answers. */
   error?: string;
+  /** Optional surface state, such as `waiting` for an approval waiting on the person. */
+  state?: SurfaceState;
   /**
    * The card floats over a picture or a scene (a game's board, a canvas) rather than sitting in a
-   * chat on the page's own color: it takes the card fill, so what is under it never shows through.
+   * chat on the page's own color: it takes the card fill and a soft lift.
    */
   floating?: boolean;
   panelRef?: Ref<HTMLDivElement>;
@@ -105,10 +107,9 @@ export type QuestionPanelProps = {
 /**
  * A question or approval waiting on the person, as one card with a hairline edge: what is asked
  * with a close or hide button at its end (`end`), the details and choices under it (a ChoiceList,
- * on its group's fill), then the buttons along its foot from the start, the primary action first.
- * Questions from Misty, from an outside engine and from an action that needs an OK all use it,
- * in the chat where they were asked or above the composer. Over a board or a picture it is
- * `floating`, on the card fill.
+ * on its group's fill), then the buttons along its foot. Questions from Misty, from an outside
+ * engine and from an action that needs an OK all use it, in the chat where they were asked or
+ * above the composer. Over a board or a picture it is `floating`.
  *
  * ```tsx
  * <QuestionPanel label="Misty is asking" title={question.text} aside="1 of 3"
@@ -124,21 +125,23 @@ export function QuestionPanel(props: QuestionPanelProps) {
       role="group"
       aria-label={props.label}
       data-slot="question-panel"
-      tone={props.floating ? "card" : "none"}
+      tone="card"
       edge="hairline"
+      state={props.state}
+      raised={props.floating}
       radius="xl"
-      className="mb-2 grid gap-3 p-4"
+      className="grid gap-3 p-4"
       onKeyDown={props.onKeyDown}
     >
-      <div className="flex min-h-6 items-center gap-2">
-        <div className="min-w-0 flex-1 px-0.5 text-control font-medium text-cream-bright">
+      <div className="flex min-h-6 items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 text-control font-medium text-cream-bright">
           {props.title}
         </div>
         {props.aside ? (
           <Text
             size="meta"
             tone="muted"
-            className="shrink-0"
+            className="shrink-0 pt-0.5"
             aria-live="polite"
           >
             {props.aside}
@@ -149,7 +152,9 @@ export function QuestionPanel(props: QuestionPanelProps) {
       {props.children}
       <FieldError message={props.error} />
       {props.actions ? (
-        <div className="flex h-8 items-center gap-2">{props.actions}</div>
+        <div className="flex min-h-8 flex-wrap items-center gap-2">
+          {props.actions}
+        </div>
       ) : null}
     </Surface>
   );

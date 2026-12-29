@@ -1,10 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode,Ref } from "react";
+import { IconButton } from "../controls/IconButton";
 import { Pressable } from "../controls/Pressable";
 import { RowTools } from "../controls/RowTools";
+import { RowItem } from "../display/RowItem";
 import { Text } from "../display/Text";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { FoldChevron } from "../overlays/MenuChevron";
+import { Popover, PopoverContent, PopoverTrigger } from "../overlays/Popover";
 import { RowActions } from "../overlays/RowActions";
 import { Tooltip } from "../overlays/Tooltip";
 
@@ -49,8 +52,7 @@ export function ActivityPanel(props: {
  * icons. The panel parts it from the next section by a hairline. With `onToggle` its title folds
  * the rows away, a `FoldChevron` right after it, for a section read only now and then (turn stats).
  * `end` holds one control after the subject (a settings button); `tools` are buttons shown while
- * the heading is hovered. Only inside an `ActivityPanel`; rows that belong together elsewhere are a
- * `RowGroupSection`.
+ * the heading is hovered. Only inside an `ActivityPanel`; rows that belong together elsewhere are a `RowGroupSection`.
  */
 export function ActivitySection(props: {
   sectionRef?: Ref<HTMLElement>;
@@ -70,10 +72,10 @@ export function ActivitySection(props: {
   return (
     <section
       ref={props.sectionRef}
-      className="mx-2 flex flex-col py-3"
+      className="mx-(--ui-row-inset) flex flex-col gap-0.5 py-2"
       aria-label={props.title}
     >
-      <header className="group/row relative flex h-8 min-w-0 items-center gap-2">
+      <header className="group/row relative flex h-(--ui-row-height) min-w-0 items-center gap-(--ui-row-gap)">
         {props.onToggle ? (
           <Pressable
             type="button"
@@ -101,7 +103,7 @@ export function ActivitySection(props: {
           </Text>
         ) : null}
         {props.end ? (
-          <span className="-mr-1 ml-auto flex flex-none">{props.end}</span>
+          <span className="-mr-(--ui-row-inset) ml-auto flex flex-none">{props.end}</span>
         ) : null}
         {props.tools ? <RowTools reveal="hover">{props.tools}</RowTools> : null}
       </header>
@@ -110,8 +112,8 @@ export function ActivitySection(props: {
   );
 }
 
-const activityRowClass =
-  "flex h-8 min-w-0 flex-1 items-center gap-3 rounded-md px-2 text-left";
+const activityRowBodyClass =
+  "flex min-w-0 flex-1 items-center gap-(--ui-row-gap) text-left";
 
 /**
  * One fact or place in an `ActivitySection`, as Claude Code's session panel lists them: 36px, its
@@ -162,47 +164,63 @@ export function ActivityRow(props: {
       )}
     </>
   );
+  const trailing = (
+    <>
+      {props.end ? (
+        <span className="relative flex flex-none items-center">{props.end}</span>
+      ) : null}
+      {props.action ? (
+        <Pressable
+          type="button"
+          className="relative flex h-(--ui-control-size-small) flex-none items-center rounded-md px-(--ui-row-inset) hover:opacity-80"
+          onClick={props.action.onSelect}
+        >
+          <Text bare size="control" tone="waiting">
+            {props.action.label}
+          </Text>
+        </Pressable>
+      ) : null}
+      {props.menu ? (
+        <span className="relative flex flex-none items-center">
+          <RowActions label={props.menuLabel ?? "Actions"}>
+            {props.menu}
+          </RowActions>
+        </span>
+      ) : null}
+    </>
+  );
+  if (!props.onOpen && props.children) {
+    return (
+      <div data-slot="activity-row" className="grid min-w-0 gap-1.5 text-control text-cream">
+        <div className="flex min-h-6 min-w-0 items-center gap-(--ui-row-gap)">
+          <div className={activityRowBodyClass}>{body}</div>
+          {trailing}
+        </div>
+        {props.children}
+      </div>
+    );
+  }
   return (
     <>
-      <Text
-        as="div"
-        bare
-        size="control"
-        tone="default"
-        className={`group/row relative -mx-2 flex min-w-0 items-center gap-1 rounded-md transition-colors${props.onOpen ? " hover:bg-control-hover" : ""}${props.menu && !props.end ? " pr-1" : ""}`}
+      <RowItem
+        slotName="activity-row"
+        hover={props.onOpen ? "control" : "none"}
+        className="-mx-(--ui-row-inset) text-control text-cream"
       >
         {props.onOpen ? (
           <Pressable
             type="button"
-            className={activityRowClass}
+            className={`${activityRowBodyClass} self-stretch after:absolute after:inset-0 after:rounded-md after:content-['']`}
             aria-expanded={props.expanded}
             onClick={props.onOpen}
           >
             {body}
           </Pressable>
         ) : (
-          <div className={activityRowClass}>{body}</div>
+          <div className={activityRowBodyClass}>{body}</div>
         )}
-        {props.end ? (
-          <span className="flex flex-none items-center pr-1">{props.end}</span>
-        ) : null}
-        {props.action ? (
-          <Pressable
-            type="button"
-            className="flex h-8 flex-none items-center rounded-md px-2 hover:opacity-80"
-            onClick={props.action.onSelect}
-          >
-            <Text bare size="control" tone="waiting">
-              {props.action.label}
-            </Text>
-          </Pressable>
-        ) : null}
-        {props.menu ? (
-          <RowActions label={props.menuLabel ?? "Actions"}>
-            {props.menu}
-          </RowActions>
-        ) : null}
-      </Text>
+        {trailing}
+      </RowItem>
       {props.children}
     </>
   );
@@ -231,6 +249,67 @@ export interface ContextUsagePart {
   about?: string;
 }
 
+/** How much of the window is used, and whether that is worth a color yet. */
+function contextLevel(used: number, window: number, high = 0.7, full = 0.9) {
+  const share = window > 0 ? Math.min(1, used / window) : 0;
+  return { share, level: share >= full ? "full" : share >= high ? "high" : "" };
+}
+
+const ringRadius = 6;
+
+/**
+ * What a chat has used, in its composer's bar: a small ring of how full the agent's context window
+ * is, neutral, amber when it is getting full and red when it nearly is. It is always there, empty
+ * before the first message or for an engine that doesn't say its window. It shows no number, and
+ * neither does its tooltip. Pressing it opens `children`: a few `ActivityRow`s with a `Meter` under
+ * each, the context and the plan's limits. What fills the context and what the chat has spent stay
+ * in the Activity panel.
+ */
+export function ContextRing(props: {
+  used?: number;
+  window?: number;
+  children: ReactNode;
+}) {
+  const { share, level } = contextLevel(props.used ?? 0, props.window ?? 0);
+  const length = 2 * Math.PI * ringRadius;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <IconButton
+          label="Usage"
+          aria-label={props.window ? `Usage, ${Math.round(share * 100)}% of context used` : undefined}
+          data-slot="context-ring"
+          data-level={level || undefined}
+          className={
+            level === "full"
+              ? "text-[var(--tone-failed)]"
+              : level === "high"
+                ? "text-[var(--tone-waiting)]"
+                : undefined
+          }
+        >
+          <svg viewBox="0 0 16 16" fill="none" strokeWidth={2} aria-hidden="true" className="size-4 -rotate-90">
+            <circle cx={8} cy={8} r={ringRadius} stroke="currentColor" className="opacity-25" />
+            {share > 0 ? (
+              <circle
+                cx={8}
+                cy={8}
+                r={ringRadius}
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeDasharray={`${Math.max(0.02, share) * length} ${length}`}
+              />
+            ) : null}
+          </svg>
+        </IconButton>
+      </PopoverTrigger>
+      <PopoverContent aria-label="Usage" size="sm" side="top" align="end">
+        <div className="grid min-w-0 gap-3">{props.children}</div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 /**
  * How full an engine's context window is and with what, as Claude Code's session panel shows it:
  * "24% used" with the tokens over the window muted at its end ("242.2k / 1m"), a bar with each
@@ -250,37 +329,29 @@ export function ContextUsage(props: {
   high?: number;
   full?: number;
 }) {
-  const share = props.window > 0 ? Math.min(1, props.used / props.window) : 0;
+  const { share, level } = contextLevel(props.used, props.window, props.high, props.full);
   const percent = (tokens: number) =>
     props.window > 0 ? `${((tokens / props.window) * 100).toFixed(1)}%` : "";
   const parts = props.parts?.filter((part) => part.tokens > 0) ?? [];
-  const level =
-    share >= (props.full ?? 0.9)
-      ? "full"
-      : share >= (props.high ?? 0.7)
-        ? "high"
-        : "";
   return (
     <div className="flex flex-col pb-1">
-      <Text
-        as="div"
-        bare
-        size="control"
-        tone="default"
-        className="flex h-8 min-w-0 items-center gap-3"
+      <RowItem
+        slotName="context-usage-summary"
+        group={false}
+        className="-mx-(--ui-row-inset) text-control text-cream"
       >
         <span className="flex-none tabular-nums">{`${Math.round(share * 100)}% used`}</span>
         <Text bare tone="muted" className="ml-auto flex min-w-0 tabular-nums">
           <OverflowFadeText>{`${props.format(props.used)} / ${props.format(props.window)}`}</OverflowFadeText>
         </Text>
-      </Text>
+      </RowItem>
       <div
         role="meter"
         aria-label="Context used"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(share * 100)}
-        className="mt-1 mb-3 flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-row-active"
+        className="mt-1 mb-2 flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-row-active"
       >
         {parts.length ? (
           parts.map((part) => (
@@ -304,13 +375,11 @@ export function ContextUsage(props: {
         )}
       </div>
       {parts.map((part) => (
-        <Text
+        <RowItem
           key={part.id}
-          as="div"
-          bare
-          size="control"
-          tone="muted"
-          className="flex h-7 min-w-0 items-center gap-3 tabular-nums"
+          slotName="context-usage-part"
+          group={false}
+          className="-mx-(--ui-row-inset) text-control text-cream-muted tabular-nums"
         >
           <span
             aria-hidden="true"
@@ -325,7 +394,7 @@ export function ContextUsage(props: {
           <Text bare tone="default" className="w-14 flex-none text-right">
             {percent(part.tokens)}
           </Text>
-        </Text>
+        </RowItem>
       ))}
     </div>
   );

@@ -11,6 +11,8 @@ import { SidewaysScroll } from "./SidewaysScroll";
 export type StatusBarSurfaceProps = {
   /** Adaptive provider chips. This group gets the free space and measures its own width. */
   usage?: ReactNode;
+  /** Centered strip between the leading and trailing edges. */
+  center?: ReactNode;
   /** Always visible after the scroll strip, for updates or work needing attention. */
   attention?: ReactNode;
   /** Shared visibility menu, including the gaps between the two groups. */
@@ -48,6 +50,7 @@ function keepLocalMenu(event: MouseEvent<HTMLDivElement>) {
  */
 export function StatusBarSurface({
   start,
+  center,
   end,
   usage,
   attention,
@@ -56,6 +59,55 @@ export function StatusBarSurface({
   className,
   style,
 }: StatusBarSurfaceProps) {
+  const leading = (
+    <>
+      {usage && (
+        <div
+          onContextMenu={keepLocalMenu}
+          data-slot="status-usage"
+          className="flex min-w-[44px] flex-1 items-center gap-(--ui-row-gap) self-stretch"
+        >
+          {usage}
+        </div>
+      )}
+      {start != null && (
+        <SidewaysScroll
+          onContextMenu={keepLocalMenu}
+          className={cn(
+            "self-stretch",
+            usage ? "max-w-[30%] flex-initial" : "flex-auto",
+          )}
+        >
+          <div className="flex w-max min-w-full flex-none items-center gap-(--ui-row-gap) self-stretch">
+            {start}
+          </div>
+        </SidewaysScroll>
+      )}
+    </>
+  );
+  const trailing = (
+    <>
+      {end != null && (
+        <SidewaysScroll
+          onContextMenu={keepLocalMenu}
+          className={cn("flex-initial self-stretch", !center && "ml-auto")}
+        >
+          <div className="flex w-max min-w-full flex-none items-center justify-end gap-(--ui-row-gap) self-stretch">
+            {end}
+          </div>
+        </SidewaysScroll>
+      )}
+      {attention && (
+        <div
+          onContextMenu={keepLocalMenu}
+          data-slot="status-attention"
+          className="flex shrink-0 items-center gap-(--ui-row-gap) empty:hidden"
+        >
+          {attention}
+        </div>
+      )}
+    </>
+  );
   const surface = (
     <div
       data-slot="status-bar-surface"
@@ -71,46 +123,27 @@ export function StatusBarSurface({
       )}
     >
       <CompactControls>
-        {usage && (
-          <div
-            onContextMenu={keepLocalMenu}
-            data-slot="status-usage"
-            className="flex min-w-[44px] flex-1 items-center gap-(--ui-row-gap) self-stretch"
-          >
-            {usage}
-          </div>
-        )}
-        {start != null && (
-          <SidewaysScroll
-            onContextMenu={keepLocalMenu}
-            className={cn(
-              "self-stretch",
-              usage ? "max-w-[30%] flex-initial" : "flex-auto",
-            )}
-          >
-            <div className="flex w-max min-w-full flex-none items-center gap-(--ui-row-gap) self-stretch">
-              {start}
+        {center ? (
+          <>
+            <div className="flex min-w-0 flex-1 items-center gap-(--ui-row-gap) self-stretch">
+              {leading}
             </div>
-          </SidewaysScroll>
-        )}
-        {end != null && (
-          <SidewaysScroll
-            onContextMenu={keepLocalMenu}
-            className="ml-auto flex-initial self-stretch"
-          >
-            <div className="flex w-max min-w-full flex-none items-center justify-end gap-(--ui-row-gap) self-stretch">
-              {end}
+            <div
+              onContextMenu={keepLocalMenu}
+              data-slot="status-center"
+              className="flex shrink-0 items-center justify-center gap-(--ui-row-gap) empty:hidden"
+            >
+              {center}
             </div>
-          </SidewaysScroll>
-        )}
-        {attention && (
-          <div
-            onContextMenu={keepLocalMenu}
-            data-slot="status-attention"
-            className="flex shrink-0 items-center gap-(--ui-row-gap) empty:hidden"
-          >
-            {attention}
-          </div>
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-(--ui-row-gap) self-stretch">
+              {trailing}
+            </div>
+          </>
+        ) : (
+          <>
+            {leading}
+            {trailing}
+          </>
         )}
       </CompactControls>
     </div>

@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "../class_names";
+import { RowItem } from "../display/RowItem";
 import type { SectionHeadingAction } from "../layout/SectionHeading";
 import { RowGroupSection } from "../layout/RowGroup";
 import { RowActions } from "../overlays/RowActions";
@@ -100,16 +101,16 @@ export function SettingsRow({
   ...props
 }: SettingsRowProps) {
   return (
-    <div
-      data-slot="settings-row"
+    <RowItem
+      slotName="settings-row"
+      multiline
+      group={menu !== undefined}
       data-sub={sub || undefined}
       aria-disabled={disabled || undefined}
       {...props}
       className={cn(
-        "grid min-w-0 items-center gap-x-4 gap-y-2 overflow-hidden rounded-lg pr-2",
-        menu !== undefined && "group/row",
-        compact ? "min-h-8 py-1" : "min-h-10 py-1.5",
-        sub ? "pl-7" : "pl-3",
+        "grid gap-x-(--ui-row-gap) gap-y-1 overflow-hidden",
+        sub && "pl-[calc(var(--ui-row-inset)+var(--spacing)*4)]",
         stacked
           ? "grid-cols-[minmax(0,1fr)]"
           : compact
@@ -121,7 +122,7 @@ export function SettingsRow({
     >
       <div
         className={cn(
-          "flex min-w-0 items-center gap-3",
+          "flex min-w-0 items-center gap-(--ui-row-gap)",
           disabled && "opacity-45",
         )}
       >
@@ -141,7 +142,7 @@ export function SettingsRow({
         <div
           data-slot="settings-row-control"
           className={cn(
-            "flex min-h-8 min-w-0 shrink-0 items-center gap-2",
+            "flex min-w-0 shrink-0 items-center gap-(--ui-row-gap)",
             stacked ? "justify-start" : compact ? "justify-end" : "justify-end @max-[24rem]/settings:justify-start",
             disabled && "opacity-45",
           )}
@@ -152,6 +153,6 @@ export function SettingsRow({
           ) : null}
         </div>
       ) : null}
-    </div>
+    </RowItem>
   );
 }

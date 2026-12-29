@@ -5,7 +5,7 @@ import {
   PanelsTopLeft,
   Shuffle,
 } from "lucide-react";
-import { WorkspaceAgentMark } from "./WorkspaceAgentMark";
+import { AgentLogo } from "../../icons/AgentLogo";
 import { Button } from "../../controls/Button";
 import { Field } from "../../controls/Field";
 import { IconButton } from "../../controls/IconButton";
@@ -336,8 +336,8 @@ function destinations(
     ...start.agents.map((agent) => ({
       value: agent.id,
       keywords: [agent.id],
-      label: agent.name + " · Terminal",
-      icon: <WorkspaceAgentMark id={agent.id} name={agent.name} />,
+      label: agent.name,
+      icon: <AgentLogo agent={agent.id} name={agent.name} />,
       disabled: !start.linked || !agent.installed || !!agent.unavailable,
       reason: !start.linked
         ? "Link a folder first."

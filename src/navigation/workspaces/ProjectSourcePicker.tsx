@@ -6,9 +6,11 @@ import {
   Link2,
   type LucideIcon,
 } from "lucide-react";
+import { cn } from "../../class_names";
 import { Pressable } from "../../controls/Pressable";
 import { SearchField } from "../../controls/SearchField";
 import { Kbd } from "../../display/Kbd";
+import { rowShapeTwoLine } from "../../display/row_shape";
 import { Text } from "../../display/Text";
 
 export type ProjectSource = "blank" | "local" | "url" | "github";
@@ -18,36 +20,68 @@ interface ProjectSourceAction {
   description: string;
   icon: LucideIcon;
 }
-const actions: readonly ProjectSourceAction[] = [
+/** What the source is for: a project to open here, a new team, or a team's repository. */
+export type ProjectSourcePurpose = "project" | "team" | "link";
+const linked = {
+  local: "Link the repository this folder comes from. Files stay on this device.",
+  url: "Link a repository by its HTTPS or SSH address, without cloning it.",
+  github: "Link a repository as owner/repo, without cloning it.",
+};
+const words: Record<
+  ProjectSourcePurpose,
+  { list: string; others: string } & Record<ProjectSource, string>
+> = {
+  project: {
+    list: "Project sources",
+    others: "Other ways to add",
+    blank: "Start an empty folder with Git set up.",
+    local: "Open a folder that is already on this computer.",
+    url: "Clone from an HTTPS or SSH address.",
+    github: "Clone a GitHub repository as owner/repo.",
+  },
+  team: {
+    list: "Team sources",
+    others: "Or link a repository",
+    blank: "Start with a name and no repository.",
+    ...linked,
+  },
+  link: {
+    list: "Repository sources",
+    others: "Other ways to link",
+    blank: "",
+    ...linked,
+  },
+};
+const sourceActions = (purpose: ProjectSourcePurpose): ProjectSourceAction[] => [
   {
     id: "blank",
-    title: "New team",
-    description: "Start with a name and no repository.",
+    title: purpose === "project" ? "New project" : "New team",
+    description: words[purpose].blank,
     icon: FolderPlus,
   },
   {
     id: "local",
     title: "Local folder",
-    description:
-      "Share the Git remote with your Space. Files stay on this device.",
+    description: words[purpose].local,
     icon: FolderOpen,
   },
   {
     id: "url",
     title: "Git URL",
-    description: "Paste an HTTPS or SSH remote URL.",
+    description: words[purpose].url,
     icon: Link2,
   },
   {
     id: "github",
     title: "GitHub repository",
-    description: "Enter a GitHub repository as owner/repo.",
+    description: words[purpose].github,
     icon: GitBranch,
   },
 ];
 
 export interface ProjectSourcePickerProps {
-  linking?: boolean;
+  /** Defaults to `team`. */
+  purpose?: ProjectSourcePurpose;
   allowLocal?: boolean;
   initialQuery?: string;
   onSelect(source: ProjectSource, query: string): void;
@@ -55,7 +89,7 @@ export interface ProjectSourcePickerProps {
 
 /** Choose a source with type-to-filter, arrow navigation, and an Enter hint on the active row. */
 export function ProjectSourcePicker({
-  linking = false,
+  purpose = "team",
   allowLocal = false,
   initialQuery = "",
   onSelect,
@@ -65,9 +99,9 @@ export function ProjectSourcePicker({
   const [query, setQuery] = useState(initialQuery);
   const [selectedKind, setSelectedKind] = useState<ProjectSource>();
   const text = query.trim().toLowerCase();
-  const sources = actions.filter(
+  const sources = sourceActions(purpose).filter(
     (item) =>
-      (!linking || item.id !== "blank") &&
+      (purpose !== "link" || item.id !== "blank") &&
       (allowLocal || item.id !== "local") &&
       (!text ||
         item.title.toLowerCase().includes(text) ||
@@ -116,7 +150,8 @@ export function ProjectSourcePicker({
         onFocus={() => setSelectedKind(id)}
         onMouseMove={() => setSelectedKind(id)}
         onClick={() => onSelect(id, query)}
-        className="flex min-h-12 w-full min-w-0 items-center gap-(--ui-row-gap) rounded-(--ui-control-radius) px-(--ui-control-inset) py-1.5 text-left"
+        data-row-item=""
+        className={cn(rowShapeTwoLine, "w-full text-left")}
       >
         <span className="grid size-7 shrink-0 place-items-center">
           <Icon aria-hidden="true" />
@@ -146,7 +181,7 @@ export function ProjectSourcePicker({
       </Pressable>
     );
   }
-  const label = linking ? "Repository sources" : "Team sources";
+  const { list: label, others } = words[purpose];
   return (
     <div
       className="flex min-w-0 flex-col gap-3"
@@ -178,7 +213,7 @@ export function ProjectSourcePicker({
         className="grid min-w-0 gap-3"
       >
         {sources[0] ? (
-          <div className="rounded-md border border-charcoal-border">
+          <div className="overflow-hidden rounded-md bg-charcoal-card">
             {action(sources[0])}
           </div>
         ) : (
@@ -189,13 +224,13 @@ export function ProjectSourcePicker({
         {sources.length > 1 ? (
           <div
             role="group"
-            aria-label="Other ways to add"
+            aria-label={others}
             className="grid min-w-0 gap-1.5"
           >
             <Text size="meta" tone="muted" weight="medium">
-              Other ways to add
+              {others}
             </Text>
-            <div className="divide-y divide-charcoal-border overflow-hidden rounded-md border border-charcoal-border">
+            <div className="divide-y divide-charcoal-border overflow-hidden rounded-md bg-charcoal-card">
               {sources.slice(1).map(action)}
             </div>
           </div>

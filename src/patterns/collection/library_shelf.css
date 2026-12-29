@@ -15,6 +15,150 @@
   padding: 0 2px;
 }
 
+/* ---- "Make something new" vibrant studio shelf ---- */
+.lib-create-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 12px;
+}
+
+.lib-create-item {
+  display: flex;
+  flex: 1 1 126px;
+  max-width: 148px;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.lib-create-item:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.lib-create-item:focus-visible {
+  outline: none;
+}
+
+.lib-create-item:focus-visible .lib-create-tile {
+  transform: translateY(-2px);
+  border-color: var(--color-charcoal-border-strong);
+}
+
+.lib-create-tile {
+  position: relative;
+  height: 86px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.lib-create-item:not(:disabled):hover .lib-create-tile {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+}
+
+.lib-create-motif {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lib-create-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lib-create-icon svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.8;
+}
+
+.lib-create-item:not(:disabled):hover .lib-create-icon {
+  transform: scale(1.08);
+}
+
+.lib-create-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 500;
+  background: rgba(17, 17, 19, 0.72);
+  color: rgba(244, 244, 245, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lib-create-label {
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-create-tile[data-kind="docs"] {
+  background: linear-gradient(145deg, #163e7a 0%, #0f2c5c 100%);
+  color: #93c5fd;
+}
+.lib-create-item:not(:disabled):hover .lib-create-tile[data-kind="docs"] {
+  border-color: rgba(96, 165, 250, 0.5);
+}
+
+.lib-create-tile[data-kind="slides"] {
+  background: linear-gradient(145deg, #6e2d0b 0%, #4d1d06 100%);
+  color: #fdba74;
+}
+.lib-create-item:not(:disabled):hover .lib-create-tile[data-kind="slides"] {
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.lib-create-tile[data-kind="sheets"] {
+  background: linear-gradient(145deg, #0d5218 0%, #093a11 100%);
+  color: #86efac;
+}
+.lib-create-item:not(:disabled):hover .lib-create-tile[data-kind="sheets"] {
+  border-color: rgba(74, 222, 128, 0.5);
+}
+
+.lib-create-tile[data-kind="notebook"] {
+  background: linear-gradient(145deg, #3b2482 0%, #27165c 100%);
+  color: #d8b4fe;
+}
+.lib-create-item:not(:disabled):hover .lib-create-tile[data-kind="notebook"] {
+  border-color: rgba(192, 132, 252, 0.5);
+}
+
+.lib-create-tile[data-kind="whiteboard"] {
+  background: linear-gradient(145deg, #681c45 0%, #4a1230 100%);
+  color: #f9a8d4;
+}
+.lib-create-item:not(:disabled):hover .lib-create-tile[data-kind="whiteboard"] {
+  border-color: rgba(244, 114, 182, 0.5);
+}
+
 /* ---- What a notebook, a page or a file starts with ---- */
 .lib-item-emoji {
   display: inline-flex;
@@ -34,16 +178,22 @@
 
 /* In a row, a line of text or a menu, the badge is as wide as the glyphs beside it. */
 .lib-item-row .lib-type-icon,
-.lib-book .lib-type-icon {
+.lib-book .lib-type-icon,
+[data-slot="collection-row-icon"] .lib-type-icon,
+[role="menuitem"] .lib-type-icon,
+[role="menuitemcheckbox"] .lib-type-icon {
   width: 20px;
   height: 20px;
   border-radius: 5px;
 }
 
 .lib-item-row .lib-type-icon svg,
-.lib-book .lib-type-icon svg {
-  width: 13px;
-  height: 13px;
+.lib-book .lib-type-icon svg,
+[data-slot="collection-row-icon"] .lib-type-icon svg,
+[role="menuitem"] .lib-type-icon svg,
+[role="menuitemcheckbox"] .lib-type-icon svg {
+  width: 12px;
+  height: 12px;
 }
 
 /* ---- The front of a notebook's card ---- */
@@ -141,7 +291,11 @@
 }
 
 .lib-type-icon[data-kind="notebook"],
-.lib-type-icon[data-kind="page"],
+.lib-type-icon[data-kind="page"] {
+  background: rgba(168, 85, 247, 0.16);
+  color: #c084fc;
+}
+
 .lib-type-icon[data-kind="note"],
 .lib-type-icon[data-kind="file"] {
   background: rgba(148, 163, 184, 0.14);

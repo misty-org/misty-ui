@@ -43,12 +43,20 @@ const providers: UsageProvider[] = [
   },
 ];
 
-function Usage({ refresh = vi.fn(), manage = vi.fn() }) {
+function Usage({
+  list = providers,
+  refresh = vi.fn(),
+  manage = vi.fn(),
+}: {
+  list?: UsageProvider[];
+  refresh?: () => void;
+  manage?: () => void;
+}) {
   const [display, setDisplay] = useState<UsageDisplay>("used");
   const [hidden, setHidden] = useState<string[]>([]);
   return (
     <StatusBarUsageArea
-      providers={providers}
+      providers={list}
       display={display}
       onDisplayChange={setDisplay}
       hidden={hidden}
@@ -59,49 +67,100 @@ function Usage({ refresh = vi.fn(), manage = vi.fn() }) {
   );
 }
 
-it("opens the worst-first roster, changes units and keeps hidden providers recoverable", async () => {
+it("renders separated per-agent buttons, switches units and keeps hidden providers recoverable", async () => {
   const refresh = vi.fn();
   const manage = vi.fn();
   render(<Usage refresh={refresh} manage={manage} />);
-  const trigger = screen.getByRole("button", {
-    name: "Usage, Codex 94% used, Claude Code 21% used",
-  });
-  fireEvent.click(trigger);
+  const codex = screen.getByRole("button", { name: "Codex, 94% used" });
+  const claude = screen.getByRole("button", { name: "Claude Code, 21% used" });
+  expect(codex.getAttribute("data-provider")).toBe("codex");
+  expect(claude.getAttribute("data-provider")).toBe("claude");
+
+  fireEvent.click(codex);
   const panel = within(await screen.findByRole("dialog", { name: "Usage" }));
   fireEvent.click(panel.getByRole("radio", { name: "Remaining" }));
-  expect(trigger.getAttribute("aria-label")).toBe(
-    "Usage, Codex 6% remaining, Claude Code 79% remaining",
-  );
+  expect(
+    screen.getByRole("button", { name: "Codex, 6% remaining" }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Claude Code, 79% remaining" }),
+  ).toBeTruthy();
+
+  fireEvent.click(panel.getByRole("button", { name: "All agents" }));
   const showCodex = panel.getByRole("switch", { name: /Show Codex/ });
   fireEvent.click(showCodex);
-  expect(trigger.getAttribute("aria-label")).toBe(
-    "Usage, Claude Code 79% remaining",
-  );
+  expect(screen.queryByRole("button", { name: /^Codex,/ })).toBeNull();
   expect(showCodex.getAttribute("aria-checked")).toBe("false");
+
   fireEvent.click(panel.getByRole("switch", { name: /Show Claude/ }));
-  expect(trigger.getAttribute("aria-label")).toBe("Usage");
+  expect(screen.getByRole("button", { name: "Usage" })).toBeTruthy();
+
   fireEvent.click(showCodex);
-  expect(trigger.getAttribute("aria-label")).toBe("Usage, Codex 6% remaining");
+  expect(
+    screen.getByRole("button", { name: "Codex, 6% remaining" }),
+  ).toBeTruthy();
+
   fireEvent.click(panel.getByRole("button", { name: "Refresh usage" }));
   expect(refresh).toHaveBeenCalledOnce();
   fireEvent.click(panel.getByRole("button", { name: "Manage CLIs" }));
   expect(manage).toHaveBeenCalledOnce();
 });
 
-it("opens provider details from a chip and returns to the roster", async () => {
+it("opens provider details from a chip, switches via the agent rail and returns to All agents", async () => {
   render(<Usage />);
-  const trigger = screen.getByRole("button", { name: /^Usage/ });
-  fireEvent.click(within(trigger).getByText("94%"));
+  fireEvent.click(screen.getByRole("button", { name: "Codex, 94% used" }));
   const panel = within(await screen.findByRole("dialog"));
   expect(panel.getByText("Pro")).toBeTruthy();
-  expect(panel.getByText(/Resets in/)).toBeTruthy();
+  expect(panel.getAllByText(/Resets in/).length).toBeGreaterThan(0);
   expect(
     panel
       .getByRole("meter", { name: "Codex Weekly used" })
       .getAttribute("aria-valuenow"),
   ).toBe("94");
-  fireEvent.click(panel.getByRole("button", { name: "All providers" }));
+
+  fireEvent.click(panel.getByRole("button", { name: "Claude Code" }));
+  expect(
+    panel
+      .getByRole("meter", { name: "Claude Code 5-hour used" })
+      .getAttribute("aria-valuenow"),
+  ).toBe("21");
+
+  fireEvent.click(panel.getByRole("button", { name: "All agents" }));
   expect(panel.getAllByRole("switch")).toHaveLength(2);
+});
+
+it("shows at most four separated agent buttons and adds a more icon when more than four agents exist", async () => {
+  const fiveProviders: UsageProvider[] = [
+    ...providers,
+    {
+      id: "agy",
+      label: "Antigravity",
+      icon: <span aria-hidden>A</span>,
+      windows: [{ id: "w", label: "Weekly", usedPercent: 52 }],
+    },
+    {
+      id: "grok",
+      label: "Grok",
+      icon: <span aria-hidden>G</span>,
+      windows: [{ id: "w", label: "Weekly", usedPercent: 12 }],
+    },
+    {
+      id: "gemini",
+      label: "Gemini CLI",
+      icon: <span aria-hidden>M</span>,
+      windows: [{ id: "d", label: "Daily", usedPercent: 4 }],
+    },
+  ];
+  render(<Usage list={fiveProviders} />);
+  const group = screen.getByRole("group", { name: "Agent usage" });
+  expect(group.querySelectorAll("[data-usage-chip]")).toHaveLength(4);
+  expect(screen.queryByRole("button", { name: /^Gemini CLI,/ })).toBeNull();
+
+  const more = screen.getByRole("button", { name: "1 more agent" });
+  fireEvent.click(more);
+  const panel = within(await screen.findByRole("dialog", { name: "Usage" }));
+  expect(panel.getByRole("button", { name: "Gemini CLI" })).toBeTruthy();
+  expect(panel.getAllByRole("switch")).toHaveLength(5);
 });
 
 it("keeps the roster available when reading fails and doesn't invent a percentage", async () => {
@@ -117,7 +176,7 @@ it("keeps the roster available when reading fails and doesn't invent a percentag
     />,
   );
   fireEvent.click(
-    screen.getByRole("button", { name: "Usage, Local reports unavailable" }),
+    screen.getByRole("button", { name: "Local reports unavailable" }),
   );
   expect(await screen.findByRole("alert")).toHaveProperty(
     "textContent",
@@ -146,27 +205,41 @@ it("excludes expired and invalid windows, and rounds before taking the complemen
   expect(percentage(Number.NaN, "remaining")).toBe(0);
 });
 
-it("steps down to one window, preserves urgent providers and finally folds everything", () => {
+it("caps at four, steps down detail, preserves urgent providers and folds overflow into more", () => {
   const widths: UsageRowWidths = {
     available: 0,
     chipGap: 4,
-    unitLabelWidth: 30,
-    moreChipWidth: 15,
-    chips: { claude: [100, 75, 50], codex: [100, 75, 50] },
+    moreChipWidth: 24,
+    chips: {
+      claude: [100, 75, 50],
+      codex: [100, 75, 50],
+      agy: [100, 75, 50],
+      grok: [100, 75, 50],
+      gemini: [100, 75, 50],
+    },
   };
   const layout = (available: number) =>
     chooseUsageRowLayout({ ...widths, available }, [
       { provider: "claude", urgent: false, percentage: [true, true, true] },
       { provider: "codex", urgent: true, percentage: [true, true, true] },
     ]);
-  expect(layout(260)).toEqual({ level: 0, collapsed: [] });
-  expect(layout(200)).toEqual({ level: 1, collapsed: [] });
-  expect(layout(160)).toEqual({ level: 2, collapsed: [] });
-  expect(layout(120)).toEqual({ level: 2, collapsed: ["claude"] });
-  expect(layout(44)).toEqual({ level: 2, collapsed: ["claude", "codex"] });
+  expect(layout(240)).toEqual({ level: 0, collapsed: [] });
+  expect(layout(180)).toEqual({ level: 1, collapsed: [] });
+  expect(layout(130)).toEqual({ level: 2, collapsed: [] });
+  expect(layout(96)).toEqual({ level: 2, collapsed: ["claude"] });
+  expect(layout(40)).toEqual({ level: 2, collapsed: ["claude", "codex"] });
+
+  const capped = chooseUsageRowLayout({ ...widths, available: 600 }, [
+    { provider: "claude", urgent: false, percentage: [true, true, true] },
+    { provider: "codex", urgent: false, percentage: [true, true, true] },
+    { provider: "agy", urgent: false, percentage: [true, true, true] },
+    { provider: "grok", urgent: false, percentage: [true, true, true] },
+    { provider: "gemini", urgent: true, percentage: [true, true, true] },
+  ]);
+  expect(capped).toEqual({ level: 0, collapsed: ["grok"] });
 });
 
-it("shows provider readings, credits and missing states without inventing values", () => {
+it("shows separated provider readings, credits and missing states without inventing values", () => {
   const props = {
     providers: [
       { ...providers[1], creditsLabel: "240 credits" },
@@ -180,20 +253,20 @@ it("shows provider readings, credits and missing states without inventing values
     onRefresh: vi.fn(),
   };
   const { rerender } = render(<StatusBarUsageArea {...props} />);
-  const trigger = screen.getByRole("button", { name: /^Usage/ });
-  expect(within(trigger).getByText("Used")).toBeTruthy();
-  expect(within(trigger).getByText("240 credits")).toBeTruthy();
-  expect(within(trigger).getByText("94%")).toBeTruthy();
-  expect(
-    within(trigger)
-      .getByText("--")
-      .closest("[data-provider]")
-      ?.getAttribute("data-provider"),
-  ).toBe("claude");
-  expect(trigger.querySelector('[data-provider="grok"] svg')).toBeTruthy();
-  expect(within(trigger).queryByRole("meter")).toBeNull();
+  const codex = screen.getByRole("button", {
+    name: "Codex, 94% used, 240 credits",
+  });
+  const claude = screen.getByRole("button", {
+    name: "Claude Code, no usage data",
+  });
+  const grok = screen.getByRole("button", { name: "Grok, unavailable" });
+  expect(within(codex).getByText("240 credits")).toBeTruthy();
+  expect(within(codex).getByText("94%")).toBeTruthy();
+  expect(within(claude).getByText("--")).toBeTruthy();
+  expect(grok.querySelector("svg")).toBeTruthy();
+  expect(within(codex).queryByRole("meter")).toBeNull();
   rerender(<StatusBarUsageArea {...props} showMeters />);
   expect(
-    within(trigger).getByRole("meter", { name: "Codex Weekly used" }),
+    within(codex).getByRole("meter", { name: "Codex Weekly used" }),
   ).toBeTruthy();
 });

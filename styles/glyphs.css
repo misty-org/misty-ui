@@ -25,8 +25,17 @@
 
 @supports (-webkit-backdrop-filter: blur(0)) {
   /* A composited SVG snaps independently of its hover background in WebKit.
-     Paint desktop controls and their icons together. */
-  svg.lucide:not(:where([data-icon-button] *, [data-slot="app-rail"] *, [data-slot="strip-tab"] *)) {
+     Paint desktop controls, rows and their icons together. */
+  svg.lucide:not(
+      :where(
+        [data-icon-button] *,
+        [data-slot="button"] *,
+        [data-slot="pressable"] *,
+        [data-nav-row] *,
+        [data-slot="app-rail"] *,
+        [data-slot="strip-tab"] *
+      )
+    ) {
     translate: 0 0 0;
     backface-visibility: hidden;
   }

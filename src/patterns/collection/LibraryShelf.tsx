@@ -9,6 +9,7 @@ import {
   NotebookText,
   PenTool,
   Presentation,
+  Shapes,
 } from "lucide-react";
 import { Pressable } from "../../controls/Pressable";
 import { Text } from "../../display/Text";
@@ -26,9 +27,16 @@ export type LibraryVisualKind =
   | "note"
   | "file";
 
+export type LibraryCreateKind =
+  | "docs"
+  | "slides"
+  | "sheets"
+  | "notebook"
+  | "whiteboard";
+
 const ICON_MAP: Record<LibraryVisualKind, typeof File> = {
   notebook: NotebookText,
-  page: File,
+  page: Shapes,
   docs: FileText,
   whiteboard: PenTool,
   sheets: FileSpreadsheet,
@@ -45,6 +53,224 @@ export function LibraryTypeIcon({ kind }: { kind: LibraryVisualKind }) {
     <span className="lib-type-icon" data-kind={kind} aria-hidden="true">
       <Icon />
     </span>
+  );
+}
+
+function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
+  if (kind === "docs") {
+    return (
+      <svg
+        className="lib-create-motif"
+        viewBox="0 0 180 110"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M-8 34 C 20 8, 42 78, 72 48 C 102 18, 128 90, 168 58"
+          stroke="rgba(147,197,253,0.16)"
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray="2 14"
+        />
+        <path
+          d="M18 96 L158 96"
+          stroke="rgba(147,197,253,0.11)"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M108 18 L164 18"
+          stroke="rgba(147,197,253,0.11)"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  if (kind === "slides") {
+    return (
+      <svg
+        className="lib-create-motif"
+        viewBox="0 0 180 110"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect
+          x="14"
+          y="22"
+          width="108"
+          height="68"
+          rx="8"
+          transform="rotate(-7 14 22)"
+          stroke="rgba(253,186,116,0.16)"
+          strokeWidth="5"
+        />
+        <rect
+          x="74"
+          y="34"
+          width="96"
+          height="62"
+          rx="8"
+          transform="rotate(6 74 34)"
+          stroke="rgba(253,186,116,0.12)"
+          strokeWidth="4"
+        />
+      </svg>
+    );
+  }
+  if (kind === "sheets") {
+    return (
+      <svg
+        className="lib-create-motif"
+        viewBox="0 0 180 110"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 32 H180 M0 64 H180 M0 92 H180 M46 0 V110 M102 0 V110 M150 0 V110"
+          stroke="rgba(134,239,172,0.12)"
+          strokeWidth="4"
+          transform="rotate(-6 90 55)"
+        />
+      </svg>
+    );
+  }
+  if (kind === "notebook") {
+    return (
+      <svg
+        className="lib-create-motif"
+        viewBox="0 0 180 110"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect
+          x="20"
+          y="16"
+          width="140"
+          height="78"
+          rx="6"
+          stroke="rgba(216,180,254,0.16)"
+          strokeWidth="3"
+          strokeDasharray="6 6"
+        />
+        <rect
+          x="14"
+          y="10"
+          width="12"
+          height="12"
+          rx="2"
+          fill="rgba(216,180,254,0.22)"
+        />
+        <rect
+          x="154"
+          y="10"
+          width="12"
+          height="12"
+          rx="2"
+          fill="rgba(216,180,254,0.22)"
+        />
+        <rect
+          x="14"
+          y="88"
+          width="12"
+          height="12"
+          rx="2"
+          fill="rgba(216,180,254,0.22)"
+        />
+        <rect
+          x="154"
+          y="88"
+          width="12"
+          height="12"
+          rx="2"
+          fill="rgba(216,180,254,0.22)"
+        />
+      </svg>
+    );
+  }
+  if (kind === "whiteboard") {
+    return (
+      <svg
+        className="lib-create-motif"
+        viewBox="0 0 180 110"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M18 86 Q 74 72, 138 22"
+          stroke="rgba(249,168,212,0.16)"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M124 20 L141 20 L139 37"
+          stroke="rgba(249,168,212,0.16)"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="38"
+          cy="36"
+          r="18"
+          stroke="rgba(249,168,212,0.13)"
+          strokeWidth="4"
+        />
+      </svg>
+    );
+  }
+  return null;
+}
+
+export interface LibraryCreateItem {
+  kind: LibraryCreateKind;
+  label: string;
+  badge?: string;
+  disabled?: boolean;
+  onCreate: () => void;
+  onPrepare?: () => void;
+}
+
+export function LibraryCreateShelf({
+  items,
+  title = "Make something new",
+}: {
+  items: LibraryCreateItem[];
+  title?: string;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <LibrarySection title={title}>
+      <div className="lib-create-grid">
+        {items.map((item) => {
+          const Icon = ICON_MAP[item.kind] ?? File;
+          return (
+            <button
+              key={item.kind}
+              type="button"
+              className="lib-create-item"
+              disabled={item.disabled}
+              onClick={item.onCreate}
+              onPointerEnter={item.onPrepare}
+              onFocus={item.onPrepare}
+            >
+              <span className="lib-create-tile" data-kind={item.kind}>
+                <CreateTileMotif kind={item.kind} />
+                {item.badge ? (
+                  <span className="lib-create-badge">{item.badge}</span>
+                ) : null}
+                <span className="lib-create-icon" aria-hidden="true">
+                  <Icon />
+                </span>
+              </span>
+              <Text size="meta" weight="medium" className="lib-create-label">
+                {item.label}
+              </Text>
+            </button>
+          );
+        })}
+      </div>
+    </LibrarySection>
   );
 }
 
@@ -68,12 +294,7 @@ export function LibraryItemIcon({
         {icon}
       </span>
     );
-  if (kind !== "notebook" && kind !== "page")
-    return <LibraryTypeIcon kind={kind} />;
-  const Icon = ICON_MAP[kind];
-  return (
-    <Icon aria-hidden="true" strokeWidth={1.75} className="lib-item-glyph" />
-  );
+  return <LibraryTypeIcon kind={kind} />;
 }
 
 /** The front of a notebook's card: the first pages in it. */

@@ -49,7 +49,7 @@ const Avatar = React.forwardRef<
     data-edge={(edge && !outline) || undefined}
     data-outline={outline ? "" : undefined}
     className={cn(
-      "group/avatar relative flex size-9 shrink-0 overflow-hidden rounded-full border border-charcoal-border bg-charcoal-card text-cream-bright select-none",
+      "group/avatar relative flex size-9 shrink-0 overflow-hidden rounded-full bg-charcoal-card text-cream-bright select-none",
       "data-[size=glyph]:size-(--ui-icon) data-[size=xs]:size-5 data-[size=sm]:size-7 data-[size=lg]:size-10 data-[size=xl]:size-18",
       "data-[tone]:border-0",
       "data-[tone=blue]:bg-tone-blue data-[tone=red]:bg-tone-red data-[tone=green]:bg-tone-green",
@@ -57,7 +57,7 @@ const Avatar = React.forwardRef<
       "data-[tone=amber]:bg-tone-amber data-[tone=teal]:bg-tone-teal data-[tone=sand]:bg-tone-sand",
       "data-[shape=tile]:rounded-[28%] data-[shape=tile]:border-0 data-[shape=tile]:bg-transparent",
       "data-[shape=tile]:[container-type:size]",
-      "data-[edge]:hairline-outline data-[edge]:outline-charcoal-border-strong",
+      "",
       "data-[outline]:outline-solid data-[outline]:outline-(--avatar-outline)",
       "data-[outline]:outline-(length:--avatar-ring) data-[outline]:-outline-offset-(--avatar-ring)",
       "[--avatar-ring:calc(var(--spacing)*0.5)] data-[size=xl]:[--avatar-ring:var(--spacing)]",

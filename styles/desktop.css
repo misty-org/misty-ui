@@ -13,10 +13,19 @@
 [data-form-factor="desktop"] {
   --spacing: 0.275rem;
   --ui-control-radius: 0.375rem;
+  --ui-row-radius: var(--ui-control-radius);
   --ui-control-inset: 0.375rem;
   --ui-control-inset-small: calc(var(--ui-control-inset) / 2);
   --ui-icon-inset: var(--ui-control-inset);
+  --ui-row-inset: var(--ui-control-inset);
+  --ui-group-inset: var(--spacing);
+  --ui-group-radius: calc(var(--ui-row-radius) + var(--ui-group-inset));
+  --ui-card-inset: var(--ui-row-inset);
+  --ui-card-radius: calc(var(--ui-group-radius) + var(--ui-card-inset));
   --ui-bar-inset: var(--ui-control-inset);
+  --ui-page-inset: calc(var(--spacing) * 4);
+  /* The room at both ends of every header row: wider than a control's, so a title never crowds the edge. */
+  --ui-header-inset: calc(var(--spacing) * 3);
   --ui-control-gap: var(--spacing);
   --ui-row-gap: var(--ui-control-inset);
   /* The widest a button gets: three fifths of what holds it, between 40 and 52 steps
@@ -36,12 +45,17 @@
   --ui-control-size: calc(var(--ui-control-glyph) + 2 * var(--ui-control-inset));
   --ui-control-size-small: calc(var(--ui-control-glyph) + 2 * var(--ui-control-inset-small));
   --ui-tab-close-size: var(--ui-control-size-small);
+  /* What stands in a row and isn't pressed (a badge, a count, a key hint, a state's mark) is one
+     height, and a heading is as tall as the controls under it. */
+  --ui-tag-size: 1.25rem;
+  --ui-heading-height: var(--ui-control-size);
   --ui-bar-height: calc(var(--ui-control-size) + 2 * var(--ui-control-inset));
   --ui-header: var(--ui-bar-height);
   --ui-bottom-bar: var(--ui-bar-height);
   --ui-bottom-bar-standard: var(--ui-bar-height);
   --ui-menu-height: var(--ui-control-size);
   --ui-nav-height: var(--ui-control-size);
+  --ui-row-height: var(--ui-control-size);
   --text-micro: 0.75625rem;
   --text-micro--line-height: 0.9625rem;
   --text-caption: 0.825rem;
@@ -65,9 +79,17 @@
 [data-form-factor="touch"]:not(:root) {
   --spacing: 0.28125rem;
   --ui-control-radius: var(--radius-md);
+  --ui-row-radius: var(--ui-control-radius);
   --ui-control-inset: calc(var(--spacing) * 2.5);
   --ui-bar-inset: calc(var(--spacing) * 3);
+  --ui-header-inset: calc(var(--spacing) * 3);
+  --ui-page-inset: calc(var(--spacing) * 4);
   --ui-icon-inset: calc(var(--spacing) * 2);
+  --ui-row-inset: var(--ui-icon-inset);
+  --ui-group-inset: var(--spacing);
+  --ui-group-radius: calc(var(--ui-row-radius) + var(--ui-group-inset));
+  --ui-card-inset: var(--ui-row-inset);
+  --ui-card-radius: calc(var(--ui-group-radius) + var(--ui-card-inset));
   --ui-control-gap: calc(var(--spacing) * 1.5);
   --ui-row-gap: calc(var(--spacing) * 2);
   --ui-button-max: 26.25rem;
@@ -82,6 +104,10 @@
   --ui-bottom-bar-standard: calc(var(--spacing) * 10);
   --ui-menu-height: calc(var(--spacing) * 7.5);
   --ui-nav-height: calc(var(--spacing) * 9);
+  --ui-row-height: var(--ui-nav-height);
+  --ui-control-size-small: calc(var(--spacing) * 6);
+  --ui-tag-size: calc(var(--spacing) * 5);
+  --ui-heading-height: calc(var(--spacing) * 8);
   --text-micro: 0.75rem;
   --text-caption: 0.8125rem;
   --text-meta: 0.875rem;

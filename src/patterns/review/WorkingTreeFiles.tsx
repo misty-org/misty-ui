@@ -13,6 +13,7 @@ import { IconButton } from "../../controls/IconButton";
 import { RowTools } from "../../controls/RowTools";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { Badge } from "../../display/Badge";
+import { RowItem } from "../../display/RowItem";
 import { Text } from "../../display/Text";
 import { ToolPath } from "../ToolTimeline";
 import {
@@ -66,7 +67,7 @@ function FileStats({ entry }: { entry: WorkingTreeEntry }) {
         </Text>
       )}
       {code && (
-        <Badge tone={tone} className="w-5 justify-center px-0">
+        <Badge tone={tone} className="w-(--ui-tag-size) justify-center px-0">
           {code === "?" ? "U" : code}
         </Badge>
       )}
@@ -132,22 +133,19 @@ export function WorkingTreeFiles({
         )}
       </div>
       {rows.map((node) => {
-        const indent = { paddingInlineStart: Math.min(6, node.depth) * 12 };
+        const indent = node.depth
+          ? { paddingInlineStart: `calc(var(--ui-row-inset) + ${Math.min(6, node.depth) * 12}px)` }
+          : undefined;
         if (node.type === "directory") {
           const open = !collapsed.has(node.key);
           const Chevron = open ? ChevronDown : ChevronRight;
           return (
-            <div
-              key={node.key}
-              style={indent}
-              className="group/row flex min-w-0 items-center"
-            >
+            <RowItem key={node.key} hover="row" style={indent}>
               <Pressable
-                wash="row"
                 data-review-depth={area === "base" ? node.depth : undefined}
                 aria-expanded={open}
                 aria-label={node.path}
-                className="flex min-h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md px-1.5 py-1"
+                className="flex min-w-0 flex-1 items-center gap-(--ui-row-gap) self-stretch text-left after:absolute after:inset-0 after:rounded-md after:content-['']"
                 onClick={() =>
                   setCollapsed((prev) => {
                     const next = new Set(prev);
@@ -186,26 +184,25 @@ export function WorkingTreeFiles({
                   </IconButton>
                 </RowTools>
               )}
-            </div>
+            </RowItem>
           );
         }
         const { entry } = node;
         return (
-          <div
+          <RowItem
             key={node.key}
-            className="group/row flex min-w-0 items-center"
+            hover="row"
+            selected={selected === entry.path}
             style={indent}
           >
             <Pressable
-              wash="row"
               aria-label={
                 viewed?.get(entry.path) ? entry.path + ", viewed" : entry.path
               }
               data-review-depth={area === "base" ? node.depth : undefined}
               aria-pressed={selected === entry.path}
-              selected={selected === entry.path}
               onClick={() => onSelect(entry.path)}
-              className="flex min-h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md px-1.5 py-1"
+              className="flex min-w-0 flex-1 items-center gap-(--ui-row-gap) self-stretch text-left after:absolute after:inset-0 after:rounded-md after:content-['']"
             >
               {tree && (
                 <span
@@ -265,7 +262,7 @@ export function WorkingTreeFiles({
                 )}
               </RowTools>
             )}
-          </div>
+          </RowItem>
         );
       })}
     </div>

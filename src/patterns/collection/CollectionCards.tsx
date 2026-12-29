@@ -241,9 +241,9 @@ export function CollectionItemsGrid({
                 >
                   {item.preview ?? item.icon}
                 </span>
-                <span className="flex min-w-0 items-start gap-2.5 p-3">
+                <span className="flex min-w-0 items-center gap-2.5 p-3">
                   {item.icon ? (
-                    <span aria-hidden="true" className="mt-0.5 shrink-0">
+                    <span aria-hidden="true" className="flex shrink-0 items-center justify-center">
                       {item.icon}
                     </span>
                   ) : null}

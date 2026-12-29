@@ -60,7 +60,7 @@ export function DraggableAppTile({
         aria-hidden
         className="size-4 shrink-0 text-cream-muted transition-colors group-hover:text-cream-bright"
       />
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-charcoal-border-strong bg-charcoal-card text-cream-bright shadow-sm">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-charcoal-card text-cream-bright shadow-sm">
         <AppWindowMac aria-hidden className="size-5" />
       </div>
       <div className="min-w-0 flex-1">

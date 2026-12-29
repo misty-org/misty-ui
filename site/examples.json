@@ -118,6 +118,13 @@
     "wide": false,
     "order": 10
   },
+  "controls/LevelSlider": {
+    "name": "LevelSlider · LevelName",
+    "file": "controls/LevelSlider.tsx",
+    "about": "A few named levels, such as how hard a model thinks. Its fill comes alive as the level rises.",
+    "wide": false,
+    "order": 26
+  },
   "controls/OptionSelect": {
     "name": "OptionSelect · Select",
     "file": "controls/OptionSelect.tsx · Select.tsx",
@@ -470,7 +477,7 @@
   "feedback/AppRail": {
     "name": "AppRail",
     "file": "navigation/AppRail.tsx",
-    "about": "Use More to open a destination or customize the pins.",
+    "about": "The Space's picture opens and folds a tray with the Space's own places. The places that follow the person everywhere stand right under it.",
     "wide": false,
     "order": 16
   },
@@ -508,13 +515,6 @@
     "about": "",
     "wide": false,
     "order": 4
-  },
-  "feedback/PrivateRequestPane": {
-    "name": "PrivateRequestPane",
-    "file": "patterns/channel/PrivateRequestPane.tsx",
-    "about": "A local Workbench request and a reply for a person to review.",
-    "wide": true,
-    "order": 21
   },
   "feedback/Progress": {
     "name": "Progress · Meter",
@@ -584,13 +584,6 @@
     "wide": true,
     "order": 18
   },
-  "feedback/WorkbenchMentionActions": {
-    "name": "WorkbenchMentionActions",
-    "file": "patterns/channel/PrivateRequestPane.tsx",
-    "about": "A deliberate request to a local agent while composing a message.",
-    "wide": true,
-    "order": 22
-  },
   "feedback/WorkbenchSetupGuide": {
     "name": "WorkbenchSetupGuide",
     "file": "navigation/onboarding/WorkbenchOnboarding.tsx",
@@ -652,13 +645,6 @@
     "about": "A docs site's page in three panels, as Vercel's: the section's pages, the article, and its contents.",
     "wide": true,
     "order": 21
-  },
-  "layout/FloatingPanel": {
-    "name": "FloatingPanel",
-    "file": "layout/FloatingPanel.tsx",
-    "about": "For full-color scenes only; Misty's own panes are flat.",
-    "wide": true,
-    "order": 16
   },
   "layout/FormFactorProvider": {
     "name": "FormFactorProvider",
@@ -727,6 +713,13 @@
     "about": "The window's tab panes; its margins are 0 today, so it shows as a plain box.",
     "wide": false,
     "order": 18
+  },
+  "layout/PathField": {
+    "name": "PathField",
+    "file": "layout/PathField.tsx",
+    "about": "The path bar of Files: press a folder to open it, or the empty part to type a path.",
+    "wide": false,
+    "order": 6
   },
   "layout/PathLine": {
     "name": "PathLine",
@@ -956,19 +949,19 @@
     "wide": true,
     "order": 50
   },
+  "patterns/AgentTurn": {
+    "name": "AgentTurn",
+    "file": "patterns/AgentTurn.tsx",
+    "about": "What a person asked, and the agent's work. The time and the tools show while a message is hovered, as on the second one here.",
+    "wide": true,
+    "order": 1
+  },
   "patterns/AutomationTimeEditor": {
     "name": "AutomationTimeEditor",
     "file": "patterns/AutomationTimeEditor.tsx",
     "about": "Shared schedule picker for Bot automations supporting interval, daily, weekdays, monthly, and 5-field cron modes with timezone and next-run previews.",
     "wide": false,
     "order": 79
-  },
-  "patterns/BotCard": {
-    "name": "BotCard",
-    "file": "patterns/BotCard.tsx",
-    "about": "Signed Bot approval and summary card with permission mode, device, Space, sites, limits, automations, and signature provenance.",
-    "wide": false,
-    "order": 77
   },
   "patterns/BotExchangeCard": {
     "name": "BotExchangeCard",
@@ -1061,6 +1054,13 @@
     "wide": true,
     "order": 1
   },
+  "patterns/ColumnBrowser": {
+    "name": "ColumnBrowser",
+    "file": "patterns/ColumnBrowser.tsx",
+    "about": "Finder's column view: pick a folder and its items open in the next column.",
+    "wide": true,
+    "order": 24
+  },
   "patterns/ComputerRow": {
     "name": "ComputerRow",
     "file": "patterns/home/ComputerRow.tsx",
@@ -1123,13 +1123,6 @@
     "wide": false,
     "order": 20
   },
-  "patterns/GetStarted": {
-    "name": "GetStarted",
-    "file": "patterns/GetStarted.tsx",
-    "about": "",
-    "wide": true,
-    "order": 12
-  },
   "patterns/HeroPage": {
     "name": "HeroPage",
     "file": "patterns/HeroPage.tsx",
@@ -1157,20 +1150,6 @@
     "wide": false,
     "order": 18
   },
-  "patterns/MemoryTree": {
-    "name": "MemoryTree",
-    "file": "patterns/MemoryTree.tsx",
-    "about": "Zoomable hierarchical Memory tree with Space switcher, breadcrumb zoom trail, visibility markers, read-only teammate branches, and search jump.",
-    "wide": true,
-    "order": 75
-  },
-  "patterns/MessageActions": {
-    "name": "MessageActions",
-    "file": "patterns/MessageActions.tsx",
-    "about": "",
-    "wide": false,
-    "order": 9
-  },
   "patterns/MessageComposer": {
     "name": "MessageComposer · MessageComposerSend · ComposerStatusRow · ComposerAttachment",
     "file": "patterns/MessageComposer.tsx",
@@ -1188,7 +1167,7 @@
   "patterns/ModelPicker": {
     "name": "ModelPicker",
     "file": "patterns/ModelPicker.tsx",
-    "about": "",
+    "about": "One button for the agent, its model, how hard it thinks and how fast it runs.",
     "wide": false,
     "order": 10
   },
@@ -1210,6 +1189,13 @@
     "file": "patterns/people/PersonRow.tsx",
     "about": "",
     "order": 16
+  },
+  "patterns/PhotoMap": {
+    "name": "PhotoMap",
+    "file": "patterns/PhotoMap.tsx",
+    "about": "Where pictures were taken, as pins that group as they crowd.",
+    "wide": true,
+    "order": 18
   },
   "patterns/PictureEditorDialog": {
     "name": "PictureEditorDialog",
@@ -1296,7 +1282,7 @@
   "patterns/StatusBarUsageArea": {
     "name": "StatusBarUsageArea",
     "file": "patterns/usage/StatusBarUsageArea.tsx",
-    "about": "Sample CLI reports. Open Usage to change the units or select a provider for its reset times.",
+    "about": "Separated per-agent quota pills (up to four in the bar, with extras behind the more icon) opening a visual gauge panel with an agent rail.",
     "wide": true,
     "order": 18
   },
@@ -1345,13 +1331,6 @@
     "name": "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · TurnTasks · TurnStatus · TurnChanges",
     "file": "patterns/ToolTimeline.tsx",
     "about": "",
-    "wide": true,
-    "order": 13
-  },
-  "patterns/WorkbenchLanding": {
-    "name": "WorkbenchLanding",
-    "file": "patterns/WorkbenchLanding.tsx",
-    "about": "Add a sample project to see the actions and shortcuts for an existing project.",
     "wide": true,
     "order": 13
   },

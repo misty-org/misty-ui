@@ -265,7 +265,7 @@ export function TabBar({
         data-slot="tab-bar"
         hidden={!shownBar}
         className={cn(
-          "absolute layer-chrome flex items-stretch gap-1 rounded-full p-1 border-(length:--hairline) border-charcoal-border bg-charcoal-card",
+          "absolute layer-chrome flex items-stretch gap-1 rounded-full p-1 bg-charcoal-card",
           "h-(--touch-bar) right-[calc(var(--inset-right)+var(--spacing)*8)] left-[calc(var(--inset-left)+var(--spacing)*8)]",
           topItems.length > 0 && "mx-auto max-w-60",
           "bottom-[max(var(--inset-bottom),calc(var(--spacing)*2))]",

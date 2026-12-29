@@ -51,10 +51,11 @@ export function TogglePills({
               "inline-flex items-center px-2 text-caption outline-none transition-colors",
               controlFrame.sm,
               "cursor-pointer",
-              !bare && "hairline-outline",
               active
-                ? "bg-control-active font-medium text-cream-bright outline-charcoal-border-strong hover:bg-control-hover focus-visible:bg-control-hover"
-                : "bg-transparent text-cream-muted outline-charcoal-border hover:bg-control-hover hover:text-cream focus-visible:bg-control-hover",
+                ? "bg-control-active font-medium text-cream-bright hover:bg-control-hover focus-visible:bg-control-hover"
+                : bare
+                  ? "bg-transparent text-cream-muted hover:bg-control-hover hover:text-cream focus-visible:bg-control-hover"
+                  : "bg-row-hover text-cream-muted hover:bg-control-hover hover:text-cream focus-visible:bg-control-hover",
             )}
           >
             {option.label}

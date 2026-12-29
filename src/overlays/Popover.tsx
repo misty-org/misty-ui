@@ -119,6 +119,7 @@ const PopoverContent = React.forwardRef<
       align = "center",
       side,
       sideOffset = 4,
+      collisionPadding = 8,
       forceMount,
       children,
       ...props
@@ -144,9 +145,9 @@ const PopoverContent = React.forwardRef<
           align={align}
           side={side ?? placement}
           sideOffset={sideOffset}
+          collisionPadding={collisionPadding}
           className={cn(
             popoverContentClass,
-            "max-w-[calc(100vw-var(--spacing)*4)]",
             popoverSizeClass[size],
             popoverKindClass[kind],
           )}
@@ -201,7 +202,7 @@ function PopoverText(props: { children: React.ReactNode }) {
 
 /**
  * A panel's own content between its line and its actions (a field, a list of rows, a meter),
- * set a step apart from the text above it.
+ * set a step apart from the text above it, or level with the panel's padding when it comes first.
  */
 function PopoverBody({
   children,
@@ -212,7 +213,7 @@ function PopoverBody({
   role?: string;
 }) {
   return (
-    <div data-slot="popover-body" className="mt-2 grid min-w-0 gap-2" {...props}>
+    <div data-slot="popover-body" className="mt-2 grid min-w-0 gap-2 first:mt-0" {...props}>
       {children}
     </div>
   );

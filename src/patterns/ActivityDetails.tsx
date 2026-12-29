@@ -97,7 +97,7 @@ export function ActivityMachineLoad({
       subject={computer}
     >
       {!rows.length ? (
-        <Text tone="muted" size="meta" role="status">
+        <Text tone="muted" size="meta" role="status" wrap>
           {unavailable
             ? "Resource usage is unavailable."
             : "Reading resource usage…"}

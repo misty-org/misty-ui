@@ -1039,7 +1039,7 @@
 /* In the row, not over the grid: in flow, and always drawn, as Excel's is. */
 .misty-sheets-html .sheet-bar .scrollbar.hscroll {
   position: relative; left: auto; right: auto; bottom: auto;
-  flex: 1 1 0; min-width: 3rem; height: 0.875rem; margin-right: 0.875rem;
+  flex: 1 1 0; min-width: 3rem; height: var(--misty-scrollbar-size, 0.4375rem); margin-right: var(--misty-scrollbar-size, 0.4375rem);
 }
 /* Lock-key indicators (`XL-UX-030`): plain status-bar text, like the mode. */
 .misty-sheets-html .sb-indicator { font-size: 0.75rem; color: var(--misty-sheets-muted-text-color); white-space: nowrap; flex: 0 0 auto; }
@@ -1410,12 +1410,13 @@
 /* Custom scrollbars — identical on every OS (no native scrollbar UI). */
 .misty-sheets-html .scrollbar { position: absolute; z-index: 6; }
 /* To the bottom of the grid: the horizontal bar is in the tab row below it now. */
-.misty-sheets-html .scrollbar.vscroll { top: 1.5rem; right: 0; bottom: 0; width: 0.875rem; }
-.misty-sheets-html .scrollbar.hscroll { left: 46px; bottom: 0; right: 14px; height: 14px; }
-.misty-sheets-html .scrollbar .thumb { position: absolute; background: var(--misty-sheets-muted-text-color); opacity: 0.35; border-radius: 7px; transition: opacity 0.12s; }
-.misty-sheets-html .scrollbar .thumb:hover, .misty-sheets-html .scrollbar .thumb.drag { opacity: 0.62; }
-.misty-sheets-html .scrollbar.vscroll .thumb { left: 3px; width: 8px; min-height: 28px; }
-.misty-sheets-html .scrollbar.hscroll .thumb { top: 3px; height: 8px; min-width: 28px; }
+.misty-sheets-html .scrollbar.vscroll { top: 1.5rem; right: 0; bottom: 0; width: var(--misty-scrollbar-size, 0.4375rem); }
+.misty-sheets-html .scrollbar.hscroll { left: 46px; bottom: 0; right: 14px; height: var(--misty-scrollbar-size, 0.4375rem); }
+.misty-sheets-html .scrollbar .thumb { position: absolute; background: var(--misty-scrollbar-thumb, color-mix(in srgb, var(--misty-sheets-text-color) 18%, transparent)); border-radius: 62.4375rem; transition: background-color 0.12s; }
+.misty-sheets-html .scrollbar .thumb:hover { background: var(--misty-scrollbar-thumb-hover, color-mix(in srgb, var(--misty-sheets-text-color) 34%, transparent)); }
+.misty-sheets-html .scrollbar .thumb.drag { background: var(--misty-scrollbar-thumb-active, color-mix(in srgb, var(--misty-sheets-text-color) 48%, transparent)); }
+.misty-sheets-html .scrollbar.vscroll .thumb { left: var(--misty-scrollbar-inset, 0.125rem); width: calc(var(--misty-scrollbar-size, 0.4375rem) - 2 * var(--misty-scrollbar-inset, 0.125rem)); min-height: 1.5rem; }
+.misty-sheets-html .scrollbar.hscroll .thumb { top: var(--misty-scrollbar-inset, 0.125rem); height: calc(var(--misty-scrollbar-size, 0.4375rem) - 2 * var(--misty-scrollbar-inset, 0.125rem)); min-width: 1.5rem; }
 .misty-sheets-html #grid { display: block; outline: none; }
 /* Keyboard focus has to be visible: the grid takes focus and every shortcut
    depends on it having focus, so "which pane am I typing into" must be

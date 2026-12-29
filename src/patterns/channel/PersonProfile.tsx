@@ -62,7 +62,7 @@ export function PersonProfile(props: {
           {menu ? <span className="absolute top-2 right-2">{menu}</span> : null}
         </div>
       ) : (
-        <div className="flex h-(--ui-header) flex-none items-center justify-end px-3">
+        <div className="flex h-(--ui-header) flex-none items-center justify-end px-(--ui-header-inset)">
           {menu}
         </div>
       )}

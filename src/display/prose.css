@@ -164,8 +164,8 @@
   max-width: 100%;
   margin: 1.1em 0;
   overflow-x: auto;
-  border: 1px solid var(--color-charcoal-border);
   border-radius: var(--radius-md);
+  background: var(--color-charcoal-card);
 
   & table {
     width: max-content;
@@ -218,7 +218,6 @@
   --shiki-token-link: var(--color-cream-bright);
   margin: 1.1em 0;
   overflow: hidden;
-  border: 1px solid var(--color-charcoal-border);
   border-radius: var(--radius-lg);
   background: var(--color-control-hover);
 
@@ -251,8 +250,7 @@
 .misty-prose-callout {
   margin: 1.1em 0;
   padding: 0.6em 0.85em;
-  border: 1px solid var(--color-charcoal-border);
-  border-left-width: 0.1875rem;
+  border-left: 0.1875rem solid var(--color-charcoal-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-control-hover);
 

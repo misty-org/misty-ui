@@ -6,7 +6,7 @@ import { SidewaysScroll } from "./SidewaysScroll";
 /**
  * One toolbar row of a FramedPage, or the header of one of its parts (the work's own bar, a
  * column's header): 54px (`main`, `--ui-header`) or Kura's 45px second row (`tools`), one 13.5px
- * gutter at both ends. `start` takes the room that is left (a title, a search field, a back
+ * gutter at both ends (`--ui-header-inset`), so nothing in it adds side padding of its own. `start` takes the room that is left (a title, a search field, a back
  * button); `children` sit at its end and never shrink below their content. It draws no fill and no
  * line: the FramedPage paints the frame's color behind it and the hairline under it. Not for an
  * overlay's or popup's own bar, which is a TopBar or BottomBar. On a touch screen the start always
@@ -24,6 +24,8 @@ export function FramedBar(props: {
   size?: "main" | "tools";
   /** What sits at its start (a title, a search field, a back button); it takes the room left. */
   start?: ReactNode;
+  /** Optional centered control group on desktop (such as a view switcher). */
+  center?: ReactNode;
   /** What sits at its end (the actions); it never shrinks below its content. */
   children?: ReactNode;
   "aria-label"?: string;
@@ -34,6 +36,7 @@ export function FramedBar(props: {
   const {
     size,
     start,
+    center,
     children,
     className,
     "aria-label": label,
@@ -47,30 +50,46 @@ export function FramedBar(props: {
       role={label ? "group" : undefined}
       aria-label={label}
       className={cn(
-        "flex min-w-0 shrink-0 items-center gap-(--ui-row-gap) px-(--ui-bar-inset)",
-        "[--window-toolbar-base-left:calc(var(--spacing)*3)] [--window-toolbar-base-right:calc(var(--spacing)*3)]",
+        "flex min-w-0 shrink-0 items-center gap-(--ui-control-gap) overflow-hidden px-(--ui-header-inset)",
+        "[--window-toolbar-base-left:var(--ui-header-inset)] [--window-toolbar-base-right:var(--ui-header-inset)]",
         size === "tools" ? "h-[min(calc(var(--spacing)*10),var(--ui-header))]" : "h-(--ui-header)",
         className,
       )}
     >
       {start ? (
         <div
+          data-slot="framed-bar-start"
           className={cn(
-            "flex flex-1 items-center gap-(--ui-row-gap)",
-            touch ? "min-w-24 overflow-hidden" : "min-w-0",
+            "flex flex-1 items-center gap-(--ui-control-gap) overflow-hidden",
+            touch ? "min-w-24" : center ? "min-w-0" : children ? "min-w-24" : "min-w-0",
           )}
         >
           {start}
         </div>
       ) : null}
-      {!children ? null : touch ? (
-        <SidewaysScroll fade className="ml-auto gap-(--ui-row-gap)">
+      {!center || touch ? null : (
+        <div
+          data-slot="framed-bar-center"
+          className="flex shrink-0 items-center gap-(--ui-control-gap)"
+        >
+          {center}
+        </div>
+      )}
+      {!children ? null : (
+        <SidewaysScroll
+          fade
+          data-slot="framed-bar-end"
+          className={cn(
+            "max-w-full",
+            touch
+              ? "ml-auto shrink gap-(--ui-control-gap)"
+              : center
+                ? "flex-1 justify-end gap-(--ui-row-gap)"
+                : "ml-auto shrink gap-(--ui-row-gap)",
+          )}
+        >
           {children}
         </SidewaysScroll>
-      ) : (
-        <div className="ml-auto flex shrink-0 items-center gap-(--ui-row-gap)">
-          {children}
-        </div>
       )}
     </div>
   );

@@ -313,7 +313,8 @@
     "render": "color",
     "aliases": [
       "engine:claude",
-      "engine:claude-agent-teams"
+      "engine:claude-agent-teams",
+      "engine:claude-code"
     ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
   },
@@ -1359,7 +1360,8 @@
     "render": "color",
     "aliases": [
       "engine:qoder",
-      "engine:qoder-cn"
+      "engine:qoder-cn",
+      "engine:qodercli"
     ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
   },
@@ -1371,7 +1373,8 @@
     ],
     "render": "color",
     "aliases": [
-      "engine:qwen-code"
+      "engine:qwen-code",
+      "engine:qwen"
     ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
   },

@@ -36,7 +36,7 @@
   visibility: hidden;
   pointer-events: none;
 }
-:has(> [data-slot="row-tools"][data-reveal="cover"]) {
+.group\/row:has(> [data-slot="row-tools"][data-reveal="cover"]) {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -56,7 +56,11 @@
     background-color: transparent;
   }
 
-  &:is(:hover, [data-touch-hover], :focus-within, :has([data-state="open"], [data-context-open])) {
+  &:hover,
+  &[data-touch-hover],
+  &:focus-within,
+  &:has(> [data-slot="row-tools"] [data-state="open"]),
+  &:has(> [data-slot="row-tools"] [data-context-open]) {
     background-color: var(--row-tools-ground, var(--row-tools-wash, var(--color-row-hover)));
 
     & > [data-slot="row-tools"] {

@@ -112,7 +112,7 @@ export function SectionHeading({
       data-kind={kind}
       className={cn(
         "flex min-w-0 items-center gap-2",
-        kind === "label" ? "min-h-6 px-0.5" : "h-8 px-2",
+        kind === "label" ? "min-h-(--ui-control-size-small) px-0.5" : "h-(--ui-heading-height) px-2",
         className,
       )}
     >

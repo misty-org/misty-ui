@@ -1,7 +1,9 @@
-import { Gauge } from "lucide-react";
+import { Settings, Zap } from "lucide-react";
 import * as React from "react";
 import { ChoiceGroup } from "../controls/ChoiceGroup";
-import type { ButtonIcon } from "../controls/Button";
+import { Button, type ButtonIcon } from "../controls/Button";
+import { IconButton } from "../controls/IconButton";
+import { LevelName, LevelSlider } from "../controls/LevelSlider";
 import { PaneLoading } from "../feedback/PaneLoading";
 import {
   Command,
@@ -12,8 +14,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "../overlays/Command";
-import { DropdownMenu, DropdownMenuContent } from "../overlays/DropdownMenu";
-import { MenuRadioGroup, MenuRadioItem } from "../overlays/MenuItem";
+import { MenuIconSlot } from "../overlays/MenuItem";
 import { MenuTrigger } from "../overlays/MenuTrigger";
 import { Popover, PopoverContent } from "../overlays/Popover";
 import { Text } from "../display/Text";
@@ -24,7 +25,10 @@ export interface ModelPickerModel {
   value: string;
   /** Its own name, such as "Sonnet 5.5". */
   label: string;
-  /** What else it goes by, such as its id. Not shown; the search matches it. */
+  /**
+   * What else it goes by, such as its id. The search matches it; it shows only beside a model that
+   * shares its name with another.
+   */
   detail?: string;
   /** The reasoning-effort levels it takes, weakest first; empty when it takes none. */
   efforts: readonly string[];
@@ -32,8 +36,25 @@ export interface ModelPickerModel {
   keywords?: readonly string[];
   /** "more" puts it under "More models", as the engine's own menu does. */
   section?: "main" | "more";
-  /** Optional provider name for filtering a multi-provider list. */
+  /** Whose model it is, for a list with several agents' or providers' models. */
   provider?: string;
+}
+
+/** One agent in the picker's rail. */
+export interface ModelPickerAgent {
+  value: string;
+  /** Its name, which its models give as their `provider`. */
+  label: string;
+  /** Its logo. */
+  icon: ButtonIcon;
+}
+
+/** A faster way to run the same model, as a switch beside the effort. */
+export interface ModelPickerSpeed {
+  /** The engine's own name for it, such as "Fast". */
+  label: string;
+  on: boolean;
+  onChange(on: boolean): void;
 }
 
 export interface ModelPickerProps {
@@ -49,13 +70,13 @@ export interface ModelPickerProps {
   shown: string;
   /** The current effort, or "" when the current model takes none. */
   effort: string;
-  /** The current model's levels; the effort button hides when there are none. */
+  /** The current model's levels; the effort slider hides when there are none. */
   efforts: readonly string[];
   /** The level a row would run at if picked now. */
   effortFor(value: string): string;
   /** A level's name: the engine's own when it gives one. */
   effortLabel(level: string): string;
-  /** What the engine notes on a level in its menu, such as "Recommended". */
+  /** What the engine notes on a level, such as "Recommended": its tooltip at the picker's foot. */
   effortNote?(level: string): string | undefined;
   /** A row picked, with the level shown on it (changed by the arrow keys, or its own). */
   onPick(value: string, effort: string): void;
@@ -65,7 +86,7 @@ export interface ModelPickerProps {
     choose: (index: number) => void,
     picker: { close(): void; switchProvider?(direction: 1 | -1): void },
   ): () => void;
-  /** Register this mounted picker, including its visible effort menu. */
+  /** Register this mounted picker, including its effort slider. */
   registerControls?(
     element: HTMLElement,
     control: {
@@ -80,18 +101,30 @@ export interface ModelPickerProps {
   comparisonOnly?: boolean;
   onToggleModel?(value: string): void;
   onEffort(level: string): void;
-  /** More rows at the end of the effort menu, such as a speed switch. */
-  effortRows?: React.ReactNode;
-  /** `icon` when the bar is short of room: the mark and a gauge, without words. */
+  /** The model's faster speed, when it has one. */
+  speed?: ModelPickerSpeed;
+  /**
+   * The agents whose models are listed, as a rail of logos beside them. The picker opens on the
+   * current model's agent, a logo shows another's models, and a search looks through them all.
+   * Leave out where the agent is fixed.
+   */
+  agents?: readonly ModelPickerAgent[];
+  /** Opens where agents are installed and signed in: the rail's last button. */
+  onManageAgents?(): void;
+  /** Which edge of its trigger the picker lines up with. Default "start". */
+  align?: "start" | "end";
+  /** `icon` when the bar is short of room: the mark, without words. */
   mode?: "full" | "icon";
   disabled?: boolean;
 }
 
 /**
- * The model and how hard it thinks, as two buttons side by side (after OpenChamber's): the model
- * opens a search over the models, one name per row and a radio bullet on the current one; a model picked
- * runs at the level last used with it. The level is its own button and menu, shown only for a model
- * that takes levels.
+ * Which agent, which model and how hard it thinks, as one quiet button ("Opus 5.6 High") that
+ * opens one popup: a search over the models, one name per row and a radio bullet on the current
+ * one, the agents as a rail of logos beside them when there is a choice of agent (`agents`), and at
+ * the foot the effort as a slider with the model's faster speed after it. A model picked runs at the
+ * level last used with it. The foot shows only for a model that takes levels or has a faster speed.
+ * A composer never draws the agent, the effort or the speed as buttons of their own.
  *
  * ```tsx
  * <ModelPicker label="Model" icon={mark} models={models} value={id} shown="Sonnet 5.5"
@@ -100,20 +133,20 @@ export interface ModelPickerProps {
  * ```
  */
 export function ModelPicker(props: ModelPickerProps) {
-  const icon = props.mode === "icon";
-  const [modelOpen, setModelOpen] = React.useState(false);
-  const [effortOpen, setEffortOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+  const toEffort = React.useRef(false);
   return (
     <div
-      className="flex min-w-0 max-w-full items-center gap-1"
+      className="flex min-w-0 max-w-full items-center"
       data-composer-control="model"
       ref={(element) => {
         if (!element || props.disabled) return;
         return props.registerControls?.(element, {
-          open: () => setModelOpen(true),
+          open: () => setOpen(true),
           openEffort() {
             if (!props.efforts.length) return false;
-            setEffortOpen(true);
+            toEffort.current = true;
+            setOpen(true);
             return true;
           },
           // The CLI catalog already contains only selectable levels in order.
@@ -130,64 +163,143 @@ export function ModelPicker(props: ModelPickerProps) {
         });
       }}
     >
-      <ModelList {...props} open={modelOpen} setOpen={setModelOpen} />
-      {props.efforts.length ? (
-        <DropdownMenu open={effortOpen} onOpenChange={setEffortOpen}>
-          {icon ? (
-            <MenuTrigger
-              label={`Reasoning effort: ${props.effortLabel(props.effort)}`}
-              iconOnly
-              icon={Gauge}
-              disabled={props.disabled}
-            />
-          ) : (
-            <MenuTrigger
-              label="Reasoning effort"
-              icon={Gauge}
-              value={props.effortLabel(props.effort)}
-              chevron={false}
-              disabled={props.disabled}
-              className="shrink-0"
-            />
-          )}
-          <DropdownMenuContent
-            align="start"
-            side="top"
-            width="md"
-            data-misty-layer-portal
+      <ModelList {...props} open={open} setOpen={setOpen} toEffort={toEffort} />
+    </div>
+  );
+}
+
+/** The agents beside the models. Its keys stay its own, so the list never picks a model for them. */
+function AgentRail(
+  props: Pick<ModelPickerProps, "agents" | "disabled" | "onManageAgents"> & {
+    /** The agent whose models are listed; "" while a search looks through them all. */
+    shown: string;
+    onShow(name: string): void;
+  },
+) {
+  return (
+    <div
+      role="group"
+      aria-label="Agents"
+      className="scrollbar-none flex shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-charcoal-border p-1"
+      // A click leaves the focus in the search, so typing goes on there.
+      onMouseDown={(event) => event.preventDefault()}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") event.stopPropagation();
+      }}
+    >
+      {props.agents?.map((agent) => (
+        <IconButton
+          key={agent.value}
+          label={agent.label}
+          tooltipSide="left"
+          aria-pressed={agent.label === props.shown}
+          disabled={props.disabled}
+          onClick={() => props.onShow(agent.label)}
+        >
+          <MenuIconSlot icon={agent.icon} inButton />
+        </IconButton>
+      ))}
+      {props.onManageAgents ? (
+        <IconButton
+          label="Manage agents"
+          tooltipSide="left"
+          className="mt-auto"
+          onClick={props.onManageAgents}
+        >
+          <Settings />
+        </IconButton>
+      ) : null}
+    </div>
+  );
+}
+
+/** How hard the model thinks and how fast it runs, at the picker's foot. */
+function EffortFoot(props: ModelPickerProps) {
+  const { efforts, effort, onEffort, speed } = props;
+  const at = Math.max(0, efforts.indexOf(effort));
+  // The level under the thumb while it is dragged; only letting go picks it.
+  const [dragged, setDragged] = React.useState<number>();
+  if (!efforts.length && !speed) return null;
+  const shown = efforts[dragged ?? at] ?? effort;
+  const note = props.effortNote?.(shown);
+  const level = dragged ?? at;
+  return (
+    <div
+      data-slot="model-picker-foot"
+      className="flex shrink-0 flex-col border-t border-charcoal-border px-3 py-2"
+    >
+      <div className="flex min-h-7 items-center gap-1.5">
+        {efforts.length ? (
+          <>
+            <Text size="meta" tone="muted" className="shrink-0">
+              Effort
+            </Text>
+            <LevelName level={level} levels={efforts.length}>
+              {props.effortLabel(shown)}
+            </LevelName>
+            {note ? (
+              <Text size="caption" tone="muted" className="min-w-0">
+                {note}
+              </Text>
+            ) : null}
+          </>
+        ) : null}
+        {speed ? (
+          <Button
+            variant="quiet"
+            size="sm"
+            icon={Zap}
+            className="ml-auto"
+            aria-pressed={speed.on}
+            disabled={props.disabled}
+            onClick={() => speed.onChange(!speed.on)}
           >
-            <MenuRadioGroup value={props.effort} onValueChange={props.onEffort}>
-              {props.efforts.map((level) => {
-                const note = props.effortNote?.(level);
-                return (
-                  <MenuRadioItem
-                    key={level}
-                    value={level}
-                    label={props.effortLabel(level)}
-                    state={note ? <Text tone="muted">{note}</Text> : undefined}
-                  />
-                );
-              })}
-            </MenuRadioGroup>
-            {props.effortRows}
-          </DropdownMenuContent>
-        </DropdownMenu>
+            {speed.label}
+          </Button>
+        ) : null}
+      </div>
+      {efforts.length > 1 ? (
+        <LevelSlider
+          aria-label="Reasoning effort"
+          aria-valuetext={[props.effortLabel(shown), note]
+            .filter(Boolean)
+            .join(", ")}
+          className="mt-1 mb-1.5"
+          levels={efforts.length}
+          value={level}
+          disabled={props.disabled}
+          onValueChange={setDragged}
+          onValueCommit={(next) => {
+            setDragged(undefined);
+            const picked = efforts[next];
+            if (picked && picked !== effort) onEffort(picked);
+          }}
+        />
       ) : null}
     </div>
   );
 }
 
 function ModelList(
-  props: ModelPickerProps & { open: boolean; setOpen(value: boolean): void },
+  props: ModelPickerProps & {
+    open: boolean;
+    setOpen(value: boolean): void;
+    /** Opened for the effort: the slider takes the focus instead of the search. */
+    toEffort: React.RefObject<boolean>;
+  },
 ) {
   const { open } = props;
   const [query, setQuery] = React.useState("");
-  const [provider, setProvider] = React.useState("");
+  // The provider browsed to; until then a rail shows the current model's own agent.
+  const [provider, setProvider] = React.useState<string>();
   const search = React.useRef<HTMLInputElement>(null);
+  const content = React.useRef<HTMLDivElement>(null);
+  const effort = props.efforts.length ? props.effortLabel(props.effort) : "";
+  const railed = Boolean(props.agents?.length);
   const setOpen = (next: boolean) => {
     if (!next) {
       setQuery("");
-      setProvider("");
+      setProvider(undefined);
     }
     props.setOpen(next);
   };
@@ -200,11 +312,21 @@ function ModelList(
       ),
     ),
   ];
+  const own = props.models?.find((model) => model.value === props.value);
+  const browsed = provider ?? (railed ? (own?.provider ?? "") : "");
   const filter =
-    providers.length > 1 && providers.includes(provider) ? provider : "";
+    (providers.length > 1 || railed) &&
+    providers.includes(browsed) &&
+    !(railed && query.trim())
+      ? browsed
+      : "";
   const models = filter
     ? props.models?.filter((model) => model.provider === filter)
     : props.models;
+  // A name alone tells most models apart; two with the same name show what else they go by.
+  const names = new Map<string, number>();
+  for (const model of models ?? [])
+    names.set(model.label, (names.get(model.label) ?? 0) + 1);
   const showProvider = (name: string) => {
     setQuery("");
     setProvider(name);
@@ -213,47 +335,58 @@ function ModelList(
   // T3 adjacentModelPickerProvider with All as the first entry. Browsing
   // affects the visible list only. Each row retains its original model key.
   const switchProvider = (direction: 1 | -1) => {
-    const entries = ["", ...providers];
+    const entries = railed ? providers : ["", ...providers];
     const index = entries.indexOf(filter);
     showProvider(
       entries[(index + direction + entries.length) % entries.length] ?? "",
     );
   };
+  const { onManageAgents } = props;
+  const manageAgents = onManageAgents
+    ? () => {
+        setOpen(false);
+        onManageAgents();
+      }
+    : undefined;
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      {props.mode === "icon" ? (
-        <MenuTrigger
-          kind="popover"
-          label={`${props.label}: ${props.shown}`}
-          iconOnly
-          icon={props.icon}
-          disabled={props.disabled}
-        />
-      ) : (
-        <MenuTrigger
-          kind="popover"
-          label={props.label}
-          icon={props.icon}
-          value={props.shown}
-          chevron={false}
-          disabled={props.disabled}
-          className="max-w-full"
-        />
-      )}
+      <MenuTrigger
+        kind="popover"
+        label={[`${props.label}: ${props.shown}`, effort]
+          .filter(Boolean)
+          .join(", ")}
+        icon={props.icon}
+        disabled={props.disabled}
+        iconOnly={props.mode === "icon"}
+        className={props.mode === "icon" ? undefined : "max-w-full"}
+        value={
+          <>
+            <span className="text-cream">{props.shown}</span>
+            {effort ? ` ${effort}` : null}
+          </>
+        }
+      />
       <PopoverContent
-        align="start"
+        ref={content}
+        align={props.align ?? "start"}
         side="top"
         kind="flush"
         size="lg"
+        aria-label={props.label}
         onOpenAutoFocus={(event) => {
-          if (search.current) {
+          const slider = props.toEffort.current
+            ? content.current?.querySelector<HTMLElement>("[role=slider]")
+            : null;
+          props.toEffort.current = false;
+          const target = slider ?? search.current;
+          if (target) {
             event.preventDefault();
-            search.current.focus();
+            target.focus();
           }
         }}
         data-misty-layer-portal
       >
-        {providers.length > 1 && (
+        {providers.length > 1 && !railed && (
           <>
             <ChoiceGroup
               label="Provider"
@@ -298,6 +431,7 @@ function ModelList(
             );
           }}
           label={props.label}
+          className="h-auto min-h-0"
           defaultValue={props.value}
           onClickCapture={(event) => {
             additive.current = event.shiftKey;
@@ -313,74 +447,86 @@ function ModelList(
             placeholder="Search models"
             aria-label="Search models"
           />
-          <CommandList>
-            {models === undefined ? (
-              <PaneLoading label={props.label} inline />
-            ) : (
-              <>
-                <CommandEmpty>
-                  {models.length
-                    ? "No models match"
-                    : "This engine doesn't list its models"}
-                </CommandEmpty>
-                {[
-                  models.filter((model) => model.section !== "more"),
-                  models.filter((model) => model.section === "more"),
-                ].map((group, index) =>
-                  group.length ? (
-                    <React.Fragment key={index}>
-                      {index > 0 &&
-                      models.some((model) => model.section !== "more") ? (
-                        <CommandSeparator />
-                      ) : null}
-                      <CommandGroup>
-                        {group.map((model) => (
-                          <CommandItem
-                            data-model-option=""
-                            key={model.value}
-                            value={model.value}
-                            keywords={[
-                              model.label,
-                              ...(model.detail ? [model.detail] : []),
-                              ...(model.keywords ?? []),
-                            ]}
-                            label={model.label}
-                            description={
-                              model.detail && model.detail !== model.label
-                                ? model.detail
-                                : model.value !== "default" &&
-                                    model.value !== model.label
-                                  ? model.value
-                                  : undefined
-                            }
-                            checked={
-                              props.selectedModels?.includes(model.value) ??
-                              model.value === props.value
-                            }
-                            onSelect={() => {
-                              if (
-                                (additive.current || props.comparisonOnly) &&
-                                props.onToggleModel
-                              ) {
-                                additive.current = false;
-                                props.onToggleModel(model.value);
-                                return;
+          <div className={railed ? "flex h-72 min-h-0" : "contents"}>
+            {railed ? (
+              <AgentRail
+                agents={props.agents}
+                disabled={props.disabled}
+                shown={filter}
+                onShow={showProvider}
+                onManageAgents={manageAgents}
+              />
+            ) : null}
+            <CommandList
+              className={railed ? "max-h-none min-w-0 flex-1" : undefined}
+            >
+              {models === undefined ? (
+                <PaneLoading label={props.label} inline />
+              ) : (
+                <>
+                  <CommandEmpty>
+                    {models.length
+                      ? "No models match"
+                      : "This engine doesn't list its models"}
+                  </CommandEmpty>
+                  {[
+                    models.filter((model) => model.section !== "more"),
+                    models.filter((model) => model.section === "more"),
+                  ].map((group, index) =>
+                    group.length ? (
+                      <React.Fragment key={index}>
+                        {index > 0 &&
+                        models.some((model) => model.section !== "more") ? (
+                          <CommandSeparator />
+                        ) : null}
+                        <CommandGroup>
+                          {group.map((model) => (
+                            <CommandItem
+                              data-model-option=""
+                              key={model.value}
+                              value={model.value}
+                              keywords={[
+                                model.label,
+                                ...(model.detail ? [model.detail] : []),
+                                ...(model.keywords ?? []),
+                              ]}
+                              label={model.label}
+                              description={
+                                (names.get(model.label) ?? 0) > 1
+                                  ? (model.detail ?? model.value)
+                                  : railed && !filter
+                                    ? model.provider
+                                    : undefined
                               }
-                              setOpen(false);
-                              props.onPick(
-                                model.value,
-                                props.effortFor(model.value),
-                              );
-                            }}
-                          />
-                        ))}
-                      </CommandGroup>
-                    </React.Fragment>
-                  ) : null,
-                )}
-              </>
-            )}
-          </CommandList>
+                              checked={
+                                props.selectedModels?.includes(model.value) ??
+                                model.value === props.value
+                              }
+                              onSelect={() => {
+                                if (
+                                  (additive.current || props.comparisonOnly) &&
+                                  props.onToggleModel
+                                ) {
+                                  additive.current = false;
+                                  props.onToggleModel(model.value);
+                                  return;
+                                }
+                                setOpen(false);
+                                props.onPick(
+                                  model.value,
+                                  props.effortFor(model.value),
+                                );
+                              }}
+                            />
+                          ))}
+                        </CommandGroup>
+                      </React.Fragment>
+                    ) : null,
+                  )}
+                </>
+              )}
+            </CommandList>
+          </div>
           {props.onToggleModel && (
             <Text tone="muted" size="caption" wrap className="px-3 py-2">
               {props.comparisonOnly
@@ -389,6 +535,7 @@ function ModelList(
             </Text>
           )}
         </Command>
+        <EffortFoot {...props} />
       </PopoverContent>
     </Popover>
   );

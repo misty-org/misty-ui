@@ -1,21 +1,7 @@
 [data-slot="nav-branch"] {
-  --branch-x: calc(var(--spacing) * 4);
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 0.5);
-}
-[data-slot="nav-branch"][data-under="face"] {
-  --branch-x: calc(var(--spacing) * 4);
-}
-[data-slot="nav-branch"]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--branch-x);
-  border-left: var(--hairline) solid var(--color-charcoal-border);
-  pointer-events: none;
 }
 [data-slot="nav-branch-item"] {
   display: flex;

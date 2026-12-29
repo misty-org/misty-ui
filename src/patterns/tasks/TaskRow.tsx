@@ -9,7 +9,7 @@ import {
   type TaskPriority,
   type TaskStatus,
 } from "../../display/TaskMarks";
-import { rowShape, rowShapeTwoLine } from "../../display/row_shape";
+import { RowItem } from "../../display/RowItem";
 import { OverflowFadeText } from "../../layout/OverflowFadeText";
 import { FoldChevron } from "../../overlays/MenuChevron";
 import { RowActions } from "../../overlays/RowActions";
@@ -120,7 +120,7 @@ export const TaskChip = React.forwardRef<
     }}
     onPointerDown={(event) => event.stopPropagation()}
     className={cn(
-      "pointer-events-auto inline-flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-0.5 outline-none",
+      "pointer-events-auto inline-flex h-(--ui-control-size-small) min-w-(--ui-control-size-small) shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-0.5 outline-none",
       "transition-colors hover:bg-control-hover focus-visible:bg-control-hover data-[state=open]:bg-control-active",
       className,
     )}
@@ -205,7 +205,7 @@ export function TaskFieldChips({
       {shown.map((field) => (
         <span
           key={field.name}
-          className="inline-flex h-6 min-w-0 max-w-40 items-center rounded-full px-2 text-caption text-cream-muted hairline-outline outline-charcoal-border-strong"
+          className="inline-flex h-(--ui-control-size-small) min-w-0 max-w-40 items-center rounded-full bg-row-hover px-2 text-caption text-cream-muted"
         >
           <OverflowFadeText>{field.value ? `${field.name} ${field.value}` : field.name}</OverflowFadeText>
         </span>
@@ -369,23 +369,27 @@ export function TaskRow({
     </Tooltip>
   );
   const row = (
-    <div
+    <RowItem
       {...rest}
       ref={rowRef}
-      data-slot="task-row"
-      data-touch-row={touch ? "" : undefined}
-      data-selected={selected || checked || undefined}
+      slotName="task-row"
+      hover="control"
+      selected={selected || checked}
+      touchRow={touch}
       data-checked={checked || undefined}
       data-status={status}
-      style={depth ? { paddingInlineStart: `calc(var(--spacing) * ${2 + Math.min(depth, 6) * 4})` } : undefined}
+      style={
+        depth
+          ? {
+              paddingInlineStart: `calc(var(--ui-row-inset) + var(--spacing) * ${Math.min(depth, 6) * 4})`,
+            }
+          : undefined
+      }
       className={cn(
-        "group/row relative @container/task",
-        rowShape,
-        "h-10 gap-3",
-        "[content-visibility:auto] [contain-intrinsic-block-size:auto_calc(var(--spacing)*9)]",
+        "@container/task",
+        "[content-visibility:auto] [contain-intrinsic-block-size:auto_var(--ui-row-height)]",
         "text-control text-cream",
-        "transition-colors hover:bg-control-hover has-[[data-task-open]:focus-visible]:bg-control-hover",
-        "data-[selected]:bg-control-active",
+        "has-[[data-task-open]:focus-visible]:bg-control-hover",
         className,
       )}
     >
@@ -475,7 +479,7 @@ export function TaskRow({
       >
         {chips ? (
           // One line of chips: those that don't fit wrap under it, out of sight.
-          <span className="flex h-6 min-w-0 flex-wrap justify-end gap-x-1.5 gap-y-2 overflow-hidden">
+          <span className="flex h-(--ui-control-size-small) min-w-0 flex-wrap justify-end gap-x-1.5 gap-y-2 overflow-hidden">
             {labels?.length ? (
               <LabelsFact labels={labels} control={controls?.labels} className="@max-[44rem]/task:hidden" />
             ) : null}
@@ -521,28 +525,33 @@ export function TaskRow({
           </span>
         ) : null}
       </span>
-    </div>
+    </RowItem>
   );
   const dots = labels?.length ? <TagDots tags={labels} /> : null;
   const dueText = due && dueShown ? <TaskDue due={due} tone={dueTone} label={dueLabel} /> : null;
   const touchRow = (
-    <div
+    <RowItem
       {...rest}
       ref={rowRef}
-      data-slot="task-row"
-      data-touch-row=""
-      data-selected={selected || checked || undefined}
+      slotName="task-row"
+      multiline
+      hover="control"
+      selected={selected || checked}
+      touchRow
       data-checked={checked || undefined}
       data-status={status}
-      style={depth ? { paddingInlineStart: `calc(var(--spacing) * ${2 + Math.min(depth, 6) * 4})` } : undefined}
+      style={
+        depth
+          ? {
+              paddingInlineStart: `calc(var(--ui-row-inset) + var(--spacing) * ${Math.min(depth, 6) * 4})`,
+            }
+          : undefined
+      }
       className={cn(
-        "group/row relative",
-        rowShapeTwoLine,
-        "flex-col items-stretch justify-center gap-1 py-2",
+        "flex-col items-stretch justify-center gap-1",
         "[content-visibility:auto] [contain-intrinsic-block-size:auto_calc(var(--spacing)*14)]",
-        "text-control text-cream transition-colors",
-        "hover:bg-control-hover has-[[data-task-open]:focus-visible]:bg-control-hover",
-        "data-[selected]:bg-control-active",
+        "text-control text-cream",
+        "has-[[data-task-open]:focus-visible]:bg-control-hover",
         className,
       )}
     >
@@ -625,7 +634,7 @@ export function TaskRow({
           {shownFace}
         </span>
       ) : null}
-    </div>
+    </RowItem>
   );
   const rendered = touch ? touchRow : row;
   if (!touch || !swipe) return rendered;

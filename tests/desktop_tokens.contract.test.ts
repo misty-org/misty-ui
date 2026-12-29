@@ -34,6 +34,15 @@ describe("desktop density", () => {
     expect(desktop).not.toMatch(/\b(font-size|zoom|transform):/);
   });
 
+  it("gives every tag one height, and a heading its controls' height", () => {
+    expect(value(desktop, "ui-tag-size")).toBe(20);
+    expect(desktop).toContain("--ui-heading-height: var(--ui-control-size);");
+    for (const file of ["display/Badge", "display/CountMark", "display/Kbd", "display/StateMark"])
+      expect(readFileSync(new URL(`../src/${file}.tsx`, import.meta.url), "utf8")).toContain("(--ui-tag-size)");
+    for (const file of ["layout/SectionHeading", "navigation/NavRow"])
+      expect(readFileSync(new URL(`../src/${file}.tsx`, import.meta.url), "utf8")).toContain("h-(--ui-heading-height)");
+  });
+
   it("keeps all surface corners on the shared radius scale", () => {
     for (const [name, pixels] of Object.entries({ xs: 3, sm: 5, md: 9, lg: 11, xl: 15, "2xl": 17 }))
       expect(value(base, "radius-" + name)).toBe(pixels);

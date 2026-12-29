@@ -10,10 +10,10 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ArrowUp,Check,Mic,X,type LucideIcon } from "lucide-react";
+import { ArrowUp, Check, Mic, X, type LucideIcon } from "lucide-react";
 import { Textarea } from "../controls/Textarea";
 import { Text } from "../display/Text";
-import { IconButton,type IconButtonProps } from "../controls/IconButton";
+import { IconButton, type IconButtonProps } from "../controls/IconButton";
 import { CompactControls } from "../controls/RowContext";
 import {
   ActionBar,
@@ -21,7 +21,7 @@ import {
   type ActionBarSize,
 } from "../layout/ActionBar";
 import { commitScrollPosition } from "../layout/observe_scroll_content";
-import { PathLine,type PathLineSegment } from "../layout/PathLine";
+import { PathLine, type PathLineSegment } from "../layout/PathLine";
 import { cn } from "../class_names";
 import { NewMessagesLine } from "./channel/ChannelLayout";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
@@ -60,24 +60,24 @@ const channelTextClass = "px-1 py-1.5 text-body leading-5";
 export type MessageComposerVariant = "plain" | "card" | "dock" | "channel";
 
 const boxClass = {
-  plain: "rounded-xl border",
+  plain: "rounded-xl",
   card: "relative rounded-xl",
-  dock: "relative flex flex-col rounded-xl px-2 pt-1.5 pb-2 hairline-outline",
+  dock: "relative flex flex-col rounded-xl px-2 pt-1.5 pb-2",
   channel: "relative rounded-xl",
 } as const;
-/** The box's edge and fill while nothing is dragged over it. */
+/** The box's fill while nothing is dragged over it. */
 const restingClass = {
-  plain: "border-charcoal-border bg-charcoal-card",
+  plain: "bg-charcoal-card",
   card: "bg-charcoal-card",
-  dock: "bg-composer outline-charcoal-border",
+  dock: "bg-composer",
   channel: "bg-charcoal-hover",
 } as const;
 /** Files dragged over the box. */
 const draggingClass = {
-  plain: "border-cream-muted bg-charcoal-hover",
-  card: "bg-charcoal-hover hairline-outline outline-charcoal-border-strong",
-  dock: "bg-charcoal-hover outline-charcoal-border-strong",
-  channel: "bg-charcoal-active hairline-outline outline-charcoal-border-strong",
+  plain: "bg-charcoal-hover",
+  card: "bg-charcoal-hover",
+  dock: "bg-charcoal-hover",
+  channel: "bg-charcoal-active",
 } as const;
 
 /** The card's text: 15px in a 24.75px line, or body type in a taller box when roomy. */
@@ -116,8 +116,9 @@ export type MessageComposerProps = Omit<ComponentProps<"div">, "children"> & {
   validationMessage?: string;
   /**
    * The bar under the text, in order: the leading controls (the + menu with attach and screen
-   * capture, the mode), then the one long name that may shorten, such as the model, marked
-   * `shrink`. It never wraps: labels turn into icons, the shrink item fades, then items fold
+   * capture, the mode as its icon), then the one long name that may shorten, the model, marked
+   * `shrink` and stood at the end beside Send (`place: "end"`). Where the chat works (its computer,
+   * folder and branch) is never here: that is `path`. It never wraps: labels turn into icons, the shrink item fades, then items fold
    * into ⋯, in the order their priorities say. In the channel variant they sit before the text,
    * in its row.
    */
@@ -131,7 +132,7 @@ export type MessageComposerProps = Omit<ComponentProps<"div">, "children"> & {
   barLabel?: string;
   /** The bar's control height: md 36 (default) or sm 27. */
   barSize?: ActionBarSize;
-  /** Where the chat works, as one quiet line under the box: Space › folder. */
+  /** Where the chat works, as one quiet line under the box: computer › folder › branch. */
   path?: ReadonlyArray<PathLineSegment>;
   /** The path line's accessible name. Default "Where this chat works". */
   pathLabel?: string;
@@ -167,10 +168,14 @@ const floatingDockClass = cn(
  * keyboard comes and goes when the person was reading the end.
  */
 export function ComposerDock({
+  column = false,
   className,
   children,
   ...props
-}: ComponentProps<"section">) {
+}: ComponentProps<"section"> & {
+  /** Holds what is in it to the column an agent's messages read in, so their edges line up. */
+  column?: boolean;
+}) {
   const ref = useRef<HTMLElement>(null);
   const [away, setAway] = useState(false);
   const [newBelow, setNewBelow] = useState(0);
@@ -311,7 +316,13 @@ export function ComposerDock({
       )}
       {...props}
     >
-      {children}
+      {column ? (
+        <div className="mx-auto flex w-full max-w-201 min-w-0 flex-col">
+          {children}
+        </div>
+      ) : (
+        children
+      )}
       <NewMessagesLine
         count={newBelow}
         away={away}
@@ -541,7 +552,13 @@ export const MessageComposer = forwardRef<HTMLDivElement, MessageComposerProps>(
               label={barLabel}
               size={barSize}
               items={items ?? []}
-              end={end}
+              end={
+                docked && end ? (
+                  <span className="flex items-center gap-1">{end}</span>
+                ) : (
+                  end
+                )
+              }
             />
           </div>
         )}
@@ -554,7 +571,7 @@ export const MessageComposer = forwardRef<HTMLDivElement, MessageComposerProps>(
         className={cn("flex min-w-0 flex-col", frameClassName)}
       >
         {box}
-        <PathLine label={pathLabel} segments={path} className="px-3" />
+        <PathLine label={pathLabel} segments={path} className="mt-1 px-3" />
       </div>
     );
   },
@@ -601,7 +618,9 @@ export function MessageComposerSend({
     <IconButton
       ref={buttonRef}
       variant="primary"
+      data-composer-action=""
       {...props}
+      className={cn("rounded-full", props.className)}
       onClick={(event) => {
         if (Date.now() - lastTouchSubmitRef.current < 400) {
           event.preventDefault();
@@ -620,6 +639,48 @@ export function MessageComposerSend({
       disabled={isDisabled}
     >
       <ArrowUp />
+    </IconButton>
+  );
+}
+
+/**
+ * The stop button that stands in Send's place while an agent or Bot runs: a soft neutral disc
+ * the same size as Send, with a crisp centered stop square.
+ */
+export function MessageComposerStop({
+  stopping,
+  disabled,
+  onMouseDown,
+  onPointerDown,
+  ...props
+}: Omit<IconButtonProps, "children"> & {
+  /** Stopping: disables the button while cancellation settles. */
+  stopping?: boolean;
+}) {
+  return (
+    <IconButton
+      variant="soft"
+      data-composer-action=""
+      {...props}
+      className={cn("rounded-full", props.className)}
+      onMouseDown={(event) => {
+        event.preventDefault();
+        onMouseDown?.(event);
+      }}
+      onPointerDown={(event) => {
+        event.preventDefault();
+        onPointerDown?.(event);
+      }}
+      disabled={Boolean(disabled || stopping)}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        className="size-(--ui-icon) shrink-0"
+        fill="currentColor"
+      >
+        <rect x="3.5" y="3.5" width="9" height="9" rx="1.75" />
+      </svg>
     </IconButton>
   );
 }

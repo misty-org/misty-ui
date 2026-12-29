@@ -41,10 +41,8 @@ export function approvalChoices(
       .join(". ");
     return { decision, label, description: description || undefined, warning };
   }
-  const primary = [
-    ...(!provider || once ? [choice("allow_once", "Allow once", once)] : []),
-    ...(!provider || deny ? [choice("deny", "Deny", deny)] : []),
-  ];
+  const dismissive = !provider || deny ? [choice("deny", "Deny", deny)] : [];
+  const allowOnce = !provider || once ? [choice("allow_once", "Allow once", once)] : [];
   const remembered =
     !provider || once
       ? [
@@ -53,11 +51,12 @@ export function approvalChoices(
         ]
       : [];
   const extra = [...remembered, choice("cancel", "Cancel")];
+  // Dismissive actions on the left, remembered scopes in the middle, primary affirmative on the right.
   const actions = provider
-    ? primary
-    : [...primary.slice(0, 1), ...remembered, ...primary.slice(1)];
+    ? [...dismissive, ...allowOnce]
+    : [...dismissive, ...remembered, ...allowOnce];
   const warnings = new Map<string, string[]>();
-  for (const c of [...primary, ...remembered]) {
+  for (const c of [...dismissive, ...allowOnce, ...remembered]) {
     if (c.warning)
       warnings.set(c.warning, [...(warnings.get(c.warning) ?? []), c.label]);
   }

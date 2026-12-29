@@ -6,6 +6,7 @@ import { useTouch } from "../lib/FormFactor";
 import { Pressable } from "../controls/Pressable";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { RowActions, type RowActionsProps } from "../overlays/RowActions";
+import { RowItem } from "./RowItem";
 import { Text } from "./Text";
 import { remCss } from "../lib/ui_scale";
 import { usePressFeedback } from "../touch/press";
@@ -65,13 +66,13 @@ export interface TreeRowProps {
   style?: CSSProperties;
 }
 
-/** Where a row at depth 0 starts, and how far each level indents it. */
-const baseIndent = 8;
+/** How far each nested tree level indents past the shared row inset. */
 const levelIndent = 16;
 
 /**
- * One row of a tree (files, changes): 36px, indented by depth, an optional chevron and icon, the
- * name first, the state at the end, and one ⋯ that opens the same menu as a right-click.
+ * One row of a tree (files, changes): indented by depth on the shared `RowItem` geometry, with an
+ * optional chevron and icon, the name first, the state at the end, and one ⋯ that opens the same
+ * menu as a right-click.
  *
  * ```tsx
  * <TreeRow label="src" depth={1} expanded={open} chevron onOpen={toggle}
@@ -79,26 +80,26 @@ const levelIndent = 16;
  * ```
  */
 export function TreeRow(props: TreeRowProps) {
-  const Row = props.as ?? "div";
   const touch = useTouch();
   const rowRef = useRef<HTMLDivElement & HTMLLIElement>(null);
   usePressFeedback(rowRef, { kind: "row" });
+  const depthIndent = props.depth
+    ? `calc(var(--ui-row-inset) + ${remCss(props.depth * levelIndent)})`
+    : undefined;
   return (
-    <Row
+    <RowItem
+      as={props.as}
       ref={rowRef}
-      data-slot="tree-row"
-      data-selected={props.selected || undefined}
-      data-touch-row={touch ? "" : undefined}
-      className={cn(
-        "group/row flex h-8 min-w-0 items-center gap-2 rounded-md pr-1",
-        "hover:bg-control-hover data-[selected]:bg-control-active",
-      )}
-      style={{ ...props.style, paddingLeft: remCss(baseIndent + (props.depth ?? 0) * levelIndent) }}
+      slotName="tree-row"
+      hover="control"
+      selected={props.selected}
+      touchRow={touch}
+      style={depthIndent ? { ...props.style, paddingLeft: depthIndent } : props.style}
     >
       {props.leading}
       <Pressable
         className={cn(
-          "flex h-full min-w-0 flex-1 items-center gap-2",
+          "flex h-full min-w-0 flex-1 items-center gap-(--ui-row-gap)",
           props.dimmed && "opacity-50",
         )}
         aria-pressed={props.pressed}
@@ -140,6 +141,6 @@ export function TreeRow(props: TreeRowProps) {
           {props.menu}
         </RowActions>
       ) : null}
-    </Row>
+    </RowItem>
   );
 }

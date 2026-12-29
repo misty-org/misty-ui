@@ -18,15 +18,11 @@ const surfaceTones = [
   "active",
   "workspace",
   "sidebar",
-  "inverse",
   "drop",
   "chrome",
   "tab-well",
   "media",
   "board",
-  "glass",
-  "smoke",
-  "track",
 ] as const;
 
 const surfaceEdges = ["hairline", "strong", "bright", "dashed", "field", "right", "wrong"] as const;

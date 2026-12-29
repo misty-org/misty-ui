@@ -95,8 +95,8 @@ export function Stepper({
       onKeyDown={handleKeyDown}
       className={cn(
         controlFrame[size],
-        "inline-flex w-fit items-center gap-1 border border-charcoal-border-strong bg-charcoal-card px-1",
-        "transition-colors hover:border-charcoal-active focus-visible:border-cream-muted",
+        "inline-flex w-fit items-center gap-1 bg-charcoal-card px-1",
+        "transition-colors hover:bg-control-hover focus-visible:bg-control-hover",
         disabled && "pointer-events-none opacity-50",
         className,
       )}

@@ -107,9 +107,8 @@
 .misty-tool-list:not([data-plain]),
 .misty-turn-files {
   overflow: hidden;
-  border: var(--hairline) solid var(--color-charcoal-border);
   border-radius: var(--radius-lg);
-  background: var(--color-charcoal-sidebar);
+  background: var(--color-charcoal-card);
 }
 .misty-tool-list:not([data-plain]) {
   display: grid;
@@ -242,10 +241,10 @@
 .misty-tool-under {
   max-width: 100%;
   padding: 0 0 var(--spacing) calc(var(--ui-icon) + var(--spacing) * 2);
-  overflow: hidden;
   font-size: var(--text-meta);
-  line-height: 1.55;
-  white-space: nowrap;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
   color: var(--color-cream-muted);
 }
 .misty-tool-list:not([data-plain]) :is(.misty-tool-body, .misty-tool-under) {
@@ -313,7 +312,6 @@
   width: calc(var(--spacing) * 14);
   height: calc(var(--spacing) * 8);
   overflow: hidden;
-  border: var(--hairline) solid var(--color-charcoal-border);
   border-radius: var(--radius-md);
 }
 .misty-turn-picture img {
@@ -321,9 +319,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.misty-turn-picture:hover {
-  border-color: var(--color-charcoal-border-strong);
 }
 .misty-turn-picture-full {
   display: block;
@@ -351,8 +346,8 @@
   gap: calc(var(--spacing) * 2);
   margin: calc(var(--spacing) * 2) 0;
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
-  border: var(--hairline) solid var(--color-charcoal-border);
   border-radius: var(--radius-xl);
+  background: var(--color-charcoal-card);
 }
 .misty-turn-tasks-list {
   display: grid;

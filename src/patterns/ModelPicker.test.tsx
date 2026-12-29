@@ -5,7 +5,6 @@ import {
   render,
   screen,
   waitFor,
-  within,
 } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -107,9 +106,9 @@ describe("ModelPicker", () => {
     await openModels();
     const options = screen.getAllByRole("option");
     expect(options.map((option) => option.textContent)).toEqual([
-      "OpusMost capable",
-      "Haikuhaiku",
-      "Legacylegacy",
+      "Opus",
+      "Haiku",
+      "Legacy",
     ]);
     fireEvent.click(screen.getByRole("option", { name: /Haiku/ }));
     expect(onPick).toHaveBeenCalledWith("haiku", "");
@@ -125,7 +124,7 @@ describe("ModelPicker", () => {
     await waitFor(() =>
       expect(
         screen.getAllByRole("option").map((option) => option.textContent),
-      ).toEqual(["Haikuhaiku"]),
+      ).toEqual(["Haiku"]),
     );
     fireEvent.change(search, { target: { value: "zzzz" } });
     expect(await screen.findByText("No models match")).toBeTruthy();
@@ -143,29 +142,55 @@ describe("ModelPicker", () => {
     expect(screen.getByRole("status", { name: "Model" })).toBeTruthy();
   });
 
-  it("picks how hard it thinks from its own menu", async () => {
+  it("sets how hard it thinks with the slider at its foot", async () => {
     const { onEffort } = picker();
-    const trigger = screen.getByRole("button", { name: /Reasoning effort/ });
-    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
-    const menu = await screen.findByRole("menu");
-    const high = within(menu).getByRole("menuitemradio", { name: /High/ });
-    expect(high.getAttribute("aria-checked")).toBe("true");
-    expect(high.textContent).toContain("Slower");
-    fireEvent.click(within(menu).getByRole("menuitemradio", { name: /Low/ }));
+    await openModels();
+    const slider = screen.getByRole("slider", { name: "Reasoning effort" });
+    expect(slider.getAttribute("aria-valuetext")).toBe("High, Slower");
+    fireEvent.keyDown(slider, { key: "ArrowLeft" });
     expect(onEffort).toHaveBeenCalledWith("low");
   });
 
-  it("hides the level for a model without levels and fits in icons", async () => {
+  it("switches the faster speed at its foot", async () => {
+    const onChange = vi.fn();
+    picker({ speed: { label: "Fast", on: false, onChange } });
+    await openModels();
+    fireEvent.click(screen.getByRole("button", { name: "Fast" }));
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it("names the model and its level on one button, also as an icon", () => {
     picker({ efforts: [], mode: "icon" });
-    expect(
-      screen.queryByRole("button", { name: /Reasoning effort/ }),
-    ).toBeNull();
     expect(screen.getByRole("button", { name: "Model: Opus" })).toBeTruthy();
     cleanup();
     picker({ mode: "icon" });
+    expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(
-      screen.getByRole("button", { name: "Reasoning effort: High" }),
+      screen.getByRole("button", { name: "Model: Opus, High" }),
     ).toBeTruthy();
+  });
+
+  it("opens on the current agent's models, shows another's from the rail, and searches them all", async () => {
+    const { onPick } = picker({
+      value: "a/oak",
+      agents: [
+        { value: "a", label: "Codex", icon: <i /> },
+        { value: "b", label: "Claude Code", icon: <i /> },
+      ],
+      models: [
+        { value: "a/oak", label: "Oak", provider: "Codex", efforts: [] },
+        { value: "b/ash", label: "Ash", provider: "Claude Code", efforts: [] },
+      ],
+    });
+    const search = await openModels();
+    const names = () =>
+      screen.getAllByRole("option").map((option) => option.textContent);
+    expect(names()).toEqual(["Oak"]);
+    fireEvent.click(screen.getByRole("button", { name: "Claude Code" }));
+    await waitFor(() => expect(names()).toEqual(["Ash"]));
+    expect(onPick).not.toHaveBeenCalled();
+    fireEvent.change(search, { target: { value: "oak" } });
+    await waitFor(() => expect(names()).toEqual(["OakCodex"]));
   });
 });
 

@@ -32,7 +32,7 @@
   font-size: var(--text-caption);
   font-weight: 500;
   cursor: pointer;
-  border: var(--hairline) solid var(--misty-theme-border-strong);
+  border: 0;
   background: var(--misty-theme-card);
   color: var(--misty-theme-text-bright);
 }

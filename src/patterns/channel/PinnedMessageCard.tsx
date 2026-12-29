@@ -24,7 +24,7 @@ export function PinnedMessageCard(props: {
   return (
     <article
       className={cn(
-        "group rounded-xl border border-charcoal-border bg-charcoal-card/70 p-3 transition-colors hover:border-charcoal-border-strong hover:bg-charcoal-card",
+        "group rounded-xl bg-charcoal-card/70 p-3 transition-colors hover:bg-charcoal-card",
         props.className,
       )}
     >

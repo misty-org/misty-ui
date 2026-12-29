@@ -122,7 +122,7 @@ export function ProposedPlan({
       as="section"
       tone="faint"
       radius="xl"
-      className="grid min-w-0 gap-4 rounded-2xl border border-charcoal-border/80 bg-charcoal-card/70 p-4 sm:p-5"
+      className="grid min-w-0 gap-4 rounded-2xl bg-charcoal-card/70 p-4 sm:p-5"
       aria-label="Plan"
     >
       <header className="flex min-w-0 items-center gap-2">

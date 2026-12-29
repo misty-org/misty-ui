@@ -697,7 +697,7 @@ export function TabStrip(props: TabStripProps) {
           ? "min-w-0 flex-1 [--tab-row:var(--ui-header)]"
           : props.windowEdge
             ? "relative z-[var(--stack-above-2)] [--tab-row:var(--ui-window-header)] bg-[var(--misty-window-chrome,var(--misty-theme-workspace))] pt-[var(--pane-seam-top,0px)] pr-[max(var(--pane-seam-right,0px),var(--pane-seam-top,0px))] pl-[max(var(--pane-seam-left,0px),var(--pane-seam-top,0px))]"
-            : cn("[--tab-row:var(--ui-header)] px-3", bordered && "border-b"),
+            : cn("[--tab-row:var(--ui-header)] px-(--ui-header-inset)", bordered && "border-b"),
       )}
     >
       <SidewaysScroll

@@ -2,12 +2,14 @@ import { Tooltip } from "../../overlays/Tooltip";
 import { Copy, Play, RefreshCw, Square } from "lucide-react";
 import { useState } from "react";
 import { IconButton } from "../../controls/IconButton";
+import { Pressable } from "../../controls/Pressable";
+import { RowItem } from "../../display/RowItem";
 import { Text } from "../../display/Text";
 import { ConfirmDeleteDialog } from "../../overlays/ConfirmDeleteDialog";
 import { MenuItem } from "../../overlays/MenuItem";
 import { RowActions } from "../../overlays/RowActions";
 import type { ResourceSession } from "../../patterns/resources/resource_pty_groups";
-import { NavRow, NavRowLabel } from "../NavRow";
+import { NavRowLabel } from "../NavRow";
 import {
   type WorkspaceCardSession,
   WorktreeCardAgentMarkStack,
@@ -85,9 +87,11 @@ export function WorkspaceSessionList({
             : "Resume";
         const activity = sessionActivity(session);
         return (
-          <div
+          <RowItem
             key={session.id}
-            className="group/row -mx-2 flex min-w-0 items-center gap-1"
+            hover="row"
+            tone="chrome"
+            className="group/nav-row -mx-(--ui-row-inset)"
           >
             <Tooltip
               content={[
@@ -96,8 +100,9 @@ export function WorkspaceSessionList({
                 session.folder || "Private terminal",
               ].join(", ")}
             >
-              <NavRow
-                className="min-w-0 flex-1 px-2"
+              <Pressable
+                type="button"
+                className="flex min-w-0 flex-1 items-center gap-(--ui-row-gap) self-stretch text-left text-control after:absolute after:inset-0 after:rounded-md after:content-['']"
                 disabled={busy}
                 aria-label={action + " " + session.label + ", " + activity}
                 onClick={() => onResume(session)}
@@ -119,9 +124,10 @@ export function WorkspaceSessionList({
                 <Text size="meta" tone="muted" className="shrink-0">
                   {action}
                 </Text>
-              </NavRow>
+              </Pressable>
             </Tooltip>
-            <RowActions label={"Actions for " + session.label}>
+            <span className="relative flex shrink-0 items-center gap-0.5">
+              <RowActions label={"Actions for " + session.label}>
               {() => (
                 <>
                   <MenuItem
@@ -153,7 +159,8 @@ export function WorkspaceSessionList({
             >
               <Square />
             </IconButton>
-          </div>
+            </span>
+          </RowItem>
         );
       })}
       {target && (

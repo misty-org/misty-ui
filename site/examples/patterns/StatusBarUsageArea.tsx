@@ -1,11 +1,16 @@
 import { useState } from "react";
-import { Mark, StatusBarSurface, StatusBarUsageArea, type UsageDisplay } from "../../../src";
+import {
+  AgentLogo,
+  StatusBarSurface,
+  StatusBarUsageArea,
+  type UsageDisplay,
+} from "../../../src";
 
 export const meta = {
   name: "StatusBarUsageArea",
   file: "patterns/usage/StatusBarUsageArea.tsx",
   about:
-    "Sample CLI reports. Open Usage to change the units or select a provider for its reset times.",
+    "Separated per-agent quota pills (up to four in the bar, with extras behind the more icon) opening a visual gauge panel with an agent rail.",
   wide: true,
   order: 18,
 };
@@ -25,32 +30,86 @@ export default function StatusBarUsageDemo() {
           onRefresh={() => setReported(Date.now())}
           providers={[
             {
-              id: "codex",
-              label: "Codex",
-              icon: <Mark of="engine:codex" size="1em" />,
+              id: "claude",
+              label: "Claude Code",
+              icon: <AgentLogo agent="claude" size="1em" />,
               fetchedAt: reported,
-              plan: "Pro",
+              plan: "Max",
               windows: [
-                { id: "session", label: "5-hour", usedPercent: 42, resetsAt: reported + 3_600_000 },
+                {
+                  id: "session",
+                  label: "5-hour",
+                  usedPercent: 64,
+                  resetsAt: reported + 7_800_000,
+                },
                 {
                   id: "weekly",
                   label: "Weekly",
-                  usedPercent: 21,
+                  usedPercent: 32,
+                  resetsAt: reported + 240_000_000,
+                },
+              ],
+            },
+            {
+              id: "codex",
+              label: "Codex",
+              icon: <AgentLogo agent="codex" size="1em" />,
+              fetchedAt: reported,
+              plan: "Pro",
+              creditsLabel: "240 credits",
+              windows: [
+                {
+                  id: "session",
+                  label: "5-hour",
+                  usedPercent: 88,
+                  resetsAt: reported + 3_600_000,
+                },
+                {
+                  id: "weekly",
+                  label: "Weekly",
+                  usedPercent: 41,
                   resetsAt: reported + 200_000_000,
                 },
               ],
             },
             {
-              id: "claude",
-              label: "Claude Code",
-              icon: <Mark of="engine:claude" size="1em" />,
+              id: "agy",
+              label: "Antigravity",
+              icon: <AgentLogo agent="agy" size="1em" />,
               fetchedAt: reported,
               windows: [
                 {
                   id: "weekly",
-                  label: "Weekly",
-                  usedPercent: 86,
-                  resetsAt: reported + 240_000_000,
+                  label: "Claude and GPT models Weekly Limit",
+                  usedPercent: 18,
+                  resetsAt: reported + 320_000_000,
+                },
+                {
+                  id: "session",
+                  label: "Claude and GPT models Five Hour Limit",
+                  usedPercent: 0,
+                  resetsAt: reported + 14_400_000,
+                },
+              ],
+            },
+            {
+              id: "grok",
+              label: "Grok",
+              icon: <AgentLogo agent="grok" size="1em" />,
+              windows: [],
+              note: "Select this provider to check usage with your local CLI.",
+            },
+            {
+              id: "gemini",
+              label: "Gemini CLI",
+              icon: <AgentLogo agent="gemini" size="1em" />,
+              fetchedAt: reported,
+              windows: [
+                {
+                  id: "daily",
+                  label: "Daily",
+                  usedPercent: 12,
+                  resetsAt: reported + 43_200_000,
                 },
               ],
             },

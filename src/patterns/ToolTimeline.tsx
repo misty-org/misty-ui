@@ -165,8 +165,9 @@ export function ToolList(props: {
  * fading at the edge) and its end (line changes, a duration). In a table each has its column; on
  * its own the line reads as one sentence, only as wide as its words. A step the engine described in its own words shows those (`said`) in
  * place of the verb and the target. A row that opens shows a chevron after its words on hover,
- * focus and while open. A running step's words move with a highlight, a failed one's glyph and
- * verb are red with why under it (`under`), one waiting on the person is amber. While a row is
+ * focus and while open. A running step's words move with a highlight. A failed one is still one
+ * plain line, never a card: its glyph and verb are red, the verb says it failed ("Failed editing",
+ * never "Edited"), and why is under it (`under`). One waiting on the person is amber. While a row is
  * open, nothing in it is cut: what it acted on wraps onto as many lines as it needs.
  */
 export function ToolRow(props: {
@@ -256,9 +257,7 @@ export function ToolRow(props: {
   return props.under && !props.open ? (
     <>
       {line}
-      <OverflowFadeText as="div" className="misty-tool-under">
-        {props.under}
-      </OverflowFadeText>
+      <div className="misty-tool-under">{props.under}</div>
     </>
   ) : (
     line

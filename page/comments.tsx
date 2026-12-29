@@ -30,7 +30,7 @@ import {
   IconButton,
   Pressable,
   SuggestionItem,
-  SuggestionList,
+  SuggestionPopup,
   Text,
   Textarea,
   notify,
@@ -185,7 +185,8 @@ function Writer({
     setText("");
   };
   const mention = (person: CanvasUser) => {
-    const next = insertMention(text, query!.start, caret, person.name);
+    if (!query) return;
+    const next = insertMention(text, query.start, caret, person.name);
     setText(next.text);
     setCaret(next.caret);
     requestAnimationFrame(() => field.current?.setSelectionRange(next.caret, next.caret));
@@ -193,10 +194,7 @@ function Writer({
   return (
     <div className="relative flex flex-col gap-1.5">
       {offered.length ? (
-        <SuggestionList
-          aria-label="People"
-          className="absolute inset-x-0 bottom-full z-(--stack-float) mb-1"
-        >
+        <SuggestionPopup aria-label="People">
           {offered.map((person, index) => (
             <SuggestionItem
               key={person.id}
@@ -208,7 +206,7 @@ function Writer({
               onClick={() => mention(person)}
             />
           ))}
-        </SuggestionList>
+        </SuggestionPopup>
       ) : null}
       <Textarea
         ref={field}

@@ -142,6 +142,52 @@
   }
 }
 
+@keyframes misty-level-drift {
+  from {
+    transform: translateX(-30%) scale(0.9);
+  }
+  to {
+    transform: translateX(170%) scale(1.15);
+  }
+}
+
+@keyframes misty-level-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  70%,
+  to {
+    transform: translateX(310%);
+  }
+}
+
+/* `--level-from` is 1 when the level rose and -1 when it fell. */
+@keyframes misty-level-name {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--level-from, 1) * 0.6rem)) scale(0.92);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes misty-usage-figure {
+  from {
+    opacity: 0;
+    transform: translateY(0.3rem) scale(0.94);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
 :root[data-reduce-motion="true"] *,
 :root[data-reduce-motion="true"] *::before,
 :root[data-reduce-motion="true"] *::after {

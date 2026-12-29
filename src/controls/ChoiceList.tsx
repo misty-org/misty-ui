@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "../class_names";
 import { renderIcon, type IconSource } from "../layout/ActionBar";
+import { rowGroupShape, rowShapeTwoLine } from "../display/row_shape";
 import { Text } from "../display/Text";
 import { Pressable } from "./Pressable";
 
@@ -49,7 +50,8 @@ function ChoiceRow({
       }
       disabled={disabled}
       data-slot="choice-row"
-      className="flex min-h-8 w-full items-center gap-3 rounded-lg py-1.5 pr-2 pl-3 text-left hover:bg-control-hover"
+      data-row-item=""
+      className={cn(rowShapeTwoLine, "w-full text-left hover:bg-control-hover")}
       onClick={onSelect}
     >
       {shortcut ? (
@@ -139,10 +141,7 @@ export function ChoiceList({
       role={multiple ? "group" : "radiogroup"}
       aria-label={label}
       data-slot="choice-list"
-      className={cn(
-        "grid grid-cols-[minmax(0,1fr)] gap-0.5 rounded-xl bg-row-hover p-1",
-        className,
-      )}
+      className={cn(rowGroupShape, "bg-row-hover", className)}
     >
       {options.map((option, index) => {
         const value = option.value ?? option.label;

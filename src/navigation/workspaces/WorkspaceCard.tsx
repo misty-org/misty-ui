@@ -2,7 +2,8 @@ import { Tooltip } from "../../overlays/Tooltip";
 import { Bot, SquareTerminal } from "lucide-react";
 import { Text } from "../../display/Text";
 import { glyphSize } from "../../icons/glyph_size";
-import { Mark, hasMark } from "../../icons/Mark";
+import { AgentLogo } from "../../icons/AgentLogo";
+import { hasMark } from "../../icons/Mark";
 import {
   type WorkspaceStatus,
 } from "./workspace_model";
@@ -42,7 +43,6 @@ export function WorktreeCardAgentMarkStack({
       className="group/agent-stack inline-flex shrink-0 items-center gap-0.5"
     >
       {marks.map(({ id, agent, state }) => {
-        const kind = "engine:" + agent;
         const busy = state === "working";
         const needs = state === "blocked";
         return (
@@ -51,10 +51,9 @@ export function WorktreeCardAgentMarkStack({
             content={showHints ? (agent || "Terminal") + ", " + state : ""}
           >
             <span className="relative inline-flex size-3.5 shrink-0 items-center justify-center">
-              {agent && hasMark(kind) ? (
-                <Mark
-                  of={kind}
-                  label={agent}
+              {agent && (hasMark("engine:" + agent) || id.startsWith("mode-terminal-agent-")) ? (
+                <AgentLogo
+                  agent={agent}
                   size={glyphSize.detail}
                   className="shrink-0 grayscale contrast-125 opacity-75 group-hover/agent-stack:opacity-100"
                 />

@@ -94,19 +94,20 @@ export function OverflowFadeText({
   ref,
   ...props
 }: OverflowFadeTextProps) {
-  const [element, setElement] = useState<HTMLElement | null>(null);
+  const elementRef = useRef<HTMLElement | null>(null);
   const [overflowing, setOverflowing] = useState(false);
   const [text, setText] = useState("");
 
   const attach = useCallback(
     (node: HTMLElement | null) => {
-      setElement(node);
+      elementRef.current = node;
       assignRef(ref, node);
     },
     [ref],
   );
 
   const measure = useCallback(() => {
+    const element = elementRef.current;
     if (!element) return;
     const next =
       lines > 1
@@ -114,11 +115,12 @@ export function OverflowFadeText({
         : element.scrollWidth > element.clientWidth + 1;
     setOverflowing((current) => (current === next ? current : next));
     if (full === true && next) setText(element.textContent ?? "");
-  }, [element, lines, full]);
+  }, [lines, full]);
 
   const plain = typeof children === "string" || typeof children === "number";
 
   useLayoutEffect(() => {
+    const element = elementRef.current;
     if (!element) return;
     const stopResize = watchSize(element, measure);
     if (!sizeObserved()) measure();
@@ -133,7 +135,7 @@ export function OverflowFadeText({
       stopResize();
       mutations.disconnect();
     };
-  }, [element, measure, plain]);
+  }, [Tag, measure, plain]);
 
   const measured = useRef<{ element: HTMLElement | null; children: ReactNode }>(
     {
@@ -142,12 +144,13 @@ export function OverflowFadeText({
     },
   );
   useLayoutEffect(() => {
+    const element = elementRef.current;
     const last = measured.current;
     measured.current = { element, children };
     if (!element || last.element !== element) return;
     if (plain && last.children === children) return;
     measure();
-  }, [element, children, plain, measure]);
+  }, [Tag, children, plain, measure]);
 
   const label = (
     <Tag

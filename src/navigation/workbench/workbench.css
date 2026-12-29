@@ -62,7 +62,6 @@
   pointer-events: auto;
 }
 [data-workbench-scroll] {
-  scrollbar-width: thin;
   padding-bottom: 54px;
 }
 [data-workbench-scroll] [data-sidebar-section-header] {

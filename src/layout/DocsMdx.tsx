@@ -153,7 +153,7 @@ export function docsMdxComponents({
     ),
     hr: () => <hr className="my-10 border-0 border-t border-charcoal-border" />,
     img: (props: ComponentPropsWithoutRef<"img">) => (
-      <img {...props} alt={props.alt ?? ""} className="my-6 w-full rounded-xl border border-charcoal-border" />
+      <img {...props} alt={props.alt ?? ""} className="my-6 w-full rounded-xl" />
     ),
     Callout: DocsCallout,
     Steps: DocsSteps,

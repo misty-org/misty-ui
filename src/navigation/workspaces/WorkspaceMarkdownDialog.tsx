@@ -66,7 +66,7 @@ export function WorkspaceMarkdownDialog({
             {result?.source !== source ? (
               <PaneLoading inline label="Read Markdown files" />
             ) : !result.match ? (
-              <Text tone="muted">
+              <Text tone="muted" wrap>
                 Couldn’t read this workspace. Reopen the file picker to try
                 again.
               </Text>

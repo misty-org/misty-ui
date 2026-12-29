@@ -190,7 +190,7 @@ function CommandPalettePreviewMedia({ children }: { children: React.ReactNode })
   return (
     <div
       data-preview-media=""
-      className="relative grid min-h-0 w-full flex-1 place-items-center overflow-hidden rounded-xl bg-row-hover hairline-outline [&>img]:size-full [&>img]:object-contain">
+      className="relative grid min-h-0 w-full flex-1 place-items-center overflow-hidden rounded-xl bg-row-hover [&>img]:size-full [&>img]:object-contain">
       {children}
     </div>
   );

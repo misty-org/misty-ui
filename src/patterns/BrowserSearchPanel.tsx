@@ -3,6 +3,7 @@ import { useCallback, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../class_names";
 import { IconButton } from "../controls/IconButton";
 import { RowTools } from "../controls/RowTools";
+import { RowItem } from "../display/RowItem";
 import { OverflowFadeText } from "../layout/OverflowFadeText";
 import { Dialog, DialogContent, DialogTitle } from "../overlays/Dialog";
 
@@ -111,19 +112,19 @@ export function BrowserSearchPanel({
         {rows.length ? (
           <ul role="listbox" aria-label="Search results" className="max-h-[360px] space-y-0.5 overflow-y-auto p-1.5">
             {rows.map((row, index) => (
-              <li
+              <RowItem
                 key={row.id}
+                as="li"
                 role="option"
                 aria-selected={index === selected}
+                selected={index === selected}
+                hover="control"
                 onMouseEnter={() => onSelect(index)}
                 onMouseDown={(event) => {
                   event.preventDefault();
                   onChoose(row.id);
                 }}
-                className={cn(
-                  "group/row flex h-9 cursor-default items-center gap-3 rounded-lg px-3 text-control text-cream-bright",
-                  index === selected && "bg-control-active",
-                )}
+                className="cursor-default text-control text-cream-bright"
               >
                 <span
                   aria-hidden
@@ -148,7 +149,7 @@ export function BrowserSearchPanel({
                     </IconButton>
                   </RowTools>
                 ) : null}
-              </li>
+              </RowItem>
             ))}
           </ul>
         ) : null}

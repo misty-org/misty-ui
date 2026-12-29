@@ -13,23 +13,28 @@ import { cn } from "../lib/class_names";
 
 export type RunState = "waiting" | "working" | "failed" | "done" | "idle";
 
-const fills: Record<RunState, string> = {
+/** Something new that wasn't read yet is a mark too, on a run that isn't doing anything. */
+type Marked = RunState | "unread";
+
+const fills: Record<Marked, string> = {
   waiting: "bg-state-waiting",
   working: "bg-state-working",
   failed: "bg-state-failed",
   done: "bg-state-done",
   idle: "bg-state-idle",
+  unread: "bg-cream",
 };
-const names: Record<RunState, string> = {
+const names: Record<Marked, string> = {
   waiting: "Needs you",
   working: "Working",
   failed: "Stopped",
   done: "Finished",
   idle: "Idle",
+  unread: "Unread",
 };
 
 /** How a run stands, as one dot at the end of its row. Only work in progress moves, slowly. */
-export function StateMark({ state }: { state: RunState }) {
+export function StateMark({ state }: { state: Marked }) {
   const still = useReducedMotion();
   const breathes = state === "working" && !still;
   const opacity = useSharedValue(1);

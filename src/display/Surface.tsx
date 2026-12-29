@@ -17,20 +17,12 @@ import { artFillClass, artRingClass, artTintClass, type ArtColor } from "./art_p
  * - `active`: the fill of a selected or pressed surface.
  * - `workspace`: the window's own fill, around and behind the panes.
  * - `sidebar`: the sidebar's fill, for a panel that sits beside a page like it.
- * - `inverse`: the text color as a fill with the page's color on it, for the one marker that
- *   must stand out from everything near it (today in a calendar).
  * - `drop`: where something being dragged will land.
  * - `chrome`: the window frame's own fill (it follows the theme's chrome color when set).
  * - `tab-well`: the well the window's tab row and Space bar sit in.
  * - `media`: a full-color stand-in for a picture, for previews and demos.
  * - `board`: the white board a drawing sits on, white in every theme so the drawing keeps its
  *   own colors.
- * - `glass`: frosted glass floating over the desktop from a window of its own, light or dark
- *   with the system rather than the theme, with its own faint edge, shadow and ink.
- * - `smoke`: a near-black panel floating over another app or the desktop, the same in every
- *   theme, with its own faint edge and white text.
- * - `track`: the hairline's color as a fill, for the empty part of a meter (a bar's track, its
- *   free share in a legend).
  * - `none`: no fill, for an edge or a line alone.
  */
 export type SurfaceTone =
@@ -43,15 +35,11 @@ export type SurfaceTone =
   | "active"
   | "workspace"
   | "sidebar"
-  | "inverse"
   | "drop"
   | "chrome"
   | "tab-well"
   | "media"
   | "board"
-  | "glass"
-  | "smoke"
-  | "track"
   | "none";
 /**
  * Its edge: none, the default hairline, the stronger one for something that must stand out,
@@ -79,34 +67,21 @@ const toneClass: Record<SurfaceTone, string> = {
   active: "bg-charcoal-active",
   workspace: "bg-charcoal-workspace",
   sidebar: "bg-charcoal-sidebar",
-  inverse: "bg-cream text-charcoal-bg",
   drop: "bg-cream-muted/15",
   chrome: "bg-[var(--misty-window-chrome,var(--misty-theme-workspace))]",
   "tab-well": "bg-[var(--workspace-tab-surface)]",
   media: "bg-[linear-gradient(135deg,var(--tone-working),var(--tone-done))]",
   board: "bg-art-white",
-  glass: [
-    "border border-white/50 bg-[rgb(250_250_250/0.78)] text-art-ink",
-    "shadow-[inset_0_1px_0_rgb(255_255_255/0.56),0_0.375rem_1.25rem_rgb(0_0_0/0.12)]",
-    "backdrop-blur-[1.125rem] backdrop-saturate-[1.2]",
-    "dark:border-white/12 dark:bg-[rgb(32_32_34/0.78)] dark:text-art-paper",
-    "dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0.375rem_1.25rem_rgb(0_0_0/0.3)]",
-  ].join(" "),
-  smoke: "border border-white/12 bg-[rgb(20_20_20/0.96)] text-art-white",
-  track: "bg-charcoal-border",
   none: "",
 };
 
 const edgeClass: Record<SurfaceEdge, string> = {
   none: "",
-  hairline: "border border-charcoal-border",
-  strong: "border border-charcoal-border-strong",
+  hairline: "",
+  strong: "",
   bright: "border border-cream",
   dashed: "border border-dashed border-cream/40",
-  field: cn(
-    "border border-charcoal-border-strong transition-colors",
-    "hover:border-charcoal-active focus-within:border-cream-muted",
-  ),
+  field: "transition-colors",
   right: "border border-[color-mix(in_srgb,var(--tone-done)_55%,transparent)]",
   wrong: "border border-[color-mix(in_srgb,var(--tone-failed)_55%,transparent)]",
 };

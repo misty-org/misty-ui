@@ -24,6 +24,7 @@ export * from "./controls/Label";
 export * from "./controls/OptionSelect";
 export * from "./controls/Select";
 export * from "./controls/Slider";
+export * from "./controls/LevelSlider";
 export * from "./controls/SplitButton";
 export * from "./controls/Stepper";
 export * from "./controls/Switch";
@@ -63,7 +64,6 @@ export * from "./overlays/WorkspaceOverlay";
 export * from "./layout/ActionBar";
 export * from "./layout/Collapsible";
 export * from "./layout/Disclosure";
-export * from "./layout/FloatingPanel";
 export * from "./layout/OverflowFadeText";
 export * from "./layout/PageEnter";
 export * from "./layout/Walkers";
@@ -77,6 +77,7 @@ export * from "./layout/StatusBarSurface";
 export * from "./layout/DocsLayout";
 export * from "./layout/DocsBlocks";
 export * from "./layout/DocsMdx";
+export * from "./layout/PathField";
 export * from "./layout/PathLine";
 export * from "./layout/FramedPage";
 export * from "./layout/InspectorRow";
@@ -111,6 +112,7 @@ export * from "./display/Kbd";
 export * from "./display/ListCard";
 export * from "./display/RuleChecklist";
 export * from "./display/ListRow";
+export * from "./display/RowItem";
 export * from "./display/WordGrid";
 export * from "./display/QrCode";
 export * from "./display/PropertyList";
@@ -147,9 +149,16 @@ export * from "./navigation/NavRow";
 export * from "./navigation/workbench/WorkbenchSidebar";
 export * from "./navigation/AppRail";
 export * from "./navigation/VoicePerson";
-export { rowShape, rowShapeFace, rowShapeNav, rowShapeTwoLine } from "./display/row_shape";
+export {
+  rowGroupShape,
+  rowShape,
+  rowShapeFace,
+  rowShapeNav,
+  rowShapeTwoLine,
+} from "./display/row_shape";
 
 export * from "./icons/LetterTile";
+export * from "./icons/AgentLogo";
 export * from "./icons/Mark";
 export * from "./icons/glyph_size";
 export * from "./icons/LogoFallbacks";
@@ -165,9 +174,11 @@ export * from "./patterns/CatalogCard";
 export * from "./patterns/CustomizableBar";
 export * from "./patterns/CollectionWorkspace";
 export * from "./patterns/CollectionFilterMenu";
+export * from "./patterns/ColumnBrowser";
+export * from "./patterns/PhotoMap";
 export * from "./patterns/RenameItemDialog";
 export * from "./patterns/QuitDialog";
-export * from "./patterns/MessageActions";
+export * from "./patterns/MessageFrame";
 export * from "./patterns/MessageTools";
 export * from "./patterns/channel/ChannelLayout";
 export * from "./patterns/channel/MemberList";
@@ -181,7 +192,10 @@ export * from "./patterns/channel/ChannelMessage";
 export * from "./patterns/channel/conversation_contract";
 export * from "./patterns/call/CallStage";
 export * from "./patterns/call/CallDockCard";
-export { RailAudioControls, type RailAudioControlsProps } from "./patterns/call/RailAudioControls";
+export {
+  RailAudioControls,
+  type RailAudioControlsProps,
+} from "./patterns/call/RailAudioControls";
 export * from "./patterns/call/VoiceModelControl";
 export * from "./patterns/review/pull_request_checks";
 export * from "./patterns/review/PullRequestChecks";
@@ -213,6 +227,7 @@ export * from "./patterns/review/PullRequestStackPanel";
 export * from "./patterns/review/pull_request_stack";
 export * from "./patterns/EmojiPicker";
 export * from "./patterns/QuestionPanel";
+export * from "./patterns/AgentTurn";
 export * from "./patterns/ApprovalActions";
 export * from "./patterns/FindBar";
 export * from "./patterns/editor/EditorKeepUndoBar";
@@ -221,7 +236,6 @@ export * from "./patterns/PictureEditorDialog";
 export * from "./patterns/ZoomControl";
 export * from "./patterns/MediaPlayerCard";
 export * from "./patterns/find_highlights";
-export * from "./patterns/GetStarted";
 export * from "./patterns/ToolTimeline";
 export * from "./patterns/tasks/TaskRow";
 export * from "./patterns/tasks/TaskGroupCard";
@@ -235,7 +249,6 @@ export { withAlternateClick } from "./patterns/alternate_click";
 export * from "./patterns/ModelPicker";
 export * from "./patterns/StepPage";
 export * from "./patterns/HeroPage";
-export * from "./patterns/WorkbenchLanding";
 export * from "./navigation/workspaces/WorkspaceComposer";
 export * from "./navigation/workspaces/WorkspaceFileTree";
 export * from "./navigation/workspaces/WorkspaceEditorTabs";
@@ -244,8 +257,15 @@ export * from "./navigation/workspaces/WorkspaceEditorTools";
 export * from "./navigation/workspaces/WorkspaceEditorChanges";
 export * from "./navigation/workspaces/WorkspaceGitChanges";
 export * from "./navigation/workspaces/WorkspaceExternalChange";
-export { normalizeDatasetWidths, type DatasetWidths } from "./navigation/workspaces/csv/csv_column_widths";
-export { WorkspaceDataset, type WorkspaceDatasetProps, type DatasetViews } from "./navigation/workspaces/csv/WorkspaceDataset";
+export {
+  normalizeDatasetWidths,
+  type DatasetWidths,
+} from "./navigation/workspaces/csv/csv_column_widths";
+export {
+  WorkspaceDataset,
+  type WorkspaceDatasetProps,
+  type DatasetViews,
+} from "./navigation/workspaces/csv/WorkspaceDataset";
 export * from "./navigation/workspaces/WorkspaceReviewNote";
 export * from "./navigation/workspaces/WorkspaceSymbolPicker";
 export * from "./navigation/workspaces/WorkspaceBrowserFrame";
@@ -254,21 +274,30 @@ export * from "./navigation/workspaces/WorkspaceRecentFiles";
 export * from "./navigation/workspaces/WorkspaceCardActions";
 export * from "./navigation/workspaces/WorkspaceBranchChoice";
 export * from "./navigation/workspaces/WorkspaceCheckoutScope";
-export { WorkspaceSessionList, type WorkspaceSessionListProps } from "./navigation/workspaces/WorkspaceSessionList";
-export type { WorkspaceFileSearch, WorkspaceSearchOptions } from "./navigation/workspaces/WorkspaceFileSearch";
+export {
+  WorkspaceSessionList,
+  type WorkspaceSessionListProps,
+} from "./navigation/workspaces/WorkspaceSessionList";
+export type {
+  WorkspaceFileSearch,
+  WorkspaceSearchOptions,
+} from "./navigation/workspaces/WorkspaceFileSearch";
 export * from "./navigation/workspaces/ProjectSourcePicker";
 export * from "./navigation/workspaces/WorkspaceJumpPalette";
 export * from "./navigation/workspaces/workspace_model";
 export * from "./navigation/workspaces/WorkspaceBoard";
 export * from "./navigation/workspaces/WorkspaceMaintenance";
 export * from "./navigation/workspaces/ExternalTracker";
-export { clampWorkspaceBoardColumnWidth, moveWorkspaceCards } from "./navigation/workspaces/workspace_board_model";
-export * from "./patterns/TerminalChatView";
+export {
+  clampWorkspaceBoardColumnWidth,
+  moveWorkspaceCards,
+} from "./navigation/workspaces/workspace_board_model";
 export * from "./patterns/BrowserAddressField";
 export * from "./patterns/BrowserReloadControl";
 export * from "./patterns/BrowserFind";
 export * from "./patterns/BrowserDisplayActions";
 export * from "./patterns/BrowserBar";
+export * from "./patterns/BrowserSidebar";
 export * from "./patterns/BrowserSearchPanel";
 export * from "./patterns/BrowserDownloadsPopover";
 export * from "./patterns/TerminalWorkspaceBar";
@@ -282,9 +311,17 @@ export * from "./patterns/resources/WorkspaceStoragePanel";
 export * from "./patterns/home/ActivityItem";
 export * from "./patterns/home/ComputerRow";
 export * from "./patterns/diff_input";
-export { diffFilesFromPatch, revertHunk, type DiffLineRef, type DiffSide } from "./patterns/diff_model";
+export {
+  diffFilesFromPatch,
+  revertHunk,
+  type DiffLineRef,
+  type DiffSide,
+} from "./patterns/diff_model";
 export * from "./patterns/DiffView";
-export { workspaceChanges, type WorkspaceChange } from "./navigation/workspaces/workspace_change";
+export {
+  workspaceChanges,
+  type WorkspaceChange,
+} from "./navigation/workspaces/workspace_change";
 export * from "./patterns/ActivityPanel";
 export * from "./patterns/ActivityDetails";
 
@@ -300,6 +337,7 @@ export {
   composerScrollClass,
   MessageComposer,
   MessageComposerSend,
+  MessageComposerStop,
   messageComposerTextClass,
 } from "./patterns/MessageComposer";
 
@@ -334,10 +372,22 @@ export {
   type StackNavigatorProps,
   type StackRoute,
 } from "./navigation/StackNavigator";
-export { TabBar, TabBarItem, type TabBarItemProps, type TabBarProps } from "./navigation/TabBar";
-export { LargeTitleHeader, type LargeTitleHeaderProps } from "./layout/LargeTitleHeader";
+export {
+  TabBar,
+  TabBarItem,
+  type TabBarItemProps,
+  type TabBarProps,
+} from "./navigation/TabBar";
+export {
+  LargeTitleHeader,
+  type LargeTitleHeaderProps,
+} from "./layout/LargeTitleHeader";
 export { SafeArea } from "./layout/SafeArea";
-export { SwipeRow, type SwipeAction, type SwipeActions } from "./controls/SwipeRow";
+export {
+  SwipeRow,
+  type SwipeAction,
+  type SwipeActions,
+} from "./controls/SwipeRow";
 export { PullToRefresh, type PullToRefreshProps } from "./touch/PullToRefresh";
 export { blankOfficeBytes } from "./lib/blank_office";
 export { useHideTabBar } from "./navigation/tab_bar_hide";
@@ -360,7 +410,6 @@ export type { ProjectSkillDraft } from "./patterns/skills/skill_manifest";
 export type { DiscoveredSkill } from "./patterns/skills/skills_filter";
 export * from "./navigation/onboarding/WorkbenchOnboarding";
 
-export * from "./patterns/channel/PrivateRequestPane";
 export * from "./patterns/BuddyNotchIsland";
 export * from "./patterns/BuddyRichCard";
 export * from "./patterns/BuddyBar";
@@ -373,10 +422,12 @@ export * from "./patterns/FavoriteEditorDialog";
 export * from "./patterns/quick_command";
 export * from "./patterns/TerminalQuickCommands";
 export * from "./patterns/hub";
-export * from "./patterns/MemoryGraph";
-export { CalendarBlock, type CalendarBlockProps, type CalendarTone } from "./patterns/CalendarBlock";
+export {
+  CalendarBlock,
+  type CalendarBlockProps,
+  type CalendarTone,
+} from "./patterns/CalendarBlock";
 export * from "./patterns/CalendarMonthGrid";
 export * from "./patterns/CalendarWeekGrid";
-export * from "./patterns/BotCard";
 export * from "./patterns/BotExchangeCard";
 export * from "./patterns/AutomationTimeEditor";

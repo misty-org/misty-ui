@@ -5,26 +5,16 @@ function widthOf(element: Element | null): number {
   return element?.getBoundingClientRect().width ?? 0;
 }
 
-function horizontalChrome(element: Element | null): number {
-  if (!element) {
-    return 0;
-  }
-  const style = getComputedStyle(element);
-  return (
-    (Number.parseFloat(style.paddingLeft) || 0) +
-    (Number.parseFloat(style.paddingRight) || 0) +
-    (Number.parseFloat(style.borderLeftWidth) || 0) +
-    (Number.parseFloat(style.borderRightWidth) || 0)
-  );
-}
-
 /** Reads only the area's width, constant chrome and the hidden measuring row: never what the layout choice renders. */
 export function readUsageRowWidths(area: HTMLElement): UsageRowWidths {
-  const trigger = area.querySelector("[data-usage-trigger]");
+  const chipsGroup = area.querySelector("[data-usage-chips]");
   const refresh = area.querySelector("[data-usage-refresh]");
+  const alert = area.querySelector("[data-usage-alert]");
   const row = area.querySelector("[data-usage-row]");
   const rowGap = row ? Number.parseFloat(getComputedStyle(row).columnGap) || 0 : 0;
-  const chipGap = trigger ? Number.parseFloat(getComputedStyle(trigger).columnGap) || 0 : 0;
+  const chipGap = chipsGroup
+    ? Number.parseFloat(getComputedStyle(chipsGroup).columnGap) || 0
+    : 0;
   const chips: Record<string, [number, number, number]> = {};
   for (const element of area.querySelectorAll<HTMLElement>("[data-measure-chip]")) {
     const provider = element.dataset.measureChip ?? "";
@@ -35,11 +25,12 @@ export function readUsageRowWidths(area: HTMLElement): UsageRowWidths {
       widths[level] = widthOf(element);
     }
   }
+  const reservedRefresh = refresh ? widthOf(refresh) + rowGap : 0;
+  const reservedAlert = alert ? widthOf(alert) + chipGap : 0;
   return {
-    available:
-      widthOf(area) - horizontalChrome(trigger) - (refresh ? widthOf(refresh) + rowGap : 0),
+    available: widthOf(area) - reservedRefresh - reservedAlert,
     chipGap,
-    unitLabelWidth: widthOf(area.querySelector("[data-measure-unit]")),
+    unitLabelWidth: 0,
     moreChipWidth: widthOf(area.querySelector("[data-measure-more]")),
     chips,
   };
@@ -54,17 +45,18 @@ function sameWidths(a: UsageRowWidths | null, b: UsageRowWidths): boolean {
   return (
     close(a.available, b.available) &&
     close(a.chipGap, b.chipGap) &&
-    close(a.unitLabelWidth, b.unitLabelWidth) &&
     close(a.moreChipWidth, b.moreChipWidth) &&
     providers.length === Object.keys(a.chips).length &&
     providers.every((provider) =>
-      b.chips[provider]!.every((width, level) => close(a.chips[provider]?.[level] ?? -1, width)),
+      b.chips[provider]!.every((width, level) =>
+        close(a.chips[provider]?.[level] ?? -1, width),
+      ),
     )
   );
 }
 
 /** The elements whose natural widths the row's form is chosen from. */
-const MEASURED_ELEMENTS = "[data-measure-chip],[data-measure-unit],[data-measure-more]";
+const MEASURED_ELEMENTS = "[data-measure-chip],[data-measure-more]";
 
 /**
  * Natural widths for choosing the usage row's form. Why not measure the shown row: a choice that

@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { cn } from "../class_names";
 import { Pressable } from "../controls/Pressable";
-import { rowShape } from "../display/row_shape";
+import { rowShape, rowShapeTwoLine } from "../display/row_shape";
 import { FoldChevron } from "../overlays/MenuChevron";
 import { CollapsibleContent } from "./Collapsible";
 
@@ -63,7 +63,7 @@ function Disclosure({
             "w-full",
             kind === "row"
               ? cn(rowShape, "text-control text-cream-muted aria-expanded:text-cream")
-              : "flex min-h-10 items-center gap-4 rounded-lg px-3 py-2 text-control font-medium text-cream-bright",
+              : cn(rowShapeTwoLine, "text-control font-medium text-cream-bright"),
           )}
         >
           <span className="min-w-0 flex-1">{title}</span>

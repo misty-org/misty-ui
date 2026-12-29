@@ -3,6 +3,7 @@ import { Button } from "../../controls/Button";
 import { Checkbox } from "../../controls/Checkbox";
 import { FieldError } from "../../controls/Field";
 import { SearchField } from "../../controls/SearchField";
+import { RowItem } from "../../display/RowItem";
 import { Text } from "../../display/Text";
 import {
   Dialog,
@@ -182,9 +183,12 @@ export function ArtifactSelectionDialog({
             {shown.map((row) => {
               const id = key(row);
               return (
-                <label
+                <RowItem
                   key={id}
-                  className="flex min-w-0 cursor-pointer items-center gap-2 rounded-sm py-1.5 hover:bg-row-hover"
+                  as="label"
+                  hover="row"
+                  group={false}
+                  className="cursor-pointer"
                 >
                   <Checkbox
                     checked={checked.has(id)}
@@ -212,7 +216,7 @@ export function ArtifactSelectionDialog({
                   <Text size="caption" tone="muted">
                     {formatSize(row.size)}
                   </Text>
-                </label>
+                </RowItem>
               );
             })}
             {!shown.length && !overflow && (

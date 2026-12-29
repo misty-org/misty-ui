@@ -167,7 +167,7 @@ export function TaskCalendar({
             "flex w-full min-w-0 flex-col items-stretch rounded-sm px-1.5 py-0.5 text-left text-caption outline-none transition-colors",
             isClosed
               ? "bg-row-hover text-cream-muted hover:bg-control-hover focus-visible:bg-control-hover"
-              : "bg-charcoal-card hairline-outline outline-charcoal-border text-cream hover:bg-control-hover focus-visible:bg-control-hover",
+              : "bg-charcoal-card text-cream hover:bg-control-hover focus-visible:bg-control-hover",
             drag?.id === item.id && "opacity-50",
             extra,
           )}

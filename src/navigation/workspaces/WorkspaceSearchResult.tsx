@@ -1,5 +1,7 @@
 import { Copy, FolderSearch2, Link2, FileSymlink } from "lucide-react";
 import type { ReactNode } from "react";
+import { cn } from "../../class_names";
+import { rowShapeTwoLine } from "../../display/row_shape";
 import { Pressable } from "../../controls/Pressable";
 import { RowActions } from "../../overlays/RowActions";
 import { MenuItem } from "../../overlays/MenuItem";
@@ -59,7 +61,8 @@ export function WorkspaceSearchResult({
           onMouseDown={(event) => {
             if (event.button === 0) event.preventDefault();
           }}
-          className="flex min-w-0 flex-1 items-center gap-(--ui-row-gap) rounded-(--ui-control-radius) px-(--ui-control-inset) py-1 text-left"
+          data-row-item=""
+          className={cn(rowShapeTwoLine, "flex-1 text-left")}
           onClick={option.action}
         >
           {option.content}

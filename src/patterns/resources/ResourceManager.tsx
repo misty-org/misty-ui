@@ -248,7 +248,7 @@ export function ResourceManager({
           data-status-bar-context-menu-exempt=""
           aria-label="Resource usage"
           style={{
-            width: "min(26rem, calc(100vw - 2rem))",
+            width: "26rem",
             maxHeight:
               "min(40rem, var(--radix-popover-content-available-height))",
             display: "flex",

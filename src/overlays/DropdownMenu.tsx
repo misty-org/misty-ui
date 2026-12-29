@@ -41,8 +41,15 @@ type MenuItemVariant = "default" | "danger";
 
 const touchMenu = createTouchRoot("menu");
 
-const DropdownMenu = (props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) =>
-  useTouch() ? <touchMenu.Root {...props} /> : <DropdownMenuPrimitive.Root {...props} />;
+const DropdownMenu = ({
+  modal = false,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) =>
+  useTouch() ? (
+    <touchMenu.Root modal={modal} {...props} />
+  ) : (
+    <DropdownMenuPrimitive.Root modal={modal} {...props} />
+  );
 DropdownMenu.displayName = DropdownMenuPrimitive.Root.displayName;
 
 const DropdownMenuTrigger = React.forwardRef<
@@ -208,7 +215,7 @@ const DropdownMenuContent = React.forwardRef<
           collisionPadding={8}
           className={cn(
             kind === "card" ? menuCardClass : menuContentClass,
-            kind === "card" ? null : dropdownViewportClass,
+            dropdownViewportClass,
             kind === "card" ? null : width && menuWidthClass[width],
             className,
           )}

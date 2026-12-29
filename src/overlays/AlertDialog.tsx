@@ -47,8 +47,8 @@ const AlertDialogOverlay = React.forwardRef<
     data-slot="alert-dialog-overlay"
     className={cn(
       "fixed inset-0 layer-blocking-backdrop bg-scrim duration-160",
-      "data-[state=open]:animate-in data-[state=closed]:animate-out",
-      "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "data-[state=open]:animate-in data-[state=open]:fade-in-0",
+      "data-[state=closed]:pointer-events-none",
       className,
     )}
     {...props}
@@ -100,7 +100,7 @@ const AlertDialogContent = React.forwardRef<
             "pointer-events-auto relative grid",
             "max-h-[calc(100dvh-var(--spacing)*16-var(--misty-modal-inset-top,0px))] w-[calc(100%-var(--spacing)*8)]",
             alertDialogSizeClass[size],
-            "misty-scrollbar-rounded gap-4 overflow-y-auto rounded-2xl border border-charcoal-border bg-charcoal-card p-5",
+            "misty-scrollbar-rounded gap-4 overflow-y-auto rounded-2xl bg-charcoal-card p-5",
             "text-body text-cream misty-dialog-motion",
             className,
           )}

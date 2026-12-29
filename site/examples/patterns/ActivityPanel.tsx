@@ -26,7 +26,7 @@ import {
   IconButton,
   LetterTile,
   FramedPage,
-  Mark,
+  AgentLogo,
   MenuItem,
   OverflowFadeText,
   Surface,
@@ -63,7 +63,7 @@ export default function Example() {
                       title="Session"
                       subject={
                         <span className="flex min-w-0 items-center gap-1.5">
-                          <Mark of="engine:claude" size="1em" />
+                          <AgentLogo agent="claude" size="1em" />
                           <OverflowFadeText>Opus 5.5</OverflowFadeText>
                         </span>
                       }

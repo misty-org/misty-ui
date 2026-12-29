@@ -36,7 +36,7 @@ export function ViewHeader({
   return (
     <header
       data-slot="view-header"
-      className={cn("flex h-(--ui-header) min-w-0 shrink-0 items-center gap-(--ui-row-gap) px-[calc(var(--ui-bar-inset)+var(--spacing))]", className)}
+      className={cn("flex h-(--ui-header) min-w-0 shrink-0 items-center gap-(--ui-row-gap) px-(--ui-header-inset)", className)}
     >
       {lead ? <span className="flex shrink-0 text-cream-muted">{renderIcon(lead)}</span> : null}
       {typeof title === "string" || typeof title === "number" ? (

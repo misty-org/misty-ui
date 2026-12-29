@@ -79,7 +79,7 @@ export function HubInspector({
       >
         <div className="flex items-center gap-3">
           {icon ? (
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-charcoal-border bg-row-hover text-cream">
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-row-hover text-cream">
               {icon}
             </span>
           ) : showOfficialMark ? (
@@ -87,7 +87,7 @@ export function HubInspector({
               <Mark of={mark} size={24} aria-hidden />
             </span>
           ) : (
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-charcoal-border bg-row-hover">
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-row-hover">
               <HubFallbackGlyph kind={fallbackIcon} className="size-5" />
             </span>
           )}
@@ -110,7 +110,7 @@ export function HubInspector({
         ) : null}
 
         {preview?.length ? (
-          <div className="relative h-16 overflow-hidden rounded-lg border border-charcoal-border">
+          <div className="relative h-16 overflow-hidden rounded-lg">
             <ThemeArt palettes={preview} />
           </div>
         ) : null}
@@ -122,7 +122,7 @@ export function HubInspector({
             <Text size="caption" weight="medium" tone="bright">
               Details
             </Text>
-            <div className="divide-y divide-charcoal-border overflow-hidden rounded-lg border border-charcoal-border bg-charcoal-bg">
+            <div className="divide-y divide-charcoal-border overflow-hidden rounded-lg bg-charcoal-bg">
               {details.map((row) => (
                 <div
                   key={`${row.label}:${row.value}`}

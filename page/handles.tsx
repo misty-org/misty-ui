@@ -46,6 +46,12 @@ interface Box {
   height: number;
 }
 
+interface HandleSpot {
+  row: HTMLElement;
+  left: number;
+  top: number;
+}
+
 export function Handles({
   editor,
   frame,
@@ -58,7 +64,7 @@ export function Handles({
   children: ReactNode;
 }) {
   const { editable } = usePage();
-  const [on, setOn] = useState<{ row: HTMLElement; left: number; top: number } | null>(null);
+  const [on, setOn] = useState<HandleSpot | null>(null);
   const [menu, setMenu] = useState(false);
   const [mark, setMark] = useState<Box | null>(null);
   const lifted = useRef<Range | null>(null);
@@ -82,12 +88,17 @@ export function Handles({
     if (!editable || menu || lifted.current) return;
     const row = rowUnder(editor.view.dom, x, y);
     if (!row || y < editor.view.dom.getBoundingClientRect().top - 4) return setOn(null);
-    const lead = row.firstElementChild!;
+    const lead = row.firstElementChild;
+    if (!lead) return setOn(null);
     const at = place(lead.getBoundingClientRect());
     const style = getComputedStyle(lead);
     const tall = lead.classList.contains("n-line") ? parseFloat(style.lineHeight) || 24 : 32;
     const top = at.top + (parseFloat(style.paddingTop) || 0) + (tall - 24) / 2;
-    if (on?.row !== row || on.top !== top || on.left !== at.left) setOn({ row, left: at.left, top });
+    setOn((prev) =>
+      prev && prev.row === row && prev.top === top && prev.left === at.left
+        ? prev
+        : { row, left: at.left, top },
+    );
   };
   const chosen = (row: HTMLElement): Range | null => {
     const pos = posOf(editor, row);
@@ -149,10 +160,7 @@ export function Handles({
     if (spot.current) moveRows(editor, lifted.current, spot.current);
     end();
   };
-  const addBelow = () => addBlock(editor, posOf(editor, on!.row));
 
-  const range = menu && on?.row.isConnected ? chosen(on.row) : null;
-  const node = range && editor.state.doc.nodeAt(range.from);
   return (
     <div
       ref={frame}
@@ -166,57 +174,98 @@ export function Handles({
     >
       {children}
       {on && editable ? (
-        <div
-          className="n-handles"
-          style={{ left: on.left - 50, top: on.top }}
-          contentEditable={false}
-        >
-          <IconButton size="sm" label="Add a block below" onClick={addBelow}>
-            <Plus />
-          </IconButton>
-          <IconButton
-            size="sm"
-            draggable
-            label="Drag to move, click for options"
-            className="n-grip"
-            aria-expanded={menu}
-            onClick={() => {
-              const pick = chosen(on.row);
-              if (!pick) return setOn(null);
-              pickRows(editor, pick);
-              setMenu(true);
-            }}
-            onDragStart={(event) => {
-              const pick = chosen(on.row);
-              if (!pick) return event.preventDefault();
-              lifted.current = pick;
-              pickRows(editor, pick);
-              event.dataTransfer.effectAllowed = "move";
-              event.dataTransfer.setData("text/plain", "");
-              event.dataTransfer.setDragImage(on.row, 0, 12);
-            }}
-            onDragEnd={end}
-          >
-            <GripVertical />
-          </IconButton>
-          <DropdownMenu
-            open={menu}
-            onOpenChange={(open) => {
-              setMenu(open);
-              if (!open) setOn(null);
-            }}
-          >
-            <DropdownMenuTrigger asChild>
-              <span className="n-anchor" aria-hidden tabIndex={-1} />
-            </DropdownMenuTrigger>
-            {range && node ? (
-              <BlockMenu editor={editor} range={range} onComment={onComment} />
-            ) : null}
-          </DropdownMenu>
-        </div>
+        <HandleBar
+          active={on}
+          editor={editor}
+          menu={menu}
+          setMenu={setMenu}
+          onClear={() => setOn(null)}
+          chosen={chosen}
+          onLift={(pick) => {
+            lifted.current = pick;
+          }}
+          onEnd={end}
+          onComment={onComment}
+        />
       ) : null}
       {mark ? <div className="n-drop" style={mark} /> : null}
       <CalloutEmoji editor={editor} />
+    </div>
+  );
+}
+
+function HandleBar({
+  active,
+  editor,
+  menu,
+  setMenu,
+  onClear,
+  chosen,
+  onLift,
+  onEnd,
+  onComment,
+}: {
+  active: HandleSpot;
+  editor: Editor;
+  menu: boolean;
+  setMenu(open: boolean): void;
+  onClear(): void;
+  chosen(row: HTMLElement): Range | null;
+  onLift(range: Range): void;
+  onEnd(): void;
+  onComment(range: Range): void;
+}) {
+  const addBelow = () => addBlock(editor, posOf(editor, active.row));
+  const range = menu && active.row.isConnected ? chosen(active.row) : null;
+  const node = range && editor.state.doc.nodeAt(range.from);
+  return (
+    <div
+      className="n-handles"
+      style={{ left: active.left - 50, top: active.top }}
+      contentEditable={false}
+    >
+      <IconButton size="sm" label="Add a block below" onClick={addBelow}>
+        <Plus />
+      </IconButton>
+      <IconButton
+        size="sm"
+        draggable
+        label="Drag to move, click for options"
+        className="n-grip"
+        aria-expanded={menu}
+        onClick={() => {
+          const pick = chosen(active.row);
+          if (!pick) return onClear();
+          pickRows(editor, pick);
+          setMenu(true);
+        }}
+        onDragStart={(event) => {
+          const pick = chosen(active.row);
+          if (!pick) return event.preventDefault();
+          onLift(pick);
+          pickRows(editor, pick);
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", "");
+          event.dataTransfer.setDragImage(active.row, 0, 12);
+        }}
+        onDragEnd={onEnd}
+      >
+        <GripVertical />
+      </IconButton>
+      <DropdownMenu
+        open={menu}
+        onOpenChange={(open) => {
+          setMenu(open);
+          if (!open) onClear();
+        }}
+      >
+        <DropdownMenuTrigger asChild>
+          <span className="n-anchor" aria-hidden tabIndex={-1} />
+        </DropdownMenuTrigger>
+        {range && node ? (
+          <BlockMenu editor={editor} range={range} onComment={onComment} />
+        ) : null}
+      </DropdownMenu>
     </div>
   );
 }
