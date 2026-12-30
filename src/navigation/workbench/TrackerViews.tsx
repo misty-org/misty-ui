@@ -88,7 +88,7 @@ export function TrackerViews({
           ))}
           {!!views.length && <MenuSeparator />}
           <MenuItem
-            label="Save current view"
+            label="Save view"
             icon={Plus}
             onSelect={() => setEditor({ name: suggested })}
           />
@@ -132,7 +132,7 @@ export function TrackerViews({
               ? "Update filters"
               : editor.id
                 ? "Rename view"
-                : "Save current view"
+                : "Save view"
           }
           initialName={editor.name}
           onClose={() => setEditor(null)}

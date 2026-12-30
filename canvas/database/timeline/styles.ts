@@ -40,8 +40,8 @@ export const TL_CSS = `
 .mcdb-tl-bar .hdl.l{left:0}.mcdb-tl-bar .hdl.r{right:0}
 .mcdb-tl-bar .dot{position:absolute;right:-.55rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border-radius:50%;background:var(--app);box-shadow:0 0 0 2px currentColor;opacity:0;cursor:crosshair}
 .mcdb-tl-bar:hover .dot,.mcdb-tl-bar:focus-visible .dot{opacity:1}
-.mcdb-tl-bar.crit{box-shadow:0 0 0 1.5px var(--red-fg)}
-.mcdb-tl-bar.late{box-shadow:0 0 0 1.5px var(--red-fg),0 0 0 4px var(--red-bg)}
+.mcdb-tl-bar.crit{box-shadow:0 0 0 2px var(--red-fg)}
+.mcdb-tl-bar.late{box-shadow:0 0 0 2px var(--red-fg),0 0 0 4px var(--red-bg)}
 .mcdb-tl-bar.drag{cursor:grabbing;box-shadow:var(--sh-pop);z-index:6}
 .mcdb-tl-ms{position:absolute;width:.9rem;height:.9rem;transform:rotate(45deg);background:var(--fg);border-radius:.15rem;z-index:4;cursor:grab;touch-action:none}
 .mcdb-tl-msl{position:absolute;font-size:.75rem;font-weight:600;white-space:nowrap;pointer-events:none;z-index:4}

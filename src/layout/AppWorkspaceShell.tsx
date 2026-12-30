@@ -12,8 +12,11 @@ export interface AppWorkspaceShellProps extends SurfaceProps {
   navigation?: ReactNode;
   /** The status strip spans the framed page on row 4. Leaving it out releases the row. */
   statusBar?: ReactNode;
-  /** Optional persistent right sidebar on row 3, column 3. Collapses to 0px when omitted/null. */
-  rightSidebar?: ReactNode;
+  /**
+   * A panel floating beside the page in a frame of its own, across from the navigation: row 3,
+   * column 3 with the navigation on the left, column 1 with it on the right.
+   */
+  floatingPanel?: ReactNode;
   /** Positioned panes on row 3, alongside backdrop layers and overlays. */
   children?: ReactNode;
 }
@@ -28,13 +31,13 @@ export function AppWorkspaceShell({
   header,
   navigation,
   statusBar,
-  rightSidebar,
+  floatingPanel,
   children,
   className,
   ...surface
 }: AppWorkspaceShellProps) {
   const hasStatus = statusBar != null && typeof statusBar !== "boolean";
-  const hasRightSidebar = rightSidebar != null && typeof rightSidebar !== "boolean";
+  const hasFloatingPanel = floatingPanel != null && typeof floatingPanel !== "boolean";
   // A wrapper or isolated stacking context here would separate the native page,
   // the pane's edge mask and the overlays that must stay above both.
   return (
@@ -44,16 +47,17 @@ export function AppWorkspaceShell({
       data-shell-card=""
       data-shell-side={side}
       data-shell-card-no-status-bar={hasStatus ? undefined : ""}
+      data-shell-floating-panel={hasFloatingPanel ? "" : undefined}
       className={cn(
         "grid h-full min-h-0 min-w-0 overflow-clip",
         hasStatus
           ? "grid-rows-[auto_auto_minmax(0,1fr)_auto] [--shell-status-height:var(--ui-bottom-bar)]"
           : "grid-rows-[auto_auto_minmax(0,1fr)_0px] pb-[var(--pane-seam-top,0px)] [--shell-status-height:0px]",
         side === "right"
-          ? hasRightSidebar
-            ? "grid-cols-[minmax(0,1fr)_auto_auto]"
+          ? hasFloatingPanel
+            ? "grid-cols-[auto_minmax(0,1fr)_auto]"
             : "grid-cols-[minmax(0,1fr)_auto]"
-          : hasRightSidebar
+          : hasFloatingPanel
             ? "grid-cols-[auto_minmax(0,1fr)_auto]"
             : "grid-cols-[auto_minmax(0,1fr)]",
         className,
@@ -63,7 +67,7 @@ export function AppWorkspaceShell({
       {navigation}
       {header}
       {children}
-      {hasRightSidebar ? rightSidebar : null}
+      {hasFloatingPanel ? floatingPanel : null}
       {hasStatus ? statusBar : null}
     </Surface>
   );

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Basic electrical (DGM-14.7): schematic symbols (IEC/ANSI conventions) and logic gates, drawn by
+// Basic electrical: schematic symbols (IEC/ANSI conventions) and logic gates, drawn by
 // us. Line symbols are bare strokes (no fill); gates have input and output ports.
 import { at, join, type Item, type LibraryData } from "./geo";
 import type { Port } from "../ports";

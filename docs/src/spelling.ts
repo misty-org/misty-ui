@@ -2,7 +2,6 @@
 // Copyright 2026 CasualOffice
 // Spelling: every decision, as plain functions over plain data.
 //
-// Designed in `docs/114`; the row is `docs/109` HF-035 / `docs/105` OO-003.
 // The DOM half — the lazy fetch, the windowed scan, the overlay markers and the
 // context-menu rows — lives in `spell_check.mjs`. Nothing here touches the
 // browser or the engine, which is what lets the rules that actually decide
@@ -11,33 +10,32 @@
 // Three constraints shape this file, all of them from the project rather than
 // from spelling:
 //
-//   1. **No runtime npm dependency.** `webapp/package.json` has none and adding
+//   1. **No runtime npm dependency.** The editor has none and adding
 //      the first one is the owner's decision, so there is no Hunspell engine
 //      here: the dictionary is a pre-expanded word list and membership is a
-//      `Set` lookup. `docs/114` §2 works through why that is not a compromise.
-//   2. **Per-keystroke work is O(1) in document size** (`docs/107` §4). Nothing
+//      `Set` lookup. The design works through why that is not a compromise.
+//   2. **Per-keystroke work is O(1) in document size**. Nothing
 //      on the keystroke path may touch the dictionary; `SpellScheduler` below is
 //      the whole of what a keystroke pays, and it is the same three
 //      constant-time steps `drafts.mjs`'s `DraftScheduler.noteDirty()` takes.
 //   3. **Suggestions cost only what the caller lets them.** They used to be
-//      computed on right-click and never while checking (`docs/114` §5.4),
-//      because the bounded dictionary scan costs 2.6-19.5 ms and that was being
-//      paid on the main thread inside a menu open. They now run in the proofing
-//      worker while checking (`docs/146` §4, ADR-042), which removes that
-//      reason — so `suggestionsFor` takes a `deepScan` flag and the caller
-//      budgets it. The scan itself still only ever asks "is this word in the
-//      list".
+//      computed on right-click and never while checking, because the bounded
+//      dictionary scan costs 2.6-19.5 ms and that was being paid on the main
+//      thread inside a menu open. They now run in the proofing worker while
+//      checking, which removes that reason — so `suggestionsFor` takes a
+//      `deepScan` flag and the caller budgets it. The scan itself still only
+//      ever asks "is this word in the list".
 
 /** Separates a dictionary file's common tier from the rest. Written by
- *  `tools/build-dictionary.mjs`; see `docs/114` §2.4. */
+ *  the dictionary generator, which is not in this repository. */
 export const SECTION_SEPARATOR = "---";
 
 /** The language a document with no `w:lang` — or an unreadable one — is checked
  *  against. Deliberately NOT `navigator.language`: that makes the tests
- *  non-deterministic for no user benefit (`docs/114` §4.1). */
+ *  non-deterministic for no user benefit. */
 export const DEFAULT_SPELL_LANGUAGE = "en-US";
 
-/** The dictionary files that exist, as shipped in `webapp/dict/`. */
+/** The dictionary files that exist, as shipped. */
 export const SPELL_LANGUAGES = Object.freeze(["en-US", "en-GB"]);
 
 /** The product and industry glossary, which is language-independent and so is
@@ -47,8 +45,8 @@ export const GLOSSARY_FILE = "glossary";
 /**
  * Parses `dict/glossary.txt` — one term per line, sorted, no sections.
  *
- * A THIRD tier, distinct from both the dictionary and the personal dictionary
- * (`docs/114` §12). It ships with the product and is the same for everyone; the
+ * A THIRD tier, distinct from both the dictionary and the personal dictionary.
+ * It ships with the product and is the same for everyone; the
  * personal dictionary is the user's and lives only in their browser. Keeping
  * them apart is not tidiness: a glossary term must never appear as something
  * the user added, and clearing one must not unflag the other's words.
@@ -69,8 +67,8 @@ export function parseGlossary(text: string | null | undefined): Set<string> {
  *  en-US. Adding French is adding one file and one row here.
  *
  *  Returning `null` rather than quietly defaulting is the point: a document in
- *  a language we have no list for must SAY so (`docs/114` §2.5, SKILL.md §10),
- *  because a checker that silently stops looks exactly like a clean document. */
+ *  a language we have no list for must SAY so, because a checker that silently
+ *  stops looks exactly like a clean document. */
 export function dictionaryForLanguage(tag: string | null | undefined): string | null {
   const normalized = String(tag ?? "").trim().replace(/_/g, "-");
   if (!normalized) return DEFAULT_SPELL_LANGUAGE;
@@ -165,7 +163,7 @@ function isWordChar(ch: string): boolean {
  * The spans of `text` that are an address rather than prose: a URL, an email,
  * a bare host name, a file path, or a dotted identifier.
  *
- * This is a correction to `docs/114` §5.3, which proposed skipping "a token
+ * This is a correction to the design, which proposed skipping "a token
  * containing `://`, `@`, or a `.` between two letters". That rule cannot fire:
  * `:`, `/`, `@` and `.` are not word characters, so `http://x.com` is never ONE
  * token — it tokenizes as `http`, `x`, `com`, and `info@docscentre.com` (which
@@ -240,12 +238,12 @@ export function tokenizeWords(text: string | null | undefined): WordToken[] {
  *
  * Each rule removes a class of token that a dictionary can only be wrong
  * about. The two Word offers as options are options here too, defaulting on,
- * which is what `105` OO-003 asks for.
+ * which is what the design asks for.
  *
  * A token containing `://`, `@`, or a `.` between two letters is an address,
  * not prose. NOTE for whoever writes a test: the fidelity corpus contains
- * `info@docscentre.com`, so `@` must never be used as a probe marker either
- * (`docs/114` §5.3) — use something like `QZX`.
+ * `info@docscentre.com`, so `@` must never be used as a probe marker either —
+ * use something like `QZX`.
  */
 export interface SkipOptions {
   ignoreNumbers?: boolean;
@@ -264,7 +262,7 @@ export function skipReason(word: string, { ignoreNumbers = true, ignoreUpper = t
 
 // ---- The capitalization rule ------------------------------------------------
 
-/** Hunspell's rule, not a lowercase comparison (`docs/114` §5.3):
+/** Hunspell's rule, not a lowercase comparison:
  *
  *   * a **lower-case** entry matches the word in lower case, Title Case or ALL
  *     CAPS — `apple` accepts `apple`, `Apple`, `APPLE`;
@@ -299,7 +297,7 @@ function matchesWithCase(word: string, dictionary: Set<string>): boolean {
  *
  * The word lists carry 77 apostrophe entries each (`don't`, `can't`, `we're`,
  * `I've`, `o'clock`, `ma'am`, `O'Neill`…) and **every one of them is written
- * with U+0027**: `grep -c "’" webapp/dict/en-US.txt` is 0. Smart quotes are on
+ * with U+0027**: a count of "’" in the word list is 0. Smart quotes are on
  * in this product, so what a reader actually has in the document is U+2019 —
  * and `Set.has("don’t")` is false. Measured before this fix: `don’t`, `can’t`
  * and `we’re` were all flagged as misspellings, each one offering its own
@@ -309,7 +307,7 @@ function matchesWithCase(word: string, dictionary: Set<string>): boolean {
  * possessive rule below already spells the apostrophe as `['’]`, so every
  * `…’s` contraction was accepted while every other contraction was flagged —
  * one rule (the two apostrophes are the same character for lookup) implemented
- * in exactly one of the places that needs it. `SKILL.md` §8: two
+ * in exactly one of the places that needs it. The house rule: two
  * implementations of one rule diverge. So it is stated once, here, and applied
  * at the one place the comparison happens.
  *
@@ -324,8 +322,7 @@ function foldApostrophes(word: string): string {
 }
 
 /** Strips one trailing possessive `'s` / `’s`, or returns `null`. The file
- *  deliberately does not carry the ~29,500 possessive forms SCOWL ships
- *  (`tools/build-dictionary.mjs`), so they are handled by rule.
+ *  deliberately does not carry the ~29,500 possessive forms SCOWL ships, so they are handled by rule.
  *
  *  It is handed a word that `isKnownWord` has already folded, so it could spell
  *  the apostrophe `'` — it composes `APOSTROPHE_CLASS` anyway, because a rule
@@ -346,11 +343,11 @@ function possessiveStem(word: string): string | null {
  *
  * ## The four tiers, and why `supplement` is a FOURTH rather than more glossary
  *
- * `docs/114` §12 keeps the tiers apart deliberately, and the docstring above
+ * The design keeps the tiers apart deliberately, and the docstring above
  * `parseGlossary` says what each one is: the dictionary is a language, the
  * glossary ships with the product and is the same for everyone, the personal
  * dictionary is the user's and lives only in their browser. A language pack
- * (`docs/146` §6, ADR-042, Increment B) is none of those three:
+ * (Increment B) is none of those three:
  *
  *   * it is **per locale**, where the glossary is language-independent;
  *   * it is **installable and removable**, where the glossary is part of the
@@ -386,8 +383,8 @@ export function isKnownWord(
   // NORMALIZE BEFORE COMPARING. SCOWL, the glossary and anything a user types
   // into a dialog are NFC; a `.docx` can carry NFD, where `café` is `cafe` plus
   // U+0301 — the same word, a different string, and `Set.has` says no. Found by
-  // the combining-character case of the UTF-16/UTF-8 offset guard
-  // (`docs/146` §9), where a correctly spelled decomposed word was flagged.
+  // the combining-character case of the UTF-16/UTF-8 offset guard, where a
+  // correctly spelled decomposed word was flagged.
   //
   // Only the LOOKUP is normalized. The token keeps its original form, so the
   // offsets that address the document and the word shown in the menu are
@@ -441,11 +438,10 @@ export function isKnownWord(
  * string indices.
  *
  * `caretOffset`, when given, suppresses the word the caret is inside — Word's
- * behaviour, and the reason the common case of typing costs nothing at all
- * (`docs/114` §3).
+ * behaviour, and the reason the common case of typing costs nothing at all.
  *
  * O(paragraph length). It is never called on more than the paragraphs in the
- * page window (`docs/114` §5.2).
+ * page window.
  */
 export interface MisspellingOptions extends WordTiers, SkipOptions {
   caretOffset?: number | null;
@@ -530,7 +526,7 @@ function editKind(word: string, candidate: string): number {
   return EDIT_SUBSTITUTE;
 }
 
-// ---- The ranking metric (audit CRITIC-09) -------------------------------------
+// ---- The ranking metric -------------------------------------
 //
 // Plain edit distance cannot tell the typo a person makes from the one they do
 // not: `mispeled` is two edits from `misdeed`, `misled` AND `misspelled`, and
@@ -711,15 +707,14 @@ export function boundedEditDistance(a: string, b: string, max: number): number {
  * Up to `limit` suggestions for `word`, best first.
  *
  * Two stages, both paid ONLY when the context menu opens for one word — never
- * on the scan path, which asks nothing but "is this word in the list"
- * (`docs/114` §5.4).
+ * on the scan path, which asks nothing but "is this word in the list".
  *
  *   1. Generate the ~`54n + 25` distance-1 edits and keep those in the list.
  *      A few hundred `Set` lookups: sub-millisecond.
  *   2. Only if that found fewer than three, scan the dictionary with a bounded
  *      Damerau-Levenshtein, length-filtered and first-two-characters-filtered.
  *
- * **Stage 2 is a deliberate departure from `docs/114` §5.4**, which specified
+ * **Stage 2 is a deliberate departure from the design**, which specified
  * generating distance-2 edits and estimated "~360,000 lookups, tens of
  * milliseconds". Measured on the shipped 83,775-word en-US list, generating the
  * distance-2 neighbourhood costs **1.5–3.5 seconds** (the cost is building
@@ -824,9 +819,9 @@ export function suggestionsFor(
 
   // `deepScan: false` keeps stage 1 and skips stage 2. It exists because
   // suggestions now run inside the proofing worker while checking rather than
-  // on right-click (`docs/146` §4, ADR-042, and the correction in `docs/114`
-  // §5.4): off the main thread is not the same as unbounded, and this is the
-  // budget's lever. A caller that skips stage 2 must not then report "there are
+  // on right-click (and the correction in the design): off the main thread is
+  // not the same as unbounded, and this is the budget's lever. A caller that
+  // skips stage 2 must not then report "there are
   // no suggestions" — it has not asked.
   if (deepScan && scored.size < 3) {
     // Two prefilters before the distance is computed at all, because they run
@@ -869,7 +864,7 @@ export function suggestionsFor(
   const isCommon = (candidate: string): boolean =>
     common.has(candidate) || common.has(candidate[0].toUpperCase() + candidate.slice(1));
 
-  // The rank (audit CRITIC-09): the weighted distance (above), plus a small
+  // The rank: the weighted distance (above), plus a small
   // penalty for a changed first letter (typists rarely get it wrong) and for a
   // word outside the common tier (the frequency term: of two equally likely
   // slips, the commoner word is the likelier intent). A capitalization-only fix
@@ -998,7 +993,7 @@ export class SpellScheduler {
  * is free and an edit elsewhere in the document invalidates nothing. The bound
  * is what stops a long session in a long document growing it without limit; the
  * eviction is least-recently-used, which for a scroll-driven workload is
- * "furthest from the window" (`docs/114` §5.2).
+ * "furthest from the window".
  */
 export class ParagraphCache {
   limit: number;

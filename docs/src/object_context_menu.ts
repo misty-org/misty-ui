@@ -10,7 +10,7 @@
 // underlying functions still gate fail-closed, so the menu can never bypass a
 // review mode.
 //
-// Extracted from `main.js` to pay for OO-005 under the line ratchet, and the
+// Extracted from `main.js` to keep that file small, and the
 // extraction is worth more than the lines it bought: the builder returns plain
 // command descriptors and reaches the application only through `io`, so it needs
 // no DOM and `tests/object_context_menu.test.mjs` can assert what the menu
@@ -152,10 +152,7 @@ export function buildObjectContextCommands(context: ObjectMenuContext, io: Objec
 
   // Insert caption — FIRST, because it is the only row here that is about the
   // document rather than about the object's own geometry, and because it is the
-  // reason a reader right-clicks a figure. ONLYOFFICE puts it at the top of the
-  // picture, table and equation menus for the same reason
-  // (`DocumentHolderExt.js:46`, `menuInsertCaption`, ahead of its own
-  // separator). Word's picture menu carries it too.
+  // reason a reader right-clicks a figure. Word's picture menu carries it too.
   //
   // The ROW itself is handed in, not written here: it is the same declaration
   // the ribbon button and the palette row come from, and three copies of one
@@ -254,10 +251,10 @@ export function buildObjectContextCommands(context: ObjectMenuContext, io: Objec
       ],
     });
 
-    // Align — Word's and ONLYOFFICE's Arrange ▸ Align: six alignments, two
-    // distributions and the page / margin / selected-objects target
-    // (`object_align.mjs`, RM-28). Rows and reasons come from the caller, which
-    // asks the engine twice per build, not once per row.
+    // Align — Word's Arrange ▸ Align: six alignments, two distributions and the
+    // page / margin / selected-objects target (`object_align.mjs`). Rows and
+    // reasons come from the caller, which asks the engine twice per build, not
+    // once per row.
     if (typeof io.alignRows === "function") {
       commands.push({
         id: "object.align",
@@ -286,10 +283,9 @@ export function buildObjectContextCommands(context: ObjectMenuContext, io: Objec
     });
   }
 
-  // Change Shape — Word's Shape Format ▸ Edit Shape ▸ Change Shape and
-  // ONLYOFFICE's Change shape (`ShapeSettings.js` `btnChangeShape`): the same
+  // Change Shape — Word's Shape Format ▸ Edit Shape ▸ Change Shape: the same
   // gallery Insert ▸ Shapes offers (`shape_catalogue.mjs`), one group per
-  // category, and the engine keeps everything but the outline (RM-30).
+  // category, and the engine keeps everything but the outline.
   if (context.kind === "shape" && typeof io.changeShape === "function") {
     commands.push({
       id: "object.changeShape",
@@ -309,8 +305,8 @@ export function buildObjectContextCommands(context: ObjectMenuContext, io: Objec
     });
   }
 
-  // Edit Points — Word's right-click on a shape (`shape_edit_points.mjs`,
-  // FID-SH-02): the outline's vertices become draggable; Enter keeps, Esc cancels.
+  // Edit Points — Word's right-click on a shape (`shape_edit_points.mjs`): the
+  // outline's vertices become draggable; Enter keeps, Esc cancels.
   if (context.kind === "shape" && typeof io.editPoints === "function") {
     commands.push({
       id: "object.editPoints",
@@ -347,8 +343,8 @@ export function buildObjectContextCommands(context: ObjectMenuContext, io: Objec
   }
 
   // Move to… — Word's F2 ("Move to where?") for an in-line object: the keyboard
-  // and menu surface of the drag that puts it at another place in the text
-  // (`docs/109` UX-OB-02). The drag alone would leave a keyboard or screen-reader
+  // and menu surface of the drag that puts it at another place in the text. The
+  // drag alone would leave a keyboard or screen-reader
   // user no way to move a picture at all.
   if (context.canMoveInText && typeof io.moveInText === "function") {
     commands.push({
@@ -381,7 +377,7 @@ export function buildObjectContextCommands(context: ObjectMenuContext, io: Objec
   // Shape Fill / Shape Outline — the two live controls of Word's Shape Format
   // tab, reachable from the menu as well as the bar so neither surface is the
   // only way in. A PICTURE has the outline half, under Word's own name for it,
-  // Picture Border (`docs/109` HF-254): the same `a:ln`, the same command.
+  // Picture Border: the same `a:ln`, the same command.
   const picture = context.kind === "image";
   if ((context.kind === "shape" || picture) && (context.canFill || context.canStroke)) {
     const swatch = (hex: string) => ({
@@ -410,7 +406,7 @@ export function buildObjectContextCommands(context: ObjectMenuContext, io: Objec
             ...swatch(hex),
             run: () => io.applyShapeFill(hex),
           })),
-          // Word's Shape Fill ▸ Gradient (`shape_gradient.mjs`, RM-30).
+          // Word's Shape Fill ▸ Gradient (`shape_gradient.mjs`).
           ...(typeof io.gradientCommands === "function" ? [io.gradientCommands(mutationEnabled, mutationReason)] : []),
         ],
       });
@@ -436,7 +432,7 @@ export function buildObjectContextCommands(context: ObjectMenuContext, io: Objec
             id: `object.outline.${hex}`,
             run: () => io.applyShapeOutline({ color: hex }),
           })),
-          // Word's Dashes and Arrows (`shape_outline_style.mjs`, RM-30).
+          // Word's Dashes and Arrows (`shape_outline_style.mjs`).
           ...(typeof io.outlineStyleCommands === "function"
             ? io.outlineStyleCommands(picture, mutationEnabled, mutationReason)
             : []),
@@ -464,9 +460,9 @@ export function buildObjectContextCommands(context: ObjectMenuContext, io: Objec
     });
   }
 
-  // Crop to Fill, Crop to Fit, Reset crop and Reset size — ONLYOFFICE's Image
-  // settings beside Crop (`picture_tools.mjs`, `docs/109` RM-29). Built by the
-  // caller, which reads the picture once; each row carries its own reason.
+  // Crop to Fill, Crop to Fit, Reset crop and Reset size (`picture_tools.mjs`).
+  // Built by the caller, which reads the picture once; each row carries its own
+  // reason.
   if (context.canCrop && picture && typeof io.pictureToolCommands === "function") {
     commands.push(...io.pictureToolCommands(mutationEnabled, mutationReason));
   }
@@ -521,16 +517,15 @@ export function buildObjectContextCommands(context: ObjectMenuContext, io: Objec
 
 /** The arrangement rows the right-click menu folds under ONE "Arrange ▸". */
 const ARRANGE_FAMILY: readonly string[] = Object.freeze(["object.position", "object.align", "object.rotate", "object.layoutOptions"]);
-/** A picture's crop family, folded under ONE "Crop ▸" (audit CANVAS-07: Crop to
+/** A picture's crop family, folded under ONE "Crop ▸" (Crop to
  *  fill, Crop to fit and Reset crop sat at the menu's top level). */
 const CROP_FAMILY: readonly string[] = Object.freeze(["object.crop", "object.cropFill", "object.cropFit", "object.resetCrop", "object.resetSize"]);
 
 /**
  * How the RIGHT-CLICK menu presents `buildObjectContextCommands`' rows: about a
- * dozen entries, as Word's picture menu (docs/184 D-12, audit CANVAS-07, which
- * measured 24 rows and 586px for a picture). Position, Align, Rotate and Layout
- * options join the order-and-group rows under one Arrange ▸, and the crop
- * variants go under one Crop ▸.
+ * dozen entries, as Word's picture menu (which measured 24 rows and 586px for a
+ * picture). Position, Align, Rotate and Layout options join the order-and-group
+ * rows under one Arrange ▸, and the crop variants go under one Crop ▸.
  *
  * Presentation only: the palette flattens `buildObjectContextCommands` itself,
  * so every command keeps its id, its reason and its palette row; and

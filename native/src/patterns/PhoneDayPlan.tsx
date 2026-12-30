@@ -119,7 +119,7 @@ export function PhoneDayPlan({
 
   return (
     <View className="flex-1 bg-charcoal-bg">
-      <View className="gap-2 border-b-[0.5px] border-charcoal-border px-3 py-2.5">
+      <View className="gap-2 border-b-[1px] border-charcoal-border px-3 py-2.5">
         <View className="min-h-10 flex-row items-center justify-between gap-2">
           <Text size="page" weight="semibold" tone="bright" accessibilityRole="header" className="min-w-0 flex-1">
             {headingDate}
@@ -210,7 +210,7 @@ export function PhoneDayPlan({
 
       <ScrollView className="flex-1" contentContainerClassName="gap-3 py-3">
         {shortfalls.length > 0 ? (
-          <View className="mx-3 gap-2 rounded-xl border-[0.5px] border-state-waiting bg-composer p-3">
+          <View className="mx-3 gap-2 rounded-xl border-[1px] border-state-waiting bg-composer p-3">
             <View className="flex-row items-center gap-2">
               <Icon icon={TriangleAlert} color="state-waiting" />
               <Text weight="semibold" tone="bright" accessibilityRole="header" className="min-w-0 flex-1">
@@ -321,7 +321,7 @@ export function PhoneDayPlan({
                       disabled={!onOpenEvent}
                       accessibilityLabel={`${event.title}, ${formatMinuteRange(event.startMinute, event.endMinute)}`}
                       wash="rounded-xl bg-row-active"
-                      className="min-h-11 gap-0.5 rounded-xl border-[0.5px] border-charcoal-border bg-row-hover px-3 py-2.5"
+                      className="min-h-11 gap-0.5 rounded-xl border-[1px] border-charcoal-border bg-row-hover px-3 py-2.5"
                       onPress={() => onOpenEvent?.(event)}
                     >
                       <Text tone="muted">{event.title}</Text>
@@ -340,7 +340,7 @@ export function PhoneDayPlan({
                   <View
                     key={`session-${session.id}`}
                     className={cn(
-                      "gap-2.5 rounded-xl border-[0.5px] border-charcoal-border-strong bg-composer p-3",
+                      "gap-2.5 rounded-xl border-[1px] border-charcoal-border-strong bg-composer p-3",
                       completed && "opacity-65",
                     )}
                   >

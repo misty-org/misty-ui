@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Bulk edit (prototype 3b, 3c): one field to one value, or delete, applied in batches of 2,000
+// Bulk edit: one field to one value, or delete, applied in batches of 2,000
 // so other people's edits interleave, and undone as one step.
 
 import * as Y from "yjs";

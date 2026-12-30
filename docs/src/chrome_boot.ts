@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Which chrome the editor paints, decided once and in one place (docs/109 UX-064,
-// PROPOSAL D-16).
+// Which chrome the editor paints, decided once and in one place.
 //
 // The decision is taken TWICE, and that is the point of this file: once by the
 // inline script in `editor.html`'s <head>, before the first frame, and once by
@@ -19,7 +18,7 @@ export const CHROME_MODE_PREF = "misty-docs.chromeMode";
 
 /** `ribbon` | `compact` | `phone` — the value of `html[data-chrome]`. A phone is
  *  compact chrome on the phone rung: it has one navigation axis and it is the
- *  menu, whatever the preference says (docs/148 §5); the preference is kept, so
+ *  menu, whatever the preference says; the preference is kept, so
  *  growing back past the rung restores it. */
 export function resolveChrome({ pref, phone }: { pref: string; phone: boolean }): "ribbon" | "compact" | "phone" {
   if (phone) return "phone";

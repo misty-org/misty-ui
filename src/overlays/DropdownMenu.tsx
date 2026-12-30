@@ -1,5 +1,5 @@
 import { MenuBullet } from "./MenuBullet";
-import { useOverlaySide } from "./OverlaySide";
+import { resolveOverlayAlign, useOverlaySide } from "./OverlaySide";
 import { OutOfRow } from "../controls/RowContext";
 import {
   MenuKindContext,
@@ -34,7 +34,7 @@ import * as React from "react";
 import { cn } from "../class_names";
 
 const dropdownViewportClass =
-  "max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[var(--radix-dropdown-menu-content-available-width)]";
+  "max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[min(var(--menu-max-w,22rem),var(--radix-dropdown-menu-content-available-width))]";
 
 /** `danger` paints the row red, for deleting. */
 type MenuItemVariant = "default" | "danger";
@@ -75,11 +75,16 @@ DropdownMenuSub.displayName = DropdownMenuPrimitive.Sub.displayName;
 const DropdownMenuGroup = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Group>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Group>
->(({ asChild: _asChild, ...props }, ref) =>
+>(({ asChild: _asChild, className, ...props }, ref) =>
   useMenuKind() === "sheet" ? (
-    <SheetMenuGroup ref={ref} {...props} />
+    <SheetMenuGroup ref={ref} className={className} {...props} />
   ) : (
-    <DropdownMenuPrimitive.Group ref={ref} asChild={_asChild} {...props} />
+    <DropdownMenuPrimitive.Group
+      ref={ref}
+      asChild={_asChild}
+      className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5", className)}
+      {...props}
+    />
   ),
 );
 DropdownMenuGroup.displayName = DropdownMenuPrimitive.Group.displayName;
@@ -101,7 +106,7 @@ const DropdownMenuRadioGroup = React.forwardRef<
   ) : (
     <DropdownMenuPrimitive.RadioGroup
       ref={ref}
-      className={cn("grid gap-0.5", className)}
+      className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5", className)}
       {...props}
     />
   ),
@@ -190,6 +195,8 @@ const DropdownMenuContent = React.forwardRef<
     ref,
   ) => {
     const placement = useOverlaySide();
+    const resolvedSide = side ?? placement;
+    const resolvedAlign = resolveOverlayAlign(resolvedSide, align);
     const touch = useTouch();
     const root = touchMenu.useRoot();
     if (touch) {
@@ -209,9 +216,9 @@ const DropdownMenuContent = React.forwardRef<
         <DropdownMenuPrimitive.Content
           ref={ref}
           data-slot="dropdown-menu-content"
-          side={side ?? placement}
+          side={resolvedSide}
           sideOffset={sideOffset}
-          align={align}
+          align={resolvedAlign}
           collisionPadding={8}
           className={cn(
             kind === "card" ? menuCardClass : menuContentClass,

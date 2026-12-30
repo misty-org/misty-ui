@@ -5,7 +5,7 @@
 //
 // Extracted from `main.js` whole, rather than a piece at a time, because it is
 // one cohesive interaction: every part of it is keyed to the same scale, and the
-// scale is the thing that was wrong. `109` HF-085 asks for main.js to stop being
+// scale is the thing that was wrong. The design asks for main.js to stop being
 // the webapp; this is 244 lines of it, and extracting it is also how the fix
 // below is paid for, since main.js was exactly at its line ratchet.
 //
@@ -149,7 +149,7 @@ export function createRuler({
   getPages,
   getBandModel,
   // "" when the ruler may be drawn, the reason when it may not. Reflow is the
-  // one caller today (`docs/151` §6.4): a tile has no page margins to drag, so a
+  // one caller today: a tile has no page margins to drag, so a
   // ruler over one would be a scale for a page that is not there. It is a
   // REASON rather than a boolean because the withholding has to be sayable —
   // the toggle that caused it carries this sentence, so the reader is told what
@@ -177,7 +177,7 @@ export function createRuler({
   let geom: RulerGeom | null = null; // { width, marginStart, marginEnd } in twips, for `builtFor`
   let scale = 0; // px per twip at the current zoom
   let builtFor = -1; // the page index `geom` and `scale` describe
-  // ...and the document that index is a page OF (`docs/109` HF-400). A page index
+  // ...and the document that index is a page OF. A page index
   // is only meaningful against the layout it was computed for: after an open it
   // still said "page 13" of a document that was gone, and the fit-zoom asked the
   // new four-page document for page 13, which failed the whole open.

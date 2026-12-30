@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Add your own icon (DGM-17, approved frames 2a-2d, 2f) and Icons in this document (3b-3d).
-// The server cleans every file (`env.icons`, `POST /v1/icons`) and writes the document's
+// Add your own icon and Icons in this document (3b-3d). The server cleans every file
+// (`env.icons`, `POST /v1/icons`) and writes the document's
 // `icons` root; this side only shows what the server said and asks for a name. Phone (7a-7d):
 // the dialogs become full-height sheets under 30em.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";

@@ -36,7 +36,6 @@ import {
 import { emptyUsage } from "./usage_summary";
 import {
   formatReportAge,
-  usageStatusBadge,
   usageTone,
 } from "./usage_tone";
 
@@ -81,7 +80,7 @@ export function LiveCheck({ row, busy }: { row: UsageRow; busy?: boolean }) {
       disabled={busy}
       onClick={() => setReview(true)}
     >
-      Check with {row.label}
+      Check {row.label}
     </Button>
   );
 }
@@ -106,9 +105,6 @@ export function Details({
     : row.error
       ? "var(--tone-failed)"
       : "var(--color-tone-blue)";
-  const statusBadge = primary
-    ? usageStatusBadge(primary.usedPercent, primary.blocked)
-    : undefined;
 
   return (
     <div className="grid min-w-0 gap-2.5">
@@ -133,12 +129,9 @@ export function Details({
             animKey={`${row.id}-${display}-${primaryDisplay ?? "none"}`}
           />
           <div className="grid min-w-0 flex-1 gap-1">
-            {primary && statusBadge ? (
+            {primary ? (
               <>
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <Badge tone={statusBadge.tone}>{statusBadge.label}</Badge>
-                </div>
-                <Text size="meta" weight="medium" lines={2} full>
+                <Text size="control" weight="medium" lines={2} full>
                   {primary.label}
                 </Text>
                 {primary.resetsAt != null && (
@@ -166,8 +159,8 @@ export function Details({
                   {row.error
                     ? "Unavailable"
                     : row.expired
-                      ? "Quota window reset"
-                      : "No active reading"}
+                      ? "Window reset"
+                      : "No reading"}
                 </Text>
                 {!row.error && (
                   <Text size="caption" tone="muted" wrap>
@@ -299,7 +292,7 @@ export function Details({
         <Tooltip content={new Date(row.fetchedAt).toLocaleString()}>
           <div className="flex min-w-0 items-center justify-between gap-2 text-caption text-cream-muted">
             <Text bare size="caption" tone="muted">
-              Last CLI report
+              Last updated
             </Text>
             <Text bare size="caption" tone="muted" className="shrink-0 tabular-nums">
               {formatReportAge(row.fetchedAt, now)}
@@ -613,12 +606,12 @@ export function UsageRosterPanel({
               </Text>
               {rows.length > 0 && (
                 <Text size="caption" tone="muted" className="shrink-0 tabular-nums">
-                  {visibleCount} of {rows.length} in bar
+                  {visibleCount}/{rows.length} in bar
                 </Text>
               )}
             </>
           )}
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-(--ui-control-gap)">
             <IconButton
               label={busy ? "Refreshing usage" : "Refresh usage"}
               disabled={busy}

@@ -105,7 +105,7 @@ function buildThumbs(): void {
     list.appendChild(li);
     observer.observe(li);
   }
-  // `editor.build.js` marks hidden slides on each rebuilt pane (`VS-08`).
+  // `editor.build.js` marks hidden slides on each rebuilt pane.
   document.dispatchEvent(new CustomEvent("misty-slides-slides-built"));
 }
 
@@ -147,7 +147,7 @@ async function drawStage({ quiet = false }: DrawStageOptions = {}): Promise<void
   frame.style.width = `${css}px`;
   frame.style.height = `${css * aspect()}px`;
   // At Fit the stage does not scroll, but keeps a scroll offset from a zoom or from
-  // focusing the text input, which pushes the slide off the top (`UX-013`).
+  // focusing the text input, which pushes the slide off the top.
   if (state.zoom === "fit") {
     const stage = elementOf(currentScope(), "stage");
     if (stage) { stage.scrollTop = 0; stage.scrollLeft = 0; }
@@ -172,7 +172,7 @@ async function drawStage({ quiet = false }: DrawStageOptions = {}): Promise<void
   text.refresh();
 }
 
-/// Every slide changed (`VS-12`): a theme, the slide size, or several backgrounds.
+/// Every slide changed: a theme, the slide size, or several backgrounds.
 /// The size is taken again, and the stage and every thumbnail are drawn again.
 export function redrawAll(size?: number[] | null): void {
   if (!state.deck) return;
@@ -189,7 +189,7 @@ export function redrawAll(size?: number[] | null): void {
   void drawStage();
 }
 
-/// Slide `index` was edited (`VS-06`): draw it again on the stage, if it is there,
+/// Slide `index` was edited: draw it again on the stage, if it is there,
 /// and in its thumbnail.
 export async function redrawSlide(index: number): Promise<void> {
   if (!state.deck) return;
@@ -220,7 +220,7 @@ async function showReport(index: number): Promise<void> {
   }
 }
 
-/// Redraw the stage now, after a text edit (`VS-05`). Resolves once it is shown.
+/// Redraw the stage now, after a text edit. Resolves once it is shown.
 export function redraw(opts?: DrawStageOptions): Promise<void> {
   return drawStage(opts);
 }
@@ -300,7 +300,7 @@ export function load(): void {
   elementOf(currentScope(), "stage")?.focus({ preventScroll: true });
 }
 
-/// The slide list changed (`VS-08`: a slide added, deleted or moved, or an undo of
+/// The slide list changed (a slide added, deleted or moved, or an undo of
 /// one): rebuild the pane for `count` slides and show slide `index`. A deck may be
 /// left with no slide, as PowerPoint's: the stage is then empty.
 export function reloadList(count: number, index: number): void {
@@ -332,7 +332,7 @@ export function reloadList(count: number, index: number): void {
 
 /* ── Slide show ─────────────────────────────────────────────────────────── */
 
-/* ── Slide show (`editor.show.js`, `VS-07`) ───────────────────────────── */
+/* ── Slide show (`editor.show.js`) ───────────────────────────── */
 
 export function showing(): boolean { return show.showing(); }
 
@@ -341,10 +341,10 @@ export function startShow(from: number, opts?: StartShowOptions): ReturnType<typ
   return show.start(from, opts);
 }
 
-/* ── Notes (`VS-07`) ────────────────────────────────────────────────────── */
+/* ── Notes ────────────────────────────────────────────────────── */
 
 /// The notes pane under the stage: the current slide's notes, editable
-/// (`editor.notes.js`, `UX-011`).
+/// (`editor.notes.js`).
 function drawNotes(): void { notes.draw(); }
 
 /* ── Wiring ─────────────────────────────────────────────────────────────── */

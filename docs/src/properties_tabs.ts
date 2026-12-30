@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// One Properties panel (approved design D5, 2026-11-02; ONLYOFFICE's right-hand
-// settings panel is the model): Paragraph, Table and Picture properties read as
+// One Properties panel: Paragraph, Table and Picture properties read as
 // ONE panel whose tab follows the selection, instead of three panels built three
 // ways. The three existing panels keep their bodies, ids and engine wiring; this
 // module gives each the same tab strip under its header, and a tab click swaps
@@ -61,7 +60,7 @@ function sameStrip(a: PropertiesStripView | null, b: PropertiesStripView): boole
   return PROPERTIES_TABS.every((key) => a.tabs[key].hidden === b.tabs[key].hidden && a.tabs[key].selected === b.tabs[key].selected);
 }
 
-/** Installs the strips. `ed` is the editor context (docs/177). */
+/** Installs the strips. `ed` is the editor context. */
 export function startPropertiesTabs(ed: PropertiesTabsEd): void {
   const scope = ed.scope;
   const workarea = ed.paragraphPropertiesPanel?.parentElement ?? ed.tablePropertiesPanel?.parentElement ?? null;

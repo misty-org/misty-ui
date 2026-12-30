@@ -24,7 +24,7 @@ export function CallStrip({
 }) {
   const { top } = useSafeAreaInsets();
   return (
-    <View style={{ paddingTop: top }} className="border-b-[0.5px] border-charcoal-border bg-charcoal-bg">
+    <View style={{ paddingTop: top }} className="border-b-[1px] border-charcoal-border bg-charcoal-bg">
       <View className="min-h-12 flex-row items-center gap-2 pr-3 pl-2">
         <Press
           accessibilityLabel={`${title}, ${line}`}

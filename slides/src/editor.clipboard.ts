@@ -1,36 +1,36 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Cut, Copy, Paste and Duplicate (`UX-003`); formatted paste from other applications
-// and Paste Special (`PAR-11`); copy and paste of whole slides (`PAR-10`).
+// Cut, Copy, Paste and Duplicate; formatted paste from other applications and Paste
+// Special; copy and paste of whole slides.
 //
-// Copied in approach from Misty Sheets's `webapp/editor.clipboard.js` at `b23c67c`
-// (webapp/README.md, owner instruction 42): the engine keeps its own copy of what was
-// copied, which carries everything the system clipboard's plain text cannot, and the
-// page writes a plain-text stand-in to the system clipboard. A paste uses the
-// engine's copy while the system clipboard still holds that stand-in (or cannot be
-// read), and the system clipboard's text otherwise, as Misty Sheets's `doPaste` decides
-// between `session_clip_paste` and `session_paste_tsv`. What changes for slides: the
-// copy is shapes, slides or text, not cells; text pasted from another application
-// while no box is open becomes a new text box, as PowerPoint's; and the engine's copy
-// lives outside the open deck, so shapes and slides paste into a new one.
+// Copied in approach from Misty Sheets's `webapp/editor.clipboard.js` at `b23c67c`: the
+// engine keeps its own copy of what was copied, which carries everything the system
+// clipboard's plain text cannot, and the page writes a plain-text stand-in to the
+// system clipboard. A paste uses the engine's copy while the system clipboard still
+// holds that stand-in (or cannot be read), and the system clipboard's text otherwise,
+// as Misty Sheets's `doPaste` decides between `session_clip_paste` and
+// `session_paste_tsv`. What changes for slides: the copy is shapes, slides or text, not
+// cells; text pasted from another application while no box is open becomes a new text
+// box, as PowerPoint's; and the engine's copy lives outside the open deck, so shapes
+// and slides paste into a new one.
 //
 // Keys come as the browser's own `copy`, `cut` and `paste` events, which carry the
 // system clipboard without asking for a permission; the ribbon's buttons use the
 // async clipboard API for writing only. Paste from the ribbon uses the engine's copy,
 // since reading the system clipboard there would ask the user for permission.
 //
-// Formatted text (`PAR-11`): the clipboard's `text/html` is read as Misty Sheets's
-// `cellsFromClipboardHtml` (`webapp/editor.core.js` at `b23c67c`, docs/68 there) reads
-// it: `DOMParser` gives a document with no browsing context, so nothing in it runs or
-// fetches; its nodes are never put in the page; only text and the `style` attribute,
-// read as text, are consulted. Bold, italic, underline, size, colour and lists pass,
-// one engine call and one undo step. Paste Special re-pastes the last paste as Keep
-// Source Formatting, Use Destination Theme (bold, italic, underline and lists, no
-// size or colour) or Keep Text Only; Ctrl+Shift+V pastes text only. A picture on the
-// clipboard from another application pastes as a picture.
+// Formatted text: the clipboard's `text/html` is read as Misty Sheets's
+// `cellsFromClipboardHtml` (`webapp/editor.core.js` at `b23c67c`, the design there)
+// reads it: `DOMParser` gives a document with no browsing context, so nothing in it
+// runs or fetches; its nodes are never put in the page; only text and the `style`
+// attribute, read as text, are consulted. Bold, italic, underline, size, colour and
+// lists pass, one engine call and one undo step. Paste Special re-pastes the last
+// paste as Keep Source Formatting, Use Destination Theme (bold, italic, underline and
+// lists, no size or colour) or Keep Text Only; Ctrl+Shift+V pastes text only. A
+// picture on the clipboard from another application pastes as a picture.
 //
-// Slides (`PAR-10`): with the thumbnail pane the last place pressed, Copy and Cut take
+// Slides: with the thumbnail pane the last place pressed, Copy and Cut take
 // the current slide and any added with Ctrl+click or Shift+click there, and Paste puts
 // the engine's slides after the current one: in this deck as copies, in another as
 // PowerPoint's Use Destination Theme, its layouts by name.
@@ -130,7 +130,7 @@ async function shapesText(shapes: { part?: number | null; node: number }[]): Pro
   return parts.join("\n");
 }
 
-/* ── Slides in the thumbnail pane (`PAR-10`) ────────────────────────────── */
+/* ── Slides in the thumbnail pane ────────────────────────────── */
 
 /// The slides the pane has selected, in order: the current one and any added.
 function paneSlides(): number[] {
@@ -304,7 +304,7 @@ async function pastePicture(file: File): Promise<void> {
   }
 }
 
-/* ── Formatted text from other applications (`PAR-11`) ──────────────────── */
+/* ── Formatted text from other applications ──────────────────── */
 
 /// A colour as `RRGGBB`, from `#rgb`, `#rrggbb` or `rgb()`. Misty Sheets's `hex` in
 /// `cellsFromClipboardHtml`: named colours are dropped rather than guessed.
@@ -531,7 +531,7 @@ export function init(): void {
   const canPaste = () => !!state.deck && (held > 0 || heldSlides > 0 || text.editing());
   register("edit.paste", { label: "Paste", shortcut: "Ctrl+V", enabled: canPaste, run: () => paste(null) });
   register("edit.duplicate", { label: "Duplicate", shortcut: "Ctrl+D", enabled: () => !!state.deck && selection.hasSelection() && !text.editing(), run: duplicate });
-  // Paste Special (`PAR-11`).
+  // Paste Special.
   const canSpecial = () => !!state.deck;
   register("edit.paste-keep-source", { label: "Keep Source Formatting", enabled: canSpecial, run: () => pasteAs("keep") });
   register("edit.paste-dest-theme", { label: "Use Destination Theme", enabled: canSpecial, run: () => pasteAs("theme") });
@@ -561,13 +561,13 @@ export function init(): void {
     const d = e.clipboardData;
     paste(d ? d.getData("text/plain") : null, d ? d.getData("text/html") : "", imageOf(d));
   }, { capture: true, signal });
-  // Ctrl+Shift+V: the browser fires a paste; it pastes text only, as `PAR-11` asks.
+  // Ctrl+Shift+V: the browser fires a paste; it pastes text only.
   document.addEventListener("keydown", (e: KeyboardEvent) => {
     const mod = (e.ctrlKey || e.metaKey) && !e.altKey;
     if (mod && e.shiftKey && (e.key === "v" || e.key === "V")) plainNext = true;
   }, { capture: true, signal });
 
-  // The thumbnail pane's selection (`PAR-10`): a press there makes Copy and Paste
+  // The thumbnail pane's selection: a press there makes Copy and Paste
   // act on slides; Ctrl+click adds or removes a slide, Shift+click a range.
   document.addEventListener("pointerdown", (e: PointerEvent) => {
     if (!(e.target instanceof Element)) return;

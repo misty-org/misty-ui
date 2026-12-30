@@ -10,7 +10,7 @@ const step = (value: string) => Number(value);
 
 describe("nav branch spacing", () => {
   it("keeps a branch as far from its parent row as rows are from each other, wherever it sits", () => {
-    const listGap = /data-slot="nav-list"[^>]*className=\{cn\("grid gap-([\d.]+)"/.exec(navRow);
+    const listGap = /data-slot="nav-list"[^>]*className=\{cn\("grid [^"]*\bgap-([\d.]+)"/.exec(navRow);
     expect(listGap, "NavList's row gap").not.toBeNull();
     const rowsInBranch = /\[data-slot="nav-branch"\]\s*\{[^}]*gap:\s*calc\(var\(--spacing\)\s*\*\s*([\d.]+)\)/.exec(branchCss);
     expect(rowsInBranch, "the gap between a branch's rows").not.toBeNull();

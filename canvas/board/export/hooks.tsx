@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The board's hooks into export (BRD-20): the lazily loaded dialog, Copy as PNG / SVG (⇧⌘C) and
+// The board's hooks into export: the lazily loaded dialog, Copy as PNG / SVG (⇧⌘C) and
 // their board-menu entries. The context menu calls `copy` too.
 import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import * as Y from "yjs";

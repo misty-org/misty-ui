@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Scene index for the board view (DGM-11): the drawn shapes (connectors resolved) in a
+// Scene index for the board view: the drawn shapes (connectors resolved) in a
 // `SpatialIndex`, kept up to date from one `shapes` array to the next by object identity (the
 // projection and the arrow resolver keep unchanged shapes as the same objects), so a move
 // costs one index update instead of a pass over the board.
@@ -9,7 +9,7 @@
 // Every query gives exactly what the linear scan it replaces gave, in paint order:
 //   `inBox`   ids whose box meets a box: viewport culling and marquee (`intersects(bbox(s), q)`)
 //   `snap`    the binding an arrow end snaps to (`snapTarget`)
-//   `hitAt`   the topmost shape at a point (DGM-19: the zoomed-out LOD layer has no per-shape DOM)
+//   `hitAt`   the topmost shape at a point (the zoomed-out LOD layer has no per-shape DOM)
 // The index stores normalised finite boxes and is only a pre-filter: candidates are checked
 // with the original predicate on the shape's own `bbox`, so inverted boxes behave as before,
 // and shapes whose box isn't finite (bad remote data) are kept in a side list checked on
@@ -157,7 +157,7 @@ export class SceneIndex {
   }
 
   /**
-   * The shape at `p` (DGM-19: the zoomed-out LOD layer has no per-shape elements to hit): the
+   * The shape at `p` (the zoomed-out LOD layer has no per-shape elements to hit): the
    * topmost box containing `p`, else the topmost connector or pen stroke within `tol` of it
    * (zoomed out a line is a hair wide and runs over the boxes it joins, so boxes win).
    */

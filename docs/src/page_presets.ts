@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Page setup's presets (`docs/184` D2): a paper-size select and the margin
+// Page setup's presets: a paper-size select and the margin
 // chips. A form adapter only: a preset fills the existing distance fields, and
 // Apply stays the single transactional writer. Values are twips, independent of
 // the reader's units.
@@ -28,8 +28,8 @@ export const MARGIN_PRESETS: Readonly<Record<string, readonly number[]>> = Objec
 /** How far a value may sit from a preset and still BE that preset: one
  *  millimetre (56.7 twips). The fields keep two decimals of the reader's unit,
  *  so an A4 page (11906 twips wide) reads back as 8.27 in = 11909 twips; with
- *  the old one-twip tolerance the dialog called an A4 page "Custom" (audit
- *  DIALOGS-10). Word recognises a paper size the same way, within a tolerance. */
+ *  the old one-twip tolerance the dialog called an A4 page "Custom". Word
+ *  recognises a paper size the same way, within a tolerance. */
 export const PRESET_TOLERANCE_TWIPS = 57;
 
 /** The preset whose every value is within the tolerance of `values`, or

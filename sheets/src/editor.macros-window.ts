@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Macros window and the autostart offer (`MACRO-02`, docs/99 §3).
+// The Macros window and the autostart offer.
 //
-// **View ▸ Macros** (ONLYOFFICE's place), **Developer ▸ Macros** and **Alt+F8**
+// **View ▸ Macros**, **Developer ▸ Macros** and **Alt+F8**
 // (Excel's) open one window: the workbook's macros on the left — New, Rename,
 // Delete, the Autostart flag — and an editor beside the list, with Run and an
 // inline result line that names the line a failure came from.
 //
 // The macros live in the workbook (`misty-sheets-model` `MacroLibrary`, saved as
-// ONLYOFFICE's `xl/jsaProject.bin`), so every change here is an engine edit —
+// `xl/jsaProject.bin`), so every change here is an engine edit —
 // one undo step, refused by the engine in a read-only session, sent to
 // collaborators as an operation. Typing in the editor is not a change: the
 // source is committed when it is run, when another macro is selected, and when
 // the window closes, so a paragraph of typing is one step and not hundreds.
 //
-// **Script source is untrusted input everywhere it is displayed** (docs/99 §5):
+// **Script source is untrusted input everywhere it is displayed**:
 // names and code reach the page as text nodes and textarea values only.
 //
 // The autostart offer: a workbook whose macros ask to run on open gets a
@@ -53,7 +53,7 @@ interface MacroLibraryPayload {
 /// What ONLYOFFICE's Macros window puts in a new macro, so a macro started
 /// here looks like one started there.
 const NEW_MACRO = "(function()\n{\n    // Enter your code here.\n})();\n";
-/// A new custom function (`MACRO-04`): ONLYOFFICE's shape — a JSDoc block with
+/// A new custom function: ONLYOFFICE's shape — a JSDoc block with
 /// the required `@customfunction` tag, then `Api.AddCustomFunction`.
 const NEW_FUNCTION = "(function()\n{\n    /**\n     * Function that returns the argument\n     * @customfunction\n     * @param {any} arg Any data.\n     * @returns {any} The argument of the function.\n     */\n    function myFunction(arg) {\n        return arg;\n    }\n    Api.AddCustomFunction(myFunction);\n})();\n";
 const INDENT = "    ";
@@ -61,7 +61,7 @@ const INDENT = "    ";
 /// Selection and scroll survive closing and reopening, as the Name Manager's do
 /// — which is what lets Delete close the window for its confirmation and come
 /// back to the same place. Excel asks over the dialog instead; that is a
-/// difference still to convert (XL-UX-169's audit), not a rule.
+/// difference still to convert (the audit), not a rule.
 const mwState: { selected: string | null } = { selected: null };
 
 function library(): MacroRecord[] {
@@ -73,8 +73,8 @@ function library(): MacroRecord[] {
   }
 }
 
-/// Macros, then custom-function sources (`MACRO-04`), as the window lists
-/// them — ONLYOFFICE's Macros window keeps the two under their own headings.
+/// Macros, then custom-function sources, as the window lists them, each under
+/// its own heading.
 function entries(): MacroEntry[] {
   let lib: MacroLibraryPayload = { macros: [], customFunctions: [] };
   try { lib = JSON.parse(wasm.session_macros()) as MacroLibraryPayload; } catch {}
@@ -409,7 +409,7 @@ export function openMacrosWindow(): void {
     render();
     result.hidden = true;
     code.focus();
-    // Inside the function body, where ONLYOFFICE puts the cursor.
+    // Inside the function body.
     const at = code.value.indexOf("//");
     code.selectionStart = code.selectionEnd = at >= 0 ? at : code.value.length;
   });
@@ -420,7 +420,7 @@ export function openMacrosWindow(): void {
     const m = selected();
     if (!m) return;
     commitSource();
-    // Asked over the window, which stays open, as Excel asks (XL-UX-174).
+    // Asked over the window, which stays open, as Excel asks.
     const what = m.kind === "function" ? "custom function source" : "macro";
     messageBox(`Delete the ${what} "${m.name}"? This can be undone with Undo.`, { buttons: "yesNo" }).then((answer: unknown) => {
       if (answer !== "yes") return;
@@ -485,7 +485,7 @@ export function openMacrosWindow(): void {
   (list.querySelector<HTMLElement>(".misty-sheets-mw-row.on") ?? (canEdit ? neu : closeBtn)).focus();
 }
 
-// ---- Autostart, safely (docs/99 §3 "Trust") ---------------------------------
+// ---- Autostart, safely ("Trust") ---------------------------------
 
 /// This tab's answers, per document: `"run"` or `"later"`. Keyed by the
 /// document's name **and** its autostart macros, so a different file that

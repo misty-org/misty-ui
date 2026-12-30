@@ -18,7 +18,7 @@ export interface Binding {
   shapeId: string;
   /** Always set, also next to `port`: 0.1.x clients and the Rust exporter draw the end here. */
   anchor: Anchor;
-  /** Optional named port (ADR-045). A legacy anchor id is never written here. */
+  /** Optional named port. A legacy anchor id is never written here. */
   port?: string;
 }
 export type ArrowRoute = "straight" | "elbow";
@@ -37,9 +37,9 @@ export function anchorPoint(s: Shape, a: Anchor): Pt {
   return turned(s, p);
 }
 
-/** The shape's rotation in degrees (BRD-22), 0 when it has none. */
+/** The shape's rotation in degrees, 0 when it has none. */
 const degOf = (s: Shape) => (typeof s.rot === "number" && Number.isFinite(s.rot) && !s.pts?.length ? s.rot : 0);
-/** Point `p`, given in the shape's own (unturned) frame, turned with the shape about its centre (BRD-35). */
+/** Point `p`, given in the shape's own (unturned) frame, turned with the shape about its centre. */
 export function turned(s: Shape, p: Pt, sign = 1): Pt {
   const deg = degOf(s) * sign;
   if (!deg) return p;
@@ -52,7 +52,7 @@ export function turned(s: Shape, p: Pt, sign = 1): Pt {
 
 /** Point where the ray from the shape's centre towards `to` leaves its outline. */
 export function boundaryToward(s: Shape, to: Pt): Pt {
-  // A turned shape: find the point in its own frame, then turn it back (BRD-35).
+  // A turned shape: find the point in its own frame, then turn it back.
   if (degOf(s)) return turned(s, boundaryToward({ ...s, rot: undefined }, turned(s, to, -1)));
   const [x0, y0, x1, y1] = bbox(s);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -180,7 +180,7 @@ export type ShapeLookup = { get(id: string): Shape | undefined };
  */
 export type ElbowHook = (a: Pt, sa: Exclude<Anchor, "center"> | undefined, b: Pt, sb: Exclude<Anchor, "center"> | undefined) => Pt[] | null;
 
-/** A connector stored as obstacle-avoiding (ADR-047: `route: "elbow"` + `routing: "avoid"`). */
+/** A connector stored as obstacle-avoiding (`route: "elbow"` + `routing: "avoid"`). */
 export const isAvoid = (s: Shape) => s.type === "arrow" && s.route === "elbow" && s.routing === "avoid";
 
 /** The points an arrow is drawn with, following any bound shapes. */
@@ -196,7 +196,7 @@ export function resolveArrow(s: Shape, byId: ShapeLookup, onElbow?: ElbowHook): 
   let b: Pt = pts[pts.length - 1] ?? a;
   let aa: Anchor | undefined = bs ? (s.start as Binding).anchor : undefined;
   let ab: Anchor | undefined = be ? (s.end as Binding).anchor : undefined;
-  // A stored custom port (DGM-12): its point, leaving from its side, like a side anchor.
+  // A stored custom port: its point, leaving from its side, like a side anchor.
   const pa = bs ? portEnd(bs, s.start as Binding) : null;
   const pb = be ? portEnd(be, s.end as Binding) : null;
   if (pa) [a, aa] = [pa.p, pa.side];
@@ -241,7 +241,7 @@ export function resolveArrow(s: Shape, byId: ShapeLookup, onElbow?: ElbowHook): 
 }
 
 /**
- * ADR-047 point 3: an `avoid` connector's stored route (`pts`, written by the commit-time sync)
+ * An `avoid` connector's stored route (`pts`, written by the commit-time sync)
  * while it still starts and ends where its plain elbow would and every leg is axis-aligned;
  * otherwise `null` (the plain elbow). Exporters only: the screen routes live (routing.ts).
  */
@@ -291,7 +291,7 @@ export function syncBoundArrows(doc: Y.Doc, boardId: string, origin?: unknown) {
 export type RouteHook = (s: Shape, byId: ShapeLookup) => Pt[] | null;
 
 /**
- * `syncBoundArrows` for the given shapes only (DGM-11): each id that is a connector is resolved
+ * `syncBoundArrows` for the given shapes only: each id that is a connector is resolved
  * from the current Yjs state (it and the shapes it is bound to are read, nothing else) and its
  * `pts` rewritten when they differ. Ids of other shapes are ignored, so callers can pass the
  * changed shapes plus the connectors bound to them (`EdgeIndex.affectedBy`). Returns the number

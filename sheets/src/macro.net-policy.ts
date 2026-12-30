@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Which network requests a macro or custom function may even ask for
-// (`MACRO-13`, docs/99 §5a). Pure functions: no DOM, no engine, no `fetch` —
-// the host's broker (`editor.network.js`) and its spec both import this.
+// Which network requests a macro or custom function may even ask for. Pure
+// functions: no DOM, no engine, no `fetch` — the host's broker
+// (`editor.network.js`) and its spec both import this.
 //
 // Everything here is decided on what `new URL` makes of the address, never on
 // the text the script wrote: the WHATWG parser is what `fetch` itself uses, so
@@ -11,7 +11,7 @@
 // `https://2130706433/` (also `127.0.0.1`) that matches the request the
 // browser would make.
 
-/// docs/99 §5a, in one place.
+/// In one place.
 export const NET_LIMITS = Object.freeze({
   methods: Object.freeze(["GET", "HEAD", "POST"] as readonly string[]),
   headers: Object.freeze(["accept", "content-type"] as readonly string[]),
@@ -99,7 +99,7 @@ export function checkUrl(raw: unknown, opts: CheckUrlOptions = {}): CheckUrlResu
   return { ok: true, url: u.href, site };
 }
 
-/// The request a script asked for, cut down to what docs/99 §5a lets through:
+/// The request a script asked for, cut down to what the design lets through:
 /// `{ ok: true, method, headers, body }` or `{ ok: false, reason }`. `body` is
 /// a string or `null`; `headers` a plain object of the two allowed names.
 export function checkRequest(req: RawNetRequest | null | undefined): CheckRequestResult {

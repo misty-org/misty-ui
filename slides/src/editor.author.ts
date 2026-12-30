@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Who comments are signed as (`UX-011`). There is no account in this browser to read a
+// Who comments are signed as. There is no account in this browser to read a
 // name from, so it is a local setting: asked once inside the Comments pane, never in a
 // browser dialog, and changed from File > Options. As Misty Sheets's `commentAuthor`, an
 // empty name is allowed and signs as "Author" rather than blocking the comment.

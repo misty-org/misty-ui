@@ -39,7 +39,7 @@ type MenuTriggerProps = Omit<
   shortcut?: string;
   /** Opens a DropdownMenu by default; "popover" for a Popover with rich content. */
   kind?: "menu" | "popover";
-  /** Defaults to quiet. */
+  /** Defaults to quiet. A page's New is `primary`. */
   variant?: IconButtonProps["variant"];
   /** sm 27 or md 36 (the default), so a trigger matches the row it sits in. */
   size?: IconButtonProps["size"];
@@ -223,7 +223,9 @@ const MenuTrigger = React.forwardRef<HTMLButtonElement, MenuTriggerProps>(
           ) : (
             <OverflowFadeText full>{value ?? label}</OverflowFadeText>
           )}
-          {withChevron && <MenuChevron />}
+          {withChevron && (
+            <MenuChevron className={variant === "primary" ? "text-current" : undefined} />
+          )}
         </Button>
       </Trigger>
     );

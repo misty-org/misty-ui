@@ -126,7 +126,7 @@ it("keeps the selected file pinned when whitespace filtering removes its only ed
     />,
   );
   fireEvent.click(
-    screen.getByRole("button", { name: "Hide whitespace changes" }),
+    screen.getByRole("button", { name: "Hide whitespace" }),
   );
   expect(screen.getByText("No changes after ignoring whitespace")).toBeTruthy();
   expect(
@@ -164,7 +164,7 @@ it("only offers a verified working file and closes after an explicit open", asyn
       }
     />,
   );
-  const name = "Open working file";
+  const name = "Open file";
   expect(screen.queryByRole("button", { name })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "two.ts" }));
   const button = await screen.findByRole("button", { name });
@@ -192,7 +192,7 @@ it("retains excerpts and comments on other files when opening a live file", asyn
   });
   fireEvent.click(screen.getByRole("button", { name: "two.ts" }));
   fireEvent.click(
-    await screen.findByRole("button", { name: "Open working file" }),
+    await screen.findByRole("button", { name: "Open file" }),
   );
   expect(await screen.findByText(/Opened in Files/)).toBeTruthy();
   expect(onClose).not.toHaveBeenCalled();
@@ -226,7 +226,7 @@ it("invalidates an in-flight handoff when selection changes and preserves a draf
       }}
     />,
   );
-  const name = "Open working file";
+  const name = "Open file";
   fireEvent.click(await screen.findByRole("button", { name }));
   expect(current?.()).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "two.ts" }));

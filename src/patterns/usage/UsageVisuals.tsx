@@ -1,8 +1,8 @@
 import { TriangleAlert } from "lucide-react";
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import { cn } from "../../class_names";
 import type { UsageDisplay } from "./usage_model";
-import { usageTailTone, usageTone } from "./usage_tone";
+import { usageTone } from "./usage_tone";
 import "./usage_panel.css";
 
 const DIAL_RADIUS = 36;
@@ -17,7 +17,7 @@ const dialEndRad = ((DIAL_START + DIAL_SWEEP) * Math.PI) / 180;
 const DIAL_PATH = `M ${(48 + DIAL_RADIUS * Math.cos(dialStartRad)).toFixed(2)} ${(48 + DIAL_RADIUS * Math.sin(dialStartRad)).toFixed(2)} A ${DIAL_RADIUS} ${DIAL_RADIUS} 0 1 1 ${(48 + DIAL_RADIUS * Math.cos(dialEndRad)).toFixed(2)} ${(48 + DIAL_RADIUS * Math.sin(dialEndRad)).toFixed(2)}`;
 
 /**
- * A 240° chronograph-style radial gauge for an agent's headline quota reading.
+ * A 240° instrument-style radial gauge for an agent's headline quota reading.
  * Color always reflects actual quota pressure (used%), while arc sweep reflects the displayed unit.
  */
 export function UsageRadialGauge({
@@ -38,38 +38,24 @@ export function UsageRadialGauge({
   /** Changes when switching agents or units so the center figure animates cleanly. */
   animKey?: string;
 }) {
-  const gradientId = useId();
   const hasValue = displayPercent !== null;
   const clamped = hasValue ? Math.min(100, Math.max(0, displayPercent)) : 0;
   const fraction = clamped / 100;
   const visibleFraction = clamped > 0 ? Math.max(0.02, fraction) : 0;
   const dashOffset = DIAL_ARC * (1 - visibleFraction);
   const tone = error ? "var(--tone-failed)" : usageTone(usedPercent, blocked);
-  const tail = error ? "var(--color-tone-orange)" : usageTailTone(usedPercent, blocked);
   const tipAngle = DIAL_START + visibleFraction * DIAL_SWEEP;
 
   return (
     <div
       className="relative flex size-20 shrink-0 items-center justify-center select-none"
-      style={
-        {
-          "--usage-tone": tone,
-          "--usage-tail": tail,
-        } as CSSProperties
-      }
+      style={{ "--usage-tone": tone } as CSSProperties}
     >
       <svg
         viewBox="0 0 96 96"
         aria-hidden="true"
         className="size-full overflow-visible"
       >
-        <defs>
-          <linearGradient id={gradientId} x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor={tail} />
-            <stop offset="100%" stopColor={tone} />
-          </linearGradient>
-        </defs>
-
         {/* Precision perimeter ticks along the 240° sweep */}
         {Array.from({ length: DIAL_TICKS + 1 }, (_, index) => {
           const tickFraction = index / DIAL_TICKS;
@@ -88,7 +74,7 @@ export function UsageRadialGauge({
               stroke={lit ? tone : "currentColor"}
               strokeWidth={major ? 1.4 : 1}
               strokeLinecap="round"
-              opacity={lit ? 0.75 : major ? 0.24 : 0.12}
+              opacity={lit ? 0.8 : major ? 0.28 : 0.14}
             />
           );
         })}
@@ -98,19 +84,18 @@ export function UsageRadialGauge({
           d={DIAL_PATH}
           fill="none"
           stroke="currentColor"
-          strokeWidth={6}
+          strokeWidth={5.5}
           strokeLinecap="round"
-          strokeDasharray={hasValue ? undefined : "3 5"}
           className={error ? "text-[var(--tone-failed)]/25" : "text-cream/10"}
         />
 
-        {/* Active luminous gradient arc */}
+        {/* Active semantic arc */}
         {hasValue && (
           <path
             d={DIAL_PATH}
             fill="none"
-            stroke={`url(#${gradientId})`}
-            strokeWidth={6}
+            stroke={tone}
+            strokeWidth={5.5}
             strokeLinecap="round"
             strokeDasharray={DIAL_ARC}
             strokeDashoffset={dashOffset}
@@ -119,7 +104,7 @@ export function UsageRadialGauge({
           />
         )}
 
-        {/* Glowing leading tip orbiting along the arc */}
+        {/* Crisp machined leading pip */}
         {hasValue && clamped > 0 && (
           <g
             className="misty-usage-tip"
@@ -128,8 +113,13 @@ export function UsageRadialGauge({
               transformOrigin: "48px 48px",
             }}
           >
-            <circle cx={48 + DIAL_RADIUS} cy={48} r={6.5} fill={tone} opacity={0.28} />
-            <circle cx={48 + DIAL_RADIUS} cy={48} r={2.4} fill="var(--color-art-white)" />
+            <circle
+              cx={48 + DIAL_RADIUS}
+              cy={48}
+              r={3.5}
+              fill="var(--color-charcoal-card)"
+            />
+            <circle cx={48 + DIAL_RADIUS} cy={48} r={2.1} fill={tone} />
           </g>
         )}
       </svg>
@@ -161,7 +151,7 @@ export function UsageRadialGauge({
 }
 
 /**
- * A luminous gradient quota bar with subtle quartile ticks and an animated sheen near capacity.
+ * A calibrated semantic quota bar with crisp quartile ticks.
  */
 export function UsageGradientBar({
   label,
@@ -175,7 +165,7 @@ export function UsageGradientBar({
   label: string;
   /** Displayed percentage (0–100), controlling the fill length and ARIA value. */
   displayPercent: number;
-  /** Actual used percentage (0–100), driving the pressure gradient. */
+  /** Actual used percentage (0–100), driving the semantic pressure color. */
   usedPercent: number;
   blocked?: boolean;
   size?: "sm" | "md";
@@ -183,11 +173,11 @@ export function UsageGradientBar({
   decorative?: boolean;
   className?: string;
 }) {
-  const clamped = Math.round(Math.min(100, Math.max(0, Number.isFinite(displayPercent) ? displayPercent : 0)));
+  const clamped = Math.round(
+    Math.min(100, Math.max(0, Number.isFinite(displayPercent) ? displayPercent : 0)),
+  );
   const fillPercent = clamped > 0 ? Math.max(3, clamped) : 0;
-  const hot = blocked || usedPercent >= 80;
   const tone = usageTone(usedPercent, blocked);
-  const tail = usageTailTone(usedPercent, blocked);
 
   return (
     <div
@@ -198,7 +188,6 @@ export function UsageGradientBar({
       aria-valuemax={decorative ? undefined : 100}
       aria-valuenow={decorative ? undefined : clamped}
       data-slot="usage-meter"
-      data-hot={hot ? "true" : undefined}
       className={cn(
         "misty-usage-bar-track w-full",
         size === "sm" ? "h-1.5" : "h-2",
@@ -207,7 +196,6 @@ export function UsageGradientBar({
       style={
         {
           "--usage-tone": tone,
-          "--usage-tail": tail,
           "--usage-fill": `${fillPercent}%`,
         } as CSSProperties
       }
@@ -216,9 +204,7 @@ export function UsageGradientBar({
         aria-hidden="true"
         className="misty-usage-bar-fill"
         style={{ opacity: clamped > 0 ? 1 : 0 }}
-      >
-        <span className="misty-usage-bar-sheen" />
-      </span>
+      />
       {size === "md" && (
         <>
           <span aria-hidden="true" className="misty-usage-bar-tick left-1/4" />

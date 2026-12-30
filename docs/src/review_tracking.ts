@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Track Changes as the DOCUMENT states it (`w:trackRevisions`, `docs/165` M7,
-// `docs/109` HF-283).
+// Track Changes as the DOCUMENT states it (`w:trackRevisions`, the design).
 //
 // Word saves a document with tracking on, and opens it that way. This editor's
 // Suggesting mode is how tracking is presented here, so the two are joined in
@@ -72,7 +71,7 @@ export function createReviewTracking(): ReviewTracking {
      *  own switch changes the document's setting. */
     apply({ doc, mode, byUser, caret, runEdit }) {
       if (!doc) return;
-      // Paragraph formatting is tracked for as long as Suggesting is on (HF-131).
+      // Paragraph formatting is tracked for as long as Suggesting is on.
       // Every paragraph formatting command funnels through one engine choke point,
       // and review decisions build their own operations, so this cannot accidentally
       // track an Editing-mode change or a decision. Dated per command by the engine.

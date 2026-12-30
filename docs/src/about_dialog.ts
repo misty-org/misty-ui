@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // About (HF: "which build am I on?").
 //
-// Extracted from `main.js` (`109` HF-085). There was no About anywhere in the
+// Extracted from `main.js`. There was no About anywhere in the
 // product: no version, no licence, no way for someone reporting a bug to say
 // which build they were on. The version comes from the engine's own
 // `engineVersion()`, compiled from its crate manifest, so it cannot drift from

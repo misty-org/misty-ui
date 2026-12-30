@@ -3,7 +3,7 @@
 // Word's Layout ▸ Page Setup group: the page-geometry dialog, line numbers, and
 // the watermark.
 //
-// Extracted from `main.js` under `109` HF-085, and for the reason the ratchet in
+// Extracted from `main.js`, and for the reason the ratchet in
 // `module_seams.test.mjs` exists — the file was AT its ceiling, and line
 // numbering needed somewhere to live. It is the same candidate shape as
 // `bookmark_manager.mjs`: a surface that owns its own markup and its own state,
@@ -514,13 +514,13 @@ export function createPageSetup(io: PageSetupIo): PageSetup {
     const list = sections();
     if (!list) return false;
     applyUnits();
-    // "Apply to" (`docs/184` D2), offering the scopes the engine writes: one
+    // "Apply to", offering the scopes the engine writes: one
     // section per Apply. A document with one section says so in the words a
     // reader uses, "Whole document"; with several, the caret's own section reads
     // "This section" and the others keep their numbers. A true "Whole document"
     // over several sections would be one write per section, so several undo
     // steps for one Apply, and it is not offered until the engine can do it as
-    // one (recorded in `docs/109` UX-066).
+    // one.
     const single = list.sections.length === 1;
     pageSetupSlice.set(scope, {
       sections: list.sections.map((section, index) => ({
@@ -577,7 +577,7 @@ export function createPageSetup(io: PageSetupIo): PageSetup {
   });
 
   // Portrait/landscape is exactly-one-of, so it is a real radio group and goes
-  // through the one implementation of that pattern (`109` UX-021). It used to
+  // through the one implementation of that pattern. It used to
   // declare `role="radiogroup"` over two `aria-pressed` toggles, which a screen
   // reader announced as a contradiction, and the arrows did nothing.
   hooks.pickOrientation = (orientation, focus) => {
@@ -860,11 +860,11 @@ export function createPageSetup(io: PageSetupIo): PageSetup {
     },
   };
 
-  // ---- Watermark (`109` OO-006) -------------------------------------------
+  // ---- Watermark -------------------------------------------
   // Word's "Printed Watermark": a form that is filled in and then committed, so
   // a MODAL like the page-geometry dialog above rather than a popover like line
-  // numbers. The engine has painted `Section::watermark` since the layout half of
-  // OO-006 (`misty-docs-layout/src/watermark.rs`) and nothing could ask for one.
+  // numbers. The engine has painted `Section::watermark` since the layout half
+  // (`misty-docs-layout/src/watermark.rs`) and nothing could ask for one.
   //
   // Two deliberate departures from Word, recorded here rather than left to be
   // discovered:
@@ -881,8 +881,8 @@ export function createPageSetup(io: PageSetupIo): PageSetup {
   //     what an imported picture watermark reads back as, and Apply round-trips
   //     it untouched, so opening this dialog can never silently rewrite one.
 
-  // Diagonal/horizontal is exactly-one-of, so it is a real radio group (`109`
-  // UX-021). It needs nothing from the rest of the dialog when chosen: Apply
+  // Diagonal/horizontal is exactly-one-of, so it is a real radio group. It
+  // needs nothing from the rest of the dialog when chosen: Apply
   // reads it back.
   hooks.watermarkLayout = (layout, focus) => {
     watermarkSlice.set(scope, { layout });

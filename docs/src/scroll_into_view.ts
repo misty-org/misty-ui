@@ -60,7 +60,7 @@ export function scrollTargetFor({ marker, viewport, current, max, scale, block, 
 }
 
 /** The scroll left to move to, or `null` when the marker is already in view
- *  horizontally (`docs/174` TA-10).
+ *  horizontally.
  *
  *  Zoomed past the window's width, the page scrolls sideways, and a caret moved
  *  to the end of a line has to be followed that way too — Word and Docs both

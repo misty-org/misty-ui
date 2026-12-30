@@ -28,7 +28,7 @@ export function FormatBar({
       aria-label={label}
       data-slot="format-bar"
       onMouseDown={(event) => event.preventDefault()}
-      className={cn(popupSurfaceClass, "flex items-center gap-0.5 p-1", className)}
+      className={cn(popupSurfaceClass, "flex items-center gap-(--ui-control-gap) p-1", className)}
     >
       {children}
     </div>

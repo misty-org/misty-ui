@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// BRD-22: the style panel (decision 4). Docked to the board's right edge, a sheet on narrow
+// The style panel (decision 4). Docked to the board's right edge, a sheet on narrow
 // boards; in diagram mode the same controls sit in the Properties panel (`embedded`). Its own
 // lazy chunk: loaded the first time someone opens Style. Only the sections that apply to the
 // selection are shown; a value that differs across the selection shows "Mixed".

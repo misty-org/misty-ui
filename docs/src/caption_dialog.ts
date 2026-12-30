@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// References ▸ Insert caption (OO-005).
+// References ▸ Insert caption.
 //
 // Word's dialog, over the engine's `captionLabels` / `captionEntries` /
 // `insertCaption`. Everything that is a RULE rather than a widget — which
@@ -124,8 +124,7 @@ export function createCaptionDialog(io: CaptionDialogIo): CaptionDialog {
   const set = (patch: Partial<ReturnType<typeof state>>) => captionDialogSlice.set(scope, patch);
 
   /** Labels the author added in this session and has not used yet. They are not
-   *  in the document, so the engine cannot report them; ONLYOFFICE keeps the
-   *  same list in `localStorage` (`CaptionDialog.js:159-163`). Ours is
+   *  in the document, so the engine cannot report them. The list is
    *  session-scoped deliberately: a label is document content, and a list that
    *  outlives the document it was invented for is how one document's vocabulary
    *  leaks into the next. */

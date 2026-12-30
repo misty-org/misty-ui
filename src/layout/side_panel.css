@@ -22,22 +22,25 @@
   width: auto;
 }
 
+/* Told through a property, as in framed_page.css. */
+[data-slot="framed-page"] {
+  --side-panel-web: none;
+}
 [data-slot="framed-page"]:has(
   .misty-side-panel [data-page-stage="inset"] [data-browser-page-presented]
 ) {
+  --side-panel-web: shown;
   background: transparent;
 }
-[data-slot="framed-page"]:has(
-    .misty-side-panel [data-page-stage="inset"] [data-browser-page-presented]
-  )
-  > :is([data-slot="framed-page-toolbar"], [data-slot="framed-page-footer"]),
-[data-slot="framed-page"]:has(
-    .misty-side-panel [data-page-stage="inset"] [data-browser-page-presented]
-  )
-  [data-slot="framed-page-column"]:not(:has(.misty-side-panel)),
-.misty-side-panel:has([data-page-stage="inset"] [data-browser-page-presented])
-  > .misty-side-panel-head {
-  background: var(--color-sidebar);
+.misty-side-panel:has([data-page-stage="inset"] [data-browser-page-presented]) {
+  --side-panel-web: shown;
+}
+@container style(--side-panel-web: shown) {
+  [data-slot="framed-page"] > :is([data-slot="framed-page-toolbar"], [data-slot="framed-page-footer"]),
+  [data-slot="framed-page"] [data-slot="framed-page-column"]:not(:has(.misty-side-panel)),
+  .misty-side-panel > .misty-side-panel-head {
+    background: var(--color-sidebar);
+  }
 }
 
 .misty-side-panel-head:has(.misty-side-panel-slot [data-side-panel-lead]) {

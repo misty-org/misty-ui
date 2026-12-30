@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../class_names";
 import { walkerSize } from "./toolbar_walkers";
-import { WalkerSprites, moveSprite, standingSprites } from "./walker_sprites";
+import { WalkerSprites, walkCrew } from "./walker_sprites";
 
 export type WalkersProps = {
   /** Who walks: `engine:<id>` for an agent's mark and `bot:<seed>[:variant]` for a bot. */
@@ -31,37 +31,15 @@ export function Walkers({ ids, className }: WalkersProps) {
   useEffect(() => {
     const host = layer.current;
     if (!host || still || !crew) return;
-    let width = host.clientWidth;
-    const sprites = standingSprites(host, 0, width);
-    let last = performance.now();
-    let frame = 0;
-    for (const sprite of sprites) moveSprite(sprite, 0, 0, width);
-    const tick = (now: number) => {
-      frame = window.requestAnimationFrame(tick);
-      // Decorative motion doesn't need a full refresh-rate redraw on ProMotion displays.
-      if (now - last < 1000 / 30 - 1) return;
-      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
-      last = now;
-      if (width < walkerSize * 3) return;
-      for (const sprite of sprites) moveSprite(sprite, dt, 0, width);
-    };
-    const stop = () => window.cancelAnimationFrame(frame);
-    const start = () => {
-      stop();
-      if (document.hidden) return;
-      last = performance.now();
-      frame = window.requestAnimationFrame(tick);
-    };
-    const resized = new ResizeObserver(() => {
-      width = host.clientWidth;
+    const walk = walkCrew(host, () => {
+      const right = host.clientWidth;
+      return right < walkerSize * 3 ? null : { left: 0, right };
     });
+    const resized = new ResizeObserver(walk.look);
     resized.observe(host);
-    start();
-    document.addEventListener("visibilitychange", start);
     return () => {
-      stop();
+      walk.stop();
       resized.disconnect();
-      document.removeEventListener("visibilitychange", start);
     };
   }, [still, crew]);
 

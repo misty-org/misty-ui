@@ -280,7 +280,7 @@ it("shows a partial failure and prevents replay from the same confirmation", asy
   const { first, submit } = await setup();
   fireEvent.click(first, add);
   fireEvent.click(button("Open two"), add);
-  await menu("Selection actions", "Move selected items");
+  await menu("Selection actions", "Move");
   await next("dest");
   await nav("nested");
   submit.mockRejectedValueOnce(Error("1 of 2 changes confirmed."));
@@ -291,7 +291,7 @@ it("shows a partial failure and prevents replay from the same confirmation", asy
 });
 it("requires a folder duplicate review and retains the single duplicate contract", async () => {
   const { prepareAction, single } = await setup();
-  await menu("Actions for src", "Duplicate folder");
+  await menu("Actions for src", "Duplicate");
   expect(prepareAction).toHaveBeenCalledExactlyOnceWith({
     action: "duplicate",
     ...choices("src", true),

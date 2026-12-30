@@ -3,7 +3,7 @@
 
 // The format painter (copy formatting, paint it onto a target), font size,
 // indents, line breaks and the checklist toggle. Moved out of `main.js`
-// unchanged (docs/177); it reaches the rest of the editor only through the
+// unchanged; it reaches the rest of the editor only through the
 // context `ed`.
 import type { TouchSelectionPage } from "./touch_selection";
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
@@ -95,7 +95,7 @@ export interface EditorFormatPainterEd {
   syncStylesGalleryActive(): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createFormatPainter(ed: EditorFormatPainterEd) {
   // ---- Format painter (Word/Docs "copy formatting → paint onto target") -------
@@ -346,8 +346,8 @@ export function createFormatPainter(ed: EditorFormatPainterEd) {
    * The text stays in one paragraph and so keeps its list membership, style,
    * numbering and spacing. Extracted from the Enter handler so `insert.lineBreak`
    * runs exactly this and not a second, quietly different version of it: the
-   * gesture was keyboard-only, which is the same one-surface defect docs/104 keeps
-   * recording. */
+   * gesture was keyboard-only, which is the same one-surface defect the design
+   * keeps recording. */
   async function insertLineBreakAtSelection() {
     if (!ed.doc || !ed.selection) return;
     if (ed.reviewMode === "suggesting") {
@@ -413,7 +413,7 @@ export function createFormatPainter(ed: EditorFormatPainterEd) {
   ed.tableStylePopover = registerPopover(ed.tableStyleBtn, ed.tableStyleMenu, () => {});
 
   // The Styles control: ONE trigger showing the caret's style, opening a SHORT list —
-  // Google Docs' shape exactly (docs/115). Not a native `<select>`, because the reason
+  // Google Docs' shape exactly. Not a native `<select>`, because the reason
   // the list is worth opening is that each row is drawn in the style it applies, and an
   // OS popup renders every row in the system font. Not a card gallery either: a gallery
   // spends band width on options nobody is choosing right now and never says, unopened,
@@ -421,7 +421,7 @@ export function createFormatPainter(ed: EditorFormatPainterEd) {
   //
   // Still no "More styles" ▾: that listed every style in the document, which is the
   // deleted 14-entry select's long list reached through a side door. The full
-  // stylesheet stays off the band — command palette, Paragraph properties (docs/115 §5).
+  // stylesheet stays off the band — command palette, Paragraph properties.
   ed.stylesMenuInput.addEventListener("input", () => ed.renderStylesGallery());
   const stylesPopover = registerPopover(ed.stylesTrigger, ed.stylesMenu, () => {
     // Rebuild on open rather than on every caret move: the suggested set depends

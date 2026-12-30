@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Transitions and Animations tabs, and the Animation Pane (`VS-10`).
+// The Transitions and Animations tabs, and the Animation Pane.
 //
-// Transitions (`VS-10`, `UX-004`): the gallery gives the current slide None, Fade,
-// Push, Wipe, Split, Reveal, Cut, Uncover, Cover or Zoom at PowerPoint's default
-// duration; Effect Options picks its direction (or Smoothly, Through Black); Duration
-// changes it; On Mouse Click and After set how the slide advances; Apply To All gives
-// every slide this slide's transition; Preview plays it on the slide. Animations: the Animation Styles gallery makes the
-// selected shape's effect Appear, Fade or Fly In (None removes it); Add Animation adds
-// any of the six this build writes (Appear, Fade, Fly In; Pulse; Disappear, Fade Out)
-// after the others; Start sets when the chosen effect starts; Move Earlier and Move
-// Later reorder it. The Animation Pane, a pane of the pane host (`UX-011`), lists the order
+// Transitions: the gallery gives the current slide None, Fade, Push, Wipe, Split, Reveal, Cut,
+// Uncover, Cover or Zoom at PowerPoint's default duration; Effect Options picks its direction (or
+// Smoothly, Through Black); Duration changes it; On Mouse Click and After set how the slide
+// advances; Apply To All gives every slide this slide's transition; Preview plays it on the slide.
+// Animations: the Animation Styles gallery makes the selected shape's effect Appear, Fade or Fly In
+// (None removes it); Add Animation adds any of the six this build writes (Appear, Fade, Fly In;
+// Pulse; Disappear, Fade Out) after the others; Start sets when the chosen effect starts; Move
+// Earlier and Move Later reorder it. The Animation Pane, a pane of the pane host, lists the order
 // and selects, reorders and deletes.
 //
 // Every verb is a registered command and one engine op with its inverse, so Undo and
@@ -375,7 +374,7 @@ function removeEffect(at: number): Promise<void> | undefined {
   });
 }
 
-/// Effect Options, Duration and Delay of effect `at` (`UX-006`): built again in its
+/// Effect Options, Duration and Delay of effect `at`: built again in its
 /// place, one undo step.
 function setTiming(at: number, { option = 99, ms, delay }: TimingUpdate): Promise<void> | undefined {
   const e = list[at];
@@ -462,7 +461,7 @@ async function previewAnimations(): Promise<void> {
 }
 
 /// Animation Painter: pick up the selected shape's effects; the next shape selected
-/// gets them in place of its own (`UX-006`). Esc or a second click puts it down.
+/// gets them in place of its own. Esc or a second click puts it down.
 let painterFrom: PainterSource | null = null;
 function armPainter(): void {
   if (painterFrom != null) { painterFrom = null; status(""); changed(); return; }

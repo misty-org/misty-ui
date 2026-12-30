@@ -10,7 +10,7 @@
 // the editor is fully usable without them, so a failure here is silent by design
 // and costs the session nothing but persistence.
 //
-// Extracted from `main.js` by `docs/126` phase 3, which needed lines in a file
+// Extracted from `main.js` by the design, which needed lines in a file
 // that was at its ceiling with zero slack. It is worth more than the lines: the
 // storage-unavailable behaviour is now answerable in node with a fake store,
 // where before it needed a browser with site data blocked

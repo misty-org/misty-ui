@@ -27,8 +27,8 @@ export function periodLabel(period: string, full: boolean) {
 /** Why a provider has no limits to show. */
 export function emptyUsage(provider: Pick<UsageRow, "expired" | "note">) {
   if (provider.expired)
-    return "The last limit reset. Waiting for a new CLI reading.";
-  return provider.note || "Waiting for the first CLI reading.";
+    return "Limit reset. Waiting for a reading.";
+  return provider.note || "Waiting for a reading.";
 }
 
 export const modelCost = (model: UsageDashboardModel) =>

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Selecting by WORD or PARAGRAPH while dragging after a double or triple click
-// (`docs/109` UX-059, audit CANVAS-04).
+// Selecting by WORD or PARAGRAPH while dragging after a double or triple click.
 //
-// Word, Google Docs and ONLYOFFICE all do it: double-click a word, keep the
+// Word and Google Docs both do it: double-click a word, keep the
 // button down and drag, and the selection grows a whole word at a time from the
 // first word; triple-click-drag grows a paragraph at a time. Ours selected the
 // word on `dblclick`, which fires AFTER the button is released, so a
@@ -155,7 +154,7 @@ export function extendByUnit(
 }
 
 /** Whether `selection` is still the range a unit gesture left, so Shift+click
- *  extends THAT selection by its unit (`docs/109` UX-076). A caret the keyboard
+ *  extends THAT selection by its unit. A caret the keyboard
  *  has since collapsed onto the origin's edge is not: it extends by character. O(1). */
 export function extendsUnitSelection(
   selection: { anchor: UnitPoint; focus: UnitPoint } | null | undefined,

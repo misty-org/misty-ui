@@ -4,15 +4,14 @@
 // The PowerPoint shell: Quick Access Toolbar and search in the title bar, the
 // tab strip, the ribbon and the File page.
 //
-// Copied from Misty Sheets's `webapp/ribbon.js` at `b23c67c` (webapp/README.md, owner
-// instruction 42) and cut to one page shell: Misty Sheets's instances per embedded
-// editor (shadow roots), combos, toolbar popups and the phone command bar are
-// not here yet, and arrive with the features that need them. KeyTips are
-// Misty Sheets's (Alt shows a letter on File and every tab; the letter opens it),
-// carried one level further as PowerPoint does: a tab's letter shows a badge on
-// each of its buttons, typing one runs it, and Esc steps back (`UX-003`). What is
-// kept is its rule that matters: **this chrome owns its controls**, every button
-// drawn from `ribbon.model.js` and run through the command registry
+// Copied from Misty Sheets's `webapp/ribbon.js` at `b23c67c` and cut to one page
+// shell: Misty Sheets's instances per embedded editor (shadow roots), combos, toolbar
+// popups and the phone command bar are not here yet, and arrive with the features
+// that need them. KeyTips are Misty Sheets's (Alt shows a letter on File and every
+// tab; the letter opens it), carried one level further as PowerPoint does: a tab's
+// letter shows a badge on each of its buttons, typing one runs it, and Esc steps
+// back. What is kept is its rule that matters: **this chrome owns its controls**,
+// every button drawn from `ribbon.model.js` and run through the command registry
 // (`commands.js`), and a button's state read from the registry, never mirrored.
 //
 // One change, by the owner (2026-11-08): a command the registry knows but cannot
@@ -40,7 +39,7 @@ const LAYOUT_KEY = "misty.slides.ribbon.layout";
 const DISPLAY_KEY = "misty.slides.ribbon.display";
 // A new key: the old one held Misty Sheets's default, captions only, for everyone.
 const LABELS_KEY = "misty.slides.ribbon.labels.v2"; // gitleaks:allow
-// PowerPoint's classic ribbon names its groups and labels its buttons (docs/53),
+// PowerPoint's classic ribbon names its groups and labels its buttons,
 // so both are on; Misty Sheets's owner chose captions only for Excel (2026-10-14).
 const LABELS_DEFAULT = "full";
 
@@ -65,7 +64,7 @@ async function ensureSprite(): Promise<void> {
     const svg = doc.documentElement;
     if (svg.nodeName !== "svg") throw new Error("sprite is not SVG");
     // The sprite carries no style attribute, which the CSP would refuse even while
-    // parsing (`UX-016`); `.misty-slides-sprite` hides it.
+    // parsing; `.misty-slides-sprite` hides it.
     svg.setAttribute("class", "misty-slides-sprite");
     bodyEl().insertBefore(document.importNode(svg, true), bodyEl().firstChild);
   } catch (e) {
@@ -284,7 +283,7 @@ function gallery(spec: RibbonGalleryItem): HTMLDivElement {
     } else {
       b.append(icon(t[1], 24), h("span", "rb-gal-name", t[0]));
     }
-    // A command that takes a tile (`pick`, `VS-10`) gets the tile's name; any
+    // A command that takes a tile (`pick`) gets the tile's name; any
     // other opens its chooser.
     b.addEventListener("click", (e) => {
       e.stopPropagation(); closePop();
@@ -310,7 +309,7 @@ function gallery(spec: RibbonGalleryItem): HTMLDivElement {
     for (const b of btns) if (b.disabled !== !live) b.disabled = !live;
     const on = c && c.selected ? c.selected() : null;
     for (const b of btns) if (b.dataset.tile) b.setAttribute("aria-selected", b.dataset.tile === on ? "true" : "false");
-    // A tile its command applies on one click (`pick`, `UX-003`) is named for what it applies.
+    // A tile its command applies on one click (`pick`) is named for what it applies.
     if (c && c.pick) for (const b of btns) if (b.dataset.tile && b.title !== b.dataset.tile) b.title = b.dataset.tile;
     more.title = tip(`More ${spec.label}`, c);
   });
@@ -464,7 +463,7 @@ function buildTitleBar(): void {
 }
 
 /// The right end of the tab row, as PowerPoint for the web: Comments, the
-/// editing mode, Present (a split button) and Share (docs/53).
+/// editing mode, Present (a split button) and Share.
 function buildTabRowEnd(strip: HTMLElement): void {
   const end = h("div", "rb-tabs-end");
   const plain = (id: string, ic: string, label: string, cls?: string): HTMLButtonElement => {
@@ -578,7 +577,7 @@ function buildBackstage(): HTMLDivElement {
       item.setAttribute("aria-current", on ? "page" : "false");
       page.hidden = !on;
       // A page with a panel of its own (File > Info's properties) is drawn by its
-      // module when it shows, so what it says is current (`FILE-01`).
+      // module when it shows, so what it says is current.
       if (on) document.dispatchEvent(new CustomEvent("misty-slides-backstage-page", { detail: { id, page } }));
     }
   };
@@ -693,7 +692,7 @@ function optionsPage(): HTMLDivElement {
   ribbon.appendChild(segmented("Labels", ([["none", "Icons only"], ["captions", "Group names"], ["full", "Names and labels"]] as const)
     .map(([v, label]) => ({ label, pick: () => applyLabels(v), on: () => store.get(LABELS_KEY, LABELS_DEFAULT) === v }))));
   wrap.appendChild(ribbon);
-  // The name comments are signed with (`UX-011`), kept in this browser.
+  // The name comments are signed with, kept in this browser.
   const you = h("div", "rb-section");
   you.appendChild(h("h2", "rb-section-title", "Comments"));
   const row = h("label", "rb-option-row");
@@ -964,7 +963,7 @@ export async function start(anchor: HTMLElement): Promise<HTMLDivElement> {
     store.set(LAYOUT_KEY, v);
     fit(ribbon.querySelector<HTMLElement>(".rb-panel:not([hidden])"));
   };
-  applyLayout(store.get(LAYOUT_KEY, "classic"));   // DEC-10: Classic, Simplified a toggle
+  applyLayout(store.get(LAYOUT_KEY, "classic"));   // Classic, Simplified a toggle
 
   layout.title = "Ribbon Display Options (Ctrl+F1 to show or hide the ribbon)";
   layout.setAttribute("aria-label", "Ribbon Display Options");

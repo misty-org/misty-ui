@@ -1,17 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { walkerSize } from "./toolbar_walkers";
-import { WalkerSprites, moveSprite, standingSprites } from "./walker_sprites";
+import { WalkerSprites, walkCrew, type Edges } from "./walker_sprites";
 
-const controls = "button,[role=button],a,input,[data-workspace-command]";
+const controls = "button,[role=button],a,input";
 
-interface Region {
-  left: number;
-  right: number;
-  coverLeft: number;
-  coverRight: number;
-}
-
-function measure(root: HTMLElement): Region {
+/** The free part of the bar, or nothing when it is too narrow to walk in. */
+function measure(root: HTMLElement): Edges | null {
   const box = root.getBoundingClientRect();
   const head = root.querySelector<HTMLElement>(".misty-sidebar-head");
   const tray = root.lastElementChild;
@@ -24,13 +18,7 @@ function measure(root: HTMLElement): Region {
     const rect = item.getBoundingClientRect();
     if (rect.width > 0) right = Math.min(right, rect.left - box.left - 8);
   });
-  const pill = root.querySelector<HTMLElement>("[data-workspace-command]")?.getBoundingClientRect();
-  return {
-    left,
-    right,
-    coverLeft: pill ? pill.left - box.left : 0,
-    coverRight: pill ? pill.right - box.left : 0,
-  };
+  return right - left < walkerSize * 3 ? null : { left, right };
 }
 
 export function ToolbarWalkers({ marks }: { marks: readonly string[] }) {
@@ -46,55 +34,18 @@ export function ToolbarWalkers({ marks }: { marks: readonly string[] }) {
     const host = layer.current;
     const root = host?.parentElement;
     if (!host || !root || still || !crew) return;
-    let region = measure(root);
-    const sprites = standingSprites(host, region.left, region.right);
-    let last = performance.now();
-    let measured = -Infinity;
-    let frame = 0;
-    let retry = 0;
-    const tick = (now: number) => {
-      // Decorative motion doesn't need a full refresh-rate redraw on ProMotion displays.
-      if (now - last < 1000 / 30 - 1 && measured !== -Infinity) {
-        frame = window.requestAnimationFrame(tick);
-        return;
-      }
-      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
-      last = now;
-      if (now - measured > 600) {
-        region = measure(root);
-        if (region.right - region.left < walkerSize * 3) {
-          host.setAttribute("data-hidden", "");
-          retry = window.setTimeout(start, 600);
-          return;
-        }
-        measured = now;
-        host.removeAttribute("data-hidden");
-        host.style.setProperty("--cover-left", `${region.coverLeft}px`);
-        host.style.setProperty("--cover-right", `${region.coverRight}px`);
-      }
-      for (const sprite of sprites) moveSprite(sprite, dt, region.left, region.right);
-      frame = window.requestAnimationFrame(tick);
-    };
-    function stop() {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(retry);
-      // Let WebKit release the masked layer and the promoted sprite surfaces.
-      host?.setAttribute("data-hidden", "");
-    }
-    function start() {
-      stop();
-      if (document.hidden) return;
-      last = performance.now();
-      measured = -Infinity;
-      frame = window.requestAnimationFrame(tick);
-    }
-    start();
-    document.addEventListener("visibilitychange", start);
+    const walk = walkCrew(host, () => {
+      const edges = measure(root);
+      host.toggleAttribute("data-hidden", !edges);
+      return edges;
+    });
+    const resized = new ResizeObserver(walk.look);
+    for (const item of [root, ...root.children]) if (item !== host) resized.observe(item);
     return () => {
-      stop();
-      document.removeEventListener("visibilitychange", start);
+      walk.stop();
+      resized.disconnect();
     };
-  }, [still, crew, marks.length]);
+  }, [still, crew]);
 
   if (still || !marks.length) return null;
   return (

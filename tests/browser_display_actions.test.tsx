@@ -61,6 +61,6 @@ it("steps without dismissing the menu, resets zoom without touching other page s
   fireEvent.click(screen.getByRole("button", { name: "Reset site zoom" }));
   expect(screen.getByText("100%")).toBeTruthy();
   expect(reset).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByText("Rotate viewport"));
+  fireEvent.click(screen.getByText("Rotate"));
   expect(rotate).toHaveBeenCalledOnce();
 });

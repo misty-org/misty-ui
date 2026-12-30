@@ -73,7 +73,7 @@ function detectDelimiter(text: string): string {
 /**
  * Quote one CSV cell when needed. A cell starting with `=`, `+`, `-`, `@`, tab or CR (and not
  * a plain number) gets a leading `'` so spreadsheets open it as text, never as a formula
- * (CSV injection, OWASP; docs/18 SEC-19).
+ * (CSV injection, OWASP).
  */
 export function csvCell(v: unknown): string {
   let s = String(v ?? "");

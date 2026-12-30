@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Layout ▸ More layout options (`docs/153` object.advanced-layout-options).
+// Layout ▸ More layout options.
 //
-// Competitive standard first. Word's Layout dialog has, on its Text Wrapping
-// tab, "Distance from text" (top, bottom, left, right) and, on its Position
-// tab, "Move object with text" and "Allow overlap". ONLYOFFICE's picture and
-// shape advanced settings carry the same: the four distances on the wrapping
-// tab and two switches on the position tab (`ImageSettingsAdvanced.js`,
-// `textMove` / `textOverlap`). Google Docs has "Margin from text" under Image
+// Word's Layout dialog has, on its Text Wrapping tab, "Distance from text"
+// (top, bottom, left, right) and, on its Position tab, "Move object with text"
+// and "Allow overlap". Google Docs has "Margin from text" under Image
 // options. Word's dialog opens from Layout Options ▸ "See more…" and from the
 // picture's right-click menu; here it opens from the object's right-click menu
 // and the command palette.

@@ -42,7 +42,8 @@
   :is(
     .misty-control-frame[data-slot="button"]:not(
         [data-icon-button],
-        [data-avatar-button]
+        [data-avatar-button],
+        [data-padding="roomy"]
       ),
     [data-slot="search-field"],
     [data-slot="input"],
@@ -101,7 +102,7 @@
   }
 
   :is(
-    .misty-control-frame:not(.flex-col, [data-slot="choice-group"]),
+    .misty-control-frame:not(.flex-col, [data-slot="choice-group"], [data-padding="roomy"]),
     [data-slot="choice-group"] [role="radio"],
     [data-slot="toggle-pills"] > button,
     [data-slot="segment"],
@@ -109,6 +110,12 @@
     [data-slot="pull-tab"]
   ):not(:where([data-form-factor="touch"] *)) {
     height: var(--ui-control-size);
+  }
+
+  [data-slot="button"][data-padding="roomy"]:not(
+      :where([data-form-factor="touch"] *)
+    ) {
+    --radius-lg: 0.5rem;
   }
 
   :is(
@@ -204,6 +211,65 @@
     > [data-bot-fold]:not(:where([data-form-factor="touch"] *)) {
     align-self: center;
     min-width: var(--ui-control-size-small);
+  }
+
+  [data-row-item]
+    [data-slot="pressable"]:has(> [data-fold-chevron]:only-child):not(
+      :where([data-form-factor="touch"] *)
+    ) {
+    width: var(--ui-control-size-small);
+    height: var(--ui-control-size-small);
+  }
+
+  /* A 30px row or section heading leaves --ui-control-inset-small (3px) above
+     and below its 24px trailing controls; match that inset on the trailing edge
+     so nested actions do not stack row padding on top of their own inner padding. */
+  :is([data-row-item], [data-slot="nav-group-heading"], [data-sidebar-section-header]):has(
+      > :is(
+          [data-slot="row-actions"],
+          [data-slot="row-tools"],
+          [data-row-control]
+        ):last-child,
+      > :last-child
+        > :is(
+          [data-slot="row-actions"],
+          [data-slot="row-tools"],
+          [data-row-control]
+        ):last-child,
+      > :last-child
+        > :last-child
+        > :is(
+          [data-slot="row-actions"],
+          [data-slot="row-tools"],
+          [data-row-control]
+        ):last-child,
+      > [data-slot="pressable"]:last-child > [data-fold-chevron]:only-child,
+      > :last-child
+        > [data-slot="pressable"]:last-child
+        > [data-fold-chevron]:only-child,
+      > :last-child
+        > :last-child
+        > [data-slot="pressable"]:last-child
+        > [data-fold-chevron]:only-child
+    ):not(:where([data-form-factor="touch"] *)) {
+    padding-inline-end: var(--ui-control-inset-small);
+  }
+
+  /* Keep resting text labels inside a shared action slot aligned to the
+     regular --ui-row-inset while the hover ⋯ uses the tighter trailing inset. */
+  [data-slot="list-row-end"]:has([data-slot="row-actions"])
+    [data-slot="list-row-state"]:has(> time):not(
+      :where([data-form-factor="touch"] *)
+    ) {
+    justify-self: end;
+    padding-inline-end: var(--ui-control-inset-small);
+  }
+
+  [data-slot="task-row-end"]:has([data-slot="row-actions"])
+    > :not([data-slot="row-actions"]):not(
+      :where([data-form-factor="touch"] *)
+    ) {
+    padding-inline-end: var(--ui-control-inset-small);
   }
 
   :is(

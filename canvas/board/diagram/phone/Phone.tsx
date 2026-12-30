@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Diagram mode on a phone (DGM-14 S11, prototype 11b-11e): full screen without side panels or
+// Diagram mode on a phone: full screen without side panels or
 // rulers, a bottom bar (Select, Pan, Add, Outline, Undo), an action bar and small sheet for the
 // selected shape, an add-a-shape sheet that can connect the new shape to the selected one, and an
 // options sheet that says what needs a larger screen. Touch targets are at least 44 px (2.75rem).

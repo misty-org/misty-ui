@@ -18,6 +18,8 @@ export type WorkbenchRow = {
   count?: number;
   trailingBadge?: ReactNode;
   onOpen(event: MouseEvent<HTMLButtonElement>): void;
+  /** The place the row opens, so it can be dragged beside what is open. */
+  route?: string;
   actions?: () => ReactNode;
   projectPin?: {
     shortcut?: string;
@@ -27,6 +29,8 @@ export type WorkbenchRow = {
 export type WorkbenchSection = {
   id: string;
   title: string;
+  /** Off for a list whose rows are groups of their own, where their number says nothing. */
+  counted?: boolean;
   rows: readonly WorkbenchRow[];
   tools?: ReactNode;
   empty?: ReactNode;

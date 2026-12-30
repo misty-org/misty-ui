@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Auto-layout UI (DGM-14.6, approved frames 6a–6c): the top-bar button and ⇧L, the options popover,
+// Auto-layout UI: the top-bar button and ⇧L, the options popover,
 // the preview overlay (dashed current outlines, proposed boxes in accent) with its bar, and Apply
 // as one transaction with an Undo toast. Nothing is written until Apply; others never see the
 // preview. Dagre loads the first time the popover opens.
@@ -33,7 +33,7 @@ export interface AutoLayoutProps {
   /** Undo of this view (the toast's Undo). */
   undo: () => void;
   /**
-   * BRD-17: "icon" drops the label; "menu" hides the button (the header's ⋯ opens it through
+   * "icon" drops the label; "menu" hides the button (the header's ⋯ opens it through
    * `.mcdg-lb`); ⇧L and the dialog work the same either way.
    */
   fold?: "icon" | "menu";
@@ -86,7 +86,7 @@ export default function AutoLayout(p: AutoLayoutProps) {
     return { direction: dir, spacing, scope: sc, keepContainers, keepBends };
   }, [dir, spacing, scope, sel, container, keepContainers, keepBends]);
 
-  // Opening loads Dagre (lazy chunk, ADR-047 §5).
+  // Opening loads Dagre (lazy chunk).
   useEffect(() => {
     if (open && !dagre) void loadDagre().then(setDagre, () => env.toast("Couldn't load auto-layout"));
   }, [open, dagre, env]);

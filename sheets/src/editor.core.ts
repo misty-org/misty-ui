@@ -91,7 +91,7 @@ export interface GeoState {
 // Misty Sheets canvas grid editor. The WASM engine owns the workbook, computes the
 // layout + display text, and recalculates; this file draws the grid and text on
 // a canvas and routes edits back to the engine.
-// The topic modules `MNT-005` split this file into.
+// The topic modules this file was split into.
 //
 // This file keeps the shared mutable state and the 74 functions that write it;
 // everything that only *reads* moved out, so no function body had to change.
@@ -371,21 +371,21 @@ import {
 } from "./editor.sheets";
 
 import { dropStaleStatusMessage, wireStatusBar } from "./editor.statusbar";
-// The macro engine (`MACRO-01`, docs/99): a sandboxed worker runs the macro
+// The macro engine: a sandboxed worker runs the macro
 // against a copy of the workbook, and the editor replays what it did as one
 // undo step.
-// Open and save off the page's thread (`PERF-16`): whether one is running, Esc's
-// verb, and the switch a test uses to run both on this thread as before.
-// The Macros window and the autostart offer (`MACRO-02`): View ▸ Macros,
-// Developer ▸ Macros and Alt+F8 open the window; a workbook's autostart macros
-// are offered on open and never run without the person choosing Run.
+// Open and save off the page's thread: whether one is running, Esc's verb, and
+// the switch a test uses to run both on this thread as before. The Macros window
+// and the autostart offer: View ▸ Macros, Developer ▸ Macros and Alt+F8 open the
+// window; a workbook's autostart macros are offered on open and never run
+// without the person choosing Run.
 import { openMacrosWindow } from "./editor.macros-window";
 import { openVbaViewer } from "./editor.vba-viewer";
 import { caretPoint, initFormulaBarSizer, keepCaretInView } from "./editor.formula-bar";
-// Network access only after the person allows it (`MACRO-13`, docs/99 §5a):
+// Network access only after the person allows it:
 // the grants this device holds, listed in File ▸ Options ▸ Trust Center.
 import { openTrustCenter } from "./editor.network";
-// Custom worksheet functions (`MACRO-04`): after every frame, a cheap look at
+// Custom worksheet functions: after every frame, a cheap look at
 // whether the engine is waiting on a custom function's answer, or the
 // workbook's function sources changed, and the sandbox is put to work.
 import { customFunctionInfo, customFunctionsTick } from "./editor.custom-functions";
@@ -528,7 +528,7 @@ export const activeEl = (): Element | null => document.activeElement;
 // showRowColHeaders="0"), which is what makes the grid start at the very
 // top-left corner: everything else measures the body as "past HW/HH", so the
 // whole layout follows from these two numbers.
-// **Both were hard constants, and both were wrong** (`UX-CHR-09`, `docs/88` §6).
+// **Both were hard constants, and both were wrong**.
 //
 // The column band was 24px, the tallest of the five competitors. 20px is where
 // three of the four sit, and it is exactly Excel's default row height — which is
@@ -665,7 +665,7 @@ let commentCells = new Set<string>(); // "r,c" of cells with a note in view (for
 // whether a click is on a link before doing anything slower.
 let linkCells = new Set<string>();
 /// A mouse press on a linked cell, waiting to learn whether it is a click
-/// (follow the link) or a hold (just select the cell). `XL-FEAT-139`.
+/// (follow the link) or a hold (just select the cell).
 let linkPress: { row: number; col: number; held: boolean; timer?: ReturnType<typeof setTimeout> | number } | null = null;
 /// How long a press must last to be a hold rather than a click. Excel does not
 /// document its figure; this is about the point the pointer changes there.
@@ -713,7 +713,7 @@ export const CHART_HANDLE = 4;
 
 // Bytes of chart payload the last frame pulled across the WASM boundary.
 //
-// Pinned by `editor.frame-budget.spec.mjs` (`CHT-13`). Until that row this
+// Pinned by `editor.frame-budget.spec.mjs`. Until that row this
 // frame asked for every chart's series with **every point resolved** and used
 // the anchor rectangle out of it, so the cost of drawing a chart tracked the
 // size of the range its series named — 2 MB a frame for a chart on an empty
@@ -731,7 +731,7 @@ function drawCharts(withQuad: (row: number, col: number, fn: () => void) => void
   // Anchors only. The picture comes from `session_chart_items` below, per
   // chart and only for the ones on screen; asking for the *data* here as well
   // resolved every series of every chart, on and off screen, to build a
-  // rectangle out of eight integers of the answer (`CHT-13`).
+  // rectangle out of eight integers of the answer.
   try {
     const payload = wasm.session_chart_frames(state.sheet);
     charts = JSON.parse(payload);
@@ -749,7 +749,7 @@ function drawCharts(withQuad: (row: number, col: number, fn: () => void) => void
     ctx.rect(x0, y0, w, h);
     ctx.clip();
     // From the engine's own display list, which is what the PNG renderer draws
-    // from too (`RND-10`). The frame is passed in rather than derived there: a
+    // from too. The frame is passed in rather than derived there: a
     // chart is anchored in cells, and the scroll offset, the frozen panes and
     // the zoom that turn those into pixels are all resolved here, every frame.
     // Deriving them a second time inside the engine would be a second thing to
@@ -821,7 +821,7 @@ export function tableTextAt(r: number, c: number): string | null {
 }
 let errorCells = new Set<string>();
 let numericTextCells = new Set<string>(); // "r,c" of cells holding a number stored as text
-/// Excel's corner marks (`XL-UX-016`): green top-left for an error-checking
+/// Excel's corner marks: green top-left for an error-checking
 /// flag, red top-right for a note. Fixed colours, not theme tokens — Excel
 /// keeps them in its dark mode too, and they are what a user already reads.
 const ERROR_FLAG_COLOR = "#2f9e44";
@@ -1163,7 +1163,7 @@ function measure() {
   // not: a 1280x800 view of 100px columns asked the engine for 157 columns and
   // 73 rows — 2920 cells — to draw 13 by 29. Everything downstream then
   // measured, mapped and considered eight times the cells the frame could
-  // show, and it is why the cost tracked visible columns (`PERF-D-01`): narrow
+  // show, and it is why the cost tracked visible columns: narrow
   // columns mean more of the fetch is real.
   //
   // The cap stays as it is — it is the safe over-estimate that makes one
@@ -1200,7 +1200,7 @@ function measure() {
   const lastRowIdx = geo.rowIdx[geo.rowIdx.length - 1] ?? fsr;
   const lastColIdx = geo.colIdx[geo.colIdx.length - 1] ?? fsc;
   const firstColIdx = fc > 0 ? 0 : fsc;
-  // **One line more on the leading edges, for borders** (`XL-UX-183`). A
+  // **One line more on the leading edges, for borders**. A
   // border wider than a pixel is centred on its edge, so half of the right
   // border of the column just left of the window — and of the bottom border of
   // the row just above it — lies inside the first drawn column/row. Without
@@ -1210,7 +1210,7 @@ function measure() {
   const edgeCol = fc > 0 ? -1 : fsc - 1;
   const edgeRow = fr > 0 ? -1 : fsr - 1;
   //
-  // **Per pane, not the bounding box** (`PERF-23`). With frozen panes the
+  // **Per pane, not the bounding box**. With frozen panes the
   // window is up to four rectangles — the corner, the frozen rows' scrolled
   // part, the frozen columns' scrolled part, and the body — and fetching their
   // bounding box from row and column 0 read every cell scrolled past: 100k
@@ -1243,7 +1243,7 @@ function measure() {
     if (it.c === edgeCol || it.r === edgeRow) { if (it.bd) edgeItems.push(it); }
     else geoItems.push(it);
   }
-  // **Centre-across runs, whole** (`XL-UX-183`). A label is centred over its
+  // **Centre-across runs, whole**. A label is centred over its
   // run of `centerContinuous` cells, which is usually wider than the part on
   // screen; the run is the engine's answer, keyed by its label cell. Asked only
   // when the window holds a centre-across cell at all (the engine sends even
@@ -1272,7 +1272,7 @@ function measure() {
   // owner and the window is empty by definition, so one window per side picks
   // up exactly the owners.
   try {
-    // Per drawn row band, for the reason the fetch above is (`PERF-23`):
+    // Per drawn row band, for the reason the fetch above is:
     // across the gap between a frozen row and the body is every row scrolled
     // past. The body's columns start at `bodyColStart`; on an unfrozen axis
     // that is the window's first column, as it always was.
@@ -1568,7 +1568,7 @@ export function draw() {
     ctx.beginPath();
     ctx.rect(q.x, q.y, q.w, q.h);
     ctx.clip();
-    // **The tint is not painted here any more** (`UX-SEL-06`). It used to be,
+    // **The tint is not painted here any more**. It used to be,
     // and every opaque fill drawn afterwards erased it: table shading, banded
     // rows, conditional formatting, any cell with a background. Selecting a
     // column tinted the empty cells and none of the filled ones, so in a table
@@ -1804,7 +1804,7 @@ export function draw() {
   // to be written out twice — once in `misty-sheets-render` and once in this
   // file — and agreed only because somebody had copied them across, which is
   // the two-renderers-can-disagree shape `conditional.rs` argues against,
-  // reintroduced one layer up (`RND-08`). The canvas still paints; it no longer
+  // reintroduced one layer up. The canvas still paints; it no longer
   // decides.
   const bar = dataBarStyle();
   for (const it of items) {
@@ -1867,8 +1867,7 @@ export function draw() {
       ctx.fillRect(x + 1, y + 1, w, h);
     });
   }
-  // **The selection tint, over everything that paints a background**
-  // (`UX-SEL-06`).
+  // **The selection tint, over everything that paints a background**.
   //
   // Below the table shading and the cell fills, and above nothing else — the
   // text pass runs after this, so a selected cell's value stays as readable as
@@ -1924,7 +1923,7 @@ export function draw() {
   // What stops a spill: text, or any merged block — asked of the merge list
   // itself, not only of `occupied`, whose merge entries cover the *window's*
   // columns. A label whose path crosses an empty merge that has scrolled out
-  // used to run straight through it into the window (`XL-UX-183`), while the
+  // used to run straight through it into the window, while the
   // same merge on screen stopped it.
   const blocks = (r: number, c: number): boolean => occupied.has(r + "," + c) || drawnMergeAt(r, c) !== undefined;
   for (const it of items) {
@@ -2071,7 +2070,7 @@ export function draw() {
       //
       // The run's extent comes from the engine (`contRuns`), not from walking
       // the window's columns: a run wider than the view was centred over the
-      // part on screen, so the label slid as the sheet scrolled (`XL-UX-183`).
+      // part on screen, so the label slid as the sheet scrolled.
       // A frozen label still stops at the freeze line — the body's columns
       // scroll out from under it.
       let last = contRuns.get(it.r + "," + it.c)?.c1 ?? it.c;
@@ -2144,8 +2143,8 @@ export function draw() {
     // reason.
     //
     // Except under General (`gv` carries the raw value only then): Excel
-    // rounds a General number's decimals or switches it to scientific to fit
-    // (`XL-UX-152`) — a shortened General number is the same value at lower
+    // rounds a General number's decimals or switches it to scientific to fit —
+    // a shortened General number is the same value at lower
     // precision, not a truncation — and hashes only one that cannot be
     // shortened at all. Shrink-to-fit keeps its existing path.
     const fitted = it.n && it.gv !== undefined && !it.shrink && tw > w - 8
@@ -2265,9 +2264,9 @@ export function draw() {
   //
   // Including the cells just outside the leading edges: a wide border is
   // centred on its edge, so the left neighbour's right border and the upper
-  // neighbour's bottom border are partly inside the window (`XL-UX-183`). On a
-  // frozen axis the body's band of the main fetch starts one line early and
-  // holds those cells (`PERF-23`); on an unfrozen one, `edgeItems` does.
+  // neighbour's bottom border are partly inside the window. On a frozen axis
+  // the body's band of the main fetch starts one line early and holds those
+  // cells; on an unfrozen one, `edgeItems` does.
   const edgeC = firstBodyCol() - 1 >= F.fc ? firstBodyCol() - 1 : -1;
   const edgeR = firstBodyRow() - 1 >= F.fr ? firstBodyRow() - 1 : -1;
   const borderX = (c: number): number | undefined => colXAt(c) ?? (c === edgeC ? fscreenX(c) : undefined);
@@ -2566,12 +2565,12 @@ export function draw() {
   // without ever being shown.
   refreshValidationPrompt();
 
-  // **Error-checking flags** (`XL-UX-016`). Excel's convention, kept exactly:
-  // a *green* triangle in the *top-left* marks an error-checking flag — a
-  // formula whose result is an error (#DIV/0!, #NAME?, …) and a number stored
-  // as text (`DATA-NT-01`) alike — and the *top-right* belongs to a note, in
-  // red (drawn below). The two kinds never share a corner, so a flagged cell
-  // with a note shows both marks rather than one hiding the other.
+  // **Error-checking flags**. Excel's convention, kept exactly: a *green*
+  // triangle in the *top-left* marks an error-checking flag — a formula whose
+  // result is an error (#DIV/0!, #NAME?, …) and a number stored as text alike —
+  // and the *top-right* belongs to a note, in red (drawn below). The two kinds
+  // never share a corner, so a flagged cell with a note shows both marks rather
+  // than one hiding the other.
   //
   // This used to be the other way round: a red mark top-left on an error and a
   // green one top-right on a text number, so an error read as "has a comment"
@@ -2633,7 +2632,7 @@ export function draw() {
   }
 
   // Note / comment indicators — a small red triangle in the top-right corner,
-  // Excel's convention (`XL-UX-016`). The model keeps notes and threaded
+  // Excel's convention. The model keeps notes and threaded
   // comments as one type (`CellComment`), so one mark serves both.
   commentCells = new Set();
   if (wasm) {
@@ -2671,11 +2670,11 @@ export function draw() {
   ctx.fillStyle = colors.headerBg;
   ctx.fillRect(0, 0, v.w, HH);
   ctx.fillRect(0, 0, HW, v.h);
-  // **A select-all mark in the corner** (`UX-CHR-09`). The corner held two
-  // freeze-drag handles and nothing that said what clicking it does — a white
-  // pill above a grey bar, which reads as debris rather than as a control.
-  // Excel draws a right-angled triangle in the lower right of the corner box;
-  // Sheets and OnlyOffice draw one too. The click already selected the sheet;
+  // **A select-all mark in the corner**. The corner held two freeze-drag
+  // handles and nothing that said what clicking it does — a white pill above a
+  // grey bar, which reads as debris rather than as a control. Excel draws a
+  // right-angled triangle in the lower right of the corner box; Google Sheets
+  // draws one too. The click already selected the sheet;
   // what was missing was anything saying so.
   if (HW && HH) {
     const pad = 4;
@@ -2827,8 +2826,8 @@ function resetNavRuns() {
   tabOrigin = null;
 }
 
-/// Hold `b` as the selection with the active cell where it is (Ctrl+A,
-/// XL-UX-013): Excel selects the current region and leaves the active cell
+/// Hold `b` as the selection with the active cell where it is (Ctrl+A): Excel
+/// selects the current region and leaves the active cell
 /// inside it, which anchor+sel alone cannot say.
 export function holdBlock(b: CellRect): void {
   navBlock = { r0: b.r0, c0: b.c0, r1: b.r1, c1: b.c1 };
@@ -2927,7 +2926,7 @@ export function extend(row: number, col: number): void {
   draw();
 }
 
-// Extending ends when Shift is let go (XL-UX-014). The name box shows "2R x 2C"
+// Extending ends when Shift is let go. The name box shows "2R x 2C"
 // only while the block is being made, then the active cell again, as in Excel;
 // `extending` used to clear only on the next `select`, so the size readout
 // outlived the gesture. Armed lazily, so a page that never extends pays nothing.
@@ -3123,7 +3122,7 @@ export const AUTOSCROLL_EDGE = 28;
 
 /// Whether a pointer gesture that should scroll at the edge is live: a
 /// selection or header drag, a fill-handle drag, or a formula's reference drag
-/// (`PIPE-04` — the last two were never wired, so a fill or a SUM range stopped
+/// (the last two were never wired, so a fill or a SUM range stopped
 /// at the edge of the window).
 function edgeScrollingDrag() {
   return state.dragging || !!state.fill || !!formulaRefDrag;
@@ -3457,7 +3456,7 @@ export function syncClock(reseed = false) {
 }
 
 /// What [`syncClock`] would hand the engine now: the host's clock as an Excel
-/// serial, and the current seed. The file worker (`PERF-16`) settles a newly
+/// serial, and the current seed. The file worker settles a newly
 /// opened workbook under these two numbers off the page's thread, and the page
 /// then adopts the same two (`session_adopt_clock`).
 export function clockReading() {
@@ -3491,7 +3490,7 @@ export function setPainter(next: PainterState | null): void {
 
 // Sort the current selection's rows by the active cell's column. A single-cell
 // selection sorts its current region, and a selection with data beside it asks
-// Excel's Sort Warning first (`resolveSortTarget`, XL-UX-175). Ascending
+// Excel's Sort Warning first (`resolveSortTarget`). Ascending
 // unless `desc`.
 
 // Whether a range's first row looks like column headings, by Excel's rule of
@@ -3561,7 +3560,7 @@ function refreshFilterInfo() {
   } catch {}
 }
 
-// Hide the rows a value-set excludes, for this participant only (COL-32).
+// Hide the rows a value-set excludes, for this participant only.
 //
 // The engine computes *which* rows so that the personal and shared paths cannot
 // disagree about the same tick-boxes; only where the answer is stored differs.
@@ -4197,13 +4196,13 @@ const READ_ONLY_SAFE = [
   // Getting a copy out, and putting it on paper.
   /^file\.download/, /^file\.print$/,
   /^help\./,
-  // Reading the workbook's macros (`MACRO-02`). The window opens without New,
+  // Reading the workbook's macros. The window opens without New,
   // Rename, Delete, Run or Autostart and with the code read-only — and the
   // engine refuses a macro edit in a read-only session whatever the window
   // shows.
   /^view\.macros$/, /^developer\.macros$/,
-  // The Trust Center lists and removes this device's network grants
-  // (`MACRO-13`): settings of this browser, never the workbook's.
+  // The Trust Center lists and removes this device's network grants: settings
+  // of this browser, never the workbook's.
   /^file\.trust-center$/,
 ];
 
@@ -4221,7 +4220,7 @@ export const isReadOnlySafe = (id: string): boolean => READ_ONLY_SAFE.some((re) 
 // it is state the file carries and the user has to be able to see and change.
 
 
-// --- Stopping a long job (`SEC-017`) ---------------------------------------
+// --- Stopping a long job ---------------------------------------
 //
 // The engine can be stopped mid-job; until now nothing here asked it to, so a
 // workbook that was inside every admission bound and simply enormous held the
@@ -4310,21 +4309,21 @@ export function openPanel(tool: string): void {
 // the part the status bar cannot give — it is how you find the one text cell
 // wrecking a SUM, or the 300 numbers stored as text that make a filter behave
 // oddly. The engine computes it (`session_column_stats`); this only lays it out.
-/// Version history (`HIST-01`).
+/// Version history.
 ///
-/// The engine and SDK half was built by `SAVE-08` and nothing could reach it.
+/// The engine and SDK half was built first and nothing could reach it.
 /// Undo was the only route backwards and it dies with the tab, which is the
-/// largest single gap against every competitor named in `docs/12`.
+/// largest single gap against every competitor.
 ///
-/// **What a version is here is a snapshot, not a replayed log.** `docs/83`'s
+/// **What a version is here is a snapshot, not a replayed log.** The
 /// main negative result: the collaboration server's op log looks like a history
 /// and is not one — no timestamps, no per-revision author, a few hundred ops
-/// retained, evicted thirty seconds after the last participant leaves
-/// (`SAVE-09`) — and `COL-50` independently rules out the replay a log-based
+/// retained, evicted thirty seconds after the last participant leaves — and the
+/// edit model independently rules out the replay a log-based
 /// history would need.
 ///
 /// The clock is passed in from here, because the engine has none (`AGENTS.md`).
-/// Who last changed a cell, or empty (`HIST-02`).
+/// Who last changed a cell, or empty.
 ///
 /// Asked per hover rather than kept in a set the way errors and numeric text
 /// are: those are drawn every frame and so are collected during the paint,
@@ -4437,7 +4436,7 @@ function buildHistoryPanel(body: HTMLElement): void {
 }
 
 /// Bytes as a person reads them. The store counts uncompressed bytes, which is
-/// what the retention arithmetic uses — `SAVE-13` is why compressing them is the
+/// what the retention arithmetic uses — compressing them is the
 /// host's job and not the engine's.
 function fmtBytes(n: number): string {
   if (!Number.isFinite(n) || n <= 0) return "0 B";
@@ -4447,7 +4446,7 @@ function fmtBytes(n: number): string {
   return `${n < 10 && i > 0 ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
 }
 
-/// Turn the selection's numbers-stored-as-text into numbers (`DATA-NT-01`).
+/// Turn the selection's numbers-stored-as-text into numbers.
 ///
 /// The engine keeps `"10"` as text and is right to — coercing on the way in
 /// would silently change somebody's data. What this adds is a way to say "these
@@ -4765,7 +4764,7 @@ function buildNotePanel(body: HTMLElement): void {
   setTimeout(() => ta.focus(), 0);
 }
 
-// --- Notes (XL-UX-039) -------------------------------------------------------
+// --- Notes -------------------------------------------------------
 //
 // Excel keeps two things on a cell. A **note** is the sticky-note box: typed
 // into in place beside its cell, the author's name at the top, no replies. A
@@ -5087,17 +5086,17 @@ export const findState: { matches: FindMatch[]; idx: number; open: boolean } = {
 // The failure is **said out loud**, where it used to be swallowed by a bare
 // `catch {}`. A collaborative undo can now be refused — undoing an insert that
 // somebody else has since filled would delete their work, and no undo stack
-// anywhere holds it (docs/69). A refusal nobody sees is a button that appears
+// anywhere holds it. A refusal nobody sees is a button that appears
 // to do nothing, which is the worse of the two failures that policy chose
 // between, and it would have arrived silently through this line.
 // Export the active sheet as delimited text (CSV/TSV/PSV).
 // Download in the format the session was **opened from**, under that format's
 // own extension and content type.
 //
-// The engine has known all three since `WOPI-05` — `session_save_native`
+// The engine has known all three — `session_save_native`
 // follows the format, `session_format` and `session_format_content_type` name
 // it, and `session_save_loss` says what it cannot carry — and nothing on this
-// page asked any of them (`WASM-01`). So a `.csv` could only leave the editor
+// page asked any of them. So a `.csv` could only leave the editor
 // through an explicit "CSV" export that writes whichever tab is in front and
 // labels every delimited file `text/csv`, which is the wrong type for two of
 // the three.
@@ -5185,11 +5184,11 @@ export async function clipToOS(s: CellRect, cut: boolean, grid: SelectionGrid | 
 // Paste-special: reproduce only part of the internal clipboard.
 /// Parse clipboard `text/html` into the cells the engine applies.
 ///
-/// See `docs/68-CLIPBOARD-HTML-PASTE.md`. The short version: `DOMParser` gives a
-/// document with **no browsing context**, so nothing in it executes and nothing
-/// in it fetches; the nodes are never inserted anywhere; and only `textContent`
-/// and a fixed list of attributes are read, so `href`, `src` and every `on*`
-/// handler are not consulted at all. A value that is never read cannot leak.
+/// The short version: `DOMParser` gives a document with **no browsing context**,
+/// so nothing in it executes and nothing in it fetches; the nodes are never
+/// inserted anywhere; and only `textContent` and a fixed list of attributes are
+/// read, so `href`, `src` and every `on*` handler are not consulted at all. A
+/// value that is never read cannot leak.
 ///
 /// Returns `null` when the HTML holds no table, which is how a paste of ordinary
 /// rich text falls through to the plain-text path.
@@ -5360,7 +5359,7 @@ export function cellsFromClipboardHtml(html: string) {
 // the same typing that autocompletes in a cell does nothing up there.
 export let editSurface: HTMLTextAreaElement | null = null;
 
-// --- IME: the grid's keyboard is a text-input client (XL-FEAT-023) -----------
+// --- IME: the grid's keyboard is a text-input client -----------
 //
 // A Japanese, Chinese or Korean user selects a cell and types, and in Excel the
 // input method's preedit appears in the cell. Here the grid's keyboard was the
@@ -5478,8 +5477,8 @@ const EDIT_CLEARANCE = 8;
 /// Measured on a 390×844 phone before this existed: editing a cell near the
 /// foot of the grid put the in-cell editor at y=738, and an iOS keyboard starts
 /// at 508. You typed into a box 230px underneath the keyboard, with the formula
-/// bar as the only readable copy of what you were writing. Nothing in `webapp/`
-/// referenced `visualViewport` at all.
+/// bar as the only readable copy of what you were writing. Nothing in the web
+/// app referenced `visualViewport` at all.
 ///
 /// Called when an edit opens and when the visual viewport resizes under an open
 /// one — never per frame, so it is off the scroll and paint paths entirely.
@@ -5525,7 +5524,7 @@ export function beginEdit(surface: HTMLTextAreaElement, initial?: string, caretA
   // The message is the engine's own sentence, word for word: one rule that
   // refuses in two places must not explain itself in two ways.
   if (activeCellLocked()) {
-    // Excel's message box, in Excel's words (XL-UX-174).
+    // Excel's message box, in Excel's words.
     messageBox(PROTECTED_SHEET_TEXT);
     return;
   }
@@ -5547,7 +5546,7 @@ export function beginEdit(surface: HTMLTextAreaElement, initial?: string, caretA
   refSpans = [];
   valueCompletion = null;
   editOriginal = wasm.session_cell_input(state.sheet, state.sel.row, state.sel.col);
-  // The idle IME host becomes the editor it already is (XL-FEAT-023).
+  // The idle IME host becomes the editor it already is.
   disarmImeHost();
   if (surface === inline) {
     inline.style.display = "block";
@@ -5611,7 +5610,7 @@ export function endEdit(refocus = true) {
   }
   // `select()`, a sheet switch and a dozen other paths call this with no edit
   // open. Hiding the armed IME host then would drop focus to `<body>` and the
-  // grid's next keystroke with it (XL-FEAT-023).
+  // grid's next keystroke with it.
   if (was || !imeArmed) inline.style.display = "none";
   hideAutocomplete();
   hideSignatureTip();
@@ -5833,7 +5832,7 @@ const a11yCellId = (row: number, col: number): string => `a11y-${row}-${col}`;
 // `#a11y-7-0` and had nothing to read for 120ms. The test was right and the
 // first version of this was wrong.
 //
-// ...and deferring *until the motion stops* was wrong too (`A11Y-01`). The
+// ...and deferring *until the motion stops* was wrong too. The
 // settle timer was re-armed on every frame, so a scroll that never settles
 // never rebuilds: measured on an unmodified tree, 1.5s of continuous wheel
 // scrolling left the mirror **220 rows behind the screen**, and the bound is
@@ -5848,12 +5847,13 @@ const a11yCellId = (row: number, col: number): string => `a11y-${row}-${col}`;
 // **What that trades.** Between the ceiling and the next rebuild the mirror is
 // still stale — up to a quarter second of it — which is the deliberate half of
 // the design: a mirror that is never stale is a mirror rebuilt every frame,
-// which is the 43%-of-frame cost `PERF-D-01` removed. The number is chosen
-// against what a reader can actually consume: announcing one row of cells takes
-// well over a second in any screen reader, so a quarter second cannot let a
-// reader *finish* a row that was already gone when it started. And it caps the
-// rate at 4 rebuilds/second where the pre-`PERF-D-01` path did 60 — 6.7% of the
-// cost, for a bound that does not depend on how long somebody holds a scroll.
+// which is the 43%-of-frame cost an earlier change removed. The number is
+// chosen against what a reader can actually consume: announcing one row of
+// cells takes well over a second in any screen reader, so a quarter second
+// cannot let a reader *finish* a row that was already gone when it started. And
+// it caps the rate at 4 rebuilds/second where the earlier path did 60 —
+// 6.7% of the cost, for a bound that does not depend on how long somebody holds
+// a scroll.
 //
 // **What it costs, measured** (`tests/browser/frame-profile.mjs`, 1.5s of
 // continuous scrolling, before and after on the same machine and server):
@@ -6044,14 +6044,14 @@ export let lastFill: LastFillState | null = null;
 // summary. The `fx` beside the formula bar was decorative — the only way to find
 // a function was to already know its name and start typing it.
 /// Commands that have no menu node of their own, registered so the ribbon, the
-/// File page and command search can reach them (UX-SHELL-06). Each runs the
+/// File page and command search can reach them. Each runs the
 /// same function the right-click menu or a dialog already runs — nothing here
 /// is a second implementation.
 function registerShellCommands() {
   const R = registerCommand;
   const span = () => { const r = effectiveRange(); return { r, rows: r.r1 - r.r0 + 1, cols: r.c1 - r.c0 + 1 }; };
   // Insert/Delete Cells: the engine adjusts references, as Excel does, so
-  // there is nothing to ask (XL-UX-173).
+  // there is nothing to ask.
   const shift = (insert: boolean, vertical: boolean, label: string) => () => {
     const r = effectiveRange();
     tryEdit(() => wasm.session_shift_cells(state.sheet, r.r0, r.c0, r.r1, r.c1, insert, vertical));
@@ -6088,22 +6088,22 @@ function registerShellCommands() {
   R("edit.replace", { label: "Replace…", shortcut: "Ctrl+H", run: () => openReplace() });
   R("edit.go-to", { label: "Go To…", shortcut: "Ctrl+G", run: () => goToDialog() });
   R("edit.go-to-special", { label: "Go To Special…", run: () => goToSpecialDialog() });
-  R("data.goal-seek", { label: "Goal Seek…", run: () => goalSeekDialog() }); // XL-FEAT-032
-  // MACRO-02: ONLYOFFICE's place (View) and Excel's (Developer), one window.
+  R("data.goal-seek", { label: "Goal Seek…", run: () => goalSeekDialog() });
+  // Under View and, as in Excel, under Developer: one window.
   R("view.macros", { label: "Macros…", shortcut: "Alt+F8", run: () => openMacrosWindow() });
   R("developer.macros", { label: "Macros…", shortcut: "Alt+F8", run: () => openMacrosWindow() });
-  // MACRO-05: Excel's Visual Basic (Alt+F11), read-only. Excel shows it for
+  // Excel's Visual Basic (Alt+F11), read-only. Excel shows it for
   // every workbook; one without a VBA project opens Excel's default project.
   R("developer.visual-basic", { label: "Visual Basic", shortcut: "Alt+F11", run: () => openVbaViewer() });
-  // MACRO-13: Excel's File ▸ Options ▸ Trust Center ▸ Trust Center Settings….
+  // Excel's File ▸ Options ▸ Trust Center ▸ Trust Center Settings….
   R("file.trust-center", { label: "Trust Center Settings…", run: () => openTrustCenter() });
-  // The ribbon's content-parity commands (XL-UX-037/040-043): Conditional
+  // The ribbon's content-parity commands: Conditional
   // Formatting's quick rules, the Function Library, Page Layout, Review and
   // View. Their own module, because they are many and each is a few lines.
   registerRibbonCommands(R);
 }
 
-// ---- Insert Function / Function Arguments (Shift+F3, XL-UX-026/027) ---------
+// ---- Insert Function / Function Arguments (Shift+F3) ---------
 
 /// Excel's own Most Recently Used list on a fresh install; functions used here
 /// go to its top, for the session.
@@ -6119,7 +6119,7 @@ let customFns: ReturnType<typeof customFunctionInfo> = [];
 async function loadFnInfo(): Promise<void> {
   if (!builtinFnInfo) ({ FN_INFO: builtinFnInfo, FN_CATEGORIES: builtinFnCategories } = await import("./fn-info"));
   if (!fnCatalog) { try { fnCatalog = JSON.parse(wasm.function_catalog()); } catch { fnCatalog = []; } }
-  // The workbook's own functions (`MACRO-04`) under Excel's **User Defined**
+  // The workbook's own functions under Excel's **User Defined**
   // category, rebuilt each time: they come and go with the workbook. Their
   // text is the JSDoc's, i.e. workbook content — it reaches the dialog as text
   // nodes only, like every other description.
@@ -6150,7 +6150,7 @@ function implementedFns(): string[] {
   return [...builtin, ...customFns.map((f) => f.name).filter((n) => !builtin.includes(n))].sort();
 }
 
-/// The Formulas ▸ Function Library menus (XL-UX-041): the implemented functions
+/// The Formulas ▸ Function Library menus: the implemented functions
 /// of one of Excel's categories, by the same catalogue and the same rule the
 /// Insert Function dialog lists them by, each with Excel's tooltip — its syntax
 /// line and description. `"Most Recently Used"` is Recently Used ›.
@@ -6408,7 +6408,7 @@ function functionArgumentsDialog(name: string): void {
 // escaped quote within a string.
 let fnCatalog: { n: string; sig: string; d?: string }[] | null = null;            // lazily-loaded function catalog
 
-/// The catalogue with the workbook's custom functions (`MACRO-04`) merged in,
+/// The catalogue with the workbook's custom functions merged in,
 /// as `{n, sig}` — asked for each time, since they change with the workbook.
 function withCustomFns(catalog: { n: string; sig: string; d?: string }[]): { n: string; sig: string; d?: string }[] {
   const custom = customFunctionInfo();
@@ -6427,7 +6427,7 @@ export let acEl!: HTMLElement;
 // somewhere a function name is valid (after =, an operator, "(", or ",").
 
 /// The defined names and tables a formula on `home` can use, as AutoComplete
-/// entries `{n, sig, kind}` (`PIPE-10`). Excel lists them beside the functions,
+/// entries `{n, sig, kind}`. Excel lists them beside the functions,
 /// each with its own icon.
 ///
 /// Scope is the sheet being *edited*, not the one on screen: picking a
@@ -6572,7 +6572,7 @@ export function renderTabs(): void {
     const firstVisible = names.findIndex((_, i) => (vis[i] || "visible") === "visible");
     if (firstVisible >= 0) state.sheet = firstVisible;
   }
-  // The sheet on screen is the one a saved file opens on (`PIPE-05`). Here,
+  // The sheet on screen is the one a saved file opens on. Here,
   // after the clamping above, because every path that changes the sheet — a
   // tab click, Ctrl+PgDn, a move, a delete, a hide — ends by redrawing the
   // strip, and recording it in each of them is how one gets missed. Not an
@@ -6680,7 +6680,7 @@ export function renderTabs(): void {
   // and when the editor is embedded the outermost one is somebody else's page:
   // drawing the tab strip scrolled the whole landing page down to the iframe,
   // taking the hero with it. `block: "nearest"` bounds how far each ancestor
-  // moves, not which ancestors move (`UX-EMBED-01`).
+  // moves, not which ancestors move.
   //
   // Only the strip's own `scrollLeft` is touched, so nothing outside this
   // element can move however deeply it is nested.
@@ -6827,8 +6827,8 @@ const PICK_LIST_SCAN = 1000;
 // value. The run stops at a blank so two unrelated tables stacked in one
 // column do not offer each other's entries.
 //
-// The same entries feed AutoComplete as the user types (`completeCellValue`,
-// XL-UX-017): Excel's pick list and its AutoComplete read one list, so a value
+// The same entries feed AutoComplete as the user types (`completeCellValue`):
+// Excel's pick list and its AutoComplete read one list, so a value
 // one of them offers and the other does not would be two rules for one column.
 export function columnEntries(sheet: number, row: number, col: number): string[] {
   const seen = new Set<string>();
@@ -6866,7 +6866,7 @@ export function columnEntries(sheet: number, row: number, col: number): string[]
 // Excel stores "wid" + Enter as the "Widget" already in the column.
 let valueCompletion: string | null = null;
 
-/// AutoComplete for cell values (XL-UX-017), run after each typed character.
+/// AutoComplete for cell values, run after each typed character.
 ///
 /// Excel's rules, each for a reason. Text only, and never a formula: `=` is
 /// the function list's, and a completed formula would be source text nobody
@@ -6930,7 +6930,7 @@ export function openColumnPickList() {
   // Under the active cell, the way the validation dropdown places itself. The
   // active cell is on screen (every `select` calls `ensureVisible`), but the
   // geometry lookups still answer `undefined` off-screen, so both are guarded.
-  // Grid geometry is in unzoomed canvas units; the screen is zoomed (XL-UX-148).
+  // Grid geometry is in unzoomed canvas units; the screen is zoomed.
   const rect = canvas.getBoundingClientRect();
   const z = state.zoom || 1;
   const x = colXAt(col) ?? 0;
@@ -6938,7 +6938,7 @@ export function openColumnPickList() {
   positionMenu(menu, rect.left + x * z, rect.top + (y + (rowHAt(state.sel.row) ?? 0)) * z);
 }
 
-/// One sheet to a PDF file (`IO-14`).
+/// One sheet to a PDF file.
 ///
 /// The sheet is `state.sheet` rather than every sheet: the engine's page
 /// pipeline paginates one sheet, and a "whole workbook" button that silently
@@ -6951,8 +6951,8 @@ export function openColumnPickList() {
 /// this repository refuses.
 async function exportPdf() {
   try {
-    // Japanese, Chinese and Korean faces are fetched slices, not compiled in
-    // (`XL-FEAT-140`): hand the engine the ones this sheet's text needs before
+    // Japanese, Chinese and Korean faces are fetched slices, not compiled in:
+    // hand the engine the ones this sheet's text needs before
     // it writes the file. Anything still missing is named in `loss` below.
     status.textContent = "exporting PDF…";
     await ensureExportFonts(state.sheet);
@@ -6977,7 +6977,7 @@ function wireEvents() {
     // Not while a cell editor or a dialog input has focus — there the browser's
     // own text paste is exactly right.
     const target = e.target;
-    // The idle IME host is a textarea, and the grid's (XL-FEAT-023).
+    // The idle IME host is a textarea, and the grid's.
     const gridHost = (e.composedPath?.()[0] ?? target) === inline && imeArmed && !editSurface;
     if (!gridHost && target instanceof Element && /^(input|textarea)$/i.test(target.tagName ?? "")) return;
     if (!gridHost && target instanceof HTMLElement && target.isContentEditable) return;
@@ -7026,7 +7026,7 @@ function wireEvents() {
     // While editing a formula at a reference position, clicking a cell inserts
     // its reference instead of moving the selection. preventDefault keeps the
     // inline input focused (no blur/commit); a drag turns it into a range.
-    // Excel's click model for a linked cell (`XL-FEAT-139`): a plain click
+    // Excel's click model for a linked cell: a plain click
     // follows the link — on release, and every time, whether or not the cell
     // is already selected — while click-and-hold selects the cell without
     // following it; the pointer turns to the cell cross when the hold has
@@ -7138,7 +7138,7 @@ function wireEvents() {
     if (fnew) { endInline(); state.freezeDrag = { axis: fnew.axis, px, py }; return; }
     if (px < HW && py < HH) { selectAll(); canvas.focus(); return; }
     // Header presses with any button but the primary one are left to the
-    // `contextmenu` handler, as cell presses are below (PIPE-08): the right
+    // `contextmenu` handler, as cell presses are below: the right
     // button's `mousedown` comes first, and selecting the column here
     // collapsed a multi-band selection before the menu could keep it.
     if (py < HH && px >= HW && e.button !== 0) return;
@@ -7212,7 +7212,7 @@ function wireEvents() {
     // other than the primary one are left to it.
     if (hit && e.button === 0) {
       endInline();
-      // `addRange` answers false when the click *deselected* a cell (PIPE-08):
+      // `addRange` answers false when the click *deselected* a cell:
       // a drag from there would grow a range back over the cell just removed.
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey) { if (addRange(hit.row, hit.col)) state.dragging = true; }
       else if (e.shiftKey) extend(hit.row, hit.col);
@@ -7257,7 +7257,7 @@ function wireEvents() {
     }
     if (state.resize) { updateResize(px, py); return; }
     // A fill drag and a formula's reference drag scroll at the edge too, as a
-    // selection drag does (`PIPE-04`): filling down past the last visible row,
+    // selection drag does: filling down past the last visible row,
     // or pointing a SUM at a range taller than the window, is the ordinary case.
     // A pointer over a header still maps to a cell rather than to nothing; one
     // over a frozen cell maps to that cell (`dragTargetXY`).
@@ -7349,7 +7349,7 @@ function wireEvents() {
       commentTip.style.top = (py + 8) + "px";
       commentTip.hidden = false;
     } else if (hit && cellAuthor(hit.row, hit.col)) {
-      // **Who last changed this cell** (`HIST-02`).
+      // **Who last changed this cell**.
       //
       // On the hover rather than as a marker on the cell: the grid already
       // draws a green corner for an error-checking flag and a red one for a
@@ -7368,7 +7368,7 @@ function wireEvents() {
       commentTip.style.top = (py + 8) + "px";
       commentTip.hidden = false;
     } else if (hit && numericTextCells.has(hit.row + "," + hit.col)) {
-      // **The marker has to say what it means** (`DATA-NT-01`). A green corner
+      // **The marker has to say what it means**. A green corner
       // nobody can interpret is decoration; the whole point is that a zero from
       // `SUM` was unexplained, and an unexplained triangle beside it is no
       // better. It names the consequence and the fix, in that order.
@@ -7504,7 +7504,7 @@ function wireEvents() {
           else if (r.scope === "band") wasm.session_set_row_height_range(state.sheet, r.b0 ?? r.index, r.b1 ?? r.index, px);
           else wasm.session_set_row_height(state.sheet, r.index, px);
         }
-        // No "resized" (`XL-UX-032`): the edge the user just let go of is the
+        // No "resized": the edge the user just let go of is the
         // report, and Excel's bar says nothing here.
       } catch (e) { statusError(errText(e)); }
       draw();
@@ -7520,7 +7520,7 @@ function wireEvents() {
         try {
           wasm.session_fill_mode(state.sheet, f.src.r0, f.src.c0, f.src.r1, f.src.c1,
                                  d.r0, d.c0, d.r1, d.c1, mode);
-          // No "filled" — the cells are the report (`XL-UX-032`).
+          // No "filled" — the cells are the report.
         } catch (err) { statusError(errText(err)); }
         state.anchor = { row: d.r0, col: d.c0 };
         state.sel = { row: d.r1, col: d.c1 };
@@ -7597,7 +7597,7 @@ function wireEvents() {
   window.addEventListener("mouseup", () => {
     if (sbDrag) { vthumb.classList.remove("drag"); hthumb.classList.remove("drag"); sbDrag = null; }
   }, { signal: editorSignal() });
-  // The keyboard's own menu keys (XL-UX-015). The ContextMenu key and
+  // The keyboard's own menu keys. The ContextMenu key and
   // Shift+F10 open the menu *at the active cell* and leave the selection
   // alone, as Excel does. Handled at keydown because Shift+F10 raises no
   // `contextmenu` at all in most browsers, and where the key does raise one its
@@ -7656,7 +7656,7 @@ function wireEvents() {
     // acted on the wrong target, including Delete.
     if (HH && py < HH && px >= HW) {
       const col = colAtX(px);
-      // Any selected band, banked ones included (PIPE-08): asking only the
+      // Any selected band, banked ones included: asking only the
       // active one collapsed a Ctrl+click column selection on a right-click.
       const covered = (selectedBands("col") ?? []).some(([lo, hi]) => col >= lo && col <= hi);
       if (!covered) selectColumn(col, false);
@@ -7673,7 +7673,7 @@ function wireEvents() {
     if (HW && HH && px < HW && py < HH) { selectAll(); cellMenu(e.clientX, e.clientY); return; }
     const hit = cellAt(px, py);
     if (hit && state.selKind === "cells") {
-      // Inside *any* of the selected ranges (PIPE-08). Asking only the active
+      // Inside *any* of the selected ranges. Asking only the active
       // one (`selRect`) read a right-click on a range banked by an earlier
       // Ctrl+click as "outside", collapsed the multi-range to one cell, and the
       // menu's verbs then acted on that cell.
@@ -7816,8 +7816,9 @@ function wireEvents() {
       // scroll paths that say so — `wheel` and `touchmove` — both stop firing
       // the moment the throw begins. So this was the one kind of motion the
       // accessibility mirror's deferral never saw: measured at **40 rebuilds
-      // in a single fling**, the whole per-frame cost `PERF-D-01` removed,
-      // still there on the platform with the least frame budget to spare.
+      // in a single fling**, the whole per-frame cost an earlier change
+      // removed, still there on the platform with the least frame budget to
+      // spare.
       viewIsMoving();
       scheduleDraw();
       const decay = GLIDE_DECAY ** (dt / 16);
@@ -8004,7 +8005,7 @@ function wireEvents() {
     //
     // It used to be the first of those only, and with no list to open the chord
     // fell through to the plain ArrowDown below and **moved the selection down
-    // one row** — the second rebinding `docs/12` §4.1 names. A chord that moves
+    // one row** — the second rebinding the design names. A chord that moves
     // the cursor when the user asked for a list is the cheap kind of wrong
     // (no undo needed) and still the expensive kind to live with, because it
     // fires on the way to typing and the typing then lands a row late.
@@ -8028,7 +8029,7 @@ function wireEvents() {
       return;
     }
 
-    // Alt+F8 — Excel's Macros window (`MACRO-02`). Through the registry, so
+    // Alt+F8 — Excel's Macros window. Through the registry, so
     // the mode's rules decide exactly as they do for the ribbon button.
     if (e.altKey && !mod && e.key === "F8") {
       if (!runRegisteredCommand("view.macros")) statusError("macros are not available here");
@@ -8036,8 +8037,8 @@ function wireEvents() {
       return;
     }
 
-    // Alt+F11 — Excel's Visual Basic Editor; here the read-only VBA view
-    // (`MACRO-05`), for every workbook, as in Excel.
+    // Alt+F11 — Excel's Visual Basic Editor; here the read-only VBA view, for
+    // every workbook, as in Excel.
     if (e.altKey && !mod && e.key === "F11") {
       runRegisteredCommand("developer.visual-basic");
       e.preventDefault();
@@ -8049,7 +8050,7 @@ function wireEvents() {
     // **Outside the Ctrl/Cmd branch**, where it spent its life one nesting
     // level too deep: inside `if (mod)` it answered only to Ctrl+Alt+PgUp/PgDn,
     // so Excel's own binding did nothing at all and the feature was unreachable
-    // by the keys it documents (`UX-PAGE-01`). It sits with the other Alt
+    // by the keys it documents. It sits with the other Alt
     // shortcuts, which are out here for exactly the same reason — Alt is not
     // one of `mod`, and Alt+= had already been moved for it.
     //
@@ -8164,22 +8165,21 @@ function wireEvents() {
       // with `e.code === "Semicolon"` [measured]. The `e.shiftKey` branch three
       // lines down was therefore unreachable from the moment it was written:
       // the time stamp existed in full and no keystroke could ever reach it,
-      // which is why `docs/12` §4.1 measured the chord as doing nothing. This is
+      // which is why the design measured the chord as doing nothing. This is
       // the whole class of bug that reading cannot see — the code is correct and
       // the door to it is locked.
       if (e.key === ";" || e.key === ":") {
         // Stamped as en-US Excel types them — `10/14/2026` and `3:07 PM` — so
         // typed entry gives them Excel's own formats (m/d/yyyy, h:mm AM/PM);
-        // ISO text came out as `2026-10-14` (XL-UX-153). en-US because typed
-        // entry reads en-US (XL-FEAT-001); a locale's own short date follows
-        // with locale support (XL-FEAT-022).
+        // ISO text came out as `2026-10-14`. en-US because typed entry reads
+        // en-US; a locale's own short date follows with locale support.
         const now = hostNow();
         const h12 = now.getHours() % 12 || 12;
         const text = e.shiftKey
           ? `${h12}:${String(now.getMinutes()).padStart(2, "0")} ${now.getHours() < 12 ? "AM" : "PM"}`
           : `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
         // Excel widens a default-width column for the stamp rather than
-        // showing ##### (`XL-UX-036`), in the same undo step.
+        // showing #####, in the same undo step.
         tryEdit(() => {
           const mark = undoMark();
           wasm.session_set_cell(state.sheet, state.sel.row, state.sel.col, text);
@@ -8200,7 +8200,7 @@ function wireEvents() {
       // Ctrl+Shift+L), and it was the worst-behaved instance of it: the chord
       // an Excel user presses to *see more of a formula* silently changed the
       // document's formatting, so the cost was an undo plus a moment spent
-      // wondering what had just been typed. `docs/12` §4.1 recorded it as doing
+      // wondering what had just been typed. The design recorded it as doing
       // nothing, because an underline on an empty cell is invisible — the
       // measurement was right about the user's experience and wrong about the
       // model, which is the more expensive half.
@@ -8241,8 +8241,8 @@ function wireEvents() {
       // #replace-input, #replace-all, session_replace_all — reachable only
       // by opening Find and tabbing across, which is not the shortcut.
       if (k === "h") { openReplace(); e.preventDefault(); return; }
-      if (k === "g") { goToDialog(); e.preventDefault(); return; } // Go To dialog (XL-UX-019)
-      if (e.key === "F3") { openNameManager(); e.preventDefault(); return; } // Name Manager (XL-UX-021)
+      if (k === "g") { goToDialog(); e.preventDefault(); return; } // Go To dialog
+      if (e.key === "F3") { openNameManager(); e.preventDefault(); return; } // Name Manager
       if (k === "z" && !e.shiftKey) { doUndo(); e.preventDefault(); return; }
       if (k === "y" || (k === "z" && e.shiftKey)) { doRedo(); e.preventDefault(); return; }
       // The document's own format, not `.xlsx` regardless. `doSave` is the raw
@@ -8262,7 +8262,7 @@ function wireEvents() {
         await saveAs("native");
         return;
       }
-      // **`Ctrl+O` and `Ctrl+N` were not bound at all** (`TAURI-012`).
+      // **`Ctrl+O` and `Ctrl+N` were not bound at all**.
       //
       // The browser's own Open-file and New-window dialogs took them. In a
       // desktop window that is plainly wrong; in a tab it is still not what
@@ -8292,7 +8292,7 @@ function wireEvents() {
       // Ctrl+Shift+"+" inserts rows/columns, Ctrl+"-" deletes them (Excel).
       // "+" arrives as key "+" or as "=" with Shift depending on the layout.
       // Whole rows or columns go straight through; a cell selection asks how,
-      // as Excel does (fit-gap XL-UX-002/005).
+      // as Excel does.
       if ((e.key === "+" || (k === "=" && e.shiftKey))) {
         if (state.selKind === "cells") insertDeleteDialog(true); else insertLines();
         e.preventDefault(); return;
@@ -8338,8 +8338,7 @@ function wireEvents() {
     // **End mode** (Excel): `End` on its own arms it and moves nothing; the next
     // arrow jumps to the edge of the data block, and `End` then `Home` goes to
     // the last used cell. It is how a keyboard user crosses a large sheet
-    // without holding a modifier, and it was the one navigation idiom missing
-    // (`UX-END-01`).
+    // without holding a modifier, and it was the one navigation idiom missing.
     //
     // Handled before the switch below, because armed `End` changes what the
     // *next* key means — and because arming it must not also move the cursor,
@@ -8400,11 +8399,11 @@ function wireEvents() {
         e.preventDefault();
         break;
       case "F2": {
-        if (e.shiftKey) editNote(); // Shift+F2 → a note, in place (XL-UX-039)
+        if (e.shiftKey) editNote(); // Shift+F2 → a note, in place
         else startInline(undefined, true);
         e.preventDefault(); break;
       }
-      // Plain F5 is Go To — Excel's dialog, not the name box (XL-UX-019).
+      // Plain F5 is Go To — Excel's dialog, not the name box.
       // Alt+F5 refreshes the pivot under the cursor and Ctrl+Alt+F5 refreshes
       // every one, both Excel's bindings.
       case "F5":
@@ -8418,7 +8417,7 @@ function wireEvents() {
       case "F4":
         if (e.shiftKey && !e.altKey) { findStep(e.ctrlKey || e.metaKey ? -1 : 1); e.preventDefault(); }
         break;
-      // Shift+F3 is Insert Function (XL-UX-026); Ctrl+F3 is above.
+      // Shift+F3 is Insert Function; Ctrl+F3 is above.
       case "F3":
         if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { insertFunctionDialog(); e.preventDefault(); }
         break;
@@ -8446,7 +8445,7 @@ function wireEvents() {
   };
   canvas.addEventListener("keydown", onGridKey);
 
-  // --- The IME host (XL-FEAT-023; see `armImeHost`) ---------------------------
+  // --- The IME host (see `armImeHost`) ---------------------------
   //
   // A keystroke the input method owns is nobody else's. Without this the
   // Enter that confirms a conversion also committed the cell and moved down,
@@ -8545,7 +8544,7 @@ function wireEvents() {
         if (e.key === "Enter" || e.key === "Tab") { acceptAutocomplete(); e.preventDefault(); return; }
         if (e.key === "Escape") { hideAutocomplete(); e.preventDefault(); return; }
       }
-      // F2 toggles Enter/Point and Edit mode, as in Excel (fit-gap XL-UX-003):
+      // F2 toggles Enter/Point and Edit mode, as in Excel:
       // in Edit mode the arrows move the caret through the text instead of
       // inserting references into the middle of the formula.
       if (e.key === "F2" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
@@ -8573,11 +8572,11 @@ function wireEvents() {
       // Alt+Enter breaks the line inside the cell instead of committing.
       //
       // This used to be `&& surface === inline`, because "the formula bar is a
-      // single line" — true of an `<input>` and false the moment `UX-CHR-08`
-      // stopped it being one. Excel takes Alt+Enter in the formula bar, and the
-      // bar and the in-cell editor hold the same text, so refusing it in one of
-      // the two places that edit a cell was an inconsistency the markup imposed
-      // rather than a decision anybody made.
+      // single line" — true of an `<input>` and false the moment an earlier
+      // change stopped it being one. Excel takes Alt+Enter in the formula bar,
+      // and the bar and the in-cell editor hold the same text, so refusing it
+      // in one of the two places that edit a cell was an inconsistency the
+      // markup imposed rather than a decision anybody made.
       else if (e.key === "Enter" && e.altKey) {
         e.preventDefault();
         const at = surface.selectionStart;
@@ -8775,8 +8774,8 @@ function wireEvents() {
     toggleFilter();
   });
   // Tool side panel: toolbar buttons toggle it; the header ✕ and Esc close it.
-  // The three buttons these lines wired left the toolbar with `tbg-tools`
-  // (`UX-CHR-06`). The commands did not: the menus call `togglePanel` directly
+  // The three buttons these lines wired left the toolbar with `tbg-tools`. The
+  // commands did not: the menus call `togglePanel` directly
   // now, rather than clicking a button that is no longer there.
   elementOf(currentScope(), "side-panel-close")?.addEventListener("click", () => closePanel());
 
@@ -8793,7 +8792,7 @@ function wireEvents() {
     pb?.addEventListener("click", () => { painter ? setPainter(null) : armPainter(false); canvas.focus(); });
     pb?.addEventListener("dblclick", () => { armPainter(true); canvas.focus(); });
   }
-  // --- The number-format readout (`UX-CHR-06`) ------------------------------
+  // --- The number-format readout ------------------------------
   //
   // **Named, not echoed.** Showing the raw code (`_($* #,##0.00_);_($* (#,...`)
   // would fill the control with something only a spreadsheet author can read,
@@ -8802,7 +8801,7 @@ function wireEvents() {
   // say the same word.
   //
   // Anything not in this table is a custom code and reads `Custom` — which is
-  // true, is what Excel and OnlyOffice both do, and is shorter than any code
+  // true, is what Excel does, and is shorter than any code
   // would be.
   const NF_NAMES = new Map([
     ["", "General"],
@@ -8817,8 +8816,8 @@ function wireEvents() {
     ["@", "Text"],
   ]);
   // The ribbon's three combos are registry commands with their own option
-  // lists, so the ribbon draws its own box rather than borrowing the toolbar's
-  // (UX-SHELL-06). Each applies through the same setter the toolbar uses.
+  // lists, so the ribbon draws its own box rather than borrowing the toolbar's.
+  // Each applies through the same setter the toolbar uses.
   const cellFmt = () => { try { return JSON.parse(wasm.session_cell_format(state.sheet, state.sel.row, state.sel.col)) || {}; } catch { return {}; } };
   registerCommand("toolbar.font", {
     label: "Font", combo: true,
@@ -9049,7 +9048,7 @@ function wireEvents() {
   // one in `editor.html` is a second table of supported formats and drifted
   // from the first — it omitted `.tab`, which the engine has always read — and
   // a format the engine grows would be unpickable until somebody remembered to
-  // edit the HTML too (`WASM-01`).
+  // edit the HTML too.
   try {
     const offered = JSON.parse(wasm.openable_extensions()) as string[];
     const openInput = elementOf<HTMLInputElement>(currentScope(), "tb-open");
@@ -9062,8 +9061,8 @@ function wireEvents() {
   // Two consumers of one fact, which is why they are one poller. The desktop
   // shell's window title is the original (`desktop/src/title.rs` renders
   // `figures.xlsx — Misty Sheets` with an unsaved marker); the browser's document
-  // strip is `UX-CHR-03`'s, and it exists **because a browser tab has no title
-  // bar**. All five applications `docs/88` measures name the document in one,
+  // strip is separate, and it exists **because a browser tab has no title
+  // bar**. All five applications the design measures name the document in one,
   // and the desktop shell does too — so the region is deleted there and kept
   // here, carrying the same two values the title bar carries and nothing else.
   //
@@ -9109,7 +9108,7 @@ function wireEvents() {
     const publishTimer = setInterval(publish, 250);
     editorSignal().addEventListener("abort", () => clearInterval(publishTimer), { once: true });
 
-    // --- Renaming, from the strip (`UX-CHR-10`) ---------------------------
+    // --- Renaming, from the strip ---------------------------
     //
     // The button is swapped for an input rather than the input being always
     // present and styled to look like text: an always-live text field in the
@@ -9445,14 +9444,14 @@ function wireEvents() {
     };
     // Every row here is a promise, and each one has been pressed. The list said
     // `F3` for the name manager for as long as it has existed and no keystroke
-    // has ever answered — the chord is `Ctrl+F3` (`docs/12` §9.6). A help page
+    // has ever answered — the chord is `Ctrl+F3`. A help page
     // that names a chord doing nothing is worse than one that omits it: the
     // user does not conclude the shortcut is missing, they conclude the editor
     // is broken, and they are half right.
     function showShortcuts() {
       const rows = [
-        // **The file chords come first, and `Ctrl+S` was missing entirely**
-        // (`TAURI-012`). This dialog is the only in-app shortcut reference, and
+        // **The file chords come first, and `Ctrl+S` was missing entirely**.
+        // This dialog is the only in-app shortcut reference, and
         // the one chord nobody opens a menu for was the one it did not list.
         ["New / Open / Save", "Ctrl+N / Ctrl+O / Ctrl+S"],
         ["Undo / Redo", "Ctrl+Z / Ctrl+Shift+Z"],
@@ -9473,12 +9472,12 @@ function wireEvents() {
       showModal("Keyboard shortcuts", rows.map(([a, b]) =>
         `<div class="kb-row"><span>${a}</span><span>${b.replace(/(\S+)/g, "<kbd>$1</kbd>").replace(/<kbd>\/<\/kbd>/g, "/")}</span></div>`).join(""));
     }
-    /// **Where the version lives** (`UX-CHR-03`).
+    /// **Where the version lives**.
     ///
     /// It used to be a badge in the branding strip — `Alpha` and
     /// `engine v0.0.0`, development state in the chrome of every session, which
-    /// not one of Excel, LibreOffice, OnlyOffice, Sheets or Numbers does. All
-    /// five put it behind Help ▸ About, and so does this.
+    /// not one of Excel, LibreOffice, Google Sheets or Numbers does. All four
+    /// put it behind Help ▸ About, and so does this.
     ///
     /// Read from `wasm.version()` rather than written out here. The literal
     /// this replaces said `v0.0.0` and was right by coincidence: two statements
@@ -9535,8 +9534,8 @@ function wireEvents() {
           tryEdit(() => wasm.session_toggle_page_break(state.sheet, rowAt, colAt));
         }],
         ["Print…", () => printSheet(), "Ctrl+P"],
-        // **The printout, as a file** (`IO-14`). The paginator and the PDF
-        // writer have been finished since `IO-03`/`IO-10` and reached nobody:
+        // **The printout, as a file**. The paginator and the PDF
+        // writer have been finished and reached nobody:
         // the crate that exposes them is `publish = false`, and this editor —
         // which compiles them into every build — never offered them. Beside
         // Print because it is the same page: the same print area, titles,
@@ -9548,10 +9547,10 @@ function wireEvents() {
         ["Export as PDF…", () => exportPdf()],
         "sep",
         // Where every spreadsheet puts it, and where somebody looking for "who
-        // wrote this" will look first (`UX-META-01`).
+        // wrote this" will look first.
         ["Properties…", () => documentPropertiesDialog()],
-        // `HIST-01`. In File rather than Tools, because it is a fact about
-        // *this document* — which is where Sheets, OnlyOffice and Excel put it.
+        // In File rather than Tools, because it is a fact about *this document*
+        // — which is where Google Sheets and Excel put it.
         ["Version history…", () => openPanel("history")],
       ]],
       ["Edit", [
@@ -9610,8 +9609,8 @@ function wireEvents() {
         // every save without ever being shown.
         ["Formulas instead of results", () => setViewOption("formulas"), "Ctrl+`", () => viewOn("formulas")],
         ["Zero values", () => setViewOption("zeros"), null, () => viewOn("zeros")],
-        // **Theme is a display option, so it lives with the display options**
-        // (`UX-CHR-01`). It was a `<select>` inside the settings gear popover:
+        // **Theme is a display option, so it lives with the display options**.
+        // It was a `<select>` inside the settings gear popover:
         // two clicks, in the branding strip, and a different mental model from
         // the four siblings directly above this line. Excel and Sheets both put
         // the appearance toggle in a View menu; neither hides it behind a gear
@@ -9639,8 +9638,8 @@ function wireEvents() {
         "sep",
         // Not `clickEl("#tb-settings")`. That reached the panel through a
         // button inside the app header, so it needed the header un-collapsed
-        // first — and in desktop chrome there is no header to un-collapse
-        // (`UX-DESK-01`). `openSettings()` is the one entry point and picks
+        // first — and in desktop chrome there is no header to un-collapse.
+        // `openSettings()` is the one entry point and picks
         // its own presentation.
         ["Settings…", () => openSettings()],
       ]],
@@ -9654,7 +9653,7 @@ function wireEvents() {
         ["Delete columns", () => tryEdit(() => { const r = rng(); wasm.session_delete_columns(state.sheet, r.c0, r.c1 - r.c0 + 1); })],
         "sep",
         // Comment is the threaded pane, Note the in-place sticky note: two
-        // features in Excel, and two entries here (XL-UX-039).
+        // features in Excel, and two entries here.
         ["Comment", () => openCommentsPane()],
         ["Note", () => editNote()],
         "sep",
@@ -9740,7 +9739,7 @@ function wireEvents() {
         ] },
         ["Remove duplicates…", () => removeDuplicates()],
         ["Text to columns…", () => textToColumnsDialog()],
-        // `DATA-NT-01`. Beside the other repairs an imported sheet needs,
+        // Beside the other repairs an imported sheet needs,
         // because that is where the problem comes from: a CSV or a paste whose
         // numbers arrived quoted.
         ["Convert text to numbers", () => convertTextToNumbers()],
@@ -9777,8 +9776,8 @@ function wireEvents() {
       ["Tools", [
         // Not `clickEl("#tb-settings")`. That reached the panel through a
         // button inside the app header, so it needed the header un-collapsed
-        // first — and in desktop chrome there is no header to un-collapse
-        // (`UX-DESK-01`). `openSettings()` is the one entry point and picks
+        // first — and in desktop chrome there is no header to un-collapse.
+        // `openSettings()` is the one entry point and picks
         // its own presentation.
         ["Settings…", () => openSettings()],
         ["Name manager…", () => openNameManager()],
@@ -10020,7 +10019,7 @@ function wireEvents() {
     // each menu answers to.
     document.addEventListener("keydown", (e) => {
       // In the one shell the menu bar is parked off-screen and the ribbon's
-      // KeyTips own Alt (UX-SHELL-08); opening an off-screen menu would only
+      // KeyTips own Alt; opening an off-screen menu would only
       // move focus somewhere nobody can see.
       if (htmlEl().classList.contains("misty-sheets-chrome-ribbon")) return;
       if (e.key === "Alt") { bar.classList.add("show-mnemonics"); return; }
@@ -10190,7 +10189,7 @@ function wireSettings(): void {
     // focus from the sheet on a stray gear click is worse than one that does
     // not.
     // Theme used to be this panel's first control and so was what took focus.
-    // It is `View ▸ Theme` now (`UX-CHR-01`), so focus goes to whatever the
+    // It is `View ▸ Theme` now, so focus goes to whatever the
     // panel's first focusable is — asked of the DOM rather than named, or the
     // next control to move takes the keyboard with it.
     if (!panel.classList.contains("anchored")) {
@@ -10260,7 +10259,7 @@ function bindElements(): void {
   canvas = elementOf<HTMLCanvasElement>(currentScope(), "grid")!;
   wrap = elementOf(currentScope(), "grid-wrap")!;
   inline = elementOf<HTMLTextAreaElement>(currentScope(), "inline-edit")!;
-  // Every keystroke can change how wide the entry is (UX-SHELL-14).
+  // Every keystroke can change how wide the entry is.
   inline.addEventListener("input", () => { if (editSurface === inline) positionInline(); });
   selStats = elementOf(currentScope(), "sel-stats")!;
   vscroll = elementOf(currentScope(), "vscroll")!;
@@ -10326,7 +10325,7 @@ async function main() {
   // Which region's glyphs a Han character in a Latin-font cell is drawn with —
   // Excel takes it from the system locale; a browser's nearest is its
   // language. Anything that is not Chinese or Korean keeps the engine's
-  // default, Japanese (`XL-FEAT-140`).
+  // default, Japanese.
   try {
     wasm.set_cjk_default_region(navigator.language || "");
   } catch {}
@@ -10349,8 +10348,8 @@ async function main() {
   // a second route to `File ▸ Open` sitting in the one region that should carry
   // identity and document state only, and in desktop chrome — where the strip
   // is not drawn — it left `listCommands()` naming a command with nothing to
-  // click (`UX-CHR-01`, `UX-DESK-05`). Both the button and the id went; the
-  // capability is `File ▸ Open`'s and the operating system's own menu bar.
+  // click. Both the button and the id went; the capability is `File ▸ Open`'s
+  // and the operating system's own menu bar.
   //
   // Tooltips are the toolbar's only text, so they are what a translated
   // toolbar translates. The English one is kept as the fallback.
@@ -10408,13 +10407,13 @@ async function main() {
   // drawn from the zoom the grid is actually laid out at.
   wireZoom();
   // Customize Status Bar, the lock indicators, message expiry and the tab-row
-  // splitter (`XL-UX-030`, `032`, `033`).
+  // splitter.
   wireStatusBar();
   // The command rules, once the menus exist and the toolbar has reflowed.
   if (readOnly()) setReadOnly(true);
   else applyCommandRules();
 
-  // Start the ribbon shell (`UX-SHELL-08`) and watch `.grid-wrap` so the canvas
+  // Start the ribbon shell and watch `.grid-wrap` so the canvas
   // stays sized to its container as the ribbon, banners, or host pane resize.
   const syncGrid = () => {
     if (!hasSheetsRoot()) return;
@@ -10451,11 +10450,11 @@ async function main() {
   }, { once: true });
   // The version is a fact about the build, not the document: it is kept on the
   // element (the readiness signal hosts and gates wait on) and in Help ▸ About,
-  // never drawn in the status bar (UX-SHELL-05).
+  // never drawn in the status bar.
   status.textContent = "";
   status.dataset.engine = wasm.version();
 
-  // Give the grid the keyboard (`UX-FOCUS-01`).
+  // Give the grid the keyboard.
   //
   // Every grid shortcut is bound on the canvas, so all of them needed it to be
   // focused, and nothing ever focused it: the editor opened with focus on
@@ -10474,7 +10473,7 @@ async function main() {
   // editor below the fold, that scrolled the hero off the top: every visitor
   // arrived to a page whose headline, badge and opening line had been pushed
   // out of sight by the demo underneath them. The intent below was written
-  // down and not implemented (`UX-EMBED-01`).
+  // down and not implemented.
   //
   // `window.top === window` is the question that was actually meant. An embed
   // waits to be clicked, the way any widget in someone else's page should.
@@ -10493,7 +10492,7 @@ async function main() {
   }
 
   // **Before the first paint, so a file that opens with `TODAY()` in it shows
-  // today** (`CALC-VOL-01`). Without this the first thing a user sees is a date
+  // today**. Without this the first thing a user sees is a date
   // formula reading 1899-12-30, corrected only by an edit they had no reason to
   // make.
   syncVolatileClock();

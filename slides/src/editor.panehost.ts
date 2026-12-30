@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The task pane host (`UX-011`): one pane at the right of the slide, as PowerPoint
+// The task pane host: one pane at the right of the slide, as PowerPoint
 // for the web shows Format Shape, Comments, the Animation Pane and the Selection Pane.
 //
 // Copied in approach from Misty Sheets's side panel (`../misty-sheets/webapp/editor.core.js`,

@@ -8,8 +8,7 @@
 // the header, status and error screens, and the blocks' own views (callout
 // icons, toggles). The file, image, link card and embed views bring theirs (atomviews.tsx). Menu, toolbar, slash-menu, template,
 // gallery and picker icons live in icons-extra.ts, which App fetches right after
-// first paint (docs/02 §7 bundle budget); until it arrives <Ic> keeps an empty
-// box of the same size, so nothing shifts.
+// first paint; until it arrives <Ic> keeps an empty box of the same size, so nothing shifts.
 import {
   Calendar, Check, ChevronDown, ChevronRight, File as FileIcon, CircleCheck, CirclePause, Clock, CloudOff, Copy, Download, Ellipsis, Eye,
   FileText, Flag, Info, LayoutTemplate, Lightbulb, LoaderCircle, Lock,

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// "Page X of Y" follows the reader while scrolling (audit CANVAS-09).
+// "Page X of Y" follows the reader while scrolling.
 //
 // The status bar's page number followed only the caret, so scrolling to page 6
-// still said "Page 1 of 14". Word and ONLYOFFICE show the page most in view
+// still said "Page 1 of 14". Word shows the page most in view
 // while you scroll; the caret's page comes back the moment the caret moves or
 // typing starts, because `main.js`'s `updatePageNumber` runs on every
 // selection repaint and writes the caret's page as before. This only adds the

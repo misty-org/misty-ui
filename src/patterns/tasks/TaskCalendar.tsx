@@ -214,7 +214,7 @@ export function TaskCalendar({
         <Text size="meta" tone="muted" className="min-w-0 flex-1 tabular-nums">
           {items.length ? `${items.length} ${items.length === 1 ? "task" : "tasks"}` : ""}
         </Text>
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-(--ui-control-gap)">
           <IconButton label="Previous month" onClick={() => onMonthChange(dayString(new Date(shown.getFullYear(), shown.getMonth() - 1, 1)))}>
             <ChevronLeft />
           </IconButton>

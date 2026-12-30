@@ -26,13 +26,13 @@ export const EXTRA: Record<string, LucideIcon> = {
   "file-archive": FileArchive, "file-audio": FileAudio, "file-code": FileCode, "file-image": FileImage, "file-video": FileVideo,
   "file-spreadsheet": FileSpreadsheet, "image-plus": ImagePlus, "circle-play": CirclePlay, "maximize-2": Maximize2,
   paperclip: Paperclip, "link-2": Link2, globe: Globe,
-  // GRAPH-02: the top bar's Graph button and menu item.
+  // The top bar's Graph button and menu item.
   graph: Share2,
-  // Insert menu (INS-01).
+  // Insert menu.
   "file-search": FileSearch,
   "chart-column": ChartColumn,
   radio: Radio, pilcrow: Pilcrow, kanban: Kanban, heading: Heading, "columns-4": Columns4, "panel-left": PanelLeft, boxes: Boxes, split: Split, "app-window": AppWindow,
-  // Diagram import report (DGM-15, approved frames 7b-7e).
+  // Diagram import report.
   "corner-down-right": CornerDownRight, "file-stack": FileStack, "file-x": FileX, "image-off": ImageOff, puzzle: Puzzle, "square-dashed": SquareDashed, "building-2": Building2,
   "align-center": AlignCenter, "align-left": AlignLeft, "align-right": AlignRight,
   "between-horizontal-end": BetweenHorizontalEnd, "between-horizontal-start": BetweenHorizontalStart,

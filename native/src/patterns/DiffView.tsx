@@ -49,7 +49,7 @@ const CodeRow = memo(function CodeRow({ line, digits, wide, active, onPress }: {
 
 function Gap({ lines }: { lines: number }) {
   return (
-    <View className="border-y-[0.5px] border-charcoal-border bg-row-hover px-3 py-1">
+    <View className="border-y-[1px] border-charcoal-border bg-row-hover px-3 py-1">
       <Text size="caption" tone="muted">{lines === 1 ? "1 unchanged line" : `${lines} unchanged lines`}</Text>
     </View>
   );
@@ -153,7 +153,7 @@ export function DiffBlock({ input, last }: { input: DiffInput; /** Only this man
   const rest = rows.length - mostInside;
   if (!rows.length) return <Text size="meta" tone="muted">No text to show</Text>;
   return (
-    <View className="overflow-hidden rounded-md border-[0.5px] border-charcoal-border-strong bg-charcoal-bg">
+    <View className="overflow-hidden rounded-md border-[1px] border-charcoal-border-strong bg-charcoal-bg">
       {rows.slice(0, mostInside).map((row, index) => (row.kind === "gap" ? <Gap key={index} lines={row.lines} /> : <CodeRow key={index} line={row} digits={digits} />))}
       {rest > 0 ? <Text size="caption" tone="muted" className="px-3 py-1.5">{rest === 1 ? "1 more line" : `${rest} more lines`}</Text> : null}
     </View>

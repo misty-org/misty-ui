@@ -73,7 +73,7 @@ function HideMenu({ children, onHide }: { children: ReactNode; onHide?: () => vo
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent>
-        <MenuItem icon={EyeOff} label="Hide from sidebar" onSelect={onHide} />
+        <MenuItem icon={EyeOff} label="Hide" onSelect={onHide} />
       </ContextMenuContent>
     </ContextMenu>
   );
@@ -113,7 +113,7 @@ export function WorkbenchSetupGuide({ ready, dismissed, steps, onHide }: Workben
         <div ref={row} data-workbench-setup="" data-active={!!active || undefined}>
           <Pressable
             data-setup-open=""
-            aria-label="Onboarding checklist"
+            aria-label="Get started"
             aria-current={active ? "page" : undefined}
             onClick={() => setSelected(steps.find((step) => !step.done)?.id)}
           >
@@ -121,14 +121,14 @@ export function WorkbenchSetupGuide({ ready, dismissed, steps, onHide }: Workben
               done={ready ? done : (last?.done ?? 0)}
               total={ready ? steps.length : (last?.total ?? 1)}
             />
-            <span className="min-w-0 flex-1 truncate">Onboarding checklist</span>
+            <span className="min-w-0 flex-1 truncate">Get started</span>
           </Pressable>
           <Button
             data-setup-hide=""
             variant="quiet"
             size="sm"
             onClick={hide}
-            aria-label="Hide from sidebar"
+            aria-label="Hide"
           >
             Hide
           </Button>
@@ -143,7 +143,7 @@ export function WorkbenchSetupGuide({ ready, dismissed, steps, onHide }: Workben
         {active && (
           <DialogContent size="sm">
             <DialogHeader>
-              <DialogTitle>Onboarding checklist</DialogTitle>
+              <DialogTitle>Get started</DialogTitle>
             </DialogHeader>
             <DialogBody className="flex flex-col gap-1">
               <Text size="meta" tone="muted" className="mb-1">
@@ -189,7 +189,7 @@ export function WorkbenchSetupGuide({ ready, dismissed, steps, onHide }: Workben
               start={
                 <Button
                   variant="quiet"
-                  aria-label="Hide from sidebar"
+                  aria-label="Hide"
                   onClick={() => {
                     close();
                     hide();

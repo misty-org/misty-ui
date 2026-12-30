@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-/** AutoCorrect options and their application as you type (`docs/174` TA-05,
- *  TA-06; `docs/109` OO-016, RM-19; `docs/153` `text.autocapitalise`,
- *  `text.autocorrect-replace`, `text.autoformat-hyperlink`,
- *  `text.autoformat-dashes`).
+/** AutoCorrect options and their application as you type.
  *
  *  The switches are the ones Word's AutoCorrect and "AutoFormat As You Type"
- *  tabs and ONLYOFFICE's AutoCorrect dialog open with:
+ *  tabs open with:
  *  - `smartQuotes`: straight quotes become typographic ones (the pref key is
  *    the one it always had, so a user's choice survives);
  *  - `lists`: `1. `, `1) `, `- ` or `* ` at the start of a paragraph becomes a
@@ -15,7 +12,7 @@
  *    table in `autocorrect_table.mjs` (`(c)` → ©, `teh` → the);
  *  - `capitalise`: the first letter of a sentence, with the per-language
  *    first-letter exceptions; `capitaliseCells`: the first letter of a table
- *    cell, ONLYOFFICE's separate switch (`RunAutoCorrect.js:785-789`);
+ *    cell, a switch of its own;
  *  - `dashes`: `--` and ` - ` become em and en dashes;
  *  - `hyperlinks`: a typed or pasted address becomes a link.
  *
@@ -23,10 +20,10 @@
  *  turned that off keeps them off: an unset new switch inherits the old one.
  *
  *  Each is a remembered preference, reachable from the AutoCorrect options
- *  dialog, the command palette and (for the first three) Settings (SKILL §10:
- *  two surfaces), and on by default as in Word.
+ *  dialog, the command palette and (for the first three) Settings (two
+ *  surfaces), and on by default as in Word.
  *
- *  THE UNDO CONTRACT, which Word, Docs and ONLYOFFICE share: what was typed lands
+ *  THE UNDO CONTRACT, which Word and Google Docs share: what was typed lands
  *  first, as typing; the conversion is then applied as its OWN undoable action
  *  (`runEdit` without `typing`, which breaks the typing session), so an
  *  immediate Undo gives back exactly what was typed ("1. ", "teh ", the address
@@ -36,7 +33,7 @@
  *  `autoFormatHyperlink`), never the generic `replaceSelection`/`setHyperlink`,
  *  so its undo step is Word's "AutoCorrect" or "AutoFormat": that Undo leaves
  *  the caret after what was typed, where an Undo of a person's own type-over or
- *  link re-selects the text (`docs/109` UX-074).
+ *  link re-selects the text.
  *
  *  Only in Editing mode and at a collapsed caret: a tracked conversion would
  *  need its deletion and its property change tracked together, which the

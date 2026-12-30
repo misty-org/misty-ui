@@ -17,7 +17,6 @@ import { FormRolesDialog } from "./FormRolesDialog";
 import { WordCountDialog } from "./WordCountDialog";
 import { ContextMenuLayer } from "./kit/ContextMenuLayer";
 import { ObjectOverlayChrome } from "./ObjectOverlayChrome";
-import { PdfImportDialog } from "./PdfImportDialog";
 import { RibbonTooltip } from "./RibbonTooltip";
 import { KeyTipsLayer } from "./KeyTipsLayer";
 import { ObjectContextBar } from "./ObjectContextBar";
@@ -74,7 +73,6 @@ import { ChangeCaseMenu } from "./ChangeCaseMenu";
 import { BulletGalleryMenu } from "./BulletGalleryMenu";
 import { NumberGalleryMenu } from "./NumberGalleryMenu";
 import { ZoomMenu } from "./ZoomMenu";
-import { PdfLayoutMenu } from "./PdfLayoutMenu";
 import { HeaderModeMenu } from "./HeaderModeMenu";
 import { FontAdvancedDialog } from "./FontAdvancedDialog";
 import { TableInsertDialog } from "./TableInsertDialog";
@@ -188,7 +186,6 @@ export function EditorMarkup() {
       <BulletGalleryMenu />
       <NumberGalleryMenu />
       <ZoomMenu />
-      <PdfLayoutMenu />
       <HeaderModeMenu />
       <FontAdvancedDialog />
       <TableInsertDialog />
@@ -238,7 +235,6 @@ export function EditorMarkup() {
       <CompactToolbarLayer />
       <ObjectContextBar />
       <ChartDataDialog />
-      <PdfImportDialog />
       <RibbonTooltip />
       <ObjectOverlayChrome />
       <ContextMenuLayer />

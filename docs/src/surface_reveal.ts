@@ -2,10 +2,10 @@
 // Copyright 2026 CasualOffice
 // Revealing a control that lives on a surface the reader is not looking at.
 //
-// ADR-062 corollary C1 — *a pointer must point*. A control on one surface that
-// defers to a control on another has to open or select the owning surface,
-// bring the control into view, and put focus on it. Opening the container is
-// not revealing the control, and `docs/159` §3 is what happens when only the
+// Corollary C1 — *a pointer must point*. A control on one surface that defers
+// to a control on another has to open or select the owning surface, bring the
+// control into view, and put focus on it. Opening the container is not
+// revealing the control, and this is what happens when only the
 // first of the three is done: the Measurement-unit row opened Settings and left
 // the reader looking at the Theme radio group, with the measurement parameter
 // below the fold.
@@ -73,7 +73,7 @@ export function revealControl(el: RevealTarget | null | undefined, options: Reve
   schedule(() => {
     if (!el) return;
     // The owning surface may page its content (Settings shows one page at a
-    // time, `docs/184` D3): told first, it brings the control's page forward,
+    // time): told first, it brings the control's page forward,
     // since a control on a hidden page can be neither scrolled to nor focused.
     if (typeof CustomEvent === "function") el.dispatchEvent?.(new CustomEvent("surface-reveal", { bubbles: true }));
     const group: RevealTarget | null = options.group ? el.closest(options.group) : null;
@@ -90,7 +90,7 @@ export function revealControl(el: RevealTarget | null | undefined, options: Reve
  * half-dialog out of a pane. Both halves are injected because this module must
  * stay importable under `node --test`, where neither exists.
  *
- * Lives here rather than in `main.js` for the reason ADR-062 C1 gives: opening
+ * Lives here rather than in `main.js` for the reason the design gives: opening
  * a container and revealing a control on it are one act, and splitting them
  * across two files is how the second half got forgotten in the first place.
  *

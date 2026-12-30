@@ -60,7 +60,7 @@ export function BrowserAddress({
       ref={anchorRef}
       data-browser-address=""
       className={cn(
-        "flex h-[calc(var(--ui-control-size)+4px)] min-w-0 flex-1 items-center gap-(--ui-row-gap) rounded-(--ui-control-radius) border border-transparent bg-cream/5 pl-2 pr-[5px] transition-colors hover:bg-cream/8",
+        "flex h-(--ui-control-size) min-w-0 flex-1 items-center gap-(--ui-row-gap) rounded-(--ui-control-radius) bg-row-hover pl-(--ui-control-inset) pr-1 transition-colors hover:bg-control-hover",
       )}
     >
       <Pressable

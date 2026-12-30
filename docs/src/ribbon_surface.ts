@@ -3,7 +3,7 @@
 
 // Whether a Layout / References ribbon row can run right now, and why not.
 //
-// Extracted from `main.js` rather than grown inside it (`109` HF-085): the two
+// Extracted from `main.js` rather than grown inside it: the two
 // functions are a pure decision over a state bag, and they are read by four
 // callers — the ribbon's enablement sweep, the palette's rows, the object
 // right-click menu and the References tab's own buttons — so they are exactly
@@ -16,7 +16,7 @@
 // the deliberate interactions that change them — opening a document, inserting
 // or updating, reaching the References tab — precisely so that nothing here
 // walks the document. `documentOutline` shipped the other way round once and
-// made a panel take minutes on a real file (SKILL §8).
+// made a panel take minutes on a real file.
 import { t } from "./i18n";
 import { reflectControl, type ControlState } from "./control_state";
 
@@ -67,7 +67,7 @@ export function ribbonSurfaceEnabled(entry: RibbonSurfaceEntry, state: RibbonSur
   if (!state.hasDoc) return false;
   if (entry.requires === "object") return state.objectSelected;
   // A caption is body-only: the engine refuses one in a header, footer or note,
-  // as Word and ONLYOFFICE do, so the control says so rather than throwing.
+  // as Word does, so the control says so rather than throwing.
   if (entry.requires === "bodyCaret") return state.hasCaret && !state.inRunningStory;
   if (entry.requires === "staleCaptions") return state.staleCaptions > 0;
   if (entry.requires === "tocField") return state.tocFields > 0;
@@ -81,7 +81,7 @@ export function ribbonSurfaceEnabled(entry: RibbonSurfaceEntry, state: RibbonSur
 /**
  * Why a row is unavailable, for the button title and the palette's
  * `disabledReason`. Never an empty string where {@link ribbonSurfaceEnabled}
- * said no — a disabled control with no reason is the defect `docs/63` forbids.
+ * said no — a disabled control with no reason is the defect the design forbids.
  */
 export function ribbonSurfaceReason(entry: RibbonSurfaceEntry, state: Pick<RibbonSurfaceState, "hasDoc" | "hasCaret">): string {
   if (entry.requires === "missing") return entry.reason as string;
@@ -102,8 +102,8 @@ export function ribbonSurfaceReason(entry: RibbonSurfaceEntry, state: Pick<Ribbo
  * Reflects the REVIEW band: every row's disabled state, its reason, and its
  * pressed state, in one sweep.
  *
- * Moved out of `main.js` with its rationale rather than left there (`109`
- * HF-085). The rationale, kept because it is the reason the table exists:
+ * Moved out of `main.js` with its rationale rather than left there. The
+ * rationale, kept because it is the reason the table exists:
  * declaring `pressed` beside the command replaced three hand-written
  * `setAttribute("aria-pressed", …)` lines, is what let the two proofing switches
  * reflect their state without a fourth and fifth copy of the same line, and is

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Focus on open (`docs/109` UX-060, audit CANVAS-05).
+// Focus on open.
 //
-// Word, Google Docs and ONLYOFFICE open a document with the caret blinking at
+// Word and Google Docs open a document with the caret blinking at
 // the start of the body, ready for typing, and the toolbar reflecting the
 // formatting there. Ours opened with focus on <body>: the caret was seeded but
 // implicit (deliberately unpainted, see `implicitCaretAt` in main.js), so the

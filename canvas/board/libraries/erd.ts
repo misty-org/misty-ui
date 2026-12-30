@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Entity relationship (DGM-14.7): Chen notation shapes, a table with rows, and crow's-foot and
+// Entity relationship: Chen notation shapes, a table with rows, and crow's-foot and
 // Chen connector presets. Drawn by us.
 import { at, G, join, type LibraryData } from "./geo";
 

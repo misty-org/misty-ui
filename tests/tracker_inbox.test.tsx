@@ -7,6 +7,7 @@ import {
 } from "../src/navigation/workbench/TrackerInbox";
 import { trackerGroups } from "../src/navigation/workbench/tracker_groups";
 import { viewFilters } from "../src/navigation/workbench/tracker_views";
+import { menuClosed } from "./menu_closed";
 afterEach(cleanup);
 const row = (
   number: number,
@@ -199,6 +200,7 @@ it("applies every selected label and keeps hidden projects out of the active sca
   fireEvent.keyDown(screen.getByRole("menu", { name: "Labels" }), {
     key: "Escape",
   });
+  await menuClosed();
   menu("Teams");
   fireEvent.click(await screen.findByRole("menuitemcheckbox", { name: "red" }));
   expect(onScan).toHaveBeenLastCalledWith(

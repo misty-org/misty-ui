@@ -3,8 +3,8 @@
 
 // Page virtualization and painting: the page window, which canvases exist,
 // painting the pages in view and releasing the rest. renderAll stays in
-// main.js, which hands it out at boot. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// main.js, which hands it out at boot. Moved out of `main.js` unchanged; it
+// reaches the rest of the editor only through the context `ed`.
 import { PAGE_WINDOW_OVERSCAN_PX, pageClientRect, pageRangeAt, scrollToDoc } from "./page_scroll";
 import { pageBandLeft } from "./page_scroll";
 import type { buildPageBand } from "./page_scroll";
@@ -49,7 +49,7 @@ export interface EditorPaintEd {
   currentDpi(): number;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createPaint(ed: EditorPaintEd) {
   // ---- Page virtualization -----------------------------------------------------
@@ -61,7 +61,7 @@ export function createPaint(ed: EditorPaintEd) {
   // tab memory AND node count are bounded by the viewport, not the page count.
   //
   // Why a band rather than one sheet per page in flow, and what the mapping from
-  // scroll space to document space costs: `page_scroll.mjs`, `docs/113` §8.6.
+  // scroll space to document space costs: `page_scroll.mjs`.
 
   /** Keep a live canvas for pages within ~one viewport-height of the visible band
    *  above and below, so a normal scroll never reveals an unpainted page. */
@@ -143,7 +143,7 @@ export function createPaint(ed: EditorPaintEd) {
 
     // A transparent overlay above the canvas holds the caret/selection we draw
     // ourselves from engine geometry — so the highlight matches the raster
-    // exactly (doc 58: custom engine-driven selection, no overlay-vs-glyph drift).
+    // exactly (custom engine-driven selection, no overlay-vs-glyph drift).
     const overlay = document.createElement("div");
     overlay.className = "overlay";
     wrap.appendChild(overlay);

@@ -53,7 +53,7 @@ export function PullTabBar({
       </SidewaysScroll>
       {trailing != null && <div className="shrink-0">{trailing}</div>}
       {tools != null && (
-        <div className="ml-auto flex shrink-0 items-center gap-0.5 self-center pl-2">{tools}</div>
+        <div className="ml-auto flex shrink-0 items-center gap-(--ui-control-gap) self-center pl-2">{tools}</div>
       )}
     </div>
   );

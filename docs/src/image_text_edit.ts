@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Editing the text in a picture (`docs/182` §20b): what the editor does
+// Editing the text in a picture: what the editor does
 // around the engine's image-text line boxes (`misty-docs-wasm`'s
 // `image_text.rs`).
 //
-// A scanned PDF page opens as its picture with a line box over each line OCR
-// read, its text laid out but not painted: the page shows the scan's own
+// A document made from a scanned page holds its picture with a line box over each
+// line read from it, its text laid out but not painted: the page shows the scan's own
 // pixels, and a misread shows only once that line is edited. This module is
 // the one place that knows that:
 //
@@ -22,7 +22,7 @@
 //     the default, Blur, Pixelate: what Acrobat's and Photos' editors offer)
 //     and Restore original. A choice made for one line becomes the default
 //     for the next (a per-viewer preference). Each is DISABLED WITH THE
-//     REASON outside a line box (SKILL §10).
+//     REASON outside a line box.
 //
 // Nothing here is shown until a document has image text: the commands sit in
 // the palette and appear in the context menu only over a line box (owner

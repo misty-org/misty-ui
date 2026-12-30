@@ -79,13 +79,13 @@ export function previewInkIsLegible(ink: Rgba | null | undefined, background: Rg
 }
 
 // ---- The palette contract, shared ------------------------------------------
-// `docs/126` phase 3 lets a HOST supply the palette, and "any host theme must
+// The design lets a HOST supply the palette, and "any host theme must
 // still pass the contrast sweep" is the phase's own condition. That check is the
 // one `tests/style_tokens.test.mjs` already performs on our palette — which
 // role is text, which is an edge, and what each has to clear — so the tables
 // move here rather than being written a second time for the host's palette. Two
-// tables saying which token is text is exactly the `shortcut:`-labels drift
-// (`109` UX-006) in a new costume, and this repository already carries FIVE
+// tables saying which token is text is exactly the `shortcut:`-labels drift in a
+// new costume, and this repository already carries FIVE
 // copies of the WCAG arithmetic (`tests/e2e/contrast-audit.mjs` says so in its
 // own header); this adds none and gives two callers one.
 //
@@ -94,7 +94,7 @@ export function previewInkIsLegible(ink: Rgba | null | undefined, background: Rg
 // above in a browser.
 
 // NOT in the table, and stated rather than left as an omission — absence from a
-// list is an overstatement by omission (`docs/99` §9.3):
+// list is an overstatement by omission:
 //
 //   * `--accent-soft` (13% towards transparent) and `--accent-line` (42%) are
 //     TINTS. Measured, `--accent-line` sits at 1.97:1 on the light surface and
@@ -112,4 +112,4 @@ export function previewInkIsLegible(ink: Rgba | null | undefined, background: Rg
 //   * The `--paper-*` layer is checked nowhere here because it is not a theme:
 //     the sheet is white in both themes ON PURPOSE, so a host may not move it at
 //     all. The white-label generator refuses those tokens outright rather than
-//     measuring them (see `tools/build-brand.mjs`).
+//     measuring them.

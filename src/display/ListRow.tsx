@@ -258,7 +258,7 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
         {hasState || hasMenu ? (
           <span
             data-slot="list-row-end"
-            className="relative grid h-6 min-w-6 shrink-0 place-items-center [&>*]:col-start-1 [&>*]:row-start-1"
+            className="relative grid h-(--ui-control-size-small) min-w-(--ui-control-size-small) shrink-0 place-items-center [&>*]:col-start-1 [&>*]:row-start-1"
           >
             {hasState ? (
               <span
@@ -267,7 +267,7 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
                   "flex items-center justify-end",
                   hasMenu && [
                     "group-hover/row:invisible group-focus-within/row:invisible",
-                    "group-has-[[data-state=open]]/row:invisible group-has-[[data-context-open]]/row:invisible",
+                    "[visibility:var(--row-rest,inherit)]",
                   ],
                 )}
               >

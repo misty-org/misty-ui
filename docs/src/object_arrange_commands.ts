@@ -11,7 +11,7 @@
 // Every facade call reached from here shipped with no caller at all
 // (`canGroupObjects`/`groupObjects`/`ungroupObject`, `setObjectZOrder`,
 // `setObjectPosition`, `setObjectRotation`/`setObjectFlip`,
-// `addTextToShape`) — SKILL §9.4, the pattern this repository pays for most
+// `addTextToShape`) — the house rule, the pattern this repository pays for most
 // often. Word's Shape Format ▸ Arrange group is the model for all of it.
 //
 // `io` is its whole contact with the application:
@@ -75,7 +75,7 @@ export interface ObjectArrangeCommandsIo {
 
 export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
   /** Ctrl on Windows/Linux, ⌘ on a Mac — derived, never spelled, because a spec
-   *  that asserts a Mac glyph fails on the Linux runner (`105` UX-009). */
+   *  that asserts a Mac glyph fails on the Linux runner. */
   const OBJECT_MULTI_SELECT_MODIFIER = io.modifier;
 
   /** The objects held ALONGSIDE the primary selection, for Group.
@@ -169,8 +169,7 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
       const payload = JSON.stringify(positionPayload(preset));
       if (!availability.floatFirst) return io.doc()!.setObjectPosition(state.root, payload);
       // Two engine actions for one gesture: the host must repaint BOTH
-      // results' pages, or the float's reflow never reaches the screen
-      // (`docs/109` OL-04).
+      // results' pages, or the float's reflow never reaches the screen.
       const floated = io.doc()!.setObjectAnchorKind(state.root, "floating");
       return combineEditResults(floated, io.doc()!.setObjectPosition(state.root, payload));
     }, { gate: true });
@@ -313,8 +312,7 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
  * `layout.arrange.bringForward` shipped permanently DISABLED carrying "Bring
  * forward needs a z-order operation the engine does not expose yet".
  * `setObjectZOrder` exists now, so the control is live and the reason is gone: a
- * reason left standing after its gap closed is the same lie as an overstatement
- * (`109` EV-007).
+ * reason left standing after its gap closed is the same lie as an overstatement.
  *
  * O(rows), a fixed twelve.
  *

@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // One navigation axis: the compact menu bar and the ribbon's File page. Moved
-// out of `main.js` unchanged (docs/177); it reaches the rest of the editor only
+// out of `main.js` unchanged; it reaches the rest of the editor only
 // through the context `ed`.
 import { EXPORT_COMMANDS } from "./export_commands";
 import { formatInfo } from "./format_io";
@@ -36,19 +36,18 @@ export interface EditorFilePageEd {
   renderCommands(query: string): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createFilePage(ed: EditorFilePageEd) {
   // ---- One navigation axis: the compact menu bar and the ribbon's File page ---
   // The editor used to show TWO navigation systems at once — this menu bar and the
-  // ribbon tab strip — so a command's home was a guess between two places (`109`
-  // UX-014). Each chrome now has exactly one axis (docs/122):
+  // ribbon tab strip — so a command's home was a guess between two places. Each
+  // chrome now has exactly one axis:
   //
   //   compact mode  the menu bar IS the axis; File is a dropdown, as in Google
   //                 Docs and Drive. `style.css` hides the bar in ribbon mode.
   //   ribbon mode   the tab strip is the axis; File is its first tab and opens a
-  //                 PAGE, as in ONLYOFFICE (`app/view/Toolbar.js:182`, the only
-  //                 tab declared `haspanel: false`).
+  //                 PAGE.
   //
   // Both read `FILE_SURFACE` and both render through `command_menu.mjs`, so the
   // two File rosters cannot drift and neither can invent its own gating: the rows
@@ -112,9 +111,7 @@ export function createFilePage(ed: EditorFilePageEd) {
     // a CATEGORY row that opens a pane instead of a row that runs: the six export
     // formats collapse into one `Export`, and the rows that used to open a dialog
     // over the page — Settings, Document properties, the Help rows, New — open
-    // panes. The owner asked for exactly this — "basically in this view replace
-    // dialogs with this space", and for export, "one export on left and right
-    // list of them with icons, like in onlyoffice".
+    // panes.
     //
     // `fileMenuSections()` itself is untouched, so the compact chrome's File
     // DROPDOWN — which has no pane to open — still runs all of them directly, and
@@ -138,16 +135,15 @@ export function createFilePage(ed: EditorFilePageEd) {
           }),
         onRun: (command) => {
           // Every File row returns to the document first, which is what a dropdown
-          // does implicitly by closing and what ONLYOFFICE's page does through its
-          // own "Back to Document". One rule, no exception list: Settings and the
-          // Help rows open dialogs, and a modal over a full-window page is two
+          // does implicitly by closing. One rule, no exception list: Settings and
+          // the Help rows open dialogs, and a modal over a full-window page is two
           // layers of chrome between the user and the document they came for.
           //
           // Through `closeFilePage` rather than `selectRibbonTab` alone, because
           // the row the click landed on is about to be hidden: without moving the
           // keyboard somewhere real first, focus falls to <body> and a dialog
           // opened from here has nowhere to hand it back to on Escape — the
-          // HF-062 failure, where the editor looked frozen after a dialog closed.
+          // failure, where the editor looked frozen after a dialog closed.
           ed.closeFilePage();
           command.run();
         },

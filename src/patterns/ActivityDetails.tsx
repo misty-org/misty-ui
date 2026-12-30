@@ -1,10 +1,12 @@
-import { ChevronDown, ChevronUp, ListFilter, RotateCcw } from "lucide-react";
-import { Fragment, type Ref } from "react";
+import { Eye, EyeOff, GripVertical, ListFilter, RotateCcw } from "lucide-react";
+import { Fragment, useId, type Ref } from "react";
 import { Button } from "../controls/Button";
-import { Checkbox } from "../controls/Checkbox";
 import { IconButton } from "../controls/IconButton";
+import { RowItem } from "../display/RowItem";
 import { Text } from "../display/Text";
 import { Meter } from "../feedback/Progress";
+import { usePointerReorder } from "../hooks/use_pointer_reorder";
+import { OverflowFadeText } from "../layout/OverflowFadeText";
 import {
   Popover,
   PopoverActions,
@@ -28,9 +30,26 @@ export function ActivityDetailsMenu<Id extends string>({
   onMove(id: Id, target: Id): void;
   onReset(): void;
 }) {
+  const scope = useId();
+  const reorder = usePointerReorder<HTMLDivElement>({
+    scope,
+    axis: "y",
+    getDrag: (id) => {
+      const item = items.find((entry) => entry.id === id);
+      return item ? { id, label: item.label } : null;
+    },
+    onDrop: (drag, target) => {
+      if (drag.id !== target) onMove(drag.id as Id, target as Id);
+    },
+    onKeyboardMove: (id, direction) => {
+      const index = items.findIndex((entry) => entry.id === id);
+      const target = items[index + direction];
+      if (index >= 0 && target) onMove(id as Id, target.id);
+    },
+  });
   return (
     <div className="mx-2 flex py-2">
-      <Popover>
+      <Popover modal={false}>
         <PopoverTrigger asChild>
           <Button variant="quiet" icon={ListFilter}>
             Edit sections
@@ -39,33 +58,46 @@ export function ActivityDetailsMenu<Id extends string>({
         <PopoverContent side="top" align="end" aria-label="Activity sections">
           <PopoverHeader title="Activity sections" />
           <PopoverBody>
-            {items.map(({ id, label, visible }, index) => (
-              <div key={id} className="flex min-w-0 items-center gap-1">
-                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
-                  <Checkbox
-                    checked={visible}
-                    onCheckedChange={(next) => onVisibility(id, next === true)}
-                  />
-                  <Text size="control">{label}</Text>
-                </label>
-                <IconButton
-                  size="sm"
-                  label={`Move ${label} up`}
-                  disabled={index === 0}
-                  onClick={() => onMove(id, items[index - 1]!.id)}
-                >
-                  <ChevronUp />
-                </IconButton>
-                <IconButton
-                  size="sm"
-                  label={`Move ${label} down`}
-                  disabled={index + 1 === items.length}
-                  onClick={() => onMove(id, items[index + 1]!.id)}
-                >
-                  <ChevronDown />
-                </IconButton>
-              </div>
-            ))}
+            <div {...reorder} className="flex flex-col gap-0.5">
+              {items.map(({ id, label, visible }) => (
+                <div key={id} data-reorder-item={id}>
+                  <RowItem
+                    hover="control"
+                    data-reorder-handle=""
+                    data-reorder-preview=""
+                    className="cursor-grab active:cursor-grabbing"
+                  >
+                    <GripVertical
+                      aria-hidden
+                      className="size-(--ui-icon-detail) shrink-0 text-cream-muted opacity-60"
+                    />
+                    <OverflowFadeText
+                      className={
+                        visible
+                          ? "min-w-0 flex-1 text-control"
+                          : "min-w-0 flex-1 text-control text-cream-muted opacity-65"
+                      }
+                    >
+                      {label}
+                    </OverflowFadeText>
+                    <IconButton
+                      size="sm"
+                      label={visible ? `Hide ${label}` : `Show ${label}`}
+                      data-row-control=""
+                      data-reorder-ignore=""
+                      className={
+                        visible
+                          ? "relative text-cream"
+                          : "relative text-cream-muted opacity-55"
+                      }
+                      onClick={() => onVisibility(id, !visible)}
+                    >
+                      {visible ? <Eye /> : <EyeOff />}
+                    </IconButton>
+                  </RowItem>
+                </div>
+              ))}
+            </div>
           </PopoverBody>
           <PopoverActions>
             <Button variant="quiet" icon={RotateCcw} onClick={onReset}>

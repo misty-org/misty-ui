@@ -4,7 +4,7 @@
 // declaration the palette, the menus, the compact toolbar's tooltips and the
 // shortcut reference all read their label from.
 //
-// `109` UX-006 and UX-007 are one defect with two symptoms. Before this file:
+// One defect with two symptoms. Before this file:
 //
 //   * 25 hand-written `shortcut:` labels sat on command descriptors, and the
 //     bindings themselves were `if (mod && lower === "x")` branches in FOUR
@@ -36,8 +36,8 @@
 //
 // Their per-type "unlocked" flag — a chord that still works on a protected
 // document — still has no meaning here, and the reason has CHANGED: this editor
-// now has document protection as well as review modes (ADR-052 enforces
-// `w:documentProtection` at the operation, ADR-059 installs and lifts it, and
+// now has document protection as well as review modes (the design enforces
+// `w:documentProtection` at the operation, the design installs and lifts it, and
 // Review ▸ Restrict Editing reaches both). What makes a second gate unnecessary is
 // that the enforcement is at the OPERATION: every chord routes to a command, every
 // command that writes routes to the one choke point, and the choke point refuses
@@ -84,8 +84,8 @@ export const EDITOR_SCOPE = "editor" as const;
  * and it is what stops this file from becoming a third place where behaviour
  * lives: a chord cannot do anything a menu, the palette and the shortcut
  * reference do not already offer, and `keymap.test.mjs` fails if an id here is
- * not a real command. SKILL §10 — a chord that exists and does nothing is a dead
- * control, so a row whose command does not exist is a build failure, not a
+ * not a real command. The house rule — a chord that exists and does nothing is a
+ * dead control, so a row whose command does not exist is a build failure, not a
  * silent no-op.
  *
  * Sources for the chords that were missing, read from ONLYOFFICE's own default
@@ -102,20 +102,17 @@ export const EDITOR_SCOPE = "editor" as const;
  */
 export const KEYMAP: KeymapRow[] = [
   // ---- Application ---------------------------------------------------------
-  // ⌘⇧P is the command palette, NOT Insert Page Number, which is what
-  // ONLYOFFICE puts here (`Shortcuts.js:167`, InsertPageNumber). A deliberate
-  // divergence, decided by the owner: ⌘K had to carry the Word / Google Docs /
-  // Pages standard "insert or edit hyperlink", which moved the palette off ⌘K
-  // onto the VS Code convention (docs/67 audit row 8). The owner settled it as
-  // "fine for now", so it is a choice and not an oversight — but "for now" is
-  // not "forever", and a future Insert Page Number chord must be found
+  // ⌘⇧P is the command palette, NOT Insert Page Number, a deliberate choice: ⌘K
+  // had to carry the Word / Google Docs / Pages standard "insert or edit
+  // hyperlink", which moved the palette off ⌘K onto the VS Code convention. A
+  // future Insert Page Number chord must be found
   // elsewhere rather than by taking this one back silently.
   { chord: "⌘⇧P", command: "help.commands", scope: APP_SCOPE },
   { chord: "⌘S", command: "file.save", scope: APP_SCOPE },
   { chord: "⌘P", command: "file.print", scope: APP_SCOPE },
   { chord: "⌘F", command: "edit.find", scope: APP_SCOPE },
   // Find and REPLACE, with the replacement field ready. Ctrl+H is the chord in
-  // Word, Google Docs and ONLYOFFICE alike, and it did nothing here. Split by
+  // Word and Google Docs alike, and it did nothing here. Split by
   // platform because the platforms genuinely differ: on a Mac ⌘H is the
   // operating system's Hide, which a page never receives, so the Apple row is
   // Google Docs' ⌘⇧H (Word for Mac uses ⌃H, which is a text field's
@@ -185,11 +182,10 @@ export const KEYMAP: KeymapRow[] = [
   // ---- Insert --------------------------------------------------------------
   { chord: "⌘K", command: "insert.link", scope: EDITOR_SCOPE },
   { chord: "⌘⌥D", command: "insert.endnote", scope: EDITOR_SCOPE },
-  // Non-breaking space: Ctrl+Shift+Space in Word and in ONLYOFFICE
-  // (`sdkjs/word/Editor/Shortcuts.js:125`, `NonBreakingSpace`), ⌘⇧Space in Word
-  // for Mac. Measured free in both keymaps: no other row here uses Space with
-  // Shift, and `matchesShortcut` compares Shift exactly, so it cannot collide
-  // with ⌃Space (clear formatting) on standard keyboards (RM-19).
+  // Non-breaking space: Ctrl+Shift+Space in Word, ⌘⇧Space in Word for Mac.
+  // Measured free in both keymaps: no other row here uses Space with Shift, and
+  // `matchesShortcut` compares Shift exactly, so it cannot collide with ⌃Space
+  // (clear formatting) on standard keyboards.
   { chord: "⌘⇧Space", command: "insert.nonBreakingSpace", scope: EDITOR_SCOPE },
   // Label only, and it cannot be otherwise: `chordCommand` ignores any keystroke
   // with no command modifier, so Shift+Enter never reaches the dispatcher. Enter
@@ -197,10 +193,10 @@ export const KEYMAP: KeymapRow[] = [
   // line break, a table cell and a form field. The row is here so the chord is
   // still advertised from the one table rather than from a literal.
   { chord: "⇧⏎", command: "insert.lineBreak", scope: EDITOR_SCOPE },
-  // ⌘⏎ / Ctrl+Enter — THE page-break chord, in Word, in Google Docs and in
-  // ONLYOFFICE (`Shortcuts.js`, `InsertPageBreak`). `104` HF-127 recorded it as
-  // "inert — the chord is swallowed before the Enter branch", and that diagnosis
-  // was right about the symptom and could have led to the wrong fix.
+  // ⌘⏎ / Ctrl+Enter — THE page-break chord, in Word and in Google Docs. It was
+  // once recorded as "inert — the chord is swallowed before the Enter branch",
+  // and that diagnosis was right about the symptom and could have led to the
+  // wrong fix.
   //
   // The swallowing is real: `main.js`'s editor key handler has an
   // `if (mod) { breakTypingSession(); return; }` guard that leaves every ⌘/Ctrl
@@ -219,7 +215,7 @@ export const KEYMAP: KeymapRow[] = [
   { chord: "⌘⏎", command: "layout.break.page", scope: EDITOR_SCOPE },
 
   // ---- Table sizing from the keyboard --------------------------------------
-  // The keyboard half of the table chrome layer (`docs/141` D-1 §4.1.6): every
+  // The keyboard half of the table chrome layer: every
   // pointer gesture the chrome adds has to be reachable without a pointer, or the
   // new affordances are mouse-only capability.
   //
@@ -236,31 +232,26 @@ export const KEYMAP: KeymapRow[] = [
   { chord: "⌥⇧←", command: "table.column.shrink", scope: EDITOR_SCOPE },
   { chord: "⌥⇧↓", command: "table.row.grow", scope: EDITOR_SCOPE },
   { chord: "⌥⇧↑", command: "table.row.shrink", scope: EDITOR_SCOPE },
-  // Split Table: ONLYOFFICE's table break (`sdkjs/word/Editor/Shortcuts.js:188`,
-  // Ctrl+Shift+Enter, and `:272` for Cmd+Shift+Enter on a Mac) and Word's own
-  // chord. Outside a table the command is absent, the dispatcher claims nothing
+  // Split Table: Word's own chord, Ctrl+Shift+Enter, and Cmd+Shift+Enter on a
+  // Mac. Outside a table the command is absent, the dispatcher claims nothing
   // and the keystroke goes on to the editor as before.
   { chord: "⌘⇧⏎", command: "table.splitTable", scope: EDITOR_SCOPE },
-  // Alt+X, Word's code-point toggle (`docs/153` text.unicode-code-toggle).
-  // ONLYOFFICE binds Alt+X off Apple and Alt+Cmd+X on a Mac
-  // (`sdkjs/word/Editor/Shortcuts.js:311`, `:228`): bare Option+X TYPES "≈" on a
-  // Mac keyboard, so the Mac row carries ⌘ as theirs does. MEASURED free: no
-  // other row binds X with Alt.
+  // Alt+X, Word's code-point toggle: Alt+X off Apple and Alt+Cmd+X on a Mac.
+  // Bare Option+X TYPES "≈" on a Mac keyboard, so the Mac row carries ⌘.
+  // MEASURED free: no other row binds X with Alt.
   { chord: "⌥X", command: "insert.symbolByCode", scope: EDITOR_SCOPE, platform: STANDARD_PLATFORM },
   { chord: "⌘⌥X", command: "insert.symbolByCode", scope: EDITOR_SCOPE, platform: APPLE_PLATFORM },
 
   // ---- View ----------------------------------------------------------------
   { chord: "⌘=", command: "view.zoomIn", scope: APP_SCOPE },
   { chord: "⌘-", command: "view.zoomOut", scope: APP_SCOPE },
-  // Show/Hide formatting marks. ⌘8 is Word for Mac's own chord for it, and
-  // ONLYOFFICE registers theirs as `shortcutHints.ShowAll`
-  // (`Toolbar.js:806-808`), so both references advertise one.
+  // Show/Hide formatting marks. ⌘8 is Word for Mac's own chord for it,
   //
   // NOT Word for Windows' Ctrl+Shift+8, and the reason is `event.key` rather than
   // taste: Shift+8 reports `"*"` on a US layout, so `⌘⇧8` would parse to a
   // keystroke no keyboard produces — a chord advertised on four surfaces and dead
-  // on all of them, which is UX-007 exactly. `⌘` already resolves to Control off
-  // Apple, so this is ⌘8 on a Mac and Ctrl+8 elsewhere, both live.
+  // on all of them, which is that second symptom exactly. `⌘` already resolves to
+  // Control off Apple, so this is ⌘8 on a Mac and Ctrl+8 elsewhere, both live.
   { chord: "⌘8", command: "view.formattingMarks", scope: APP_SCOPE },
   // Move between the window's regions — tab strip, open side panes, document,
   // status bar — the way F6 / Shift+F6 does in Word and in every Windows
@@ -278,16 +269,16 @@ export const KEYMAP: KeymapRow[] = [
   // that replaced it does not.
   { chord: "⌘⌥M", command: "review.comment", scope: APP_SCOPE },
   { chord: "⌘⇧E", command: "review.mode.cycle", scope: APP_SCOPE },
-  // Word count: Word's own chord on both platforms (HF-051). Not Google Docs'
+  // Word count: Word's own chord on both platforms. Not Google Docs'
   // ⌘⇧C, which is the format painter here as it is in Word.
   { chord: "⌘⇧G", command: "tools.wordCount", scope: APP_SCOPE },
-  // Misty AI's actions on the selection, or its panel with none (`docs/183` §13).
-  // ONLYOFFICE's own chord for its AI panel, Ctrl+/. NOT ⌘J (Notion's): that is
-  // Justify here, as in Word, and NOT ⌘⇧J or ⌘⌥J, which Chrome takes for its
-  // downloads and its console. The row exists only while an AI plugin runs, so
-  // with no provider the chord does nothing and offers nothing.
+  // Misty AI's actions on the selection, or its panel with none. NOT ⌘J
+  // (Notion's): that is Justify here, as in Word, and NOT ⌘⇧J or ⌘⌥J, which
+  // Chrome takes for its downloads and its console. The row exists only while an
+  // AI plugin runs, so with no provider the chord does nothing and offers
+  // nothing.
   { chord: "⌘/", command: "plugin.actions", scope: EDITOR_SCOPE },
-  // An add-in's writing issues (`docs/183` §19): Google Docs' own chords for the
+  // An add-in's writing issues: Google Docs' own chords for the
   // next and previous misspelling (support.google.com/docs/answer/179738), and
   // ⌥⏎ for the card at the caret. The rows exist only while an add-in that
   // proofreads runs, so with none these chords do nothing and offer nothing.
@@ -309,7 +300,7 @@ export const KEYMAP: KeymapRow[] = [
  */
 export function shortcutForCommand(commandId: string, platform: string, keymap: readonly KeymapRow[] = KEYMAP): string | undefined {
   // A row narrowed to the OTHER keymap must not be advertised here: on a Mac,
-  // "Clear direct formatting" printing ⌃Space would be UX-007 in reverse — a
+  // "Clear direct formatting" printing ⌃Space would be the same in reverse — a
   // chord promised on a surface and dead on the keyboard in front of the user.
   // Driving the palette on Apple is how that was caught.
   return keymap.find(
@@ -340,7 +331,7 @@ export function chordTitle(label: string, commandId: string, platform: string, k
 export function chordCommand(event: KeyboardEvent, platform: string, { inEditor = true }: ChordCommandOptions = {}, keymap: readonly KeymapRow[] = KEYMAP): string | null {
   // Ordinary typing carries no chord modifier. Checking this first keeps the
   // per-keystroke cost of the whole mechanism at one boolean for the common case
-  // (`docs/107` §4: per-interaction work is O(1) and small). A FUNCTION key is the
+  // (per-interaction work is O(1) and small). A FUNCTION key is the
   // one exception: F6 is a chord with no modifier, and no F-key ever types.
   if (!event.metaKey && !event.ctrlKey && !event.altKey && !isFunctionKey(event.key)) return null;
   for (const row of keymap) {

@@ -13,7 +13,7 @@
 //     the object and moved a caret the reader could not see.
 //   * In crop mode the arrows reached the same nudge, so pressing one to adjust
 //     the crop MOVED THE PICTURE out from under the crop chrome, which stayed
-//     painted where the picture had been (`docs/104` HF-106). The crop session
+//     painted where the picture had been. The crop session
 //     now owns the arrows: they move the kept area over the image, Shift for a
 //     bigger step — the keyboard half of dragging the picture inside Word's crop
 //     frame.

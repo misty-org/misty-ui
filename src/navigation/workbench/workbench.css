@@ -97,7 +97,7 @@
   color: var(--misty-theme-text-bright);
   background: var(--misty-theme-active);
 }
-[data-workbench-list] [data-workbench-row]:has(> [data-slot="row-actions"]) > button:first-child {
+[data-workbench-list] [data-workbench-row] > button:first-child:has(~ [data-slot="row-actions"]) {
   /* Reserve one inline action even before its hover/focus reveal. */
   padding-inline-end: calc(var(--ui-control-inset) + var(--ui-control-size-small, var(--spacing) * 6));
 }

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The text colour swatches and the date picker (UX-02): only opened from the selection
-// toolbar and a date chip, so off the first screen (WEB-08 budget).
+// The text colour swatches and the date picker: only opened from the selection
+// toolbar and a date chip, so off the first screen.
 import { useState } from "react";
 import { Ic } from "../icons";
 import { Popover, type Anchor } from "../components/overlay";

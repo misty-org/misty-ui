@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Renders an export (BRD-20) from the dialog's choices; also the quick Copy as PNG / SVG.
+// Renders an export from the dialog's choices; also the quick Copy as PNG / SVG.
 import * as Y from "yjs";
 import { exportBounds, exportShapesPng, shapesToSvg, type ExportLook } from "../export";
 import { docIconUrls } from "../icons";

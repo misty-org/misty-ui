@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Which gutter zone is under a point — the decision half of the table gutter
-// (`docs/141` D-2), kept free of the DOM so the whole zone geometry is
+// Which gutter zone is under a point — the decision half of the table gutter,
+// kept free of the DOM so the whole zone geometry is
 // unit-testable in node.
 //
 // The same split `table_chrome_zones.mjs` already uses for boundaries: the
@@ -63,14 +63,14 @@
 // same clamp: `INSIDE_PX` is capped at `MAX_BAND_SHARE` of the leading band, so
 // the rest of the first cell always places a caret, at every row height.
 //
-// ## Two lanes, each a 24px target, never over text (HF-341..HF-344)
+// ## Two lanes, each a 24px target, never over text
 //
 // Outward from the leading border the gutter is two LANES, each one target
 // thick: the select strip (`TARGET_PX` across, `INSIDE_PX` of it past the
 // border) and, beyond it, the insert lane where the `+` discs sit on the
 // boundaries. A disc used to sit INSIDE the strip and respond over a zone
 // clamped to a fifth of the band (7px on a default row) while painting 16px,
-// so a press on its lower half selected the row instead (`docs/171` §7 item 3).
+// so a press on its lower half selected the row instead.
 // In its own lane a disc can be the full target without taking anything from
 // the strip, and **the painted disc is its own hit box**: while one is shown,
 // its box answers first (`opts.sticky`), so every pixel it paints inserts.
@@ -148,7 +148,7 @@ export interface GutterMode {
 }
 
 /** A pointer target for a mouse or a pen, in CSS px: WCAG 2.5.8 Target Size
- *  (Minimum). Each lane is this thick and each disc this big (HF-341, HF-342). */
+ *  (Minimum). Each lane is this thick and each disc this big. */
 export const TARGET_PX = 24;
 
 /** The same for a coarse pointer (a finger): 44px, WCAG 2.5.5 and the platform
@@ -267,7 +267,7 @@ export function gutterLanes(
       : { x: table.x + corner, y: lo, w: table.w - corner, h: hi - lo };
   // Not room for a full target: the strip SHRINKS to the free space and the
   // border itself rather than reaching over the text. Directly under a
-  // paragraph that is the border and its inside reach, which is ONLYOFFICE's
+  // paragraph that is the border and its inside reach, which is the
   // whole target there; the menu and the palette carry the rest. Its discs stay
   // while the strip is at least the 16px the disc used to be (a heading's
   // spacing-after, measured at 19px), and are as thick as the strip, so a disc
@@ -402,7 +402,7 @@ function insertTarget(
  * does not get a zone ten times as wide in document space), the inside reach
  * (`insideX`/`insideY`), and `sticky`: the disc painted right now, as
  * `{ table, axis, index, disc }`. **The painted disc answers first**, over its
- * whole box, so what is drawn is what responds (HF-341).
+ * whole box, so what is drawn is what responds.
  *
  * In the insert lane a point resolves to the NEAREST boundary within half a
  * target: one disc, never two. In a shared strip a disc arms only on a boundary
@@ -496,8 +496,8 @@ export function gutterAt(
  * Selecting a row or column is NOT an edit, so a strip arms in every mode. An
  * insert disc is a structural edit, so it needs Editing; in Suggesting it is not
  * painted and a press says why, and in Viewing it is not painted and a press is
- * an ordinary caret placement with nothing said — the same three-way split
- * `docs/141` §4.2.5 specifies.
+ * an ordinary caret placement with nothing said — the same three-way split the
+ * design specifies.
  *
  * A column strip on a merged or spanned table refuses: `tableSelectionAnchorNodes`
  * returns nothing for `"column"` there, so a selection would silently be empty.
@@ -518,7 +518,7 @@ export function armTableGutter(
 ): { target: GutterTarget | null; refusal: string } {
   const target = gutterAt(tables, x, y, opts);
   if (!target) return { target: null, refusal: "" };
-  // A merged table selects, inserts and moves columns like any other (`docs/171`).
+  // A merged table selects, inserts and moves columns like any other.
   if (target.kind === "strip") return { target, refusal: "" };
   if (mode.editsBlocked) return { target: null, refusal: "" };
   if (mode.geometryBlocked) return { target: null, refusal: "table.reason.notTracked" };

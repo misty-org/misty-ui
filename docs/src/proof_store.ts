@@ -3,12 +3,11 @@
 
 // Where an installed language pack lives: the `misty-docs-proofing` database.
 //
-// `docs/146` §6, "Storage choices": *"a separate database such as
-// `misty-docs-proofing` reduces migration coupling"*. That is a deliberate
-// departure from the rule `drafts.mjs` records for the personal dictionary and
-// version history — **one store, the misty-sheets shape (owner decision D-1)** — and
-// the reason it is a departure rather than an oversight is a difference in
-// LIFETIME, not in tidiness:
+// "Storage choices": *"a separate database such as `misty-docs-proofing` reduces
+// migration coupling"*. That is a deliberate departure from the rule `drafts.mjs`
+// records for the personal dictionary and version history — **one store, the
+// misty-sheets shape (the owner's decision)** — and the reason it is a departure
+// rather than an oversight is a difference in LIFETIME, not in tidiness:
 //
 //   * a pack is **disposable and reconstructible**. It can be evicted, thrown
 //     away on a schema change, or deleted wholesale to reclaim space, and the
@@ -19,11 +18,11 @@
 // Putting the two in one database means every pack schema bump is a version bump
 // on the database holding unsaved work, and a blocked upgrade there reports
 // "Autosave unavailable" (see `DRAFT_DB_VERSION`'s note). Trading that risk for a
-// second `indexedDB.open` is the right trade, and it is the trade `docs/146`
+// second `indexedDB.open` is the right trade, and it is the trade the design
 // asked for.
 //
 // `indexedDB` is INJECTED, here for the same three reasons it is in `drafts.mjs`
-// and one more: ADR-042 §6 says a host supplies storage, so an embed that
+// and one more: the design says a host supplies storage, so an embed that
 // forbids IndexedDB must be able to hand over a store of its own shape rather
 // than have this module reach for a global that is not there.
 
@@ -113,7 +112,7 @@ export const ACTIVE_STORE = "activePack";
 /** Joins a two-part key. Written as an escape and never as a raw byte: a
  *  literal NUL makes git classify the file as binary and stop showing its
  *  diffs, and `tests/source_bytes.test.mjs` fails the build if one appears
- *  anywhere under `webapp/src`. */
+ *  anywhere in the editor's source. */
 const KEY_SEP = "\u0000";
 
 /** The row key for one pack version's words. */
@@ -127,7 +126,7 @@ function upgrade(database: IDBDatabase) {
   // reconstructible, so this matters less here than it does for drafts — but a
   // schema sweep that silently deleted an installed pack would present as
   // spelling quietly getting worse after a deploy, and "quietly" is the failure
-  // mode `docs/146` §1 forbids.
+  // mode the design forbids.
   if (!database.objectStoreNames.contains(PACKS_STORE)) {
     database.createObjectStore(PACKS_STORE, { keyPath: "packId" });
   }
@@ -154,7 +153,7 @@ async function openDatabase(indexedDB: IDBFactory | null | undefined, name: stri
  * Opens the proofing store and returns the small API the installer and the SDK
  * use.
  *
- * Every method rejects rather than swallowing, for the reason `docs/112` §4.1
+ * Every method rejects rather than swallowing, for the reason the design
  * gives about the personal dictionary: a pack the user was told was installed
  * and which was not stored is a lie that survives until the next reload.
  */
@@ -221,7 +220,7 @@ export async function openProofStore({
     },
 
     /**
-     * Step 5 of `docs/146` §6 — writes the new version into its OWN namespace.
+     * Step 5 of the design — writes the new version into its OWN namespace.
      *
      * The key carries the version, so this cannot overwrite the version in use.
      * Nothing points at it yet, so nothing reads it yet, so a crash here is
@@ -246,7 +245,7 @@ export async function openProofStore({
      * own note says the same thing about version history).
      *
      * The PREVIOUS version's words row is deliberately left in place, and the
-     * pointer remembers its version. That is the rollback of `docs/146` §9
+     * pointer remembers its version. That is the rollback of the design
      * ("update rollback") and it costs one extra word list per updated pack
      * until `forget` sweeps it — which is the right trade, because the failure it
      * covers is "the new version is bad and the reader has no proofing until they

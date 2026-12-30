@@ -65,7 +65,7 @@ export function StatusBarSurface({
         <div
           onContextMenu={keepLocalMenu}
           data-slot="status-usage"
-          className="flex min-w-[44px] flex-1 items-center gap-(--ui-row-gap) self-stretch"
+          className="flex min-w-10 flex-1 items-center gap-(--ui-row-gap) self-stretch"
         >
           {usage}
         </div>

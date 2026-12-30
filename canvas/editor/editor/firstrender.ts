@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// PSYNC-BUG-3: the canvas is rendered once when the editor mounts, not twice. y-tiptap renders
+// The canvas is rendered once when the editor mounts, not twice. y-tiptap renders
 // the Yjs document as soon as the ProseMirror view exists, and Tiptap's EditorContent then sets
 // the node views again on mount (`createNodeViews`), which redraws every block: on the 50 MB
 // canvas that second render and the layout it forced were most of the first screen's long frame.

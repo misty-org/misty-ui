@@ -4,14 +4,15 @@
 //
 // Swapping a picture used to mean deleting it and inserting another, which
 // threw away everything the reader had set on the object — its size, its
-// position, its wrap, its border, its alt text — and made them set it all again
-// (`docs/109` HF-252). The engine's `replacePicture` keeps the object and swaps
+// position, its wrap, its border, its alt text — and made them set it all
+// again. The engine's `replacePicture` keeps the object and swaps
 // the image, fitted inside the old frame at the new image's own proportions;
 // this is the host half: the file picker, the decode, the one gated edit, and a
 // status line that says what was kept.
 //
-// Reached from three surfaces, as `SKILL` §10 asks: the picture's own chip, its
-// right-click menu, and — through the menu's flattening — the command palette.
+// Reached from three surfaces, as the house rule asks: the picture's own chip,
+// its right-click menu, and — through the menu's flattening — the command
+// palette.
 //
 // `io`:
 //   `doc()`, `selection()`        the engine handle and the object selection
@@ -48,7 +49,7 @@ export interface DecodedImage {
 }
 
 /** Decodes a File/Blob to `{ bytes, widthPx, heightPx, mime }` via the browser
- *  (the engine owns no image codec, `docs/85` §Q8). */
+ *  (the engine owns no image codec). */
 export async function decodeImageBlob(blob: Blob): Promise<DecodedImage> {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const bitmap = await createImageBitmap(blob);

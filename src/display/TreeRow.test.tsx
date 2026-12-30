@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Pencil } from "lucide-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MenuItem } from "../overlays/MenuItem";
+import { remCss } from "../lib/ui_scale";
 import { TreeRow } from "./TreeRow";
 
 afterEach(cleanup);
@@ -11,7 +12,7 @@ describe("TreeRow", () => {
     const onOpen = vi.fn();
     render(<TreeRow label="App.java" depth={2} onOpen={onOpen} />);
     const open = screen.getByRole("button", { name: "App.java" });
-    expect((open.parentElement as HTMLElement).style.paddingLeft).toBe("2.5rem");
+    expect((open.parentElement as HTMLElement).style.marginInlineStart).toBe(remCss(32));
     fireEvent.click(open);
     expect(onOpen).toHaveBeenCalledOnce();
   });
@@ -51,7 +52,7 @@ describe("TreeRow", () => {
       </ul>,
     );
     const row = document.querySelector("li")!;
-    expect(row.getAttribute("data-selected")).toBe("true");
+    expect(row.querySelector("[data-slot=tree-row]")!.getAttribute("data-selected")).toBe("true");
     expect(screen.getByText("App.java").getAttribute("data-tone")).toBe("modified");
     const order = [...row.querySelectorAll("*")].map((node) => node.textContent);
     expect(order.indexOf("App.java")).toBeLessThan(order.indexOf("src/main/"));

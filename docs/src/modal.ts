@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The editor's one modal contract (docs/104 theme T-04).
+// The editor's one modal contract.
 //
 // Nine dialogs used to hand-roll their own dismissal, and they diverged: Split
 // cell ignored Escape, backdrop clicks and Enter; the style-name prompt lost
@@ -83,7 +83,7 @@ const modalLocal = defineLocal("modal", () => ({
 /** Chords that belong to the focused text field rather than to the
  *  application. Everything else with a modifier is refused while a modal is
  *  open: an application command that fires behind a blocking dialog is the
- *  HF-063 defect, and refusing an unknown chord is the safe direction — the
+ *  defect, and refusing an unknown chord is the safe direction — the
  *  user loses one keystroke, instead of losing sight of where their keystrokes
  *  are going. Undo/redo are included because a dialog's fields are editable. */
 const TEXT_EDITING_CHORDS = new Set(["a", "c", "v", "x", "z", "y"]);
@@ -101,7 +101,7 @@ const FOCUSABLE_SELECTOR = [
 const registered = new WeakSet<HTMLElement>();
 
 /** Hook run when the stack goes empty → non-empty. The editor uses it to put
- *  away chrome that must never paint over a modal (docs/104 HF-089: a pinned
+ *  away chrome that must never paint over a modal (a pinned
  *  tracked-change card floated above the scrim with live Accept/Reject
  *  buttons). One hook beats teaching every open path about every popover. */
 export function setModalHooks({ firstOpen }: ModalHooks = {}) {
@@ -141,7 +141,7 @@ function setShown(entry: ModalEntry, on: boolean): void {
 /** Visible, enabled, focusable descendants in DOM order. `getClientRects` is
  *  the cheap "is it actually on screen" test — contextual ribbon panels hide
  *  whole groups, and focusing something invisible is how the editor used to
- *  appear frozen after Split cell closed (HF-062). */
+ *  appear frozen after Split cell closed. */
 function focusable(element: HTMLElement): Focusable[] {
   return [...element.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
     (node) => node.getClientRects().length > 0,
@@ -310,7 +310,7 @@ export function registerModal(element: HTMLElement, options: ModalOptions = {}):
     closing: false,
     controller: null,
     backdropArmed: false,
-    /** Hidden because another modal opened over it (`docs/184` D1a). */
+    /** Hidden because another modal opened over it. */
     suspended: false,
   };
 
@@ -403,7 +403,7 @@ function controllerFor(entry: ModalEntry): ModalController {
       entry.returnFocus =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
       entry.closing = false;
-      // NEVER A MODAL OVER A MODAL (`docs/184` D1a, the owner, 2026-11-01:
+      // NEVER A MODAL OVER A MODAL (the designa, the owner, 2026-11-01:
       // "popup over a popup — who designed it"). The dialog underneath steps
       // aside instead of staying painted under a second scrim: it is hidden but
       // keeps its place on the stack and all of its state (no `onClose`, so a

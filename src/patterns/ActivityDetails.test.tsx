@@ -23,17 +23,14 @@ it("can show a hidden section, move it and restore defaults with every section h
     </TooltipProvider>,
   );
   fireEvent.click(screen.getByRole("button", { name: "Edit sections" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: "Machine load" }));
+  fireEvent.click(screen.getByRole("button", { name: "Show Machine load" }));
   expect(onVisibility).toHaveBeenCalledWith("machine", true);
-  fireEvent.click(screen.getByRole("button", { name: "Move Machine load up" }));
+  fireEvent.keyDown(screen.getByRole("button", { name: "Show Machine load" }), {
+    key: "ArrowUp",
+    altKey: true,
+    shiftKey: true,
+  });
   expect(onMove).toHaveBeenCalledWith("machine", "session");
-  expect(
-    (
-      screen.getByRole("button", {
-        name: "Move Session up",
-      }) as HTMLButtonElement
-    ).disabled,
-  ).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Reset sections" }));
   expect(onReset).toHaveBeenCalledOnce();
 });

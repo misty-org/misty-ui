@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Styles of the icon dialogs (DGM-17). Self-contained (they also open outside diagram mode, from
-// the paste toast), tokens only so light and dark both work, rem for type and spacing (ADR-050).
+// Styles of the icon dialogs. Self-contained (they also open outside diagram mode, from the
+// paste toast), tokens only so light and dark both work, rem for type and spacing.
 
 const CSS = `
 .mcic-scrim{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:1rem;background:rgba(10,10,15,.36);font-family:var(--font);font-size:.875rem;line-height:1.5;color:var(--fg)}
@@ -37,7 +37,7 @@ const CSS = `
 .mcic-dlg .mcdg-item{display:flex;align-items:center;gap:.5rem;font-size:.8125rem}
 .mcic-dlg .mcdg-it{flex:1}
 .mcic-dlg .mcdg-cnt{font-size:.75rem;color:var(--fg-2);font-variant-numeric:tabular-nums}
-.mcic-drop{display:flex;flex-direction:column;align-items:center;gap:.375rem;padding:1.5rem 1rem;border:1.5px dashed var(--line-2);border-radius:.75rem;background:var(--sunk);color:var(--fg-2);text-align:center}
+.mcic-drop{display:flex;flex-direction:column;align-items:center;gap:.375rem;padding:1.5rem 1rem;border:2px dashed var(--line-2);border-radius:.75rem;background:var(--sunk);color:var(--fg-2);text-align:center}
 .mcic-drop.over{border-color:var(--accent);background:var(--accent-soft)}
 .mcic-drop b{color:var(--fg)}
 .mcic-or{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:center}

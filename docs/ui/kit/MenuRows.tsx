@@ -38,7 +38,7 @@ export function MenuRows<E extends object = MenuEntry>({
         // A NOTE is what the menu says, not a command: why rows are missing (the
         // review mode, a read-only container), a grammar rule's explanation, "no
         // suggestions". It is text, never a disabled button, so the short-menu
-        // policy's "no disabled rows" (docs/184 D-12) does not cost the reader the
+        // policy's "no disabled rows" does not cost the reader the
         // reason, and the menu names it as its description for a screen reader.
         if (entry.note) {
           return (

@@ -11,7 +11,7 @@ import { ySyncPluginKey } from "@tiptap/y-tiptap";
  *  decoration, not a DOM class: ProseMirror would drop a class on its next render. */
 const flashKey = new PluginKey<DecorationSet>("blockFlash");
 
-/** Block node types that can carry a `blockId` (docs/15 §4). */
+/** Block node types that can carry a `blockId`. */
 export const BLOCK_ID_TYPES = [
   "paragraph", "heading", "bulletList", "orderedList", "listItem", "taskList", "taskItem",
   "blockquote", "codeBlock", "horizontalRule", "image", "table", "callout", "toggle",
@@ -84,8 +84,8 @@ function stripUsedIds(slice: Slice, used: Set<string>): Slice {
 }
 
 /**
- * Stable block ids (docs/15 §4, VH-00). Keeps the optional `blockId` attribute the host REST API
- * (`POST /v1/files/:id/patch`) and version diffs (docs/30 §6) address blocks by: without a schema
+ * Stable block ids. Keeps the optional `blockId` attribute the host REST API (`POST
+ * /v1/files/:id/patch`) and version diffs address blocks by: without a schema
  * attribute ProseMirror would drop it on the first local edit. An editable editor gives every
  * block without one an id (older documents get theirs on load), a split keeps the id on the first
  * half only, and a pasted copy of a block that is still in the document gets a new one. Read-only
@@ -182,7 +182,7 @@ export const BlockId = Extension.create({
   },
 });
 
-/** `b_` + 26 lowercase base32 characters (docs/15 §4). */
+/** `b_` + 26 lowercase base32 characters. */
 export function newBlockId(): string {
   const a = "0123456789abcdefghjkmnpqrstvwxyz";
   const bytes = new Uint8Array(26);
@@ -192,7 +192,7 @@ export function newBlockId(): string {
 
 /**
  * Gives the text block around `pos` a `blockId` when it has none, so the host can link to it
- * (mention notifications carry it, docs/05 §5). Returns the id.
+ * (mention notifications carry it). Returns the id.
  */
 export function ensureBlockIdAt(editor: Editor, pos: number): string | null {
   const $p = editor.state.doc.resolve(pos);

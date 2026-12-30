@@ -4,7 +4,7 @@
 // The proofing SDK boundary: `configureProofing`, `installPack`, `removePack`,
 // `checkRange`, `checkDocument`, `onFindings`, `dispose`.
 //
-// ADR-042 §6, from the owner on 2026-09-29: **proofing is a separate optional
+// From the owner on 2026-09-29: **proofing is a separate optional
 // package, not a webapp feature**, with network and storage providers injected by
 // the host. The package is not published yet, and building behind the boundary
 // now is what makes publishing packaging work rather than a rewrite. This file is
@@ -30,14 +30,14 @@
 // This is the part of the surface it would be easiest to fake. The scan is
 // WINDOWED and BODY-ONLY by construction (`spell_check.mjs`, load-bearing rule 1:
 // the accessibility mirror cost 87% of the time to open a 16,000-paragraph file
-// when it projected the whole document, `docs/104` HF-158), and whole-document
+// when it projected the whole document), and whole-document
 // enumeration needs an engine export that does not exist — `hitTest` walks body
-// fragments only and footnote bodies have no host-reachable route at all
-// (`docs/146` §8's P3 row, `crates/**` work owned by another lane).
+// fragments only and footnote bodies have no host-reachable route at all (the P3
+// row, `crates/**` work owned by another lane).
 //
 // A `checkDocument` that resolved to an empty finding list would therefore be a
 // function that reports a clean document by not looking at it, which is the exact
-// failure `docs/146` §1 forbids and the one Increment A was written to remove. So
+// failure the design forbids and the one Increment A was written to remove. So
 // it is a **named refusal with a translatable reason**, and `checkRange` refuses
 // the same way for a range outside the scanned window rather than answering
 // "nothing wrong there".
@@ -140,7 +140,7 @@ function errorText(error: unknown): unknown {
  *
  *  `messageKey` is a catalogue key, not English: the module that decides must not
  *  own the sentence (`version_policy.mjs` records the same rule), and a refusal
- *  with no sentence is a control that does nothing (SKILL.md §10). */
+ *  with no sentence is a control that does nothing. */
 export const PROOF_SDK_REFUSAL = Object.freeze({
   /** Whole-document checking. See the header: not available, not a no-op. */
   wholeDocument: "whole-document",
@@ -174,7 +174,7 @@ function sdkRefusal(code: string, detail: Record<string, unknown> = {}): ProofSd
 /**
  * Builds a proofing session over host-supplied providers.
  *
- * Returns the seven-function surface ADR-042 §6 names, plus `installedPacks`
+ * Returns the seven-function surface the design names, plus `installedPacks`
  * and `rollbackPack` — which are not new capability, they are the install
  * lifecycle's own read and its undo, and hiding them would mean the dialog had
  * to reach past this boundary into the store.
@@ -216,7 +216,7 @@ export function configureProofing(options: ProofingOptions = {}): Proofing {
   }
 
   /** The store, opened once and lazily. Storage can be absent (a private window,
-   *  a partitioned third-party iframe — `docs/146` §6), and that is a refusal
+   *  a partitioned third-party iframe), and that is a refusal
    *  with a reason rather than a throw at import time. */
   async function openStore(): Promise<ProofStore | null> {
     if (store) return store;
@@ -242,7 +242,7 @@ export function configureProofing(options: ProofingOptions = {}): Proofing {
      *
      *  A separate question from "is anything installed", and the dialog asks it on
      *  open: storage is genuinely absent in a private window and in a partitioned
-     *  third-party frame (`docs/146` §6), and a surface whose Install button fails
+     *  third-party frame, and a surface whose Install button fails
      *  for an unexplained reason is worse than one that said so first. */
     async storageAvailable() {
       return (await openStore()) !== null;
@@ -273,13 +273,13 @@ export function configureProofing(options: ProofingOptions = {}): Proofing {
     },
 
     /**
-     * Installs the pack published for `locale`, through the eight steps of
-     * `docs/146` §6.
+     * Installs the pack published for `locale`, through the eight steps of the
+     * design.
      *
      * Returns the installer's own result: `{ ok: true, pack }` or a refusal
      * naming its code and the step it stopped at. Progress arrives on
      * `onProgress`, which is the only reason this takes a callback at all — a
-     * download with no byte progress is a spinner, and `docs/146` §3 asks for
+     * download with no byte progress is a spinner, and the design asks for
      * size, progress and offline state to be explicit.
      */
     async installPack({ locale, manifest = null, onProgress = null }: ProofInstallRequest = {}) {
@@ -356,7 +356,7 @@ export function configureProofing(options: ProofingOptions = {}): Proofing {
     },
 
     /** Puts a locale back on the version it was on before the last update. The
-     *  rollback half of `docs/146` §9's pack lifecycle. */
+     *  rollback half of the pack lifecycle. */
     async rollbackPack(locale: string) {
       if (disposed) return sdkRefusal(PROOF_SDK_REFUSAL.disposed);
       const opened = await openStore();
@@ -392,7 +392,7 @@ export function configureProofing(options: ProofingOptions = {}): Proofing {
      * See the header. This is deliberately not a `checkRange` over every
      * paragraph: the enumeration that would need does not exist, and writing one
      * over `moveCaret` would be an O(document) walk on the main thread, which
-     * `docs/107` §4 forbids and which `docs/146` ranks P3 in `crates/**`.
+     * the design forbids and which the design ranks P3 in `crates/**`.
      */
     async checkDocument() {
       if (disposed) return sdkRefusal(PROOF_SDK_REFUSAL.disposed);

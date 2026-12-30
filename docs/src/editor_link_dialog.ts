@@ -2,11 +2,10 @@
 // Copyright 2026 CasualOffice
 
 // Links: the popover at the selection that every route opens first (⌘K, Insert
-// ▸ Link, the link card's Edit, the context menu; `docs/184` D-13, audit
-// DIALOGS-11), and the Insert / edit link dialog behind its "More options…"
-// (a web address or a place in this document, its text and ScreenTip, Apply and
-// Remove). Moved out of `main.js` (docs/177); it reaches the rest of the editor
-// only through the context `ed`.
+// ▸ Link, the link card's Edit, the context menu), and the Insert / edit link
+// dialog behind its "More options…" (a web address or a place in this document,
+// its text and ScreenTip, Apply and Remove). Moved out of `main.js`; it reaches
+// the rest of the editor only through the context `ed`.
 import { defineModal } from "./modal";
 import { t } from "./i18n";
 import { popoverPosition } from "./popover_position";
@@ -142,7 +141,7 @@ export const linkActions = defineLocal("linkActions", () => ({
   popKeyDown: null as ((event: LinkKeyPress) => void) | null,
 }));
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createLinkDialog(ed: EditorLinkDialogEd) {
   const scope = currentScope();
@@ -239,7 +238,7 @@ export function createLinkDialog(ed: EditorLinkDialogEd) {
    *  bookmark's `#anchor` value. */
   function linkDialogTarget(): string | null {
     if (linkDialogMode === "place") return dialog().place.trim();
-    // The same rules as the popover's field (audit DIALOGS-14): a bare domain
+    // The same rules as the popover's field: a bare domain
     // gains https://, an email gains mailto:, and what is no address at all is
     // refused here, with the field marked, rather than written as a dead link.
     const typed = dialog().url.trim();
@@ -359,11 +358,11 @@ export function createLinkDialog(ed: EditorLinkDialogEd) {
   };
 
   // ---- Link popover -----------------------------------------------------------
-  // The default link surface (`docs/184` D-13, audit DIALOGS-11), Google Docs'
-  // shape: anchored under the selection, no scrim, Text and one Link field, the
-  // document's bookmarks listed under the field as you type, Apply. Esc, a click
-  // outside and Apply all close it and give the caret back to the document.
-  // The dialog above is its "More options…", opened in its place with what was
+  // The default link surface, Google Docs' shape: anchored under the selection,
+  // no scrim, Text and one Link field, the document's bookmarks listed under the
+  // field as you type, Apply. Esc, a click outside and Apply all close it and
+  // give the caret back to the document. The dialog above is its "More
+  // options…", opened in its place with what was
   // typed carried over, for the ScreenTip and the explicit bookmark picker.
   const pop = () => elementOf(scope, "linkPopover");
   const popText = () => elementOf<HTMLInputElement>(scope, "linkPopoverText");
@@ -504,7 +503,7 @@ export function createLinkDialog(ed: EditorLinkDialogEd) {
     renderPlaces();
     validatePopover();
   };
-  // The bookmark list from the keyboard (SKILL §10; WAI-ARIA APG combobox):
+  // The bookmark list from the keyboard (WAI-ARIA APG combobox):
   // Up and Down move through the rows while focus stays in the field, Enter
   // or Tab takes the row the keyboard is on, and Esc closes the list before
   // it closes the popover.

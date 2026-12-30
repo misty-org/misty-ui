@@ -19,9 +19,11 @@ export function AppRailFrame({
       data-app-rail-auto-hide={autoHide ? (peeking ? "peeking" : "hidden") : undefined}
     >
       {autoHide && <div aria-hidden data-app-rail-edge-lip="" {...lipHandlers} />}
-      <nav ref={rail} aria-label="App navigation" data-app-rail-surface="" {...navHandlers}>
-        {children}
-      </nav>
+      <div data-app-rail-clip="">
+        <nav ref={rail} aria-label="App navigation" data-app-rail-surface="" {...navHandlers}>
+          {children}
+        </nav>
+      </div>
     </div>
   );
 }

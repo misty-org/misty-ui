@@ -3,23 +3,20 @@
 // References ▸ Table of contents: generating one, and updating one.
 //
 // Both controls shipped DISABLED with a reason for as long as there was no
-// engine operation behind them — the rule this repository keeps
-// (`docs/63`: never a control that silently does nothing). The operations exist
+// engine operation behind them — the rule this repository keeps (never a
+// control that silently does nothing). The operations exist
 // now (`insertTableOfContents`, `updateTableOfContents`), so the reasons come
 // off and this module is what the buttons run.
 //
-// ## The competitive standard, and which one this follows
+// ## The references, and which one this follows
 //
 // * **Word** — References ▸ Table of Contents inserts one, and **Update Table**
 //   opens a two-radio dialog: *Update page numbers only* / *Update entire
 //   table*. The insert side offers **Show levels**, 1..9, defaulting to 3.
-// * **ONLYOFFICE** — the same split, as two rows of one dropdown rather than a
-//   modal, and the same 1..9 level choice in its settings dialog.
 // * **Google Docs** — inserts with no options at all and updates with a refresh
 //   button on the table itself; no level choice anywhere.
 //
-// **Followed: Word.** The two products that offer a level choice agree on the
-// range and the default, and the update split is the first thing a user reaches
+// **Followed: Word.** The update split is the first thing a user reaches
 // for after editing a document — which is exactly why "update" cannot be one
 // button that guesses. Word's radio pair is kept as a radio pair, and each mode
 // ALSO gets its own command so the choice is reachable without the modal.
@@ -34,17 +31,16 @@
 // from enablement: the ribbon's enablement reads `fieldRangeEntries()`, which is
 // O(field ranges) and walks nothing, cached the way the stale-caption count is.
 //
-// ## Settings, removal, Add text and the table of figures (`docs/153` RM-25)
+// ## Settings, removal, Add text and the table of figures
 //
-// The insert dialog is the settings dialog both rivals ship — page numbers,
-// right alignment, the tab leader, links, outline levels or chosen styles, and a
-// format gallery — and in its figures mode, Word's Insert Table of Figures. The
-// engine stores every choice where Word does (the instruction's switches and the
-// entries' tab stop), so an update keeps them and the dialog re-opens on them.
-// Remove takes the field and its entries as one undo step. Add text lists a
-// paragraph at a level WITHOUT restyling it, which is Word's outline-level
-// behaviour and deliberately not ONLYOFFICE's (theirs applies `Heading n`,
-// `sdkjs/word/api.js:12183-12187`; the engine's doc comment says why).
+// The insert dialog is the settings dialog — page numbers, right alignment, the
+// tab leader, links, outline levels or chosen styles, and a format gallery — and
+// in its figures mode, Word's Insert Table of Figures. The engine stores every
+// choice where Word does (the instruction's switches and the entries' tab stop),
+// so an update keeps them and the dialog re-opens on them. Remove takes the
+// field and its entries as one undo step. Add text lists a paragraph at a level
+// WITHOUT restyling it, which is Word's outline-level behaviour, and
+// deliberately does not apply `Heading n` (the engine's doc comment says why).
 //
 // The style-based path in `toc_navigation.mjs` stays exactly as it is and stays
 // necessary: a hand-built table of contents has no field at all, so nothing here
@@ -423,8 +419,7 @@ export function createTocCommands(io: TocCommandsIo) {
 
   // ---- Insert: the settings dialog ----------------------------------------
   //
-  // ONE dialog in two modes, as ONLYOFFICE's is (`TableOfContentsSettings.js`,
-  // `type == 1` for figures): Table of contents builds from outline levels or
+  // ONE dialog in two modes: Table of contents builds from outline levels or
   // from chosen styles, Table of figures from the captions of one label; the
   // page-number, leader and link controls are shared. Opened with the caret in
   // an existing table of the same kind, it opens ON that table's settings and
@@ -617,7 +612,7 @@ export function createTocCommands(io: TocCommandsIo) {
   // ---- Remove -------------------------------------------------------------
   const remove = {
     /** Removes the table as a unit — its field and every entry, one undo step
-     *  (ONLYOFFICE's `textContentsRemove`, Word's Remove Table of Contents). */
+     *  (Word's Remove Table of Contents). */
     async run(): Promise<void> {
       const doc = io.getDoc();
       if (!doc || io.mutationBlocked()) return;

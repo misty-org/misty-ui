@@ -3,7 +3,7 @@
 
 // The context-aware editor menu: what a right-click on text, a table, a
 // revision or an object offers, built from the command registry. Moved out of
-// `main.js` unchanged (docs/177); it reaches the rest of the editor only
+// `main.js` unchanged; it reaches the rest of the editor only
 // through the context `ed`.
 import { refusalSentence } from "./protection_refusals";
 import type { EditResult, ObjectHitPayload, WasmDocument } from "../pkg/misty_docs_wasm";
@@ -14,7 +14,7 @@ import { pictureToolCommands } from "./picture_tools";
 import { createObjectAlign } from "./object_align";
 import { outlineStyleCommands, readOutlineStyle } from "./shape_outline_style";
 import { gradientCommands } from "./shape_gradient";
-// Own line (anti-conflict): Shadow and More layout options (`docs/153`).
+// Own line (anti-conflict): Shadow and More layout options.
 import { createShadowOptionsDialog, readShadow, shadowCommands } from "./shape_shadow";
 import { createLayoutOptionsDialog, layoutOptionsCommand, readLayoutOptions } from "./object_layout_options";
 import { registerModal } from "./modal";
@@ -235,7 +235,7 @@ export interface EditorContextMenuEd {
   selectedObjectContext(): EditorObjectContext | null;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createContextMenu(ed: EditorContextMenuEd) {
   // ---- Context-aware editor menu ---------------------------------------------
@@ -293,7 +293,7 @@ export function createContextMenu(ed: EditorContextMenuEd) {
     // The most specific revision at the caret wins. A paragraph formatting change
     // spans its whole paragraph and lists first, so a plain `find` resolved a caret
     // inside an inline insertion to the paragraph change instead, and Accept at the
-    // caret decided the wrong suggestion (docs/108). Inline revisions first, then
+    // caret decided the wrong suggestion. Inline revisions first, then
     // the paragraph mark, then the paragraph formatting change.
     const specificity = (item: EditorContextMenuRevision) =>
       item.kind === "paragraph_format" ? 2 : item.kind?.startsWith("paragraph_mark_") ? 1 : 0;
@@ -349,7 +349,7 @@ export function createContextMenu(ed: EditorContextMenuEd) {
 
   function decideContextRevision(revision: EditorContextMenuRevision | null | undefined, accept: boolean) {
     if (!revision) return;
-    // HF-199: every single-change decision passes here (context menu, inline
+    // Every single-change decision passes here (context menu, inline
     // card, Accept/Reject ▸ Next, the palette's at-cursor rows).
     return ed.runEdit(() =>
       revision.movePair?.fromStart && revision.movePair?.toStart
@@ -461,10 +461,10 @@ export function createContextMenu(ed: EditorContextMenuEd) {
 
   function buildContextCommands(context: EditorMenuContext) {
     // Right-clicking a selected drawing/image/text box shows OBJECT commands, not
-    // the paragraph-text menu (docs/85 §4.1; Word/Google Docs image menu). The
-    // object was already selected by the handler that resolved this context.
-    // The right-click PRESENTATION is compacted (one Arrange ▸, one Crop ▸;
-    // docs/184 D-12); the palette flattens the full tree on its own.
+    // the paragraph-text menu (Word/Google Docs image menu). The object was
+    // already selected by the handler that resolved this context. The right-click
+    // PRESENTATION is compacted (one Arrange ▸, one Crop ▸); the palette flattens
+    // the full tree on its own.
     if (context.surface === "object") return compactObjectMenu(buildObjectContextCommands(context, objectContextMenuHost), t);
     const registry = new Map(ed.editorCommands(context).map((command) => [command.id, command]));
     const pick = (id: string, extra: Partial<EditorContextCommand> = {}): EditorContextCommand | null => {
@@ -509,15 +509,15 @@ export function createContextMenu(ed: EditorContextMenuEd) {
     // rather than hand-picked here. Seven commands declared the flag and this
     // function looked at none of them, so "Paste without formatting" — a top-five
     // action in both Word and Docs — and "Select all" were declared for the
-    // right-click menu and absent from it (docs/104 HF-076). A capability that is
+    // right-click menu and absent from it. A capability that is
     // reachable from one surface only is this repo's recurring defect; the cure is
     // one declaration feeding every surface instead of three hand-wired copies.
     //
     // The declared set is the four clipboard rows of the approved menu (Cut,
-    // Copy, Paste, Paste without formatting; docs/184 D-12). Undo/Redo, Select
-    // all and Paste as picture are no longer declared: they keep the toolbar, the
-    // Edit menu, the palette and their chords, and a context menu is for what
-    // applies to the thing under the pointer (audit CANVAS-07).
+    // Copy, Paste, Paste without formatting). Undo/Redo, Select all and Paste as
+    // picture are no longer declared: they keep the toolbar, the Edit menu, the
+    // palette and their chords, and a context menu is for what applies to the
+    // thing under the pointer.
     const CONTEXT_MENU_ICONS: Record<string, string> = { "edit.cut": "cut", "edit.copy": "copy", "edit.paste": "paste", "edit.pasteText": "paste" };
     commands.push(
       ...[...registry.values()]
@@ -570,9 +570,9 @@ export function createContextMenu(ed: EditorContextMenuEd) {
       });
     }
     // On a generated contents (or figures) entry: Word's right-click offers
-    // Update Field, and ONLYOFFICE's offers Update table and Remove
-    // (`docs/153` `page.toc.remove`). Both run the same commands the References
-    // band does, so the menu cannot disagree with the band about what they do.
+    // Update Field; here it offers Update table and Remove. Both run the same
+    // commands the References band does, so the menu cannot disagree with the
+    // band about what they do.
     if (ed.tocCommands.fields.count > 0 && ed.tocEntryTargetAt(ed.selection?.focus?.node)) {
       annotate.push(
         {
@@ -644,7 +644,7 @@ export function createContextMenu(ed: EditorContextMenuEd) {
     }
     // A content control under the caret: Word's right-click Properties and
     // Remove Content Control, and the chooser (`content_controls.mjs`).
-    // A line of text in a picture (a scan's line box, `docs/182` §20b): how
+    // A line of text in a picture (a scan's line box): how
     // the original text is taken away under it, and Restore original.
     const pictureText = ed.imageText.atCaret();
     if (pictureText) {
@@ -713,7 +713,7 @@ export function createContextMenu(ed: EditorContextMenuEd) {
       {
         // The engine has had checklists as long as the ribbon button has, but the
         // list submenu offered only Bulleted and Numbered — a user browsing the
-        // menus concluded the editor had none (docs/104 HF-076).
+        // menus concluded the editor had none.
         id: "paragraph.list.checklist",
         label: context.listKind === "checklist" ? "Remove checklist" : "Checklist",
         group: "list",
@@ -767,9 +767,8 @@ export function createContextMenu(ed: EditorContextMenuEd) {
     if (!inTable) {
       // Prose menu: annotations, then the text-arrangement rows.
       commands.push(...annotate);
-      // Print selection, where ONLYOFFICE puts it: on the text menu, over a
-      // selection (`DocumentHolder.js` `txtPrintSelection`, `docs/153`
-      // shell.print-selection). The Print dialog's own choice is the File menu row.
+      // Print selection, on the text menu, over a selection. The Print dialog's own
+      // choice is the File menu row.
       if (context.hasRange) commands.push(pick("file.printSelection", { group: "annotate" }));
       commands.push({
         id: "format.menu",
@@ -785,14 +784,14 @@ export function createContextMenu(ed: EditorContextMenuEd) {
         icon: "list",
         submenu: listSubmenu,
       });
-      // The approved menu's last block (docs/184 D-12): the paragraph dialog and
+      // The approved menu's last block: the paragraph dialog and
       // the format painter, the two "make this look like…" verbs.
       commands.push({ ...paragraphProperties, group: "paragraph", icon: "paragraph" });
       commands.push(pick("format.painter", { group: "paragraph", icon: "format" }));
       return commands.filter((row): row is EditorContextCommand => Boolean(row));
     }
 
-    // 3 — Table cell, in Word's shape (about 14 entries, audit CANVAS-07): the
+    // 3 — Table cell, in Word's shape (about 14 entries): the
     // operations a reader reaches for on a cell (Insert ▸, Delete ▸, Merge or
     // Unmerge when it applies, Split cell, Select ▸), then ONE "Table ▸" type
     // submenu for the long tail and one "Table properties…". The tree itself is
@@ -818,7 +817,7 @@ export function createContextMenu(ed: EditorContextMenuEd) {
       submenu: [
         ...tableRows.filter((row) => TABLE_TAIL.has(row.id)),
         // Insert caption, on the TABLE menu as well as the picture menu: a table
-        // is the second thing Word captions (`DocumentHolderExt.js:46`).
+        // is the second thing Word captions.
         ...ed.referenceObjectMenuRows().map((row) => ({ ...row, group: "caption" })),
       ],
     });
@@ -844,10 +843,9 @@ export function createContextMenu(ed: EditorContextMenuEd) {
   // application state and the verbs it needs. Extracted to pay for the captions
   // work under the line ratchet, and to give 156 lines of menu policy its first
   // test (`tests/object_context_menu.test.mjs`).
-  /** Arrange ▸ Align and Distribute (`object_align.mjs`, RM-28). One instance,
+  /** Arrange ▸ Align and Distribute (`object_align.mjs`). One instance,
    *  so the target the reader picks stays chosen, as Word's does. */
-  // Shape Effects ▸ Shadow and Layout ▸ More layout options (`docs/153`
-  // object.shape-shadow, object.advanced-layout-options): one dialog each,
+  // Shape Effects ▸ Shadow and Layout ▸ More layout options: one dialog each,
   // adopted from `editor.html`, opened from the rows below and the palette.
   const shadowNode = () => ed.objectSelection?.node ?? null;
   const applyShadow = (node: string, request: unknown) =>
@@ -1013,7 +1011,7 @@ export function createContextMenu(ed: EditorContextMenuEd) {
     let object = ed.doc!.objectAt(page.pageNumber, x, y);
     // A right-click on the selected MEMBER of a group is about that member. The
     // fresh hit answers with the group's root, which put the GROUP's menu — no
-    // alt text, no crop, no border — over the picture just selected (HF-214).
+    // alt text, no crop, no border — over the picture just selected.
     const selectedHere = ed.objectSelection?.mode === "selected" && ed.pointInsideObject(ed.objectSelection.node, page, x, y);
     if (object && selectedHere && object.root === ed.objectSelection!.ref.root) object = void object.free?.();
     if (object) {

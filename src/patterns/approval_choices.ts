@@ -46,7 +46,7 @@ export function approvalChoices(
   const remembered =
     !provider || once
       ? [
-          choice("allow_thread", "Allow for this thread", standing),
+          choice("allow_thread", "Allow in thread", standing),
           choice("allow_always", "Always", standing),
         ]
       : [];

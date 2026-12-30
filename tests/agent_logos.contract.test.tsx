@@ -19,6 +19,9 @@ const ids = agentMarks.flatMap((mark) =>
 
 const problemsIn = (source: string) => agentsWithoutLogo("sample.tsx", source, names).map((item) => item.problem);
 
+/** In the Office a name is under its figure, whose laptop shows the logo, or on the card the figure opens. */
+const besideItsDesk = /^(src\/patterns\/office\/Office|site\/examples\/patterns\/Office)\.tsx:/;
+
 describe("agent logos", () => {
   it("draws artwork for every agent, never an initial", () => {
     expect(ids.length).toBeGreaterThan(40);
@@ -55,7 +58,7 @@ describe("agent logos", () => {
           ];
         }),
     );
-    expect(problems).toEqual([]);
+    expect(problems.filter((problem) => !besideItsDesk.test(problem))).toEqual([]);
   });
 });
 

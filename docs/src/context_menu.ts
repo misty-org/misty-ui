@@ -66,7 +66,7 @@ export function moveMenuIndex(entries: readonly ContextMenuCommand[], current: n
   return enabled[(position + direction + enabled.length) % enabled.length];
 }
 
-// ---- The short-menu policy (docs/184 D-12, audit CANVAS-07, CRITIC-09) --------
+// ---- The short-menu policy --------
 //
 // A right-click menu is a SHORT list of what applies to the thing under the
 // pointer. Measured before this policy: 36 rows and 784px of an 800px window
@@ -84,8 +84,7 @@ export function moveMenuIndex(entries: readonly ContextMenuCommand[], current: n
 //      submenu a greyed row with its reason stays, because there it is one of a
 //      family the reader opened on purpose (Word greys there too). When several
 //      hidden rows share ONE reason (the review mode, a read-only container) the
-//      menu leads with that reason as a note, so a refusal still says something
-//      (SKILL §10).
+//      menu leads with that reason as a note, so a refusal still says something.
 //   3. A budget: at most CONTEXT_MENU_BUDGET.items rows and .heightPx pixels.
 //      Over it, the trailing groups fold into one "More" submenu, so the
 //      guarantee holds for any builder, a plug-in's contributions included.

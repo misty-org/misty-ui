@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The File tab's own verbs (`FILE-01`): rename in the title bar, File > Info's
+// The File tab's own verbs: rename in the title bar, File > Info's
 // properties and Advanced Properties, Save As, and Print.
 //
 // Rename is Misty Sheets's title-strip rename (`webapp/editor.core.js`, `UX-CHR-10`, at
-// `b23c67c`; webapp/README.md): the name is a button, swapped for an input while
+// `b23c67c`): the name is a button, swapped for an input while
 // renaming, Enter or a click away commits and Esc cancels. Properties are the engine's
 // (`misty-slides-wasm` `file.rs`): each field change is one edit with an undo step, and
 // a save patches `docProps` through the writer. Every value from the file reaches the

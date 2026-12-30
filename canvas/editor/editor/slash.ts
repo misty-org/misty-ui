@@ -72,7 +72,7 @@ export const SLASH: SlashItem[] = [
     id: "sheet",
     run: (e, r) => insertLater(e, r, async () => [{ type: "spreadsheet", attrs: { sheetId: (await loadSheet()).createSheetBlock(docOf(e))[0] } }, { type: "paragraph" }]),
   },
-  // SHEET-06 (4h): a linked chart; its panel picks a sheet range or a database.
+  // A linked chart; its panel picks a sheet range or a database.
   { id: "chart", run: (e, r) => insertBlock(e, r, [{ type: "chart", attrs: { kind: "bar" } }, { type: "paragraph" }]) },
   { id: "table", run: (e, r) => {
       insertBlock(e, r, [tableJSON(3, 3), { type: "paragraph" }]);

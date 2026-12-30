@@ -3,7 +3,7 @@
 
 // Copy, cut and paste, including the cross-application HTML flavour.
 //
-// Split out of the single `editor.js` under `MNT-005`. The shared state
+// Split out of the single `editor.js`. The shared state
 // stays in `editor.js` and is imported here as a live binding: every
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
@@ -81,7 +81,7 @@ const MULTIPLE_SELECTIONS = "This action won't work on multiple selections.";
 ///
 /// That is the multiple selection Excel copies, stitched together: Go To
 /// Special ▸ Visible cells only leaves exactly this shape around hidden rows
-/// and columns, which is how "copy only what is shown" works (XL-UX-176). The
+/// and columns, which is how "copy only what is shown" works. The
 /// test runs over row bands rather than rows, so a whole-column area costs
 /// nothing.
 export function selectionGrid(areas: readonly CellRange[]): SelectionGrid | null {
@@ -119,7 +119,7 @@ export async function doCopy(): Promise<void> {
   const outline: CellRange = grid
     ? { r0: grid.rows[0], c0: grid.cols[0], r1: grid.rows[grid.rows.length - 1], c1: grid.cols[grid.cols.length - 1] }
     : effectiveRange();
-  // Nothing on success (`XL-UX-032`): the marching ants are the signal. Excel
+  // Nothing on success: the marching ants are the signal. Excel
   // also prompts "Select destination and press ENTER or choose Paste", which
   // would be false here until Enter pastes a marquee. A refusal is said, and
   // ends with the next selection change like any other message.
@@ -141,7 +141,7 @@ export function doPasteMode(mode: string): void {
     wasm.session_clip_paste_mode(state.sheet, state.sel.row, state.sel.col, mode);
     if (!wasm.session_clip_has()) stopMarch(); // a cut was consumed
     draw();
-    // The pasted cells are the report (`XL-UX-032`).
+    // The pasted cells are the report.
     status.textContent = "";
   } catch { status.textContent = "paste blocked"; }
 }

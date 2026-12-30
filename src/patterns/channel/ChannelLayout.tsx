@@ -91,7 +91,7 @@ function iconOnly(item: ActionBarItem): ActionBarItem {
  * done to it, and as `actions` only the icons that open a panel beside it.
  */
 export function ChannelHeader(props: {
-  /** In-row conversation navigation in place of the static title. */
+  /** In-row conversation navigation, such as the page's tabs, in place of the static title. */
   navigation?: ReactNode;
   icon?: LucideIcon;
   /** An agent's face for its chat, in place of an icon. */
@@ -137,15 +137,19 @@ export function ChannelHeader(props: {
   return (
     <header className="min-w-0">
       <FramedBar
+        // A tab brings a box of its own, so it sits as far in as it does from the bar's top.
+        className={props.navigation ? "pl-(--ui-bar-inset)" : undefined}
         start={
           <>
             {back ? <BackButton onClick={back.pop} /> : null}
-            {props.leading ??
-              (Icon ? (
-                <Text bare tone="muted" className="flex shrink-0">
-                  <Icon aria-hidden="true" />
-                </Text>
-              ) : null)}
+            {props.navigation
+              ? null
+              : (props.leading ??
+                (Icon ? (
+                  <Text bare tone="muted" className="flex shrink-0">
+                    <Icon aria-hidden="true" />
+                  </Text>
+                ) : null))}
             {props.navigation ?? (
               <>
                 <Text
@@ -184,18 +188,18 @@ export function ChannelHeader(props: {
                     </OverflowFadeText>
                   </>
                 ) : null}
-                {props.menu ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <IconButton label={`${props.name} actions`} variant="quiet" className="text-cream-muted">
-                        <MoreHorizontal />
-                      </IconButton>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">{props.menu}</DropdownMenuContent>
-                  </DropdownMenu>
-                ) : null}
               </>
             )}
+            {props.menu ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton label={`${props.name} actions`} variant="quiet" className="text-cream-muted">
+                    <MoreHorizontal />
+                  </IconButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">{props.menu}</DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
           </>
         }
       >

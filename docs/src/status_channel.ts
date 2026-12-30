@@ -3,7 +3,7 @@
 // The editor's feedback channel: one place that decides how a status message
 // reaches a person, and the DOM half of `status_policy.mjs`.
 //
-// `109` UX-017. Before this there was exactly one channel — painted text in
+// Before this there was exactly one channel — painted text in
 // `.foot-left` — and both live regions were INSIDE it. `.foot-left` is
 // `display: none` below 620px, and a `display: none` subtree is not in the
 // accessibility tree, so below that width a refusal was invisible *and*
@@ -118,9 +118,8 @@ export function createStatusChannel({ scope, statusLine }: StatusChannelDeps): S
     // them meets the last error long after it stopped being true.
     statusChannelSlice.set(scope, { live: "", alert: "" });
     if (!text) return;
-    // Clear-then-write-next-frame, as ONLYOFFICE does on a later tick: a live
-    // region only announces a CHANGE, and the same refusal twice is the same
-    // text.
+    // Clear-then-write-next-frame: a live region only announces a CHANGE, and
+    // the same refusal twice is the same text.
     requestAnimationFrame(() => {
       statusChannelSlice.set(scope, region === "alert" ? { alert: text } : { live: text });
     });

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Alt Text pane (`PAR-44`): Shape Format > Alt Text, Picture Format > Alt Text and
+// The Alt Text pane: Shape Format > Alt Text, Picture Format > Alt Text and
 // the right-click menu, as PowerPoint for the web opens it at the right. One box: the
 // selected shape's description for screen readers, `cNvPr/@descr`. What is typed is
 // set a moment after typing stops, and when the box loses the focus, one undo step a

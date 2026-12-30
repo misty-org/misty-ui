@@ -4,7 +4,7 @@
 /** Which tracked-change card the caret is inside.
  *
  *  Extracted from `main.js`'s `syncActiveReviewCommentToCaret`, where the rule
- *  — "the smallest containing range wins when several stack" (REVIEW-GAP-019) —
+ *  — "the smallest containing range wins when several stack" —
  *  sat in a loop over module state and could not be asserted at all. Several
  *  ranges stacking on one caret is exactly the case that is hard to set up
  *  through the chrome and trivial to state here.

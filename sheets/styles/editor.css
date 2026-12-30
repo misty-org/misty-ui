@@ -139,7 +139,7 @@
      that set `dangerColor` changed exactly nothing. Two different reds were
      spelled out instead — `#e53935` for an invalid-input ring and `#e5484d`
      for a destructive menu item — which is the same value meaning the same
-     thing written twice, differently (`UX-TOKEN-01`). */
+     thing written twice, differently. */
   --misty-sheets-danger-color: #e5484d;
   /* These were already honoured through a `var(…, fallback)`, so setting them
      worked; declaring them here makes the default discoverable in the same
@@ -161,14 +161,14 @@
      — the *default* accent, spelled out. A host that set a brand accent got
      brand-coloured buttons and blue focus rings, which is exactly the "assembled
      rather than designed" look, and it was invisible to us because our own
-     accent is that blue (`UX-TOKEN-01`). */
+     accent is that blue. */
   --misty-sheets-elevation-raised: var(--misty-sheets-control-shadow);
   --misty-sheets-elevation-overlay: var(--misty-sheets-popover-shadow);
   --misty-sheets-accent-ring: color-mix(in srgb, var(--misty-sheets-accent-color) 32%, transparent);
   --misty-sheets-accent-soft: color-mix(in srgb, var(--misty-sheets-accent-color) 18%, transparent);
   --misty-sheets-danger-ring: color-mix(in srgb, var(--misty-sheets-danger-color) 30%, transparent);
   --misty-sheets-mono-font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  /* A cell note's own colours (XL-UX-039). Part of the document, not of the
+  /* A cell note's own colours. Part of the document, not of the
      chrome — Excel's note is the same pale yellow in every theme, as the red
      corner mark that leads to it is — so defined once and not redefined by
      the dark blocks below. */
@@ -217,7 +217,7 @@
      — the *default* accent, spelled out. A host that set a brand accent got
      brand-coloured buttons and blue focus rings, which is exactly the "assembled
      rather than designed" look, and it was invisible to us because our own
-     accent is that blue (`UX-TOKEN-01`). */
+     accent is that blue. */
   --misty-sheets-elevation-raised: var(--misty-sheets-control-shadow);
   --misty-sheets-elevation-overlay: var(--misty-sheets-popover-shadow);
   --misty-sheets-accent-ring: color-mix(in srgb, var(--misty-sheets-accent-color) 32%, transparent);
@@ -262,7 +262,7 @@
        — the *default* accent, spelled out. A host that set a brand accent got
        brand-coloured buttons and blue focus rings, which is exactly the "assembled
        rather than designed" look, and it was invisible to us because our own
-       accent is that blue (`UX-TOKEN-01`). */
+       accent is that blue. */
     --misty-sheets-elevation-raised: var(--misty-sheets-control-shadow);
     --misty-sheets-elevation-overlay: var(--misty-sheets-popover-shadow);
     --misty-sheets-accent-ring: color-mix(in srgb, var(--misty-sheets-accent-color) 32%, transparent);
@@ -312,12 +312,12 @@
 }
 /* Folded away by the menu bar's caret, handing its 52px to the grid. */
 .misty-sheets-html .app-header.collapsed { display: none; }
-/* **What this strip says** (`UX-CHR-03`, `docs/88` §2).
+/* **What this strip says**.
  *
  * A document name and its save state, drawn the way a title bar draws them —
  * the name in the page's own text colour at the weight of a title, the state
  * beside it as fine print. There is no logo, no wordmark, no `Alpha` pill and
- * no version here any more: none of Excel, LibreOffice Calc, OnlyOffice,
+ * no version here any more: none of Excel, LibreOffice Calc,
  * Google Sheets or Numbers names its product inside the document window, and
  * this region was the largest single reason the editor read as a web page.
  *
@@ -332,19 +332,19 @@
 /* Fine print, and never a colour: "unsaved" here is a fact about a browser tab,
    not a warning. `.autosave-state` in the status bar is the one that shouts,
    because that one says the safety net has stopped. */
-.misty-sheets-html .doc-state { font-size: 11.5px; color: var(--misty-sheets-faint-text-color); white-space: nowrap; }
+.misty-sheets-html .doc-state { font-size: 12px; color: var(--misty-sheets-faint-text-color); white-space: nowrap; }
 .misty-sheets-html .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
-/* **One metric set, not two** (`UX-CHR-05`, `docs/88` §3.2).
+/* **One metric set, not two**.
  *
  * These numbers used to be the *web* ones — a 48px band of 30px buttons with a
  * 10px gap — and `.misty-sheets-chrome-native` carried a second, tighter set to correct
  * them for the desktop. Two sets of metrics for one editor drift, and they had:
  * the desktop block reached fourteen selectors, three of which had to be
- * removed again in `UX-DESK-01` for having shrunk a control below what the page
- * already drew. The desktop set was the one that had been measured against
- * LibreOffice, OnlyOffice and Excel, so it is the one that survives, here, for
- * both mounts. `docs/88` §7's "one composition, three mounts" is what is left:
+ * removed again for having shrunk a control below what the page
+ * already drew. The desktop set was the one that had been measured against LibreOffice
+ * and Excel, so it is the one that survives, here, for
+ * both mounts. The "one composition, three mounts" is what is left:
  * the chromes now differ in *regions* — who draws the menu bar, and whether a
  * document strip is needed — and in nothing else.
  *
@@ -402,7 +402,7 @@
    pass rewrites `data-tip`, and this follows it. */
 .misty-sheets-html .tb-flyout .tb-btn[data-tip]::after {
   content: attr(data-tip);
-  font: 400 12.5px/1 var(--misty-sheets-font-family, inherit);
+  font: 400 13px/1 var(--misty-sheets-font-family, inherit);
   color: var(--misty-sheets-text-color); white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
 }
@@ -461,7 +461,7 @@
 /* Left rail holds the ✓ for toggle items so labels stay aligned. */
 .misty-sheets-html .mi-check { width: 14px; flex: 0 0 14px; color: var(--misty-sheets-accent-color); font-size: 12px; }
 .misty-sheets-html .mi-label { flex: 1 1 auto; }
-.misty-sheets-html .mi-key { color: var(--misty-sheets-faint-text-color); font-size: 11.5px; margin-left: 18px; }
+.misty-sheets-html .mi-key { color: var(--misty-sheets-faint-text-color); font-size: 12px; margin-left: 18px; }
 .misty-sheets-html .mi-caret { color: var(--misty-sheets-muted-text-color); margin-left: 8px; }
 .misty-sheets-html .menu-drop .menu-sep, .misty-sheets-html .menu-sub .menu-sep {
   height: 1px; margin: 4px 6px; background: var(--misty-sheets-border-color); border: 0;
@@ -496,7 +496,7 @@
 }
 .misty-sheets-html .misty-sheets-btn:hover { border-color: var(--misty-sheets-border-hover-color); }
 
-/* ── Crash recovery bar (`SAVE-03`, `docs/83` §4.3) ──────────────────────────
+/* ── Crash recovery bar ──────────────────────────
    A band above the toolbar, present only when this browser holds a draft from
    a session that ended without one. It is deliberately not a modal: a recovered
    document is offered, never applied, and a dialog that blocks the editor to
@@ -511,7 +511,7 @@
   flex: 0 0 auto; padding: 8px 12px;
   border-bottom: 1px solid var(--misty-sheets-border-color);
   background: color-mix(in srgb, var(--misty-sheets-accent-color) 8%, var(--misty-sheets-background-color));
-  font-size: 12.5px; line-height: 1.5; color: var(--misty-sheets-text-color);
+  font-size: 13px; line-height: 1.5; color: var(--misty-sheets-text-color);
 }
 .misty-sheets-html .misty-sheets-recovery[hidden] { display: none; }
 .misty-sheets-html .misty-sheets-recovery-row {
@@ -562,17 +562,17 @@
 .misty-sheets-html .sort-head { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; cursor: pointer; }
 .misty-sheets-html .sort-keys { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
 .misty-sheets-html .sort-key { display: grid; grid-template-columns: 64px 1fr 110px; align-items: center; gap: 8px; }
-.misty-sheets-html .sort-lbl { color: var(--misty-sheets-muted-text-color); font-size: 12.5px; }
+.misty-sheets-html .sort-lbl { color: var(--misty-sheets-muted-text-color); font-size: 13px; }
 .misty-sheets-html .sort-key select {
   height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--misty-sheets-control-border-color);
   background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); font: inherit; font-size: 13px; min-width: 0;
 }
 .misty-sheets-html .misty-sheets-modal-body kbd {
-  font: 11.5px var(--misty-sheets-mono-font-family); background: var(--misty-sheets-surface-color); border: 1px solid var(--misty-sheets-border-color);
+  font: 12px var(--misty-sheets-mono-font-family); background: var(--misty-sheets-surface-color); border: 1px solid var(--misty-sheets-border-color);
   border-radius: 5px; padding: 1px 6px;
 }
 .misty-sheets-html .misty-sheets-modal-body .kb-row { display: flex; justify-content: space-between; gap: 20px; padding: 3px 0; }
-/* **A group is a rule, and nothing else** (`UX-CHR-05`, `docs/88` §3.1).
+/* **A group is a rule, and nothing else**.
  *
  * This was a filled 10px-radius capsule *and* a 1px `.tb-sep` — the same
  * statement made twice, and weakly: the fill is `--misty-sheets-surface-color` on a white
@@ -583,14 +583,13 @@
  * says to avoid rounded corners on the container because it implies the
  * container expands on interaction, which is exactly how the bar was read.
  *
- * All four desktop competitors use a rule alone, and two of them declare it as
- * a first-class element: LibreOffice's `<toolbar:toolbarseparator/>` in
- * `standardbar.xml`, OnlyOffice's `separator.short` as a `border-left`.
+ * The desktop spreadsheets use a rule alone; LibreOffice declares it as a
+ * first-class element, `<toolbar:toolbarseparator/>` in `standardbar.xml`.
  *
  * It is also 25px per boundary cheaper — a 10px gap, a rule with `margin: 0
  * 2px`, another 10px gap, plus 4px of capsule padding — which is about 200px of
- * the 1463px the bar needed, spent restating a grouping the rule already made
- * (`docs/88` §1.1). The budget is now `6px rule 6px`. */
+ * the 1463px the bar needed, spent restating a grouping the rule already made.
+ * The budget is now `6px rule 6px`. */
 .misty-sheets-html .tb-group {
   display: flex; align-items: center; gap: 2px; padding: 0;
   border-radius: 0; background: transparent;
@@ -599,7 +598,7 @@
 .misty-sheets-html .tb-group.controls { gap: 4px; }
 .misty-sheets-html .tb-select {
   height: 28px; padding: 0 9px; border: 1px solid var(--misty-sheets-control-border-color); border-radius: 6px;
-  background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); font-size: 12.5px; cursor: pointer; max-width: 132px;
+  background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); font-size: 13px; cursor: pointer; max-width: 132px;
 }
 .misty-sheets-html .tb-select:hover { border-color: var(--misty-sheets-border-hover-color); }
 .misty-sheets-html .tb-size { width: 62px; }
@@ -643,16 +642,15 @@
 
 /* Icon buttons: transparent, lift to white on hover, white+accent when on.
  *
- * **28px, and a 3px radius** (`UX-CHR-05`). `docs/88` §3.2 decides 26; this is
- * 28 and the difference is on the record rather than silent, because 26 is the
- * number `UX-DESK-01` already put in a desktop window and then *corrected* on
- * measurement — LibreOffice's toolbar buttons run ~26-30, OnlyOffice's 32-36,
- * Excel's ribbon larger again, and ~28 is where a mouse target starts needing
- * aim. `docs/88`'s table reads "now (desktop) 26x26" against a tree that
- * predates that correction, so its 26 is a restatement of the defect rather
- * than a decision about it, and `editor.native-chrome` asserts the 28px floor
- * outright. The radius is the design's: 8px is a pill, and OnlyOffice sets
- * `--border-radius-button-toolbar: 1px`. */
+ * **28px, and a 3px radius**. The design decides 26; this is 28 and the
+ * difference is on the record rather than silent, because 26 is the number an
+ * earlier change already put in a desktop window and then *corrected* on
+ * measurement — LibreOffice's toolbar buttons run ~26-30, Excel's ribbon larger
+ * again, and ~28 is where a mouse target starts needing aim. The table
+ * reads "now (desktop) 26x26" against a tree that predates that correction, so
+ * its 26 is a restatement of the defect rather than a decision about it, and
+ * `editor.native-chrome` asserts the 28px floor outright. The radius is the
+ * design's: 8px is a pill. */
 .misty-sheets-html .toolbar .tb-btn {
   width: 28px; height: 28px; padding: 0; border: 0; border-radius: 3px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -667,7 +665,7 @@
 .misty-sheets-html .toolbar .tb-btn.glyph { font-size: 13px; font-weight: 600; color: var(--misty-sheets-icon-color); }
 .misty-sheets-html .toolbar .tb-btn.glyph.mono { font-family: var(--misty-sheets-mono-font-family); font-size: 12px; }
 /* Increase/decrease-decimal glyphs (".0→" / "←.0") need a smaller size to fit. */
-.misty-sheets-html .toolbar .tb-btn.glyph.nf-dec { font-size: 10.5px; letter-spacing: -0.5px; }
+.misty-sheets-html .toolbar .tb-btn.glyph.nf-dec { font-size: 11px; letter-spacing: -1px; }
 
 .misty-sheets-html .settings { position: relative; }
 .misty-sheets-html .tb-icon {
@@ -676,7 +674,7 @@
   display: inline-flex; align-items: center; justify-content: center;
 }
 .misty-sheets-html .tb-icon:hover { border-color: var(--misty-sheets-border-hover-color); background: var(--misty-sheets-surface-color); color: var(--misty-sheets-text-color); }
-/* Settings, in its two forms (`UX-DESK-01`).
+/* Settings, in its two forms.
  *
  * `fixed`, not `absolute`: the panel is no longer a child of the gear's wrapper
  * — see the comment above it in `editor.html` — so there is no positioned
@@ -792,7 +790,7 @@
    exactly as tall as the space below the button overflowed the viewport by
    precisely that much. */
 .misty-sheets-html .popmenu { overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
-/* **A menu row is 25px with a mouse, not 33** (`UX-CHR-13`).
+/* **A menu row is 25px with a mouse, not 33**.
    At `8px 10px` the cell context menu's 41 rows made a 638px panel — taller
    than the window on a laptop, and every one of those rows was half padding.
    Excel's own context menu row is ~24px and macOS's is ~22, so 33 was not a
@@ -806,13 +804,13 @@
   font-size: 13px; font-weight: 500; cursor: pointer;
 }
 .misty-sheets-html .popmenu button:hover { background: var(--misty-sheets-surface-color); }
-/* A greyed row — Excel's Paste Special… with nothing copied (XL-UX-034). */
+/* A greyed row — Excel's Paste Special… with nothing copied. */
 .misty-sheets-html .popmenu button:disabled,
 .misty-sheets-html .popmenu button:disabled:hover { color: var(--misty-sheets-disabled-color); background: transparent; cursor: default; }
-/* The only statement of grouping there is (`UX-CHR-05`). Its `margin: 0 2px`
+/* The only statement of grouping there is. Its `margin: 0 2px`
    is folded into the bar's own 6px gap rather than added on top of it: the
    budget is `6px rule 6px`, and the margin was 28px of the toolbar's width
-   across seven boundaries — enough that the first draft of `docs/88`
+   across seven boundaries — enough that the first draft of the design
    mis-measured the bar by exactly that amount. */
 .misty-sheets-html .tb-sep { width: 1px; height: 20px; background: var(--misty-sheets-border-color); margin: 0; flex: 0 0 auto; }
 
@@ -833,7 +831,7 @@
   content: "✓"; position: absolute; left: 0.5625rem; top: 50%; transform: translateY(-50%);
   color: var(--misty-sheets-text-color); font-size: 0.8125rem; line-height: 1;
 }
-/* Excel's "Paste Options:" (XL-UX-034): a bold heading over a row of square
+/* Excel's "Paste Options:": a bold heading over a row of square
    icon buttons, not a list of rows. */
 .misty-sheets-html .ctx-heading { font-size: 0.75rem; font-weight: 600; color: var(--misty-sheets-text-color); padding: 0.25rem 0.625rem 0.125rem; }
 .misty-sheets-html .ctx-paste-row { display: flex; gap: 0.125rem; padding: 0 0.5rem 0.25rem; }
@@ -869,7 +867,7 @@
   width: 32px; height: 26px; padding: 0; border: 1px solid var(--misty-sheets-border-color);
   border-radius: 6px; background: var(--misty-sheets-background-color); cursor: pointer;
 }
-.misty-sheets-html .color-menu .cm-label { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--misty-sheets-muted-text-color); }
+.misty-sheets-html .color-menu .cm-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--misty-sheets-muted-text-color); }
 .misty-sheets-html .color-menu .cm-custom { display: flex; gap: 6px; }
 .misty-sheets-html .color-menu .cm-hex {
   flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 6px 8px;
@@ -905,7 +903,7 @@
 .misty-sheets-html .tooltip {
   position: fixed; z-index: 200; pointer-events: none;
   background: var(--misty-sheets-tooltip-background-color, #1f2430); color: var(--misty-sheets-tooltip-text-color, #fff);
-  padding: 4px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 500;
+  padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;
   line-height: 1.3; white-space: nowrap; box-shadow: var(--misty-sheets-popover-shadow);
   opacity: 0; transition: opacity .08s ease;
 }
@@ -916,8 +914,8 @@
   width: 90px; padding: 3px 6px; border: 1px solid var(--misty-sheets-accent-color); border-radius: 5px;
   background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); font-size: 13px; font-weight: 600; outline: none;
 }
-/* The engine/document line. It is a **status bar** item now, in every chrome
-   (`UX-CHR-03`) — it used to sit in the branding strip and be relocated here by
+/* The engine/document line. It is a **status bar** item now, in every chrome —
+   it used to sit in the branding strip and be relocated here by
    `placeNativeChrome()` for the desktop alone. No `max-width`: down here it
    competes with a status bar rather than with a brand mark, and a truncated
    error message is the one thing this line must not be. */
@@ -925,11 +923,11 @@
   color: var(--misty-sheets-faint-text-color); font-size: 12px; white-space: nowrap;
   min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis;
 }
-/* The offer to re-run a job that was stopped for taking too long (`SEC-017`).
+/* The offer to re-run a job that was stopped for taking too long.
    A sibling of the status text, not a child: `.tb-status` is one ellipsised
    line with a `max-width`, so a control inside it is clipped out of reach. */
 .misty-sheets-html .keep-waiting { padding: 3px 9px; font-size: 12px; border-radius: 6px; flex: 0 0 auto; }
-/* Open and save progress (`PERF-16`), where Excel draws it: in the status bar,
+/* Open and save progress, where Excel draws it: in the status bar,
    beside "Opening 'name'" / "Saving 'name'". Created only while a file job
    runs. `indeterminate` is the stretch where the worker is reading or writing
    and has no count to report. */
@@ -968,34 +966,33 @@
   border-bottom: 1px solid var(--misty-sheets-border-color); background: var(--misty-sheets-background-color); flex: 0 0 auto;
 }
 /* Name box (higher specificity than `.formula-bar input` so it stays narrow). */
-/* **One flat bar with a single seam, not two bordered controls on a plate**
-   (`UX-CHR-08`, `docs/88` §4). The Name Box and the input were independently
-   bordered 6px-radius controls floating on the bar with 63px of buttons between
-   them, which is an HTML form rather than a formula bar. All four desktop
-   competitors draw one surface with a 1px rule after the Name Box: OnlyOffice
-   literally `--celleditor-cell-name-border-right`, LibreOffice an
+/* **One flat bar with a single seam, not two bordered controls on a plate**.
+   The Name Box and the input were independently bordered 6px-radius controls
+   floating on the bar with 63px of buttons between
+   them, which is an HTML form rather than a formula bar. The other spreadsheets
+   draw one surface with a 1px rule after the Name Box: LibreOffice an
    `InsertSeparator(1)` immediately after the widget, Sheets a vertical divider,
    Excel a divider that doubles as the resize grip.
 
    The Name Box keeps its 112px — that width was already right, measured against
-   Excel's 110-130 and OnlyOffice's exact 100. What was wrong was the box drawn
+   Excel's 110-130. What was wrong was the box drawn
    around it. */
-/* XL-UX-018: the formula bar, name box and function hints are in the UI font,
+/* The formula bar, name box and function hints are in the UI font,
    as Excel's are; the in-cell editor takes the cell's font (positionInline). */
 .misty-sheets-html .formula-bar .cell-ref {
   /* 28px, not 26. It was 26 plus a 1px border on each side, and dropping the
-     border dropped the box under the 28px floor `UX-CHR-01` asserts — caught by
+     border dropped the box under the 28px floor the tests assert — caught by
      `the desktop and the page share one metric set`, which is what that floor is
      for. The border went; the target size it was accidentally providing must
      not. */
   flex: 0 0 auto; width: 84px; height: 28px; text-align: center; font-family: inherit; font-weight: 600;
-  font-size: 12.5px; color: var(--misty-sheets-text-color); padding: 0 6px; border: 0;
+  font-size: 13px; color: var(--misty-sheets-text-color); padding: 0 6px; border: 0;
   border-radius: 0; background: transparent;
 }
 .misty-sheets-html .formula-bar .cell-ref:focus { outline: none; background: var(--misty-sheets-popover-background-color); }
 .misty-sheets-html .formula-bar .fx { font-family: Georgia, serif; font-style: italic; font-size: 14px; color: var(--misty-sheets-muted-text-color); padding: 0 2px; flex: 0 0 auto; }
 .misty-sheets-html .formula-bar textarea#formula-input {
-  /* **`border-box`, and the height is the line's** (`UX-CHR-08` follow-up).
+  /* **`border-box`, and the height is the line's**.
      Without it the 26px height and 4px padding added to a 34px box inside a
      36px bar, so the text sat hard against the top instead of on the bar's
      centre line — beside a Name Box that is centred, which is what made the
@@ -1020,11 +1017,11 @@
   display: flex; align-items: center; gap: 0.5rem; height: 1.625rem; padding: 0 0.5rem; flex: 0 0 auto;
   border-top: 1px solid var(--misty-sheets-border-color); background: var(--misty-sheets-background-color);
 }
-/* **The sheet-tab row** (`XL-UX-033`, `XL-UX-052`): navigation, tabs, the
-   splitter, then the horizontal scrollbar, which takes the rest of the row.
-   The tabs get a fixed share of the row rather than their content's width —
-   Excel's tab area is the splitter's position, not the tabs' — so adding a
-   sheet does not move the scrollbar under the pointer. */
+/* **The sheet-tab row**: navigation, tabs, the splitter, then the horizontal
+   scrollbar, which takes the rest of the row. The tabs get a fixed share of the
+   row rather than their content's width — Excel's tab area is the splitter's
+   position, not the tabs' — so adding a sheet does not move the scrollbar under
+   the pointer. */
 .misty-sheets-html .sheet-bar {
   display: flex; align-items: center; gap: 0.125rem; height: 2rem; padding: 0 0 0 0.5rem; flex: 0 0 auto;
   border-top: 1px solid var(--misty-sheets-border-color); background: var(--misty-sheets-surface-color);
@@ -1041,7 +1038,7 @@
   position: relative; left: auto; right: auto; bottom: auto;
   flex: 1 1 0; min-width: 3rem; height: var(--misty-scrollbar-size, 0.4375rem); margin-right: var(--misty-scrollbar-size, 0.4375rem);
 }
-/* Lock-key indicators (`XL-UX-030`): plain status-bar text, like the mode. */
+/* Lock-key indicators: plain status-bar text, like the mode. */
 .misty-sheets-html .sb-indicator { font-size: 0.75rem; color: var(--misty-sheets-muted-text-color); white-space: nowrap; flex: 0 0 auto; }
 .misty-sheets-html .sb-indicator[hidden] { display: none; }
 /* Customize Status Bar unticks: the controls go, the bar keeps its layout. */
@@ -1068,7 +1065,7 @@
 }
 .misty-sheets-html .sheet-tab {
   height: 26px; padding: 0 10px; border: 0; border-radius: 6px;
-  background: transparent; color: var(--misty-sheets-muted-text-color); font-size: 12.5px; font-weight: 600;
+  background: transparent; color: var(--misty-sheets-muted-text-color); font-size: 13px; font-weight: 600;
   cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px;
 }
 .misty-sheets-html .sheet-tab::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--misty-sheets-x-tab-color, transparent); flex: 0 0 auto; display: none; }
@@ -1077,7 +1074,7 @@
 .misty-sheets-html .sheet-tab.active { background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); box-shadow: var(--misty-sheets-control-shadow); }
 .misty-sheets-html .sheet-tab.active::before { display: inline-block; background: var(--misty-sheets-x-tab-color, var(--misty-sheets-accent-color)); }
 .misty-sheets-html .sheet-tab.dragging { opacity: 0.45; }
-/* **The selection summary is text in the status bar** (`UX-CHR-04`).
+/* **The selection summary is text in the status bar**.
  *
  * Everything that made it a panel is deleted rather than overridden: the
  * `position: absolute` at `bottom: 16px; right: 24px`, the `z-index`, the 11px
@@ -1099,7 +1096,7 @@
 .misty-sheets-html .sel-stats b { color: var(--misty-sheets-text-color); font-weight: 600; font-variant-numeric: tabular-nums; }
 .misty-sheets-html .bottom-status {
   margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
-  font-size: 11.5px; color: var(--misty-sheets-faint-text-color); white-space: nowrap;
+  font-size: 12px; color: var(--misty-sheets-faint-text-color); white-space: nowrap;
 }
 .misty-sheets-html .bottom-status .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--misty-sheets-success-color); }
 /* Zoom, at the far right of the status bar — Excel's and Sheets' position.
@@ -1143,7 +1140,7 @@
   width: 12px;
   height: 12px;
   margin-top: -4px;
-  border: 1.5px solid var(--misty-sheets-text-color);
+  border: 2px solid var(--misty-sheets-text-color);
   border-radius: 50%;
   background: var(--misty-sheets-muted-text-color);
 }
@@ -1160,7 +1157,7 @@
 .misty-sheets-html .zoom-slider::-moz-range-thumb {
   width: 12px;
   height: 12px;
-  border: 1.5px solid var(--misty-sheets-text-color);
+  border: 2px solid var(--misty-sheets-text-color);
   border-radius: 50%;
   background: var(--misty-sheets-muted-text-color);
 }
@@ -1170,7 +1167,7 @@
 .misty-sheets-html .zoom-level {
   min-width: 42px; height: 20px; padding: 0 4px; border: 0; border-radius: 5px;
   background: transparent; color: var(--misty-sheets-muted-text-color);
-  font-size: 11.5px; font-variant-numeric: tabular-nums; text-align: right; cursor: pointer;
+  font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; cursor: pointer;
 }
 .misty-sheets-html .zoom-level:hover { background: var(--misty-sheets-surface-color); color: var(--misty-sheets-text-color); }
 /* On a narrow window the sheet tabs are what the user needs; the slider is the
@@ -1184,8 +1181,8 @@
  * editor had *no visible way to see which sheet you were on, switch sheet, or
  * add one*. It is the last item in a flex row that has `flex: 0 1 auto`, so it
  * is the only thing that can give, and three neighbours totalling 340px took
- * everything. `UX-MOB-05` measured it and left it, correctly — this wants the
- * bar laid out again, not bigger buttons.
+ * everything. An earlier change measured it and left it, correctly — this wants
+ * the bar laid out again, not bigger buttons.
  *
  * A width query, not `(pointer: coarse)` like the block further down. That one
  * argues the question is what is doing the pointing rather than how wide the
@@ -1216,20 +1213,20 @@
   .misty-sheets-html .cell-mode { display: none; }
   .misty-sheets-html .bottom-status-more { display: none; }
   .misty-sheets-html .zoom-widget { padding-left: 6px; margin-left: 0; }
-  /* **The status line yields before the tabs do** (`UX-CHR-03`).
+  /* **The status line yields before the tabs do**.
      `#tb-status` is a status-bar item in every chrome now, and on a 390px phone
      that is one more claimant in a bar that already did not fit: the tab pill
      went from holding its 134px of tabs to 123px, which is the sliver
      `editor.touch` watches for. Shrink order rather than a second placement —
      the tab strip is the only route to another sheet and the status line is a
-     readout, so the readout ellipsises first. `UX-MOB-07` is the open row for
+     readout, so the readout ellipsises first. It is still open
      what this bar should actually do at this width. */
   .misty-sheets-html .bottom-bar .tb-status { flex-shrink: 999; }
-  /* The selection summary is a status-bar item now (`UX-CHR-04`), and this bar
+  /* The selection summary is a status-bar item now, and this bar
      does not fit its own contents at 390px — `#sheet-tabs` is squeezed to 4px
      there. Three statistics would push the document past the viewport, which is
      the failure `editor.narrow-screens` and `editor.touch-targets` both watch
-     for. `UX-MOB-07` is the open row for what this bar should do narrow; until
+     for. It is still open what this bar should do narrow; until
      it is answered the summary is the item that yields, because it is the only
      one here that is a *readout* of something the grid is already showing. */
   .misty-sheets-html .bottom-bar .sel-stats { display: none; }
@@ -1289,7 +1286,7 @@
   font-size: 13px; line-height: 1.45; white-space: pre-wrap; pointer-events: none;
 }
 @media (prefers-color-scheme: dark) { .misty-sheets-html .comment-tip { background: #3a340f; color: #f4e7b0; border-color: #6b5c1e; } }
-/* A note (XL-UX-039): the sticky box beside its cell, edited in place and
+/* A note: the sticky box beside its cell, edited in place and
    shown the same way on hover. Square and flat, with the writer's name in bold
    at the top, as Excel draws it — not the rounded tooltip above. */
 .misty-sheets-html .misty-sheets-note-editor {
@@ -1324,7 +1321,7 @@
   position: fixed; z-index: 70; max-width: 420px;
   background: var(--misty-sheets-popover-background-color); border: 1px solid var(--misty-sheets-control-border-color); border-radius: 8px;
   padding: 5px 9px; box-shadow: var(--misty-sheets-popover-shadow);
-  font-family: inherit; font-size: 12.5px; color: var(--misty-sheets-muted-text-color);
+  font-family: inherit; font-size: 13px; color: var(--misty-sheets-muted-text-color);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
 }
 .misty-sheets-html .sig-tip[hidden] { display: none; }
@@ -1388,14 +1385,14 @@
 .misty-sheets-html .panel-swatches .swatch.on { border-color: var(--misty-sheets-text-color); }
 .misty-sheets-html .panel-actions { display: flex; gap: 8px; margin-top: 2px; }
 .misty-sheets-html .panel-actions button { flex: 1 1 auto; height: 34px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--misty-sheets-control-border-color); }
-.misty-sheets-html .panel-hint { font-size: 11.5px; color: var(--misty-sheets-faint-text-color); line-height: 1.4; }
+.misty-sheets-html .panel-hint { font-size: 12px; color: var(--misty-sheets-faint-text-color); line-height: 1.4; }
 
 /* The cell a custom conditional-format formula is written for. It is the whole
    difference between `=$D2>100` and `=D2>100`, so it is stated rather than
    left to be worked out. */
 .misty-sheets-html .cf-formula { font-family: var(--misty-sheets-mono-font-family); }
 .misty-sheets-html .cf-anchor {
-  font-size: 11.5px; line-height: 1.5; color: var(--misty-sheets-muted-text-color);
+  font-size: 12px; line-height: 1.5; color: var(--misty-sheets-muted-text-color);
   border-left: 3px solid var(--misty-sheets-accent-color); padding: 2px 0 2px 9px;
 }
 /* Which of the two things Apply is about to do. Louder than a hint, because a
@@ -1403,7 +1400,7 @@
    looking. */
 .misty-sheets-html .cf-editing { color: var(--misty-sheets-text-color); font-weight: 600; }
 .misty-sheets-html .cf-anchor-cell {
-  font-family: var(--misty-sheets-mono-font-family); font-weight: 700; font-size: 12.5px;
+  font-family: var(--misty-sheets-mono-font-family); font-weight: 700; font-size: 13px;
   color: var(--misty-sheets-text-color);
 }
 
@@ -1425,7 +1422,7 @@
    which would ring the whole grid every time you click a cell. The ring is for
    keyboard users, so it is gated on the last input being a key. */
 .misty-sheets-html[data-kbnav] #grid:focus, .misty-sheets-html[data-kbnav] #grid:focus { outline: 2px solid var(--misty-sheets-accent-color); outline-offset: -2px; }
-/* The same ring while the grid's keyboard is the IME host (XL-FEAT-023): the
+/* The same ring while the grid's keyboard is the IME host: the
    canvas does not have DOM focus then, the grid still has the keys. */
 .misty-sheets-html[data-kbnav] #grid.misty-sheets-keys, .misty-sheets-html[data-kbnav] #grid.misty-sheets-keys { outline: 2px solid var(--misty-sheets-accent-color); outline-offset: -2px; }
 /* Announcer for assistive tech — present in the a11y tree, not on screen. */
@@ -1448,7 +1445,7 @@
   resize: none; overflow: hidden; white-space: pre; line-height: 1.35;
 }
 /* Idle, the in-cell editor is the grid's keyboard so an input method can
-   compose into it (XL-FEAT-023): rendered (an IME will not compose into a
+   compose into it: rendered (an IME will not compose into a
    `display: none` element), focusable, and zero-sized on the active cell.
    `beginEdit` drops the class and the editor takes the cell's size. */
 .misty-sheets-html .inline-edit.misty-sheets-ime-host {
@@ -1559,7 +1556,7 @@
 .misty-sheets-html .sheet-all { margin-left: 2px; }
 .misty-sheets-html .popmenu .menu-item.on { font-weight: 700; }
 
-.misty-sheets-html .panel-check { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--misty-sheets-muted-text-color); margin: 4px 0; }
+.misty-sheets-html .panel-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--misty-sheets-muted-text-color); margin: 4px 0; }
 
 /* Chart panel: one block per series, its name and its values reference
    stacked so a long `Sheet1!$B$2:$B$400` is readable in a narrow column. */
@@ -1584,7 +1581,7 @@
 .misty-sheets-html .pivot-zone-empty { font-size: 12px; color: var(--misty-sheets-muted-text-color); padding: 2px 3px; }
 .misty-sheets-html .pivot-chip {
   display: flex; align-items: center; gap: 4px;
-  font-size: 12.5px; color: var(--misty-sheets-text-color); background: var(--misty-sheets-background-color);
+  font-size: 13px; color: var(--misty-sheets-text-color); background: var(--misty-sheets-background-color);
   border: 1px solid var(--misty-sheets-control-border-color); border-radius: 7px;
   padding: 4px 7px; cursor: grab; user-select: none;
 }
@@ -1694,7 +1691,7 @@
   display: flex; align-items: center;
 }
 .misty-sheets-html .fx-expand[aria-expanded="true"] svg { transform: rotate(180deg); }
-/* Last in the flow and pinned to the right edge (`UX-CHR-08`). `margin-left:
+/* Last in the flow and pinned to the right edge. `margin-left:
    auto` rather than a spacer element: the input is `flex: 1` and already
    takes the slack, so this only has to stop the chevron riding along with it. */
 .misty-sheets-html .formula-bar .fx-expand { margin-left: auto; flex: 0 0 auto; }
@@ -1768,7 +1765,7 @@
 }
 .misty-sheets-html .cmt-who { font-size: 12px; font-weight: 600; }
 .misty-sheets-html .cmt-when { font-size: 11px; color: var(--misty-sheets-faint-text-color); }
-.misty-sheets-html .cmt-text { font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.misty-sheets-html .cmt-text { font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
 .misty-sheets-html .cmt-resolved {
   align-self: flex-start;
   font-size: 11px;
@@ -1780,7 +1777,7 @@
 }
 .misty-sheets-html .cmt-author { margin-bottom: 6px; }
 
-/* Table banding (FC-08). Faint by design: a band is a reading aid, and one
+/* Table banding. Faint by design: a band is a reading aid, and one
    strong enough to compete with a cell's own fill or a conditional format
    makes the user's formatting harder to see rather than easier. */
 .misty-sheets-html, .misty-sheets-html {
@@ -1818,8 +1815,8 @@
 /* The create-table modal (Ctrl+T). Two columns — label beside its control —
    rather than a stack of full-width fields: this is a four-line question, and
    at the modal's own density it should read as one, not as a web form. A
-   refused range is answered by a message box over the dialog (docs/95
-   rule 8), not by a line inside it. */
+   refused range is answered by a message box over the dialog, not by a line
+   inside it. */
 .misty-sheets-html .misty-sheets-table-form {
   display: grid; grid-template-columns: auto minmax(0, 1fr);
   gap: 8px 10px; align-items: center; margin: 0 0 14px;
@@ -1852,7 +1849,7 @@
 .misty-sheets-html .misty-sheets-table-form .misty-sheets-table-styles { margin-bottom: 0; }
 .misty-sheets-html .misty-sheets-table-form .misty-sheets-check { cursor: pointer; }
 
-/* Column width / row height (UX-DLG-02) — the same two-column form as
+/* Column width / row height — the same two-column form as
    `.misty-sheets-table-form`, because it is the same kind of question asked of the same
    modal, and one dialog idiom is the point. The field is a number's width
    rather than the column's: a box sized for a paragraph invites a paragraph.
@@ -1892,7 +1889,7 @@
 }
 .misty-sheets-html .dv-prompt strong { font-size: 12px; }
 
-/* The scope choice in a column filter (COL-32, docs/71).
+/* The scope choice in a column filter.
    Sits above the footer so it is read before Apply is pressed rather than
    discovered afterwards — the two do very different things and only one of
    them is visible to everybody else in the document. */
@@ -1955,7 +1952,7 @@
    dark, reduced motion and contrast. `.menubar` and `.toolbar` are unwrapped
    flex rows, so on a phone they simply ran past the edge and widened the whole
    document to 779px: the page slid sideways, and half the toolbar could only be
-   reached by dragging the entire editor across (`UX-EDIT-01`).
+   reached by dragging the entire editor across.
 
    They scroll **within themselves** rather than wrapping. Wrapping would change
    the editor's height, and every pixel of that comes out of the grid — the one
@@ -2053,7 +2050,7 @@
   color: var(--misty-sheets-faint-text-color); margin: 10px 0 4px;
 }
 .misty-sheets-html .stats-rows { display: flex; flex-direction: column; gap: 1px; }
-.misty-sheets-html .stats-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 12.5px; }
+.misty-sheets-html .stats-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 13px; }
 .misty-sheets-html .stats-label { color: var(--misty-sheets-text-color); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .misty-sheets-html .stats-value { font-family: var(--misty-sheets-mono-font-family); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
 /* Numbers stored as text is a finding, not a statistic — it is the answer to
@@ -2064,8 +2061,8 @@
 /*
  * Measured on a phone (390x844) and a tablet (820x1180) with touch, before any
  * of this existed: **not one** of the editor's 27 pointer targets reached 44px,
- * the iOS minimum (Android asks 48). Eight were under 24px, the floor `docs/68`
- * already enforces elsewhere in this product:
+ * the iOS minimum (Android asks 48). Eight were under 24px, the floor the
+ * design already enforces elsewhere in this product:
  *
  *     fx-insert 16x16 | fx-expand 17x17 | name-box-list 18x22
  *     zoom-out 20x20  | zoom-in 20x20   | zoom-level 42x20
@@ -2076,13 +2073,14 @@
  * on a desktop still has a mouse, and a tablet in landscape is 1180px wide and
  * still has a finger.
  *
- * **This must not take height from the grid, and it does not.** UX-EDIT-01
- * settled that argument for the toolbar — every pixel of chrome comes out of
- * the sheet — and it holds here. So the growth is spent where the room already
- * exists: the header is 52px and its buttons were 32, the toolbar is 48px and
- * its buttons were 30, the formula bar is 40px and its buttons were 16, and
- * every menu, submenu, context menu and overflow panel floats over the grid and
- * costs it nothing whatever. `#grid` is the same height before and after.
+ * **This must not take height from the grid, and it does not.** An earlier
+ * change settled that argument for the toolbar — every pixel of chrome comes
+ * out of the sheet — and it holds here. So the growth is spent where the room
+ * already exists: the header is 52px and its buttons were 32, the toolbar is
+ * 48px and its buttons were 30, the formula bar is 40px and its buttons were
+ * 16, and every menu, submenu, context menu and overflow panel floats over the
+ * grid and costs it nothing whatever. `#grid` is the same height before and
+ * after.
  *
  * **Two places are deliberately left alone**, because both need a decision
  * rather than a rule:
@@ -2107,12 +2105,12 @@
   .misty-sheets-html .tb-more-flyout button { min-height: 44px; }
 
   /* Header, 52px tall; its buttons were 32. (`.tb-brand` was here too, and the
-     wordmark it sized is gone — `UX-CHR-03`.) */
+     wordmark it sized is gone.) */
   .misty-sheets-html .tb-icon { width: 44px; height: 44px; }
 
-  /* **The bands keep their touch heights** (`UX-CHR-05`).
+  /* **The bands keep their touch heights**.
    *
-   * `UX-CHR-05` tightened the bands to one desktop metric set — 42/36/35
+   * An earlier change tightened the bands to one desktop metric set — 42/36/35
    * rendered, against 49/41/41 — and that is a *mouse* decision. This media
    * query is the other question, the one the block above already states: not
    * how wide the window is but what is doing the pointing. A 44px button in a
@@ -2144,13 +2142,13 @@
      `min-width: auto` floors it at its own intrinsic minimum, so the 47px the
      three buttons above take had nowhere to come from and pushed the document
      to 426px on a 390px screen — the whole page then slides sideways, which is
-     precisely the failure UX-EDIT-01 fixed for the toolbar. The formula bar is
-     not a scroller and should not become one; the input is the one thing in it
-     that can afford to be narrower. */
+     precisely the failure an earlier change fixed for the toolbar. The formula
+     bar is not a scroller and should not become one; the input is the one thing
+     in it that can afford to be narrower. */
   .misty-sheets-html .formula-bar textarea#formula-input { min-width: 0; }
 }
 
-/* The number-format readout (`UX-CHR-06`). A combo rather than an icon: it has
+/* The number-format readout. A combo rather than an icon: it has
    to be able to *say* the format, and a name needs room a 26px square has not
    got. Fixed width, because a label that resizes with its content makes the
    whole toolbar reflow on every selection change — and `reflowToolbar()` reads
@@ -2162,7 +2160,7 @@
   font-size: 12px; text-align: left; flex: 1 1 auto;
 }
 
-/* The strip's logo and its renameable name (`UX-CHR-10`). */
+/* The strip's logo and its renameable name. */
 .misty-sheets-html .brand-logo {
   display: inline-flex; align-items: center; justify-content: center;
   width: 26px; height: 26px; flex: 0 0 auto; margin-right: 2px;
@@ -2192,7 +2190,7 @@
 }
 .misty-sheets-html .doc-rename:focus { outline: none; border-color: var(--misty-sheets-accent-color); }
 
-/* Version history (`HIST-01`). Sized to the side panel's own rhythm rather than
+/* Version history. Sized to the side panel's own rhythm rather than
    given a look of its own — it is one more tool panel, not a feature that
    announces itself. */
 .misty-sheets-html .hist-actions { display: flex; gap: 6px; margin-bottom: 10px; }
@@ -2200,8 +2198,8 @@
   border: 1px solid var(--misty-sheets-control-border-color); border-radius: 5px;
   background: var(--misty-sheets-background-color); color: var(--misty-sheets-text-color); }
 .misty-sheets-html .hist-name:focus { outline: none; border-color: var(--misty-sheets-accent-color); }
-.misty-sheets-html .hist-budget { font-size: 11.5px; color: var(--misty-sheets-muted-text-color); margin-bottom: 8px; }
-.misty-sheets-html .hist-empty { font-size: 12.5px; color: var(--misty-sheets-muted-text-color); line-height: 1.5; }
+.misty-sheets-html .hist-budget { font-size: 12px; color: var(--misty-sheets-muted-text-color); margin-bottom: 8px; }
+.misty-sheets-html .hist-empty { font-size: 13px; color: var(--misty-sheets-muted-text-color); line-height: 1.5; }
 .misty-sheets-html .hist-list { display: flex; flex-direction: column; gap: 2px; }
 .misty-sheets-html .hist-row {
   display: grid; grid-template-columns: 1fr auto auto; gap: 2px 8px;
@@ -2209,13 +2207,13 @@
 }
 .misty-sheets-html .hist-row:hover { background: var(--misty-sheets-popover-background-color); }
 .misty-sheets-html .hist-when { font-size: 12px; color: var(--misty-sheets-text-color); }
-.misty-sheets-html .hist-label { grid-column: 1; font-size: 11.5px; color: var(--misty-sheets-muted-text-color);
+.misty-sheets-html .hist-label { grid-column: 1; font-size: 12px; color: var(--misty-sheets-muted-text-color);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .misty-sheets-html .hist-size { grid-row: 1; font-size: 11px; color: var(--misty-sheets-faint-text-color);
   font-variant-numeric: tabular-nums; }
-.misty-sheets-html .hist-restore, .misty-sheets-html .hist-hide { grid-row: 2; font-size: 11.5px; padding: 2px 8px; }
+.misty-sheets-html .hist-restore, .misty-sheets-html .hist-hide { grid-row: 2; font-size: 12px; padding: 2px 8px; }
 
-/* Misty Docs sibling shell (docs/94): floating surfaces share one visual language. */
+/* Misty Docs sibling shell: floating surfaces share one visual language. */
 .misty-sheets-html, .misty-sheets-html .editor-body { overscroll-behavior: none; }
 .misty-sheets-html .skip-link {
   position: fixed; inset-inline-start: 8px; top: 8px; z-index: 1000;
@@ -2246,12 +2244,12 @@
   .misty-sheets-html .bottom-bar { gap: 6px; }
 }
 
-/* ── One design for dialogs, side panels and property sheets (UX-SHELL-18) ──
-   Owner, 2026-10-14: "not just toolbar but also make sure dialog, sidepanel,
+/* ── One design for dialogs, side panels and property sheets ── Owner,
+   2026-10-14: "not just toolbar but also make sure dialog, sidepanel,
    properties all are consistant". Every surface below was styled when it was
-   built, so the editor carried four button styles, eight dialog widths from
-   209 to 510px and a text "×" for close. This block is the single source, last
-   in the file so it wins, and it uses the shell's own numbers (docs/95): 8px
+   built, so the editor carried four button styles, eight dialog widths from 209
+   to 510px and a text "×" for close. This block is the single source, last in
+   the file so it wins, and it uses the shell's own numbers: 8px
    card radius, 32px controls, 6px control radius, Fluent icons. */
 
 .misty-sheets-html .misty-sheets-modal { background: rgba(15, 18, 22, .32); }
@@ -2331,7 +2329,7 @@
 .misty-sheets-html .settings-panel { border-radius: 8px; }
 .misty-sheets-html .popmenu { border-radius: 8px; }
 
-/* Format Cells ▸ Number: Excel's category list beside its options (UX-SHELL-13). */
+/* Format Cells ▸ Number: Excel's category list beside its options. */
 .misty-sheets-html .fc-num { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; min-height: 240px; }
 .misty-sheets-html .fc-cats {
   display: flex; flex-direction: column; padding: 4px; overflow-y: auto; max-height: 280px;
@@ -2362,7 +2360,7 @@
 /* A radio list in a dialog (Insert / Delete). */
 .misty-sheets-html .misty-sheets-radio-group { display: flex; flex-direction: column; gap: 8px; }
 .misty-sheets-html .misty-sheets-radio { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
-/* Go To (XL-UX-019): Excel's stack — the list of names and recent references,
+/* Go To: Excel's stack — the list of names and recent references,
    then the Reference box under it. */
 .misty-sheets-html .misty-sheets-goto-form { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; }
 .misty-sheets-html .misty-sheets-goto-list {
@@ -2372,7 +2370,7 @@
 /* Excel's Special… sits at the far left of the footer; it is last in the DOM so
    OK stays the first action. */
 .misty-sheets-html .misty-sheets-confirm-actions .misty-sheets-goto-special { order: -1; margin-right: auto; }
-/* Insert Hyperlink (XL-UX-164): Excel's layout — Text to display and
+/* Insert Hyperlink: Excel's layout — Text to display and
    ScreenTip… on top, the "Link to:" rail down the left, the chosen pane right.
    Fixed width so switching panes does not resize the dialog under the pointer. */
 .misty-sheets-html .misty-sheets-link-form { display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; width: min(512px, 80vw); }
@@ -2407,12 +2405,12 @@
   .misty-sheets-html .misty-sheets-link-tabs { flex-direction: row; }
   .misty-sheets-html .misty-sheets-link-tab { flex: 1; }
 }
-/* Go To Special (XL-UX-020): Excel's two columns of choices, the value-type
+/* Go To Special: Excel's two columns of choices, the value-type
    checks indented under Formulas. */
 .misty-sheets-html .misty-sheets-gts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin: 0 0 8px; align-items: start; }
 .misty-sheets-html .misty-sheets-gts-types { display: flex; flex-direction: column; gap: 6px; padding-left: 24px; }
 .misty-sheets-html .misty-sheets-gts-types .misty-sheets-check:has(input:disabled) { color: var(--misty-sheets-muted-text-color); }
-/* Name Manager (XL-UX-021): Excel's toolbar of New/Edit/Delete with the Filter
+/* Name Manager: Excel's toolbar of New/Edit/Delete with the Filter
    at the right, the five-column list, and the Refers to box under it. */
 .misty-sheets-html .misty-sheets-modal-box:has(.misty-sheets-nm) { width: min(92vw, 560px); }
 .misty-sheets-html .misty-sheets-nm { display: flex; flex-direction: column; gap: 6px; }
@@ -2438,7 +2436,7 @@
 .misty-sheets-html .misty-sheets-nm-row [data-col="refers"], .misty-sheets-html .misty-sheets-nm-row [data-col="value"] { font-family: var(--misty-sheets-mono-font-family); }
 .misty-sheets-html .misty-sheets-nm-empty { padding: 8px; }
 
-/* Macros window (MACRO-02): the list beside the editor, inside the shared
+/* Macros window: the list beside the editor, inside the shared
    560px frame. */
 .misty-sheets-html .misty-sheets-modal-box:has(.misty-sheets-mw) { width: min(92vw, 560px); }
 .misty-sheets-html .misty-sheets-mw { display: flex; flex-direction: column; gap: 6px; }
@@ -2454,10 +2452,10 @@
 .misty-sheets-html .misty-sheets-mw-row.on { background: var(--misty-sheets-accent-soft); }
 .misty-sheets-html .misty-sheets-mw-row:focus-visible { outline: 2px solid var(--misty-sheets-accent-color); outline-offset: -2px; }
 .misty-sheets-html .misty-sheets-mw-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.misty-sheets-html .misty-sheets-mw-tag { flex: 0 0 auto; font-size: 10.5px; color: var(--misty-sheets-muted-text-color); }
+.misty-sheets-html .misty-sheets-mw-tag { flex: 0 0 auto; font-size: 11px; color: var(--misty-sheets-muted-text-color); }
 .misty-sheets-html .misty-sheets-mw-rename-input { width: 100%; min-height: 24px !important; font-size: 12px !important; }
 .misty-sheets-html .misty-sheets-mw-empty { padding: 8px; }
-/* MACRO-04: Macros and Custom functions, each under its own heading (ONLYOFFICE). */
+/* Macros and Custom functions, each under its own heading. */
 .misty-sheets-html .misty-sheets-mw-heading { padding: 6px 8px 2px; font-size: 11px; font-weight: 600; color: var(--misty-sheets-muted-text-color); text-transform: none; }
 .misty-sheets-html .misty-sheets-mw-pane { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .misty-sheets-html .misty-sheets-mw-editor {
@@ -2482,7 +2480,7 @@
 .misty-sheets-html .misty-sheets-mw-result { font-size: 12px; line-height: 1.4; color: var(--misty-sheets-muted-text-color); overflow-wrap: anywhere; }
 .misty-sheets-html .misty-sheets-mw-result.bad { color: var(--misty-sheets-danger-color); }
 .misty-sheets-html .misty-sheets-mw-result[hidden] { display: none; }
-/* The Visual Basic window, read-only (MACRO-05): the VBA editor's Project
+/* The Visual Basic window, read-only: the VBA editor's Project
    Explorer tree beside its Code window, in the Macros window's frame. */
 .misty-sheets-html .misty-sheets-modal-box:has(.misty-sheets-vba) { width: min(92vw, 560px); }
 .misty-sheets-html .misty-sheets-vba { display: flex; flex-direction: column; gap: 8px; }
@@ -2494,7 +2492,7 @@
 .misty-sheets-html .misty-sheets-vba-split { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 8px; }
 .misty-sheets-html .misty-sheets-vba-explorer, .misty-sheets-html .misty-sheets-vba-pane { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .misty-sheets-html .misty-sheets-vba-caption {
-  font-size: 11.5px; color: var(--misty-sheets-muted-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 12px; color: var(--misty-sheets-muted-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .misty-sheets-html .misty-sheets-vba-tree {
   height: 280px; overflow: auto; border: 1px solid var(--misty-sheets-control-border-color); border-radius: 6px;
@@ -2529,12 +2527,12 @@
 .misty-sheets-html .misty-sheets-modal-box textarea.misty-sheets-vba-code:focus-visible { box-shadow: none; }
 .misty-sheets-html .misty-sheets-vba-problem { font-size: 12px; line-height: 1.4; color: var(--misty-sheets-danger-color); overflow-wrap: anywhere; }
 .misty-sheets-html .misty-sheets-vba-problem[hidden] { display: none; }
-/* New Name / Edit Name (XL-UX-022): Excel's label column beside its fields. */
+/* New Name / Edit Name: Excel's label column beside its fields. */
 .misty-sheets-html .misty-sheets-name-form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 12px; align-items: center; }
 .misty-sheets-html .misty-sheets-name-form .misty-sheets-form-label { align-self: start; padding-top: 7px; }
 .misty-sheets-html .misty-sheets-name-form textarea { resize: vertical; min-height: 64px; }
 .misty-sheets-html .misty-sheets-name-form select { width: 60%; }
-/* Protect Sheet (XL-UX-023): the master box, the password, and Excel's
+/* Protect Sheet: the master box, the password, and Excel's
    scrolling "Allow all users" list. */
 .misty-sheets-html .misty-sheets-prot { display: flex; flex-direction: column; gap: 8px; }
 .misty-sheets-html .misty-sheets-prot .misty-sheets-form-label { margin-top: 4px; }
@@ -2544,7 +2542,7 @@
   border: 1px solid var(--misty-sheets-control-border-color); border-radius: 6px; background: var(--misty-sheets-background-color);
 }
 .misty-sheets-html .misty-sheets-prot-note { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--misty-sheets-muted-text-color); }
-/* Insert Function / Function Arguments (XL-UX-026/027). */
+/* Insert Function / Function Arguments. */
 .misty-sheets-html .misty-sheets-modal-box:has(.misty-sheets-fn), .misty-sheets-html .misty-sheets-modal-box:has(.misty-sheets-fa) { width: min(92vw, 560px); }
 .misty-sheets-html .misty-sheets-fn { display: flex; flex-direction: column; gap: 6px; }
 .misty-sheets-html .misty-sheets-fn-search-row { display: flex; gap: 8px; }
@@ -2568,7 +2566,7 @@
 .misty-sheets-html .misty-sheets-fa-adesc { min-height: 2.9em; font-size: 12px; line-height: 1.45; color: var(--misty-sheets-muted-text-color); }
 .misty-sheets-html .misty-sheets-fa-result { font-size: 13px; padding-top: 6px; border-top: 1px solid var(--misty-sheets-border-color); }
 
-/* Find and Replace (XL-UX-024/025). Modeless, as Excel's is: the shared frame
+/* Find and Replace. Modeless, as Excel's is: the shared frame
    without its backdrop, so the grid underneath keeps taking clicks; the box
    is dragged by its title. */
 .misty-sheets-html .misty-sheets-modal.misty-sheets-modeless { background: transparent; pointer-events: none; }
@@ -2598,10 +2596,10 @@
 .misty-sheets-html .misty-sheets-fr-table tbody tr.on { background: color-mix(in srgb, var(--misty-sheets-accent-color) 14%, transparent); }
 .misty-sheets-html .misty-sheets-fr-count { margin-top: 6px; font-size: 12px; color: var(--misty-sheets-muted-text-color); }
 
-/* Goal Seek (XL-FEAT-032). */
+/* Goal Seek. */
 .misty-sheets-html .misty-sheets-gs-form { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 0 0 6px; }
-/* Conditional Formatting's quick-rule dialogs (Greater Than…, Top 10 Items…,
-   XL-UX-037): the sentence, then the operand, "with" and the preset on a row. */
+/* Conditional Formatting's quick-rule dialogs (Greater Than…, Top 10 Items…):
+   the sentence, then the operand, "with" and the preset on a row. */
 .misty-sheets-html .misty-sheets-cfq { display: flex; flex-direction: column; gap: 0.5rem; margin: 0 0 0.375rem; }
 .misty-sheets-html .misty-sheets-cfq-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .misty-sheets-html .misty-sheets-cfq-row .misty-sheets-cfq-value { flex: 1 1 6.25rem; min-width: 0; width: auto; }
@@ -2614,7 +2612,7 @@
 .misty-sheets-html .misty-sheets-gs-status { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
 .misty-sheets-html .misty-sheets-gs-num { font-family: var(--misty-sheets-mono-font-family); }
 
-/* Network access (MACRO-13, docs/99 §5a). The Security Warning bar is Excel's
+/* Network access. The Security Warning bar is Excel's
    yellow message bar; the Security Notice is a message box over any dialog. */
 .misty-sheets-html .misty-sheets-net-bar {
   background: color-mix(in srgb, #f5c400 18%, var(--misty-sheets-background-color));
@@ -2640,10 +2638,10 @@
 .misty-sheets-html .misty-sheets-tc-who { color: var(--misty-sheets-muted-text-color); font-size: 12px; word-break: break-word; }
 @media (max-width: 520px) { .misty-sheets-html .misty-sheets-tc { grid-template-columns: 1fr; } .misty-sheets-html .misty-sheets-tc-nav { border-right: 0; padding-right: 0; } }
 
-/* Excel's message box (XL-UX-168, docs/95 rule 8): raised over the dialog
-   whose input it is about, never inline in it. Above `#misty-sheets-modal` (300) and
-   below the Security Notice (320), which may need to be answered over
-   anything. Excel's layout: title, a 32px icon beside the message, OK. */
+/* Excel's message box: raised over the dialog whose input it is about, never inline
+   in it. Above `#misty-sheets-modal` (300) and below the Security Notice (320),
+   which may need to be answered over anything. Excel's layout: title, a 32px icon
+   beside the message, OK. */
 .misty-sheets-html .misty-sheets-msgbox {
   position: fixed; inset: 0; z-index: 310; display: flex;
   align-items: center; justify-content: center; background: transparent;
@@ -2666,7 +2664,7 @@
    name lists its reasons). */
 .misty-sheets-html .misty-sheets-msgbox-text { margin: 6px 0 0; font-size: 13px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 .misty-sheets-html .misty-sheets-msgbox-actions { margin-top: 16px; }
-/* The Sort Warning's choice (XL-UX-175), indented under the message as in
+/* The Sort Warning's choice, indented under the message as in
    Excel; `[hidden]` restated because `.misty-sheets-radio-group` sets a display. */
 .misty-sheets-html .misty-sheets-msgbox-choices { margin: 0.75rem 0 0 2.875rem; }
 .misty-sheets-html .misty-sheets-msgbox-choices[hidden] { display: none; }

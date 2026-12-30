@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Shapes this app can't draw (DGM-14 S8, prototype 8a/8b; ADR-045 §3-5).
+// Shapes this app can't draw.
 // - A kind whose library is missing: drawn as its base type (the normal renderer) plus a small
 //   plugin marker on the corner (`KindMarks`).
 // - A `type` this app doesn't know: a hatched, dashed placeholder box with a puzzle icon, its own

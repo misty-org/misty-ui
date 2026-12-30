@@ -5,6 +5,7 @@ import {
   WorkspaceFileTree,
   type WorkspaceFileTreeCommands,
 } from "../src/navigation/workspaces/WorkspaceFileTree";
+import { menuClosed } from "./menu_closed";
 
 afterEach(cleanup);
 const folder = { name: "src", isDir: true };
@@ -183,12 +184,13 @@ it("opens result commands by keyboard and copies the match location instead of t
   await screen.findByRole("option", { name: "Open src/demo.ts:7" });
   fireEvent.keyDown(field, { key: "F10", shiftKey: true });
   fireEvent.click(
-    await screen.findByRole("menuitem", { name: "Copy path and line" }),
+    await screen.findByRole("menuitem", { name: "Copy location" }),
   );
   expect(copy).toHaveBeenCalledExactlyOnceWith("src/demo.ts", false, 7);
+  await menuClosed();
   fireEvent.keyDown(button("Actions for src/name.ts"), { key: "Enter" });
   fireEvent.click(
-    await screen.findByRole("menuitem", { name: "Reveal in file manager" }),
+    await screen.findByRole("menuitem", { name: "Show in folder" }),
   );
   expect(reveal).toHaveBeenCalledExactlyOnceWith("src/name.ts");
 });

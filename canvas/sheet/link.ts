@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// SHEET-06 (frame 8a): "Open as spreadsheet" on a database, approved with both options.
+// "Open as spreadsheet" on a database, approved with both options.
 //
 // Convert: a new Spreadsheet block holding the values; the database doesn't change.
 // View: a Spreadsheet block linked to the database (`sheets[block].link`). Its first sheet's

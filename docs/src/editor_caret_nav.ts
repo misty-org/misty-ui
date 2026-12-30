@@ -2,8 +2,8 @@
 // Copyright 2026 CasualOffice
 
 // Caret navigation: the vertical goal column and `navCaret`, the arrow-key
-// movement every caret key goes through. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// movement every caret key goes through. Moved out of `main.js` unchanged; it
+// reaches the rest of the editor only through the context `ed`.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import type { EditorSelectionPage } from "./editor_selection";
 import {
@@ -42,7 +42,7 @@ export interface EditorCaretNavEd {
 /** The arrow intents that move along a line, and so follow the text direction. */
 const HORIZONTAL = new Set(["left", "right", "wordLeft", "wordRight"]);
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createCaretNav(ed: EditorCaretNavEd) {
   const verticalGoal = createVerticalGoal();
@@ -52,7 +52,7 @@ export function createCaretNav(ed: EditorCaretNavEd) {
     if (!ed.selection) return;
     const selection = ed.selection;
     const doc = ed.doc!;
-    // ArrowLeft/ArrowRight move the way the arrow points ON SCREEN (UX-061).
+    // ArrowLeft/ArrowRight move the way the arrow points ON SCREEN.
     const dir = HORIZONTAL.has(key) ? visualDirection(key, focusInRtl()) : key;
     if (ed.objectCropSession) ed.cancelCrop(); // arrow-navigating away discards the crop preview
     ed.objectSelection = null; // moving the caret leaves any object selection

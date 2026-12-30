@@ -35,7 +35,7 @@
 //
 // `pageSnapTargets` is O(1) and is called ONCE per gesture, at pointer-down.
 // `snapBox` and `snapEdge` are O(targets) with targets fixed at 4 and 2 — so
-// the whole gesture is O(1) in document size, which is the `docs/107` §4
+// the whole gesture is O(1) in document size, which is the
 // budget a drag has to meet because it fires on every pointer move.
 
 export interface SnapTarget {
@@ -119,25 +119,22 @@ const RESIZE_FACTORS: ReadonlyArray<readonly [number, number]> = [
  * What the modifiers held during a grip drag mean, for every object kind.
  *
  * This used to be an expression at the call site, and it had invented a
- * convention no product uses: `lockAspect: isImage ? !shift : shift`, so Shift
- * FREED a picture and LOCKED a text box. Word, Google Docs and ONLYOFFICE all
- * agree that Shift CONSTRAINS and never frees — ONLYOFFICE's
- * `ResizeTracks.js` reads `ShiftKey === true || getNoChangeAspect()`, an OR, so
- * holding Shift can only add the constraint.
+ * convention no product uses: `lockAspect: isImage ? !shift: shift`, so Shift
+ * FREED a picture and LOCKED a text box. Word and Google Docs agree that Shift
+ * CONSTRAINS and never frees, so holding Shift can only add the constraint.
  *
  * What constrains WITHOUT Shift is the object's own "Lock aspect ratio" —
  * DrawingML's `noChangeAspect`, which the engine publishes with the selection
- * as `locksAspectRatio` (`docs/109` FID-AT-09) — and not its kind. Word honours
- * the flag both ways: a picture whose file states no lock stretches on a corner
- * drag, and a shape whose file locks its ratio keeps it. An ABSENT flag is
- * unlocked, because that is how Word reads the same file. Word writes the lock
- * on every picture it inserts, and so does this editor's own Insert ▸ Picture,
- * so an inserted picture keeps its proportions exactly as it always has here.
- * Distorting a locked picture stays reachable — through the inspector's width
- * and height fields, which is where Word and ONLYOFFICE put it too.
+ * as `locksAspectRatio` — and not its kind. Word honours the flag both ways: a
+ * picture whose file states no lock stretches on a corner drag, and a shape
+ * whose file locks its ratio keeps it. An ABSENT flag is unlocked, because that
+ * is how Word reads the same file. Word writes the lock on every picture it
+ * inserts, and so does this editor's own Insert ▸ Picture, so an inserted
+ * picture keeps its proportions exactly as it always has here. Distorting a
+ * locked picture stays reachable — through the inspector's width and height
+ * fields, which is where Word puts it too.
  *
- * Ctrl (or Cmd) resizes about the object's CENTRE, both edges moving together;
- * ONLYOFFICE routes the same modifier to `resizeRelativeCenter`.
+ * Ctrl (or Cmd) resizes about the object's CENTRE, both edges moving together.
  *
  * O(1).
  *
@@ -158,9 +155,8 @@ export function resizeRulesFor(at: ResizeRulesInput, minEdge: number): { lockAsp
  *
  * The aspect constraint drives both edges from the axis that moved MORE, so the
  * object keeps its proportions no matter which way the pointer went, and it
- * applies to CORNERS only — an edge midpoint changes one axis by definition, and
- * ONLYOFFICE gates the same rule on its `bAspect`, which is
- * `numberHandle % 2 === 0`, i.e. the four corners in our own index order.
+ * applies to CORNERS only — an edge midpoint changes one axis by definition. The
+ * corners are the even handle indices.
  *
  * With `fromCentre`, the object grows about its centre: the pointer delta counts
  * twice and BOTH edges on the axis move, which is why the origin is recomputed
@@ -217,7 +213,7 @@ export function resizeFromDrag(start: ResizeStart, handleKind: number, dx: numbe
  * commits its new SIZE at the origin it started from. That is not a smaller
  * feature: it is the whole reason all eight grips are truthful for an inline
  * object. The PREVIEW still shows the opposite edge pinned, because that is what
- * Word and ONLYOFFICE draw and what the eye is tracking; only the commit drops
+ * Word draws and what the eye is tracking; only the commit drops
  * the origin delta, which the engine would otherwise refuse outright with
  * "inline resize cannot move its flow anchor".
  *

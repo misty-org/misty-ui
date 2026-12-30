@@ -35,7 +35,7 @@ export function SwatchRow({ label, value, swatches, onChange, onOther }: { label
               onPress={() => onChange(color)}
             >
               {color ? (
-                <View style={{ backgroundColor: color }} className="size-6.5 rounded-full border-[0.5px] border-charcoal-border-strong" />
+                <View style={{ backgroundColor: color }} className="size-6.5 rounded-full border-[1px] border-charcoal-border-strong" />
               ) : (
                 <Icon icon={Ban} color="cream-muted" />
               )}
@@ -53,7 +53,7 @@ export function SwatchRow({ label, value, swatches, onChange, onOther }: { label
             className={cn("size-9 items-center justify-center rounded-full border-2", other ? "border-cream-bright" : "border-transparent")}
             onPress={onOther}
           >
-            {other ? <View style={{ backgroundColor: other }} className="size-6.5 rounded-full border-[0.5px] border-charcoal-border-strong" /> : <Icon icon={Pipette} color="cream-muted" />}
+            {other ? <View style={{ backgroundColor: other }} className="size-6.5 rounded-full border-[1px] border-charcoal-border-strong" /> : <Icon icon={Pipette} color="cream-muted" />}
           </Press>
         ) : null}
       </ScrollView>

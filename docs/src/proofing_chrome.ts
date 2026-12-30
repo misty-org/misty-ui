@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Proofing's wiring: the coordinator, the two switches, the replacement, and the
-// pack lifecycle (`docs/114`, `docs/146` §3/§6, ADR-042).
+// pack lifecycle.
 //
-// Extracted from `main.js` under `109` HF-085 — and, immediately, to pay for
+// Extracted from `main.js` — and, immediately, to pay for
 // Increment B's own wiring under the line ratchet. It is a good candidate for the
 // same reason `bookmark_manager.mjs` and `object_bar.mjs` were: everything here is
 // a verb this module can be HANDED, nothing about proofing is decided in `main.js`
@@ -15,10 +15,10 @@
 //   * the two remembered switches, which are preference + reflect + say so;
 //   * ONE replacement path — `doc.replaceRanges` through the editor's own
 //     `runEdit`, which is what Replace All uses. Proofing adds no second mutation
-//     path, now or in a later increment (ADR-005, ADR-030 I2, ADR-042 §5);
+//     path, now or in a later increment;
 //   * the HOST PROVIDERS for `proof_sdk.mjs`: this build's network, this build's
 //     storage, this build's digest. They are here rather than inside the SDK
-//     because ADR-042 §6 makes them the host's — an embedder supplies its own, and
+//     because the design makes them the host's — an embedder supplies its own, and
 //     a module that reached for `fetch` could not be given one.
 //
 // ## Why the providers are three tiny functions and not a class
@@ -28,7 +28,7 @@
 // checksum, `indexedDB` for the store. Everything that decides anything about them
 // is in `proof_packs.mjs`, which is pure and has no way to reach them — which is
 // what lets a test drive a corrupted download, an over-quota origin and a refused
-// host in node, with no browser and no fixture (`docs/146` §9's pack-lifecycle
+// host in node, with no browser and no fixture (the pack-lifecycle
 // list).
 
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
@@ -75,14 +75,14 @@ type CatalogueManifest = ProofCatalogueEntry & OfferedManifest;
 
 /** Bytes → lower-case SHA-256 hex.
  *
- *  `docs/146` §6 step 4 verifies the digest before parsing, and this is the only
+ *  The design verifies the digest before parsing, and this is the only
  *  place in the feature that touches a crypto API. It is INJECTED into the
  *  installer rather than reached for there, for two reasons that both matter: a
  *  pure module cannot hold it (`BROWSER_GLOBALS`), and a test cannot drive a
  *  checksum MISMATCH without corrupting a real file unless it can substitute this.
  */
 async function sha256Hex(bytes: Uint8Array | ArrayBuffer | ArrayLike<number>): Promise<string> {
-  // Web Crypto, or the JavaScript digest on a plain-HTTP page (HF-414).
+  // Web Crypto, or the JavaScript digest on a plain-HTTP page.
   return digestHex(bytes instanceof Uint8Array || bytes instanceof ArrayBuffer ? bytes : new Uint8Array(bytes));
 }
 
@@ -109,7 +109,7 @@ async function sha256Hex(bytes: Uint8Array | ArrayBuffer | ArrayLike<number>): P
  *   `registerModal(el,o)` the modal registry
  *   `fallbackFocus()`     where focus goes when a dialog's opener has gone
  *   `activeLocale()`      the reader's locale, for language names
- *   `indexedDB`           the storage factory, injected (ADR-042 §6)
+ *   `indexedDB`           the storage factory, injected
  */
 export function createProofingChrome(io: ProofingChromeIo) {
   const checker = createSpellChecker({
@@ -160,7 +160,7 @@ export function createProofingChrome(io: ProofingChromeIo) {
       },
       async estimate() {
         // `StorageManager.estimate()` is not everywhere, and where it is it is an
-        // ESTIMATE (`docs/146` §6). A missing one is not a refusal: `quotaPlan`
+        // ESTIMATE. A missing one is not a refusal: `quotaPlan`
         // treats "unmeasured" and "measured and fits" differently from "measured
         // and does not fit", so an origin that will not say has not said no.
         try {
@@ -174,7 +174,7 @@ export function createProofingChrome(io: ProofingChromeIo) {
     digest: sha256Hex,
     // This build's own policy: it serves its own packs from its own origin, so it
     // permits them. An EMBEDDER replaces this function, which is the whole point of
-    // the seam — `docs/146` §6 puts the download decision with the host, and a host
+    // the seam — the design puts the download decision with the host, and a host
     // that forbids network access entirely refuses here and gets a named refusal
     // in the dialog rather than a failed fetch.
     permit: () => true,
@@ -206,7 +206,7 @@ export function createProofingChrome(io: ProofingChromeIo) {
   });
 
   /** The catalogue, fetched once. Held here rather than in the dialog so a future
-   *  second surface (a first-use prompt, `docs/146` §3's setup state machine) reads
+   *  second surface (a first-use prompt, the setup state machine) reads
    *  the same list rather than fetching a second copy. */
   let catalogueOnce: Promise<CatalogueManifest[]> | null = null;
   function fetchCatalogue(): Promise<CatalogueManifest[]> {
@@ -222,7 +222,7 @@ export function createProofingChrome(io: ProofingChromeIo) {
    * Re-installs what is already stored, at boot.
    *
    * Without this an installed pack would be inert until the dialog was opened,
-   * which is "offline reopen" from `docs/146` §9's lifecycle list — the case that
+   * which is "offline reopen" from the lifecycle list — the case that
    * matters most, because a reader who installed a pack on a train expects it to
    * still be there when they open the file with no network. Failure is not fatal:
    * proofing runs on the basic tier, which is what it did before any pack existed.
@@ -252,7 +252,7 @@ export function createProofingChrome(io: ProofingChromeIo) {
       // word would be (`editor_clipboard.mjs` uses the same call). It used to go
       // through `replaceRanges` with the Suggesting gate, which REFUSED it ("cannot
       // be tracked yet") although a finding is always inside one paragraph and so
-      // always trackable (`docs/183` §19).
+      // always trackable.
       if (io.reviewMode?.() === "suggesting") {
         void io.runEdit(() => doc.suggestReplace(flagged.node, flagged.start, flagged.end, word, undefined, new Date().toISOString()));
         return;
@@ -286,7 +286,7 @@ export function createProofingChrome(io: ProofingChromeIo) {
 
     /** Opens "Proofing languages". Reachable from the Review band, the Review
      *  menu and the command palette — three surfaces, because one is the recurring
-     *  defect this repository keeps finding (`docs/105` UX-004). */
+     *  defect this repository keeps finding. */
     openLanguages() {
       void languages.open();
     },

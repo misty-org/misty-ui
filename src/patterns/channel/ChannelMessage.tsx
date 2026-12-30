@@ -262,7 +262,7 @@ export function ReactionChip(props: {
       disabled={props.disabled}
       onClick={props.onToggle}
       className={cn(
-        "flex h-7 items-center gap-1.5 rounded-md px-2",
+        "flex h-(--ui-row-height) items-center gap-(--ui-control-gap) rounded-(--ui-row-radius) px-(--ui-control-inset)",
         props.mine
           ? "bg-control-active text-cream-bright hover:bg-control-hover"
           : "bg-row-hover text-cream hover:bg-control-hover",
@@ -302,7 +302,7 @@ export function ThreadRepliesButton(props: { count: number; onOpen(): void }) {
       type="button"
       wash="control"
       onClick={props.onOpen}
-      className="-ml-1 flex h-7 items-center gap-1.5 rounded-md px-1 text-meta font-medium text-cream-bright"
+      className="-ml-1 flex h-(--ui-row-height) items-center gap-(--ui-control-gap) rounded-(--ui-row-radius) px-(--ui-row-inset) text-meta font-medium text-cream-bright"
     >
       <MessagesSquare aria-hidden="true" />
       {`${props.count} ${props.count === 1 ? "reply" : "replies"}`}

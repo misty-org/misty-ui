@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The formula engine in the editor (ADR-078): the same Rust crate as the server
+// The formula engine in the editor: the same Rust crate as the server
 // (crates/misty-canvas-formula), built to WASM by scripts/build-formula-wasm.sh and fetched lazily, only
 // when a database has formula or rollup fields. JSON in, JSON out through linear memory.
 

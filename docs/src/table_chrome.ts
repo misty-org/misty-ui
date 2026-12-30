@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The table chrome layer: the pointer half of table editing (`docs/141` D-1).
+// The table chrome layer: the pointer half of table editing.
 //
 // The finding this exists to fix, in the owner's words: *"table edit UX still the
 // same .. nothing like google docs"*. The commands were all there — 20 invocable
@@ -28,8 +28,8 @@
 //
 // `tableColumnResizeHandles` asked the layout for one cell rect per (row, column)
 // and each of those scanned every placed fragment on every page: a 20x5 table
-// cost 80 whole-page-tree scans, inside a repaint that runs on every caret move
-// (`109` HF-222). A hover fires on every pointer move, so building this on that
+// cost 80 whole-page-tree scans, inside a repaint that runs on every caret move.
+// A hover fires on every pointer move, so building this on that
 // code would have multiplied the cost by the frame rate. The engine-side query is
 // now one page walk — measured at 40 fragment visits against the per-cell route's
 // 600 for the same 8-row table, and 80 against 2352 at 16 rows, i.e. linear where
@@ -40,9 +40,8 @@
 //
 // No resting chrome on a table the pointer is merely near. The border is already
 // drawn by the raster; the cursor change IS the affordance, which is what Docs
-// does and what avoids proposing a visual change the owner has not approved
-// (`docs/63`). One armed overlay child per gesture, never a handle per boundary
-// at rest (`docs/141` §4.4 rule 2).
+// does and what avoids proposing a visual change the owner has not approved. One
+// armed overlay child per gesture, never a handle per boundary at rest.
 
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { armTableBoundary } from "./table_chrome_zones";
@@ -81,10 +80,9 @@ interface TableChromeDrag {
 }
 
 /** Hit tolerance about a boundary, in CSS px: ±12px, a 24px zone for a mouse
- *  or a pen, WCAG 2.5.8 (HF-342). It was ±5px, a 10px zone.
+ *  or a pen, WCAG 2.5.8. It was ±5px, a 10px zone.
  *
- *  ONLYOFFICE's is ±3px (`CTable.prototype.private_CheckHitInBorder`,
- *  `nRadius = GetMMPerDot(3)`). The 24px is not free, and it is not taken from
+ *  The 24px is not free, and it is not taken from
  *  the text: `table_chrome_zones.mjs` still clamps the zone to a fifth of the
  *  shorter band either side, so the middle 60% of every cell places the caret.
  *  A 100px column border gets the full 24px; an 18px row border keeps about 7,
@@ -215,7 +213,7 @@ export function createTableChrome(host: TableChromeDeps) {
 
     /** What `pointer_cursor.mjs` should be told about this point: `"row"`,
      *  `"column"`, or `""`. Only an ARMED boundary reports, so the cursor never
-     *  promises a gesture the mode refuses (`docs/141` §4.1.5, TBL-35). */
+     *  promises a gesture the mode refuses. */
     targetKind(page: TableChromePage, event: PointerEvent): string {
       return this.at(page, event).boundary?.kind ?? "";
     },
@@ -301,7 +299,7 @@ export function createTableChrome(host: TableChromeDeps) {
      * Returns whether a gesture was in flight.
      *
      * Row height goes through `setTableRowHeight`, which existed with ZERO
-     * webapp callers (`docs/141` §1.6) — the panel routed everything through
+     * webapp callers — the panel routed everything through
      * `applyTableProperties`, so the method was live capability behind a dead
      * surface. Column width goes through `moveTableColumnBoundary`, whose
      * `"border"` mode is what makes an internal drag MOVE the border instead of
@@ -323,7 +321,7 @@ export function createTableChrome(host: TableChromeDeps) {
         host.runEdit(() => doc.setTableRowHeight(gesture.anchor, height, "atLeast"), {
           gate: true,
           // A border drag changes geometry, not where the reader is: the caret and
-          // its cell stay put, as in Word and Docs (UX-062, CANVAS-V-01).
+          // its cell stay put, as in Word and Docs.
           keepSelection: true,
         });
         host.status(host.t("table.rowHeightSet", { size: inches(height) }));
@@ -361,7 +359,7 @@ export function createTableChrome(host: TableChromeDeps) {
     /**
      * The same step, resolving the caret's page itself.
      *
-     * Moved out of `main.js` (HF-085) rather than left as four lines of lookup
+     * Moved out of `main.js` rather than left as four lines of lookup
      * there: the ONLY thing it did was turn a caret node into the page and the
      * cell rectangle `stepFromCaret` already needs, which is this layer's own
      * geometry and not the application's. `cellRect` answers `[page, x, y, w, h]`
@@ -460,10 +458,10 @@ export function createTableChrome(host: TableChromeDeps) {
      * so this costs no extra engine call: the overlay repaint already asks it for
      * the active-cell outline. Identifying the table by GEOMETRY rather than by a
      * `tableInfo` lookup is deliberate — `tableInfo` is three whole-document
-     * walks (`docs/141` §1.13) and this page's chrome is already in hand.
+     * walks and this page's chrome is already in hand.
      *
      * Nothing is painted in Viewing or Suggesting: a grip that refuses on
-     * release is a dead control that looks live (TBL-35).
+     * release is a dead control that looks live.
      */
     paintCaretColumnHandles(pages: ReadonlyArray<TableChromePage | undefined>, cellRect: TableCellRect | null | undefined) {
       if (host.state().geometryBlocked) return;
@@ -482,7 +480,7 @@ export function createTableChrome(host: TableChromeDeps) {
         const el = document.createElement("div");
         el.className = "table-col-resize-handle";
         el.dataset.col = String(edge.i);
-        // The grip is exactly as wide as the zone a press arms (HF-342): 24px
+        // The grip is exactly as wide as the zone a press arms: 24px
         // where both columns allow it, and the same fifth-of-a-band clamp
         // `boundaryAt` applies where they do not, so the cursor it shows never
         // promises a resize over pixels that place the caret.

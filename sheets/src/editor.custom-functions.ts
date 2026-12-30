@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Custom worksheet functions (`MACRO-04`, docs/99): the editor's half.
+// Custom worksheet functions: the editor's half.
 //
 // The engine never runs JavaScript. A recalculation that meets a call it has
 // no answer for evaluates the cell to `#BUSY!` and lists the call; this module
@@ -12,7 +12,7 @@
 //
 // ## When code runs
 //
-// docs/99 §3: scripts never run on open. A workbook that arrives carrying
+// Scripts never run on open. A workbook that arrives carrying
 // custom-function sources — opened, or joined over collaboration — keeps the
 // values its file cached (the engine shows a FILE_CACHED value for a formula it
 // cannot compute) until the person chooses **Enable** on the message bar. A
@@ -28,7 +28,7 @@
 // one that runs past `CUSTOM_FUNCTION_TIME_LIMIT_MS` is stopped by terminating
 // the worker — the only stop nothing inside it can prevent — and answers
 // `#VALUE!`, Excel's answer for a custom function that failed (an unhandled
-// exception is `#VALUE!` in Excel and in ONLYOFFICE; neither documents a
+// exception is `#VALUE!` in Excel, which documents no
 // timeout of its own). The worker is then restarted for the next call. The
 // engine bounds how many calls wait at once, and the answers it keeps.
 
@@ -95,7 +95,7 @@ const cf: {
   /// Runtimes the person said "Not now" to.
   declined: Set<number | string>;
   worker: Worker | null;
-  /// The running call's clock, which a network request stops (`MACRO-13`).
+  /// The running call's clock, which a network request stops.
   clock: CallClock | null;
   /// Stops answering the worker's network requests.
   stopNetwork: (() => void) | null;
@@ -149,7 +149,7 @@ function stopWorker(): void {
   cf.worker = null;
 }
 
-/// What the Security Notice calls the source `guid` asked from (`MACRO-13`):
+/// What the Security Notice calls the source `guid` asked from:
 /// the functions it registered, else its name. `null` for a guid this page
 /// did not load — the worker's word is not taken for who asked.
 function askerLabel(sources: CustomFunctionSource[], names: Map<string, string[]>, guid: string): string | null {
@@ -279,7 +279,7 @@ function runCall(call: CustomFunctionCall): Promise<unknown> {
       if (m.type === "started") {
         if (timer !== null) clearTimeout(timer);
         // The clock stops while the function waits on the page for a
-        // request (`MACRO-13`): the person answering the Security Notice,
+        // request: the person answering the Security Notice,
         // or the site answering, is not the function running.
         clock = new CallClock(() => {
           // Stopped from outside; the next call gets a new sandbox.

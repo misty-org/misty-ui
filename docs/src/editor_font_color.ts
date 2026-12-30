@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Text colour and highlight: the swatch popovers, recent colours, and the
-// underline style menu. Moved out of `main.js` unchanged (docs/177); it reaches
+// underline style menu. Moved out of `main.js` unchanged; it reaches
 // the rest of the editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { closePopover, definePopover, registerPopover } from "./popover_manager";
@@ -88,7 +88,7 @@ export interface EditorFontColorEd {
   applyHighlight(name: string): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createFontColor(ed: EditorFontColorEd) {
   const scope = currentScope();
@@ -177,7 +177,7 @@ export function createFontColor(ed: EditorFontColorEd) {
   const highlightPopover = registerPopover(ed.highlightCaret, ed.highlightMenu, () => renderColorMenu("highlight"));
   const underlinePopover = registerPopover(ed.underlineMenuBtn, ed.underlineMenu, renderUnderlineMenu);
 
-  // HF-255. Suggesting mode used to refuse an underline style or colour with
+  // Suggesting mode used to refuse an underline style or colour with
   // "not tracked yet"; the tracked-format delta carries both, so a range now
   // records a suggestion (`suggestUnderline`) and a caret arms the format, which
   // `typeArmedCharacter` types as a tracked insert. Word tracks both as a
@@ -219,7 +219,7 @@ export function createFontColor(ed: EditorFontColorEd) {
     applyUnderlineStyle(style);
     fontColorSlice.set(scope, (state) => (state.underline ? { underline: { ...state.underline, current: style } } : {}));
     // The style radio group applies the pick itself (so the arrow keys work, which
-    // is the whole of `109` UX-021); what a POINTER pick adds is dismissal.
+    // is the whole of the defect); what a POINTER pick adds is dismissal.
     if (!dismiss) return;
     closePopover(underlinePopover);
     ed.focusEditorSurface();

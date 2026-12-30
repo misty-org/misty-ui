@@ -7,8 +7,8 @@
 // Every conversion between the three used to live inside `main.js` next to the
 // element it read, so the rules that actually have edge cases — a blank field,
 // a field holding "abc", the difference between "no value" and "zero", how many
-// decimals a round-trip may lose — were only reachable through a DOM node
-// (`109` HF-085). They are pure arithmetic and are unit-tested here instead.
+// decimals a round-trip may lose — were only reachable through a DOM node. They
+// are pure arithmetic and are unit-tested here instead.
 //
 // The parsers take the RAW field text rather than an element: reading `.value`
 // is the caller's job, and it is the only part that needs a browser.

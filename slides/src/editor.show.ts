@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The slide show and Presenter View (`VS-07`): presenting as PowerPoint does.
+// The slide show and Presenter View: presenting as PowerPoint does.
 //
 // From Beginning (F5) and From Current Slide (Shift+F5) fill the screen with one
 // slide; Presenter View (Alt+F5) adds a second window with the current and next
@@ -11,14 +11,14 @@
 // or `.` blacks the screen and W or `,` whites it; Esc or `-` ends. Hidden slides
 // (`@show="0"`) are skipped, as PowerPoint skips them, unless jumped to by number.
 //
-// Transitions (`VS-10`, `UX-004`): fade, push, wipe, split, cover, uncover, zoom and
-// reveal play as themselves in the direction the file states, over the transition's
-// own duration, and a cut changes at once. Any other effect is played as a fade, and
-// when the show ends the status bar names which (`VS-07`). Advance Slide After moves
+// Transitions: fade, push, wipe, split, cover, uncover, zoom and reveal play as
+// themselves in the direction the file states, over the transition's own duration,
+// and a cut changes at once. Any other effect is played as a fade, and when the show
+// ends the status bar names which. Advance Slide After moves
 // on by itself once the time has passed, playing the slide's clicks first; with
 // On Mouse Click off, a click on the slide does not advance it (keys still do).
 //
-// Animations (`VS-10`): a slide's main sequence plays click by click. A shape whose
+// Animations: a slide's main sequence plays click by click. A shape whose
 // first effect is an entrance starts hidden; each click plays its effects, step by
 // step for After Previous. Appear and Disappear are instant, Fade and Fade Out fade
 // the shape's part of the slide, Fly In moves it up from below, Pulse grows and
@@ -278,7 +278,7 @@ async function draw(fade: boolean): Promise<void> {
   arm(p.ms);
 }
 
-/// Advance Slide After (`UX-004`): once the slide's time has passed, play its next
+/// Advance Slide After: once the slide's time has passed, play its next
 /// click, or move on when none is left. `lead` is the transition's own time.
 function arm(lead = 0): void {
   if (!show) return;
@@ -302,7 +302,7 @@ const FROM: Record<string, [number, number]> = {
 
 /// Keyframes for the effects played as themselves, by the direction the file
 /// states; `null` for anything else, which plays the fade. Also the editor's
-/// Preview (`UX-004`).
+/// Preview.
 export function transitionFrames(effect: string, dir: string): TransitionFrames | null {
   const d = (dir || "").split(" ");
   if (effect === "fade" && d[0] === "black") {
@@ -357,13 +357,13 @@ export function transitionFrames(effect: string, dir: string): TransitionFrames 
   return null;
 }
 
-/* ── Animations (`VS-10`) ───────────────────────────────────────────────── */
+/* ── Animations ───────────────────────────────────────────────── */
 
 const ENTRANCE = 1, EXIT = 3;
 const KIND = { appear: 0, fade: 1, fly: 2, pulse: 3, disappear: 4, fadeOut: 5, float: 6, wipe: 7, split: 8, zoom: 9, grow: 10, spin: 11 };
 
-/// Keyframes for one effect on its shape's part of the slide picture (`VS-10`,
-/// `UX-006`), in the direction its Effect Options give; `null` for one played as a
+/// Keyframes for one effect on its shape's part of the slide picture, in the
+/// direction its Effect Options give; `null` for one played as a
 /// change of state. `W`, `H`: the slide's size, the box's units. Also the editor's
 /// Animations > Preview.
 export function effectFrames(e: AnimationEffect, W: number, H: number): Keyframe[] | null {
@@ -568,7 +568,7 @@ function next(): void {
   if (!show) return;
   if (show.index >= show.plan.length) { end(); return; }
   if (show.playing) return;
-  // A click plays the slide's next animation before it moves on (`VS-10`).
+  // A click plays the slide's next animation before it moves on.
   if (show.anim && show.anim.at < show.anim.clicks.length) { void playClick(); return; }
   show.index = step(show.index, 1);
   void draw(true);
@@ -629,7 +629,7 @@ export function end(): void {
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   onEnd(Math.max(0, last));
   changed();
-  // What the show stood in for, so it is never silent (`VS-07`).
+  // What the show stood in for, so it is never silent.
   if (standIns.length) status(`Shown as a simple fade, not drawn yet: ${standIns.join(", ")}`);
 }
 

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The insert menu model (INS-01, ADR-062, docs/prototypes/insert-menu-approved): what the "/"
-// menu, the phone sheet and the gallery offer, in which bands, and how keys move through it.
-// Pure: no editor, no DOM. One engine for every surface.
+// The insert menu model: what the "/" menu, the phone sheet and the gallery offer, in which
+// bands, and how keys move through it. Pure: no editor, no DOM. One engine for every surface.
 import { BLOCKS, CATS, DEFAULT_CHIPS, DEFAULT_QUICK, STOP, type BlockDef, type Cat, type CatId, type Variant } from "./catalogue";
 import { RECENT_SHOWN, ranked, type RecentRec } from "./recent";
 

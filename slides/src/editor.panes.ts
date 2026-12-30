@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The task pane on the right: Format Shape, as PowerPoint's (`UX-003`, docs/53), one
-// pane of the pane host (`editor.panehost.js`, `UX-011`).
+// The task pane on the right: Format Shape, as PowerPoint's, one pane of the pane
+// host (`editor.panehost.js`).
 //
 // PowerPoint opens Format Shape from a group's dialog launcher (Drawing, Shape
 // Styles, Size) or a shape's right-click menu. Two tabs, Shape Options and Text
 // Options; Shape Options has three pages, Fill & Line, Effects and Size &
 // Properties, each a stack of sections that open and close.
 //
-// Size and position are read from the selection and edited here (`UX-003`): a
+// Size and position are read from the selection and edited here: a
 // value typed in and committed with Enter or by leaving the box moves or sizes the
 // shape, one undo step, as a drag does. Fill and Line set No fill or a solid colour,
 // No line or a solid line of a colour and a width, through the same engine calls as

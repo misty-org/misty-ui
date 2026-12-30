@@ -52,6 +52,7 @@ import { PageCtx, type PageApi, type PageHost } from "./host";
 import { Keys, showRow } from "./keys";
 import { AskList, askers, linkOffers, type Asked } from "./offers";
 import { startPage } from "./open";
+import { PageOutline } from "./outline";
 import { chosen, isBlankRow, pickRows, picks, reach, type Range } from "./rows";
 import { PAGE_FIELD, pageSchema } from "./schema";
 import { TouchBar } from "./touch";
@@ -79,6 +80,8 @@ export interface PageEditorProps {
   onReady?(api: PageApi | null): void;
   /** Asked when a thread opens, so the app shows its comments panel. */
   onThread?(id: string): void;
+  /** Asked when the person sends selected page text directly to an agent draft. */
+  onSendToAgent?(selectedText: string): void;
 }
 
 /** Keeps the host's identity while its functions change with every render. */
@@ -162,6 +165,7 @@ export function PageEditor(props: PageEditorProps) {
   const host = useHost(props.host);
   const hostNow = useRef(host);
   hostNow.current = host;
+  const rootRef = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const [asked, setAsked] = useState<Asked | null>(null);
@@ -406,10 +410,62 @@ export function PageEditor(props: PageEditorProps) {
       const { selection, doc: page } = editor.state;
       const text = selection.empty ? "" : page.textBetween(selection.from, selection.to, "\n");
       const usable = text && !text.includes("\n") && text.length <= 200 ? text : "";
-      setAsking((was) => ({ text: usable, replace, turn: (was?.turn ?? 0) + 1 }));
+      setAsking((was) => ({
+        text: usable,
+        replace: replace && editor.isEditable,
+        turn: (was?.turn ?? 0) + 1,
+      }));
     },
     [editor],
   );
+  useEffect(() => {
+    if (preview) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
+      if (!(event.metaKey || event.ctrlKey) || event.shiftKey) return;
+      const isFind = event.code === "KeyF";
+      const isReplaceKey = event.code === "KeyH" && !event.altKey && editable;
+      if (!isFind && !isReplaceKey) return;
+      const root = rootRef.current;
+      if (
+        !root ||
+        !root.isConnected ||
+        !root.getClientRects().length ||
+        root.closest('[hidden],[inert],[aria-hidden="true"],[data-tab-kept]')
+      )
+        return;
+      const el =
+        event.target instanceof Element
+          ? event.target
+          : document.activeElement instanceof Element
+            ? document.activeElement
+            : null;
+      if (el && !root.contains(el)) {
+        if (
+          el.closest(
+            '.n-root,.cm-editor,.xterm,[data-private-editor],[data-misty-editor],[data-chat-find-root],[data-artifact-find],[data-browser-shortcuts],[role="dialog"],[role="alertdialog"],[role="menu"]',
+          )
+        )
+          return;
+        const myPane = root.closest("[data-workspace-pane]");
+        if (myPane) {
+          const targetPane = el.closest("[data-workspace-pane]");
+          if (targetPane && targetPane !== myPane) return;
+          if (!targetPane) {
+            const focusedPane = document.querySelector(
+              '[data-workspace-pane][data-pane-focused="true"]',
+            );
+            if (focusedPane && focusedPane !== myPane) return;
+          }
+        }
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      find(isReplaceKey || (event.altKey && editable));
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editable, find, preview]);
   const onReady = useRef(props.onReady);
   onReady.current = props.onReady;
   useEffect(() => {
@@ -464,6 +520,7 @@ export function PageEditor(props: PageEditorProps) {
       <BridgeCtx.Provider value={bridge}>
         <ShellCtx.Provider value={shell}>
           <div
+            ref={rootRef}
             className="n-root misty-canvas-root"
             data-wide={props.wide || undefined}
             data-touch={touch || undefined}
@@ -471,10 +528,16 @@ export function PageEditor(props: PageEditorProps) {
             onPointerDownCapture={connect}
             onFocusCapture={connect}
             onKeyDown={(event) => {
-              if (preview || !(event.metaKey || event.ctrlKey)) return;
+              if (event.defaultPrevented || preview || !(event.metaKey || event.ctrlKey)) return;
               if (event.code === "KeyF" && !event.shiftKey) {
                 event.preventDefault();
-                find(event.altKey);
+                event.stopPropagation();
+                find(event.altKey && editable);
+              }
+              if (event.code === "KeyH" && !event.altKey && !event.shiftKey && editable) {
+                event.preventDefault();
+                event.stopPropagation();
+                find(true);
               }
               if (event.code === "KeyM" && event.shiftKey && editable) {
                 event.preventDefault();
@@ -487,6 +550,7 @@ export function PageEditor(props: PageEditorProps) {
           >
             {marks ? <style>{marks}</style> : null}
             <Handles editor={editor} frame={frame} onComment={comment}>
+              {preview ? null : <PageOutline editor={editor} frame={frame} />}
               <div className="n-column" onMouseUp={settle}>
                 <Head
                   doc={doc}
@@ -503,7 +567,11 @@ export function PageEditor(props: PageEditorProps) {
               </div>
               {preview ? null : (
                 <>
-                  <PickBar editor={editor} onComment={comment} />
+                  <PickBar
+                    editor={editor}
+                    onComment={comment}
+                    onSendToAgent={props.onSendToAgent}
+                  />
                   <TableTools editor={editor} frame={frame} />
                 </>
               )}

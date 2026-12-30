@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Rulers along the top and left of the diagram canvas (DGM-14 S3, 3a): board units, labelled
+// Rulers along the top and left of the diagram canvas: board units, labelled
 // every major step, the selection's span highlighted. Drawn in screen pixels from the view.
 type Box = [number, number, number, number];
 interface View {

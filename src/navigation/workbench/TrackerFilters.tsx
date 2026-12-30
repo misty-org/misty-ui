@@ -84,9 +84,9 @@ export function TrackerFilters({
           value={filters.draft}
           onValueChange={(draft) => update({ draft })}
           options={[
-            { value: "", label: "Any draft status" },
+            { value: "", label: "Any status" },
             { value: "draft", label: "Only drafts" },
-            { value: "ready", label: "Ready for review" },
+            { value: "ready", label: "Ready" },
           ]}
         />
       )}

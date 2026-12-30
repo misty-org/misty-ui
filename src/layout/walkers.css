@@ -7,16 +7,10 @@
     bottom: var(--walker-floor);
     inline-size: var(--walker-size);
     block-size: var(--walker-size);
-    will-change: transform;
-  }
-  & [data-walker-body] {
-    display: block;
-    inline-size: var(--walker-size);
-    block-size: var(--walker-size);
     transform-origin: 50% 100%;
     opacity: 0.9;
   }
-  & [data-walker-body] > * {
+  & [data-walker] > * {
     display: block;
   }
 }

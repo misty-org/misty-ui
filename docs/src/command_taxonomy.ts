@@ -3,11 +3,11 @@
 
 // Where a command lives, and how its label reads on the surface it is shown on.
 //
-// Extracted from `main.js` for the same reason `edit_errors.mjs` was (`109`
-// HF-085): the module is ~90% of the webapp with zero exports, so every rule
+// Extracted from `main.js` for the same reason `edit_errors.mjs` was: the
+// module is ~90% of the webapp with zero exports, so every rule
 // about the command surfaces could only be checked by reading main.js as TEXT.
 // `menu_taxonomy.test.mjs` really did parse `APP_MENU_SECTIONS` out of the file
-// with a brace matcher, which is why the parity guards `109` UX-004 asks for —
+// with a brace matcher, which is why the parity guards the design asks for —
 // "the ids this surface offers are EXACTLY this set" — could not be written:
 // a regex over an 18k-line file can prove what is there, never what is missing.
 //
@@ -48,14 +48,10 @@ export interface TableMenuPlaceholder {
 // bar (File / Edit / View / …) in the header and a ribbon tab strip (Home /
 // Insert / Layout / …) under it. A person had to decide WHICH OF TWO PLACES a
 // command lived before they could look for it, which is the cognitive burden
-// `109` UX-014 records and the owner asked to remove. The fix is one axis per
-// chrome — never two on screen together (docs/122):
+// that had to go. The fix is one axis per chrome — never two on screen together:
 //
 //   ribbon mode   the tab strip IS the axis, and `File` is its first tab,
-//                 opening a full-window page. Source-verified from ONLYOFFICE:
-//                 `apps/documenteditor/main/app/view/Toolbar.js:182-186`
-//                 declares the tabs as File, Home, Insert, Layout, References,
-//                 and File alone carries `haspanel: false` — it is a page, not
+//                 opening a full-window page. `File` is a page, not
 //                 a band. The menu bar is hidden here.
 //   compact mode  there is no band to put a File page under, so the axis is the
 //                 menu bar and `File` is a dropdown, the shape Google Docs and
@@ -72,7 +68,7 @@ export interface TableMenuPlaceholder {
 // Print …), because that is the order this editor already shipped and the owner
 // named Drive as the compact-mode reference. Their Protect, Rename, Version
 // History, Access Rights, Suggest a Feature and Switch to Mobile are NOT here:
-// see docs/122 §6 for why each one is absent rather than forgotten.
+// see the design for why each one is absent rather than forgotten.
 //
 // ---- Bands are NAMED, and the name is a catalogue key ----------------------
 //
@@ -83,7 +79,7 @@ export interface TableMenuPlaceholder {
 //     instead of an anonymous rule it can only announce as "separator", so the
 //     band means the same thing to a reader as the hairline does to a viewer;
 //   * the name is translated, in every locale, like every other user-facing
-//     string in the editor (docs/124). An English literal here would also raise
+//     string in the editor. An English literal here would also raise
 //     this file's unrouted-string ceiling, which is refused;
 //   * the File PAGE prints it as a heading and the File DROPDOWN announces it
 //     as a group name, from the one declaration — the two File surfaces cannot
@@ -128,8 +124,8 @@ export const FILE_SURFACE: MenuBand[] = [
   // Page setup was under Tools, which is where nobody looks for paper size —
   // Docs files it under File and Word under Layout. It is on the Layout ribbon
   // too; this gives it a File home that matches the competition.
-  // Print selection beside Print (`docs/153` shell.print-selection), as Word's
-  // Print dialog offers "Print Selection" beside "Print All Pages".
+  // Print selection beside Print, as Word's Print dialog offers "Print
+  // Selection" beside "Print All Pages".
   { nameKey: "menuGroup.print", ids: ["layout.pageSetup", "file.print", "file.printSelection"] },
   // Compatibility findings beside the document's properties: Word's File ▸ Info
   // is where both live (Properties, and Check for Issues ▸ Check Compatibility).
@@ -137,32 +133,20 @@ export const FILE_SURFACE: MenuBand[] = [
   // hidden on a phone, so without this row the report was a pointer-only
   // capability on one device class and unreachable on another.
   { nameKey: "menuGroup.document", ids: ["file.properties", "file.compatibilityReport"] },
-  // What a document opened from a PDF can become (`docs/182` §17a): Acrobat
-  // keeps "Recognize Text" and "Export PDF" together under its PDF tools, and
-  // so does this, behind one row so the File menu stays inside
-  // `menu-submenus.spec.mjs`'s cap. Disabled with the reason for any other
-  // document, never absent (SKILL §10).
-  { nameKey: "menuGroup.pdf", submenu: true, ids: ["file.pdf.keepExactLayout", "file.pdf.recogniseText", "file.pdf.convertToFlowing"] },
   // Version history's PRIMARY home, and the one both references agree on: Google
-  // Docs is File ▸ Version history ▸ See version history, ONLYOFFICE is a File
-  // page item (`DE.Views.FileMenu.btnHistory`), Word puts it under File ▸ Info.
-  // `docs/139` §8.1 names this entry point first. It is its own heading rather
-  // than a row under Document because a document's metadata and its past are
-  // different questions, and because §6 of `docs/122` listed Version History as
-  // "not adopted … `docs/107` designs it; not built" — that sentence was true
-  // when it was written and is corrected there in this change.
+  // Docs is File ▸ Version history ▸ See version history, and Word puts it under
+  // File ▸ Info. It is its own heading rather than a row under Document because
+  // a document's metadata and its past are different questions.
   // Google Docs' File ▸ Version history ▸ (See version history, Name current
   // version): one row, so File stays within a screenful (menu-submenus).
   { nameKey: "menuGroup.history", submenu: true, ids: ["file.versionHistory"] },
-  // ONLYOFFICE's "Advanced Settings" and "Help" are both File-page items. They
-  // were the whole content of a `Tools` menu and a `Help` menu, which is two
-  // more top-level names for five rows — and the two that fell off the end of
-  // the menu bar behind a hidden scrollbar (`109` HF-097).
-  // The measurement-unit preference sits in the SAME band as Settings, and in
-  // ONLYOFFICE it is literally the same pane: `cmbUnit` is a row of their File ▸
-  // Advanced Settings (`FileMenuPanels.js:747`), and Word's home for it is File ▸
-  // Options ▸ Advanced. This row lands on the chooser inside Settings rather than
-  // being a second copy of it, so the preference has one control and two ways in.
+  // Settings and Help are both File-page items. They were the whole content of a
+  // `Tools` menu and a `Help` menu, which is two more top-level names for five
+  // rows — and the two that fell off the end of the menu bar behind a hidden
+  // scrollbar. The measurement-unit preference sits in the SAME band as Settings;
+  // Word's home for it is File ▸ Options ▸ Advanced. This row lands on the
+  // chooser inside Settings rather than being a second copy of it, so the
+  // preference has one control and two ways in.
   { nameKey: "menuGroup.settings", ids: ["view.settings", "view.measurementUnits"] },
   // Help behind one row, as Google Docs (a Help menu) and Word (File ▸ Help)
   // both file it: the three rows are where a reader goes for the editor rather
@@ -192,7 +176,7 @@ const band = (nameKey: string, ...ids: string[]): MenuBand => ({ nameKey, ids })
  *  the owner's report was about length, not about grouping: Format listed 31
  *  rows, Table 28. Google Docs' Format menu is about ten rows of which most
  *  open a submenu (Text, Align & indent, Line & paragraph spacing, Bullets &
- *  numbering); Word and ONLYOFFICE decompose Table the same way (Insert,
+ *  numbering); Word decomposes Table the same way (Insert,
  *  Delete, Select, Merge, Cell size). So the long bands become submenus and the
  *  short ones stay inline under their heading — a one- or two-row band behind a
  *  flyout is a click spent to save nothing.
@@ -209,18 +193,18 @@ const sub = (nameKey: string, ...ids: string[]): MenuBand => ({ nameKey, ids, su
 // `view.showChanges`, `review.comment`, `layout.paragraph`, `file.properties`),
 // which is what made browsing the bar feel repetitive — the same row answered
 // twice and the menus stopped telling you where a thing lives. Reachability
-// from more than one SURFACE is a requirement here (docs/105 command-surface
-// parity) and is unaffected: every command below is still in the palette, and
-// most are on the ribbon. What is fixed is duplication WITHIN the bar.
+// from more than one SURFACE is a requirement here and is unaffected: every
+// command below is still in the palette, and most are on the ribbon. What is
+// fixed is duplication WITHIN the bar.
 //
 // Where the split was a judgement call it follows Google Docs, which is the
 // stated bar: editing mode is View ▸ Mode, a comment is Insert ▸ Comment, page
 // setup is File ▸ Page setup. Tracked-change OPERATIONS stay in Review.
 //
 // There is no `tools` menu. Its three rows went where the competition puts
-// them: Settings is ONLYOFFICE's File ▸ Advanced Settings, and spell check and
+// them: Settings is on the File page, and spell check and
 // smart quotes are proofing — Word's Review ▸ Proofing group. That is two fewer
-// top-level names to scan and it is what stops the bar overflowing (HF-097).
+// top-level names to scan and it is what stops the bar overflowing.
 //
 // ---- The bands, and whose convention each one follows ----------------------
 //
@@ -229,9 +213,9 @@ const sub = (nameKey: string, ...ids: string[]): MenuBand => ({ nameKey, ids, su
 // View". Compact mode is where it bites hardest, because the menu bar is that
 // chrome's ONLY navigation axis — there is no ribbon behind it to fall back on.
 //
-// Nothing below is invented. Where Word, Google Docs and ONLYOFFICE agree on a
-// band and its place, that is what this is; where they differ the choice is
-// named in the comment beside it. The rule the four references share and that
+// Nothing below is invented. Where Word and Google Docs agree on a band and its
+// place, that is what this is; where they differ the choice is named in the
+// comment beside it. The rule the references share and that
 // this follows everywhere: **bulk and destructive rows get their own band**, so
 // "Accept all changes" is never one keystroke past "Accept change", and
 // "Delete table" is never one past "Insert row above". A separator is a safety
@@ -263,13 +247,12 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
     // so a chrome that withheld the rail (a host withholding the region, or a
     // phone reclaiming 44px of height) took `#pagesPanel` off that device class
     // entirely while it stayed reachable at 1280px. That is "never a dead
-    // control" seen from the other side, and it is why `docs/148` §5.3 kept the
+    // control" seen from the other side, and it is why the design kept the
     // rail on a phone against all three references. With an id here the rail is
-    // a convenience rather than a life-support system. `docs/148` §9 item 3.
-    // `view.reflow` sits in Show with the other view STATES rather than in Zoom:
-    // it changes what is laid out, not how large it is drawn. All three
-    // references file their equivalent under View for the same reason
-    // (`docs/151` §6.1).
+    // a convenience rather than a life-support system. `view.reflow` sits in
+    // Show with the other view STATES rather than in Zoom: it changes what is
+    // laid out, not how large it is drawn. All three references file their
+    // equivalent under View for the same reason.
     // Folding joins Show, and the three rows are the three Word offers on a
     // heading's context menu: Expand/Collapse, Collapse All Headings, Expand All
     // Headings. They are view STATES of what the window shows — which is the
@@ -292,8 +275,8 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
       "view.reflow",
       // Beside `view.reflow` because it is the question that view raises:
       // what is this layout not showing me the way the page does? The engine
-      // has answered it since reflow shipped and nothing asked (`docs/166`
-      // R-7), and the answer is document-derived, so the row is honest in both
+      // has answered it since reflow shipped and nothing asked, and the answer
+      // is document-derived, so the row is honest in both
       // views rather than reciting a fixed list.
       "view.reflowApproximations",
       "view.compactRibbon",
@@ -341,7 +324,7 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
       "view.formattingMarks.pageBreak",
     ),
     // Text width, a SUBMENU of four mutually exclusive steps, between Show and
-    // Zoom (`docs/154` §5.1, ADR-048). It is where Google Docs puts View ▸ Text
+    // Zoom. It is where Google Docs puts View ▸ Text
     // width and where Word's Immersive Reader puts Column Width, and it is a
     // flyout rather than four inline rows because four rows of one radio group
     // would be the longest band in this menu for a single choice — the length
@@ -357,42 +340,33 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
       "view.textWidth.full",
     ),
     band("menuGroup.zoom", "view.zoomIn", "view.zoomOut"),
-    // How the page itself is shown (`docs/153` shell.multiple-pages-view,
-    // shell.dark-document): ONLYOFFICE's View tab keeps both together. A
+    // How the page itself is shown: multiple pages, and the dark document. A
     // flyout, so the two cost this menu one row.
-    // PDF layout joins it (owner, 2026-11-01, UX-051): how the pages are shown
-    // is the question both answer, and the View menu is at its 13-row cap
-    // (`menu-submenus.spec.mjs`), so the switch costs this menu no row. The two
-    // rows are radio items, the current layout checked, disabled with the
-    // reason for a document that is not a PDF. File ▸ PDF keeps its rows.
-    sub("menuGroup.pageDisplay", "view.multiplePages", "view.darkDocument", "view.pdfLayout.flowing", "view.pdfLayout.exact"),
+    sub("menuGroup.pageDisplay", "view.multiplePages", "view.darkDocument"),
   ],
-  // Word's Insert TAB group order, which ONLYOFFICE's Insert tab also follows:
-  // Tables | Illustrations | Links | Comments | Header & footer | Text |
-  // Symbols. The ten-row opening run this menu used to have — table, image,
-  // shape, text box, link, bookmark, three field rows and drop cap in one
-  // undifferentiated band — was the single worst instance of the owner's
-  // report.
+  // Word's Insert TAB group order: Tables | Illustrations | Links | Comments |
+  // Header & footer | Text | Symbols. The ten-row opening run this menu used to
+  // have — table, image, shape, text box, link, bookmark, three field rows and
+  // drop cap in one undifferentiated band — was the single worst instance of
+  // the owner's report.
   //
   // `insert.field.page` and `insert.field.date` sit beside `insert.field`, not
   // inside the picker only: the Insert BAND gives those two kinds their own
-  // buttons (Word's Insert tab has Page Number and Date & Time; ONLYOFFICE's
-  // has both), and `insert-surface.spec.mjs` holds the ribbon and the MENU BAR
+  // buttons (Word's Insert tab has Page Number and Date & Time), and
+  // `insert-surface.spec.mjs` holds the ribbon and the MENU BAR
   // at exact parity on the `insert.` namespace — a ribbon face with no menu row
   // is the drift that guard exists to catch. The remaining four kinds stay
   // picker-only and are reachable from the palette by name.
   //
   // Footnote and endnote are NOT here any more; they are References ▸ Notes,
-  // where Word, ONLYOFFICE and this editor's own References BAND already keep
-  // them. Docs files a footnote under Insert, and it is outvoted two to one —
-  // and outvoted a third time by our ribbon, which had the notes on References
-  // while the menu had them on Insert.
+  // where Word and this editor's own References BAND already keep them. Docs
+  // files a footnote under Insert, and it is outvoted by both: our ribbon had
+  // the notes on References while the menu had them on Insert.
   insert: [
     band("menuGroup.table", "insert.table", "insert.tableDialog", "insert.textToTable", "insert.drawTable"),
     // Breaks. A SUBMENU, because six rows of "… break" would make this menu long
     // for a group nobody opens twice in a paragraph — the same argument the
-    // Export band makes on the File surface, and the shape ONLYOFFICE uses for
-    // the same six (`Toolbar.js:2382-2390`).
+    // Export band makes on the File surface.
     //
     // The ids are `layout.*` because a break IS page setup — Word files them
     // under Layout ▸ Page Setup — while Insert is where people look for them,
@@ -417,7 +391,7 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
     // #918 added the table rows).
     sub("menuGroup.pictures", "insert.image", "insert.imageFromUrl"),
     band("menuGroup.illustrations", "insert.shape", "insert.chart"),
-    // Content controls (`109` RM-34): Word's Developer ▸ Controls, as a submenu
+    // Content controls: Word's Developer ▸ Controls, as a submenu
     // for the same reason Breaks is one — seven kinds and three actions.
     sub(
       "menuGroup.contentControls",
@@ -440,17 +414,17 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
       "insert.footer",
       "layout.firstPageVariant",
       "layout.evenOddVariant",
-      // Link to Previous and Remove, per band (HF-192, RM-23): Word's Header &
-      // Footer tab and ONLYOFFICE's header menu (`mniRemoveHeader`) both carry
-      // them beside Edit header; in compact chrome this menu is their home.
+      // Link to Previous and Remove, per band: Word's Header & Footer tab
+      // carries them beside Edit header; in compact chrome this menu is their
+      // home.
       "layout.header.linkToPrevious",
       "layout.footer.linkToPrevious",
       "layout.header.remove",
       "layout.footer.remove",
       "layout.headerFooterSettings",
     ),
-    // ONLYOFFICE's Insert ▸ Page Number gallery and Word's Top / Bottom of Page:
-    // the six positions. "At the cursor" is the Fields submenu's Page number.
+    // Word's Top / Bottom of Page: the six positions. "At the cursor" is the
+    // Fields submenu's Page number.
     sub(
       "menuGroup.pageNumbers",
       "layout.pageNumber.topLeft",
@@ -461,12 +435,12 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
       "layout.pageNumber.bottomRight",
       "layout.pageNumber.pageOfTotal",
     ),
-    // Text from file (`docs/153` page.textFromFile): Word's Insert ▸ Text ▸ Object ▸
+    // Text from file: Word's Insert ▸ Text ▸ Object ▸
     // Text from File, in the Text group.
     band("menuGroup.text", "insert.textbox", "insert.dropCap", "insert.textFromFile"),
     sub("menuGroup.fields", "insert.field", "insert.field.page", "insert.field.date"),
-    // RM-19: Word keeps the non-breaking space beside Symbol, under Special Characters.
-    // Alt+X (`docs/153` text.unicode-code-toggle) beside Symbol: the other way to type a character by its code.
+    // Word keeps the non-breaking space beside Symbol, under Special Characters. Alt+X beside
+    // Symbol: the other way to type a character by its code.
     sub("menuGroup.symbols", "insert.symbol", "insert.emoji", "insert.nonBreakingSpace", "insert.symbolByCode"),
   ],
   // The References menu, which the compact chrome did not have at all.
@@ -481,8 +455,7 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
   //
   // Its bands are the References BAND's own groups, by the same names:
   // Navigation | Notes | Captions. Word's References tab reads Table of
-  // Contents | Footnotes | Captions, and ONLYOFFICE's reads Table of Contents |
-  // Footnotes | Caption — the same three, in the same order.
+  // Contents | Footnotes | Captions — the same three, in the same order.
   references: [
     band(
       "menuGroup.navigation",
@@ -548,7 +521,7 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
     ),
     // Checklist, restart and continue existed on the ribbon and in the palette
     // but in no menu, so browsing Format said the editor had no checklists at
-    // all (docs/104 HF-076).
+    // all.
     sub(
       "menuGroup.lists",
       "paragraph.list.bullet",
@@ -566,10 +539,10 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
     // exactly two call sites, both inside `ruler.mjs`, and no command id: the
     // ruler was the ONLY surface in the product from which a tab stop could be
     // set, moved, retyped or removed, at every width, for every user. That is a
-    // one-surface capability (`docs/105` UX-004) and it has been one all along;
-    // the phone rung is only where it became visible, because a ruler showing
-    // 0-3in of an 8.5in page is 24px of a 844px screen spent on a control
-    // nobody drags with a finger. `docs/148` §9 item 7.
+    // one-surface capability and it has been one all along; the phone rung is
+    // only where it became visible, because a ruler showing 0-3in of an 8.5in
+    // page is 24px of a 844px screen spent on a control nobody drags with a
+    // finger.
     sub(
       "menuGroup.paragraph",
       "paragraph.indent.decrease",
@@ -591,7 +564,7 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
   ],
   // Every structural table command already ran through `tableToolCommands` and
   // was reachable from the right-click menu and the palette — and from no menu
-  // at all (docs/105 UX-012), so a user browsing the bar was told the editor
+  // at all, so a user browsing the bar was told the editor
   // could not edit tables. The rows below are the SAME command objects, so
   // gating, disabled reasons and the transactions they run cannot drift.
   //
@@ -609,7 +582,7 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
       "table.insertCells",
     ),
     sub("menuGroup.delete", "table.delete.row", "table.delete.column", "table.delete.table", "table.deleteCells"),
-    // Reordering. The gutter's drag is the pointer half (`docs/141` §4.2.3) and
+    // Reordering. The gutter's drag is the pointer half and
     // these are the half a keyboard, a menu and the palette can reach — the rule
     // every other gesture in that layer already follows.
     sub(
@@ -623,7 +596,7 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
     // Merge, then the two ways out of one. `table.unmerge` is the gesture Word
     // and Google Docs both put on the right-click menu of a merged cell, and it
     // had no reachable path at all: the split dialog's smallest legal value is
-    // 1x2, so no number a person could type unmerged a cell (`docs/141` TBL-02).
+    // 1x2, so no number a person could type unmerged a cell.
     // Split Table sits with the merges, as in Word's Layout ▸ Merge group.
     sub("menuGroup.merge", "table.merge", "table.unmerge", "table.split", "table.splitTable"),
     // Sizing the caret's band from the keyboard. These are the ONLY table
@@ -646,7 +619,7 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
     // Word keeps the pen: Table Design holds Line Style beside the border
     // controls rather than in a submenu of its own. It had three surfaces --
     // the cell-format popover, the in-table context menu and the palette --
-    // and not this one, which is the single-surface shape `105` UX-012 is
+    // and not this one, which is the single-surface shape an earlier change is
     // about: the menu is the surface a reader browses when they do not already
     // know the capability exists.
     band(
@@ -684,9 +657,8 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
       "table.look.bandedColumns",
     ),
   ],
-  // Word's Review tab order, which ONLYOFFICE's also follows: Proofing first,
-  // then Comments, then Tracking, then Changes. Proofing led this menu in
-  // neither reference before — it was last, under three bands of change
+  // Word's Review tab order: Proofing first, then Comments, then Tracking, then
+  // Changes. Proofing used to be last here, under three bands of change
   // navigation — and it is the band a person opens Review for most often.
   //
   // Accept-all and reject-all are their own band. They were one row below
@@ -696,11 +668,11 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
     // Proofing. Word's Review tab opens with a Proofing group, and these three
     // are the only proofing switches this editor has. They were the content of
     // a `Tools` menu that existed for them alone.
-    // Increment B adds a fourth row: the language-pack install surface
-    // (`docs/146` §3/§10, ADR-042). Word keeps its install table in File ▸ Options
-    // ▸ Language and this editor has no Options backstage, so the Proofing band —
-    // where the switches already are — is the menu home, and the Review band and
-    // the palette are its other two surfaces (`105` UX-004 forbids one).
+    // Increment B adds a fourth row: the language-pack install surface. Word keeps
+    // its install table in File ▸ Options ▸ Language and this editor has no
+    // Options backstage, so the Proofing band — where the switches already are —
+    // is the menu home, and the Review band and the palette are its other two
+    // surfaces (the design forbids one).
     sub(
       "menuGroup.proofing",
       "tools.spellCheck",
@@ -708,25 +680,25 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
       "tools.smartQuotes",
       "tools.autoFormatLists",
       "tools.autocorrect",
-      // RM-19: the remaining AutoCorrect switches and the dialog holding them all.
+      // The remaining AutoCorrect switches and the dialog holding them all.
       "tools.autoCapitalise",
       "tools.autoFormatDashes",
       "tools.autoFormatHyperlink",
       "tools.autoCorrectOptions",
       "tools.languages",
-      // Word's Custom Dictionaries ▸ Edit Word List (`docs/153` review.personal-dictionary-manage).
+      // Word's Custom Dictionaries ▸ Edit Word List.
       "tools.personalDictionary",
-      // RM-42: Word's Review ▸ Language ▸ Set Proofing Language.
+      // Word's Review ▸ Language ▸ Set Proofing Language.
       "format.language",
-      // HF-051: Word's Review ▸ Proofing ▸ Word Count.
+      // Word's Review ▸ Proofing ▸ Word Count.
       "tools.wordCount",
-      // HF-064: Word's Review ▸ Accessibility ▸ Check Accessibility.
+      // Word's Review ▸ Accessibility ▸ Check Accessibility.
       "tools.checkAccessibility",
     ),
     band("menuGroup.comments", "review.comment.resolve", "review.comment.delete"),
     band("menuGroup.tracking", "review.toggle"),
-    // Display for review (`docs/153` review.display-mode-*): Word's Tracking-group
-    // dropdown of four, as a flyout so four rows of one choice cost one row here.
+    // Display for review: Word's Tracking-group dropdown of four, as a flyout so
+    // four rows of one choice cost one row here.
     sub(
       "menuGroup.displayForReview",
       "review.displayMode.simpleMarkup",
@@ -744,8 +716,7 @@ export const APP_MENU_SECTIONS: Record<string, MenuBand[]> = {
     band("menuGroup.allChanges", "review.acceptAll", "review.rejectAll"),
     // Compare, last on the Review menu, which is where Word keeps it: their
     // Review tab reads Proofing | Comments | Tracking | Changes | Compare, and
-    // Compare is the rightmost group. ONLYOFFICE files theirs under
-    // Collaboration ▸ Compare behind `canReview`.
+    // Compare is the rightmost group.
     band("menuGroup.compare", "review.compare"),
     // Protect, its own band and last, which is Word 365's own Review-tab order
     // (… Changes | Compare | Protect | Ink). Its own band rather than a row under
@@ -908,7 +879,7 @@ export function tableCommandLabel(id: string, label: string, trail: string, surf
  *
  * Building the menu only from a live table context meant browsing to Table with
  * the caret in a paragraph opened an EMPTY popover — which says the editor
- * cannot edit tables, the same thing having no Table menu at all said (UX-012).
+ * cannot edit tables, the same thing having no Table menu at all said.
  * Word and Docs both show the rows greyed with the reason. The labels come from
  * the same map the live rows use, so the placeholders cannot drift away from
  * the commands they stand in for.

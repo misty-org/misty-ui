@@ -3,11 +3,11 @@
 
 // The proofing worker: a transport over `proof_protocol.mjs`, and nothing else.
 //
-// `docs/146` §4, ADR-042. Every decision a finding depends on is in the
-// protocol module, which is pure; this file exists only so that those decisions
-// run on a thread that is not the one painting the document. If you are about
-// to add a rule, a dictionary format or a ranking tweak here, it belongs in
-// `proof_protocol.mjs` — the in-process fallback in `spell_check.mjs` calls the
+// Every decision a finding depends on is in the protocol module, which is pure;
+// this file exists only so that those decisions run on a thread that is not the
+// one painting the document. If you are about to add a rule, a dictionary
+// format or a ranking tweak here, it belongs in `proof_protocol.mjs` — the
+// in-process fallback in `spell_check.mjs` calls the
 // same responder, and anything added here would silently not apply to it.
 //
 // It is `.js` rather than `.mjs` for the reason `module_seams.test.mjs` states:

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // One anchored-popover mechanism for everything that floats beside a thing in
-// the document (`docs/172`).
+// the document.
 //
 // The pattern is the ANCHORED POPOVER (Floating UI / Popper's "anchor + flip +
 // shift"): a surface is placed against an anchor rectangle on a preferred side,
@@ -88,7 +88,7 @@ export function placeAnchored(anchor: AnchorRect, size: AnchorSize, view: Anchor
     gap = ANCHOR_GAP,
   } = options;
   // Out of view on either axis: hide. A surface parked over unrelated text,
-  // aimed at an object the reader can no longer see, is `docs/104` HF-058.
+  // aimed at an object the reader can no longer see, is a defect.
   if (
     anchor.bottom <= view.top ||
     anchor.top >= view.bottom ||

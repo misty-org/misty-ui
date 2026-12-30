@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Copyright 2026 CasualOffice */
 
-/* Misty Canvas design tokens — source of truth is the approved UI-02 prototype. */
+/* Misty Canvas design tokens — source of truth is the approved prototype. */
 :root{
   --page:#f1f1ef; --app:#ffffff; --panel:#fbfbfa; --sunk:#f4f4f2; --pop:#ffffff;
   --hover:rgba(24,24,32,.045); --press:rgba(24,24,32,.08);

@@ -7,7 +7,7 @@
 // pointer within a band at an edge and the view scrolls towards it, faster the
 // deeper into the band. It was written inline in `main.js`'s drag-selection
 // loop, which meant the next drag that needed it — moving an in-line picture to
-// a place further down the document (`docs/109` UX-OB-02) — would have been a
+// a place further down the document — would have been a
 // second copy of the arithmetic. One rule, two gestures.
 //
 // Pure: a rectangle and a point in, a step out. O(1).

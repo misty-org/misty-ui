@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // "Does this document hold any floating object?" — answered in O(1), because it
-// is asked on a per-interaction path (`109` HF-183).
+// is asked on a per-interaction path.
 //
 // THE DEFECT. `editorCommands()` offers `object.selectNext` /
 // `object.selectPrevious` enabled only when there is something to select, and it
 // answered that by calling the engine's `objectOrder()` and `JSON.parse`-ing the
 // result — the whole paint order, to learn whether it is empty. `editorCommands()`
 // is rebuilt on EVERY keystroke typed into the command palette (`renderCommands`
-// → `buildCommands`) and, since the keymap dispatcher landed (`109` UX-006), on
+// → `buildCommands`) and, since the keymap dispatcher landed, on
 // every chord press as well. So a yes/no question cost O(objects) per keystroke,
-// against `docs/107` §4's rule that per-interaction work is O(1) in document
+// against the rule that per-interaction work is O(1) in document
 // size.
 //
-// THE KNOWN PATTERN, named before the code (SKILL.md §8): memoization with
+// THE KNOWN PATTERN, named before the code: memoization with
 // explicit invalidation at the single mutation choke point. Not a time-to-live,
 // not a revision comparison that still has to ask the engine something — the
 // editor already funnels every landed edit through one function

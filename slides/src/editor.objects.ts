@@ -1,18 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Rich objects (`VS-11`): Insert > Table with a grid picker, typing in a table's cells,
+// Rich objects: Insert > Table with a grid picker, typing in a table's cells,
 // Insert and Delete Rows and Columns, Table Design's styles from the deck's own
 // `tableStyles`; Insert > Chart (column, bar, line, pie) and Edit Data, a small data
 // sheet. Every verb is a registered command, and each edit is one engine op with its
 // inverse, so Undo and Redo are the shared `edit.undo`/`edit.redo`.
 //
 // The data sheet is shaped after Misty Sheets's chart panel (`webapp/editor.charts.js` and
-// `buildChartPanel` in its `editor.core.js` at `b23c67c`, webapp/README.md, owner
-// instruction 42): plain text fields committed on OK, Enter to accept, built from
-// nodes. Here it is a grid, categories down and series across, as PowerPoint's Edit
-// Data sheet. Cell text, style names and chart labels are document text: they reach
-// the DOM through `textContent` and form values only.
+// `buildChartPanel` in its `editor.core.js` at `b23c67c`): plain text fields committed on
+// OK, Enter to accept, built from nodes. Here it is a grid, categories down and series
+// across, as PowerPoint's Edit Data sheet. Cell text, style names and chart labels are
+// document text: they reach the DOM through `textContent` and form values only.
 //
 // A cell is typed in a field laid over it, committed when the field is left: a thin
 // pass. Caret-level editing inside a cell through slice 5's engine is a leftover.
@@ -209,7 +208,7 @@ async function tableShape(node: number): Promise<TableGeometry> {
   const v = Array.from(await ask<ArrayLike<number>>("table_shape", [state.current, node]));
   const rows = v[0], cols = v[1];
   // The rows as drawn, grown to fit their text, when the engine gives them: by the
-  // stated heights alone a click landed a row or more below (`UX-015`).
+  // stated heights alone a click landed a row or more below.
   const drawn = v.length >= 2 + cols + 2 * rows ? v.slice(2 + cols + rows, 2 + cols + 2 * rows) : null;
   return { rows, cols, widths: v.slice(2, 2 + cols), heights: drawn || v.slice(2 + cols, 2 + cols + rows) };
 }
@@ -236,7 +235,7 @@ let cellEditor: CellEditorState | null = null;
 
 /// Type into a cell: a field over it; Tab and Shift+Tab move on, Escape puts it back.
 /// `whole` selects the cell's text, as Tab does in PowerPoint; a click puts the caret
-/// at its end instead, so a key typed after it adds to the text (`UX-015`).
+/// at its end instead, so a key typed after it adds to the text.
 async function editCell(s: selection.ShapeBox, row: number, col: number, whole = true): Promise<void> {
   await closeCellEditor(true);
   const t = await tableShape(s.node);
@@ -455,7 +454,7 @@ export function init(): void {
     register(`insert.chart.${label.toLowerCase()}`, { label: `${label} Chart`, enabled: has, run: () => { void insertChart(kind); } });
   }
   register("chart.edit-data", { label: "Edit Data", enabled: chartSelected, run: () => { void editData(); } });
-  // A gallery tile applies its style on one click (`UX-003`); More lists the deck's.
+  // A gallery tile applies its style on one click; More lists the deck's.
   register("table.styles", { label: "Table Styles", enabled: tableSelected, run: () => { void stylesPicker(); }, pick: (name: string) => { void pickTableStyle(name); } });
   register("table.edit-cell", { label: "Edit Cell Text", enabled: tableSelected, run: () => { const s = tableSel(); if (s) void editCell(s, activeCell.row, activeCell.col); } });
   register("table.insert-above", { label: "Insert Above", enabled: tableSelected, run: () => { void tableEdit(0, (c) => c.row); } });
@@ -465,7 +464,7 @@ export function init(): void {
   register("table.delete-rows", { label: "Delete Rows", enabled: tableSelected, run: () => { void tableEdit(1, (c) => c.row); } });
   register("table.delete-columns", { label: "Delete Columns", enabled: tableSelected, run: () => { void tableEdit(3, (c) => c.col); } });
   elementOf(currentScope(), "slide-frame")?.addEventListener("dblclick", onDoubleClick, true);
-  // One click inside a table types in the cell under it, as PowerPoint (`UX-015`).
+  // One click inside a table types in the cell under it, as PowerPoint.
   // Keys typed while the cell opens are kept and typed into it, as `editor.text.js`
   // keeps them for a text box.
   selection.onTablePress(async (s, [x, y]) => {

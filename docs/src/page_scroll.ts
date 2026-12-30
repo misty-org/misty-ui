@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Where every page of a document sits, and how that maps onto a scrollbar a
-// browser can actually build (`docs/113` §8.6).
+// browser can actually build.
 //
 // The viewer used to give every page its own sheet element in normal flow, so
 // the scroll container was as tall as the document: 27,549,376 px for the
 // owner's 25,556-page file. Browsers stop scrolling at 2^24 = 16,777,216 CSS
 // px, so the last third of that document could not be reached at all — the
-// silent-failure case `SKILL.md` §12 forbids, and the reason
+// silent-failure case the house rule forbids, and the reason
 // `MAX_VIEWER_BLOCKS` was pinned below what the engine can hold.
 //
 // This module is the answer, and it is deliberately a PURE one: no DOM, no
@@ -25,7 +25,7 @@
 //     arithmetic, not of how tall the browser lets an element be.
 //
 // The price of the compression, stated plainly because it is the reason the
-// alternatives in `docs/113` §8.6 were weighed: above the cap one pixel of
+// alternatives in the design were weighed: above the cap one pixel of
 // scrollbar travel is `scale` pixels of document, so a wheel notch moves
 // `scale`× further than it would in a short document. It is bounded (`scale`
 // is `docHeight / MAX_SCROLL_PX`), it applies only to documents no browser can
@@ -151,7 +151,7 @@ export const PAGE_WINDOW_OVERSCAN_PX = 1000;
  * unit cut mid-paragraph at a line boundary, so 22px of anything across one
  * would be a band drawn through the middle of a sentence. It is `0` HERE rather
  * than a `gap` in CSS because the tile positions have to be computable for tiles
- * that are not in the DOM (`docs/113` §8.6), and it lives in this module rather
+ * that are not in the DOM, and it lives in this module rather
  * than at the one call site so the rule can be asserted in `node` — the
  * stylesheet's half of the same claim is `#viewport.is-reflow`.
  *
@@ -159,7 +159,7 @@ export const PAGE_WINDOW_OVERSCAN_PX = 1000;
  *
  * IN REFLOW IT IS ALSO WHERE THE GRID IS (`snap`): the band is built on the
  * raster's own pixel grid so tiles meet without a seam — see "SEAMLESS TILES"
- * below, `docs/151` §4.4b.
+ * below.
  *
  * @param {boolean} reflowing whether the engine is laying out reflowed.
  * @param {number} [ratio] backing px per CSS px; `backingRatio()` by default.
@@ -174,13 +174,11 @@ export function pageBandPitch(reflowing: boolean, ratio: number = backingRatio()
     : { gap: PAGE_GAP_PX, maxScroll: MAX_SCROLL_PX };
 }
 
-// ---- MULTIPLE PAGES (`docs/153` shell.multiple-pages-view) ------------------
+// ---- MULTIPLE PAGES ---------------------------------------------------------
 //
-// Word's View ▸ Multiple Pages and ONLYOFFICE's View ▸ Multiple pages
-// (`web-apps/apps/documenteditor/main/app/controller/ViewTab.js:302-309`,
-// `SetMultipageViewMode`, remembered in local storage as `de-zoom-multipage`)
-// set as many pages across as fit the window at the current zoom, in rows,
-// reading order left to right. It is a view of the paper, never of the file.
+// Word's View ▸ Multiple Pages sets as many pages across as fit the window at
+// the current zoom, in rows, reading order left to right. It is a view of the
+// paper, never of the file.
 //
 // The band stays the one model every consumer reads: a row's pages share one
 // `top`, so `tops` is still non-decreasing and every vertical question
@@ -212,7 +210,7 @@ export function pageBandLeft(band: PageBand, index: number): number {
 
 // ---- SEAMLESS TILES: the reflow band is built on the raster's pixel grid ------
 //
-// `docs/151` §4.4b. `gap: 0` makes two tiles ABUT in CSS px, and that turned out
+// `gap: 0` makes two tiles ABUT in CSS px, and that turned out
 // not to be the same thing as a seamless column. Measured at a 2x backing store
 // on a table that crosses a tile cut: the border rows read dark, dark, LIGHT,
 // dark, dark, dark — a one-device-pixel hairline across every vertical line,

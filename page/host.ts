@@ -22,6 +22,12 @@ export interface PageVersion {
   at: number;
   /** Who saved it. */
   by?: string;
+  /** Actor classification for version history badges. */
+  actorKind?: "you" | "agent" | "agents" | "external";
+  actorAgentLabel?: string;
+  actorConversationId?: string;
+  actorBotId?: string;
+  actorRunId?: string;
   name?: string;
   current?: boolean;
 }

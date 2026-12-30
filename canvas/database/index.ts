@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // @misty/canvas/database: collaborative database block (table, board, calendar, gallery) backed by Yjs.
-// Y.Doc layout: docs/15-BUILD-CONTRACT.md §4 (`databases` root).
+// Y.Doc layout: the `databases` root.
 export { DatabaseBlock } from "./DatabaseBlock";
 export { CsvImportDialog } from "./CsvImportDialog";
 export { createDatabase, importCsvToDatabase, readDb, getDbMap, DB_ORIGIN, deleteRow, cellToText, setCell } from "./model";

@@ -1,6 +1,7 @@
 "use client";
 
 import { MenuBullet } from "../overlays/MenuBullet";
+import { resolveOverlayAlign } from "../overlays/OverlaySide";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import * as React from "react";
@@ -176,9 +177,9 @@ export const selectFieldClass = cn(
   controlFrame.md,
   fieldInset.md,
   "flex w-full min-w-0 items-center justify-between gap-(--ui-control-gap) whitespace-nowrap border",
-  "border-transparent bg-charcoal-card text-left text-control text-cream",
-  "cursor-pointer transition-colors outline-none hover:bg-control-hover",
-  "focus-visible:bg-control-hover",
+  "border-edge-faint bg-charcoal-card text-left text-control text-cream",
+  "cursor-pointer transition-colors outline-none hover:border-charcoal-border hover:bg-control-hover",
+  "focus-visible:border-charcoal-border-strong focus-visible:bg-control-hover",
   "data-[placeholder]:text-cream-muted disabled:cursor-not-allowed disabled:opacity-50",
   "aria-invalid:border-danger",
   "[&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:items-center [&>span]:gap-(--ui-control-gap)",
@@ -265,7 +266,7 @@ SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayNam
 const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = "popper", ...props }, ref) => {
+>(({ className, children, position = "popper", side, align, ...props }, ref) => {
   const touch = React.useContext(TouchSelectContext);
   if (touch) {
     const long = touch.choices.size > searchFrom;
@@ -318,6 +319,8 @@ const SelectContent = React.forwardRef<
         className,
       )}
       position={position}
+      side={side}
+      align={resolveOverlayAlign(side, align)}
       collisionPadding={8}
       {...props}
     >

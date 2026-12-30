@@ -5,7 +5,7 @@
 // Uses only design tokens from @misty/canvas/ui/tokens.css; light and dark come free.
 
 // Lucide icons take their size from a px attribute; this maps each size 1:1 to rem (identical at
-// 16 px) so icons grow with the reader's text size (SCALE-02). Zero specificity: any rule that sizes
+// 16 px) so icons grow with the reader's text size. Zero specificity: any rule that sizes
 // an icon on purpose still wins.
 const ICON_SIZES = [9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 26, 28, 32, 40];
 export const ICON_REM = ICON_SIZES.map((n) => `:where(.mcbd,.mcdg) :where(svg.lucide[width="${n}"]){width:${n / 16}rem;height:${n / 16}rem}`).join("\n");
@@ -17,7 +17,7 @@ ${ICON_REM}
 :where(.mcbd) :where(button){font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mcbd :focus-visible{outline:2px solid var(--accent-ring);outline-offset:1px}
 .mcbd svg.lucide{flex:none;display:block}
-.mcbd:focus-visible{box-shadow:inset 0 0 0 1.5px var(--accent-ring)}
+.mcbd:focus-visible{box-shadow:inset 0 0 0 2px var(--accent-ring)}
 .mcbd-svg{display:block;width:100%;height:27.5rem;touch-action:none;user-select:none;-webkit-user-select:none}
 .mcbd-dot{fill:var(--fg-4);opacity:.45}
 .mcbd-svg text{font-family:var(--font)}
@@ -49,7 +49,7 @@ ${ICON_REM}
 .mcbd-swatch{position:absolute;display:flex;gap:.25rem;padding:.3125rem;border-radius:.625rem;background:var(--pop);box-shadow:var(--sh-pop);z-index:3;transform:translate(-50%,-100%);align-items:center;animation:mcbd-pop .2s var(--ease);white-space:nowrap}
 .mcbd-swatch button[data-c]{width:1.375rem;height:1.375rem;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px var(--line-2);padding:0;transition:transform .15s var(--ease)}
 .mcbd-swatch button[data-c]:hover{transform:scale(1.1)}
-.mcbd-swatch button[data-c][aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--line-2),0 0 0 2px var(--pop),0 0 0 3.5px var(--accent)}
+.mcbd-swatch button[data-c][aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--line-2),0 0 0 2px var(--pop),0 0 0 4px var(--accent)}
 .mcbd-swatch .mcbd-ib{width:1.75rem;height:1.75rem}
 .mcbd-swatch .sep{width:1px;height:1.125rem;background:var(--line-2);margin:0 2px}
 .mcbd-menu{position:absolute;right:.75rem;top:3.25rem;min-width:12.5rem;padding:.3125rem;border-radius:.75rem;background:var(--pop);box-shadow:var(--sh-pop);z-index:5;display:flex;flex-direction:column;animation:mcbd-menu .18s var(--ease)}
@@ -64,7 +64,7 @@ ${ICON_REM}
 .mcbd-ep{transition:r .15s var(--ease)}
 .mcbd-cover{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:1rem;z-index:4;background:linear-gradient(to top,color-mix(in srgb,var(--panel) 70%,transparent),transparent 50%);border:0;width:100%;cursor:pointer}
 .mcbd-cover span{display:inline-flex;align-items:center;gap:.5rem;height:2.5rem;padding:0 1.125rem;border-radius:62.4375rem;background:var(--fg);color:var(--app);font-weight:500;font-size:.875rem;box-shadow:var(--sh-pop)}
-.mcbd-edit{position:absolute;z-index:3;border:0;outline:none;resize:none;background:transparent;color:inherit;font-family:var(--font);padding:0;margin:0;overflow:hidden;line-height:1.43;box-shadow:0 0 0 1.5px var(--accent);border-radius:.25rem}
+.mcbd-edit{position:absolute;z-index:3;border:0;outline:none;resize:none;background:transparent;color:inherit;font-family:var(--font);padding:0;margin:0;overflow:hidden;line-height:1.43;box-shadow:0 0 0 2px var(--accent);border-radius:.25rem}
 .mcbd-empty{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);color:var(--fg-3);font-size:.8438rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;pointer-events:none;text-align:center;padding:0 1.5rem}
 .mcbd-ph{border-radius:var(--r-l);background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line);margin:.875rem 0;display:grid;place-items:center;color:var(--fg-3);font-size:.8125rem;font-family:var(--font)}
 
@@ -154,7 +154,7 @@ ${ICON_REM}
 .mcbd-tool .mcbd-ib{position:relative}
 .mcbd-lk{position:absolute;right:.0625rem;bottom:.0625rem;width:.75rem;height:.75rem;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center}
 .mcbd-lk svg.lucide{width:.5rem;height:.5rem}
-.mcbd-tool .mcbd-lockbtn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.mcbd-tool .mcbd-lockbtn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 .mcbd-swatch .lbl{font-size:.75rem;color:var(--fg-2);padding:0 .375rem;font-weight:500}
 .mcbd-linkbadge{cursor:pointer}
 .mcbd-dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(30rem,calc(100% - 1.5rem));max-height:calc(100% - 1.5rem);overflow:auto;background:var(--pop);border-radius:1rem;box-shadow:var(--sh-pop);z-index:9;padding:1rem 1.125rem}
@@ -186,7 +186,7 @@ ${ICON_REM}
 .mcst-l{font-size:.6875rem;color:var(--fg-2);font-weight:500;margin:0 0 .3rem;display:flex;justify-content:space-between}
 .mcst-sw{display:flex;flex-wrap:wrap;gap:.25rem}
 .mcst-sw button{width:1.375rem;height:1.375rem;border-radius:50%;border:0;padding:0;box-shadow:inset 0 0 0 1px var(--line-2)}
-.mcst-sw button[aria-checked="true"]{box-shadow:inset 0 0 0 1px var(--line-2),0 0 0 2px var(--pop),0 0 0 3.5px var(--accent)}
+.mcst-sw button[aria-checked="true"]{box-shadow:inset 0 0 0 1px var(--line-2),0 0 0 2px var(--pop),0 0 0 4px var(--accent)}
 .mcst-sw button.none{background:linear-gradient(135deg,transparent 46%,var(--red-fg) 46%,var(--red-fg) 54%,transparent 54%),var(--app)}
 .mcst-seg{display:flex;padding:.15rem;border-radius:.5rem;background:var(--sunk);gap:.125rem}
 .mcst-seg button{flex:1;border:0;background:none;min-height:1.75rem;border-radius:.375rem;font-size:.75rem;color:var(--fg-2);display:grid;place-items:center;padding:0 .25rem}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Incremental projection of one board's Yjs state into `Shape[]` (DGM-05, ADR-045).
+// Incremental projection of one board's Yjs state into `Shape[]`.
 //
 // v0.1.1 re-read the whole board on every change: `observeDeep` → `readShapes` (a `toJSON` of
 // every shape) → `JSON.stringify` of every shape to keep unchanged ones. This class keeps the

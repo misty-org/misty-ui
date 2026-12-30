@@ -21,7 +21,7 @@ const initials = (n: string) =>
     .join("") || "?";
 
 /** Cursors in screen space. A label shows while its cursor moves and fades 4 s after it stops. */
-/** `width`: the board's width on screen; a label that would run past it sits left of the arrow (BRD-36). */
+/** `width`: the board's width on screen; a label that would run past it sits left of the arrow. */
 export function Cursors({ peers, view, width }: { peers: Peer[]; view: { tx: number; ty: number; z: number }; width?: number }) {
   const moved = useRef(new Map<number, { x: number; y: number; at: number }>());
   const [, tick] = useState(0);

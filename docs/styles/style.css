@@ -1,6 +1,6 @@
 /* Visually hidden but exposed to assistive technology — the standard
    clip-rect pattern. Used by the off-screen model-derived accessibility tree
-   (#a11yDocument, docs/67 row 9). */
+   (#a11yDocument). */
 .misty-docs-html .sr-only{
   position: absolute;
   width: 1px;
@@ -16,14 +16,14 @@
 /* WCAG 2.4.1 (Level A). Arriving on the page, or returning from the ribbon,
    used to mean tabbing past Search, Save, Properties, Settings, eight menus,
    five ribbon tabs and the whole Home band — roughly 150 controls — before
-   reaching the document (docs/104 HF-074). #pages is already tabindex=0, so it
+   reaching the document. #pages is already tabindex=0, so it
    is a real tab target for the link to hand over to. Off-screen until focused,
    then placed over the chrome so it is visibly the first stop. */
 /* Hidden by CLIPPING, not by being parked 9,999px to the left. The old trick
    made the page 11,279px wide the moment the interface went right-to-left —
    `left: -9999px` measures from the RTL origin, so the document grew leftwards
    and opened scrolled away from itself: an Arabic editor that painted a blank
-   window. Clipping takes no space in either direction (docs/124 §3.5). */
+   window. Clipping takes no space in either direction. */
 .misty-docs-html .skip-link{
   position: absolute;
   top: 0;
@@ -51,7 +51,7 @@
   outline-offset: 1px;
 }
 
-/* The DOCUMENT is not the interface (docs/124 §3.5).
+/* The DOCUMENT is not the interface.
    When the chrome goes right-to-left for an Arabic or Hebrew reader, these
    surfaces do not follow: a left-to-right `.docx` is left-to-right whoever
    opens it, and inheriting `rtl` here would reverse its punctuation, its list
@@ -65,7 +65,7 @@
   direction: ltr;
 }
 
-/* ---- Color contract (docs/104 theme T-08) ------------------------------------
+/* ---- Color contract ------------------------------------
    Colour is defined in exactly two kinds of place, and nowhere else:
 
      1. THIS theme-independent block — geometry, elevation, the settable accent,
@@ -112,7 +112,7 @@
   --paper-insert: #188038;
   --paper-comment: #c58b00;
   /* The spelling squiggle. Declared HERE rather than in the three theme blocks
-     (as docs/114 §5.7 proposed) for the reason stated above: it is painted onto
+     (as the design proposed) for the reason stated above: it is painted onto
      the white sheet in both themes, so a dark-theme value would put a pale red
      on white paper. It shares its value with --paper-delete because both are
      "the platform's red on paper" — but it is its own token, because a squiggle
@@ -124,12 +124,12 @@
      opening a menu. Blue on white paper, in the paper layer for the same
      reason as its neighbours. */
   --paper-grammar: #1a73e8;
-  /* Find's all-match highlight (docs/174 TA-04): every match in yellow and the
-     current one in orange, the convention Word, Docs and ONLYOFFICE share. On
+  /* Find's all-match highlight: every match in yellow and the current one in
+     orange, the convention Word and Google Docs share. On
      the paper layer for the same reason as the marks above. */
   --paper-find-match: rgba(251, 188, 4, 0.38);
   --paper-find-current: rgba(242, 125, 0, 0.55);
-  /* THE REFLOW SURFACE (docs/151 §6.2, corrected). In reflow there
+  /* THE REFLOW SURFACE (corrected). In reflow there
      is no page and therefore no desk: one background fills the writing surface
      edge to edge and the measure is simply where the text is. Google renames
      the control for exactly this reason — in Pages it is *Page color*, in
@@ -151,8 +151,7 @@
      So a reader on a dark theme gets a WHITE reflow surface, deliberately —
      the chrome is themed, the document is not. A dark reading
      surface is a real want and a separate piece of work, because it needs an
-     ink rule for author colours before it can be safe; ONLYOFFICE's HSL
-     lightness flip (`darkModeCorrectColor2`) is the prior art to study. Do not
+     ink rule for author colours before it can be safe. Do not
      redefine this token in a theme block without that rule. */
   --paper-surface: var(--paper);
   /* The document scroller's thumb, for when that scroller's track IS the paper
@@ -171,7 +170,7 @@
      One ordered list for every body-level floating surface, so "what paints
      over what" is answered here instead of by 27 scattered z-index values.
      A modal is the top of the ladder by definition: while one is open it owns
-     the interaction, so nothing else may paint over it (docs/104 HF-089 — the
+     the interaction, so nothing else may paint over it (the
      pinned tracked-change card used to float above the scrim with live
      Accept/Reject buttons). Surfaces INSIDE the viewport (rulers, page chrome,
      running-band markers) form their own local stacking contexts and keep their
@@ -190,7 +189,7 @@
   /* The touch loupe. Above the floating selection bar and the link chip, which
      it is meant to be read over, and below the modal layer: a dialog is the
      only thing in front of the document and the magnifier is not an exception
-     to that (`105` UX-018). */
+     to that. */
   --z-magnifier: 95;
   --z-modal: 100;
   /* Above the modal, for the same reason the tooltip below is: the toast is a
@@ -204,7 +203,7 @@
      user act on chrome the modal has taken control of. */
   --z-tooltip: 1000;
 
-  /* ---- Design system v2 (docs/63 §v2, `109` UX-052) ------------------------
+  /* ---- Design system v2 ------------------------
      ONE scale per property, and `tests/design_scale.test.mjs` fails the build
      on a value outside it. The 2026-11 audit measured 30 font sizes, 9
      weights, 31 radii and 42 shadows in this sheet: the tokens existed, nothing
@@ -216,7 +215,7 @@
      File page heading. 450/550/650/750 cannot be told apart at UI sizes and
      render differently per platform, so they are gone.
 
-     UX-056 (docs/184 D7, approved 2026-11-01) raised the floor: no chrome text
+     A later pass (approved 2026-11-01) raised the floor: no chrome text
      is under 12px, so `--fs-xs` is 12px like `--fs-sm`. The name stays because
      the plugin contract publishes it and the two roles may part again. */
   --fs-xs: 0.75rem;
@@ -247,18 +246,18 @@
   --h-tool: 1.75rem;
   --h-ctl: 2rem;
   --h-touch: 2.75rem;
-  /* The ONE dialog control height (UX-053, docs/184 D1): every input, select,
+  /* The ONE dialog control height: every input, select,
      button and segmented control in a dialog is 36px, so a field and the
      button beside it share a baseline. It replaced three off-scale heights
      (`--h-field` 36, `--h-search` 34, `--h-control` 30 on dialog closes); the
      coarse-pointer rung raises it to the 44px touch floor (D7). */
   --h-input: 2.25rem;
   /* Spacing is the 4px grid the --space-* rungs below already are, with a 2px
-     half-step for the inside of dense controls (docs/63 §7.1). An odd pixel
+     half-step for the inside of dense controls. An odd pixel
      is never on it; `design_scale.test.mjs` refuses one in a chrome rule.
 
      The pre-v2 names below survive ONLY because the plugin platform publishes
-     them: `PLUGIN_TOKENS` (`plugin_platform.mjs`, `docs/183`) hands their
+     them: `PLUGIN_TOKENS` (`plugin_platform.mjs`) hands their
      values to every plugin page, and a third-party plugin's stylesheet may
      already read them. Each is an alias of the v2 rung that replaced it, so a
      plugin re-skins with the editor. No editor rule may read one —
@@ -274,12 +273,12 @@
      title. 28px is ONLYOFFICE's `@toolbar-height-tabs-top-title`
      (`apps/common/main/resources/less/variables.less:104`) — the height they
      use for exactly this arrangement, against 32px for a tab strip on a row of
-     its own. Ours was 34px on a row of its own; see docs/123 §3. */
+     its own. Ours was 34px on a row of its own. */
   --h-tab: 1.75rem;
   --h-rail-control: 3.125rem;
   --h-footer: 1.875rem;
   /* The band above the footer that the status toast owns, and that a
-     narrow-screen DRAWER therefore may not extend into (`109` HF-233).
+     narrow-screen DRAWER therefore may not extend into.
      The toast is pinned to the viewport's bottom-start corner and a drawer is
      pinned to the whole right-hand side, so below the drawer breakpoint the two
      fixed surfaces share the bottom edge and nothing arbitrates between them —
@@ -308,9 +307,7 @@
      honest by a test rather than by arithmetic; responsive-shell.spec.mjs
      asserts the panels below actually clear the ribbon's measured bottom edge.
      It was 92px while every group carried an uppercase caption under it;
-     deleting that row (docs/123 §4 — ONLYOFFICE's groups have no captions at
-     all) took the tallest band, Home, down to ~72px, which is within a couple
-     of pixels of their own 66px `@toolbar-height-controls`. */
+     deleting that row took the tallest band, Home, down to ~72px. */
   --h-ribbon-band: 5.625rem;
   /* The compact toolbar's height — the prototype's --toolbar-h. Declared here
      so `--chrome-bottom` and the bar itself read the same number. */
@@ -323,11 +320,11 @@
   /* ONE height for every ribbon band. It used to be whatever the tallest group
      on the active tab happened to be — Home 79px (two control rows), Insert /
      Layout / References 58px, Review / View 48px — so changing tab moved the
-     document up to 31px under the reader's cursor. Word and ONLYOFFICE both pin
-     the band and let the groups align inside it.
-     This is the two-control-row height the Home band needs, and it is a MINIMUM
-     rather than a fixed height on purpose: if Home ever grows a taller control,
-     the band grows with it and `ribbon-band-height.spec.mjs` fails until this
+     document up to 31px under the reader's cursor. Word pins the band and lets
+     the groups align inside it. This is the two-control-row height the Home
+     band needs, and it is a MINIMUM rather than a fixed height on purpose: if
+     Home ever grows a taller control, the band grows with it and
+     `ribbon-band-height.spec.mjs` fails until this
      token is re-measured, rather than Home silently clipping. */
   --ribbon-band-h: 5.625rem;
   /* The card inset is CONTENT WIDTH the band no longer has. The Home band needs
@@ -336,11 +333,11 @@
      exiles a group. The first version of this token cost 15.4px on its own and
      put the band 9px over, which is how Styles ended up in the "⋯" menu on an
      ordinary 1280px desktop. Keep it small at desktop widths and let it grow
-     only where there is width to spare. `webapp/tests/e2e/ribbon-home.spec.mjs`
+     only where there is width to spare. The Home ribbon's test
      guards the budget. */
   --chrome-card-inset-x: clamp(0.125rem, 0.3vw, 0.625rem);
 
-  /* Dialog anatomy v2 (UX-053, docs/184 D1, approved by the owner 2026-11-01).
+  /* Dialog anatomy v2 (approved by the owner 2026-11-01).
      The audit measured 8 header heights (22-116px), 11 section gaps and a
      body inset of 11.2px 22px; every dialog now takes ONE rhythm: a 24px
      inset on all four sides of the card, 8px under the title, 12px from the
@@ -376,7 +373,7 @@
      `e2e/panel-alignment.spec.mjs` measures the result. */
   --pnl-pad-x: var(--space-4);
   --pnl-pad-y: var(--space-2);
-  /* The File page's reading measure (HF-265 D4). The pane is 960px wide at
+  /* The File page's reading measure. The pane is 960px wide at
      1280 and 1600px at 1920 — it is a two-column backstage, not a card — and
      the content inside it was capped at a flat 760px while the HEADING over
      that content was not capped at all. Measured: the heading ran 152px past
@@ -386,8 +383,8 @@
      The fix is the measure, not the alignment: the heading joins the column
      rather than the column chasing the heading. Centring a 760px column inside
      a pane that is CHOSEN FROM A LEFT NAV would put the content nowhere near
-     the row that opened it (ONLYOFFICE's backstage, Word's File page and Google
-     Docs' settings all left-align a measured column under a heading of the same
+     the row that opened it (Word's File page and Google Docs' settings both
+     left-align a measured column under a heading of the same
      width), and letting the column grow to 1600px is the "a four-field dialog as
      wide as a twenty-field one" defect this stylesheet already names. One token,
      read by the heading, the blurb and the pane, so the three cannot drift. */
@@ -395,10 +392,10 @@
   /* Bottom edge of the fixed shell chrome: header bar (which now carries the
      tab strip) + ribbon band. Anything that floats over the workarea from a viewport-fixed
      position anchors to THIS, never to a literal, so the ribbon's right-hand
-     group and its "⋯" overflow button can never end up underneath a panel
-     (HF-084). Redefined below for the collapsed ribbon, where the band is gone. */
+     group and its "⋯" overflow button can never end up underneath a panel. Redefined below
+     for the collapsed ribbon, where the band is gone. */
   --chrome-bottom: calc(var(--h-header) + var(--h-ribbon-band));
-  /* The dialog width scale: THREE rungs (UX-053, docs/184 D1). The audit
+  /* The dialog width scale: THREE rungs. The audit
      measured 51 dialogs in 16 widths — four tokens, a dozen `ch` ceilings and
      `fit-content` cards, so no two dialogs lined up. Small 400px for a
      confirmation or a two-field form, medium 560px for an ordinary form, large
@@ -446,7 +443,7 @@
   --muted: #555c68;
   /* --faint was #8a8e95 = 3.29:1 on --surface, below the 4.5:1 body-text floor,
      and it is the colour of every menu shortcut hint and empty state — the prose
-     a first-time user needs most (docs/104 HF-093). #6f747c measures 4.70:1 on
+     a first-time user needs most. #6f747c measures 4.70:1 on
      --surface and 4.51:1 on --bg. */
   /* #686b70 is the LIGHTEST value that still clears AA (4.5:1) on the darkest
      surface it is painted on — the #eceef1 canvas, where it measures 4.60:1.
@@ -491,7 +488,7 @@
   --review-replace-line: var(--info-line);
   --review-format-line: #9334e6;
   --review-move: #0b8043;
-  /* ---- v2 roles (docs/63 §v2) --------------------------------------------
+  /* ---- v2 roles --------------------------------------------
   The state washes and elevations every surface used to restate locally. In
   light, elevation is a hairline plus a soft shadow; in dark it is a
   lighter surface plus a hairline and no shadow, below. */
@@ -523,7 +520,7 @@
 
    The two blocks below are byte-identical on purpose and MUST stay so:
    a user who picks Dark on a light OS gets only the second one, which is how
-   half the theme used to be missing for them (docs/104 HF-092). Plain CSS
+   half the theme used to be missing for them. Plain CSS
    cannot share one declaration list across a media query and a bare selector,
    so `tests/style_tokens.test.mjs` asserts the two agree instead. Add a token
    to one and the test fails until it is in the other, and in the light block. */
@@ -629,7 +626,7 @@
   box-sizing: border-box;
 }
 
-/* Baseline keyboard-focus ring (docs/104 HF-067). Anything the chrome styles
+/* Baseline keyboard-focus ring. Anything the chrome styles
    explicitly still wins on specificity; this only guarantees that a control
    nobody remembered to style is never focused invisibly. Deliberately
    `:focus-visible`, so a pointer click does not paint a ring. */
@@ -639,7 +636,7 @@
 }
 
 /* ---- Scrollbars: one thin, quiet, overlay-style treatment everywhere --------
-   Per the doc 63 design system, every `overflow:auto` surface (the single
+   Per the design system, every `overflow:auto` surface (the single
    document scrollbar on `.viewport`, plus dialog bodies, menus, the command
    list, and side panels) shares one minimal bar: a transparent track and a
    translucent thumb that darkens on hover. Applied globally so no default
@@ -691,7 +688,7 @@
   background-clip: padding-box;
 }
 
-/* ---- Chrome units: rem, on a fluid root (docs/109 HF-413) -------------------
+/* ---- Chrome units: rem, on a fluid root -------------------
    Every chrome length in this sheet is written in rem (1rem = 16px at the
    default root), so the whole interface — header, ribbon, menus, dialogs,
    panels, the status bar — scales from ONE number: the root font size. The
@@ -753,7 +750,7 @@
 .misty-docs-html .misty-docs-root{
   display: flex;
   flex-direction: column;
-  /* `--brand-font` is a white-label seam (docs/126 phase 3): a host names a face
+  /* `--brand-font` is a white-label seam: a host names a face
      they placed NEXT TO the editor and `src/brand.css` declares an @font-face for
      it. Never a CDN — `src/fonts.css` self-hosts Inter and Material Symbols and
      `tests/chrome_fonts.test.mjs` asserts no remote font reference, because the
@@ -883,9 +880,9 @@
   color: var(--success);
 }
 
-/* ---- Who is in the room, and Share (`docs/109` HF-330) -------------------
-   The right end of the document row, in the order Google Docs, Word on the web
-   and ONLYOFFICE share: state, the people here, then Share. A chip is the
+/* ---- Who is in the room, and Share ---------------------------------------
+   The right end of the document row, in the order Google Docs and Word on the
+   web share: state, the people here, then Share. A chip is the
    participant's caret colour (`participantDisplay`, `presence_strip.mjs`);
    the ink on it is whichever of black or white clears AA on that colour, so
    the two custom properties are set per chip and the fallbacks are the
@@ -899,7 +896,7 @@
 /* The bar scrolls horizontally with its scrollbar suppressed, so when the
    header ran out of room the trailing menus (Tools, Help) were cut off mid-row
    with no fade, no chevron and no bar — they simply were not there, and nothing
-   said they existed (HF-097). The trailing mask makes the clip legible: it
+   said they existed. The trailing mask makes the clip legible: it
    fades whatever is cut instead of slicing it, which is the standard "there is
    more this way" cue for a hidden-scrollbar strip. It costs no height, which
    matters because the 58px header band is fully committed — a visible scrollbar
@@ -945,7 +942,7 @@
   background: var(--bg-2);
 }
 
-/* HF-067: hover and keyboard focus used to share this one 1.13:1 background
+/* Hover and keyboard focus used to share this one 1.13:1 background
    change, so arrowing across File/Edit/View — the app's primary command
    surface — showed nothing at all. Focus is a ring, hover is a tint; they are
    different states and now read as different states. */
@@ -972,7 +969,7 @@
   transition: background 0.12s, border-color 0.12s, opacity 0.12s;
 }
 
-/* Unified icon grid (doc 69 §4.2): header/menu icons are 18px, matching
+/* Unified icon grid: header/menu icons are 18px, matching
    .fmt's ribbon icons instead of a separate 17px size. */
 .misty-docs-html .btn .ms{
   font-size: var(--icon-md);
@@ -1088,7 +1085,7 @@
   padding: 0.125rem 0;
 }
 
-/* What the finding IS, in words (`109` FID-AT-05) — the row's primary text. */
+/* What the finding IS, in words — the row's primary text. */
 .misty-docs-html .findings-name{
   min-width: 0;
   overflow-wrap: anywhere;
@@ -1182,94 +1179,6 @@
   .misty-docs-html .findings-disclosure{
     min-height: var(--h-touch);
   }
-}
-
-/* A PDF's reconstruction (`docs/182` P2): what the document IS, said first. */
-.misty-docs-html .findings-pdf-facts{
-  margin: 0;
-  padding-inline-start: var(--space-4);
-}
-
-.misty-docs-html .findings-pdf-facts li + li{
-  margin-top: var(--space-1);
-}
-
-/* The PDF commands beside Done (`pdf_commands.mjs`): they lay out as the
-   footer's own buttons, wrapping on a phone like any other row of actions. */
-.misty-docs-html .findings-actions{
-  display: contents;
-}
-
-/* Opening a PDF (`pdf_import.mjs`): one bar, its count, its phase. The bar is
-   the editor's accent on its line colour; indeterminate until the page count is
-   known, which is only after admission. */
-.misty-docs-html .pdf-import-dialog{
-}
-
-.misty-docs-html .pdf-import-bar{
-  position: relative;
-  height: 0.375rem;
-  overflow: hidden;
-  border-radius: var(--r-xs);
-  background: var(--line);
-}
-
-.misty-docs-html .pdf-import-fill{
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: 0;
-  background: var(--accent);
-  transition: inline-size 120ms linear;
-}
-
-.misty-docs-html .pdf-import-bar[data-state="indeterminate"] .pdf-import-fill{
-  inline-size: 30%;
-  animation: pdf-import-sweep 1.2s ease-in-out infinite;
-}
-
-@keyframes pdf-import-sweep {
-  from { inset-inline-start: -30%; }
-  to { inset-inline-start: 100%; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .misty-docs-html .pdf-import-fill{
-    transition: none;
-  }
-  .misty-docs-html .pdf-import-bar[data-state="indeterminate"] .pdf-import-fill{
-    animation: none;
-    inline-size: 100%;
-    opacity: 0.4;
-  }
-}
-
-.misty-docs-html .pdf-import-count{
-  margin: var(--space-2) 0 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.misty-docs-html .pdf-import-phase{
-  margin: var(--space-1) 0 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
-/* "Keep exact page layout": the checkbox, its label, and the hint below. */
-.misty-docs-html .pdf-import-layout{
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: var(--space-2);
-  margin-block-start: var(--space-3);
-}
-
-.misty-docs-html .pdf-import-layout[hidden]{
-  display: none;
-}
-
-.misty-docs-html .pdf-import-layout .pdf-import-phase{
-  grid-column: 2;
 }
 
 .misty-docs-html .file{
@@ -1411,7 +1320,7 @@
  * margin either side of a 1280px laptop, and collapses to two columns and then
  * one on narrower viewports with no breakpoint enumerated — the same mechanism,
  * one number changed. */
-/* `--dialog-width-xwide`, not a fourth raw pixel value (HF-265 D8). 960 was
+/* `--dialog-width-xwide`, not a fourth raw pixel value. 960 was
  * already the widest card in the product while `--dialog-width-wide` sat
  * declared and unused — so the scale had a dead rung and this dialog had an
  * unnamed one. Same number, stated in the scale. */
@@ -1500,7 +1409,7 @@
 
 /* Both spellings: a segmented control is a toggle set (aria-pressed) except
    where the choices are mutually exclusive, which makes it a radio group
-   (aria-checked) — the Theme control is the latter, per docs/104 HF-070. */
+   (aria-checked) — the Theme control is the latter. */
 .misty-docs-html .segmented button[aria-pressed="true"],
 .misty-docs-html .segmented button[aria-checked="true"]{
   background: var(--surface);
@@ -1539,7 +1448,7 @@
   background: var(--c, var(--accent));
   cursor: pointer;
   padding: 0;
-  box-shadow: inset 0 0 0 1.5px var(--surface);
+  box-shadow: inset 0 0 0 2px var(--surface);
 }
 
 .misty-docs-html .acc[aria-pressed="true"]{
@@ -1584,7 +1493,7 @@
   overflow: hidden;
 }
 
-/* A finger gets the 44px floor on every dialog control (UX-056 D7). */
+/* A finger gets the 44px floor on every dialog control. */
 @media (pointer: coarse) {
   .misty-docs-html{
     --h-input: var(--h-touch);
@@ -1616,7 +1525,7 @@
   display: flex;
   /* The medium rung is the default; a card opts into the small or large rung
      with `.dialog-card-compact` / `.dialog-card-wide` (below) and in no other
-     way (UX-053 D1). */
+     way. */
   width: min(var(--dialog-width-m), 100%);
   /* The card is never taller than the screen less 2rem each side; only the
      BODY scrolls, so the title and the action row are always on screen. */
@@ -1656,7 +1565,7 @@
  * fields it was written for; it is not right for a cell count, so this dialog
  * states its own. The card then falls to what the ACTION ROW needs, which is
  * the widest thing left in it. */
-/* `body:not(.phone-mode)` is load-bearing, not decoration (HF-265 D5).
+/* `body:not(.phone-mode)` is load-bearing, not decoration.
  * `#splitCellDialog .dialog-card` is specificity (1,1,0) and the phone bottom
  * sheet is `body.phone-mode .dialog-card` at (0,2,0), so an ID written here
  * outranked the rung no matter where it was declared — measured on a 390px
@@ -1735,7 +1644,7 @@
   justify-content: space-between;
   flex: 0 0 auto;
   gap: var(--space-4);
-  /* 24px on three sides and 8px under the title block (UX-053 D1): the body
+  /* 24px on three sides and 8px under the title block: the body
      adds its own 12px, so title-to-first-group is 20px wherever you look. */
   padding: var(--dlg-pad-y) var(--dlg-pad-x) var(--space-2);
 }
@@ -1791,7 +1700,7 @@
   line-height: 1.4;
 }
 
-/* The optional one-line description under the title (UX-053 D1): 13px in the
+/* The optional one-line description under the title: 13px in the
    secondary ink. Longer explanations belong behind a "Learn more" disclosure,
    not here. */
 .misty-docs-html .dialog-heading p{
@@ -1873,7 +1782,7 @@
     var(--surface);
 }
 
-/* Keyboard shortcuts reference (HF-151). Two columns on a wide card so the
+/* Keyboard shortcuts reference. Two columns on a wide card so the
  * whole keymap is scannable without scrolling past the group you want; one
  * column as soon as that would squeeze the key chips.
  *
@@ -1889,8 +1798,8 @@
  * 80ch leaves the two columns about 36px of slack over the widest group here,
  * and `.shortcuts-group` below now wraps its label column rather than
  * overflowing if a translation or a substituted font eats that slack. */
-/* 80ch was the wrong UNIT for this card, and that is why it overflowed
- * (HF-265 D3). Measured at 1280x720 before this change: 80ch resolved to about
+/* 80ch was the wrong UNIT for this card, and that is why it overflowed.
+ * Measured at 1280x720 before this change: 80ch resolved to about
  * 560px, which left the body 516px of inner width — and `.shortcuts-body`'s
  * multicol track is `clamp(15rem, 22vw, 17rem)`, i.e. 272px at this viewport,
  * so only ONE column fitted. One column of the whole keymap is 872px of
@@ -1930,7 +1839,7 @@
 
 /* Two columns: term and value on one line, the way a properties sheet reads.
    `auto auto` so neither column is wider than the text it holds. */
-/* Accessibility check (HF-064): Word's checker pane, as a list of findings. */
+/* Accessibility check: Word's checker pane, as a list of findings. */
 .misty-docs-html .a11y-check-dialog{
 }
 
@@ -1963,7 +1872,7 @@
   font-size: var(--fs-xs);
 }
 
-/* Content controls and form roles (`109` RM-34). The lists are the parts that
+/* Content controls and form roles. The lists are the parts that
    grow, so they scroll inside the card rather than pushing it past 720px. */
 .misty-docs-html .control-props-dialog,
 .misty-docs-html .form-roles-dialog{
@@ -2021,7 +1930,7 @@
   outline-offset: -2px;
 }
 
-/* Page borders (HF-193): the four edges read across, as Word's preview buttons
+/* Page borders: the four edges read across, as Word's preview buttons
    sit around one page. */
 .misty-docs-html .page-borders-dialog{
 }
@@ -2032,7 +1941,7 @@
   gap: var(--space-2) var(--space-4);
 }
 
-/* Word count (HF-051): a figures table, numbers right-aligned in tabular
+/* Word count: a figures table, numbers right-aligned in tabular
    figures so the columns compare at a glance, as Word's dialog does. */
 .misty-docs-html .word-count-dialog{
   /* fit-content sizes the card to its widest word; a long filename in the title
@@ -2084,7 +1993,7 @@
   cursor: pointer;
 }
 
-/* AutoCorrect options and Set Language (RM-19, RM-42). Native `<select size>`
+/* AutoCorrect options and Set Language. Native `<select size>`
    list boxes, styled like the dialog's other fields, so the keyboard model and
    the screen-reader role are the platform's own. */
 /* Balanced across two columns, the Header & footer settings / Page setup flow:
@@ -2139,7 +2048,7 @@
 }
 
 .misty-docs-html .dialog-listbox{
-  /* The product's field, not the OS list chrome (docs/115 §6; styles-control). */
+  /* The product's field, not the OS list chrome (styles-control). */
   appearance: none;
   width: 100%;
   border: 1px solid var(--line-strong);
@@ -2289,7 +2198,7 @@
      measures 512px — a 62px platform delta. Measured here at 474px, so about
      536px on CI. */
   row-gap: 0.125rem;
-  /* One step down from `--space-5` (HF-265 D3). Eleven groups paid that margin
+  /* One step down from `--space-5`. Eleven groups paid that margin
      eleven times — 220px spread over four columns — and the uppercase group
      heading is what separates the groups anyway, as it always was. Measured:
      540px of content to 532px, in a 560px box. A small step, reported as one:
@@ -2347,7 +2256,7 @@
   /* The action row WRAPS rather than clipping a label (see `.dialog-button`). */
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
-  /* ONE finish for every dialog (UX-053 D1; the audit counted seven): a
+  /* ONE finish for every dialog (the audit counted seven): a
      hairline, then 16px 24px. Utility actions (Reset, Delete all, Forget,
      Test connection) sit on the LEFT in text style, then Cancel, then the
      primary verb on the right. The hairline is back because the body now
@@ -2410,7 +2319,7 @@
  * by screenshotting the version-history panel: "Show changes" is genuinely
  * `disabled` and carries the right title ("Comparing one version with another
  * is not built yet"), and it was indistinguishable from "Restore this version"
- * beside it. `SKILL.md` §10's rule is that a command which cannot run ships
+ * beside it. The rule is that a command which cannot run ships
  * disabled WITH A REASON rather than as a button that does nothing — a reason
  * only a tooltip can reveal, on a control that looks live, is the second half of
  * that rule unmet.
@@ -2424,8 +2333,8 @@
 
 /* A UTILITY action (Reset to defaults, Delete all, Forget, Test connection,
    Set as default): text style, pushed to the footer's left edge, so the eye
-   finds Cancel and the primary verb in the same place in every dialog
-   (UX-053 D1, Word's and Google Docs' footers). */
+   finds Cancel and the primary verb in the same place in every dialog (Word's
+   and Google Docs' footers). */
 .misty-docs-html .dialog-button-utility{
   min-width: 0;
   padding: 0 var(--space-2);
@@ -2464,7 +2373,7 @@
    rgb(251,250,248) on rgb(244,246,251), about 1.03:1, in every dialog in the
    product. It was invisible to the contrast sweep because the sweep reads
    resting state, and invisible to every behavioural test because the button
-   still worked — it was found by hovering one and looking. `docs/63`'s AA floor
+   still worked — it was found by hovering one and looking. The AA floor
    is 4.5:1 for text. */
 .misty-docs-html .dialog-button-primary:hover:not(:disabled){
   border-color: var(--primary-bg-hover);
@@ -2709,7 +2618,7 @@
      already names, and `header-menu.spec.mjs` asserts this card stays under it.
      It does not bind (the width above caps at 756), so nothing renders
      differently — but the token is now read where the prose already relied on
-     it, which is the point of a scale (HF-265 D8). */
+     it, which is the point of a scale. */
 }
 
 /* `min(fit-content, 100%)` IS NOT VALID CSS, and it is written on five cards in
@@ -2828,7 +2737,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Caption and Cross-reference (`109` OO-005) ---------------------------- */
+/* ---- Caption and Cross-reference ---------------------------- */
 /* These two dialogs shipped with NO CSS AT ALL. Every class their markup declared
    — `.caption-body`, `.caption-label-actions`, `.caption-preview-row`,
    `.crossref-targets`, `.crossref-list` and both card classes — had zero rules in
@@ -2925,9 +2834,8 @@
 }
 
 /* The target list is the CONTENT of the cross-reference dialog, not a footnote to
-   it. ONLYOFFICE gives theirs 368x161 (`CrossReferenceDialog.js:91`); ours had 55
-   and the reader had to scroll a five-item list. A min-height rather than a fixed
-   one so a short document does not leave a hole. */
+   it. At 55px the reader had to scroll a five-item list. A min-height rather than
+   a fixed one so a short document does not leave a hole. */
 .misty-docs-html .crossref-targets{
   display: flex;
   flex-direction: column;
@@ -2940,7 +2848,7 @@
   max-height: 16rem;
 }
 
-/* ---- Watermark (`109` OO-006) --------------------------------------------- */
+/* ---- Watermark --------------------------------------------- */
 /* Sized by what it holds, like `.page-setup-dialog` above: the widest row is
    the three-cell Font/Size/Color grid, so the 640px standard constant would
    leave a third of every row empty. */
@@ -3262,7 +3170,7 @@
 
 /* `.dialog-field select` is here too, because the object inspector builds five of
    them from a template string with no class, and they were rendering raw OS chrome
-   in the middle of a product panel (docs/114 §6). */
+   in the middle of a product panel. */
 .misty-docs-html .dialog-select,
 .misty-docs-html .dialog-field select{
   width: 100%;
@@ -3303,7 +3211,7 @@
 
 .misty-docs-html .dialog-body .segmented button{
   /* The track's 4px inset on each side makes the whole control --h-input
-     tall, the same as the field and the button beside it (UX-053 D1). */
+     tall, the same as the field and the button beside it. */
   height: calc(var(--h-input) - 0.5rem);
   flex: 0 1 auto;
   padding: 0 0.875rem;
@@ -3389,7 +3297,7 @@
   gap: var(--space-4);
 }
 
-/* Proofing languages (docs/146 §3, ADR-042): Word's Options ▸ Language table,
+/* Proofing languages: Word's Options ▸ Language table,
    one row per language. A real `<table>` rather than a list of flex rows, because
    the columns are headed and a screen reader reads "Proofing, Installed" from the
    header association rather than from a guess. */
@@ -3533,7 +3441,7 @@
 
 /* Two lines of heading. No padding and no `height: auto` of its own any more:
  * `.panel-head` is `min-height` plus `var(--pnl-pad-*)`, so a head that needs
- * to grow simply grows and keeps the shell's inset (HF-265 D2). */
+ * to grow simply grows and keeps the shell's inset. */
 .misty-docs-html .glyph-panel .panel-head{
   min-height: 3.625rem;
   align-items: flex-start;
@@ -4053,7 +3961,7 @@
   border: none;
 }
 
-/* The anatomy's two gaps (UX-053 D1): 24px between groups, 12px between the
+/* The anatomy's two gaps: 24px between groups, 12px between the
    rows of one group. A sibling margin rather than a flex gap on the body, so a
    dialog that lays its body out as a grid or in columns keeps doing so. */
 .misty-docs-html .dialog-group + .dialog-group{
@@ -4066,7 +3974,7 @@
 
 /* The contents dialog's style list: one row per paragraph style, which a
    Word-authored file can carry by the hundred, so it scrolls inside the dialog
-   rather than pushing the buttons off a phone screen (`docs/153` RM-25). */
+   rather than pushing the buttons off a phone screen. */
 .misty-docs-html #tocStylesList{
   max-height: 12rem;
   overflow-y: auto;
@@ -4284,7 +4192,7 @@
   background: var(--line);
 }
 
-/* ==== L7 right-click menu (docs/184 D-12) — BEGIN ===========================
+/* ==== L7 right-click menu — BEGIN ===========================
    Values are the approved right-click menu (proposal-v2
    `v2-dropdowns-para-light`: `.menu`, `.mi`, `.msep`). 32px rows, a neutral
    hover (the accent marks the current choice, not the row under the pointer),
@@ -4322,13 +4230,13 @@
 .misty-docs-html .context-menu .menu-divider{
   margin: 0.25rem -0.25rem;
 }
-/* A spelling suggestion is bold, as in Word and Docs (audit CRITIC-09). */
+/* A spelling suggestion is bold, as in Word and Docs. */
 .misty-docs-html .context-menu .menu-item.emphasis .menu-item-label{
   font-weight: 600;
 }
 /* What the menu SAYS (a mode's refusal, a grammar rule, "no suggestions"):
    text, not a disabled command, so "no disabled rows" never costs the reader
-   the reason (docs/184 D-12). */
+   the reason. */
 .misty-docs-html .context-menu .menu-note{
   max-width: 18rem;
   padding: 0.375rem 0.625rem 0.375rem 2rem;
@@ -4337,7 +4245,7 @@
   line-height: 1.35;
   white-space: normal;
 }
-/* The floating-chrome arbiter (`floating_arbiter.mjs`, docs/184 D-12): of the
+/* The floating-chrome arbiter (`floating_arbiter.mjs`): of the
    link card, object bar, table insert markers, mini-toolbar and paste chip, a
    surface outranked by another that is showing steps aside. Its owner still
    holds it open, so it returns when the one above it closes. `!important`
@@ -4748,8 +4656,8 @@
 
 /* Find and replace keeps its GEOMETRY — fixed, top-right, so it does not cover
  * the text you are searching, which is Word's and Google Docs' model — and
- * takes the shell's inset from the panel pair. Its title row is gone (audit
- * CRITIC-07, the compact bar at the end of this file); the title remains for
+ * takes the shell's inset from the panel pair. Its title row is gone (the
+ * compact bar at the end of this file); the title remains for
  * assistive technology only. */
 
 .misty-docs-html .find-panel-body{
@@ -5055,7 +4963,7 @@
 }
 
 .misty-docs-html .border-btn[data-border="box"] .bx{
-  border: 1.5px solid var(--ink);
+  border: 2px solid var(--ink);
 }
 
 .misty-docs-html .border-btn[data-border="top"] .bx{
@@ -5100,7 +5008,7 @@
 }
 
 /* The tab strip is NOT a row of its own any more — it sits in the header, in
-   the slot the compact chrome gives its menu bar (docs/123 §3). So it carries
+   the slot the compact chrome gives its menu bar. So it carries
    no horizontal padding of its own (the header's 14px is the page gutter, and
    the strip aligns with the title above it) and no bottom rule (there is no
    band edge to draw here; the selected tab's own underline is the indicator).
@@ -5108,7 +5016,7 @@
    It scrolls under a trailing fade exactly as `.app-menu-bar` does, and for the
    same reason: the 58px header is fully committed, a visible scrollbar would
    have to come out of the strip's own height, and a name cut off with no cue is
-   `109` HF-097. The chevron is a sibling, so it never scrolls away. */
+   a defect. The chevron is a sibling, so it never scrolls away. */
 .misty-docs-html .ribbon-nav{
   grid-area: nav;
   display: flex;
@@ -5216,9 +5124,9 @@
   cursor: pointer;
   border-bottom: 2px solid transparent;
   /* One line, always: "Header & Footer" wrapped at 1024px and "Kopf- und
-     Fußzeile" at 1280px in German, and the second line was cut off by the band
-     (audit MOBILE-17, CRITIC-06). Word keeps tab labels on one line; when the
-     strip runs out of room it scrolls under its fade instead. */
+     Fußzeile" at 1280px in German, and the second line was cut off by the band.
+     Word keeps tab labels on one line; when the strip runs out of room it
+     scrolls under its fade instead. */
   white-space: nowrap;
 }
 
@@ -5255,7 +5163,7 @@
      their own inline padding, so the panel needs only enough to keep the first
      control off the card's rounded edge. */
   padding: 0.375rem clamp(0.125rem, 0.35vw, 0.5rem) 0.25rem;
-  /* No horizontal scrollbar ever (docs/64): a single no-wrap row whose
+  /* No horizontal scrollbar ever: a single no-wrap row whose
      overflowing groups collapse into the "⋯" menu instead. */
   overflow: hidden;
   min-width: 0;
@@ -5271,7 +5179,7 @@
   display: none;
 }
 
-/* With the captions gone (docs/123 §4) the vertical rule and the spacing are
+/* With the captions gone the vertical rule and the spacing are
    the ONLY thing that says where one group ends and the next begins, so both
    are ONLYOFFICE's: `.group { padding-left: 6px }` plus a `.separator` with
    `margin-left: 6px` — 12px of air around a one-pixel rule
@@ -5384,15 +5292,13 @@
    (File · Home · Insert · Layout · References · Review · View) with a
    contextual Table tab appended Word's way.
 
-   docs/123 §4 removed them and followed ONLYOFFICE, whose band has no caption
-   element at all. Seen on screen that left a band with no stated structure —
-   the only grouping cue was a `--line-strong` hairline that is all but
-   invisible in dark theme — so the band read as one undifferentiated run of
-   icons. The owner looked at the result and rejected it: pick one standard.
-   Word's, then, whole: captions under centred groups, and a separator that can
-   actually be seen.
+   They were removed once. Seen on screen that left a band with no stated
+   structure — the only grouping cue was a `--line-strong` hairline that is all
+   but invisible in dark theme — so the band read as one undifferentiated run of
+   icons. So Word's, whole: captions under centred groups, and a separator that
+   can actually be seen.
 
-   The caption is also the group's accessible name (docs/105 P3) and the "⋯"
+   The caption is also the group's accessible name and the "⋯"
    overflow menu's section heading, so it was always in the DOM; this only stops
    hiding it. It costs ~15px of band height, which is what Word spends. */
 .misty-docs-html .rgroup-label{
@@ -5419,7 +5325,7 @@
   text-align: left;
 }
 
-/* --- Home band composition (template.png / docs/64) ----------------------- */
+/* --- Home band composition (template.png / the design) ----------------------- */
 
 /* General accessible-only utility for controls or explanatory text that must
    remain in the accessibility tree without occupying visual layout. */
@@ -5515,7 +5421,7 @@
 
 /* Two classes: `.fmt .ms` (below, same specificity as `.fmt-big .ms`) came
    later and won, so every big button drew the small 20px glyph and the ribbon
-   read flat (audit SYSTEM-06). */
+   read flat. */
 .misty-docs-html .fmt.fmt-big .ms{
   font-size: var(--icon-lg);
 }
@@ -5526,7 +5432,7 @@
   line-height: 1;
 }
 
-/* Styles is ONE control now (docs/114): a gallery of up to six preview cards. The
+/* Styles is ONE control now: a gallery of up to six preview cards. The
    all-styles `<select>` that used to sit above it, and the "▾ More styles" popover
    that listed every style again, are both gone — the full stylesheet lives in the
    command palette and in Paragraph properties, off the band. */
@@ -5742,7 +5648,7 @@
   max-width: none;
 }
 
-/* Delayed hover/focus tooltip for icon-only ribbon controls (docs/64 §3). */
+/* Delayed hover/focus tooltip for icon-only ribbon controls. */
 .misty-docs-html .ribbon-tooltip{
   position: fixed;
   z-index: var(--z-tooltip);
@@ -5872,7 +5778,7 @@
   /* 80px, not 64: a decimal size clipped. Word allows half points and the engine
      stores eighths of a point, so "8.5" is four glyphs plus the spinner and the
      focus ring, and at 64px the last character was cut. The Home band's width
-     budget has ~55px of slack at 1280px (`docs/63`), so this spends 16 of it —
+     budget has ~55px of slack at 1280px, so this spends 16 of it —
      `ribbon-home` and `responsive-shell` are what prove the band still fits. */
   width: 5rem;
   min-width: 5rem;
@@ -5976,9 +5882,7 @@
 /* A ribbon button whose face is a short piece of TEXT rather than an icon.
    Material Symbols has no numeral ligature, so "100" as a `.ms` rendered the
    literal three characters and `.fmt`'s fixed square clipped it to "10" — a
-   control that looks broken. The reference labels this one in words too:
-   ONLYOFFICE's `slot-btn-zoom-100` is a `btn-slot text` with a "100%" caption
-   (`ViewTab.js:79, 326-331`). Auto width, floored at the icon square so it
+   control that looks broken. Auto width, floored at the icon square so it
    still lines up with the icon buttons beside it. */
 .misty-docs-html .fmt-num{
   width: auto;
@@ -6019,10 +5923,9 @@
   background: var(--bg-2);
 }
 
-/* Pressed: one step past hover, as Word and ONLYOFFICE darken on mouse-down. It
-   was identical to hover, so a click gave no feedback until the command ran
-   (audit SHELL-11). After the hover rule, which has the same specificity; it
-   outranks the toggled wash. */
+/* Pressed: one step past hover, as Word darkens on mouse-down. It was identical
+   to hover, so a click gave no feedback until the command ran. After the hover
+   rule, which has the same specificity; it outranks the toggled wash. */
 .misty-docs-html .fmt:active:not(:disabled){
   background: var(--press);
 }
@@ -6097,10 +6000,10 @@
   margin-top: 0;
 }
 
-/* An icon-only rail, as Google Docs' and Word's are (`109` HF-331, owner:
+/* An icon-only rail, as Google Docs' and Word's are (owner:
    "remove names below icons on left side bar.. and make it slim").
 
-   It used to carry a caption under every glyph (doc 69 §1.2), and a caption
+   It used to carry a caption under every glyph, and a caption
    tile is as wide as the longest word in the ACTIVE LOCALE: measured at 1440,
    the rail was 78px in English (a 66px tile inside 6px of side padding), and
    wider in Russian or Brazilian Portuguese — all of it taken from the page,
@@ -6164,7 +6067,7 @@
    above), so the old hover fill was the same colour as what it painted over, in
    every theme — a declaration that could never show. Only the icon recoloured,
    so the rail did not read as a set of buttons the way the rest of the shell's
-   icon controls do (HF-096). `--surface` is the one token guaranteed to sit a
+   icon controls do. `--surface` is the one token guaranteed to sit a
    step off `--bg-2` in both palettes. */
 
 .misty-docs-html .rail-btn:hover:not(:disabled){
@@ -6207,7 +6110,7 @@
 /* `top: 86px` put this panel's top edge inside the ribbon band: at z-index 65
    over the ribbon's 2, it painted across the ribbon's right-hand group and the
    "⋯" overflow button, so every command the overflow had just relocated became
-   unclickable for as long as an object was selected (HF-084). It now starts
+   unclickable for as long as an object was selected. It now starts
    below the chrome, from the same expression the 900px block already uses for
    the properties and glyph panels — one token, so the two cannot drift apart. */
 /* An in-flow flex item in `.workarea`, like every other side panel — NOT a
@@ -6332,7 +6235,7 @@
 }
 .misty-docs-html .version-preview-banner .ms{ color: var(--accent-text); }
 
-/* Crash-recovery offer (docs/112 §4.6, HF-011). Shares the banner's placement
+/* Crash-recovery offer. Shares the banner's placement
    and rhythm so the chrome stays one system, but carries the accent rather than
    the warning palette: recovered work is good news, and the warning colours are
    already spoken for by "your edits are being tracked". */
@@ -6408,8 +6311,8 @@
 /* The reader's own access, in the status bar — `access_badge.mjs`.
    Existing tokens only: `--muted` for the whole thing and `--ink` for the level,
    which is the same two-weight treatment `.draft-status` and `.stat-pages`
-   already use for "label plus value". No new token, no new colour (`SKILL` §11:
-   the token set is deliberate; propose visual changes, do not make them).
+   already use for "label plus value". No new token, no new colour (the token set
+   is deliberate; propose visual changes, do not make them).
    It is `inline-flex` with a glyph because the footer's other indicators are
    words only, and a reader scanning for "what am I allowed to do" needs one
    fixed thing to find. The glyph is `aria-hidden`; the sentence is on the
@@ -6425,7 +6328,7 @@
      a box that will not shrink turns that into a SIDEWAYS SCROLL of the whole
      chrome — which `phone-no-horizontal-scroll.spec.mjs` caught, by name, on the
      first run. The no-horizontal-scroll rule is the one the ribbon budget turns
-     on too (`SKILL` §11): what breaks first is never an overflow menu, it is a
+     on too: what breaks first is never an overflow menu, it is a
      scrollbar. */
   flex: 0 1 auto;
   min-width: 0;
@@ -6489,11 +6392,10 @@
   background: transparent;
 }
 .misty-docs-html .review-sidebar[hidden]{ display: none; }
-/* The comments bar (PROPOSAL D-11; audit REVIEW-01, REVIEW-V-02, DIALOGS-03).
-   One 2.5rem row, as the approved v2-review mockup draws it: "Comments", the
-   open count, the Open/Resolved/All segmented filter and a ⋯ menu. It was a
-   124px floating card three rows tall that cards slid under, and that cards
-   escaped above into the ribbon band when scrolled.
+/* The comments bar. One 2.5rem row, as the approved v2-review mockup draws it:
+   "Comments", the open count, the Open/Resolved/All segmented filter and a ⋯
+   menu. It was a 124px floating card three rows tall that cards slid under, and
+   that cards escaped above into the ribbon band when scrolled.
 
    STICKY AT 0 ON AN OPAQUE DESK BAND. The card layer rides the document's one
    scroll (the model above), so cards move under the bar; the bar sits at the
@@ -6551,7 +6453,7 @@
 .misty-docs-html .review-nav-button .ms{ font-size: var(--icon-md); }
 .misty-docs-html .review-more{ margin-inline-start: 0; }
 /* The menu's bulk group is a plain run of rows; hidden, not disabled, while
-   the document carries nothing to decide (audit REVIEW-04). */
+   the document carries nothing to decide. */
 .misty-docs-html .review-more-menu .review-bulk-actions{ display: block; padding: 0; }
 .misty-docs-html .review-more-menu .review-bulk-actions[hidden]{ display: none; }
 .misty-docs-html .review-sidebar-body{
@@ -6559,7 +6461,7 @@
   width: 100%;
 }
 .misty-docs-html .review-sidebar-empty{
-  /* Below the bar, never under it (audit DIALOGS-03): the body is pulled up by
+  /* Below the bar, never under it: the body is pulled up by
      the bar's height to align cards with anchors, so the empty state, which has
      no anchor, is pushed back down by the same token plus a gap. */
   margin-top: calc(2.5rem + 0.75rem);
@@ -6635,7 +6537,7 @@
 .misty-docs-html .review-margin-card:focus-visible{ outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .misty-docs-html .review-margin-card.resolved{ opacity: 0.72; }
 .misty-docs-html .review-margin-card-head{ display: flex; align-items: flex-start; gap: 0.5rem; }
-/* Per-author avatar chip (docs/81 REVIEW-GAP-015): filled with the author's
+/* Per-author avatar chip: filled with the author's
  * stable palette color (`--review-author-color`, set per card) with white text
  * for legible contrast in light and dark themes. Falls back to the theme accent
  * when a card sets no author color. */
@@ -6696,11 +6598,11 @@
 .misty-docs-html .review-margin-action{ border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.25rem 0.5rem; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
 .misty-docs-html .review-margin-action:hover{ background: var(--accent-soft); border-color: var(--accent-text); }
 .misty-docs-html .review-margin-action.danger{ color: var(--danger); }
-/* REVIEW-GAP-011: per-reply edit/delete controls; REVIEW-GAP-012: related-comment list. */
+/* Per-reply edit/delete controls; Related-comment list. */
 .misty-docs-html .review-margin-reply-actions{ display: flex; gap: 0.375rem; margin-top: 0.125rem; }
 .misty-docs-html .review-margin-reply-edit{ width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.25rem 0.375rem; font: inherit; font-size: var(--fs-xs); color: var(--ink); background: var(--surface, transparent); }
-/* RC-12: the quote of the commented text, kept — and marked — once the text is
-   deleted. RC-11: the in-place editor shared by a thread's root and its replies. */
+/* The quote of the commented text, kept — and marked — once the text is
+   deleted. The in-place editor shared by a thread's root and its replies. */
 .misty-docs-html .review-margin-quote{
   margin: 0 0 0.375rem 2.125rem;
   padding: 1px 0 1px 0.5rem;
@@ -6813,8 +6715,8 @@
 /* Below tablet-portrait the reserved-gutter model stops working: there is no
    window left to reserve from. At 390px the column and its page gutter left the
    document about 74px of usable width and pushed the sheet off the right edge —
-   the flagship comments surface making the document it annotates unreadable
-   (HF-088). Floating the column over the page fixed the overflow but not the
+   the flagship comments surface making the document it annotates unreadable.
+   Floating the column over the page fixed the overflow but not the
    occlusion: a 320px card stack still covered the text it points at. So below
    this width the column is not a column — it is a bottom sheet, and the rules
    for it live beside the `has-review-sidebar` gutter further down, because they
@@ -6876,7 +6778,7 @@
   color: var(--ink);
 }
 
-/* The body takes the SAME inset as the head. That is the whole of HF-265 D2:
+/* The body takes the SAME inset as the head. That is the whole of it:
  * a head at 14px over a body at 6px is a panel whose title does not sit over
  * its content, and it was true of all nine panels.
  *
@@ -6925,16 +6827,16 @@
 }
 
 /* The 30px `--accent-soft` tile that used to lead this heading is GONE, and
- * that is a deliberate visual change rather than a side effect (HF-265 D1).
+ * that is a deliberate visual change rather than a side effect.
  *
  * Measured at 1280x720: it put the panel's title text at x=1004 inside a body
  * whose intro started at 967, its fieldset legends at 986 and its labels at
  * 981 — FOUR left edges in a 320px column, and the tile was the whole of the
  * 37px step. Nothing else in the product does this: of the 23 dialogs exactly
  * ONE carries a `.dialog-heading-icon`, the confirmation, and a confirmation
- * has no `.dialog-body` for its heading to sit over. Word's Format panes,
- * Google Docs' sidebars and ONLYOFFICE's right-hand panel all title a side
- * panel with plain text at the panel's own inset, for this reason.
+ * has no `.dialog-body` for its heading to sit over. Word's Format panes and
+ * Google Docs' sidebars both title a side panel with plain text at the panel's
+ * own inset, for this reason.
  *
  * The tile was identity the panel did not need — it is opened from a named
  * control, it names itself in its title, and it states its subject in the
@@ -7055,7 +6957,7 @@
    the hover/current-location accent. `:hover` and `.is-active` above are both
    (0,2,0), and so is `.outline-item.lvl-3`; declared later, the depth colour
    simply won on source order and left an H3 row grey while it was the caret's
-   own heading, so the cue got WEAKER the deeper you went (HF-095). Excluding
+   own heading, so the cue got WEAKER the deeper you went. Excluding
    the two states here restores the intended order without depending on where in
    the file these rules happen to sit. */
 .misty-docs-html .outline-item.lvl-3:not(:hover):not(.is-active),
@@ -7065,10 +6967,10 @@
   color: var(--muted);
 }
 
-/* ---- Folding (ADR-049) ------------------------------------------------------
+/* ---- Folding ------------------------------------------------------
    The outline is a `role="tree"` whose rows are a disclosure plus a label, so a
    row is a flex line and the label keeps every rule `.outline-item` already had
-   — no new colour, radius or type size, because docs/63's tokens are deliberate
+   — no new colour, radius or type size, because the tokens are deliberate
    and this feature has no business proposing a visual change. */
 .misty-docs-html .outline-tree{
   display: block;
@@ -7080,8 +6982,7 @@
   gap: 0.125rem;
 }
 
-/* The disclosure is a REAL focusable button (ONLYOFFICE's is a bare `div` with
-   no role and no tabindex, which is the mistake to avoid). It is 18px square so
+/* The disclosure is a REAL focusable button. It is 18px square so
    the row's height is still the label's, and a leaf renders the same box as an
    inert spacer so text at one level always starts at the same x. */
 .misty-docs-html .outline-twisty{
@@ -7127,9 +7028,9 @@
   width: auto;
 }
 
-/* The in-body chevron at the caret's heading — Word's affordance, which
-   ONLYOFFICE does not have at all. Positioned by the chrome against the caret
-   rectangle, so it needs an absolute box in the page's own coordinate space. */
+/* The in-body chevron at the caret's heading — Word's affordance. Positioned by
+   the chrome against the caret rectangle, so it needs an absolute box in the
+   page's own coordinate space. */
 .misty-docs-html .overlay .fold-body-chevron{
   position: absolute;
   display: inline-flex;
@@ -7166,7 +7067,7 @@
 /* Hover stays in the paper layer too: `--accent-soft`/`--accent-text` are a
    CHROME pair and would put the dark theme's pale accent ink on white paper.
    A 10% wash of the paper's own ink instead — no new token and no new hue, so
-   `docs/63`'s palette is untouched — and the glyph keeps its full-contrast
+   the palette is untouched — and the glyph keeps its full-contrast
    colour rather than trading contrast for emphasis. */
 .misty-docs-html .overlay .fold-body-chevron:hover{
   background: color-mix(in srgb, var(--paper-ink) 10%, var(--paper));
@@ -7179,9 +7080,9 @@
   line-height: 1.5;
 }
 
-/* ---- Version history (docs/139, docs/140; HF-068 / 105 OO-004) -------------
+/* ---- Version history -------------
    Reuses `.side-panel`, `.panel-head`, `.panel-body`, `.dialog-button` and
-   `.outline-empty` wholesale: docs/63's design tokens are deliberate and this
+   `.outline-empty` wholesale: the design tokens are deliberate and this
    panel introduces NO new colour, radius or type size. It is wider than the
    252px navigators for the reason the properties panels are — its rows carry two
    lines and its actions are full-width buttons — and that width comes from the
@@ -7195,7 +7096,7 @@
 /* A BAND of the panel shell, so it takes the shell's inset like the head and
    the body above and below it. At 12px it put the "Only named versions"
    checkbox 4px to the left of the title it sits under, which is the same
-   defect the head and body had, one row further down (HF-265 D2). */
+   defect the head and body had, one row further down. */
 .misty-docs-html .version-filter{
   padding: var(--pnl-pad-y) var(--pnl-pad-x);
   border-bottom: 1px solid var(--line);
@@ -7354,7 +7255,7 @@
   color: inherit;
 }
 
-/* The author's colour (ADR-065): the hue their changes are painted in when
+/* The author's colour: the hue their changes are painted in when
    the version is opened, so the list and the page agree. */
 .misty-docs-html .version-item-author-dot{
   display: inline-block;
@@ -7374,11 +7275,11 @@
   border-top: 1px solid var(--line);
 }
 
-/* ---- The diff canvas (ADR-065) --------------------------------------------
+/* ---- The diff canvas --------------------------------------------
    A comparison is READ on the page — the redline is painted by the engine in
    the author's colour — so the chrome here is only its index: who, "3 of 12"
    with previous/next, a key to what each mark means, and (in Compare) the list.
-   Existing tokens only (SKILL §11): the key's samples take the AUTHOR colour
+   Existing tokens only: the key's samples take the AUTHOR colour
    the page uses, through one custom property the script sets, so the key and
    the marks it explains cannot disagree. */
 .misty-docs-html .diff-nav{
@@ -7545,7 +7446,7 @@
 }
 
 /* A panel that is showing a WINDOW of a long document says so, rather than
-   letting a slice read as the whole (the Pages navigator, docs/113 §8.6 — the
+   letting a slice read as the whole (the Pages navigator, the design — the
    same rule the accessibility mirror follows). */
 .misty-docs-html .panel-window-note{
   margin: 0 0 0.5rem;
@@ -7587,14 +7488,14 @@
   overflow: auto;
   position: relative;
   padding: 12px 0 48px;
-  /* The ruler sticks at the scroller's top edge and takes the pointer (audit
-     SHELL-V-01), so anything scrolled into view with block "start" (Go to page,
+  /* The ruler sticks at the scroller's top edge and takes the pointer, so
+     anything scrolled into view with block "start" (Go to page,
      a find match, a page the caret moves to) must stop below it, not under it. */
   scroll-padding-top: 1.75rem;
   background: var(--bg);
 }
 
-/* The whole window, because a file is caught anywhere in it (audit FILE-14). */
+/* The whole window, because a file is caught anywhere in it. */
 .misty-docs-html .misty-docs-root.file-dragging::after{
   content: "Drop to open";
   position: fixed;
@@ -7626,7 +7527,7 @@
   width: max-content;
   min-width: 100%;
   /* The desk, not the paper: a press out here resolves to no page and does
-     nothing, so the arrow is the honest shape (docs/109 HF-179). It rendered
+     nothing, so the arrow is the honest shape. It rendered
      this way already as `auto`; declaring it makes the intent assertable. */
   cursor: default;
 }
@@ -7652,7 +7553,7 @@
      behaviour rather than to zero if it is ever missing. */
   /* The sheet's width is DOCUMENT px (`--page-width`, from the renderer); the
      gutter is the comment column's own space, so it is chrome rem and grows
-     with the column it reserves for (HF-413). */
+     with the column it reserves for. */
   padding-right: clamp(
     0px,
     calc(100% - var(--page-width, 816px) - 0.75rem),
@@ -7687,7 +7588,7 @@
   }
 }
 
-/* The bottom sheet (HF-088). `.review-sheet` is set by main.js at
+/* The bottom sheet. `.review-sheet` is set by main.js at
    `REVIEW_SHEET_MAX_WIDTH`, the same width as the rung above. The extra class
    here is deliberate: `.viewport.has-review-sidebar .review-sidebar` a few rules
    up is equally specific, and the 860px rung that "never applied" was lost on
@@ -7709,24 +7610,19 @@
    The bar is how you act on what the sheet is talking about, so a sheet that
    swallows it costs more than it gives.
 
-   `docs/148` §5's region table records the oversight in two adjacent rows: the
+   The region table records the oversight in two adjacent rows: the
    compact toolbar is "docked to the bottom, above the status bar, above the
    keyboard", and four rows later the comment column is "bottom sheet (already,
-   at 700px) | HF-088, UNCHANGED". The rung that put a command surface at the
+   at 700px), UNCHANGED". The rung that put a command surface at the
    bottom edge never re-asked what was already parked there. The same table's
    next row states the rule this fix follows — menus hung off the bottom bar open
    as upward sheets, because "there is nothing below a bottom bar to open into".
 
    Word for mobile stacks its bottom ribbon sheet above the command row and
-   Google Docs' sheets sit above the keyboard-attached row. ONLYOFFICE is NOT
-   the authority for this one and it would be misleading to cite them: their
-   phone chrome is a top Navbar plus toolbars INSIDE the sheet
-   (`apps/documenteditor/mobile/src/view/edit/Edit.jsx` opens a Framework7
-   `Sheet` at the bottom edge; `apps/common/mobile/resources/less/comments.less`
-   puts the comment surface's own toolbar inside it), so they have no global
-   bottom row to swallow. Our shell does, deliberately (`docs/148` §5.2), and
-   `narrow-review-column.spec.mjs` already declares it PERMANENT chrome that was
-   "never the sheet's to give back" — a claim that only holds if this rule holds.
+   Google Docs' sheets sit above the keyboard-attached row. Our shell has a
+   global bottom row, deliberately, and `narrow-review-column.spec.mjs` already
+   declares it PERMANENT chrome that was "never the sheet's to give back" — a
+   claim that only holds if this rule holds.
 
    The offset is the same expression the rest of the phone rung reserves —
    `--phone-bottom-chrome`, the footer plus the command bar plus the keyboard and
@@ -7809,7 +7705,7 @@
    span between the page margins, hairline ticks, and pentagon indent markers) - */
 .misty-docs-html .ruler{
   position: sticky;
-  /* Flush against the chrome once the document scrolls (audit SHELL-V-01).
+  /* Flush against the chrome once the document scrolls.
      Sticky offsets are measured from the scroller's CONTENT edge, so `top: 0`
      parked the ruler 12px (`.viewport`'s top padding) below the ribbon, and the
      scrolled page painted in that band: content showed above the ruler and
@@ -7852,7 +7748,7 @@
   border-radius: 2px;
   box-shadow: inset 0 0 0 1px var(--line);
   /* Click the content strip to drop a tab stop at that position. The plain
-     arrow, as Word's ruler (audit CANVAS-18; `copy` read as a drag copy). */
+     arrow, as Word's ruler (`copy` read as a drag copy). */
   pointer-events: auto;
   cursor: default;
 }
@@ -7974,14 +7870,14 @@
    inline in CSS px from the section's page size in twips, so any width clamp
    that the height does not follow rescales one axis only — the sheet then
    renders at the wrong aspect ratio and every glyph is horizontally compressed,
-   silently, with no error (HF-083). The previous `max-width: 96vw` did exactly
+   silently, with no error. The previous `max-width: 96vw` did exactly
    that in any window narrower than the sheet: split screen, tablet, phone.
    A page has a real width, so when it does not fit we do what Word does and let
    `.viewport` scroll horizontally (`.pages` below reserves the room for it);
    a reader who would rather scale than scroll has Fit width in the zoom menu,
    which recomputes the factor on every resize and keeps both axes together. */
 /* The one element the page sheets live in, and the element whose height IS the
-   scroll range (docs/113 §8.6). Its height is capped at MAX_SCROLL_PX because a
+   scroll range. Its height is capped at MAX_SCROLL_PX because a
    browser stops scrolling at 2^24 CSS px, and the sheets are positioned inside
    it by `page_scroll.mjs` rather than stacked in flow — that is what makes the
    scroll height independent of the page count. It is a flex item of `.pages`,
@@ -8000,8 +7896,8 @@
   line-height: 0;
 }
 
-/* DARK DOCUMENT (`docs/153` shell.dark-document; `editor_view_text.mjs`): the
-   page's raster inverted with its hue turned back, so black on white reads light
+/* DARK DOCUMENT (`editor_view_text.mjs`): the page's raster inverted with its
+   hue turned back, so black on white reads light
    on near-black and a red stays red. A paint-time filter on the canvas only: the
    caret and selection overlay above it keep their own colours, and the file, the
    export and the print never see it. */
@@ -8009,14 +7905,13 @@
   filter: invert(1) hue-rotate(180deg);
 }
 
-/* The personal dictionary's word list (`docs/153` review.personal-dictionary-manage). */
+/* The personal dictionary's word list. */
 .misty-docs-html .dictionary-add{ display: flex; gap: 0.5rem; align-items: flex-end; }
 .misty-docs-html .dictionary-add .dialog-field{ flex: 1 1 auto; }
 .misty-docs-html .dictionary-words{ list-style: none; margin: 0.75rem 0 0; padding: 0; max-height: 16rem; overflow-y: auto; overscroll-behavior: contain; }
 .misty-docs-html .dictionary-word{ display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 1px solid var(--border, transparent); }
 
-/* REFLOW (docs/151 §6.2, corrected here; ADR-046): there is no
-   page, so there is no desk either.
+/* REFLOW (corrected here): there is no page, so there is no desk either.
    -------------------------------------------------------------------------
    In reflow the engine cuts the galley into fixed-height tiles at LINE
    boundaries, so a tile edge falls wherever 11in of column happens to end —
@@ -8038,9 +7933,7 @@
    two properties you file off it. Measured before this rule existed, at a
    1440px window in Reading: a 500px `--paper` column centred in 940px of
    `--bg`, which our own `reflow.spec.mjs` asserted as "real desk on each side".
-   ONLYOFFICE's reader keeps that same page-on-desk structure (#fff page,
-   #EEEEEE/#666666 canvas, 20mm gaps, borders) — so the view was built against
-   the wrong reference on its most visible axis.
+   That is a page on a desk again, on the view's most visible axis.
 
    So the desk goes too. `--paper-surface` fills the scroller edge to edge and
    the tiles sit on it in their own colour, which is the same colour; the
@@ -8090,7 +7983,7 @@
    page affordance asserted in the one place a pixel test would look. */
 .misty-docs-html #viewport.is-reflow .page{
   border-radius: 0;
-  /* SEAMLESS TILES (docs/151 §4.4b): the band puts every tile on the raster's
+  /* SEAMLESS TILES: the band puts every tile on the raster's
      own pixel grid at exactly its raster's size (`page_scroll.mjs`), so the
      canvas is drawn 1:1. `auto` keeps it at its own aspect ratio rather than
      stretching it to the box — if the box were ever a row off the raster, the
@@ -8102,7 +7995,7 @@
 /* The overlay may paint past its tile only as far as the fold chevron needs
    (`--reflow-overlay-spill`, written by `reflow_chrome.mjs`: up to 24px, never
    more than the surface beside the measure, 0 at the phone rung). A table
-   scrolled sideways (docs/151 §6.3d) can put its caret, selection or cell
+   scrolled sideways can put its caret, selection or cell
    outline wholly outside the tile; clipped here, they neither float in the
    margin nor widen `#viewport` into a horizontal scroll. `clip` and not
    `hidden`, because a clip does not count toward the scroller's overflow — and
@@ -8115,7 +8008,7 @@
   overflow-clip-margin: var(--reflow-overlay-spill, 0px);
 }
 
-/* WIDE TABLES SCROLL SIDEWAYS (docs/151 §6.3d) — Google Docs' pageless answer,
+/* WIDE TABLES SCROLL SIDEWAYS — Google Docs' pageless answer,
    "you can create wide tables and view them by scrolling left and right".
    `reflow_table_scroll.mjs` lays one of these over each over-wide table's band
    on a tile: a native horizontal scroller holding the table rasterised once at
@@ -8140,7 +8033,7 @@
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   /* The native bar would take its height out of the table's last row; the
-     overlay bar below replaces it and is always visible (docs/151 A-3). */
+     overlay bar below replaces it and is always visible. */
   scrollbar-width: none;
   background: var(--paper-surface);
 }
@@ -8159,7 +8052,7 @@
 }
 
 /* Always visible whenever the table overflows — a hover-only bar is an
-   invisible affordance for the one thing a reader must discover (A-3). The
+   invisible affordance for the one thing a reader must discover. The
    visible bar is 6px; the press target is the 14px box it sits in. */
 .misty-docs-html .reflow-table-scroll__bar{
   position: absolute;
@@ -8205,7 +8098,7 @@
 
 /* `cursor: text` is only the STARTING point. A sheet is one canvas, so CSS
    cannot tell a picture from a paragraph from a checkbox inside it; the hover
-   router (`pointer_cursor.mjs`, docs/109 HF-179) writes an inline cursor here
+   router (`pointer_cursor.mjs`) writes an inline cursor here
    from what the engine says is under the pointer, and an inline style beats
    this declaration. This stays so that a sheet with no router answer yet — the
    frame before the first probe resolves — still reads as text rather than as
@@ -8232,7 +8125,7 @@
   border-radius: 1px;
 }
 
-/* Every Find match, and the current one distinct (TA-04). Under the selection
+/* Every Find match, and the current one distinct. Under the selection
    highlight in paint order, and never a hit target. */
 .misty-docs-html .overlay .find-match{
   position: absolute;
@@ -8245,11 +8138,11 @@
   outline: 1px solid var(--paper-find-current);
 }
 
-/* The spelling squiggle (docs/114 §5.7). Drawn in the overlay, over the raster,
-   so it costs the layout engine nothing and moves with the text for free.
-   `pointer-events: none` for the same reason `.review-comment-marker` used to
-   need fixing (REVIEW-GAP-005): a marker that swallowed the right-click would
-   break caret placement, and the flagged word is resolved from the caret anchor
+/* The spelling squiggle. Drawn in the overlay, over the raster, so it costs the
+   layout engine nothing and moves with the text for free. `pointer-events:
+   none` for the same reason `.review-comment-marker` used to need fixing: a
+   marker that swallowed the right-click would break caret placement, and the
+   flagged word is resolved from the caret anchor
    rather than from this element.
    Two diagonal gradients rather than a data-URI SVG, so there is no colour
    literal hidden in an encoded string and no extra request. */
@@ -8278,7 +8171,7 @@
 }
 
 /* Comment range marker: interaction-only highlight over the fixed canvas.
- * `--review-author-color` (set per marker, docs/81 REVIEW-GAP-015) tints it to
+ * `--review-author-color` (set per marker) tints it to
  * the comment author's stable palette color; the amber default keeps a comment
  * recognizable when no author is attributed. */
 .misty-docs-html .overlay .review-comment-marker{
@@ -8296,18 +8189,18 @@
 /* Revision markers carry `--review-author-color` per author. `pointer-events:
  * auto` lets the native attribution `title` tooltip appear on hover; the
  * pointerdown still bubbles to the page's own hit-testing (the same pattern the
- * comment marker uses), so caret placement inside a tracked change is unaffected
- * (REVIEW-GAP-005). Insertion = author-colored underline; deletion = author-
+ * comment marker uses), so caret placement inside a tracked change is
+ * unaffected. Insertion = author-colored underline; deletion = author-
  * colored tint + underline, preserving the fill-vs-underline distinction. */
 /* `cursor: text` is load-bearing, not decoration. The marker takes pointer
  * events for its tooltip but is NOT a control: the pointerdown falls through to
  * caret placement underneath. Without this it inherited `auto` from the overlay
  * layer — which is an ARROW over a non-text element — so hovering any tracked
- * change promised the one thing it does not do (docs/109 HF-179). */
+ * change promised the one thing it does not do. */
 .misty-docs-html .overlay .review-revision-marker{ --review-author-color: var(--paper-insert); position: absolute; pointer-events: auto; cursor: text; }
 .misty-docs-html .overlay .review-insertion-marker{ border-bottom: 2px solid color-mix(in srgb, var(--review-author-color) 85%, transparent); }
 .misty-docs-html .overlay .review-deletion-marker{ background: color-mix(in srgb, var(--review-author-color) 18%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--review-author-color) 85%, transparent); }
-/* Paragraph-level revisions (docs/108). A mark revision is the pilcrow that ends
+/* Paragraph-level revisions. A mark revision is the pilcrow that ends
    the paragraph, drawn in the author's colour — underlined when a break was
    added, struck through when one was deleted, matching the run markers above.
    A formatting change is a bar in the margin, Word's "changed lines" bar. */
@@ -8329,12 +8222,12 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
-/* Object selection chrome (docs/85 §3.3): an outline + eight resize/move grips,
+/* Object selection chrome: an outline + eight resize/move grips,
  * drawn by us from the object's placed rect so they match the raster with zero
  * drift. The grips are display-only this slice; drag-resize is the next slice. */
 .misty-docs-html .overlay .object-outline{
   position: absolute;
-  border: 1.5px solid var(--accent);
+  border: 2px solid var(--accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
   pointer-events: none;
 }
@@ -8354,7 +8247,7 @@
   height: 9px;
   margin: -5px 0 0 -5px; /* center on the handle point */
   background: var(--surface);
-  border: 1.5px solid var(--accent);
+  border: 2px solid var(--accent);
   border-radius: 2px;
   box-shadow: 0 1px 2px rgba(20, 22, 28, 0.3);
   pointer-events: auto; /* drag to resize (P1G-OBJ-GEOMETRY) */
@@ -8364,7 +8257,7 @@
 /* The grip stays 9px (12px for crop) because that is the drawn chrome Word and
    Docs both use — but the TARGET must not be 9px. WCAG 2.5.8 asks for 24x24,
    and a finger or pen never reliably lands inside a 9px square, so resizing an
-   image was effectively pointer-only (HF-098). A pseudo-element grows the hit
+   image was effectively pointer-only. A pseudo-element grows the hit
    area without moving a pixel of the visual, the same trick `.ruler-marker
    ::after` already uses for the indent markers.
    It grows OUTWARD ONLY, and that direction is the whole design. The eight
@@ -8420,19 +8313,17 @@
   left: calc(-1 * var(--grip-grow));
 }
 
-/* The SIDE grips also grow along their edge and a few pixels into the object
-   (`docs/109` OL-05). Growing outward only left a side grip 9px long, so a
-   press 5px above the East grip's centre — well inside what reads as "on the
-   grip" — fell to the object body and MOVED the picture instead of resizing
-   it. ONLYOFFICE answers the same question with a ~10px radius around each
-   grip; on a large object this gives every side grip a 25px-long band and
-   6px of inward reach. The two amounts are MEASURED per object by
-   `sideGripReach` (`object_guides.mjs`) and arrive as `--grip-along` and
-   `--grip-inward`: a fixed band on the demo's 16px picture covered the East
-   grip's centre and the picture's middle. Unset (a crop grip, a turned
-   object) they are 0, which is the outward-only rule above. The corner grips
-   are painted ABOVE the side grips (`z-index`) so a corner always wins at its
-   own centre. */
+/* The SIDE grips also grow along their edge and a few pixels into the object.
+   Growing outward only left a side grip 9px long, so a press 5px above the East
+   grip's centre — well inside what reads as "on the grip" — fell to the object
+   body and MOVED the picture instead of resizing it. On a large object this
+   gives every side grip a 25px-long band and 6px of inward reach. The two
+   amounts are MEASURED per object by `sideGripReach` (`object_guides.mjs`) and
+   arrive as `--grip-along` and `--grip-inward`: a fixed band on the demo's 16px
+   picture covered the East grip's centre and the picture's middle. Unset (a
+   crop grip, a turned object) they are 0, which is the outward-only rule above.
+   The corner grips are painted ABOVE the side grips (`z-index`) so a corner
+   always wins at its own centre. */
 .misty-docs-html .overlay .object-handle:is([data-handle="1"], [data-handle="5"])::after{
   left: calc(-1 * var(--grip-along, 0px));
   right: calc(-1 * var(--grip-along, 0px));
@@ -8508,13 +8399,13 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  margin-left: -0.5px;
+  margin-left: -1px;
 }
 .misty-docs-html .overlay .object-align-guide.is-horizontal{
   left: 0;
   right: 0;
   height: 1px;
-  margin-top: -0.5px;
+  margin-top: -1px;
 }
 
 /* Live drag-resize preview outline (host chrome; the op commits once on release).
@@ -8522,14 +8413,14 @@
    its own middle, exactly as the engine paints the object. */
 .misty-docs-html .overlay .object-resize-preview{
   position: absolute;
-  border: 1.5px dashed var(--accent);
+  border: 2px dashed var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   transform-origin: center;
   pointer-events: none;
 }
 
-/* Where an in-line object will land when a drag in the text is released
-   (`docs/109` UX-OB-02). The accent, not the ink of the text caret, so the two
+/* Where an in-line object will land when a drag in the text is released. The
+   accent, not the ink of the text caret, so the two
    are never confused while both are on screen, and it does not blink: it
    follows the pointer. A copy (Ctrl, or Option on a Mac) wears a plus, Word's
    own sign for a copying drag. Positioned by `object_text_move.mjs` from the
@@ -8565,13 +8456,12 @@
  * between it and the north grip's zone).
  *
  * It is ROUND where the resize grips are square, which is the only thing
- * distinguishing them at 9px, and it is how all three products draw it. */
+ * distinguishing them at 9px, and it is how Word and Google Docs draw it. */
 .misty-docs-html .overlay .object-rotate-handle{
   border-radius: 50%;
-  /* `crosshair` is ONLYOFFICE's own answer here (`CommonController.js:1531`).
-     Word and Docs use a dedicated rotate bitmap; a data-URI cursor would be a
-     visual change for the owner to approve (`docs/63`), so the honest keyword
-     ships and the row in `pointer_cursor.mjs` says so. */
+  /* Word and Docs use a dedicated rotate bitmap; a data-URI cursor would be a
+     visual change for the owner to approve, so the honest keyword ships and the
+     row in `pointer_cursor.mjs` says so. */
   cursor: crosshair;
 }
 
@@ -8582,12 +8472,12 @@
 
 /* The line from the object's edge up to the grip. Without it a dot floating
    24px above a corner reads as a stray mark rather than as this object's
-   control — all three products draw the tether. `transform-origin: bottom` so
+   control — Word and Google Docs both draw the tether. `transform-origin: bottom` so
    the line pivots on the point it is anchored to, which is on the object. */
 .misty-docs-html .overlay .object-rotate-tether{
   position: absolute;
-  width: 1.5px;
-  margin-left: -0.75px;
+  width: 2px;
+  margin-left: -1px;
   background: var(--accent);
   transform-origin: bottom center;
   translate: 0 -100%;
@@ -8600,7 +8490,7 @@
    off true is hard to read against the object beneath it. */
 .misty-docs-html .overlay .object-rotate-preview{
   position: absolute;
-  border: 1.5px solid var(--accent);
+  border: 2px solid var(--accent);
   transform-origin: center;
   pointer-events: none;
 }
@@ -8663,7 +8553,7 @@
   color: var(--accent-ink);
 }
 
-/* The object toolbar (`object_bar.mjs`, `docs/172`): a WAI-ARIA toolbar placed
+/* The object toolbar (`object_bar.mjs`): a WAI-ARIA toolbar placed
  * by the shared anchored-popover mechanism (`object_anchor.mjs`) — below the
  * object as Docs places its image toolbar, flipped above when there is no room,
  * centred, clear of the grips, hidden when the object is out of view. */
@@ -8844,7 +8734,7 @@
 }
 
 /* 24px wide at most; `paintCaretColumnHandles` sets the exact width, which is
-   the zone a press arms (HF-342). The visible line stays 2px at its centre. */
+   the zone a press arms. The visible line stays 2px at its centre. */
 .misty-docs-html .overlay .table-col-resize-handle{
   position: absolute;
   width: 24px;
@@ -8876,7 +8766,7 @@
   pointer-events: none;
 }
 
-/* The ROW guide (docs/141 D-1). The same rule turned through 90 degrees, from the
+/* The ROW guide. The same rule turned through 90 degrees, from the
    same token, because it is the same affordance on the other axis — and it spans
    the TABLE, not the page: the column guide used to take its height from
    `page.overlay.clientHeight` and drew a full-page rule for a three-row table. */
@@ -8889,7 +8779,7 @@
   pointer-events: none;
 }
 
-/* Touch boundary pills (docs/141 D-1 §4.1.7). Hover does not exist on touch, so
+/* Touch boundary pills. Hover does not exist on touch, so
    the affordance has to be a visible object a finger can land on: 24 CSS px
    across the boundary, WCAG 2.5.8 Target Size (Minimum). One pill per boundary
    rather than a continuous strip, so two adjacent boundaries never merge into one
@@ -8912,7 +8802,7 @@
   cursor: col-resize;
 }
 
-/* Touch SELECTION handles and the loupe (`105` UX-018, `148` §9 item 2).
+/* Touch SELECTION handles and the loupe.
 
    Draw small, hit big — the fifth surface in this file to make that separation
    and the same one ONLYOFFICE make (`MOBILE_SELECT_TRACK_ROUND = 14` drawn
@@ -8970,7 +8860,7 @@
   height: 100%;
 }
 
-/* The table GUTTER (docs/141 D-2): the row and column grab zones, the highlight
+/* The table GUTTER: the row and column grab zones, the highlight
    on the table's own leading border, and the `+` insert disc on a boundary.
 
    ## The border IS the affordance
@@ -8979,15 +8869,6 @@
    top.. why not highlighting the existing border.. and using that"*. So there is
    no bar beside the table any more. What is drawn is a 3px line **centred on the
    table's own leading border**, at that border's geometry, in three states.
-
-   **ONLYOFFICE is the source that was actually read** (Google Docs could not be
-   checked from this machine, so it is not cited):
-   `CTable.prototype.private_CheckHitInBorder` finds a border within ±3px and
-   then CANCELS it — `Border = -1` — on the leading edges, reporting
-   `RowSelection` / `ColumnSelection` instead. The leading border selects; the
-   inner borders resize. Ours cannot collide even by accident: the engine reports
-   one boundary per band at its CLOSING edge, so the leading top and left borders
-   carry no resize zone at all. `table_gutter_zones.mjs` has the quotation.
 
    ## Drawn 3px, targeted 14px (24 under a finger)
 
@@ -9094,7 +8975,7 @@
 
 /* A 24px disc centred on the boundary, in the insert lane beyond the strip
    (44px under a finger). The element's box is exactly the box a press inserts
-   over (HF-341): it used to paint 16px and respond over 7. Solid accent on the
+   over: it used to paint 16px and respond over 7. Solid accent on the
    surface colour is the pairing the AA contrast sweep already covers, and the
    glyph is a plain `+` rather than an icon font so it needs no ligature and no
    translation. */
@@ -9119,7 +9000,7 @@
   font-size: 24px;
 }
 
-/* Checklist checkbox click target (docs/67 — checklist authoring). The checkbox
+/* Checklist checkbox click target (checklist authoring). The checkbox
    glyph is painted in the page raster; this transparent, clickable overlay sits
    over it in the hanging gutter so a click toggles the item. A faint hover ring
    signals it is interactive without competing with the drawn glyph. */
@@ -9144,7 +9025,7 @@
 
 /* Live IME composition preview: shows in-progress text at the caret without
  * ever touching the document — compositionend still owns the real commit. */
-/* The editable focus owner (docs/105 UX-001).
+/* The editable focus owner.
  *
  * `#pages` paints pixels and cannot own text input: a non-editable element
  * raises no soft keyboard on touch and fires no composition events, so IME,
@@ -9193,7 +9074,7 @@
  * `.compact-mode` / `.ribbon-mode`, so neither can be half-shown. */
 .misty-docs-html .misty-docs-root.compact-mode .ribbon{ display: none; }
 /* The tab strip is no longer inside `.ribbon` — it sits in the header, where
- * the compact chrome puts its menu bar (docs/123 §3) — so hiding the ribbon no
+ * the compact chrome puts its menu bar — so hiding the ribbon no
  * longer hides it. It is named here explicitly, next to the rule it used to
  * inherit from, so the pair cannot drift apart. */
 .misty-docs-html .misty-docs-root.compact-mode .ribbon-nav{ display: none; }
@@ -9225,13 +9106,11 @@
   padding-bottom: 1px;
 }
 
-/* ONE navigation axis per chrome (`109` UX-014, docs/122). The editor used to
+/* ONE navigation axis per chrome. The editor used to
  * show a menu bar AND a ribbon tab strip at the same time, so finding a command
  * meant first guessing which of two systems owned it.
  *
- * Ribbon mode's axis is the tab strip, whose first tab is File — ONLYOFFICE's
- * arrangement, and they ship no menu bar at all (`template/Viewport.template`
- * has no menubar element; their locale has no Edit/Format/Tools menu strings).
+ * Ribbon mode's axis is the tab strip, whose first tab is File.
  * Compact mode has no band to hang a File page under, so its axis is the menu
  * bar, which is what Google Docs shows above a single flat toolbar.
  *
@@ -9246,19 +9125,15 @@
  * File tab with it. Hiding the bar as well would leave a freshly loaded editor
  * with NO route to Open at all: the drop card and nothing else. So the bar is the
  * empty state's axis in both chromes, and there is still only ever one on screen,
- * because the band it would compete with is not there. ONLYOFFICE does the same
- * thing from the other side: their read-only viewport declares the File tab and
- * nothing else (`Toolbar.js:1885`). */
+ * because the band it would compete with is not there. */
 /* Only on the bare upload screen (`?blank=1`, no `doc-expected`), where the
  * band really is hidden. While a document is on its way the tab strip is drawn
- * from the first frame (UX-064), so revealing the bar there painted BOTH axes,
- * one over the other, through every cold load and for ever when the engine
- * failed (audit FILE-01, SYSTEM-01). */
+ * from the first frame, so revealing the bar there painted BOTH axes, one over
+ * the other, through every cold load and for ever when the engine failed. */
 .misty-docs-html:not(.doc-expected) .misty-docs-root.ribbon-mode:not(.doc-loaded) #appMenuBar{ display: flex; }
 
 /* The File tab: a page, not a band. Set apart from the command tabs the way
- * ONLYOFFICE sets theirs apart (`x-lone`) and Word tints its File tab, so it
- * does not read as one more band to browse. */
+ * Word tints its File tab, so it does not read as one more band to browse. */
 .misty-docs-html .ribbon-tab-file{
   margin-right: 0.375rem;
 }
@@ -9276,11 +9151,11 @@
   color: var(--accent-text);
 }
 
-/* Contextual tabs are HIDDEN, not greyed, until their object is selected
-   (`docs/184` D6, audit SHELL-03), as Word shows Table Design or Picture Format
-   only while the table or picture is selected. One rule for all of them: the
-   three modules that own the tabs (`main.js` for Table, `chart_surface.mjs` for
-   Chart, `editor_header_footer.mjs` for Header & Footer) already keep `disabled`
+/* Contextual tabs are HIDDEN, not greyed, until their object is selected, as
+   Word shows Table Design or Picture Format only while the table or picture is
+   selected. One rule for all of them: the three modules that own the tabs
+   (`main.js` for Table, `chart_surface.mjs` for Chart,
+   `editor_header_footer.mjs` for Header & Footer) already keep `disabled`
    true exactly while there is nothing for the tab to act on, so hiding the
    disabled ones cannot disagree with them. A hidden tab is out of the
    accessibility tree and the arrow-key roving skips disabled tabs already. */
@@ -9312,12 +9187,9 @@
  * So the page began 74px below the chrome's real bottom edge and the ruler,
  * the nav rail and the top of the sheet stayed on screen above it — a
  * full-window route that read as a half-open drawer. It anchors to the
- * navigation row's bottom edge instead, which is the header's, and that is
- * also what ONLYOFFICE does: `Viewport.js:182` sets their page's `top` to the
- * tab strip's height and `.toolbar-fullview-panel` (`toolbar.less:940`) is
- * `position: absolute; bottom: 0; width: 100%` — full width, down to and
- * including the status bar. `file-page-coverage.spec.mjs` asserts it from
- * geometry, so it cannot half-open again.
+ * navigation row's bottom edge instead, which is the header's: full width, down
+ * to and including the status bar. `file-page-coverage.spec.mjs` asserts it
+ * from geometry, so it cannot half-open again.
  *
  * `z-index: 6` clears the rail (4), the ruler (4) and the footer (2) and stays
  * under the `--z-*` ladder, which is for surfaces that float over a document
@@ -9330,12 +9202,10 @@
   border-radius: 0;
   padding: 0;
   /* Each column scrolls itself, which is what keeps the rail still while the
-     pane moves — ONLYOFFICE's `.content-box` is `height: 100%; overflow:
-     hidden` inside a full-height `.panel-context` for the same reason. */
+     pane moves. */
   overflow: hidden;
-  /* The CONTENT side of the page, and it is the light surface — ONLYOFFICE's
-     `.panel-context` is `@background-normal` while the rail beside it is
-     `@background-pane`. Two shades, so the column reads as one side of a page
+  /* The CONTENT side of the page, and it is the light surface, beside the
+     darker rail. Two shades, so the column reads as one side of a page
      rather than as a list floating in a void. */
   background: var(--surface);
   /* Two columns, as theirs is: the rail, then the pane. `flex` rather than the
@@ -9363,7 +9233,7 @@
  * is their fallback rather than a selected category: `FileMenu.js:390` opens
  * on Save-As when the document can be downloaded and on **Info** otherwise,
  * and Info is the one pane whose content we already have. Turning Print,
- * Settings and Save-As into panes of their own is `109` UX-026.
+ * Settings and Save-As into panes of their own is still to do.
  *
  * 320px because the rows are menu rows carrying a chord on the right, and
  * Google Docs' File menu — the SAME roster, rendered as the compact chrome's
@@ -9589,8 +9459,8 @@
   outline-offset: -2px;
   border-color: transparent;
 }
-/* The Styles trigger is the SAME element the ribbon owns, adopted rather than cloned
-   (docs/115 §5.6). The compact bar is one dense 30px row and much narrower than the
+/* The Styles trigger is the SAME element the ribbon owns, adopted rather than
+   cloned. The compact bar is one dense 30px row and much narrower than the
    band, so the trigger narrows here and lets its label ellipsise — the `title` and
    the open menu both still carry the whole name. It keeps its own border, because a
    borderless control is not readable as a dropdown. */
@@ -9601,8 +9471,8 @@
      the longest style a default document offers as a HEADING still reads in
      full ("Heading 1" measures 61px in the label box this leaves). Longer
      names ("Header and Footer", 115px) ellipsise, and the `title` and the open
-     menu both still carry the whole name — the same trade docs/115 records for
-     the font trigger. */
+     menu both still carry the whole name — the same trade the design records
+     for the font trigger. */
   width: 8.75rem;
   height: 1.875rem;
 }
@@ -9610,7 +9480,7 @@
   border-color: var(--line-strong);
 }
 /* The font trigger was 14px WIDER here than in the ribbon, for no reason: the
-   ribbon's authored width is 122px (docs/64's budget note is on that rule) and
+   ribbon's authored width is 122px (the budget note is on that rule) and
    the ellipsis behaviour is identical at both widths. */
 .misty-docs-html .compact-toolbar .font-family-trigger.cadopted{
   width: 7.625rem;
@@ -9778,7 +9648,7 @@
 }
 .misty-docs-html .compact-overflow-menu .cadopted{ height: 1.875rem; flex: 0 0 auto; }
 
-/* The editing-mode selector at the top right (`header_mode.mjs`, `109` UX-025).
+/* The editing-mode selector at the top right (`header_mode.mjs`).
    Google Docs' "Editing ▾": one button naming the mode in force. It carries the
    mode's own colour only for Suggesting — the review-insert green the status
    bar's pressed segment already uses — because that is the mode a person must
@@ -9867,7 +9737,7 @@
 }
 
 /* Before a document is open the mode means nothing. On a phone the selector
-   stays: it is the one mode switch at every width (`docs/184` D6; the phone
+   stays: it is the one mode switch at every width (the phone
    mockup draws "Editing ▾" in the header), and the status bar that used to carry
    a duplicate is not on a phone's screen at all. */
 .misty-docs-html .misty-docs-root:not(.doc-loaded) .header-mode{
@@ -9947,7 +9817,7 @@
 /* Active table-cell outline: a soft accent ring so you see the cell you edit. */
 .misty-docs-html .overlay .cell-outline{
   position: absolute;
-  border: 1.5px solid var(--accent);
+  border: 2px solid var(--accent);
   border-radius: 2px;
   box-shadow: 0 0 0 3px var(--accent-soft);
   background: color-mix(in srgb, var(--accent) 5%, transparent);
@@ -9982,14 +9852,14 @@
   min-height: calc(100vh - var(--h-header));
 }
 
-/* ---- Designed boot (docs/109 UX-064, PROPOSAL D-16) ------------------------
+/* ---- Designed boot ------------------------
  * The chrome mode, the phone rung and "a document is coming" are all decided in
  * <head> before the first frame, so the header, the band and the desk are drawn
  * at their final geometry at once and nothing moves when the modules arrive.
  * What changes on arrival is paint, never layout:
  *   - the chrome is inert (`data-boot-inert`, markup) and drawn dimmed until the
- *     engine is instantiated, because nothing in it can run before then
- *     (audit FILE-03: the ribbon looked usable at 800 ms and answered nothing);
+ *     engine is instantiated, because nothing in it can run before then (the
+ *     ribbon looked usable at 800 ms and answered nothing);
  *   - a skeleton sheet and a progress bar sit OVER the desk, absolutely
  *     positioned, so taking them away shifts nothing;
  *   - a failed download replaces them with a card that offers Try again. */
@@ -10317,7 +10187,7 @@
   font-weight: 600;
 }
 
-/* --- The toast (`109` UX-017) ------------------------------------------------
+/* --- The toast ------------------------------------------------
    Google Docs' snackbar shape: pinned to the VIEWPORT, bottom-left, above the
    footer. Pinned to the viewport rather than to the footer is the point — the
    footer's informational half is `display: none` below 620px, which is how the
@@ -10434,7 +10304,7 @@
   white-space: nowrap;
 }
 
-/* The TEXT language at the caret (RM-42). The interface-language control's
+/* The TEXT language at the caret. The interface-language control's
    shape, but not its class: that one is deliberately kept below 700px as the way
    out of an unreadable interface, and this one is information, so it sheds with
    priority 3 like the other readouts. Its name is bounded so a long one
@@ -10495,7 +10365,7 @@
   cursor: pointer;
 }
 
-/* Unified icon grid (doc 69 §4.2): 16px for compact/footer contexts,
+/* Unified icon grid: 16px for compact/footer contexts,
    matching the other two steps (18px ribbon/menu, 20px rail) instead of a
    fourth one-off 15px size. */
 .misty-docs-html .zbtn .ms{
@@ -10590,7 +10460,7 @@
   }
 
   /* The version timeline joins the established narrow-screen drawer rather than
-     getting a pattern of its own — `docs/139` §14 asks for exactly that, and an
+     getting a pattern of its own — the design asks for exactly that, and an
      in-flow 320px panel at 390px would leave 70px of canvas beside it, which is a
      document nobody can read next to a timeline nobody asked to fill the screen.
      As a drawer each row's ⋮ stays a 44px target with no hover involved, which
@@ -10672,7 +10542,7 @@
 
   /* The compatibility count is SECONDARY: it reports what an import could not
      represent, and the reader can act on it at any width. The menu bar is the
-     compact chrome's only navigation axis (`docs/122`). They share this row, so
+     compact chrome's only navigation axis. They share this row, so
      at phone width one of them has to give — and it cannot be the axis.
 
      This became reachable the day import findings started being reported at all:
@@ -10702,7 +10572,7 @@
   }
 
   /* The narrow rung is stated in the TOKENS, not re-stated on the three
-     chrome bands (HF-265 D7). `.dialog-head`, `.dialog-body` and `.dialog-foot`
+     chrome bands. `.dialog-head`, `.dialog-body` and `.dialog-foot`
      each carried `padding: 16px` here, which put every dialog below 620px back
      on hardcoded pixels — and `dialog_density.test.mjs`'s token guard could not
      see it, because its `rule()` helper anchored on `(^|\n)` plus the bare
@@ -10771,12 +10641,12 @@
 }
 
 /* =========================================================================
-   The phone chrome (docs/148, ADR-044)
+   The phone chrome
    -------------------------------------------------------------------------
    `body.phone-mode` is set by `phone_chrome.mjs` at or below 620px — the SAME
    rung the block above uses, deliberately, because a fourth breakpoint that
    only the phone knows about is the mistake that block already argues against.
-   A class rather than only a media query, for HF-088's reason: the SHAPE
+   A class rather than only a media query, for the reason: the SHAPE
    changes in script too (the ribbon stops being the navigation axis), and a
    media query cannot tell main.js which shape it picked.
 
@@ -10791,14 +10661,13 @@
 
    The first two were two different problems. The tab strip is chrome and chrome
    must fit, which is solved here; the third is solved by letting the bar wrap.
-   `#viewport` is the DOCUMENT, and it WAS the named exception in `docs/148` §8:
+   `#viewport` is the DOCUMENT, and it WAS the named exception in the design:
    a 6.5in text column cannot be both readable and 390px wide, which is why every
-   reference ships a reflow view (Google's Pageless, ONLYOFFICE's
-   `api.ChangeReaderMode()` / `CReaderTouchManager`) and why `view_zoom.mjs`'s
-   `FIT_ON_OPEN_FLOOR` deliberately refuses to shrink a page to the 31% that
-   would make it fit.
+   reference ships a reflow view (Google's Pageless among them) and why
+   `view_zoom.mjs`'s `FIT_ON_OPEN_FLOOR` deliberately refuses to shrink a page to
+   the 31% that would make it fit.
 
-   REFLOW LANDED 2026-10-01 (ADR-046, `docs/151`) AND THE EXCEPTION IS GONE.
+   REFLOW LANDED 2026-10-01 AND THE EXCEPTION IS GONE.
    Reflow defaults on below this same rung, lays the body out at the window's
    width and cuts it into tiles, so `#viewport` now measures 384 into 390. The
    tile styling is `#viewport.is-reflow` above; `FIT_ON_OPEN_FLOOR` is unchanged
@@ -10807,7 +10676,7 @@
 
    WHAT MOVES, and why each:
      header   ONE row, brand mark dropped; the menu bar is a sheet behind a
-              menus button (`docs/148` §5.3b). It first WRAPPED instead of
+              menus button. It first WRAPPED instead of
               scrolling under a mask, which cost 93px at 390 and 120px at 320
      ribbon   gone — `body.compact-mode` already hides it, and `setChromeMode`
               forces compact at this rung
@@ -10816,10 +10685,9 @@
               rather than hidden because its Pages tile is `#pagesPanel`'s only
               surface (see `phone_chrome.mjs`'s `phoneRegions`)
      toolbar  the compact bar docks to the BOTTOM, above the status bar and
-              above the soft keyboard. All three references put the phone's
-              command surface at the bottom: Google Docs' keyboard-attached
-              row, Word for mobile's bottom ribbon sheet, ONLYOFFICE's Edit
-              sheet (`apps/documenteditor/mobile/src/view/edit/Edit.jsx`)
+              above the soft keyboard. The references put the phone's command
+              surface at the bottom: Google Docs' keyboard-attached row, Word
+              for mobile's bottom ribbon sheet
      panels   bottom sheets, the shape `.review-sheet` already established here
      dialogs  bottom sheets; a card can then never be wider than the window
      menus    a dropdown hung off a bottom bar opens upward, as a sheet
@@ -10845,9 +10713,9 @@
      (the coarse block's 44px controls). So every sheet's bottom edge lay 3px —
      and on a touch phone 13px — across the top of the bar's own buttons
      (`narrow-review-column.spec.mjs` recorded the 3px; `phone-09f` shows the
-     13). The global token is left alone (`SKILL.md` §11); the rung states its
-     own number and `body.phone-mode .compact-toolbar` below is held to it, so
-     the two cannot disagree again (`109` HF-278). */
+     13). The global token is left alone; the rung states its own number and
+     `body.phone-mode .compact-toolbar` below is held to it, so the two cannot
+     disagree again. */
   --phone-bar-height: 2.5625rem;
   --phone-bottom-chrome: calc(var(--h-footer) + var(--phone-bar-height) + var(--phone-bottom-inset));
 }
@@ -10870,8 +10738,8 @@
 /* The Compact/Ribbon toggle goes too, and it is the one removal that is about
    honesty rather than width: at this rung `setChromeMode` forces compact
    whatever the radio says, so leaving the pair on screen would be a live
-   control that cannot do the thing it names — "never a dead control"
-   (SKILL.md §10). The preference itself is untouched and the toggle comes
+   control that cannot do the thing it names — "never a dead control". The
+   preference itself is untouched and the toggle comes
    straight back when the window does. */
 .misty-docs-html .misty-docs-root.phone-mode .chrome-mode{
   display: none;
@@ -10879,14 +10747,14 @@
 
 /* ONE ROW: the document's name, its state, and three buttons — the menus, its
    properties, settings. Google Docs' phone header is exactly this shape (the
-   document and a few icons, everything else behind one control), and so are
-   Word mobile's and ONLYOFFICE mobile's (`docs/148` §2-§4).
+   document and a few icons, everything else behind one control), and so is Word
+   mobile's.
 
    It was three rows. The menu bar wrapped File Edit View Insert Format Table /
    References Review onto two lines under the title, measured at 92px of an
    844px window (`phone-09a`), and with the docked bar and the status bar the
    chrome took ~40% of the screen before a soft keyboard took its own half.
-   `docs/148` §5.3 kept the bar on screen because "an axis may not be
+   The design kept the bar on screen because "an axis may not be
    abbreviated", and that is still the rule: nothing here abbreviates it. All
    eight names are kept, in order, each opening its own menu — they are drawn
    in a sheet the menus button opens instead of across the header
@@ -10999,15 +10867,14 @@
   min-width: 0;
 }
 
-/* ---- The rail and the ruler are not painted (docs/148 §5.3a) ------------ */
+/* ---- The rail and the ruler are not painted ------------ */
 
 /* The first version of this rung turned the rail's AXIS — a 40px column became
    a horizontal strip — rather than withholding it, and kept the ruler, and said
    why: `#railPages` was `#pagesPanel`'s only surface and `ruler.mjs` held the
    only calls to `setTabStop`, so hiding either would have made a capability
-   unreachable at 390px that is reachable at 1280px. Google Docs, Word mobile
-   and ONLYOFFICE mobile all ship neither, and §5.3 was arguing against all
-   three references on that one point.
+   unreachable at 390px that is reachable at 1280px. Google Docs and Word mobile
+   both ship neither.
 
    `view.pages` and `layout.tabStops` now exist, so the argument is paid off and
    the phone spends the height on the document: ~44px of strip and ~24px of
@@ -11034,8 +10901,8 @@
    against clientWidth 320 with it left behind — the one kind of overflow this
    rung forbids. At 390px it fitted, and cost the bar its inline B/I/U, which is
    a worse trade: three one-tap toggles for a percentage nobody types on a
-   phone. Neither reference shows one (Docs and ONLYOFFICE mobile both zoom by
-   pinch, and pinch is deliberately not suppressed here — §5.5), and zoom stays
+   phone. Neither reference shows one (Docs zooms by pinch, and pinch is
+   deliberately not suppressed here), and zoom stays
    reachable from the two steppers beside it, from View ▸ Zoom and from the
    palette. Hidden rather than removed, so `one-axis-navigation.spec.mjs`'s
    `view.zoom.` value-family exemption still finds its one element. */
@@ -11045,7 +10912,7 @@
 
 /* ---- The command surface docks to the bottom --------------------------- */
 
-/* Google Docs, Word for mobile and ONLYOFFICE mobile all put the phone's
+/* Google Docs and Word for mobile both put the phone's
    formatting controls at the bottom of the screen, because that is where the
    thumb is and because the keyboard owns the bottom half anyway. This bar
    already folds what does not fit into its "⋯" menu rather than scrolling
@@ -11098,11 +10965,11 @@
 }
 
 /* The toast is pinned to the viewport's bottom-start corner, one footer's
-   height up — which is precisely where the command bar now is. `109` HF-233 is
-   the same defect one surface earlier: the toast landing on a narrow-screen
-   drawer's footer action, arbitrated by reserving `--h-toast-band` rather than
-   by an argument about z-index. The bar is a second thing sharing the bottom
-   edge, so it gets the same arbitration.
+   height up — which is precisely where the command bar now is. An earlier
+   change is the same defect one surface earlier: the toast landing on a
+   narrow-screen drawer's footer action, arbitrated by reserving
+   `--h-toast-band` rather than by an argument about z-index. The bar is a
+   second thing sharing the bottom edge, so it gets the same arbitration.
 
    FOUND BY LOOKING, not by a spec: the toast is `pointer-events: none`, so no
    assertion about clicking the bar would ever have failed, and "Rendering 1
@@ -11113,7 +10980,7 @@
 }
 
 /* ...and the same arbitration one layer further out, for a sheet.
-   `docs/148` §9 item 8: the toast still painted over an OPEN bottom sheet,
+   The toast still painted over an OPEN bottom sheet,
    because `--z-toast` is above `--z-modal` deliberately and a sheet occupies
    the same bottom-start corner. It was recorded rather than fixed, with a
    reason: "reserving a band above whatever sheet is open needs the sheet's
@@ -11125,7 +10992,7 @@
    the toast moves to the top, under the header, which is a placement Material
    already specifies for a snackbar and which cannot overlap whatever the sheet
    turns out to be. The rule needs no measurement, no JS and no z-index
-   argument, which is the same way `109` HF-233 was settled: arbitrate by
+   argument, which is the same way an earlier change was settled: arbitrate by
    position, not by stacking order.
 
    `:has()` on `body` rather than a class toggled in script, because every one
@@ -11143,11 +11010,11 @@
    tried and measured:
 
      `.side-panel`  — WAS a top-anchored drawer at this rung (measured 123→587
-                      at 390px), with `109` HF-233's `--h-toast-band` reserved
-                      at its foot. Audit DIALOGS-06 made the docked panel a
+                      at 390px), with the `--h-toast-band` reserved at its foot.
+                      An earlier change made the docked panel a
                       bottom SHEET (`.workarea > .side-panel` below, capped at
                       55vh), and the band went with the drawer: the toast then
-                      lay across the version sheet's Clear button (HF-424). It
+                      lay across the version sheet's Clear button. It
                       is a sheet now, so it joins this list;
                       `editor-narrow-chrome.spec.mjs` measures it.
    A modal is in the list through `body.modal-open`, which `modal.mjs` already
@@ -11157,7 +11024,7 @@
    screenshot settled it: the Tab stops sheet stands about 60% tall at 390px,
    and the toast lay straight across its Set and Clear all buttons. Even at the
    cap the top placement is the better of the two collisions, because it lands
-   on the card's HEAD rather than on its pinned actions, and `109` HF-233's rule
+   on the card's HEAD rather than on its pinned actions, and the rule
    is that the pinned action stays readable. */
 .misty-docs-html .misty-docs-root.phone-mode.modal-open .toast,
 .misty-docs-html .misty-docs-root.phone-mode:has(.workarea > .side-panel:not([hidden])) .toast,
@@ -11181,7 +11048,7 @@
 
 /* ---- Panels, dialogs and menus are bottom sheets ----------------------- */
 
-/* The shape `.review-sheet` already introduced at this rung (HF-088), applied
+/* The shape `.review-sheet` already introduced at this rung, applied
    to the panels that were still trying to be a column: at 390px a 340px drawer
    leaves the document 50px, which is a panel with a document-shaped sliver
    beside it rather than a document with a panel over it. */
@@ -11258,8 +11125,7 @@
   border-radius: var(--r-lg) var(--r-lg) 0 0;
 }
 
-/* The table-size grid joins the sheets above, for the reason they are sheets
-   (`109` HF-275).
+/* The table-size grid joins the sheets above, for the reason they are sheets.
    On a phone it is opened from the + sheet, whose row has vanished by the time
    the grid measures its anchor, so `popoverAnchor` fell back to the ribbon's
    hidden Insert-table button and `popoverPosition` put the grid at the window's
@@ -11281,7 +11147,7 @@
 }
 
 /* =========================================================================
-   Coarse pointers — touch and pen (HF-060)
+   Coarse pointers — touch and pen
    -------------------------------------------------------------------------
    Keyed on the pointing MODALITY, not on window width, because the question
    is what is doing the pointing and not how wide the window is: a 13-inch
@@ -11355,7 +11221,7 @@
   }
 
   /* The object toolbar's icon controls, the wrap row included: it was left at
-     24px and is the primary way to change how a picture sits (`docs/172`). */
+     24px and is the primary way to change how a picture sits. */
   .misty-docs-html .object-wrap-btn,
 .misty-docs-html .object-context-bar .object-bar-btn{
     min-width: 2.75rem;
@@ -11363,7 +11229,7 @@
   }
 
   /* The margin comment affordance reaches the finger floor by GROWING ITS
-     TARGET, not its box — the same trick as the image resize grip (HF-098), and
+     TARGET, not its box — the same trick as the image resize grip, and
      for a stricter reason here: its 32px box is what `commentAffordanceSpot`
      measures the page's right margin against, so a box that changed with the
      pointer would make the "does this fit beside the page" answer depend on the
@@ -11400,8 +11266,8 @@
   /* A font name that reads "Liberation S…" tells the user nothing about which
    * face they are in. 122px could not hold the metric-compatible names this
    * engine substitutes by default. */
-  /* Deliberately narrow. The Home band has a hard 1280px no-scrollbar budget
-     (docs/64) and only about 55px of slack in it; widening this control enough
+  /* Deliberately narrow. The Home band has a hard 1280px no-scrollbar budget and
+     only about 55px of slack in it; widening this control enough
      to hold a long family name eats most of that and pushes the Styles gallery
      into the overflow menu, which is a worse trade than an ellipsis. Word makes
      the same call at a similar width. The complete name is never lost — the
@@ -12226,7 +12092,7 @@
   opacity: 1;
 }
 
-/* ==== L7 paste-options chip (docs/184 D-12, audit CRITIC-10) — BEGIN =======
+/* ==== L7 paste-options chip — BEGIN =======
    Word's collapsed (Ctrl) chip at the END of the paste: a clipboard icon and
    a drop arrow, opening the four choices as a menu in the right-click menu's
    anatomy. Measured before: a 229px row of labelled buttons over the second
@@ -12336,8 +12202,8 @@
 
 /* ---- Header / footer editing context ---------------------------------------- */
 /* Every reference editor de-emphasises the body while running content is being
-   edited, so it is obvious which layer the keystrokes are going to (docs/85
-   §10.2). The page itself is a canvas, so the cue is drawn on the shell rather
+   edited, so it is obvious which layer the keystrokes are going to. The page
+   itself is a canvas, so the cue is drawn on the shell rather
    than composited into the raster: the pages dim, and the caret and selection
    the engine paints on the overlay stay at full strength above them. */
 /* Deliberately NOT a dim over the canvas. The header is painted INTO the page
@@ -12378,7 +12244,7 @@
 }
 
 /* ---- Header / footer marker -------------------------------------------------- */
-/* LibreOffice Writer's affordance (docs/85 §8d): a marker appears when the
+/* LibreOffice Writer's affordance: a marker appears when the
    pointer is in a margin band, so an ABSENT header is discoverable — a bare
    double-click is invisible to anyone who has not been told about it. Positioned
    over the page in the overlay layer, never composited into the raster. */
@@ -12411,7 +12277,7 @@
   display: none;
 }
 
-/* ---- The open band's bar (HF-192, RM-23) --------------------------------------- */
+/* ---- The open band's bar --------------------------------------- */
 /* Google Docs' in-place chrome: Link to previous, Different first page, Options
    and Close, just inside the open band's boundary at the trailing edge, where the
    band's own label is not. Overlay chrome over the sheet, never in the raster. */
@@ -12436,7 +12302,7 @@
   display: none;
 }
 
-/* The body, dimmed while a header or footer is open (docs/174 OL-08). The paper
+/* The body, dimmed while a header or footer is open. The paper
    is always white in the raster, whatever the chrome theme, so the veil is white
    too: it greys the ink under it rather than tinting the sheet. */
 .misty-docs-html .running-veil{
@@ -12491,7 +12357,7 @@
   font-size: var(--icon-sm);
 }
 
-/* Touch: a finger needs the full target (SKILL §10). */
+/* Touch: a finger needs the full target. */
 @media (pointer: coarse) {
   .misty-docs-html .running-band-button{
     min-height: 40px;
@@ -12504,7 +12370,7 @@
   }
 }
 
-/* ---- ONE select treatment for the whole chrome (docs/114 §6) ---------------- */
+/* ---- ONE select treatment for the whole chrome ---------------- */
 /* Before this, `.ctl select` alone was restyled (`appearance: none` plus the
    product's own caret) while `.dialog-select`, `.menu-select` and `.save-format`
    rendered raw OS chrome — so the native selects were not even consistent with each
@@ -12541,8 +12407,7 @@
 }
 
 /* ---- File page: the content pane's own furniture ---------------------------
- * ONLYOFFICE's Save As pane is a grid of format tiles (`filemenu.less`
- * `.format-items`). This is that grid, at our type scale. */
+ * The Export pane's grid of format tiles. */
 .misty-docs-html .file-format-grid{
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
@@ -12649,7 +12514,7 @@
 
 /* A dialog shown as a File-page PANE: it is a section of the page now, so it
    drops the overlay's frame and scrolls with the pane rather than scrolling
-   the window behind it (`docs/123`; the owner's report was the Settings form
+   the window behind it (the owner's report was the Settings form
    being taller than the window). */
 .misty-docs-html .panel-in-page,
 .misty-docs-html .dialog-overlay.panel-in-page{
@@ -12851,12 +12716,11 @@
   display: none !important;
 }
 
-/* The menu bar is the OTHER navigation axis, and the one-axis invariant (`109`
-   UX-014, docs/122) says the two are never on screen together.
-   `body.ribbon-mode #appMenuBar { display: none }` already enforces that for the
-   default chrome, so withholding the ribbon has to REVEAL the menu bar or a
-   reader would have no way to reach File > Print. One class more specific than
-   the ribbon-mode rule, so it wins. */
+/* The menu bar is the OTHER navigation axis, and the one-axis invariant says the
+   two are never on screen together. `body.ribbon-mode #appMenuBar { display:
+   none }` already enforces that for the default chrome, so withholding the
+   ribbon has to REVEAL the menu bar or a reader would have no way to reach File
+   > Print. One class more specific than the ribbon-mode rule, so it wins. */
 .misty-docs-html .misty-docs-root.chrome-no-ribbon.ribbon-mode #appMenuBar{
   display: flex;
 }
@@ -12869,7 +12733,7 @@
 
 /* ---- Chart surfaces: the Chart Data dialog (`chart_data.mjs`), the Chart
  * settings panel (`chart_panel.mjs`) and the Chart tab's style gallery
- * (`chart_surface.mjs`). ONLYOFFICE's split: data in its own window, settings
+ * (`chart_surface.mjs`). The split: data in its own window, settings
  * at the right, the style gallery on the tab. Every colour is a token; the
  * swatch dots are the one exception, painted the document's own theme colours
  * the engine resolved, because a swatch has to show what the chart will be. */
@@ -13172,14 +13036,14 @@
   color: var(--danger);
 }
 
-/* ---- `editor.ai`: an assistant's private preview (`ai_assistant.mjs`, docs/181 §4.4) ----
+/* ---- `editor.ai`: an assistant's private preview (`ai_assistant.mjs`) ----
    A card of its own beside the document, as Docs shows Gemini's proposal and Word
    Copilot's: non-modal, so the reader can still scroll and read the page it changes,
    and never light-dismissed, because a stray click must not throw a proposal away.
    The redline sits on the PAPER layer (white in both themes, the document's own
    surface), so its insert and delete colours are the ones the page uses. */
 
-/* ---- Misty AI as a live co-editor (`docs/183` §23, `ai_coeditor.mjs`) -------
+/* ---- Misty AI as a live co-editor (`ai_coeditor.mjs`) -------
    The POINTER lives in the viewport's scrolling content, so it follows a scroll
    with no work; it is repositioned on every overlay repaint (zoom, re-render)
    and GLIDES only when the AI itself moved. It never takes a pointer event and
@@ -13410,11 +13274,11 @@
   }
 }
 
-/* ---- Add-ins (docs/183 §8) ------------------------------------------------
+/* ---- Add-ins ------------------------------------------------
    A plugin's panel is an ordinary `.side-panel` (the outline's slot, frame,
    inset and width; a bottom sheet on a phone by the same rule); only its body
    differs: it holds the sandboxed frame, which scrolls itself. */
-/* Docked (`docs/183` §21): the last item of `.workarea`'s row, flush to the
+/* Docked: the last item of `.workarea`'s row, flush to the
    window's right edge at full height — from below the ribbon to the bottom of
    the window, reaching down past the status bar (whose own right edge moves in
    by the same width) as Gemini's panel in Docs and Copilot's in Word do. A
@@ -13455,7 +13319,7 @@
   min-width: 0;
 }
 
-/* Page setup, one column (owner-approved audit D2, docs/184; Google Docs'
+/* Page setup, one column (owner-approved audit D2; Google Docs'
    Page setup is the model). The old four-column layout with per-setting Apply
    buttons is gone: Apply to, Orientation, Page size + colour, Margins (preset +
    four fields in one row), and everything else behind Advanced. One Apply
@@ -13582,7 +13446,7 @@
 }
 .misty-docs-html .dialog-field-note:empty{ display: none; }
 
-/* ==== Dock (L5: `docs/184` D4 as amended 2026-11-06, PROPOSAL D-10) ========
+/* ==== Dock (L5) ========
    One slot per side, kept by `dock_manager.mjs`. Every docked panel is ONE
    anatomy: a rounded card on the grey desk, like the floating ribbon card above
    it, docked to its edge at full workspace height, in the work area's flex row
@@ -13648,14 +13512,14 @@
 .misty-docs-html .dock-resize:focus-visible::after{ background: var(--accent); }
 .misty-docs-html .dock-resize:focus-visible{ outline: none; }
 .misty-docs-html .misty-docs-root.phone-mode .dock-resize{ display: none; }
-/* An unshaded paragraph's Fill swatch reads "no fill" (audit DIALOGS-V-01):
+/* An unshaded paragraph's Fill swatch reads "no fill":
    the colour the picker would apply is hidden under Word's "No Color" slash. */
 .misty-docs-html .shade-pick.is-none input[type="color"]{
   background: linear-gradient(to top right, transparent calc(50% - 0.0625rem), var(--danger) 50%, transparent calc(50% + 0.0625rem)), var(--surface);
 }
 .misty-docs-html .shade-pick.is-none input[type="color"]::-webkit-color-swatch{ opacity: 0; }
 .misty-docs-html .shade-pick.is-none input[type="color"]::-moz-color-swatch{ opacity: 0; }
-/* On a phone the slot is a bottom sheet (audit DIALOGS-06). The 900px rung
+/* On a phone the slot is a bottom sheet. The 900px rung
    above pins the properties, version and glyph panels from the TOP as drawers;
    at the phone rung that left them floating 123px down with the document
    showing beneath. The sheet is anchored to the bottom chrome only, and carries
@@ -13868,7 +13732,7 @@
    the pane is the scroller there, so the dialog's own nav/pages scrolling and
    overscroll containment step aside (file-page-scroll.spec). */
 
-/* Reduced motion, once, for the whole editor (audit A11Y-20). The scattered
+/* Reduced motion, once, for the whole editor. The scattered
    per-surface blocks above caught the tabs, the rail, the side panel and the
    palette, and missed 206 elements, the ribbon buttons among them. Docs and Word
    drop transitions entirely under this preference. 0.01ms rather than 0 so
@@ -13884,11 +13748,11 @@
   }
 }
 
-/* ==== Review shell (L5: PROPOSAL D-11, the approved v2-review mockup) ======
+/* ==== Review shell ======
    Margin cards are white cards on the desk with a hairline ring (the dock
    panels' edge), the active one lifted with an accent ring; a long comment is
-   clamped to three lines with "Show more" (audit REVIEW-10); comment text runs
-   in its own direction (`dir="auto"`, REVIEW-11). */
+   clamped to three lines with "Show more"; comment text runs in its own
+   direction (`dir="auto"`). */
 .misty-docs-html .review-margin-card{
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--line), var(--e1);
@@ -13920,7 +13784,7 @@
    (v2-review: "Reviewers want Accept and Reject on the card"). */
 .misty-docs-html .review-margin-revision:not(.expanded) .review-margin-card-actions{ display: flex; margin-top: 0.5rem; }
 .misty-docs-html .review-margin-body a{ color: var(--accent-text); text-decoration: underline; overflow-wrap: anywhere; }
-/* A draft kept by Escape (audit REVIEW-05): the composer stays, marked. */
+/* A draft kept by Escape: the composer stays, marked. */
 .misty-docs-html .review-margin-composer.is-draft{ box-shadow: 0 0 0 1px var(--line-strong), var(--e1); }
 .misty-docs-html .review-draft-label{ display: block; margin-block-end: 0.25rem; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; }
 .misty-docs-html .review-empty-show{
@@ -13967,13 +13831,13 @@
 .misty-docs-html .undo-snackbar-action:hover{ background: color-mix(in srgb, var(--surface) 12%, transparent); }
 .misty-docs-html .undo-snackbar-action:focus-visible{ outline: 2px solid var(--surface); outline-offset: 1px; }
 .misty-docs-html .misty-docs-root.phone-mode .undo-snackbar{ bottom: calc(var(--phone-bottom-chrome, var(--h-footer)) + var(--space-3)); }
-/* Suggesting is the chip and a 2px rule along the top of the canvas, no banner
-   (PROPOSAL D-6, audit REVIEW-08). An inset shadow on the scroller paints over
-   its own background and under nothing, and takes no layout: the page moves 0px. */
+/* Suggesting is the chip and a 2px rule along the top of the canvas, no banner.
+   An inset shadow on the scroller paints over its own background and under
+   nothing, and takes no layout: the page moves 0px. */
 .misty-docs-html .misty-docs-root[data-editing-mode="suggesting"] .viewport{ box-shadow: inset 0 2px 0 var(--review-insert-line); }
 /* ==== end Review shell ===================================================== */
 
-/* ==== Find bar (L5: audit CRITIC-07) =======================================
+/* ==== Find bar (L5) =======================================
    Three slim rows instead of a dialog: query + counter + previous/next/close,
    the scope toggles, then the replacement with its actions. Narrower, and the
    no-match state is the field's error colour (`aria-invalid`). */
@@ -14002,7 +13866,7 @@
    rather than over it (the add-in panel already did this, `plugin-panel-open`). */
 .misty-docs-html[data-dock-right] .misty-docs-root:not(.phone-mode, .plugin-panel-open) .find-panel{ right: calc(var(--dock-w-right) + 2 * var(--dock-gap) + 0.75rem); }
 /* ==== end Find bar ========================================================= */
-/* ==== L8 Settings (docs/184 D3, mockup v2-settings; audit DIALOGS-08/09) ====
+/* ==== L8 Settings (mockup v2-settings) ====
    One FIXED frame: the card is the same height on every page, so the footer
    and the close button never jump when a page is chosen (Word Options and Docs
    settings). A 12.5rem navigation, the page on the right with its own title
@@ -14206,7 +14070,7 @@
 .misty-docs-html #settingsPanel.panel-in-page .settings-nav button{ padding-inline-start: 0; }
 /* ==== end L8 Settings ==== */
 
-/* ==== L8 Page setup (docs/184 D2, mockup v2-dialog; audit DIALOGS-10) ====
+/* ==== L8 Page setup (mockup v2-dialog) ====
    L width: the fields on the left, the sheet on the right, pinned to the top.
    Paper size and page colour share a row; the margin presets are chips; the
    footer carries Apply to on the left. */
@@ -14285,7 +14149,7 @@
 .misty-docs-html .misty-docs-root.phone-mode #pageSetupMenu .page-setup-body{ grid-template-columns: minmax(0, 1fr); }
 /* ==== end L8 Page setup ==== */
 
-/* ==== L8 Link popover (docs/184 D-13, audit DIALOGS-11) ====
+/* ==== L8 Link popover ====
    Hangs under the selection like Google Docs' link popover: no scrim, the
    dialog radius and shadow, two fields and one action row. */
 .misty-docs-html .link-popover{

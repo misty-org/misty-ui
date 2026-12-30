@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Delayed tooltips for icon-only ribbon controls (`docs/64` §3).
+// Delayed tooltips for icon-only ribbon controls.
 //
 // A single custom tooltip (~350ms hover/focus delay) shows the control's name
 // plus its shortcut. It reuses the existing `title`/`aria-label` content; the
@@ -64,8 +64,7 @@ export function installRibbonTooltips(surfaces: Array<Element | null>, scope: Do
     // The LIVE title first, the parked copy only as a fallback. `arm` removes the
     // attribute for the duration of the hover, so anything written during that
     // park — a disabled control's stated reason, above all — is NEWER than the
-    // parked copy, and reading the parked one showed the stale name
-    // (`docs/141` TBL-03).
+    // parked copy, and reading the parked one showed the stale name.
     const raw = (el.getAttribute("title") || el.dataset.tipTitle || "").trim();
     const label = (el.getAttribute("aria-label") ?? "").trim();
     const match = raw.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
@@ -82,8 +81,8 @@ export function installRibbonTooltips(surfaces: Array<Element | null>, scope: Do
     const parenthetical = match ? match[2].trim() : "";
     // `isShortcutLike`, not a glyph test: the boot sweep has already rewritten
     // these titles to "Ctrl+B" on a non-Apple keyboard, and a glyph-only test
-    // would then drop the chord from the tooltip on exactly the platform
-    // HF-025 exists for.
+    // would then drop the chord from the tooltip on exactly the platform an
+    // earlier change exists for.
     const shortcut = isShortcutLike(parenthetical) ? formatShortcut(parenthetical) : "";
     // A control that opts in with `data-tip-detail` gets its title's sentence as
     // a second line, under the name and the chord — Word's tooltip shape. Opt-in,
@@ -138,7 +137,7 @@ export function installRibbonTooltips(surfaces: Array<Element | null>, scope: Do
       // disabled control's stated reason was silently and PERMANENTLY replaced by
       // the name of what it would have done — in every band, for every reason the
       // chrome writes, and only on controls the user had hovered, which is every
-      // control they were asking about (`docs/141` TBL-03).
+      // control they were asking about.
       if (!el.getAttribute("title")) el.setAttribute("title", el.dataset.tipTitle);
       delete el.dataset.tipTitle;
     }

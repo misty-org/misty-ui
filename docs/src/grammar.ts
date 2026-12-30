@@ -3,8 +3,8 @@
 // Grammar rules, as plain functions over a paragraph's text.
 //
 // The owner raised grammar above spelling in priority on 2026-09-23, which
-// reverses `docs/114` §1's "grammar is a separate row and is not designed
-// here". What is here is the SEAM plus a first rule set; `docs/114` §11 says
+// reverses the "grammar is a separate row and is not designed here". What is
+// here is the SEAM plus a first rule set; the design says
 // exactly which classes of error are and are not covered, and the short answer
 // is that everything needing part-of-speech tagging is not.
 //
@@ -12,7 +12,7 @@
 //
 // Two constraints decide it, and both are the project's rather than grammar's.
 //
-//   * **No new runtime npm dependency.** `webapp/package.json` has zero and
+//   * **No new runtime npm dependency.** The editor has zero and
 //     adding the first is the owner's decision.
 //   * **Apache-2.0-compatible data only.** This is the licence analysis, and it
 //     is the reason there is no rule import: **LanguageTool is LGPL-2.1, and so
@@ -373,7 +373,7 @@ function sentenceCapitalisation(text: string): GrammarIssue[] {
 }
 
 /** Every rule, in the order they are applied. Exported so a test can assert the
- *  set rather than discovering it, and so `docs/114` §11's table of what IS and
+ *  set rather than discovering it, and so the table of what IS and
  *  IS NOT covered can be checked against the code. */
 export const GRAMMAR_RULES: readonly GrammarRule[] = Object.freeze([
   { id: "doubled-word", run: doubledWord },
@@ -388,7 +388,7 @@ export const GRAMMAR_RULES: readonly GrammarRule[] = Object.freeze([
 
 /** The languages these rules are correct for. They encode ENGLISH convention —
  *  `space-before-punctuation` is actively wrong in French — so the caller must
- *  not run them on anything else, and `docs/114` §11 records that as the reason
+ *  not run them on anything else, and the design records that as the reason
  *  grammar is English-only for now. */
 export function grammarSupports(language: string | null | undefined): boolean {
   return String(language ?? "").startsWith("en");

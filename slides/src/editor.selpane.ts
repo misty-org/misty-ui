@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Selection Pane (`UX-011`): Home > Arrange > Selection Pane, and Shape Format's.
+// The Selection Pane: Home > Arrange > Selection Pane, and Shape Format's.
 //
 // As PowerPoint's: the slide's shapes, front first; a click selects one, a double click
 // or F2 renames it, the eye hides or shows it, Show All and Hide All, and dragging a row

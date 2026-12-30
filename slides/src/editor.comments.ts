@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Comments pane (`UX-011`): modern threaded comments as PowerPoint for the web
+// The Comments pane: modern threaded comments as PowerPoint for the web
 // shows them. Review > New Comment (Ctrl+Alt+M), Show Comments, and the Comments
 // buttons at the top right and in the status bar open it.
 //

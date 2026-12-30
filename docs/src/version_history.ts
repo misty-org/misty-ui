@@ -1,25 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Durable version history: the store, the capture trigger, naming, retention
-// and restore. `104` HF-068 / `105` OO-004, designed in `docs/139` (product) and
-// `docs/140` (architecture), with the decisions those two left open recorded in
-// **ADR-038**.
+// and restore.
 //
 // What this closes: "get back the version from before I restructured chapter 3"
-// is unanswerable today. Undo dies with the session, and the doc 112 draft is
+// is unanswerable today. Undo dies with the session, and the draft is
 // one slot per tab, overwritten in place — deliberately not a timeline.
 //
 // Five rules shape every line here.
 //
-//  1. **A version is not a JSON blob.** `docs/112` §3.2 MEASURED that the
+//  1. **A version is not a JSON blob.** The design MEASURED that the
 //     normalized-JSON snapshot reports `binary_resources: omitted` and
 //     `source_envelope: not_retained` — a document restored from one comes back
 //     with every picture gone. So a checkpoint is the same fidelity-complete
 //     source-format artifact the draft path already produces, through the same
 //     export ladder as Save, and this module never chooses a format: it stores
 //     the bytes it is handed and records which format and mode produced them.
-//  2. **Same store as the draft.** `104` HF-068's decision cell: *same store as
-//     HF-011 — not a second store*. The four object stores are added to
+//  2. **Same store as the draft.** The decision cell: *same store as the draft —
+//     not a second store*. The four object stores are added to
 //     `misty-docs-drafts` as schema v3 (see `drafts.mjs`), so there is one thing to
 //     migrate, one quota, one clear control and one explanation.
 //  3. **Autosave must not become O(versions).** The capture DECISION
@@ -33,9 +31,9 @@
 //     named version is never deleted to make room; and pruning is planned from
 //     an explicit policy rather than falling out of a quota error.
 //  5. **Append, never rewind.** Restore writes a new head whose content is an
-//     older checkpoint (`docs/140` §1.2). Nothing is ever removed to make a
+//     older checkpoint. Nothing is ever removed to make a
 //     restore possible, and the pre-restore state becomes a version BEFORE the
-//     head moves — the invariant `docs/112`'s own history calls "never let a
+//     head moves — the invariant the own history calls "never let a
 //     restore leave the work in neither place".
 //
 // This module carries no user-facing English. It returns status CODES, and the
@@ -280,7 +278,7 @@ export interface HistoryStore {
 }
 
 /** Engine hard ceilings. A host — or a corrupted preference — may ask for less;
- *  it may never ask for more (`docs/140` §16). */
+ *  it may never ask for more. */
 export const HISTORY_LIMITS = Object.freeze({
   MAX_VERSIONS: 200,
   MAX_PINNED: 100,
@@ -296,7 +294,7 @@ export const HISTORY_LIMITS = Object.freeze({
 });
 
 /** Why a version exists. A closed set, because the panel groups on it and a
- *  free-form string would make grouping undefined (`docs/140` §4.3). */
+ *  free-form string would make grouping undefined. */
 export const VERSION_KIND = Object.freeze({
   IMPORT: "import",
   SAVED: "saved",
@@ -309,7 +307,7 @@ export const VERSION_KIND = Object.freeze({
 });
 
 /** Every outcome this module reports. Codes, not sentences: the catalogue owns
- *  the wording (`docs/124`), and a storage layer that hard-codes English is a
+ *  the wording, and a storage layer that hard-codes English is a
  *  storage layer that cannot be localised. */
 export const HISTORY_STATUS = Object.freeze({
   RECORDED: "history.recorded",
@@ -397,10 +395,10 @@ function clamp(value: unknown, low: number, high: number, fallback: number): num
  *
  * O(1). Every value is read defensively because `settings` is
  * `{...PRODUCT_DEFAULTS, ...JSON.parse(localStorage)}` — a stored preference is
- * untrusted input, and `docs/140` §14 says so of every persisted string and
+ * untrusted input, and the design says so of every persisted string and
  * number in this subsystem.
  *
- * The shape of the policy is ADR-038's answer to the question the owner's
+ * The shape of the policy is the answer to the question the owner's
  * ruling ("around 20-30 or retain for 7 days") deliberately left open:
  *
  *   * `maxCount` and `maxBytes` are **ceilings**. They exist to bound storage,
@@ -440,6 +438,10 @@ export function resolveRetention(settings: HistorySettings = {}): HistoryRetenti
   });
 }
 
+/** A version kept as a PDF, from when a PDF could be edited here. It can't be opened any more, so no sweep counts or
+ *  deletes it. */
+const isPdfVersion = (row: VersionRecord): boolean => row.formatId === "application.pdf";
+
 /**
  * Which versions a sweep should delete, and why a sweep cannot help.
  *
@@ -448,11 +450,11 @@ export function resolveRetention(settings: HistorySettings = {}): HistoryRetenti
  * tick. Pure: it reads plain rows and returns ids, so every branch below is
  * driven from `version_history.test.mjs` without a store.
  *
- * The order is the argument, and ADR-038 records it:
+ * The order is the argument, and the design records it:
  *
  *  1. **Nothing pinned, nothing protected, and nothing that is the head is ever
- *     eligible.** A named version that vanishes on day eight makes naming a lie
- *     (`docs/139` §8.7, VH-006), and Google Docs prunes unnamed history while
+ *     eligible.** A named version that vanishes on day eight makes naming a
+ *     lie, and Google Docs prunes unnamed history while
  *     keeping named versions.
  *  2. **The age window prunes only above the floor.** The newest `keepFloor`
  *     versions of the lineage are exempt whatever their age, so a document
@@ -481,7 +483,7 @@ export function planRetention(
   }: PlanRetentionOptions = {} as PlanRetentionOptions,
 ): RetentionPlan {
   const guarded: ReadonlySet<string> = protectedIds ?? new Set<string>();
-  const rows = (versions ?? []).filter(Boolean);
+  const rows = (versions ?? []).filter((row) => row && !isPdfVersion(row));
   const eligible = rows
     .filter((row) => !row.pinned && !guarded.has(row.versionId))
     .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
@@ -552,9 +554,9 @@ export function planRetention(
  * O(n) in the name's length, which is bounded before the work is done. Trimmed,
  * control characters removed, bounded — and **not** deduplicated: identity is
  * the `versionId`, so two versions may share a label and the panel tells them
- * apart by time and author (`docs/139` §8.3). The name is untrusted presentation
- * data (`docs/140` §14): escaping is the renderer's job, and this function's job
- * is to make sure what is stored is a bounded single-line string.
+ * apart by time and author. The name is untrusted presentation data: escaping is
+ * the renderer's job, and this function's job is to make sure what is stored is
+ * a bounded single-line string.
  */
 export function sanitiseVersionName(name: unknown): SanitisedVersionName {
   if (typeof name !== "string") return { ok: false, reason: HISTORY_STATUS.NAME_REJECTED };
@@ -680,9 +682,9 @@ export function suppressesUnchanged(reason: string): boolean {
  * This class is the whole of version history's presence on the editing path, and
  * it is deliberately three comparisons over two numbers it holds itself:
  * **`shouldCapture` is O(1) in document size AND O(1) in the number of stored
- * versions, and reads no storage at all.** `docs/107` §4 B5 — snapshots are
+ * versions, and reads no storage at all.** The design — snapshots are
  * periodic, never per-operation — is what this enforces; walking the store to
- * decide would have made autosave O(versions), which is the defect `docs/116`
+ * decide would have made autosave O(versions), which is the defect the design
  * records in its worst form.
  *
  * The clock is injected for the same reason `DraftScheduler`'s is: the ten
@@ -732,9 +734,9 @@ export class VersionCapturePolicy {
       // `captureVersion`'s `skipIfUnchanged`) and not here. This function stays
       // O(1) in document size and O(1) in stored versions, reading no storage.
       //
-      // `docs/139` §18 question 3 originally settled the opposite — an explicit
-      // Save always lays down a version, identical bytes or not — and the owner
-      // reversed it on 2026-09-28; ADR-038 decision 5 records the reversal.
+      // Question 3 originally settled the opposite — an explicit Save always
+      // lays down a version, identical bytes or not — and the owner reversed it
+      // on 2026-09-28; the design records the reversal.
       return { capture: true, kind: forced, why: HISTORY_STATUS.RECORDED };
     }
     if (revision === this.lastRevision) {
@@ -767,7 +769,7 @@ function randomId(prefix: string): string {
 }
 
 /** Minted, never derived. A lineage is not its filename, its bytes or its
- *  timestamp (`docs/140` §4.1): Save As, a restored copy and two identical files
+ *  timestamp: Save As, a restored copy and two identical files
  *  all need identities of their own. O(1). */
 export const newLineageId = (): string => randomId("lin");
 export const newVersionId = (): string => randomId("ver");
@@ -823,7 +825,7 @@ export function isSameDocument(
  *
  * O(bytes), and deliberately `crypto.subtle.digest`: the digest of a 2.4 MB
  * artifact is computed by the browser off the JavaScript thread, so the one
- * document-sized cost this module adds does not block a frame. SKILL §8's rule
+ * document-sized cost this module adds does not block a frame. The rule
  * — anything O(document) stays off the main thread — is why this is async and
  * why it is awaited BEFORE any IndexedDB transaction opens: awaiting a
  * non-IDB promise inside a live transaction lets it auto-commit underneath you.
@@ -882,8 +884,7 @@ export async function openHistoryStore({
 
   /** Every version row of one lineage, newest first.
    *  O(v) in that lineage's versions, bounded by the count ceiling; metadata
-   *  only, so this is kilobytes and never touches a checkpoint artifact
-   *  (`docs/139` VH-001). */
+   *  only, so this is kilobytes and never touches a checkpoint artifact. */
   async function readLineageVersions(store: IDBObjectStore, lineageId: string): Promise<VersionRecord[]> {
     const rows = (await idbRequest(store.index(VERSION_LINEAGE_INDEX).getAll(lineageId))) as VersionRecord[];
     return rows.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
@@ -891,8 +892,8 @@ export async function openHistoryStore({
 
   /** Deletes a checkpoint artifact once no version row references it.
    *  O(refs) — an index lookup on the hash. Called after the meta deletions in
-   *  the same transaction, so the count it reads already excludes them
-   *  (`docs/140` §13: a blob goes at reference count zero, never before). */
+   *  the same transaction, so the count it reads already excludes them (a blob
+   *  goes at reference count zero, never before). */
   async function freeCheckpointIfUnreferenced(
     versions: IDBObjectStore,
     blobs: IDBObjectStore,
@@ -914,7 +915,7 @@ export async function openHistoryStore({
   /**
    * Version ids a prepared operation is holding, which no sweep may prune.
    *
-   * `docs/140` §13 lists "artifacts referenced by active previews, drafts,
+   * The design lists "artifacts referenced by active previews, drafts,
    * branches, or prepared operations" among the things retention must never
    * touch, and this is the half of that list this layer can enforce. It is not
    * decoration: a restore of the OLDEST version starts by capturing the current
@@ -971,14 +972,14 @@ export async function openHistoryStore({
     const guarded = new Set(protectedIds ?? []);
     const tx = db.transaction(VERSION_META_STORE, "readonly");
     const rows = await readLineageVersions(tx.objectStore(VERSION_META_STORE), lineageId);
-    const candidate = [...rows].reverse().find((row) => !row.pinned && !guarded.has(row.versionId));
+    const candidate = [...rows].reverse().find((row) => !row.pinned && !guarded.has(row.versionId) && !isPdfVersion(row));
     return candidate?.versionId ?? null;
   }
 
   /** Reads a checkpoint and verifies it against the hash its key claims.
    *
    *  O(bytes) — the read plus the digest. Verified rather than trusted because
-   *  "merely writing bytes is not enough" (`docs/140` §4.4): a truncated or
+   *  "merely writing bytes is not enough": a truncated or
    *  half-evicted artifact has to be reported as corrupt, never opened. */
   async function loadCheckpoint(checkpointId: string): Promise<HistoryResult> {
     const tx = db.transaction(CHECKPOINT_STORE, "readonly");
@@ -999,7 +1000,7 @@ export async function openHistoryStore({
      *
      * `docKey` is the `documentKey` hint `drafts.mjs` already computes — a
      * bounded sample hash, O(1) in document size. It is a HINT and not the
-     * identity: the lineage id is minted and stored, because `docs/140` §4.1
+     * identity: the lineage id is minted and stored, because the design
      * forbids deriving identity from a filename or a byte hash. A hint collision
      * can only join two timelines that should have been separate — confusing,
      * never lossy, and the name has to match too. Save As and Make a copy mint a
@@ -1052,7 +1053,7 @@ export async function openHistoryStore({
      *
      * Atomicity is the point. A metadata row that references bytes which were
      * never written would be a version the panel offers and the restore path
-     * cannot load (`docs/140` §7.2), so both stores and the head pointer move
+     * cannot load, so both stores and the head pointer move
      * together or not at all.
      *
      * Complexity: O(bytes) for the hash (off-thread, before the transaction) and
@@ -1114,19 +1115,18 @@ export async function openHistoryStore({
         if (!lineage) return result(HISTORY_STATUS.UNKNOWN_VERSION, { lineageId });
         if (expectedHead !== undefined && (lineage.headVersionId ?? null) !== expectedHead) {
           // Another tab advanced this lineage. Last-writer-wins is explicitly
-          // not an acceptable merge policy here (`docs/140` §7.3).
+          // not an acceptable merge policy here.
           return result(HISTORY_STATUS.STALE_HEAD, { head: lineage.headVersionId ?? null });
         }
 
         const existing = await readLineageVersions(metas, lineageId);
-        // NOTHING NEW TO KEEP (`docs/139` §18 q3 as the owner reversed it on
-        // 2026-09-28). "Already in this timeline" is `isSameDocument` — the
-        // CONTENT identity the engine computed for this capture against the ones
-        // the rows already store, with the byte hash as the fallback for a row
-        // that has no digest. One or two string comparisons per row, inside the
-        // transaction that is already reading them, so nothing is hashed, read or
-        // walked twice. Here rather than in `shouldCapture` because that one is
-        // the editing path's whole contribution and may not touch bytes or
+        // NOTHING NEW TO KEEP. "Already in this timeline" is `isSameDocument` —
+        // the CONTENT identity the engine computed for this capture against the
+        // ones the rows already store, with the byte hash as the fallback for a
+        // row that has no digest. One or two string comparisons per row, inside
+        // the transaction that is already reading them, so nothing is hashed,
+        // read or walked twice. Here rather than in `shouldCapture` because that
+        // one is the editing path's whole contribution and may not touch bytes or
         // storage.
         //
         // Inside the transaction on purpose: doing it outside would be a
@@ -1283,8 +1283,8 @@ export async function openHistoryStore({
      * Names a version, which pins it.
      *
      * O(versions in the lineage) — the pin limit has to be counted. Naming
-     * changes metadata only: it never rewrites content or commit identity
-     * (`docs/139` §8.3). Renaming an already-named version does not consume a
+     * changes metadata only: it never rewrites content or commit identity.
+     * Renaming an already-named version does not consume a
      * second pin.
      */
     async nameVersion(
@@ -1309,7 +1309,7 @@ export async function openHistoryStore({
       return result(HISTORY_STATUS.RECORDED, { version: updated });
     },
 
-    /** Pins or unpins without naming (`docs/139` §18 question 4: yes, a pin is
+    /** Pins or unpins without naming (the design: yes, a pin is
      *  available without a label — the label is what makes it findable, the pin
      *  is what makes it durable). O(1) plus the pin count when pinning. */
     async setPinned(versionId, pinned, { pinLimit = HISTORY_LIMITS.MAX_PINNED } = {}) {
@@ -1334,7 +1334,7 @@ export async function openHistoryStore({
      * retention never does to a pin.
      *
      * Refuses to delete the head: it is the only version that still describes
-     * the document, and `docs/140` §13 lists it first among the things a sweep
+     * the document, and the design lists it first among the things a sweep
      * may not touch. O(versions in the lineage).
      */
     async deleteVersion(versionId) {
@@ -1390,11 +1390,11 @@ export async function openHistoryStore({
      * Step one of a restore: validate the target and make the current state a
      * version, then record what is about to happen.
      *
-     * Nothing about the live document changes here (`docs/140` §9.2). The order
+     * Nothing about the live document changes here. The order
      * is the safety property and it is not negotiable: **the current work
      * becomes a version BEFORE the head moves**, and if that capture is refused
      * — quota, a wedged budget — the restore is refused with it and the document
-     * is exactly as it was. That is `docs/112`'s "never let a restore leave the
+     * is exactly as it was. That is the "never let a restore leave the
      * work in neither place", applied one level up.
      *
      * Returns the validated target bytes so the caller can open them in an
@@ -1480,7 +1480,7 @@ export async function openHistoryStore({
      * state in which the work is in neither place.
      *
      * Nothing is deleted: the target version, every version after it, and the
-     * pre-restore capture all remain (`docs/140` §1.2, append never rewind).
+     * pre-restore capture all remain (append never rewind).
      *
      * Idempotent: committing the same operation twice returns the first result
      * instead of restoring twice. O(versions in the lineage).
@@ -1595,8 +1595,8 @@ export async function openHistoryStore({
     /**
      * Resolves prepared restores left behind by a killed tab.
      *
-     * Reads which head actually committed — it never guesses from timestamps
-     * (`docs/140` §9.6). Three outcomes: the head is already the restore's own
+     * Reads which head actually committed — it never guesses from timestamps.
+     * Three outcomes: the head is already the restore's own
      * version, so the operation committed and the record is corrected; the head
      * is still what the operation expected, so it is resumable and reported as
      * such; or the head is neither, so somebody else moved on and the operation
@@ -1647,7 +1647,7 @@ export async function openHistoryStore({
      * much of it there is, what the browser says about the origin's quota, and
      * whether the store has been emptied underneath us.
      *
-     * `evicted` is the disclosure `docs/139` §13 asks for: a browser may drop an
+     * `evicted` is the disclosure the design asks for: a browser may drop an
      * origin's IndexedDB, and history that is gone must be described as gone
      * rather than as an empty timeline. O(versions in the store).
      *
@@ -1685,8 +1685,8 @@ export async function openHistoryStore({
     },
 
     /** Deletes a lineage's history, or all of it, and reports what that freed.
-     *  The visible **Clear version history** control this backs is required by
-     *  `docs/139` §8.7, and it reports the size for the same reason autosave's
+     *  The visible **Clear version history** control this backs is required,
+     *  and it reports the size for the same reason autosave's
      *  retention posture is written next to its switch. O(versions). */
     async clearHistory({ lineageId = null } = {}) {
       const tx = db.transaction(HISTORY_STORES, "readwrite");

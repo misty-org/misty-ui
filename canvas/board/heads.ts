@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Connector ends (DGM-14): the glyphs for `props.startArrow`/`endArrow` and ERD cardinality
+// Connector ends: the glyphs for `props.startArrow`/`endArrow` and ERD cardinality
 // (`props.startCard`/`endCard`), shared by the canvas and the shapes panel's preset tiles.
 import type { Shape } from "./model";
 

@@ -36,7 +36,7 @@ export function SpaceTile({ initials, tone, picture, outline, size = "sm" }: Spa
       ) : (
         <Text allowFontScaling={false} weight="semibold" className={cn(text, "text-avatar-ink")}>{initials}</Text>
       )}
-      {outline ? <FaceRing tile color={outline} big={size === "xl"} /> : <View pointerEvents="none" className={cn("absolute inset-0 border-[0.5px] border-charcoal-border-strong", size === "xl" ? "rounded-[22px]" : "rounded-lg")} />}
+      {outline ? <FaceRing tile color={outline} big={size === "xl"} /> : <View pointerEvents="none" className={cn("absolute inset-0 border-[1px] border-charcoal-border-strong", size === "xl" ? "rounded-[22px]" : "rounded-lg")} />}
     </View>
   );
 }

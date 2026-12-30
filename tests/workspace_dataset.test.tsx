@@ -13,6 +13,7 @@ import {
   parseCsvTextDocument,
   mutateCsvTextDocument,
 } from "../src/navigation/workspaces/csv/csv_text_document";
+import { menuClosed } from "./menu_closed";
 
 const save = vi.fn();
 const update = vi.fn();
@@ -73,6 +74,7 @@ const btn = (name: string) => screen.getByRole("button", { name });
 const action = async (name: string, label: string) => {
   fireEvent.keyDown(btn(name), { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: label }));
+  await menuClosed();
 };
 
 it("edits cells, escapes changes and keeps the committed raw bytes in both views", async () => {
@@ -101,7 +103,7 @@ it("edits cells, escapes changes and keeps the committed raw bytes in both views
 it("maps sorted, filtered edits to the original row, preserving file order", async () => {
   render(<Harness />);
   select(1, 1);
-  await action("Sort", "Sort selected column ascending");
+  await action("Sort", "Sort ascending");
   expect(cell(1, 0).textContent).toBe("Fin");
   fireEvent.change(screen.getByLabelText("Filter rows"), {
     target: { value: "tea" },
@@ -139,18 +141,18 @@ it("supports range fill, copy, and scoped paste without executing formula-like d
 
 it("preserves the selected rectangle through column moves, edits structure and can start an empty table", async () => {
   render(<Harness source="" />);
-  await action("Columns", "Insert column before");
-  await action("Rows", "Insert row below");
-  await action("Columns", "Insert column after");
+  await action("Columns", "Column before");
+  await action("Rows", "Row below");
+  await action("Columns", "Column after");
   expect(cell(0, 0).textContent).toBe("Column 1");
   select(0, 0);
-  await action("Columns", "Move column right");
+  await action("Columns", "Move right");
   expect(cell(0, 1).textContent).toBe("Column 1");
   expect(cell(0, 1).getAttribute("aria-selected")).toBe("true");
-  await action("Columns", "Delete selected columns");
+  await action("Columns", "Delete columns");
   expect(grid().getAttribute("aria-colcount")).toBe("2");
   select(1, 0);
-  await action("Rows", "Delete selected rows");
+  await action("Rows", "Delete rows");
   expect(update).toHaveBeenLastCalledWith("Column 2");
 });
 

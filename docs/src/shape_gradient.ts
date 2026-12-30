@@ -1,17 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Shape Fill ▸ Gradient (`docs/109` RM-30).
+// Shape Fill ▸ Gradient.
 //
-// Competitive standard first. Word's Shape Fill ▸ Gradient offers Light and
-// Dark variations of the shape's current colour in eight linear directions
-// and from the centre; Google Docs' drawing fill has a Gradient tab with
-// presets; ONLYOFFICE's shape panel has a Gradient fill type with linear and
-// radial styles and a direction picker
-// (`web-apps/apps/documenteditor/main/app/view/ShapeSettings.js`,
-// `FILL_TYPE_GRAD`, :194). This is Word's Light variation: the shape's own colour
-// fading to a tint of it, in Word's directions, written by the engine's
-// `setShapeGradient` as a two-stop `a:gradFill`.
+// Word's Shape Fill ▸ Gradient offers Light and Dark variations of the shape's
+// current colour in eight linear directions and from the centre; Google Docs'
+// drawing fill has a Gradient tab with presets. This is Word's Light variation:
+// the shape's own colour fading to a tint of it, in Word's directions, written by
+// the engine's `setShapeGradient` as a two-stop `a:gradFill`.
 //
 // Deliberately not here yet: the Dark variation and a stop editor (Word's
 // More Gradients pane). The engine takes any two stops, so both are host work.

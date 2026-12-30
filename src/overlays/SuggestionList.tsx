@@ -48,6 +48,8 @@ type SuggestionPopupProps = Omit<SuggestionListProps, "className"> & {
   sideOffset?: number;
   /** Where the box it lines up with sits in its positioned parent. The parent's own box by default. */
   anchorClassName?: string;
+  /** Over a docked composer, in its `suggestions`: it wears the composer's own fill and corners. */
+  composer?: boolean;
 };
 
 /**
@@ -55,7 +57,12 @@ type SuggestionPopupProps = Omit<SuggestionListProps, "className"> & {
  * more room, and leaves the panel it is in, so neither the panel nor the window can cut it off.
  * Render it, while there are suggestions, in the positioned element it belongs to.
  */
-function SuggestionPopup({ sideOffset = 4, anchorClassName, ...props }: SuggestionPopupProps) {
+function SuggestionPopup({
+  composer = false,
+  sideOffset = composer ? 8 : 4,
+  anchorClassName,
+  ...props
+}: SuggestionPopupProps) {
   return (
     <PopoverPrimitive.Root open>
       <PopoverPrimitive.Anchor
@@ -80,6 +87,7 @@ function SuggestionPopup({ sideOffset = 4, anchorClassName, ...props }: Suggesti
               "layer-popover w-(--radix-popover-trigger-width) overflow-y-auto",
               "max-h-[min(--spacing(70),var(--radix-popover-content-available-height))]",
               "max-w-(--radix-popover-content-available-width)",
+              composer && "rounded-xl bg-composer",
             )}
             onMouseDown={(event) => {
               // The field keeps the focus while a row is pressed.

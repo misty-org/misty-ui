@@ -86,7 +86,10 @@ export type FramedPageProps = {
    * work only, beside the columns' headers, closed by a hairline.
    */
   header?: ReactNode;
-  /** Leaves the hairline under `header` out when the header already closes itself or leads straight into the work. */
+  /**
+   * Leaves the hairline under `header` out, for a bar that belongs to the work, such as a chat's
+   * under the window's tabs. What scrolls under it fades instead of being cut.
+   */
   headerLine?: boolean;
   /** The column at the start: the page's own sidebar or rail. */
   start?: FramedPageColumn | null;
@@ -375,7 +378,12 @@ function DesktopFramedPage({
         >
           {header ? (
             <>
-              <Surface tone="page" data-slot="framed-page-header" className="min-w-0 shrink-0">
+              <Surface
+                tone="page"
+                data-slot="framed-page-header"
+                data-flat={!headerLine || undefined}
+                className="min-w-0 shrink-0"
+              >
                 {header}
               </Surface>
               {headerLine ? <Separator /> : null}

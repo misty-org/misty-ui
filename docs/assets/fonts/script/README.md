@@ -44,18 +44,12 @@ editor load, for every reader, whatever script the document is in*. Mirroring
 them would put a third-party request on the critical path of every single page
 load. The CJK and emoji faces are 51.8 MB together and are only fetched by
 documents that actually contain those scalars, so they are provisioned instead
-of committed:
-
-```sh
-node webapp/tools/provision-script-fonts.mjs          # fetch + verify
-node webapp/tools/provision-script-fonts.mjs --check  # verify only
-```
-
-Each is verified against the manifest's SHA-256 before it is written, and the
+of committed. The tool that fetches them is not in this repository: put the
+files in this folder yourself, checked against the manifest's SHA-256. The
 four filenames are named individually in the repository `.gitignore` so a
 blanket `git add` cannot commit 51.8 MB that nobody notices in a diff.
 
-A deployment that does not run the tool still renders CJK: those four faces are
+A deployment without those files still renders CJK: those four faces are
 fetched from their pinned upstream mirror instead, hash-verified on that path
 too. The trade is a third-party dependency for CJK and colour-emoji documents
 only.

@@ -3,9 +3,9 @@
 
 // "Proofing languages" — the install surface for a language pack.
 //
-// `docs/146` §3 asks for "explicit first-use installation with progress, size,
+// The design asks for "explicit first-use installation with progress, size,
 // offline state, and a removal control", and §10 names the screen: *Manage
-// languages*. This is that screen, and — per SKILL.md §8 and the editing-standard
+// languages*. This is that screen, and the editing-standard
 // rule — the shape was taken from the competition before any of it was written,
 // not from what the SDK happened to make easy.
 //
@@ -35,12 +35,12 @@
 //     installed", "Installing 42%"), because the first question is "does this
 //     language get checked" and not "what can I click";
 //   * the SIZE is its own column, before the download rather than during it.
-//     Word's accessory-pack page leads with the size and `docs/146` §3 asks for it
+//     Word's accessory-pack page leads with the size and the design asks for it
 //     to be explicit; a progress bar that is the first mention of 40 MB is a
 //     download nobody agreed to;
 //   * one action per row, whose label is the verb for the state it is in.
 //
-// **Where this deliberately differs from Word, and why** (SKILL.md §8: say so in
+// **Where this deliberately differs from Word, and why** (say so in
 // the code rather than leaving it ambiguous):
 //
 //   * Word's "Not installed" link leaves the application for a web page and a
@@ -50,7 +50,7 @@
 //     system's business, we cannot change it, and a column that only ever reports
 //     is a column that only ever confuses.
 //   * A language with no pack published shows its action DISABLED WITH THE REASON
-//     rather than hidden (SKILL.md §10, never a dead control). Word hides nothing
+//     rather than hidden (never a dead control). Word hides nothing
 //     here either, but it also never has to say "there is no pack for this yet",
 //     and that sentence is the honest one for a build that publishes exactly one.
 //
@@ -59,7 +59,7 @@
 // `proof_packs.mjs` returns a CODE. The map below turns each into a catalogue key,
 // and `tests/proof_languages.test.mjs` asserts the map is total over
 // `PACK_REFUSAL_CODES` — because a refusal with no sentence is a dialog that
-// closes having said nothing, which is the failure SKILL.md §10 names.
+// closes having said nothing, which is the failure the house rule names.
 
 import { t } from "./i18n";
 import { defineModal } from "./modal";
@@ -183,7 +183,7 @@ export function megabytes(bytes: unknown): number {
  * names: the platform already knows that `en-GB` is "British English" in English
  * and "englisch (Vereinigtes Königreich)" in German, and a hand-maintained table
  * of language names is a hand-maintained list — which this repository has already
- * learned to derive rather than keep (SKILL.md §8).
+ * learned to derive rather than keep.
  *
  * Falls back to the tag, which is what an old engine or a locale `Intl` does not
  * know produces. A tag is a poor label; a blank cell is a bug.
@@ -274,7 +274,7 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
     } else {
       // The basic tier is not nothing, and a row that said only "Not installed"
       // about a language this build already checks would be false in the
-      // direction that matters (SKILL.md §9: understating is also false).
+      // direction that matters (understating is also false).
       state = t("proofLanguages.builtIn");
     }
 
@@ -387,8 +387,8 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
       }
       await refresh();
       proofLanguagesSlice.set(scope, { note: "", noteError: false });
-      // Storage can be absent — a private window, a partitioned third-party frame
-      // (`docs/146` §6). Saying so on open is the difference between a dialog whose
+      // Storage can be absent — a private window, a partitioned third-party frame.
+      // Saying so on open is the difference between a dialog whose
       // Install button fails for an unexplained reason and one that told you first.
       if (!(await io.sdk.storageAvailable())) {
         say(t("proofLanguages.storageUnavailable"), "error");

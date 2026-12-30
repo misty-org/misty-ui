@@ -3,7 +3,7 @@
 
 import type { Tone } from "../ui/index";
 
-/** Field types, as fixed by docs/15-BUILD-CONTRACT.md §4. */
+/** Field types, as fixed. */
 export type FieldType =
   | "title"
   | "text"
@@ -16,14 +16,14 @@ export type FieldType =
   | "checkbox"
   | "url"
   | "progress"
-  /** ADR-078 (v0.4): computed from `formula`; nothing stored in cells. */
+  /** The design (v0.4): computed from `formula`; nothing stored in cells. */
   | "formula"
-  /** ADR-078: cells hold row ids of the database in `rel`. */
+  /** Cells hold row ids of the database in `rel`. */
   | "relation"
-  /** ADR-078: computed from `roll` over a relation; nothing stored in cells. */
+  /** Computed from `roll` over a relation; nothing stored in cells. */
   | "rollup";
 
-/** Field types that need `[host.flags] formulas` to be added (ADR-078). */
+/** Field types that need `[host.flags] formulas` to be added. */
 export const ADV_TYPES: FieldType[] = ["formula", "relation", "rollup"];
 /** Field types whose cells are computed, never typed into. */
 export const COMPUTED_TYPES: FieldType[] = ["formula", "rollup"];
@@ -45,7 +45,7 @@ export interface DbField {
   description?: string;
   /** `formula` fields: the expression (`prop("Price") * prop("Qty")`), ≤ 4 KB. */
   formula?: string;
-  /** `relation` fields: the target database (docs/15 §4, ADR-078). */
+  /** `relation` fields: the target database. */
   rel?: RelDef;
   /** `rollup` fields: relation field, field of the related rows, calculation. */
   roll?: RollDef;
@@ -100,7 +100,7 @@ export interface ViewPrefs {
   fields?: string[];
   /** Field ids hidden in this view. The title field is always shown. */
   hidden?: string[];
-  /** Timeline and Workload settings (DB5-01, timeline/logic.ts `TimelinePrefs`). */
+  /** Timeline and Workload settings (timeline/logic.ts `TimelinePrefs`). */
   tl?: import("./timeline/logic").TimelinePrefs;
 }
 

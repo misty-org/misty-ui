@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Content controls: Word's Developer ▸ Controls, on the Insert band
-// (`docs/109` RM-34; `docs/153` page.contentControls, shell.content-controls,
-// shell.form-fields).
+// Content controls: Word's Developer ▸ Controls, on the Insert band (the design
+// page.contentControls, shell.content-controls, shell.form-fields).
 //
 // THE SHAPE, FROM THE REFERENCES.
 //
@@ -12,16 +11,11 @@
 //     and Properties. A drop-down, combo box or date picker opens its chooser
 //     from the control (Alt+Down from the keyboard); a picture control opens a
 //     file chooser when clicked; typing over a control's placeholder replaces it.
-//   * ONLYOFFICE: Insert ▸ Content Controls is ONE dropdown holding the same
-//     kinds plus "Remove content control" and "Settings"
-//     (`apps/documenteditor/main/app/view/Toolbar.js`, `btnContentControls`),
-//     and its settings dialog carries a placeholder field Word's does not.
 //
-// So: one dropdown on the Insert band (ONLYOFFICE's economy, which the band's
-// width needs), Word's seven kinds in Word's order, Word's Properties dialog
-// with ONLYOFFICE's placeholder field, and Word's fill gestures. The two form
-// commands — Protect form and Form roles — sit at the foot of the same
-// dropdown, as ONLYOFFICE's Forms tab keeps them beside the fields.
+// So: one dropdown on the Insert band (the band's width needs the economy),
+// Word's seven kinds in Word's order, Word's Properties dialog with a
+// placeholder field added, and Word's fill gestures. The two form commands —
+// Protect form and Form roles — sit at the foot of the same dropdown.
 //
 // Everything that is a decision rather than a widget is in
 // `content_control_model.mjs`, which a unit test drives in node.

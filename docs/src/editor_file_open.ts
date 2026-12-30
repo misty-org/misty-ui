@@ -2,43 +2,27 @@
 // Copyright 2026 CasualOffice
 // Opening a document: boot (the host's document, or a blank
 // document), `openBytes` (parse first, swap only once it parsed), and the
-// header's rename. Moved out of `main.js` unchanged (docs/177); it reaches
+// header's rename. Moved out of `main.js` unchanged; it reaches
 // the rest of the editor only through the context `ed`.
 import { open, openAs } from "../pkg/misty_docs_wasm";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { ensureDocsWasm } from "./wasm_ready";
-import { importFormatForName } from "./format_io";
+import { importFormatForName, isPdfBytes } from "./format_io";
 import { populateSaveFormats } from "./save_formats";
 import { openingZoomMode } from "./view_zoom";
 import { BLANK_DOCX_PARTS, UNTITLED_DOCUMENT_NAME, zipStore } from "./blank_document";
 import { t } from "./i18n";
-import { createPdfImport } from "./pdf_import";
-import { isPdfBytes } from "./pdf_import_scheduler";
-import { createPdfCommands } from "./pdf_commands";
-import { createPdfLayoutChip } from "./pdf_layout_chip";
-import { registerPopover } from "./popover_manager";
 import { shouldFocusOnOpen } from "./open_focus";
 import { createEngineBoot, loadEngine } from "./engine_boot";
 import { rootSlice, setRootClass, setRootData } from "./root_state";
 import { currentScope, defineSlice } from "./scope";
 import { docsHost } from "./docs_host";
 
-export interface OpenBytesOptions {
-  prepare?: () => Promise<{ cancelled?: boolean; doc?: WasmDocument }>;
-  origin?: string | null;
-  sourceFormat?: string;
-  cancelledStatus?: string;
-  failedStatus?: (reason: string) => string;
-}
-
 /** The upload card (`#drop`), which `ui/Viewport.tsx` renders: hidden once a document is open. */
 export const fileOpenSlice = defineSlice("fileOpen", () => ({ dropHidden: false }));
 
 export interface EditorFileOpenEd {
   doc: WasmDocument | null;
-  pagesEl: HTMLElement;
-  viewportEl: HTMLElement;
-  pdfCommands: ReturnType<typeof createPdfCommands> | null;
   measurement: { reflect(): void };
   fileEl: HTMLInputElement;
   openBtn: HTMLButtonElement | null;
@@ -75,7 +59,7 @@ export interface EditorFileOpenEd {
   currentName: string;
   activatingRestore: boolean;
   spellChecker: { reset(): void; loadPersonal(): Promise<unknown>; statusNote(): string };
-  compatFindings: { show(reportJson: string, kind: string, opts: { origin: string | null; layout: string | null; ocr: null; actions: (() => ReturnType<typeof createPdfCommands>["summaryActions"] extends () => infer A ? A : never) | null }): void; open(): void };
+  compatFindings: { show(reportJson: string, kind: string): unknown };
   reflowView: { setEnabled(): void };
   formattingMarks: { adopt(): void };
   compactToolbarUi: { render(): void } | null;
@@ -113,28 +97,11 @@ export interface EditorFileOpenEd {
   noteDraftDirty(): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createFileOpen(ed: EditorFileOpenEd) {
   const scope = currentScope();
   const host = docsHost();
-  // The PDF progress dialog (`docs/182` P2). Built now, worded at open.
-  // The first scanned page an open reads starts the OCR models loading in
-  // their worker (`docs/182` §17a.5); the wheel over the dialog scrolls the
-  // document behind it.
-  const pdfImport = createPdfImport({
-    fallbackFocus: () => ed.pagesEl,
-    scrollTarget: () => ed.viewportEl,
-  });
-  // Convert to flowing document and Recognise text (`docs/182` §17a): both
-  // import the session's PDF again through the same dialog, and open the
-  // result through `openBytes` below. Installed on `ed` for the palette.
-  const pdfCommands = createPdfCommands(ed, { pdfImport, openBytes: (...args: Parameters<typeof openBytes>) => openBytes(...args) });
-  ed.pdfCommands = pdfCommands;
-  // The status-bar PDF layout chip (UX-051), on the same rows as View ▸ Page
-  // display ▸ PDF layout; reflected on every open below.
-  // Held on the PDF commands it drives, so the editor context carries no new name.
-  pdfCommands.chip = createPdfLayoutChip(ed, { registerPopover });
 
   async function boot() {
     // Armed before the engine loads, because the hole it closes is open from the
@@ -153,7 +120,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       e.returnValue = "";
     }, { signal: scope.signal });
 
-    // The splash's progress bar, the failure card and the inert chrome (UX-064).
+    // The splash's progress bar, the failure card and the inert chrome.
     // `loadEngine` returns only once the engine is in: a failed download shows a
     // card with Try again over an inert chrome and waits for it, instead of the
     // red status line it used to leave behind with a ribbon that looked usable.
@@ -175,17 +142,16 @@ export function createFileOpen(ed: EditorFileOpenEd) {
     if (hosted) {
       const bytes = hosted.bytes.byteLength > 0 ? hosted.bytes : zipStore(BLANK_DOCX_PARTS);
       await openBytes(bytes, hosted.name);
-      // It did not open: the boot skeleton gives way to the upload card (UX-064).
+      // It did not open: the boot skeleton gives way to the upload card.
       if (!rootSlice.get(scope).body.classes["doc-loaded"]) setRootClass("html", "doc-expected", false, scope);
     }
 
     // Last, and deliberately after the startup document: the recovery bar is an
     // offer about work the user already has a document open next to, and it
-    // reads the store rather than the engine, so nothing above waits on it
-    // (HF-011, docs/112 §4.6).
+    // reads the store rather than the engine, so nothing above waits on it.
     await ed.startDrafts();
     // Last of all: a restore a killed tab left prepared, and the age window. Both
-    // are boot-time work by nature (`docs/140` §7.5) and neither blocks anything
+    // are boot-time work by nature and neither blocks anything
     // above — a timeline is not what the user is waiting for.
     ed.versionHistory.resume();
   }
@@ -203,50 +169,21 @@ export function createFileOpen(ed: EditorFileOpenEd) {
     });
   }
 
-  /**
-   * @param {object} [options] for a document another step prepares
-   *   (`pdf_commands.mjs`): `prepare()` resolves to `{doc}` or `{cancelled}`
-   *   in place of parsing `bytes`; `origin` names the summary to show
-   *   (`"pdf"`, `"pdfReflow"`); `sourceFormat` overrides the save format a
-   *   converted document defaults to; `cancelledStatus` and
-   *   `failedStatus(reason)` are what the status line says.
-   */
-  async function openBytes(bytes: Uint8Array, name: string, onOpened?: () => void, onRendered?: () => void, options: OpenBytesOptions = {}) {
-    let replaced = false; // set where the previous document is freed: past it, nothing is "still here" (HF-381)
-    // A PDF is imported in slices behind its own progress dialog (`docs/182` §6),
-    // never by the synchronous `open`: the bytes decide, not the name, exactly as
-    // detection does for every other format. Cancel returns here with nothing
-    // changed, which is the same promise a failed parse below keeps.
-    const prepared = typeof options.prepare === "function";
-    const pdf = !prepared && isPdfBytes(bytes);
-    const origin = options.origin ?? (pdf ? "pdf" : null);
-    if ((pdf || prepared) && pdfImport.running) {
-      ed.setStatus(t("pdfImport.busy"), "error");
+  async function openBytes(bytes: Uint8Array, name: string, onOpened?: () => void, onRendered?: () => void) {
+    let replaced = false; // set where the previous document is freed: past it, nothing is "still here"
+    // A PDF is never a document here, whatever its name says, and one made only of
+    // text would otherwise open as plain text and be saved over. The bytes decide,
+    // before anything on screen or in a draft is touched.
+    if (isPdfBytes(bytes)) {
+      ed.setStatus(t("filePick.unsupported"), "error");
       return;
     }
     try {
       ed.setStatus(t("fileOpen.opening", { name }));
-      let next: WasmDocument;
-      if (prepared && options.prepare) {
-        const made = await options.prepare();
-        if (made.cancelled) {
-          ed.setStatus(options.cancelledStatus ?? t("pdfImport.cancelledKept", { name }));
-          return;
-        }
-        next = made.doc as WasmDocument;
-      } else if (pdf) {
-        const imported = await pdfImport.run(bytes, name);
-        if (imported.cancelled) {
-          ed.setStatus(t(ed.doc ? "pdfImport.cancelledKept" : "pdfImport.cancelled", { name }));
-          return;
-        }
-        next = imported.doc as WasmDocument;
-      } else {
-        // Markdown and HTML carry no evidence of their own in their bytes, so
-        // their NAME selects the reader; every other format is detected.
-        const named = importFormatForName(name);
-        next = named ? openAs(bytes, named) : open(bytes);
-      }
+      // Markdown and HTML carry no evidence of their own in their bytes, so
+      // their NAME selects the reader; every other format is detected.
+      const named = importFormatForName(name);
+      const next: WasmDocument = named ? openAs(bytes, named) : open(bytes);
       // Parse BEFORE anything on screen is touched. Freeing the open document
       // first and parsing second meant any file the engine rejected — a corrupt
       // .docx, an unsupported .odt, the wrong file picked by mistake — destroyed
@@ -255,8 +192,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       // keystroke, click or Save threw "null pointer passed to rust" and there was
       // no way back. Only a successful parse replaces what is on screen; a failed
       // one leaves the previous document open, because the previous document is
-      // what the user still has. (`next` is parsed above, by `open` or by the
-      // PDF import's atomic finish.)
+      // what the user still has.
       await ed.versionHistory.closePreview(); await ed.comparePanel.closeView(); // a borrowed canvas goes home first, or `doc.free()` below frees the preview and strands the live wrapper
       ed.hideLinkChip();
       ed.pointerHover.clear();
@@ -283,7 +219,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       // A different document, so the remembered object answer belongs to a
       // document that no longer exists.
       ed.objectPresence.forget();
-      ed.currentSourceFormat = options.sourceFormat ?? doc.sourceFormat;
+      ed.currentSourceFormat = doc.sourceFormat;
       ed.applyActiveAuthorToDocument();
       // Word/Docs: an open document always has an insertion point, so Insert ▸
       // Picture / Symbol / Emoji / Field / Table are live the instant it loads
@@ -313,7 +249,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       ed.objectCropSession = null; // a new document invalidates any in-progress crop
       // Ask the engine, before anything is offered, whether this document can be
       // edited at all: the mode buttons, the banner, the chrome and every refusal
-      // message all read this one answer (`docs/113` §8.7).
+      // message all read this one answer.
       ed.readOnlyReason = String(doc.editingUnavailableReason ?? "");
       ed.reviewSidebarPreference = null;
       ed.activeReviewCommentId = null;
@@ -342,7 +278,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       // opened from. O(1) in document size — see `documentKey`.
       ed.adoptDraftDocument(name, bytes);
       // And the timeline this document rejoins: `adopt` mints or finds the lineage
-      // and records the import baseline (`docs/140` §7.5). See `activatingRestore`
+      // and records the import baseline. See `activatingRestore`
       // for why a restore skips it.
       if (!ed.activatingRestore) void ed.versionHistory.adopt();
       // Ignored words and cached paragraphs belong to the document that is being
@@ -356,21 +292,11 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       populateSaveFormats(ed.saveFormatEl, ed.doc ? ed.doc.availableExportFormats() : [], ed.currentSourceFormat, document, scope);
       // What the IMPORT lost, not a cleared slate. `importReportJson` was a shipped
       // engine getter with zero consumers: loss was computed on every open and
-      // thrown away, while export loss was reported. SKILL §1 names reporting as
-      // the condition under which verbatim retention is an advantage at all.
-      // A PDF's report is also the import summary docs/182 asks for: what was
-      // inferred, approximated or left out, plus what the reconstruction is.
-      ed.compatFindings.show(doc.importReportJson, "import", {
-        origin,
-        // A PDF opens flowing unless its exact layout was kept (`docs/182` §4):
-        // the summary says which document this is.
-        layout: origin === "pdf" ? doc.pdfLayout || "fixed" : null,
-        ocr: null,
-        actions: origin ? () => pdfCommands.summaryActions() : null,
-      });
+      // thrown away, while export loss was reported. The house rule names reporting
+      // as the condition under which verbatim retention is an advantage at all.
+      ed.compatFindings.show(doc.importReportJson, "import");
       ed.railOutline.disabled = ed.railPages.disabled = false;
       ed.reflowView.setEnabled();
-      pdfCommands.chip?.reflect();
       // The reader's formatting-mark preference, replayed onto the new handle: the
       // PREFERENCE is the person's and outlives the document, while the STATE lives on
       // the document because that is where the renderer reads it. Idempotent and O(1)
@@ -391,7 +317,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       // invisible behind a buried toggle. A clean document opens with markup off.
       // Set before the first `renderAll` so it renders the correct layout once.
       // A document that OPENS in Suggesting (its file says Track Changes is on,
-      // HF-283, or the host asked for it) keeps the markup Suggesting turned on
+      // or the host asked for it) keeps the markup Suggesting turned on
       // above: this line used to reset it to "has revisions", so a clean tracked
       // file opened in Suggesting under Simple markup and the reader's typing was
       // tracked but drew no insertion mark.
@@ -414,17 +340,13 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       // font it references is resolved; so do browsers, for the same reason.
       await ed.renderAll();
       if (ed.statusEl.textContent === t("fileOpen.opening", { name })) ed.setStatus(ed.spellChecker.statusNote()); // the render clears only its own line
-      // Word says what it did to a PDF before you edit it; so does this, once,
-      // after the pages are on screen. Not for a restored draft or a version:
-      // those were summarised when they were first opened.
-      if (origin && !ed.activatingRestore) ed.compatFindings.open();
       ed.buildOutline();
       ed.referenceCommands.numbering.refresh();
       ed.tocCommands.fields.refresh();
       ed.buildAccessibilityTree();
       ed.drawSelection();
       // Open ready to type, as Word and Docs do — unless that would take focus
-      // from someone (`open_focus.mjs`, UX-060).
+      // from someone (`open_focus.mjs`).
       if (ed.doc === next && shouldFocusOnOpen({
         activeElement: document.activeElement,
         body: document.body,
@@ -465,18 +387,9 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       if (!/browser editor can hold in memory/.test(message)) console.error(err);
       // A failed PARSE leaves the previous document open, painted and editable, and
       // the message says so: "could not open" alone reads like the editor is empty.
-      // A failure AFTER the previous document was freed must not claim it (HF-381).
+      // A failure AFTER the previous document was freed must not claim it.
       const kept = replaced ? " — the document you had open was already closed" : ed.doc ? " — the document you had open is still here" : "";
-      // A refusal with a finding id the reader can act on is said in words.
-      if (/pdf\.import\.encrypted_unsupported/.test(message)) {
-        ed.setStatus(t("pdfImport.encrypted", { name }) + kept, "error");
-        return;
-      }
-      if (options.failedStatus) {
-        ed.setStatus(`${options.failedStatus(message)}${kept}`, "error");
-        return;
-      }
-      ed.setStatus(t("pdfImport.openFailed", { name, message }) + kept, "error");
+      ed.setStatus(t("fileOpen.openFailed", { name, message }) + kept, "error");
     }
   }
 

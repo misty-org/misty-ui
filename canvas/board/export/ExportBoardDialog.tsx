@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The whiteboard export dialog (BRD-20, board UX prototype 6a, decision 7). Loaded on demand.
+// The whiteboard export dialog (board UX prototype 6a, decision 7). Loaded on demand.
 // Format PNG / SVG, Background None / Light / Dark (Light by default, the last choice remembered),
 // "Colours drawn for" when transparent, Scale 1-3x for PNG, and What: the whole board, the
 // selection or one frame. Copy puts the picture on the clipboard; where the browser can't, the

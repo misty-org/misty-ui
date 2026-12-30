@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Custom worksheet functions (`MACRO-04`): the rules, as plain functions.
+// Custom worksheet functions: the rules, as plain functions.
 //
 // No DOM and no engine here, so both the sandboxed worker and the editor can
 // import it, and so the rules can be read in one place. Each is ONLYOFFICE's,

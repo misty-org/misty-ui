@@ -63,7 +63,7 @@ export function PropertyList({ items, layout = "side", label, className }: Prope
         "m-0 grid min-w-0",
         layout === "info" ? "gap-1.5 text-meta" : "text-control",
         layout === "stacked" && "gap-2",
-        layout === "grouped" && cn(rowGroupShape, "bg-row-hover"),
+        layout === "grouped" && cn(rowGroupShape, "border border-edge-faint bg-row-hover"),
         layout === "rail" && "gap-0.5",
         className,
       )}

@@ -3,8 +3,8 @@
 /** Inserting a chart, and the two facts the host must decide before it can.
  *
  *  The engine has had `insertChart` since #761 and no surface reached it, so
- *  "charts are insertable" was an ENGINE capability published as a product one
- *  (`SKILL.md` §9 rule 4). This module is the part that is not `main.js` state:
+ *  "charts are insertable" was an ENGINE capability published as a product one.
+ *  This module is the part that is not `main.js` state:
  *  which family a new chart is, and how the engine's refusal becomes a sentence.
  *
  *  Competitive standard first, per the editing rule. Word's Insert ▸ Chart opens
@@ -15,11 +15,8 @@
  *  consequence. So the first surface inserted Word's own default, a clustered
  *  column chart.
  *
- *  The data editor shipped (#811), so the type picker is no longer choice
- *  without consequence, and Insert ▸ Chart now opens it first (`109` HF-258):
- *  ONLYOFFICE's Insert Chart button carries a chart-type picker as its menu
- *  (`web-apps/apps/documenteditor/main/app/view/Toolbar.js:2782`, the
- *  `menu-insertchart` DataView over `Common.define.chartData`), and Google
+ *  The data editor exists now, so the type picker is no longer choice without
+ *  consequence, and Insert ▸ Chart opens it first. Google
  *  Docs' Insert ▸ Chart is a submenu of families. The picker here is the SAME
  *  grouped list the Chart tab's Change-type menu shows (`CHART_TYPE_GROUPS`),
  *  so a type that can be chosen after insert can be chosen at insert.
@@ -111,9 +108,9 @@ export async function insertChartAtCaret({
   return true;
 }
 
-/** The Insert ▸ Chart type picker as a command list, in ONLYOFFICE's picker
- *  order and with one menu group per family, so the menu separates them the way
- *  their DataView groups do.
+/** The Insert ▸ Chart type picker as a command list, in the order of
+ *  `CHART_TYPE_GROUPS` and with one menu group per family, so the menu
+ *  separates the families.
  *
  *  Every entry is a family token the engine's `chart_group_for_kind` admits —
  *  the same list the Chart tab's Change type offers — and each runs `insert`

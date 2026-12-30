@@ -9,7 +9,7 @@
 //
 // Cost: a gesture creates at most TWO elements, once, and afterwards only moves
 // and hides them. A drag fires on every pointer move, so the chrome may not be
-// rebuilt per sample — `docs/107` §4.
+// rebuilt per sample.
 import { ROTATE_HANDLE_KIND, ROTATE_HANDLE_REACH } from "./object_rotate";
 import { resizeCursorForHandle } from "./pointer_cursor";
 
@@ -104,16 +104,15 @@ export function clearGuides(state: GuideElements): void {
 const SIDE_GRIPS = new Set([1, 3, 5, 7]);
 
 /** The most a side grip's target grows along its edge and into the object, in
- *  px (`docs/109` OL-05). With the grip's own 9px that is a 25px band, and the
- *  6px of inward reach is what a press "on the edge" a few pixels inside it
- *  needs — ONLYOFFICE measures ~10px around each grip. */
+ *  px. With the grip's own 9px that is a 25px band, and the 6px of inward reach
+ *  is what a press "on the edge" a few pixels inside it needs. */
 export const SIDE_GRIP_ALONG = 8;
 export const SIDE_GRIP_INWARD = 6;
 
 /**
  * How far each SIDE grip's target may grow along its edge and into an upright
  * object, sized to the object so no target reaches another grip or the body's
- * middle (`docs/109` OL-05).
+ * middle.
  *
  * The CSS growth used to be outward only, which left a side grip a 9px square:
  * a press 5px off its centre fell to the object body and MOVED the picture.
@@ -219,13 +218,11 @@ export function paintResizeHandles(
  *
  * The engine anchors the grip ON the object's (rotated) top edge and this pushes
  * it out along the object's own axis by a fixed SCREEN distance, so the grip
- * stays the same distance from the object at every zoom. ONLYOFFICE does the
- * same thing from the other end — their `TRACK_DISTANCE_ROTATE` is 25 screen
- * pixels converted into document units against the live zoom.
+ * stays the same distance from the object at every zoom.
  *
  * The tether is not decoration: a lone dot floating above a shape says nothing
  * about which object it belongs to, and at 24px away from a corner grip it reads
- * as a stray. Word, Docs and ONLYOFFICE all draw the line.
+ * as a stray. Word and Google Docs both draw the line.
  *
  * O(1) — two elements.
  */
@@ -275,8 +272,8 @@ function paintRotationHandle(
  * page view rather than the window — an object at the top of the view must not
  * push the bar up behind the ribbon — and off screen entirely when the object
  * it acts on has scrolled away. A bar left parked over unrelated paragraphs
- * with a live Delete button aimed at an object the user can no longer see is
- * `docs/104` HF-058, and it is the reason this is arithmetic that can be
+ * with a live Delete button aimed at an object the user can no longer see is a
+ * defect, and it is the reason this is arithmetic that can be
  * checked rather than four `style.top` assignments in a repaint.
  *
  * Returns `null` when the bar should be hidden.

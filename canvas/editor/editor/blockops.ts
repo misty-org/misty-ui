@@ -42,7 +42,7 @@ export function indexAt(doc: PMNode, pos: number): number {
 export function cloneEmbeddedData(json: Record<string, unknown>): Record<string, unknown> {
   const walk = (n: Record<string, unknown>) => {
     const attrs = n.attrs as Record<string, unknown> | undefined;
-    if (attrs && "blockId" in attrs) attrs.blockId = null; // ids are unique per document (docs/15 §4)
+    if (attrs && "blockId" in attrs) attrs.blockId = null; // ids are unique per document
     if (n.type === "database" && attrs?.dbId) {
       const root = bridge.doc.getMap("databases");
       // The copy is a new block in the main document (the next split makes it a part).

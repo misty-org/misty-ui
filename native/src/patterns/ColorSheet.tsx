@@ -55,7 +55,7 @@ export function ColorSheet({
         autoCorrect={false}
         spellCheck={false}
         error={typed.length === 7 && !valid ? "Use a code such as #a0c4d4." : undefined}
-        end={<View {...hidden()} style={{ backgroundColor: hexOf(color) }} className="mr-1 size-7 rounded-full border-[0.5px] border-charcoal-border-strong" />}
+        end={<View {...hidden()} style={{ backgroundColor: hexOf(color) }} className="mr-1 size-7 rounded-full border-[1px] border-charcoal-border-strong" />}
         onChangeText={(text) => {
           const code = text.startsWith("#") || !text ? text : `#${text}`;
           setTyped(code);

@@ -1,6 +1,7 @@
 import { Check, X } from "lucide-react";
 import { cn } from "../class_names";
 import { Tooltip } from "../overlays/Tooltip";
+import { WorkingDots } from "./WorkingDots";
 
 /**
  * The states an item can show with a mark: an agent's run, something new to read, or a connection
@@ -31,8 +32,8 @@ const defaultLabel: Record<StateMarkKind, string> = {
 };
 
 /**
- * The one mark for an item's state, the same wherever it shows: a blue dot that breathes while an
- * agent works (never a spinner), an amber dot while it waits on the person, a green dot while it
+ * The one mark for an item's state, the same wherever it shows: four small grey dots with a light
+ * running round them while an agent works (`WorkingDots`, never a spinner), an amber dot while it waits on the person, a green dot while it
  * has results the person hasn't seen (`results`), a neutral dot for unread, a green check when
  * done, a red cross when it failed, and a green dot while a connection is up. Each names itself in
  * Misty's tooltip. It sits in a tag's box, the width of a one-digit `CountMark`, so at a row's end
@@ -55,8 +56,8 @@ export function StateMark({ kind, label, className }: StateMarkProps) {
         data-state={kind}
         className={cn("grid size-(--ui-tag-size) shrink-0 place-items-center", markTone[kind], className)}
       >
-        {kind === "working" ||
-        kind === "waiting" ||
+        {kind === "working" ? <WorkingDots /> : null}
+        {kind === "waiting" ||
         kind === "results" ||
         kind === "unread" ||
         kind === "online" ? (
@@ -80,8 +81,6 @@ const markTone: Record<StateMarkKind, string> = {
 };
 
 const dotTone = {
-  working:
-    "bg-[var(--tone-working)] animate-[misty-breathe_1.6s_ease-in-out_infinite] motion-reduce:animate-none",
   waiting: "bg-state-waiting",
   results: "bg-state-done",
   unread: "bg-cream",

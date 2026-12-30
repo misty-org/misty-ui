@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Collaborator caret labels stay inside the text column (SCALE-02 S6): a label hangs to the right
+// Collaborator caret labels stay inside the text column: a label hangs to the right
 // of its caret, so a caret at the column's right edge pushed it past the edge and the document
 // scrolled sideways (5 px at 200 % zoom). Each label is measured without its shift and moved back
 // by what overflows.

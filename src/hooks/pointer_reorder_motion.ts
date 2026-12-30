@@ -19,7 +19,8 @@ export function reorderHoveredItem(): string | null {
   return hoveredItem;
 }
 
-const timing = { duration: 180, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" };
+/** How tabs slide to a new place, after a drag and as they open and close. */
+export const slideTiming = { duration: 180, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" };
 const joinDelay = 450;
 const joinSlack = 8;
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -141,7 +142,7 @@ export function startReorderMotion(surface: HTMLElement, ids: string[], axis: "x
   const animate = (item: HTMLElement, from: string, to: string) => {
     animations.get(item)?.cancel();
     if (!reduceMotion() && item.animate && from !== to) {
-      const animation = item.animate([{ transform: from }, { transform: to }], timing);
+      const animation = item.animate([{ transform: from }, { transform: to }], slideTiming);
       animations.set(item, animation);
       animation.onfinish = () => {
         if (animations.get(item) === animation) animations.delete(item);
@@ -304,7 +305,7 @@ export function startReorderMotion(surface: HTMLElement, ids: string[], axis: "x
                 transform: `translate(${destination.left - previewRect.left}px, ${destination.top - previewRect.top}px)`,
               },
             ],
-            timing,
+            slideTiming,
           );
           const done = () => {
             preview.remove();

@@ -783,7 +783,7 @@ export function CalendarWeekGrid({
               {summaryParts.join(", ")}
             </Text>
           </div>
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-(--ui-control-gap)">
             <IconButton
               label="Previous week"
               onClick={() => onWeekChange(dayString(addDays(dayDate(weekStart), -7)))}

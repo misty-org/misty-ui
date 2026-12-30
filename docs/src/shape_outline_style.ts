@@ -1,18 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Shape Outline ▸ Dashes and ▸ Arrows (`docs/109` RM-30).
+// Shape Outline ▸ Dashes and ▸ Arrows.
 //
-// Competitive standard first. Word's Shape Outline menu has Weight, Dashes
-// (eight patterns, Solid first) and Arrows (a gallery of start/end
-// combinations); a picture's border has Weight and Dashes. ONLYOFFICE carries
-// the dash as the shape panel's line-type picker
-// (`web-apps/apps/documenteditor/main/app/view/ShapeSettings.js:1635`,
-// `cmbBorderType` writing `asc_putPrstDash`) and the arrows as begin / end
-// style pickers in the advanced settings (`ImageSettingsAdvanced.js:1037`,
-// `btnBeginStyle`, and `:1079`, `btnEndStyle`).
-// The names below are Word's, and each maps to the DrawingML token the engine
-// stores (`a:prstDash`, `a:headEnd` / `a:tailEnd`) through
+// Word's Shape Outline menu has Weight, Dashes (eight patterns, Solid first)
+// and Arrows (a gallery of start/end combinations); a picture's border has
+// Weight and Dashes. The names below are Word's, and each maps to the DrawingML
+// token the engine stores (`a:prstDash`, `a:headEnd` / `a:tailEnd`) through
 // `setShapeOutlineStyle`, which keeps the colour and the weight.
 //
 // Deliberately: Arrows is offered for every shape, not only for lines. Word

@@ -1,9 +1,9 @@
 /* The ribbon shell. Copied from Misty Sheets's `webapp/ribbon.css` at `b23c67c`
- * (webapp/README.md, owner instruction 42) and trimmed to what this viewer
- * draws: the parked menu bar and toolbar, combos, the phone command bar,
- * colour swatches and the embed rules are not here yet. Misty Sheets's notes:
+ * and trimmed to what this viewer draws: the parked menu bar and toolbar,
+ * combos, the phone command bar, colour swatches and the embed rules are not
+ * here yet. Misty Sheets's notes:
  *
- * The Excel shell (UX-SHELL-07, its docs/95), built to its owner-approved
+ * The Excel shell (its the design), built to its owner-approved
  * prototype.
  *
  * Metrics are Excel's proportions, not invented ones: a 44px title bar, a 34px
@@ -97,7 +97,7 @@
 .misty-slides-html.misty-slides-chrome-ribbon .rb-group:last-child { border-right: 0; }
 .misty-slides-html.misty-slides-chrome-ribbon .rb-items { display: flex; align-items: center; gap: 4px; flex: 1; }
 /* Group names are kept in the DOM as the accessible name and drawn only when
- * File > Options > Ribbon labels asks for them (docs/95 rule 1). */
+ * File > Options > Ribbon labels asks for them. */
 .misty-slides-html.misty-slides-chrome-ribbon .rb-cap {
   display: none; height: 18px; align-items: center; justify-content: center;
   font-size: 11px; color: var(--misty-slides-muted-text-color); white-space: nowrap;
@@ -147,14 +147,14 @@
 .misty-slides-html .rb-ico { display: block; flex: none; fill: currentColor; }
 .misty-slides-html .rb-caret { display: block; flex: none; fill: currentColor; color: var(--misty-slides-muted-text-color); }
 
-/* Ribbon Display Options, bottom right of the band (XL-UX-093): Excel's ˅. */
+/* Ribbon Display Options, bottom right of the band: Excel's ˅. */
 .misty-slides-html.misty-slides-chrome-ribbon .rb-layout {
   position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; padding: 0;
   display: flex; align-items: center; justify-content: center;
   border: 0; border-radius: 4px; background: transparent; color: var(--misty-slides-muted-text-color); cursor: pointer;
 }
 .misty-slides-html.misty-slides-chrome-ribbon .rb-layout:hover { background: var(--misty-slides-surface-color); }
-/* Ribbon Display Options (XL-UX-093). Tabs only: the band leaves the layout,
+/* Ribbon Display Options. Tabs only: the band leaves the layout,
  * so the grid gets its height; a clicked tab floats it over the grid. */
 .misty-slides-html.misty-slides-chrome-ribbon .misty-slides-ribbon { position: relative; }
 .misty-slides-html.misty-slides-chrome-ribbon .misty-slides-ribbon.rb-tabs-only .rb-band { display: none; }
@@ -189,7 +189,7 @@
 .misty-slides-html.misty-slides-chrome-ribbon .misty-slides-ribbon.rb-simplified .rb-l .rb-ico { width: 18px; height: 18px; }
 .misty-slides-html.misty-slides-chrome-ribbon .misty-slides-ribbon.rb-simplified .rb-folded .rb-ico { width: 18px; height: 18px; }
 
-/* ── PowerPoint's ribbon (UX-003, docs/53) ────────────────────────────────
+/* ── PowerPoint's ribbon ────────────────────────────────
  * What makes the band read as PowerPoint's rather than a toolbar: large
  * buttons labelled under their icon, small ones labelled beside it where
  * PowerPoint labels them (Cut, Copy, Layout, Shape Fill…), the Font and Size
@@ -383,7 +383,7 @@
 .misty-slides-html .rb-tile-title { font-size: 12px; padding: 2px 8px; border: 1px dashed #c3c9cc; }
 .misty-slides-html .rb-tile-sub { font-size: 8px; padding: 1px 6px; border: 1px dashed #d5d9dc; }
 /* PowerPoint's File rail is a band of the app's colour with white text; ours
- * is the accent, deepened, per `DEC-03`. */
+ * is the accent, deepened. */
 .misty-slides-html .rb-rail { background: var(--rb-accent-fill); color: var(--rb-on-accent); border-right: 0; }
 .misty-slides-html .rb-rail .rb-back, .misty-slides-html .rb-rail .rb-rail-item, .misty-slides-html .rb-rail .rb-rail-item .rb-ico { color: var(--rb-on-accent); }
 .misty-slides-html .rb-rail .rb-back:hover, .misty-slides-html .rb-rail .rb-rail-item:hover { background: rgba(255, 255, 255, .14); }
@@ -406,7 +406,7 @@
 .misty-slides-html .rb-page-item:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: -2px; }
 .misty-slides-html .rb-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .misty-slides-html .rb-item-label { font-size: 14px; font-weight: 500; }
-.misty-slides-html .rb-item-desc { font-size: 12.5px; color: var(--misty-slides-muted-text-color); }
+.misty-slides-html .rb-item-desc { font-size: 13px; color: var(--misty-slides-muted-text-color); }
 
 /* Options: a label and one control per row. */
 .misty-slides-html .rb-options { display: flex; flex-direction: column; }
@@ -444,7 +444,7 @@
 
 
 /* KeyTips, as Misty Sheets's (`ribbon.css` at `b23c67c`): a dark badge under each tab
- * and button while they are shown (`UX-003`). */
+ * and button while they are shown. */
 .misty-slides-html.misty-slides-chrome-ribbon .rb-tab, .misty-slides-html.misty-slides-chrome-ribbon .rb-file,
 .misty-slides-html.misty-slides-chrome-ribbon .rb-btn, .misty-slides-html.misty-slides-chrome-ribbon .rb-combo-btn,
 .misty-slides-html.misty-slides-chrome-ribbon .rb-gal-more, .misty-slides-html.misty-slides-chrome-ribbon .rb-launch { position: relative; }
@@ -457,7 +457,7 @@
 }
 .misty-slides-html.misty-slides-chrome-ribbon .rb-tip.rb-tip-dim { opacity: 0.25; }
 
-/* File > New: a template tile shows its theme's accents (`PAR-18`). */
+/* File > New: a template tile shows its theme's accents. */
 .misty-slides-html .rb-tile-art .dz-swatches { width: 70%; }
 
 @media (max-width: 600px) {

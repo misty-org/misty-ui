@@ -4,7 +4,7 @@
 // The editor's small dialogs and insert pickers: the keyboard shortcuts
 // reference, About, the bookmark manager, Insert field, Insert picture, the
 // caption and cross-reference commands, and the Symbol / Emoji pickers.
-// Moved out of `main.js` unchanged (docs/177); it reaches the rest of the
+// Moved out of `main.js` unchanged; it reaches the rest of the
 // editor only through the context `ed`.
 import { refusalSentence } from "./protection_refusals";
 import { engineVersion } from "../pkg/misty_docs_wasm";
@@ -86,11 +86,11 @@ export const dialogsLocal = defineLocal("editorDialogs", () => ({
   closeShortcuts: (): void => {},
 }));
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createDialogs(ed: EditorDialogsEd) {
   const scope = currentScope();
-  // ---- Keyboard shortcuts reference (HF-151) ---------------------------------
+  // ---- Keyboard shortcuts reference ---------------------------------
   // Help offered "Keyboard shortcuts and commands", which opened the palette — a
   // launcher, not a reference. Nothing in the product ever told a user what the
   // chords WERE. Generated from the command registry plus the caret-movement
@@ -208,7 +208,7 @@ export function createDialogs(ed: EditorDialogsEd) {
   }
 
   // ---- Insert picture ----------------------------------------------------------
-  // The engine owns no image codec (docs/85 §Q8), so the host decodes the image to
+  // The engine owns no image codec, so the host decodes the image to
   // bytes + natural pixel size (`picture_replace.mjs`, shared with Change Picture)
   // and hands them to the `insertImage` op. A wide image is scaled down to fit the
   // text column, preserving aspect.
@@ -241,9 +241,8 @@ export function createDialogs(ed: EditorDialogsEd) {
       return;
     }
     await ed.applyEditResult(res);
-    // Word, Docs and ONLYOFFICE all leave an inserted picture SELECTED, with its
-    // handles and its toolbar, the same rule a shape and a chart already follow
-    // (`docs/109` OL-03).
+    // Word and Google Docs both leave an inserted picture SELECTED, with its
+    // handles and its toolbar, the same rule a shape and a chart already follow.
     const picture = newestObject(ed.doc, before, "image") as EditorDialogsPlacedObject | null;
     if (picture) ed.selectObject(picture.node, picture.kind, null, picture.anchored, picture);
     ed.setStatus("Picture inserted");
@@ -366,7 +365,7 @@ export function createDialogs(ed: EditorDialogsEd) {
     input.click();
   }
 
-  /** Word's Change Picture (`picture_replace.mjs`, HF-252). */
+  /** Word's Change Picture (`picture_replace.mjs`). */
   const pictureReplace = createPictureReplace({
     doc: () => ed.doc,
     selection: () => ed.objectSelection,
@@ -417,7 +416,7 @@ export function createDialogs(ed: EditorDialogsEd) {
     status: ed.setStatus, fallbackFocus: () => ed.pagesEl,
   });
 
-  // ---- References ▸ captions and cross-references (OO-005) --------------------
+  // ---- References ▸ captions and cross-references --------------------
   // Both dialogs and the caption-numbering cache are `reference_commands.mjs`; what
   // is here is the application state they read. Every insert goes through the SAME
   // gated, tracked, undoable path as every other edit. The caption's target is the

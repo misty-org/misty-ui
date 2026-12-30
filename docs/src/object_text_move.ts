@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Moving an in-line object to a new place in the text (`docs/109` UX-OB-02).
+// Moving an in-line object to a new place in the text.
 //
 // The competitive standard, which this follows rather than reinterprets. In
 // Word and Google Docs a picture that sits in the line of text is picked up and
@@ -10,8 +10,7 @@
 // Esc cancels, and dropping it back where it came from does nothing. Word's
 // keyboard twin is F2: the status bar asks "Move to where?", you put the
 // insertion point somewhere, and Enter moves it there — Shift+F2 copies.
-// Before this, the drag here only said why it would not move (`docs/109`
-// HF-259).
+// Before this, the drag here only said why it would not move.
 //
 // What lives where. The EDIT is the engine's `moveInlineObject` — one
 // transaction built from the RemoveInlineObject/InsertInlineObject pair that
@@ -115,7 +114,7 @@ export function copyKeyHeld(event: { ctrlKey?: boolean; altKey?: boolean }, plat
 }
 
 /** The copy key's name for the status line: never spelled with a Mac glyph on
- *  another platform (`105` UX-009). */
+ *  another platform. */
 export function copyKeyLabel(platform: string): string {
   return platform === APPLE_PLATFORM ? "⌥" : "Ctrl";
 }

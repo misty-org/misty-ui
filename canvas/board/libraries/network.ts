@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Network and cloud, generic (DGM-14.7). No vendor or brand shapes (owner policy): every glyph is
+// Network and cloud, generic. No vendor or brand shapes (owner policy): every glyph is
 // our own drawing. Box kinds from step 1 (server … client) never change; the new kinds are a
 // glyph above a label (label box under the glyph).
 import { CLOUD, CYLINDER } from "./basic";

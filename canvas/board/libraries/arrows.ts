@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Arrows (DGM-14.7): block arrows in every common form, drawn by us. Right-pointing outlines are
+// Arrows: block arrows in every common form, drawn by us. Right-pointing outlines are
 // turned for the other directions (`turn`), so each family stays consistent.
 import { G, join, turn, type Item, type LibraryData } from "./geo";
 

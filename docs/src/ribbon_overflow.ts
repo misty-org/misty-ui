@@ -10,9 +10,9 @@
  *  The rule, unchanged: relocate unpinned groups from right to left until the
  *  inline set fits beside the overflow button, and only if that is still not
  *  enough, start moving pinned groups too — preserving Clipboard, which is the
- *  one group that never leaves. `docs/63` and the ribbon's width budget are the
- *  reason the order is right-to-left rather than by size: the band's leftmost
- *  groups are the ones a reader reaches for most.
+ *  one group that never leaves. The design and the ribbon's width budget are
+ *  the reason the order is right-to-left rather than by size: the band's
+ *  leftmost groups are the ones a reader reaches for most.
  */
 
 /** Groups to move to the overflow menu, in the order they should be moved.

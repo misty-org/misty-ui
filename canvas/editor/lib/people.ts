@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// People on this canvas (docs/21 revision 2, ADR-026). The mention list is the people with
+// People on this canvas. The mention list is the people with
 // access to this canvas, from the app. The list is the same for every viewer, everyone sees real
 // names, and e-mail is never read or shown. A mentioned id that is no longer a member keeps its
 // snapshot label and is marked "No longer has access".

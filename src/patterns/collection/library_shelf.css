@@ -1,3 +1,5 @@
+/* The Library is grayscale: a kind is told by its icon and its drawing, never by a color. Every gray
+   is the theme's text over what is behind it, so it fits light and dark alike. */
 .lib-section {
   display: flex;
   flex-direction: column;
@@ -15,7 +17,7 @@
   padding: 0 2px;
 }
 
-/* ---- "Make something new" vibrant studio shelf ---- */
+/* ---- "Make something new" shelf ---- */
 .lib-create-grid {
   display: flex;
   flex-wrap: wrap;
@@ -54,12 +56,15 @@
   position: relative;
   height: 86px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--misty-theme-border);
+  background: var(--misty-theme-card);
+  color: var(--misty-theme-text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   transition:
+    color 160ms ease,
     transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
     border-color 160ms ease,
     box-shadow 160ms ease;
@@ -67,6 +72,8 @@
 
 .lib-create-item:not(:disabled):hover .lib-create-tile {
   transform: translateY(-2px);
+  border-color: var(--misty-theme-border-strong);
+  color: var(--misty-theme-text-bright);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
 }
 
@@ -76,6 +83,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+  color: color-mix(in srgb, var(--misty-theme-text) 9%, transparent);
 }
 
 .lib-create-icon {
@@ -107,9 +115,9 @@
   font-size: 11px;
   line-height: 1.2;
   font-weight: 500;
-  background: rgba(17, 17, 19, 0.72);
-  color: rgba(244, 244, 245, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--misty-theme-bg);
+  color: var(--misty-theme-text);
+  border: 1px solid var(--misty-theme-border);
 }
 
 .lib-create-label {
@@ -117,46 +125,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.lib-create-tile[data-kind="docs"] {
-  background: linear-gradient(145deg, #163e7a 0%, #0f2c5c 100%);
-  color: #93c5fd;
-}
-.lib-create-item:not(:disabled):hover .lib-create-tile[data-kind="docs"] {
-  border-color: rgba(96, 165, 250, 0.5);
-}
-
-.lib-create-tile[data-kind="slides"] {
-  background: linear-gradient(145deg, #6e2d0b 0%, #4d1d06 100%);
-  color: #fdba74;
-}
-.lib-create-item:not(:disabled):hover .lib-create-tile[data-kind="slides"] {
-  border-color: rgba(251, 191, 36, 0.5);
-}
-
-.lib-create-tile[data-kind="sheets"] {
-  background: linear-gradient(145deg, #0d5218 0%, #093a11 100%);
-  color: #86efac;
-}
-.lib-create-item:not(:disabled):hover .lib-create-tile[data-kind="sheets"] {
-  border-color: rgba(74, 222, 128, 0.5);
-}
-
-.lib-create-tile[data-kind="notebook"] {
-  background: linear-gradient(145deg, #3b2482 0%, #27165c 100%);
-  color: #d8b4fe;
-}
-.lib-create-item:not(:disabled):hover .lib-create-tile[data-kind="notebook"] {
-  border-color: rgba(192, 132, 252, 0.5);
-}
-
-.lib-create-tile[data-kind="whiteboard"] {
-  background: linear-gradient(145deg, #681c45 0%, #4a1230 100%);
-  color: #f9a8d4;
-}
-.lib-create-item:not(:disabled):hover .lib-create-tile[data-kind="whiteboard"] {
-  border-color: rgba(244, 114, 182, 0.5);
 }
 
 /* ---- What a notebook, a page or a file starts with ---- */
@@ -169,14 +137,7 @@
   line-height: 1;
 }
 
-.lib-item-glyph {
-  width: 17px;
-  height: 17px;
-  flex: none;
-  opacity: 0.8;
-}
-
-/* In a row, a line of text or a menu, the badge is as wide as the glyphs beside it. */
+/* In a row, a line of text or a menu, it is a plain glyph like the ones beside it. */
 .lib-item-row .lib-type-icon,
 .lib-book .lib-type-icon,
 [data-slot="collection-row-icon"] .lib-type-icon,
@@ -184,7 +145,7 @@
 [role="menuitemcheckbox"] .lib-type-icon {
   width: 20px;
   height: 20px;
-  border-radius: 5px;
+  background: none;
 }
 
 .lib-item-row .lib-type-icon svg,
@@ -192,8 +153,8 @@
 [data-slot="collection-row-icon"] .lib-type-icon svg,
 [role="menuitem"] .lib-type-icon svg,
 [role="menuitemcheckbox"] .lib-type-icon svg {
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
 }
 
 /* ---- The front of a notebook's card ---- */
@@ -248,58 +209,13 @@
   height: 24px;
   border-radius: 6px;
   flex-shrink: 0;
+  background: color-mix(in srgb, var(--misty-theme-text) 8%, transparent);
+  color: var(--misty-theme-text-muted);
 }
 
 .lib-type-icon svg {
   width: 14px;
   height: 14px;
-}
-
-.lib-type-icon[data-kind="docs"] {
-  background: rgba(59, 130, 246, 0.16);
-  color: #60a5fa;
-}
-
-.lib-type-icon[data-kind="whiteboard"] {
-  background: rgba(99, 102, 241, 0.16);
-  color: #818cf8;
-}
-
-.lib-type-icon[data-kind="sheets"] {
-  background: rgba(34, 197, 94, 0.16);
-  color: #4ade80;
-}
-
-.lib-type-icon[data-kind="slides"] {
-  background: rgba(245, 158, 11, 0.16);
-  color: #fbbf24;
-}
-
-.lib-type-icon[data-kind="sites"] {
-  background: rgba(20, 184, 166, 0.16);
-  color: #2dd4bf;
-}
-
-.lib-type-icon[data-kind="video"] {
-  background: rgba(244, 63, 94, 0.16);
-  color: #fb7185;
-}
-
-.lib-type-icon[data-kind="image"] {
-  background: rgba(236, 72, 153, 0.16);
-  color: #f472b6;
-}
-
-.lib-type-icon[data-kind="notebook"],
-.lib-type-icon[data-kind="page"] {
-  background: rgba(168, 85, 247, 0.16);
-  color: #c084fc;
-}
-
-.lib-type-icon[data-kind="note"],
-.lib-type-icon[data-kind="file"] {
-  background: rgba(148, 163, 184, 0.14);
-  color: #94a3b8;
 }
 
 /* ---- Miniature document previews (Recent + Grid cards) ---- */
@@ -333,18 +249,14 @@
   height: 5px;
   width: 60%;
   border-radius: 2px;
-  background: #2563eb;
+  background: #8a8a90;
   margin-bottom: 2px;
 }
 
 .lib-mini-doc-line {
   height: 3px;
   border-radius: 2px;
-  background: #cbd5e1;
-}
-
-.lib-mini-doc-accent {
-  background: #bfdbfe;
+  background: #d4d4d8;
 }
 
 /* Whiteboard */
@@ -352,10 +264,14 @@
   width: 156px;
   height: 94px;
   border-radius: 7px;
-  border: 1px solid rgba(129, 140, 248, 0.28);
-  background-color: rgba(99, 102, 241, 0.04);
-  background-image: radial-gradient(rgba(129, 140, 248, 0.22) 1px, transparent 1px);
+  border: 1px solid color-mix(in srgb, var(--misty-theme-text) 16%, transparent);
+  background-color: color-mix(in srgb, var(--misty-theme-text) 3%, transparent);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--misty-theme-text) 16%, transparent) 1px,
+    transparent 1px
+  );
   background-size: 12px 12px;
+  color: color-mix(in srgb, var(--misty-theme-text) 45%, transparent);
   position: relative;
   overflow: hidden;
 }
@@ -365,6 +281,8 @@
   width: 40px;
   height: 34px;
   border-radius: 3px;
+  background: color-mix(in srgb, var(--misty-theme-text) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--misty-theme-text) 26%, transparent);
   padding: 6px 5px;
   display: flex;
   flex-direction: column;
@@ -372,26 +290,22 @@
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
 }
 
-.lib-mini-sticky-amber {
+.lib-mini-sticky-left {
   left: 14px;
   top: 15px;
-  background: rgba(250, 204, 21, 0.22);
-  border: 1px solid rgba(250, 204, 21, 0.45);
   transform: rotate(-3deg);
 }
 
-.lib-mini-sticky-indigo {
+.lib-mini-sticky-right {
   right: 16px;
   top: 14px;
-  background: rgba(129, 140, 248, 0.22);
-  border: 1px solid rgba(129, 140, 248, 0.5);
   transform: rotate(2deg);
 }
 
 .lib-mini-sticky-line {
   height: 2px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.55);
+  background: color-mix(in srgb, var(--misty-theme-text) 50%, transparent);
 }
 
 /* Sheets */
@@ -399,8 +313,8 @@
   width: 156px;
   height: 94px;
   border-radius: 7px;
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  background: rgba(34, 197, 94, 0.03);
+  border: 1px solid color-mix(in srgb, var(--misty-theme-text) 16%, transparent);
+  background: color-mix(in srgb, var(--misty-theme-text) 3%, transparent);
   overflow: hidden;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -408,25 +322,27 @@
 }
 
 .lib-mini-sheet-cell {
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid
+    color-mix(in srgb, var(--misty-theme-text) 8%, transparent);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--misty-theme-text) 8%, transparent);
   display: flex;
   align-items: center;
   padding: 0 5px;
 }
 
 .lib-mini-sheet-head {
-  background: rgba(34, 197, 94, 0.18);
+  background: color-mix(in srgb, var(--misty-theme-text) 12%, transparent);
 }
 
 .lib-mini-sheet-bar {
-  height: 2.5px;
+  height: 3px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--misty-theme-text) 20%, transparent);
 }
 
 .lib-mini-sheet-bar-head {
-  background: rgba(134, 239, 172, 0.65);
+  background: color-mix(in srgb, var(--misty-theme-text) 55%, transparent);
 }
 
 /* Slides */
@@ -434,8 +350,12 @@
   width: 156px;
   height: 90px;
   border-radius: 7px;
-  border: 1px solid rgba(245, 158, 11, 0.34);
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.03));
+  border: 1px solid color-mix(in srgb, var(--misty-theme-text) 16%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--misty-theme-text) 9%, transparent),
+    color-mix(in srgb, var(--misty-theme-text) 3%, transparent)
+  );
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -452,14 +372,14 @@
   height: 6px;
   width: 62%;
   border-radius: 3px;
-  background: rgba(251, 191, 36, 0.8);
+  background: color-mix(in srgb, var(--misty-theme-text) 62%, transparent);
 }
 
 .lib-mini-slide-sub {
-  height: 3.5px;
+  height: 4px;
   width: 42%;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.24);
+  background: color-mix(in srgb, var(--misty-theme-text) 24%, transparent);
 }
 
 .lib-mini-slide-bottom {
@@ -472,8 +392,8 @@
   flex: 1;
   height: 28px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(251, 191, 36, 0.22);
+  background: color-mix(in srgb, var(--misty-theme-text) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--misty-theme-text) 12%, transparent);
   padding: 5px 6px;
   display: flex;
   align-items: flex-end;
@@ -483,85 +403,15 @@
 .lib-mini-slide-chart span {
   width: 7px;
   border-radius: 2px 2px 0 0;
-  background: #fbbf24;
+  background: color-mix(in srgb, var(--misty-theme-text) 55%, transparent);
 }
 
 .lib-mini-slide-box {
   width: 38px;
   height: 28px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* Sites */
-.lib-mini-site {
-  width: 156px;
-  height: 94px;
-  border-radius: 7px;
-  border: 1px solid rgba(20, 184, 166, 0.34);
-  background: rgba(20, 184, 166, 0.03);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.lib-mini-site-bar {
-  height: 16px;
-  padding: 0 7px;
-  background: rgba(20, 184, 166, 0.16);
-  border-bottom: 1px solid rgba(20, 184, 166, 0.22);
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.lib-mini-site-dot {
-  width: 4.5px;
-  height: 4.5px;
-  border-radius: 999px;
-  background: rgba(94, 234, 212, 0.72);
-}
-
-.lib-mini-site-url {
-  margin-left: auto;
-  width: 48px;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(94, 234, 212, 0.22);
-}
-
-.lib-mini-site-body {
-  flex: 1;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.lib-mini-site-hero {
-  height: 5px;
-  width: 66%;
-  border-radius: 2px;
-  background: rgba(94, 234, 212, 0.72);
-}
-
-.lib-mini-site-sub {
-  height: 3.5px;
-  width: 80%;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.lib-mini-site-cta {
-  margin-top: 2px;
-  height: 11px;
-  width: 44px;
-  border-radius: 999px;
-  background: rgba(45, 212, 191, 0.34);
-  border: 1px solid rgba(94, 234, 212, 0.42);
+  background: color-mix(in srgb, var(--misty-theme-text) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--misty-theme-text) 12%, transparent);
 }
 
 /* Video */
@@ -569,8 +419,8 @@
   width: 156px;
   height: 94px;
   border-radius: 7px;
-  border: 1px solid rgba(244, 63, 94, 0.34);
-  background: rgba(244, 63, 94, 0.04);
+  border: 1px solid color-mix(in srgb, var(--misty-theme-text) 16%, transparent);
+  background: color-mix(in srgb, var(--misty-theme-text) 3%, transparent);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -582,7 +432,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at center, rgba(244, 63, 94, 0.22), rgba(15, 15, 18, 0.85));
+  background: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--misty-theme-text) 14%, transparent),
+    color-mix(in srgb, var(--misty-theme-text) 4%, transparent)
+  );
 }
 
 .lib-mini-video-play {
@@ -592,15 +446,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(244, 63, 94, 0.22);
-  border: 1px solid rgba(251, 113, 133, 0.5);
-  color: #fecdd3;
+  background: color-mix(in srgb, var(--misty-theme-text) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--misty-theme-text) 30%, transparent);
+  color: var(--misty-theme-text);
 }
 
 .lib-mini-video-play svg {
   width: 11px;
   height: 11px;
-  margin-left: 1.5px;
+  margin-left: 2px;
 }
 
 .lib-mini-video-time {
@@ -611,15 +465,16 @@
   border-radius: 3px;
   font-size: 9px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: rgba(0, 0, 0, 0.6);
-  color: rgba(255, 255, 255, 0.72);
+  background: var(--misty-theme-bg);
+  color: var(--misty-theme-text-muted);
 }
 
 .lib-mini-video-timeline {
   height: 24px;
   padding: 4px 7px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.36);
+  border-top: 1px solid
+    color-mix(in srgb, var(--misty-theme-text) 10%, transparent);
+  background: color-mix(in srgb, var(--misty-theme-text) 4%, transparent);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -635,14 +490,14 @@
 .lib-mini-video-track span {
   height: 5px;
   border-radius: 2px;
-  background: #fb7185;
+  background: color-mix(in srgb, var(--misty-theme-text) 55%, transparent);
 }
 
 .lib-mini-video-audio {
-  height: 3.5px;
+  height: 4px;
   width: 62%;
   border-radius: 2px;
-  background: rgba(56, 189, 248, 0.36);
+  background: color-mix(in srgb, var(--misty-theme-text) 20%, transparent);
 }
 
 .lib-mini-video-playhead {
@@ -650,8 +505,8 @@
   top: 0;
   bottom: 0;
   left: 44%;
-  width: 1.5px;
-  background: #fda4af;
+  width: 2px;
+  background: var(--misty-theme-text);
 }
 
 /* A file on a page */

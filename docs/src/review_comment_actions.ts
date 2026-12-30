@@ -5,9 +5,9 @@
 //
 // Both operations existed only on the comment CARD, which exists only while the
 // review sidebar is open — so a reviewer reading a commented paragraph had to
-// open a panel to resolve the comment in front of them. ONLYOFFICE puts both in
-// its Collaboration tab's Comments group and Word does the same, targeting the
-// comment containing the cursor rather than a sidebar selection.
+// open a panel to resolve the comment in front of them. Word puts both in its
+// Comments group, targeting the comment containing the cursor rather than a
+// sidebar selection.
 //
 // The engine ops are the same ones the card already calls
 // (`setCommentResolved`, `deleteComment`), reached through the same `runEdit`

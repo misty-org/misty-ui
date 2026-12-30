@@ -4,7 +4,7 @@
 // The ribbon's own chrome: the compact and ribbon view toggle, the Home tab's
 // clipboard and Styles gallery, named-style edits, the confirmation dialog, and
 // collapsing groups that do not fit into the overflow menu. Moved out of
-// `main.js` unchanged (docs/177); it reaches the rest of the editor only
+// `main.js` unchanged; it reaches the rest of the editor only
 // through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { RECOMMENDED_STYLES, caretContexts, offeredStyleNames, styleMenuGroups } from "./style_picker";
@@ -108,7 +108,7 @@ export interface EditorRibbonEd {
   setStatus(text: string, kind?: string): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createRibbon(ed: EditorRibbonEd) {
   const scope = ed.scope;
@@ -128,9 +128,9 @@ export function createRibbon(ed: EditorRibbonEd) {
   hooks.toggleRibbonView = () => setRibbonCollapsed(!ed.ribbonViewCollapsed);
   if (readPref("misty-docs.ribbonCollapsed") === "1") setRibbonCollapsed(true);
 
-  // --- Home ribbon: Clipboard, Styles gallery, overflow, tooltips (docs/64) ----
+  // --- Home ribbon: Clipboard, Styles gallery, overflow, tooltips ----
   // The Home band mirrors template.png. Every control below maps to a real,
-  // working misty-docs action; nothing is a placeholder (docs/64 "no dead controls").
+  // working misty-docs action; nothing is a placeholder ("no dead controls").
 
   const pasteBtn = elementOf<HTMLButtonElement>(scope, "pasteBtn")!;
   const cutBtn = elementOf<HTMLButtonElement>(scope, "cutBtn")!;
@@ -144,7 +144,7 @@ export function createRibbon(ed: EditorRibbonEd) {
   copyBtn.addEventListener("click", () => { ed.copySelection(); });
   replaceBtn.addEventListener("click", () => { if (!replaceBtn.disabled) ed.openFind({ replace: true }); });
 
-  // The Styles control — the ONE control the band offers for paragraph styles (docs/115).
+  // The Styles control — the ONE control the band offers for paragraph styles.
   // It replaces three: a `#paragraphStyle` select listing every style in the document
   // flat, this strip, and a "▾" popover listing every style again. Word puts a curated
   // Quick Styles gallery in the ribbon and the full list in a pane; Docs offers six named
@@ -161,7 +161,7 @@ export function createRibbon(ed: EditorRibbonEd) {
   // re-apply it. Word adds in-use styles to its gallery too. This is what the CHROME
   // observed (styles the caret visited, plus ones applied this session), not a document
   // scan: there is no `stylesInUse()` on the engine and walking every paragraph from JS
-  // is O(n) in document size, which docs/107 §4 forbids. Pruned on document load.
+  // is O(n) in document size, which the design forbids. Pruned on document load.
   const stylesInUse = new Set<string>();
 
   /** The paragraph style at the caret. The deleted select held this; the active card
@@ -239,7 +239,7 @@ export function createRibbon(ed: EditorRibbonEd) {
   }
 
   /** Rebuilds the menu for a (re)loaded document or a changed style registry. The
-   *  full stylesheet is NOT put on the band (docs/115 §5). */
+   *  full stylesheet is NOT put on the band. */
   function buildStylesGallery(styles: string[]) {
     definedStyles = new Set(styles);
     // Matched case-insensitively, so `body text` from an ODT package still counts.
@@ -321,7 +321,7 @@ export function createRibbon(ed: EditorRibbonEd) {
   /** Gate for anything that replaces the open document. Returns true when it is
    *  safe to proceed. Reads `documentIsDirty()` — the engine revision watermark,
    *  which fails dirty — so this and the beforeunload guard can never disagree
-   *  about whether work would be lost (docs/104 T-14: one dirty signal, one
+   *  about whether work would be lost (one dirty signal, one
    *  reader). */
   async function confirmDiscardIfEdited() {
     if (!ed.documentIsDirty()) return true;
@@ -493,7 +493,7 @@ export function createRibbon(ed: EditorRibbonEd) {
     if (document.fonts?.ready) document.fonts.ready.then(scheduleRibbonOverflow).catch(() => {});
     // The same blind spot for the chrome's own size: the groups are rem, so a
     // `--chrome-scale` or browser-font change resizes them without resizing the
-    // band (HF-413). Re-decide on the root, not on the band.
+    // band. Re-decide on the root, not on the band.
     onChromeScaleChange(scheduleRibbonOverflow);
   }
 

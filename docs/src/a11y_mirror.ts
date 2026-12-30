@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The off-screen structural mirror of the document (docs/67 row 9).
+// The off-screen structural mirror of the document.
 //
-// Extracted from `main.js` (`109` HF-085): it is a self-contained projection of
-// one engine call into one element, it shares no state with the rest of the
-// editor beyond the caret's block, and it is the OTHER windowed view of a large
-// document — the page band windows what is painted (`docs/113` §8.6), this
-// windows what is read aloud. Keeping the two windows in two modules keeps
-// either one legible.
+// Extracted from `main.js`: it is a self-contained projection of one engine
+// call into one element, it shares no state with the rest of the editor beyond
+// the caret's block, and it is the OTHER windowed view of a large document —
+// the page band windows what is painted, this windows what is read aloud.
+// Keeping the two windows in two modules keeps either one legible.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
 
@@ -55,9 +54,9 @@ export type A11yToggleCheckbox = (node: string) => void;
  * `h1`–`h6` (levels 7–9 clamp to `h6`), list items group into `ul`/`ol`,
  * tables become real `table`/`tr`/`td` (a nested table a real `table` inside
  * its cell), form checkboxes become
- * `role="checkbox"` with an `aria-checked` state and a name (`docs/120`), and
+ * `role="checkbox"` with an `aria-checked` state and a name, and
  * everything else is a `p`. This is never an editing surface — the model stays
- * the source of truth (docs/67 Open Risks). Rebuilt on the same coalesced
+ * the source of truth. Rebuilt on the same coalesced
  * content-change frame as the outline.
  */
 /** How many top-level blocks the accessibility mirror projects at once.
@@ -137,8 +136,8 @@ export const a11yMirrorSlice = defineSlice("a11yMirror", () => ({ nodes: [] as r
  *
  *  An operable control with no accessible name is a WCAG 4.1.2 failure, so the
  *  projection can never leave one unnamed — but it must not invent a specific
- *  name either, because a wrong name is worse than a generic one (`docs/120`
- *  §5). The engine reports the name the document supports and omits it when
+ *  name either, because a wrong name is worse than a generic one. The engine
+ *  reports the name the document supports and omits it when
  *  there is none; this is the floor. */
 const UNNAMED_CHECKBOX = "Check box";
 
@@ -153,12 +152,12 @@ const UNNAMED_CHECKBOX = "Check box";
  * `"false"` the specification requires, and it is re-derived from the model on
  * every rebuild, so ticking the box on the canvas moves what is announced.
  *
- * With `onToggle`, the control is operable here, as it is on the canvas
- * (`109` HF-178). A screen reader in browse mode activates it with a click,
- * and once it has focus Space ticks it, which is the ARIA checkbox pattern.
- * Both run `onToggle(node)`, which is the same gated engine command a click
- * on the page runs, so Viewing refuses it and Suggesting tracks it. This is
- * not a hidden DOM editor (`docs/67`): nothing here changes text, and the
+ * With `onToggle`, the control is operable here, as it is on the canvas. A
+ * screen reader in browse mode activates it with a click, and once it has focus
+ * Space ticks it, which is the ARIA checkbox pattern. Both run
+ * `onToggle(node)`, which is the same gated engine command a click on the page
+ * runs, so Viewing refuses it and Suggesting tracks it. This is not a hidden
+ * DOM editor: nothing here changes text, and the
  * document changes only through the engine.
  *
  * `tabindex="-1"` makes the control focusable without adding a Tab stop: the
@@ -239,7 +238,7 @@ function buildTable(
       };
       if (selected) {
         el.role = heads ? (isHeaderRow ? "columnheader" : "rowheader") : "gridcell";
-        // Measured in GRID columns, as the rectangle is (`docs/171`): a cell's
+        // Measured in GRID columns, as the rectangle is: a cell's
         // index in the row is its grid column only until something spans.
         const gridColumn = Number.isInteger(cell?.gridColumn) ? (cell?.gridColumn as number) : column;
         const inside =
@@ -256,7 +255,7 @@ function buildTable(
         ? (cell?.blocks as (A11yBlockNode | null | undefined)[])
         : [];
       if (blocks.length > 0) {
-        // The cell holds a nested table (`HF-416`): its content arrives as
+        // The cell holds a nested table: its content arrives as
         // blocks, so the inner grid is a real `<table>` inside this cell and
         // a screen reader announces it as one, instead of reading "Outer
         // Nested A Nested B" as a single run of text. A nested table never
@@ -269,8 +268,8 @@ function buildTable(
       } else {
         el.text = String((typeof rawCell === "string" ? rawCell : cell?.text) ?? "");
       }
-      // A merged cell is ONE cell to a reader, over the grid cells it covers
-      // (`docs/171`); the engine already left out the continuations it covers.
+      // A merged cell is ONE cell to a reader, over the grid cells it covers;
+      // the engine already left out the continuations it covers.
       if (cell?.colSpan !== undefined && cell.colSpan > 1) el.colSpan = cell.colSpan;
       if (cell?.rowSpan !== undefined && cell.rowSpan > 1) el.rowSpan = cell.rowSpan;
       for (const box of Array.isArray(cell?.checkboxes) ? (cell?.checkboxes as A11yCheckboxNode[]) : []) {
@@ -300,7 +299,7 @@ function buildTable(
  * index arithmetic over `blocks`. The arithmetic was wrong in two ways and only
  * one of them is new: a single paragraph can project SEVERAL nodes (its text
  * plus one per drawing it holds), so `blocks` was never index-aligned with the
- * document's top-level blocks; and since ADR-049 the projection also omits the
+ * document's top-level blocks; and the projection also omits the
  * blocks inside a collapsed heading's range, which shifts everything after a
  * fold. `nodes[i]` names the top-level block that produced `blocks[i]`, so the
  * caret's table is the entry whose owner is the caret's block and no arithmetic
@@ -341,7 +340,7 @@ export function renderAccessibilityMirror(
   // block: for a 16,000-paragraph document that was 16,384 DOM nodes and 87% of
   // the time to open it (6.9 s of 7.9 s), and a 65,000-paragraph one exhausted
   // wasm32 memory and killed the tab — the whole document was serialized to
-  // JSON, marshalled, parsed and materialized (docs/104 HF-158). Page canvases
+  // JSON, marshalled, parsed and materialized. Page canvases
   // were virtualized for exactly this reason; this never was.
   //
   // The window follows the caret, so assistive technology reads the part of the

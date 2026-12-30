@@ -2,12 +2,12 @@
 // Copyright 2026 CasualOffice
 // The blank document the editor makes when you ask for a new one.
 //
-// Extracted from `main.js` (`109` HF-085): it is a self-contained builder with
+// Extracted from `main.js`: it is a self-contained builder with
 // one input and one output, and the module it lived in is 93% of the webapp.
 // Nothing here touches the DOM or the engine, which is what lets the package it
 // produces be checked byte for byte rather than by opening it and looking.
 
-// ---- New blank document (docs/105 UX-011, OO-002) ---------------------------
+// ---- New blank document ---------------------------
 //
 // Until now the editor could only ever edit a file that already existed: there
 // was no `file.new` on any surface, so the most basic thing a word processor
@@ -264,10 +264,7 @@ function templateParagraph([style, text]: TemplateParagraph): string {
 /**
  * The starter documents offered by File ▸ New.
  *
- * ONLYOFFICE's Create New pane ships exactly one entry — `Blank document` —
- * and takes any others from the host (`FileMenuPanels.js:1350`: `blank`
- * concatenated with a host-supplied `docs`). So the PANE is theirs and this
- * set is ours, and it is deliberately small: four shapes that this editor can
+ * The set is deliberately small: four shapes that this editor can
  * actually render well today — headings, a title, body text and lists — rather
  * than a gallery that would need images, tables and theming to look like
  * anything.

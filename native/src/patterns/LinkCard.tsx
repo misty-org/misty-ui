@@ -9,7 +9,7 @@ export function LinkCard({ site, title, line, picture, onPress, onLongPress }: {
       accessibilityRole="link"
       accessibilityLabel={[site, title, line].filter(Boolean).join(", ")}
       wash="rounded-xl bg-charcoal-hover"
-      className="max-w-[420px] flex-row overflow-hidden rounded-xl border-[0.5px] border-charcoal-border-strong bg-charcoal-card"
+      className="max-w-[420px] flex-row overflow-hidden rounded-xl border-[1px] border-charcoal-border-strong bg-charcoal-card"
       onPress={onPress}
       onLongPress={onLongPress}
     >

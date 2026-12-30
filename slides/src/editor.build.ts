@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Building a deck (`VS-08`): New Slide with a layout picker drawn from the deck's own
-// layouts, Duplicate, Delete and Hide Slide, reordering by dragging thumbnails, and
-// Insert Text Box and Pictures; Insert > Shapes is `editor.shapes.js` (`SHAPE-01`). Every verb is a registered command; each is
+// Building a deck: New Slide with a layout picker drawn from the deck's own layouts, Duplicate,
+// Delete and Hide Slide, reordering by dragging thumbnails, and Insert Text Box and Pictures;
+// Insert > Shapes is `editor.shapes.js`. Every verb is a registered command; each is
 // one engine op with its inverse, so Undo and Redo are the shared `edit.undo`/`edit.redo`.
 //
 // Layout names are document text: they reach the DOM through `textContent` only.
@@ -143,7 +143,7 @@ function layoutPicker(): Promise<void> {
   });
 }
 
-/// Home > Layout (`PAR-07`): the current slide onto another of the deck's layouts, its
+/// Home > Layout: the current slide onto another of the deck's layouts, its
 /// placeholders remapped by the engine; the one it is on is marked. One undo step.
 function changeLayout(): Promise<void> {
   return guarded("list the layouts", async () => {
@@ -284,7 +284,7 @@ function initDrag(): void {
     if (!li) return null;
     const r = li.getBoundingClientRect();
     const i = Number(li.dataset.index);
-    // In Slide Sorter the slides run in rows, so the gap is by the side (`UX-006`).
+    // In Slide Sorter the slides run in rows, so the gap is by the side.
     const across = htmlEl().classList.contains("misty-slides-view-sorter");
     return (across ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2) ? i + 1 : i;   // a gap: before slide i
   };

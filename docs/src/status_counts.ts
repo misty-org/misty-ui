@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The footer's counts, as sentences (docs/124).
+// The footer's counts, as sentences.
 //
 // Pure: it takes four numbers and returns the strings the status bar shows.
 // The reason it is a module rather than four lines in `updateStats` is that
@@ -41,7 +41,7 @@ export function countLabels({ words, characters, charactersNoSpaces, paragraphs 
     charactersTitle: `${withSpaces}\n${noSpaces}`,
     // Narrow windows shed the lower-priority counts from the bar. Word keeps
     // the full set one gesture away in its Word Count dialog, and so does this
-    // one now (`word_count.mjs`, HF-051); the hover still carries every figure
+    // one now (`word_count.mjs`); the hover still carries every figure
     // so nothing shed needs a click to read.
     allTitle: [
       t("status.words", { count: words }),
@@ -60,13 +60,13 @@ export function countLabels({ words, characters, charactersNoSpaces, paragraphs 
  *  ESTIMATE ("~12") while a long document is still being measured, which is a
  *  string decision rather than a numeric one.
  *
- *  IN REFLOW IT IS NOT A PAGE NUMBER (`docs/151` §6.5, ADR-046), and this is the
+ *  IN REFLOW IT IS NOT A PAGE NUMBER, and this is the
  *  one place the shell can be honest about that. Reflow cuts the galley into
  *  fixed-height TILES; `page` is then a tile index, and a tile boundary falls
  *  wherever 11in of column happens to end — mid-paragraph, at a line. "Page 3 of
  *  12" built from those numbers would be a sentence that is wrong in both halves
  *  and indistinguishable from one that is right, which is exactly the class of
- *  claim `SKILL.md` §9 exists to stop. So reflow reports how far through the
+ *  claim the house rule exists to stop. So reflow reports how far through the
  *  document the reader is instead, which the tile index CAN answer truthfully,
  *  and says nothing about pages. Word and Docs both replace the counter in their
  *  equivalent views; we differ from Word in giving a proportion rather than a

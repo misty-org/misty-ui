@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Wide tables scroll sideways in reflow — the shell half of `docs/151` §6.3d.
+// Wide tables scroll sideways in reflow — the shell half of the design.
 //
 // Google Docs' pageless view, in Google's words: "images will adjust to your
 // screen size, and you can create wide tables and view them by scrolling left
@@ -24,21 +24,21 @@
 // that a click, the caret and a selection land where the pixels are. Only an
 // edit, which repaints the tile anyway, re-rasterises the strip.
 //
-// ---- THE FIVE INTERACTION DECISIONS (`docs/151` §6.3c, A-1..A-5) -------------
+// ---- THE FIVE INTERACTION DECISIONS -------------
 //
-//   A-1 the caret drags the scroller with it — `follow()` below;
-//   A-2 a selection dragged past the edge auto-scrolls — NOT built; recorded as
-//       an open row rather than half-built (`docs/109`);
-//   A-3 the scrollbar is visible whenever the table overflows — an always-on
-//       overlay bar, never a hover-only one;
-//   A-4 Home returns the view to the left edge — a consequence of A-1: the
-//       caret moved, so the scroller follows it;
-//   A-5 the page does not scroll sideways over a table — it has no horizontal
-//       scroll to give (`docs/151` §6.2), so a sideways gesture over the strip
-//       is the strip's alone; a VERTICAL one chains to the page, because the
-//       strip cannot scroll vertically.
+//   1. the caret drags the scroller with it — `follow()` below;
+//   2. a selection dragged past the edge auto-scrolls — NOT built; recorded as
+//      an open row rather than half-built;
+//   3. the scrollbar is visible whenever the table overflows — an always-on
+//      overlay bar, never a hover-only one;
+//   4. Home returns the view to the left edge — a consequence of the first: the
+//      caret moved, so the scroller follows it;
+//   5. the page does not scroll sideways over a table — it has no horizontal
+//      scroll to give, so a sideways gesture over the strip is the strip's
+//      alone; a VERTICAL one chains to the page, because the strip cannot
+//      scroll vertically.
 //
-// ---- COST, per `docs/107` §4 -------------------------------------------------
+// ---- COST -------------------------------------------------
 //
 // A scroll event: one division, one engine call `O(rows of the table)`, and the
 // other strips of the same table (the tiles in the DOM window). Mounting a tile's
@@ -58,7 +58,7 @@ import { backingRatio } from "./page_scroll";
 import { TWIPS_PER_INCH } from "./units";
 
 /** How close to the strip's edge, in CSS px, the caret may sit before the
- *  scroller follows it (A-1). The reflow gutter (16px) plus room for the caret
+ *  scroller follows it. The reflow gutter (16px) plus room for the caret
  *  to be seen as inside the table rather than on its edge. */
 export const CARET_FOLLOW_EDGE_PX = 24;
 

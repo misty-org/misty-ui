@@ -1,19 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Forms: Protect form, and the roles that decide who fills which field
-// (`docs/153` review.protect-form, shell.form-roles; `docs/109` RM-34).
+// Forms: Protect form, and the roles that decide who fills which field.
 //
-// PROTECT FORM is ONLYOFFICE's `btnProtectForm` and Word's Restrict Editing ▸
-// "Filling in forms" in one press: the document becomes forms-protected, so only
-// its content controls and legacy form fields take input. It is the SAME
-// restriction the Restrict Editing dialog installs (`document_protection.mjs`,
-// ADR-059), written through the same engine call, so the two can never disagree
-// about whether a form is protected. A restriction that carries a password is
-// not toggled from here — lifting it needs the password, which is the dialog's
-// to ask for — so the press opens that dialog instead.
+// PROTECT FORM is Word's Restrict Editing ▸ "Filling in forms" in one press: the
+// document becomes forms-protected, so only its content controls and legacy form
+// fields take input. It is the SAME restriction the Restrict Editing dialog
+// installs (`document_protection.mjs`), written through the same engine
+// call, so the two can never disagree about whether a form is protected. A
+// restriction that carries a password is not toggled from here — lifting it
+// needs the password, which is the dialog's to ask for — so the press opens that
+// dialog instead.
 //
-// ROLES are ONLYOFFICE's roles manager (`btnManager` / "Manage roles" on their
-// Forms tab): named, coloured roles, each control assigned to one, and "View
+// ROLES are named and coloured, each control assigned to one, and "View
 // form as" a role so a filler sees and fills only theirs. OOXML has nowhere to
 // keep a role (`crates/misty-docs-wasm/src/form_roles.rs` says so in full), so
 // they live in the engine's sidecar keyed by each control's `w:id`, and this

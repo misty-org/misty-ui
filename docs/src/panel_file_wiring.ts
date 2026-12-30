@@ -20,7 +20,7 @@ export function installPanelFileWiring(ed: PanelFileEd) {
 
   /** Leaves the File page for the document. Both Escape and the explicit Back
    *  button land here: a full-window route whose only exit is another tab is a
-   *  trap, and ONLYOFFICE's own page carries a "Back to Document" item. */
+   *  trap. */
   function closeFilePage() {
     if (!scope.body.classList.contains("file-page-open")) return false;
     // The settings form lives in the pane while the page is open; it has to go

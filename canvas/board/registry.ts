@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Shape registry (DGM-03, ADR-045). Declarative descriptors only: data, never code, so a
+// Shape registry. Declarative descriptors only: data, never code, so a
 // document or a stencil package can't run anything in the editor's origin.
 //
 // A diagram shape is stored as one of the nine legacy `type`s (its *base*) plus a namespaced
@@ -30,7 +30,7 @@ export interface ShapeDescriptor {
   /** Ports in addition to the five legacy anchors. */
   ports?: Port[];
   /**
-   * How the shape looks and its defaults (DGM-14 S2): data only. `path` is SVG path data in a
+   * How the shape looks and its defaults: data only. `path` is SVG path data in a
    * 100 × 100 box, stretched to the shape (letters, digits, spaces, commas, dots, minus only);
    * without it the base type is drawn. Exporters and 0.1.x clients draw the base type.
    */
@@ -55,7 +55,7 @@ export interface ShapeLook {
   tone?: string;
   /** Default text of a new shape (else the label). */
   text?: string;
-  /** A built-in icon (`icons/generic.json` id) drawn inside the box, left of the text (DGM-17). */
+  /** A built-in icon (`icons/generic.json` id) drawn inside the box, left of the text. */
   icon?: string;
   /**
    * Where the text goes: `[x, y, w, h]` in the same 100 × 100 box (default: the whole shape).
@@ -168,7 +168,7 @@ export function descriptorOf(s: Partial<Shape> & Pick<Shape, "type">): ResolvedD
 
 /**
  * Fields for a new shape of a registered kind (core kinds give a plain legacy shape). `props` is
- * given as a plain object; `addShape` stores it as a per-field Y.Map (ADR-045). The kind's
+ * given as a plain object; `addShape` stores it as a per-field Y.Map. The kind's
  * default ports are written into `ports` unless `init` gives its own.
  */
 export function makeNode(kind: string, init: Partial<Omit<Shape, "id" | "type" | "kind" | "kindVersion">>): Omit<Shape, "id"> {
@@ -176,7 +176,7 @@ export function makeNode(kind: string, init: Partial<Omit<Shape, "id" | "type" |
   if (!d) throw new Error(`unknown kind ${kind}`);
   if (kind.startsWith("core:")) return { type: d.base, ...init };
   // The kind's default ports are stored on the shape, so every renderer (the Rust one has no
-  // registry) draws bindings to them at the port (DGM-12). Given `ports` replace them.
+  // registry) draws bindings to them at the port. Given `ports` replace them.
   const ports = d.ports?.length && !("ports" in init) ? { ports: d.ports.map((p) => ({ ...p })) } : {};
   return { type: d.base, kind: d.kind, kindVersion: d.version, ...ports, ...init };
 }

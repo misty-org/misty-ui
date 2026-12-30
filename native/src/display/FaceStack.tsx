@@ -21,7 +21,7 @@ export function FaceStack({
       {faces.slice(0, most).map(({ id, face, speaking }, index) => (
         <View
           key={id}
-          className={cn("rounded-full border-[1.5px]", speaking ? "border-state-done" : "border-charcoal-bg")}
+          className={cn("rounded-full border-[2px]", speaking ? "border-state-done" : "border-charcoal-bg")}
           style={{ marginLeft: index ? -7 : 0 }}
         >
           {face}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Quick-connect (decision 10 of docs/prototypes/board-ux-approved): the four + handles of one
+// Quick-connect (decision 10 of the design): the four + handles of one
 // selected shape. Where the new shape goes and what it copies; pure functions.
 import { turned, type Anchor } from "../connectors";
 import { bbox, type Shape, type ShapeType } from "../model";
@@ -43,7 +43,7 @@ export function qcSpot(s: Shape, side: Side, others: Box[], gap = 70): [number, 
 
 /**
  * The four handle positions, `d` outside the shape's box; the top one sits right of the rotation
- * handle. A turned shape turns them too, so they stay off its sides and its corner handles (BRD-35).
+ * handle. A turned shape turns them too, so they stay off its sides and its corner handles.
  */
 export function qcHandles(s: Shape, d: number): Record<Side, [number, number]> {
   const [x0, y0, x1, y1] = bbox(s);

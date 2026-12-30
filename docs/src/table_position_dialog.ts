@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Table text wrapping and positioning (`docs/153` `table.text-wrapping`,
-// `table.position-dialog`).
+// Table text wrapping and positioning.
 //
 // ## The competitive standard
 //
@@ -11,20 +10,14 @@
 //   position (Top, Center, Bottom, Inside, Outside, or a measurement) relative
 //   to Paragraph / Margin / Page; Distance from surrounding text (top, bottom,
 //   left, right); "Move with text"; "Allow overlap".
-// * **ONLYOFFICE** — Table ▸ Advanced settings ▸ Text wrapping (inline /
-//   flow) and Table position, the same fields
-//   (`web-apps/apps/documenteditor/main/app/view/TableSettingsAdvanced.js`,
-//   its `radioHAlign`/`radioHPosition` and "Move object with text" /
-//   "Allow overlap" boxes).
 // * **Google Docs** — no floating tables.
 //
-// **Followed: Word.** The two references agree on every field; Word's is the
-// one this editor's Table properties panel already mirrors, so the wrap choice
-// sits in the panel and Positioning… opens beside it, exactly as Word's does.
-// "Move with text" is Word's own mapping, not a separate property: it is the
-// vertical position measured from the paragraph (`w:vertAnchor="text"`), so the
-// box and the "relative to" field are one setting shown twice and are kept in
-// step here.
+// **Followed: Word.** Word's is the one this editor's Table properties panel
+// already mirrors, so the wrap choice sits in the panel and Positioning… opens
+// beside it, exactly as Word's does. "Move with text" is Word's own mapping,
+// not a separate property: it is the vertical position measured from the
+// paragraph (`w:vertAnchor="text"`), so the box and the "relative to" field are
+// one setting shown twice and are kept in step here.
 //
 // ## What this module is
 //

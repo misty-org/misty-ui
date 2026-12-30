@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Wireframe basics (DGM-14.7): generic device frames and controls, low fidelity, drawn by us.
+// Wireframe basics: generic device frames and controls, low fidelity, drawn by us.
 // Each outline is authored at its default size (`at(w, h)`), so corners and circles are true there.
 import { at, join, type Item, type LibraryData } from "./geo";
 

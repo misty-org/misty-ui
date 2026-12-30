@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The Outline panel's heading tree — a real `role="tree"` since ADR-049.
+// The Outline panel's heading tree — a real `role="tree"`.
 //
 // `documentOutline()` returns `"{level}\t{node}\t{collapsed}\t{text}"` rows in
 // document order and this turns them into the panel's rows. Extracted from
@@ -17,23 +17,13 @@
 // This was a flat list of `<button class="outline-item lvl-N">` with
 // `aria-current="location"`: no disclosure, no `aria-expanded`, no `role="tree"`.
 // A reader could navigate the outline and could not FOLD anything, which was
-// half of why ADR-049 had been specified three times without a user ever being
+// half of why the design had been specified three times without a user ever being
 // able to fold a heading.
 //
 // It is now ARIA's tree pattern: `role="tree"` on the container, `role="treeitem"`
 // per row, `aria-level` / `aria-expanded` / `aria-posinset` / `aria-setsize`, a
 // roving `tabindex` so the whole tree is ONE tab stop, and a real focusable
 // `<button>` for the disclosure.
-//
-// **ONLYOFFICE is the floor here and explicitly not the ceiling.** Their generic
-// `TreeView` does set `aria-expanded` and `aria-level`
-// (`web-apps/apps/common/main/lib/component/TreeView.js:243`, `:253`) — but
-// `role="tree"` has **zero hits** in `web-apps/apps`, so the attributes sit on
-// elements that are not a tree, and their caret is a bare
-// `<div class="tree-caret">` (`TreeView.js:181`) with no role and no `tabindex`,
-// which cannot satisfy an `aria-expanded` requirement and cannot be reached by
-// keyboard at all. And none of it folds anything: `grep -rinI "collaps"
-// sdkjs/word` is 0 hits across their whole Word engine.
 //
 // The keyboard model and the row-visibility rule live in `fold_view.mjs`, where
 // `node` can run them without a browser. This module does the DOM and nothing
@@ -99,7 +89,7 @@ export interface RenderOutlineOptions {
  * heading inside a folded range for example). Binary search, so it reads
  * O(log headings) places — the caller's `placeOf` is one engine `caretRect`,
  * and reading every heading's on each caret move was O(headings) engine calls
- * per keystroke (SKILL §2, §8). An unplaced heading is skipped by trying its
+ * per keystroke. An unplaced heading is skipped by trying its
  * nearest placed neighbour below it in the probed range.
  */
 export function outlineSectionAtBy(
@@ -193,8 +183,8 @@ export function outlineKey(scope: DocsScope, event: KeyboardEvent): void {
  * `onPick(node)` is what a row does when it is chosen. `onToggle(node,
  * collapsed)` folds or unfolds; when it is **absent** every disclosure renders
  * `aria-disabled` with `toggleWithheldReason` as its title, because a control
- * that looks live and does nothing is worse than one that says why it cannot
- * (`SKILL` §10). `emptyText` and `labels` are passed in so this module holds no
+ * that looks live and does nothing is worse than one that says why it cannot.
+ * `emptyText` and `labels` are passed in so this module holds no
  * user-facing English.
  *
  * @param {HTMLElement} body

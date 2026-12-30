@@ -15,15 +15,15 @@ it("only appears with ready, incomplete, undismissed progress and holds progress
     />
   );
   const { rerender } = render(setup(false));
-  expect(screen.queryByText("Onboarding checklist")).toBeNull();
+  expect(screen.queryByText("Get started")).toBeNull();
   rerender(setup(true));
   expect(screen.getByLabelText("0 of 1 setup steps complete")).toBeTruthy();
   rerender(setup(false));
-  expect(button("Onboarding checklist")).toBeTruthy();
+  expect(button("Get started")).toBeTruthy();
   rerender(setup(true, true));
-  expect(screen.queryByText("Onboarding checklist")).toBeNull();
+  expect(screen.queryByText("Get started")).toBeNull();
   rerender(setup(true, false, true));
-  expect(screen.queryByText("Onboarding checklist")).toBeNull();
+  expect(screen.queryByText("Get started")).toBeNull();
 });
 it("opens the first unfinished step and invokes only the selected action", async () => {
   const done = vi.fn(),
@@ -53,8 +53,8 @@ it("opens the first unfinished step and invokes only the selected action", async
       ]}
     />,
   );
-  fireEvent.click(button("Onboarding checklist"));
-  expect(await screen.findByRole("dialog", { name: "Onboarding checklist" })).toBeTruthy();
+  fireEvent.click(button("Get started"));
+  expect(await screen.findByRole("dialog", { name: "Get started" })).toBeTruthy();
   expect(screen.queryByText("First step")).toBeNull();
   fireEvent.click(button("Second step"));
   expect(done).not.toHaveBeenCalled();
@@ -82,11 +82,11 @@ it("moves focus out before hiding and offers a context-menu dismissal", async ()
       <button>Next</button>
     </div>,
   );
-  button("Hide from sidebar").focus();
-  fireEvent.click(button("Hide from sidebar"));
+  button("Hide").focus();
+  fireEvent.click(button("Hide"));
   expect(hide).toHaveBeenCalledOnce();
   expect(document.activeElement).toBe(button("Next"));
-  fireEvent.contextMenu(button("Onboarding checklist"));
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Hide from sidebar" }));
+  fireEvent.contextMenu(button("Get started"));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Hide" }));
   expect(hide).toHaveBeenCalledTimes(2);
 });

@@ -6,7 +6,7 @@
 //
 // The catalogue is `shape_catalogue.mjs`; this is the DOM and the keyboard. A
 // gallery rather than 22 inline ribbon buttons, because the ribbon has to fit
-// 1280px and because Word, ONLYOFFICE and LibreOffice all put shapes behind one
+// 1280px and because Word and LibreOffice both put shapes behind one
 // trigger — a row of 22 buttons is not a smaller version of a gallery, it is a
 // different and worse control.
 //

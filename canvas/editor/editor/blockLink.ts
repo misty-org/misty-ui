@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// "Copy link to block" and, for a shape on a board, "Copy link to shape" (BRD-21, board UX
+// "Copy link to block" and, for a shape on a board, "Copy link to shape" (board UX
 // decision 1).
 import { toast } from "../lib/store";
 

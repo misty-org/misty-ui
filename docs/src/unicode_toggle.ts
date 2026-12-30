@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Alt+X: a typed code point becomes its character, and a character becomes its
-// code point (`docs/153` text.unicode-code-toggle).
+// code point.
 //
-// Word's rule, which ONLYOFFICE binds to the same chord
-// (`sdkjs/word/Editor/Shortcuts.js:311` Alt+X; `:228` Alt+Cmd+X and
-// Ctrl+Alt+X on a Mac, `ReplaceUnicodeToSymbol`):
+// Word's rule, on Alt+X; on a Mac, Alt+Cmd+X:
 //
 //   * with the caret after up to six hexadecimal digits — optionally written
 //     `U+2603` — the digits become the character they name;

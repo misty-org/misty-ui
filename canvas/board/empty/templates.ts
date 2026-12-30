@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Starter templates for an empty board (board UX prototype 9a, decision 11). They are ordinary
-// shapes and frames (`diagram:container` with `props.parent` members, BRD-21), inserted in one
+// shapes and frames (`diagram:container` with `props.parent` members), inserted in one
 // Undo step, centred on the view.
 import { nid, type Shape } from "../model";
 import { CONTAINER } from "../kinds";

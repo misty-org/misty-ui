@@ -4,21 +4,21 @@ import { cn } from "../class_names";
 
 const textareaVariants = {
   default: [
-    "flex field-sizing-content min-h-16 w-full rounded-lg border border-transparent",
+    "flex field-sizing-content min-h-16 w-full rounded-lg border border-edge-faint",
     "bg-charcoal-card px-(--ui-control-inset) py-1.5 text-control text-cream transition-colors outline-none",
-    "placeholder:text-cream-muted hover:bg-control-hover focus:bg-control-hover",
+    "placeholder:text-cream-muted hover:border-charcoal-border hover:bg-control-hover focus:border-charcoal-border-strong focus:bg-control-hover",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger",
   ],
   code: [
-    "flex field-sizing-content min-h-16 w-full rounded-lg border border-transparent",
+    "flex field-sizing-content min-h-16 w-full rounded-lg border border-edge-faint",
     "bg-charcoal-card px-(--ui-control-inset) py-1.5 font-mono text-meta text-cream transition-colors outline-none",
     "overflow-x-auto whitespace-pre [tab-size:2]",
     "placeholder:font-sans placeholder:text-cream-muted",
-    "hover:bg-control-hover focus:bg-control-hover",
+    "hover:border-charcoal-border hover:bg-control-hover focus:border-charcoal-border-strong focus:bg-control-hover",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger",
   ],
   quiet: [
-    "block w-full resize-none field-sizing-content min-h-7 rounded-md bg-transparent px-1.5 py-1",
+    "block w-full resize-none field-sizing-content min-h-(--ui-row-height) rounded-(--ui-control-radius) bg-transparent px-(--ui-row-inset) py-1",
     "text-control text-cream outline-none transition-colors placeholder:text-cream-muted",
     "hover:bg-row-hover focus:bg-control-hover disabled:cursor-not-allowed disabled:opacity-50",
   ],

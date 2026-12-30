@@ -4,7 +4,7 @@
 // Dialogs: the one modal, and what it shows.
 //
 // Misty Sheets's lightweight modal (`.misty-sheets-modal` in its `editor.css` and
-// `editor.dialogs.js` at `b23c67c`, webapp/README.md), with one difference: its
+// `editor.dialogs.js` at `b23c67c`), with one difference: its
 // body is built from nodes with `textContent`, never from an HTML string, since
 // an engine message can carry a part name read from the user's file.
 
@@ -52,8 +52,7 @@ export function closeModal(): void {
 
 /// A file the engine refused, or anything else that went wrong. One message
 /// box, titled with the product's name where PowerPoint's says "Microsoft
-/// PowerPoint" (Misty Sheets's docs/95 rule 8): what happened, then the engine's
-/// own message with its code.
+/// PowerPoint": what happened, then the engine's own message with its code.
 export function errorDialog(what: string, detail?: string): void {
   showModal("Misty Slides", (body) => {
     body.appendChild(el("p", "misty-slides-confirm-text", what));

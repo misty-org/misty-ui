@@ -12,7 +12,7 @@ export function installPanelLayoutWiring() {
     get layoutGroupBtn() { return elementOf<HTMLButtonElement>(scope, "layoutGroupBtn")!; },
     get layoutUngroupBtn() { return elementOf<HTMLButtonElement>(scope, "layoutUngroupBtn")!; },
     get layoutRotateBtn() { return elementOf<HTMLButtonElement>(scope, "layoutRotateBtn")!; },
-    // Layout band (docs/105 UX-010).
+    // Layout band.
     get layoutMarginsBtn() { return elementOf<HTMLButtonElement>(scope, "layoutMarginsBtn")!; },
     get layoutOrientationBtn() { return elementOf<HTMLButtonElement>(scope, "layoutOrientationBtn")!; },
     get layoutSizeBtn() { return elementOf<HTMLButtonElement>(scope, "layoutSizeBtn")!; },

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Comment threads live in the `comments` root (docs/15 §4) so commenters can
+// Comment threads live in the `comments` root so commenters can
 // write them without touching content. Thread anchors in the text are the
 // `commentMark(threadId)` mark, added by editors only (commenters can't change
 // `content`; their threads are anchored by the quote).
@@ -14,9 +14,9 @@ export interface Message {
   color: string;
   text: string;
   at: number;
-  /** Ids of people @mentioned in `text`, so the server can call the host's onMention (docs/06 §7). */
+  /** Ids of people @mentioned in `text`, so the server can call the host's onMention. */
   mentions?: string[];
-  /** docs/21: the `@label` the author inserted per mentioned id, so every viewer can show their
+  /** The `@label` the author inserted per mentioned id, so every viewer can show their
    *  own name for that person instead. */
   labels?: Record<string, string>;
 }
@@ -58,7 +58,7 @@ export function addMessage(doc: Y.Doc, id: string, msg: Omit<Message, "at">): vo
     m.set("at", Date.now());
     if (msg.mentions?.length) m.set("mentions", [...new Set(msg.mentions)]);
     if (msg.labels && Object.keys(msg.labels).length) m.set("labels", { ...msg.labels });
-    // A reply re-opens a resolved thread (docs/06 §1).
+    // A reply re-opens a resolved thread.
     if (t.get("resolved")) t.set("resolved", false);
   });
 }
@@ -79,7 +79,7 @@ function readLabels(v: unknown): Record<string, string> | undefined {
 }
 
 /**
- * docs/21: comment text with current names. Each `@label` the author inserted for a mentioned
+ * Comment text with current names. Each `@label` the author inserted for a mentioned
  * id is replaced by `name(id)` (the member's current name, so a rename shows everywhere).
  * Returns plain runs and mentions.
  */

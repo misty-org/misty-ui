@@ -408,10 +408,10 @@ export const EN_STRINGS = Object.freeze({
   "pageBordersDialog.wholeDocument": "Whole document",
   "pageBordersDialog.width": "Width",
 
-  // The avatar strip (`presence_strip.mjs`, `docs/109` HF-330). Until a host
+  // The avatar strip (`presence_strip.mjs`). Until a host
   // identity contract exists a participant is the relay's number, and the chrome
   // says so rather than letting "P2" pass for a name.
-  // @mention (`docs/175` §7): the picker over the host's directory, and what the
+  // @mention: the picker over the host's directory, and what the
   // host answered when told who was mentioned.
   "pluginPanel.resize.label": "Resize the panel",
   "pluginPanel.resize.title": "Drag to resize. Double-click to reset.",
@@ -487,7 +487,7 @@ export const EN_STRINGS = Object.freeze({
   "menuGroup.displayForReview": "Display for review",
   "menuGroup.undo": "Undo",
   "menuGroup.zoom": "Zoom",
-  // The one sentence white-labelling needs (docs/126 phase 3). A deployment whose
+  // The one sentence white-labelling needs. A deployment whose
   // `brand.json` pinned the accent owns it, so the Settings colour controls are
   // disabled WITH A REASON rather than removed — a control inside a surface the
   // visitor was offered, which is where "never a dead control" applies. Word greys
@@ -500,16 +500,16 @@ export const EN_STRINGS = Object.freeze({
   "status.paragraphs.one": "{count} paragraph",
   "status.paragraphs.other": "{count} paragraphs",
   "status.characters.withSpaces": "{count} characters (with spaces)",
-  // Word's status bar while text is selected: "23 of 1,204 words" (HF-051).
+  // Word's status bar while text is selected: "23 of 1,204 words".
   // Plural on the document's total, which is the noun the sentence ends on.
   "status.wordsOfTotal.one": "{selected} of {count} word",
   "status.wordsOfTotal.other": "{selected} of {count} words",
-  // Page borders (HF-193): the palette's label, and what the dialog says.
+  // Page borders: the palette's label, and what the dialog says.
   "pageBorders.command": "Page borders…",
   "pageBorders.noSection": "This document has no page setup to carry a border.",
   "pageBorders.applied": "Page borders applied",
   "pageBorders.removed": "Page borders removed",
-  // Check accessibility (HF-064): the command, the summary, and each rule's
+  // Check accessibility: the command, the summary, and each rule's
   // title and fix, written as Word's checker words them.
   "a11yCheck.command": "Check accessibility…",
   "a11yCheck.summary": "Errors: {errors} · Warnings: {warnings}",
@@ -535,7 +535,7 @@ export const EN_STRINGS = Object.freeze({
   "a11yCheck.rule.lowContrast": "Hard-to-read text contrast",
   "a11yCheck.fix.lowContrast": "Darken the text or lighten what is behind it, so it reaches 4.5:1 (3:1 for large text).",
   "a11yCheck.where.contrast": "“{text}” — contrast {ratio}:1",
-  // Content controls (`109` RM-34, `content_controls.mjs`). The kind names and
+  // Content controls (`content_controls.mjs`). The kind names and
   // the command labels are the Controls dropdown's markup; these are the rest.
   // The three placeholders are Word's own prompts, which a new empty control holds.
   "controls.placeholder.text": "Click or tap here to enter text.",
@@ -571,7 +571,7 @@ export const EN_STRINGS = Object.freeze({
   "formRoles.noFields": "No fields.",
   "formRoles.saved": "Form roles saved",
   "formRoles.fillingAs": "Filling the form as {role}",
-  // The Word count command's label on the palette and the Review menu (HF-051).
+  // The Word count command's label on the palette and the Review menu.
   "wordCount.command": "Word count…",
   "wordCountDialog.title": "Word count",
   "wordCountDialog.close.title": "Close",
@@ -590,11 +590,10 @@ export const EN_STRINGS = Object.freeze({
   // Reassigned from script on every render, so the markup sweep never sees it.
   "status.pageOf": "Page {page} of {total}",
   // -- Reflow (pageless) ------------------------------------------------------
-  // `docs/151` §6, ADR-046. Named "Reflow" and not "Reader mode", "Pageless" or
-  // "Web Layout" — the three references' own words — because ours is the only
-  // one of the four that is accurate for a view that is still EDITABLE and still
-  // cut into tiles. "Reader mode" in particular would promise ONLYOFFICE's
-  // read-only behaviour, which §3.2 rejects on purpose.
+  // Named "Reflow" and not "Reader mode", "Pageless" or "Web Layout", because it
+  // is the only one of these names that is accurate for a view that is still
+  // EDITABLE and still cut into tiles. "Reader mode" in particular would promise
+  // read-only behaviour, which this rejects on purpose.
   //
   // The two command labels are whole sentences rather than a stem and a glued-on
   // "on"/"off": a language that puts the state before the noun, or inflects the
@@ -612,7 +611,7 @@ export const EN_STRINGS = Object.freeze({
   // a windowed body is already read-only. Disabled WITH this, never dead.
   "reflow.unavailable":
     "This document is too large to lay out whole, so it is shown one page-window at a time and cannot be reflowed.",
-  // What the view is approximating, on demand (`docs/166` R-7). The command is
+  // What the view is approximating, on demand. The command is
   // enabled in BOTH views, because "nothing" is an answer and a greyed row is
   // not: a reader asking what the page view is withholding has earned being told
   // that it is withholding nothing.
@@ -624,7 +623,7 @@ export const EN_STRINGS = Object.freeze({
   "reflowNotes.command": "What this view approximates",
   "reflowNotes.none":
     "Nothing: every part of this document is laid out the way the document asks for it.",
-  // -- Text width (`docs/154` §5.1, ADR-048, `docs/151` §6.2a) ---------------
+  // -- Text width ---------------
   // Five steps for one measure, each labelled by what it does rather than by a
   // number: "80" tells a reader nothing until they know it is WCAG 2.1 SC
   // 1.4.8's maximum, and "Wide" nothing until they know it is the page without
@@ -653,11 +652,9 @@ export const EN_STRINGS = Object.freeze({
   "textWidth.full.command": "Text width: Full",
   "textWidth.pagedWithheld":
     "Text width applies in reflow. On pages the measure is the document's own, so turn Reflow on to choose one.",
-  // -- Folding (ADR-049, `docs/157`) -----------------------------------------
+  // -- Folding ---------------------------------------------------------------
   //
-  // ONLYOFFICE has no folding at all — zero `collaps` hits across their 232-file
-  // Word engine, and their exported outline API has no Collapse or Expand — so
-  // every sentence here is written from Word rather than matched against theirs.
+  // Every sentence here is written from Word.
   //
   // The two toggle labels are whole verbs rather than one label plus a state,
   // for the reason the reflow pair above are two keys: a language that inflects
@@ -680,16 +677,16 @@ export const EN_STRINGS = Object.freeze({
   "fold.level.n": "Show level {level}",
   // WORD SAYS THIS AND SO MUST WE. Collapsed content occupies no pages, so the
   // number on screen is lower than the number that prints. Print, PDF and DOCX
-  // export are always fully expanded (ADR-049), so the printed numbers are the
+  // export are always fully expanded, so the printed numbers are the
   // true ones — and a page indicator that quietly means something else while
   // folded is the same class of lie as printing a tile index as a page number,
-  // which `151` §6.5 refuses.
+  // which the design refuses.
   "fold.pageCountNotPrinted.one":
     "One heading is collapsed, so the page count on screen is not the printed one. Printing and export always include collapsed content.",
   "fold.pageCountNotPrinted.other":
     "{count} headings are collapsed, so the page count on screen is not the printed one. Printing and export always include collapsed content.",
   // Reflow cuts the document into tiles, not pages, so "Page 3 of 12" would be
-  // wrong in both halves (`docs/151` §6.5). How far through the reader is, is a
+  // wrong in both halves. How far through the reader is, is a
   // question the tile index can answer honestly.
   "status.readingPosition": "{percent}% through",
   // -- Line & paragraph spacing ---------------------------------------------
@@ -716,7 +713,7 @@ export const EN_STRINGS = Object.freeze({
   // a reuse: "line spacing" is the wrong noun for a gap above a paragraph, and a
   // language that inflects the two differently cannot be served by one string.
   "spacing.spaceFromStyleHint": "This space comes from the paragraph style. Type a value to set it here.",
-  // -- Tab stops (`docs/148` §9 item 7) --------------------------------------
+  // -- Tab stops --------------------------------------
   // The dialog's own labels are markup, where their English sits beside the key
   // in `editor.html`; what is here is what a SCRIPT composes — the command's
   // label, the list row, and the four sentences the dialog says when it refuses.
@@ -760,7 +757,7 @@ export const EN_STRINGS = Object.freeze({
   "toc.noneToUpdate": "This document has no generated table of contents to update",
   "toc.jumpedTo": "Jumped to {heading}",
   "toc.notAnEntry": "Put the caret on a table-of-contents entry first",
-  // The settings dialog, Remove, Add text and the table of figures (RM-25).
+  // The settings dialog, Remove, Add text and the table of figures.
   "toc.styleLevel": "Contents level for {style}",
   "toc.noStylesChosen": "Give at least one style a contents level",
   "toc.caretInOtherTable": "The caret is in another kind of table; move it out to insert this one",
@@ -791,9 +788,9 @@ export const EN_STRINGS = Object.freeze({
   // precondition and leaves a reader who cannot click it none the wiser.
   "review.comment.needsRange": "Select the text you want to comment on",
   // The comment card's own controls (`review_comment_card.mjs`): editing the
-  // thread's ROOT comment as well as its replies (RC-11), and the quote of the
-  // commented text that stays — marked deleted — after the text itself is gone
-  // (RC-12). Built when the card is drawn, never at boot (SKILL §11).
+  // thread's ROOT comment as well as its replies, and the quote of the
+  // commented text that stays — marked deleted — after the text itself is gone.
+  // Built when the card is drawn, never at boot.
   "reviewCard.edit": "Edit",
   "reviewCard.editComment": "Edit comment",
   "reviewCard.editReply": "Edit reply",
@@ -813,8 +810,8 @@ export const EN_STRINGS = Object.freeze({
   // not "Undo" plus a noun glued on, which is why this is one key and not two.
   "toolbar.undoNamed": "Undo {name}",
   "toolbar.redoNamed": "Redo {name}",
-  // Find and REPLACE as its own command, so ⌘H has an id to run — Word, Google
-  // Docs and ONLYOFFICE all bind Ctrl+H to it. The find panel's own button says
+  // Find and REPLACE as its own command, so ⌘H has an id to run — Word and
+  // Google Docs both bind Ctrl+H to it. The find panel's own button says
   // the same word.
   "find.replaceCommand": "Replace",
   // The heading chords' palette rows (`quick_styles.mjs`). `{name}` is Word's UI
@@ -841,11 +838,11 @@ export const EN_STRINGS = Object.freeze({
   // the Section dropdown's options are one per section, and the preview's label
   // reads out whatever the size fields currently say.
   "pageSetup.sectionNumber": "Section {number}",
-  // Page setup's Apply to (docs/184 D2) and its page-colour name.
+  // Page setup's Apply to and its page-colour name.
   "pageSetup.wholeDocument": "Whole document",
   "pageSetup.thisSection": "This section ({number})",
   "pageSetup.colorWhite": "White",
-  // The link popover's one field (docs/184 D-13; link_popover_model.mjs).
+  // The link popover's one field (link_popover_model.mjs).
   "linkPopover.empty": "Enter a web address, an email address or a #bookmark.",
   "linkPopover.invalid": "That is not a web address, an email address or a #bookmark.",
   "linkPopover.scheme": "A link can open a web page or an email only.",
@@ -878,7 +875,7 @@ export const EN_STRINGS = Object.freeze({
   "headerFooter.stateOn": "on",
   "headerFooter.stateOff": "off",
   "headerFooter.changeFailed": "Could not change the page setup: {message}",
-  // Link to Previous, Remove and the page-number positions (HF-192, RM-23). The
+  // Link to Previous, Remove and the page-number positions. The
   // link rows read as switches with their state, like the two variant toggles,
   // and each state is a whole sentence for the reason given above.
   "headerFooter.linkHeaderOn": "Header: linked to previous section",
@@ -952,20 +949,19 @@ export const EN_STRINGS = Object.freeze({
   // chrome localises from `data-i18n`, but this page builds its rows in script.
   // ---- Compare documents ----------------------------------------------------
   //
-  // `docs/153` `review.compare-documents`. The whole surface is script-built, so
-  // every sentence here is one a catalogue has to answer or the panel prints a
-  // dotted key.
+  // The whole surface is script-built, so every sentence here is one a catalogue
+  // has to answer or the panel prints a dotted key.
   "compare.command": "Compare with another document…",
   "compare.needsDocument": "Open a document to compare another one with",
   "compare.intro": "Pick a document to compare this one with. Nothing is uploaded.",
   "compare.chooseFile": "Choose a document…",
-  // REPLACES `compare.writesTrackedChanges` (ADR-065): a comparison is SHOWN on
+  // REPLACES `compare.writesTrackedChanges`: a comparison is SHOWN on
   // the page now, read-only, and written into this document only if the reader
   // keeps it. Said before a file is picked, because it is the reassurance that
   // matters to someone about to compare their own document.
   "compare.showsOnPage":
     "The differences are shown on the page. Your document is not changed unless you keep them as tracked changes.",
-  // The redline on the canvas (ADR-065): its heading, its read-only reason (also
+  // The redline on the canvas: its heading, its read-only reason (also
   // the sentence an attempted edit is refused with), and the three ways on.
   "compare.changesFrom": "Changes from {older} to {newer}",
   "compare.thisDocument": "this document",
@@ -973,7 +969,7 @@ export const EN_STRINGS = Object.freeze({
   "compare.keep": "Keep as tracked changes",
   "compare.swap": "Swap order",
   "compare.closeView": "Close comparison",
-  // The diff canvas's navigator and key (`diff_canvas.mjs`, ADR-065), shared by
+  // The diff canvas's navigator and key (`diff_canvas.mjs`), shared by
   // version history and Compare. "{index} of {count}" is a position, not a
   // plural, so every language needs one form.
   "diffCanvas.position": "{index} of {count}",
@@ -997,7 +993,7 @@ export const EN_STRINGS = Object.freeze({
   "compare.reviewNav":
     "Review ▸ Next and Previous move through them; Accept or Reject decides each one.",
   // The author a comparison's tracked changes are attributed to when the compared
-  // document has no name to use — ADR-061 attributes them to the compared
+  // document has no name to use — the design attributes them to the compared
   // document so the author colour tells a computed difference from a person's
   // suggestion.
   "compare.author": "Compared document",
@@ -1010,7 +1006,7 @@ export const EN_STRINGS = Object.freeze({
     "Whole paragraphs the other document has and this one does not — a tracked change marks text that is here, and there is no paragraph here to mark.",
   "compare.unmarked.trackedMove":
     "The far half of a move: where the content came from is in the other document only.",
-  // A removed paragraph is shown struck where it was (ADR-065), as its text: a
+  // A removed paragraph is shown struck where it was, as its text: a
   // picture's bytes belong to the other document's package.
   "compare.unmarked.removedObject": "Pictures and other objects in removed paragraphs are not shown.",
   // The body only, and deliberately. A body path maps back to this document by
@@ -1033,10 +1029,9 @@ export const EN_STRINGS = Object.freeze({
   //
   // The first is the one a reader will actually meet, and it is DELIBERATE: one
   // `reviewType` field cannot carry both "a person suggested this" and "a
-  // comparison computed this" without the two deciding each other. ONLYOFFICE
-  // accepts every existing change first, on consent (`Comparison.js:3910-3921`);
-  // destroying a reviewer's suggestions to run a comparison is the loss
-  // `AGENTS.md` puts first. So the sentence says what we refuse and why, and does
+  // comparison computed this" without the two deciding each other. Destroying a
+  // reviewer's suggestions to run a comparison is the worst loss available. So
+  // the sentence says what we refuse and why, and does
   // not apologise for it.
   "compare.refused.documentHasRevisions":
     "This document already has tracked changes. Accept or reject them first — a comparison writes its own tracked changes, and merging the two would decide someone else's suggestions for them.",
@@ -1109,7 +1104,7 @@ export const EN_STRINGS = Object.freeze({
   //
   // Said on SUCCESS, which a break needs more than most edits do: it is
   // invisible at the caret, and on a short document it may move nothing on
-  // screen at all, so silence reads as "nothing happened" (`docs/67`). The
+  // screen at all, so silence reads as "nothing happened". The
   // refusals come from the engine, which names the container it refused in.
   "break.inserted.page": "Page break inserted",
   "break.inserted.column": "Column break inserted",
@@ -1171,163 +1166,22 @@ export const EN_STRINGS = Object.freeze({
   "findings.kind.approximated": "Shown approximately; the original is kept in the file",
   "findings.kind.preserved": "Kept in the file, not shown or editable here",
   "findings.kind.unsorted": "Other findings",
-  // A PDF's reconstruction (`docs/182` P2): grouped by what the IMPORT did,
-  // because the original file is never written over.
-  "findings.kind.pdfOmitted": "Not brought into the editable document",
-  "findings.kind.pdfDegraded": "Rebuilt approximately",
-  "findings.kind.pdfInferred": "Inferred from the page layout",
-  "findings.where.pdfPage": "first seen on page {page}",
-  // The disclosure `docs/182` and `docs/131` §16.2 ask for, said before the
-  // findings: processed here, a reconstruction, the original untouched.
-  "findings.pdf.title": "This is a reconstruction of a PDF",
-  "findings.pdf.local": "It was converted on this device. Nothing was uploaded.",
-  "findings.pdf.reconstruction": "Each page was rebuilt as text frames, pictures and shapes you can edit. It is not the PDF itself.",
-  "findings.pdf.original": "Your original file is untouched. Saved as PDF, it is that file byte for byte until you edit; after an edit, your changes are added to it as an update where that is safe, and the PDF is regenerated where it is not.",
-  "findings.pdf.none": "Nothing was inferred, approximated or left out.",
-  "findings.feature.pdfActiveContent": "Scripts and actions in the PDF (never run)",
-  "findings.feature.pdfAnnotations": "Annotations drawn on the PDF, such as comments and highlights",
-  "findings.feature.pdfAttachments": "Files attached to the PDF",
-  "findings.feature.pdfClip": "Clipping of drawn shapes",
-  "findings.feature.pdfEncrypted": "Password protection",
-  "findings.feature.pdfFontEmbedded": "Fonts carried in the PDF, used for its text",
-  "findings.feature.pdfFontSubstituted": "Fonts replaced by a similar font",
-  "findings.feature.pdfForms": "Form fields",
-  "findings.feature.pdfImageClip": "Clipping of pictures",
-  "findings.feature.pdfImageReencoded": "Pictures converted to PNG",
-  "findings.feature.pdfImageUndecodable": "Pictures that could not be decoded",
-  "findings.feature.pdfInvisibleText": "Invisible text, such as a scanned page's text layer",
-  "findings.feature.pdfTextUnidentified": "Text whose characters the PDF does not identify",
-  "findings.feature.pdfLayers": "Layers, shown as one",
-  "findings.feature.pdfPageSize": "Page sizes outside the supported range",
-  "findings.feature.pdfParagraphs": "Where paragraphs begin and end",
-  "findings.feature.pdfPatterns": "Pattern and gradient fills",
-  "findings.feature.pdfReadingOrder": "The reading order of text blocks",
-  "findings.feature.pdfTags": "Accessibility tags",
-  "findings.feature.pdfTextEffects": "Outline and clipping text effects",
-  "findings.feature.pdfRotatedText": "Rotated text, shown upright",
-  "findings.feature.pdfTransparency": "Transparency and blending",
-  "findings.feature.pdfType3": "Characters drawn as pictures (Type 3 fonts)",
-  "findings.feature.pdfVectorSplit": "Complex drawings split into several shapes",
-  "findings.feature.pdfOcrConflict": "Text the scan reading disagreed with",
-  "findings.feature.pdfOcrApplied": "Text read from scanned pages",
-  "findings.feature.pdfOcrLimit": "Scanned pages not read because of a size limit",
-  "findings.feature.pdfOcrLowConfidence": "Scanned text read with low confidence",
-  "findings.feature.pdfOcrScanCovered": "Scanned ink covered under recognised text",
-  "findings.feature.pdfOcrUnavailable": "Scanned pages not read (no text recognition available)",
-  "findings.feature.pdfArtifacts": "Page decorations left out",
-  "findings.feature.pdfBookmarks": "Bookmarks recreated from the PDF's links",
-  "findings.feature.pdfColumns": "Columns inferred from the page layout",
-  "findings.feature.pdfComments": "Comments recreated from PDF notes",
-  "findings.feature.pdfDehyphenation": "Words rejoined across line breaks",
-  "findings.feature.pdfFootnotes": "Footnotes inferred from the page layout",
-  "findings.feature.pdfHeaderFooter": "Headers and footers inferred from repeated text",
-  "findings.feature.pdfHeadings": "Headings inferred from text size",
-  "findings.feature.pdfHyperlinks": "Links recreated from the PDF",
-  "findings.feature.pdfLinksUnresolved": "Links whose destination could not be found",
-  "findings.feature.pdfLists": "Lists inferred from bullets and numbers",
-  "findings.feature.pdfStyles": "Styles inferred from the text's formatting",
-  "findings.feature.pdfTables": "Tables inferred from the page layout",
-  "findings.feature.pdfTablesSimplified": "Tables rebuilt with a simpler structure",
-  "findings.feature.pdfVectorsOmitted": "Drawings left out",
-  "findings.feature.pdfFootnoteMarkers": "Footnote marks renumbered",
-  "findings.feature.pdfJustification": "Justified text inferred from line widths",
-  "findings.feature.pdfPageBreaks": "Page breaks inferred from where pages end",
-  "findings.feature.pdfFloats": "Pictures and drawings floated beside or behind their text",
-  "findings.feature.pdfScanReplaced": "Scanned pages shown as their recognised text (the scan stays in the exact layout)",
-  "findings.feature.pdfWatermark": "Watermarks recognised and set as the document's watermark",
-  // Editing the text in a picture (`image_text_edit.mjs`, `docs/182` §20b).
-  "findings.feature.pdfImageTextBoxes": "Lines read from scanned pages and pictures, editable over the original pixels",
+  // Editing the text in a picture (`image_text_edit.mjs`).
   "imageText.fill.command": "Erase text under edits: fill",
   "imageText.blur.command": "Erase text under edits: blur",
   "imageText.pixelate.command": "Erase text under edits: pixelate",
   "imageText.restore.command": "Restore original text in picture",
   "imageText.reason.noBox": "Place the cursor in a line of text in a scanned page or picture",
   "imageText.reason.notEdited": "This line has not been edited",
-  "findings.feature.pdfDecorations": "Underlines, highlights, shading and borders drawn as shapes put back on their text",
-  "findings.feature.pdfVectorsPlaced": "Drawings placed as shapes",
-  // A PDF opened as a flowing document, and the characters the reader made
-  // fit for editing (`docs/182` §4, §18.8).
-  "findings.feature.pdfLayoutInferred": "Layout rebuilt as a flowing document",
-  "findings.feature.pdfExactSaveFixedOnly": "Saved as PDF, a new file (only the exact page layout saves into the original)",
-  "findings.feature.pdfLigatures": "Ligatures split into their letters",
-  "findings.feature.pdfSymbolFonts": "Symbol-font characters mapped to standard characters",
-  "findings.feature.pdfMarksComposed": "Accents joined to their letters",
-  "findings.feature.pdfQuotes": "Curly quotes restored from the font",
-  "findings.feature.pdfTableContinued": "Tables split by a page break joined",
-  "findings.feature.pdfFlowingUnavailable": "Opened with its exact page layout: the flowing rebuild failed",
-  "pdfImport.introFlowing": "Rebuilding the PDF as an editable document of paragraphs, headings, lists and tables, on this device.",
-  "pdfImport.keepLayout": "Keep exact page layout",
-  "pdfImport.keepLayoutHint": "Open every page as it is drawn, in positioned frames, instead of a flowing document.",
-  "pdfFixed.command": "Keep exact page layout",
-  "pdfFixed.title": "Opening {name} with its exact page layout",
-  "pdfFixed.cancelled": "Reopening {name} was cancelled — the document you had open is still here",
-  "pdfFixed.failed": "Could not reopen {name}: {reason}",
-  "pdfFixed.notPdf": "Only a document opened from a PDF can be reopened with its exact page layout.",
-  "pdfFixed.already": "This PDF is already open with its exact page layout.",
-  "pdfReflow.alreadyFlowing": "This PDF is already open as a flowing document.",
-  // The PDF layout switch (`pdf_commands.mjs` `layoutCommands`, the status-bar
-  // chip `pdf_layout_chip.mjs`, View ▸ Page display), UX-051.
-  "pdfLayout.flowing": "Flowing",
-  "pdfLayout.exact": "Exact layout",
-  "pdfLayout.flowingCommand": "PDF layout: Flowing",
-  "pdfLayout.exactCommand": "PDF layout: Exact layout",
-  "pdfLayout.status": "PDF layout: {layout}. Choose a layout",
-  "pdfLayout.notPdf": "Only a document opened from a PDF has a PDF layout to switch.",
-  "findings.pdfFlowing.keepLayout": "To see each page exactly as the PDF draws it, choose Keep exact page layout.",
-  "findings.pdfFlowing.save": "It saves as a Word document. Saved as PDF it is a new file; the original PDF is unchanged.",
-  // Opening a PDF (`pdf_import.mjs`): the progress dialog over the staged import.
-  "pdfImport.title": "Opening {name}",
-  "pdfImport.openFailed": "Could not open {name}: {message}",
-  "pdfImport.intro": "Rebuilding the PDF's pages as editable frames, on this device.",
-  "pdfImport.reading": "Reading the file…",
-  "pdfImport.progress": "Page {done} of {total}",
-  "pdfImport.finishing": "Laying out the pages…",
-  "pdfImport.cancelling": "Cancelling…",
-  "pdfImport.cancel": "Cancel",
-  "pdfImport.cancelLabel": "Cancel opening this PDF",
-  "pdfImport.busy": "A PDF is already opening. Wait for it, or cancel it first.",
-  "pdfImport.cancelled": "Opening {name} was cancelled",
-  "pdfImport.cancelledKept": "Opening {name} was cancelled — the document you had open is still here",
-  "pdfImport.encrypted": "{name} is password-protected. Password-protected PDFs cannot be opened yet.",
-  // The lazily loaded PDF module, Convert to flowing document and text
-  // recognition (`pdf_import.mjs`, `pdf_commands.mjs`, `docs/182` §17a).
-  "pdfImport.loadingModule": "Loading the PDF reader…",
-  "pdfImport.moduleProgress": "{done} of {total} MB",
-  "pdfImport.moduleFailed": "The PDF reader could not be loaded: {reason}",
-  "pdfReflow.command": "Convert to flowing document",
-  "pdfReflow.title": "Converting {name}",
-  "pdfReflow.intro": "Rebuilding the PDF as paragraphs, headings, lists and tables in a new document, on this device.",
-  "pdfReflow.cancelLabel": "Cancel converting this PDF",
-  "pdfReflow.cancelled": "Converting {name} was cancelled — the PDF is still open",
-  "pdfReflow.failed": "Could not convert {name}: {reason}",
-  "pdfReflow.notPdf": "Only a document opened from a PDF can be converted to a flowing document.",
-  "pdfReflow.fileName": "{name} (flowing).docx",
-  "findings.pdfReflow.title": "A flowing document rebuilt from a PDF",
-  "findings.pdfReflow.new": "This is a new document. The PDF it was rebuilt from is unchanged; open it again to return to its pages.",
-  "findings.pdfReflow.inferred": "Headings, lists, tables, columns and footnotes were inferred from the page layout. Check them before you rely on them.",
-  "findings.pdfReflow.source": "It was built from the PDF as it was opened: edits made to the PDF's pages are not in it.",
-  "pdfOcr.title": "Recognising text in {name}",
-  "pdfOcr.intro": "Reading the scanned pages on this device. Nothing is uploaded.",
-  "pdfOcr.cancelLabel": "Cancel recognising text",
-  "findings.pdf.ocrTitle": "Scanned pages",
-  "findings.pdf.ocrPending": "Pages whose text is only a picture: {count}. Their text is not in the document yet.",
-  "findings.pdf.ocrApplied": "The text of the scanned pages was recognised on this device ({provider}). Check it against the page before you rely on it.",
-  "menuGroup.pdf": "PDF",
-  "findings.feature.pdfIncrementalUpdate": "Edited pages, added to the original PDF as an update",
-  "findings.feature.pdfPageCarriedOver": "Pages kept exactly as in the original PDF",
-  "findings.feature.pdfEarlierRevision": "Replaced text, still recoverable from the PDF's earlier version",
-  "findings.feature.pdfSignatureEarlier": "Signatures, which cover only the PDF's earlier version",
-  "findings.feature.pdfCertificationBroken": "The PDF's certification, which the edit invalidates",
-  "findings.feature.pdfOriginalWrittenBack": "The original PDF, written back unchanged",
-  "findings.feature.pdfPreserveFallback": "Edits that could not be added to the original PDF, so the PDF was regenerated",
   // The open path's status lines (`editor_file_open.mjs`, `editor_file_pick.mjs`).
-  "fileOpen.ready": "Ready — open a .docx, .odt, .rtf, .pdf, .md, .html, .json or .txt",
+  "fileOpen.ready": "Ready — open a .docx, .odt, .rtf, .md, .html, .json or .txt",
   "fileOpen.opening": "Opening {name}…",
-  "filePick.unsupported": "Please choose a .docx, .odt, .rtf, .pdf, .md, .html, .json or .txt file",
+  "fileOpen.openFailed": "Could not open {name}: {message}",
+  "filePick.unsupported": "Please choose a .docx, .odt, .rtf, .md, .html, .json or .txt file",
   "findings.close": "Close",
   "findings.closeLabel": "Close compatibility findings",
-  // What each finding IS, in words a reader shares (`109` FID-AT-05,
-  // `findings_catalogue.mjs`). The engine's id stays on the row, muted, for
+  // What each finding IS, in words a reader shares (`findings_catalogue.mjs`).
+  // The engine's id stays on the row, muted, for
   // support; this is what is read first. Word's own UI names are used where
   // Word has one ("Lock aspect ratio", "Decimal symbol", "Page color"). None of
   // these says whether the thing was kept or lost — the group heading a row
@@ -1514,7 +1368,7 @@ export const EN_STRINGS = Object.freeze({
   // rows moved to `outline_panel.mjs`: the module takes its vocabulary as input,
   // so this is the one place the sentence is written down.
   "outline.noHeadings": "No headings yet. Apply a Heading style to build an outline.",
-  // References ▸ Insert caption (OO-005). The dialog's own labels are in the
+  // References ▸ Insert caption. The dialog's own labels are in the
   // markup beside their English; these are the ones a script composes.
   "captionDialog.headingLevel": "Heading {level}",
   "captionDialog.labelNameRequired": "Type a name for the new label.",
@@ -1581,7 +1435,7 @@ export const EN_STRINGS = Object.freeze({
   "paste.loss.note": "footnote references",
   "paste.loss.fieldRange": "field codes",
   "paste.loss.trackedMove": "tracked moves",
-  // Foreign HTML (docs/174 TA-11): structure rebuilt only at a body caret
+  // Foreign HTML: structure rebuilt only at a body caret
   // outside Suggesting; elsewhere it arrives as paragraphs, and pictures in the
   // HTML are never fetched. Said rather than done silently.
   "paste.flattened": "Pasted, but {items} became ordinary paragraphs here.",
@@ -1590,7 +1444,7 @@ export const EN_STRINGS = Object.freeze({
   "paste.flattened.table": "tables",
   "paste.dropped.pictures": "Pictures in the pasted content were not brought across.",
 
-  // AutoCorrect options (docs/174 TA-05, TA-06; `autocorrect.mjs`). Three
+  // AutoCorrect options (`autocorrect.mjs`). Three
   // switches, one composed label and one composed status line, so a translator
   // sees each shape once.
   "autocorrect.smartQuotes": "Smart quotes",
@@ -1600,8 +1454,8 @@ export const EN_STRINGS = Object.freeze({
   "autocorrect.stateOff": "off",
   "autocorrect.statusOn": "{name} on",
   "autocorrect.statusOff": "{name} off",
-  // The rest of Word's switches and the AutoCorrect options dialog (`docs/109`
-  // RM-19; `autocorrect_dialog.mjs`, `autocorrect_table.mjs`).
+  // The rest of Word's switches and the AutoCorrect options dialog
+  // (`autocorrect_dialog.mjs`, `autocorrect_table.mjs`).
   "autocorrect.replace": "Replace text as you type",
   "autocorrect.capitalise": "Capitalise first letters",
   "autocorrect.capitaliseCells": "Capitalise table cells",
@@ -1619,7 +1473,7 @@ export const EN_STRINGS = Object.freeze({
   "autocorrect.listsReset": "The lists for {language} are back to their defaults",
   "autocorrect.languageShown": "Showing the lists for {language}",
 
-  // The language of the selected text (`docs/109` RM-42; `language_selection.mjs`).
+  // The language of the selected text (`language_selection.mjs`).
   "language.command": "Set language…",
   "language.none": "No language set (the default, {language})",
   "language.withSpelling": "{language} — spelling checked",
@@ -1631,7 +1485,7 @@ export const EN_STRINGS = Object.freeze({
   "language.statusTip": "Text language: {language}. Click to change it.",
   "language.property": "Language",
 
-  // Non-breaking space and the Symbol dialog's special characters (RM-19).
+  // Non-breaking space and the Symbol dialog's special characters.
   "insert.nonBreakingSpace": "Non-breaking space",
   "glyph.special": "Special characters",
   "glyph.nonBreakingSpace": "No-break space",
@@ -1640,7 +1494,7 @@ export const EN_STRINGS = Object.freeze({
   "glyph.emSpace": "Em space",
   "glyph.thinSpace": "Thin space",
 
-  // ── Version history (docs/139, docs/140, ADR-038/ADR-039) ──────────────────
+  // ── Version history ──────────────────
   //
   // `version_history.mjs` returns status CODES and no English at all, because a
   // storage layer that hard-codes sentences cannot be localised. This is the
@@ -1701,7 +1555,7 @@ export const EN_STRINGS = Object.freeze({
   "versionHistory.kind.recovery": "Recovered",
 
   // The two relative day headings everybody recognises, and no others: "3 days
-  // ago" as a group heading makes a timeline harder to read, and docs/139 §14
+  // ago" as a group heading makes a timeline harder to read, and the design
   // forbids a relative label standing in for the exact date.
   "versionHistory.day.today": "Today",
   "versionHistory.day.yesterday": "Yesterday",
@@ -1729,8 +1583,8 @@ export const EN_STRINGS = Object.freeze({
   "versionHistory.row.wordsAdded": "Words added: {count}",
   "versionHistory.row.wordsRemoved": "Words removed: {count}",
 
-  // Said, not whispered. SKILL §10 forbids a silent no-op, and a capture that
-  // found nothing new to keep used to be exactly that: no row appeared and
+  // Said, not whispered. The house rule forbids a silent no-op, and a capture
+  // that found nothing new to keep used to be exactly that: no row appeared and
   // nothing explained why. This is the panel's line for it — the status channel
   // stays out of it on purpose, because a Save's own "Saved <name>" is the
   // sentence the reader needs at that moment and two sentences about one act
@@ -1747,8 +1601,8 @@ export const EN_STRINGS = Object.freeze({
   // because "More actions" repeated once per row names nothing.
   "versionHistory.rowActions": "Actions for the version from {when}",
   "versionPanel.restoreThisVersion": "Restore this version",
-  // The two ways out of a version that are not "replace my document with it"
-  // (`docs/139` VH-007). Google Docs offers both at exactly this moment.
+  // The two ways out of a version that are not "replace my document with it".
+  // Google Docs offers both at exactly this moment.
   "versionPanel.makeACopy": "Make a copy",
   "versionPanel.downloadThisVersion": "Download this version",
   "versionPanel.nameThisVersion": "Name this version…",
@@ -1763,10 +1617,10 @@ export const EN_STRINGS = Object.freeze({
   "versionHistory.headNotRestorable": "This is the current version — there is nothing to restore",
   "versionHistory.headNotDeletable": "This is the current version, so it can't be deleted",
   // CORRECTED 2026-10-01. This read "Comparing one version with another is not
-  // built yet", and the comment above it said the structural diff was `docs/140`
-  // H3 and not built. The diff was built the whole time — `misty-docs-diff` plus
-  // `misty-docs-wasm/src/diff.rs` — and the PANEL was not, which `docs/140`
-  // §8-13 already said. Show changes is live now, and this sentence is what it
+  // built yet", and the comment above it said the structural diff was the design
+  // and not built. The diff was built the whole time — `misty-docs-diff` plus
+  // `misty-docs-wasm/src/diff.rs` — and the PANEL was not, which the design
+  // already said. Show changes is live now, and this sentence is what it
   // says when the surface that shows a comparison is not available at all: an
   // embedded editor composed without the Compare panel, where the capability
   // genuinely is not there. `earliestNotComparable` is the other refusal.
@@ -1775,7 +1629,7 @@ export const EN_STRINGS = Object.freeze({
   // RENAMED FROM `headNotComparable` 2026-10-05, English and all eighteen
   // translations, because the row that refuses has changed. That sentence read
   // "This is the current version — comparing it with itself would show nothing",
-  // and it was true of a comparison against the document on screen. ADR-062
+  // and it was true of a comparison against the document on screen. The design
   // compares a version against its PREDECESSOR, so the head is now the most
   // useful row in the panel and the one with nothing to compare against is the
   // earliest version still kept.
@@ -1783,7 +1637,7 @@ export const EN_STRINGS = Object.freeze({
     "This is the earliest version kept — there is nothing before it to compare with",
 
   // The counts and the policy, under the list. A person who cannot see the bound
-  // cannot trust the promise (docs/139 §12).
+  // cannot trust the promise.
   "versionHistory.kept.one": "{count} version kept",
   "versionHistory.kept.other": "{count} versions kept",
   "versionHistory.footerDetail": "{size} in this browser · {named} of {limit} named",
@@ -1821,13 +1675,13 @@ export const EN_STRINGS = Object.freeze({
   "versionHistory.restore.cannotKeepCurrent":
     "The document on screen could not be kept as a version ({message}), so it was not replaced.",
   "versionHistory.restore.failed": "That version could not be restored: {message}",
-  // Shared version history in a room (docs/175 §11, HF-362): the room's versions,
+  // Shared version history in a room: the room's versions,
   // kept and authored by the host, beside this device's own capture.
 
   "versionHistory.restored":
     "Restored the version from {when}. The document you replaced is still in the timeline.",
 
-  // ---- Getting a version out (docs/139 VH-007) -----------------------------
+  // ---- Getting a version out -----------------------------
   // A download hands over the checkpoint's own bytes, so it cannot differ from
   // what the preview showed. What CAN surprise a reader is what was already lost
   // when that artifact was written, and a format this build no longer knows —
@@ -1871,7 +1725,7 @@ export const EN_STRINGS = Object.freeze({
   "versionHistory.clear.done.one": "Deleted {count} version and freed {size}.",
   "versionHistory.clear.done.other": "Deleted {count} versions and freed {size}.",
 
-  // ---- Touch selection (docs/105 UX-018, docs/148 §9) -----------------------
+  // ---- Touch selection -----------------------
   // The two drag handles a finger uses to make and adjust a selection. They are
   // the only visible selection affordance on a touch device, so they are named
   // rather than decorative: a screen reader explores a touchscreen by touch and
@@ -1882,16 +1736,16 @@ export const EN_STRINGS = Object.freeze({
   "touchSelection.startHandle": "Selection start",
   "touchSelection.endHandle": "Selection end",
 
-  // ---- Tables (docs/141) ---------------------------------------------------
+  // ---- Tables ---------------------------------------------------
   // The four reasons a Table-band control can be unavailable. They were already
   // the MENU's sentences, written as literals in `tableToolCommands`, while the
-  // band kept its authored tooltip and explained nothing (TBL-03). One source
+  // band kept its authored tooltip and explained nothing. One source
   // for one sentence, so band and menu cannot drift into disagreeing about the
   // same precondition.
   "table.reason.caretOutsideTable": "Place the caret in a table",
   "table.reason.merged": "Unavailable for merged or spanned tables",
   "table.reason.rowHeights": "Rows need a fixed or minimum height before distribution",
-  // REWORDED with the cell range (`docs/141` D-3). It used to read "Select a
+  // REWORDED with the cell range. It used to read "Select a
   // row, column, or table before merging", which named the three degenerate
   // rectangles `mergeTableSelection` could take — and was therefore a statement
   // about the old API rather than about the rule. `mergeTableCellRange` takes any
@@ -1901,7 +1755,7 @@ export const EN_STRINGS = Object.freeze({
   // cell, which is the common way to meet it.
   "table.reason.mergeSelection": "Select two or more cells before merging",
   // Unmerge is offered whenever the table HAS a merge somewhere, because
-  // `TableInfo` reports no per-cell merge state (TBL-20) — `regular` is a
+  // `TableInfo` reports no per-cell merge state — `regular` is a
   // whole-table boolean. A table with no merge at all can therefore be refused
   // before the engine is asked.
   "table.reason.cellNotMerged": "This cell is not merged",
@@ -1910,7 +1764,7 @@ export const EN_STRINGS = Object.freeze({
   // the live region is the only channel a reader who cannot see it has.
   "table.rowAppended": "Row added at the end of the table",
   "table.atFirstCell": "The caret is already in the first cell of the table",
-  // Tab types a tab character in body text (UX-073). Suggesting mode cannot record
+  // Tab types a tab character in body text. Suggesting mode cannot record
   // an inserted tab as a suggestion yet, so it refuses and says how to proceed.
   "editing.tabNotTrackable": "A tab character cannot be tracked as a suggestion yet; switch to Editing to insert one",
   // A table's size, COLUMNS first — Word's own convention ("4x3 Table" over its
@@ -1925,7 +1779,7 @@ export const EN_STRINGS = Object.freeze({
   // `Selected table ${mode}`, the one table status line that was not localised
   // at all, and glueing a translated noun onto a fixed verb is what these three
   // keys exist to avoid.
-  // The table chrome layer's refusal and its two announcements (`docs/141` D-1).
+  // The table chrome layer's refusal and its two announcements.
   //
   // `notTracked` is the sentence `tableToolCommands` already shows on a disabled
   // structural command, routed through a key so the boundary gesture and the menu
@@ -1943,7 +1797,7 @@ export const EN_STRINGS = Object.freeze({
   "table.selectedRow": "Row selected",
   "table.selectedColumn": "Column selected",
   "table.selectedTable": "Table selected",
-  // The cell RANGE's own announcement (`docs/141` D-3). A plural family rather
+  // The cell RANGE's own announcement. A plural family rather
   // than "{count} cells": the live region is the only channel a reader who
   // cannot see the fill has, and "1 cells selected" is the kind of thing a
   // catalogue exists to stop. `one` is reachable — a drag can shrink back to its
@@ -1956,7 +1810,7 @@ export const EN_STRINGS = Object.freeze({
   // it reads as the rule it is — a merged cell is one cell and cannot be half
   // selected.
   "table.selectionExpanded": "expanded to whole merged cells",
-  // The gutter's insert affordance (`docs/141` D-2). The tooltip is what the `+`
+  // The gutter's insert affordance. The tooltip is what the `+`
   // disc says before it is pressed and the announcement is what it says after,
   // because the disc is a pointer affordance and the live region is the only
   // channel that reports the result.
@@ -1965,8 +1819,8 @@ export const EN_STRINGS = Object.freeze({
   "table.rowInserted": "Row inserted",
   "table.columnInserted": "Column inserted",
   // What every OTHER structural table edit says once it lands, from the band,
-  // the Table menu, the context menu and the palette alike (HF-346,
-  // `table_band.mjs` `TABLE_EDIT_ANNOUNCEMENTS`). They used to run in silence.
+  // the Table menu, the context menu and the palette alike (`table_band.mjs`
+  // `TABLE_EDIT_ANNOUNCEMENTS`). They used to run in silence.
   "table.rowDeleted": "Row deleted",
   "table.columnDeleted": "Column deleted",
   "table.tableDeleted": "Table deleted",
@@ -2014,7 +1868,7 @@ export const EN_STRINGS = Object.freeze({
   "shape.drawHint": "Drag on the page to draw the shape · click for the default size · Esc to cancel",
   "shape.drawCancelled": "Drawing cancelled",
   "shape.added": "{shape} added",
-  // Shape Outline ▸ Dashes and ▸ Arrows (`shape_outline_style.mjs`, RM-30): Word's names.
+  // Shape Outline ▸ Dashes and ▸ Arrows (`shape_outline_style.mjs`): Word's names.
   "shape.dashes": "Dashes",
   "shape.dash.solid": "Solid",
   "shape.dash.roundDot": "Round dot",
@@ -2033,7 +1887,7 @@ export const EN_STRINGS = Object.freeze({
   "shape.arrows.stealthEnd": "Stealth arrow at end",
   "shape.arrows.diamondEnd": "Diamond at end",
   "shape.arrows.ovalEnd": "Round end",
-  // Shape Fill ▸ Gradient (`shape_gradient.mjs`, RM-30): Word's directions.
+  // Shape Fill ▸ Gradient (`shape_gradient.mjs`): Word's directions.
   "shape.gradient": "Gradient",
   "shape.gradient.linearDown": "Linear down",
   "shape.gradient.linearUp": "Linear up",
@@ -2041,7 +1895,7 @@ export const EN_STRINGS = Object.freeze({
   "shape.gradient.linearLeft": "Linear left",
   "shape.gradient.linearDiagonal": "Linear diagonal",
   "shape.gradient.fromCenter": "From center",
-  // Shape Effects ▸ Shadow (`shape_shadow.mjs`, `docs/153` object.shape-shadow):
+  // Shape Effects ▸ Shadow (`shape_shadow.mjs`):
   // Word's outer presets, named by where the shadow falls.
   "shape.shadow": "Shadow",
   "shape.shadow.none": "No shadow",
@@ -2060,8 +1914,7 @@ export const EN_STRINGS = Object.freeze({
   "shape.shadow.bad.angle": "Enter the angle in degrees.",
   "shape.shadow.bad.distance": "Distance is from 0 to 200 pt.",
   "shape.shadow.bad.blur": "Blur is from 0 to 100 pt.",
-  // Layout ▸ More layout options (`object_layout_options.mjs`, `docs/153`
-  // object.advanced-layout-options).
+  // Layout ▸ More layout options (`object_layout_options.mjs`).
   "object.layoutOptions": "More layout options…",
   "object.layoutOptions.inline": "Choose a text wrapping other than In line first",
   "object.layoutOptions.badDistance": "Distance from text is from 0 to 1584 pt.",
@@ -2092,7 +1945,7 @@ export const EN_STRINGS = Object.freeze({
   // Stacking. One engine op behind four commands, because “forward” and “to
   // front” are different intentions even when a document has two objects.
   "object.arrange": "Arrange",
-  // Arrange ▸ Align (`object_align.mjs`, RM-28): Word's and ONLYOFFICE's rows.
+  // Arrange ▸ Align (`object_align.mjs`): Word's rows.
   "object.align": "Align",
   "object.align.left": "Align left",
   "object.align.center": "Align center",
@@ -2125,11 +1978,11 @@ export const EN_STRINGS = Object.freeze({
   "object.addedToSelection": "Added to the selection",
   // Rotation and flips — Word's Rotate menu, the same four rows.
   "object.rotate": "Rotate",
-  // The right-click menu's one Crop submenu for a picture's crop family (docs/184 D-12).
+  // The right-click menu's one Crop submenu for a picture's crop family.
   "object.cropSubmenu": "Crop",
-  // Where an over-budget context menu folds its trailing groups (docs/184 D-12).
+  // Where an over-budget context menu folds its trailing groups.
   "context.more": "More",
-  // A hovered link's tooltip line under its target (audit CANVAS-16). {key} is
+  // A hovered link's tooltip line under its target. {key} is
   // the platform's modifier, Ctrl or ⌘.
   "link.followHint": "{key}+Click to follow the link",
   "object.rotate.right90": "Rotate right 90°",
@@ -2150,16 +2003,16 @@ export const EN_STRINGS = Object.freeze({
   // menu row is the second surface, because a gesture nobody told you about is
   // not reachable.
   "object.addText": "Add text",
-  // Change Shape (RM-30): Word's Edit Shape ▸ Change Shape.
+  // Change Shape: Word's Edit Shape ▸ Change Shape.
   "object.changeShape": "Change shape",
   "object.changeShape.done": "Shape changed",
   "object.addText.notAShape": "Only a shape can hold text this way",
-  // Word's Change Picture (`docs/109` HF-252). The status line says what was
+  // Word's Change Picture. The status line says what was
   // KEPT, and asks for the one check a person must make: alt text written for
   // the old picture may not describe the new one.
   "object.changePicture": "Change picture",
   "object.changePicture.menu": "Change picture…",
-  // The object toolbar (`object_bar.mjs`, `docs/172`): its accessible name per
+  // The object toolbar (`object_bar.mjs`): its accessible name per
   // kind, and the actions that were hard-coded English.
   "object.bar.image": "Image actions",
   "object.bar.textbox": "Text box actions",
@@ -2176,11 +2029,11 @@ export const EN_STRINGS = Object.freeze({
   "object.changePicture.unreadable": "Could not read that image",
   "object.changePicture.done": "Picture changed — its size, position, wrap and border were kept",
   "object.changePicture.doneAltText": "Picture changed — check that its alt text still describes the new picture",
-  // Word's Picture Border: a picture's outline, under Word's name for it (HF-254).
+  // Word's Picture Border: a picture's outline, under Word's name for it.
   "object.pictureBorder": "Picture border",
   "object.pictureBorder.short": "Border",
-  // The picture tools beside Crop (`picture_tools.mjs`, RM-29): ONLYOFFICE's
-  // Crop ▸ Fill / Fit, Reset crop and Actual Size.
+  // The picture tools beside Crop (`picture_tools.mjs`): Crop ▸ Fill / Fit,
+  // Reset crop and Reset size.
   "object.picture.cropFill": "Crop to fill",
   "object.picture.cropFit": "Crop to fit",
   "object.picture.resetCrop": "Reset crop",
@@ -2195,11 +2048,11 @@ export const EN_STRINGS = Object.freeze({
   "object.picture.fileName": "Picture",
   "object.picture.reason.noFile": "This picture's image file is not in the document",
   // Crop mode's arrows move the kept area; with nothing cropped there is nothing
-  // to move, and the key says so rather than doing nothing (`docs/104` HF-106).
+  // to move, and the key says so rather than doing nothing.
   "object.crop.nothingToMove": "Crop an edge first — the arrow keys then move the cropped area",
-  // The text box body's Apply refuses a bad inset rather than doing nothing (HF-253).
+  // The text box body's Apply refuses a bad inset rather than doing nothing.
   "object.textBoxBody.invalid": "Each inset must be a number of inches, 0 or more",
-  // Moving an in-line object to another place in the text (`docs/109` UX-OB-02):
+  // Moving an in-line object to another place in the text:
   // the drag's hint, and Word's F2 "Move to where?" / Shift+F2 "Copy to where?".
   // `{key}` is the copy key's name for this keyboard (Ctrl, or ⌥ on a Mac).
   "object.dragInText.hint": "Release to drop it at the marker · hold {key} to copy · Esc cancels",
@@ -2209,11 +2062,11 @@ export const EN_STRINGS = Object.freeze({
   "object.moveTo.cancelled": "Move cancelled",
   "object.moved": "Moved",
   "object.copied": "Copy placed",
-  // The gutter's REORDER gesture (`docs/141` §4.2.3). The tooltip is on the band
+  // The gutter's REORDER gesture. The tooltip is on the band
   // once it is the selection — the moment it becomes a handle — and the two
   // announcements name both ends of the move, because the live region is the
   // only channel a pointer gesture has and "moved" alone does not say where to.
-  // ---- Proofing (docs/114, docs/146, ADR-042) --------------------------------
+  // ---- Proofing --------------------------------
   //
   // The two switches' announcements moved here from `main.js` when the wiring was
   // extracted into `proofing_chrome.mjs`: they were four English literals against
@@ -2257,7 +2110,7 @@ export const EN_STRINGS = Object.freeze({
     "This browser is not storing data for this page, so a language pack cannot be kept for next time.",
   // Every refusal `proof_packs.mjs` can return, as a sentence. The map from code
   // to key is in `proof_languages.mjs` and a guard asserts it is total: a refusal
-  // with no sentence is a dialog that closes having said nothing (SKILL.md §10).
+  // with no sentence is a dialog that closes having said nothing.
   "proofPack.refusal.hostRefused":
     "The site that provides this editor does not allow language packs to be downloaded.",
   "proofPack.refusal.manifest": "The pack's description could not be read, so nothing was installed.",
@@ -2288,14 +2141,14 @@ export const EN_STRINGS = Object.freeze({
   "proofDocument.notConfigured": "Proofing is not set up for this document.",
   "proofDocument.disposed": "Proofing has been shut down for this document.",
   "table.moveSubmenu": "Move",
-  // The table tools (`table_tools.mjs`, `docs/153` table rows).
+  // The table tools (`table_tools.mjs`, the design table rows).
   "table.tools.insertCellsCommand": "Insert cells…",
   "table.tools.deleteCellsCommand": "Delete cells…",
   "table.tools.splitTableCommand": "Split table",
   "table.tools.convertToTextCommand": "Convert to text…",
   "table.tools.lookSubmenu": "Style options",
   "table.tools.directionSubmenu": "Text direction",
-  // The right-click menu's one type submenu for a table's long tail (docs/184 D-12).
+  // The right-click menu's one type submenu for a table's long tail.
   "table.tools.typeSubmenu": "Table",
   "table.tools.insertDialogCommand": "Insert table by size…",
   "table.tools.textToTableCommand": "Convert text to table…",
@@ -2327,11 +2180,11 @@ export const EN_STRINGS = Object.freeze({
   "table.columnMoved": "Column {from} moved to position {to}",
   // ---- Four capabilities the engine had and the product could not reach -----
   //
-  // The ¶ button (`docs/153` `shell.formatting-marks`), the measurement-unit
-  // preference (`shell.measurement-units`), the border line style
-  // (`table.border-width-style`) and Restrict Editing (`review.restrict-editing`).
-  // Every ROW LABEL in the controls themselves is markup and carries its English
-  // beside its key; what is here is only what a SCRIPT composes.
+  // The ¶ button, the measurement-unit preference (`shell.measurement-units`), the
+  // border line style (`table.border-width-style`) and Restrict Editing
+  // (`review.restrict-editing`). Every ROW LABEL in the controls themselves is
+  // markup and carries its English beside its key; what is here is only what a
+  // SCRIPT composes.
 
   // One sentence for every control that needs an open document and does not have
   // one. It was an unrouted English literal in six places in `main.js` before
@@ -2351,8 +2204,7 @@ export const EN_STRINGS = Object.freeze({
   "formattingMarks.stateOff": "off",
 
   // The unit names a chooser offers. The engine supplies the id, the suffix, the
-  // display precision and the spinner step; the NAME is chrome, and ONLYOFFICE's
-  // own `cmbUnit` rows are names too ("Centimeter", "Point", "Inch").
+  // display precision and the spinner step; the NAME is chrome.
   "units.cm": "Centimetres",
   "units.mm": "Millimetres",
   "units.inch": "Inches",
@@ -2405,11 +2257,10 @@ export const EN_STRINGS = Object.freeze({
   // plural-family prefix rule to answer for it.
   "protect.enforceOff": "Choose a restriction before applying one",
   // Appended when the restriction just changed carried a Word password, which a
-  // change made here removes (ADR-052, updated 2026-10-09). `{status}` is one of
+  // change made here removes. `{status}` is one of
   // the sentences above.
   "protect.withPasswordRemoved": "{status}. The password set in Word was removed.",
-  // The password (`docs/153` `review.protection-password`, ADR-052 as amended
-  // 2026-10-30): the status after a passworded restriction is installed, and the
+  // The password: the status after a passworded restriction is installed, and the
   // three refusals said beside the dialog's fields. `protect.wrongPassword` is
   // also the routed sentence for the engine's `document.protection-wrong-password`.
   "protect.appliedWithPassword": "Editing restricted to: {level}, with a password",
@@ -2417,7 +2268,7 @@ export const EN_STRINGS = Object.freeze({
   "protect.passwordRequired": "Enter the password to change or stop this restriction",
   "protect.wrongPassword": "That isn't the password this restriction was set with",
 
-  // Display for review (`review_display.mjs`, `docs/153` review.display-mode-*).
+  // Display for review (`review_display.mjs`, the design review.display-mode-*).
   // The four mode names and the trigger's tip are markup keys; these are the
   // Original view's read-only reason (the banner a preview shows), a change
   // bar's tooltip, and the refusal when a version preview is already up.
@@ -2425,7 +2276,7 @@ export const EN_STRINGS = Object.freeze({
   "reviewDisplay.changeBar": "Changed here. Click to show all markup",
   "reviewDisplay.previewOpen": "Close the version preview before showing the original",
 
-  // Footnotes and endnotes (`note_commands.mjs`, `docs/153` page.note.*). The
+  // Footnotes and endnotes (`note_commands.mjs`, the design page.note.*). The
   // menu rows and both dialogs are markup keys; these are what the status line
   // says, and the reason the selection-only box is disabled.
   "notes.noMoreFootnotes": "There are no more footnotes that way",
@@ -2436,7 +2287,7 @@ export const EN_STRINGS = Object.freeze({
   "notes.convertNeedsSelection": "Select the text whose notes you want to convert first",
 
   // The DOCUMENT's own `w:documentProtection`, which is the other authority and
-  // asks the same of everyone (ADR-052). Reachable on a document opened from a
+  // asks the same of everyone. Reachable on a document opened from a
   // file with no room at all, and until these keys existed every one of them
   // reached a reader of all nineteen locales in the engine's English. They name
   // the DOCUMENT rather than the reader, which is the distinction `access.rs`
@@ -2724,7 +2575,7 @@ export const EN_STRINGS = Object.freeze({
   "object.editPoints.suggesting": "Editing a shape’s points cannot be tracked yet; switch to Editing to change it",
   "object.editPoints.unavailable": "This shape’s outline can’t be edited",
   "object.editPoints.rotated": "Rotate this shape back to 0° to edit its points",
-  // ---- View and text extras (`editor_view_text.mjs`, `docs/153`) -------------
+  // ---- View and text extras (`editor_view_text.mjs`) -------------
   // Find with a regular expression: the pattern's own error, inline.
   "findPanel.regexInvalid": "Not a valid pattern: {reason}",
   "ui.findReplace.label": "Find and replace",
@@ -2807,7 +2658,7 @@ export const EN_STRINGS = Object.freeze({
   "insertFile.loss": "Inserted {name}, without {items} — those belong to the other document.",
   "paste.loss.sectionBreak": "section breaks",
   "paste.loss.embeddedObject": "embedded objects and charts",
-  // Misty AI as a live co-editor (`docs/183` §23).
+  // Misty AI as a live co-editor.
   "propertiesTabs.paragraph": "Paragraph",
   "propertiesTabs.picture": "Picture",
   "propertiesTabs.table": "Table",
@@ -3743,11 +3594,6 @@ export const EN_STRINGS = Object.freeze({
   "panelReview.tracking": "Tracking",
   "panelReview.wordCount.label": "Word count",
   "panelReview.wordCount.title": "Count words, characters and paragraphs",
-  "pdfLayoutMenu.exact": "Exact layout",
-  "pdfLayoutMenu.flowing": "Flowing",
-  "pdfLayoutMenu.label": "PDF layout",
-  "pdfLayoutStatus.label": "PDF layout",
-  "pdfLayoutStatus.title": "PDF layout",
   "protect.tip": "Restrict what readers may change in this document",
   "reviewAcceptBtn.accept": "Accept",
   "reviewGrammarCheckBtn.grammar": "Grammar",

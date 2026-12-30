@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Applying a layout plan (DGM-14.6): every position, the cleared bends and the refreshed connector
-// points in ONE Yjs transaction, so one Undo puts everything back (6c). BRD-09: the same
+// Applying a layout plan: every position, the cleared bends and the refreshed connector
+// points in ONE Yjs transaction, so one Undo puts everything back (6c). The same
 // transaction records what the plan found drawn inside frames (`props.parent`) and binds loose
 // connector ends that touched a shape, so they stay with what they were drawn on.
 import * as Y from "yjs";
@@ -31,7 +31,7 @@ export function applyLayout(doc: Y.Doc, boardId: string, plan: LayoutPlan, keepB
       const now = readShapes(m);
       const have = new Set(now.filter((s) => s.via?.length).map((s) => s.id));
       for (const id of plan.connectors) if (have.has(id)) updateShape(doc, boardId, id, { via: undefined }, origin);
-      // BRD-38: routed again means from the sides that now face each other (a right-to-left
+      // Routed again means from the sides that now face each other (a right-to-left
       // connector between shapes stacked by "Down" leaves the bottom for the top). Centre-bound
       // ends and named ports keep theirs.
       const byId = new Map(now.map((s) => [s.id, s]));

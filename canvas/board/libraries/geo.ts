@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Outline helpers for the shape libraries (DGM-14.7). They only build SVG path *strings* when a
-// library module loads; the registry still receives plain data (ADR-045 §3). Every shape is our
+// Outline helpers for the shape libraries. They only build SVG path *strings* when a library
+// module loads; the registry still receives plain data. Every shape is our
 // own drawing from first principles (owner policy: no vendor, brand or third-party stencil
 // geometry).
 //
@@ -17,8 +17,7 @@ export type Item = Omit<ShapeDescriptor, "kind" | "version" | "library"> & { nam
 /**
  * A connector preset (crow's foot, Chen, BPMN message flow, mind-map branch…): the fields a new
  * connector gets. `ends` names the end markers `[start, end]`, kept in the connector's `props`;
- * a client that doesn't draw a marker draws the plain connector with the same route and dash
- * (ADR-045 §5).
+ * a client that doesn't draw a marker draws the plain connector with the same route and dash.
  */
 export interface LibraryData {
   id: string;

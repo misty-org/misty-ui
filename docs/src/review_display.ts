@@ -2,8 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Review ▸ Display for review — Word's four views of a reviewed document, in one
-// picker (`docs/153` `review.display-mode-simple-markup`,
-// `review.display-mode-original`, `review.display-mode-final`; `docs/109` RM-31).
+// picker.
 //
 // ---- THE SHAPE, FROM THE REFERENCES ------------------------------------------
 //
@@ -11,9 +10,6 @@
 //     Simple Markup (its default), All Markup, No Markup, Original. In Simple
 //     Markup the text reads as if every change were accepted and a red bar in the
 //     left margin marks each changed line; clicking a bar switches to All Markup.
-//   * ONLYOFFICE: Collaboration ▸ Display mode, `Common.Views.ReviewChanges`
-//     `txtMarkupSimple` / `txtMarkup` / `txtFinal` / `txtOriginal` — the same
-//     four, by the same names (`web-apps/apps/common/main/lib/view/ReviewChanges.js`).
 //
 // So: ONE dropdown on the Review band's Tracking group, four `menuitemradio`
 // rows in Word's order with Word's names, the same four as a Review-menu flyout
@@ -21,7 +17,7 @@
 //
 // ---- WHAT EACH MODE IS, IN THIS ENGINE ---------------------------------------
 //
-//   * All markup — the engine's markup layout (`setShowChanges(true)`, docs/93):
+//   * All markup — the engine's markup layout (`setShowChanges(true)`):
 //     struck deletions and coloured insertions painted into the page, with the
 //     overlay's revision markers on top. Unchanged.
 //   * Simple markup — the EDITING layout, which already reads as accepted
@@ -138,7 +134,7 @@ export function overlayFor(mode: string): ReviewDisplayOverlay {
 /**
  * Installs the picker on the editor context `ed` and returns its surface.
  *
- * @param {object} ed the editor context (`docs/177`).
+ * @param {object} ed the editor context.
  */
 export function createReviewDisplay(ed: ReviewDisplayContext): ReviewDisplay {
   /** `true` for No markup, `false` for Simple markup, while the markup layout is off. */

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Signs and symbols (DGM-14.7): generic pictograms, each our own drawing on a 100 × 100 grid.
+// Signs and symbols: generic pictograms, each our own drawing on a 100 × 100 grid.
 // No text by default; a label can be typed under the glyph.
 import { HEART } from "./basic";
 import { G, join, type Item, type LibraryData } from "./geo";

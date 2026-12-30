@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Working together (DGM-14 S10, prototype 10a-10c; ADR-045 §6).
+// Working together.
 // - Others' selections and rings are drawn by the board (`peerSel`); this adds the panel notice
 //   "Lea is editing this shape too" (`PeerNotice`).
 // - Orphan connector (10b): someone deletes a shape a connector is bound to. The binding stays

@@ -59,9 +59,9 @@ interface Props {
 }
 
 const ACTION_LABEL: Record<MaintenanceAction, string> = {
-  "remove-worktree": "Remove linked worktree",
+  "remove-worktree": "Remove worktree",
   archive: "Archive workspace",
-  "prune-stale": "Prune stale worktree registration",
+  "prune-stale": "Prune worktree",
 };
 
 const RUN_RANK: Record<MaintenanceRunRow["status"], number> = {
@@ -480,7 +480,7 @@ export function WorkspaceMaintenance(props: Props) {
               {stale.length > 0 && (
                 <div className="flex flex-col gap-1">
                   <Text as="div" size="meta" tone="muted" className="font-medium">
-                    Stale worktree registrations
+                    Stale worktrees
                   </Text>
                   <div className="divide-y divide-charcoal-border">
                     {stale.map((item) => (

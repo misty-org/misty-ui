@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Find and replace in a canvas (SRCH-01, ADR-066, docs/34 §4.2): client-side over the live
+// Find and replace in a canvas: client-side over the live
 // document, so it sees every collaborator's latest text. Replace is ordinary editing.
 //
 // Where it looks, in document order: text blocks (never inside a mention chip, a date chip or
@@ -13,7 +13,7 @@ import * as Y from "yjs";
 import { blockMap } from "../lib/blocks";
 
 export const MAX_MATCHES = 10_000;
-/** Time budget of one pass over the canvas for a pattern (docs/34 §4.2). */
+/** Time budget of one pass over the canvas for a pattern. */
 export const BUDGET_MS = 50;
 /** Undo origin of replace writes outside the text (cells, board shapes). */
 export const FIND_ORIGIN = { source: "@misty/canvas/find" };
@@ -167,7 +167,7 @@ function shapeOrder(board: Y.Map<unknown>): string[] {
   if (shapes instanceof Y.Map) for (const k of shapes.keys()) if (!ids.includes(k)) ids.push(k);
   return ids;
 }
-/** Board text in reading order: top to bottom, then left to right (docs/34 frame 1e). */
+/** Board text in reading order: top to bottom, then left to right. */
 function readingOrder(board: Y.Map<unknown>): { id: string; m: Y.Map<unknown> }[] {
   const shapes = board.get("shapes");
   if (!(shapes instanceof Y.Map)) return [];

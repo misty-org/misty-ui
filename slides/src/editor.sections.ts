@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Home > Section (`UX-006`): Add Section, Rename Section, Remove Section, Collapse
+// Home > Section: Add Section, Rename Section, Remove Section, Collapse
 // All and Expand All, and each section's header in the thumbnail pane, which a click
 // collapses or expands, as PowerPoint's.
 //

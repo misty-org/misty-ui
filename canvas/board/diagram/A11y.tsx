@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Diagram keyboard and accessibility (DGM-14 S5, prototype 5a-5d): the Outline tab, Commands (⌘K),
+// Diagram keyboard and accessibility: the Outline tab, Commands (⌘K),
 // drawing a connector from the keyboard (C), the shortcuts sheet (?) and the live region.
 // Part of the lazy diagram chunk. Canvas actions run as the canvas's own shortcuts, dispatched on
 // it, so this file does not reach into the canvas code.
@@ -23,7 +23,7 @@ export interface DiagramCanvas {
   select: (ids: string[]) => void;
   /** Moves the view so the shape is in the middle (zoom unchanged). */
   reveal?: (id: string) => void;
-  /** BRD-13: the selection toolbar's align and distribute, for Commands. */
+  /** The selection toolbar's align and distribute, for Commands. */
   align?: (mode: "left" | "hcenter" | "right" | "top" | "vcenter" | "bottom") => void;
   distribute?: (axis: "h" | "v") => void;
 }

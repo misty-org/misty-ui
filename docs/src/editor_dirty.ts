@@ -3,7 +3,7 @@
 
 // Unsaved-work tracking: the saved and current revisions, the document epoch,
 // and the one answer to "is this document dirty" that Save, the unload guard
-// and drafts all read. Moved out of `main.js` unchanged (docs/177); it reaches
+// and drafts all read. Moved out of `main.js` unchanged; it reaches
 // the rest of the editor only through the context `ed`.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { CAPTURE_REASON } from "./version_history";
@@ -32,7 +32,7 @@ export interface EditorDirtyEd {
   discardOwnDraft(): unknown;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createDirtyTracking(ed: EditorDirtyEd) {
   const scope = currentScope();
@@ -79,8 +79,8 @@ export function createDirtyTracking(ed: EditorDirtyEd) {
   function noteDocumentEdited(revision: number | null | undefined) {
     ed.clearFindParagraphCache();
     // Every landed edit can add or remove a floating object, so the memoized
-    // yes/no answer is dropped here — the one choke point every edit passes
-    // (`109` HF-183). Costs one engine call on the next question, which is the
+    // yes/no answer is dropped here — the one choke point every edit passes.
+    // Costs one engine call on the next question, which is the
     // price of not asking on every keystroke.
     ed.objectPresence.forget();
     if (revision === null || revision === undefined) ed.revisionUnreadable = true;
@@ -90,14 +90,14 @@ export function createDirtyTracking(ed: EditorDirtyEd) {
     withdrawUndoSnackbarOnEdit({ unreadable: revision === null || revision === undefined }, scope);
     ed.setDocumentState("edited");
     // Autosave's only contact with the edit path, and it must stay O(1) in
-    // document size (docs/107 §4): this stores an integer and re-arms a timer.
+    // document size: this stores an integer and re-arms a timer.
     // The snapshot itself is taken from that timer, never from a keystroke.
     ed.noteDraftDirty();
     // Spelling's only contact with it, under the same constraint and for the
-    // same reason: a keystroke must never touch the dictionary (docs/114 §3).
+    // same reason: a keystroke must never touch the dictionary.
     ed.spellChecker.noteEdited();
     host?.changed?.();
-    // An edit that changed the document's Track Changes setting — an Undo — moves the mode with it (HF-283).
+    // An edit that changed the document's Track Changes setting — an Undo — moves the mode with it.
     ed.reviewTracking.follow(ed.doc?.trackRevisions, ed.reviewMode, (mode) => ed.setReviewMode(mode, { restoreFocus: false }));
   }
 
@@ -122,11 +122,11 @@ export function createDirtyTracking(ed: EditorDirtyEd) {
     ed.revisionUnreadable = false;
     ed.restoredFromDraft = false;
     ed.setDocumentState("downloaded");
-    // An explicit Save is ALWAYS a version (ADR-038 / `docs/139` §18 question 3):
-    // it is the point a user recognises in a timeline, and because checkpoints are
-    // content-addressed a Save whose bytes are identical to the last version costs
-    // one ~300-byte row rather than a second copy of the document. This takes its
-    // own snapshot in the document's own format — the download may have been a PDF,
+    // An explicit Save is ALWAYS a version: it is the point a user recognises in a
+    // timeline, and because checkpoints are content-addressed a Save whose bytes
+    // are identical to the last version costs one ~300-byte row rather than a
+    // second copy of the document. This takes its own snapshot in the document's
+    // own format — the download may have been a PDF,
     // and a checkpoint has to be fidelity-capable whatever was handed over.
     ed.versionHistory.capture(CAPTURE_REASON.SAVE);
     // The user has the bytes, so the draft has nothing left to protect. Keeping

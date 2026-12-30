@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Running a macro (`MACRO-01`, docs/99): the editor's half of the engine.
+// Running a macro: the editor's half of the engine.
 //
 // The macro itself runs in `macro.worker.js`, against a private copy of the
 // workbook, and comes back as a list of engine calls. This module does the two
@@ -14,13 +14,13 @@
 // * **Apply it as one step.** The list is replayed against the real session
 //   through the same `session_*` calls the editor's own commands make, under
 //   one undo mark, then folded with `session_group_undo_since` — the mechanism
-//   typed entry uses to fold a value and the column widening it caused
-//   (`XL-UX-036`). Collaborators receive each call as the ordinary operation it
+//   typed entry uses to fold a value and the column widening it caused.
+//   Collaborators receive each call as the ordinary operation it
 //   is; only the local history is regrouped. If any call fails the whole run is
 //   taken back, so a run is all or nothing.
 //
-// No UI here (the Macros window is `MACRO-02`). `runMacro` is the entry point a
-// window, a command or a host will call.
+// No UI here (the Macros window is `editor.macros-window.ts`). `runMacro` is
+// the entry point a window, a command or a host will call.
 
 import { REPLAYABLE } from "./macro.api";
 import {
@@ -87,7 +87,7 @@ interface MacroUiStep {
   c1?: unknown;
 }
 
-/// docs/99 §5: a time limit per run. Generous for anything a person would
+/// A time limit per run. Generous for anything a person would
 /// write; a loop that never ends is stopped well before the tab feels hung.
 export const MACRO_TIME_LIMIT_MS = 5_000;
 /// The most engine calls one run may make (each cell written is one).
@@ -159,7 +159,7 @@ function runInWorker(source: string, { timeLimitMs, maxOps, name, guid }: Worker
         e.preventDefault?.();
         fail("MacroError", e.message || "the macro worker failed");
       };
-      // What the macro calls `fetch` lands here (`MACRO-13`, docs/99 §5a).
+      // What the macro calls `fetch` lands here.
       const label = String(name || "Macro");
       stopNetwork = serveNetwork(worker, {
         kind: "macro",

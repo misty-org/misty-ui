@@ -24,7 +24,7 @@ export function SelectionMenu({
     <View
       onLayout={({ nativeEvent: { layout } }) => setSize({ width: layout.width, height: layout.height })}
       style={{ left, top: over < 4 ? at.bottom + 27 : over, opacity: size.width ? 1 : 0 }}
-      className="absolute flex-row overflow-hidden rounded-xl border-[0.5px] border-charcoal-border-strong bg-charcoal-card px-1"
+      className="absolute flex-row overflow-hidden rounded-xl border-[1px] border-charcoal-border-strong bg-charcoal-card px-1"
     >
       {actions.map(({ label, danger, onPress }) => (
         <Press key={label} accessibilityLabel={label} wash="rounded-lg bg-control-active" className="min-h-10 justify-center px-3" onPress={onPress}>

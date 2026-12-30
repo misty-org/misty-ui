@@ -1,5 +1,5 @@
 "use client";
-import { useOverlaySide } from "./OverlaySide";
+import { resolveOverlayAlign, useOverlaySide } from "./OverlaySide";
 import { OutOfRow } from "../controls/RowContext";
 
 import * as PopoverPrimitive from "@radix-ui/react-popover";
@@ -127,6 +127,8 @@ const PopoverContent = React.forwardRef<
     ref,
   ) => {
     const placement = useOverlaySide();
+    const resolvedSide = side ?? placement;
+    const resolvedAlign = resolveOverlayAlign(resolvedSide, align);
     const touch = useTouch();
     if (touch) {
       return (
@@ -142,8 +144,8 @@ const PopoverContent = React.forwardRef<
           forceMount={forceMount}
           data-slot="popover-content"
           data-kind={kind}
-          align={align}
-          side={side ?? placement}
+          align={resolvedAlign}
+          side={resolvedSide}
           sideOffset={sideOffset}
           collisionPadding={collisionPadding}
           className={cn(
@@ -213,7 +215,11 @@ function PopoverBody({
   role?: string;
 }) {
   return (
-    <div data-slot="popover-body" className="mt-2 grid min-w-0 gap-2 first:mt-0" {...props}>
+    <div
+      data-slot="popover-body"
+      className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 first:mt-0"
+      {...props}
+    >
       {children}
     </div>
   );

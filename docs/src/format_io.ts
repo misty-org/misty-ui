@@ -10,7 +10,7 @@
 // Save picker as the raw strings `text.markdown` and
 // `org.openxmlformats.wordprocessingml.template`. A capability that ships with no
 // name is a capability that did not arrive, so the name moved to where every
-// other user-facing string in the editor lives (`en_strings.mjs`, `docs/124`) and
+// other user-facing string in the editor lives (`en_strings.mjs`) and
 // is resolved through `t()` at RENDER time. Reading it at render also means a
 // locale change repaints the picker into the new language without this table
 // being rebuilt.
@@ -25,11 +25,11 @@
 // The `mime` beside each name is the MEDIA TYPE THE ENGINE ITSELF WRITES on the
 // artifact it hands back (`ExportArtifact::mime_type`), copied here for the one
 // caller that has bytes but no artifact: **a version downloaded out of the
-// checkpoint store** (`docs/139` VH-007). Every other download comes straight
+// checkpoint store**. Every other download comes straight
 // from an export and uses `artifact.mimeType`, which is why this column did not
 // exist before — a stored checkpoint is bytes plus a format id, and the format →
-// media type answer had nowhere to live. `docs/139` named exactly that as what
-// VH-007 was waiting on.
+// media type answer had nowhere to live. The design named exactly that as what
+// an earlier change was waiting on.
 //
 // Copied, therefore GUARDED: `format_io.test.mjs` reads the `const *_MIME`
 // declarations out of the Rust sources and fails if this table and the engine
@@ -50,10 +50,7 @@ export interface FormatInfo {
 }
 
 export const FORMAT_CATALOG: Readonly<Record<string, FormatCatalogEntry>> = Object.freeze({
-  // Both ways since `docs/182` P2: written by the real-text writer, and opened
-  // through the staged import (`pdf_import.mjs`), never the synchronous `open`.
-  // A document opened from a PDF and saved unchanged as PDF is the original
-  // file, byte for byte.
+  // Written, never opened (`isPdfBytes`).
   "application.pdf": Object.freeze({
     labelKey: "format.pdf",
     extension: "pdf",
@@ -132,7 +129,6 @@ export const OPENABLE_EXTENSIONS: Readonly<Record<string, string | null>> = Obje
   docx: null,
   odt: null,
   rtf: null,
-  pdf: null,
   json: null,
   txt: null,
   md: "text.markdown",
@@ -150,6 +146,11 @@ function extensionOf(name: unknown): string {
 /** Whether a file named `name` is one the editor opens. O(1). */
 export function isOpenableName(name: unknown): boolean {
   return Object.hasOwn(OPENABLE_EXTENSIONS, extensionOf(name));
+}
+
+/** Whether `bytes` are a PDF, whatever the file is called: its first five bytes. */
+export function isPdfBytes(bytes: Uint8Array): boolean {
+  return [0x25, 0x50, 0x44, 0x46, 0x2d].every((byte, at) => bytes[at] === byte);
 }
 
 /** The engine format to open `name` as when its name must decide (Markdown,
@@ -216,7 +217,7 @@ export function formatInfo(formatId: string): FormatInfo {
  *  A checkpoint written by an older build can name a format this one has never
  *  heard of. `formatInfo` still answers — it has to, or the file could not be
  *  handed over at all — and this is how the caller knows the answer is a
- *  fallback and reports it (`docs/139` VH-007: a download must not silently
+ *  fallback and reports it (a download must not silently
  *  differ from what the preview showed). O(1). */
 export function isKnownFormat(formatId: string): boolean {
   return Object.hasOwn(FORMAT_CATALOG, formatId);

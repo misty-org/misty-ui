@@ -207,6 +207,49 @@ function FoldedItem({ item }: { item: ActionBarItem }) {
   );
 }
 
+const ActionBarMeasureLayer = React.memo(
+  function ActionBarMeasureLayer({
+    measureRef,
+    items,
+    size,
+  }: {
+    measureRef: React.RefObject<HTMLDivElement | null>;
+    items: ReadonlyArray<ActionBarItem>;
+    size: ActionBarSize;
+    signature: string;
+  }) {
+    return (
+      <div
+        aria-hidden="true"
+        inert
+        className="pointer-events-none invisible absolute inset-0 overflow-hidden"
+      >
+        <div ref={measureRef} className="flex w-max items-center">
+          <span data-measure="divider" className="flex shrink-0">
+            <ToolbarDivider />
+          </span>
+          {items.map((item) => (
+            <React.Fragment key={item.id}>
+              <div data-measure={`${item.id}:full`} className="flex shrink-0 items-center">
+                <ItemBody item={item} mode="full" size={size} shrinking={false} />
+              </div>
+              {item.render ? (
+                <div data-measure={`${item.id}:icon`} className="flex shrink-0 items-center">
+                  <ItemBody item={item} mode="icon" size={size} shrinking={false} />
+                </div>
+              ) : null}
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+    );
+  },
+  (prev, next) =>
+    prev.signature === next.signature &&
+    prev.size === next.size &&
+    prev.measureRef === next.measureRef,
+);
+
 /**
  * The toolbar that gives way instead of wrapping or scrolling. It stays one control high, and
  * when it runs out of room it gives way in a fixed order: labels turn into icons (lowest priority
@@ -230,6 +273,12 @@ export function ActionBar({
   const control = controlPx[size];
   const itemsRef = React.useRef(items);
   const itemKey = items.map((item) => `${item.id}${item.render ? "*" : ""}`).join("\n");
+  const planSignature = items
+    .map(
+      (item) =>
+        `${item.id}\0${item.label}\0${item.priority}\0${item.shrink ? 1 : 0}\0${item.minWidth ?? ""}\0${item.overflow ?? ""}\0${item.group ?? ""}\0${item.place ?? ""}\0${item.render ? 1 : 0}`,
+    )
+    .join("\n");
   const hasEnd = Boolean(end);
   const syncPlans = React.useRef(0);
   const deferred = React.useRef(false);
@@ -324,8 +373,13 @@ export function ActionBar({
 
   React.useLayoutEffect(() => {
     itemsRef.current = items;
-    measure();
   });
+
+  React.useLayoutEffect(() => {
+    itemsRef.current = items;
+    measure();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [measure, planSignature, hasEnd]);
 
   React.useLayoutEffect(() => {
     const root = rootRef.current;
@@ -423,29 +477,12 @@ export function ActionBar({
           {end}
         </div>
       ) : null}
-      <div
-        aria-hidden="true"
-        inert
-        className="pointer-events-none invisible absolute inset-0 overflow-hidden"
-      >
-        <div ref={measureRef} className="flex w-max items-center">
-          <span data-measure="divider" className="flex shrink-0">
-            <ToolbarDivider />
-          </span>
-          {items.map((item) => (
-            <React.Fragment key={item.id}>
-              <div data-measure={`${item.id}:full`} className="flex shrink-0 items-center">
-                <ItemBody item={item} mode="full" size={size} shrinking={false} />
-              </div>
-              {item.render ? (
-                <div data-measure={`${item.id}:icon`} className="flex shrink-0 items-center">
-                  <ItemBody item={item} mode="icon" size={size} shrinking={false} />
-                </div>
-              ) : null}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
+      <ActionBarMeasureLayer
+        measureRef={measureRef}
+        items={items}
+        size={size}
+        signature={planSignature}
+      />
     </div>
   );
 }

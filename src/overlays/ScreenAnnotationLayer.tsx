@@ -87,6 +87,8 @@ export interface ScreenAnnotationLayerProps {
   onClearStrokes?: () => void;
   onSubmitDrawing?: (prompt?: string) => void;
   onExitDrawMode?: () => void;
+  /** Custom display name for Buddy. Defaults to "Buddy". */
+  buddyName?: string;
   className?: string;
 }
 
@@ -236,8 +238,10 @@ export function ScreenAnnotationLayer({
   onClearStrokes,
   onSubmitDrawing,
   onExitDrawMode,
+  buddyName = "Buddy",
   className,
 }: ScreenAnnotationLayerProps) {
+  const displayName = buddyName.trim() || "Buddy";
   const [viewport, setViewport] = React.useState(() => ({
     width: typeof window === "undefined" ? 1440 : window.innerWidth,
     height: typeof window === "undefined" ? 900 : window.innerHeight,
@@ -375,7 +379,7 @@ export function ScreenAnnotationLayer({
             type="text"
             value={drawPrompt}
             onChange={(e) => setDrawPrompt(e.target.value)}
-            placeholder="Circle anything & ask Buddy…"
+            placeholder={`Circle anything & ask ${displayName}…`}
             aria-label="Ask about circled area"
             className="w-52 bg-transparent text-caption text-cream-bright placeholder:text-muted focus:outline-none"
           />
@@ -404,7 +408,7 @@ export function ScreenAnnotationLayer({
               type="submit"
               className="rounded-lg bg-tone-amber px-2.5 py-1 text-caption font-semibold text-charcoal-workspace hover:opacity-90"
             >
-              Ask Buddy
+              Ask {displayName}
             </button>
           ) : null}
           {onExitDrawMode ? (

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The diff canvas (ADR-065): what changed, shown ON THE PAGE where it changed.
+// The diff canvas: what changed, shown ON THE PAGE where it changed.
 //
 // ## What the owner asked for, and what it replaces
 //
@@ -13,12 +13,12 @@
 //
 // It replaces two surfaces a reader could not use: version history showed an
 // old version PLAIN, with its differences as a block-level text diff in a
-// second panel on the other side of the page (ADR-064); and Review ▸ Compare
+// second panel on the other side of the page; and Review ▸ Compare
 // wrote its findings into the reader's own document as tracked changes, refused
 // any document that already had some, and listed a whole removed paragraph as
 // "found, but not marked" because a tracked change cannot add a paragraph.
 //
-// ## The known pattern, named first (`SKILL` §8)
+// ## The known pattern, named first
 //
 // A **redline** (Word's "compare → new document", Google's history view): a
 // read-only third document derived from two inputs, painted with the review

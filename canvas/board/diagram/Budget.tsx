@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Size budget (DGM-14 S9, prototype 9a-9c; ADR-045 §7). A board may use a quarter of the document
-// limit. The client measures the board's encoded size (its content encoded as a Yjs update, without
+// Size budget. A board may use a quarter of the document limit. The client measures the board's
+// encoded size (its content encoded as a Yjs update, without
 // history) after edits settle; amber from 80 %, red over 100 %. A soft limit: nothing is blocked,
 // only the document limit stops saving.
 import { useEffect, useRef, useState } from "react";

@@ -8,7 +8,7 @@ import { RowActions } from "../overlays/RowActions";
 
 /**
  * A section of a settings page: its label over one RowGroup of SettingsRows, as the profile card
- * groups its rows. No card edge and no line between rows; sections sit 22.5px apart in a
+ * groups its rows. No line between rows; sections sit 22.5px apart in a
  * RowGroupStack. Leave `title` off where the page's own title already names the only section.
  * A section whose rows all render nothing (a setting this computer doesn't have) hides,
  * heading and all, so a page never shows an empty fill under a label. Other attributes pass

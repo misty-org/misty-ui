@@ -49,7 +49,8 @@ const CollaborationCaret = CollaborationCaretBase.extend({
       ...(listener ? [listener] : []),
       yCursorPlugin(o.provider.awareness, {
         awarenessStateFilter: caretFilter,
-        // ADR-069 (owner, 2026-11-26): no "· in <canvas>" label; the caret shows the name only.
+        // The design (owner, 2026-11-26): no "· in <canvas>" label; the caret shows the name
+        // only.
         cursorBuilder: (u) => o.render(u as Record<string, string>),
         selectionBuilder: (u) => o.selectionRender(u as Record<string, string>),
       }),
@@ -59,7 +60,7 @@ const CollaborationCaret = CollaborationCaretBase.extend({
 });
 
 
-/** A cursor label (docs/21): "Asha Rao · Design" when the name is shared, as the viewer sees it. */
+/** A cursor label: "Asha Rao · Design" when the name is shared, as the viewer sees it. */
 export function caretCaption(u: { id?: string; name?: string; detail?: string }): string {
   const name = u.name ?? "";
   const people = peopleRef.current;
@@ -101,7 +102,7 @@ const PasteUrl = Extension.create({
   },
 });
 
-// ---------- paste / drop files → upload (WEB-03) ----------
+// ---------- paste / drop files → upload ----------
 
 const FileDrop = Extension.create({
   name: "fileDrop",

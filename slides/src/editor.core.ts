@@ -3,7 +3,7 @@
 
 // The editor core: its state, the engine client, and the commands it registers.
 //
-// Shaped after Misty Sheets's `webapp/editor.core.js` at `b23c67c` (webapp/README.md):
+// Shaped after Misty Sheets's `webapp/editor.core.js` at `b23c67c`:
 // one module owns the document state and registers every verb in the command
 // registry at boot, and the topic modules (`editor.files.js`, `editor.slides.js`,
 // `editor.dialogs.js`) do one job each. Unlike Misty Sheets's, the engine runs in a
@@ -11,11 +11,10 @@
 // a 500-slide deck must not freeze the window while its thumbnails draw.
 //
 // This is the first vertical slice (owner instruction 44): open a deck and view
-// its slides; slice 4 (`VS-04`) adds Save, Export to PDF and the slide as PNG;
-// slice 6 (`VS-06`) adds selecting, moving, resizing, rotating and deleting shapes,
-// with undo (`editor.selection.js`); slice 5 (`VS-05`) adds editing text
-// (`editor.text.js`) over the same undo history; slice 12 (`VS-12`) the Design tab
-// (`editor.design.js`).
+// its slides; slice 4 adds Save, Export to PDF and the slide as PNG; slice 6 adds
+// selecting, moving, resizing, rotating and deleting shapes, with undo
+// (`editor.selection.js`); slice 5 adds editing text (`editor.text.js`) over the
+// same undo history; slice 12 the Design tab (`editor.design.js`).
 // Every other PowerPoint command the ribbon names is registered
 // disabled, saying so, and arrives working with its own slice.
 
@@ -151,7 +150,7 @@ function pump(): void {
   worker.postMessage({ id: inFlight.id, ...inFlight.msg }, inFlight.transfer || []);
 }
 
-/// The engine's edit counter in its latest answer (`PAR-01`); `NaN` before any.
+/// The engine's edit counter in its latest answer; `NaN` before any.
 let lastEditsNow = Number.NaN;
 
 function startWorker(): void {
@@ -300,7 +299,7 @@ export function openDeck(name: string, bytes: ArrayBuffer | Uint8Array): Promise
   return load(name, { op: "open", bytes: buf }, [buf], `Misty Slides can't read ${name}. It was read in this browser only, and nothing was uploaded.`);
 }
 
-/// File > New, and what the editor starts with (`VS-08`): the built-in blank
+/// File > New, and what the editor starts with: the built-in blank
 /// presentation, one title slide, ready to edit, as PowerPoint opens.
 let untitled = 0;
 export function newDeck(template?: number): Promise<void> {
@@ -354,7 +353,7 @@ async function deckBytes(): Promise<Uint8Array> {
 
 const hasDeck = (): boolean => !!state.deck;
 
-/* ── Save and export (`VS-04`) ──────────────────────────────────────────────
+/* ── Save and export ──────────────────────────────────────────────
  *
  * Each asks the engine for the bytes and hands them to `download`, which the
  * desktop shell intercepts. Save goes through the one writer: unedited, the file
@@ -447,7 +446,7 @@ function registerCommands(): void {
   text.registerTextCommands();
   registerDesignCommands();
   register("file.new", { label: "New", run: () => newDeck() });
-  // File > New's templates (`PAR-18`): the blank deck in each built-in theme.
+  // File > New's templates: the blank deck in each built-in theme.
   TEMPLATES.forEach((name, i) => register(`file.new.template.${i}`, { label: `New: ${name}`, run: () => newDeck(i) }));
   register("file.open", { label: "Open", shortcut: "Ctrl+O", run: openFilePicker });
   const canProduce = () => hasDeck() && !busy;
@@ -461,17 +460,17 @@ function registerCommands(): void {
   register("slide.first", { label: "First Slide", shortcut: "Home", enabled: hasDeck, run: () => slides.go(0) });
   register("slide.last", { label: "Last Slide", shortcut: "End", enabled: hasDeck, run: () => { if (state.deck) slides.go(state.deck.count - 1); } });
 
-  // Presenting (`VS-07`, `editor.show.js`).
+  // Presenting (`editor.show.js`).
   const canPresent = () => hasDeck() && !slides.showing();
   register("slideshow.from-beginning", { label: "From Beginning", shortcut: "F5", enabled: canPresent, run: () => slides.startShow(0) });
   register("slideshow.from-current", { label: "From Current Slide", shortcut: "Shift+F5", enabled: canPresent, run: () => slides.startShow(state.current) });
   register("slideshow.presenter-view", { label: "Presenter View", shortcut: "Alt+F5", enabled: canPresent, run: () => slides.startShow(0, { presenterView: true }) });
 
-  // Normal, Outline View, Slide Sorter and Notes Page are `editor.views.js`'s (`UX-006`).
+  // Normal, Outline View, Slide Sorter and Notes Page are `editor.views.js`'s.
   register("view.reading", { label: "Reading View", enabled: hasDeck, checked: () => state.reading, run: () => { const on = !state.reading; views.setView("normal"); state.reading = on; changed(); slides.relayout(); } });
   register("view.notes", { label: "Notes", checked: () => state.notes, run: () => { state.notes = !state.notes; changed(); slides.relayout(); } });
   // The button drops the menu; run from search, it opens the same choices as a dialog
-  // (`UX-006`: no command runs nothing).
+  // (no command runs nothing).
   register("view.zoom", { label: "Zoom", enabled: hasDeck, run: () => showModal("Zoom", (body) => {
     const grid = document.createElement("div");
     grid.className = "misty-slides-layouts";
@@ -496,10 +495,10 @@ function registerCommands(): void {
   register("help.keyboard-shortcuts", { label: "Keyboard Shortcuts", run: shortcutsDialog });
   register("help.about", { label: "About Misty Slides", run: () => aboutDialog(state.engineVersion) });
   register("file.info", { label: "Info", run: () => openBackstage("Info") });
-  // Rename, Save As, Download a Copy, Advanced Properties and Print (`FILE-01`).
+  // Rename, Save As, Download a Copy, Advanced Properties and Print.
   registerFileCommands();
 
-  // The shell's own verbs (`UX-003`, docs/53): the Format Shape pane, the
+  // The shell's own verbs: the Format Shape pane, the
   // editing mode, and the context menu.
   panes.registerPaneCommands();
   menus.registerMenuCommands();
@@ -544,19 +543,19 @@ function bindKeys(): void {
   document.addEventListener("keydown", (e) => {
     const target = e.target instanceof Element ? e.target : null;
     // The text box's hidden input keeps focus a moment after the box closes; its keys
-    // are the stage's then (`UX-003`).
+    // are the stage's then.
     const idleInput = target?.classList?.contains("text-input") && !text.editing();
     if ((typing(e.target) && !idleInput) || slides.showing()) return;
     const modal = elementOf(currentScope(), "misty-slides-modal");
     if ((modal && !modal.hidden) || htmlEl().classList.contains("misty-slides-backstage-open")) return;
-    // Undo and redo anywhere; with a shape selected, its keys come first (`VS-06`).
+    // Undo and redo anywhere; with a shape selected, its keys come first.
     if (state.deck && !target?.closest(".misty-slides-ribbon, .rb-pop") && arrange.onKey(e)) return;
     if (state.deck && find.onKey(e)) return;
     if (state.deck && insert.onKey(e)) return;
     if (state.deck && !target?.closest(".misty-slides-ribbon, .rb-pop") && selection.onKey(e)) return;
     const mod = e.ctrlKey || e.metaKey;
     if (state.deck && !target?.closest(".misty-slides-ribbon, .rb-pop") && build.onKey(e)) return;
-    // PowerPoint's shortcuts, over the browser's own (`PAR-13`, `editor.keys.js`).
+    // PowerPoint's shortcuts, over the browser's own (`editor.keys.js`).
     if (state.deck && !target?.closest(".rb-pop") && keys.handle(e)) return;
     if (mod && !e.altKey && (e.key === "o" || e.key === "O")) { e.preventDefault(); openFilePicker(); return; }
     if (mod && !e.altKey && (e.key === "s" || e.key === "S")) { e.preventDefault(); run("file.save"); return; }
@@ -666,24 +665,24 @@ export async function bootCoreEditor(root: SlidesRoot, host: SlidesHost): Promis
   } catch { /* private mode */ }
   selection.init();
   build.init();
-  shapes.init();   // Insert > Shapes, adjust handles, Shape Format (`SHAPE-01`)
+  shapes.init();   // Insert > Shapes, adjust handles, Shape Format
   animate.init();
   objects.init();
-  picture.init();  // Picture Format: Crop, Reset Picture, Picture Styles (`UX-003`)
-  home.init();       // the Home tab's Font and Paragraph groups (`UX-003`)
-  clipboard.init();  // Cut, Copy, Paste and Duplicate (`UX-003`)
-  comments.init();   // the Comments pane and markers (`UX-011`)
-  selpane.init();    // the Selection Pane (`UX-011`)
-  alttext.init();    // the Alt Text pane (`PAR-44`)
-  views.init();      // Outline View, Slide Sorter, Notes Page (`UX-006`)
-  arrange.init();    // Arrange: order, rotate, flip (`UX-006`)
-  find.init();       // Find, Replace, Reset Slide (`UX-006`)
-  insert.init();     // Insert > Symbol, WordArt, Link (`UX-006`)
-  sections.init();   // Home > Section (`UX-006`)
+  picture.init();  // Picture Format: Crop, Reset Picture, Picture Styles
+  home.init();       // the Home tab's Font and Paragraph groups
+  clipboard.init();  // Cut, Copy, Paste and Duplicate
+  comments.init();   // the Comments pane and markers
+  selpane.init();    // the Selection Pane
+  alttext.init();    // the Alt Text pane
+  views.init();      // Outline View, Slide Sorter, Notes Page
+  arrange.init();    // Arrange: order, rotate, flip
+  find.init();       // Find, Replace, Reset Slide
+  insert.init();     // Insert > Symbol, WordArt, Link
+  sections.init();   // Home > Section
   registerCommands();
   initDialogs(request);
   slides.init();
-  notes.init();      // the notes pane, editable (`UX-011`)
+  notes.init();      // the notes pane, editable
   text.init();
   initFiles({ onOpen: openDeck });
   initFile();

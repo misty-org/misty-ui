@@ -11,10 +11,9 @@ import { Tooltip } from "../overlays/Tooltip";
  * can't be pressed. Every message shows and hides its extras with this and nothing else.
  */
 export const messageReveal = cn(
-  "pointer-events-none opacity-0",
+  "[pointer-events:var(--message-extras-press,none)] [opacity:var(--message-extras,0)]",
   "group-hover/message:pointer-events-auto group-hover/message:opacity-100",
   "group-focus-visible/message:pointer-events-auto group-focus-visible/message:opacity-100",
-  "group-has-[:focus-visible]/message:pointer-events-auto group-has-[:focus-visible]/message:opacity-100",
   "group-data-[active]/message:pointer-events-auto group-data-[active]/message:opacity-100",
   "has-[[aria-expanded=true]]:pointer-events-auto has-[[aria-expanded=true]]:opacity-100",
 );
@@ -46,7 +45,12 @@ export function MessageFrame({
       data-active={active || undefined}
       tabIndex={-1}
       aria-label={`Message from ${name}`}
-      className={cn("group/message relative outline-none", className)}
+      className={cn(
+        "group/message relative outline-none",
+        // Told to `messageReveal` through these: a `group-has-*` there restyles the whole window on every key typed.
+        "has-[:focus-visible]:[--message-extras-press:auto] has-[:focus-visible]:[--message-extras:1]",
+        className,
+      )}
       {...props}
     />
   );
@@ -105,7 +109,7 @@ export function MessageBar({
       role={children ? "toolbar" : undefined}
       aria-label={children ? "Message actions" : undefined}
       className={cn(
-        "flex items-center gap-0.5",
+        "flex items-center gap-(--ui-control-gap)",
         messageReveal,
         corner
           ? "absolute -top-3 right-3 z-[var(--stack-raised)] rounded-md bg-charcoal-card p-0.5"

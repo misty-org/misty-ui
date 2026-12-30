@@ -102,12 +102,12 @@ export function navigationDirection(event: KeyboardChord, platform: string = key
     case "ArrowUp":
       if (hasUnsupportedModifier(event, platform)) return null;
       // macOS Option+Up/Down move by paragraph (the macOS text system, Pages and
-      // Google Docs on Mac); with Shift the caller extends by paragraph (HF-103).
+      // Google Docs on Mac); with Shift the caller extends by paragraph.
       if (apple && event.altKey && !event.metaKey) return "paragraphUp";
       if (event.altKey) return null;
       // Cmd+Up/Down stay paragraph motion, Word for Mac's binding. The macOS text
       // system and Docs bind them to document start/end instead; that divergence
-      // is an open owner decision (docs/109 HF-103), deliberately not changed here.
+      // is an open owner decision, deliberately not changed here.
       if ((apple && event.metaKey) || (!apple && event.ctrlKey))
         return "paragraphUp";
       return "up";
@@ -180,7 +180,7 @@ const SHORTCUT_GLYPHS = new Map<string, string>([
   ["⎋", "Esc"],
   ["⇥", "Tab"],
   // Arrow glyphs, so an Alt+Shift+Arrow chord is declarable in the one keymap
-  // rather than hand-branched in a keydown listener (docs/141 D-1 §4.1.6).
+  // rather than hand-branched in a keydown listener.
   ["→", "Right"],
   ["←", "Left"],
   ["↑", "Up"],
@@ -192,7 +192,7 @@ const SHORTCUT_GLYPHS = new Map<string, string>([
  *  Deliberately the same glyph vocabulary `SHORTCUT_GLYPHS` renders, because
  *  `matchesShortcut` below is the PARSE twin of `formatShortcut` above and the
  *  two must agree about every character or a chord will be advertised in one
- *  spelling and bound in another — which is `109` UX-006 and UX-007 in one
+ *  spelling and bound in another — which is two defects in one
  *  sentence. `⌘` is the platform's command modifier, `⌃` is a literal Control
  *  even on Apple: the label table collapses both to "Ctrl" because that is what
  *  a Windows keyboard calls them, but they are different physical keys.
@@ -246,16 +246,13 @@ export function parseShortcut(spec: string | null | undefined): ParsedShortcut |
  *
  * The point of this function is that it reads the SAME string `formatShortcut`
  * renders, so the label in the palette and the binding in the dispatcher are one
- * declaration rather than two tables that drift (`109` UX-006/UX-007). Before
+ * declaration rather than two tables that drift. Before
  * it, 25 `shortcut:` labels and four hand-written `keydown` if-chains were
  * unrelated, and the editor both advertised chords it had never bound and bound
  * one (⌘⇧E) it advertised nowhere.
  *
  * `⌘` resolves to Command on Apple and Control elsewhere, which is why one spec
- * covers both platforms — the same economy as ONLYOFFICE putting
- * `"command+f,ctrl+f"` in a single keymap key
- * (`common/main/lib/util/Shortcuts.js`, used at
- * `documenteditor/main/app/controller/LeftMenu.js:148`).
+ * covers both platforms.
  *
  * Every modifier is matched EXACTLY: `⌘B` does not fire on ⌘⇧B, or Bold would
  * steal the chord a future Bold-variant wants and the user would get an edit

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The keyboard-shortcut reference (HF-151), as data and as DOM.
+// The keyboard-shortcut reference, as data and as DOM.
 //
-// Extracted from `main.js` (`109` HF-085). The grouping half is a pure
+// Extracted from `main.js`. The grouping half is a pure
 // function of the command registry, which is the half worth being able to test
 // without a browser: the reference's whole claim is that it can neither list a
 // chord that does not exist nor miss one that does, and that claim is about

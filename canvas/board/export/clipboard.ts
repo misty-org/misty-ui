@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Copy as PNG / SVG (BRD-20). Where the browser can't put an image on the clipboard, the caller
+// Copy as PNG / SVG. Where the browser can't put an image on the clipboard, the caller
 // says so and offers Download instead.
 
 /** Puts an image on the clipboard. False when this browser can't (no async clipboard, or refused). */

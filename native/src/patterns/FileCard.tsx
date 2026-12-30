@@ -43,7 +43,7 @@ export function FileCard({ kind, kindName, name, emoji, line, cover, end, hint, 
       onPress={onPress}
       onLongPress={onLongPress}
     >
-      <View className="aspect-[4/3] items-center justify-center overflow-hidden rounded-lg border-[0.5px] border-charcoal-border-strong bg-row-hover">
+      <View className="aspect-[4/3] items-center justify-center overflow-hidden rounded-lg border-[1px] border-charcoal-border-strong bg-row-hover">
         {cover ?? <FileKindMark kind={kind} emoji={emoji} />}
         {selected === undefined ? null : (
           <View className="absolute top-1.5 right-1.5 rounded-sm bg-charcoal-bg">

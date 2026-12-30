@@ -242,7 +242,7 @@ export function WorkspaceFileTree({
     >
       <div
         data-explorer-toolbar=""
-        className="flex min-h-7 min-w-0 shrink-0 items-center gap-1.5 px-2 py-1"
+        className="flex min-h-(--ui-row-height) min-w-0 shrink-0 items-center gap-(--ui-row-gap) px-(--ui-row-inset) py-1"
       >
         <Text className="min-w-0 flex-1" full size="meta" weight="medium">
           {title}
@@ -330,13 +330,13 @@ export function WorkspaceFileTree({
               <>
                 <MenuItem
                   icon={Undo2}
-                  label="Undo file operation"
+                  label="Undo"
                   disabled={!onUndoFile}
                   onSelect={() => onUndoFile && replay(onUndoFile)}
                 />
                 <MenuItem
                   icon={Redo2}
-                  label="Redo file operation"
+                  label="Redo"
                   disabled={!onRedoFile}
                   onSelect={() => onRedoFile && replay(onRedoFile)}
                 />
@@ -349,7 +349,7 @@ export function WorkspaceFileTree({
               onCheckedChange={setShowDotfiles}
             />
             <MenuCheckItem
-              label="Show Git ignored files"
+              label="Show ignored"
               checked={showIgnored}
               onCheckedChange={setShowIgnored}
             />

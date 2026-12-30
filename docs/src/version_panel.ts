@@ -1,39 +1,39 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The Version history panel — the surface HF-068 / `105` OO-004 has been
+// The Version history panel — the surface that was
 // missing, and the half `#653` deliberately left out.
 //
 // `version_history.mjs` landed the whole durable store: checkpoints, naming,
 // pinning, retention, atomic restore. None of it was reachable. A subsystem that
 // is built and unreachable from the product is the most expensive recurring
-// pattern in this repository (SKILL §9.4), so this module is the reachable half:
+// pattern in this repository, so this module is the reachable half:
 // the panel, the timeline, the actions, and the orchestration that turns a
 // stored checkpoint back into the document on screen.
 //
 // ## Designed from the Docs standard first, not from the store's API
 //
 // The house rule is that every editing interaction is designed from the
-// Word/Docs standard before a line is written (SKILL §8, and the owner has
+// Word/Docs standard before a line is written (and the owner has
 // enforced it repeatedly — the crop dialog that was a numeric form because that
 // was what the engine offered). Google Docs' version history is the better of
-// the two references and `docs/139` §3 already names it as the model, so this is
+// the two references and the design already names it as the model, so this is
 // what it does and what this panel does:
 //
 // | Google Docs | Here | Difference |
 // | --- | --- | --- |
 // | A named surface from File ▸ Version history, not a modal | `file.versionHistory` opens a right-hand panel | Docs takes over the whole window; a panel keeps the document visible beside the timeline, which is this editor's established shape for Outline, Pages and Comments — one mechanism, not a second full-window mode |
 // | Right-hand list grouped by date, newest first | same (`groupVersions`) | — |
-// | Time and author on every entry | time, origin and size; author when known | version-level actor only. Per-CHANGE authorship needs the durable commit log (`docs/140` H4), and claiming it from a snapshot would be a guess |
+// | Time and author on every entry | time, origin and size; author when known | version-level actor only. Per-CHANGE authorship needs the durable commit log, and claiming it from a snapshot would be a guess |
 // | "Name this version", and a named-only filter | same | — |
 // | Selecting an entry previews it in the main canvas, read-only | same | arrow-key navigation previews after a short settle rather than on every keypress, because a preview parses a document and holding ↓ must not parse ten |
 // | A ⋮ menu on every entry carrying that entry's actions | same | — (see "The row actions" below: this row USED to read "an action bar below the list", and that difference is what the owner rejected) |
 // | Restore also offered prominently while previewing | on the preview bar, beside "Back to current" | — |
 // | Restore this version, current state kept as a version | same | Docs restores without confirming; this asks once, because the confirmation is where the reader is TOLD their current work is kept — see `confirmRestore` |
-// | "Show changes" diff toggle | same, and ON by default: the preview IS the version with its changes against its PREDECESSOR painted in place — added text underlined, removed text and removed paragraphs struck where they were, moves double-lined at both ends, all in the version author's colour — with "3 of 12" and previous/next on the preview bar (ADR-065, `diff_canvas.mjs`) | none in kind. Docs attributes edits within a version to each editor; a version here records one actor, so a version's changes carry that one colour (VH-016). The unified block diff in a side panel this replaced (ADR-064) is gone: it asked the reader to map a text list back onto a page they could not see |
+// | "Show changes" diff toggle | same, and ON by default: the preview IS the version with its changes against its PREDECESSOR painted in place — added text underlined, removed text and removed paragraphs struck where they were, moves double-lined at both ends, all in the version author's colour — with "3 of 12" and previous/next on the preview bar (`diff_canvas.mjs`) | none in kind. Docs attributes edits within a version to each editor; a version here records one actor, so a version's changes carry that one colour. The unified block diff in a side panel this replaced is gone: it asked the reader to map a text list back onto a page they could not see |
 // | Make a copy | same, and it replaces the document in the tab | Docs opens the copy as a NEW file in Drive and leaves yours alone. There is no document manager here, so the copy arrives where the reader is — which is a real difference and is therefore CONFIRMED, and the current document becomes a version of its own first so nothing is left in neither place |
 // | Download this version | same | the bytes are the checkpoint's, handed over unchanged; see `downloadVersion` for why that is the whole point |
 //
-// ## Getting a version OUT (`docs/139` VH-007)
+// ## Getting a version OUT
 //
 // Both of these were the half a reader could not reach: the timeline could show
 // an old version and preview it, and then the only way out was to REPLACE the
@@ -81,7 +81,7 @@
 // `rowgroup`'s support for a name is not something to bet a screen reader on when
 // the information is already in every row.
 //
-// ## Where each action's second surface is (SKILL §10: never one surface)
+// ## Where each action's second surface is (never one surface)
 //
 //   Restore         the row menu, and the preview bar's "Restore this version"
 //   Make a copy     the row menu, and the preview bar's "Make a copy"
@@ -107,8 +107,8 @@
 //
 // ## Complexity
 //
-// Opening the panel is O(versions in this lineage) and reads METADATA ONLY
-// (`docs/139` VH-001) — the artifact bytes are never touched until a preview or
+// Opening the panel is O(versions in this lineage) and reads METADATA ONLY — the
+// artifact bytes are never touched until a preview or
 // a restore asks for one. Nothing here runs on a keystroke: the editing path's
 // entire contribution to version history is `VersionCapturePolicy.shouldCapture`,
 // which is O(1) in both document size and stored-version count. Selecting an
@@ -291,7 +291,7 @@ export interface VersionHistoryDeps {
 /** How long arrow-key navigation settles before it opens a preview.
  *
  *  A preview parses a document, so previewing on every keypress would parse one
- *  per arrow press — the `docs/116` defect in miniature, from a keyboard user
+ *  per arrow press — the defect in miniature, from a keyboard user
  *  doing nothing unusual. 220 ms is long enough that holding ↓ through nine rows
  *  costs one parse and short enough that a single press feels immediate. A click
  *  does not wait: the reader has already chosen. */
@@ -300,7 +300,7 @@ const PREVIEW_SETTLE_MS = 220;
 /** The two row keys, declared in the same Apple notation every other chord in
  *  this editor is declared in, so `matchesShortcut` binds exactly what
  *  `formatShortcut` prints in the menu — one declaration, never two tables that
- *  drift (`109` UX-006/UX-007).
+ *  drift.
  *
  *  They are PANEL-SCOPED and deliberately not in `keymap.mjs`: F2 and Delete are
  *  the keys a list carries, not chords the application owns, and binding Delete
@@ -399,7 +399,7 @@ export const VERSION_ENTRY_KEYS = ["viewVersionsBtn", "railVersions"] as const;
  *        It is O(document) and is taken only where a whole export is already
  *        being taken — a debounced draft write, a save, an open. The editing
  *        path never pays it: its whole contribution is `shouldCapture`, which is
- *        O(1) in document size (`docs/107` §4). An artifact that carries no
+ *        O(1) in document size. An artifact that carries no
  *        `contentId` falls the store back to comparing source BYTES, which is
  *        the comparison that let a save after an edit and its undo keep a version
  *        with nothing in it — so that is a fallback, not an alternative.
@@ -423,7 +423,7 @@ export function createVersionHistory({
   confirm,
   promptName,
   onOpenChange = () => {},
-  // Google Docs' "Show changes" (ADR-065): `diff_canvas.mjs`'s `buildRedline`,
+  // Google Docs' "Show changes": `diff_canvas.mjs`'s `buildRedline`,
   // bound to the engine, handed two checkpoints and who the changes are by.
   // Optional, and that is not laziness: `version_panel.test.mjs` builds this
   // module without an engine, and a preview that assumed one would make every
@@ -461,7 +461,7 @@ export function createVersionHistory({
   let store: VersionStore | null = null;
   let opening: Promise<VersionStore | null> | null = null;
   let storeReason = "";
-  /** This document's timeline identity, minted by the store (`docs/140` §4.1). */
+  /** This document's timeline identity, minted by the store. */
   let lineageId = "";
   let headVersionId: string | null = null;
   let rows: VersionRow[] = [];
@@ -535,7 +535,7 @@ export function createVersionHistory({
     return s.autosave !== false && s.versionHistory !== false;
   }
 
-  /** Why the entry point is disabled, or "". Never a silent absence (SKILL §10). */
+  /** Why the entry point is disabled, or "". Never a silent absence. */
   function unavailableReason() {
     const s = settings();
     return historyUnavailableReason({
@@ -564,7 +564,7 @@ export function createVersionHistory({
    *
    * O(rows): one pass, and no lookup-by-id inside it. The rows are metadata —
    * a few hundred bytes each — so this never touches a checkpoint artifact and
-   * never walks the document (`docs/139` VH-001, SKILL §8).
+   * never walks the document.
    */
   function renderList() {
     // Every row about to be replaced, including the one an open menu is anchored
@@ -578,7 +578,7 @@ export function createVersionHistory({
     // timeline at once. From the UNFILTERED list, so "since the previous version"
     // means the same thing with the named-only filter on as off — and O(rows)
     // once per repaint rather than per row, because a per-row lookup of the
-    // previous row would be the quadratic shape SKILL §8 names.
+    // previous row would be the quadratic shape the house rule names.
     deltas = versionRowDeltas(rows);
     const groups = groupVersions(rows, { now: Date.now(), namedOnly });
     fillVersionGrid(grid, { groups, count: rows.length }, { namedOnly, empty: t("versionHistory.empty"), renderRow });
@@ -735,7 +735,7 @@ export function createVersionHistory({
    * own row menu, where it is built from the row that is really there — so there
    * is no longer a bar of controls that has to be told, five times, that nothing
    * is selected. Clear acts on the whole timeline and stays in the footer; it is
-   * still disabled WITH A REASON when there is no timeline to clear (SKILL §10).
+   * still disabled WITH A REASON when there is no timeline to clear.
    *
    * The preview bar's Restore needs no enabled/disabled branch at all: the head
    * cannot be previewed (`openPreview` returns early), so whenever this bar is on
@@ -779,7 +779,7 @@ export function createVersionHistory({
   }
 
   /** The disclosure line: how much history there is and what the policy does
-   *  with it (`docs/139` §12, §8.7). O(versions in the store). */
+   *  with it. O(versions in the store). */
   async function reflectSummary() {
     const ready = await ensureStore();
     if (!ready) {
@@ -892,7 +892,7 @@ export function createVersionHistory({
    *
    * Built from the row record the panel already holds, so opening a menu is
    * O(1) in document size and O(1) in stored-version count — it reads no
-   * checkpoint and walks no document (`docs/139` VH-001, SKILL §8).
+   * checkpoint and walks no document.
    *
    * Every row that cannot run says WHY, exactly as the bar this replaced did:
    * the head is not restorable and not deletable because it is the document,
@@ -950,7 +950,7 @@ export function createVersionHistory({
       },
       {
         // Google Docs' "Show changes": this version on the page with what changed
-        // since its PREDECESSOR painted in (ADR-065). The head is the most useful
+        // since its PREDECESSOR painted in. The head is the most useful
         // row — "what changed in the latest save?" — and the EARLIEST one kept is
         // the one that refuses, because it has nothing before it to compare with.
         // Disabled with that reason rather than enabled and silently useless.
@@ -1084,7 +1084,7 @@ export function createVersionHistory({
   };
 
   /**
-   * Opens a version in an isolated read-only preview (`docs/139` §8.4).
+   * Opens a version in an isolated read-only preview.
    *
    * The checkpoint is read and hash-verified by the store, then parsed through
    * the ORDINARY format path — the same admission limits as opening a file — and
@@ -1092,7 +1092,7 @@ export function createVersionHistory({
    * artifact is reported and the live document is untouched, which is the
    * difference between a preview and a hazard.
    *
-   * ## With its changes (ADR-065)
+   * ## With its changes
    *
    * While "Show changes" is on and the version has a predecessor, what reaches
    * the canvas is not the version plain but its REDLINE: the predecessor and
@@ -1164,7 +1164,7 @@ export function createVersionHistory({
       try {
         next = parse(loaded.bytes);
       } catch (err) {
-        // `docs/139` §8.4: an unavailable or partial version is stated, never
+        // An unavailable or partial version is stated, never
         // shown as an empty preview.
         publish(t("versionHistory.preview.failed", { message: String((err as { message?: unknown } | null | undefined)?.message ?? err) }), "error");
         return;
@@ -1213,12 +1213,12 @@ export function createVersionHistory({
   // ── Actions ────────────────────────────────────────────────────────────────
 
   /**
-   * Restore, as `docs/140` §9 specifies it, and in that order.
+   * Restore, as the design specifies it, and in that order.
    *
    * 1. `prepareRestore` validates the target's bytes against the hash its key
    *    claims and **captures the current document as a version first**. If that
    *    capture is refused — quota, a wedged budget — the restore is refused with
-   *    it and nothing has changed. That is `docs/112`'s "never let a restore
+   *    it and nothing has changed. That is the "never let a restore
    *    leave the work in neither place", one level up.
    * 2. The bytes are parsed in isolation. A parse failure ABANDONS the prepared
    *    record rather than committing it; the pre-restore version it already took
@@ -1248,7 +1248,7 @@ export function createVersionHistory({
     // old version as "the current document kept as a version" and let the
     // reader's unsaved work go when the restore replaced the document. The
     // pre-restore capture is the one thing standing between a restore and lost
-    // work (`docs/140` §9), and it was capturing the wrong document.
+    // work, and it was capturing the wrong document.
     //
     // `closePreview` is idempotent, so the later call is a no-op. O(1) when
     // nothing is being previewed.
@@ -1316,7 +1316,7 @@ export function createVersionHistory({
   /**
    * The one confirmation, and why there is one.
    *
-   * `docs/139` §18 question 6 asked whether Restore must always confirm. It
+   * Question 6 asked whether Restore must always confirm. It
    * must, and the reason is not caution: the confirmation is the only place the
    * reader is TOLD that their current work becomes a version of its own. Google
    * Docs restores without asking, and can — its restore is an edit to a
@@ -1352,7 +1352,7 @@ export function createVersionHistory({
   }
 
   /**
-   * Hands a stored version to the reader as a file (`docs/139` VH-007).
+   * Hands a stored version to the reader as a file.
    *
    * THE BYTES ARE THE CHECKPOINT'S, UNCHANGED. Nothing is re-exported: the store
    * reads the artifact and verifies it against the hash its key claims, and those
@@ -1398,13 +1398,13 @@ export function createVersionHistory({
 
   /**
    * Show changes: this version on the page, with what changed since its
-   * PREDECESSOR painted in (**ADR-065**). The same preview a click opens, with
+   * PREDECESSOR painted in. The same preview a click opens, with
    * the switch forced on — the row menu's surface for the preview bar's switch.
    *
    * Reachable even though the menu row is disabled on the earliest version: the
    * command is also reachable from the palette and from a host driving it, and
    * a refusal that exists only as a disabled control is a refusal the second
-   * surface does not have (`SKILL` §10).
+   * surface does not have.
    */
   async function showChangesFor(versionId: string) {
     if (typeof redline !== "function") {
@@ -1439,7 +1439,7 @@ export function createVersionHistory({
   }
 
   /**
-   * Opens a version as a NEW document (`docs/139` VH-007).
+   * Opens a version as a NEW document.
    *
    * Google Docs puts the copy in Drive and leaves the reader where they are.
    * There is no document manager here, so the copy arrives in the tab — a real
@@ -1447,7 +1447,7 @@ export function createVersionHistory({
    * confirmation is also where the reader is told the current document is kept as
    * a version, which is the same sentence `confirmRestore` exists to deliver.
    *
-   * The order is restore's, for restore's reason (`docs/140` §9): the current
+   * The order is restore's, for restore's reason: the current
    * document becomes a version BEFORE anything on screen changes, and if it
    * cannot be captured the copy is refused with it — there is no state in which
    * the work is in neither place. Then the bytes are validated in isolation, and
@@ -1531,7 +1531,7 @@ export function createVersionHistory({
     }
   }
 
-  /** Name or rename. Naming pins (`docs/139` §8.3): the label makes a version
+  /** Name or rename. Naming pins: the label makes a version
    *  findable, the pin makes it durable, and the store treats them as separable
    *  operations — which is what `setPinned` below is for. */
   async function nameVersion(versionId: string) {
@@ -1578,7 +1578,7 @@ export function createVersionHistory({
     else report(result);
   }
 
-  /** `docs/139` §8.7's visible **Clear version history** control, which reports
+  /** The visible **Clear version history** control, which reports
    *  the size it freed for the same reason autosave's retention posture is
    *  written next to its switch. */
   async function clearHistory() {
@@ -1611,7 +1611,7 @@ export function createVersionHistory({
   }
 
   /** Opens the panel and puts the keyboard in the list. The panel is a real
-   *  surface, so it takes focus (`docs/139` §14) and remembers where to give it
+   *  surface, so it takes focus and remembers where to give it
    *  back. */
   async function open() {
     if (isOpen()) return;
@@ -1676,7 +1676,7 @@ export function createVersionHistory({
     } else if (matchesShortcut(DELETE_KEY, event)) {
       // The head is the document; deleting it is refused for the same reason its
       // menu row is disabled — and SAID, because a key that silently does
-      // nothing is the dead control `SKILL` §10 forbids.
+      // nothing is the dead control the house rule forbids.
       if (selectedId === headVersionId) publish(t("versionHistory.headNotDeletable"), "error");
       else if (selectedId) void queue(() => removeVersion(selectedId));
     } else if (event.key === "Escape") {
@@ -1740,7 +1740,7 @@ export function createVersionHistory({
 
     /**
      * Joins a freshly opened document to its own timeline and records the import
-     * baseline (`docs/140` §7.5).
+     * baseline.
      *
      * The lineage is found by the `documentKey` hint the draft path already
      * computes — O(1) in document size — and the lineage ID itself is MINTED and
@@ -1770,7 +1770,7 @@ export function createVersionHistory({
      * The autosave path's hook. Called AFTER the draft has been written, with
      * the same bytes, because the artifact is already exported and already
      * verified at that point — capturing anywhere else would export the document
-     * twice (`docs/140` §7.5).
+     * twice.
      *
      * `shouldCapture` is the only thing this costs on the editing path, and it
      * is O(1) in both document size and stored-version count.
@@ -1789,7 +1789,7 @@ export function createVersionHistory({
     },
 
     /** Boot work: finish a restore a killed tab left prepared, then apply the
-     *  age window. Both are boot-time by nature (`docs/140` §7.5). */
+     *  age window. Both are boot-time by nature. */
     resume() {
       if (!enabled()) return null;
       return queue(async () => {
@@ -1871,10 +1871,10 @@ export function createVersionHistory({
       actor: info.actor,
       kind: kind ?? kindFor(reason),
       retention: retention(),
-      // Nothing new to keep is not a version (`docs/139` §18 q3, reversed by the
-      // owner on 2026-09-28). Per REASON, because the reasons are not the same
-      // kind of thing — `SUPPRESS_UNCHANGED` argues each one — and decided here
-      // rather than in `shouldCapture`, which may not touch bytes or storage.
+      // Nothing new to keep is not a version. Per REASON, because the reasons
+      // are not the same kind of thing — `SUPPRESS_UNCHANGED` argues each one —
+      // and decided here rather than in `shouldCapture`, which may not touch
+      // bytes or storage.
       skipIfUnchanged: suppressesUnchanged(reason),
     });
     if (result.status === HISTORY_STATUS.UNCHANGED) {
@@ -1883,10 +1883,11 @@ export function createVersionHistory({
       // The status channel stays out of it for the reason it always did: a Save's
       // own "Saved <name>" is the sentence the reader needs at that moment, and a
       // second sentence about one act races it. But "no row appeared, work it out"
-      // is the silent no-op SKILL §10 forbids, and it is precisely what the owner
-      // could not work out — reported twice. So the panel says which version the
-      // document already matches, and the head has been corrected onto that row by
-      // the store, so the "Current version" marker agrees with the sentence.
+      // is the silent no-op the house rule forbids, and it is precisely what the
+      // owner could not work out — reported twice. So the panel says which version
+      // the document already matches, and the head has been corrected onto that
+      // row by the store, so the "Current version" marker agrees with the
+      // sentence.
       //
       // `refresh()` rather than a local repaint: the head may have moved, and the
       // row that holds these bytes is the one that now has to be marked.

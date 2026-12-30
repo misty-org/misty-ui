@@ -2,20 +2,20 @@
 // Copyright 2026 CasualOffice
 // Insert ▸ Picture from URL: the dialog (`picture_url.mjs` is the fetch).
 //
-// The interaction is Google Docs' Image ▸ By URL and ONLYOFFICE's Image ▸ From
-// URL, which agree: one address field, an Insert button, and the picture lands
-// at the insertion point. Two things are added because neither of them is a
-// nicety once the download is real. PROGRESS, because a 15 MB photo over a slow
-// link is many seconds of nothing otherwise; and CANCEL that really cancels —
-// Cancel, Escape, the close button and the backdrop all abort the request
-// through one `AbortController`, because every route out of a modal converges
-// on `onClose` (the same staging `name_dialog.mjs` explains).
+// The interaction is Google Docs' Image ▸ By URL: one address field, an Insert
+// button, and the picture lands at the insertion point. Two things are added
+// because neither of them is a nicety once the download is real. PROGRESS,
+// because a 15 MB photo over a slow link is many seconds of nothing otherwise;
+// and CANCEL that really cancels — Cancel, Escape, the close button and the
+// backdrop all abort the request through one `AbortController`, because every
+// route out of a modal converges on `onClose` (the same staging
+// `name_dialog.mjs` explains).
 //
 // A refusal keeps the dialog open with the reason under the field, so the
 // person can fix a typo instead of retyping the address. Success closes it and
 // inserts through `insertImageFromBlob`, the path a picked file takes — one
 // list of formats, one decode, one undoable `insertImage`, the picture left
-// selected (OL-03).
+// selected.
 import { defineModal, modalIsOpen } from "./modal";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 import { t } from "./i18n";
@@ -61,7 +61,7 @@ export const pictureUrlActions = defineLocal("pictureUrl", () => ({
 /**
  * Wires the dialog and returns `{ open }`.
  *
- * @param {object} ed the editor context (`docs/177`): `doc`, `selection`,
+ * @param {object} ed the editor context: `doc`, `selection`,
  *        `reviewMode`, `blockMutationInViewing()`, `blockUntrackedInSuggesting()`,
  *        `insertImageFromBlob(blob)`, `setStatus(text, kind)`, `pagesEl`.
  * @param {object} [io] seams: `fetchImpl` (the network), `policy` (overrides the

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Add your own icon (DGM-17, ADR-057): the editor's side of `POST /v1/icons`. The server cleans
+// Add your own icon: the editor's side of `POST /v1/icons`. The server cleans
 // every file and writes the document's `icons` root; the editor never writes that root itself.
 import { IconError, type IconApi, type IconCheck } from "../../ui/index";
 import { apiFetch } from "./api_fetch";

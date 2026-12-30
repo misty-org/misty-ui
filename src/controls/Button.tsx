@@ -21,6 +21,13 @@ export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 /**
+ * How much room sits inside the button. `"default"` matches desktop toolbars and rows;
+ * `"roomy"` gives standalone web and hero buttons fuller padding and height without changing
+ * desktop controls.
+ */
+export type ButtonPadding = "default" | "roomy";
+
+/**
  * `overlay` is the one sanctioned look outside the four roles: a dark translucent disc for
  * controls drawn over images and video, where a role would vanish into the picture.
  * Only media viewers use it, usually through IconButton.
@@ -54,6 +61,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: ButtonLook | null;
   /** Defaults to md (eight steps). */
   size?: ButtonSize | null;
+  /** Defaults to "default" (desktop toolbar/row inset); use "roomy" for fuller standalone buttons. */
+  padding?: ButtonPadding | null;
   justify?: ButtonJustify | null;
   /**
    * The leading glyph before the label, for a button that moves around the app or shows something
@@ -174,6 +183,12 @@ const sizeClass: Record<ButtonSize, string> = {
   ),
 };
 
+const roomyClass: Record<ButtonSize, string> = {
+  sm: "h-7 gap-1.5 px-3 has-data-[icon=inline-start]:pl-2.5 has-data-[icon=inline-end]:pr-2.5",
+  md: "gap-2 px-4 has-data-[icon=inline-start]:pl-3.5 has-data-[icon=inline-end]:pr-3.5",
+  lg: "h-10 gap-2.5 px-5 text-body has-data-[icon=inline-start]:pl-4 has-data-[icon=inline-end]:pr-4",
+};
+
 const snugClass: Record<ButtonSize, string> = {
   sm: "pr-1.5 has-data-[icon=inline-start]:pl-0.5",
   md: "pr-2 has-data-[icon=inline-start]:pl-1",
@@ -236,6 +251,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       className,
       variant,
       size,
+      padding,
       justify,
       icon,
       iconEnd,
@@ -275,6 +291,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const resolvedVariant =
       footerSide === "end" && variant === "quiet" ? "secondary" : (variant ?? "secondary");
     const resolvedSize = compact ? "sm" : inFooter ? (touch ? "lg" : "md") : (size ?? "md");
+    const resolvedPadding = padding ?? "default";
     const resolvedJustify = justify ?? "center";
     const press = usePressRef(ref);
     usePressFeedback(press.own, { kind: "control" });
@@ -285,12 +302,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         data-touch-hit={touch ? "" : undefined}
         data-variant={resolvedVariant}
         data-size={resolvedSize}
+        data-padding={resolvedPadding !== "default" ? resolvedPadding : undefined}
         data-justify={resolvedJustify}
         className={buttonClassName(
           resolvedVariant,
           resolvedSize,
           resolvedJustify,
           cn(
+            resolvedPadding === "roomy" && roomyClass[resolvedSize],
             caption != null && "h-12 min-w-24 flex-col gap-0",
             fill && "min-w-0 max-w-none",
             shrink && "min-w-0 shrink",

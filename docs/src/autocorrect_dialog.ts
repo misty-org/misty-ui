@@ -1,24 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // The AutoCorrect options dialog: every AutoCorrect switch in one place, the
-// per-language replace table and the first-letter exceptions (`docs/153`
-// `review.autocorrect-options`, `text.autocorrect-replace`,
-// `review.autocorrect-replace-as-you-type`, `text.autocapitalise`; `docs/109`
-// RM-19).
+// per-language replace table and the first-letter exceptions.
 //
-// THE SHAPE, FROM THE REFERENCES. Word's AutoCorrect dialog has a "Replace
-// text as you type" switch over a Replace/With pair and the table below it,
-// with Add (Replace, when the entry exists) and Delete; its first-letter
-// exceptions are a second list behind an Exceptions button; the
-// "AutoFormat As You Type" switches are a second tab. ONLYOFFICE's dialog
-// (`web-apps/apps/common/main/lib/view/AutoCorrectDialog.js`) has the same
-// lists, adds Reset to default (`:192-195`) and keys the exceptions by a
-// language picker (`:344-383`).
+// THE SHAPE. Word's AutoCorrect dialog has a "Replace text as you type" switch
+// over a Replace/With pair and the table below it, with Add (Replace, when the
+// entry exists) and Delete; its first-letter exceptions are a second list
+// behind an Exceptions button; the "AutoFormat As You Type" switches are a
+// second tab. This dialog has the same lists, adds Reset to default and keys
+// the exceptions by a language picker.
 //
 // So one dialog, three groups: the as-you-type switches, the replace table, and
 // the exceptions, both lists under ONE language picker, because both are
 // properties of the language being typed. Changes apply at once and are
-// remembered, as ONLYOFFICE's do; there is nothing to confirm, so the dialog has
+// remembered; there is nothing to confirm, so the dialog has
 // Close and not OK/Cancel.
 //
 // Keyboard and screen reader: the lists are native `<select size>` list boxes
@@ -90,7 +85,7 @@ export const autoCorrectActions = defineLocal("autoCorrectDialog", () => ({
 }));
 
 /**
- * @param {object} ed the editor context (docs/177): `doc`, `selection`,
+ * @param {object} ed the editor context: `doc`, `selection`,
  *   `settings`, `pagesEl`.
  * @param {ReturnType<import("./autocorrect").createAutoCorrect>} autoCorrect
  * @param {{locale?: () => string}} [options]

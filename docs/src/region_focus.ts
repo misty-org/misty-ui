@@ -25,7 +25,7 @@
 // A region with nothing focusable on screen is skipped rather than landed on,
 // because focus parked on an inert container reads as the key having done
 // nothing. Nothing happens while a modal is open: the modal owns the keyboard
-// (`modal.mjs`), and F6 walking out of it would be the HF-063 defect again.
+// (`modal.mjs`), and F6 walking out of it would be the defect again.
 //
 // The list is rebuilt per press — O(regions), about a dozen — rather than
 // cached, because panes open and close and the chrome changes mode; a cache is

@@ -2,14 +2,14 @@
 // Copyright 2026 CasualOffice
 
 /// The ribbon, as data. Copied in shape from Misty Sheets's `webapp/ribbon.model.js`
-/// at `b23c67c` (webapp/README.md, owner instruction 42): the same `L`, `S`, `R`
-/// builders, `fold` ranks and File page model. The content is PowerPoint for the
-/// web's, tab by tab and group by group in its order, as docs/53 records it
-/// (`UX-003`): File, Home, Insert, Draw, Design, Transitions, Animations, Slide
-/// Show, Review, View, Help, and Shape Format while a shape is selected.
+/// at `b23c67c`: the same `L`, `S`, `R` builders, `fold` ranks and File page model.
+/// The content is PowerPoint for the web's, tab by tab and group by group in its
+/// order, as the design records it: File, Home, Insert, Draw, Design, Transitions,
+/// Animations, Slide Show, Review, View, Help, and Shape Format while a shape is
+/// selected.
 ///
 /// **Where this differs from Misty Sheets.** Misty Sheets leaves out a verb it has not
-/// built (its docs/91 §8: a dead button advertises an absence). The owner asked
+/// built (its the design: a dead button advertises an absence). The owner asked
 /// for the opposite here (2026-11-08): every PowerPoint command is present, and
 /// the ones this build cannot run yet are disabled through the command registry,
 /// never faked. `editor.core.js` registers each id below that has no working
@@ -119,7 +119,7 @@ const SECTION: readonly string[] = ["slide.section.add", "slide.section.rename",
 const ARRANGE: readonly string[] = ["arrange.bring-to-front", "arrange.bring-forward", "arrange.send-backward", "arrange.send-to-back", "arrange.group", "arrange.ungroup", "arrange.align-left", "arrange.align-center", "arrange.align-right", "arrange.align-top", "arrange.align-middle", "arrange.align-bottom", "arrange.distribute-horizontal", "arrange.distribute-vertical", "arrange.rotate-right", "arrange.rotate-left", "arrange.flip-vertical", "arrange.flip-horizontal", "arrange.selection-pane"];
 const ROTATE: readonly string[] = ["arrange.rotate-right", "arrange.rotate-left", "arrange.flip-vertical", "arrange.flip-horizontal"];
 const SELECT: readonly string[] = ["edit.select-all", "arrange.selection-pane"];
-// The Bullets and Numbering galleries and Line Spacing (`PAR-06`, `editor.home.js`).
+// The Bullets and Numbering galleries and Line Spacing (`editor.home.js`).
 const BULLETS: readonly string[] = ["para.bullets", "para.bullets.none", "para.bullets.round", "para.bullets.hollow", "para.bullets.square", "para.bullets.hollow-square", "para.bullets.star", "para.bullets.arrow", "para.bullets.check"];
 const NUMBERING: readonly string[] = ["para.numbering", "para.numbering.none", "para.numbering.arabicPeriod", "para.numbering.arabicParenR", "para.numbering.romanUcPeriod", "para.numbering.alphaUcPeriod", "para.numbering.alphaLcParenR", "para.numbering.alphaLcPeriod", "para.numbering.romanLcPeriod"];
 const LINE_SPACING: readonly string[] = ["para.line-spacing.1.0", "para.line-spacing.1.5", "para.line-spacing.2.0", "para.line-spacing.2.5", "para.line-spacing.3.0"];
@@ -127,16 +127,16 @@ const PRESENT: readonly string[] = ["slideshow.from-beginning", "slideshow.from-
 
 // Our own gallery swatches: plain colour pairs, not Microsoft's theme artwork. The
 // themes are the engine's built-in ones (`misty-slides-wasm` `THEMES`), by name, each
-// tile its `lt2` and `accent1`; a click applies it (`UX-003`).
+// tile its `lt2` and `accent1`; a click applies it.
 const THEMES: readonly GalleryTile[] = [["Plain", "#e8ecf0", "#3a6ea5"], ["Harbour", "#dde7f0", "#1f6fb2"], ["Meadow", "#eef3e6", "#5b8c3a"], ["Ember", "#f7ece8", "#c0392b"], ["Slate", "#e5e9f0", "#5e81ac"], ["Orchid", "#f2eaf6", "#8e44ad"]];
 // PowerPoint's Medium Style 2 row, by its style ids (`editor.objects.js`).
 const TABLE_STYLES: readonly GalleryTile[] = [["Medium Style 2 - Accent 1", "#dbe5f1", "#4472c4"], ["Medium Style 2 - Accent 2", "#fbe4d5", "#ed7d31"], ["Medium Style 2 - Accent 3", "#ededed", "#a5a5a5"], ["Medium Style 2 - Accent 4", "#fff2cc", "#ffc000"], ["Medium Style 2 - Accent 5", "#deebf6", "#5b9bd5"], ["Medium Style 2 - Accent 6", "#e2efd9", "#70ad47"]];
 const TRANSITIONS: readonly GalleryTile[] = [["None", "dismiss"], ["Fade", "slide_transition"], ["Push", "arrow_next"], ["Wipe", "arrow_previous"], ["Split", "layout_row_two_split_top"], ["Reveal", "eye"], ["Cut", "cut"], ["Uncover", "arrow_export"], ["Cover", "arrow_import"], ["Zoom", "zoom_in"]];
-// Effect Options for a transition (`UX-004`): every choice, each shown only while
+// Effect Options for a transition: every choice, each shown only while
 // the slide's effect offers it (`editor.animate.js`).
 const TRANSITION_OPTIONS: readonly string[] = Array.from({ length: 18 }, (_, i) => `transitions.option.${i}`);
 const ANIMATIONS: readonly GalleryTile[] = [["None", "dismiss"], ["Appear", "sparkle"], ["Fade", "text_effects_sparkle"], ["Fly In", "arrow_next"], ["Float In", "arrow_maximize"], ["Split", "layout_row_two_split_top"], ["Wipe", "arrow_previous"], ["Zoom", "zoom_in"], ["Pulse", "record"], ["Grow/Shrink", "arrow_maximize"], ["Spin", "arrow_rotate_clockwise"]];
-// Effect Options for an effect (`UX-006`), each shown only while it applies.
+// Effect Options for an effect, each shown only while it applies.
 const ANIMATION_OPTIONS: readonly string[] = Array.from({ length: 8 }, (_, i) => `animations.option.${i}`);
 // Picture Styles: our own swatches for the four the engine has (`picture.rs`).
 const PICTURE_STYLES: readonly GalleryTile[] = [["Simple Frame, White", "#ffffff", "#c8c8c8"], ["Simple Frame, Black", "#ffffff", "#000000"], ["Drop Shadow Rectangle", "#e6e6e6", "#7a7a7a"], ["Thick Matte, Black", "#f2f2f2", "#000000"]];
@@ -331,7 +331,7 @@ export const TABS: RibbonTab[] = [
   ] },
 ];
 
-// Contextual, while a table is selected (`VS-11`): PowerPoint's Table Design and Layout.
+// Contextual, while a table is selected: PowerPoint's Table Design and Layout.
 TABS.push(
   { id: "table-design", label: "Table Design", key: "JT", contextual: "table", groups: [
     { label: "Table Styles", fold: 3, icon: "table", items: [G("table.styles", "Table Styles", TABLE_STYLES)] },
@@ -348,7 +348,7 @@ TABS.push(
   { id: "chart-design", label: "Chart Design", key: "JC", contextual: "chart", groups: [
     { label: "Data", fold: 2, icon: "data_bar_vertical", items: [L("chart.edit-data", "data_bar_vertical", "Edit Data")] },
   ] },
-  // While a picture is selected (`UX-003`): PowerPoint's Picture Format, its Adjust,
+  // While a picture is selected: PowerPoint's Picture Format, its Adjust,
   // Picture Styles, Accessibility, Arrange and Size groups in its order. The style
   // tiles are our own simple versions, by PowerPoint's names.
   { id: "picture-format", label: "Picture Format", key: "JP", contextual: "picture", groups: [
@@ -380,14 +380,14 @@ export const TEMPLATES: readonly string[] = ["Plain", "Harbour", "Meadow", "Embe
 export const FILE_RAIL: readonly FileRailEntry[] = [
   { id: "new", label: "New", icon: "document_add", sections: [
     { tiles: true, items: [F("file.new", "slide_add", "Blank Presentation", "Start a new presentation with one title slide")] },
-    // Our own templates, one for each built-in theme (`PAR-18`), not Microsoft's.
+    // Our own templates, one for each built-in theme, not Microsoft's.
     { title: "Templates", tiles: true, items: TEMPLATES.map((name, i) =>
       F(`file.new.template.${i}`, "slide_add", name, `Start a new presentation in the ${name} theme`)) },
   ] },
   { id: "open", label: "Open", icon: "folder_open", sections: [
     { items: [F("file.open", "folder_open", "Browse", "Open a PowerPoint presentation (.pptx) from this device. It stays in this browser")] },
   ] },
-  // Info: the properties panel beside these is drawn by `editor.file.js` (`FILE-01`).
+  // Info: the properties panel beside these is drawn by `editor.file.js`.
   { id: "info", label: "Info", icon: "info", panel: "info", sections: [
     { items: [
       F("file.properties", "settings", "Advanced Properties", "Every summary field, and custom properties: names, types and values saved with the presentation"),
@@ -414,7 +414,7 @@ export const FILE_RAIL: readonly FileRailEntry[] = [
   ] },
 ];
 
-/// The right-click menus (docs/53), each a list of command ids with `null` for
+/// The right-click menus, each a list of command ids with `null` for
 /// a separator. Run through the registry, so a verb this build lacks shows
 /// disabled, as on the ribbon.
 export const CONTEXT_MENUS: Record<"slide" | "thumb" | "shape" | "text", readonly (string | null)[]> = {

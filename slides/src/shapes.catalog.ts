@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Shapes gallery (`SHAPE-01`): PowerPoint's groups in its order, each shape by
+// The Shapes gallery: PowerPoint's groups in its order, each shape by
 // its `ST_ShapeType` preset and the name PowerPoint shows as its tooltip and gives
 // the shape it inserts. Every preset the geometry engine has and no group names is
 // listed last, under Other Shapes, so the gallery offers all of them.

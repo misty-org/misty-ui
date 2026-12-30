@@ -72,6 +72,8 @@ export interface BuddyNotchIslandProps {
   onDismissResponse?: () => void;
   onHide: () => void;
   shortcutLabel?: string;
+  /** Custom display name for Buddy. Defaults to "Buddy". */
+  buddyName?: string;
   className?: string;
 }
 
@@ -128,8 +130,10 @@ export function BuddyNotchIsland({
   onDismissResponse,
   onHide,
   shortcutLabel = "Ctrl+Option",
+  buddyName = "Buddy",
   className,
 }: BuddyNotchIslandProps) {
+  const displayName = buddyName.trim() || "Buddy";
   const [hoveredCardId, setHoveredCardId] = React.useState<string | null>(null);
   const hasText = value.trim().length > 0;
   const activeCard =
@@ -185,9 +189,9 @@ export function BuddyNotchIsland({
                 ? "Dictating into active app…"
                 : listening
                   ? "Listening… release to send"
-                  : `Ask Buddy (${shortcutLabel})…`
+                  : `Ask ${displayName} (${shortcutLabel})…`
             }
-            aria-label="Ask Buddy"
+            aria-label={`Ask ${displayName}`}
             className="min-w-0 flex-1 bg-transparent text-meta text-cream-bright placeholder:text-muted focus:outline-none"
           />
 
@@ -200,7 +204,7 @@ export function BuddyNotchIsland({
               const next = order[(order.indexOf(mode) + 1) % order.length];
               onModeChange(next);
             }}
-            title="Switch Buddy mode"
+            title={`Switch ${displayName} mode`}
             className="shrink-0 rounded-md border border-hairline bg-hover-wash px-1.5 py-0.5 text-caption font-medium text-cream hover:bg-selected-wash"
           >
             {MODE_LABELS[mode]}
@@ -240,7 +244,7 @@ export function BuddyNotchIsland({
             <Eraser className="h-3.5 w-3.5" />
           </IconButton>
 
-          <IconButton type="button" label="Hide Buddy" onClick={onHide}>
+          <IconButton type="button" label={`Hide ${displayName}`} onClick={onHide}>
             <X className="h-3.5 w-3.5" />
           </IconButton>
         </form>

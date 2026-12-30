@@ -9,10 +9,12 @@ import { useTouch } from "../lib/FormFactor";
  * - `always`: in place, at the row's end.
  * - `hover`: only while the pointer is over the row or focus is in it (or one's menu is open);
  *   they take room from the name while shown.
+ * - `hold`: as `hover`, but their room is kept at rest, so nothing beside them moves. For a row
+ *   with a control right after its name, such as a `NavRowFold`.
  * - `cover`: a trailing slot beside a full-width navigation button. The button gives back
  *   only the space needed for the actions while they are visible.
  */
-export type RowToolsReveal = "always" | "hover" | "cover";
+export type RowToolsReveal = "always" | "hover" | "hold" | "cover";
 
 /**
  * The row's host surface. Controls stay transparent on either ground.
@@ -30,10 +32,15 @@ const revealClass: Record<Exclude<RowToolsReveal, "cover">, string> = {
     "has-[[aria-expanded=true]]:visible has-[[aria-expanded=true]]:w-auto",
     "has-[[data-state=open]]:visible has-[[data-state=open]]:w-auto",
   ),
+  hold: cn(
+    "invisible flex justify-end",
+    "group-hover/row:visible group-focus-within/row:visible",
+    "has-[[aria-expanded=true]]:visible has-[[data-state=open]]:visible",
+  ),
 };
 
 /**
- * A row's buttons share a compact frame and a half-step gap.
+ * A row's buttons share a compact frame and a control gap.
  * The row is a `group/row`. A `cover`
  * group shares one wash with its navigation button, including while an action menu is open.
  *
@@ -60,7 +67,7 @@ export function RowTools({
   if (touch && reveal !== "always")
     return (
       <SwipeTray>
-        <span data-slot="row-tools" data-reorder-ignore="" className="flex flex-none items-center gap-0.5">
+        <span data-slot="row-tools" data-reorder-ignore="" className="flex flex-none items-center gap-(--ui-control-gap)">
           <RowControls>{children}</RowControls>
         </span>
       </SwipeTray>
@@ -72,7 +79,7 @@ export function RowTools({
         data-reveal="cover"
         data-reorder-ignore=""
         data-ground={ground}
-        className="flex flex-none items-center justify-end gap-0.5"
+        className="flex flex-none items-center justify-end gap-(--ui-control-gap)"
       >
         <RowControls>{children}</RowControls>
       </span>
@@ -81,7 +88,7 @@ export function RowTools({
     <span
       data-slot="row-tools"
       data-reorder-ignore=""
-      className={cn("flex-none items-center gap-0.5", revealClass[reveal])}
+      className={cn("flex-none items-center gap-(--ui-control-gap)", revealClass[reveal])}
     >
       <RowControls>{children}</RowControls>
     </span>

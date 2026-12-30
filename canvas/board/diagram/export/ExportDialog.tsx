@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Export dialog (DGM-14.6, approved frames 7f and 7g), from the board options menu in diagram mode.
+// Export dialog, from the board options menu in diagram mode.
 // PNG and SVG are the existing board exports (in the browser). draw.io and Mermaid are converted
 // by the server (`env.exportBoard`, `misty_canvas_model::diagram_export`), which also reports what changes;
 // Mermaid shows a preview of the text with Copy text.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The View tab's Presentation Views (`UX-006`): Normal, Outline View, Slide Sorter,
+// The View tab's Presentation Views: Normal, Outline View, Slide Sorter,
 // Notes Page and Reading View, as PowerPoint switches between them.
 //
 // Slide Sorter is the thumbnail pane drawn as a grid in place of the stage; a slide

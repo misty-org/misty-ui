@@ -4,7 +4,7 @@
 // The command palette's surface: the filtered list, the selection in it,
 // running a command by row or by id, and the keyboard that opens it. The
 // registry it lists is `editor_palette.mjs`. Moved out of `main.js`
-// unchanged (docs/177); it reaches the rest of the editor only through `ed`.
+// unchanged; it reaches the rest of the editor only through `ed`.
 import { formatShortcut } from "./keyboard";
 import { chordCommand } from "./keymap";
 import { defineModal } from "./modal";
@@ -69,7 +69,7 @@ export interface EditorPaletteUiEd {
   eventTargetsEditor(event: KeyboardEvent): boolean;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createPaletteUi(ed: EditorPaletteUiEd, scope: DocsScope = currentScope()) {
   let cmdMatches: EditorPaletteUiCommand[] = [];
@@ -183,9 +183,9 @@ export function createPaletteUi(ed: EditorPaletteUiEd, scope: DocsScope = curren
   palette.run = (i: number) => runCommand(i);
   /** Runs the command `id` names, or says why it cannot run.
    *
-   *  A chord that exists and does nothing is a dead control (SKILL.md §10), so a
+   *  A chord that exists and does nothing is a dead control, so a
    *  shortcut whose command is unavailable refuses OUT LOUD with the same reason
-   *  the ribbon button and the menu row give — and since `109` UX-017 that reason
+   *  the ribbon button and the menu row give — and that reason
    *  is perceivable at phone widths and to a screen reader too. Returns false only
    *  when no such command exists in the current state, which is how a chord whose
    *  command needs a document (⌘S) still falls through to the browser when nothing
@@ -209,16 +209,14 @@ export function createPaletteUi(ed: EditorPaletteUiEd, scope: DocsScope = curren
     return true;
   }
 
-  // THE dispatcher: the one place a keyboard chord becomes a command (`109`
-  // UX-006). It replaces four separate `keydown` handlers that each carried their
+  // THE dispatcher: the one place a keyboard chord becomes a command. It replaces
+  // four separate `keydown` handlers that each carried their
   // own hand-written if-chain, which is why the editor could advertise a chord it
   // had never bound and bind one it advertised nowhere.
   //
   // No modal check here, and none is needed: `modal.mjs` already swallows
   // application chords in the capture phase while a dialog is open, with an
-  // allowlist for text-editing chords and a `toggleChord` escape hatch. That is
-  // ONLYOFFICE's `common/main/lib/util/Shortcuts.js:96-107` suspend/resume, with
-  // the two refinements their version lacks.
+  // allowlist for text-editing chords and a `toggleChord` escape hatch.
   //
   // `stopImmediatePropagation` once a chord is claimed, because a chord the table
   // owns must not also be read by anything else — that is what made ⌘⌥⏎ need it by
@@ -242,7 +240,7 @@ export function createPaletteUi(ed: EditorPaletteUiEd, scope: DocsScope = curren
     e.preventDefault();
     e.stopImmediatePropagation();
   }, { signal: editorSignal() });
-  // Visible entry point for the palette (doc 69 §1.4.1): the shortcut already
+  // Visible entry point for the palette: the shortcut already
   // worked, it just had no on-screen affordance to discover it.
   ed.searchTrigger?.addEventListener("click", () => openCmd());
   return { openCmd, renderCommands };

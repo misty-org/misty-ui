@@ -34,13 +34,13 @@ it("uses the same controls to fold files, change layout and configure the read-o
   );
   expect(screen.getByText("Binary file changed")).toBeTruthy();
   expect(screen.getByText("Renamed from old file")).toBeTruthy();
-  fireEvent.click(button("Collapse all files"));
+  fireEvent.click(button("Collapse all"));
   expect(screen.queryByText("Binary file changed")).toBeNull();
-  fireEvent.click(button("Expand all files"));
+  fireEvent.click(button("Expand all"));
   expect(screen.getByText("Binary file changed")).toBeTruthy();
   fireEvent.click(button("Split diff"));
   expect(setLayout).toHaveBeenCalledWith("split");
-  for (const name of ["Wrap lines", "Hide whitespace changes"]) {
+  for (const name of ["Wrap lines", "Hide whitespace"]) {
     expect(button(name).getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(button(name));
     expect(button(name).getAttribute("aria-pressed")).toBe("true");

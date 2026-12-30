@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Spreadsheet block's Yjs model (ADR-080 §3, SHEET-02). One root map, `sheets`, holds every
+// The Spreadsheet block's Yjs model. One root map, `sheets`, holds every
 // spreadsheet block by id:
 //
 //   sheets[blockId]: Y.Map {
@@ -197,7 +197,7 @@ export function readSheets(doc: Y.Doc, block: string): EngineSheet[] {
     .filter((x): x is EngineSheet => !!x);
 }
 
-/* ---------------------------------------------------------------- grid UI (SHEET-04) */
+/* ---------------------------------------------------------------- grid UI */
 
 /** The sheet's Y.Map (rows, cols, cells, widths, heights, freeze), or null. */
 export const sheetOf = sheetMap;
@@ -326,7 +326,7 @@ export function reorderRows(doc: Y.Doc, block: string, sheet: string, from: numb
   });
 }
 
-/* ---- merges, hidden rows and columns, moves, tab order and colour (SHEET-04, frames 3b, 4c-4d, 5a) ----
+/* ---- merges, hidden rows and columns, moves, tab order and colour ----
  * Merges and hidden ids are plain keys on the sheet map (`m:<rowId>:<colId>` → `<rowId>:<colId>`
  * of the far corner; `h:<id>` → true), not a nested map: two people creating a nested map at the
  * same time would lose one of them. */
@@ -421,7 +421,7 @@ export function countRefs(doc: Y.Doc, block: string, kind: "rows" | "cols", shee
   return n;
 }
 
-/* ---- comments on cells (SHEET-07, frame 6b) ----
+/* ---- comments on cells ----
  * One plain key per comment on the sheet map, `n:<rowId>:<colId>:<commentId>` → JSON
  * `{ by, name, at, text }`: anchored to row and column ids, so a thread follows its cell through
  * inserts, moves and sorts, and two people commenting at once never lose one. */
@@ -468,7 +468,7 @@ export function deleteComment(doc: Y.Doc, block: string, sheet: string, row: str
   sheetMap(doc, block, sheet)?.delete(`n:${row}:${col}:${id}`);
 }
 
-/* ---- charts floating over the sheet (SHEET-06, frame 4h) ----
+/* ---- charts floating over the sheet ----
  * `ch:<chartId>` → JSON `{ attrs, row, col }`: the chart block's attributes (the range as row and
  * column ids) and the cell its top-left corner sits on. */
 

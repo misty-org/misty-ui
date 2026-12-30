@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Check accessibility: Word's Review ▸ Check Accessibility, over our own
-// accessibility projection (HF-064).
+// accessibility projection.
 //
 // The editor made ITSELF accessible — the off-screen mirror, the roles, the
 // announced changes — and never audited the document being written. Word's
 // Accessibility Checker does: it lists Errors (missing alternative text,
 // missing table header) and Warnings (skipped heading levels, merged cells,
-// blank table rows) and takes the reader to each one. ONLYOFFICE has no checker
-// at all (`docs/105` §4), so this is judged against Word.
+// blank table rows) and takes the reader to each one.
 //
 // THE SOURCE IS THE PROJECTION A SCREEN READER GETS. `accessibilityTreeWindow`
 // is exactly what assistive technology is handed — headings with levels,
@@ -30,7 +29,7 @@
 // which the projection does not carry; theme and automatic text colours, and
 // text outside the body, which the contrast rule does not grade (that module's
 // comment says why); and blocks inside a collapsed heading, which the projection
-// omits by design (ADR-049) — the dialog says so when the document has a fold.
+// omits by design — the dialog says so when the document has a fold.
 //
 // COST: one O(document) projection walk per check, on request only, never per
 // keystroke.

@@ -4,7 +4,7 @@
 // Coordinates and hit-testing — cell to pixel and back, and what sits
 // under a point.
 //
-// Split out of the single `editor.js` under `MNT-005`. The shared state
+// Split out of the single `editor.js`. The shared state
 // stays in `editor.js` and is imported here as a live binding: every
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
@@ -402,7 +402,7 @@ export function fzOffset(_line: number, columns: boolean, count: number): number
     : rowOffsetPx(count);
 }
 
-// **The used range, asked once per document state** (`PERF-22`).
+// **The used range, asked once per document state**.
 //
 // The engine answers `session_used_bounds` by walking every stored cell, and
 // the frame asked on every draw — the scrollbars size their thumbs from it and

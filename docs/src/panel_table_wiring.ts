@@ -13,8 +13,8 @@ export function installPanelTableWiring() {
   const tableRibbon = elementOf<HTMLElement>(scope, "ribbonPanel:table")!;
   // The band's authored tooltips, captured at BOOT before any catalogue exists —
   // the same fallback the Layout and References bands take. Without it, restoring a
-  // title after a disabled state could hand back the REASON the control was given
-  // (`docs/141` TBL-03), because `authoredTitle` falls back to the live `title`.
+  // title after a disabled state could hand back the REASON the control was given,
+  // because `authoredTitle` falls back to the live `title`.
   for (const control of tableRibbon.querySelectorAll("button")) control.dataset.enabledTitle = control.title;
   const tablePropertiesBtn = elementOf<HTMLButtonElement>(scope, "tablePropertiesBtn")!;
   const tableStyleBtn = elementOf<HTMLButtonElement>(scope, "tableStyleBtn")!;

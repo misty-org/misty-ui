@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Folding, decided: the half of ADR-049's chrome that runs in `node`.
+// Folding, decided: the half of the chrome that runs in `node`.
 //
 // The split is the one `reflow_view.mjs` / `reflow_chrome.mjs` already
 // established here, and `spelling.mjs` / `spell_check.mjs` before that: the
@@ -14,16 +14,9 @@
 // part of a `role="tree"` that is hardest to see and easiest to get wrong, and
 // this repository has no DOM in its unit tests. A reducer over plain data is
 // testable; the same logic spread through `keydown` handlers is only testable
-// through a browser, which is why ONLYOFFICE's caret has no role and no
-// tabindex at all (`TreeView.js:181` — a bare `<div class="tree-caret">`) and
-// why `role="tree"` has ZERO hits across `web-apps/apps`. They are the floor.
+// through a browser.
 //
-// THE COMPETITIVE POSITION, sourced (`docs/157`): ONLYOFFICE do not fold.
-// `grep -rinI "collaps" sdkjs/word` is 0 hits across their 232-file Word engine,
-// their exported outline API (`word/Editor/DocumentOutline.js:501-512`) has no
-// Collapse or Expand, and they discard `w15:collapsed` structurally. So Word is
-// the standard for everything here, and the only thing we take from them is the
-// Left/Right direction of their generic tree widget.
+// Word is the standard for everything here.
 
 /** The deepest outline level Word has, and the deepest the engine reports. */
 export const FOLD_MAX_LEVEL = 9;
@@ -117,7 +110,7 @@ export function parseOutlineRow(row: string | null | undefined): OutlineRow | nu
  * Every well-formed row of an engine outline, in document order.
  *
  * O(rows), one pass, no lookup-by-id inside it — the shape that made this panel
- * cost 1.3M x 1.3M block visits on a real file (`docs/116`).
+ * cost 1.3M x 1.3M block visits on a real file.
  *
  * @param {string[]} rows
  */
@@ -253,10 +246,8 @@ export function parentIndex(visible: readonly { level: number }[] | null | undef
 /**
  * What a key does on a tree row — the whole keyboard model, as a reducer.
  *
- * ARIA's tree pattern, plus the one direction ONLYOFFICE's generic widget also
- * has (`TreeView.js:345-350`: Right expands, Left collapses). Returned as an
- * intent rather than performed, so the model is testable without a browser and
- * the DOM module has nothing to decide.
+ * ARIA's tree pattern. Returned as an intent rather than performed, so the
+ * model is testable without a browser and the DOM module has nothing to decide.
  *
  *   * **Down / Up** — move to the next / previous VISIBLE row. A row inside a
  *     collapsed subtree is not visible and is not stepped through, which is the
@@ -270,7 +261,7 @@ export function parentIndex(visible: readonly { level: number }[] | null | undef
  *     included because the row is a `button` and a button's Space is its click;
  *     leaving it out would make the row behave unlike every other control.
  *   * **`*`** — expand every sibling at the focused row's level. This is ARIA's
- *     wording and it is DELIBERATELY not ADR-049's ("expands all under the
+ *     wording and it is DELIBERATELY not the design's ("expands all under the
  *     focused row"): the asterisk is an accessibility convention, a screen
  *     reader user expects the documented behaviour, and the ADR sentence was
  *     written from Word's menu rather than from the tree pattern. Recorded here
@@ -327,7 +318,7 @@ export function treeKeyAction(
  *
  * One table, so the palette, the menu and the panel cannot offer a level the
  * others do not have — the command-surface parity defect this repository keeps
- * finding (`docs/105` UX-004). `level: 0` is "show all levels", which folds
+ * finding. `level: 0` is "show all levels", which folds
  * nothing; `level: 1` folds every heading. That is the engine's own
  * `foldToLevel` contract, named once.
  */
@@ -345,8 +336,7 @@ export const FOLD_LEVELS = Object.freeze([
  * declares its own: the labels, the state and the refusal belong with the
  * control, and `main.js` spreads the result into its registry. Each row carries
  * `enabled` and `disabledReason`, so a surface that cannot run a command shows
- * it **disabled with a reason** and never as a control that does nothing
- * (`SKILL` §10).
+ * it **disabled with a reason** and never as a control that does nothing.
  *
  * `t` is injected rather than imported so this module stays runnable in `node`
  * with no locale boot, which is the whole point of the split.
@@ -426,9 +416,9 @@ export function foldCommands({
  * **Word says this out loud and so must we.** Collapsed content occupies no
  * pages, so the number on screen is lower than the number that will print —
  * necessarily, and by design: print, PDF and DOCX export are always fully
- * expanded (ADR-049), so the printed numbers are the true ones. A page
+ * expanded, so the printed numbers are the true ones. A page
  * indicator that silently means something different while folded is the same
- * class of lie as printing a tile index as a page number, which `151` §6.5
+ * class of lie as printing a tile index as a page number, which the design
  * refuses for the same reason.
  *
  * @param {number} foldedCount how many headings are folded

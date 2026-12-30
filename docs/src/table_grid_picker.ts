@@ -3,7 +3,7 @@
 // Insert ▸ Table's size grid — the hover grid Word and Google Docs both open from
 // their Insert Table button.
 //
-// Extracted from `main.js` (`109` HF-085) when its size label was found printing
+// Extracted from `main.js` when its size label was found printing
 // the same table two ways: "4 × 3" here and "3×4 table" on the Table band one
 // click later. The fix is one formatter (`tableSizeLabel`, beside the band's own
 // hint in `table_band.mjs`), and the extraction is what paid the `main.js` ratchet

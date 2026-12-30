@@ -168,7 +168,6 @@ OFFCRYPTO
 OFORM
 OLE
 OMML
-ONLYOFFICE
 ONNX
 OOM
 OOXML
@@ -179,7 +178,6 @@ OTT
 Offline
 OffscreenCanvas
 Ollama
-OnlyOffice
 OpenAI
 OpenDocument
 OpenType
@@ -556,7 +554,6 @@ odf
 offline
 offscreen
 onboarding
-onlyoffice
 ooxml
 org
 outdent
@@ -650,7 +647,6 @@ scrollable
 scrollbar
 scroller
 sdk
-sdkjs
 sdt
 sectPr
 selectable

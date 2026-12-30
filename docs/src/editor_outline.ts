@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // The Outline panel: the heading tree, scroll-to, and the flanking-panel
-// toggles it shares. Moved out of `main.js` unchanged (docs/177); it reaches
+// toggles it shares. Moved out of `main.js` unchanged; it reaches
 // the rest of the editor only through the context `ed`.
 import { renderOutline, reflectOutlineActive, outlineSectionAtBy } from "./outline_panel";
 import { t } from "./i18n";
@@ -29,7 +29,7 @@ export interface EditorOutlineEd {
   scheduleReviewMarginRender(): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createOutline(ed: EditorOutlineEd) {
   // ---- Outline panel (heading tree → scroll-to) -------------------------------
@@ -60,7 +60,7 @@ export function createOutline(ed: EditorOutlineEd) {
   let shown: string | undefined;
 
   /** Keeps the outline's current row on the heading whose SECTION holds the
-   *  caret (audit CRITIC-08): Word's Navigation pane and the Docs outline both
+   *  caret: Word's Navigation pane and the Docs outline both
    *  highlight the heading you are under, not only a heading you are on. The
    *  row carries `aria-current="location"` and is kept in view.
    *
@@ -156,7 +156,7 @@ export function createOutline(ed: EditorOutlineEd) {
   }
   ed.outlineClose.addEventListener("click", toggleOutline);
 
-  /** The Pages navigator. Its behaviour lives in `pages_panel.mjs` (HF-085): six
+  /** The Pages navigator. Its behaviour lives in `pages_panel.mjs`: six
    *  closures in this file were the only description of what `view.pages` does. */
   return {
     buildOutline, closeFlankingPanel, reanchorPageOverlays, reflectOutlineSelection, toggleOutline,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-import { compatFindingsLocal, compatFindingsSlice, type FindingGroupView, type FindingRowView } from "../src/compat_findings";
+import { compatFindingsSlice, type FindingGroupView, type FindingRowView } from "../src/compat_findings";
 import { useModal, useModalOverlay } from "../src/modal";
 import { useElementRef, useScope, useSlice } from "../src/scope";
 
@@ -54,7 +54,6 @@ function Bookkeeping({ group, featureId, label, note }: { group: FindingGroupVie
 /** The compatibility findings dialog (`compat_findings.ts`), which upstream builds in script and appends to the
  *  body; its words come from `compatFindingsSlice`, written at open. */
 export function CompatibilityFindingsDialog() {
-  const scope = useScope();
   const overlay = useModalOverlay("compatFindings");
   const modal = useModal("compatFindings");
   const done = useElementRef<HTMLButtonElement>(`${ID}Done`);
@@ -79,27 +78,6 @@ export function CompatibilityFindingsDialog() {
           <p className="findings-note findings-intro" id={`${ID}Intro`}>
             {s.intro}
           </p>
-          {s.pdf ? (
-            <section className="findings-group findings-pdf" data-kind={s.pdf.kind}>
-              <h3 className="findings-group-title">{s.pdf.title}</h3>
-              <ul className="findings-pdf-facts">
-                {s.pdf.facts.map((fact) => (
-                  <li key={fact.fact} data-fact={fact.fact}>
-                    {fact.text}
-                  </li>
-                ))}
-              </ul>
-              {s.pdf.none !== null ? <p className="findings-note">{s.pdf.none}</p> : null}
-            </section>
-          ) : null}
-          {s.ocr ? (
-            <section className="findings-group findings-ocr" data-kind="pdfOcr">
-              <h3 className="findings-group-title">{s.ocr.title}</h3>
-              <p className="findings-note" data-state={s.ocr.state}>
-                {s.ocr.text}
-              </p>
-            </section>
-          ) : null}
           {s.onlyBookkeeping !== null ? <p className="findings-note findings-only-bookkeeping">{s.onlyBookkeeping}</p> : null}
           {s.groups.map((group) => (
             <section key={group.id} className="findings-group" data-kind={group.id}>
@@ -119,15 +97,6 @@ export function CompatibilityFindingsDialog() {
         </div>
         <footer className="dialog-foot">
           <div className="dialog-actions">
-            {/* The PDF commands, as buttons, when the dialog summarises a PDF
-                (`pdf_commands.mjs`): filled at render, empty otherwise. */}
-            <div id={`${ID}Actions`} className="findings-actions">
-              {s.actions.map((action) => (
-                <button key={action.id} type="button" className="dialog-button" data-action={action.id} disabled={!action.enabled} title={action.reason ?? undefined} onClick={() => compatFindingsLocal(scope).runAction?.(action.id)}>
-                  {action.label}
-                </button>
-              ))}
-            </div>
             <button ref={done} id={`${ID}Done`} type="button" className="dialog-button dialog-button-primary" onClick={() => modal.close()}>
               {s.close}
             </button>

@@ -2,26 +2,25 @@
 // Copyright 2026 CasualOffice
 // Autosave drafts and crash recovery — the store and all of its policy.
 //
-// Designed in docs/112; the row is docs/109 #2 / HF-011 / OO-004, and the
-// owner decision that unblocked it is D-1 ("browser storage yes, one store,
+// The owner decision behind it ("browser storage yes, one store,
 // the misty-sheets shape"). The problem it closes is that the open document lives
 // in the wasm heap and NOWHERE else: an OOM kill, a wasm trap or a power cut
 // fires no `beforeunload` and leaves no trace of the work.
 //
 // Two rules shape everything here.
 //
-//   1. **Per-keystroke work is O(1) in document size** (docs/107 §4). Taking a
+//   1. **Per-keystroke work is O(1) in document size**. Taking a
 //      snapshot is O(document), so it can never run on the keystroke path. The
 //      keystroke path calls `DraftScheduler.noteDirty()`, which does three
 //      constant-time things: store an integer, clear a timer, set a timer.
-//   2. **No silent data loss** (AGENTS.md, SKILL.md §12). Measured in docs/112
-//      §3.2: a normalized-JSON snapshot drops `binary_resources`, i.e. every
+//   2. **No silent data loss** (AGENTS.md). Measured in the design: a
+//      normalized-JSON snapshot drops `binary_resources`, i.e. every
 //      embedded image. So a draft is written in the document's own source
 //      format, through the same export ladder Save uses, and the two formats
 //      that cannot carry the model are promoted to DOCX.
 //
 // This module is deliberately separate from main.js (which has zero exports and
-// binds ~360 DOM ids at import — HF-085). Everything policy-shaped is a pure
+// binds ~360 DOM ids at import). Everything policy-shaped is a pure
 // function over plain data, and the store takes its `indexedDB` by injection,
 // so `tests/drafts.test.mjs` exercises the rules in node with no browser.
 
@@ -30,13 +29,13 @@ import { editorSignal } from "./dom_root";
 
 export const DRAFT_DB_NAME = "misty-docs-drafts";
 
-/** Version 2 added the personal spelling dictionary (`docs/114` §4); version 3
- *  adds durable version history (`docs/139`/`docs/140`, HF-068 / OO-004).
+/** Version 2 added the personal spelling dictionary; version 3 adds durable
+ *  version history.
  *
  *  The store lives in THIS database rather than a second one because there is
- *  one browser-storage decision here (D-1: one store, the misty-sheets shape) and
+ *  one browser-storage decision here (one store, the misty-sheets shape) and
  *  a second database would be a second thing to migrate, quota, clear and
- *  explain. `docs/104` HF-068 says it outright: *same store as HF-011 — not a
+ *  explain. The design says it outright: *same store as the draft — not a
  *  second store*. The upgrade creates only what is missing, so an existing
  *  tab's drafts survive it untouched — which is the whole point of doing it as
  *  a version bump instead of a delete-and-recreate.
@@ -55,7 +54,7 @@ export const WORDS_STORE = "words";
 
 // ── Version history (schema v3) ──────────────────────────────────────────────
 //
-// Four stores, shaped by `docs/140` §7.1. The split between metadata and bytes
+// Four stores, shaped. The split between metadata and bytes
 // is the same one drafts use and for the same reason: listing versions must cost
 // kilobytes, so nothing that lists them may touch a checkpoint artifact.
 
@@ -73,8 +72,7 @@ export const VERSION_META_STORE = "version_meta";
 export const CHECKPOINT_STORE = "checkpoint_blobs";
 
 /** Prepared multi-step history operations, so a restore interrupted between its
- *  steps is resolvable at the next boot rather than guessed at
- *  (`docs/140` §9.6). */
+ *  steps is resolvable at the next boot rather than guessed at. */
 export const HISTORY_OPS_STORE = "history_ops";
 
 export const VERSION_LINEAGE_INDEX = "by_lineage";
@@ -116,7 +114,7 @@ const SLOT_STORAGE_KEY = "misty-docs.draftSlot";
 const DOCX_FORMAT = "org.openxmlformats.wordprocessingml.document";
 
 /** Source formats that cannot carry the editor's model, and what a draft of
- *  them is written as instead (docs/112 §4.2):
+ *  them is written as instead:
  *
  *   * `text.plain` carries no formatting at all;
  *   * `org.misty.normalized-json` measurably drops binary resources.
@@ -404,8 +402,13 @@ export class DraftPresence {
   }
 }
 
+/** A draft kept as a PDF, from when a PDF could be edited here. It can't be restored any more, so only the person
+ *  deletes it. */
+export const isPdfDraft = (meta: DraftMeta | null | undefined): boolean => meta?.formatId === "application.pdf";
+
 /** Whether a meta row is too old to offer. */
 export function draftIsExpired(meta: DraftMeta | null | undefined, now: number, ttlMs: number = DRAFT_TTL_MS): boolean {
+  if (isPdfDraft(meta)) return false;
   return now - (meta?.savedAt ?? 0) >= ttlMs;
 }
 
@@ -454,7 +457,7 @@ export function evictableSlots(
   metas: (DraftMeta | null | undefined)[] | null | undefined,
   { now, keepSlotId, ttlMs = DRAFT_TTL_MS, maxSlots = MAX_DRAFT_SLOTS }: EvictableSlotsOptions = {},
 ): string[] {
-  const rows = (metas ?? []).filter((meta): meta is DraftMeta => !!meta && meta.slotId !== keepSlotId);
+  const rows = (metas ?? []).filter((meta): meta is DraftMeta => !!meta && meta.slotId !== keepSlotId && !isPdfDraft(meta));
   const expired = rows.filter((meta) => draftIsExpired(meta, now as number, ttlMs));
   const expiredIds = new Set(expired.map((meta) => meta.slotId));
   const survivors = rows
@@ -661,14 +664,14 @@ async function openDatabase(indexedDB: IDBFactory | undefined, name: string): Pr
 }
 
 /**
- * Opens the personal spelling dictionary (`docs/114` §4 / `109` HF-035).
+ * Opens the personal spelling dictionary.
  *
  * Deliberately a SEPARATE opener from `openDraftStore` even though it is the
  * same database: autosave can be off — by preference, or by policy in a
  * cross-origin embed — and a user's own words must not disappear with it.
  *
  * Every method rejects rather than swallowing: a word the user added that was
- * not stored has to be reportable (`docs/112` §4.1, the same rule autosave
+ * not stored has to be reportable (the same rule autosave
  * follows).
  */
 export interface DraftDatabaseOptions {
@@ -711,8 +714,8 @@ export async function openWordStore({
       await idbCommitted(tx);
     },
 
-    /** Empties the personal dictionary. Until a management surface exists
-     *  (`docs/114` §8) this is the only way to take a word back out, which is
+    /** Empties the personal dictionary. Until a management surface exists this
+     *  is the only way to take a word back out, which is
      *  why the command that adds words says so. */
     async clear() {
       const tx = db.transaction(WORDS_STORE, "readwrite");
@@ -731,7 +734,7 @@ export async function openWordStore({
  *
  * `indexedDB` is injected so tests can pass a fake, and so the caller — not
  * this module — decides what "storage is unavailable" means. Rejecting is
- * deliberate: autosave that cannot write must SAY so (docs/112 §4.1), not
+ * deliberate: autosave that cannot write must SAY so, not
  * pretend.
  */
 export interface DraftStore {

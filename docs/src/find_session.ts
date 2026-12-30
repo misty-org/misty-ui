@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 /** One Find session: where it searches from, which match is current, and the
- *  all-match highlight (`docs/174` TA-03, TA-04).
+ *  all-match highlight.
  *
- *  Word, Google Docs and ONLYOFFICE agree on two rules this module owns:
+ *  Word and Google Docs agree on two rules this module owns:
  *
  *  1. **Typing the query refines, it never advances.** Each keystroke re-searches
  *     from one fixed ANCHOR — the start of the selection when Find took focus, or

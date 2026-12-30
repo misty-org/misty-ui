@@ -2,8 +2,7 @@
 // Copyright 2026 CasualOffice
 // The table tools beyond rows and columns: Insert Table by size, Convert Text to
 // Table and Table to Text, Split Table, Insert and Delete Cells with a shift, the
-// six table style options, and cell text direction (`docs/153` table rows;
-// `109` RM-26, RM-27, RM-37).
+// six table style options, and cell text direction.
 //
 // ## The competitive standard, and which one this follows
 //
@@ -13,19 +12,10 @@
 //   Delete Cells dialogs (shift right/down, shift left/up, entire row, entire
 //   column), Table Design ▸ Table Style Options (six checkboxes), and Layout ▸
 //   Text Direction.
-// * **ONLYOFFICE** — the same set: `Common.Views.InsertTableDialog`,
-//   `TextToTableDialog.js:392-406` (paragraphs, tabs, semicolons, other; fixed,
-//   contents, window), `TableToTextDialog.js:164-203` (plus "convert nested
-//   tables"), the table break chord (`sdkjs/word/Editor/Shortcuts.js:188`),
-//   `DE.Views.CellsRemoveDialog` (`locale/en.json:2269-2272`), the six banding
-//   checkboxes in Table settings, and horizontal / rotate down / rotate up on the
-//   cell menu (`DE.Views.DocumentHolder.directionText`).
 // * **Google Docs** — none of the conversions, no cell shifts, no split; a
 //   header-row pin in Table properties.
 //
-// **Followed: Word, with ONLYOFFICE's "convert nested tables" box**, because the
-// two products that offer these agree, and Word's dialogs are the superset (it
-// has commas and the shift-up / shift-down cell moves ONLYOFFICE lacks).
+// **Followed: Word**, its "convert nested tables" box included.
 //
 // ## What this module is
 //
@@ -174,7 +164,7 @@ export const LOOK_OPTIONS: readonly string[] = Object.freeze([
   "bandedColumns",
 ]);
 
-/** The three cell text directions ONLYOFFICE's cell menu offers. */
+/** The three cell text directions the cell menu offers. */
 export const TEXT_DIRECTIONS: readonly string[] = Object.freeze(["horizontal", "rotateDown", "rotateUp"]);
 
 /** Each option's and direction's catalogue key: the command id that names it,
@@ -204,9 +194,8 @@ export function wholeNumberIn(raw: unknown, min: number, max: number): number | 
 }
 
 /** A separator choice as the engine's two arguments, or `null` for "other" with
- *  nothing typed (ONLYOFFICE's "You must type a character" case). The first
- *  CHARACTER is taken, not the first UTF-16 unit, so an astral symbol is one
- *  separator. O(length of `other`). */
+ *  nothing typed. The first CHARACTER is taken, not the first UTF-16 unit, so
+ *  an astral symbol is one separator. O(length of `other`). */
 export function separatorArgs(choice: string, other: unknown = ""): SeparatorArgs | null {
   const separator = SEPARATORS.includes(choice) ? choice : "tab";
   if (separator !== "other") return { separator, character: "" };
@@ -390,7 +379,7 @@ export function createTableTools(io: TableToolsDeps): TableToolsInstance {
         }
         columnsInput?.setCustomValidity("");
         const autofit = String(value("textAutofit"));
-        // Suggesting (`docs/183` §24): a tracked conversion, the table inserted
+        // Suggesting: a tracked conversion, the table inserted
         // and the paragraphs struck, so Reject puts them back exactly.
         const suggesting = io.suggesting?.() === true;
         const landed = await edit(
@@ -539,8 +528,8 @@ export function createTableTools(io: TableToolsDeps): TableToolsInstance {
     void setTextDirection(direction);
   };
 
-  // The Table properties panel's own six boxes (Word keeps them on Table Design,
-  // ONLYOFFICE in Table settings; the inspector is this editor's settings panel).
+  // The Table properties panel's own six boxes (Word keeps them on Table Design;
+  // the inspector is this editor's settings panel).
   local.lookBoxChanged = (option, on) => void toggleLook(option, on);
 
   function reflectProperties() {

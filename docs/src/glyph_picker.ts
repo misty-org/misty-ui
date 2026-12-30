@@ -5,7 +5,7 @@
 // One builder for both: they are the same dialog — a tab strip, a searchable
 // grid of glyphs, and an insert — differing only in which set they show and
 // whether the tabs read as glyphs or as names. Two copies of this drifted once
-// already (`docs/104` HF-045), which is why it is one function.
+// already, which is why it is one function.
 //
 // It takes its three collaborators as arguments rather than reaching for them:
 // what to do with a chosen glyph, whether editing is currently refused, and

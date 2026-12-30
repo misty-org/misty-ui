@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Spreadsheet block's grid (SHEET-04, prototype v04-approved/spreadsheet.html frames 1-5).
+// The Spreadsheet block's grid (prototype v04-approved/spreadsheet.html frames 1-5).
 // A virtualized DOM grid inside one scroller: the scroller is the ARIA grid and the focus target
 // (aria-activedescendant names the active cell); headers and frozen panes ride on a sticky layer
 // on top of it, so the wheel, touch and keyboard scroll everything as one. Values come from the
@@ -135,7 +135,7 @@ const STEP_WHAT = "misty-canvas-sheet-what";
 const TONES = ["gray", "blue", "green", "amber", "red", "purple", "pink"] as const;
 const colour = (v: string | undefined, kind: "fg" | "bg") => (!v ? undefined : (TONES as readonly string[]).includes(v) ? `var(--${v}-${kind})` : v);
 
-/** The parts of y-protocols' Awareness this block uses (peer selections, SHEET-05). */
+/** The parts of y-protocols' Awareness this block uses (peer selections). */
 export interface AwarenessLike {
   clientID: number;
   getStates(): Map<number, Record<string, unknown>>;
@@ -208,7 +208,7 @@ export function useBlock(doc: Y.Doc, blockId: string, toast: BlockEnv["toast"], 
   const [engine, setEngine] = useState<SheetEngine | null>(null);
   // The observer reads the engine from here, not from render state: an edit that arrives after
   // the engine read the sheet and before React re-renders with it must still reach the engine
-  // (a remote fill-down never got a value on CI, sheet-block :86, RLB-04).
+  // (a remote fill-down never got a value on CI, sheet-block :86).
   const engineRef = useRef<SheetEngine | null>(null);
   const shown = useRef(new Map<string, string>());
   const toastRef = useRef(toast);
@@ -276,7 +276,7 @@ export function useBlock(doc: Y.Doc, blockId: string, toast: BlockEnv["toast"], 
       if (engine) {
         if (structural) {
           // A change from someone else (live, or merged on reconnect) that turns formulas into
-          // #REF! is named, so it does not go unnoticed (frame 10b).
+          // #REF! is named, so it does not go unnoticed.
           const before = tr.local ? null : new Set([...shown.current].filter(([, v]) => v.startsWith("#REF!")).map(([k]) => k));
           reopen(engine);
           if (before) {
@@ -350,7 +350,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
   injectCss();
   const refLost = useRef<((keys: string[]) => void) | null>(null);
   const { version, engine, shown } = useBlock(doc, blockId, env.toast, (k) => refLost.current?.(k));
-  /** Phone layout (frames 9a-9b): taller rows, the bar edits, insert keys, an action bar. */
+  /** Phone layout: taller rows, the bar edits, insert keys, an action bar. */
   const phone = env.compact;
   const defH = phone ? 2.75 : DEF_H;
   const fxRef = useRef<HTMLInputElement | null>(null);
@@ -1236,7 +1236,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
           "sep",
           filter ? { label: "Remove filter", icon: <Funnel size={15} />, run: () => filterOn(null) } : { label: "Create a filter", icon: <Funnel size={15} />, run: createFilter },
         ];
-  // SHEET-06 (4h, 8a): the selection as a linked chart or a new database, placed after the block.
+  // The selection as a linked chart or a new database, placed after the block.
   const rangeIds = () => (view ? { sheetId: blockId, sheet: view.id, r0: view.rows[q.r0], r1: view.rows[q.r1], c0: view.cols[q.c0], c1: view.cols[q.c1] } : null);
   const chartSel = () => {
     const r = rangeIds();
@@ -1441,7 +1441,7 @@ export function SheetBlock({ doc, blockId, env, awareness, chart: ChartView }: P
     return () => void (document.body.style.overflow = prev);
   }, [full]);
 
-  /* ---- peers (SHEET-05): where others are ---- */
+  /* ---- peers: where others are ---- */
   const peers = usePeers(awareness, blockId);
   useEffect(() => {
     if (!awareness || !view) return;

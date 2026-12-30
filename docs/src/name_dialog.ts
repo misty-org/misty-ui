@@ -3,12 +3,11 @@
 // "Ask the user for one line of text" — once, for every dialog that does it.
 //
 // Two surfaces need exactly this: Home ▸ Styles ▸ "Create a style from the
-// selection", and version history's "Name this version" (`docs/139` §8.3).
-// Before this module the first one was ~50 lines of `main.js` and the second
-// would have been a second copy of them, which is the "prefer one mechanism over
-// two" rule (SKILL §8) applied to the smallest possible case — and the case where
-// the duplication would have been hardest to see, because the copy would have
-// looked correct.
+// selection", and version history's "Name this version". Before this module the
+// first one was ~50 lines of `main.js` and the second would have been a second
+// copy of them, which is the "prefer one mechanism over two" rule applied to the
+// smallest possible case — and the case where the duplication would have been
+// hardest to see, because the copy would have looked correct.
 //
 // `window.prompt` is not an option here, and not only because it is ugly. The
 // owner's ranked list of interactions that are NOT Word/Docs standard has

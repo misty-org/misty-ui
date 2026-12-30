@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Footnotes and endnotes: the options dialog, Next / Previous note, and Convert
-// (`docs/153` `page.note.settings`, `page.note.goto`, `page.note.convert`;
-// `docs/109` RM-24). The engine half is `misty-docs-wasm` `notes_settings.rs`.
+// Footnotes and endnotes: the options dialog, Next / Previous note, and
+// Convert. The engine half is `misty-docs-wasm` `notes_settings.rs`.
 //
 // ---- THE SHAPE, FROM THE REFERENCES ------------------------------------------
 //
@@ -14,12 +13,9 @@
 //     Restart each section / Restart each page), Apply changes to (This section /
 //     Whole document) — whose Convert… button offers Convert all footnotes to
 //     endnotes, Convert all endnotes to footnotes, and Swap.
-//   * ONLYOFFICE: the References tab's Footnote dropdown carries the same set —
-//     `DE.Views.Links` `textGotoFootnote` (with previous/next arrows),
-//     `mniNoteSettings` and `mniConvertNote` with the same three conversions.
 //
 // So: ONE dropdown on the References band's Notes group holding the four
-// navigation rows, Note settings… and Convert notes… — ONLYOFFICE's grouping,
+// navigation rows, Note settings… and Convert notes…,
 // which costs the band one button rather than Word's two. The same six rows
 // are References-menu rows and palette rows, declared once in
 // `NOTE_COMMANDS` and handed to the References surface table, so the three

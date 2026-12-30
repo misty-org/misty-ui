@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// SHEET-06 (frame 8a): "Open as spreadsheet" on a database. Both options were approved: a live
+// "Open as spreadsheet" on a database. Both options were approved: a live
 // view (fields stay typed and edits write back; free columns on the right) or a copy.
 import { useState } from "react";
 import { ensureStyles } from "./styles";

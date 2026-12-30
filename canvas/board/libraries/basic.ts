@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Basic shapes (DGM-14.7). Our own geometry; data only once built (ADR-045 §3).
+// Basic shapes. Our own geometry; data only once built.
 import { at, G, join, turn, type LibraryData } from "./geo";
 
 const { R, E, P, T, L } = G;

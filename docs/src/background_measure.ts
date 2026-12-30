@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // Measuring the rest of a long document between frames.
 //
-// `docs/116` §7. A document past the engine's open budget opens on a measured
+// A document past the engine's open budget opens on a measured
 // PREFIX: the pages it reports are real, but there are fewer of them than the
 // document has, and the page count is marked inexact until the rest has been
 // measured. This drives that rest.

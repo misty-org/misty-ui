@@ -3,15 +3,15 @@
 
 // Find and Replace, and resolving a typed reference to a place to go.
 //
-// Split out of the single `editor.js` under `MNT-005`. The shared state
+// Split out of the single `editor.js`. The shared state
 // stays in `editor.js` and is imported here as a live binding.
 //
-// Find and Replace is Excel's dialog (fit-gap XL-UX-024/025): Find and Replace
+// Find and Replace is Excel's dialog: Find and Replace
 // tabs, Options >> for Within / Search / Look in / Match case / Match entire
 // cell contents, Find All with its results list, and Find Next walking from the
 // active cell. It is **modeless**, as Excel's is — the grid underneath keeps
 // taking clicks and keys — and what it has to say about the search is said in
-// Excel's message box over it (docs/95 rule 8, XL-UX-168). The search itself is the
+// Excel's message box over it. The search itself is the
 // engine's `session_find_ex`; Replace All is `session_replace_all_ex`, one
 // undo step. There is no second matcher here.
 
@@ -118,7 +118,7 @@ export function navTarget(): CellRange | null {
   return multi ? r : null;
 }
 
-// ---- Find and Replace (XL-UX-024/025) ----------------------------------------
+// ---- Find and Replace ----------------------------------------
 
 /// Excel's words, verbatim. NOT_FOUND as Microsoft Q&A quotes it
 /// (learn.microsoft.com/en-us/answers/questions/5173659); it had lost its
@@ -339,8 +339,8 @@ function openDialog(tab: FindTab): void {
 }
 
 function focusFirst(): void {
-  // Ctrl+H lands the caret in Replace with — the contract UX-KEY-02 set and
-  // editor.excel-shortcuts.spec.mjs pins; Ctrl+F lands it in Find what.
+  // Ctrl+H lands the caret in Replace with — the contract an earlier change set
+  // and editor.excel-shortcuts.spec.mjs pins; Ctrl+F lands it in Find what.
   const target = fr.tab === "replace" ? "#misty-sheets-fr-with" : "#misty-sheets-fr-what";
   const f = fr.root?.querySelector<HTMLInputElement>(target);
   if (!f) return;
@@ -695,7 +695,7 @@ export function gotoName(v: string | null | undefined): void {
   if (!s) { updateNameBox(); return; }
 
   // A comma-separated list builds a multi-range selection, as in Excel. The
-  // active cell is the top-left of the first range (XL-UX-165): `selectBoxes`
+  // active cell is the top-left of the first range: `selectBoxes`
   // makes the *last* box the active one, so the first goes to the end.
   if (s.includes(",")) {
     const parts = s.split(",").map((x) => x.trim()).filter(Boolean);
@@ -731,8 +731,8 @@ export function gotoName(v: string | null | undefined): void {
     ensureVisible();
     return;
   }
-  // An existing defined name → its range, on the sheet it refers to
-  // (XL-UX-190). The same resolver links use: case-insensitive, a sheet-scoped
+  // An existing defined name → its range, on the sheet it refers to. The same
+  // resolver links use: case-insensitive, a sheet-scoped
   // name before a workbook one, and a hidden sheet refused. `session_name_target`
   // answered coordinates only, so a name on another sheet was selected on this one.
   try {

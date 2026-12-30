@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // Compare this document with another one: the chrome over `misty-docs-diff`.
 //
-// ## What a reader gets (ADR-065)
+// ## What a reader gets
 //
 // Review ▸ Compare (Word's route: pick a file off the disk) shows the two
 // documents' differences ON THE PAGE, read-only: the canvas swaps to a REDLINE —
@@ -10,7 +10,7 @@
 // new underlined, moves double-lined at both ends — and the panel becomes a
 // plain list of those changes, each one a button that takes the reader to it.
 // Nothing in the reader's document changes until they press "Keep as tracked
-// changes", which applies the same comparison to it through ADR-061's
+// changes", which applies the same comparison to it through the
 // `applyDiffAsRevisions` (one undo step, refused on a document that already
 // carries tracked changes, and the refusal says why).
 //
@@ -191,7 +191,7 @@ function errorText(error: unknown): string {
 /** This document, as bytes a comparison can parse.
  *
  *  A checkpoint is a fidelity-complete SOURCE-FORMAT artifact, not normalized
- *  JSON — `docs/112` measured that JSON omits binary resources and the retained
+ *  JSON — the design measured that JSON omits binary resources and the retained
  *  source envelope — so a comparison needs a real DOCX/ODT/RTF/TXT, and this is
  *  the same ladder `takeDraftSnapshot` uses for the same reason: the document's
  *  own format first so an unchanged document compares against its own bytes,
@@ -217,10 +217,10 @@ function errorText(error: unknown): string {
  *    |      10,000 | preserve_when_safe |   718,896 |  23 ms |
  *    |      20,000 | preserve_when_safe | 1,448,896 |  44 ms |
  *
- *  Linear, confirmed by the doubling SKILL §8 asks for rather than by a timing
- *  threshold: 12 → 23 → 44 ms is 1.9× per doubling on the regenerating ladder,
- *  which is the one a comparison after real editing takes (`exact_if_unchanged`
- *  refuses an edited document).
+ *  Linear, confirmed by the doubling the house rule asks for rather than by a
+ *  timing threshold: 12 → 23 → 44 ms is 1.9× per doubling on the regenerating
+ *  ladder, which is the one a comparison after real editing takes
+ *  (`exact_if_unchanged` refuses an edited document).
  *
  *  THE MILLISECONDS ARE ONE MACHINE'S, THE RATIO IS THE CLAIM. The table is a
  *  single-worker run on one laptop and a loaded runner has produced 13 → 27 → 55
@@ -476,9 +476,9 @@ export const FAMILY_KEY: Readonly<Record<string, string | undefined>> = Object.f
  *  one is for: "the reader is told *that* it changed and told that the detail is
  *  missing". A panel that collected them and rendered only the change count would
  *  be claiming a completeness the comparison does not have — which is the silent
- *  loss `SKILL` §12 forbids outright, and the whole reason loss-reporting work is
- *  competitive work here rather than hygiene (§1: verbatim retention is only an
- *  advantage if loss is detected and reported).
+ *  loss the house rule forbids outright, and the whole reason loss-reporting work
+ *  is competitive work here rather than hygiene (§1: verbatim retention is only
+ *  an advantage if loss is detected and reported).
  *
  *  They arrive AGGREGATED — one row per construct, with a count — so a document
  *  with forty thousand drawings produces one line and not forty thousand. */
@@ -547,7 +547,7 @@ function routeCompareRefusal(code: string): string {
  *  EXPRESSED however faithfully it was detected. Those are said with the
  *  family's own counted sentence (`FAMILY_KEY`: "Formatting changes: 3"), which
  *  is what a reader can act on — the bracketed object nouns this used to print
- *  ("<Formatting>") were the jargon ADR-065 removed.
+ *  ("<Formatting>") were the jargon the design removed.
  *
  *  `otherStory` is here because the engine applies a comparison to the BODY only,
  *  deliberately: the right-hand side is a re-export of this document, so a body
@@ -712,7 +712,7 @@ export const compareHooks = defineLocal("compare", () => ({
  *   export would be of the preview.
  * @param {() => Promise<void>} io.yieldToHost
  * @param {(text: string, kind?: string) => void} io.setStatus
- * @param {(res: object) => Promise<void>} [io.landed] ADR-061's seam for
+ * @param {(res: object) => Promise<void>} [io.landed] the seam for
  *   "Keep as tracked changes": repaint, markup on, gutter. Absent (a composition
  *   without review chrome), Keep is not offered.
  * @param {() => string} [io.blockedReason] the sentence for a mutation the host
@@ -817,7 +817,7 @@ export function bindComparePanel(io: ComparePanelIo): ComparePanel {
     const { other, mine, otherName, swapped } = current!;
     const older = swapped ? mine : other;
     const newer = swapped ? other : mine;
-    // The changes are attributed to the OTHER document either way — ADR-061's
+    // The changes are attributed to the OTHER document either way — the
     // author, so Keep paints them in the same colour the view did.
     const author = String(otherName ?? "").trim().slice(0, 80) || t("compare.author");
     const date = new Date().toISOString();
@@ -913,7 +913,7 @@ export function bindComparePanel(io: ComparePanelIo): ComparePanel {
   }
 
   /** "Keep as tracked changes": the redline's comparison, applied to THIS
-   *  document (ADR-061). The view is closed first, so the edit lands on the
+   *  document. The view is closed first, so the edit lands on the
    *  live document and not on the throwaway one. */
   async function keep(): Promise<void> {
     if (running || !current?.result) return;
@@ -946,9 +946,9 @@ export function bindComparePanel(io: ComparePanelIo): ComparePanel {
     await closeView();
   }
 
-  /** ADR-061: applies the sidecar to the open document as tracked changes.
+  /** Applies the sidecar to the open document as tracked changes.
    *
-   *  THE AUTHOR IS THE COMPARED DOCUMENT — ADR-061's "the name comes from the
+   *  THE AUTHOR IS THE COMPARED DOCUMENT — the "the name comes from the
    *  compared document" — so the author colour on the canvas distinguishes what a
    *  comparison computed from what a person suggested, and the review card names
    *  the file the change came from. Bounded well inside the engine's 255-BYTE
@@ -1009,7 +1009,7 @@ export function bindComparePanel(io: ComparePanelIo): ComparePanel {
     try {
       // PAINT AND ARM CANCEL BEFORE THE BLOCK. `io.currentBytes()` is one
       // synchronous O(document) export (`comparableBytes`); one yielded frame
-      // is what makes progress and Cancel real before it (SKILL §8).
+      // is what makes progress and Cancel real before it.
       renderProgress({ phase: PARSING, done: 0, total: 0 });
       mark("misty-docs.compare.progress");
       await io.yieldToHost();

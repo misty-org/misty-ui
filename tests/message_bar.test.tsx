@@ -27,8 +27,8 @@ describe("a message's bar", () => {
     const bars = screen.getAllByRole("toolbar", { name: "Message actions" });
     expect(bars).toHaveLength(3);
     for (const bar of bars) {
-      expect(bar.classList.contains("opacity-0")).toBe(true);
-      expect(bar.classList.contains("pointer-events-none")).toBe(true);
+      expect(bar.classList.contains("[opacity:var(--message-extras,0)]")).toBe(true);
+      expect(bar.classList.contains("[pointer-events:var(--message-extras-press,none)]")).toBe(true);
     }
   });
 

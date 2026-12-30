@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Folding, wired: the DOM/engine half of ADR-049's chrome.
+// Folding, wired: the DOM/engine half of the chrome.
 //
 // The split is `reflow_view.mjs` / `reflow_chrome.mjs`: the decisions in
 // `fold_view.mjs`, which `node` runs with no browser, and the wiring here.
@@ -12,7 +12,7 @@
 // WHAT THIS OWNS, and why each piece is here rather than in `main.js`:
 //
 //   * the **one** `FoldSet`, which is the engine's (`foldState()`), not a shadow
-//     copy. ADR-049 said the live fold state "lives beside `docReflow` in
+//     copy. The design said the live fold state "lives beside `docReflow` in
 //     `prefs.mjs`" and that sentence is WRONG: `NodeId`s are minted at import,
 //     so a persisted fold set would restore one document's folds onto whatever
 //     ids a later open happened to mint. The ADR is corrected rather than
@@ -20,19 +20,18 @@
 //     reads at open — a real document property with real identity.
 //   * the four command rows, so the labels, the state and the refusal live with
 //     the control and `main.js` spreads the result into its registry;
-//   * the **in-body chevron** at the caret's heading — Word's affordance, which
-//     ONLYOFFICE lacks entirely. Only the CARET's heading, deliberately: a
-//     chevron at every heading costs a `caretRect`-shaped query per heading,
-//     which is O(document) per render and breaches `docs/107` §4. The caret's
-//     heading is the sound first increment and the one Word's own hover
-//     affordance is anchored to.
+//   * the **in-body chevron** at the caret's heading — Word's affordance. Only
+//     the CARET's heading, deliberately: a chevron at every heading costs a
+//     `caretRect`-shaped query per heading, which is O(document) per render and
+//     breaches the design. The caret's heading is the sound first increment
+//     and the one Word's own hover affordance is anchored to.
 //   * the page-count sentence, because Word says it and a page indicator that
 //     silently means something else while folded is a lie.
 //
 // WHAT IT DOES NOT OWN: print. `print.mjs` forces `Paged` itself and the same
 // wrapper is where "fully expanded" belongs — a rule enforced next to the thing
 // it is a rule about cannot be forgotten by a second caller. **Built there, not
-// here, as of `109` FOLD-001:** `expandFolds` inside `withPagedLayout`, restoring
+// here:** `expandFolds` inside `withPagedLayout`, restoring
 // through `setFoldSet` in one re-layout, with the rule guarded over the wrapper
 // rather than over either printer.
 
@@ -185,7 +184,7 @@ export function createFoldChrome<P extends FoldPage = FoldPage>({
    * the rest of the control's look.
    *
    * Complexity: one `caretRect`, which is answered from the laid-out page the
-   * caret is on — O(1) in document size, per `docs/107` §4.
+   * caret is on — O(1) in document size.
    */
   const chevronAnchor = (): { host: HTMLElement; rect: { x: number; y: number; height: number } } | null => {
     const doc = getDoc();
@@ -271,7 +270,7 @@ export function createFoldChrome<P extends FoldPage = FoldPage>({
      *  shape of a control that is present, enabled-looking and wrong.
      *
      *  Affordable because `editorCommands()` is rebuilt per GESTURE: opening the
-     *  palette, opening a menu, a chord press, a context menu. `docs/107` §4
+     *  palette, opening a menu, a chord press, a context menu. The design
      *  budgets an interaction at `O(1)` in document size; a gesture that is
      *  already building the whole registry is not that interaction, and one
      *  `documentOutline()` is in proportion to it. */
@@ -307,10 +306,10 @@ export function createFoldChrome<P extends FoldPage = FoldPage>({
     /**
      * Paints (or removes) the in-body chevron at the caret's heading.
      *
-     * Word's affordance, and ONLYOFFICE has nothing like it. ONE chevron, at the
-     * caret's heading only: a chevron at every heading needs that heading's
-     * on-page rectangle, which is a per-heading query and therefore O(document)
-     * per render — the budget `docs/107` §4 sets for an interaction is O(1) in
+     * Word's affordance. ONE chevron, at the caret's heading only: a chevron at
+     * every heading needs that heading's on-page rectangle, which is a
+     * per-heading query and therefore O(document)
+     * per render — the budget the design sets for an interaction is O(1) in
      * document size. Extending it to every heading in the viewport is a real
      * increment and wants the viewport's own heading list, which the engine does
      * not expose yet; the caret's heading is the sound first one.
@@ -325,10 +324,10 @@ export function createFoldChrome<P extends FoldPage = FoldPage>({
      * panel is open, after any fold command, and on open — and absent before
      * that. It is NOT synced per repaint on purpose: `documentOutline()` is
      * `O(document)`, `drawSelection` runs on every caret move, and paying a
-     * document walk per arrow key is precisely the per-interaction budget
-     * `docs/107` §4 forbids. Closing it properly needs an `O(1)` "is this node a
-     * heading" from the engine — `is_heading` walks every surface — which is
-     * `109` FOLD-006 and not worked around here. Folding itself is reachable
+     * document walk per arrow key is precisely the per-interaction budget the
+     * design forbids. Closing it properly needs an `O(1)` "is this node a
+     * heading" from the engine — `is_heading` walks every surface — which is a
+     * known cost and not worked around here. Folding itself is reachable
      * without the chevron from the outline tree, the View menu and the palette,
      * so no capability depends on this.
      */
@@ -371,14 +370,14 @@ export function createFoldChrome<P extends FoldPage = FoldPage>({
       // the honest rule rather than a convenience. Its fold state is read from
       // the rows the last `sync` saw, and `sync` runs when the panel renders —
       // so with the panel shut the chevron is a control whose state nobody is
-      // refreshing (FOLD-006). An affordance that may be showing yesterday's
+      // refreshing. An affordance that may be showing yesterday's
       // answer is worse than no affordance, and the reader loses nothing:
       // folding is on the outline tree, View ▸ Show and the palette. That rule
       // is what the other half of this round pays for: reflow now OPENS the
       // outline, so in reflow the condition is met rather than fought
       // (`reflow_chrome.mjs`'s `adoptPanels`). Together those two were a
       // capability that existed and could not be reached from the document in
-      // the view where folding matters most — `SKILL.md` §9.4 reached by two
+      // the view where folding matters most — the house rule reached by two
       // individually-correct local decisions.
       const place =
         outlineOpen() && heading!.hasChildren

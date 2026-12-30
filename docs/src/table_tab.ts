@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // What Tab and Shift+Tab land on inside a table: the destination cell's whole
-// contents, selected (`docs/171` §5, `docs/174` OL-03).
+// contents, selected.
 //
-// Word, Google Docs and ONLYOFFICE all select the next cell's contents on Tab,
+// Word and Google Docs both select the next cell's contents on Tab,
 // so typing REPLACES what was there — that is how a form or a filled-in table is
 // edited cell by cell. This editor used to put a bare caret at offset 0, so
 // typing inserted in front of the old text: Shift+Tab then "Y" turned "h" into

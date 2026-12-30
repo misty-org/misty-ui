@@ -3,7 +3,7 @@
 
 // The pivot panel and the field drag-and-drop that builds a definition.
 //
-// Split out of the single `editor.js` under `MNT-005`. The shared state
+// Split out of the single `editor.js`. The shared state
 // stays in `editor.js` and is imported here as a live binding: every
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.

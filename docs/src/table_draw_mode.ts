@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Draw Table: a pointer MODE (`docs/153` `table.draw`).
+// Draw Table: a pointer MODE.
 //
-// ## The competitive standard
+// ## The references
 //
 // * **Word** — Insert ▸ Table ▸ Draw Table, and Layout ▸ Draw Table: the
 //   pointer becomes a pencil; dragging on the page draws a table's outline, and
 //   dragging inside a table draws a row or column line that splits the cells it
 //   crosses. The mode stays on until Esc or the button is pressed again.
-// * **ONLYOFFICE** — Table ▸ Draw table: the same pencil, the same two
-//   gestures (`sdkjs/word/Editor/Document.js` `DrawTable`; read for the
-//   behaviour, nothing copied), with Esc leaving the mode.
 // * **Google Docs** — no pencil.
 //
 // **Followed: Word.** A drawn outline becomes a one-cell table of the drawn size,

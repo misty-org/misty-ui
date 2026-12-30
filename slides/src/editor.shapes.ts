@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// PowerPoint's shape experience (`SHAPE-01`): Insert > Shapes opens the gallery with
+// PowerPoint's shape experience: Insert > Shapes opens the gallery with
 // every preset the engine has, in PowerPoint's groups, each icon drawn from our own
 // geometry engine; a pick arms a drawing tool (drag to size, a click for the default
 // size, Shift for proportions or 45° lines, Esc to cancel; lines run point to point);
@@ -182,7 +182,7 @@ function popKey(e: KeyboardEvent): void { if (e.key === "Escape") { e.stopPropag
 
 /// The button that ran command `id`, to drop a popover from; else the stage.
 function anchorFor(ids: Element | string[]): DOMRect {
-  // A control of the Format pane (`UX-003`) anchors its own popover.
+  // A control of the Format pane anchors its own popover.
   if (ids instanceof Element) return ids.getBoundingClientRect();
   // The control pressed: a gallery tile or a menu's button.
   const active = document.activeElement;
@@ -703,7 +703,7 @@ function styleThumb(row: number, hex: string | undefined, light: string, dark: s
   const darker = hslToCss([h, s, l * 0.5]);
   const looks: Partial<CSSStyleDeclaration>[] = [
     { background: `#${light}`, border: `2px solid ${c}`, color: `#${dark}` },
-    { background: c, border: `1.5px solid ${darker}`, color: `#${light}` },
+    { background: c, border: `2px solid ${darker}`, color: `#${light}` },
     { background: c, border: `2px solid #${light}`, color: `#${light}`, boxShadow: "0 1px 3px rgba(0,0,0,.45)" },
     { background: `linear-gradient(${lighter}, ${c})`, border: `1px solid ${c}`, color: `#${dark}` },
     { background: `linear-gradient(${c}, ${darker})`, border: "none", color: `#${light}`, boxShadow: "0 2px 3px rgba(0,0,0,.4)" },
@@ -745,7 +745,7 @@ export function init(): void {
   register("drawing.fill", { label: "Shape Fill", enabled: formattable, run: () => { void fillMenu(); } });
   register("drawing.outline", { label: "Shape Outline", enabled: formattable, run: () => { void outlineMenu(); } });
   // A gallery tile applies its own style at once, in Accent 1 as PowerPoint's
-  // in-ribbon row shows them (`UX-003`); More opens the whole grid.
+  // in-ribbon row shows them; More opens the whole grid.
   const TILE_ROWS: Record<string, number> = { "Colored Outline": 0, "Colored Fill": 1, "Light 1 Fill": 2, "Intense Effect": 5 };
   register("drawing.quick-styles", {
     label: "Shape Styles", enabled: formattable, run: () => { void stylesMenu(); },

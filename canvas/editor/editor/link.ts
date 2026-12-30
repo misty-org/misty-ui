@@ -5,7 +5,7 @@
 //
 // @tiptap/extension-link pulls in linkifyjs (~10 KB gzip) for autolinking and
 // @tiptap/extension-mention pulls in @tiptap/suggestion + @floating-ui (~10 KB),
-// none of which is needed to show a document (docs/02 §7 budget). The schema
+// none of which is needed to show a document. The schema
 // (names, attrs, defaults, parse/render rules) is identical to those packages
 // with our options, so every document parses the same from the first frame;
 // `late.ts` registers autolink, link-on-paste and the suggestion plugins on the
@@ -120,7 +120,7 @@ export function mentionNode(colorFor: (id: string) => string) {
       };
     },
     parseHTML: () => [{ tag: 'span[data-type="mention"]' }],
-    // docs/21: the chip shows how *this viewer* sees the id (their resolve answer, else tokens,
+    // The chip shows how *this viewer* sees the id (their resolve answer, else tokens,
     // else the stored label). The stored label is never put in the DOM: it is what the author
     // saw, and may be a name this viewer mustn't see.
     addNodeView() {

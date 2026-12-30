@@ -124,7 +124,7 @@ export function importCsvToDatabase(doc: Y.Doc, csv: string, name?: string, opts
   const parsed = parseCsv(csv);
   const users = opts.users ?? [];
   if (!parsed.length) parsed.push(["Name"]);
-  // FC-10: the import dialog lets people change a detected column type (only ever to text).
+  // The import dialog lets people change a detected column type (only ever to text).
   const fields = detectFields(parsed, users).map((f, i) => {
     const t = opts.types?.[i];
     return t && f.type !== "title" && t !== f.type ? { ...f, type: t, options: undefined } : f;
@@ -366,7 +366,7 @@ export function addField(doc: Y.Doc, dbId: string, type: FieldType, name?: strin
   return fid;
 }
 
-/** Set once the formula engine loads: rewrites `prop("old")` to `prop("new")` (ADR-078). */
+/** Set once the formula engine loads: rewrites `prop("old")` to `prop("new")`. */
 let renamer: ((src: string, old: string, next: string) => string) | null = null;
 export const setFormulaRenamer = (fn: typeof renamer) => void (renamer = fn);
 
@@ -542,7 +542,7 @@ export function setFieldDescription(doc: Y.Doc, dbId: string, fid: string, text:
   });
 }
 
-/* ------------------------------------------------- field editing (UX-01) */
+/* ------------------------------------------------- field editing */
 
 /** Option-backed field types (their `options` list is shown and edited). */
 export const OPTION_TYPES: FieldType[] = ["status", "select", "tags"];

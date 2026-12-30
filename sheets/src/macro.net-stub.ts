@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// What a macro or custom function calls `fetch` (`MACRO-13`, docs/99 §5a).
+// What a macro or custom function calls `fetch`.
 //
 // **Not a network primitive.** The sandbox (`macro.sandbox.js`) still removes
 // `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `importScripts` and

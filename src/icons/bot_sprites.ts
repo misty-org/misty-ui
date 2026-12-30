@@ -69,6 +69,91 @@ export interface BotSpriteVariant {
   ];
 }
 
+export type BotMascotShape = BotSpriteVariant["shape"];
+export type BotMascotEyewear = "none" | "glasses" | "shades" | "visor" | "monocle";
+export type BotMascotAccessory = "none" | "antenna" | "crown" | "halo" | "headphones" | "leaf";
+
+export interface BotMascotSpec {
+  shape: BotMascotShape;
+  color: string;
+  eyewear: BotMascotEyewear;
+  accessory: BotMascotAccessory;
+}
+
+export const BOT_MASCOT_SHAPES: readonly BotMascotShape[] = [
+  "squircle",
+  "orb",
+  "cloud",
+  "gumdrop",
+  "pillow",
+  "drop",
+];
+
+export const BOT_MASCOT_COLORS: readonly string[] = [
+  "#43b3a0",
+  "#eb702b",
+  "#f2a43b",
+  "#e84a9b",
+  "#8054f0",
+  "#2e7cf6",
+  "#34a853",
+  "#ef4444",
+  "#06b6d4",
+  "#6e7378",
+  "#8a5c32",
+  "#151618",
+];
+
+export const BOT_MASCOT_EYEWEAR: readonly BotMascotEyewear[] = [
+  "none",
+  "glasses",
+  "shades",
+  "visor",
+  "monocle",
+];
+
+export const BOT_MASCOT_ACCESSORIES: readonly BotMascotAccessory[] = [
+  "none",
+  "antenna",
+  "crown",
+  "halo",
+  "headphones",
+  "leaf",
+];
+
+export function encodeBotMascot(spec: BotMascotSpec): string {
+  const color = spec.color.replace(/^#/, "").toLowerCase();
+  return `mascot:${spec.shape}:${color}:${spec.eyewear}:${spec.accessory}`;
+}
+
+export function parseBotMascot(variant: string | undefined | null): BotMascotSpec | null {
+  if (!variant || !variant.startsWith("mascot:")) return null;
+  const parts = variant.split(":");
+  if (parts.length < 5) return null;
+  const shape = BOT_MASCOT_SHAPES.includes(parts[1] as BotMascotShape)
+    ? (parts[1] as BotMascotShape)
+    : "squircle";
+  const hex = /^[0-9a-f]{6}$/i.test(parts[2] ?? "") ? `#${parts[2]!.toLowerCase()}` : "#43b3a0";
+  const eyewear = BOT_MASCOT_EYEWEAR.includes(parts[3] as BotMascotEyewear)
+    ? (parts[3] as BotMascotEyewear)
+    : "none";
+  const accessory = BOT_MASCOT_ACCESSORIES.includes(parts[4] as BotMascotAccessory)
+    ? (parts[4] as BotMascotAccessory)
+    : "none";
+  return { shape, color: hex, eyewear, accessory };
+}
+
+export function rollRandomMascot(): BotMascotSpec {
+  const pick = <T,>(arr: readonly T[]): T =>
+    arr[Math.floor(Math.random() * arr.length)] ?? arr[0]!;
+  return {
+    shape: pick(BOT_MASCOT_SHAPES),
+    color: pick(BOT_MASCOT_COLORS),
+    eyewear: pick(BOT_MASCOT_EYEWEAR),
+    accessory: pick(BOT_MASCOT_ACCESSORIES),
+  };
+}
+
 export const BOT_SPRITES: readonly BotSpriteVariant[] = [
   {
     id: "teal-squircle",

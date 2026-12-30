@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// What each insert-menu entry inserts (INS-01). Existing / commands (slash.ts) do the work where
+// What each insert-menu entry inserts. Existing / commands (slash.ts) do the work where
 // they exist, so the old ids, their behaviour and their tests are unchanged; the new variants
 // (callout styles, 4 columns and sidebar, database views, diagram types) are added here.
 import type { Editor, JSONContent, Range } from "@tiptap/core";

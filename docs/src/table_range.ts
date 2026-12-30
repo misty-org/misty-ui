@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // The table CELL SELECTION — one rectangle of cells, and everything the editor
-// asks of it (`docs/141` D-3, the UI half).
+// asks of it (the UI half).
 //
 // ## One representation, not two
 //
@@ -16,9 +16,9 @@
 // node ids the engine normalises into a cell rectangle. Row / column / table
 // selection is that same rectangle with its endpoints taken from
 // `tableSelectionAnchorNodes(node, mode)`, so there is a single painter, a
-// single containment test, a single merge and a single formatting path. SKILL §8:
-// *prefer one mechanism over two — when a design needs a parallel path, that is
-// evidence the abstraction is wrong.*
+// single containment test, a single merge and a single formatting path. The house
+// rule: *prefer one mechanism over two — when a design needs a parallel path,
+// that is evidence the abstraction is wrong.*
 //
 // ## Competitive standard
 //
@@ -34,11 +34,10 @@
 // ## Complexity
 //
 // Every engine query here is O(document) to find the table plus O(cells in the
-// range) — the cost every table facade query already pays (`docs/141` TBL-15 is
-// the row that fixes it for all of them at once). What this module adds is the
-// MEMO: a pointer drag re-asks only when the endpoint pair changes, i.e. when
-// the pointer crosses a cell edge, not on every move. The memo is dropped by
-// `invalidate()` from the one overlay repaint, the same lifetime rule
+// range) — the cost every table facade query already pays. What this module adds
+// is the MEMO: a pointer drag re-asks only when the endpoint pair changes, i.e.
+// when the pointer crosses a cell edge, not on every move. The memo is dropped
+// by `invalidate()` from the one overlay repaint, the same lifetime rule
 // `table_chrome.mjs` uses for page geometry, because a repaint is the only thing
 // that can change what a range covers.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
@@ -287,8 +286,7 @@ export function createTableRange(host: TableRangeHost) {
      *
      *  Two facts, in one line: how many cells, and — only when it happened —
      *  that the rectangle GREW past the gesture to contain whole merged cells.
-     *  Saying that is what stops an expanded selection reading as a bug
-     *  (`docs/141` §4.3.5). */
+     *  Saying that is what stops an expanded selection reading as a bug. */
     announce(): void {
       const range = info();
       if (!range?.found) return;

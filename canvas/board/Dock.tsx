@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// SCALE-02 / UX4-01, option A (docs/prototypes/v04-approved/board-toolbar.html): the board's bottom
-// row. Tools left in priority order, the zoom pill right; tools leave from the end into "More",
-// measured on the board's own width; the pill shrinks to a 100% button last. One Tab stop per
-// group with arrow keys inside. "Tools on the left" (a personal setting in More) turns the tools
-// into a rail that fits by the board's height.
+// Option A: the board's bottom row. Tools left in priority order, the zoom pill right; tools leave
+// from the end into "More", measured on the board's own width; the pill shrinks to a 100% button
+// last. One Tab stop per group with arrow keys inside. "Tools on the left" (a personal setting in
+// More) turns the tools into a rail that fits by the board's height.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Ellipsis, Frame as FrameIcon, Lock, LockOpen, Map as MapIcon, Maximize, Minus, PanelLeft, Plus, type LucideIcon } from "lucide-react";
 import { fitRail, fitTools } from "./toolbar";
@@ -28,12 +27,12 @@ export interface DockProps {
   onFit: () => void;
   mini: boolean;
   onMini: () => void;
-  /** BRD-19 tool lock (editors only): the tool stays active after each shape. */
+  /** Tool lock (editors only): the tool stays active after each shape. */
   lock?: boolean;
   onLock?: () => void;
   /** Double-click on a tool: pick it and lock it. */
   onToolLock?: (t: string) => void;
-  /** BRD-21: the board's frames, listed in the zoom menu (Zoom to frame), and Present. */
+  /** The board's frames, listed in the zoom menu (Zoom to frame), and Present. */
   frames?: { id: string; name: string }[];
   onFrame?: (id: string) => void;
   onPresent?: () => void;
@@ -102,7 +101,7 @@ export function Dock(p: DockProps) {
     if (menu && focusFirst.current) menuRef.current?.querySelector<HTMLButtonElement>("[role^='menuitem']")?.focus();
     focusFirst.current = false;
   }, [menu]);
-  // BRD-32: the More menu opens next to its button (the bar is centred, not in the corner),
+  // The More menu opens next to its button (the bar is centred, not in the corner),
   // kept inside the board. Placed when it opens (its min-width, 12.5rem), then by its real width.
   const [moreLeft, setMoreLeft] = useState<number | null>(null);
   const placeMore = (w: number) => {

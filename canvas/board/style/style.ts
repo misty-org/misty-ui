@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// BRD-22: the shape style keys (decisions 4 and 5 of docs/prototypes/board-ux-approved). All are
+// The shape style keys (decisions 4 and 5 of the design). All are
 // additive and optional; 0.1.x clients ignore them and keep them when they edit a shape:
 //   stroke  "ink" or a tone (gray, blue, …) for the outline / text colour ("accent": legacy pen,
 //           not an ink: a box with a tone fill keeps the tone's outline, as before)

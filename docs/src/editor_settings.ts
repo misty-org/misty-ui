@@ -3,7 +3,7 @@
 
 // Settings: theme, accent, reviewer identity, autosave and proofing switches,
 // persisted, and the dialog that edits them; then localisation's start. Moved
-// out of `main.js` unchanged (docs/177); it reaches the rest of the editor
+// out of `main.js` unchanged; it reaches the rest of the editor
 // only through the context `ed`.
 import { refreshStylePreviews } from "./style_preview";
 import { defineModal } from "./modal";
@@ -76,7 +76,6 @@ export interface EditorSettingsEd {
   EDITOR_KEYBOARD_PLATFORM: string | undefined;
   versionHistory: { reflect(): void };
   reflowView: { setEnabled(): void };
-  pdfCommands?: { chip?: { reflect(): void } | null } | null;
   saveSettings(): void;
   setDraftStatus(text: string, kind?: string, title?: string): void;
   noteDraftDirty(): void;
@@ -89,7 +88,7 @@ export interface EditorSettingsEd {
   updateStats(): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createSettings(ed: EditorSettingsEd) {
   const scope = currentScope();
@@ -133,8 +132,8 @@ export function createSettings(ed: EditorSettingsEd) {
     settingsSlice.set(scope, {
       autosave: ed.settings.autosave !== false,
     });
-    // Version history rides on the autosave switch (ADR-038 / `docs/139` §18
-    // question 2: one switch must not promise what the other has stopped doing),
+    // Version history rides on the autosave switch (the design: one switch must
+    // not promise what the other has stopped doing),
     // so both switches and the retention numbers change what this entry says.
     ed.versionHistory.reflect();
     settingsSlice.set(scope, {
@@ -157,7 +156,7 @@ export function createSettings(ed: EditorSettingsEd) {
       void ed.clearAllDrafts({ confirm: false });
       ed.setDraftStatus("Autosave off", "off", "Autosave is off. Turn it back on in Settings ▸ Autosave.");
     }
-    // Version history rides this switch (ADR-038). Stored VERSIONS are left alone:
+    // Version history rides this switch. Stored VERSIONS are left alone:
     // `clear()` above empties the draft slots only, and deleting a timeline as a
     // side effect of a switch is a destruction nobody asked for.
     ed.versionHistory.reflect();
@@ -211,9 +210,9 @@ export function createSettings(ed: EditorSettingsEd) {
     toggleSettings();
   });
 
-  // Settings pages (`docs/184` D3, Word Options' left navigation): one page on
-  // screen at a time, in a frame whose height does not change between pages
-  // (audit DIALOGS-09): General, Proofing, AutoCorrect, Saving, AI and add-ins,
+  // Settings pages (Word Options' left navigation): one page on screen at a
+  // time, in a frame whose height does not change between pages: General,
+  // Proofing, AutoCorrect, Saving, AI and add-ins,
   // About. Tabs with arrow-key movement; the chosen page is remembered for the
   // session. Works in the dialog and in the File page's Settings pane, which
   // are the same element.
@@ -277,10 +276,9 @@ export function createSettings(ed: EditorSettingsEd) {
   setPaneRenderer(() => ed.renderFilePage());
   // The surfaces script fills in, once the rest of the editor's boot has run.
   queueMicrotask(() => {
-    // The strings carry ⌘ (`105` UX-009, #599).
+    // The strings carry ⌘ (#599).
     localizeShortcutGlyphs(scope.body, ed.EDITOR_KEYBOARD_PLATFORM);
     ed.reflowView.setEnabled();
-    ed.pdfCommands?.chip?.reflect(); // the PDF layout chip names its layout in a sentence
     if (ed.doc) ed.updateStats();
     ed.versionHistory.reflect();
     reflectAuthorFields();

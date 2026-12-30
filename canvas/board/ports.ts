@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Ports (DGM-04, ADR-045): named connection points on a shape. The five legacy anchors are
+// Ports: named connection points on a shape. The five legacy anchors are
 // ports `top right bottom left center` at exactly the points `anchorPoint` gives, so every
 // existing binding is a port binding already. Custom ports sit at a fraction of the shape's box
 // (`x`, `y` in 0..1) and may say which `side` they leave from.
@@ -9,7 +9,7 @@
 // A binding to a custom port is written `{shapeId, anchor, port}`: `anchor` is the legacy anchor
 // the port degrades to (its side, else the nearest side), which is where 0.1.x clients draw the
 // end. The web and Rust renderers draw it at the port itself when the shape stores that port
-// (`portEnd`, DGM-12, shared fixture `board-ports.json`), else at `anchor`.
+// (`portEnd`, shared fixture `board-ports.json`), else at `anchor`.
 import { bbox, type Pt, type Shape } from "./model";
 import { anchorPoint, ANCHORS, turned, type Anchor, type Binding } from "./connectors";
 import { descriptorOf } from "./registry";
@@ -101,7 +101,7 @@ export function anchorFor(s: Shape, id: string): Anchor {
 
 /**
  * Where a connector end bound with `b` attaches to `s` and which side it leaves from, when the
- * binding names a custom port stored on the shape itself (`s.ports`; DGM-12). `null` otherwise
+ * binding names a custom port stored on the shape itself (`s.ports`). `null` otherwise
  * (no `port`, a legacy id in it, or a port the shape doesn't store), and the end is drawn at
  * `anchor` as before. Only stored ports count, not a kind's registry defaults, because the Rust
  * renderer has no registry: both renderers must agree (`board-ports.json`). `makeNode` stores a

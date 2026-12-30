@@ -34,6 +34,14 @@
   min-height: 0;
   height: 100%;
 }
+[data-app-rail-clip] {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
 [data-app-rail-surface] {
   position: relative;
   display: flex;
@@ -93,20 +101,20 @@
 }
 /* On the tint the pages' icons are brighter, and the open page is a veil that lets the color through. */
 [data-slot="app-rail"]
-  [data-rail-tray]:has(> [data-rail-tray-tint])
+  [data-rail-tray][data-tinted]
   [data-rail-tray-pages]
   [data-icon-button][data-icon-button] {
   color: color-mix(in srgb, var(--rail-foreground) 82%, transparent);
 }
 [data-slot="app-rail"]
-  [data-rail-tray]:has(> [data-rail-tray-tint])
+  [data-rail-tray][data-tinted]
   [data-rail-tray-pages]
   [data-icon-button][data-icon-button]:is(:hover, :focus-visible, [aria-expanded="true"]) {
   background: color-mix(in srgb, var(--rail-foreground) 11%, transparent);
   color: var(--rail-foreground);
 }
 [data-slot="app-rail"]
-  [data-rail-tray]:has(> [data-rail-tray-tint])
+  [data-rail-tray][data-tinted]
   [data-rail-tray-pages]
   [data-icon-button][data-icon-button][aria-current] {
   background: color-mix(in srgb, var(--rail-foreground) 20%, transparent);
@@ -184,13 +192,12 @@
 }
 /* Align the top edge of the mode button with PaneFrame's top border inset,
    keeping the standard gap and center-to-center pitch to the control below. */
-@supports (height: round(down, 1.5px, 1px)) {
+@supports (height: round(down, 2px, 1px)) {
   [data-slot="app-rail"] {
     --rail-inset: round(down, var(--pane-seam-top, 0.375rem), var(--hairline, 1px));
   }
 }
-[data-app-rail-frame]:not([data-app-rail-auto-hide])
-  [data-slot="app-rail"] [data-rail-control="mode"] {
+[data-app-rail-frame] [data-slot="app-rail"] [data-rail-control="mode"] {
   box-sizing: border-box;
   padding-top: var(--rail-inset);
   height: calc(var(--rail-inset) + (var(--rail-pitch) + var(--rail-target)) / 2);
@@ -223,48 +230,58 @@
   background: var(--rail-foreground);
   pointer-events: none;
 }
+/* Auto-hide rail keeps the docked column released at 0px so peeking never reflows or
+   repaints the window; the rail and workspace shift in lockstep purely on the compositor. */
+[data-slot="app-workspace-shell"]:has([data-app-rail-auto-hide]),
+[data-app-rail-frame][data-app-rail-auto-hide] {
+  --rail-motion: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --rail-shift: 0px;
+}
+[data-slot="app-workspace-shell"][data-shell-side="left"]:has([data-app-rail-auto-hide="peeking"]) {
+  --rail-shift: var(--app-rail-size);
+}
+[data-slot="app-workspace-shell"][data-shell-side="right"]:has([data-app-rail-auto-hide="peeking"]) {
+  --rail-shift: calc(-1 * var(--app-rail-size));
+}
 [data-app-rail-frame][data-app-rail-auto-hide] {
   width: 0;
 }
 [data-app-rail-auto-hide] [data-app-rail-surface] {
   position: absolute;
-  inset-block: var(--rail-inset, 6px);
-  z-index: var(--stack-overlay-raised, 40);
-  border-radius: 12px;
-  box-shadow:
-    0 0 0 1px var(--rail-edge),
-    0 6px 20px color-mix(in srgb, var(--misty-theme-bg) 20%, transparent);
-  transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-[data-slot="app-workspace-shell"][data-shell-card-no-status-bar]
-  [data-app-rail-auto-hide]
-  [data-app-rail-surface] {
-  bottom: 0;
-}
-[data-app-rail-auto-hide] [data-slot="app-rail"] {
-  border-radius: 12px;
+  inset-block: 0;
+  z-index: var(--stack-overlay-top, 50);
+  width: var(--app-rail-size);
+  will-change: transform, opacity;
+  transition:
+    transform var(--rail-motion),
+    opacity 140ms ease;
 }
 [data-app-rail-frame="left"][data-app-rail-auto-hide] [data-app-rail-surface] {
-  left: 6px;
+  left: 0;
 }
 [data-app-rail-frame="right"][data-app-rail-auto-hide] [data-app-rail-surface] {
-  right: 6px;
+  right: 0;
 }
-[data-app-rail-frame="left"][data-app-rail-auto-hide="hidden"]
-  [data-app-rail-surface] {
-  transform: translateX(calc(-100% - 16px));
+[data-app-rail-frame="left"][data-app-rail-auto-hide="hidden"] [data-app-rail-surface] {
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
 }
-[data-app-rail-frame="right"][data-app-rail-auto-hide="hidden"]
-  [data-app-rail-surface] {
-  transform: translateX(calc(100% + 16px));
+[data-app-rail-frame="right"][data-app-rail-auto-hide="hidden"] [data-app-rail-surface] {
+  transform: translateX(100%);
+  opacity: 0;
+  pointer-events: none;
 }
-[data-app-rail-edge-lip],
-[data-app-rail-auto-hide] [data-app-rail-surface]::before {
-  content: "";
+[data-app-rail-auto-hide="peeking"] [data-app-rail-surface] {
+  transform: translateX(0);
+  opacity: 1;
+}
+[data-app-rail-edge-lip] {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 8px;
+  z-index: var(--stack-overlay-top, 50);
+  width: 6px;
 }
 [data-app-rail-frame="left"] [data-app-rail-edge-lip] {
   left: 0;
@@ -275,28 +292,61 @@
 [data-app-rail-auto-hide="peeking"] [data-app-rail-edge-lip] {
   pointer-events: none;
 }
-[data-app-rail-frame="left"] [data-app-rail-surface]::before {
-  left: -8px;
+/* Keep the docked column released whenever auto-hide is enabled so peeking never resizes the grid. */
+[data-slot="app-workspace-shell"]:has([data-app-rail-auto-hide]) {
+  --app-rail-width: 0px;
 }
-[data-app-rail-frame="right"] [data-app-rail-surface]::before {
-  right: -8px;
+.misty-sidebar-drawer:has([data-app-rail-auto-hide]) {
+  --rail-w: 0px;
+}
+/* Push sidebar, page frame, panes, backdrop, and status bar in lockstep via GPU `translate`
+   (independent of `transform`, so collapsed-sidebar hover reveal continues to work). */
+[data-slot="app-workspace-shell"]:has([data-app-rail-auto-hide])
+  > :is(
+    [data-shell-edge],
+    .misty-pane-frame[role="tabpanel"],
+    [data-content-backdrop],
+    [data-slot="status-bar-surface"],
+    [data-slot="buddy-panel"]
+  ) {
+  translate: none;
+  transition: translate var(--rail-motion);
+}
+.misty-sidebar-drawer:has([data-app-rail-auto-hide]):not([data-resizing])
+  > :is([data-sidebar-panel], [data-sidebar-hidden], [role="separator"]) {
+  translate: none;
+  transition:
+    translate var(--rail-motion),
+    transform var(--shell-motion-duration, 150ms)
+      var(--shell-motion-easing, cubic-bezier(0.16, 1, 0.3, 1));
+}
+[data-slot="app-workspace-shell"]:has([data-app-rail-auto-hide="peeking"])
+  > :is(
+    [data-shell-edge],
+    .misty-pane-frame[role="tabpanel"],
+    [data-content-backdrop],
+    [data-slot="status-bar-surface"],
+    [data-slot="buddy-panel"]
+  ),
+.misty-sidebar-drawer:has([data-app-rail-auto-hide="peeking"]):not([data-resizing])
+  > :is([data-sidebar-panel], [data-sidebar-hidden], [role="separator"]) {
+  translate: var(--rail-shift) 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-app-rail-auto-hide] [data-app-rail-surface] {
+  [data-app-rail-auto-hide] [data-app-rail-surface],
+  [data-slot="app-workspace-shell"]:has([data-app-rail-auto-hide])
+    > :is(
+      [data-shell-edge],
+      .misty-pane-frame[role="tabpanel"],
+      [data-content-backdrop],
+      [data-slot="status-bar-surface"],
+      [data-slot="buddy-panel"]
+    ),
+  .misty-sidebar-drawer:has([data-app-rail-auto-hide])
+    > :is([data-sidebar-panel], [data-sidebar-hidden], [role="separator"]) {
     transition: none;
   }
   [data-slot="app-rail"] :is([data-rail-tray], [data-rail-tray-pages], [data-rail-tray-tint]) {
     transition: none;
   }
-}
-/* Release the docked column and keep the title seam aligned for both drawer sides. */
-[data-slot="app-workspace-shell"]:is(
-    [data-shell-mode="workbench"],
-    [data-shell-mode="terminal"]
-  ):has([data-app-rail-auto-hide]) {
-  --app-rail-width: 0px;
-}
-:is([data-shell-mode="workbench"], [data-shell-mode="terminal"])
-  .misty-sidebar-drawer:has([data-app-rail-auto-hide]) {
-  --rail-w: 0px;
 }

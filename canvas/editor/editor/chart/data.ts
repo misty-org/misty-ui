@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// SHEET-06 (frame 4h): the linked chart block's data. A chart reads a sheet range (the computed
+// The linked chart block's data. A chart reads a sheet range (the computed
 // values, as the grid shows them) or a database grouped by one field with an aggregate. These
 // rules are mirrored in Rust for exports (crates/misty-canvas-model/src/chart.rs); keep them equal.
 

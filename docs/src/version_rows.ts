@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // The Version history timeline's rows and grids, moved out of `version_panel.mjs`
-// unchanged when the room's shared grid (`docs/175` §11, HF-362) took that file past the
-// source-file ceiling (`docs/106` standing rule 1). One renderer serves both grids — the
+// unchanged when the room's shared grid took that file past the
+// source-file ceiling. One renderer serves both grids — the
 // room's shared versions and this device's — so a row reads, clicks and opens its menu
 // the same way wherever it came from. It reaches the panel only through the callbacks it
 // is handed; the panel's comments on the grid pattern (roving tabindex, the ⋮ as a real
@@ -157,7 +157,7 @@ export function renderVersionRow(
     head.append(now);
   }
 
-  // `<time datetime>` beside the locale spelling: `docs/139` §14 requires the
+  // `<time datetime>` beside the locale spelling: the design requires the
   // exact machine-readable instant to be present, not implied by a friendly
   // label.
   const detail = document.createElement("time");
@@ -165,7 +165,7 @@ export function renderVersionRow(
   if (text.exact) detail.dateTime = text.exact;
   detail.textContent = text.named ? `${text.clock} · ${text.detail}` : text.detail;
   // The author's colour, as Google's list shows it: the same hue the
-  // version's changes are painted in when it is opened (ADR-065), so the dot
+  // version's changes are painted in when it is opened, so the dot
   // and the marks on the page say the same thing. A version with no recorded
   // name was made in this browser and is painted as "You", so is its dot.
   const dot = document.createElement("span");
@@ -197,7 +197,7 @@ export function renderVersionRow(
   actionCell.append(menuBtn);
 
   item.append(entry, actionCell);
-  // The platform gesture, on the whole row: `docs/139` §14 asks for row menus
+  // The platform gesture, on the whole row: the design asks for row menus
   // that work by keyboard, and a right-click is the pointer half of the same
   // affordance. Shift+F10 and the ContextMenu key are handled on the grid.
   item.addEventListener("contextmenu", (event) => {

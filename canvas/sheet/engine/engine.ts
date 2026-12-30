@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Spreadsheet block's engine in the editor (ADR-080): crates/misty-canvas-sheet on misty-sheets, built to
+// The Spreadsheet block's engine in the editor: crates/misty-canvas-sheet on misty-sheets, built to
 // WASM by scripts/build-sheet-wasm.sh and fetched only when a spreadsheet block comes within a
-// screen. JSON in, JSON out through linear memory, as the formula engine (ADR-078). One instance
+// screen. JSON in, JSON out through linear memory, as the formula engine. One instance
 // serves every spreadsheet block; each open block keeps its workbook in it, by block id.
 
 /** A sheet as the block stores it: ids in order, cells keyed `rowId:colId` → stored input. */

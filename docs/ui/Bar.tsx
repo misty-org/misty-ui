@@ -72,7 +72,7 @@ export function Bar() {
           {" "}
           <ChromeModeSwitch />
           {" "}
-          <input ref={useElementRef<HTMLInputElement>("file")} id="file" type="file" accept=".docx,.odt,.rtf,.pdf,.json,.txt,.md,.markdown,.html,.htm,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,application/rtf,text/rtf,application/pdf,application/json,text/plain,text/markdown,text/html" hidden />
+          <input ref={useElementRef<HTMLInputElement>("file")} id="file" type="file" accept=".docx,.odt,.rtf,.json,.txt,.md,.markdown,.html,.htm,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,application/rtf,text/rtf,application/json,text/plain,text/markdown,text/html" hidden />
           {" "}
           <select
             ref={useElementRef<HTMLSelectElement>("saveFormat")}

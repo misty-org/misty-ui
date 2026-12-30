@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The measurement-unit preference: Word's *Measurement units*, ONLYOFFICE's
-// `cmbUnit` (`docs/153` `shell.measurement-units`).
+// The measurement-unit preference: Word's *Measurement units*.
 //
-// `SKILL` §9 rule 4 again. `misty_docs_layout::quantity` parses and formats cm,
+// `misty_docs_layout::quantity` parses and formats cm,
 // mm, in, pt and pica against the twip by EXACT integer arithmetic — `2.54 cm` is
 // 1440 twips, not a float that rounds to it — and `misty-docs-wasm` publishes the
-// whole of it across the JS boundary as five free functions. Nothing in `webapp/`
-// called any of them: every dialog field in the product was hard-coded inches, so
-// a reader outside the United States and Canada typed in a unit they do not use.
+// whole of it across the JS boundary as five free functions. Nothing in the web
+// app called any of them: every dialog field in the product was hard-coded
+// inches, so a reader outside the United States and Canada typed in a unit they
+// do not use.
 //
 // ---- WHY THIS IS NOT A DOCUMENT SETTING ------------------------------------
 //
@@ -21,11 +21,7 @@
 //
 // ---- THE ONE RULE A HOST MUST NOT GET WRONG --------------------------------
 //
-// **Persist the id, never an ordinal.** ONLYOFFICE persists theirs as an integer
-// — `Common.localStorage.setItem("de-settings-unit", this.cmbUnit.getValue())`
-// read back through `parseInt` (`apps/documenteditor/main/app/view/FileMenuPanels.js:1032,1114`)
-// — and they carry two disagreeing unit enums, which costs them a remap ternary
-// copy-pasted across five files. The engine deliberately exposes no ordinal at
+// **Persist the id, never an ordinal.** The engine deliberately exposes no ordinal at
 // all; what this module stores is the string id (`"cm"`, `"mm"`, `"inch"`,
 // `"point"`, `"pica"`), and an unrecognised stored value falls back to the
 // region default rather than to array position 0.

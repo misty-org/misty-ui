@@ -63,8 +63,8 @@ const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
           "group/search flex min-w-0 items-center gap-(--ui-row-gap) text-cream-muted",
           "border transition-colors",
           framed
-            ? "border-transparent bg-charcoal-card hover:bg-control-hover focus-within:bg-control-hover"
-            : "border-transparent bg-cream/5 hover:bg-cream/8 focus-within:bg-cream/8",
+            ? "border-edge-faint bg-charcoal-card hover:border-charcoal-border hover:bg-control-hover focus-within:border-charcoal-border-strong focus-within:bg-control-hover"
+            : "border-edge-faint bg-row-hover hover:border-charcoal-border hover:bg-control-hover focus-within:border-charcoal-border-strong focus-within:bg-control-hover",
           props.disabled && "pointer-events-none opacity-50",
           wide && "[--ui-field-max:100%]",
           containerClassName,

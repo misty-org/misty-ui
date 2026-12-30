@@ -1,27 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The picture tools ONLYOFFICE's Image settings panel carries beside Crop:
-// Actual Size, Crop to Fill, Crop to Fit and Reset crop (`docs/109` RM-29) —
-// and Save as Picture, from both competitors' picture right-click menus.
+// The picture tools beside Crop: Reset size, Crop to Fill, Crop to Fit and
+// Reset crop — and Save as Picture, from Word's picture right-click menu.
 //
-// Competitive standard first, per the editing rule:
+// The references:
 //
-//   * ONLYOFFICE — `web-apps/apps/documenteditor/main/app/view/ImageSettings.js`:
-//     `setOriginalSize` (:539) sets the picture to `asc_getCropOriginalImageSize`,
-//     the natural size of the part of the image the crop leaves visible; the Crop
-//     split button's menu (:666-678) offers Crop, Fill (`asc_cropFill`) and Fit
-//     (`asc_cropFit`); `btnResetCrop` is disabled unless the picture is cropped
-//     (:462).
 //   * Word — Picture Format ▸ Crop ▸ Fill / Fit, and Reset Picture ▸ Reset
 //     Picture & Size; the Size dialog's Reset button.
 //   * Google Docs — Image options ▸ Size & rotation, and Reset image.
 //
-// Deliberate differences, stated here as the rule asks:
+// Deliberate differences:
 //
-//   * Reset size changes only the size. ONLYOFFICE's Actual Size also zeroes the
-//     rotation; Word's Reset Picture & Size also drops the crop and effects. Here
-//     each of those has its own command (Rotate ▸ 0°, Reset crop), so no single
-//     click undoes more than its name says.
+//   * Reset size changes only the size. Word's Reset Picture & Size also drops
+//     the crop and effects. Here each of those has its own command (Rotate ▸ 0°,
+//     Reset crop), so no single click undoes more than its name says.
 //   * Fill and Fit apply at once as one undoable crop, instead of entering the
 //     crop session pre-set. The reader sees the result and Ctrl+Z takes it back;
 //     the manual crop grips are still one command away.
@@ -247,8 +239,8 @@ export function pictureToolCommands(io: PictureToolsIo): PictureToolCommand[] {
         apply(() => io.doc.setImageCrop(node, null), "object.picture.cropReset");
       },
     },
-    // Save as Picture (Word; ONLYOFFICE's `textSaveAsPicture`): the picture's
-    // own file, byte for byte. Not review-gated — it reads, it does not edit —
+    // Save as Picture (Word): the picture's own file, byte for byte. Not
+    // review-gated — it reads, it does not edit —
     // so it works in Viewing too. Only the type is read here; the bytes are
     // copied out of the engine on the click, never on a menu build.
     {

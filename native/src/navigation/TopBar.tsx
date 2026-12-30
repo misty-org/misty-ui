@@ -21,7 +21,7 @@ export function TopBar({
   // Beside a page its line meets the one under that page's header.
   const inPane = useInPane();
   return (
-    <View style={{ paddingTop: top }} className="border-b-[0.5px] border-charcoal-border bg-charcoal-bg">
+    <View style={{ paddingTop: top }} className="border-b-[1px] border-charcoal-border bg-charcoal-bg">
       <View className={cn("h-11 flex-row items-center gap-2 px-3", inPane && "h-12")}>
         {leading}
         <Walkers ids={walkers} paused={paused} />

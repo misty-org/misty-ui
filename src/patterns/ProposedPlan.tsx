@@ -46,18 +46,18 @@ export function PlanExportActions({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <MenuItem
-            label="Copy to clipboard"
+            label="Copy"
             icon={Copy}
             onSelect={() => void copy()}
           />
           <MenuItem
-            label="Download as Markdown"
+            label="Download"
             icon={Download}
             onSelect={onDownload}
           />
           {onSave && (
             <MenuItem
-              label="Save to workspace"
+              label="Save"
               icon={Save}
               onSelect={() => setSaving(true)}
             />
@@ -120,9 +120,10 @@ export function ProposedPlan({
   return (
     <Surface
       as="section"
-      tone="faint"
+      tone="card"
+      edge="hairline"
       radius="xl"
-      className="grid min-w-0 gap-4 rounded-2xl bg-charcoal-card/70 p-4 sm:p-5"
+      className="grid min-w-0 gap-4 p-4"
       aria-label="Plan"
     >
       <header className="flex min-w-0 items-center gap-2">
@@ -184,7 +185,7 @@ export function ProposedPlan({
                 setQuote("");
               }}
             >
-              Comment on selection
+              Comment
             </Button>
           )}
         </div>

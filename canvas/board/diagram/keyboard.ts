@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Diagram keyboard and outline logic (DGM-14 S5, prototype 5a-5d). Pure, no rendering.
+// Diagram keyboard and outline logic. Pure, no rendering.
 import { bbox, type Shape } from "../model";
 import { BINDABLE, type Binding } from "../connectors";
 import { isContainer } from "../kinds";

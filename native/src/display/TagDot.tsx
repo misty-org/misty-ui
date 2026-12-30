@@ -18,7 +18,7 @@ export function TagDots({ tags }: { tags: readonly TagMark[] }) {
   return (
     <View accessible accessibilityLabel={`Labels: ${tags.map((tag) => tag.name).join(", ")}`} className="flex-row items-center">
       {shown.map((tag, index) => (
-        <View key={tag.name} className={cn("rounded-full", shown.length > 1 && "border-[1.5px] border-charcoal-bg", index > 0 && "-ml-1.5")}>
+        <View key={tag.name} className={cn("rounded-full", shown.length > 1 && "border-[2px] border-charcoal-bg", index > 0 && "-ml-1.5")}>
           <TagDot color={tag.color} />
         </View>
       ))}

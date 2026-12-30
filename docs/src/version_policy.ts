@@ -4,7 +4,7 @@
 //
 // `version_history.mjs` is the store and returns status CODES on purpose: a
 // storage layer that hard-codes English is a storage layer that cannot be
-// localised, and `docs/140` §7.5 records that "the English lives in the
+// localised, and the design records that "the English lives in the
 // catalogue, not in the module". This is the module that keeps that promise.
 // It is the same split `status_policy.mjs` / `status_channel.mjs` already
 // uses — the decision here, the DOM in `version_panel.mjs` — and it is why
@@ -19,12 +19,12 @@
 //     generic "could not save a version" is the defect `edit_errors.mjs`
 //     exists to avoid — a quota-exhausted store and a refused restore have
 //     different ways out, so they get different sentences.
-//  2. **Grouping by day**, which is Google Docs' timeline shape (`docs/139`
-//     §8.1: "grouped by day, then by meaningful edit session"). Deterministic
+//  2. **Grouping by day**, which is Google Docs' timeline shape ("grouped by
+//     day, then by meaningful edit session"). Deterministic
 //     and pure, so the grouping is a unit test rather than a screenshot.
 //  3. **A row's words** — its title, its exact timestamp, its origin, and the
-//     accessible name that carries all three to a screen reader, because
-//     `docs/139` §14 requires an exact machine-readable timestamp beside the
+//     accessible name that carries all three to a screen reader, because the
+//     design requires an exact machine-readable timestamp beside the
 //     locale one and forbids a relative label REPLACING it.
 //
 // No DOM, no engine, no store. `t()` is DOM-free (`i18n.mjs`).
@@ -200,7 +200,7 @@ const KIND_TEXT: Readonly<Record<string, () => string>> = Object.freeze({
 
 /** The origin word for a version row. An unrecognised kind reads as an ordinary
  *  automatic version rather than as an empty cell — the store's kind set is
- *  closed, but a row is untrusted input on reopen (`docs/140` §14). O(1). */
+ *  closed, but a row is untrusted input on reopen. O(1). */
 export function versionKindLabel(kind: string | undefined): string {
   return (KIND_TEXT[String(kind)] ?? KIND_TEXT[VERSION_KIND.AUTO])();
 }
@@ -209,8 +209,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Local midnight for `at`, as a day key. Local rather than UTC because the day
  *  a person groups by is the one their clock showed: a version written at
- *  23:30 belongs under today, not under tomorrow (`docs/140` §15 —
- *  localisation affects labels only, never identity or ordering). O(1). */
+ *  23:30 belongs under today, not under tomorrow (localisation affects labels
+ *  only, never identity or ordering). O(1). */
 function dayKeyOf(at: number): string {
   const date = new Date(at);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
@@ -220,7 +220,7 @@ function dayKeyOf(at: number): string {
 
 /** "Today" / "Yesterday" / a locale date. The relative words are for the two
  *  days everybody recognises and nothing else — "3 days ago" as a GROUP heading
- *  makes a timeline harder to read, not easier, and `docs/139` §14 forbids a
+ *  makes a timeline harder to read, not easier, and the design forbids a
  *  relative label standing in for the exact date anywhere it matters. O(1). */
 export function dayLabel(at: number, now: number): string {
   const today = dayKeyOf(now);
@@ -233,16 +233,15 @@ export function dayLabel(at: number, now: number): string {
 /**
  * The timeline as day groups, newest first.
  *
- * Grouping is PRESENTATION and never deletes a version (`docs/139` §8.2): every
+ * Grouping is PRESENTATION and never deletes a version: every
  * row handed in comes back inside exactly one group. Day boundaries only —
- * within-day session grouping is `docs/139` §8.2's expandable detail and is not
+ * within-day session grouping is the expandable detail and is not
  * built, so a day's versions are all visible rather than silently collapsed
  * behind a count nobody can expand.
  *
  * O(v log v) in the number of versions of ONE lineage, bounded by the retention
  * count ceiling (hard limit 200). It reads metadata rows and never the document,
- * which is what makes opening the panel O(versions) and not O(document)
- * (`docs/139` VH-001).
+ * which is what makes opening the panel O(versions) and not O(document).
  *
  * @param {Array<object>} versions metadata rows, any order.
  * @param {{now?: number, namedOnly?: boolean}} [options]
@@ -254,7 +253,7 @@ export function groupVersions<R extends VersionRow>(
 ): VersionGroup<R>[] {
   const rows = (versions ?? [])
     .filter((row): row is R => Boolean(row))
-    // Docs' "Only show named versions" filter (`docs/139` §8.3). It hides rows;
+    // Docs' "Only show named versions" filter. It hides rows;
     // it never changes which rows exist, so a filtered timeline that comes back
     // empty says so with its own sentence rather than reading as no history.
     .filter((row) => !namedOnly || Boolean(row.name))
@@ -373,7 +372,7 @@ export function versionRowDeltas(rows: ReadonlyArray<VersionRow | null | undefin
  * the day is already the group's heading, so repeating the date on every row
  * would bury the one thing that distinguishes them. `exact` is the ISO instant
  * for the `<time datetime>` attribute and `timestamp` the full locale spelling
- * for the tooltip and the accessible name, because `docs/139` §14 requires the
+ * for the tooltip and the accessible name, because the design requires the
  * exact timestamp to be AVAILABLE, not merely implied by a friendly one.
  *
  * `label` is what a screen reader reads, and it carries the title, the full
@@ -437,7 +436,7 @@ export function versionChangeText(delta: VersionDelta | null | undefined): strin
   // NO SIZE CHANGE, deliberately, since 2026-10-09: it was the compressed
   // file's byte delta ("1.2 KB larger"), which a reader cannot act on and which
   // can say "smaller" for a version that gained text. What changed is now on
-  // the page — opening a version paints its changes (ADR-065).
+  // the page — opening a version paints its changes.
   //
   // WORDS FIRST: "Words added: 12" is a change a reader recognises, where the
   // edit count is the engine's operation counter (one typed word can be several
@@ -456,7 +455,7 @@ export function versionChangeText(delta: VersionDelta | null | undefined): strin
  * The one-line disclosure under the timeline: how much history there is, and
  * what the policy will do with it.
  *
- * `docs/139` §12 requires the product to DISCLOSE where history lives and what
+ * The design requires the product to DISCLOSE where history lives and what
  * bounds it, and §8.7 requires the local store to report the size a clear would
  * free. Both are here rather than in a help page because the panel is where
  * somebody asks the question.
@@ -487,8 +486,8 @@ export function retentionSummary(
 /**
  * Why version history cannot be used right now, or "" when it can.
  *
- * Its whole job is that the entry point is never a dead control: SKILL §10 and
- * `docs/139` §12 both require the editor to SAY when private browsing, a host
+ * Its whole job is that the entry point is never a dead control: the house rule
+ * and the design requires the editor to SAY when private browsing, a host
  * policy, a preference or a refused store makes durable history unavailable.
  * O(1).
  *

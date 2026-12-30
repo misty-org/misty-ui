@@ -101,7 +101,7 @@ function WorkingFile({
           disabled={busy}
           onClick={openWorkingFile}
         >
-          Open working file
+          Open file
         </Button>
       )}
       {note && (
@@ -255,7 +255,7 @@ export function TurnReviewDialog({
                   (display?.onHideWhitespaceChange ?? setHide)(!hideWhitespace)
                 }
               >
-                Hide whitespace changes
+                Hide whitespace
               </Button>
               {resolveWorkingFile && (
                 <WorkingFile

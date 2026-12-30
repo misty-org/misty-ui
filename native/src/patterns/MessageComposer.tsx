@@ -103,7 +103,7 @@ export function MessageComposer({
     />
   );
   return (
-    <View className="mx-3 rounded-xl border-[0.5px] border-charcoal-border-strong bg-composer px-2 pt-1.5 pb-2">
+    <View className="mx-3 rounded-xl border-[1px] border-charcoal-border-strong bg-composer px-2 pt-1.5 pb-2">
       {context}
       {speaking ? (
         <Text accessibilityLiveRegion="polite" numberOfLines={3} ellipsizeMode="head" size="meta" tone="muted" className="px-1 pt-1 pb-0.5">

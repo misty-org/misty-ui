@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The insert menu's catalogue (INS-01, docs/prototypes/insert-menu-approved): built-in blocks in
-// four categories, the six that carry variants, and every block's and variant's names (aliases),
-// intent phrases and "why" line. Data only: no editor, no DOM. What each entry inserts is `run.ts`.
+// The insert menu's catalogue: built-in blocks in four categories, the six that carry variants, and
+// every block's and variant's names (aliases), intent phrases and "why" line. Data only: no editor,
+// no DOM. What each entry inserts is `run.ts`.
 
 export type CatId = "content" | "data" | "visual" | "layout";
 

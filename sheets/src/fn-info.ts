@@ -2,8 +2,8 @@
 // Copyright 2026 CasualOffice
 
 // Excel's Insert Function catalogue — category, description, and each
-// argument's name and description — for the functions this engine implements
-// (fit-gap XL-UX-026/027). Data, not code: one row per function, keyed by the
+// argument's name and description — for the functions this engine implements.
+// Data, not code: one row per function, keyed by the
 // name `function_catalog()` reports, and a browser spec fails if any
 // implemented function is missing here. Excel's wording, en-US.
 //

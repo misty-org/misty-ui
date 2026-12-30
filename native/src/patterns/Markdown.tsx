@@ -78,7 +78,7 @@ function Block({ block, first, ...doing }: Doing & { block: RootContent; first: 
     case "blockquote":
       return <Quote quote={block} {...doing} />;
     case "thematicBreak":
-      return <View className="my-1 h-[0.5px] bg-charcoal-border-strong" />;
+      return <View className="my-1 h-[1px] bg-charcoal-border-strong" />;
     case "html":
       return <Text selectable={selectable} size="body" tone="muted">{block.value}</Text>;
     default:
@@ -185,9 +185,9 @@ function CodePanel({ code, onCopy }: { code: Code } & Pick<Doing, "onCopy">) {
     setCopied(true);
   };
   return (
-    <View className="overflow-hidden rounded-lg border-[0.5px] border-charcoal-border-strong bg-row-hover">
+    <View className="overflow-hidden rounded-lg border-[1px] border-charcoal-border-strong bg-row-hover">
       {code.lang || onCopy ? (
-        <View className="min-h-8 flex-row items-center justify-between border-b-[0.5px] border-charcoal-border-strong pl-3">
+        <View className="min-h-8 flex-row items-center justify-between border-b-[1px] border-charcoal-border-strong pl-3">
           <Text size="caption" tone="muted">{code.lang ?? ""}</Text>
           {onCopy ? <IconButton label={copied ? "Copied" : "Copy code"} icon={copied ? Check : Copy} onPress={copy} /> : null}
         </View>
@@ -212,9 +212,9 @@ function Grid({ table, onLink }: { table: Table } & Pick<Doing, "onLink">) {
     Math.min(widest, Math.max(4, ...table.children.map((row) => plain(row.children[column]?.children ?? []).length))),
   );
   const row = (cells: readonly TableCell[], index: number) => (
-    <View key={index} className={cn("flex-row", index > 0 && "border-t-[0.5px] border-charcoal-border-strong")}>
+    <View key={index} className={cn("flex-row", index > 0 && "border-t-[1px] border-charcoal-border-strong")}>
       {columns.map((width, column) => (
-        <View key={column} style={{ width: width * 8.5 + 27 }} className={cn("px-3 py-2", column > 0 && "border-l-[0.5px] border-charcoal-border-strong")}>
+        <View key={column} style={{ width: width * 8.5 + 27 }} className={cn("px-3 py-2", column > 0 && "border-l-[1px] border-charcoal-border-strong")}>
           <Text
             selectable={selectable}
             size="meta"
@@ -230,7 +230,7 @@ function Grid({ table, onLink }: { table: Table } & Pick<Doing, "onLink">) {
   );
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-      <View className="overflow-hidden rounded-lg border-[0.5px] border-charcoal-border-strong">
+      <View className="overflow-hidden rounded-lg border-[1px] border-charcoal-border-strong">
         {[head, ...rows].map((each, index) => row(each?.children ?? [], index))}
       </View>
     </ScrollView>

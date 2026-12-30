@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Web Crypto with a fallback for a page that is not a secure context (HF-414).
+// Web Crypto with a fallback for a page that is not a secure context.
 //
 // A browser exposes `crypto.subtle` and `crypto.randomUUID` only to a secure
 // context such as HTTPS or localhost. Plain HTTP needs both fallbacks.

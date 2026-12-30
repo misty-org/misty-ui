@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // One implementation of the WAI-ARIA radio-group pattern, for every segmented
-// "pick exactly one" control in the editor (`109` UX-021).
+// "pick exactly one" control in the editor.
 //
 // The defect this replaces: five containers declared `role="radiogroup"` while
 // their children were `aria-pressed` toggle buttons — or, before the group had
@@ -14,17 +14,6 @@
 //
 // The competitive standard, checked rather than assumed:
 //
-//   * ONLYOFFICE never mixes the two shapes. Where it declares a radio group it
-//     owns real radios — `role="radio"` wrappers around
-//     `<input type="radio" name=...>` (`common/main/lib/component/RadioBox.js:75-76`),
-//     referenced by `aria-owns`
-//     (`documenteditor/main/app/template/MailMerge.template:64`,
-//     `documenteditor/main/app/view/FileMenuPanels.js:329`). Where a choice is a
-//     mutually exclusive *formatting* state it uses plain `aria-pressed` toggle
-//     buttons in a toggle group with NO radiogroup wrapper — that is what the
-//     four alignment buttons are (`documenteditor/main/app/view/Toolbar.js:559-607`
-//     `toggleGroup: 'alignGroup'`, pressed state written at
-//     `common/main/lib/component/Button.js:637`).
 //   * Word and Google Docs split the same way: a dialog choice (Page Setup ▸
 //     Orientation) is a radio pair where Tab enters the group once and the
 //     arrows move AND change the selection, while the ribbon's alignment
@@ -35,8 +24,8 @@
 // bound here: a container is a radio group only when exactly one of its options
 // is always true. Paragraph alignment over a multi-paragraph selection is
 // tri-state (`aria-pressed="mixed"`), and `aria-checked="mixed"` is not legal on
-// a radio, so that control stays a `role="group"` of toggle buttons — the
-// Word/Docs/ONLYOFFICE shape for the same control.
+// a radio, so that control stays a `role="group"` of toggle buttons — the shape
+// Word and Google Docs use for the same control.
 
 import { rovingIndex } from "./ribbon_nav";
 

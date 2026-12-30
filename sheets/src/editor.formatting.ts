@@ -3,7 +3,7 @@
 
 // Toolbar formatting commands.
 //
-// Split out of the single `editor.js` under `MNT-005`. The shared state
+// Split out of the single `editor.js`. The shared state
 // stays in `editor.js` and is imported here as a live binding: every
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
@@ -68,7 +68,7 @@ export function mergeInSel(m: CellRange): boolean {
   return !(m.r1 < s.r0 || m.r0 > s.r1 || m.c1 < s.c0 || m.c0 > s.c1);
 }
 
-/// Run `fn` over every range of the selection as **one** undo step (`PIPE-02`).
+/// Run `fn` over every range of the selection as **one** undo step.
 ///
 /// Each range is its own engine call and so its own history entry; a Ctrl+click
 /// selection of three ranges made Bold three Ctrl+Zs, where Excel takes it back
@@ -258,7 +258,7 @@ export function stepFontSize(dir: number): void {
 export function setNumberFormat(code: string): void {
   // A format that lengthens the display (scientific, a date, currency) widens a
   // default-width column rather than showing #####, as Excel does — one undo
-  // step with the format (`XL-UX-036`).
+  // step with the format.
   const mark = undoMark();
   formatSel((s) => wasm.session_set_number_format(state.sheet, s.r0, s.c0, s.r1, s.c1, code));
   if (widenForEntry(mark, allRanges())) draw();

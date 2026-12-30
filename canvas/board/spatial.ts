@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Spatial index for viewport queries and hit tests (DGM-06). A uniform grid hash: O(1) updates
-// when one shape moves (the common case while editing, where an R-tree would rebalance), and
-// queries that only visit the cells they cover. No dependency (ADR-045). Boxes spanning more
+// Spatial index for viewport queries and hit tests. A uniform grid hash: O(1) updates when one
+// shape moves (the common case while editing, where an R-tree would rebalance), and queries
+// that only visit the cells they cover. No dependency. Boxes spanning more
 // than `MAX_CELLS` cells (huge frames) live in a small list checked on every query.
 import { bbox, type Pt, type Shape } from "./model";
 import type { Box } from "./ops";

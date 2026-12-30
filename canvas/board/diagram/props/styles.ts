@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Properties panel styles (DGM-14 S4, S8). Tokens only; rem for UI (ADR-050).
+// Properties panel styles. Tokens only; rem for UI.
 import { PLACEHOLDER_CSS } from "../Placeholder";
 import { PRESENCE_CSS } from "../Presence";
 export const PROPS_CSS = `

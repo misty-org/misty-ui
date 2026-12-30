@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// UI controls (DGM-14.7): generic mobile and desktop mockup controls, low fidelity, drawn by us.
+// UI controls: generic mobile and desktop mockup controls, low fidelity, drawn by us.
 import { at, join, type Item, type LibraryData } from "./geo";
 
 type Geo = ReturnType<typeof at>;

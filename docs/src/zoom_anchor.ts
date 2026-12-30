@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// ZOOM ANCHORING (audit CANVAS-08, CANVAS-V-02).
+// ZOOM ANCHORING.
 //
 // A zoom used to re-lay the band out and leave the scroll offsets where they
 // were, so the document grew away from the top-left corner of the view:
 // measured, the caret on line 2 of page 1 sat at y=456 at 100% and at y=969 at
 // 300%, below the 770px viewport, and Ctrl+wheel at (800,600) zoomed around the
-// top centre rather than the pointer. Word and ONLYOFFICE keep the point the
+// top centre rather than the pointer. Word keeps the point the
 // reader is looking at where it was: the caret for the buttons, the keys and
 // the menu, the pointer for Ctrl+wheel and the trackpad pinch.
 //
@@ -17,15 +17,14 @@
 //
 // Complexity: O(1) — one page rectangle before and one after.
 //
-// THE SIDE-GUTTER CAP (audit CANVAS-V-02, the rest of CANVAS-08). Keeping the
-// caret still is not the whole answer once the zoomed page is wider than the
-// window: a caret at the left margin pinned the page's left edge where the
-// margin used to be, so 161% showed a 233px grey band on the left while the
-// page's right edge was off screen. Word and ONLYOFFICE never leave a wide empty
-// band beside a page that does not fit: the page's edge comes to about 24px from
-// the window's. So after the anchor, a page wider than the view (less both
-// gutters) has its near edge pulled in to that gutter; the anchored point moves
-// by exactly the excess, which is what Word does too.
+// THE SIDE-GUTTER CAP. Keeping the caret still is not the whole answer once the
+// zoomed page is wider than the window: a caret at the left margin pinned the
+// page's left edge where the margin used to be, so 161% showed a 233px grey band
+// on the left while the page's right edge was off screen. Word never leaves a
+// wide empty band beside a page that does not fit: the page's edge comes to
+// about 24px from the window's. So after the anchor, a page wider than the view
+// (less both gutters) has its near edge pulled in to that gutter; the anchored
+// point moves by exactly the excess, which is what Word does too.
 
 export interface ZoomAnchor {
   pageIndex: number;

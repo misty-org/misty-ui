@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Word count: the dialog, and the selection's count in the status bar (HF-051).
+// Word count: the dialog, and the selection's count in the status bar.
 //
 // THE SHAPE, FROM THE THREE REFERENCES.
 //
@@ -11,11 +11,6 @@
 //     counts the selection.
 //   * Google Docs: Tools ▸ Word count (Ctrl+Shift+C) — Pages, Words, Characters,
 //     Characters excluding spaces, "x of y" for a selection.
-//   * ONLYOFFICE: a "Word count" button in the status bar whose menu lists
-//     Pages, Paragraphs, Words, Symbols and Spaces for the document
-//     (`web-apps/apps/documenteditor/main/app/view/Statusbar.js:325-343`), and
-//     the same block under File ▸ Document Info ▸ Statistics
-//     (`view/FileMenuPanels.js:1464-1479`). Neither counts a selection.
 //
 // So: Word's dialog and Word's chord, reached from the Review band's Proofing
 // group, the Review menu, the palette, the chord and the status bar itself, with
@@ -241,7 +236,7 @@ export function createWordCount(io: WordCountIo) {
   // Word's status bar reads "23 of 1,204 words" while text is selected. This
   // writes only the words cell, and only while there is a range or right after
   // one ends: a caret move with no range on either side costs one flag test,
-  // which keeps the per-interaction path O(1) (`107` §4).
+  // which keeps the per-interaction path O(1).
   let timer: ReturnType<typeof setTimeout> | 0 = 0;
   let showingSelection = false;
 

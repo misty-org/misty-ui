@@ -73,7 +73,7 @@ export function WorkspaceMarkdownDialog({
             ) : (
               <>
                 <CommandEmpty>
-                  No matching Markdown files in this workspace
+                  No matching Markdown files
                 </CommandEmpty>
                 {result.match(query).map((relative) => {
                   const name = relative.split("/").at(-1)!;

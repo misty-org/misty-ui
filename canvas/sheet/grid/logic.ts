@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Spreadsheet block's grid logic (SHEET-04), kept free of React and Yjs so it is tested on
+// The Spreadsheet block's grid logic, kept free of React and Yjs so it is tested on
 // its own: A1 names, selection, the Excel keyboard model, fill, clipboard parsing and number
 // formats. Positions are indexes into the sheet's current row and column order.
 

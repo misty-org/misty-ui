@@ -155,7 +155,7 @@ export function TaskTimeline({
             { value: "quarter", label: "Quarter" },
           ]}
         />
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-(--ui-control-gap)">
           <IconButton label="Previous period" onClick={() => onFromChange(dayString(addDays(dayDate(from), -span)))}>
             <ChevronLeft />
           </IconButton>

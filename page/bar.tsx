@@ -18,6 +18,7 @@ import {
   Link2,
   MessageSquarePlus,
   Pencil,
+  Send,
   Strikethrough,
   Table2,
   TableCellsMerge,
@@ -94,7 +95,15 @@ const showsBar = ({ editor, state }: { editor: Editor; state: EditorState }) => 
   );
 };
 
-export function PickBar({ editor, onComment }: { editor: Editor; onComment(range: Range): void }) {
+export function PickBar({
+  editor,
+  onComment,
+  onSendToAgent,
+}: {
+  editor: Editor;
+  onComment(range: Range): void;
+  onSendToAgent?(selectedText: string): void;
+}) {
   useTransactions(editor);
   const row = rowAt(editor.state.selection.$from);
   const inCell = editor.state.selection.$from.parent.type.name === "paragraph";
@@ -172,6 +181,18 @@ export function PickBar({ editor, onComment }: { editor: Editor; onComment(range
         >
           <MessageSquarePlus />
         </FormatButton>
+        {onSendToAgent ? (
+          <FormatButton
+            label="Send to agent"
+            onPress={() => {
+              const { from, to } = editor.state.selection;
+              const selected = editor.state.doc.textBetween(from, to, "\n\n").trim();
+              if (selected) onSendToAgent(selected);
+            }}
+          >
+            <Send />
+          </FormatButton>
+        ) : null}
       </FormatBar>
     </BubbleMenu>
   );

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Properties panel, something selected (DGM-14 S4, prototype 4a-4d). Lives in the lazy diagram
-// chunk. Every input writes one key (a shape key or one `props` key, merged per field, ADR-045).
-// View-only people get the same sections read only (10c).
+// Properties panel, something selected. Lives in the lazy diagram chunk. Every input writes one
+// key (a shape key or one `props` key, merged per field). View-only people get the same sections
+// read only (10c).
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import * as Y from "yjs";
 import { Copy, GripVertical, Plus, Trash2 } from "lucide-react";
@@ -15,7 +15,7 @@ import {
 import { ensurePropsStyles } from "./styles";
 import { PlaceholderPanel, unknownOf } from "../Placeholder";
 import { OrphanNotice } from "../Presence";
-// BRD-22 decision 4: the board's style panel, the same component, inside Properties.
+// The board's style panel, the same component, inside Properties.
 import StylePanel from "../../style/StylePanel";
 import { applyStyle, rememberLast, styled } from "../../style/style";
 
@@ -93,7 +93,7 @@ function Area({ label, value, edit, onCommit }: { label: string; value: Shared<s
   );
 }
 
-/** The colours a shape can take (prototype 4c): the 7 tones, or the 4 sticky colours for stickies. */
+/** The colours a shape can take: the 7 tones, or the 4 sticky colours for stickies. */
 const TONE_SW: [string, string][] = [["gray", "Gray"], ["blue", "Blue"], ["green", "Green"], ["amber", "Amber"], ["purple", "Purple"], ["pink", "Pink"], ["red", "Red"]];
 const STICKY_SW: [string, string][] = [["y", "Yellow"], ["p", "Pink"], ["b", "Blue"], ["g", "Green"]];
 function Swatches({ sel, edit, onChange }: { sel: Shape[]; edit: boolean; onChange: (fill: string) => void }) {
@@ -113,7 +113,7 @@ function Swatches({ sel, edit, onChange }: { sel: Shape[]; edit: boolean; onChan
             title={name}
             aria-checked={value === c}
             disabled={!edit}
-            style={{ background: sticky ? `var(--sticky-${c})` : `var(--${c}-bg)`, boxShadow: (sticky ? "inset 0 0 0 1px var(--line-2)" : `inset 0 0 0 1.5px var(--${c}-fg)`) + (value === c ? ", 0 0 0 2px var(--app), 0 0 0 3.5px var(--accent)" : "") }}
+            style={{ background: sticky ? `var(--sticky-${c})` : `var(--${c}-bg)`, boxShadow: (sticky ? "inset 0 0 0 1px var(--line-2)" : `inset 0 0 0 2px var(--${c}-fg)`) + (value === c ? ", 0 0 0 2px var(--app), 0 0 0 4px var(--accent)" : "") }}
             onClick={() => onChange(c)}
           />
         ))}

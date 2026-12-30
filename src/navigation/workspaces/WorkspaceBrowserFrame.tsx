@@ -221,23 +221,23 @@ function PreviewFrame({
             )}
             <MenuItem
               icon={House}
-              label="Open server root"
+              label="Open root"
               disabled={!active || disabled}
               onSelect={() => submit("/")}
             />
             {onOpenInspector && (
               <MenuItem
                 icon={PanelRight}
-                label="Open another port"
+                label="Open port"
                 onSelect={onOpenInspector}
               />
             )}
             <MenuItem
               icon={Copy}
-              label="Copy server address"
+              label="Copy address"
               onSelect={onCopy}
             />
-            <MenuSubmenu icon={Laptop} label="Maximum viewport size">
+            <MenuSubmenu icon={Laptop} label="Viewport size">
               <MenuRadioGroup value={preset} onValueChange={setPreset}>
                 <MenuRadioItem value="fit" label="Fit pane" />
                 {presets.map(({ id, label, width, height }) => (

@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Editor behaviour that is not needed to show a document, loaded right after
-// first paint (docs/02 §7 budget): autolink + link-on-paste (linkifyjs), the
+// first paint: autolink + link-on-paste (linkifyjs), the
 // slash / @mention suggestion plugins (@tiptap/suggestion, @floating-ui), and
 // the drop and gap cursors (StarterKit options: 3 px drop cursor).
 // The schema is complete from the start (`link.ts`), so this only adds
@@ -30,7 +30,7 @@ export interface MentionItem {
   id: string;
   label: string;
   color: string;
-  /** docs/21: avatar, initials (with a collision subscript), the second line, a relation note,
+  /** Avatar, initials (with a collision subscript), the second line, a relation note,
    *  whether the name is shared, and an access warning ("Ravi can't open this canvas"). */
   avatar?: string;
   initials?: string;
@@ -108,7 +108,7 @@ function keepOpen(plugin: Plugin, key: PluginKey, kind: SuggestState["kind"]): P
 }
 
 function slashPlugin(editor: Editor): Plugin {
-  // INS-01: the insert menu (insert/) draws its own bands and results from the query; goal
+  // The insert menu (insert/) draws its own bands and results from the query; goal
   // phrases have spaces ("/track tasks").
   const key = new PluginKey("slash");
   return keepOpen(slashSuggestion(editor, key), key, "slash");

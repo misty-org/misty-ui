@@ -47,25 +47,25 @@
   background:
     radial-gradient(
         circle at 100% 100%,
-        transparent calc(var(--pane-radius, 0.75rem) - 0.5px),
+        transparent calc(var(--pane-radius, 0.75rem) - 1px),
         var(--pane-chrome) var(--pane-radius, 0.75rem)
       )
       left var(--pane-bleed-left) top var(--pane-bleed-top) / var(--pane-tl-x) var(--pane-tl-y) no-repeat,
     radial-gradient(
         circle at 0 100%,
-        transparent calc(var(--pane-radius, 0.75rem) - 0.5px),
+        transparent calc(var(--pane-radius, 0.75rem) - 1px),
         var(--pane-chrome) var(--pane-radius, 0.75rem)
       )
       right var(--pane-bleed-right) top var(--pane-bleed-top) / var(--pane-tr-x) var(--pane-tr-y) no-repeat,
     radial-gradient(
         circle at 100% 0,
-        transparent calc(var(--pane-radius, 0.75rem) - 0.5px),
+        transparent calc(var(--pane-radius, 0.75rem) - 1px),
         var(--pane-chrome) var(--pane-radius, 0.75rem)
       )
       left var(--pane-bleed-left) bottom 0 / var(--pane-bl-x) var(--pane-bl-y) no-repeat,
     radial-gradient(
         circle at 0 0,
-        transparent calc(var(--pane-radius, 0.75rem) - 0.5px),
+        transparent calc(var(--pane-radius, 0.75rem) - 1px),
         var(--pane-chrome) var(--pane-radius, 0.75rem)
       )
       right var(--pane-bleed-right) bottom 0 / var(--pane-br-x) var(--pane-br-y) no-repeat;
@@ -99,8 +99,30 @@
 /* One stationary frame spans the sidebar and every split. The two layout
    frames keep their padding and native webview clip metrics. Painting those
    masks separately would slide a second corner through the rail on collapse. */
+/* A floating panel has a frame of its own, so the page's frame stops before it. */
+[data-slot="app-workspace-shell"] {
+  --shell-frame-columns: 1 / -1;
+}
+[data-slot="app-workspace-shell"][data-shell-floating-panel][data-shell-side="left"] {
+  --shell-frame-columns: 1 / -2;
+}
+[data-slot="app-workspace-shell"][data-shell-floating-panel][data-shell-side="right"] {
+  --shell-frame-columns: 2 / -1;
+}
+/* The two frames stand close together. The page keeps its wide margin only where it meets the window. */
+[data-slot="app-workspace-shell"][data-shell-floating-panel] {
+  --shell-panel-gap: 5px;
+}
+[data-slot="app-workspace-shell"][data-shell-floating-panel][data-shell-side="left"]
+  > :is(.misty-pane-frame, [data-content-backdrop]) {
+  --pane-seam-right: var(--shell-panel-gap);
+}
+[data-slot="app-workspace-shell"][data-shell-floating-panel][data-shell-side="right"]
+  > :is(.misty-pane-frame, [data-content-backdrop]) {
+  --pane-seam-left: var(--shell-panel-gap);
+}
 [data-slot="app-workspace-shell"] > [data-shell-edge] {
-  grid-column: 1 / -1;
+  grid-column: var(--shell-frame-columns);
   grid-row: 3;
   pointer-events: none;
   min-height: 0;

@@ -58,16 +58,16 @@ describe("desktop density", () => {
 
   it.each([
     ["micro", 11, 14],
-    ["caption", 12, 16],
-    ["meta", 12.5, 18],
-    ["control", 13, 18],
-    ["body", 14, 21],
-    ["page", 15, 22],
+    ["caption", 13, 18],
+    ["meta", 13, 18],
+    ["control", 14, 20],
+    ["body", 15, 23],
+    ["page", 16, 24],
     ["title", 18, 24],
     ["display", 24, 30],
   ] as const)("scales the %s role and line box together", (role, size, line) => {
-    expect(value(desktop, "text-" + role)).toBeCloseTo(size * 1.1);
-    expect(value(desktop, "text-" + role + "--line-height")).toBeCloseTo(line * 1.1);
+    expect(value(desktop, "text-" + role)).toBeCloseTo(size);
+    expect(value(desktop, "text-" + role + "--line-height")).toBeCloseTo(line);
     expect(value(touch, "text-" + role)).toEqual(value(base, "text-" + role));
   });
 

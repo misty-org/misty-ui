@@ -282,7 +282,7 @@ export function TaskCard({ onPress, checked, accessibilityActions, onAccessibili
       accessibilityActions={accessibilityActions}
       onAccessibilityAction={onAccessibilityAction}
       wash="rounded-lg bg-row-active"
-      className={cn("gap-1.5 rounded-lg border-[0.5px] px-3 py-2.5", checked ? "border-cream-muted bg-charcoal-hover" : "border-charcoal-border-strong bg-charcoal-card")}
+      className={cn("gap-1.5 rounded-lg border-[1px] px-3 py-2.5", checked ? "border-cream-muted bg-charcoal-hover" : "border-charcoal-border-strong bg-charcoal-card")}
       onPress={onPress}
     >
       {hideKey && !assignee && !picking ? null : (

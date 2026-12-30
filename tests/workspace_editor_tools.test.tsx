@@ -21,7 +21,7 @@ it("shows active coordinates and validates both parts of a location before navig
       onFocus={vi.fn()}
     />,
   );
-  const trigger = button("Go to line and column");
+  const trigger = button("Go to line");
   expect(trigger.textContent).toBe("1:7");
   fireEvent.click(trigger);
   const field = screen.getByLabelText("Line and optional column");
@@ -67,16 +67,16 @@ it("offers the document-link commands only in supported workspace files and prot
   fireEvent.keyDown(button("Editor commands"), { key: "Enter" });
   await screen.findByRole("menuitem", { name: "Find in file" });
   expect(
-    screen.queryByRole("menuitem", { name: "Open document link" }),
+    screen.queryByRole("menuitem", { name: "Open link" }),
   ).toBeNull();
   view.rerender(renderTools(true));
   const insert = await screen.findByRole("menuitem", {
-    name: "Insert document link",
+    name: "Insert link",
   });
   expect(insert.getAttribute("aria-disabled")).toBe("true");
   expect(
     screen
-      .getByRole("menuitem", { name: "Open document link" })
+      .getByRole("menuitem", { name: "Open link" })
       .getAttribute("aria-disabled"),
   ).not.toBe("true");
 });

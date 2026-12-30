@@ -131,7 +131,7 @@ export function createObjectInspector(io: ObjectInspectorIo) {
 
   /** Fills the inspector from the model's live geometry for the selected object.
    *
-   *  This runs on every repaint while the panel is open (docs/104 HF-057). It used
+   *  This runs on every repaint while the panel is open. It used
    *  to run only on the opening call, so a drag-resize left the panel showing the
    *  pre-drag numbers and the next Apply — or a nudge — put the object back where
    *  it had been; and selecting a second object left the first one's size, alt text
@@ -160,7 +160,7 @@ export function createObjectInspector(io: ObjectInspectorIo) {
     setValue("left", inches(rect[1]));
     setValue("top", inches(rect[2]));
     // The typed half of the rotation handle. A grip can express any angle but
-    // cannot express EXACTLY 37, and `docs/105` UX-004 asks for every capability
+    // cannot express EXACTLY 37, and the design asks for every capability
     // on at least two surfaces — the Rotate menu's four fixed choices are a
     // different capability, not a second surface for this one.
     const rotation = !!io.selection()!.canRotate;
@@ -174,7 +174,7 @@ export function createObjectInspector(io: ObjectInspectorIo) {
     const wrap = !!io.selection()!.canWrap;
     if (io.selection()!.canWrap) setValue("wrap", io.doc()!.objectWrap(io.selection()!.ref.root) || "square");
     // A picture's Appearance is its border — Word's Format Picture ▸ Line — and
-    // the button says so (`docs/109` HF-254).
+    // the button says so.
     const kind = io.selection()!.kind;
     const appearance = !((kind !== "shape" && kind !== "image") || (!io.selection()!.canFill && !io.selection()!.canStroke));
     const fill = !(!io.selection()!.canFill || kind !== "shape");
@@ -182,7 +182,7 @@ export function createObjectInspector(io: ObjectInspectorIo) {
     const strokeLabel = kind === "image" ? io.t("object.pictureBorder") : "Shape outline";
     const textbox = io.selection()!.kind === "textbox";
     // The record's shape — camelCase, defaults omitted — is `text_box_body.mjs`'s
-    // to know (HF-253: reading snake_case showed every text box as default).
+    // to know (reading snake_case showed every text box as default).
     const body = io.selection()!.kind === "textbox" ? readTextBoxBody(io.doc()!.textBoxBodyProperties?.(io.selection()!.node)) : null;
     if (body) {
       for (const side of ["left", "top", "right", "bottom"] as const) setValue(`inset.${side}`, String(body.insets[side]));
@@ -212,7 +212,7 @@ export function createObjectInspector(io: ObjectInspectorIo) {
    *  in the fields must belong to the object that is selected now. `reflectObject-
    *  Inspector` keeps that true on every repaint, so this only fires if some path
    *  changed the selection without one — in which case applying would write the
-   *  previous object's geometry onto this one (docs/104 HF-057). It re-reads the
+   *  previous object's geometry onto this one. It re-reads the
    *  model and refuses, rather than silently doing the wrong write or nothing. */
   function objectInspectorMatchesSelection(): boolean {
     if (!io.selection()) return false;
@@ -235,8 +235,7 @@ export function createObjectInspector(io: ObjectInspectorIo) {
       // An in-line object's position is the text's, not the panel's: send the
       // origin it already has. The Left/Top fields show it rounded to 0.01in,
       // and sending that back moved the origin by the rounding, which the engine
-      // refuses for an in-line object — so Apply could never resize one
-      // (`docs/109` UX-OB-05).
+      // refuses for an in-line object — so Apply could never resize one.
       const origin = io.selection()!.anchored ? [left * TWIPS_PER_INCH, top * TWIPS_PER_INCH] : [rect[1], rect[2]];
       io.runEdit(() => io.doc()!.resizeObject(io.selection()!.ref.root, origin[0] * 635, origin[1] * 635, width * TWIPS_PER_INCH * 635, height * TWIPS_PER_INCH * 635), { gate: true });
     },

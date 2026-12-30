@@ -2,12 +2,11 @@
 // Copyright 2026 CasualOffice
 // Printing (⌘/Ctrl+P) — every page, at full resolution, off-DOM.
 //
-// Extracted from `main.js` (`109` HF-085) alongside the page-band work that
-// made the split obvious: printing is the one path that must touch EVERY page
-// of a document while the viewport deliberately holds only a window of them
-// (`docs/113` §8.6), so it shares nothing with the viewport's own rendering and
-// has no business sitting next to it. It takes the open document as an
-// argument and owns the rest.
+// Extracted from `main.js` alongside the page-band work that made the split
+// obvious: printing is the one path that must touch EVERY page of a document
+// while the viewport deliberately holds only a window of them, so it shares
+// nothing with the viewport's own rendering and has no business sitting next to
+// it. It takes the open document as an argument and owns the rest.
 
 import type { PageBitmap, WasmDocument } from "../pkg/misty_docs_wasm";
 import { defineLocal, type DocsScope } from "./scope";
@@ -57,8 +56,7 @@ export interface NamedPageRules {
 }
 
 /**
- * One named `@page` rule per distinct page size, and the name each page uses
- * (HF-036).
+ * One named `@page` rule per distinct page size, and the name each page uses.
  *
  * A single `@page { size }` taken from the FIRST page printed every sheet at
  * that size, so a portrait document with a landscape section clipped the
@@ -96,7 +94,7 @@ export function namedPageRules(sizes: ReadonlyArray<PrintPageSize>): NamedPageRu
  *  page with zero margin — the rendered raster already includes the document's
  *  own margins, so a sheet margin here would double them. The unnamed rule is
  *  the first page's size, for a browser without named pages; `namedRules` give
- *  every other size its own sheet (HF-036). */
+ *  every other size its own sheet. */
 function buildPrintStyle(wIn: number, hIn: number, namedRules = ""): HTMLStyleElement {
   const style = document.createElement("style");
   style.id = "printStyle";
@@ -143,7 +141,7 @@ const PRINT_FRAME_TTL_MS = 120_000;
  *  `printViaPdf`'s `false` return is for. */
 const PRINT_FRAME_LOAD_TIMEOUT_MS = 4_000;
 
-/** Print through the real-text PDF, which is what `PDF-PRINT-0` in `docs/98`
+/** Print through the real-text PDF, which is what the design
  *  specifies: "PDF → browser print handoff (`window.print()` on a PDF
  *  object/hidden frame)".
  *
@@ -253,7 +251,7 @@ export async function printDocument(doc: WasmDocument | null | undefined, scope:
  * Runs `build` with the engine laid out on the document's own paper, whatever
  * view the reader has on screen, and puts the view back afterwards.
  *
- * PAPER IS PAPER (`docs/151` §6.4, ADR-046). Reflow lays the body out at the
+ * PAPER IS PAPER. Reflow lays the body out at the
  * reader's window width and cuts it into 11in TILES, which is the right answer
  * for a phone and the wrong one for a printer: the sheets would come out at the
  * width of somebody's browser, every tile boundary would fall mid-paragraph, and
@@ -276,7 +274,7 @@ export async function printDocument(doc: WasmDocument | null | undefined, scope:
  * on paper they did not ask for.
  *
  * `setLayoutView` is a VIEW and issues no operation, so none of this touches the
- * document, its revision, its undo history or its dirty state (ADR-046 §3.1).
+ * document, its revision, its undo history or its dirty state.
  */
 export async function withPagedLayout(doc: WasmDocument, build: () => unknown): Promise<void> {
   let restore: [number, number, number] | null = null;
@@ -306,7 +304,7 @@ export async function withPagedLayout(doc: WasmDocument, build: () => unknown): 
  * thunk that puts the reader's folds back.
  *
  * **A FOLD IS A VIEW; PAPER IS THE DOCUMENT.** A collapsed heading hides content
- * on screen and the page count falls with it (`fold.rs`, ADR-049) — which is
+ * on screen and the page count falls with it (`fold.rs`) — which is
  * right for reading and is silent data loss on paper. Printing the folded
  * document drops whole sections out of the sheets, out of the PDF, and out of
  * anything produced through the print path, with no message and nothing in the
@@ -382,7 +380,7 @@ function printViaRaster(doc: WasmDocument, scope: DocsScope): void {
   container.id = "printContainer";
   container.setAttribute("aria-hidden", "true");
 
-  // Every page's own size, read once, so each sheet is its own size (HF-036).
+  // Every page's own size, read once, so each sheet is its own size.
   const sizes: PrintPageSize[] = [];
   for (let i = 0; i < count; i++) {
     const size = doc.pageSize(i);

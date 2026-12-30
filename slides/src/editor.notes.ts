@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The notes pane under the slide, editable (`UX-011`): click into it, type, delete,
+// The notes pane under the slide, editable: click into it, type, delete,
 // select, Bold, Italic and Underline, Undo and Redo, as PowerPoint's.
 //
 // The engine keeps the notes text, in the slide's notes slide, and every keystroke is

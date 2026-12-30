@@ -28,9 +28,9 @@
 // status bar. This is that control, in that place.
 //
 // It is also, deliberately, **not a control**. It carries no `data-command` and
-// nothing happens when it is clicked. `SKILL` §10 forbids a dead control, and the
-// way not to ship one is not to ship a control: a viewer must see what they may
-// do, and an indicator says so.
+// nothing happens when it is clicked. The house rule forbids a dead control, and
+// the way not to ship one is not to ship a control: a viewer must see what they
+// may do, and an indicator says so.
 //
 // ---- WHERE IT LIVES, AND WHY NOT THE OTHER HALF OF THE FOOTER -------------
 //

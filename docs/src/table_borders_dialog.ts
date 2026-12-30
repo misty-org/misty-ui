@@ -1,26 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Borders and shading for a table (`docs/153` `table.borders-dialog`).
+// Borders and shading for a table.
 //
-// ## The competitive standard
+// ## The references
 //
 // * **Word** — Table Design ▸ Borders ▸ Borders and Shading…: a Setting column
 //   (None, Box, All, Grid, Custom), Style / Color / Width, a PREVIEW whose edges
 //   you click to switch on and off (top, bottom, left, right and the two inside
 //   lines), "Apply to: Table / Cell", and a Shading tab with a fill.
-// * **ONLYOFFICE** — Table ▸ Advanced settings ▸ Borders & Background: the same
-//   clickable preview (`web-apps/apps/documenteditor/main/app/view/
-//   TableSettingsAdvanced.js`, its `CellBorders`/`TableBorders` preview), border
-//   presets, size, colour and a background fill, applied to the table or the
-//   selected cells.
 // * **Google Docs** — no dialog: a per-cell border width/colour/dash picker in
 //   the table toolbar, no inside lines as a unit.
 //
-// **Followed: Word**, with ONLYOFFICE's single panel (one card, not two tabs):
-// a 1280 x 720 viewport has to hold it, and the two references agree on every
-// control in it. The pen offers the six line styles the renderer draws apart and
-// the seven widths the cell-format popover offers (`table_cell_chrome.mjs`), so
-// the two border surfaces cannot disagree about what a border can be.
+// **Followed: Word**, in a single panel (one card, not two tabs): a 1280 x 720
+// viewport has to hold it. The pen offers the six line styles the renderer draws
+// apart and the seven widths the cell-format popover offers
+// (`table_cell_chrome.mjs`), so the two border surfaces cannot disagree about
+// what a border can be.
 //
 // ## What this module is
 //
@@ -359,10 +354,10 @@ export function createTableBordersDialog(io: TableBordersDialogDeps, scope: Docs
   const instance: TableBordersDialog = {
     open() {
       const range = io.cellRange();
-      // A drawn cell range opens on Cells; a bare caret opens on Table, which
-      // is where ONLYOFFICE's table settings start. Word opens a caret on Cell;
-      // we deliberately do not, because borders a reader meant for the table
-      // landing on one cell is the more surprising of the two mistakes.
+      // A drawn cell range opens on Cells; a bare caret opens on Table. Word
+      // opens a caret on Cell; we deliberately do not, because borders a reader
+      // meant for the table landing on one cell is the more surprising of the
+      // two mistakes.
       tableBordersSlice.set(scope, { scope: range?.[0] ? "cells" : "table" });
       if (!read()) return false;
       modal.open();

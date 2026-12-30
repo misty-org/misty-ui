@@ -16,7 +16,7 @@ function DockResize({ panel }: { panel: HTMLElement }) {
   const drag = useRef<{ id: number; x: number; width: number } | null>(null);
   const hooks = dockHooks(scope);
   // The label is set when the panel is first shown (chrome built at boot must
-  // not call `t()` before the catalogue lands; SKILL §11), from the same
+  // not call `t()` before the catalogue lands), from the same
   // strings the add-in panel's splitter uses.
   const label = t("pluginPanel.resize.label");
   const title = t("pluginPanel.resize.title");

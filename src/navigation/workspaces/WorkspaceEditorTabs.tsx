@@ -65,7 +65,7 @@ function FileMenu({
       />
       <MenuItem
         icon={SaveAll}
-        label="Save all files"
+        label="Save all"
         disabled={!actions.canSave}
         onSelect={actions.onSaveAll}
       />
@@ -79,13 +79,13 @@ function FileMenu({
       />
       <MenuItem
         icon={ListX}
-        label="Close all editor tabs"
+        label="Close all"
         disabled={!closable.length}
         onSelect={() => actions.onCloseGroup()}
       />
       <MenuItem
         icon={RotateCcw}
-        label="Reopen closed file"
+        label="Reopen closed"
         disabled={!actions.canReopen}
         onSelect={actions.onReopen}
       />
@@ -104,10 +104,10 @@ function FileMenu({
             file.html
               ? file.preview
                 ? "Open source"
-                : "Open HTML preview"
+                : "Preview HTML"
               : file.preview
                 ? "Edit Markdown"
-                : "Open Markdown preview"
+                : "Preview Markdown"
           }
           onSelect={() => actions.onPreview(path, !file.preview)}
         />
@@ -124,7 +124,7 @@ function FileMenu({
       />
       <MenuItem
         icon={ExternalLink}
-        label="Reveal in file manager"
+        label="Show in folder"
         onSelect={() => actions.onReveal(path)}
       />
     </>

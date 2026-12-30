@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Arrange ▸ Align and Distribute for floating objects (`docs/109` RM-28).
+// Arrange ▸ Align and Distribute for floating objects.
 //
-// Competitive standard first: ONLYOFFICE's Align dropdown
-// (`web-apps/apps/documenteditor/main/app/view/Toolbar.js`, `mniAlignToPage`,
-// `mniAlignToMargin`, `mniAlignObjects`, `mniDistribHor`, `mniDistribVert`) and
-// Word's Arrange ▸ Align both list six alignments, two distributions and a
+// Word's Arrange ▸ Align lists six alignments, two distributions and a
 // three-way target — the page, the margin or the selected objects — that stays
 // chosen. Word's default target is the margin with one object selected and the
 // selected objects with several; the same rule is `defaultAlignTarget`.
@@ -30,7 +27,7 @@
 
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
-/** The six alignments and two distributions, in Word's and ONLYOFFICE's order. */
+/** The six alignments and two distributions, in Word's order. */
 export const ALIGN_CHOICES = Object.freeze([
   Object.freeze({ how: "left", key: "object.align.left", group: "align" }),
   Object.freeze({ how: "center", key: "object.align.center", group: "align" }),

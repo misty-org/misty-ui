@@ -3,12 +3,12 @@
 // How a refused engine edit is described to the person who asked for it.
 //
 // Extracted from `main.js` rather than added to it: the module is 93% of the
-// webapp with zero exports (`109` HF-085), and message policy is exactly the
+// webapp with zero exports, and message policy is exactly the
 // kind of pure decision that can be unit-tested once it is out of there.
 //
 // The engine's error names — `Unsupported`, `CrossParagraph`, `EditError` —
-// are internal vocabulary and must never reach the status bar (`docs/67`,
-// "Error/reporting UX"). But one generic sentence for every refusal is its own
+// are internal vocabulary and must never reach the status bar ("Error/reporting
+// UX"). But one generic sentence for every refusal is its own
 // defect: a refused undo has nothing to do with the selection, and saying it
 // does sends the user looking in the wrong place.
 
@@ -17,7 +17,7 @@ const GENERIC = "That edit isn't supported for this selection yet";
 
 /** A refused history step. `apply_group` restores the pre-edit document and
  *  pushes the entry back before returning this, so "unchanged" is a promise the
- *  engine actually keeps (`109` HF-045) — not a hopeful phrasing. */
+ *  engine actually keeps — not a hopeful phrasing. */
 const HISTORY = "That history step can no longer be applied — the document is unchanged";
 
 /** The engine prefixes a refused history step with `undo failed:` / `redo failed:`. */
@@ -75,7 +75,7 @@ function routed(error: unknown, context: EditErrorContext): string {
  *
  * The host blocks every mutation in Viewing mode at one choke point, and tells
  * the reader to switch to Editing. For a document the engine will not let
- * anyone edit — one too large to lay out whole (`docs/113` §8.3) — that is an
+ * anyone edit — one too large to lay out whole — that is an
  * instruction they cannot follow: the mode buttons are disabled, and switching
  * is not a thing that exists. Same policy function as the engine-refusal case
  * below, so the two can never drift into saying different things about the
@@ -94,10 +94,9 @@ export function mutationBlockedMessage(context: EditErrorContext = {}): string {
  * @param {unknown} error the value `catch` received; any shape, including null.
  * @param {{editingUnavailableReason?: string, routeRefusal?: (code: string) => string}} [context]
  *        what the HOST already knows, independent of this particular throw.
- *        `editingUnavailableReason` is the engine's own getter (`docs/113`
- *        §8.3): a non-empty string means no edit can ever apply to this
- *        document, and it is already a user-facing sentence naming the size,
- *        the limit and what to do about it. `routeRefusal` turns the thrown
+ *        `editingUnavailableReason` is the engine's own getter: a non-empty string means no edit
+ *        can ever apply to this document, and it is already a user-facing sentence naming the
+ *        size, the limit and what to do about it. `routeRefusal` turns the thrown
  *        error's stable dotted code into the host's own localised sentence, and
  *        returns `""` for a code it does not know.
  * @returns {string} a user-facing sentence, never an engine error name.
@@ -108,7 +107,7 @@ export function editRefusalMessage(error: unknown, context: EditErrorContext = {
   // nothing about a history step is either — "that edit isn't supported for
   // this selection yet" sends the reader to inspect a selection that is fine,
   // and to try again with a different one, forever. This is the whole reason
-  // the getter exists (`SKILL.md` §10: say why, never refuse blankly).
+  // the getter exists (say why, never refuse blankly).
   const unavailable = String(context.editingUnavailableReason ?? "");
   if (unavailable) return unavailable;
   // The routed sentence BEFORE the engine's own, and only when the host answered

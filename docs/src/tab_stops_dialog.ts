@@ -1,26 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Format ▸ Paragraph ▸ Tab stops — the second surface for a capability that had
-// exactly one (`docs/148` §5.3 and §9 item 7; `docs/105` UX-004).
+// exactly one.
 //
 // THE DEFECT. `ruler.mjs` held both call sites of `setTabStop` and the only call
 // sites of `moveTabStop` and `removeTabStop`. Tab stops therefore had no command
 // id, no menu row, no palette row and no keyboard route: dragging a 24px strip
 // with a pointer was the whole of the product's answer, at 1280px as much as at
-// 390px. SKILL §10's "every capability reachable from ≥2 surfaces" is the rule it
-// broke, and `docs/148` §5.3 records the consequence — the ruler could not be
+// 390px. The "every capability reachable from ≥2 surfaces" is the rule it broke,
+// and the design records the consequence — the ruler could not be
 // withheld on a phone without taking tab stops off the device class.
 //
-// THE STANDARD IS WORD'S, and is quoted before any code (SKILL §8): Home ▸
+// THE STANDARD IS WORD'S, and is quoted before any code: Home ▸
 // Paragraph launcher ▸ Tabs…, a list of the paragraph's stops, a position field,
 // an alignment choice and Set / Clear / Clear all. LibreOffice ships the same
 // dialog. Google Docs has no dialog at all — its only surface is the ruler too —
 // so Docs does not outvote Word on whether one should exist.
 //
 // BAR IS OFFERED, because the engine has it: alignment code 4 reaches
-// `TabAlignment::Bar` and the layout engine draws the rule. It is one of the gaps
-// SKILL §1 records against ONLYOFFICE, and until this dialog existed it was a
-// capability with no way in at all.
+// `TabAlignment::Bar` and the layout engine draws the rule. Until this dialog
+// existed it was a capability with no way in at all.
 //
 // APPLY-NOW, NOT APPLY-ON-OK. Word batches the session and applies it when OK is
 // pressed. The engine has no batch tab-stop operation, so deferring would turn
@@ -30,7 +29,7 @@
 // in a single `apply_paragraph_props` (see `clearAllCalls` below).
 //
 // COMPLEXITY. `paragraphTabs` resolves a node id through `paragraph_properties`,
-// which is a linear scan of the document (SKILL §8). It is called ONCE per open
+// which is a linear scan of the document. It is called ONCE per open
 // and once per applied action — never inside a loop over stops, which is the
 // shape that rule exists to refuse. Everything else here is O(stops), and a
 // paragraph's tab stops number in the single digits.

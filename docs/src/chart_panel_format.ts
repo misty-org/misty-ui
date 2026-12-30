@@ -4,14 +4,11 @@
 // colour, line, number format, trendline and error bars; the chart's text
 // fonts; and each axis' title and number format.
 //
-// ONLYOFFICE keeps these in Chart ▸ Advanced Settings (`common/main/lib/view/
-// ChartSettingsDlg.js`: Vertical/Horizontal Axis tabs carry the axis title and
-// the label number format) and in its Chart Type dialog's combo table (one row
-// per series: type, secondary axis). Word puts them in the Format pane, per
-// selected element. Both make the reader pick WHAT to format first and then
-// show only the controls that element has — so does this: a series picker,
-// then that series' controls; an element picker, then its font. A control the
-// element cannot use is not shown, rather than shown dead.
+// Word puts these in the Format pane, per selected element. It makes the reader
+// pick WHAT to format first and then show only the controls that element has —
+// so does this: a series picker, then that series' controls; an element picker,
+// then its font. A control the element cannot use is not shown, rather than
+// shown dead.
 //
 // Every write goes through the one bridge (`chart_commands.mjs`), as one
 // undoable change, and a refusal is said in the panel's note line.
@@ -196,7 +193,7 @@ export const FONT_TARGET_KEYS: Readonly<Record<string, string>> = Object.freeze(
 });
 
 /** Faces offered in the font field's suggestions; any installed face may be
- *  typed. Word's and ONLYOFFICE's chart defaults first. */
+ *  typed. Word's chart defaults first. */
 const SUGGESTED_FACES = ["Calibri", "Calibri Light", "Arial", "Cambria", "Georgia", "Times New Roman", "Verdana", "Segoe UI", "Inter"];
 
 /** "" for General/automatic, else the code — the one spelling a select and

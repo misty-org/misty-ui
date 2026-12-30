@@ -14,7 +14,7 @@ export function EditBar({ label, end, children }: { label: string; /** Stays in 
       >
         {children}
       </ScrollView>
-      {end ? <View className="flex-row items-center border-l-[0.5px] border-charcoal-border px-2">{end}</View> : null}
+      {end ? <View className="flex-row items-center border-l-[1px] border-charcoal-border px-2">{end}</View> : null}
     </View>
   );
 }

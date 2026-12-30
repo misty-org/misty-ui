@@ -2,8 +2,8 @@
 // Copyright 2026 CasualOffice
 // Pointer input: contents-entry links, the link chip, table chrome and gutter,
 // hover, touch selection, pointer down / move / up, drag selection and copy.
-// pageFromClientPoint stays in main.js. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// pageFromClientPoint stays in main.js. Moved out of `main.js` unchanged; it
+// reaches the rest of the editor only through the context `ed`.
 import type { Caret, EditResult, ObjectHitPayload, WasmDocument } from "../pkg/misty_docs_wasm";
 import { embedMarker, runsToHtml } from "./clipboard";
 import { createTocNavigator } from "./toc_navigation";
@@ -205,7 +205,7 @@ export interface EditorPointerEd {
   setReviewMode(mode: string): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createPointer(ed: EditorPointerEd) {
   const scope = ed.scope;
@@ -257,7 +257,7 @@ export function createPointer(ed: EditorPointerEd) {
     linkChipSlice.set(ed.scope, { shown: false });
   }
 
-  /** The hover router (`docs/109` HF-179), so the pointer shape says what the
+  /** The hover router, so the pointer shape says what the
    *  thing under it will do. This is only the live state it reads. */
   /** The review-mode flags the pointer paths gate on, in one place: `editsBlocked`
    *  is Viewing (or read-only), `geometryBlocked` is anything but Editing, because
@@ -267,7 +267,7 @@ export function createPointer(ed: EditorPointerEd) {
     geometryBlocked: ed.reviewMode !== "editing" || !!ed.readOnlyReason,
   });
 
-  // The table chrome layer (`docs/141` D-1). It owns every pointer, keyboard and
+  // The table chrome layer. It owns every pointer, keyboard and
   // touch gesture on a table BOUNDARY; `main.js` only routes events into it.
   const tableChrome = createTableChrome({
     doc: () => ed.doc,
@@ -280,7 +280,7 @@ export function createPointer(ed: EditorPointerEd) {
     repaint: () => ed.drawSelection(),
   });
 
-  // The table GUTTER (`docs/141` D-2). It owns the strips beside the table, the
+  // The table GUTTER. It owns the strips beside the table, the
   // hover insert discs and the drag that selects several rows or columns; it reads
   // the SAME memoised page chrome the boundary layer does, so a hover still makes
   // no engine call.
@@ -336,9 +336,9 @@ export function createPointer(ed: EditorPointerEd) {
     }
     // The click has already put the caret where it landed, and that is where it
     // stays: Docs and Word place a caret in a link and show its card, they do
-    // not select the link (docs/184 D-12, audit CANVAS-06/16). Selecting it put
-    // the mini-toolbar up under the card and made a click into a link a
-    // gesture that could not edit one letter of it.
+    // not select the link. Selecting it put the mini-toolbar up under the card
+    // and made a click into a link a gesture that could not edit one letter of
+    // it.
     return showLinkChip(link, event);
   }
 
@@ -404,13 +404,13 @@ export function createPointer(ed: EditorPointerEd) {
   }
 
   /** Touch selection — the long press, the two handles, the loupe and the caret
-   *  drag (`105` UX-018, `148` §9 item 2). Every tunable and the whole gesture
-   *  live in the module; this is all the shell owes it. */
+   *  drag. Every tunable and the whole gesture live in the module; this is all
+   *  the shell owes it. */
   /** The unit ("word" / "paragraph") the latest press selected, so the `dblclick`
    *  and triple `click` that follow its release do not select again. */
   let unitClick: PointerSelectionUnit | null = null;
   /** The `{ unit, origin }` of the latest double or triple press, which outlives the
-   *  gesture so a later Shift+click extends by that unit (UX-076). Cleared by a plain
+   *  gesture so a later Shift+click extends by that unit. Cleared by a plain
    *  press. */
   let unitExtension: { unit: PointerSelectionUnit; origin: PointerUnitRange } | null = null;
   /** The press that selected `unitClick`: its caret position and the unit range
@@ -457,7 +457,7 @@ export function createPointer(ed: EditorPointerEd) {
     hideLinkChip();
     pointerHover.clear();
     ed.pointerGesture = null;
-    // Object selection (docs/85 §3.1) takes precedence over a text caret: a click
+    // Object selection takes precedence over a text caret: a click
     // on a drawing/image/text box selects it as a unit and shows its handles.
     const { x, y } = ed.pointToTwip(page, event);
     // An object you are INSIDE is a text surface, not a target. Selecting it as a
@@ -521,12 +521,12 @@ export function createPointer(ed: EditorPointerEd) {
       // A linked picture offers its target as linked text does (`linkAt` answers
       // for both), but AFTER selection, so the handles stay and the chip is an
       // addition. The pointer stays `move`: `pointer_cursor.mjs` `object-movable`
-      // records why, and ONLYOFFICE and Word agree.
+      // records why, and Word agrees.
       const objectLink = linkAt(page, event);
       if (objectLink) showLinkChip(objectLink, event);
       // The same gesture that selects an object drags it (a bare click commits
       // nothing): a floating one anywhere on the page, an in-line one to another
-      // place in the text (UX-OB-02), and any other says why it cannot.
+      // place in the text, and any other says why it cannot.
       if (descriptor.canMove) ed.startObjectMove(event, page, node);
       else if (!ed.objectTextDrag.arm(event, page, ed.objectSelection)) ed.refusedObjectDrag.arm(event, ed.objectTextIo.refusal({ ...descriptor, anchored }));
       event.preventDefault();
@@ -543,7 +543,7 @@ export function createPointer(ed: EditorPointerEd) {
     // its own empty space.
     // A press on a table BOUNDARY is a resize, not a caret placement — and it works
     // on any table on the page, not only the one the caret is in, which is the whole
-    // of `docs/141` D-1. Placed after the object path because an object drawn over a
+    // of the rule. Placed after the object path because an object drawn over a
     // table is still the thing under the pointer (the same order
     // `pointer_cursor.mjs` records), and before the caret path because the caret is
     // what this gesture replaces.
@@ -557,7 +557,7 @@ export function createPointer(ed: EditorPointerEd) {
     if (tableChrome.tryBeginDrag(page, event)) return;
     // A TOUCH tap inside a table arms 24px boundary pills, because hover — the
     // affordance every branch above depends on — does not exist on touch. The first
-    // `pointerType` read in the product (TBL-18).
+    // `pointerType` read in the product.
     tableChrome.noteTouch(page, event);
     const wasSelected = ed.objectSelection !== null;
     if (!editingHere) {
@@ -580,9 +580,7 @@ export function createPointer(ed: EditorPointerEd) {
       return;
     }
     // A click on a FORM CHECKBOX ticks it rather than placing a caret beside a
-    // glyph. Word and ONLYOFFICE both do this (`docs/118-DOCUMENT-AUDIT-2026-09-22.md` §2), and it is the
-    // difference between the owner's Medical Incident Report Form being a form
-    // and being a picture of one: eight controls, none of them tickable.
+    // glyph. Word does this, and it is the difference between a form and a picture of one.
     if (ed.toggleFormCheckboxAt(anchor.node, anchor.offset)) {
       event.preventDefault();
       return;
@@ -596,7 +594,7 @@ export function createPointer(ed: EditorPointerEd) {
     ed.pendingFormat = null; // a click moves the caret → disarm typing format
     ed.verticalGoal.clear(); // …and puts the caret in a column of its own choosing
     // …but a click INSIDE the accent fill of the row/column/table you just selected
-    // keeps that selection (`docs/141` TBL-05). Every left-click cleared it, so a
+    // keeps that selection. Every left-click cleared it, so a
     // user who selected a row and then clicked it to "confirm" lost it silently and
     // Merge cells went grey again. Google Docs keeps a cell block until you click
     // OUTSIDE it or start typing; the `contextmenu` handler already asks this exact
@@ -604,7 +602,7 @@ export function createPointer(ed: EditorPointerEd) {
     //
     // O(1) when there is no table selection — the store returns on `!selection`
     // before it queries the engine — so the ordinary click path gains no document
-    // walk (`docs/107` §4).
+    // walk.
     if (!ed.tableRange.containsClientPoint(event.clientX, event.clientY)) ed.tableRange.clear();
     ed.dragging = true;
     ed.pointerGesture = {
@@ -621,7 +619,7 @@ export function createPointer(ed: EditorPointerEd) {
       runningBand: ed.runningEditBand,
       objectNode: editingHere ? ed.objectSelection!.node : null,
       // The cell the press landed in, so a drag that leaves it becomes a CELL range
-      // instead of a text range (`docs/141` D-3). One `inTable` per press, and the
+      // instead of a text range. One `inTable` per press, and the
       // drag re-asks only when the paragraph under the pointer changes.
       cellAnchor: ed.doc!.inTable(anchor.node) ? anchor.node : "",
       lastCellProbe: "",
@@ -645,8 +643,8 @@ export function createPointer(ed: EditorPointerEd) {
         ? { anchor: ed.selection.anchor, focus: anchor }
         : { anchor, focus: anchor };
     // A double or triple press selects its word or paragraph NOW, on the press,
-    // and the drag that may follow grows it a whole unit at a time (UX-059,
-    // `unit_selection.mjs`). The post-release `dblclick` / triple `click` then
+    // and the drag that may follow grows it a whole unit at a time
+    // (`unit_selection.mjs`). The post-release `dblclick` / triple `click` then
     // has nothing left to do for text. A press in a margin band it is not
     // editing is left to `dblclick`, which enters that header or footer.
     const unit = event.shiftKey || !pointerDragSelects(event) ? null : unitForClickCount(clicks);
@@ -662,14 +660,14 @@ export function createPointer(ed: EditorPointerEd) {
       unitPress = { anchor, origin };
     } else if (event.shiftKey && unitExtension && !crossedStory && extendsUnitSelection(selectionBefore, unitExtension.origin)) {
       // Shift+click after a double or triple click extends by the same unit, and
-      // a drag from that press keeps doing so (UX-076), as Word and Docs do.
+      // a drag from that press keeps doing so, as Word and Docs do.
       ed.pointerGesture.unit = unitExtension.unit;
       ed.pointerGesture.unitOrigin = unitExtension.origin;
       ed.selection = extendByUnit(ed.doc!, unitExtension.origin, anchor, unitExtension.unit);
     } else {
       unitExtension = null;
     }
-    // Non-blocking secondary effect (REVIEW-GAP-005): surface the sidebar card
+    // Non-blocking secondary effect: surface the sidebar card
     // for a comment the click landed inside, without altering the caret/range
     // hit-testing just computed above.
     ed.syncActiveReviewCommentToCaret(anchor);
@@ -756,7 +754,7 @@ export function createPointer(ed: EditorPointerEd) {
     // Word both do; one that stays inside a cell is ordinary text selection. Every
     // other drag supersedes a row/column/table selection, which is why the clear
     // lives here rather than in the "has moved" branch above: pointer-down inside
-    // the fill keeps the selection (`docs/141` TBL-05), and the moment the gesture
+    // the fill keeps the selection, and the moment the gesture
     // turns into a drag it is no longer a confirming click.
     if (ed.tableRange.dragTo(ed.pointerGesture.cellAnchor, focus.node, ed.pointerGesture)) return syncSelectionToCellRange();
     ed.tableRange.clear();
@@ -827,7 +825,7 @@ export function createPointer(ed: EditorPointerEd) {
       Math.hypot(event.clientX - gesture.clientX, event.clientY - gesture.clientY) <= 4
     ) {
       const link = linkAt(gesture.page, event);
-      // Ctrl/Cmd+click follows ANY link, Word's chord (audit CANVAS-16); a plain
+      // Ctrl/Cmd+click follows ANY link, Word's chord; a plain
       // click follows an internal one (a contents entry), as before.
       const follow = !!(event.ctrlKey || event.metaKey);
       if (link && follow) {
@@ -852,7 +850,7 @@ export function createPointer(ed: EditorPointerEd) {
 
   /** The selection as clipboard HTML: the exact `copyRichRuns` JSON embedded as a leading comment (a
    * lossless internal round-trip marker) plus a visible rendering built from the same runs and the
-   * block outline (headings, lists, tables: what an external app sees, TA-12). `null` if nothing. */
+   * block outline (headings, lists, tables: what an external app sees). `null` if nothing. */
   function selectionRichHtml() {
     if (!ed.selection) return null;
     const { anchor, focus } = ed.selection;
@@ -962,8 +960,8 @@ export function createPointer(ed: EditorPointerEd) {
    *  blinking cursor you cannot type into is a lie (see `implicitCaretAt`).
    *
    *  Bound to BOTH focusable parts of the surface. It used to hang off `#pages`
-   *  alone, which silently stopped firing when the editable proxy took over focus
-   *  (docs/105 UX-001): the caret then stayed implicit forever and nothing was
+   *  alone, which silently stopped firing when the editable proxy took over
+   *  focus: the caret then stayed implicit forever and nothing was
    *  painted, which broke every test that reads `.overlay .caret`. */
   function promoteImplicitCaret() {
     if (!ed.implicitCaretAt) return;
@@ -986,7 +984,7 @@ export function createPointer(ed: EditorPointerEd) {
     // `#pages`. It short-circuits on the drag kind and asks the engine nothing.
     if (pointerHover.dragKind()) pointerHover.schedule(null, e);
     if (ed.refusedObjectDrag.move(e)) return; // a drag of an object that cannot move says why
-    if (ed.objectTextDrag.move(e)) return; // an in-line object follows the drop caret (UX-OB-02)
+    if (ed.objectTextDrag.move(e)) return; // an in-line object follows the drop caret
     if (ed.shapeDrawMode.dragging()) {
       ed.shapeDrawMode.update(e);
       return;
@@ -1031,7 +1029,7 @@ export function createPointer(ed: EditorPointerEd) {
     const page = pageFromEvent(e);
     if (!page) return;
     // Double-click on an object enters its edit mode (container) or selects it
-    // (leaf) — docs/85 §4.3; otherwise it selects the word under the caret.
+    // (leaf); otherwise it selects the word under the caret.
     const { x, y } = ed.pointToTwip(page, e);
     // An object you are INSIDE is a text surface, not a target — the same rule
     // pointer-down already applies. Without it, double-clicking a word inside a
@@ -1113,7 +1111,7 @@ export function createPointer(ed: EditorPointerEd) {
       return;
     }
     // A double-click in the header/footer band enters that context — the gesture
-    // every reference editor uses (docs/85 §10.2). Decided from the BAND GEOMETRY,
+    // every reference editor uses. Decided from the BAND GEOMETRY,
     // not from whether running content happens to exist: a document with no header
     // has nothing to hit-test, so keying off a hit meant double-clicking the top
     // margin fell through to word-selection and grabbed a word out of the BODY —
@@ -1156,7 +1154,7 @@ export function createPointer(ed: EditorPointerEd) {
   // Triple-click selects the paragraph (the click's `detail` is the click count).
   ed.pagesEl.addEventListener("click", (e) => {
     if (e.detail !== 3) return;
-    if (unitClick === "paragraph") return; // the press selected it (UX-059)
+    if (unitClick === "paragraph") return; // the press selected it
     const page = pageFromEvent(e);
     if (!page) return;
     const a = ed.anchorAt(page, e);
@@ -1222,11 +1220,11 @@ export function createPointer(ed: EditorPointerEd) {
     if ((event.target as Element).closest?.("[data-review-revision-id]")) return;
     ed.closeReviewInlineCard();
   }, { signal: scope.signal });
-  /** Editing → Suggesting → Viewing → Editing, for keyboard access to all three
-   *  (REVIEW-GAP-014). Google Docs cycles its three modes from one chord too; Word
-   *  has no equivalent, so this is Docs' grammar rather than an invention. It is a
-   *  named command rather than an inline keydown branch so that the chord is
-   *  advertised on every surface (`109` UX-007). */
+  /** Editing → Suggesting → Viewing → Editing, for keyboard access to all three.
+   *  Google Docs cycles its three modes from one chord too; Word has no
+   *  equivalent, so this is Docs' grammar rather than an invention. It is a named
+   *  command rather than an inline keydown branch so that the chord is advertised
+   *  on every surface. */
   function cycleReviewMode() {
     ed.setReviewMode(
       ed.reviewMode === "editing" ? "suggesting" : ed.reviewMode === "suggesting" ? "viewing" : "editing",

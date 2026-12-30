@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // The Styles control's decisions, separated from its DOM.
 //
-// `docs/115`. Which styles the band offers is a rule with four inputs and a cap,
+// Which styles the band offers is a rule with four inputs and a cap,
 // and it was answered inline in main.js where the only way to check it was to
 // open a browser and count what appeared. It is the rule the owner has now
 // reported on four times; it belongs where a test can ask it directly.
@@ -15,7 +15,7 @@ import { styleDisplayName } from "./style_names";
  *  Paragraph styles only. `Strong`, `Emphasis`, `Subtle Reference` and the
  *  rest of Word's quick set are CHARACTER styles; `listStyles()` returns
  *  paragraph styles alone, so naming them here was dead weight that could
- *  never match. `No Spacing` was missing outright — `docs/115` §2 listed it
+ *  never match. `No Spacing` was missing outright — the design listed it
  *  and the code did not.
  *
  *  This is a preference, not the whole list: see `offeredStyleNames`. */

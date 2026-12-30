@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Text entry that is not a keystroke: soft keyboards and dictation (docs/105
-// UX-001), and AutoCorrect as you type. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// Text entry that is not a keystroke: soft keyboards and dictation, and
+// AutoCorrect as you type. Moved out of `main.js` unchanged; it reaches the
+// rest of the editor only through the context `ed`.
 import { activeLocale, t } from "./i18n";
 import { createAutoCorrect } from "./autocorrect";
 import { createAutoCorrectDialog } from "./autocorrect_dialog";
@@ -44,11 +44,11 @@ export interface EditorTextInputEd extends Omit<AutoCorrectDialogEd, "pagesEl">,
   updateToolbar(): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createTextInput(ed: EditorTextInputEd) {
   const signal = editorSignal();
-  // ---- Soft-keyboard / dictation text entry (docs/105 UX-001) ----------------
+  // ---- Soft-keyboard / dictation text entry ----------------
   // The keydown path below handles hardware keyboards, and it is still the only
   // thing that inserts a character there. It cannot carry touch input: Android
   // and iOS soft keyboards deliver printable characters as `keyCode 229` /
@@ -56,7 +56,8 @@ export function createTextInput(ed: EditorTextInputEd) {
   // usable keydown at all. `beforeinput` is the event those surfaces do fire.
   //
   // Deliberately narrow, so this does NOT become a second, divergent apply path —
-  // the defect class HF-007 recorded when four copy-pasted edit paths drifted:
+  // the defect class an earlier change recorded when four copy-pasted edit paths
+  // drifted:
   //   * insertion reuses `pasteText(..., "typing")`, the exact primitive
   //     `commitComposedText` already uses, so review mode, selection replacement
   //     and history coalescing behave identically to an IME commit;
@@ -75,7 +76,7 @@ export function createTextInput(ed: EditorTextInputEd) {
       e.preventDefault();
       ed.pendingFormat = null;
       // A soft keyboard types a quote here, not through keydown, so the same
-      // smart-quote decision runs here too (HF-055: the family, not the case).
+      // smart-quote decision runs here too (the family, not the case).
       // Otherwise a phone gets straight quotes while a desktop gets curly ones.
       if (type === "insertText" && (data === '"' || data === "'") && ed.selection && ed.doc) {
         const [start] = orderedSelectionEnds(ed.selection, ed.doc);
@@ -98,8 +99,8 @@ export function createTextInput(ed: EditorTextInputEd) {
       return;
     }
     if (type === "insertLineBreak" || type === "insertParagraph") {
-      e.preventDefault(); // An IME / on-screen-keyboard soft break IS Shift+Enter, not a new paragraph (HF-296, `docs/174` TA-01).
-      // The same empty-list-item rule the Enter key runs (UX-058, `list_enter.mjs`).
+      e.preventDefault(); // An IME / on-screen-keyboard soft break IS Shift+Enter, not a new paragraph.
+      // The same empty-list-item rule the Enter key runs (`list_enter.mjs`).
       if (type === "insertParagraph" && ed.reviewMode !== "suggesting" && (await exitEmptyListItem(ed))) return;
       await (type === "insertLineBreak" ? ed.insertLineBreakAtSelection() : ed.pasteText("\n", "typing"));
     }

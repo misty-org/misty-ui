@@ -112,8 +112,7 @@ export function installRibbonTabsWiring(ed: RibbonTabsEd) {
    *
    *  `file` is the one tab whose panel is a PAGE rather than a band: `body`
    *  carries `.file-page-open` while it shows, which is what lifts it over the
-   *  work area (ONLYOFFICE's File tab is declared `haspanel: false` for the same
-   *  reason). Its rows are rebuilt on entry, so they can never show a stale
+   *  work area. Its rows are rebuilt on entry, so they can never show a stale
    *  `enabled` — the shape `renderCompactToolbar` already uses. */
   function selectRibbonTab(name: string | undefined) {
     ribbonTabsSlice.set(scope, { selected: name });
@@ -197,7 +196,7 @@ export function installRibbonTabsWiring(ed: RibbonTabsEd) {
     // The File tab is the exception in both directions: it is a page, not a
     // band, so focus belongs INSIDE it however it was opened. Sending focus back
     // to the document would leave a full-window page showing with the caret
-    // behind it — the "opens but never takes focus" defect (`109` HF-070).
+    // behind it — the "opens but never takes focus" defect.
     if (name === "file") {
       ed.filePageBody?.querySelector<HTMLElement>(".file-page-item:not(:disabled)")?.focus({ preventScroll: true });
     } else if (detail !== 0) {
@@ -208,8 +207,8 @@ export function installRibbonTabsWiring(ed: RibbonTabsEd) {
   local.keydown = (event) => {
     if (!(event.target as Element).matches(".ribbon-tab")) return;
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    // `hidden` as well as `disabled`: a band the HOST withheld is composed away
-    // (`docs/126` phase 3), and a tab at `display: none` is still in this array, so
+    // `hidden` as well as `disabled`: a band the HOST withheld is composed away,
+    // and a tab at `display: none` is still in this array, so
     // without the second test the arrow keys walk onto an invisible tab, `focus()`
     // does nothing, and navigation appears to stop dead.
     const enabled = ribbonTabs.filter((tab) => !tab.disabled && !tab.hidden);

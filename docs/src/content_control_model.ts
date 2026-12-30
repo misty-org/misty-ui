@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Content controls: the vocabulary and the arithmetic, with no DOM and no engine
-// (`docs/109` RM-34, `docs/153` page.contentControls / shell.form-fields).
+// Content controls: the vocabulary and the arithmetic, with no DOM and no
+// engine.
 //
 // What lives here is every decision about a content control that can be stated
 // without a browser: which seven kinds Word's Developer ▸ Controls group inserts

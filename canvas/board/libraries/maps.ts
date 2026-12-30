@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Mind map and org chart (DGM-14.7): topics, cards and their connector presets. Drawn by us.
+// Mind map and org chart: topics, cards and their connector presets. Drawn by us.
 import { CLOUD } from "./basic";
 import { at, G, join, type LibraryData } from "./geo";
 

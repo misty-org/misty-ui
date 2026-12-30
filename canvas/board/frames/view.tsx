@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// How frames look on the board (BRD-21, prototype 5a): a plain area drawn under everything, its
+// How frames look on the board: a plain area drawn under everything, its
 // name above the top-left corner at a constant screen size. Clicks inside reach the canvas; the
 // frame is picked by its name or its edge. Double-click the name (or F2) to rename (the board's
 // double-click handler, since pointer capture retargets dblclick to the <svg>).

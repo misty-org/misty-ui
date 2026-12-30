@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The macro sandbox (`MACRO-01`, docs/99 §5): one dedicated worker per run.
+// The macro sandbox: one dedicated worker per run.
 //
 // ## Why the worker holds a copy of the workbook (the read protocol)
 //
@@ -17,7 +17,7 @@
 // 2. **A snapshot of the cells the macro reads**, pre-read on the main thread.
 //    Which cells is not knowable before the code runs, and a pre-read cannot
 //    follow the macro's own writes through a formula without re-implementing
-//    recalculation in JavaScript — a second engine, which docs/99 forbids.
+//    recalculation in JavaScript — a second engine, which the design forbids.
 // 3. **The engine itself, in the worker, over a snapshot of the workbook.**
 //    The editor hands the worker `session_snapshot()` (the collaboration join
 //    format, the whole model) and the compiled wasm module. The macro's `Api`
@@ -29,7 +29,7 @@
 //
 // (3) is the one chosen. It works on any static host, needs no new engine
 // semantics (the replay *is* the editor's own call path), and keeps the
-// guarantee docs/99 asks for: the real workbook is never touched until the
+// guarantee the design asks for: the real workbook is never touched until the
 // run has finished cleanly, so a macro that throws, overruns or is killed
 // changes nothing. Its cost is a wasm instantiation and a snapshot per run,
 // paid before the clock starts.
@@ -77,7 +77,7 @@ type CompiledMacro = (Api: unknown, fetch: unknown) => unknown;
 /// Taken before user code exists; the globals are closed below.
 const post: (message: unknown) => void = (self.postMessage as (message: unknown) => void).bind(self);
 const listen = self.addEventListener.bind(self);
-/// What the macro calls `fetch` (`MACRO-13`, docs/99 §5a): a request to the
+/// What the macro calls `fetch`: a request to the
 /// page, never a network primitive (`macro.net-stub.js`).
 const stubFor = networkStubs(post, listen);
 /// The first promise the macro let reject unhandled — a refused `fetch` it
@@ -89,7 +89,7 @@ listen("unhandledrejection", (ev) => {
 });
 
 /// The source as a function of `Api` and `fetch` (the stub). Not strict,
-/// because macros written for ONLYOFFICE are not and some lean on that.
+/// because existing macros are not and some lean on that.
 function compile(source: string): CompiledMacro {
   if (/\bimport\b/.test(source)) {
     throw new MacroError("SandboxViolation", "import is not available to macros (remove the word `import`)");
@@ -143,7 +143,7 @@ listen("message", async (ev) => {
     if (out && (typeof out === "object" || typeof out === "function") && "then" in out && typeof (out as { then: unknown }).then === "function") {
       await (out as PromiseLike<unknown>);
     }
-    // A macro written ONLYOFFICE's way wraps itself in a function it does not
+    // A macro often wraps itself in a function it does not
     // return, so `(async function () { await fetch(…); … })()` has handed
     // back nothing to wait on. The run is over when no request is with the
     // page and what its replies set off has run (a macrotask drains every

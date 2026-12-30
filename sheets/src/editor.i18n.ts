@@ -3,7 +3,7 @@
 
 // Locale, message lookup and the user-facing wording of errors and tips.
 //
-// Split out of the single `editor.js` under `MNT-005`. The shared state
+// Split out of the single `editor.js`. The shared state
 // stays in `editor.js` and is imported here as a live binding: every
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
@@ -165,7 +165,7 @@ export function errText(e: unknown): string {
 export type StatusAlertHandler = (text: string) => boolean;
 
 /// A refusal Excel answers with a message box rather than a line of text is
-/// raised by this hook instead of being painted (XL-UX-174). Registered by
+/// raised by this hook instead of being painted. Registered by
 /// `editor.dialogs.js`, which owns the box; returns `true` when it took it.
 // `var` with no initializer, on purpose: `editor.dialogs.js` registers the
 // hook while its module evaluates, which an import cycle can run before this

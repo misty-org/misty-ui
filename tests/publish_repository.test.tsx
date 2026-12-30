@@ -35,10 +35,10 @@ it("offers a separate publish action only when the host supplies it, keeping pus
   const onPublish = vi.fn();
   const surface = render(<WorkingTreeToolbar {...props} />);
   expect(
-    screen.queryByRole("button", { name: "Publish repository" }),
+    screen.queryByRole("button", { name: "Publish" }),
   ).toBeNull();
   surface.rerender(<WorkingTreeToolbar {...props} onPublish={onPublish} />);
-  await click("Publish repository");
+  await click("Publish");
   expect(onPublish).toHaveBeenCalledTimes(1);
   expect(props.onPush).not.toHaveBeenCalled();
 });

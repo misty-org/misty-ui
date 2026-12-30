@@ -3,7 +3,7 @@
 
 // The floating selection toolbar (the mini-toolbar) that sits above a text
 // selection, and the floating-chrome arbiter that decides which ONE floating
-// surface shows (docs/184 D-12). It reaches the rest of the editor only
+// surface shows. It reaches the rest of the editor only
 // through the context `ed`.
 import { createFloatingArbiter, installFloatingArbiter, paintedSelectionRect } from "./floating_arbiter";
 import { miniToolbarOpacity } from "./floating_arbiter";
@@ -22,7 +22,7 @@ export interface EditorSelectionToolbarEd {
   toggleFormat(fmt: string | undefined): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createSelectionToolbar(ed: EditorSelectionToolbarEd) {
   // ---- Floating selection toolbar (appears above a text selection) ------------
@@ -30,7 +30,7 @@ export function createSelectionToolbar(ed: EditorSelectionToolbarEd) {
   const signal = editorSignal();
   const selToolbar = elementOf(scope, "selToolbar")!;
 
-  // ---- Which selections earn the mini-toolbar (audit CANVAS-06) -------------
+  // ---- Which selections earn the mini-toolbar -------------
   //
   // Word's mini toolbar fades in after a MOUSE selection and never for a
   // keyboard one: Shift+arrows, Ctrl+A and Tab into a table cell all select
@@ -180,7 +180,7 @@ export function createSelectionToolbar(ed: EditorSelectionToolbarEd) {
   });
   ed.viewportEl.addEventListener("scroll", () => (selToolbar.hidden = true), { passive: true });
 
-  // ---- The arbiter (docs/184 D-12) --------------------------------------------
+  // ---- The arbiter --------------------------------------------
   // Installed here because this module is the floating chrome's, and it runs
   // once at boot like every other domain; the surfaces are looked up when the
   // arbiter settles, because two of them are created lazily.

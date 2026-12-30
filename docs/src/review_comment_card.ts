@@ -1,20 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // The parts of a comment card that say WHAT was commented on and let its author
-// change what they said: the anchored-text quote (RC-12) and the in-place comment
-// editor (RC-11), shared by a thread's root and its replies.
+// change what they said: the anchored-text quote and the in-place comment editor,
+// shared by a thread's root and its replies.
 //
-// ---- WHAT THE COMPETITORS DO (SKILL §8) -------------------------------------
+// ---- WHAT THE REFERENCES DO -------------------------------------------------
 //
-// Editing. Word, Google Docs and ONLYOFFICE all let the author edit the ROOT of a
-// thread, not only its replies: Word's comment card offers Edit comment for the
-// author's own comment, Docs puts Edit on the thread's ⋮ menu, and ONLYOFFICE
-// shows an edit control on the root comment beside Resolve. (The ONLYOFFICE
-// source checkout was not present in this lane, so no file:line is cited; this
-// is the shipped behaviour.) This card had Edit on replies and only Resolve
-// and Delete on the root, so a typo in the comment that started a thread could
-// be fixed only by deleting the thread and every reply under it. The engine has
-// always taken the root through the same `updateComment` a reply uses.
+// Editing. Word and Google Docs both let the author edit the ROOT of a thread,
+// not only its replies: Word's comment card offers Edit comment for the author's
+// own comment, and Docs puts Edit on the thread's ⋮ menu. This card had Edit on
+// replies and only Resolve and Delete on the root, so a typo in the comment that
+// started a thread could be fixed only by deleting the thread and every reply
+// under it. The engine has always taken the root through the same `updateComment`
+// a reply uses.
 //
 // The edit control is ONE editor for both, and it is the composer's own key
 // contract (`attachComposerKeys`): Enter or Ctrl/Cmd+Enter saves, Shift+Enter is
@@ -22,12 +20,10 @@
 // with its own Enter handler, so a reply that contained a line break was
 // silently flattened by editing it — a second, weaker path for one action.
 //
-// The quote. ONLYOFFICE stores the quoted text with the comment and keeps
-// showing it after the commented text is deleted; Google Docs keeps the thread and marks its original text as deleted;
-// Word deletes a comment whose whole range is deleted. A card that keeps the
-// thread but shows nothing of what it referred to is the worst of the three — the
-// reader has a conversation about nothing. So the card quotes the anchored text
-// while it exists and keeps the last text it saw once it does not, marked
+// The quote. Google Docs keeps the thread and marks its original text as deleted; Word deletes a
+// comment whose whole range is deleted. A card that keeps the thread but shows nothing of what it
+// referred to is the worst choice — the reader has a conversation about nothing. So the card quotes
+// the anchored text while it exists and keeps the last text it saw once it does not, marked
 // deleted.
 //
 // ---- THE PATTERN, NAMED -----------------------------------------------------
@@ -44,7 +40,7 @@
 // recorded as a limit in `109` rather than papered over here.
 //
 // Every string is a catalogue key; nothing here calls `t()` before the card it
-// builds is being shown (SKILL §11).
+// builds is being shown.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { attachComposerKeys, autoGrowTextarea, reviewCardButton, reviewIconButton } from "./review_chrome";
 
@@ -268,7 +264,7 @@ export function commentEditor({ text, kind, t, onSave, onCancel, onInput }: Comm
 }
 
 /**
- * The root comment's Edit control — the pencil ONLYOFFICE puts beside Resolve.
+ * The root comment's Edit control.
  *
  * An icon in the card head, beside Resolve, rather than a text button in the
  * action row: the root's head already holds its two thread-level actions as
@@ -327,7 +323,7 @@ const COMMENT_URL = /\bhttps?:\/\/[^\s<>"'()\[\]{}]+/g;
 
 /**
  * Writes `text` into `el` as text nodes, with each web address an `<a>` that
- * opens in a new tab without handing that tab this window (audit REVIEW-10).
+ * opens in a new tab without handing that tab this window.
  * Never `innerHTML`: a comment is untrusted input from another author.
  * O(length of text).
  */

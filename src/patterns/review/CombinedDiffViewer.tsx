@@ -410,8 +410,8 @@ function CombinedDiffBody({
           action(
             "review-comments",
             review.loadingComments
-              ? "Loading review comments"
-              : "Load inline review comments",
+              ? "Loading comments"
+              : "Load comments",
             <MessagesSquare />,
             2,
             review.onLoadComments,
@@ -422,7 +422,7 @@ function CombinedDiffBody({
       ? [
           action(
             "refresh-review",
-            "Refresh review progress",
+            "Refresh review",
             <RefreshCw />,
             0,
             onRefreshReview,
@@ -433,7 +433,7 @@ function CombinedDiffBody({
       ? [
           action(
             "fold",
-            allSectionsCollapsed ? "Expand all files" : "Collapse all files",
+            allSectionsCollapsed ? "Expand all" : "Collapse all",
             allSectionsCollapsed ? <UnfoldVertical /> : <FoldVertical />,
             2,
             () =>
@@ -478,7 +478,7 @@ function CombinedDiffBody({
     ),
     action(
       "whitespace",
-      "Hide whitespace changes",
+      "Hide whitespace",
       <Pilcrow />,
       1,
       () =>
@@ -555,7 +555,7 @@ function CombinedDiffBody({
           <Text size="meta" tone="muted" className="min-w-0 flex-1 break-words">
             {reviewError}
           </Text>
-          <IconButton label="Refresh review progress" onClick={onRefreshReview}>
+          <IconButton label="Refresh review" onClick={onRefreshReview}>
             <RefreshCw />
           </IconButton>
         </div>
@@ -648,6 +648,7 @@ function CombinedDiffBody({
           provider={review.provider}
           onKeepPrivate={review.onKeepPrivate}
           label={review.label}
+          postLabel={review.postLabel}
           onClose={() => setCommentTarget(undefined)}
           onPost={async (draft) => {
             await review.onComment!(draft);

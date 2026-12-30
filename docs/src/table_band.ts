@@ -8,14 +8,14 @@
 // exists to refuse. Moving them here also removes the one place where the band
 // had its own opinion: its Select handler re-implemented `selectTableContext`
 // (the function the Table menu, the right-click menu and the palette all call)
-// line for line, which is two implementations of one rule — the shape `109`
-// UX-005 exists to end.
+// line for line, which is two implementations of one rule — the shape an
+// earlier change exists to end.
 //
 // The operations are declared in the MARKUP (`data-table-action`,
 // `data-table-distribute`, `data-table-sort`, `data-table-select`) and resolved
 // through the tables below, so a button added to the band with an operation this
 // module does not know ships DISABLED rather than live-and-inert: "never a dead
-// control" (SKILL.md §10). `table_band.test.mjs` fails if the markup and these
+// control". `table_band.test.mjs` fails if the markup and these
 // tables disagree in either direction.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
@@ -94,8 +94,8 @@ export const TABLE_ROW_COLUMN_ACTIONS: Readonly<Record<string, TableNodeAction>>
  *  A structural edit changes what a screen reader would walk over without
  *  moving the caret, so the live region is the only place a reader learns it
  *  happened. Only the gutter's `+` disc used to say so; the band, the Table
- *  menu, the context menu and the palette ran the same edits in silence
- *  (HF-346, `docs/171` §7 item 8). One table, so the surfaces cannot drift. */
+ *  menu, the context menu and the palette ran the same edits in silence. One
+ *  table, so the surfaces cannot drift. */
 export const TABLE_EDIT_ANNOUNCEMENTS: Readonly<Record<string, string>> = Object.freeze<Record<string, string>>({
   "insert-row-above": "table.rowInserted",
   "insert-row-below": "table.rowInserted",
@@ -139,19 +139,19 @@ export const TABLE_DISTRIBUTE_ACTIONS: Readonly<Record<string, TableNodeAction>>
 /** A Table-band control's precondition BEYOND "the caret is in a table", by the
  *  selector that names it, most specific first.
  *
- *  `docs/141` TBL-03: band buttons shipped disabled with no stated reason while
- *  the very same commands explain themselves in the Table menu, so a merged
- *  table presented a grey Sort button whose tooltip still read "Sort rows
- *  ascending" — a disabled control with no reason cannot be told from a broken
- *  one (`SKILL.md` §10). The rules live here, next to the operations they gate,
- *  rather than as five hand-written loops inside `updateToolbar`.
+ *  Band buttons shipped disabled with no stated reason while the very same
+ *  commands explain themselves in the Table menu, so a merged table presented a
+ *  grey Sort button whose tooltip still read "Sort rows ascending" — a disabled
+ *  control with no reason cannot be told from a broken one. The rules live
+ *  here, next to the operations they gate, rather than as five hand-written
+ *  loops inside `updateToolbar`.
  *
  *  `[data-table-select="column"]` is in this table because the MENU already
  *  gates `table.select.column` on a regular grid and the band did not — one
- *  capability answering differently on two surfaces is the parity defect
- *  `109` UX-005 exists to end, not a separate feature.
+ *  capability answering differently on two surfaces is the parity defect an
+ *  earlier change exists to end, not a separate feature.
  */
-// Column insert, delete, select and distribute work on a merged table (`docs/171`):
+// Column insert, delete, select and distribute work on a merged table:
 // every one of them resolves cells through the engine's grid map. Sort alone still
 // needs a regular grid, as Word's does.
 export const TABLE_BAND_PRECONDITIONS: ReadonlyArray<readonly [string, TableBandPrecondition]> = Object.freeze<

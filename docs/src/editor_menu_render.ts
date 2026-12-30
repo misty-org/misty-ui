@@ -2,12 +2,12 @@
 // Copyright 2026 CasualOffice
 
 // The menu rendering engine: the root context menu and its nested submenu
-// flyouts, and their keyboard. Moved out of `main.js` unchanged (docs/177); it
+// flyouts, and their keyboard. Moved out of `main.js` unchanged; it
 // reaches the rest of the editor only through the context `ed`.
 import { OBJECT_LABELS } from "./object_traversal";
 import { formatShortcut } from "./keyboard";
 import { clampContextMenuPosition, moveMenuIndex, normalizeMenuEntries } from "./context_menu";
-// Own line (anti-conflict): the short-menu policy (docs/184 D-12).
+// Own line (anti-conflict): the short-menu policy.
 import { CONTEXT_MENU_BUDGET, foldContextMenu, foldsForRowBudget, pruneContextMenu } from "./context_menu";
 import { t } from "./i18n";
 import { contextMenuHooks, contextMenuSlice, menuItemAt, type MenuLevelView } from "./menu_render";
@@ -92,7 +92,7 @@ export interface EditorMenuRenderEd {
   scheduleChromeRefresh(parts: { stats?: boolean; outline?: boolean }): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createMenuRender(ed: EditorMenuRenderEd) {
   const scope = ed.scope;
@@ -227,14 +227,14 @@ export function createMenuRender(ed: EditorMenuRenderEd) {
     hideContextMenu();
     contextMenuReturnFocus =
       document.activeElement instanceof HTMLElement ? document.activeElement : ed.pagesEl;
-    // The short-menu policy (`context_menu.mjs`, docs/184 D-12): no history rows,
-    // no refused top-level rows (one shared reason becomes a note), and the
-    // row and pixel budget, at this one choke point so no RIGHT-CLICK builder
-    // can opt out. A ribbon button's dropdown (the Chart tab's Type and
-    // Elements, Insert ▸ Chart) renders through this same engine but is not a
-    // right-click menu: it is the full command list the button names, as Word's
-    // Change Chart Type is, so a refused row stays greyed with its reason and
-    // nothing folds into "More" (that hid the combo presets, HF-424).
+    // The short-menu policy (`context_menu.mjs`): no history rows, no refused
+    // top-level rows (one shared reason becomes a note), and the row and pixel
+    // budget, at this one choke point so no RIGHT-CLICK builder can opt out. A
+    // ribbon button's dropdown (the Chart tab's Type and Elements, Insert ▸
+    // Chart) renders through this same engine but is not a right-click menu: it
+    // is the full command list the button names, as Word's Change Chart Type is,
+    // so a refused row stays greyed with its reason and nothing folds into "More"
+    // (that hid the combo presets).
     const ribbon = context.surface === "ribbon";
     const commands = (ribbon
       ? (context.commands ?? []).filter((command) => command && command.visible !== false)
@@ -295,7 +295,7 @@ export function createMenuRender(ed: EditorMenuRenderEd) {
   ed.pagesEl.addEventListener("contextmenu", (event) => {
     const page = ed.pageFromEvent(event);
     if (!page || !ed.doc) return;
-    // Object hit-test takes precedence (docs/85 §3.1): right-clicking a drawing /
+    // Object hit-test takes precedence: right-clicking a drawing /
     // image / text box selects it as a unit and shows its OBJECT menu, not the
     // paragraph-text menu.
     const objectContext = ed.objectContextAtEvent(page, event);
@@ -431,7 +431,7 @@ export function createMenuRender(ed: EditorMenuRenderEd) {
   window.addEventListener("resize", () => hideContextMenu(), { signal: scope.signal });
 
   // The engine seam for reflow is one setter; everything the shell owes it, and
-  // why each number is that number, is `reflow_chrome.mjs` (`docs/151` §6).
+  // why each number is that number, is `reflow_chrome.mjs`.
   // `openOutline` is a request the view makes and this file arbitrates.
   const reflowView = createReflowChrome({
     button: elementOf(scope, "viewReflowBtn"),
@@ -443,7 +443,7 @@ export function createMenuRender(ed: EditorMenuRenderEd) {
     setStatus: ed.setStatus,
   });
 
-  // Folding (ADR-049): the engine calls, the command rows and the margin chevron
+  // Folding: the engine calls, the command rows and the margin chevron
   // are `fold_chrome.mjs`; the decisions are `fold_view.mjs`. `getPages`/`scaleOf`
   // are the pair the ruler and touch selection already take, for the same reason.
   const foldView = createFoldChrome({

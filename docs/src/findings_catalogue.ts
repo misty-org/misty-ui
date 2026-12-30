@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// What each compatibility finding IS, in words a reader shares (`109` FID-AT-05).
+// What each compatibility finding IS, in words a reader shares.
 //
 // The engine names a finding by the vocabulary it found it in: an element's
 // local name (`formProt`), an element and attribute (`cNvPr/@name`), a package
@@ -45,7 +45,7 @@ const CONTENT = false;
 
 // `stylesKey`, when given, is the words for the same id found IN THE STYLES
 // part: a `w:tblCellMar` in `styles.xml` is a table style's margins, while the
-// same element in the body is one table's own (`109` HF-406). The element name
+// same element in the body is one table's own. The element name
 // cannot tell the two apart; the part it was found in can.
 export interface FeatureCatalogueEntry {
   readonly key: string;
@@ -81,12 +81,12 @@ export const FEATURE_CATALOGUE: Readonly<Record<string, FeatureCatalogueEntry>> 
   // writing it, and `styles.xml` is the one this editor reads.
   "word/stylesWithEffects.xml": entry("findings.feature.stylesWithEffects", BOOKKEEPING),
   "HyperlinksChanged": entry("findings.feature.hyperlinksChanged", BOOKKEEPING),
-  // After an edited save the two derived parts are left behind and named
-  // (`105` FID-R-05): they describe the document as it was opened.
+  // After an edited save the two derived parts are left behind and named: they
+  // describe the document as it was opened.
   "docx.export.stale.thumbnail": entry("findings.feature.staleThumbnail", BOOKKEEPING),
   "docx.export.stale.styles_with_effects": entry("findings.feature.staleStylesWithEffects", BOOKKEEPING),
   // `docProps/app.xml`'s page, word and character counts, left out of an edited
-  // save that still carries the opened file's values (`109` FID-AT-04).
+  // save that still carries the opened file's values.
   "docx.export.stale.statistics": entry("findings.feature.staleStatistics", BOOKKEEPING),
   // Word 2013+'s per-paragraph and per-row identities (`w14:paraId`,
   // `w14:textId`) — the `rsid` family's sibling, one per paragraph, and the
@@ -107,7 +107,7 @@ export const FEATURE_CATALOGUE: Readonly<Record<string, FeatureCatalogueEntry>> 
   "textpath": entry("findings.feature.legacyWordArt", CONTENT),
   "path": entry("findings.feature.legacyShapePath", CONTENT),
   "fill": entry("findings.feature.shapeFill", CONTENT),
-  // The rest of the legacy VML vocabulary a `w:pict` carries (`109` HF-394).
+  // The rest of the legacy VML vocabulary a `w:pict` carries.
   // Each is a local name, which is how the engine reports it; where a name is
   // ALSO a WordprocessingML or package name the words cover both readings
   // (`image` is a picture relationship too, `lock` a content control's lock,
@@ -134,18 +134,17 @@ export const FEATURE_CATALOGUE: Readonly<Record<string, FeatureCatalogueEntry>> 
   "f": entry("findings.feature.legacyShapeFormulas", CONTENT),
   "handles": entry("findings.feature.legacyShapeHandles", CONTENT),
   "h": entry("findings.feature.legacyShapeHandles", CONTENT),
-  // A VML shape a save had to write as DrawingML, because it was edited
-  // (`docs/08` ADR-072).
+  // A VML shape a save had to write as DrawingML, because it was edited.
   "docx.export.vml.regenerated": entry("findings.feature.vmlRegenerated", CONTENT),
   "docx.watermark": entry("findings.feature.watermark", CONTENT),
 
   // ---- Styles and tables -----------------------------------------------------
   // A `w:style` whose `@w:type` names no kind this editor has. (An OMITTED type
-  // is a paragraph style and is applied — HF-403.)
+  // is a paragraph style and is applied.)
   "style": entry("findings.feature.styleUnknownType", CONTENT),
   // A second definition of a style id that disagrees with the first, by the kind
   // of the copy left out. A copy that only adds to the first is folded in and
-  // raises nothing (HF-401, `misty-docs-import` `styles/duplicates.rs`).
+  // raises nothing (`misty-docs-import` `styles/duplicates.rs`).
   "docx.style.duplicate.paragraph": entry("findings.feature.styleDuplicateParagraph", CONTENT),
   "docx.style.duplicate.character": entry("findings.feature.styleDuplicateCharacter", CONTENT),
   "docx.style.duplicate.table": entry("findings.feature.styleDuplicateTable", CONTENT),
@@ -177,8 +176,8 @@ export const FEATURE_CATALOGUE: Readonly<Record<string, FeatureCatalogueEntry>> 
   "mathPr": entry("findings.feature.equationOptions", CONTENT),
   "shapeDefaults": entry("findings.feature.shapeDefaults", CONTENT),
   // A retained `m:mathPr` or `w:shapeDefaults` fragment that failed the
-  // writer's well-formedness check and was left out rather than spliced in
-  // (`109` FID-AT-10). The report's location names which one.
+  // writer's well-formedness check and was left out rather than spliced in. The
+  // report's location names which one.
   "docx.export.settings.fragment_refused": entry("findings.feature.settingsFragmentRefused", CONTENT),
   "hdrShapeDefaults": entry("findings.feature.headerShapeDefaults", CONTENT),
   "useFELayout": entry("findings.feature.eastAsianLayout", CONTENT),
@@ -199,8 +198,8 @@ export const FEATURE_CATALOGUE: Readonly<Record<string, FeatureCatalogueEntry>> 
   "customXml/itemN.xml": entry("findings.feature.customXml", CONTENT),
   "customXml/itemPropsN.xml": entry("findings.feature.customXmlProperties", CONTENT),
   // A store the engine recognises by its root element is reported under a class
-  // id, with its part name as the location (`109` FID-AT-18,
-  // `misty-docs-import` `opaque::custom_xml_kind`). Kept verbatim either way;
+  // id, with its part name as the location (`misty-docs-import`
+  // `opaque::custom_xml_kind`). Kept verbatim either way;
   // what changes is whether a reader would miss it.
   //
   // Bookkeeping: an item's identity record (an id and the schemas it uses — it
@@ -239,84 +238,6 @@ export const FEATURE_CATALOGUE: Readonly<Record<string, FeatureCatalogueEntry>> 
   "source_envelope": entry("findings.feature.sourceMismatch", CONTENT),
   "docx.export.report.overflow": entry("findings.feature.overflow", CONTENT),
   "(overflow)": entry("findings.feature.overflow", CONTENT),
-
-  // ---- A PDF's reconstruction (`docs/182` P2, the `docs/131` §16.1 families) --
-  // What the import found on the pages; which group a row sits in is the
-  // engine's model outcome (`compat_findings.mjs`'s PDF kinds), never these words.
-  "pdf.import.active_content_blocked": entry("findings.feature.pdfActiveContent", CONTENT),
-  "pdf.import.annotation_omitted": entry("findings.feature.pdfAnnotations", CONTENT),
-  "pdf.import.attachment_omitted": entry("findings.feature.pdfAttachments", CONTENT),
-  "pdf.import.clip_ignored": entry("findings.feature.pdfClip", CONTENT),
-  "pdf.import.encrypted_unsupported": entry("findings.feature.pdfEncrypted", CONTENT),
-  "pdf.import.font_embedded": entry("findings.feature.pdfFontEmbedded", CONTENT),
-  "pdf.import.font_substituted": entry("findings.feature.pdfFontSubstituted", CONTENT),
-  "pdf.import.form_omitted": entry("findings.feature.pdfForms", CONTENT),
-  "pdf.import.image_clip_ignored": entry("findings.feature.pdfImageClip", CONTENT),
-  "pdf.import.image_reencoded": entry("findings.feature.pdfImageReencoded", CONTENT),
-  "pdf.import.image_undecodable": entry("findings.feature.pdfImageUndecodable", CONTENT),
-  "pdf.import.invisible_text": entry("findings.feature.pdfInvisibleText", CONTENT),
-  "pdf.import.native_text_invalid": entry("findings.feature.pdfTextUnidentified", CONTENT),
-  "pdf.import.optional_content_flattened": entry("findings.feature.pdfLayers", CONTENT),
-  "pdf.import.page_size_clamped": entry("findings.feature.pdfPageSize", CONTENT),
-  "pdf.import.paragraph_boundary_inferred": entry("findings.feature.pdfParagraphs", CONTENT),
-  "pdf.import.pattern_flattened": entry("findings.feature.pdfPatterns", CONTENT),
-  "pdf.import.reading_order_inferred": entry("findings.feature.pdfReadingOrder", CONTENT),
-  "pdf.import.tag_structure_ignored": entry("findings.feature.pdfTags", CONTENT),
-  "pdf.import.text_render_mode_degraded": entry("findings.feature.pdfTextEffects", CONTENT),
-  "pdf.import.text_rotated": entry("findings.feature.pdfRotatedText", CONTENT),
-  "pdf.import.transparency_flattened": entry("findings.feature.pdfTransparency", CONTENT),
-  "pdf.import.type3_glyphs_substituted": entry("findings.feature.pdfType3", CONTENT),
-  "pdf.import.vector_split": entry("findings.feature.pdfVectorSplit", CONTENT),
-  // Reflow (P3), links and notes, and OCR (P5).
-  "pdf.import.native_ocr_conflict": entry("findings.feature.pdfOcrConflict", CONTENT),
-  "pdf.import.ocr_applied": entry("findings.feature.pdfOcrApplied", CONTENT),
-  "pdf.import.ocr_limit_reached": entry("findings.feature.pdfOcrLimit", CONTENT),
-  "pdf.import.ocr_low_confidence": entry("findings.feature.pdfOcrLowConfidence", CONTENT),
-  "pdf.import.ocr_scan_covered": entry("findings.feature.pdfOcrScanCovered", CONTENT),
-  "pdf.import.ocr_unavailable": entry("findings.feature.pdfOcrUnavailable", CONTENT),
-  "pdf.import.artifact_omitted": entry("findings.feature.pdfArtifacts", CONTENT),
-  "pdf.import.bookmark_inferred": entry("findings.feature.pdfBookmarks", CONTENT),
-  "pdf.import.columns_inferred": entry("findings.feature.pdfColumns", CONTENT),
-  "pdf.import.comment_inferred": entry("findings.feature.pdfComments", CONTENT),
-  "pdf.import.dehyphenation_inferred": entry("findings.feature.pdfDehyphenation", CONTENT),
-  "pdf.import.footnote_inferred": entry("findings.feature.pdfFootnotes", CONTENT),
-  "pdf.import.header_footer_inferred": entry("findings.feature.pdfHeaderFooter", CONTENT),
-  "pdf.import.heading_inferred": entry("findings.feature.pdfHeadings", CONTENT),
-  "pdf.import.hyperlink_inferred": entry("findings.feature.pdfHyperlinks", CONTENT),
-  "pdf.import.link_unresolved": entry("findings.feature.pdfLinksUnresolved", CONTENT),
-  "pdf.import.list_inferred": entry("findings.feature.pdfLists", CONTENT),
-  "pdf.import.style_inferred": entry("findings.feature.pdfStyles", CONTENT),
-  "pdf.import.table_inferred": entry("findings.feature.pdfTables", CONTENT),
-  "pdf.import.table_topology_degraded": entry("findings.feature.pdfTablesSimplified", CONTENT),
-  "pdf.import.vector_omitted": entry("findings.feature.pdfVectorsOmitted", CONTENT),
-  "pdf.import.footnote_marker_renumbered": entry("findings.feature.pdfFootnoteMarkers", CONTENT),
-  "pdf.import.justification_inferred": entry("findings.feature.pdfJustification", CONTENT),
-  "pdf.import.page_break_inferred": entry("findings.feature.pdfPageBreaks", CONTENT),
-  "pdf.import.decoration_inferred": entry("findings.feature.pdfDecorations", CONTENT),
-  "pdf.import.float_inferred": entry("findings.feature.pdfFloats", CONTENT),
-  "pdf.import.scan_replaced_by_text": entry("findings.feature.pdfScanReplaced", CONTENT),
-  "pdf.import.image_text_boxes": entry("findings.feature.pdfImageTextBoxes", CONTENT),
-  "pdf.import.vector_placed": entry("findings.feature.pdfVectorsPlaced", CONTENT),
-  "pdf.import.watermark_inferred": entry("findings.feature.pdfWatermark", CONTENT),
-  // The default open, a flowing document (`docs/182` §4), and the characters
-  // made fit for editing (§18.8).
-  "pdf.import.layout_inferred": entry("findings.feature.pdfLayoutInferred", CONTENT),
-  "pdf.import.exact_save_fixed_layout_only": entry("findings.feature.pdfExactSaveFixedOnly", CONTENT),
-  "pdf.import.flowing_unavailable": entry("findings.feature.pdfFlowingUnavailable", CONTENT),
-  "pdf.import.ligature_decomposed": entry("findings.feature.pdfLigatures", CONTENT),
-  "pdf.import.symbol_font_mapped": entry("findings.feature.pdfSymbolFonts", CONTENT),
-  "pdf.import.marks_composed": entry("findings.feature.pdfMarksComposed", CONTENT),
-  "pdf.import.quote_from_glyph_name": entry("findings.feature.pdfQuotes", CONTENT),
-  "pdf.import.table_continued": entry("findings.feature.pdfTableContinued", CONTENT),
-  // What saving a PDF-origin document as PDF did (`docs/182` §19, the export
-  // report): kept the original, added an update to it, or regenerated it.
-  "pdf.export.incremental_update": entry("findings.feature.pdfIncrementalUpdate", CONTENT),
-  "pdf.export.page_carried_over": entry("findings.feature.pdfPageCarriedOver", CONTENT),
-  "pdf.export.earlier_revision_retained": entry("findings.feature.pdfEarlierRevision", CONTENT),
-  "pdf.export.signature_covers_earlier_revision": entry("findings.feature.pdfSignatureEarlier", CONTENT),
-  "pdf.export.certification_invalidated": entry("findings.feature.pdfCertificationBroken", CONTENT),
-  "pdf.export.original_written_back": entry("findings.feature.pdfOriginalWrittenBack", CONTENT),
-  "pdf.export.preserve_fallback.*": entry("findings.feature.pdfPreserveFallback", CONTENT),
 });
 
 const PREFIXES = Object.keys(FEATURE_CATALOGUE)
@@ -403,9 +324,6 @@ export function partArea(partName: string | null | undefined): string | null {
   if (!partName) return null;
   // Case-insensitive, as OPC part names are (`customXML/item1.xml`).
   const part = String(partName).replace(/^\//, "");
-  // A PDF finding's location is the first page it was seen on ("page 3"), not
-  // a package part (`misty-docs-io`'s PDF adapter).
-  if (/^page \d+$/.test(part)) return "pdfPage";
   const rules: [RegExp, string][] = [
     [/^word\/document\d*\.xml$/i, "body"],
     [/^word\/header\d*\.xml$/i, "header"],
@@ -508,9 +426,7 @@ export function describeFinding(reportEntry: FindingReportEntry | null | undefin
   if (area && partName && partName !== feature) {
     where = area === "part"
       ? { key: "findings.where.part", params: { part: partName } }
-      : area === "pdfPage"
-        ? { key: "findings.where.pdfPage", params: { page: Number(partName.slice(5)) } }
-        : { key: `findings.where.${area}` };
+      : { key: `findings.where.${area}` };
   } else if (!known && !partName && shape === "class") {
     const format = formatArea(feature);
     if (format) where = { key: `findings.where.${format}` };

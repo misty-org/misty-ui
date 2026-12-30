@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Find & Replace with a regular expression (`docs/153` shell.find-regex).
+// Find & Replace with a regular expression.
 //
-// Word's "Use wildcards", Google Docs' "Match using regular expressions" and
-// ONLYOFFICE's "Match using regular expressions"
-// (`web-apps/apps/common/main/lib/view/SearchPanel.js`, `textMatchUsingRegExp`)
-// all take a pattern and a replacement that can name the groups it captured.
+// Word's "Use wildcards" and Google Docs' "Match using regular expressions"
+// both take a pattern and a replacement that can name the groups it captured.
 // The dialect here is the browser's own `RegExp` with the `u` flag, the one a
 // person typing into a web page expects: `\d`, `\b`, lookbehind, named groups,
 // and `$1`, `$<name>`, `$&`, `$$` in the replacement.

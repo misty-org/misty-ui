@@ -10,7 +10,7 @@ export type Tone = "gray" | "blue" | "green" | "amber" | "red" | "purple" | "pin
 
 export * from "./people";
 
-/** A person as this viewer sees them (docs/21 "The user object"). */
+/** A person as this viewer sees them ("The user object"). */
 export interface CanvasUser {
   id: string;
   name: string;
@@ -40,14 +40,14 @@ export interface SheetRange {
 export interface BlockEnv {
   role: Role;
   me: CanvasUser;
-  /** The canvas's members: who can be assigned/mentioned (docs/21 revision 2). */
+  /** The canvas's members: who can be assigned/mentioned. */
   users: CanvasUser[];
   /**
    * Optional: any person id as shown (the member's current name, else the document's snapshot
    * with "No longer has access"), for ids that aren't in `users`.
    */
   person?: (id: string) => CanvasUser | null;
-  /** True below 45em wide (720 px at the default font size; side panel, phone). ADR-050. */
+  /** True below 45em wide (720 px at the default font size; side panel, phone). */
   compact: boolean;
   /** Show a short toast in the editor chrome. */
   toast: (message: string, action?: { label: string; run: () => void }) => void;
@@ -66,20 +66,20 @@ export interface BlockEnv {
    */
   undoManager?: import("yjs").UndoManager;
   /**
-   * Optional (DGM-14.6): a board as draw.io or Mermaid, converted by the app
+   * Optional: a board as draw.io or Mermaid, converted by the app
    * (`GET /v1/export/board/:id.:ext?report=1`), with the "what changes" report. `ids` limits it to
    * a selection. Absent: those formats are not offered.
    */
   exportBoard?: (boardId: string, format: "drawio" | "mmd", ids: string[] | null) => Promise<{ text: string; report: DiagramExportReport }>;
-  /** Optional (DGM-14.6): opens the import dialog adding a diagram file to this board. */
+  /** Optional: opens the import dialog adding a diagram file to this board. */
   importToBoard?: (boardId: string) => void;
   /**
-   * Optional (DGM-17, ADR-057): Add your own icon. The app cleans the file
-   * (`POST /v1/icons`) and writes it into the document's `icons` root. Absent: Add your own icon is offered but disabled.
+   * Optional: Add your own icon. The app cleans the file (`POST /v1/icons`) and writes it into the
+   * document's `icons` root. Absent: Add your own icon is offered but disabled.
    */
   icons?: IconApi;
   /**
-   * Optional (SHEET-06, frames 4h and 8a), editors only: blocks placed on the canvas after this
+   * Optional, editors only: blocks placed on the canvas after this
    * one. A sheet range as a linked chart or as a new database; a database as a chart or as a
    * spreadsheet (a live view, or a copy of its values).
    */
@@ -92,7 +92,7 @@ export interface BlockEnv {
     openAsSheet(dbId: string, mode: "view" | "convert"): void;
   };
   /**
-   * Optional (BRD-21, board UX decision 1): "Copy link to shape". The editor gives each board its
+   * Optional (board UX decision 1): "Copy link to shape". The editor gives each board its
    * own: it copies the link to this block with `&shape=<shapeId>`. Absent: the menu does not offer it.
    */
   linkToShape?: (shapeId: string) => void;

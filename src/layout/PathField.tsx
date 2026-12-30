@@ -113,8 +113,8 @@ export function PathField({
         controlFrame.md,
         "flex min-w-0 items-center border px-1 transition-colors",
         framed
-          ? ["border-transparent bg-charcoal-card", editing ? "bg-control-hover" : "hover:bg-control-hover"]
-          : ["border-transparent bg-cream/5", editing ? "bg-cream/8" : "hover:bg-cream/8"],
+          ? ["border-edge-faint bg-charcoal-card", editing ? "border-charcoal-border-strong bg-control-hover" : "hover:border-charcoal-border hover:bg-control-hover"]
+          : ["border-edge-faint bg-row-hover", editing ? "border-charcoal-border-strong bg-control-hover" : "hover:border-charcoal-border hover:bg-control-hover"],
         className,
       )}
     >

@@ -132,12 +132,12 @@ it("extends a live visible range through expanded children and discards it on co
 it("supports manual selection with no modifier and waits for explicit duplicate review", async () => {
   const { open, submit, prepare } = setup();
   await menu("File display options");
-  await choose("Select multiple items");
+  await choose("Select items");
   await click("Open b");
   await click("Open a");
   expect(open).not.toHaveBeenCalled();
   await menu("Selection actions");
-  await choose("Duplicate selected files");
+  await choose("Duplicate");
   const dialog = within(await screen.findByRole("dialog"));
   expect(dialog.getByText("a")).toBeTruthy();
   expect(dialog.getByText("b")).toBeTruthy();
@@ -151,7 +151,7 @@ it("keeps selection while opening a member context menu, excluding unselected en
   fireEvent.click(await file("a"), option);
   fireEvent.click(await file("c"), option);
   await menu("Actions for c");
-  await choose("Open selected files");
+  await choose("Open files");
   expect(prepare).toHaveBeenCalledWith(
     "open",
     ["a", "c"].map((relative) => ({

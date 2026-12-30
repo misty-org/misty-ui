@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Recent and remembered variants (INS-01, approved frames 4a-4b): one small record in this
+// Recent and remembered variants: one small record in this
 // browser's localStorage. Never sent anywhere. Every access is in try/catch:
 // a private window or blocked storage just means no Recent band.
 

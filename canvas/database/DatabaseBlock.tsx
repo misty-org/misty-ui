@@ -117,7 +117,7 @@ function usePeople(env: BlockEnv, db: DbSnapshot | null): People {
     const referenced = new Set(demoKey.split(","));
     for (const d of DEMO_PEOPLE) if (!byId.has(d.id) && referenced.has(d.id)) byId.set(d.id, d);
     const pickable = [...byId.values()];
-    // docs/21: any id renders with its current member name when the
+    // Any id renders with its current member name when the
     // editor offers it, so people who lost access show their snapshot label.
     const person = env.person;
     const resolve = (id: unknown): CanvasUser | null => {
@@ -142,7 +142,7 @@ function Hl({ text, q }: { text: string; q?: string }): ReactNode {
 }
 
 function Pill({ label, c, st, q }: { label: string; c?: string; st?: boolean; q?: string }) {
-  // The label is its own box so a narrow column ends it with an ellipsis (SCALE-02).
+  // The label is its own box so a narrow column ends it with an ellipsis.
   return <span className={`mcdb-pill mcdb-c-${c ?? "gray"}${st ? " st" : ""}`} title={label}><span className="mcdb-pt"><Hl text={label} q={q} /></span></span>;
 }
 
@@ -214,7 +214,7 @@ type PopState =
   | { kind: "settings"; anchor: Anchor; key: string }
   | { kind: "fieldType"; fid: string; anchor: Anchor; key: string }
   | { kind: "options"; fid: string; anchor: Anchor; key: string }
-  /** ADR-078: formula editor, relation setup, rollup setup. */
+  /** Formula editor, relation setup, rollup setup. */
   | { kind: "formula" | "relation" | "rollup"; fid: string; anchor: Anchor; key: string };
 
 /* ========================================================== component */
@@ -232,7 +232,7 @@ export function DatabaseBlock({ doc, dbId, env }: { doc: Y.Doc; dbId: string; en
   return <AdvDb doc={doc} db={db} env={env} />;
 }
 
-/** The engine's part of a database view (ADR-078). */
+/** The engine's part of a database view. */
 export interface AdvCtx {
   eng: EngineState;
   /** Asks for the engine before any field needs it (a new formula or rollup panel opening). */
@@ -790,7 +790,7 @@ interface RowCtx {
   focusRow: string | null;
   setFocusRow: Ctx["setFocusRow"];
   q: string;
-  /** Phone layout (prototype PhoneDb, MOB-04b): the title is a button that opens the row. */
+  /** Phone layout (prototype PhoneDb): the title is a button that opens the row. */
   compact: boolean;
   /** Row drag handles are shown (editor, no sort active). */
   grip: boolean;
@@ -844,7 +844,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
   };
 
   const widthOf0 = (f: DbField) => (colW?.fid === f.id ? colW.w : clampW(prefs.widths?.[f.id] ?? W[f.type] ?? 160));
-  // MOB-04b (prototype PhoneDb): on a phone the sticky title column is at most 132 px.
+  // On a phone the sticky title column is at most 132 px.
   const widthOf = (f: DbField) => (ctx.compact && f.type === "title" ? Math.min(TITLE_W_PHONE, widthOf0(f)) : widthOf0(f));
   const total = fields.reduce((t, f) => t + widthOf(f), 0) + (edit ? 44 : 0);
 
@@ -1414,7 +1414,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
 
 function footCell(f: DbField, i: number, rows: DbRow[]): ReactNode {
   if (i === 0) return <div className="mcdb-cin">Count<b>{rows.length}</b></div>;
-  // Computed numbers: the sum skips error cells and says how many (prototype 1d).
+  // Computed numbers: the sum skips error cells and says how many.
   if (f.type === "formula" || (f.type === "rollup" && (f.roll?.fn === "sum" || f.roll?.fn === "count"))) return computedFoot(f, rows);
   if (f.type === "number") {
     const s = rows.reduce((t, r) => t + (Number(r.v[f.id]) || 0), 0);
@@ -2413,7 +2413,7 @@ function PopBody({ pop, ctx, close, setPop, onImport, onExport, onCopyMd, onShee
                 className="mcdb-mi danger"
                 onClick={() => {
                   close();
-                  // One side of a two-way relation: the other side stays, as one-way (prototype 2c).
+                  // One side of a two-way relation: the other side stays, as one-way.
                   if (f.type === "relation") unpairBack(doc, f);
                   const b = deleteField(doc, db.id, f.id);
                   const p: Partial<ViewPrefs> = {};
@@ -2873,7 +2873,7 @@ function NewFieldBody({ ctx, fid, isNew, done, onAdvanced }: { ctx: Ctx; fid: st
   if (!f) return null;
   const types = [...FIELD_TYPES.filter((t) => t !== "title"), ...(onAdvanced ? ADV_TYPES : [])];
   const pick = (t: FieldType) => {
-    // Formula, relation and rollup fields are set up in their own panel (ADR-078).
+    // Formula, relation and rollup fields are set up in their own panel.
     if (ADV_TYPES.includes(t)) {
       const next = name.trim() && name.trim() !== FIELD_LABEL[f.type] ? name.trim() : FIELD_LABEL[t];
       renameField(doc, db.id, fid, next);

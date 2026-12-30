@@ -14,7 +14,7 @@
 //
 // Cost: `cropFromDrag` is O(1). `paintCropChrome` builds a fixed 13 elements
 // (outline + 4 dim strips + kept rect + readout + 8 grips) regardless of
-// document size, which is the `docs/107` §4 budget a per-pointer-move repaint
+// document size, which is the budget a per-pointer-move repaint
 // has to meet.
 //
 // ## What a crop session is
@@ -143,7 +143,7 @@ export function beginGripDrag(event: PointerEvent, io: GripDragIo): void {
   // A gesture the BROWSER ends — a touch it takes over for scrolling, a pen
   // lifted out of range, the window losing focus mid-drag — never sends a
   // `pointerup`. Listening for `pointerup` alone left the kept rectangle
-  // following the pointer until Escape (`docs/104` HF-106); `onEnd(true)` lets
+  // following the pointer until Escape; `onEnd(true)` lets
   // the caller put the crop back where the gesture started.
   const cancel = () => finish(true);
   window.addEventListener("pointermove", move, { signal });

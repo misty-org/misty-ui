@@ -1,46 +1,69 @@
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { act, cleanup, render } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ToolbarWalkers } from "./ToolbarWalkers";
+
+const animate = vi.fn(() => ({ cancel: vi.fn(), startTime: 0 }));
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  animate.mockClear();
+  Object.assign(HTMLElement.prototype, { animate });
+});
 
 afterEach(() => {
   cleanup();
+  Reflect.deleteProperty(HTMLElement.prototype, "animate");
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
-it("only animates in a visible window and stops on unmount", () => {
-  vi.useFakeTimers();
+const barWidth = (width: number) =>
+  vi
+    .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+    .mockReturnValue(new DOMRect(0, 0, width, 40));
+
+/** The bar's size is told once it is drawn, and looked at a moment later. */
+const settled = () => act(() => void vi.advanceTimersByTime(200));
+
+it("walks only in a visible window and stops on unmount", () => {
   const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 500, 40));
-  const { container, unmount } = render(<ToolbarWalkers marks={["engine:claude"]} />);
-  const layer = container.querySelector("[data-toolbar-walkers]")!;
-  expect(vi.getTimerCount()).toBe(0);
+  barWidth(500);
+  const { unmount } = render(<ToolbarWalkers marks={["engine:claude"]} />);
+  settled();
+  expect(animate).not.toHaveBeenCalled();
   hidden.mockReturnValue(false);
   document.dispatchEvent(new Event("visibilitychange"));
-  vi.advanceTimersByTime(100);
-  expect(layer.hasAttribute("data-hidden")).toBe(false);
-  expect(vi.getTimerCount()).toBe(1);
+  expect(animate).toHaveBeenCalledTimes(1);
   // Moving focus into an attached browser window must not freeze the walkers.
   window.dispatchEvent(new Event("blur"));
-  expect(layer.hasAttribute("data-hidden")).toBe(false);
   expect(vi.getTimerCount()).toBe(1);
   hidden.mockReturnValue(true);
   document.dispatchEvent(new Event("visibilitychange"));
-  expect(layer.hasAttribute("data-hidden")).toBe(true);
   expect(vi.getTimerCount()).toBe(0);
   unmount();
   hidden.mockReturnValue(false);
   document.dispatchEvent(new Event("visibilitychange"));
-  expect(vi.getTimerCount()).toBe(0);
+  expect(animate).toHaveBeenCalledTimes(1);
 });
 
-it("backs off when the toolbar is narrow and cancels the retry when hidden", () => {
-  vi.useFakeTimers();
-  const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+it("plans each walk ahead instead of running code for every frame", () => {
+  vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+  barWidth(500);
   const frame = vi.spyOn(window, "requestAnimationFrame");
-  render(<ToolbarWalkers marks={["engine:claude"]} />);
-  vi.advanceTimersByTime(500);
-  expect(frame).toHaveBeenCalledTimes(1);
-  hidden.mockReturnValue(true);
-  document.dispatchEvent(new Event("visibilitychange"));
+  render(<ToolbarWalkers marks={["engine:claude", "engine:codex"]} />);
+  act(() => void vi.advanceTimersByTime(9_000));
+  expect(animate).toHaveBeenCalledTimes(2);
+  act(() => void vi.advanceTimersByTime(2_000));
+  expect(animate).toHaveBeenCalledTimes(4);
+  expect(frame).not.toHaveBeenCalled();
+});
+
+it("hides the crew in a bar too narrow to walk in", () => {
+  vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+  barWidth(60);
+  const { container } = render(<ToolbarWalkers marks={["engine:claude"]} />);
+  settled();
+  expect(container.querySelector("[data-toolbar-walkers]")?.hasAttribute("data-hidden")).toBe(true);
+  expect(animate).not.toHaveBeenCalled();
   expect(vi.getTimerCount()).toBe(0);
 });

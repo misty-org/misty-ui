@@ -3,7 +3,7 @@
 
 // Painting a `DisplayList` onto the canvas.
 //
-// This is the point of `RND-10`. The canvas painted from a per-cell payload and
+// One picture for every surface. The canvas painted from a per-cell payload and
 // the PNG renderer painted from a `DisplayList`, so every primitive existed
 // twice — once in Rust and once in JavaScript — and a divergence between them
 // was invisible until somebody compared what was on screen to what came out of

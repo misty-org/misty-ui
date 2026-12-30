@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // What the mouse pointer looks like, and why — one table, one router.
 //
-// `docs/109` HF-179. Reported as "cursor is always in editor (I) but i think it
+// Reported as "cursor is always in editor (I) but i think it
 // should change based on where it is.. like for dragging, changing side, check
 // box and other .. im just giving example". The "just giving example" is the
 // whole row: the defect is not three missing cursors, it is that the pointer
@@ -135,13 +135,8 @@ const BEARING_CURSORS: readonly string[] = [
  *
  * The rotation term is what makes the cursor tell the truth about a turned
  * object: the grip drawn at the top-left of a shape rotated 90 degrees drags
- * the shape's width, not its height. ONLYOFFICE turns it too, but only in 90
- * degree steps — `getNumByCardDirection`
- * (`common/Drawings/Format/GraphicObjectBase.js:2172`) picks whichever of the
- * four mid-edge handles has the smallest screen Y and calls that North, so a
- * shape rotated 30 degrees shows exactly the unrotated cursors. Bucketing the
- * real angle into eight 45 degree sectors, as here, is strictly closer and no
- * harder; that is the deliberate divergence.
+ * the shape's width, not its height. The real angle is bucketed into eight 45
+ * degree sectors.
  *
  * The angle is live now. `objectFrame` publishes it beside the object's own
  * unrotated frame, `paintResizeHandles` passes it, and the result is written as
@@ -185,8 +180,8 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     selector: null,
     gesture: "Resizing an object",
     why:
-      "The axis cursor is held for the whole drag, as in Word and in ONLYOFFICE " +
-      "(`DrawingStates.js:2011`). Directional: the handle decides, through " +
+      "The axis cursor is held for the whole drag, as in Word. " +
+      "Directional: the handle decides, through " +
       "`resizeCursorForHandle`.",
     when: (p) => p.drag === "object-resize",
   },
@@ -199,7 +194,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Cropping a picture",
     why:
       "Crop is a resize of the kept rectangle and reuses the handle numbering, " +
-      "so it reuses the axis cursors — ONLYOFFICE's `hitToCropHandles` does the same.",
+      "so it reuses the axis cursors.",
     when: (p) => p.drag === "object-crop",
   },
   {
@@ -209,11 +204,9 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     selector: null,
     gesture: "Moving an object",
     why:
-      "DIVERGENCE: ONLYOFFICE switches to `default` for the duration of a move " +
-      "(`DrawingStates.js:2130`), which reads as though the object was dropped. " +
-      "Word keeps the move arrow and so do we. `move`, not `grabbing`: " +
-      "`grab`/`grabbing` is this product's ruler-tab idiom, and ONLYOFFICE reserves " +
-      "it for the hand/pan tool.",
+      "Switching to `default` for the duration of a move would read as though the " +
+      "object was dropped. Word keeps the move arrow and so do we. `move`, not " +
+      "`grabbing`: `grab`/`grabbing` is this product's ruler-tab idiom.",
     when: (p) => p.drag === "object-move",
   },
   {
@@ -233,9 +226,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Changing a row height",
     why:
       "The row twin of the column drag, for the same reason: the shape must not " +
-      "change on press. ONLYOFFICE has no row-height drag at all — their border " +
-      "hit test carries row borders but the gesture is column-only — so this is " +
-      "the Google Docs behaviour, not theirs.",
+      "change on press. This is the Google Docs behaviour.",
     when: (p) => p.drag === "table-row",
   },
   {
@@ -278,8 +269,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     selector: "body.is-format-painting .page-wrap",
     gesture: "Painting formatting onto the next thing clicked",
     why:
-      "An armed mode owns the whole sheet — ONLYOFFICE does the same through " +
-      "`LockCursorType`, with its own `text-copy`/`shape-copy` images. The brush " +
+      "An armed mode owns the whole sheet. The brush " +
       "here is already a designed data-URI cursor in style.css, so the router's " +
       "job is to CLEAR its inline cursor: an inline style would beat that rule.",
     when: (p) => p.formatPainting === true,
@@ -311,8 +301,8 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     selector: ".shape-points-handle",
     gesture: "Dragging a vertex in Edit Points",
     why:
-      "A vertex moves in two dimensions, so it promises `move`, as ONLYOFFICE's " +
-      "edit-points grips and Word's do.",
+      "A vertex moves in two dimensions, so it promises `move`, as Word's " +
+      "edit-points grips do.",
   },
   {
     id: "review-change-bar",
@@ -322,7 +312,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Clicking a change bar in Simple markup",
     why:
       "The bar is a control: clicking it shows All markup at that change, as in " +
-      "Word's Simple Markup (`docs/153` review.display-mode-simple-markup), so it " +
+      "Word's Simple Markup, so it " +
       "promises a click the way a link does.",
   },
   {
@@ -352,7 +342,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     owner: "css",
     selector: ".overlay .table-col-resize-handle",
     gesture: "Dragging a column boundary",
-    why: "`col-resize`, the same keyword ONLYOFFICE uses for a vertical cell border.",
+    why: "`col-resize`, the CSS keyword for dragging a vertical border.",
   },
   {
     id: "table-row-touch-pill",
@@ -363,9 +353,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     why:
       "24 CSS px across the boundary (WCAG 2.5.8 Target Size Minimum), armed by a " +
       "TAP rather than by hover, because hover does not exist on touch. The cursor " +
-      "is for the mouse that lands on one afterwards. ONLYOFFICE returns `null` " +
-      "from `IsTableBorder` under `IsMobileVersion()` — they have no table border " +
-      "interaction on mobile at all — so this is a lead, not a catch-up.",
+      "is for the mouse that lands on one afterwards.",
   },
   {
     id: "table-col-touch-pill",
@@ -380,7 +368,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     cursor: "grab",
     owner: "css",
     selector: ".overlay .touch-handle",
-    gesture: "Dragging a selection handle by touch (`105` UX-018)",
+    gesture: "Dragging a selection handle by touch",
     why:
       "It is picked up and moved, so `grab` — the one keyword that says that and " +
       "the same answer `.object-move-pad` gets for the same question. Not `text`: " +
@@ -417,8 +405,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Opening the comment on this text",
     why:
       "Clicking activates the comment card, so it is a link-like affordance. " +
-      "ONLYOFFICE gives a comment anchor NO hover affordance at all — there is no " +
-      "comment member in its mouse-move type enum — so the bar here is Docs.",
+      "Google Docs is the reference here.",
   },
   {
     id: "tracked-change",
@@ -430,8 +417,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
       "The marker takes pointer events only so its attribution tooltip shows; the " +
       "pointerdown still falls through to caret placement. It inherited the ARROW " +
       "from the overlay layer, promising the one thing it does not do — found by " +
-      "this row's own audit and fixed with it. ONLYOFFICE agrees: `text` plus a " +
-      "Review tooltip (`word/Editor/Paragraph.js:12703`).",
+      "this row's own audit and fixed with it.",
   },
   {
     id: "running-content-marker",
@@ -483,8 +469,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     selector: ".pages",
     gesture: "Nothing — this is the desk, not the paper",
     why:
-      "DIVERGENCE from ONLYOFFICE, which clamps an off-page coordinate back onto " +
-      "the nearest sheet and so shows `text` out here. This editor does not: a " +
+      "An off-page coordinate is not clamped back onto the nearest sheet: a " +
       "press on the grey surround resolves to no page and does nothing, so `text` " +
       "would be a lie. Docs shows the arrow.",
   },
@@ -498,9 +483,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Selecting the object; its geometry cannot be changed here",
     why:
       "Resize, crop and the move commit are all refused outside Editing mode, so " +
-      "`move` would promise a gesture the release then rejects. ONLYOFFICE reaches " +
-      "the same answer from the other end: read-only suppresses the handles and " +
-      "drops a drawing to `default` (`GraphicObjects.js:285`).",
+      "`move` would promise a gesture the release then rejects.",
     when: (p) => !!p.object && !p.insideObject && p.geometryBlocked === true,
   },
   {
@@ -512,13 +495,11 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     why:
       "The press starts a move — `startObjectMove` when `canMove`, or the in-text " +
       "drag when `canMoveInText` (an in-line picture goes to another place in the " +
-      "words, `docs/109` UX-OB-02) — so the pointer promises exactly that, as " +
-      "ONLYOFFICE's does over an in-line picture. This row also settles the linked-PICTURE case: " +
+      "words) — so the pointer promises exactly that. " +
+      "This row also settles the linked-PICTURE case: " +
       "`objectAt` is resolved before the link on pointer-down, so the object cursor " +
-      "wins and a linked picture does NOT get `pointer`. ONLYOFFICE lands in the " +
-      "same place — `checkDrawingHyperlinkAndMacro` fires the tooltip but only " +
-      "overrides the cursor inside the text rect, which a picture is not " +
-      "(`CommonController.js:861`) — and so does Word.",
+      "wins and a linked picture does NOT get `pointer`. Word lands in the " +
+      "same place.",
     when: (p) =>
       !!p.object && !p.insideObject && (p.object.canMove === true || p.object.canMoveInText === true),
   },
@@ -542,18 +523,16 @@ export const CURSOR_TARGETS: CursorTarget[] = [
   // first, which moves the caret and breaks the typing session. In Docs it is a
   // gesture you perform on the way past.
   //
-  // ROW WINS AT A CROSSING, and that is decided rather than accidental:
-  // ONLYOFFICE tests the top/bottom borders before left/right in
-  // `private_CheckHitInBorder`, so a corner resolves to the horizontal edge
-  // there too, and a pointer travelling along a row edge must not have the
-  // gesture change under it at every column. The zone is +/-5px about the
-  // border, KEPT from the existing column handle rather than narrowed to
-  // ONLYOFFICE's +/-3px.
+  // ROW WINS AT A CROSSING, and that is decided rather than accidental: a
+  // corner resolves to the horizontal edge, and a pointer travelling along a
+  // row edge must not have the gesture change under it at every column. The
+  // zone is +/-5px about the border, KEPT from the existing column handle
+  // rather than narrowed.
   //
   // Only an ARMED boundary reaches here: the chrome layer returns `""` in
   // Viewing and Suggesting, and for a column boundary on a merged or spanned
   // table. That is the fix for a handle that was painted, draggable, and refused
-  // only on release (`docs/141` TBL-35).
+  // only on release.
   {
     id: "table-row-boundary",
     cursor: "row-resize",
@@ -562,9 +541,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Dragging a row boundary",
     why:
       "`row-resize`, the horizontal twin of the column border's `col-resize`. " +
-      "ONLYOFFICE hit-tests row borders within 3px (`Table.js:3515` " +
-      "`IsTableBorder`) but offers no row-height drag on them; Google Docs does, " +
-      "and that is the behaviour followed here.",
+      "Google Docs offers this drag, and that is the behaviour followed here.",
     when: (p) => p.tableBoundary === "row",
   },
   {
@@ -589,7 +566,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Ticking the box",
     why:
       "The press ticks it (`toggleFormCheckboxAt` returns early), so it is a " +
-      "control, and ONLYOFFICE agrees (`Paragraph.js:12713`). One lookup covers " +
+      "control. One lookup covers " +
       "both the `w14:checkbox` content control and the legacy FORMCHECKBOX, so one " +
       "row covers both. Suppressed when edits are refused, because then it is not " +
       "a control, only text.",
@@ -605,9 +582,9 @@ export const CURSOR_TARGETS: CursorTarget[] = [
       "The hand promises that a click FOLLOWS. That is true for an internal link " +
       "(a contents entry, a cross-reference), which jumps on a plain click as a " +
       "reader of a contents list expects, and for any link while Ctrl/Cmd is held, " +
-      "the chord Word and ONLYOFFICE use (`Paragraph.js:12712`). An external link " +
-      "under a plain click places the caret and shows the link card " +
-      "(docs/184 D-12, audit CANVAS-16), so it keeps the I-beam: see " +
+      "the chord Word uses. An external link " +
+      "under a plain click places the caret and shows the link card, " +
+      "so it keeps the I-beam: see " +
       "`hyperlink-text`.",
     when: (p) => p.link === true && (p.linkKind !== "external" || p.followModifier === true),
   },
@@ -663,8 +640,8 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     why:
       "Deliberately unchanged, against the temptation to make it an arrow. A single " +
       "click in the band DOES place a caret — `resolveClick` routes it into the body " +
-      "— so the I-beam is accurate, and Word, Docs and ONLYOFFICE all leave it " +
-      "alone (ONLYOFFICE's `UpdateCursorType` never branches on the band at all). " +
+      "— so the I-beam is accurate, and Word and Google Docs both leave it " +
+      "alone. " +
       "The band's own affordance is the `+ Header` button, which carries the hand.",
     when: (p) => !!p.band && !p.inRunningStory,
   },
@@ -686,8 +663,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     selector: null,
     gesture: "Placing the caret in the cell",
     why:
-      "A cell interior is text. ONLYOFFICE delegates a cell hit straight to its " +
-      "content (`Table.js:3724`) and so reaches `text` as well. Only the BORDERS " +
+      "A cell interior is text. Only the BORDERS " +
       "differ, and those are separate rows.",
   },
   {
@@ -698,9 +674,8 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Typing into the field",
     why:
       "A FORMTEXT result is text you type into, so the I-beam is already right. " +
-      "DIVERGENCE: ONLYOFFICE turns the ENTIRE document `default` in form-filling " +
-      "mode, the inside of the text fields included (`Paragraph.js:12714`), which " +
-      "signals 'inert' over the one place the user is meant to type.",
+      "`default` here, even in form-filling mode, would signal 'inert' over the one " +
+      "place the user is meant to type.",
   },
   {
     id: "content-control",
@@ -710,7 +685,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Placing the caret inside the control",
     why:
       "An inline SDT holds text; only its chrome would differ, and this editor " +
-      "paints no SDT chrome. ONLYOFFICE agrees for the content (`Paragraph.js:12679`).",
+      "paints no SDT chrome.",
   },
   {
     id: "footnote-reference",
@@ -720,9 +695,8 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Placing the caret beside the reference mark",
     why:
       "A reference mark is a run of text and clicking it does not navigate, so the " +
-      "I-beam is correct and there is nothing to probe. ONLYOFFICE is the same: " +
-      "`text` plus a Footnote tooltip, its cursor branch never looking at notes " +
-      "(`Paragraph.js:12697`). It earns a row because the obvious guess is `pointer`.",
+      "I-beam is correct and there is nothing to probe. " +
+      "It earns a row because the obvious guess is `pointer`.",
   },
 
   {
@@ -732,10 +706,10 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     selector: ".overlay .object-rotate-handle",
     gesture: "Rotating the object",
     why:
-      "`crosshair` is what ONLYOFFICE uses for the rotation marker " +
-      "(`CommonController.js:1531`). Word and Docs both use a dedicated rotate " +
+      "`crosshair` stands in for a rotation glyph. " +
+      "Word and Docs both use a dedicated rotate " +
       "glyph, which is the better answer, but a data-URI cursor is a visual " +
-      "change for the owner to approve (`docs/63`) — so the honest keyword ships " +
+      "change for the owner to approve — so the honest keyword ships " +
       "and this row records what it is approximating. " +
       "This was an `unprobed` GAP until the engine stopped answering 0 handles " +
       "for a rotated object: the blocker was never the rotation operation — " +
@@ -753,10 +727,9 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     gesture: "Selecting a row — or dragging along the strip to select several",
     why:
       "`cell` is the CSS keyword whose meaning is 'select a table cell', and it is " +
-      "what `docs/141` §4.2.1 chose. Docs uses a custom arrow bitmap here and " +
-      "ONLYOFFICE a custom image too (`private_CheckHitInBorder`'s `RowSelection`), " +
-      "but a data-URI cursor would be a visual change for the owner to approve " +
-      "(`docs/63`); `cell` is honest today and it is the keyword both products are " +
+      "what this editor chose. Docs uses a custom arrow bitmap here, " +
+      "but a data-URI cursor would be a visual change for the owner to approve; " +
+      "`cell` is honest today and it is the keyword that bitmap is " +
       "approximating. This row was `unprobed` until D-2 painted the strip.",
   },
   {

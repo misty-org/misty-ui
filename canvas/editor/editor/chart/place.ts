@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// SHEET-06 (frames 4h, 8a): blocks placed after a spreadsheet or database. Loaded on demand
+// Blocks placed after a spreadsheet or database. Loaded on demand
 // (App's BlockEnv.sheetActions / dbActions import this module when a menu entry runs).
 import type { Editor, JSONContent } from "@tiptap/core";
 import type * as Y from "yjs";

@@ -27,7 +27,7 @@ export function PropertyChip({ label, value, mark, tone = "default", empty, sele
       accessibilityState={{ checked: selected }}
       wash="rounded-lg bg-control-hover"
       className={cn(
-        "min-h-8 max-w-full flex-row items-center gap-1.5 rounded-lg border-[0.5px] px-2.5 py-1",
+        "min-h-8 max-w-full flex-row items-center gap-1.5 rounded-lg border-[1px] px-2.5 py-1",
         selected ? "border-cream-muted bg-control-active" : "border-transparent bg-row-active",
       )}
       onPress={onPress}

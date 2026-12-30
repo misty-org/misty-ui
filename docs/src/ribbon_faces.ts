@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Which command each ribbon control stands for — the Home, View and Table bands
-// (`109` UX-005 / `105` CQ-004).
+// Which command each ribbon control stands for — the Home, View and Table
+// bands.
 //
 // THE DEFECT AS IT STOOD WHEN THIS FILE WAS WRITTEN — a historical measurement,
 // not the current state, and dated because it kept being read as current. On
@@ -19,7 +19,7 @@
 // (0/19) were bound by hand, one `addEventListener("click")` at a time, scattered
 // over nine regions of `main.js`. The tabs that are declarative are exactly the
 // tabs with set-equality parity tests, which is the argument for extending the
-// declaration rather than a coincidence (`105` CQ-004 says so in as many words).
+// declaration rather than a coincidence (the design says so in as many words).
 //
 // WHAT THIS TABLE IS, AND IS NOT. It is a DECLARATION OF IDENTITY: "this control
 // is a face of that command". It is not a second wiring. The existing handlers
@@ -142,9 +142,9 @@ export const HOME_FACES: readonly RibbonFace[] = Object.freeze([
   chooser("#spacingBtn", "paragraph.spacing."),
   face("#restartList", "paragraph.list.restart"),
   face("#continueList", "paragraph.list.continue"),
-  // The ¶ split control (`docs/153` `shell.formatting-marks`). The main half IS
-  // `view.formattingMarks` — the command's own run is the same toggle — while the
-  // caret is a CHOOSER over `view.formattingMarks.`, the five individual switches,
+  // The ¶ split control. The main half IS `view.formattingMarks` — the command's
+  // own run is the same toggle — while the caret is a CHOOSER over
+  // `view.formattingMarks.`, the five individual switches,
   // each of which is its own registry row and its own View-menu row. The same
   // split the two colour controls and the underline menu are declared under, for
   // the same reason: a doorway is not a capability.
@@ -172,7 +172,7 @@ export const VIEW_FACES: readonly RibbonFace[] = Object.freeze([
   // that is how a hand-bound button gets caught the moment it is added.
   face("#viewVersionsBtn", "file.versionHistory"),
   // Reflow's ribbon face; `view.reflow` in the View menu and the palette is the
-  // other surface (`docs/151` §6.1).
+  // other surface.
   face("#viewReflowBtn", "view.reflow"),
   // Text width is a CHOOSER, not a command: the button opens a four-step radio
   // menu over `view.textWidth.*`, and every step is its own registry row (and its
@@ -180,7 +180,7 @@ export const VIEW_FACES: readonly RibbonFace[] = Object.freeze([
   // `view.textWidth` command whose only behaviour is to open the menu would add a
   // palette row nobody asked for and a nineteen-language string to satisfy a
   // guard — the same reasoning the change-case and underline menus are declared
-  // under (`docs/154` §5.1, ADR-048).
+  // under.
   chooser("#viewTextWidthBtn", "view.textWidth."),
   face("#viewZoomOut", "view.zoomOut"),
   face("#viewZoomIn", "view.zoomIn"),

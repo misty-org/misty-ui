@@ -7,8 +7,7 @@ import type { WasmDocument } from "../pkg/misty_docs_wasm";
 //
 // ## What was actually broken
 //
-// Reported as "i checked TOC.. many of this points were unclickable on our
-// place whereas UX of the same in ONLYOFFICE was way different nice".
+// Many contents entries could not be clicked.
 //
 // Driven in the real editor on two documents that differ in ONE switch:
 //
@@ -27,10 +26,8 @@ import type { WasmDocument } from "../pkg/misty_docs_wasm";
 // ## The rule, and where it comes from
 //
 // Word will not follow a non-hyperlinked entry either — but Word is also the
-// program that wrote the field, so in Word the two cases barely co-occur.
-// ONLYOFFICE's contents entries navigate whatever the source document did,
-// because their TOC is a field their own layer owns. That is the behaviour
-// being matched here, stated once:
+// program that wrote the field, so in Word the two cases barely co-occur. A
+// reader does not see that difference, so the rule here is:
 //
 //   **A contents entry navigates to the heading it names, whether or not the
 //   authored field carried `\h`.**
@@ -41,22 +38,18 @@ import type { WasmDocument } from "../pkg/misty_docs_wasm";
 //
 // ## Does a PLAIN click follow, or does it place a caret?
 //
-// Decided from the competitors, not from convenience:
+// Decided from the references, not from convenience:
 //
 //   * **Word** requires Ctrl+Click. A plain click puts the caret in the field,
 //     because the field is editable text, and the whole field shades grey.
 //   * **Google Docs** follows on a plain click and shows a link bubble.
-//   * **ONLYOFFICE** follows on a plain click. Source-verified rather than
-//     recalled: `word/Editor/Document.js` follows `Selection.Data.Hyperlink` on
-//     mouse-up with NO modifier test anywhere in that path (it also follows a
-//     `PAGEREF` field the same way).
 //
-// **We follow on a plain click**, with ONLYOFFICE and Docs against Word — two of
-// three, including the product we are replacing, and the gesture a reader tries
-// first. The entries stay ordinary editable text: clicking past the end of an
-// entry places a caret (`targetAt` returns null at or beyond the paragraph
-// length, which is why that blank strip is left alone), and References ▸ Go to
-// heading plus the context-menu row reach the same capability from a caret.
+// **We follow on a plain click**, with Docs against Word: it is the gesture a
+// reader tries first. The entries stay ordinary editable text: clicking past the
+// end of an entry places a caret (`targetAt` returns null at or beyond the
+// paragraph length, which is why that blank strip is left alone), and References
+// ▸ Go to heading plus the context-menu row reach the same capability from a
+// caret.
 //
 // ## How an entry is recognised, and why not by field range
 //
@@ -176,7 +169,7 @@ function key(text: unknown): string {
  * An index from heading text to the node that heading lives on, built from the
  * engine's `documentOutline()` rows
  * (`"{level}\t{node}\t{collapsed}\t{text}"` — the collapsed column arrived with
- * folding, ADR-049, and the text stayed last).
+ * folding, the design, and the text stayed last).
  *
  * The FIRST heading with a given text wins, and the rows arrive in document
  * order, so a document that repeats a heading sends the reader to the first

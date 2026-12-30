@@ -6,13 +6,13 @@
 // `importReportJson` started being reported as a COUNT ("191 import findings")
 // and nothing more: the chip was a `<span role="status">` that could not be
 // clicked, could not take focus, and no command reached what it counted
-// (`desk-11-import-findings.png`). SKILL §1 is explicit that verbatim retention
-// is only an advantage over ONLYOFFICE if loss is detected AND reported, and a
-// number with nothing behind it reports that something happened without saying
-// what — the reader cannot tell a dropped tracked change from a kept settings
-// flag. So the chip is a button now, and it opens the findings themselves,
-// grouped by what HAPPENED to each, which is the question a reader deciding
-// whether to save over the original is actually asking:
+// (`desk-11-import-findings.png`). Verbatim retention is only an advantage if
+// loss is detected AND reported, and a number with nothing behind it reports
+// that something happened without saying what — the reader cannot tell a
+// dropped tracked change from a kept settings flag. So the chip is a button
+// now, and it opens the findings themselves, grouped by what HAPPENED to each,
+// which is the question a reader deciding whether to save over the original is
+// actually asking:
 //
 //   lost          `retentionOutcome: not_retained` — gone from the saved file;
 //   refused       `blocked` / `rejected` — refused for safety or limits;
@@ -31,8 +31,8 @@
 // before any catalogue exists — and a locale change since must reach it.
 //
 // Each row says what the finding IS in words a reader shares, with the
-// engine's stable id kept beside it, muted, so support can still match it
-// (`109` FID-AT-05; the words and the fallback are `findings_catalogue.mjs`).
+// engine's stable id kept beside it, muted, so support can still match it (the
+// words and the fallback are `findings_catalogue.mjs`).
 //
 // WORD'S OWN BOOKKEEPING is not content. `sample.docx` opened as "Kept in the
 // file, not shown or editable here 183", and 165 of the 183 were revision-save
@@ -42,7 +42,7 @@
 // that says what happened to them, so a dropped thumbnail reads as dropped — and
 // are kept out of the headline counts here: the group's total and the chip's.
 // (`main.js`'s Save status line still counts them; `show()` returns the headline
-// for it to use — `109` FID-FW-01.) They are never hidden: the disclosure is a
+// for it to use.) They are never hidden: the disclosure is a
 // real button with `aria-expanded`, and opening it lists every entry with its
 // count.
 //
@@ -56,7 +56,7 @@ import type { FindingDescription, FindingReportEntry } from "./findings_catalogu
 import { showCompatibilityFindings } from "./save_formats";
 import { defineModal } from "./modal";
 import type { ModalController, ModalOptions } from "./modal";
-import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
+import { currentScope, defineSlice, elementOf } from "./scope";
 
 export interface FindingKind {
   readonly id: string;
@@ -84,13 +84,6 @@ export interface FindingTotals {
 export const FINDING_KINDS: readonly FindingKind[] = Object.freeze([
   Object.freeze({ id: "lost", key: "findings.kind.lost" }),
   Object.freeze({ id: "refused", key: "findings.kind.refused" }),
-  // A PDF's reconstruction (`docs/182` P2): what it says about each construct is
-  // what the IMPORT did to it, because the original file is never written over
-  // and a save to PDF before an edit is that file. So these three are named by
-  // the model outcome, not by retention, and only for `pdf.import.*` ids.
-  Object.freeze({ id: "pdfOmitted", key: "findings.kind.pdfOmitted" }),
-  Object.freeze({ id: "pdfDegraded", key: "findings.kind.pdfDegraded" }),
-  Object.freeze({ id: "pdfInferred", key: "findings.kind.pdfInferred" }),
   Object.freeze({ id: "approximated", key: "findings.kind.approximated" }),
   Object.freeze({ id: "preserved", key: "findings.kind.preserved" }),
   Object.freeze({ id: "other", key: "findings.kind.unsorted" }),
@@ -99,11 +92,6 @@ export const FINDING_KINDS: readonly FindingKind[] = Object.freeze([
 /** Which group one report entry belongs to. Retention first: a construct that
  *  was approximated AND not kept is, to a reader, not kept. */
 export function findingKind(entry: CompatibilityEntry | null | undefined): string {
-  if (String(entry?.feature ?? "").startsWith("pdf.import.")) {
-    if (entry?.modelOutcome === "omitted") return "pdfOmitted";
-    if (entry?.modelOutcome === "degraded") return "pdfDegraded";
-    if (entry?.modelOutcome === "mapped") return "pdfInferred";
-  }
   const retention = entry?.retentionOutcome;
   if (retention === "not_retained") return "lost";
   if (retention === "blocked" || retention === "rejected") return "refused";
@@ -215,45 +203,14 @@ export const compatFindingsSlice = defineSlice("compatFindings", () => ({
   featureId: "",
   bookkeepingLabel: "",
   bookkeepingNote: "",
-  pdf: null as { kind: string; title: string; facts: readonly { fact: string; text: string }[]; none: string | null } | null,
-  ocr: null as { title: string; state: string; text: string } | null,
-  actions: [] as readonly { id: string; label: string; enabled: boolean; reason: string | null }[],
   onlyBookkeeping: null as string | null,
   groups: [] as readonly FindingGroupView[],
   expanded: [] as readonly string[],
 }));
 
-/** The dialog's PDF command buttons, for `ui/CompatibilityFindingsDialog.tsx`. */
-export const compatFindingsLocal = defineLocal("compatFindings", () => ({ runAction: null as ((id: string) => void) | null }));
-
-export interface CompatibilityAction {
-  id: string;
-  label: string;
-  enabled: boolean;
-  reason?: string;
-  run(): void;
-}
-
-export interface CompatibilityOcr {
-  rasterPages?: number;
-  hybridPages?: number;
-  provider?: string | null;
-}
-
-export interface CompatibilityShowOptions {
-  origin?: string | null;
-  layout?: string | null;
-  ocr?: CompatibilityOcr | null;
-  actions?: (() => CompatibilityAction[]) | null;
-}
-
 interface CompatibilityState {
   reportJson: string;
   phase: string;
-  origin: string | null;
-  layout: string | null;
-  ocr: CompatibilityOcr | null;
-  actions: (() => CompatibilityAction[]) | null;
   totals: FindingTotals;
 }
 
@@ -275,7 +232,7 @@ export interface CompatibilityCommand {
 }
 
 export interface CompatibilityFindings {
-  show(reportJson: string | null | undefined, phase: string, options?: CompatibilityShowOptions): number;
+  show(reportJson: string | null | undefined, phase: string): number;
   open(): void;
   commands(): CompatibilityCommand[];
 }
@@ -297,19 +254,8 @@ export function createCompatibilityFindings(io: CompatibilityFindingsIo): Compat
   let current: CompatibilityState = {
     reportJson: "",
     phase: "import",
-    origin: null,
-    layout: null,
-    ocr: null,
-    actions: null,
     totals: { headline: 0, bookkeeping: 0, entries: 0 },
   };
-  /** Whether the dialog has the PDF disclosure to say, findings or none: a
-   *  PDF opened for editing, or a flowing document converted from one. */
-  const disclosing = () =>
-    (current.origin === "pdf" || current.origin === "pdfReflow") && current.phase === "import";
-  /** The PDF commands shown, by id, so a press runs the one it shows. */
-  let shownActions: CompatibilityAction[] = [];
-
   /** One finding: its words first, its count, where it is, and the engine's id
    *  last and muted — the thing support matches on, read last by a screen
    *  reader too, after the words. Its `title` says what it is. Not a
@@ -343,54 +289,10 @@ export function createCompatibilityFindings(io: CompatibilityFindingsIo): Compat
       .map(({ entry, described }) => findingRow(described, entry));
   }
 
-  /** What a PDF-origin document IS, said before its findings (`docs/182`,
-   *  `docs/131` §16.2): processed here, a reconstruction, the original kept. */
-  function pdfDisclosure() {
-    const reflowed = current.origin === "pdfReflow";
-    // The default open (`docs/182` §4): the PDF rebuilt as a flowing document,
-    // its exact layout one command away.
-    const flowing = !reflowed && current.layout === "flowing";
-    const facts = reflowed
-      ? ["findings.pdfReflow.new", "findings.pdfReflow.inferred", "findings.pdfReflow.source", "findings.pdf.local"]
-      : flowing
-        ? ["findings.pdf.local", "findings.pdfReflow.inferred", "findings.pdfFlowing.keepLayout", "findings.pdfFlowing.save"]
-        : ["findings.pdf.local", "findings.pdf.reconstruction", "findings.pdf.original"];
-    return {
-      kind: reflowed ? "pdfReflowDisclosure" : flowing ? "pdfFlowingDisclosure" : "pdfDisclosure",
-      title: t(reflowed || flowing ? "findings.pdfReflow.title" : "findings.pdf.title"),
-      facts: facts.map((key) => ({ fact: key.slice(key.lastIndexOf(".") + 1), text: t(key) })),
-      none: current.totals.entries === 0 ? t("findings.pdf.none") : null,
-    };
-  }
-
-  /** What OCR did to a PDF, or could do: said whenever a page is a scan, so
-   *  "the text of page 3 is only a picture" is never left for the reader to
-   *  discover (`docs/182` §20). */
-  function ocrSection() {
-    const ocr = current.ocr;
-    const scanned = (ocr?.rasterPages ?? 0) + (ocr?.hybridPages ?? 0);
-    if (current.origin !== "pdf" || !ocr || scanned === 0) return null;
-    return ocr.provider
-      ? { title: t("findings.pdf.ocrTitle"), state: "applied", text: t("findings.pdf.ocrApplied", { provider: ocr.provider }) }
-      : { title: t("findings.pdf.ocrTitle"), state: "pending", text: t("findings.pdf.ocrPending", { count: n(scanned) }) };
-  }
-
-  /** The PDF commands as buttons beside Done. A disabled one keeps its
-   *  reason as its title; running one closes this dialog first. */
-  function renderActions() {
-    shownActions = disclosing() ? current.actions?.() ?? [] : [];
-    return shownActions.map((action) => ({
-      id: action.id,
-      label: action.label,
-      enabled: action.enabled,
-      reason: !action.enabled && action.reason ? action.reason : null,
-    }));
-  }
-
   function render(expanded?: readonly string[]) {
     // The intro is a sentence of two clauses, so it opens the BODY rather than
-    // wrapping under the title: a dialog's description is one line (`docs/184`
-    // D1, audit DIALOGS-13). It stays the dialog's accessible description.
+    // wrapping under the title: a dialog's description is one line. It stays
+    // the dialog's accessible description.
     compatFindingsSlice.set(scope, {
       title: t("findings.title"),
       intro: t(current.phase === "export" ? "findings.exportIntro" : "findings.importIntro"),
@@ -399,9 +301,6 @@ export function createCompatibilityFindings(io: CompatibilityFindingsIo): Compat
       featureId: t("findings.featureId"),
       bookkeepingLabel: t("findings.bookkeeping.label"),
       bookkeepingNote: t("findings.bookkeeping.note"),
-      pdf: disclosing() ? pdfDisclosure() : null,
-      ocr: disclosing() ? ocrSection() : null,
-      actions: renderActions(),
       onlyBookkeeping: current.totals.headline === 0 && current.totals.bookkeeping > 0 ? t("findings.bookkeeping.only") : null,
       // The headline counts what a reader would miss. A group holding only
       // bookkeeping states no number here; its count is on the disclosure.
@@ -418,15 +317,8 @@ export function createCompatibilityFindings(io: CompatibilityFindingsIo): Compat
     });
   }
 
-  compatFindingsLocal(scope).runAction = (id) => {
-    const action = shownActions.find((candidate) => candidate.id === id);
-    if (!action) return;
-    modal.close();
-    action.run();
-  };
-
   function open() {
-    if (current.totals.entries === 0 && !disclosing()) return;
+    if (current.totals.entries === 0) return;
     /** Which kind groups' bookkeeping is open. Reset at every open, kept across a
      *  re-render while open, so a save under an open dialog does not fold what
      *  the reader just unfolded. */
@@ -440,20 +332,9 @@ export function createCompatibilityFindings(io: CompatibilityFindingsIo): Compat
     /** Records a report and paints the chip. Returns the HEADLINE count — the
      *  occurrences a reader would miss, Word's own bookkeeping excluded — which
      *  is the number the chip prints and the one a status line should say. */
-    show(reportJson: string | null | undefined, phase: string, { origin = null, layout = null, ocr = null, actions = null }: CompatibilityShowOptions = {}) {
+    show(reportJson: string | null | undefined, phase: string) {
       const totals: FindingTotals = reportJson ? findingTotals(reportJson) : { headline: 0, bookkeeping: 0, entries: 0 };
-      // An export report keeps the open document's origin and actions: the
-      // document is still what it was opened as.
-      const keep = phase === "export" ? current : { origin, layout, ocr, actions };
-      current = {
-        reportJson: reportJson ?? "",
-        phase,
-        origin: keep.origin,
-        layout: keep.layout,
-        ocr: keep.ocr,
-        actions: keep.actions,
-        totals,
-      };
+      current = { reportJson: reportJson ?? "", phase, totals };
       showCompatibilityFindings(io.chip, totals.headline, phase, scope);
       if (modal.isOpen) render();
       return totals.headline;
@@ -469,7 +350,7 @@ export function createCompatibilityFindings(io: CompatibilityFindingsIo): Compat
         label: t("findings.command"),
         group: "File",
         kw: "compatibility findings import export report loss lost fidelity check issues conversion",
-        enabled: current.totals.entries > 0 || disclosing(),
+        enabled: current.totals.entries > 0,
         disabledReason: t("findings.none"),
         run: open,
       },

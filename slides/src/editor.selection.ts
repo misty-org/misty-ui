@@ -2,36 +2,35 @@
 // Copyright 2026 CasualOffice
 
 // Shape selection on the stage: click to select, drag to move, PowerPoint's eight
-// resize handles and one rotate handle, arrow-key nudge, Delete (`VS-06`).
+// resize handles and one rotate handle, arrow-key nudge, Delete.
 //
-// Shaped after Misty Sheets's `webapp/editor.selection.js` at `b23c67c` (webapp/README.md,
-// owner instruction 42): the selection lives here and nowhere else, and every verb
-// goes through the command registry. The geometry is new, since a slide's objects are
-// rotated boxes, not cells.
+// Shaped after Misty Sheets's `webapp/editor.selection.js` at `b23c67c`: the selection
+// lives here and nowhere else, and every verb goes through the command registry. The
+// geometry is new, since a slide's objects are rotated boxes, not cells.
 //
 // The engine keeps the model. This module asks it for the slide's selectable shapes
 // (numbers only: node, box in EMU, rotation, lock flags; no document text) and draws
 // the outline over the engine's picture. A drag moves the outline and a translucent
 // copy of the shape cut from the slide picture, by CSS transform, so it follows the
-// pointer at once; the edit is sent once, when the pointer is released (docs/24:
-// intermediate positions are not edits), and the engine redraws the slide once.
+// pointer at once; the edit is sent once, when the pointer is released (intermediate
+// positions are not edits), and the engine redraws the slide once.
 //
 // As PowerPoint: a press inside a shape that holds text puts the caret there
 // (`editor.text.js`); a press on its border, or on a shape without text, selects it
 // and drags it.
 //
-// Several shapes (`UX-003`): Shift-click or Ctrl-click adds or removes one, a drag
+// Several shapes: Shift-click or Ctrl-click adds or removes one, a drag
 // from an empty part of the slide draws a marquee that selects every shape wholly
 // inside it, and a drag of any selected shape moves them all. A group move, delete,
 // nudge, align or distribute is one engine call and one undo step. Handles show
 // only on a single selection, as PowerPoint's.
 //
-// Groups (`UX-015`), as PowerPoint: a first click selects the group, a second
+// Groups, as PowerPoint: a first click selects the group, a second
 // selects the shape inside it, or puts the caret in its text, and typing with that
 // shape selected types into it. The engine gives each shape inside a group its box
 // on the slide, and maps a box sent back into the group's own coordinates.
 //
-// Smart guides (`PAR-15`): while shapes move, their left, centre and right edges and
+// Smart guides: while shapes move, their left, centre and right edges and
 // their top, middle and bottom snap to another shape's, or to the slide's edges and
 // centre lines, when within a few pixels, and a red dashed line shows each match, as
 // PowerPoint's. Alt held during the drag turns snapping off.
@@ -116,7 +115,7 @@ let shapesToken = 0;
 let shapesFor: number | null = null;   // the slide index `shapes` was read for; null until read
 let pendingPress: { p: Point; shift: boolean } | null = null; // a press made before the shapes were read: { p, shift }
 /// The groups a click has gone into, outermost first, each with the shapes directly
-/// inside it as the engine placed them on the slide (`UX-015`): a press inside the
+/// inside it as the engine placed them on the slide: a press inside the
 /// group picks among these.
 let levels: GroupLevel[] = [];        // [{ group, kids: [shape] }]
 
@@ -188,7 +187,7 @@ function hit([px, py]: Point, list: ShapeBox[] = shapes): ShapeBox | null {
 
 /// Whether a press at `p` lands on `s`. A group is pressed only where a shape inside
 /// it is, as PowerPoint's: the empty parts of its box let the press through to the
-/// shapes under it (`UX-015`).
+/// shapes under it.
 function covers(s: ShapeBox, p: Point, slop: number, depth = 0): boolean {
   const [lx, ly] = local(s, p);
   if (Math.abs(lx) > s.cx / 2 + slop || Math.abs(ly) > s.cy / 2 + slop) return false;
@@ -254,7 +253,7 @@ function paintSoon(): void {
   requestAnimationFrame(() => { frameQueued = false; paint(); });
 }
 
-/* ── Smart guides (`PAR-15`) ────────────────────────────────────────────── */
+/* ── Smart guides ────────────────────────────────────────────── */
 
 /// The upright box a shape covers, rotation included: `[left, top, right, bottom]`.
 function bounds(s: Pick<ShapeBox, "x" | "y" | "cx" | "cy" | "rot">): [number, number, number, number] {
@@ -433,7 +432,7 @@ function paintSelection(): void {
   for (const el of [...l.children]) if (!el.classList.contains("sel-ghost")) el.remove();
   if (state.reading || !state.deck) return;
   // Empty text placeholders show where to click, as PowerPoint's dashed prompt; a
-  // drawn shape or text box with no text shows none (`SHAPE-02`).
+  // drawn shape or text box with no text shows none.
   const k = scale();
   for (const s of shapes) {
     if (!s.empty || !(s.flags & PLACEHOLDER) || (text.editing() && s.node === selected)) continue;
@@ -548,7 +547,7 @@ function onDown(e: PointerEvent): void {
     return;
   }
   // The slide is drawn but its shapes are not read yet: hold the press, and the
-  // keys typed after it, until they are (`VS-19`).
+  // keys typed after it, until they are.
   if (shapesFor !== state.current) {
     pendingPress = { p, shift: e.shiftKey };
     text.hold();
@@ -558,7 +557,7 @@ function onDown(e: PointerEvent): void {
 }
 
 /// A press at slide point `p` on the shapes as read. `add`: Shift or Ctrl was held,
-/// so the press adds the shape to the selection or takes it out (`UX-003`).
+/// so the press adds the shape to the selection or takes it out.
 function press(p: Point, shift: boolean, add = false): boolean {
   const top = hit(p);
   if (add && !text.editing()) {
@@ -583,10 +582,10 @@ function press(p: Point, shift: boolean, add = false): boolean {
     paintSoon();
     return false;
   }
-  // Inside a group already selected, the shape under the press (`UX-015`).
+  // Inside a group already selected, the shape under the press.
   const { found, depth } = deepHit(top, p);
   levels = levels.slice(0, depth);
-  // A press inside a shape that holds text puts the caret there (`VS-05`).
+  // A press inside a shape that holds text puts the caret there.
   if (found && found.part != null && interior(found, p)) {
     others = [];
     selected = found.node;
@@ -600,7 +599,7 @@ function press(p: Point, shift: boolean, add = false): boolean {
   select(found ? found.node : null);
   if (found && found.flags & GROUP) enterGroup(found);
   // A press inside a table, off its border, types in the cell under it, as
-  // PowerPoint's; it selected the table only, and typing went nowhere (`UX-015`).
+  // PowerPoint's; it selected the table only, and typing went nowhere.
   if (found && found.flags & TABLE && tablePress && interior(found, p)) {
     tablePress(found, p);
     return false;
@@ -714,7 +713,7 @@ function onUp(): void {
 
 /* ── Edits ──────────────────────────────────────────────────────────────── */
 
-/// A text edit's undo state (`VS-05`): the one history serves both slices.
+/// A text edit's undo state: the one history serves both slices.
 export function noteUndoState(u: unknown): void {
   afterEdit({ undo: u });
 }
@@ -746,7 +745,7 @@ async function commit(b: ShapeBox): Promise<void> {
   slides.redrawSlide(index);
 }
 
-/// Send several boxes as one edit, one undo step (`UX-003`).
+/// Send several boxes as one edit, one undo step.
 async function commitMany(boxes: ShapeBox[]): Promise<void> {
   if (!boxes.length) { paint(); return; }
   const index = state.current;
@@ -782,12 +781,12 @@ export async function deleteSelection(): Promise<void> {
 }
 
 /// Undo once, as Undo does, and resolve when the slide is drawn again: Paste Special
-/// takes a paste back this way to paste it another way (`PAR-11`).
+/// takes a paste back this way to paste it another way.
 export const undoStep = (): Promise<void> => history("undo");
 /// Redo once, as Redo does: the text editor's Ctrl+Y, queued behind its edits.
 export const redoStep = (): Promise<void> => history("redo");
 
-/// Undos and redos sent and not yet answered (`UX-015`). Ctrl+Z then Ctrl+Y pressed
+/// Undos and redos sent and not yet answered. Ctrl+Z then Ctrl+Y pressed
 /// together lost the redo: Redo was enabled from the undo state of the last answer,
 /// which the undo had not given yet, so the redo was refused. As Misty Sheets's `doUndo`
 /// and `doRedo` (`misty-sheets/webapp/editor.selection.js`), the engine's history is the
@@ -815,15 +814,15 @@ async function historyOnce(op: "undo" | "redo"): Promise<void> {
       size?: [number, number];
     };
     afterEdit(r);
-    // A theme, the slide size or several backgrounds (`VS-12`): every slide is drawn again.
-    // An undo's answer carries no count: none means the list is unchanged (`UX-015`;
-    // an undone Slide Size was left drawn at the new size).
+    // A theme, the slide size or several backgrounds: every slide is drawn again. An undo's
+    // answer carries no count: none means the list is unchanged (an undone Slide Size was
+    // left drawn at the new size).
     const deckCount = state.deck?.count ?? 0;
     const count = typeof r.count === "number" ? r.count : undefined;
     const slide = typeof r.slide === "number" ? r.slide : -1;
     const same = count === undefined || count === deckCount;
     if (slide === -2 && same) { slides.redrawAll(r.size); return; }
-    // A slide added, deleted, moved or hidden comes back too (`VS-08`): the pane is
+    // A slide added, deleted, moved or hidden comes back too: the pane is
     // read again whenever the count changed or no single slide was named.
     if (count !== undefined && (count !== deckCount || slide < 0)) {
       slides.reloadList(count, slide >= 0 ? slide : state.current);
@@ -848,7 +847,7 @@ function nudge(dx: number, dy: number): void {
 }
 
 /// Place the primary shape at box `b` (EMU): the Format Shape pane's Size and
-/// Position fields (`UX-003`).
+/// Position fields.
 export function place(b: Partial<Pick<ShapeBox, "x" | "y" | "cx" | "cy" | "rot">>): void {
   const s = shape();
   if (!s) return;
@@ -911,25 +910,25 @@ function select(node: number | null): void {
 }
 
 export function hasSelection(): boolean { return !!shape(); }
-/// The stage's shapes as last read, and the slide they were read for (`COL-04`:
-/// another participant's selection is outlined from them).
+/// The stage's shapes as last read, and the slide they were read for (another
+/// participant's selection is outlined from them).
 export function allShapes(): ShapeBox[] { return shapesFor === state.current ? shapes : []; }
-/// Every selected shape's node, the primary last (`UX-003`).
+/// Every selected shape's node, the primary last.
 export function selectedNodes(): number[] { return chosen().map((s) => s.node); }
 /// Every selected shape, the primary last.
 export function selectedShapes(): ShapeBox[] { return chosen().map((s) => ({ ...s })); }
 /// Select these nodes once the stage's shapes are next read: a paste or duplicate.
 export function selectNodes(nodes: number[]): void { pendingSelect = nodes.length ? [...nodes] : null; }
-/// The selected shape's node, or `null` (`VS-10`'s Animations tab acts on it).
+/// The selected shape's node, or `null` (the Animations tab acts on it).
 export function selectedNode(): number | null { return shape()?.node ?? null; }
 
-/// The selected shape's box and flags, or null (`VS-11`: tables and charts read it).
+/// The selected shape's box and flags, or null (tables and charts read it).
 export function selectedShape(): ShapeBox | null { return shape(); }
 
 /// A right-click at `e`, before its menu opens: a shape not selected is selected
 /// first, as PowerPoint does, so the menu acts on what was clicked; one already
 /// selected keeps the selection it is part of, and text being typed in stays so.
-/// A right-click on an empty part of the slide clears the selection (`UX-003`).
+/// A right-click on an empty part of the slide clears the selection.
 export function selectForMenu(e: MouseEvent): void {
   if (!state.deck || shapesFor !== state.current) return;
   const p = pointer(e);
@@ -947,7 +946,7 @@ export function selectForMenu(e: MouseEvent): void {
 export function deselect(): void { if (selected != null || others.length) select(null); }
 
 let pendingSelect: number | number[] | null = null;
-/// Select `node` once the stage's shapes are next read: a shape just inserted (`VS-08`).
+/// Select `node` once the stage's shapes are next read: a shape just inserted.
 export function selectNode(node: number): void { pendingSelect = node; }
 
 /// The slide on the stage changed or was redrawn: read its shapes again,
@@ -1023,7 +1022,7 @@ async function kidsOf(index: number, group: number, depth: number): Promise<Shap
   }
 }
 
-/// Group `g` was selected: the next press inside it picks a shape inside (`UX-015`).
+/// Group `g` was selected: the next press inside it picks a shape inside.
 function enterGroup(g: ShapeBox): void {
   if (!levels.some((l) => l.group === g.node)) levels.push({ group: g.node, kids: g.kids || [] });
 }
@@ -1044,7 +1043,7 @@ export function reset(deckChanged?: boolean): void {
 /// Keys while the stage has a selection. Returns true when the key was used.
 export function onKey(e: KeyboardEvent): boolean {
   // A key typed just after a click into text, while the box opens, is the box's: taken
-  // here, it typed at the text's end and dropped the click's caret (`UX-015`).
+  // here, it typed at the text's end and dropped the click's caret.
   if (text.ownsKeys()) return false;
   const mod = e.ctrlKey || e.metaKey;
   if (mod && !e.altKey && (e.key === "z" || e.key === "Z") && !e.shiftKey) { e.preventDefault(); run("edit.undo"); return true; }

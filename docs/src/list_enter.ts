@@ -2,8 +2,7 @@
 // Copyright 2026 CasualOffice
 // Enter on an EMPTY list item leaves the list, as in Word and Google Docs:
 // one level out when the item is nested, out of the list at the outermost
-// level. Pressing Enter twice is the universal way out of a list (`docs/109`
-// UX-058, audit CANVAS-02).
+// level. Pressing Enter twice is the universal way out of a list.
 //
 // One rule for every way a paragraph break arrives — the Enter key AND the
 // `beforeinput` `insertParagraph` an on-screen keyboard or IME sends — so a

@@ -5,7 +5,7 @@
 //
 // Every one of these is pure — no DOM, no engine handle, no module state — and
 // every one of them is where the interesting bugs are. They were nevertheless
-// only reachable through `main.js` (`109` HF-085), so the cases that actually
+// only reachable through `main.js`, so the cases that actually
 // break them (an apostrophe after "café", a title-cased "don't", a sentence
 // ending in `?"`) could only be exercised through a full browser run.
 //
@@ -61,7 +61,7 @@ export interface RichRun {
  * `runs` — a `copyRichRuns` payload — with Change-case `mode` applied to its
  * text, every run's formatting untouched.
  *
- * Moved out of `main.js` to pay for the folding chrome's wiring (`109` FOLD-004),
+ * Moved out of `main.js` to pay for the folding chrome's wiring,
  * and it belongs here anyway: the hard part is not the case mapping but the
  * RE-SLICING, which is pure and was previously only reachable through a browser.
  *
@@ -193,7 +193,7 @@ export interface SmartQuoteTypedIo {
  * or any Cyrillic or CJK word it lands INSIDE a multi-byte character, the
  * engine's clamp snaps it forward past `offset`, the read returns "", and an
  * empty prefix reads as start-of-paragraph — so every apostrophe typed after a
- * non-ASCII letter came out as an OPENING quote (`docs/104` HF-055). The fix is
+ * non-ASCII letter came out as an OPENING quote. The fix is
  * to never synthesize an engine offset in JavaScript: read the whole prefix from
  * 0, which is a boundary by definition, and take its last code point.
  *

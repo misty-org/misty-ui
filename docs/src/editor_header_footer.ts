@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Header and footer editing: entering and leaving a running band, its markers
-// and context, notes, and the page-setup gate. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// and context, notes, and the page-setup gate. Moved out of `main.js`
+// unchanged; it reaches the rest of the editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { runWrapPlan, wrapAvailability, wrapPlan } from "./object_arrange";
 import { list, t } from "./i18n";
@@ -160,7 +160,7 @@ export interface EditorHeaderFooterEd {
   insertImageFromFile(): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createHeaderFooter(ed: EditorHeaderFooterEd) {
   // ---- Header / footer editing -----------------------------------------------
@@ -170,7 +170,7 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
 
   // ---- Header / footer markers -------------------------------------------------
   // LibreOffice Writer raises a marker with a `+` button when the pointer is in the
-  // top or bottom margin, and that is the affordance adopted in docs/85 §8d. Word
+  // top or bottom margin, and that is the affordance adopted in the design. Word
   // and Docs rely on a bare double-click, which is invisible to anyone who has not
   // been told about it — and an ABSENT header has nothing to double-click on, so
   // the capability is unreachable without knowing the command exists. This is the
@@ -442,11 +442,11 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
       if (!bands) continue;
       const { sy } = ed.scaleOf(page);
       if (page.pageNumber === ed.runningEditPage) placeBandBar(page, band, bands, sy);
-      // The INACTIVE layer, dimmed (docs/174 OL-08): Word and ONLYOFFICE both
-      // grey the body while a header or footer is open, so which layer the
-      // keystrokes reach is visible at a glance. A veil between the two bands,
-      // over the raster, never in it — dimming the whole sheet is what washed
-      // out the band being edited before (see `.running-band`'s comment).
+      // The INACTIVE layer, dimmed: Word greys the body while a header or
+      // footer is open, so which layer the keystrokes reach is visible at a
+      // glance. A veil between the two bands, over the raster, never in it —
+      // dimming the whole sheet is what washed out the band being edited before
+      // (see `.running-band`'s comment).
       paints.push({
         host: page.wrap!,
         footer: band === "footer",
@@ -557,7 +557,7 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
   /** Puts the caret in a page's header or footer, entering the context. Used by
    *  the double-click in the band and by the Insert menu / palette commands —
    *  a double-click alone is invisible to anyone who has not been told about it,
-   *  and an ABSENT header has nothing to double-click on (docs/85 §8d). */
+   *  and an ABSENT header has nothing to double-click on. */
   function editRunningContent(band: string, page: HeaderFooterPage | null = pageInView()) {
     if (!ed.doc || !page) return;
     const hit = probeRunningBand(page, band);
@@ -586,7 +586,7 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
     void createRunningContent(band, page);
   }
 
-  /** Changes a floating object's text-wrap mode (docs/85 §5.3), as one undoable op.
+  /** Changes a floating object's text-wrap mode, as one undoable op.
    *  Blocked fail-closed in Suggesting/Viewing mode by `runEdit`'s gate. */
   function setObjectWrap(mode: Parameters<typeof wrapPlan>[0]) {
     const state = ed.arrangeState();
@@ -595,12 +595,12 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
     // An empty plan means the object is already in that mode: a chip that
     // re-asserts the current choice must not fill the undo stack.
     if (plan.length === 0) return;
-    // ONE engine action (`docs/109` OL-04): as two calls only the second
+    // ONE engine action: as two calls only the second
     // result's pages were repainted and the text did not reflow.
     ed.runEdit(() => runWrapPlan(ed.doc!, state.root, plan), { gate: true });
   }
 
-  /** Deletes the selected object as one undoable action (docs/85 §4). Mirrors the
+  /** Deletes the selected object as one undoable action. Mirrors the
    *  wrap op's apply path: `runEdit(..., { gate:true })` is the single fail-closed
    *  gate (read-only in Viewing, untracked-blocked in Suggesting). The object
    *  selection is dropped inside the thunk — which `runEdit` only runs once the gate
@@ -610,7 +610,7 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
     if (!ed.objectSelection || ed.objectSelection.mode !== "selected" || !ed.objectSelection.canDelete) return;
     const root = ed.objectSelection.ref.root;
     // A member of a group is deleted ALONE, as in Word; sending it to the root
-    // deleted everything grouped with it (HF-214).
+    // deleted everything grouped with it.
     const member = ed.insideGroupSelection() ? ed.objectSelection.node : null;
     ed.runEdit(
       () => {
@@ -624,14 +624,14 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
   }
 
 
-  // ---- The open band's own chrome, and the band commands (HF-192, RM-23) ------
+  // ---- The open band's own chrome, and the band commands ------
   // Google Docs' shape: while a header or footer is open, the band carries a
   // small bar of its own — here Link to previous, Different first page, an
   // Options menu (odd/even pages, the page-number positions, the settings
-  // dialog, Remove) and Close. ONLYOFFICE puts the same controls on a contextual
-  // Header & Footer tab (`view/HeaderFooterTab.js` L63-87); this chrome has no
-  // contextual tab to spend and the ribbon must fit 1280px, so the controls go
-  // where the band is, which is also where Word's and Docs' users look.
+  // dialog, Remove) and Close. Word puts the same controls on a contextual Header
+  // & Footer tab; this chrome has no contextual tab to spend and the ribbon must
+  // fit 1280px, so the controls go where the band is, which is also where Word's
+  // and Docs' users look.
   //
   // ONE element, moved to the open page's sheet on every redraw rather than
   // rebuilt: rebuilding it would blur a control the keyboard is on every time an
@@ -671,7 +671,7 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
 
   /** Links one band of the page in view to the previous section's, or gives the
    *  section its own copy (`setRunningLinked`). The copy keeps the page number
-   *  and the pictures (`docs/129` §2), and the caret, if it was in the band,
+   *  and the pictures, and the caret, if it was in the band,
    *  follows into the copy. Says what it did, and refuses out loud on the first
    *  section, which has nothing to link to. */
   async function setLinked(band: string, linked: boolean, page: HeaderFooterPage | null = runningEditPageOrView()) {
@@ -793,7 +793,7 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
       firstPage: variants.firstPage === true,
       oddEven: variants.evenOdd === true,
       // `aria-disabled`, not `disabled`: a menu row the keyboard cannot land on
-      // cannot tell anyone why it is unavailable (SKILL §10).
+      // cannot tell anyone why it is unavailable.
       removeBand: band,
       removeReason,
     });
@@ -871,11 +871,11 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
     void fromBar(() => action(align));
   };
 
-  // ---- The contextual Header & Footer tab (docs/174 OL-08) --------------------
-  // ONLYOFFICE's HeaderFooterTab and Word's Header & Footer tab: enabled, and
-  // selected, only while a band is open; the tab that was showing comes back
-  // when the band closes. Every control runs the SAME function as the band bar,
-  // the Insert menu and the palette — this is a face, not a second path.
+  // ---- The contextual Header & Footer tab --------------------
+  // Word's Header & Footer tab: enabled, and selected, only while a band is open;
+  // the tab that was showing comes back when the band closes. Every control runs
+  // the SAME function as the band bar, the Insert menu and the palette — this is
+  // a face, not a second path.
   const hfTab = () => ed.ribbonTabs.find((tab) => tab.dataset.tab === "headerFooter") ?? null;
   /** The tab showing when the band opened, restored when it closes. */
   let tabBeforeBand: string | null = null;

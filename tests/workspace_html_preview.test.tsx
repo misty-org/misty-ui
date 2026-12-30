@@ -82,9 +82,9 @@ it("steps and resets zoom locally and reloads only the document", () => {
 });
 
 it("declines overlarge or deeply nested documents before displaying a partial result", () => {
-  render(preview("a".repeat(1024 * 1024 + 1)));
+  render(preview("a".repeat(10 * 1024 * 1024 + 1)));
   expect(screen.queryByTitle("page.html")).toBeNull();
   expect(screen.getByRole("status").textContent).toContain("Source");
   expect(workspaceHtmlDocument("<div>".repeat(90))).toBeUndefined();
-  expect(workspaceHtmlDocument("<br>".repeat(20001))).toBeUndefined();
+  expect(workspaceHtmlDocument("<br>".repeat(60001))).toBeUndefined();
 });

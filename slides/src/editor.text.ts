@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Text editing on the stage (`VS-05`): click into a text box, see a caret, type,
+// Text editing on the stage: click into a text box, see a caret, type,
 // delete, select, Bold, Italic and Underline, undo and redo.
 //
 // The engine keeps the text and lays it out; this module keeps only where the
 // caret is and draws it. As PowerPoint, one click inside a shape that holds text
-// puts the caret there; `editor.selection.js` (`VS-06`) routes the press, since it
+// puts the caret there; `editor.selection.js` routes the press, since it
 // knows the shapes, and a press on a border selects and drags the shape instead.
 // A click becomes a hit test in the engine, the caret and the selection come back
 // as slide coordinates and are drawn in an SVG over the slide picture, and
@@ -67,16 +67,16 @@ const SETTLE_MS = 400;
 let overlay: SVGSVGElement | null = null;    // <svg> over the slide
 let input: HTMLTextAreaElement | null = null;      // hidden <textarea>
 let formatBits = 0;    // bit 1 bold, 2 italic, 4 underline, 8 strike, 16 superscript, 32 subscript
-/// The pressed state of the Font group's toggles at the caret (`PAR-20`).
+/// The pressed state of the Font group's toggles at the caret.
 export const caretFormatBits = (): number => (selection.editing ? formatBits : 0);
-let runState: string[] | null = null;   // [font, size, align, bulleted] at the caret (`UX-003`)
+let runState: string[] | null = null;   // [font, size, align, bulleted] at the caret
 let composing = false;
 let dragging = false;
 let blink = 0;
 let settleTimer = 0;
 
 /// The open text box: the shape as `[part, node]` and the caret's anchor and focus,
-/// character offsets in its body (`docs/24`). No document text.
+/// character offsets in its body. No document text.
 const selection: TextSelectionState = { object: null, editing: false, anchor: 0, focus: 0 };
 const select = (patch: Partial<TextSelectionState>): TextSelectionState => Object.assign(selection, patch);
 const clearSelection = (): TextSelectionState => select({ object: null, editing: false, anchor: 0, focus: 0 });
@@ -89,7 +89,7 @@ function errorMessage(e: unknown): string {
 /// Whether a text box is open, for the shape selection to stand aside.
 export const editing = (): boolean => selection.editing;
 /// Whether a text box is open or being opened: a key typed in the moment after a
-/// click into text is the box's, not the shape's (`UX-015`).
+/// click into text is the box's, not the shape's.
 export const ownsKeys = (): boolean => selection.editing || opening > 0 || held !== null;
 
 async function call<T = unknown>(fn: string, ...args: unknown[]): Promise<T> {
@@ -105,7 +105,7 @@ const EDITS = new Set(["text_insert", "text_delete", "text_toggle", "text_set_ru
 
 /// The overlay's coordinates are the slide's, in EMU. Set on every draw: a deck of
 /// another size in a frame of the same shape (a 10-inch 16:9 deck after the 13.33-inch
-/// blank one) resizes nothing, so an observer alone left the old size (`UX-013`).
+/// blank one) resizes nothing, so an observer alone left the old size.
 function fitOverlay(): void {
   const box = state.deck && `0 0 ${state.deck.width} ${state.deck.height}`;
   if (overlay && box && overlay.getAttribute("viewBox") !== box) overlay.setAttribute("viewBox", box);
@@ -164,7 +164,7 @@ async function paint(): Promise<void> {
     draw(await geometry());
   } catch (e) {
     // A deck opened, or the box closed, while the engine answered: the question was
-    // about a shape no longer open, so there is nothing to report (`UX-013`).
+    // about a shape no longer open, so there is nothing to report.
     if (state.deck === deck && obj() === at) status(`The caret could not be placed: ${errorMessage(e)}`);
   }
   changed();
@@ -174,7 +174,7 @@ async function paint(): Promise<void> {
 /// thumbnail and the shape list follow once typing pauses.
 let edits = 0;   // edits made through this module
 /// How many edits this module has made: Paste Special redoes a paste only while it is
-/// the last one (`PAR-11`).
+/// the last one.
 export const editCount = (): number => edits;
 
 async function afterEdit(): Promise<void> {
@@ -234,7 +234,7 @@ export function pointerDown(part: number, node: number, p: [number, number], ext
     } else {
       select(extend ? { focus: at } : { anchor: at, focus: at });
     }
-    // A double click selects the word, a triple click the paragraph (`PAR-12`).
+    // A double click selects the word, a triple click the paragraph.
     if (clicks > 1 && !extend) {
       const t = await plain();
       const [a, b] = clicks === 2 ? wordAt(t, at) : paragraphAt(t, at);
@@ -245,7 +245,7 @@ export function pointerDown(part: number, node: number, p: [number, number], ext
   }).finally(() => { opening--; });
 }
 
-/* ── Words and paragraphs (`PAR-12`) ────────────────────────────────────── */
+/* ── Words and paragraphs ────────────────────────────────────── */
 
 /// How long and how near, in milliseconds and screen pixels, a press counts as the
 /// next click of a double or triple click.
@@ -454,7 +454,7 @@ let held: (() => void)[] | null = null;
 /// Opens begun and not yet finished: keys typed meanwhile run after them.
 let opening = 0;
 
-/// A press is waiting for the shapes (`VS-19`): take focus now and keep the keys
+/// A press is waiting for the shapes: take focus now and keep the keys
 /// typed meanwhile, so none is lost.
 export function hold(): void {
   held = held ?? [];
@@ -552,7 +552,7 @@ function toggle(which: number): Promise<void> {
   });
 }
 
-/* ── The Home tab's Font and Paragraph groups, and the clipboard (`UX-003`) ── */
+/* ── The Home tab's Font and Paragraph groups, and the clipboard ── */
 
 /// What the Font and Size boxes, alignment and Bullets show at the caret, or null.
 export const caretRunState = (): string[] | null => (selection.editing ? runState : null);
@@ -598,7 +598,7 @@ export function pasteText(text: string): void {
   if (selection.editing && text) act(() => { void insert(text.replace(/\r\n?/g, "\n"), false); });
 }
 
-/// Paste formatted text (`PAR-11`) at the caret, replacing the selection, as one undo
+/// Paste formatted text at the caret, replacing the selection, as one undo
 /// step: `rich` is `{ texts, looks, lists }` as the engine's `text_paste_rich` takes
 /// them. Resolves to whether it pasted.
 export function pasteRich(rich: RichPaste): Promise<boolean> {
@@ -639,7 +639,7 @@ export function openRange(): [number, number, number, number] | null {
 }
 
 /// Undo or redo from the open box, after every edit queued before it, so a key typed
-/// and Ctrl+Z pressed at once undo that key (`UX-015`). Straight to the engine, not
+/// and Ctrl+Z pressed at once undo that key. Straight to the engine, not
 /// through the command's enabled state, which may not have heard the last edit yet.
 function history(id: "edit.undo" | "edit.redo"): void {
   void serial(async () => {
@@ -710,7 +710,7 @@ function onKeyDown(e: KeyboardEvent): void {
     return;
   }
   if (keyAction(e, false)) { e.preventDefault(); e.stopPropagation(); return; }
-  // PowerPoint's other shortcuts, ahead of the browser (`PAR-13`).
+  // PowerPoint's other shortcuts, ahead of the browser.
   keys.handle(e);
 }
 
@@ -747,7 +747,7 @@ function keyAction(e: KeyLike, probe: boolean): boolean {
   else if (e.key === "Delete") f = () => remove(1);
   else if (e.key === "Enter") f = () => insert(e.shiftKey ? "\v" : "\n", false);
   // Tab at a paragraph's start, or over a selection, demotes it a list level, and
-  // Shift+Tab promotes, as PowerPoint (`PAR-06`); elsewhere Tab types a tab.
+  // Shift+Tab promotes, as PowerPoint; elsewhere Tab types a tab.
   else if (e.key === "Tab" && e.shiftKey && !(e.ctrlKey || e.metaKey)) f = () => level("down");
   else if (e.key === "Tab" && !(e.ctrlKey || e.metaKey)) f = tab;
   else if (e.altKey && e.shiftKey && e.key === "ArrowRight") f = () => level("up");

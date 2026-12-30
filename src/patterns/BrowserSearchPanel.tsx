@@ -110,7 +110,7 @@ export function BrowserSearchPanel({
           />
         </div>
         {rows.length ? (
-          <ul role="listbox" aria-label="Search results" className="max-h-[360px] space-y-0.5 overflow-y-auto p-1.5">
+          <ul role="listbox" aria-label="Search results" className="max-h-80 space-y-0.5 overflow-y-auto p-(--ui-group-inset)">
             {rows.map((row, index) => (
               <RowItem
                 key={row.id}

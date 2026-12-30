@@ -4,9 +4,8 @@
 //
 // The band offered only "−" and "+", so the three zoom operations people
 // actually reach for — Fit width, Fit page, and back to 100% — existed only in
-// the status-bar menu and the command palette. ONLYOFFICE gives each of them a
-// button on the View tab (`ViewTab.js:52-125`: `slot-btn-ftw`, `slot-btn-ftp`,
-// `slot-btn-zoom-100`), and Word the same; stepping by 10% to reach "fit the
+// the status-bar menu and the command palette. Word gives each of them a button
+// on the View tab; stepping by 10% to reach "fit the
 // page" is not a substitute for asking for it.
 //
 // It lives in a module rather than in `main.js` because `main.js` is at its line
@@ -135,7 +134,7 @@ export const ZOOM_STEPS = Object.freeze([0.5, 0.75, 0.9, 1, 1.25, 1.5, 2, 3]);
 
 /** The step either side of `current` on that ladder, or a tenth beyond its ends.
  *
- *  Extracted from `main.js` by the reflow round (`docs/151` §6), which needed
+ *  Extracted from `main.js` by the reflow round, which needed
  *  lines in a file at its ratchet: a table and a search need no browser, and
  *  `view_zoom.test.mjs` can now ask what the steppers do at the ends of it.
  *  `clamp` is passed in because `ZOOM_MIN`/`ZOOM_MAX` belong to the shell rather
@@ -181,7 +180,7 @@ export function fitZoomFactor(
 }
 
 /** The page a fit-zoom measures: the view's page index, bounded by the ENGINE's
- *  page count rather than by the view's own page array (`docs/109` HF-400).
+ *  page count rather than by the view's own page array.
  *
  *  The view's `pages` describe the layout it last rendered, which is not always
  *  the layout the engine now answers from: an open fits the zoom before the first
@@ -211,7 +210,7 @@ export function fitPageIndex(viewIndex: number, engineCount: number): number {
  *  Extracted with `nextZoomStep` and for the same reason. The tokens are matched
  *  in English only, which is a known gap rather than an oversight: the field
  *  DISPLAYS "Fit width" from the catalogue, so a reader in another locale can
- *  read what they typed back but cannot type it. `docs/148` §9 has the row.
+ *  read what they typed back but cannot type it. The design has the row.
  *
  *  Complexity: O(1).
  *

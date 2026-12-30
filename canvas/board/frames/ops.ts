@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Frame edits (BRD-21): draw, join by centre-drop, release on delete, rename.
+// Frame edits: draw, join by centre-drop, release on delete, rename.
 import * as Y from "yjs";
 import { addShape, bbox, deleteShape, getBoardMap, updateShape, type Shape } from "../model";
 import { CONTAINER } from "../kinds";
@@ -62,7 +62,7 @@ export function renameFrame(doc: Y.Doc, boardId: string, id: string, name: strin
   if (v) updateShape(doc, boardId, id, { label: v }, origin);
 }
 
-/** Space between a wrapped selection and its new frame's edge (prototype 3a). */
+/** Space between a wrapped selection and its new frame's edge. */
 export const WRAP_PAD = 24;
 
 /**

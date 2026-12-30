@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // The Table band, merge and split cells, the Table properties inspector, and
-// the Insert table size grid. Moved out of `main.js` unchanged (docs/177); it
+// the Insert table size grid. Moved out of `main.js` unchanged; it
 // reaches the rest of the editor only through the context `ed`.
 import { registerModal } from "./modal";
 import { onButton, closeAllPopovers, closePopover } from "./popover_manager";
@@ -56,7 +56,7 @@ export interface EditorTablePropsEd {
   anchorAt: Parameters<typeof createTableDrawMode>[0]["anchorAt"];
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createTableProps(ed: EditorTablePropsEd) {
   const scope = currentScope();
@@ -76,11 +76,10 @@ export function createTableProps(ed: EditorTablePropsEd) {
     // The "select something first" branch that used to be here was UNREACHABLE —
     // the button is disabled whenever fewer than two cells are selected — and it
     // carried a second, divergent copy of the menu's own sentence. The band's
-    // disabled reason is now that one sentence, from the catalogue (`docs/141`
-    // TBL-03, TBL-05).
+    // disabled reason is now that one sentence, from the catalogue.
     //
     // `mergeTableCellRange` takes the RECTANGLE, not one of the three degenerate
-    // shapes a mode string could name, so an arbitrary drag merges (TBL-17).
+    // shapes a mode string could name, so an arbitrary drag merges.
     const range = ed.tableRange.get();
     if (!ed.selection || !ed.doc || !range) return;
     await announceTableEdit(ed.runEdit(() => ed.doc!.mergeTableCellRange(range.anchorNode, range.focusNode), { gate: true }), "merge", ed.setStatus);
@@ -138,7 +137,7 @@ export function createTableProps(ed: EditorTablePropsEd) {
       description: info.description || "",
       headerRow: info.headerRow,
       fixedLayout: info.fixedLayout,
-      // a merged table sizes its grid columns too (docs/171)
+      // a merged table sizes its grid columns too
       columnWidth: twipsToDialogInches(info.columnWidthTwips),
       columnWidthNote: "Sets the width of the current column.",
       width: twipsToDialogInches(info.tableWidthTwips),
@@ -184,7 +183,7 @@ export function createTableProps(ed: EditorTablePropsEd) {
   function toggleTableProperties(open?: boolean, { follow = false }: { follow?: boolean } = {}) {
     const show = open ?? panelHidden();
     if (show && !reflectTableProperties()) return;
-    // Close-focus is the dock's (`dock_manager.mjs`, audit DIALOGS-05): the
+    // Close-focus is the dock's (`dock_manager.mjs`): the
     // recorded invoker, or the document. Not the ribbon's Table button.
     const panel = panelOf();
     if (panel) panel.hidden = !show;
@@ -307,9 +306,9 @@ export function createTableProps(ed: EditorTablePropsEd) {
   });
 
   // -- Borders and shading, text wrapping and positioning, Draw table ----------
-  // (`table_borders_dialog.mjs`, `table_position_dialog.mjs`, `table_draw_mode.mjs`;
-  // `docs/153` table.borders-dialog, table.text-wrapping, table.position-dialog,
-  // table.draw). Each is a facade the menu, the palette and the ribbon reach.
+  // (`table_borders_dialog.mjs`, `table_position_dialog.mjs`,
+  // `table_draw_mode.mjs`). Each is a facade the menu, the palette and the ribbon
+  // reach.
   const tableEditIo = {
     doc: () => ed.doc,
     caretNode: () => (ed.selection && ed.doc ? ed.selection.focus.node : ""),
@@ -350,6 +349,6 @@ export function createTableProps(ed: EditorTablePropsEd) {
 
   /** Rebuilds the off-screen accessibility mirror for the caret's part of the
    *  document. The projection lives in `a11y_mirror.mjs`; what stays here is the
-   *  editor state it needs and the gated toggle a mirror checkbox runs (HF-178). */
+   *  editor state it needs and the gated toggle a mirror checkbox runs. */
   return { reflectTableProperties, toggleSplitCellDialog, toggleTableProperties };
 }

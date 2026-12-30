@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Diagram mode chrome (DGM-14, approved prototype docs/prototypes/diagram-approved, S1 frames 1c/1d).
-// Loaded lazily from BoardBlock (its own chunk): nothing here is in the initial bundle.
-// The canvas is the board's own view, passed in as `children`; this adds the window around it.
+// Diagram mode chrome. Loaded lazily from BoardBlock (its own chunk): nothing here is in the
+// initial bundle. The canvas is the board's own view, passed in as `children`; this adds the window
+// around it.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import * as Y from "yjs";
 import { ArrowLeft, Command as CmdIcon, Ellipsis, ListTree, Redo2, Undo2 } from "lucide-react";
@@ -56,7 +56,7 @@ export interface DiagramShellProps {
   /** Transaction origin of this view (undo). */
   origin: unknown;
   /** Adds a shape of this kind in the middle of the view (shapes panel). */
-  /** Adds a shape of `kind`; for `icon:node`, `icon` names the built-in icon (DGM-17). */
+  /** Adds a shape of `kind`; for `icon:node`, `icon` names the built-in icon. */
   onAddShape?: (kind: string, icon?: string, paths?: readonly string[]) => void;
   prefs: DiagramPrefs;
   onPrefs: (patch: Partial<DiagramPrefs>) => void;
@@ -73,7 +73,7 @@ export interface DiagramShellProps {
   /** The export dialog (7f/7g), opened from the board options menu. */
   exporting?: boolean;
   onExportClose?: () => void;
-  /** BRD-17: the header controls folded into ⋯ at this width (the board options menu lists them). */
+  /** The header controls folded into ⋯ at this width (the board options menu lists them). */
   onFold?: (items: FoldItem[]) => void;
   children: ReactNode;
 }
@@ -104,7 +104,7 @@ export default function DiagramShell(p: DiagramShellProps) {
   ensureA11yStyles();
   const { doc, boardId, env, anchor, closing, place: ctx } = p;
   const ref = useRef<HTMLDivElement>(null);
-  // BRD-17 (decision 8): the header folds by the diagram window's own width, in em.
+  // The header folds by the diagram window's own width, in em.
   const [fold, setFold] = useState<Fold>("wide");
   useLayoutEffect(() => {
     const el = ref.current;

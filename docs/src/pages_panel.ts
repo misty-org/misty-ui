@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // The Pages navigator: a column of real page thumbnails, and a window on them.
 //
-// Extracted from `main.js` (`109` HF-085) as part of the page-band work,
+// Extracted from `main.js` as part of the page-band work,
 // because the same fact that forced the band forced this: the panel rendered
 // ONE THUMBNAIL PER PAGE of the document. At 14 pages that is a navigator; at
 // the 13,726 pages the ceiling already allowed it is 13,726 `renderPage` calls
@@ -131,7 +131,7 @@ export function reflectPagesPanelSelection(scope: DocsScope, pageNumber: number)
   pagesPanelSlice.set(scope, { active: pageNumber });
 }
 
-// ---- The panel's controller (`docs/148` §9 item 3) --------------------------
+// ---- The panel's controller --------------------------
 //
 // The RENDERING moved out of `main.js` with the page-band work; the CONTROLLER
 // — open/close, what to centre on, following the reader, and jumping — stayed
@@ -148,7 +148,7 @@ export function reflectPagesPanelSelection(scope: DocsScope, pageNumber: number)
 //
 // Complexity: `build` is O(PAGES_PANEL_WINDOW) thumbnails — a fixed 40, never
 // the document — and `sync`, `reflect` and `jump` are O(cards on screen).
-// Nothing here walks the document, which is what `docs/107` §4 requires of
+// Nothing here walks the document, which is what the design requires of
 // anything on a scroll path; `sync` in particular runs on every page-window
 // move.
 import { docToScroll } from "./page_scroll";
@@ -218,7 +218,7 @@ export function createPagesPanel({
   // "" when the navigator may be opened, the reason when it may not. Reflow is
   // the one caller today: its thumbnails would be TILES, and a navigator whose
   // cards read "7" about a rasterisation unit is a lie the reader cannot see
-  // through (`docs/151` §6.4). A reason rather than a boolean because the rail
+  // through. A reason rather than a boolean because the rail
   // tile and the `view.pages` command both have to be able to SAY it — a
   // control that silently does nothing is the failure this repo keeps making.
   withheldReason = () => "",

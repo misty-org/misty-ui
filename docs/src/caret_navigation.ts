@@ -63,7 +63,7 @@ export interface VerticalMoveIo {
  *   * extending with Shift is still a vertical move: the focus travels and the
  *     column persists.
  *
- * Measured before this existed (HF-164): a caret at x = 1456 on a long line,
+ * Measured before this existed: a caret at x = 1456 on a long line,
  * ArrowDown onto a short line (392), then an empty paragraph (346) — and every
  * line after that, long ones included, was entered at 346, in both directions,
  * for the rest of the document.
@@ -212,7 +212,7 @@ export function recoverVerticalMove(direction: string, from: ModelPosition, engi
   // follows it, so "lower on the page" cannot tell that line from this one. The
   // engine can — it orders same-y lines by flow when the line it leaves has no
   // height — and its answer is a different position on the same page and y.
-  // Probing instead skipped that line for the one below it (`docs/109` HF-372).
+  // Probing instead skipped that line for the one below it.
   const level = origin && target && target.page === origin.page && target.y === origin.y;
   const moved = engineResult.node !== from.node || engineResult.offset !== from.offset;
   if (level && moved && origin!.height === 0) return engineResult;
@@ -253,10 +253,10 @@ export function probeVerticalNeighbour(direction: string, from: ModelPosition, i
   return null;
 }
 
-// ---- Visual arrow movement in right-to-left text (`docs/109` UX-061, CANVAS-03)
+// ---- Visual arrow movement in right-to-left text
 //
 // The engine's "left"/"right" are LOGICAL: back and forward in reading order.
-// Word's default (visual cursor movement), Google Docs and ONLYOFFICE all move
+// Word's default (visual cursor movement) and Google Docs both move
 // the caret in the direction of the arrow ON SCREEN, so in Hebrew or Arabic
 // text ArrowLeft goes FORWARD. Ours went backward, i.e. right, on every press.
 

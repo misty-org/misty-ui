@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // The node views of the atom blocks: file attachment, image, link card and embed. Their own
-// chunk (WEB-08 budget), fetched as soon as the editor's code runs (`loadAtomViews` in
+// chunk, fetched as soon as the editor's code runs (`loadAtomViews` in
 // nodes.tsx), so it is there before a document arrives; the schema stays in nodes.tsx.
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { yUndoPluginKey } from "@tiptap/y-tiptap";
@@ -31,7 +31,7 @@ Object.assign(ICONS, {
 
 export function BookmarkView({ node, updateAttributes, editor }: ReactNodeViewProps) {
   const { url, title, description, site, image } = node.attrs as Record<string, string>;
-  // UNF-01: a card a person just inserted asks the server for its preview; while it
+  // A card a person just inserted asks the server for its preview; while it
   // loads, and if it fails, the card is today's hostname card.
   const [phase, setPhase] = useState<"idle" | "loading" | "failed">("idle");
   const [imgFailed, setImgFailed] = useState(false);
@@ -438,7 +438,7 @@ function RenameInput({ value, onDone }: { value: string; onDone(v: string | null
 }
 
 export function ImageView({ node, updateAttributes, editor, selected, getPos }: ReactNodeViewProps) {
-  // Lightbox with zoom, pan and prev/next between the canvas's images (FILE-01).
+  // Lightbox with zoom, pan and prev/next between the canvas's images.
   const expand = (e?: { currentTarget: EventTarget }) => {
     const at = typeof getPos === "function" ? getPos() : undefined;
     const opener = (e?.currentTarget as HTMLElement | undefined) ?? null;

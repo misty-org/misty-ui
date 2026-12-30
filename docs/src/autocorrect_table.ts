@@ -1,18 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 /** The editable AutoCorrect lists, per language: the replace-as-you-type table
- *  and the first-letter exceptions (`docs/153` `text.autocorrect-replace`,
- *  `review.autocorrect-replace-as-you-type`, `text.autocapitalise`; `docs/109`
- *  RM-19).
+ *  and the first-letter exceptions.
  *
- *  THE SHAPE, from the two references. Word keeps one replace/with table per
- *  language and a first-letter exceptions list beside it (AutoCorrect ▸
- *  Exceptions). ONLYOFFICE keeps the exceptions per language and stores only the
- *  user's DIFFERENCE from the built-in list — what was added and what was
- *  removed (`web-apps/apps/common/main/lib/view/AutoCorrectDialog.js:333-341`,
- *  `settings-letter-exception-add-<lang>` / `-rem-<lang>`), so a later release
- *  that improves the built-in list reaches users who customised it, and Reset is
- *  "forget the difference". Both lists here are stored that way.
+ *  THE SHAPE. Word keeps one replace/with table per language and a first-letter
+ *  exceptions list beside it (AutoCorrect ▸ Exceptions). Both lists here store
+ *  only the user's DIFFERENCE from the built-in list — what was added and what
+ *  was removed — so a later release that improves the built-in list reaches
+ *  users who customised it, and Reset is "forget the difference".
  *
  *  A language is its PRIMARY subtag (`en-GB` and `en-US` share `en`): what to
  *  replace and which abbreviations end no sentence are properties of the

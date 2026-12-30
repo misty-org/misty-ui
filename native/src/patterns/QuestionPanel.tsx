@@ -25,7 +25,7 @@ export function QuestionPanel({
     if (error) AccessibilityInfo.announceForAccessibility(error);
   }, [error]);
   return (
-    <View className="mx-3 gap-3 rounded-xl border-[0.5px] border-charcoal-border-strong bg-composer p-3">
+    <View className="mx-3 gap-3 rounded-xl border-[1px] border-charcoal-border-strong bg-composer p-3">
       <View className="px-0.5">
         <View className="flex-row items-start gap-3">
           <Text tone="bright" weight="medium" accessibilityRole="header" className="min-w-0 flex-1">{title}</Text>

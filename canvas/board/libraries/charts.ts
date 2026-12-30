@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Charts and infographics (DGM-14.7): illustrative chart glyphs for diagrams (not data-bound),
+// Charts and infographics: illustrative chart glyphs for diagrams (not data-bound),
 // drawn by us at their default size.
 import { at, join, type Item, type LibraryData } from "./geo";
 

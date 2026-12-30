@@ -3,7 +3,7 @@
 // The compact (Docs-shaped) toolbar: its layout table, its grouping, and the
 // reflow that keeps it from ever scrolling sideways.
 //
-// Extracted from `main.js` (HF-085 ratchet) so the layout is data a test can
+// Extracted from `main.js` so the layout is data a test can
 // read, and so the grouping and overflow logic are not another 200 lines in the
 // god file. The module owns DOM, but it owns only THIS bar: everything it needs
 // from the editor — the command registry, the click binder, the enablement
@@ -17,18 +17,18 @@
 // zoom ‖ style ‖ font ‖ size −/+ ‖ B I U · text colour · highlight ‖ link ·
 // comment · image ‖ align · line spacing · checklist · lists · indent ∓ · clear
 // formatting. Where Docs has something this engine does not, the row is absent
-// rather than present-and-dead (docs/63 forbids dead controls).
+// rather than present-and-dead (the design forbids dead controls).
 //
 // The bar is DECLARED, not hand-bound. Each row names a command id that already
 // exists in `editorCommands()`, so enablement, activation and pressed state all
 // come from the one registry entry the ribbon and the palette use. The
-// alternative — a second set of listeners — is exactly the drift docs/105
-// UX-004/UX-005 records.
+// alternative — a second set of listeners — is exactly the drift the design
+// records.
 //
 // `icon` is a Material Symbols ligature from the SELF-HOSTED face (docs: never
 // add a CDN link, `chrome_fonts.test.mjs` forbids it).
 //
-// ---- Grouping (docs/115 §8) ------------------------------------------------
+// ---- Grouping ------------------------------------------------
 //
 // Rows are grouped, and the GROUP is the unit of three separate things:
 //
@@ -54,7 +54,7 @@
 // whose icon reports the current alignment, opening a menu of the same four
 // registry commands, is both the Docs shape and the smaller one.
 
-// ---- Tables (TBL-18) -------------------------------------------------------
+// ---- Tables -------------------------------------------------------
 //
 // The compact bar shipped with NO table command at all, so switching the chrome
 // to the Docs-shaped bar took every structural table capability off the screen:
@@ -413,7 +413,7 @@ export const COMPACT_TOOLBAR: CompactToolbarGroup[] = [
         kind: "align",
         // Every one of these stays individually reachable: from this menu, from
         // the ribbon's four buttons, from the Format menu, and from the command
-        // palette by its own name (UX-004 — two surfaces minimum).
+        // palette by its own name (two surfaces minimum).
         ids: [
           "paragraph.align.start",
           "paragraph.align.center",
@@ -460,9 +460,9 @@ export const COMPACT_TOOLBAR: CompactToolbarGroup[] = [
   },
 ];
 
-// ---- The phone roster: Aa and + (docs/148 §9 item 4) ------------------------
+// ---- The phone roster: Aa and + ------------------------
 //
-// `docs/148` §8.4 argued AGAINST splitting formatting and insertion into two
+// The design argued AGAINST splitting formatting and insertion into two
 // sheets, on the grounds that this bar's own `⋯` fold already IS Google's "Aa"
 // sheet — and §10 recorded that discovery honestly: at 390px the fold holds
 // zoom, font, size, B/I/U, colour, highlight, link, comment, image, alignment,
@@ -482,19 +482,13 @@ export const COMPACT_TOOLBAR: CompactToolbarGroup[] = [
 //     Size, Text colour, Highlight) and a separate **Paragraph** tab
 //     (alignment, line spacing, indentation) — support answer 1663349. Its
 //     **+** is the insert sheet.
-//   * ONLYOFFICE's **Edit** is a bottom Sheet on a phone and a Popover on
-//     anything wider (`apps/documenteditor/mobile/src/view/edit/Edit.jsx:278-302`),
-//     with a tab bar keyed to the SELECTED OBJECT TYPE — text, paragraph,
-//     image, shape, table, chart, header, TOC (`EditingPage.jsx:68-190`). Their
-//     **Add** is a full-screen Popup with the same tab-then-push shape
-//     (`src/view/add/Add.jsx:101-127`).
 //
-// So two references, one shape. What this roster does NOT copy is ONLYOFFICE's
-// second front end: the two sheets are `kind: "menu"` entries over
-// `APP_MENU_SECTIONS.format` and `APP_MENU_SECTIONS.insert` — the SAME
-// declarations the Format and Insert menus and the palette already render — so
-// there is no second roster to keep in step and no second answer to "where does
-// this command live". Google's Text/Paragraph tab split arrives as the existing
+// What this roster does NOT do is add a second front end: the two sheets are
+// `kind: "menu"` entries over `APP_MENU_SECTIONS.format` and
+// `APP_MENU_SECTIONS.insert` — the SAME declarations the Format and Insert
+// menus and the palette already render — so there is no second roster to keep
+// in step and no second answer to "where does this command live". Google's
+// Text/Paragraph tab split arrives as the existing
 // named BANDS (`menuGroup.font`, `menuGroup.alignment`, `menuGroup.paragraph`,
 // …), which are already `role="group"` with translated names, so a screen
 // reader gets more structure than a tab bar would give it, not less.
@@ -503,11 +497,11 @@ export const COMPACT_TOOLBAR: CompactToolbarGroup[] = [
 // else is inline, because at 320px nothing else fits and a bar that folds
 // differently on two phones is the defect above.
 //
-// ONLYOFFICE's object-type tab keying is deliberately NOT here. The mechanism
-// exists — `contextual` already shows the Table group only inside a table, and
-// the object chip (`object_bar.mjs`) is this shell's answer for a selected
-// drawing — so an object-keyed sheet is a data change when it is wanted. It is
-// named rather than half-built.
+// A sheet keyed to the selected object's type is deliberately NOT here. The
+// mechanism exists — `contextual` already shows the Table group only inside a
+// table, and the object chip (`object_bar.mjs`) is this shell's answer for a
+// selected drawing — so an object-keyed sheet is a data change when it is
+// wanted. It is named rather than half-built.
 export const PHONE_TOOLBAR: CompactToolbarGroup[] = [
   {
     // Every group name in THIS roster is a catalogue key, never an English
@@ -540,7 +534,7 @@ export const PHONE_TOOLBAR: CompactToolbarGroup[] = [
     // besides history that are pinned. Everything to their right is what the
     // fold is allowed to spend, in the order it should be spent: B/I/U (whose
     // three commands are inside the Aa sheet anyway, in `menuGroup.font`), then
-    // zoom. Docs' left-to-right order is not a constraint here — `docs/148` §2
+    // zoom. Docs' left-to-right order is not a constraint here — the design
     // records that no Google page enumerates it, so this document does not
     // claim one either, and the fold order is a real constraint that does.
     group: "formatSheet",
@@ -632,7 +626,7 @@ export const PHONE_TOOLBAR: CompactToolbarGroup[] = [
   },
 ];
 
-// ---- A sheet says what is ON (Google Docs' Aa panel; `109` HF-274) ---------
+// ---- A sheet says what is ON (Google Docs' Aa panel) ---------
 //
 // The Aa sheet rendered Bold, Italic, Underline, Strikethrough, Superscript and
 // Subscript as six plain rows, so nothing in it said whether the caret's text
@@ -651,7 +645,7 @@ export const PHONE_TOOLBAR: CompactToolbarGroup[] = [
 // disagrees. That arithmetic is the one answer to "is this bold?" and it lives
 // in one place; a second copy here would be a second answer, which is the drift
 // `ADOPTED_CONTROL_IDS` exists to prevent for the font picker. The ribbon is
-// hidden in compact chrome but never leaves the DOM (ADR-044: regions are
+// hidden in compact chrome but never leaves the DOM (regions are
 // unpainted, not absent), so its state is always there to read. A host that
 // withheld the source simply gets a plain row: no state is better than a
 // guessed one.
@@ -697,7 +691,7 @@ const ALIGN_KEY: Record<string, string> = {
  *
  * Complexity: `render` is O(controls in the bar) — a fixed ~26 — and `reflow`
  * is O(groups). Neither touches the document, so both are O(1) in document
- * size, as every per-interaction path must be (docs/107 §4).
+ * size, as every per-interaction path must be.
  */
 export function createCompactToolbar({
   host,
@@ -706,7 +700,7 @@ export function createCompactToolbar({
   paraControls,
   formatToggleCache,
   // The registry stores chords in Apple glyphs and every other surface renders
-  // them for the keyboard in front of the user (`109` HF-025 / UX-009). This bar
+  // them for the keyboard in front of the user. This bar
   // did not, so on a PC every one of its tooltips read "Undo (⌘Z)" — a key that
   // keyboard does not have. Injected rather than imported so this module stays
   // free of `main.js` (`module_seams.test.mjs`); the default keeps a caller that
@@ -993,7 +987,7 @@ export function createCompactToolbar({
           disabled: command.enabled === false,
           // `title` and not only the disabled attribute: the reason is the
           // sentence that turns a greyed row into an answer, and hover must not
-          // erase it (`109` HF-118).
+          // erase it.
           title: command.enabled === false ? (command.disabledReason ?? "") : null,
         });
       }
@@ -1008,7 +1002,7 @@ export function createCompactToolbar({
    *  stays up while you toggle, for that reason. Every other row is a command,
    *  and a menu closes before its command runs: the app menu bar's `onRun`
    *  already does exactly this, and these sheets did not. On a phone that was
-   *  the typed-blind comment (`109` HF-277) — Add comment focused the composer
+   *  the typed-blind comment — Add comment focused the composer
    *  under a + sheet that stayed open across it — and the same left a Text
    *  color… picker or a dialog opening behind the sheet that launched it.
    *
@@ -1229,11 +1223,11 @@ export function createCompactToolbar({
   if (document.fonts?.ready) document.fonts.ready.then(scheduleReflow).catch(() => {});
   // And when the chrome itself changes size: the groups are rem, so a
   // `--chrome-scale` or browser-font change moves them while the bar's width
-  // stands still (HF-413).
+  // stands still.
   onChromeScaleChange(scheduleReflow);
 
   // The compact chrome's OTHER phone surface: its menu bar, behind the header's
-  // menus button (`menu_sheet.mjs`, docs/148 §5.3b). It is the same `isPhone`
+  // menus button (`menu_sheet.mjs`). It is the same `isPhone`
   // this bar renders by, which is the reason it is wired here — the two halves
   // of the phone's compact chrome answer one question about the rung. Built
   // after `createMenuBar`, which `main.js` runs first, so the sheet's listener

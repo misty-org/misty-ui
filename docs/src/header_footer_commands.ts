@@ -2,18 +2,10 @@
 // Copyright 2026 CasualOffice
 
 // Header and footer commands that act on ONE band of the page in view: Link to
-// Previous, Remove, and the six page-number positions (`docs/109` HF-192 and
-// RM-23, `docs/168` batch 8).
+// Previous, Remove, and the six page-number positions.
 //
 // ---- THE SHAPE, FROM THE REFERENCES ----------------------------------------
 //
-//   * ONLYOFFICE's Header & Footer tab (`apps/documenteditor/main/app/view/
-//     HeaderFooterTab.js`) carries "Link to previous" (`chSameAs`, L219) beside
-//     the two variant switches, disabled — not hidden — on the first section
-//     (`controller/HeaderFooterTab.js:247`). Its Insert ▸ Page Number gallery is
-//     six positions, top and bottom by left, centre and right, plus "To current
-//     position" (`DE.Views.HeaderFooterTab.capCurrentPos`); the toolbar's
-//     header menu has Remove header / Remove footer (`mniRemoveHeader`).
 //   * Word: Header & Footer ▸ Link to Previous on the contextual tab; Insert ▸
 //     Page Number ▸ Top / Bottom of Page; Header ▸ Remove Header.
 //   * Google Docs: the band carries its own small chrome while it is open — a
@@ -23,13 +15,13 @@
 // This editor has no contextual Header & Footer tab to spend (the ribbon must
 // fit 1280px, `ribbon-width-budget.spec.mjs`), so it takes Docs' shape for the
 // in-place chrome (`editor_header_footer.mjs` draws it on the open band) and
-// ONLYOFFICE's and Word's command set. Every command here is ALSO an Insert-menu
+// Word's command set. Every command here is ALSO an Insert-menu
 // row and a palette row, from this one table, so none is reachable from one
-// surface only (SKILL §10).
+// surface only.
 //
 // The ids are band-explicit (`layout.header.linkToPrevious`,
-// `layout.footer.linkToPrevious`) because linkage is per band and per variant
-// (`docs/85` §8d Q7): a section whose header is inherited while its footer is
+// `layout.footer.linkToPrevious`) because linkage is per band and per variant:
+// a section whose header is inherited while its footer is
 // its own is a real document, and one command for "this band" would be
 // meaningless from the palette, where no band is open.
 //
@@ -65,7 +57,7 @@ export interface BandLabelState {
   footerLinked?: boolean;
 }
 
-/** The six page-number positions, in the order ONLYOFFICE's gallery and Word's
+/** The six page-number positions, in the order Word's
  *  Top of Page / Bottom of Page submenus list them. `band` and `align` are the
  *  engine's own `insertRunningPageNumber` vocabulary. */
 export const PAGE_NUMBER_POSITIONS: readonly PageNumberPosition[] = Object.freeze([

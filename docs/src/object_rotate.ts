@@ -6,7 +6,7 @@
 // Same split as `object_snap.mjs` / `object_guides.mjs`: this decides the
 // numbers, `main.js` owns the gesture and the engine call, and nothing here
 // touches the DOM or a global. Every function is O(1) — a rotation drag fires on
-// every pointer move (`docs/107` §4), so none of this may consult the document.
+// every pointer move, so none of this may consult the document.
 //
 // The rule followed is ONLYOFFICE's, read from
 // `common/Drawings/TrackObjects/RotateTracks.js` on the reference checkout, not
@@ -60,8 +60,8 @@ export const ROTATE_HANDLE_REACH = 24;
  *  The reach, plus the grip's own half-height and its `--grip-grow`. The object
  *  bar has to clear THIS, not `GRIP_REACH`: a bar placed for the resize grips
  *  alone lands squarely on the rotation grip, which is the same defect
- *  `objectBarPosition` already carries a comment about for the north grips
- *  (`docs/104` HF-058 neighbourhood).
+ *  `objectBarPosition` already carries a comment about for the north grips (the
+ *  same defect).
  */
 export const ROTATE_GRIP_REACH = ROTATE_HANDLE_REACH + 20;
 
@@ -165,11 +165,6 @@ export function boxCentre(box: RotateBox): RotatePoint {
  * `resizeFromDrag` already reasons in, so the eight-grip rules — which axis a
  * grip drives, which edge it pins, the aspect lock — need no rotation term at
  * all.
- *
- * It is also exactly what ONLYOFFICE does: `hitToHandles`
- * (`common/Drawings/Format/Shape.js:193`) runs the pointer through
- * `getInvertTransform()` before comparing it to any marker, so every handle
- * test there is in object space too.
  *
  * O(1).
  *

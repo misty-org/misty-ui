@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Insert > Symbols > Symbol (`UX-006`): a grid of common symbols. With a text box
+// Insert > Symbols > Symbol: a grid of common symbols. With a text box
 // open the symbol goes in at the caret, as typing; otherwise a new text box holding
 // it is placed on the slide, as PowerPoint inserts a symbol with nothing selected.
 //
-// Insert > Text > WordArt (`UX-006`): the engine's styles (`WORDART_STYLES`), each a
+// Insert > Text > WordArt: the engine's styles (`WORDART_STYLES`), each a
 // text box saying "Your text here" with its fill, outline and text warp, placed in the
 // middle of the slide and selected, one undo step. The warp is saved; this build's
 // renderer draws the text unwarped.
 //
-// Insert > Link (Ctrl+K) on the selected shape (`UX-006`): a web or mail address the
+// Insert > Link (Ctrl+K) on the selected shape: a web or mail address the
 // shape links to on a click in PowerPoint's show. The address is stored in the file,
 // never fetched or opened here; the engine takes only `http:`, `https:` and `mailto:`.
 //
-// Insert > Header & Footer (`UX-006`): Date and time (fixed text, today's date by
+// Insert > Header & Footer: Date and time (fixed text, today's date by
 // default, which the page supplies), Slide number, Footer, and Don't show on title
 // slide; Apply puts them on this slide and Apply to All on every slide, each as a copy
 // of the layout's placeholder, one undo step. Unticked items are taken away.
@@ -166,7 +166,7 @@ async function linkDialog(): Promise<void> {
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
     row.appendChild(ok);
     if (now) {
-      // A link added in this session can go again; one from the file stays (`RIB-04`).
+      // A link added in this session can go again; one from the file stays.
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "misty-slides-btn";

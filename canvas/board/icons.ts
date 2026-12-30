@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Built-in diagram icons (DGM-17, approved prototype docs/prototypes/icons-approved, frames 1a-1f).
-// Generic only: Lucide (ISC) or drawn by Misty Canvas in Lucide's style. No vendor or product logo
-// ships; product names are search keywords on generic icons, and people add real logos themselves.
+// Built-in diagram icons. Generic only: Lucide (ISC) or drawn by Misty Canvas in Lucide's style. No
+// vendor or product logo ships; product names are search keywords on generic icons, and people add
+// real logos themselves.
 //
 // The data (`icons/generic.json` at the repo root) is shared with `misty-canvas-model`, which draws the same
-// paths in exports. An icon on a board is one registry kind, `icon:node` on the `rect` base
-// (ADR-045): `props.icon` names the icon, `props.labelPos` puts the label below (default), to the
+// paths in exports. An icon on a board is one registry kind, `icon:node` on the `rect` base:
+// `props.icon` names the icon, `props.labelPos` puts the label below (default), to the
 // right or hides it. The four side ports are the legacy anchors. Older clients and exporters
 // without icon support draw the rect with its text.
 import data from "../icons/generic.json";
@@ -174,7 +174,7 @@ export function iconLabelLayout(s: Partial<Shape>): { lines: string[]; x: number
 export const MAX_DOC_ICONS = 200;
 export const MAX_DOC_ICON_BYTES = 1024 * 1024;
 
-/** `props.icon` prefix of an icon added to the document (DGM-17 part 3, ADR-057). */
+/** `props.icon` prefix of an icon added to the document. */
 export const DOC_PREFIX = "doc:";
 
 /** One icon in the server-written `icons` root. */

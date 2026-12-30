@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// SCALE-02 / UX4-01, option A: how many tools fit in the bottom row of a board of a given width.
+// Option A: how many tools fit in the bottom row of a board of a given width.
 // All sizes are in rem and mirror styles.ts, so the answer holds at any root font size.
 
 /** The personal "Tools on the left" setting (option B as a rail), kept per device. */
@@ -18,12 +18,12 @@ const tb = (compact: boolean) => (compact ? 2.75 : 2.125);
 const zoomFull = (compact: boolean) => 0.375 + 3 * (compact ? 2.375 : 1.75) + 2.75 + SEP;
 const ZOOM_SHORT = 0.375 + 2.75;
 
-/** The bar's length (rem) with `n` tools plus More, and `extra` buttons after a separator (the tool lock, BRD-19). */
+/** The bar's length (rem) with `n` tools plus More, and `extra` buttons after a separator (the tool lock). */
 const barLen = (n: number, compact: boolean, extra = 0) => PAD + (n + 1) * tb(compact) + n * GAP + (n > SEP_AFTER ? SEP : 0) + (extra ? SEP + extra * (tb(compact) + GAP) : 0);
 
 /**
  * Tools shown (from the start of the priority order), whether the zoom pill is full, and whether
- * the bar is centred, for a board `boardRem` wide. BRD-32 (owner, 2026-11-28): the bar is centred
+ * the bar is centred, for a board `boardRem` wide. The bar is centred
  * at the bottom of the board and the zoom pill stays at the bottom right, so the pill's width (with
  * `zoomExtra` more buttons, the Frames button) is reserved on both sides of the bar. Tools leave
  * from the end first, down to three; only then does the pill shrink to its 100% button (and the

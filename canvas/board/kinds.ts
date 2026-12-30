@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Built-in diagram kinds (DGM-14). Registered when the board package loads, so every client draws
-// them the same whether or not it is in diagram mode (1f). Declarative data only (ADR-045 §3).
+// Built-in diagram kinds. Registered when the board package loads, so every client draws them the
+// same whether or not it is in diagram mode (1f). Declarative data only.
 import type { Shape } from "./model";
 import { descriptorOf, kindOf, registerShape, registeredKinds } from "./registry";
 

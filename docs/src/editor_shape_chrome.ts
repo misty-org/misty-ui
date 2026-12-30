@@ -2,8 +2,8 @@
 // Copyright 2026 CasualOffice
 
 // Shape Fill and Shape Outline (Word's Shape Format tab) and the object chip's
-// Arrange, Position and Rotate menus. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// Arrange, Position and Rotate menus. Moved out of `main.js` unchanged; it
+// reaches the rest of the editor only through the context `ed`.
 import { renderShapeMenu } from "./shape_format_menu";
 import { POSITION_PRESETS, ROTATE_CHOICES, Z_ORDER_CHOICES, positionAvailability } from "./object_arrange";
 import { renderArrangeMenu, renderPositionGallery, renderRotateMenu } from "./object_arrange_chrome";
@@ -57,7 +57,7 @@ export const shapeChromeHooks = defineLocal("shapeChrome", () => ({
   menuClick: null as ((event: MouseEvent, kind: "fill" | "outline") => void) | null,
 }));
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createShapeChrome(ed: EditorShapeChromeEd) {
   // --- Shape Fill / Shape Outline (Word's Shape Format tab) --------------------
@@ -82,7 +82,7 @@ export function createShapeChrome(ed: EditorShapeChromeEd) {
    *  no shape selected. Read from the model, never remembered from the last
    *  apply — the swatch must describe THIS shape. */
   function selectedShapeFormat(): ShapeFormat | ShapeChromeSelectedFormat {
-    // A picture has the outline half — its border (HF-254) — read the same way.
+    // A picture has the outline half — its border — read the same way.
     if (!ed.doc || !ed.objectSelection || (!ed.objectSelection.canFill && !ed.objectSelection.canStroke)) return {};
     try {
       return ed.doc.shapeFormat(ed.objectSelection.node) ?? {};

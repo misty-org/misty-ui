@@ -2,8 +2,8 @@
 // Copyright 2026 CasualOffice
 
 // The Paragraph properties inspector, the indent and shading controls, and
-// applying a text colour or highlight. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// applying a text colour or highlight. Moved out of `main.js` unchanged; it
+// reaches the rest of the editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { closeAllPopovers, onButton } from "./popover_manager";
 import { inchesToTwips, twipsToInchText } from "./units";
@@ -95,7 +95,7 @@ interface EffectiveSpacing {
 type SpaceSetter = (a: string, b: number, c: string, d: number, twips: number) => EditResult;
 type FlagSetter = (a: string, b: number, c: string, d: number, on: boolean) => EditResult;
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createParagraphInspector(ed: EditorParagraphInspectorEd) {
   // -- Paragraph properties inspector ------------------------------------------
@@ -131,16 +131,16 @@ export function createParagraphInspector(ed: EditorParagraphInspectorEd) {
     ed.listAdvanced.reflect();
     ed.styleAdvanced.reflect();
     const state = ed.doc.selectionParagraphState(startNode, startOffset, endNode, endOffset);
-    // The EFFECTIVE values, as Word's Paragraph dialog shows them (audit
-    // DIALOGS-07): a Heading 1 paragraph is 0" from the margin, not a blank box,
+    // The EFFECTIVE values, as Word's Paragraph dialog shows them: a Heading 1
+    // paragraph is 0" from the margin, not a blank box,
     // and its spacing is what its style resolves to, not "Mixed or inherited".
     // `paragraphSpacing` resolves the style cascade. It is O(document) in the
     // engine (resolving the node is a block walk), so it is asked only when a
     // value is missing from the paragraph's own properties, only for a single
     // paragraph (a range keeps its honest Mixed), and at most once per
     // (document version, paragraph): caret moves inside a paragraph reuse it.
-    // The residue — one call per edit while Properties is open — is recorded in
-    // `docs/109` UX-055 against a by-node resolver in the engine.
+    // The residue — one call per edit while Properties is open — needs a
+    // by-node resolver in the engine.
     const needsEffective = state.count === 1 && (!state.linePercent || state.beforeTwip < 0 || state.afterTwip < 0);
     const effective = needsEffective ? effectiveSpacing(startNode) : null;
     const inches = (twips: number) => (twips === 0 ? "0" : twipsToInchText(twips));
@@ -219,8 +219,8 @@ export function createParagraphInspector(ed: EditorParagraphInspectorEd) {
     if (!state.shadingMixed && state.shading >= 0 && document.activeElement !== ed.paraShade) {
       ed.paraShade.value = `#${state.shading.toString(16).padStart(6, "0")}`;
     }
-    // The swatch shows the paragraph, not the colour the picker would apply
-    // (audit DIALOGS-V-01): an unshaded paragraph reads "no fill" (a slashed
+    // The swatch shows the paragraph, not the colour the picker would apply: an
+    // unshaded paragraph reads "no fill" (a slashed
     // swatch, Word's "No Color"); the picker keeps the last colour to apply.
     ed.paraShade.closest(".shade-pick")?.classList.toggle("is-none", !state.shadingMixed && state.shading < 0);
     ed.paraBordersMixed.hidden = !state.bordersMixed;
@@ -249,8 +249,8 @@ export function createParagraphInspector(ed: EditorParagraphInspectorEd) {
   ) {
     const show = open ?? ed.paragraphPropertiesPanel.hidden;
     if (show && (!ed.doc || !ed.selection)) return;
-    // Where focus goes on close is the dock's to decide (`dock_manager.mjs`,
-    // audit DIALOGS-05): back to the invoker it recorded, or to the document
+    // Where focus goes on close is the dock's to decide (`dock_manager.mjs`):
+    // back to the invoker it recorded, or to the document
     // when the panel came from the palette, a menu or a shortcut. This used to
     // send it to the ribbon's Paragraph button whatever had opened the panel.
     ed.paragraphPropertiesPanel.hidden = !show;

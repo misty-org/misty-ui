@@ -132,7 +132,7 @@ export function WorkspaceFileMenu({
       )}
       {onReveal && (
         <MenuItem
-          label="Reveal in file manager"
+          label="Show in folder"
           icon={FolderSearch2}
           onSelect={() => onReveal(path)}
         />
@@ -157,7 +157,7 @@ export function WorkspaceFileMenu({
             onSelect={() => change("rename")}
           />
           <MenuItem
-            label={item.isDir ? "Duplicate folder" : "Duplicate"}
+            label="Duplicate"
             icon={CopyPlus}
             disabled={unavailable}
             reason={reason}

@@ -3,7 +3,7 @@
 
 // Which review item the caret is currently on.
 //
-// Extracted from `main.js` (`109` HF-085): it is a pure predicate over a
+// Extracted from `main.js`: it is a pure predicate over a
 // selection and a list of ranges, with more reasoning in it than code, and in a
 // module that reasoning can be tested directly instead of only through Next and
 // Previous in a browser.

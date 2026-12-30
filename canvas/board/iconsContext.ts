@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Icons added to the document (DGM-17 part 3), shared by the canvas, the shapes panel and the
+// Icons added to the document, shared by the canvas, the shapes panel and the
 // icon dialogs of one board: the server-written `icons` root, read live, and what can be done.
 import { createContext, useContext, useEffect, useState } from "react";
 import type * as Y from "yjs";

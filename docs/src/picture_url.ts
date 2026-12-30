@@ -2,18 +2,18 @@
 // Copyright 2026 CasualOffice
 // Insert ▸ Picture ▸ From URL: the fetch, and the host's say over it.
 //
-// Word's Insert ▸ Pictures ▸ Online Pictures, Google Docs' Insert ▸ Image ▸
-// By URL and ONLYOFFICE's Image ▸ From URL all take an address and put the
-// picture in the document. Two of the three then keep a LINK to it; this
-// editor never does: the bytes are downloaded once and EMBEDDED (they go into
-// the media table through the same `insertImage` op as a picked file), so the
-// document opens the same offline, a year later, after the site has moved.
-// Local-first is the reason, and a document that silently phones a third party
-// every time it is opened is the reason it matters.
+// Word's Insert ▸ Pictures ▸ Online Pictures and Google Docs' Insert ▸ Image ▸
+// By URL both take an address and put the picture in the document. A document
+// could then keep a LINK to it; this editor never does: the bytes are
+// downloaded once and EMBEDDED (they go into the media table through the same
+// `insertImage` op as a picked file), so the document opens the same offline, a
+// year later, after the site has moved. Local-first is the reason, and a
+// document that silently phones a third party every time it is opened is the
+// reason it matters.
 //
-// THE HOST DECIDES WHETHER THE EDITOR TALKS TO THE NETWORK (ADR-042 §6, the
-// same seam `spell_check.mjs`'s `fetchText` gives proofing, and the consent
-// shape `avatars="fetch"` gives participants' pictures, `docs/175` §8.1).
+// THE HOST DECIDES WHETHER THE EDITOR TALKS TO THE NETWORK (the same seam
+// `spell_check.mjs`'s `fetchText` gives proofing, and the consent shape
+// `avatars="fetch"` gives participants' pictures).
 // The editor's own address carries the decision as `?remoteImages=`, which the
 // `<misty-docs-editor>` element writes from its `remote-images` attribute:
 //

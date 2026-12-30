@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Content controls, Protect form and form roles (`docs/109` RM-34), wired to
-// the editor context `ed` (docs/177). The surfaces are `content_controls.mjs`
-// and `form_roles.mjs`; this module only hands them the editor's seams.
+// Content controls, Protect form and form roles, wired to the editor context
+// `ed`. The surfaces are `content_controls.mjs` and `form_roles.mjs`; this
+// module only hands them the editor's seams.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { createContentControls } from "./content_controls";
 import { createFormRoles } from "./form_roles";

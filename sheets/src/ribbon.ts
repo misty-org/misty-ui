@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Excel shell: title-bar additions, tab strip, ribbon and File page —
-// UX-SHELL-06/07/08, built to the owner-approved prototype
-// (`docs/prototypes/excel-shell-2026/`, docs/95).
+// The Excel shell: title-bar additions, tab strip, ribbon and File page — built
+// to the owner-approved prototype.
 //
 // **This chrome owns its controls.** The previous ribbon borrowed the live
 // toolbar's DOM nodes and moved them into its own tree, then mirrored their
@@ -105,11 +104,11 @@ interface ShellInstance {
 }
 
 const LAYOUT_KEY = "misty.sheets.ribbon.layout";
-// Excel's Ribbon Display Options (XL-UX-093): "always" shows the band, "tabs"
+// Excel's Ribbon Display Options: "always" shows the band, "tabs"
 // shows only the tabs and floats the band over the grid when one is clicked.
 const DISPLAY_KEY = "misty.sheets.ribbon.display";
 const LABELS_KEY = "misty.sheets.ribbon.labels";
-// Group names on, button labels off (owner, 2026-10-14; XL-UX-006/007/010):
+// Group names on, button labels off (owner, 2026-10-14):
 // Excel's captions and dialog launchers, without a word under every icon.
 const LABELS_DEFAULT = "captions";
 
@@ -337,7 +336,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
   ///  - `"-"`, a separator — dropped where it would lead, trail or double up,
   ///    because the items around it may be absent;
   ///  - `{ label, menu }`, a cascading submenu, as Excel's Highlight Cells
-  ///    Rules › or More Functions › (XL-UX-037/041);
+  ///    Rules › or More Functions ›;
   ///  - `{ of: id }`, the entries a registered command lists (`entries()`),
   ///    for a menu whose contents are data — the functions of a category.
   function commandMenu(owner: HTMLElement, items: RibbonMenuEntry[]): void {
@@ -494,7 +493,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
   /// Hand the keyboard back to the grid after a ribbon command — unless the
   /// command opened a dialog. Greater Than…, Zoom… and the rest focus their own
   /// field as Excel does; taking it back put typed digits into a cell edit
-  /// under the modal and arrow keys onto the selection (XL-UX-037/043).
+  /// under the modal and arrow keys onto the selection.
   function refocusGrid(): void {
     const active = activeEl();
     if (active?.closest?.('[aria-modal="true"]')) return;
@@ -503,7 +502,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     findEl("grid")?.focus({ preventScroll: true });
   }
 
-  /* ── ScreenTips (XL-UX-008) ───────────────────────────────────────────────
+  /* ── ScreenTips ───────────────────────────────────────────────
    *
    * Excel's, not the browser's: rest on a control for half a second and a card
    * opens under it with the command's name and shortcut in bold and one line
@@ -616,14 +615,14 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
   /// the arrow beside it — under it, on a large button, with the label — drops
   /// the menu. The face is an ordinary button for the command, so it is what
   /// `[data-misty-sheets-proxy]` finds and it keeps the command's hidden/enabled rules;
-  /// the arrow follows it (XL-UX-041).
+  /// the arrow follows it.
   function splitButton(spec: RibbonButtonSpec & { menu: RibbonMenuEntry[] }, size: "l" | "s"): HTMLDivElement {
     const wrap = h("div", `rb-split rb-split-${size}`);
     const face = button({ ...spec, menu: undefined, split: false }, size) as HTMLButtonElement;
     const drop = h("button", `rb-btn rb-split-drop`);
     drop.type = "button";
     drop.dataset.splitOf = spec.id;
-    // A ScreenTip, not a native title: two tips must never show (XL-UX-008).
+    // A ScreenTip, not a native title: two tips must never show.
     describe(drop, `${shortLabel(spec.label)} options`, descriptionOf(spec.id));
     drop.setAttribute("aria-label", `${shortLabel(spec.label)} options`);
     drop.setAttribute("aria-haspopup", "true");
@@ -852,7 +851,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
   /* ── Build ──────────────────────────────────────────────────────────────── */
 
   let el: RibbonElement | null = null;          // the ribbon
-  // KeyTips (XL-UX-009): which level is badged, and the letters typed into a
+  // KeyTips: which level is badged, and the letters typed into a
   // multi-letter KeyTip so far. `null` when none are up.
   let keyTipLevel: KeyTipState | null = null; // { level: "top" | "tab" | "pop", typed: "" }
   let keyTipLayer: HTMLDivElement | null = null; // the badges, drawn over everything
@@ -872,7 +871,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     syncQueued = true;
     requestAnimationFrame(() => {
       syncQueued = false;
-      // Counted for the scroll-cost gate (UX-SHELL-22): a property, not an
+      // Counted for the scroll-cost gate: a property, not an
       // attribute, so counting is not itself a DOM write.
       if (el) el._syncs = (el._syncs || 0) + 1;
       for (const f of sync) f();
@@ -1104,7 +1103,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
       .map(([v, label]): SegmentedOption => ({ label, pick: () => applyLabels(v), on: () => store.get(LABELS_KEY, LABELS_DEFAULT) === v }))));
     wrap.appendChild(ribbon);
 
-    // Excel: File ▸ Options ▸ Trust Center ▸ Trust Center Settings… (MACRO-13).
+    // Excel: File ▸ Options ▸ Trust Center ▸ Trust Center Settings….
     if (command("file.trust-center")) {
       const trust = h("div", "rb-section");
       trust.appendChild(h("h2", "rb-section-title", "Trust Center"));
@@ -1156,14 +1155,14 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
 
   function closeBackstage(): void {
     // Closing a page that is not open must not move focus: this runs on every
-    // Escape, including the one that cancels a cell edit (UX-SHELL-01).
+    // Escape, including the one that cancels a cell edit.
     if (!backstage || backstage.hidden) return;
     backstage.hidden = true;
     setHostClass("misty-sheets-backstage-open", false);
     el?.querySelector<HTMLElement>(".rb-file")?.focus();
   }
 
-  /* ── Phones: Excel mobile's bottom command bar (docs/95, prototype Phone) ── */
+  /* ── Phones: Excel mobile's bottom command bar (prototype Phone) ── */
 
   /// Every runnable control on a tab, flattened in ribbon order: what the phone
   /// bar shows as icons and the expanded sheet lists with labels.
@@ -1344,9 +1343,9 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     };
     applyLayout(store.get(LAYOUT_KEY, "classic"));
 
-    // ── Ribbon Display Options (XL-UX-093) ──
-    // The chevron is Excel's: it collapses the ribbon, it does not change its
-    // layout. Its menu carries both, as Excel's does.
+    // ── Ribbon Display Options ── The chevron is Excel's: it collapses the
+    // ribbon, it does not change its layout. Its menu carries both, as Excel's
+    // does.
     describe(layout, "Ribbon Display Options", "Choose how the ribbon is displayed. Ctrl+F1 shows or hides it.");
     layout.setAttribute("aria-label", "Ribbon Display Options");
     layout.setAttribute("aria-haspopup", "true");
@@ -1431,7 +1430,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
       next.click();
     });
 
-    // ── KeyTips, every level (XL-UX-009) ──
+    // ── KeyTips, every level ──
     //
     // Excel's path: Alt badges File, the tabs, Search and the Quick Access
     // Toolbar's digits; a tab's letter switches to it and badges every control
@@ -1614,11 +1613,11 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
         if (openPop) { e.preventDefault(); closePop(); refocusGrid(); return; }
         if (el?.classList.contains("rb-peek")) { e.preventDefault(); el.classList.remove("rb-peek"); refocusGrid(); return; }
         // The editor's own context, sheet-tab and Name Manager menus open as
-        // `#sheet-ctx` and only an outside click closed them (UX-SHELL-09).
+        // `#sheet-ctx` and only an outside click closed them.
         const ctx = findEl("sheet-ctx");
         if (ctx) { e.preventDefault(); ctx.remove(); refocusGrid(); return; }
         // A toolbar popup the ribbon opened and re-anchored (colours, borders,
-        // orientation, merge) closes the same way (fit-gap XL-UX-004).
+        // orientation, merge) closes the same way.
         const tbPop = [...$$(".toolbar .popmenu")].filter((m) => !m.hidden);
         if (tbPop.length) { e.preventDefault(); for (const m of tbPop) m.hidden = true; refocusGrid(); return; }
         closeBackstage();
@@ -1662,7 +1661,7 @@ function createShell({ root, host, editor }: { root: RibbonRoot; host: HTMLEleme
     // Only a value that actually changed is news. The editor rewrites these
     // attributes on every frame, a scroll included, and each same-value write is
     // still a mutation record — reacting to those re-synced the whole ribbon (and
-    // rebuilt the phone bar) on every frame of a scroll (UX-SHELL-22).
+    // rebuilt the phone bar) on every frame of a scroll.
     const obs = new MutationObserver((records) => {
       if (records.some((m) => m.attributeName != null && m.target instanceof Element && m.oldValue !== m.target.getAttribute(m.attributeName))) queueSync();
     });

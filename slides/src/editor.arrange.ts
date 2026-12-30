@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Arrange (`UX-006`): Bring to Front, Bring Forward, Send Backward, Send to Back
-// (Ctrl+Shift+], Ctrl+], Ctrl+[, Ctrl+Shift+[ as PowerPoint for the web), and Rotate:
-// Rotate Right 90°, Rotate Left 90°, Flip Vertical, Flip Horizontal. Each is one engine
-// op and one undo step, on the selected shape; the menu parents (Arrange, Align,
-// Rotate) open their menus and run nothing of their own. Group (Ctrl+G) and Ungroup
-// (Ctrl+Shift+G) (`PAR-03`): two or more shapes at the top of the slide into one group,
+// Arrange: Bring to Front, Bring Forward, Send Backward, Send to Back (Ctrl+Shift+],
+// Ctrl+], Ctrl+[, Ctrl+Shift+[ as PowerPoint for the web), and Rotate: Rotate Right
+// 90°, Rotate Left 90°, Flip Vertical, Flip Horizontal. Each is one engine op and one
+// undo step, on the selected shape; the menu parents (Arrange, Align, Rotate) open
+// their menus and run nothing of their own. Group (Ctrl+G) and Ungroup (Ctrl+Shift+G):
+// two or more shapes at the top of the slide into one group,
 // or the selected group back into its shapes, each one undo step; as PowerPoint,
 // placeholders and tables are not grouped.
 

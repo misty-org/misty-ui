@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The chart's data, as ONLYOFFICE and Word edit it: a sheet in its own window.
+// The chart's data, as Word edits it: a sheet in its own window.
 //
-// ONLYOFFICE's Chart tab ▸ Edit Data opens a spreadsheet editor over the
-// document; Word's Chart Design ▸ Edit Data opens a data sheet. Both are a grid
-// of rows (categories) and columns (series) that the chart follows. This module
-// is that window — a modal Chart Data dialog — plus the grid arithmetic it runs
-// on. The chart's TYPE, elements, style and axes are not here: they are the
-// Chart tab's and the settings panel's (`chart_panel.mjs`), all reading one
-// command tree (`chart_commands.mjs`), which is ONLYOFFICE's own split.
+// Word's Chart Design ▸ Edit Data opens a data sheet, a grid of rows
+// (categories) and columns (series) that the chart follows. This module is that
+// window — a modal Chart Data dialog — plus the grid arithmetic it runs on. The
+// chart's TYPE, elements, style and axes are not here: they are the Chart tab's
+// and the settings panel's (`chart_panel.mjs`), all reading one command tree
+// (`chart_commands.mjs`).
 //
-// | Word / ONLYOFFICE | Here |
+// | Word | Here |
 // | --- | --- |
 // | Insert ▸ Chart opens the data straight away | the dialog opens on the new chart, first value focused |
 // | row 1 series names, column A categories, the body numbers | the same grid |
@@ -22,7 +21,7 @@
 // above the grid — a control that vanishes cannot be told from a bug.
 //
 // Cost: every read and write is O(series × rows) in the one chart; nothing
-// walks the document (`docs/107` §4).
+// walks the document.
 
 import type { ClipboardEvent as ReactClipboardEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { defineModal } from "./modal";

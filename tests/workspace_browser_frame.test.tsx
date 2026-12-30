@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createRef } from "react";
 import { WorkspaceBrowserFrame } from "../src/navigation/workspaces/WorkspaceBrowserFrame";
+import { menuClosed } from "./menu_closed";
 
 afterEach(cleanup);
 
@@ -27,7 +28,7 @@ it("caps actual page geometry to the chosen preset and keeps the inspector acces
     });
   open();
   const toggle = await screen.findByRole("menuitem", {
-    name: "Maximum viewport size",
+    name: "Viewport size",
   });
   fireEvent.keyDown(toggle, { key: "ArrowRight" });
   fireEvent.click(
@@ -35,9 +36,10 @@ it("caps actual page geometry to the chosen preset and keeps the inspector acces
   );
   expect(host.current?.style.maxWidth).toBe("375px");
   expect(host.current?.style.maxHeight).toBe("667px");
+  await menuClosed();
   open();
   fireEvent.click(
-    await screen.findByRole("menuitem", { name: "Open another port" }),
+    await screen.findByRole("menuitem", { name: "Open port" }),
   );
   expect(inspect).toHaveBeenCalledOnce();
 });
@@ -112,7 +114,7 @@ it("opens the selected server root without accepting a new destination", async (
     key: "Enter",
   });
   fireEvent.click(
-    await screen.findByRole("menuitem", { name: "Open server root" }),
+    await screen.findByRole("menuitem", { name: "Open root" }),
   );
   expect(submit).toHaveBeenCalledExactlyOnceWith("/");
 });
@@ -145,6 +147,6 @@ it("labels the isolated page and offers a manual reload only while it is active"
   fireEvent.keyDown(screen.getByRole("button", { name: "Preview options" }), {
     key: "Enter",
   });
-  expect(await screen.findByText("Private local preview")).toBeTruthy();
+  expect(await screen.findByText("Local preview")).toBeTruthy();
   expect(screen.getByText("This server only")).toBeTruthy();
 });

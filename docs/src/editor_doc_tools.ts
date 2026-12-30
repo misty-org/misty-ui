@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Formatting marks, measurement units, access chrome, document protection, and
-// Compare documents. Moved out of `main.js` unchanged (docs/177); it reaches
+// Compare documents. Moved out of `main.js` unchanged; it reaches
 // the rest of the editor only through the context `ed`.
 import { open, beginVersionDiff, defaultDiffSlice, decimalSeparatorForLanguage, defaultMeasurementUnit, formatMeasurement, measurementUnits, parseMeasurement } from "../pkg/misty_docs_wasm";
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
@@ -57,12 +57,12 @@ export interface EditorDocToolsEd {
   scheduleReviewMarginRender(): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createDocTools(ed: EditorDocToolsEd) {
   // ---- Four engine capabilities that had no control at all --------------------
   // Each of these was reachable from the engine in one call and from the product in
-  // none (`SKILL` §9 rule 4). What stays here is the editor state they need; every
+  // none. What stays here is the editor state they need; every
   // decision — the competitor shape, the labels, the refusals, the command rows —
   // lives with its own control.
   //
@@ -115,19 +115,19 @@ export function createDocTools(ed: EditorDocToolsEd) {
     setStatus: ed.setStatus,
     onChanged: () => ed.updateToolbar(),
   });
-  // Review ▸ Compare's seams (ADR-061, ADR-065), inline because this module has no
-  // mount seam (`109` HF-085); `landed` is also the capability test for "Keep".
+  // Review ▸ Compare's seams, inline because this module has no mount seam;
+  // `landed` is also the capability test for "Keep".
   const yieldFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   const redlineOf = (io: RedlineRequest) => buildRedline({ ...io, engine: { begin: beginVersionDiff, slice: defaultDiffSlice, open } as unknown as RedlineEngine<WasmDocument & RedlineView>, yieldToHost: yieldFrame });
-  /** Takes the reader to one change on a redline (ADR-065): the selection and the scroll, focus left on the control they stepped with. */
+  /** Takes the reader to one change on a redline: the selection and the scroll, focus left on the control they stepped with. */
   const showChange = (a: CompareAnchor) => { ed.selection = { anchor: { node: a.node, offset: Number(a.start) || 0 }, focus: { node: a.node, offset: Number(a.end) || Number(a.start) || 0 } }; ed.drawSelection(); if (ed.scrollModelRectIntoView(ed.selectionModelRect(), "center")) ed.paintOverlayLayer(); };
   const comparePanel = bindComparePanel({ doc: () => ed.doc, currentBytes: () => comparableBytes(ed.doc, ed.currentSourceFormat), redline: redlineOf, showView: (view) => (view ? ed.showVersionPreview(view, { markup: true, reason: t("compare.viewReadOnly") }) : ed.showVersionPreview(null)), beforeView: () => ed.versionHistory.closePreview(), yieldToHost: yieldFrame, setStatus: (text, kind) => ed.setStatus(text, kind), blockedReason: () => (ed.blockMutationInViewing() ? mutationBlockedMessage({ editingUnavailableReason: ed.readOnlyReason }) : ""), readOnlyReason: () => ed.readOnlyReason, landed: async (res) => { await ed.applyEditResult(res); await ed.setShowingChanges(true); ed.scheduleReviewMarginRender(); }, navigate: showChange });
 
-  // The band's structural controls, declared in `table_band.mjs` (`109` UX-005).
-  // Its Select handler used to be a second copy of `selectTableContext`.
-  // Word count (HF-051): the dialog and the status bar's "x of y words".
-  // The band button opens a dialog, so it takes focus before the shared surface
-  // handler runs (see page_borders.mjs): otherwise Escape returns to the editor.
+  // The band's structural controls, declared in `table_band.mjs`. Its Select
+  // handler used to be a second copy of `selectTableContext`. Word count: the
+  // dialog and the status bar's "x of y words". The band button opens a dialog,
+  // so it takes focus before the shared surface handler runs (see
+  // page_borders.mjs): otherwise Escape returns to the editor.
   elementOf(ed.scope, "reviewWordCountBtn")?.addEventListener(
     "click",
     (event) => (event.currentTarget as HTMLElement).focus({ preventScroll: true }),

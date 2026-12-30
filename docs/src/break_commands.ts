@@ -2,26 +2,21 @@
 // Copyright 2026 CasualOffice
 // Breaks: the page break, the column break and the four section breaks.
 //
-// `SKILL` §9 rule 4 — "built" is not "reachable" — in its most expensive form.
+// "built" is not "reachable" — in its most expensive form.
 // `insertBreak("page")` and `insertSectionBreak(start)` have been in
 // `misty-docs-wasm` for some time, with their own refusals, their own undo
 // labels and their own engine tests, and the string `insertBreak` did not appear
-// anywhere in `webapp/` at all. So the most-used break in a word processor could
-// not be inserted, and a document could only ever have the sections it was
-// imported with. `docs/153` ranks the page break 1 and the section break 2.
+// anywhere in the web app at all. So the most-used break in a word processor
+// could not be inserted, and a document could only ever have the sections it was
+// imported with. The design ranks the page break 1 and the section break 2.
 //
-// THE SHAPE, FROM THE THREE REFERENCES RATHER THAN FROM THE BINDING.
+// THE SHAPE, FROM THE REFERENCES RATHER THAN FROM THE BINDING.
 //
 //   * Word 365: Layout ▸ Page Setup ▸ Breaks is ONE dropdown holding Page,
 //     Column and Text Wrapping under a "Page Breaks" heading and Next Page,
 //     Continuous, Even Page and Odd Page under "Section Breaks". Insert ▸ Pages
 //     carries Page Break again, on its own, because it is the one people reach
 //     for constantly. Ctrl+Enter is the page break.
-//   * ONLYOFFICE, read from their source rather than their documentation
-//     (`apps/documenteditor/main/app/view/Toolbar.js:2382-2390`): the Insert tab
-//     has one Breaks button whose menu is Page Break / Column Break / Insert
-//     Section Break, the last opening a submenu of exactly the four start types
-//     (`:2372-2380`, `Asc.c_oAscSectionBreakType`).
 //   * Google Docs: Insert ▸ Break, flat, with the full name on each row —
 //     "Page break", "Section break (next page)", "Section break (continuous)",
 //     "Column break".
@@ -36,7 +31,7 @@
 // (`w:br w:type="textWrapping"`), is not here: that is a line break, the editor
 // already has it on Shift+Enter as `insert.lineBreak`, and offering it a second
 // time under a different name in a Breaks menu would be two names for one
-// gesture. ONLYOFFICE does not offer it in their Breaks menu either.
+// gesture.
 //
 // WHY THE IDS ARE `layout.break.*` AND NOT `insert.*`. Breaks are page setup —
 // Word files them under Layout ▸ Page Setup, and a section break IS a page-setup
@@ -101,11 +96,9 @@ export const BREAK_COMMANDS: readonly BreakCommand[] = Object.freeze([
  *  reads either one, and two ids travelling through `main.js` as host members
  *  would be two more lines in the file the ratchet protects for no reader. */
 //
-// TWO faces, one roster (HF-203). Word puts Breaks on Layout ▸ Page Setup and
-// Page Break again on Insert; ONLYOFFICE injects the one button into a slot on
-// BOTH tabs (`apps/documenteditor/main/app/template/Toolbar.template:95` on
-// Insert and `:143` on Layout, filled by `view/Toolbar.js:2245`). So the Layout
-// band carries the same dropdown, beside Line numbers. The two popovers hold the
+// TWO faces, one roster. Word puts Breaks on Layout ▸ Page Setup and
+// Page Break again on Insert. So the Layout band carries the same dropdown,
+// beside Line numbers. The two popovers hold the
 // same seven rows; `breaks.spec.mjs` asserts their rosters are identical, so the
 // duplicated markup cannot drift.
 const BREAKS_FACES = Object.freeze([
@@ -184,7 +177,7 @@ export function breakSurfaceRows(io: BreakIo) {
  * Says something on SUCCESS as well as on refusal. A break is invisible at the
  * caret until the page reflows below it, and on a short document it may move
  * nothing on screen at all, so silence reads as "nothing happened" — which is
- * the one outcome `docs/67` forbids.
+ * the one outcome the design forbids.
  */
 async function insertBreak(io: BreakIo, row: BreakCommand) {
   const doc = io.doc();

@@ -25,7 +25,7 @@ export function SuggestionRows({
     <ScrollView
       keyboardShouldPersistTaps="handled"
       style={{ flexGrow: 0 }}
-      className="mx-3 mb-1.5 max-h-56 rounded-xl border-[0.5px] border-charcoal-border-strong bg-composer"
+      className="mx-3 mb-1.5 max-h-56 rounded-xl border-[1px] border-charcoal-border-strong bg-composer"
       contentContainerClassName="p-1"
     >
       {!items.length ? (

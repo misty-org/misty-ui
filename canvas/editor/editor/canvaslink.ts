@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// LINK-01 (ADR-081): the `canvasLink` inline node `{fileId, targetBlockId?, rowId?, label}`.
+// The `canvasLink` inline node `{fileId, targetBlockId?, rowId?, label}`.
 // Part of the schema from the first frame (a document with links parses the same with the
 // feature on or off); everything else about links (the `[[` picker, titles from the host,
 // previews, "Linked from") is the lazy `links/` chunk. The view shows the host's current

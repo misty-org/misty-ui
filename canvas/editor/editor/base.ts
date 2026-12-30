@@ -5,7 +5,7 @@
 // undo/redo (Yjs owns history), its code block (CanvasCodeBlock in nodes.tsx) and
 // the drop / gap cursors (plugins only, registered by late.ts after first
 // paint). `link` is our linkify-free mark (link.ts). StarterKit itself would
-// bundle @tiptap/extension-link and linkifyjs into the initial JS (docs/02 §7).
+// bundle @tiptap/extension-link and linkifyjs into the initial JS.
 // Package subpaths, because the package indexes keep every extension they
 // define. schema.test.ts checks the schema still equals StarterKit's.
 import { Blockquote } from "@tiptap/extension-blockquote";

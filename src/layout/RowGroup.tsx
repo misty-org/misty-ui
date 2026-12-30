@@ -6,7 +6,7 @@ import { SectionHeading, type SectionHeadingAction } from "./SectionHeading";
 
 /**
  * Related rows on one faint fill, as the profile card groups its rows: 14px corners, 4.5px in and
- * a hairline's width between rows, with no line between them and no edge around them. The fill is
+ * a hairline's width between rows, with a faint border around them and no line between them. The fill is
  * a wash of the text color, so it reads one step up from whatever it sits on: a page, a side
  * column, a popup or a dialog. Its rows bring their own height (ListRow, PersonRow, SettingsRow,
  * MenuItem); keep one kind of row in a group. Groups go one under another in a RowGroupStack,
@@ -28,7 +28,7 @@ export function RowGroup({
       role={Tag === "ul" ? undefined : "group"}
       data-slot="row-group"
       className={cn(
-        "m-0 list-none bg-row-hover",
+        "m-0 list-none border border-edge-faint bg-row-hover",
         rowGroupShape,
         className,
       )}

@@ -5,7 +5,7 @@
 // Data, and only data: `glyph_picker.mjs` holds the dialog and `main.js` holds
 // the insertion. They are here because 242 lines of literal arrays in an
 // 18k-line file is 242 lines nothing can review in isolation and nothing can
-// reuse — the same HF-085 argument that moved the picker itself out, one file
+// reuse — the same argument that moved the picker itself out, one file
 // smaller. Each entry carries `c` (the character) and `n` (its name), which is
 // both the tooltip and what the picker's search matches on.
 //
@@ -82,7 +82,7 @@ export const SYMBOL_GROUPS: GlyphGroup[] = [
     ],
   },
   // Word's Symbol ▸ Special Characters tab and ONLYOFFICE's special-character
-  // list (RM-19). Invisible characters, so each carries `d`, what its cell
+  // list. Invisible characters, so each carries `d`, what its cell
   // SHOWS — ONLYOFFICE's formatting-mark glyphs (`°` for a fixed-width space,
   // `formatting_marks.rs`) — and `k`, a catalogue key for its name, which is
   // what a person reads and a screen reader announces. The group's name is a

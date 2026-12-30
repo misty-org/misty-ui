@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Flowchart (DGM-14.7): the standard flowchart symbol set (ISO 5807 / ANSI notation), drawn by us.
+// Flowchart: the standard flowchart symbol set (ISO 5807 / ANSI notation), drawn by us.
 // Kind ids from step 1 (process … subprocess) are stored in documents and never change.
 import { CYLINDER, DOCUMENT, fit, TAPE } from "./basic";
 import { G, join, type LibraryData } from "./geo";

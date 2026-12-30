@@ -57,6 +57,7 @@ export * from "./overlays/RowActions";
 export * from "./overlays/SearchablePicker";
 export * from "./overlays/Sheet";
 export * from "./overlays/SuggestionList";
+export * from "./overlays/HoverCard";
 export * from "./overlays/Tooltip";
 export * from "./overlays/ViewportLayer";
 export * from "./overlays/WorkspaceOverlay";
@@ -105,6 +106,8 @@ export * from "./icons/AudioLinesIcon";
 export * from "./icons/BotIcon";
 export * from "./display/Card";
 export * from "./display/CodeBlock";
+export * from "./display/MermaidDiagramBlock";
+export * from "./display/WireframeBlock";
 export * from "./display/CodeDiff";
 export * from "./display/CountMark";
 export * from "./display/IndicatorDot";
@@ -157,7 +160,6 @@ export {
   rowShapeTwoLine,
 } from "./display/row_shape";
 
-export * from "./icons/LetterTile";
 export * from "./icons/AgentLogo";
 export * from "./icons/Mark";
 export * from "./icons/glyph_size";
@@ -166,7 +168,6 @@ export * from "./icons/MistyMark";
 export * from "./icons/PlaceholderIcon";
 export * from "./icons/app_icons";
 export * from "./icons/project_icons";
-export * from "./icons/AppLogos";
 export * from "./icons/ForgeMarks";
 export * from "./icons/item_tones";
 
@@ -187,7 +188,6 @@ export * from "./patterns/people/PersonRow";
 export * from "./patterns/people/FaceStack";
 export * from "./patterns/people/ProfileCard";
 export * from "./patterns/SettingsRow";
-export * from "./patterns/channel/PersonProfile";
 export * from "./patterns/channel/ChannelMessage";
 export * from "./patterns/channel/conversation_contract";
 export * from "./patterns/call/CallStage";
@@ -207,6 +207,7 @@ export * from "./patterns/review/GithubCommentEditor";
 export { CommentReactions } from "./patterns/review/CommentReactions";
 export type { IssueReactionPage } from "./patterns/review/comment_reactions";
 export * from "./patterns/review/CombinedDiffViewer";
+export type { PRFileReview } from "./patterns/review/PRViewedCheckbox";
 export * from "./patterns/review/PRPrivateNotes";
 export * from "./patterns/review/WorkingTreeFiles";
 export * from "./patterns/review/GitConflictReview";
@@ -249,7 +250,6 @@ export { withAlternateClick } from "./patterns/alternate_click";
 export * from "./patterns/ModelPicker";
 export * from "./patterns/StepPage";
 export * from "./patterns/HeroPage";
-export * from "./navigation/workspaces/WorkspaceComposer";
 export * from "./navigation/workspaces/WorkspaceFileTree";
 export * from "./navigation/workspaces/WorkspaceEditorTabs";
 export * from "./navigation/workspaces/WorkspaceHtmlPreview";
@@ -271,27 +271,16 @@ export * from "./navigation/workspaces/WorkspaceSymbolPicker";
 export * from "./navigation/workspaces/WorkspaceBrowserFrame";
 export * from "./navigation/workspaces/WorkspaceBrowserRecovery";
 export * from "./navigation/workspaces/WorkspaceRecentFiles";
-export * from "./navigation/workspaces/WorkspaceCardActions";
 export * from "./navigation/workspaces/WorkspaceBranchChoice";
 export * from "./navigation/workspaces/WorkspaceCheckoutScope";
-export {
-  WorkspaceSessionList,
-  type WorkspaceSessionListProps,
-} from "./navigation/workspaces/WorkspaceSessionList";
 export type {
   WorkspaceFileSearch,
   WorkspaceSearchOptions,
 } from "./navigation/workspaces/WorkspaceFileSearch";
 export * from "./navigation/workspaces/ProjectSourcePicker";
-export * from "./navigation/workspaces/WorkspaceJumpPalette";
 export * from "./navigation/workspaces/workspace_model";
-export * from "./navigation/workspaces/WorkspaceBoard";
 export * from "./navigation/workspaces/WorkspaceMaintenance";
 export * from "./navigation/workspaces/ExternalTracker";
-export {
-  clampWorkspaceBoardColumnWidth,
-  moveWorkspaceCards,
-} from "./navigation/workspaces/workspace_board_model";
 export * from "./patterns/BrowserAddressField";
 export * from "./patterns/BrowserReloadControl";
 export * from "./patterns/BrowserFind";
@@ -309,7 +298,6 @@ export * from "./patterns/resources/ResourceManager";
 export * from "./patterns/resources/AgentDashboard";
 export * from "./patterns/resources/WorkspaceStoragePanel";
 export * from "./patterns/home/ActivityItem";
-export * from "./patterns/home/ComputerRow";
 export * from "./patterns/diff_input";
 export {
   diffFilesFromPatch,
@@ -389,7 +377,6 @@ export {
   type SwipeActions,
 } from "./controls/SwipeRow";
 export { PullToRefresh, type PullToRefreshProps } from "./touch/PullToRefresh";
-export { blankOfficeBytes } from "./lib/blank_office";
 export { useHideTabBar } from "./navigation/tab_bar_hide";
 export * from "./patterns/ProposedPlan";
 export * from "./patterns/ComposerDraftAttachment";
@@ -405,8 +392,6 @@ export * from "./navigation/workbench/WorkbenchItems";
 export * from "./navigation/workbench/TrackerInbox";
 export * from "./navigation/workbench/GithubProjectDialog";
 export * from "./navigation/workbench/GithubProjectTable";
-export { ProjectSkillDialog } from "./patterns/skills/ProjectSkillDialog";
-export type { ProjectSkillDraft } from "./patterns/skills/skill_manifest";
 export type { DiscoveredSkill } from "./patterns/skills/skills_filter";
 export * from "./navigation/onboarding/WorkbenchOnboarding";
 
@@ -430,4 +415,6 @@ export {
 export * from "./patterns/CalendarMonthGrid";
 export * from "./patterns/CalendarWeekGrid";
 export * from "./patterns/BotExchangeCard";
+export { Office, type OfficeProps } from "./patterns/office/Office";
+export * from "./patterns/office/office_contract";
 export * from "./patterns/AutomationTimeEditor";

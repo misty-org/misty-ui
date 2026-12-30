@@ -67,6 +67,9 @@ function Usage({
   );
 }
 
+/** An agent's own button in the bar; the panel lists every agent, hidden or not. */
+const inBar = (id: string) => document.querySelector(`[data-provider="${id}"]`);
+
 it("renders separated per-agent buttons, switches units and keeps hidden providers recoverable", async () => {
   const refresh = vi.fn();
   const manage = vi.fn();
@@ -89,16 +92,14 @@ it("renders separated per-agent buttons, switches units and keeps hidden provide
   fireEvent.click(panel.getByRole("button", { name: "All agents" }));
   const showCodex = panel.getByRole("switch", { name: /Show Codex/ });
   fireEvent.click(showCodex);
-  expect(screen.queryByRole("button", { name: /^Codex,/ })).toBeNull();
+  expect(inBar("codex")).toBeNull();
   expect(showCodex.getAttribute("aria-checked")).toBe("false");
 
   fireEvent.click(panel.getByRole("switch", { name: /Show Claude/ }));
   expect(screen.getByRole("button", { name: "Usage" })).toBeTruthy();
 
   fireEvent.click(showCodex);
-  expect(
-    screen.getByRole("button", { name: "Codex, 6% remaining" }),
-  ).toBeTruthy();
+  expect(inBar("codex")?.getAttribute("aria-label")).toBe("Codex, 6% remaining");
 
   fireEvent.click(panel.getByRole("button", { name: "Refresh usage" }));
   expect(refresh).toHaveBeenCalledOnce();

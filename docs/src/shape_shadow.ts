@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Shape Format ▸ Shape Effects ▸ Shadow (`docs/153` object.shape-shadow).
+// Shape Format ▸ Shape Effects ▸ Shadow.
 //
-// Competitive standard first. Word's Shadow gallery leads with "No Shadow",
-// then the nine OUTER presets — the eight offsets around the shape and
-// "Offset: Center" — and ends with "Shadow Options…", a pane with colour,
-// transparency, size, blur, angle and distance. Word's offset presets are
-// all black at 60% transparency, 3 pt away and blurred 4 pt, differing only
-// in angle; "Offset: Center" has no distance and a 5 pt blur. ONLYOFFICE's
-// shape settings carry a shadow toggle (`ShapeSettings.js`, `btnShadowShape`)
-// with the same preset-then-options shape. Google Docs drawings offer a drop
+// Word's Shadow gallery leads with "No Shadow", then the nine OUTER presets —
+// the eight offsets around the shape and "Offset: Center" — and ends with
+// "Shadow Options…", a pane with colour, transparency, size, blur, angle and
+// distance. Word's offset presets are all black at 60% transparency, 3 pt away
+// and blurred 4 pt, differing only in angle; "Offset: Center" has no distance
+// and a 5 pt blur. Google Docs drawings offer a drop
 // shadow with colour, transparency, angle, distance and blur.
 //
 // Deliberately not here: Word's INNER and PERSPECTIVE shadows, and its Size

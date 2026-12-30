@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Reflow (pageless) — the shell half of ADR-046 and `docs/151` §6.
+// Reflow (pageless) — the shell half.
 //
 // The engine half is one setter: `doc.setLayoutView(contentWidthTwip,
 // tileHeightTwip, gutterTwip)`. It lays the body out at the reader's width
 // instead of on the document's paper and cuts the result into fixed-height
 // tiles, so `renderPage`, `hitTest`, the caret and every overlay keep working
-// and the document stays EDITABLE — which is where §3.2 diverges from
-// ONLYOFFICE's read-only reader mode on purpose. What the shell owes is: a
+// and the document stays EDITABLE. What the shell owes is: a
 // command with more than one face, the WIDTH, drawn tiles with no seam, the
 // chrome that has to stand down, and print forced back onto paper.
 //
@@ -25,7 +24,7 @@
 //
 // Entering, leaving, or CHANGING THE WIDTH OF reflow is O(document): the galley
 // cache is scoped to the width it was shaped at (`flow.rs`'s
-// `build_galley_cached`), so a different width keeps nothing. `docs/107` §4 is
+// `build_galley_cached`), so a different width keeps nothing. The design is
 // an owner constraint — per-interaction work is O(1) in document size — and a
 // resize is an interaction. A drag fires `resize` per animation frame; a phone
 // rotating, a soft keyboard opening and a URL bar retracting each fire a burst.
@@ -47,14 +46,14 @@
 //
 // ---- THE TWO NUMBERS, and why these ----------------------------------------
 //
-// `docs/151` §6.2 proposed "the nearest 8px". This ships 16px, FLOORED, and
+// The design proposed "the nearest 8px". This ships 16px, FLOORED, and
 // both halves of that are corrections rather than preferences:
 //
 //   * FLOORED, not nearest. Rounding to the NEAREST bucket rounds UP half the
 //     time, which makes the column wider than the space it was measured
 //     against — and a column wider than the viewport is a horizontal scroll on
-//     `#viewport`, the exact thing this feature exists to retire (`docs/148`
-//     §8). A rounding rule that can reintroduce the defect it is part of the
+//     `#viewport`, the exact thing this feature exists to retire. A rounding
+//     rule that can reintroduce the defect it is part of the
 //     fix for is the wrong rounding rule.
 //
 //   * 16, not 8. Because it is floored, the quantum IS the safety margin: the
@@ -68,7 +67,7 @@
 //
 // ---- THE THIRD NUMBER, which this module shipped without --------------------
 //
-// `docs/154`, ADR-048. The two numbers above decide WHICH WIDTHS COUNT AS THE
+// The two numbers above decide WHICH WIDTHS COUNT AS THE
 // SAME; neither of them asks whether the window is a sensible measure in the
 // first place, and `REFLOW_QUANTUM_PX`'s doc comment shows the shape of the
 // omission — every word of it is about not EXCEEDING the viewport. There was a
@@ -122,7 +121,7 @@ export const REFLOW_MIN_CONTENT_TWIP = TWIPS_PER_INCH;
  *  caller never reaches it: `LayoutView::reflow` refuses `content_width >
  *  MAX_REFLOW_COLUMN` (`document_layout.rs`, `Twip(31_680)` = 22in).
  *
- *  THIS IS DEFECT TWO of `docs/154` §3.3, and it is a different defect from the
+ *  THIS IS DEFECT TWO of the design, and it is a different defect from the
  *  missing cap even though one line fixes both. That bound was written as a
  *  UNIT-CONVERSION sanity check — its own doc comment says a caller asking for
  *  more "has converted units wrongly" — and with no maximum upstream it became
@@ -143,7 +142,7 @@ export const REFLOW_MIN_CONTENT_TWIP = TWIPS_PER_INCH;
  *  this — and it is the same shape as the floor's. */
 export const REFLOW_MAX_CONTENT_TWIP = 22 * TWIPS_PER_INCH;
 
-/** Where the per-viewer preference lives (ADR-046: a viewer's choice, never a
+/** Where the per-viewer preference lives (a viewer's choice, never a
  *  document property — one person's phone must not reformat another person's
  *  monitor). `null` from `readPref` means "never chosen", which is what lets the
  *  phone rung supply the default without overriding anybody. */
@@ -151,7 +150,7 @@ export const REFLOW_PREF_KEY = "docReflow";
 
 // ---- THE MEASURE: how wide a reading column may be --------------------------
 //
-// `docs/154`, ADR-048. The defect this half answers has a number rather than a
+// The defect this half answers has a number rather than a
 // taste: `reflowMeasure` had a floor and NO CEILING, so the reading column was
 // the window minus two gutters at every width — 352 CSS px at the 390px phone
 // rung, which is 60 characters of 11pt Calibri and correct, but 1,408 px and
@@ -159,19 +158,16 @@ export const REFLOW_PREF_KEY = "docReflow";
 // it: Google Docs' View ▸ Text width (Narrow/Medium/Wide, per-viewer, stated by
 // Google to be invisible to collaborators), Word's Immersive Reader ▸ Column
 // Width (four steps, documented purpose "changes line length to improve focus
-// and comprehension"), Word's Read Mode (adjustable columns). ONLYOFFICE do not
-// cap — they divide the paper's width by the device pixel ratio and grow the
-// TYPE instead — and they ship no desktop reading view at all, so on this
-// surface they are not a reference.
+// and comprehension"), Word's Read Mode (adjustable columns).
 //
 // WHY 80 AND NOT 66. The number is WCAG 2.1 SC 1.4.8 Visual Presentation (Level
 // AAA): "Width is no more than 80 characters or glyphs (40 if CJK)", inside a
 // criterion that asks for "a mechanism". It is the only normative, first-party,
 // quotable figure in the whole field. Bringhurst's 45-75/66 is the figure
 // everyone reaches for and it could NOT be verified against his text — no
-// reachable source quotes the sentence with a page citation (`154` §7 item 1) —
-// and this repository has published false claims twice (`105` EV-007, `99` §9),
-// so the choice is made on EVIDENCE rather than on typography. 80 is also the
+// reachable source quotes the sentence with a page citation — and this
+// repository has published false claims twice, so the choice is made on
+// EVIDENCE rather than on typography. 80 is also the
 // conservative end of the two, so the default errs towards the paper the reader
 // is already used to. Note that a Letter page's own 6.5in text column is 107
 // characters at 11pt, already past 80, which is why the cap cannot simply be
@@ -179,7 +175,7 @@ export const REFLOW_PREF_KEY = "docReflow";
 //
 // WHY THE TARGET IS IN CHARACTERS. Every source above states its answer in
 // characters, and it is the only unit that transfers across faces and sizes. It
-// also makes a reader TYPE-SIZE control (`151` §8 item 2, still deferred) a
+// also makes a reader TYPE-SIZE control (still deferred) a
 // consequence rather than a second policy: changing the size changes the width
 // and leaves the measure where it was.
 
@@ -188,7 +184,8 @@ export const REFLOW_PREF_KEY = "docReflow";
  *  prose sample (the openings of *Pride and Prejudice* and *On the Origin of
  *  Species*, public domain), so that spaces and punctuation are weighted as they
  *  actually occur rather than an alphabet being measured. The derivation is
- *  reproducible in ten lines of `fontTools` and is printed in full in `154` §9.
+ *  reproducible in ten lines of `fontTools` and is printed in full in the
+ *  design.
  *
  *  Keyed by the metric-compatible name a document actually asks for as well as
  *  by the bundled file's family, because a DOCX says `Calibri` and the engine
@@ -259,7 +256,7 @@ export const READING_TARGET_CHARS_CJK = 40;
  *  described: Google's announcement says it adds *"more horizontal space for
  *  content like tables and images"*, and TechRepublic's walk-through (secondary)
  *  that it *"removes both the empty space around the page and the rigid
- *  page-based margins"* (`docs/166` §5, §7). Like `fit` it is DERIVED from the
+ *  page-based margins"*. Like `fit` it is DERIVED from the
  *  document rather than invented: the author's sheet, edge to edge. On Letter at
  *  100% that is 816 CSS px of text where `reading` gave 468 — which is the
  *  difference the owner reported as "the width of the page is too small".
@@ -268,10 +265,10 @@ export const READING_TARGET_CHARS_CJK = 40;
  *  STEP and never a default for exactly that reason. It is offered because a
  *  mechanism whose only rungs are "the AAA bound" and "off" gives a reader who
  *  finds 80 too wide nowhere to go; it sits inside the 45-75 range that is
- *  attributed to Bringhurst and that `154` §7 could not verify, and it is
+ *  attributed to Bringhurst and that the design could not verify, and it is
  *  labelled as a choice rather than published as a finding.
  *
- *  `fit` is ADR-048's *pageless authoring* policy: it never makes a line LONGER
+ *  `fit` is the *pageless authoring* policy: it never makes a line LONGER
  *  than the paper the author is writing for, which is the property an author
  *  needs and a reader does not care about. It ships labelled **Paper** rather
  *  than *Fit* because the same View band already carries Fit width and Fit page
@@ -350,25 +347,25 @@ export const REFLOW_WIDTH_STEPS: readonly ReflowWidthStep[] = Object.freeze([
 
 /** THE DESKTOP DEFAULT, and the ONE LINE that changes it.
  *
- *  `wide` — the document's own page width (`docs/151` §6.2a, ADR-048 as amended
- *  2026-10-06). It was `reading`, and ADR-048 recorded that call as the owner's;
- *  the owner has now made it: *"at present width of page is too small"*, against
- *  Google Docs' pageless view as the reference. Measured at 1440px, Reading gave
- *  a 469px column — NARROWER than the 624px text column the same document shows
+ *  `wide` — the document's own page width. It was `reading`, and the design
+ *  recorded that call as the owner's; the owner has now made it: *"at present
+ *  width of page is too small"*, against Google Docs' pageless view as the
+ *  reference. Measured at 1440px, Reading gave a 469px column — NARROWER than
+ *  the 624px text column the same document shows
  *  on paper, so turning the pages off took width away, which is the opposite of
  *  what pageless is for. Wide gives the page edge to edge (816px on Letter at
  *  100%), never asks for more than the window, and leaves the WCAG 1.4.8 step
  *  one click away for a reader who wants it.
  *
- *  Not `full`: an uncapped column at 1920px is 300+ characters, which `154`
- *  §3.2 measured and nobody wants by default. Not `fit`: the paper's own text
+ *  Not `full`: an uncapped column at 1920px is 300+ characters, which the
+ *  design measured and nobody wants by default. Not `fit`: the paper's own text
  *  column is what the reader was already looking at, so it is not "more room".
  *
  *  It is ONE default and not a per-device pair on purpose: on a phone every step
  *  reduces to `available` anyway, because a 390px window is narrower than the
- *  narrowest cap, so the phone's 60 characters and ADR-044's retired
+ *  narrowest cap, so the phone's 60 characters and the retired
  *  horizontal-scroll exemption are untouched by this value whatever it is. A
- *  phone-only evaluation is precisely what hid the missing cap (`154` §3.2), so
+ *  phone-only evaluation is precisely what hid the missing cap, so
  *  the defaults are deliberately not split by device again. */
 export const REFLOW_WIDTH_DEFAULT = "wide";
 
@@ -378,7 +375,7 @@ export const REFLOW_WIDTH_DEFAULT = "wide";
  *  many words — "Your text width choice won't affect how collaborators see your
  *  docs" — and because neither DOCX nor ODT has anywhere to put it, so a
  *  document property here would be a sidecar that reformats every
- *  collaborator's screen (ADR-048). */
+ *  collaborator's screen. */
 export const REFLOW_WIDTH_PREF_KEY = "docReflowWidth";
 
 /** The step `id` names, or the default when it names none. O(1). */
@@ -425,11 +422,11 @@ export function charTargetTwip(chars: number | null, fontSizePt: number, advance
 /**
  * THE CAP: the `X` in `min(available, X)` for one width step and one document.
  *
- * This is the whole of ADR-048's policy layer. It returns a number of twips and
+ * This is the whole of the policy layer. It returns a number of twips and
  * nothing else, so the clamp below it is one `Math.min` and the engine needs no
  * change at all — `LayoutView::Reflow { content_width }` already takes the
- * measure as a parameter, which is why ADR-046 getting the seam right is what
- * makes this cheap.
+ * measure as a parameter, which is why the design getting the seam right is
+ * what makes this cheap.
  *
  * Complexity: O(1). Safe to call once per render pass; it reads no document.
  *
@@ -479,7 +476,7 @@ export function quantiseReflowWidth(px: number, quantum: number = REFLOW_QUANTUM
 
 /**
  * The engine's three arguments, from the space the shell actually has — and
- * ONE CLAMP, which is the whole of ADR-048 at the call site.
+ * ONE CLAMP, which is the whole of the design at the call site.
  *
  * The tile's TOTAL width — `content + 2 * gutter` in the engine's synthetic
  * page — is what gets painted, so below the cap it is the quantised bucket that
@@ -618,7 +615,7 @@ export function reflowAvailability(
  * Injected timers rather than `setTimeout` directly, so the coalescing is
  * answerable in `node` against a fake clock — the behaviour this module exists
  * to make cheap is precisely the behaviour a browser test cannot assert without
- * waiting on a wall clock, which `SKILL.md` §6 names as its own failure mode.
+ * waiting on a wall clock, which the house rule names as its own failure mode.
  *
  * @param {{
  *   onSettled: (bucketPx: number) => void,

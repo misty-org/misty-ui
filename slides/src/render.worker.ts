@@ -1,29 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The engine, off the page's thread. Started from Misty Sheets's `webapp/file.worker.js`
-// (webapp/README.md): the page posts a deck's bytes here and the WebAssembly
-// engine reads them, so a large deck never freezes the window. Here the worker
-// also keeps the deck open and draws its slides on request.
+// The engine, off the page's thread. Started from Misty Sheets's
+// `sheets/src/file.worker.ts`: the page posts a deck's bytes here and
+// the WebAssembly engine reads them, so a large deck never freezes the window. Here the
+// worker also keeps the deck open and draws its slides on request.
 //
 // Messages in: `{ id, op: "open", bytes }`, `{ id, op: "png", index, width }`,
 // `{ id, op: "report", index }`, `{ id, op: "save" }` (the deck through the writer)
-// and `{ id, op: "pdf" }` (every slide as one PDF). Editing (`VS-06`):
-// `{ op: "shapes", index }`, `{ op: "transform", index, node, x, y, cx, cy, rot }`,
-// `{ op: "delete", index, node }`, `{ op: "undo" }` and `{ op: "redo" }`; each edit
-// answers with `undo: [canUndo, canRedo]`, and undo and redo with the slide changed.
-// Building (`VS-08`): `{ op: "blank" }` opens the built-in new presentation, with
-// `template: n` in built-in theme n (`PAR-18`), and
-// `{ op: "build", fn, args }` runs one slide or insert call; undo and redo also
-// answer the slide count, since they may add or remove slides.
-// Text (`VS-05`): `{ op: "text", fn, args }`, one of the bridge's `text_*` calls by name.
-// The slide show (`VS-07`): `{ op: "plan" }`, each slide's hidden flag and transition,
-// and `{ op: "notes", index }`, a slide's speaker notes as text. Design (`VS-12`):
-// `{ op: "design", fn, args }` and `{ op: "themes" }`. Shapes (`SHAPE-01`): `{ op: "icons",
-// size }`, every preset's name and icon path. Out: `{ id, ok: true, ... }` or
-// `{ id, ok: false, error }`, where `error` is the engine's message with its code.
-// Nothing here fetches anything but the engine itself and the CJK font slices under
-// `fonts/cjk/` a drawn slide asks for (`T2D1-04`), from this origin.
+// and `{ id, op: "pdf" }` (every slide as one PDF). Editing: `{ op: "shapes", index
+// }`, `{ op: "transform", index, node, x, y, cx, cy, rot }`, `{ op: "delete", index,
+// node }`, `{ op: "undo" }` and `{ op: "redo" }`; each edit answers with `undo:
+// [canUndo, canRedo]`, and undo and redo with the slide changed. Building: `{ op:
+// "blank" }` opens the built-in new presentation, with `template: n` in built-in
+// theme n, and `{ op: "build", fn, args }` runs one slide or insert call; undo and
+// redo also answer the slide count, since they may add or remove slides.
+// Text: `{ op: "text", fn, args }`, one of the bridge's `text_*` calls by name. The slide
+// show: `{ op: "plan" }`, each slide's hidden flag and transition, and `{ op: "notes",
+// index }`, a slide's speaker notes as text. Design: `{ op: "design", fn, args }` and `{
+// op: "themes" }`. Shapes: `{ op: "icons", size }`, every preset's name and icon path. Out:
+// `{ id, ok: true, ... }` or `{ id, ok: false, error }`, where `error` is the engine's
+// message with its code. Nothing here fetches anything but the engine itself and the CJK
+// font slices under `fonts/cjk/` a drawn slide asks for, from this origin.
 
 import init, {
   open, slide_count, slide_size, render_slide_png, slide_report, save_deck, export_pdf, version,
@@ -127,15 +125,15 @@ interface WorkerScope {
 
 const workerSelf = self as unknown as WorkerScope;
 
-// The File tab (`FILE-01`, `editor.file.js`): `{ id, op: "file", fn, args }` calls one of
+// The File tab (`editor.file.js`): `{ id, op: "file", fn, args }` calls one of
 // these by name and answers `{ value, undo, edits }`; File > Info's properties are edits
 // with an undo step each. `{ op: "save-as", ext, dropMacros }` answers the bytes.
 const FILE: Record<string, Function> = { document_info, set_document_property, set_custom_property, remove_custom_property };
 
 
-// Design (`VS-12`): `{ id, op: "design", fn, args }` calls one of these by name and
-// answers `{ value, undo, size }`; `{ op: "themes" }` lists the built-in themes.
-// Comments, notes and the Selection Pane (`UX-011`). Document text goes back as JSON
+// Design: `{ id, op: "design", fn, args }` calls one of these by name and answers `{
+// value, undo, size }`; `{ op: "themes" }` lists the built-in themes. Comments,
+// notes and the Selection Pane. Document text goes back as JSON
 // strings, which the page sets with `textContent` only.
 const REVIEW: Record<string, Function> = {
   slide_comments, comment_counts, add_comment, reply_comment, resolve_comment, delete_comment,
@@ -144,45 +142,45 @@ const REVIEW: Record<string, Function> = {
 
 const DESIGN: Record<string, Function> = { design_apply_theme, design_slide_size, design_background };
 
-// Text editing (`VS-05`): `{ id, op: "text", fn, args }` calls one of these by name and
+// Text editing: `{ id, op: "text", fn, args }` calls one of these by name and
 // answers `{ value, undo }`, `undo` as for the other edits.
 const TEXT: Record<string, Function> = {
   text_hit, text_offset_near, text_caret, text_selection, text_navigate, text_length,
   text_insert, text_delete, text_toggle, text_format_state, edit_break_typing,
-  // The Home tab's Font and Paragraph groups, and Copy of text (`UX-003`).
+  // The Home tab's Font and Paragraph groups, and Copy of text.
   text_run_state, text_set_run, text_grow, text_set_paragraphs, text_slice, text_paste_rich, text_change_case, text_set_font,
-  // Outline View, Find and Replace (`UX-006`).
+  // Outline View, Find and Replace.
   slide_outline, text_replace_all, find_text, replace_text_all, replace_text_one,
 };
 
-// Building a deck (`VS-08`): `{ id, op: "build", fn, args }` calls one of these by name
-// and answers `{ value, count, undo }`, `count` being the deck's slides afterwards.
-// Rich objects (`VS-11`) go the same way: tables and charts.
+// Building a deck: `{ id, op: "build", fn, args }` calls one of these by name and
+// answers `{ value, count, undo }`, `count` being the deck's slides afterwards. Rich
+// objects go the same way: tables and charts.
 const BUILD: Record<string, Function> = {
   slide_layouts, slide_layout, new_slide, duplicate_slide, delete_slide, move_slide,
   hidden_slides, set_slide_hidden, insert_shape, insert_picture,
-  // Shapes (`SHAPE-01`): insert a preset, its yellow handles, Shape Format.
+  // Shapes: insert a preset, its yellow handles, Shape Format.
   insert_preset, shape_handles, drag_shape_handle, set_shape_fill, set_shape_outline,
   set_shape_style, slide_palette, edit_break_typing,
-  // The shape clipboard and multiple selection (`UX-003`).
+  // The shape clipboard and multiple selection.
   copy_shapes, clipboard_shapes, paste_shapes, duplicate_shapes, set_shape_transforms, delete_shapes,
   copy_slides, clipboard_slides, paste_slides,
-  // Picture Format (`UX-003`).
+  // Picture Format.
   picture_crop, set_picture_crop, reset_picture, set_picture_style,
-  // Arrange, Reset Slide and WordArt (`UX-006`).
+  // Arrange, Reset Slide and WordArt.
   arrange_order, arrange_flip, reset_slide, insert_wordart, wordart_styles,
-  // Insert > Link on a shape (`UX-006`): stored, never fetched.
+  // Insert > Link on a shape: stored, never fetched.
   set_shape_link, shape_link,
-  // Home > Section, Insert > Header & Footer (`UX-006`).
+  // Home > Section, Insert > Header & Footer.
   slide_sections, section_add, section_rename, section_remove, header_footer,
-  // A second click inside a group (`UX-015`); Group and Ungroup (`PAR-03`).
+  // A second click inside a group; Group and Ungroup.
   group_shapes, group_selection, ungroup_shape,
-  // The Alt Text pane (`PAR-44`).
+  // The Alt Text pane.
   shape_alt_text, set_shape_alt_text,
-  // Home > Layout on an existing slide (`PAR-07`).
+  // Home > Layout on an existing slide.
   change_slide_layout,
-  // Tables and charts (`VS-11`): `editor.objects.js` asks for them as `build`; they sat
-  // under `animate`, so every table and chart call was refused (`UX-015`).
+  // Tables and charts: `editor.objects.js` asks for them as `build`; they sat under
+  // `animate`, so every table and chart call was refused.
   insert_table, table_shape, table_cell_text, set_table_cell_text, edit_table, table_styles,
   table_style, set_table_style, insert_chart, chart_data, set_chart_data,
 };
@@ -190,7 +188,7 @@ const BUILD: Record<string, Function> = {
 /// Arguments that cross as typed arrays: the bridge takes `Vec<u32>` and `Vec<f64>`.
 const NODE_LISTS = new Set(["copy_shapes", "duplicate_shapes", "delete_shapes", "group_selection"]);
 
-// Transitions and animations (`VS-10`): `{ id, op: "animate", fn, args }` calls one of
+// Transitions and animations: `{ id, op: "animate", fn, args }` calls one of
 // these by name and answers `{ value, undo }`; `{ op: "png-hiding", index, width, nodes }`
 // draws a slide with those shapes hidden, for the show's animation steps.
 const ANIMATE: Record<string, Function> = {
@@ -229,7 +227,7 @@ const ready = init({ module_or_path: new URL("../pkg/misty_slides_wasm_bg.wasm",
   .then((r) => { try { set_cjk_default_region(workerSelf.navigator?.language || ""); } catch {} return r; });
 
 // ---------------------------------------------------------------------------
-// Japanese, Chinese and Korean faces (`T2D1-04`)
+// Japanese, Chinese and Korean faces
 //
 // From Misty Sheets's `editor.paint.js` and its PDF export's font loop: the faces are
 // WOFF2 slices under `fonts/cjk/`, never in the WebAssembly binary, and the
@@ -342,7 +340,7 @@ function failure(e: unknown): string {
 
 // Every successful answer carries the engine's edit counter as it stands
 // (`editsNow`), so the page knows an edit happened the moment it did, without a
-// poll: the leave warning reads it (`PAR-01`). Before a deck is open there is none.
+// poll: the leave warning reads it. Before a deck is open there is none.
 function reply(m: WorkerResponse, transfer?: Transferable[]): void {
   if (m.ok) {
     try { m.editsNow = edits_applied(); } catch { /* no deck yet */ }
@@ -356,7 +354,7 @@ workerSelf.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   try {
     await ready;
     if (msg.op === "open" || msg.op === "blank") {
-      // `blank` is File > New, and the deck the editor starts with (`VS-08`).
+      // `blank` is File > New, and the deck the editor starts with.
       if (msg.op === "blank" && Number.isInteger(msg.template)) open_template(msg.template as number);
       else if (msg.op === "blank") open_blank();
       else open(msg.bytes instanceof Uint8Array ? msg.bytes : new Uint8Array(msg.bytes));
@@ -391,13 +389,13 @@ workerSelf.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       reply({ id, ok: true, value, undo: Array.from(undo_state()) });
     } else if (msg.op === "undo" || msg.op === "redo") {
       const slide = msg.op === "undo" ? undo() : redo();
-      // -2: every slide changed, and perhaps the size with them (`VS-12`).
+      // -2: every slide changed, and perhaps the size with them.
       reply({ id, ok: true, slide, count: slide_count(), undo: Array.from(undo_state()), size: Array.from(slide_size()) });
     } else if (msg.op === "design") {
       const value = invoke(DESIGN, msg.fn, Array.isArray(msg.args) ? msg.args : []);
       reply({ id, ok: true, value, undo: Array.from(undo_state()), size: Array.from(slide_size()) });
     } else if (msg.op === "fonts") {
-      // The Font box's list (`UX-003`): Misty Sheets's `font_families`, each with the CSS
+      // The Font box's list: Misty Sheets's `font_families`, each with the CSS
       // stack it is shown in, and the bundled faces' bytes for the page to register.
       const list = JSON.parse(font_families()) as FontFamilyEntry[];
       const faces: Record<string, ArrayBuffer> = {};
@@ -413,7 +411,7 @@ workerSelf.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       reply({ id, ok: true, themes: design_themes() });
     } else if (msg.op === "text") {
       const args = Array.isArray(msg.args) ? msg.args.slice() : [];
-      // Rich paste (`PAR-11`): the runs' looks and the paragraphs' lists as typed arrays.
+      // Rich paste: the runs' looks and the paragraphs' lists as typed arrays.
       if (msg.fn === "text_paste_rich") {
         args[5] = new Int32Array((args[5] as Iterable<number>) || []);
         args[6] = new Uint8Array((args[6] as Iterable<number>) || []);
@@ -433,7 +431,7 @@ workerSelf.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     } else if (msg.op === "notes") {
       reply({ id, ok: true, notes: slide_notes(msg.index) });
     } else if (msg.op === "icons") {
-      // The Shapes gallery (`SHAPE-01`): every preset's name and its icon's path data,
+      // The Shapes gallery: every preset's name and its icon's path data,
       // at `size` units square, drawn by the geometry engine.
       const size = Number(msg.size) || 32;
       const names = Array.from(preset_names());
@@ -444,12 +442,12 @@ workerSelf.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       if (msg.fn === "insert_picture") args[1] = new Uint8Array(args[1] as ArrayBufferLike);
       if (NODE_LISTS.has(msg.fn)) args[1] = new Uint32Array((args[1] as Iterable<number>) || []);
       if (msg.fn === "set_shape_transforms") args[1] = new Float64Array((args[1] as Iterable<number>) || []);
-      // The thumbnail pane's slide clipboard (`PAR-10`).
+      // The thumbnail pane's slide clipboard.
       if (msg.fn === "copy_slides") args[0] = new Uint32Array((args[0] as Iterable<number>) || []);
       let value = viewToArray(invoke(BUILD, msg.fn, args));
       // An engine `i64` (`slide_layout`) arrives as a BigInt, which no page caller
       // expects and which a `u32` argument refuses: New Slide failed on every deck
-      // with slides (`PAR-16`). Every such value fits a double.
+      // with slides. Every such value fits a double.
       if (typeof value === "bigint") value = Number(value);
       reply({ id, ok: true, value, count: slide_count(), undo: Array.from(undo_state()) });
     } else if (msg.op === "file") {

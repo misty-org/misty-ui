@@ -825,7 +825,11 @@
   "huggingface-color": {
     "name": "Hugging Face",
     "kinds": [
-      "provider"
+      "provider",
+      "engine"
+    ],
+    "aliases": [
+      "engine:huggingface"
     ],
     "render": "color",
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"
@@ -1247,7 +1251,11 @@
   "openrouter-color": {
     "name": "OpenRouter",
     "kinds": [
-      "provider"
+      "provider",
+      "engine"
+    ],
+    "aliases": [
+      "engine:openrouter"
     ],
     "render": "plate-light",
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.102.0"

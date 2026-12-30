@@ -1,19 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The phone tier: one shell, a different set of regions (docs/148, ADR-044).
+// The phone tier: one shell, a different set of regions.
 //
-// WHAT THIS IS NOT. It is not a second application. ONLYOFFICE ships a whole
-// second front end for a phone — `web-apps/apps/documenteditor/mobile` is a
-// Framework7-React app beside the ExtJS desktop one, with its own Toolbar,
-// its own Edit sheet and its own router — and the only thing the two share is
-// the compiled engine (`sdkjs/common/apiBase.js:66`, `isMobileVersion` comes
-// from a `mobile: true` config flag, not from a build). We deliberately do the
-// opposite, because embeddability is the product: one bundle, one command
-// registry, one set of guards, and a *region preset* that says which parts of
-// the shell a phone paints. That is the shape `docs/137` landed on after the
-// two-desktop-chromes experiment was cancelled — "not which of two layouts,
-// but which regions of the one layout are present" — and `chrome_regions.mjs`
-// already implements the same idea for host capability withholding.
+// WHAT THIS IS NOT. It is not a second application, because embeddability is
+// the product: one bundle, one command registry, one set of guards, and a
+// *region preset* that says which parts of the shell a phone paints — "not
+// which of two layouts, but which regions of the one layout are present" — and
+// `chrome_regions.mjs` already implements the same idea for host capability
+// withholding.
 //
 // So this module owns three things and no DOM of its own:
 //
@@ -22,9 +16,9 @@
 //      number in a third file. A shell with three responsive rungs spread over
 //      two files and a stylesheet is how a rung gets moved on one side only.
 //   2. **The `phone-mode` body class**, which is what `style.css` keys the
-//      whole phone rung off. A class, not only a media query, for the reason
-//      HF-088 already established for `review-sheet`: the shape changes in
-//      script too (the ribbon stops being the navigation axis), and a media
+//      whole phone rung off. A class, not only a media query, for the reason an
+//      earlier change already established for `review-sheet`: the shape changes
+//      in script too (the ribbon stops being the navigation axis), and a media
 //      query cannot tell `main.js` which shape it picked.
 //   3. **The keyboard inset.** A bar docked to the bottom of a phone has to
 //      sit on top of the soft keyboard, not under it.
@@ -36,7 +30,7 @@
 // tested at all.
 //
 // Complexity: every function here is O(1) and none of them reads the document.
-// Per-interaction work must be O(1) in document size (`docs/107` §4) and a
+// Per-interaction work must be O(1) in document size and a
 // phone is the slowest device we support, so a resize handler that walked
 // anything would be worse here than anywhere else.
 
@@ -74,19 +68,19 @@ export interface PhoneChrome {
  *  `@media (max-width: 38.75em)` rung still names this number.
  *
  *  Declared in CSS px at the default 16px font size, and QUERIED in em
- *  (`mediaWidth`): the stylesheet's breakpoints are em (docs/109 HF-413), and a
+ *  (`mediaWidth`): the stylesheet's breakpoints are em, and a
  *  px query here would part company with them for a reader whose browser font
  *  setting is not 16px. */
 export const PHONE_MAX_WIDTH = 620;
 
 /** A `max-width` media query for a width given in default-size CSS px, written
- *  in em the way every breakpoint in `style.css` is (HF-413). Media queries
+ *  in em the way every breakpoint in `style.css` is. Media queries
  *  resolve em against the INITIAL font size, so this tracks the reader's own
  *  browser setting and zoom, and not the chrome's fluid root. */
 export const mediaWidth = (px: number): string => `(max-width: ${px / 16}em)`;
 
 /** The width below which the comment column stops being a margin and becomes a
- *  bottom sheet (HF-088). Above the phone rung, because a tablet in portrait
+ *  bottom sheet. Above the phone rung, because a tablet in portrait
  *  has no margin to spare either but still has a desktop's chrome. Moved here
  *  from `main.js` so the two rungs are declared next to each other and can be
  *  read as one ladder. */
@@ -116,10 +110,7 @@ export const MIN_TOUCH_TARGET_PX = 24;
  *
  *   * `interactive-widget=resizes-content` in the viewport meta asks the
  *     browser to shrink the LAYOUT viewport, which moves `bottom: 0` on its
- *     own. ONLYOFFICE relies on exactly this — their mobile entry point sets
- *     it and then listens for a plain `window` resize
- *     (`apps/documenteditor/mobile/src/index_dev.html:6`,
- *     `src/controller/Main.jsx:880`). They use no `visualViewport` at all.
+ *     own.
  *   * Browsers that do not honour it shrink only the VISUAL viewport, and this
  *     function is what reads that back.
  *
@@ -180,8 +171,8 @@ export function createPhoneChrome({ view, body, root, header = null }: PhoneChro
    *  It is published because the toast needs it. While a bottom sheet is open
    *  the toast moves to the top of the screen (there is no band above a sheet
    *  whose height CSS can know), and a status message painted across the menu
-   *  bar is the same defect as one painted across the command bar, which is
-   *  `109` HF-233 and was found the same way — by looking at it.
+   *  bar is the same defect as one painted across the command bar, which was a
+   *  defect and was found the same way — by looking at it.
    *
    *  A `ResizeObserver` rather than a resize listener, because the header
    *  changes height when the menu bar rewraps, and that happens on a locale

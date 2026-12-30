@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Version history (docs/139, docs/140, ADR-038, ADR-040; HF-068, OO-004): the
-// name prompt, the read-only preview that swaps the canvas onto a version or a
-// redline and back, and the timeline's wiring. Moved out of `main.js`
-// unchanged (docs/177); it reaches the rest of the editor only through `ed`.
+// Version history: the name prompt, the read-only preview that swaps the canvas
+// onto a version or a redline and back, and the timeline's wiring. Moved out of
+// `main.js` unchanged; it reaches the rest of the editor only through `ed`.
 import { open, engineVersion } from "../pkg/misty_docs_wasm";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { createVersionHistory } from "./version_panel";
@@ -124,10 +123,10 @@ function createVersionNamePrompt(scope: DocsScope, fallbackFocus: () => (Element
   };
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createVersions(ed: EditorVersionsEd) {
-  // ---- Version history (docs/139, docs/140, ADR-038/ADR-040; HF-068 / OO-004) --
+  // ---- Version history --
   //
   // Everything about the timeline — the store handle, the panel, the keyboard
   // contract, the retention disclosure and the restore state machine — is in
@@ -146,7 +145,7 @@ export function createVersions(ed: EditorVersionsEd) {
 
 
   /**
-   * Swaps the canvas onto a read-only preview — a version, or a redline (ADR-065)
+   * Swaps the canvas onto a read-only preview — a version, or a redline
    * with `markup` on — or (with `null`) back to the live document. O(preview) to
    * render, once; the live wrapper is KEPT: it holds the reader's unsaved work.
    */
@@ -208,8 +207,8 @@ export function createVersions(ed: EditorVersionsEd) {
       } finally {
         ed.activatingRestore = false;
       }
-      // Edited/Unsaved until the host saves it (`docs/139` §8.5 step 7):
-      // `openBytes` re-baselines dirty tracking onto the bytes it opened, and for a
+      // Edited/Unsaved until the host saves it: `openBytes` re-baselines dirty
+      // tracking onto the bytes it opened, and for a
       // restore that baseline is a lie — the file on disk is still the old one.
       // Same flag as a recovered draft, because it is the same fact.
       ed.restoredFromDraft = true;
@@ -242,12 +241,12 @@ export function createVersions(ed: EditorVersionsEd) {
 
   /**
    * Pushes the host's reviewer identity into the open document through the
-   * explicit `setActiveAuthor` seam (see docs/68 "Host identity seam" and
-   * docs/81 REVIEW-GAP-013) — this is the one place identity crosses from the
-   * host UI into the engine. A blank name still resolves to "You" so
-   * `suggestInsert`/`suggestDelete`/etc. (which require a non-empty author)
-   * keep working out of the box; a blank initials field lets the engine derive
-   * initials from the name instead of duplicating that logic here.
+   * explicit `setActiveAuthor` seam (the host identity seam) — this is the one
+   * place identity crosses from the host UI into the engine. A blank name still
+   * resolves to "You" so `suggestInsert`/`suggestDelete`/etc. (which require a
+   * non-empty author) keep working out of the box; a blank initials field lets
+   * the engine derive initials from the name instead of duplicating that logic
+   * here.
    */
   return { showVersionPreview, versionHistory };
 }

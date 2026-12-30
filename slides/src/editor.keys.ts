@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// PowerPoint's keyboard shortcuts (`PAR-13`): one table from keys to command ids,
+// PowerPoint's keyboard shortcuts: one table from keys to command ids,
 // run through the registry, so a key does exactly what its ribbon button does and
 // another session's command (Find, Replace, Print, Hyperlink, Group) is bound the
 // moment it registers. A key whose command this build has not built yet still
@@ -32,7 +32,7 @@ const SHORTCUTS = new Map<string, ShortcutTarget>([
   ["Ctrl+K", "insert.link"],
   ["Ctrl+G", "arrange.group"],
   ["Ctrl+Shift+G", "arrange.ungroup"],
-  // In text, the desktop's font size; on shapes, the web's layer order (docs/53).
+  // In text, the desktop's font size; on shapes, the web's layer order.
   ["Ctrl+]", (editing) => (editing ? "font.increase" : "arrange.bring-forward")],
   ["Ctrl+[", (editing) => (editing ? "font.decrease" : "arrange.send-backward")],
   ["Ctrl+Shift+]", "arrange.bring-to-front"],

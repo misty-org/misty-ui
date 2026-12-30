@@ -3,7 +3,7 @@
 
 // The font family menu (searchable, each name in its own face, recently used),
 // grow and shrink font, change case, and the list marker galleries. Moved out
-// of `main.js` unchanged (docs/177); it reaches the rest of the editor only
+// of `main.js` unchanged; it reaches the rest of the editor only
 // through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { recaseRichRuns } from "./text_rules";
@@ -56,7 +56,7 @@ export interface EditorFontMenuEd {
   pasteRichRunsJson(json: string): Promise<unknown>;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createFontMenu(ed: EditorFontMenuEd) {
   // ---- Font family menu (Q2): searchable, own-typeface, recently-used group ----

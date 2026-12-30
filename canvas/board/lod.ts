@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Level of detail for a zoomed-out board (DGM-19, ADR-046). Below `LOD.z` a board of more than
+// Level of detail for a zoomed-out board. Below `LOD.z` a board of more than
 // `LOD.min` shapes is drawn as one `<path>` per style group instead of one React view per
 // shape: boxes as plain rects (ellipses and diamonds keep their outline), no text, labels,
 // icons, shadows or arrow heads, connectors and pen strokes as single polylines, and shapes

@@ -22,8 +22,6 @@ const frozen = [
   "src/patterns/pointer_reorder.css: width",
   "styles/animations.css: left",
   "styles/components.css: height",
-  "styles/components.css: max-width",
-  "styles/components.css: min-width",
 ];
 
 function files(dir: string, out: string[] = []): string[] {

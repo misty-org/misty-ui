@@ -23,7 +23,7 @@ export function SearchField({
   return (
     <View
       className={cn(
-        "min-h-10 flex-row items-center gap-2 rounded-lg border-[0.5px] border-transparent bg-row-hover px-2.5",
+        "min-h-10 flex-row items-center gap-2 rounded-lg border-[1px] border-transparent bg-row-hover px-2.5",
         focused && "border-control-active bg-row-active",
         className,
       )}

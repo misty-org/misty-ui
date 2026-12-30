@@ -88,8 +88,8 @@ export function PageSetupMenu() {
   const columnSeparator = useSlice(pageSetupSlice, (s) => s.columnSeparator);
   const advancedOpen = useSlice(pageSetupSlice, (s) => s.advancedOpen);
   const preview = useSlice(pageSetupSlice, (s) => s.preview);
-  /** The page-colour control is a swatch and a name, like a select (audit
-   *  DIALOGS-10: a bare native colour input stretched to 250px read as an empty
+  /** The page-colour control is a swatch and a name, like a select (a bare
+   *  native colour input stretched to 250px read as an empty
    *  text field). White is named; any other colour is its hex value. */
   const colour = (pageColor || "#ffffff").toLowerCase();
   const orientationKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {

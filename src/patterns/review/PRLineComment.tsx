@@ -69,6 +69,7 @@ export function PRLineComment({
   label,
   provider = "GitHub",
   onPost,
+  postLabel = "Post",
   onKeepPrivate,
   onClose,
 }: {
@@ -77,6 +78,7 @@ export function PRLineComment({
   provider?: "GitHub" | "GitLab";
   onKeepPrivate?(draft: PRLineDraft): Promise<void>;
   onPost(draft: PRLineDraft): Promise<void>;
+  postLabel?: string;
   onClose(): void;
 }) {
   const { path, patch, range } = target;
@@ -245,7 +247,7 @@ export function PRLineComment({
               variant="primary"
               onClick={() => void submit(onPost)}
             >
-              Post
+              {postLabel}
             </Button>
           )}
         </DialogFooter>

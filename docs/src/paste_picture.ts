@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Paste as picture (`docs/153` `text.paste-as-picture`).
+// Paste as picture.
 //
 // Word's Paste Special ▸ Picture and its Paste Options ▸ Picture: whatever is
 // on the clipboard goes in as ONE inline picture of how it looks, so it can be

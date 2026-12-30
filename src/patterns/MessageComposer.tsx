@@ -60,10 +60,10 @@ const channelTextClass = "px-1 py-1.5 text-body leading-5";
 export type MessageComposerVariant = "plain" | "card" | "dock" | "channel";
 
 const boxClass = {
-  plain: "rounded-xl",
-  card: "relative rounded-xl",
-  dock: "relative flex flex-col rounded-xl px-2 pt-1.5 pb-2",
-  channel: "relative rounded-xl",
+  plain: "rounded-xl border border-edge-faint",
+  card: "relative rounded-xl border border-edge-faint",
+  dock: "relative flex flex-col rounded-xl border border-edge-faint px-2 pt-1.5 pb-2",
+  channel: "relative rounded-xl border border-edge-faint",
 } as const;
 /** The box's fill while nothing is dragged over it. */
 const restingClass = {
@@ -107,6 +107,11 @@ export type MessageComposerProps = Omit<ComponentProps<"div">, "children"> & {
   context?: ReactNode;
   /** Drawn over the text box, such as mention highlights or a suggestion popup's anchor. */
   overlay?: ReactNode;
+  /**
+   * dock only: what can be typed next, such as commands or mentions, as a `SuggestionPopup` with
+   * `composer`. It floats above the whole box, as wide as it.
+   */
+  suggestions?: ReactNode;
   /**
    * card only: rows about the chat's state at the top of the box, above the text, such as
    * messages queued to send next: each a ComposerStatusRow, together on one faint fill.
@@ -282,9 +287,11 @@ export function ComposerDock({
         for (const node of record.addedNodes) {
           if (!(node instanceof Element)) continue;
           grew = true;
-          if (node.matches("[data-message]")) arrived.push(node);
-          else if (node.firstElementChild)
-            arrived.push(...node.querySelectorAll("[data-message]"));
+          if (!atBottom) {
+            if (node.matches("[data-message]")) arrived.push(node);
+            else if (node.firstElementChild)
+              arrived.push(...node.querySelectorAll("[data-message]"));
+          }
         }
       }
       if (grew) schedule();
@@ -369,6 +376,7 @@ export const MessageComposer = forwardRef<HTMLDivElement, MessageComposerProps>(
       inputRef,
       context,
       overlay,
+      suggestions,
       status,
       validationMessage,
       items,
@@ -390,26 +398,77 @@ export const MessageComposer = forwardRef<HTMLDivElement, MessageComposerProps>(
     const validationId = useId();
     const textareaRef = inputRef ?? localRef;
     const measured = useRef<string | null>(null);
+    const heightPxRef = useRef<number | null>(null);
     const oneBar = variant === "channel";
     const leastPx = oneBar ? channelInputPx : minInputPx;
-    const resize = useCallback(() => {
-      const input = textareaRef.current;
-      if (!input) return;
-      input.style.height = "0px";
-      input.style.height = `${Math.min(uiPx(maxInputPx), Math.max(uiPx(leastPx), input.scrollHeight))}px`;
-      measured.current = input.value;
-    }, [textareaRef, leastPx]);
+    const resize = useCallback(
+      (allowShrink = true) => {
+        const input = textareaRef.current;
+        if (!input) return;
+        const minPx = uiPx(leastPx);
+        const maxPx = uiPx(maxInputPx);
+        if (!input.value) {
+          if (heightPxRef.current !== minPx) {
+            input.style.height = `${minPx}px`;
+            heightPxRef.current = minPx;
+          }
+          measured.current = "";
+          return;
+        }
+        if (allowShrink) {
+          input.style.height = "0px";
+        }
+        const nextPx = Math.min(maxPx, Math.max(minPx, input.scrollHeight));
+        if (allowShrink || heightPxRef.current !== nextPx) {
+          input.style.height = `${nextPx}px`;
+          heightPxRef.current = nextPx;
+        }
+        measured.current = input.value;
+      },
+      [textareaRef, leastPx],
+    );
     useLayoutEffect(() => {
       const input = textareaRef.current;
       if (!input) return;
-      if (
-        measured.current !== null &&
-        input.value.startsWith(measured.current) &&
-        input.scrollHeight <= input.clientHeight
-      )
-        measured.current = input.value;
-      else resize();
-    }, [inputProps.value, textareaRef, resize]);
+      const value = input.value;
+      const prev = measured.current;
+      const minPx = uiPx(leastPx);
+      const maxPx = uiPx(maxInputPx);
+      if (!value) {
+        if (heightPxRef.current !== minPx) {
+          input.style.height = `${minPx}px`;
+          heightPxRef.current = minPx;
+        }
+        measured.current = "";
+        return;
+      }
+      if (prev !== null) {
+        // Shortening text on a single-line box already at minimum height can never shrink further.
+        if (
+          heightPxRef.current === minPx &&
+          !value.includes("\n") &&
+          value.length <= prev.length
+        ) {
+          measured.current = value;
+          return;
+        }
+        // Appending text to a box already capped at max height cannot grow taller.
+        if (heightPxRef.current === maxPx && value.startsWith(prev)) {
+          measured.current = value;
+          return;
+        }
+        // Growing text: never collapse to 0px; only expand if scrollHeight exceeds clientHeight.
+        if (value.startsWith(prev) || value.length >= prev.length) {
+          if (input.scrollHeight <= input.clientHeight) {
+            measured.current = value;
+            return;
+          }
+          resize(false);
+          return;
+        }
+      }
+      resize(true);
+    }, [inputProps.value, textareaRef, leastPx, resize]);
     useLayoutEffect(() => {
       const input = textareaRef.current;
       if (!input || typeof ResizeObserver === "undefined") return;
@@ -439,6 +498,7 @@ export const MessageComposer = forwardRef<HTMLDivElement, MessageComposerProps>(
         )}
         {...props}
       >
+        {docked ? suggestions : null}
         {card && status ? (
           <div
             data-slot="message-composer-status"
@@ -808,7 +868,7 @@ export function ComposerStatusRow(props: {
         <span
           className={cn(
             "flex shrink-0 items-center",
-            touch ? "gap-3" : "gap-0.5",
+            touch ? "gap-3" : "gap-(--ui-control-gap)",
           )}
         >
           <CompactControls on={!touch}>{props.actions}</CompactControls>

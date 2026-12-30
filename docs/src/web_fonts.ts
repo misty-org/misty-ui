@@ -11,7 +11,7 @@
 // fetches faces over the network, a bundled base is always there, and ONE
 // dynamic registry seam serves both.
 //
-// ## Why the origin matters (`109` HF-176)
+// ## Why the origin matters
 //
 // Every face here used to be fetched from `cdn.jsdelivr.net`. That is a
 // third-party runtime dependency for *document rendering*, and it cost three
@@ -45,8 +45,8 @@
 // our origin with no network third party involved at all — 20 of the 24 faces,
 // covering every script but CJK and colour emoji. `local: false` means the file
 // is too large to commit (`selfHostingBytes()` has the figures) and is fetched
-// from a pinned upstream `mirror` until a deployment provisions it locally with
-// `tools/provision-script-fonts.mjs` and declares it through
+// from a pinned upstream `mirror` until a deployment provisions it locally
+// and declares it through
 // `MISTY_DOCS_PROVISIONED_FONTS`.
 //
 // Either way the bytes are verified against `sha256` before they reach the
@@ -145,8 +145,8 @@ const NOTO_CJK = `https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@${NOTO_CJK_REVI
  *
  *     <script>window.MISTY_DOCS_PROVISIONED_FONTS = true;</script>
  *
- * before the editor's module graph, on a deployment that has run
- * `tools/provision-script-fonts.mjs`. See `assets/fonts/script/README.md`.
+ * before the editor's module graph, on a deployment that has put
+ * those files in place. See `assets/fonts/script/README.md`.
  */
 function declaredProvisioned(file: string): boolean {
   const declared = (globalThis as { MISTY_DOCS_PROVISIONED_FONTS?: unknown }).MISTY_DOCS_PROVISIONED_FONTS;
@@ -317,9 +317,9 @@ export const NAMED_WEB_FONT_FACES: readonly Readonly<NamedWebFontFace>[] = Objec
  */
 export const SCRIPT_FALLBACK_FONTS: Readonly<Record<ScriptFallbackKey, Readonly<ScriptFallbackFont>>> = Object.freeze({
   // --- CJK ---------------------------------------------------------------
-  // ~16.4 MB each, so mirrored rather than committed. One of these is what
-  // HF-176 is about: two corpus documents carry 9,576 CJK characters, 53% of
-  // each document's text.
+  // ~16.4 MB each, so mirrored rather than committed. One of these is what an
+  // earlier change is about: two corpus documents carry 9,576 CJK characters,
+  // 53% of each document's text.
   jp: Object.freeze({
     ...mirrored(
       "NotoSansCJKjp-Regular.otf",
@@ -464,7 +464,7 @@ export const SCRIPT_FALLBACK_FONTS: Readonly<Record<ScriptFallbackKey, Readonly<
   // engine bundles (`misty-docs-layout/fonts/NotoSansSymbols2-Subset.ttf`, which
   // covers every scalar of those blocks the full face did), offline and before
   // any fetch. The 671 KB full face this table used to serve for them was
-  // removed by owner decision (2026-11-01, `docs/109` HF-415).
+  // removed by owner decision (2026-11-01).
 
   // --- Colour emoji -------------------------------------------------------
   // Pictographic emoji, IN COLOUR. The engine bundles the monochrome Noto
@@ -571,7 +571,7 @@ export function fontKeyForCodePoint(cp: number): ScriptFallbackKey | null {
   // a dingbat by Unicode default and needs no fetch: the engine's bundled
   // Noto Sans Symbols 2 subset draws it, with the rest of Geometric Shapes,
   // Miscellaneous Symbols and Dingbats (U+25A0–27BF), so those blocks map to
-  // no bucket at all (HF-415). It is the selector that changes the answer.
+  // no bucket at all. It is the selector that changes the answer.
   if (cp === 0xfe0f || cp === 0x200d) return "emoji";
   // Pictographic emoji, in the astral plane, plus the two BMP blocks that only
   // carry emoji in practice. Every block here is covered by the colour face
@@ -607,7 +607,7 @@ export function fallbackKeysFor(codePoints: Iterable<number>): ScriptFallbackKey
 
 /** Lowercase hex SHA-256 of `bytes`: WebCrypto, or on a page served over plain
  *  HTTP (no `crypto.subtle` at all) the same digest in JavaScript, so every
- *  face is verified on every page (`web_crypto.mjs`, HF-414). */
+ *  face is verified on every page (`web_crypto.mjs`). */
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
   return digestHex(bytes);
 }

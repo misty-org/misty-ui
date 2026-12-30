@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// All icons (DGM-17, owner scope 2026-11-24): every Lucide icon, by category, in a virtualised
+// All icons (owner scope 2026-11-24): every Lucide icon, by category, in a virtualised
 // grid so 2,000+ tiles stay smooth; and the tiles search shows. The index and the path data load
 // lazily (../lucide.ts), the paths per category as rows scroll into view.
 import { useEffect, useMemo, useRef, useState } from "react";

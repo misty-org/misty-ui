@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The custom-function sandbox (`MACRO-04`, docs/99 §5).
+// The custom-function sandbox.
 //
 // One worker per workbook's set of sources, long-lived, because a function is
 // called once per cell and a worker per call would pay a start-up per cell.
@@ -79,7 +79,7 @@ type CallReturn = ConvertedAnswer | { error: string; message?: string };
 /// Taken before user code exists; the globals are closed by `lockdown`.
 const post: (message: unknown) => void = (self.postMessage as (message: unknown) => void).bind(self);
 const listen = self.addEventListener.bind(self);
-/// What a function calls `fetch` (`MACRO-13`, docs/99 §5a): a request to the
+/// What a function calls `fetch`: a request to the
 /// page, never a network primitive. One per source, so the page can name the
 /// source that asked.
 const stubFor = networkStubs(post, listen);
@@ -127,7 +127,7 @@ function apiFor(
     const doc = docs.shift();
     const meta = describe(fn, doc, version);
     if ("error" in meta) {
-      // ONLYOFFICE throws here, which stops the rest of the source.
+      // Throwing here stops the rest of the source.
       throw new MacroError("CustomFunctionError", meta.error);
     }
     const fullMeta: RegisteredFunctionMeta = { ...meta, guid: entry.guid };
@@ -165,8 +165,8 @@ function load(sources: CustomFunctionSourceEntry[]): {
   lockdown();
   for (const { entry, run } of compiled) {
     const source = String(entry.source ?? "");
-    // ONLYOFFICE parses the JSDoc only when the source carries the tag, and
-    // keeps no more blocks than there are calls.
+    // The JSDoc is parsed only when the source carries the tag, and no more
+    // blocks are kept than there are calls.
     const docs = source.includes("@customfunction") ? parseJsDoc(source) : [];
     const calls = (source.match(/\.AddCustomFunction\(/g) || []).length;
     docs.length = Math.min(docs.length, calls);
@@ -203,7 +203,7 @@ async function call({ ticket, name, args, address, argAddresses }: CustomFunctio
     }
     return convertAnswer(out, meta.returns);
   } catch (err) {
-    // An unhandled exception is #VALUE!, as in Excel and ONLYOFFICE.
+    // An unhandled exception is #VALUE!, as in Excel.
     return { error: "#VALUE!", message: errorMessage(err) };
   }
 }

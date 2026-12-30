@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Diagram mode (DGM-14, S1): helpers that don't render. Diagram mode itself is React state in the
-// board view of one person (never stored in the document, ADR-045 §8); the only document field
+// Diagram mode: helpers that don't render. Diagram mode itself is React state in the board view
+// of one person (never stored in the document); the only document field
 // it adds is the board's optional name (`boards/<id>.name`, a plain string, additive).
 import * as Y from "yjs";
 import { getBoardMap } from "../model";

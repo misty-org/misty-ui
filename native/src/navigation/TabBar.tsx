@@ -26,7 +26,7 @@ export function useTabBarRoom() {
   return Math.max(bottom, 9) + 49.5 + 18;
 }
 
-const surface = "h-11 rounded-full border-[0.5px] border-charcoal-border-strong bg-charcoal-card";
+const surface = "h-11 rounded-full border-[1px] border-charcoal-border-strong bg-charcoal-card";
 
 /**
  * The app's places, as a pill of glyphs floating over the page. `action` is the one thing a person

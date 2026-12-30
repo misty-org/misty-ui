@@ -100,7 +100,7 @@ export function CsvTableToolbar({
             onSelect={() =>
               onApply({ kind: "insert-rows", at: row, rows: [blankRow()] })
             }
-            label="Insert row above"
+            label="Row above"
           />
           <MenuItem
             onSelect={() =>
@@ -110,7 +110,7 @@ export function CsvTableToolbar({
                 rows: [blankRow()],
               })
             }
-            label="Insert row below"
+            label="Row below"
           />
           <MenuItem
             disabled={!selection || csvSelectionBounds(selection).lastRow === 0}
@@ -120,7 +120,7 @@ export function CsvTableToolbar({
                 rows: getSelectedRows().filter((row) => row > 0),
               })
             }
-            label="Delete selected rows"
+            label="Delete rows"
           />
         </DropdownMenuContent>
       </DropdownMenu>
@@ -135,7 +135,7 @@ export function CsvTableToolbar({
                 label: "Column " + (columnCount + 1),
               })
             }
-            label="Insert column before"
+            label="Column before"
           />
           <MenuItem
             onSelect={() =>
@@ -145,28 +145,28 @@ export function CsvTableToolbar({
                 label: "Column " + (columnCount + 1),
               })
             }
-            label="Insert column after"
+            label="Column after"
           />
           <MenuItem
             disabled={!selection || column === 0}
             onSelect={() =>
               onApply({ kind: "move-column", from: column, to: column - 1 })
             }
-            label="Move column left"
+            label="Move left"
           />
           <MenuItem
             disabled={!selection || column >= columnCount - 1}
             onSelect={() =>
               onApply({ kind: "move-column", from: column, to: column + 1 })
             }
-            label="Move column right"
+            label="Move right"
           />
           <MenuItem
             disabled={!selection}
             onSelect={() =>
               onApply({ kind: "delete-columns", columns: deleteColumns() })
             }
-            label="Delete selected columns"
+            label="Delete columns"
           />
         </DropdownMenuContent>
       </DropdownMenu>
@@ -175,16 +175,16 @@ export function CsvTableToolbar({
         <DropdownMenuContent>
           <MenuItem
             onSelect={() => onSort({ column, direction: "ascending" })}
-            label="Sort selected column ascending"
+            label="Sort ascending"
           />
           <MenuItem
             onSelect={() => onSort({ column, direction: "descending" })}
-            label="Sort selected column descending"
+            label="Sort descending"
           />
           <MenuItem
             disabled={!sort}
             onSelect={() => onSort(null)}
-            label="Original row order"
+            label="Original order"
           />
         </DropdownMenuContent>
       </DropdownMenu>

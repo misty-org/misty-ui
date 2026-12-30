@@ -5,15 +5,15 @@
 // bar, and the ribbon chrome's File page.
 //
 // These were one hand-written block inside `main.js` that only the menu bar
-// used. Collapsing the editor's two competing navigation systems into one
-// (`109` UX-014, docs/122) gave the same roster a SECOND rendering — the File
-// tab's page — and two renderers of one command list is how the two surfaces
-// would drift into offering different things. So the row builder lives here
+// used. Collapsing the editor's two competing navigation systems into one gave
+// the same roster a SECOND rendering — the File tab's page — and two renderers
+// of one command list is how the two surfaces would drift into offering
+// different things. So the row builder lives here
 // once and both callers use it, which is the same argument `INSERT_SURFACE`
 // already makes for enablement: one declaration, one implementation, several
 // faces.
 //
-// It is also the HF-085 direction: ~150 lines of behaviour that a test could
+// It is also the direction: ~150 lines of behaviour that a test could
 // previously reach only by loading the whole 17.8k-line module.
 //
 // Nothing here knows what a command DOES. The caller supplies the live command
@@ -226,7 +226,7 @@ function commandRow(
 ): CommandRowView {
   // A row that carries a state says so to a screen reader: `checked` makes it
   // a radio or a checkbox item with `aria-checked`, and the hint column shows
-  // the tick a sighted reader needs (View ▸ Page display ▸ PDF layout, UX-051).
+  // the tick a sighted reader needs.
   // Rows without a `checked` field are plain items, as before.
   const stateful = typeof command.checked === "boolean";
   const disabled = command.enabled === false;
@@ -583,11 +583,10 @@ export function clearFileDetail(scope: DocsScope = currentScope()): void {
  * A category row on the File page's rail — one that SELECTS a pane instead of
  * running a command.
  *
- * ONLYOFFICE's File page is a rail plus a pane, and the rail carries both
- * kinds: `Save`/`Print` act, while `Save as`, `Info` and `Advanced Settings`
- * select what the pane shows (`FileMenu.js:390` even picks which one it opens
- * on). Ours had no pane, so six export formats sat in the rail as six rows
- * where theirs has one.
+ * The File page is a rail plus a pane, and the rail carries both kinds: `Save`
+ * and `Print` act, while `Export`, `Document properties` and `Settings` select
+ * what the pane shows. Without a pane, six export formats would sit in the rail
+ * as six rows where one is enough.
  */
 /** Returned by `rowFor` for a command another row already speaks for: the
  *  export formats behind the one `Export` row. It is a sentinel rather than a
@@ -622,9 +621,7 @@ export function categoryRow({ id, label, itemClass, selected, onSelect, covers }
 /**
  * The Export pane: one tile per format the engine can write.
  *
- * ONLYOFFICE's Save As pane is a grid of format tiles (`filemenu.less`
- * `.format-items`), and it is the pane their File page opens on whenever the
- * document can be downloaded. This is that, with our formats.
+ * A grid of format tiles, and the pane the File page opens on.
  */
 export interface ExportFormat {
   id: string;
@@ -643,9 +640,9 @@ export function renderExportPane<F extends ExportFormat>(scope: DocsScope, forma
       formats: formats.map((format, index) => ({
         key: `${index}:${format.id}`,
         label: format.label,
-        // Icon plus name, which is what ONLYOFFICE's Save As tiles are. The
-        // extension used to be a second text chip beside the name, so a PDF tile
-        // read "PDF PDF" and every tile carried two labels for one format.
+        // Icon plus name. The extension used to be a second text chip beside the
+        // name, so a PDF tile read "PDF PDF" and every tile carried two labels
+        // for one format.
         icon: format.icon || "draft",
         disabled: format.enabled === false,
         title: format.reason || undefined,
@@ -658,8 +655,7 @@ export function renderExportPane<F extends ExportFormat>(scope: DocsScope, forma
 /**
  * The New pane: one tile per starter document.
  *
- * ONLYOFFICE's Create New pane is a grid of document tiles with `Blank` first
- * (`FileMenuPanels.js:1318-1350`), so this is that grid — the same tiles the
+ * A grid of document tiles with the blank one first — the same tiles the
  * Export pane uses, because they are the same thing: pick one, something
  * happens.
  */

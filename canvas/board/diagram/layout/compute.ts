@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Auto-layout (DGM-14.6, S6, ADR-047 §5). Pure: shapes + options in, proposed moves out. Dagre is
+// Auto-layout. Pure: shapes + options in, proposed moves out. Dagre is
 // passed in (loaded lazily by `load.ts`), so this file adds nothing to any bundle by itself.
 // Deterministic: nodes, parents and edges are given to Dagre sorted by id, so the same board and
 // options give the same positions on every machine.
@@ -63,9 +63,9 @@ export interface LayoutPlan {
   /** Shapes that moved (excluding containers) and containers that changed. */
   shapes: number;
   containers: number;
-  /** BRD-09: shapes drawn inside a frame that did not name it yet; applying records `props.parent`. */
+  /** Shapes drawn inside a frame that did not name it yet; applying records `props.parent`. */
   parents: [string, string][];
-  /** BRD-09: loose connector ends that touched a shape; applying binds them, so they follow. */
+  /** Loose connector ends that touched a shape; applying binds them, so they follow. */
   binds: { id: string; start?: Binding; end?: Binding }[];
 }
 
@@ -95,7 +95,7 @@ export function containerIds(shapes: Shape[]): Set<string> {
   return out;
 }
 
-/** BRD-09: for shapes inside a drawn frame without a `props.parent`, the smallest frame around them. */
+/** For shapes inside a drawn frame without a `props.parent`, the smallest frame around them. */
 export function framedBy(shapes: Shape[]): Map<string, string> {
   const nodes = shapes.filter(isNode);
   const frames = nodes.filter(isFrame).map((f) => [f, bbox(f)] as const);
@@ -116,7 +116,7 @@ export function framedBy(shapes: Shape[]): Map<string, string> {
   return out;
 }
 
-/** BRD-09: the shape a loose connector end touches (on or just off its outline), and the side. */
+/** The shape a loose connector end touches (on or just off its outline), and the side. */
 function touching(p: Pt, nodes: Shape[]): Binding | undefined {
   let best: [Shape, Anchor, number] | null = null;
   for (const s of nodes) {
@@ -162,7 +162,7 @@ export function computeLayout(dagre: DagreLike, shapes: Shape[], opts: LayoutOpt
   const parent = (s: Shape) => parentOf(s) ?? framed.get(s.id) ?? null;
   const containers = containerIds(shapes);
   for (const p of framed.values()) containers.add(p);
-  // BRD-38: in reading order (top to bottom, then left to right; for "right", left to right first),
+  // In reading order (top to bottom, then left to right; for "right", left to right first),
   // so where connectors make a loop the layers start at the shape drawn first in that order, not
   // at whichever id sorts first (ids are random: the same board laid out differently each time).
   const pos = (n: Shape) => { const b = boxOf(n); return opts.direction === "right" ? [b[0], b[1]] : [b[1], b[0]]; };
@@ -208,7 +208,7 @@ export function computeLayout(dagre: DagreLike, shapes: Shape[], opts: LayoutOpt
     .map((a) => ({ id: a.id, v: a.start?.shapeId ?? ends.get(a.id)?.start?.shapeId, w: a.end?.shapeId ?? ends.get(a.id)?.end?.shapeId }))
     .filter((e): e is { id: string; v: string; w: string } => !!e.v && !!e.w)
     .sort(byId);
-  // Dagre can't rank edges that touch a compound node. BRD-38: such an edge is ranked through the
+  // Dagre can't rank edges that touch a compound node. Such an edge is ranked through the
   // container's first plain shape inside it instead, so a connector to or from a frame still
   // orders the layers (before, the frame and what it holds were left out of the ranking and
   // "Down" laid the demo board out sideways). An empty container's edges stay unranked.

@@ -14,7 +14,7 @@ export function ActionBar({ label, actions }: { /** What it acts on, for VoiceOv
   const { bottom } = useSafeAreaInsets();
   const large = useLargeText();
   return (
-    <View accessibilityRole="toolbar" accessibilityLabel={label} style={{ paddingBottom: Math.max(bottom, 9) }} className="border-t-[0.5px] border-charcoal-border bg-charcoal-bg">
+    <View accessibilityRole="toolbar" accessibilityLabel={label} style={{ paddingBottom: Math.max(bottom, 9) }} className="border-t-[1px] border-charcoal-border bg-charcoal-bg">
       <View className="flex-row gap-1 px-2 pt-1">
         {actions.map((action) => (
           <Press

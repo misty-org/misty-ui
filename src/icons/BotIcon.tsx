@@ -1,15 +1,45 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
+  BOT_MASCOT_ACCESSORIES,
+  BOT_MASCOT_COLORS,
+  BOT_MASCOT_EYEWEAR,
+  BOT_MASCOT_SHAPES,
   BOT_MOTION,
   BOT_SHAPE_PATHS,
   BOT_SPRITES,
+  encodeBotMascot,
   hashSeed,
+  parseBotMascot,
   pickBotSprite,
+  rollRandomMascot,
   type BotIconState,
+  type BotMascotAccessory,
+  type BotMascotEyewear,
+  type BotMascotShape,
+  type BotMascotSpec,
   type BotSpriteVariant,
 } from "./bot_sprites";
+import { MascotAccessory, MascotEyewear } from "./BotWear";
+import { playOnBeat } from "./face_beat";
+import { useIdleMoves } from "./idle_motion";
 
-export { BOT_SPRITES, pickBotSprite, type BotIconState, type BotSpriteVariant };
+export {
+  BOT_MASCOT_ACCESSORIES,
+  BOT_MASCOT_COLORS,
+  BOT_MASCOT_EYEWEAR,
+  BOT_MASCOT_SHAPES,
+  BOT_SPRITES,
+  encodeBotMascot,
+  parseBotMascot,
+  pickBotSprite,
+  rollRandomMascot,
+  type BotIconState,
+  type BotMascotAccessory,
+  type BotMascotEyewear,
+  type BotMascotShape,
+  type BotMascotSpec,
+  type BotSpriteVariant,
+};
 
 const query = "(prefers-reduced-motion: reduce)";
 const subscribe = (notify: () => void) => {
@@ -24,6 +54,33 @@ const reduced = () =>
   typeof window !== "undefined" && typeof window.matchMedia === "function"
     ? window.matchMedia(query).matches
     : false;
+
+const lengths = (values: string) =>
+  values.split(";").map((pair) => pair.split(" ").map((value) => `${value}px`).join(" "));
+
+/** Starts the face's motion for `state`, and returns what ends it. */
+function moveFace(face: SVGSVGElement, state: BotIconState, shift: number) {
+  const body = face.querySelector<SVGGElement>("[data-bot-body]");
+  const eyes = face.querySelector<SVGGElement>("[data-bot-eyes]");
+  if (!body || !eyes || typeof body.animate !== "function") return;
+  const motion = BOT_MOTION[state];
+  const play = (node: Element, frames: PropertyIndexedKeyframes, seconds: number) =>
+    node.animate(frames, { duration: seconds * 1000, iterations: Infinity });
+  const blink = {
+    scale: motion.blink.split(";").map((open) => `1 ${open}`),
+    offset: motion.blinkTimes.split(";").map(Number),
+  };
+  return playOnBeat(
+    [
+      play(body, { translate: lengths(motion.translate) }, motion.bob),
+      play(body, { rotate: motion.tilt.split(";").map((angle) => `${angle}deg`) }, motion.tiltTime),
+      play(body, { scale: motion.scale.split(";") }, motion.bob),
+      play(eyes, { translate: lengths(motion.eyes) }, motion.eyeTime),
+      ...[...eyes.querySelectorAll("ellipse")].map((eye) => play(eye, blink, motion.blinkTime)),
+    ],
+    shift,
+  );
+}
 
 function SpriteShape({ variant }: { variant: BotSpriteVariant }) {
   const strokeProps = variant.stroke
@@ -87,6 +144,7 @@ function SpriteShape({ variant }: { variant: BotSpriteVariant }) {
  * - `idle`: soft breathing squish + periodic blink.
  * - `working`: bouncy hop + left-right eye scan.
  * - `needs_you`: eager double-bounce + quick double-blink.
+ * A Bot that isn't working moves for a few seconds and then rests for longer (`idle_motion.ts`).
  */
 export function BotIcon({
   state = "idle",
@@ -99,21 +157,54 @@ export function BotIcon({
   state?: BotIconState;
   animated?: boolean;
   seed?: string;
-  variant?: BotSpriteVariant["id"];
+  variant?: string;
   size?: number;
   className?: string;
 }) {
   const still = useSyncExternalStore(subscribe, reduced, () => true);
-  const moving = animated && !still;
-  const sprite =
-    (variant ? BOT_SPRITES.find((v) => v.id === variant) : undefined) ?? pickBotSprite(seed);
-  const phase = seed ? ((hashSeed(seed) % 1000) / 1000) * 2.6 : 0;
-  const begin = phase > 0 ? `${phase.toFixed(2)}s` : "0s";
-
-  const motion = BOT_MOTION[state];
+  // Only a Bot at work moves all the time.
+  const rests = animated && !still && state !== "working";
+  const idleMoves = useIdleMoves(rests);
+  const moving = animated && !still && (!rests || idleMoves);
+  const phase = seed ? (hashSeed(seed) % 1000) * 2.6 : 0;
+  const face = useRef<SVGSVGElement>(null);
+  useEffect(
+    () => (moving && face.current ? moveFace(face.current, state, phase) : undefined),
+    [moving, state, phase],
+  );
+  if (variant && variant.startsWith("data:image/")) {
+    return (
+      <img
+        src={variant}
+        alt=""
+        width={size}
+        height={size}
+        className={
+          className
+            ? `rounded-md object-cover ${className}`
+            : "rounded-md object-cover"
+        }
+        draggable={false}
+      />
+    );
+  }
+  const customMascot = parseBotMascot(variant);
+  const sprite: BotSpriteVariant = customMascot
+    ? {
+        id: variant ?? "mascot",
+        color: customMascot.color,
+        stroke: customMascot.color === "#151618" ? "rgba(255,255,255,0.22)" : undefined,
+        shape: customMascot.shape,
+        eyes: [
+          [9.4, 12.1, 1.5, 2.6, 0],
+          [14.6, 12.1, 1.5, 2.6, 0],
+        ],
+      }
+    : ((variant ? BOT_SPRITES.find((v) => v.id === variant) : undefined) ?? pickBotSprite(seed));
 
   return (
     <svg
+      ref={face}
       className={className ? `misty-bot-sprite ${className}` : "misty-bot-sprite"}
       width={size}
       height={size}
@@ -123,73 +214,20 @@ export function BotIcon({
       data-bot-sprite={sprite.id}
     >
       <g transform="translate(12 12)">
-        <g>
-          {moving ? (
-            <>
-              <animateTransform
-                attributeName="transform"
-                type="translate"
-                values={motion.translate}
-                dur={`${motion.bob}s`}
-                begin={begin}
-                repeatCount="indefinite"
-              />
-              <animateTransform
-                attributeName="transform"
-                type="rotate"
-                additive="sum"
-                values={motion.tilt}
-                dur={`${motion.tiltTime}s`}
-                begin={begin}
-                repeatCount="indefinite"
-              />
-              <animateTransform
-                attributeName="transform"
-                type="scale"
-                additive="sum"
-                values={motion.scale}
-                dur={`${motion.bob}s`}
-                begin={begin}
-                repeatCount="indefinite"
-              />
-            </>
-          ) : null}
-
+        <g data-bot-body="">
           <g transform="translate(-12 -12)">
             <SpriteShape variant={sprite} />
 
             {/* Expressive white pill eyes */}
-            <g>
-              {moving ? (
-                <animateTransform
-                  attributeName="transform"
-                  type="translate"
-                  values={motion.eyes}
-                  dur={`${motion.eyeTime}s`}
-                  begin={begin}
-                  repeatCount="indefinite"
-                />
-              ) : null}
+            <g data-bot-eyes="">
               {sprite.eyes.map(([cx, cy, rx, ry, rot], i) => (
                 <g key={i} transform={`translate(${cx} ${cy}) rotate(${rot})`}>
-                  <ellipse cx="0" cy="0" rx={rx} ry={ry} fill="#ffffff">
-                    {moving ? (
-                      <animate
-                        attributeName="ry"
-                        values={motion.blink
-                          .split(";")
-                          .map((f) => (ry * Number(f)).toFixed(2))
-                          .join(";")}
-                        keyTimes={motion.blinkTimes}
-                        dur={`${motion.blinkTime}s`}
-                        begin={begin}
-                        repeatCount="indefinite"
-                      />
-                    ) : null}
-                  </ellipse>
+                  <ellipse cx="0" cy="0" rx={rx} ry={ry} fill="#ffffff" />
                 </g>
               ))}
             </g>
+            {customMascot ? <MascotEyewear eyewear={customMascot.eyewear} /> : null}
+            {customMascot ? <MascotAccessory accessory={customMascot.accessory} /> : null}
           </g>
         </g>
       </g>

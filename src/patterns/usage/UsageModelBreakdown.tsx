@@ -33,7 +33,7 @@ function PriceEditor({
       }}
     >
       <Text size="meta" weight="medium">
-        Custom price in USD per million tokens
+        Custom price (USD / 1M tokens)
       </Text>
       <Text size="meta" tone="muted" wrap>
         This replaces reported prices for {model} in this view only. Blank cache

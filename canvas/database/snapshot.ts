@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The database block's snapshot cache (DB4-07, DB100K): a change that only edits cells re-reads
+// The database block's snapshot cache (DB100K): a change that only edits cells re-reads
 // those rows and keeps every other row object, instead of reading all rows again. Anything else
 // (fields, order, views, rows added or removed, notes) reads the whole database as before.
 

@@ -3,7 +3,7 @@
 
 // The edit choke point: `runEdit` and `applyEditResult`, the typing session,
 // and the gates that refuse an edit in Viewing or an untracked one in
-// Suggesting. Moved out of `main.js` unchanged (docs/177); it reaches the
+// Suggesting. Moved out of `main.js` unchanged; it reaches the
 // rest of the editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { readRevision } from "./edit_errors";
@@ -67,7 +67,7 @@ export interface EditorEditPipelineEd {
   focusEditorSurface(): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createEditPipeline(ed: EditorEditPipelineEd) {
   function adoptEditPosition(node: string, offset: number): EditorEditPipelineSelection {
@@ -92,8 +92,8 @@ export function createEditPipeline(ed: EditorEditPipelineEd) {
   }
 
   /** The selection an edit result hands back: a range when its anchor differs from
-   *  its caret and both ends are placeable (Undo re-selecting what it restored,
-   *  UX-074), otherwise the collapsed caret `adoptEditPosition` resolves. */
+   *  its caret and both ends are placeable (Undo re-selecting what it restored),
+   *  otherwise the collapsed caret `adoptEditPosition` resolves. */
   function adoptEditSelection(anchorNode: string, anchorOffset: number, node: string, offset: number): EditorEditPipelineSelection {
     const caret = adoptEditPosition(node, offset);
     if (anchorNode === node && anchorOffset === offset) return caret;
@@ -111,7 +111,7 @@ export function createEditPipeline(ed: EditorEditPipelineEd) {
   async function applyEditResult(res: EditResult, { keepView = false, keepSelection = false }: { keepView?: boolean; keepSelection?: boolean } = {}) {
     const node = res.node;
     const offset = res.offset;
-    // Undo and Redo hand back the selection they restored (UX-074); every other
+    // Undo and Redo hand back the selection they restored; every other
     // edit's anchor is its caret. Read before `free()`, like every other field.
     const anchorNode = res.anchorNode ?? node;
     const anchorOffset = res.anchorOffset ?? offset;
@@ -126,8 +126,8 @@ export function createEditPipeline(ed: EditorEditPipelineEd) {
     // user's own action — never the untouched load-time seed, even if the two
     // positions coincide.
     ed.implicitCaretAt = null;
-    ed.verticalGoal.clear(); // an edit ends a run of vertical moves (HF-164)
-    if (!keepSelection || !ed.selection) ed.selection = adoptEditSelection(anchorNode, anchorOffset, node, offset); // a setting keeps the reader's selection (HF-283)
+    ed.verticalGoal.clear(); // an edit ends a run of vertical moves
+    if (!keepSelection || !ed.selection) ed.selection = adoptEditSelection(anchorNode, anchorOffset, node, offset); // a setting keeps the reader's selection
     // A content mutation invalidates a row/column/table selection the same way it
     // invalidates an object selection. Without this the accent fill survives
     // typing, deleting, undo and arrow keys, so the editor claims a whole table is
@@ -256,11 +256,11 @@ export function createEditPipeline(ed: EditorEditPipelineEd) {
    *  yet or ever - be represented as a tracked revision. This is the single
    *  fail-closed gate shared by every mutation path (`runEdit`, `runNodeEdit`,
    *  `runToolbarEdit`): a command that bypasses tracking must never silently
-   *  apply while the mode still reads Suggesting (REVIEW-GAP-004). */
+   *  apply while the mode still reads Suggesting. */
   function blockUntrackedInSuggesting({ paragraphLevel = false }: { paragraphLevel?: boolean } = {}): boolean {
     if (ed.reviewMode !== "suggesting") return false;
     // Paragraph formatting IS trackable now: the engine records a `w:pPrChange`
-    // holding the prior while Suggesting is on (docs/108 phase 2, HF-131).
+    // holding the prior while Suggesting is on.
     if (paragraphLevel) return false;
     ed.setStatus("This command cannot be tracked yet; switch to Editing to apply it", "error");
     ed.focusEditorSurface();
@@ -268,8 +268,8 @@ export function createEditPipeline(ed: EditorEditPipelineEd) {
   }
 
 
-  /** The column a run of vertical caret moves is aiming at (HF-164). */
-  // Editing the text in a picture (`docs/182` §20b): before a text edit or a
+  /** The column a run of vertical caret moves is aiming at. */
+  // Editing the text in a picture: before a text edit or a
   // format at the caret, an unedited image-text line box is made editable
   // (its ink erased under it, its text painted), as its own undo step.
   const imageText = createImageTextEdit(ed, { applyEditResult });

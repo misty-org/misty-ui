@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Incremental obstacle routing for the board view (DGM-13, ADR-047). `AvoidRouter` takes the
+// Incremental obstacle routing for the board view. `AvoidRouter` takes the
 // resolved shapes (arrow resolver output) and replaces the points of each connector stored with
 // `routing: "avoid"` by its route around the other shapes (router.ts). Routes are derived, never
 // a source of truth; the commit-time sync writes them into `pts` for readers that don't route.

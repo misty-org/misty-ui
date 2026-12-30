@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The undo snackbar (PROPOSAL D-11; audit REVIEW-12): an action that changes a
-// lot at once — Accept all, Reject all, Resolve — says what it did ONCE, with
-// Undo beside it, for a few seconds. Google Docs' snackbar is the model; Word
-// relies on Ctrl+Z alone, which leaves a person who did not see what changed
-// with nothing to act on.
+// The undo snackbar: an action that changes a lot at once — Accept all, Reject
+// all, Resolve — says what it did ONCE, with Undo beside it, for a few seconds.
+// Google Docs' snackbar is the model; Word relies on Ctrl+Z alone, which leaves
+// a person who did not see what changed with nothing to act on.
 //
 // One element (`#undoSnackbar` in `editor.html`), one message at a time: a new
 // action replaces the previous offer.
@@ -24,7 +23,7 @@
 //
 // FOCUS. When the offer goes away while its button holds focus (Undo pressed,
 // the timeout, Escape), focus goes back to the document through `focusBack`,
-// never to `<body>` (audit REVIEW-06, PROPOSAL D-10).
+// never to `<body>`.
 //
 // The live region is the element's own `role="status"`, so the sentence is also
 // heard.

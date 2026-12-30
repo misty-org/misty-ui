@@ -17,7 +17,7 @@
 // the box calls Heading 2" and "the style Ctrl+Alt+2 applies" one style.
 //
 // A document with no Heading 2 gets the command DISABLED WITH THE REASON rather
-// than a silent no-op (`SKILL` §10). Word would instantiate the built-in from its
+// than a silent no-op. Word would instantiate the built-in from its
 // latent-style table; this engine has no operation that creates a built-in with
 // Word's default formatting, so that is recorded as the difference rather than
 // faked with a style of our own invention. Normal is the exception: with no

@@ -29,7 +29,7 @@
 //             "to Front" / "to Back" sibling. Four commands, one engine op.
 //   Group     Word's Arrange ▸ Group / Ungroup. Enablement is the ENGINE's
 //             answer (`canGroupObjects` returns `{can, reason}`) so the disabled
-//             face says why rather than being dead (SKILL §10).
+//             face says why rather than being dead.
 //   Rotate    Word's Rotate menu: right 90, left 90, flip vertical, flip
 //             horizontal. Discrete, and the same four both competitors ship.
 //
@@ -104,7 +104,7 @@ export interface CombinedEditResult {
  *
  *  `icon` is the glyph the object bar shows. The row is icon-only there, as
  *  Docs' image toolbar is, because seven text chips made the bar 1,220px wide
- *  over a 16px picture (`docs/172` §2). The name rides on the tooltip and the
+ *  over a 16px picture. The name rides on the tooltip and the
  *  accessible name; the menus keep the words. */
 export const WRAP_CHOICES: readonly WrapChoice[] = Object.freeze([
   { value: "inline", key: "object.wrap.inline", icon: "image_inset", inline: true },
@@ -242,7 +242,7 @@ export function wrapPlan(value: string, read: ObjectPositionRead, wrapToken: str
  *
  * In-line to a wrapping mode is a single `setObjectAnchorKind(root,
  * "floating", mode)`: the engine floats the object INTO the chosen wrap in one
- * action (`docs/109` OL-04). Running the plan as two calls left two undo
+ * action. Running the plan as two calls left two undo
  * steps for one gesture, and — the visible defect — the host repaints only
  * the pages the LAST result names, while the reflow belonged to the first: the
  * text did not move until the picture was dragged.
@@ -264,8 +264,8 @@ export function runWrapPlan(doc: WasmDocument, root: string, plan: WrapPlanStep[
  * inputs are freed.
  *
  * The host repaints the pages a result names, so handing it only the second
- * of two results repaints only the second action's damage — the defect class
- * behind `docs/109` OL-04. Where a gesture still needs two engine calls (the
+ * of two results repaints only the second action's damage — a known defect
+ * class. Where a gesture still needs two engine calls (the
  * Position gallery on an in-line object floats it, then places it), this is
  * what keeps the first call's reflow on screen.
  *

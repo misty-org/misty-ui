@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// What the shapes panel shows (DGM-14 S2), on top of the library content in libraries.ts (owned
+// What the shapes panel shows, on top of the library content in libraries.ts (owned
 // separately): connector presets, the BPMN flag, and the size and text of
 // a new shape.
 // Data only; nothing here draws.

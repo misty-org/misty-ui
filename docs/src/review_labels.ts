@@ -6,7 +6,7 @@
 // Attribution tooltips, the change-type vocabulary and the accessible name of a
 // comment/suggestion card are all pure string building over the engine's review
 // payload, and all three are read by a screen reader — so they are exactly the
-// strings a localisation seam will need next (`105` UX-009/CQ-005), and exactly
+// strings a localisation seam will need next, and exactly
 // the ones that should be provable without booting a browser.
 
 import { t } from "./i18n";
@@ -76,7 +76,7 @@ export function reviewChangeTypeLabel(kind: string | null | undefined): string {
     case "move": return "Move";
     case "move_from": return "Move (source)";
     case "move_to": return "Move (destination)";
-    // Paragraph-level revisions (docs/108). A paragraph mark is the pilcrow that
+    // Paragraph-level revisions. A paragraph mark is the pilcrow that
     // ends a paragraph, so inserting one is a new paragraph break and deleting
     // one joins the paragraph to the next when accepted.
     case "paragraph_mark_insertion": return "Paragraph break added";
@@ -107,7 +107,7 @@ export function reviewCommentTooltip(comment: ReviewCommentLabelled): string {
 
 /** A descriptive accessible name for a review card — who, what kind, and a short
  *  text snippet — so a screen reader announces the card's content and role
- *  rather than a nameless generic article (REVIEW-GAP-023). */
+ *  rather than a nameless generic article. */
 export function reviewCardAriaLabel(item: ReviewCardItem): string {
   const author = reviewAuthorDisplay(item.data) || "You";
   const snippet = String(item.data.text || "").replace(/\s+/g, " ").trim().slice(0, 80);
@@ -167,7 +167,7 @@ export function reviewFormattingDescription(changes: readonly (ReviewFormattingC
     color: "Text color",
     highlight: "Highlight",
     verticalAlignment: "Vertical alignment",
-    // Paragraph properties, from a tracked `w:pPrChange` (docs/108).
+    // Paragraph properties, from a tracked `w:pPrChange`.
     style: "Style",
     alignment: "Alignment",
     numbering: "List",
@@ -192,15 +192,15 @@ export function reviewFormattingDescription(changes: readonly (ReviewFormattingC
   }).join("\n");
 }
 
-// --- Per-author review color (docs/81 REVIEW-GAP-015) ------------------------
+// --- Per-author review color ------------------------
 //
 // Word and Google Docs give each distinct reviewer a stable, auto-assigned color
-// so overlapping authors are distinguishable at a glance (docs/68 §50). We mirror
+// so overlapping authors are distinguishable at a glance. We mirror
 // that: a fixed cycling palette, keyed deterministically by the author's stable
 // identity, assigned in the webapp only — presentation, never persisted into the
 // model (the engine keeps just the opaque `author` string). The projection
 // (`listComments`/`listRevisions`) exposes the author *name* (and comment
-// initials), which is the stable key docs/68 §50 specifies hashing.
+// initials), which is the stable key the design specifies hashing.
 //
 // Here rather than in `main.js` because it is the same kind of thing as the rest
 // of this module: a pure function of one review item, with no DOM and no engine,

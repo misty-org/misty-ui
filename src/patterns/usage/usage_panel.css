@@ -1,54 +1,15 @@
-/* Luminous usage gauges and separated status-bar chips.
+/* Clean flat-sheet usage gauges and separated status-bar chips.
  * Every motion runs on transform, opacity, clip-path or stroke-dashoffset — never layout. */
-
-:where(.misty-usage-chip) {
-  background-color: var(--color-row-hover);
-}
 
 .misty-usage-chip {
   position: relative;
   overflow: hidden;
 }
 
-.misty-usage-chip-track {
-  position: absolute;
-  inset-inline: 0.25rem;
-  bottom: 0;
-  height: 2px;
-  border-radius: 999px;
-  overflow: hidden;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--color-cream) 8%, transparent);
-}
-
-.misty-usage-chip-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    var(--usage-tail, var(--color-tone-teal)),
-    var(--usage-tone, var(--color-tone-blue))
-  );
-  clip-path: inset(0 calc(100% - var(--usage-fill, 0%)) 0 0 round 999px);
-  transition:
-    clip-path 380ms var(--ease-spring-snappy),
-    opacity 200ms ease;
-}
-
-.misty-usage-hero {
+.misty-usage-hero,
+.misty-usage-hero-empty {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 18% 50%,
-      color-mix(in oklab, var(--usage-tone, var(--color-tone-blue)) 16%, transparent),
-      transparent 66%
-    ),
-    var(--color-row-hover);
-}
-
-.misty-usage-hero-empty {
   background: var(--color-row-hover);
 }
 
@@ -65,7 +26,7 @@
 }
 
 .misty-usage-figure {
-  animation: misty-usage-figure 260ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation: misty-usage-figure 220ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
 }
 
 .misty-usage-bar-track {
@@ -80,30 +41,11 @@
   inset: 0;
   border-radius: 999px;
   overflow: hidden;
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--usage-tail, var(--color-tone-teal)) 55%, transparent),
-    var(--usage-tail, var(--color-tone-teal)) 42%,
-    var(--usage-tone, var(--color-tone-blue))
-  );
+  background: var(--usage-tone, var(--color-tone-blue));
   clip-path: inset(0 calc(100% - var(--usage-fill, 0%)) 0 0 round 999px);
   transition:
     clip-path 420ms var(--ease-spring-snappy),
     opacity 200ms ease;
-}
-
-.misty-usage-bar-sheen {
-  position: absolute;
-  inset-block: 0;
-  width: 36%;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.36), transparent);
-  opacity: 0;
-  transition: opacity 300ms ease-out;
-}
-
-.misty-usage-bar-track[data-hot="true"] .misty-usage-bar-sheen {
-  opacity: 1;
-  animation: misty-level-sweep 2.6s cubic-bezier(0.45, 0, 0.3, 1) infinite;
 }
 
 .misty-usage-bar-tick {
@@ -122,23 +64,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .misty-usage-chip-fill,
   .misty-usage-arc,
   .misty-usage-tip,
   .misty-usage-bar-fill,
   .misty-usage-ring-arc {
     transition: none;
   }
-  .misty-usage-figure,
-  .misty-usage-bar-track[data-hot="true"] .misty-usage-bar-sheen {
+  .misty-usage-figure {
     animation: none;
-  }
-  .misty-usage-bar-track[data-hot="true"] .misty-usage-bar-sheen {
-    opacity: 0;
   }
 }
 
-:root[data-reduce-motion="true"] .misty-usage-chip-fill,
 :root[data-reduce-motion="true"] .misty-usage-arc,
 :root[data-reduce-motion="true"] .misty-usage-tip,
 :root[data-reduce-motion="true"] .misty-usage-bar-fill,
@@ -146,11 +82,6 @@
   transition: none;
 }
 
-:root[data-reduce-motion="true"] .misty-usage-figure,
-:root[data-reduce-motion="true"] .misty-usage-bar-track[data-hot="true"] .misty-usage-bar-sheen {
+:root[data-reduce-motion="true"] .misty-usage-figure {
   animation: none;
-}
-
-:root[data-reduce-motion="true"] .misty-usage-bar-track[data-hot="true"] .misty-usage-bar-sheen {
-  opacity: 0;
 }

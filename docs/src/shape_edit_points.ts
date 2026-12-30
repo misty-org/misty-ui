@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Word's Edit Points on a shape (`docs/153` object.edit-points, `docs/109`
-// FID-SH-02).
+// Word's Edit Points on a shape.
 //
 // Right-click a shape ▸ Edit Points: the outline's vertices appear as small
 // black squares on the shape; dragging one reshapes the outline live; Enter,
 // clicking away or choosing Edit Points again keeps the new outline as ONE
 // undoable action, and Esc puts it back as it was. That is Word's interaction
-// (PowerPoint's is the same); ONLYOFFICE has no Edit Points for document
-// shapes.
+// (PowerPoint's is the same).
 //
 // The engine converts the shape — a preset at its current size and adjust
 // values, or an authored freeform — into literal path commands in the shape's

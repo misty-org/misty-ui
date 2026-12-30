@@ -40,8 +40,8 @@ export interface FooterWiringEd {
 export function installFooterWiring(ed: FooterWiringEd) {
   const scope = currentScope();
   const statusEl = elementOf<HTMLElement>(scope, "status")!;
-  // Every channel a status message can reach a person through, wired once (`109`
-  // UX-017). The regions and the toast are body-level, outside the footer half
+  // Every channel a status message can reach a person through, wired once. The
+  // regions and the toast are body-level, outside the footer half
   // that `display: none` takes away below 620px — see the comment beside them in
   // editor.html for the measurement that forced the move.
   const statusChannel = createStatusChannel({

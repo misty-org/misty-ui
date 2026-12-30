@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Custom Tiptap nodes per docs/15 §4. Node and attribute names are part of the
+// Custom Tiptap nodes. Node and attribute names are part of the
 // file format: never rename them.
 import { InputRule, Mark, Node, mergeAttributes, type Editor } from "@tiptap/core";
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
@@ -23,11 +23,13 @@ import { gridTemplate } from "./columns";
 import { FILE_EVENT } from "./files/kind";
 import { newBlockId } from "./blockId";
 import { copyLinkTo } from "./blockLink";
+import { MermaidDiagramBlock } from "../../../src/display/MermaidDiagramBlock";
+import { WireframeBlock } from "../../../src/display/WireframeBlock";
 
 type AtomViews = typeof import("./atomviews");
 let atomViews: AtomViews | null = null;
 let atomLoad: Promise<AtomViews> | null = null;
-/** The file, image, link card and embed views are their own chunk (WEB-08 budget). Fetched as
+/** The file, image, link card and embed views are their own chunk. Fetched as
  *  soon as this module runs, so it is in before a document's first sync. */
 export const loadAtomViews = () => (atomLoad ??= import("./atomviews").then((m) => (atomViews = m)));
 void loadAtomViews().catch(() => (atomLoad = null));
@@ -256,7 +258,7 @@ export const Columns = Node.create({
   defining: true,
   isolating: true,
   addAttributes: () => ({
-    // LAY-01 (ADR-025): whole percents per column, "25,75"; absent = equal widths.
+    // Whole percents per column, "25,75"; absent = equal widths.
     widths: {
       default: null,
       parseHTML: (el: HTMLElement) => el.getAttribute("data-widths"),
@@ -329,7 +331,7 @@ export const FileAttachment = Node.create({
     size: { default: 0 },
     url: { default: "" },
     mime: { default: "" },
-    // FILE-01 (ADR-025): "card" | "preview"; absent = preview for PDFs, card otherwise.
+    // "card" | "preview"; absent = preview for PDFs, card otherwise.
     display: {
       default: null,
       parseHTML: (el: HTMLElement) => (["card", "preview"].includes(el.getAttribute("data-display") ?? "") ? el.getAttribute("data-display") : null),
@@ -375,7 +377,7 @@ export const CanvasImage = Image.extend({
     return {
       ...this.parent?.(),
       caption: { default: "", parseHTML: (el: HTMLElement) => el.getAttribute("data-caption") ?? "", renderHTML: (a: Record<string, unknown>) => ({ "data-caption": a.caption }) },
-      // Optional layout (ADR-023): width in % of the text column, alignment. Default = full width, centred.
+      // Optional layout: width in % of the text column, alignment. Default = full width, centred.
       width: {
         default: null,
         parseHTML: (el: HTMLElement) => clampWidth(el.getAttribute("data-width")),
@@ -431,17 +433,30 @@ function CodeView({ node, updateAttributes, editor }: ReactNodeViewProps) {
   const hl = useStore(hlStore);
   const text = node.textContent;
   const detected = useMemo(() => (!lang && hl ? hl.detect(text) : null), [lang, hl, text]);
-  const known = CODE_LANGS.some(([id]) => id === lang);
-  const label = lang ? langLabel(lang) : detected ? `Auto · ${langLabel(detected)}` : "Auto-detect";
+  const isMermaid = lang === "mermaid" || stored.toLowerCase() === "mermaid";
+  const isWireframe = lang === "wireframe" || stored.toLowerCase() === "wireframe";
+  const [editingVisual, setEditingVisual] = useState(false);
+  const known = CODE_LANGS.some(([id]) => id === lang) || isMermaid || isWireframe;
+  const label = isMermaid
+    ? "Mermaid"
+    : isWireframe
+      ? "Wireframe"
+      : lang
+        ? langLabel(lang)
+        : detected
+          ? `Auto · ${langLabel(detected)}`
+          : "Auto-detect";
   return (
-    <NodeViewWrapper className="code" data-language={lang || undefined}>
+    <NodeViewWrapper className="code" data-language={lang || stored || undefined}>
       <div className="chead" contentEditable={false}>
         {editor.isEditable ? (
           <label className="clang">
             <span>{label}</span>
             <Ic name="chevron-down" size={12} />
-            <select value={known ? lang : stored} onChange={(e) => updateAttributes({ language: e.target.value || null })} aria-label="Code language">
+            <select value={known ? (isMermaid ? "mermaid" : isWireframe ? "wireframe" : lang) : stored} onChange={(e) => updateAttributes({ language: e.target.value || null })} aria-label="Code language">
               {known ? null : <option value={stored}>{stored}</option>}
+              <option value="mermaid">Mermaid diagram</option>
+              <option value="wireframe">Wireframe sketch</option>
               {CODE_LANGS.map(([id, name]) => (
                 <option key={id} value={id}>
                   {name}
@@ -452,6 +467,16 @@ function CodeView({ node, updateAttributes, editor }: ReactNodeViewProps) {
         ) : (
           <span className="clang">{label}</span>
         )}
+        {(isMermaid || isWireframe) && editor.isEditable ? (
+          <button
+            className="ib"
+            type="button"
+            aria-label={editingVisual ? "Show rendered preview" : "Edit source"}
+            onClick={() => setEditingVisual((prev) => !prev)}
+          >
+            {editingVisual ? "Preview" : "Edit"}
+          </button>
+        ) : null}
         <button
           className="ib"
           title="Copy code"
@@ -464,7 +489,12 @@ function CodeView({ node, updateAttributes, editor }: ReactNodeViewProps) {
           <Ic name="copy" size={14} />
         </button>
       </div>
-      <pre spellCheck={false}>
+      {(isMermaid || isWireframe) && !editingVisual ? (
+        <div contentEditable={false} className="p-2">
+          {isMermaid ? <MermaidDiagramBlock code={text} /> : <WireframeBlock code={text} />}
+        </div>
+      ) : null}
+      <pre spellCheck={false} style={(isMermaid || isWireframe) && !editingVisual ? { display: "none" } : undefined}>
         <NodeViewContent<"code"> as="code" className="hljs" />
       </pre>
     </NodeViewWrapper>
@@ -604,7 +634,7 @@ function BoardView({ node, editor, getPos }: ReactNodeViewProps) {
   const b = useBridge();
   const ref = useContentOwnsDrag<HTMLDivElement>();
   const boardId = String(node.attrs.boardId);
-  // BRD-21 (board UX decision 1): "Copy link to shape" links to this block with the shape named.
+  // "Copy link to shape" links to this block with the shape named.
   const pos = useRef(getPos);
   pos.current = getPos;
   const env = useMemo(
@@ -652,7 +682,7 @@ export const Board = Node.create({
   },
 });
 
-// ---------- spreadsheet (SHEET-04; @misty/canvas/sheet, loaded on demand) ----------
+// ---------- spreadsheet (@misty/canvas/sheet, loaded on demand) ----------
 
 const loadSheetBlock = () => loadSheet().then((m) => ({ default: m.SheetBlock }));
 
@@ -669,7 +699,7 @@ function SpreadsheetView({ node }: ReactNodeViewProps) {
   const b = useBridge();
   const ref = useContentOwnsDrag<HTMLDivElement>();
   const sheetId = String(node.attrs.sheetId);
-  // SHEET-06 (8a): a live view of a database keeps in step with it (the link is in the sheet).
+  // A live view of a database keeps in step with it (the link is in the sheet).
   const linkMap = (b.doc.getMap("sheets").get(sheetId) as Y.Map<unknown> | undefined)?.get("link") as Y.Map<unknown> | undefined;
   const linkDb = String(linkMap?.get("db") ?? "");
   const { Comp: SheetBlock, failed, wrap } = useRetryingLazy(loadSheetBlock);
@@ -684,7 +714,7 @@ function SpreadsheetView({ node }: ReactNodeViewProps) {
   );
 }
 
-// ---------- linked chart (SHEET-06, frame 4h; plain SVG, loaded on demand) ----------
+// ---------- linked chart (plain SVG, loaded on demand) ----------
 
 const loadChartBlock = () => import("./chart/ChartBlock").then((m) => ({ default: m.ChartBlock }));
 /** 4h: the same view, floating over a spreadsheet (handed to the sheet; loads on first use). */

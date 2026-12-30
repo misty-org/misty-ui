@@ -2,9 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // View and text extras: Dark document, Multiple pages, Print selection, the
-// personal dictionary, Alt+X and Insert text from file (`docs/153`
-// shell.dark-document, shell.multiple-pages-view, shell.print-selection,
-// review.personal-dictionary-manage, text.unicode-code-toggle, page.textFromFile).
+// personal dictionary, Alt+X and Insert text from file (page.textFromFile).
 //
 // One module for six small capabilities because each is a few dozen lines of
 // chrome over an engine call or a pure rule that lives elsewhere
@@ -14,7 +12,7 @@
 //
 // Every one of them is reachable from the palette (`paletteRows`) and from a
 // menu (`command_taxonomy.mjs`); Print selection is on the text context menu as
-// well, where ONLYOFFICE puts it, and Alt+X is a chord (`keymap.mjs`).
+// well, and Alt+X is a chord (`keymap.mjs`).
 import { refusalSentence } from "./protection_refusals";
 import { t } from "./i18n";
 import { importFormatForName } from "./format_io";
@@ -30,7 +28,7 @@ import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
 
 /** View preferences: per reader, never in the file (Word keeps both as view
- *  state; ONLYOFFICE keeps Multiple pages in local storage). */
+ *  state). */
 const PREF_KEY = "misty-docs.viewExtras";
 const PREF_DEFAULTS = Object.freeze({ darkDocument: false, multiplePages: false });
 
@@ -126,7 +124,7 @@ export const viewTextHooks = defineLocal("viewTextHooks", () => ({
   insertFileChosen: (_input: HTMLInputElement) => {},
 }));
 
-/** Installs this domain on the editor context `ed` (docs/177). */
+/** Installs this domain on the editor context `ed`. */
 export function createViewTextExtras(ed: EditorViewTextEd) {
   const scope = currentScope();
   const hooks = viewTextHooks(scope);
@@ -138,8 +136,7 @@ export function createViewTextExtras(ed: EditorViewTextEd) {
   // file, the export and the print are untouched, which is the whole contract
   // ("a view setting that never changes the file"). Pictures are inverted with
   // the page — the raster does not separate them — which is the one place this
-  // differs from Word's dark page; ONLYOFFICE's content theme has the same
-  // limit for images.
+  // differs from Word's dark page.
   function applyDarkDocument() {
     ed.viewportEl?.classList.toggle("dark-document", preference.darkDocument);
   }
@@ -179,7 +176,7 @@ export function createViewTextExtras(ed: EditorViewTextEd) {
     ed.setStatus(t(on ? "multiplePages.on" : "multiplePages.off"));
   }
 
-  // The row width follows the window, as Word's and ONLYOFFICE's do: a wider
+  // The row width follows the window, as Word's does: a wider
   // window holds more pages across.
   if (typeof ResizeObserver === "function" && ed.viewportEl) {
     let lastWidth = viewportWidth();
@@ -232,7 +229,7 @@ export function createViewTextExtras(ed: EditorViewTextEd) {
   }
 
   /** Says what happened, and says it differently when storage refused: a word
-   *  that only changed in memory is back after a reload (`docs/112` §4.1). */
+   *  that only changed in memory is back after a reload. */
   function sayDictionary(stored: boolean, done: string, word: string) {
     dictionarySlice.set(scope, { status: stored ? done : t("dictionaryDialog.notSaved", { word }) });
   }

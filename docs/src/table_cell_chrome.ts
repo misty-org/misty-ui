@@ -74,18 +74,17 @@ export interface SplitCellDialogHost {
  *  is a judgement, recorded here so it can be argued with rather than discovered.
  *
  *  `none` is not in this list: clearing a border is the `none` PRESET beside the
- *  weight, not a zero width. ONLYOFFICE folds the two together by prepending a
- *  "No borders" row to the same combo; we already had the preset, and a second
- *  way to say the same thing is how two controls start disagreeing. */
+ *  weight, not a zero width. A second way to say the same thing is how two
+ *  controls start disagreeing. */
 export const BORDER_WEIGHTS_EIGHTH_POINTS = Object.freeze([4, 8, 12, 18, 24, 36, 48]);
 
-/** Word's and ONLYOFFICE's default pen, and the engine's own.
+/** Word's default pen, and the engine's own.
  *
  *  Three values were in play before this: the cell-format popover wrote 8
  *  (1 pt), `insertTable` in the wasm facade writes 4, and Word's Table Design
  *  opens on ½ pt — so a table inserted by the editor had ½ pt gridlines and the
  *  first border a person applied silently doubled to 1 pt. One value now, and it
- *  is the one all three references already used.
+ *  is Word's.
  *
  *  ONLYOFFICE source: `ComboBorderSize` prepends "No borders" and
  *  `TableSettings.js:366` then selects `store.at(1)`, which is the 0.5 pt row. */
@@ -106,10 +105,8 @@ export const DEFAULT_BORDER_WEIGHT_EIGHTH_POINTS = 4;
  *  `thickThinMediumGap` in a dropdown that paints a plain line would be a control
  *  that lies about what it did.
  *
- *  Word's Line Style list is longer (24 entries) and ONLYOFFICE's border combo
- *  offers no style at all (`ComboBorderSize` is widths only), so this is a
- *  deliberate midpoint: every style the renderer distinguishes, and nothing it
- *  does not. */
+ *  Word's Line Style list is longer (24 entries); this is every style the
+ *  renderer distinguishes, and nothing it does not. */
 export const BORDER_STYLES = Object.freeze([
   "single",
   "double",
@@ -142,12 +139,12 @@ export function borderWeightLabel(eighthPoints: number): string {
  * Wires the cell-format popover.
  *
  * Every write goes through the engine's `…Range` variants via `host.formatRange`,
- * so it applies to EVERY selected cell in ONE undo entry (`docs/141` TBL-08,
- * `docs/109` HF-219). This used to refuse with *"Shading, alignment and cell
- * borders apply to one cell — put the caret in the cell to format it"*, because
- * every write went through the caret's own paragraph and nothing in the product
- * could iterate a selection's cells. That refusal was honest at the time and it
- * is gone now because it became unnecessary, not because it was suppressed.
+ * so it applies to EVERY selected cell in ONE undo entry. This used to refuse
+ * with *"Shading, alignment and cell borders apply to one cell — put the caret in
+ * the cell to format it"*, because every write went through the caret's own
+ * paragraph and nothing in the product could iterate a selection's cells. That
+ * refusal was honest at the time and it is gone now because it became
+ * unnecessary, not because it was suppressed.
  *
  * Passing the caret's own node as both endpoints is a one-cell range, so the
  * no-selection case is the SAME path rather than a second one.
@@ -274,7 +271,7 @@ export function bindCellFormatMenu(host: CellFormatMenuHost): { reflect: () => v
  * Split cell had no keydown listener, no backdrop handler, no focus trap and no
  * Enter-to-confirm, and it closed onto `splitCellBtn` — a button inside a hidden
  * contextual ribbon panel, so `.focus()` was a no-op and the keyboard fell to
- * `<body>`, which is why the editor appeared frozen afterwards (HF-062). The
+ * `<body>`, which is why the editor appeared frozen afterwards. The
  * modal primitive supplies all of it; `fallbackFocus` is what catches the hidden
  * button, since the controller only restores focus to a control still on screen.
  *

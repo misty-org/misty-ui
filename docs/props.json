@@ -353,6 +353,12 @@
       "doc": "Defaults to quiet."
     },
     {
+      "name": "padding",
+      "type": "ButtonPadding",
+      "optional": true,
+      "doc": "Defaults to \"default\" (desktop toolbar/row inset); use \"roomy\" for fuller standalone buttons."
+    },
+    {
       "name": "justify",
       "type": "ButtonJustify",
       "optional": true,
@@ -692,38 +698,6 @@
   "AlertDialogFooter": [],
   "AlertDialogHeader": [],
   "AlertDialogTitle": [],
-  "AppLogoImage": [
-    {
-      "name": "src",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "size",
-      "type": "number | AppLogoSize",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "render",
-      "type": "MarkRender",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "crop",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "AppRail": [
     {
       "name": "side",
@@ -786,10 +760,40 @@
       "doc": "Additional window options at the bottom of More and of the right-click menus."
     },
     {
+      "name": "options",
+      "type": "readonly AppRailOption[]",
+      "optional": true,
+      "doc": "Toggle options shown in the interactive More / Customize panel and right-click menus."
+    },
+    {
       "name": "items",
       "type": "readonly AppRailItem[]",
       "optional": false,
-      "doc": "All destinations in display order, including unpinned ones."
+      "doc": "All destinations in default display order, including unpinned ones."
+    },
+    {
+      "name": "order",
+      "type": "readonly string[]",
+      "optional": true,
+      "doc": "Optional display order of destination IDs; unlisted items append in default order."
+    },
+    {
+      "name": "onOrderChange",
+      "type": "(next: string[]) => void",
+      "optional": true,
+      "doc": "Enables active reordering on the rail and inside the More / Customize panel."
+    },
+    {
+      "name": "onReset",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Resets the rail order and pinned items to their defaults."
+    },
+    {
+      "name": "alwaysShowMore",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Always keep the More icon visible so users can customize the rail at any time."
     },
     {
       "name": "pinned",
@@ -902,10 +906,10 @@
       "doc": "The status strip spans the framed page on row 4. Leaving it out releases the row."
     },
     {
-      "name": "rightSidebar",
+      "name": "floatingPanel",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "Optional persistent right sidebar on row 3, column 3. Collapses to 0px when omitted/null."
+      "doc": "A panel floating beside the page in a frame of its own, across from the navigation: row 3, column 3 with the navigation on the left, column 1 with it on the right."
     },
     {
       "name": "children",
@@ -1027,6 +1031,42 @@
       "name": "text",
       "type": "string",
       "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "defaultInteractive",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "versions",
+      "type": "readonly ArtifactHtmlVersionOption[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "selectedVersion",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onSelectVersion",
+      "type": "(version: number) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onExportZip",
+      "type": "(files: Record<string, string>, baseName: string) => void | Promise<void>",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "tall",
+      "type": "boolean",
+      "optional": true,
       "doc": ""
     }
   ],
@@ -1184,6 +1224,12 @@
       "type": "ButtonLook",
       "optional": true,
       "doc": "Defaults to quiet."
+    },
+    {
+      "name": "padding",
+      "type": "ButtonPadding",
+      "optional": true,
+      "doc": "Defaults to \"default\" (desktop toolbar/row inset); use \"roomy\" for fuller standalone buttons."
     },
     {
       "name": "justify",
@@ -2214,6 +2260,12 @@
       "doc": ""
     },
     {
+      "name": "buddyName",
+      "type": "string",
+      "optional": true,
+      "doc": "Custom display name for Buddy. Defaults to \"Buddy\"."
+    },
+    {
       "name": "className",
       "type": "string",
       "optional": true,
@@ -2300,6 +2352,12 @@
       "doc": ""
     },
     {
+      "name": "buddyName",
+      "type": "string",
+      "optional": true,
+      "doc": "Custom display name for Buddy. Defaults to \"Buddy\"."
+    },
+    {
       "name": "onClose",
       "type": "() => void",
       "optional": false,
@@ -2330,6 +2388,12 @@
       "type": "ButtonSize",
       "optional": true,
       "doc": "Defaults to md (eight steps)."
+    },
+    {
+      "name": "padding",
+      "type": "ButtonPadding",
+      "optional": true,
+      "doc": "Defaults to \"default\" (desktop toolbar/row inset); use \"roomy\" for fuller standalone buttons."
     },
     {
       "name": "justify",
@@ -3157,7 +3221,7 @@
       "name": "navigation",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "In-row conversation navigation in place of the static title."
+      "doc": "In-row conversation navigation, such as the page's tabs, in place of the static title."
     },
     {
       "name": "icon",
@@ -4768,74 +4832,6 @@
       "doc": "Small quiet buttons at the row's end."
     }
   ],
-  "ComputerRow": [
-    {
-      "name": "platform",
-      "type": "\"windows\" | \"linux\" | \"mac\" | \"ios\" | \"android\" | \"phone\" | \"computer\"",
-      "optional": false,
-      "doc": "What it is, which picks its glyph from `deviceIcons`."
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "optional": false,
-      "doc": "Its name, as the person named it (\"MacBook Pro\")."
-    },
-    {
-      "name": "line",
-      "type": "string",
-      "optional": true,
-      "doc": "One quiet line about it in plain words (\"Main computer\", \"3 runs\", \"Asleep\")."
-    },
-    {
-      "name": "asleep",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Not connected now: no mark at its end, and the row dims until it is hovered."
-    },
-    {
-      "name": "onlineLabel",
-      "type": "string",
-      "optional": true,
-      "doc": "The mark's tooltip while it is online. Defaults to \"Online\"."
-    },
-    {
-      "name": "onOpen",
-      "type": "() => void",
-      "optional": true,
-      "doc": "Opens it."
-    },
-    {
-      "name": "selected",
-      "type": "boolean",
-      "optional": true,
-      "doc": "The one picked: a neutral fill."
-    },
-    {
-      "name": "menu",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Its actions as menu rows, from a ⋯ that takes the mark's place on hover and a right-click."
-    },
-    {
-      "name": "menuLabel",
-      "type": "string",
-      "optional": true,
-      "doc": "The ⋯'s name. Defaults to \"Actions for {name}\"."
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "What runs on it, set in under it beside one straight hairline from under its glyph: its runs, worktrees and terminals as `ListRow`s."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": "Layout only."
-    }
-  ],
   "ConfirmDeleteDialog": [
     {
       "name": "title",
@@ -5021,6 +5017,12 @@
       "type": "ButtonLook",
       "optional": true,
       "doc": "Defaults to quiet."
+    },
+    {
+      "name": "padding",
+      "type": "ButtonPadding",
+      "optional": true,
+      "doc": "Defaults to \"default\" (desktop toolbar/row inset); use \"roomy\" for fuller standalone buttons."
     },
     {
       "name": "justify",
@@ -5762,6 +5764,12 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": "A short muted second line under the label, for one of a row of choices that says what follows from it (a review grade and when the card comes back). The button stacks the two lines, twelve steps tall and at least twenty-four steps wide; every choice in the row has one."
+    },
+    {
+      "name": "padding",
+      "type": "ButtonPadding",
+      "optional": true,
+      "doc": "Defaults to \"default\" (desktop toolbar/row inset); use \"roomy\" for fuller standalone buttons."
     },
     {
       "name": "justify",
@@ -7297,7 +7305,7 @@
       "name": "headerLine",
       "type": "boolean",
       "optional": true,
-      "doc": "Leaves the hairline under `header` out when the header already closes itself or leads straight into the work."
+      "doc": "Leaves the hairline under `header` out, for a bar that belongs to the work, such as a chat's under the window's tabs. What scrolls under it fades instead of being cut."
     },
     {
       "name": "start",
@@ -7934,145 +7942,45 @@
       "doc": "The small print under the buttons, such as the terms."
     }
   ],
-  "HubEntryRow": [
+  "HoverCard": [
     {
-      "name": "id",
-      "type": "string",
+      "name": "card",
+      "type": "() => ReactNode",
       "optional": false,
-      "doc": ""
+      "doc": "What the card says, `HoverCardTitle` then `HoverCardRow`s. Drawn only while it is open."
     },
     {
-      "name": "name",
-      "type": "string",
+      "name": "side",
+      "type": "TooltipSide",
+      "optional": true,
+      "doc": "Defaults to right, beside a sidebar; it flips when there's no room."
+    },
+    {
+      "name": "children",
+      "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
       "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "summary",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "source",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "meta",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "mark",
-      "type": "string",
-      "optional": true,
-      "doc": "Official mark id/alias resolved by `@misty/ui`'s `Mark` library (`marks.json`)."
-    },
-    {
-      "name": "fallbackIcon",
-      "type": "HubFallbackKind",
-      "optional": true,
-      "doc": "Fallback Lucide icon when no official mark exists for this item."
-    },
-    {
-      "name": "preview",
-      "type": "readonly ThemePalette[]",
-      "optional": true,
-      "doc": "Optional 2x2 palette preview for theme packs."
-    },
+      "doc": "The one row it is about. It must take a ref and pointer handlers."
+    }
+  ],
+  "HoverCardRow": [
     {
       "name": "icon",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Custom leading icon node if not using Mark/preview."
-    },
-    {
-      "name": "active",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "installed",
-      "type": "boolean",
-      "optional": true,
-      "doc": "True when installed/connected/discovered."
-    },
-    {
-      "name": "live",
-      "type": "boolean",
-      "optional": true,
-      "doc": "True when currently enabled/running/connected (drives soft live pulse dot)."
-    },
-    {
-      "name": "statusLabel",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "hasUpdate",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "actionLabel",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "actionVariant",
-      "type": "\"quiet\" | \"primary\" | \"secondary\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "actionDisabled",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "index",
-      "type": "number",
-      "optional": true,
-      "doc": "Stagger index for subtle entrance fade."
-    },
-    {
-      "name": "onSelect",
-      "type": "() => void",
       "optional": false,
       "doc": ""
     },
     {
-      "name": "onAction",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
       "doc": ""
     }
   ],
-  "HubFallbackGlyph": [
+  "HoverCardTitle": [
     {
-      "name": "kind",
-      "type": "HubFallbackKind",
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
       "doc": ""
     }
   ],
@@ -8098,148 +8006,6 @@
     {
       "name": "ariaLabel",
       "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "HubInspector": [
-    {
-      "name": "itemKey",
-      "type": "string",
-      "optional": false,
-      "doc": "Key used to trigger subtle crossfade when switching selected items."
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "subtitle",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "source",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "summary",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "mark",
-      "type": "string",
-      "optional": true,
-      "doc": "Official mark id/alias resolved by `@misty/ui`'s `Mark` library (`marks.json`)."
-    },
-    {
-      "name": "fallbackIcon",
-      "type": "HubFallbackKind",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "preview",
-      "type": "readonly ThemePalette[]",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "icon",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "details",
-      "type": "readonly HubInspectorDetail[]",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Optional rich slot for OAuth flows, BYO token forms, scope checkboxes, or plugin settings."
-    },
-    {
-      "name": "footerStart",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Left-hand footer slot (destructive or fallback action such as Remove / Cancel)."
-    },
-    {
-      "name": "footerEnd",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Right-hand footer slot (positive action such as Install / Connect / Update)."
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    }
-  ],
-  "HubRegistryLayout": [
-    {
-      "name": "subHeader",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Compact filter row above the registry list (chips, section label, refresh)."
-    },
-    {
-      "name": "banner",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Optional inline banner above the list (e.g., Space bundle recommendation, errors)."
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": "Main registry rows."
-    },
-    {
-      "name": "inspector",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Right-side precision inspector content (persistent pane when wide, slide-over Sheet when narrow)."
-    },
-    {
-      "name": "mobileInspectorOpen",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Controls the slide-over Sheet when an item is selected in a narrow container."
-    },
-    {
-      "name": "mobileInspectorTitle",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onMobileInspectorOpenChange",
-      "type": "(open: boolean) => void",
       "optional": true,
       "doc": ""
     },
@@ -8306,6 +8072,12 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": "A short muted second line under the label, for one of a row of choices that says what follows from it (a review grade and when the card comes back). The button stacks the two lines, twelve steps tall and at least twenty-four steps wide; every choice in the row has one."
+    },
+    {
+      "name": "padding",
+      "type": "ButtonPadding",
+      "optional": true,
+      "doc": "Defaults to \"default\" (desktop toolbar/row inset); use \"roomy\" for fuller standalone buttons."
     },
     {
       "name": "justify",
@@ -8577,26 +8349,6 @@
       "type": "RefObject<HTMLElement | null>",
       "optional": true,
       "doc": "The scroller it follows, when it is not the `StackPage` it sits in."
-    }
-  ],
-  "LetterTile": [
-    {
-      "name": "name",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "size",
-      "type": "\"tile\" | \"glyph\" | \"hero\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "optional": true,
-      "doc": ""
     }
   ],
   "LevelName": [
@@ -9560,6 +9312,12 @@
       "doc": "A short muted second line under the label, for one of a row of choices that says what follows from it (a review grade and when the card comes back). The button stacks the two lines, twelve steps tall and at least twenty-four steps wide; every choice in the row has one."
     },
     {
+      "name": "padding",
+      "type": "ButtonPadding",
+      "optional": true,
+      "doc": "Defaults to \"default\" (desktop toolbar/row inset); use \"roomy\" for fuller standalone buttons."
+    },
+    {
       "name": "justify",
       "type": "ButtonJustify",
       "optional": true,
@@ -9629,7 +9387,7 @@
       "name": "variant",
       "type": "ButtonLook",
       "optional": true,
-      "doc": "Defaults to quiet."
+      "doc": "Defaults to quiet. A page's New is `primary`."
     },
     {
       "name": "size",
@@ -9660,6 +9418,32 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": "With `heading`: the place's own picture, such as the Space's avatar, inside the button before the name, as a NavRow holds its mark: a 40.5px button with one wash over the picture, the name and the chevron, the picture drawn 31.5px, an agent row's face size (it fills that box), set 4.5px inside the wash on every side. The button starts where the NavRows under it start, so its wash lines up with theirs. A picture the person may change is edited in the menu's own header (`ProfileCardHeader`'s `onFaceEdit`), never on this mark."
+    }
+  ],
+  "MermaidDiagramBlock": [
+    {
+      "name": "code",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "editable",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(next: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "doc": ""
     }
   ],
   "MessageBar": [
@@ -9744,6 +9528,12 @@
       "doc": "Drawn over the text box, such as mention highlights or a suggestion popup's anchor."
     },
     {
+      "name": "suggestions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "dock only: what can be typed next, such as commands or mentions, as a `SuggestionPopup` with `composer`. It floats above the whole box, as wide as it."
+    },
+    {
       "name": "status",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
@@ -9822,6 +9612,12 @@
       "type": "ButtonLook",
       "optional": true,
       "doc": "Defaults to quiet."
+    },
+    {
+      "name": "padding",
+      "type": "ButtonPadding",
+      "optional": true,
+      "doc": "Defaults to \"default\" (desktop toolbar/row inset); use \"roomy\" for fuller standalone buttons."
     },
     {
       "name": "justify",
@@ -9932,6 +9728,12 @@
       "type": "ButtonLook",
       "optional": true,
       "doc": "Defaults to quiet."
+    },
+    {
+      "name": "padding",
+      "type": "ButtonPadding",
+      "optional": true,
+      "doc": "Defaults to \"default\" (desktop toolbar/row inset); use \"roomy\" for fuller standalone buttons."
     },
     {
       "name": "justify",
@@ -10334,6 +10136,12 @@
       "type": "\"glyph\" | \"face\"",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "depth",
+      "type": "number",
+      "optional": true,
+      "doc": "Nesting depth of the parent row (0 for top-level parents, 1 for children of top-level rows, etc.)."
     }
   ],
   "NavGroupHeading": [
@@ -10353,7 +10161,7 @@
       "name": "collapsible",
       "type": "{ open: boolean; onToggle(): void; }",
       "optional": true,
-      "doc": "A group that folds away: its name is a button, with a chevron."
+      "doc": "A group that folds away: its name is a button, with a chevron right after it."
     },
     {
       "name": "tone",
@@ -10411,7 +10219,7 @@
       "name": "nested",
       "type": "boolean | \"face\"",
       "optional": true,
-      "doc": "A part of the row above it that opens a page of its own, such as a thread under its folder or agent, inside a NavBranch: indented under the parent row with no divider line. Never a row of chips. `\"face\"` is for a row under one that leads with a face rather than a glyph (a thread under its agent in the sidebar), so its label lines up past the wider face instead of sitting under it."
+      "doc": "A part of the row above it that opens a page of its own, such as a thread under its folder or agent, inside a NavBranch: indented under the parent row, on the branch's curve. Never a row of chips. `\"face\"` is for a row under one that leads with a face rather than a glyph (a thread under its agent in the sidebar), so its label lines up past the wider face instead of sitting under it."
     },
     {
       "name": "tall",
@@ -10452,6 +10260,34 @@
       "doc": ""
     }
   ],
+  "NavRowEnd": [
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "NavRowFold": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": "What it folds, for its label: \"Collapse misty-org\"."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onToggle",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "NavRowLabel": [
     {
       "name": "as",
@@ -10482,6 +10318,12 @@
       "type": "number",
       "optional": true,
       "doc": "How many lines the text may take before its last line fades (1, 2 or 3, such as a card's title). Text over more than one line wraps between words; a caller's `whitespace-pre-wrap` keeps its own line breaks."
+    },
+    {
+      "name": "scroll",
+      "type": "boolean",
+      "optional": true,
+      "doc": "While the pointer or keyboard focus is on its row, one line that doesn't fit glides to its end and back, so a name in a narrow list can be read whole. A sidebar's `NavRowLabel` does it."
     },
     {
       "name": "ref",
@@ -10520,6 +10362,38 @@
       "type": "() => void",
       "optional": false,
       "doc": ""
+    }
+  ],
+  "Office": [
+    {
+      "name": "buildings",
+      "type": "readonly OfficeBuilding[]",
+      "optional": false,
+      "doc": "One for each computer. The first has the lounge."
+    },
+    {
+      "name": "lounge",
+      "type": "readonly (OfficeAgent | null)[]",
+      "optional": false,
+      "doc": "Who sits in each seat of the lounge. A seat keeps its agent, so nobody shifts along."
+    },
+    {
+      "name": "messages",
+      "type": "readonly OfficeMessage[]",
+      "optional": true,
+      "doc": "What agents sent each other just now. Each one flies from desk to desk once."
+    },
+    {
+      "name": "renderCard",
+      "type": "(agent: OfficeAgent, close: () => void) => ReactNode",
+      "optional": false,
+      "doc": "The card of the agent that was pressed."
+    },
+    {
+      "name": "renderNew",
+      "type": "(roomId: string, desk: ReactNode) => ReactNode",
+      "optional": true,
+      "doc": "Wraps a room's empty desk in whatever starts a new agent there."
     }
   ],
   "OnePasswordReference": [
@@ -10702,6 +10576,12 @@
       "type": "number",
       "optional": true,
       "doc": "How many lines the text may take before its last line fades (1, 2 or 3, such as a card's title). Text over more than one line wraps between words; a caller's `whitespace-pre-wrap` keeps its own line breaks."
+    },
+    {
+      "name": "scroll",
+      "type": "boolean",
+      "optional": true,
+      "doc": "While the pointer or keyboard focus is on its row, one line that doesn't fit glides to its end and back, so a name in a narrow list can be read whole. A sidebar's `NavRowLabel` does it."
     },
     {
       "name": "ref",
@@ -10991,70 +10871,6 @@
       "type": "string",
       "optional": true,
       "doc": "Layout only: margins or alignment."
-    }
-  ],
-  "PersonProfile": [
-    {
-      "name": "label",
-      "type": "string",
-      "optional": false,
-      "doc": "Accessible name of the panel, such as \"Profile\"."
-    },
-    {
-      "name": "banner",
-      "type": "string",
-      "optional": true,
-      "doc": "Their banner picture, cropped to `profileBannerSize`; without one the face leads the column."
-    },
-    {
-      "name": "face",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "line",
-      "type": "string",
-      "optional": true,
-      "doc": "What the person says about themselves right now: their custom status."
-    },
-    {
-      "name": "menu",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "Rows of the ⋯ menu at the top's corner (MenuItems)."
-    },
-    {
-      "name": "actions",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "What can be done with them now, as one row under their name, the column's width: a secondary `Button` that fills the row, then secondary `IconButton`s, all `md`."
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": "`PersonProfileSection`s."
-    }
-  ],
-  "PersonProfileSection": [
-    {
-      "name": "title",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "children",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": false,
-      "doc": ""
     }
   ],
   "PersonRow": [
@@ -11619,26 +11435,6 @@
       "name": "variant",
       "type": "ProgressVariant",
       "optional": true,
-      "doc": ""
-    }
-  ],
-  "ProjectSkillDialog": [
-    {
-      "name": "workspace",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onCreate",
-      "type": "(draft: ProjectSkillDraft) => Promise<void>",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "optional": false,
       "doc": ""
     }
   ],
@@ -13034,6 +12830,12 @@
       "type": "() => void",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "buddyName",
+      "type": "string",
+      "optional": true,
+      "doc": "Custom display name for Buddy. Defaults to \"Buddy\"."
     },
     {
       "name": "className",
@@ -14469,6 +14271,12 @@
       "type": "string",
       "optional": true,
       "doc": "Where the box it lines up with sits in its positioned parent. The parent's own box by default."
+    },
+    {
+      "name": "composer",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Over a docked composer, in its `suggestions`: it wears the composer's own fill and corners."
     }
   ],
   "Surface": [
@@ -14797,6 +14605,12 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": "Controls at the row's far end that never scroll away."
+    },
+    {
+      "name": "stripMenu",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Actions on a right-click over empty space in the tab strip (e.g. New tab, Reopen closed)."
     },
     {
       "name": "compact",
@@ -15763,6 +15577,12 @@
       "type": "number",
       "optional": true,
       "doc": "How many lines the text may take before its last line fades (1, 2 or 3, such as a card's title). Text over more than one line wraps between words; a caller's `whitespace-pre-wrap` keeps its own line breaks."
+    },
+    {
+      "name": "scroll",
+      "type": "boolean",
+      "optional": true,
+      "doc": "While the pointer or keyboard focus is on its row, one line that doesn't fit glides to its end and back, so a name in a narrow list can be read whole. A sidebar's `NavRowLabel` does it."
     },
     {
       "name": "ref",
@@ -16825,6 +16645,32 @@
       "doc": "Layout only."
     }
   ],
+  "WireframeBlock": [
+    {
+      "name": "code",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "editable",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(next: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "WordGrid": [
     {
       "name": "words",
@@ -17081,98 +16927,6 @@
       "doc": ""
     }
   ],
-  "WorkspaceBoard": [
-    {
-      "name": "entries",
-      "type": "readonly WorkspaceEntry[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "projects",
-      "type": "readonly WorkspaceProject[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "current",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "pinned",
-      "type": "readonly string[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "width",
-      "type": "number",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onResize",
-      "type": "(width: number) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onOpen",
-      "type": "(id: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onCreate",
-      "type": "(status: \"todo\" | \"in-progress\" | \"in-review\" | \"completed\") => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onEdit",
-      "type": "(id: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onPin",
-      "type": "(id: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onArchive",
-      "type": "(id: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onMove",
-      "type": "WorkspaceBoardMove",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "activity",
-      "type": "WorkspaceActivity",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onOpenSession",
-      "type": "(workspaceId: string, sessionId: string) => void",
-      "optional": true,
-      "doc": ""
-    }
-  ],
   "WorkspaceBranchChoice": [
     {
       "name": "mode",
@@ -17405,26 +17159,6 @@
       "doc": ""
     }
   ],
-  "WorkspaceCardActions": [
-    {
-      "name": "linked",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "branch",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onAction",
-      "type": "(action: WorkspaceCardAction) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
   "WorkspaceCheckoutScope": [
     {
       "name": "roots",
@@ -17441,92 +17175,6 @@
     {
       "name": "onChange",
       "type": "(root: string) => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "WorkspaceComposer": [
-    {
-      "name": "entries",
-      "type": "readonly WorkspaceEntry[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "projects",
-      "type": "readonly WorkspaceProject[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "editing",
-      "type": "WorkspaceEntry",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "suggestedName",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "initialProjectId",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "initialStatus",
-      "type": "\"todo\" | \"in-progress\" | \"in-review\" | \"completed\"",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onProjectChange",
-      "type": "(id: string) => void",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "location",
-      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "start",
-      "type": "{ value: string; linked: boolean; agents: readonly { id: string; name: string; installe…",
-      "optional": true,
-      "doc": "Shown only while creating. An agent is never launched by default."
-    },
-    {
-      "name": "sourceName",
-      "type": "string",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "busy",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "canSave",
-      "type": "boolean",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onSave",
-      "type": "(draft: WorkspaceDraft) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
       "optional": false,
       "doc": ""
     }
@@ -18069,60 +17717,16 @@
       "type": "number",
       "optional": false,
       "doc": ""
-    }
-  ],
-  "WorkspaceJumpPalette": [
-    {
-      "name": "entries",
-      "type": "readonly WorkspaceEntry[]",
-      "optional": false,
-      "doc": ""
     },
     {
-      "name": "projects",
-      "type": "readonly WorkspaceProject[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "current",
-      "type": "string",
+      "name": "interactive",
+      "type": "boolean",
       "optional": true,
       "doc": ""
     },
     {
-      "name": "onOpen",
-      "type": "(id: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onRestore",
-      "type": "(id: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onCreate",
-      "type": "(initialName: string) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "activity",
-      "type": "WorkspaceActivity",
-      "optional": true,
-      "doc": ""
-    },
-    {
-      "name": "onOpenSession",
-      "type": "(workspaceId: string, sessionId: string) => void",
+      "name": "onInteractiveChange",
+      "type": "(next: boolean) => void",
       "optional": true,
       "doc": ""
     }
@@ -18373,44 +17977,6 @@
     {
       "name": "onSave",
       "type": "() => void",
-      "optional": false,
-      "doc": ""
-    }
-  ],
-  "WorkspaceSessionList": [
-    {
-      "name": "sessions",
-      "type": "readonly ResourceSession[]",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "busy",
-      "type": "boolean",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onRefresh",
-      "type": "() => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onResume",
-      "type": "(session: ResourceSession) => void",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onStop",
-      "type": "(session: ResourceSession) => Promise<void>",
-      "optional": false,
-      "doc": ""
-    },
-    {
-      "name": "onCopyId",
-      "type": "(session: ResourceSession) => void",
       "optional": false,
       "doc": ""
     }

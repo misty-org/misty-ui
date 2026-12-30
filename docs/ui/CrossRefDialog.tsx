@@ -105,7 +105,7 @@ export function CrossRefDialog() {
                     role="option"
                     aria-selected={target.node === state.selected}
                     onClick={() => act().select(target.node)}
-                    // Double-click inserts, as ONLYOFFICE's list does (`item:dblclick` at `:177`).
+                    // Double-click inserts.
                     onDoubleClick={() => act().insert()}
                   >
                     {target.text}

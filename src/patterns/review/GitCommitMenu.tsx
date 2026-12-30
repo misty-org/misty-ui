@@ -63,14 +63,14 @@ export function GitCommitMenu({
       {onCreateBranch && (
         <MenuItem
           icon={GitBranchPlus}
-          label="Create branch here"
+          label="New branch"
           onSelect={() => onCreateBranch(commit)}
         />
       )}
       {onCreateTag && (
         <MenuItem
           icon={Tag}
-          label="Create tag here"
+          label="New tag"
           onSelect={() => onCreateTag(commit)}
         />
       )}
@@ -96,18 +96,18 @@ export function GitCommitMenu({
       {onOpenRemote && (
         <MenuItem
           icon={Globe}
-          label="Open commit in browser"
+          label="Open in browser"
           onSelect={() => onOpenRemote(commit)}
         />
       )}
       <MenuItem
         icon={Hash}
-        label="Copy commit hash"
+        label="Copy hash"
         onSelect={() => void copyCommit(commit.sha)}
       />
       <MenuItem
         icon={Copy}
-        label="Copy commit message"
+        label="Copy message"
         onSelect={() =>
           void copyCommit(
             [commit.subject, commit.body].filter(Boolean).join("\n\n"),
@@ -119,7 +119,7 @@ export function GitCommitMenu({
           <MenuSeparator />
           <MenuItem
             icon={Sparkles}
-            label="Explain commit with agent"
+            label="Explain commit"
             onSelect={() => onExplain(commit)}
           />
         </>

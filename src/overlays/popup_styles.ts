@@ -155,13 +155,13 @@ export const menuLabelTextClass = "min-w-0 flex-1";
 export const menuSeparatorClass = "-mx-1 h-px bg-charcoal-border";
 export const menuShortcutClass = "ml-auto shrink-0 pl-2 text-meta tracking-widest text-cream-muted";
 
-/** Standard menu widths, so menus across features line up. */
+/** Standard menu widths: each sets a floor while letting wider rows expand cleanly up to a cap. */
 export type MenuWidth = "sm" | "md" | "lg" | "xl";
 export const menuWidthClass: Record<MenuWidth, string> = {
-  sm: "w-48",
-  md: "w-56",
-  lg: "w-64",
-  xl: "w-72",
+  sm: "min-w-48 [--menu-max-w:--spacing(72)]",
+  md: "min-w-56 [--menu-max-w:--spacing(80)]",
+  lg: "min-w-64 [--menu-max-w:--spacing(88)]",
+  xl: "min-w-72 [--menu-max-w:--spacing(96)]",
 };
 
 /**

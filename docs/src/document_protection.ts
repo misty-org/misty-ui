@@ -1,38 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Review ▸ Restrict Editing — `w:documentProtection`, from the chrome (ADR-052,
-// ADR-059; `docs/153` `review.restrict-editing`).
+// Review ▸ Restrict Editing — `w:documentProtection`, from the chrome.
 //
-// The sharpest instance of `SKILL` §9 rule 4 in the tree, pointing BOTH ways.
-// ADR-052 made the restriction *enforced* at the operation for `readOnly`,
-// `comments` and `trackedChanges`; ADR-059 added the one operation that can
+// The sharpest instance of the house rule in the tree, pointing BOTH ways.
+// The design made the restriction *enforced* at the operation for `readOnly`,
+// `comments` and `trackedChanges`; the design added the one operation that can
 // install or lift it. Neither was reachable, so a document that arrived protected
 // was permanently read-only in this editor — the restriction could be obeyed and
 // never changed.
 //
-// ---- THE SHAPE, FROM THE TWO REFERENCES ------------------------------------
+// ---- THE SHAPE -------------------------------------------------------------
 //
 //   * Word 365: Review ▸ Protect ▸ Restrict Editing opens a task pane with
 //     "Allow only this type of editing in the document" over a dropdown of four —
 //     No changes (Read only) / Tracked changes / Comments / Filling in forms —
 //     and a "Yes, Start Enforcing Protection" button that offers a password.
-//   * ONLYOFFICE, read from their source
-//     (`apps/documenteditor/main/app/view/ProtectDialog.js:121-148,230-233`):
-//     exactly four radios — `rbView` / `rbForms` / `rbReview` / `rbComments`,
-//     carrying `Asc.c_oAscEDocProtect.ReadOnly` / `Forms` / `TrackedChanges` /
-//     `Comments` — plus `inputPwd` and `repeatPwd` password fields.
 //
-// So: a radio group, which is ONLYOFFICE's presentation, in Word's order
-// (strictest first), with Word's own wording for each level, and a fifth row for
-// "no restriction" because Word's Stop Protection has to be reachable from the
-// same control rather than from a second button that appears conditionally. One
-// mechanism, not two.
+// So: a radio group, in Word's order (strictest first), with Word's own wording
+// for each level, and a fifth row for "no restriction" because Word's Stop
+// Protection has to be reachable from the same control rather than from a second
+// button that appears conditionally. One mechanism, not two.
 //
-// ---- THE PASSWORD (ADR-052 as amended 2026-10-30) ---------------------------
+// ---- THE PASSWORD ---------------------------
 //
-// Both references offer one and, since `docs/153` `review.protection-password`,
-// so does this. Installing a restriction takes an optional new password and its
-// confirmation (ONLYOFFICE's `inputPwd`/`repeatPwd`); changing or stopping one
+// Word offers one, and so does this. Installing a restriction takes an optional
+// new password and its confirmation; changing or stopping one
 // that carries a password this editor can check asks for it first (Word's Stop
 // Protection). The verifier is Word's own — `misty-docs-wasm`
 // `review_protection.rs` writes the SHA-512, 100,000-spin, legacy-key-folded
@@ -46,14 +38,14 @@
 
 // ---- THE ORDERING TRAP, ON THE CHROME'S SIDE OF THE LINE -------------------
 //
-// ADR-059's hard part was that an operation which LIFTS a restriction would
-// otherwise be refused by the restriction it is lifting, and the engine answers it
-// with `misty_docs_edit::protection::exempt_from_protection`. The chrome has the
-// same trap one layer up and it is answered the same way: the write goes through
+// The hard part was that an operation which LIFTS a restriction would otherwise be
+// refused by the restriction it is lifting, and the engine answers it with
+// `misty_docs_edit::protection::exempt_from_protection`. The chrome has the same
+// trap one layer up and it is answered the same way: the write goes through
 // `runEdit` WITHOUT `gate`. `blockUntrackedInSuggesting` exists to stop an
 // untracked CONTENT edit slipping past review; it is not an authority check, and a
 // policy change cannot be expressed as a tracked suggestion at all — so gating it
-// would rebuild, in `webapp/`, exactly the one-way door ADR-059 removed in
+// would rebuild, in the web app, exactly the one-way door the design removed in
 // `misty-docs-edit`. Viewing mode still refuses, through `runEdit`'s own
 // `blockMutationInViewing`, because a reader the HOST made a viewer is not being
 // asked about the document's policy.
@@ -156,7 +148,7 @@ export function readProtection(json: string | ProtectionJson | null | undefined)
     enforcement: parsed?.enforcement === true,
     formatting: parsed?.formatting === true,
     /** Whether the file carries a Word password with the restriction. Kept and
-     *  saved, never checked (ADR-052); a change made here removes it, which the
+     *  saved, never checked; a change made here removes it, which the
      *  dialog says before Apply and the status line after. */
     password: parsed?.password === true,
     /** Whether a restriction is actually in force, which is the ribbon button's
@@ -330,9 +322,9 @@ export function createDocumentProtection(io: DocumentProtectionIo): DocumentProt
    *
    *  Says something on success as well as on refusal: a restriction is invisible
    *  until someone tries to type, so silence reads as "nothing happened" — the one
-   *  outcome `docs/67` forbids. Nothing is written when nothing the reader can see
-   *  has changed, which is what keeps opening the dialog on a document carrying
-   *  `edit="none"` from rewriting it. */
+   *  outcome the design forbids. Nothing is written when nothing the reader can
+   *  see has changed, which is what keeps opening the dialog on a document
+   *  carrying `edit="none"` from rewriting it. */
   async function apply() {
     const doc = io.getDoc();
     if (!doc) return;
@@ -402,7 +394,7 @@ export function createDocumentProtection(io: DocumentProtectionIo): DocumentProt
     }
     // NO `gate`. See the ordering-trap note in this module's header — gating a
     // policy change behind the suggesting-mode check would rebuild the one-way door
-    // ADR-059 removed in the engine.
+    // the design removed in the engine.
     const applied = await io.runEdit(() =>
       typeof doc.protectDocument === "function"
         ? doc.protectDocument(

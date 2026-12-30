@@ -9,7 +9,7 @@
 // INLINE and the object every user meets first must not be the one without a
 // wrap control (`setObjectAnchorKind` makes the conversion a real node rewrite).
 //
-// `docs/172` is the design. In short, what changed and why:
+// The design is the design. In short, what changed and why:
 //
 //   * PLACEMENT is the shared anchored-popover mechanism (`object_anchor.mjs`):
 //     below the object, as Docs places its image toolbar, flipped above when
@@ -53,7 +53,7 @@ export const OBJECT_BAR_CHORD = { key: "F10", altKey: true };
 
 /** Names the shared outline button for what it is on THIS object: Word calls a
  *  picture's outline its Picture Border, and the menu, the bar and the
- *  inspector must all say the same word (`docs/109` HF-254). */
+ *  inspector must all say the same word. */
 function nameOutlineButton(btn: HTMLElement, kind: string, t: (key: string) => string): HTMLElement {
   const picture = kind === "image";
   const title = picture ? t("object.pictureBorder") : "Shape outline";
@@ -303,7 +303,7 @@ export function createObjectBar(io: ObjectBarIo) {
       // Crop is a picture-only operation; a text box has no source rectangle.
       button("crop", cropping ? "check" : "crop", io.t(cropping ? "object.bar.cropApply" : "object.bar.crop"), io.enterCrop, false, cropping);
     }
-    // Word's Change Picture / Docs' Replace image (`docs/109` HF-252).
+    // Word's Change Picture / Docs' Replace image.
     if (!cropping && io.canChangePicture?.(selection)) {
       button("changePicture", "add_photo_alternate", io.t("object.changePicture"), io.changePicture);
     }
@@ -336,7 +336,7 @@ export function createObjectBar(io: ObjectBarIo) {
     if (keep && focusedWrap) keep.focus();
     // The panel is a live view of the selected object, so it is re-read here —
     // this runs on every repaint, which is what makes a drag-resize, a nudge and
-    // a change of selection all show up in the fields (docs/104 HF-057).
+    // a change of selection all show up in the fields.
     if (io.inspectorOpen()) io.reflectInspector();
   }
 
@@ -350,7 +350,7 @@ export function createObjectBar(io: ObjectBarIo) {
    *  that object is not on screen.
    *
    *  The bar is body-level with fixed viewport coordinates, so nothing about a
-   *  scroll moves it on its own (docs/104 HF-058). Separated from `update` so a
+   *  scroll moves it on its own. Separated from `update` so a
    *  scroll only re-measures; it never rebuilds the bar's contents. */
   function reposition() {
     const barEl = barElement();
@@ -359,7 +359,7 @@ export function createObjectBar(io: ObjectBarIo) {
     // `objectFrame`, not `objectRect`: the same page-local rectangle plus the
     // angle, in the SAME one call. The angle must not be bought with
     // `arrangeState()` here — that is O(document) with two walks, and this runs
-    // on every scroll and every window resize (`docs/107` §4).
+    // on every scroll and every window resize.
     const frame: Int32Array | number[] = selection?.mode === "selected" ? io.doc()!.objectFrame?.(selection.node) ?? [] : [];
     const rect = frame.slice(0, 5);
     const page = rect.length >= 5 ? io.pages()[rect[0] - 1] : null;

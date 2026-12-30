@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Insert > Shapes gallery, and the line and paragraph spacing menu. Moved out
-// of `main.js` unchanged (docs/177); it reaches the rest of the editor only
+// of `main.js` unchanged; it reaches the rest of the editor only
 // through the context `ed`.
 import { createSpacingMenu } from "./spacing_menu";
 import { wireListGallery } from "./list_gallery_wiring";
@@ -43,7 +43,7 @@ export const shapeGalleryLocal = defineLocal("shapeGallery", () => ({
   keydown: null as ((event: KeyboardEvent) => void) | null,
 }));
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createShapeGallery(ed: EditorShapeGalleryEd) {
   // --- Insert ▸ Shapes gallery -------------------------------------------------

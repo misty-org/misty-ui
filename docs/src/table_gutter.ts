@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // The table GUTTER: the row and column strips beside a table, the hover `+`
 // insert discs on their boundaries, and the drag that selects several rows or
-// columns (`docs/141` D-2).
+// columns.
 //
 // The owner's sentence this exists to answer is *"table UX is also not built"*.
 // The commands were all there and the engine was all there; what a user TOUCHES
@@ -29,11 +29,7 @@
 //
 // The owner, on the first cut: *"instead of adding new header on left and top..
 // why not highlighting the existing border.. and using that.. i think that what
-// even google docs does"*. He is right about the model, and ONLYOFFICE's source
-// is where it can be checked — `private_CheckHitInBorder` cancels the border
-// resize (`Border = -1`) on the leading edges and reports `RowSelection` /
-// `ColumnSelection` instead, so the border IS the affordance there.
-// `table_gutter_zones.mjs` carries the quotation and the line numbers.
+// even google docs does"*. So the border IS the affordance there.
 //
 // So nothing is drawn outside the table any more. The three states are painted
 // as a 3px highlight **centred on the table's own leading border**, at that
@@ -54,13 +50,13 @@
 // ## What is painted, and when
 //
 // Only the ONE table the pointer is over or approaching, only while it is
-// there, and only the segment of the strip the pointer is in. `docs/141` §4.4
+// there, and only the segment of the strip the pointer is in. The design
 // rule 2: no resting chrome, one armed overlay child per gesture, never a
 // handle per boundary at rest. The DOM is rebuilt only when the armed key
 // changes (the table, the axis, the band, whether a `+` is armed), so
 // travelling along a strip inside one band costs no DOM work at all.
 //
-// The gutter ARMS ON APPROACH (HF-343). It used to arm only once the pointer
+// The gutter ARMS ON APPROACH. It used to arm only once the pointer
 // had entered the table, because the column strip reached 14px up over the
 // paragraph above, and arming on proximity made that line select a column (a
 // form checkbox one line above a table stopped being a control). The lanes now
@@ -68,7 +64,7 @@
 // `clearBefore`), so nothing a lane covers is ever a line, and the row strip
 // shows itself as the pointer comes in from the margin, as Word's does.
 //
-// ## Drag-to-REORDER (`docs/141` §4.2.3)
+// ## Drag-to-REORDER
 //
 // `moveTableRow(node, from, to)` and `moveTableColumn(...)` now exist — one
 // `Operation::ReplaceTable` under `HistoryKind::TableStructure`, so a whole drag
@@ -259,7 +255,7 @@ export function createTableGutter(host: TableGutterHost) {
    *  pointerType }`, so a scroll or a zoom can re-place the hover where the
    *  pointer now is. No pointer event fires when the page moves under a still
    *  pointer, so without this a wheel scroll left the band lit beside a row the
-   *  pointer had left (HF-345, `docs/171` §7 item 7). */
+   *  pointer had left. */
   let last: TableGutterPointer | null = null;
 
   /** The target size and inside reach for one pointer type, in page-local
@@ -267,7 +263,7 @@ export function createTableGutter(host: TableGutterHost) {
    *  scale, so a zoomed-out page does not get a lane ten times as wide in
    *  document space.
    *
-   *  24px for a mouse and a pen, 44px for a finger (HF-341, HF-342): the lanes
+   *  24px for a mouse and a pen, 44px for a finger: the lanes
    *  lie outside the table, in space layout reports free, so neither size takes
    *  anything from a cell or from a line of text. */
   function optsOf(page: TableGutterPage, pointerType: string | undefined) {
@@ -283,7 +279,7 @@ export function createTableGutter(host: TableGutterHost) {
   }
 
   /** The disc painted right now on `page`, as `gutterAt`'s `sticky`: what is
-   *  drawn answers first, over its whole box (HF-341). */
+   *  drawn answers first, over its whole box. */
   function stickyDisc(page: TableGutterPage) {
     const target = armed?.target;
     if (target?.kind !== "insert" || !target.disc) return null;
@@ -307,8 +303,8 @@ export function createTableGutter(host: TableGutterHost) {
   /** What the hover arms for a pointer at `event` on `page`: the record `paint`
    *  draws from, or `null`. Pure apart from reading the memoised chrome.
    *
-   *  ANY table's gutter arms, not only one the pointer has already entered
-   *  (HF-343). Arming used to wait for the pointer to enter the table, because
+   *  ANY table's gutter arms, not only one the pointer has already entered.
+   *  Arming used to wait for the pointer to enter the table, because
    *  the column strip then reached up over the line above it and arming on
    *  approach made that line select a column. The lanes now live only in space
    *  layout reports free of text, so approach is safe, and the row strip shows
@@ -500,7 +496,7 @@ export function createTableGutter(host: TableGutterHost) {
     },
 
     /** The scroll and zoom hook: re-places the hover under a pointer the page
-     *  moved beneath, and repaints only when what is armed changed (HF-345). */
+     *  moved beneath, and repaints only when what is armed changed. */
     refresh() {
       if (!replace()) return false;
       this.paint(host.pages());
@@ -519,7 +515,7 @@ export function createTableGutter(host: TableGutterHost) {
       // A TOUCH tap inside a table ARMS the gutter, because hover — the thing
       // every branch here depends on — does not exist on touch. The arming tap
       // still places the caret: it is the arming tap, not the gesture, which is
-      // the rule the boundary pills already follow (`docs/141` TBL-18). Without
+      // the rule the boundary pills already follow. Without
       // it the whole gutter is unreachable from a finger.
       const arm = () => {
         if (event.pointerType === "touch") this.hover(page, event);
@@ -534,7 +530,7 @@ export function createTableGutter(host: TableGutterHost) {
       // strictly outside. The zone now reaches a clamped hair PAST the leading
       // border, so that test would have left the hover lighting a border the
       // press then refused: a cursor promising a gesture that does not happen,
-      // which is the exact failure `docs/141` TBL-35 exists to prevent. What is
+      // which is the exact failure an earlier change exists to prevent. What is
       // still refused is a press inside a table that is not the armed one.
       const inside = tableUnder(page, event);
       if (!armed?.tableNode || (inside && inside.node !== armed.tableNode)) return arm();
@@ -743,7 +739,7 @@ export function createTableGutter(host: TableGutterHost) {
         return;
       }
       // The disc IS its hit box: painted at exactly the rectangle `gutterAt`
-      // answers for while it is shown (HF-341). It used to paint 16px and
+      // answers for while it is shown. It used to paint 16px and
       // respond over 7.
       const box = target.disc;
       if (!box) return;

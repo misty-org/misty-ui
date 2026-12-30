@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Selection and its overlays (docs/58): anchors, story keys, review markers,
-// the form checkbox toggle and the point-to-twip mapping. scaleOf stays in
-// main.js. Moved out of `main.js` unchanged (docs/177); it reaches the rest of
+// Selection and its overlays: anchors, story keys, review markers, the form
+// checkbox toggle and the point-to-twip mapping. scaleOf stays in main.js.
+// Moved out of `main.js` unchanged; it reaches the rest of
 // the editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { toggleTextCheckboxAt } from "./text_checkbox";
@@ -109,10 +109,11 @@ export interface EditorSelectionEd {
   scheduleReviewInlineCardHide(): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createSelection(ed: EditorSelectionEd) {
-  // ---- Selection & copy (doc 58 pipeline: hit-test → selection → draw → copy) ---
+  // ---- Selection & copy (hit-test → selection → draw → copy)
+  // ---
 
 
   /** A pointer event on a page's overlay/canvas → that page's local twip point. */
@@ -215,7 +216,7 @@ export function createSelection(ed: EditorSelectionEd) {
         return anchor;
       }
       // A click in the body area leaves the context — the deliberate way back, as
-      // in Word, Docs, OnlyOffice and LibreOffice.
+      // in Word, Google Docs and LibreOffice.
       ed.exitRunningEdit();
       return anchor;
     }
@@ -285,9 +286,8 @@ export function createSelection(ed: EditorSelectionEd) {
     return null;
   }
 
-  /** Non-blocking side effect of an authoritative caret placement
-   *  (REVIEW-GAP-005, docs/81): if the resulting caret lands inside a
-   *  commented range, expand/surface that comment's card. This never touches
+  /** Non-blocking side effect of an authoritative caret placement: if the resulting caret lands
+   *  inside a commented range, expand/surface that comment's card. This never touches
    *  `selection` — document hit-testing (docs/tracker/completed/retired-documents.md#doc-80) is always the sole source
    *  of truth for where the caret lands; card expansion is derived from the
    *  resulting caret, never the other way around, and never blocks or delays
@@ -313,7 +313,7 @@ export function createSelection(ed: EditorSelectionEd) {
 
   function syncActiveReviewCommentToCaret(anchor: EditorSelectionPosition | null | undefined) {
     // A freshly focused review target selects its own exact range: activate THAT
-    // item so the clustered sidebar layout (REVIEW-GAP-019) anchors the selected
+    // item so the clustered sidebar layout anchors the selected
     // card to its own marker. Without this, selecting a suggestion that shares a
     // boundary with a comment activated the comment instead, and the suggestion's
     // card drifted from its marker (they moved together on scroll, never closing
@@ -335,8 +335,8 @@ export function createSelection(ed: EditorSelectionEd) {
       return;
     }
     // No comment under the caret — surface a tracked-change card whose anchor range
-    // contains the caret, so caret-driven expansion works for suggestions too
-    // (REVIEW-GAP-019). The smallest containing range wins when several stack.
+    // contains the caret, so caret-driven expansion works for suggestions too. The
+    // smallest containing range wins when several stack.
     if (!anchor?.node) return;
     const best = smallestContaining(ed.reviewAnchorIndex, anchor.node, Number(anchor.offset) || 0);
     if (!best || best.itemId === ed.activeReviewItemId) return;
@@ -351,7 +351,7 @@ export function createSelection(ed: EditorSelectionEd) {
    * they intentionally carry no click handler of their own, so a pointer event
    * always falls through to the page's normal pointerdown hit-testing (see
    * `onPointerDown` / `syncActiveReviewCommentToCaret`) instead of hijacking
-   * caret placement (REVIEW-GAP-005). */
+   * caret placement. */
   function paintReviewMarkers() {
     if (!ed.doc) return;
     ed.reviewColumnStartMemo = new Map();
@@ -430,7 +430,7 @@ export function createSelection(ed: EditorSelectionEd) {
           // Inline accept/reject affordance (Q2): hovering a tracked-change marker
           // previews a compact card; pressing on it pins the card open. The
           // pointerdown is NOT swallowed, so it still bubbles to the page's
-          // hit-testing and caret placement is unaffected (REVIEW-GAP-005). Opening
+          // hit-testing and caret placement is unaffected. Opening
           // on pointerdown (before the caret repaint detaches this marker) keeps the
           // pinned card reliable; the card itself lives on document.body and
           // survives the repaint.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The formula editor (prototype 1a-1c, 5a): a code field with syntax colour, checked by the
+// The formula editor: a code field with syntax colour, checked by the
 // engine as you type; the inferred type and the first row's value under it; autocomplete of
 // functions and fields with signature help; the error inline at its position; Save disabled
 // while there is an error (no "save anyway"); Ctrl+Enter saves, Esc cancels. On a phone a row

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// What an export draws (BRD-20, decision 7): the whole board, the selection, or one frame.
+// What an export draws: the whole board, the selection, or one frame.
 import type { Shape } from "../model";
 
 /** `board`, `selection`, or `f:<frame id>`. */

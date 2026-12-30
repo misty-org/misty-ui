@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The engine's boot, designed (docs/109 UX-064, PROPOSAL D-16; audit FILE-02,
-// FILE-03, SHELL-08, MOBILE-07).
+// The engine's boot, designed.
 //
 // Before this, the ~13 MB (gzipped) engine downloaded behind a 13px "Loading
 // engine…" in the status bar, the ribbon looked usable the whole time and
 // answered nothing, and a failed download was one red status line with no way
 // to retry. Docs and Word web paint a skeleton of the final layout with a
-// progress signal; ONLYOFFICE shows a loader mask with a percentage over a
-// toolbar laid out at its final size, and a modal with Reload when it fails.
-// This module is that, in three parts:
+// progress signal. This module is that, in three parts:
 //
 //   1. `fetchWithProgress` — the wasm response, re-wrapped so every chunk is
 //      counted on its way into `WebAssembly.instantiateStreaming`. It is still

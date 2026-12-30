@@ -136,10 +136,15 @@ function namesAgent(node: ts.Node, agents: ReadonlySet<string>, seen = new Set<t
   return false;
 }
 
-/** Whether an agent's logo is drawn somewhere in here, directly or through a variable. */
+/**
+ * Whether an agent's logo is drawn somewhere in here, directly or through a variable. An agent's own `agent.icon` is
+ * one: the rule looks at it where the agent is listed.
+ */
 function hasLogo(node: ts.Node, seen = new Set<ts.Node>()): boolean {
   if (seen.has(node)) return false;
   seen.add(node);
+  if (ts.isPropertyAccessExpression(node) && node.name.text === "icon" && holders.test(named(node.expression)))
+    return true;
   if (ts.isIdentifier(node)) {
     if (logos.test(node.text)) return true;
     const declared = declarationOf(node);

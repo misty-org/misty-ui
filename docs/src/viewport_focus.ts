@@ -9,10 +9,10 @@
 // so focus at least stayed in the editor) or, below the last page, on
 // `#viewport`, which is NOT focusable: the browser moved focus to <body>, the
 // next typing went nowhere, nothing said so, and Cmd+Z stopped working because
-// the keystrokes never reached the editor (`docs/109` HF-301, `docs/174` OL-01).
+// the keystrokes never reached the editor.
 //
-// Word, Google Docs and ONLYOFFICE put the caret at the end of the document for
-// a click below the last page, and none of them lets a click on the canvas take
+// Word and Google Docs put the caret at the end of the document for a click
+// below the last page, and neither lets a click on the canvas take
 // focus away from the text. So:
 //
 // - the press's default (moving focus) is prevented on the surface itself, and

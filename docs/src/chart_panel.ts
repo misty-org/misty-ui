@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The Chart settings panel — ONLYOFFICE's right-hand chart panel and Word's
-// Format Chart pane, for the selected chart.
+// The Chart settings panel — Word's Format Chart pane, for the selected chart.
 //
-// ONLYOFFICE's document editor shows a chart's settings in its right panel
-// (`documenteditor/main/app/template/ChartSettings.template`: size, wrap, type
-// and style, data, advanced settings) and keeps axis bounds and label
-// positions in Advanced Settings. Word puts the same in the Format pane. This
-// panel is one place for all of it, grouped the way a reader looks for it:
-// Type, Style, Elements, Axes, Data — and nothing a reader cannot use: a
-// family with no axes shows no axis controls, a family that cannot place its
-// labels offers no positions.
+// Word puts a chart's settings in the Format pane, with axis bounds and label
+// positions among them. This panel is one place for all of it, grouped the way
+// a reader looks for it: Type, Style, Elements, Axes, Data — and nothing a
+// reader cannot use: a family with no axes shows no axis controls, a family
+// that cannot place its labels offers no positions.
 //
 // Every control here runs the SAME command object the Chart tab, the
 // right-click menu and the palette run (`chart_commands.mjs`), looked up by
@@ -250,7 +246,7 @@ export function createChartPanel(io: ChartPanelIo): ChartPanel {
 
     const notice = !editable ? reason : view.replacesWorkbook ? t("chart.replacesWorkbook") : "";
 
-    // ---- Style: palettes as swatches, ONLYOFFICE's style gallery ----
+    // ---- Style: palettes as swatches ----
     const palettes: ChartPanelPalette[] = (format.palettes ?? []).map((palette, index) => {
       const on = format.palette === palette;
       return {
@@ -262,7 +258,7 @@ export function createChartPanel(io: ChartPanelIo): ChartPanel {
       };
     });
 
-    // ---- Elements: ONLYOFFICE's Chart Elements, as fields ----
+    // ---- Elements: the chart's elements, as fields ----
     const positions = format.labelPositions ?? [];
     const labelOptions: ChartPanelOption[] = [{ value: "none", label: t("chart.labels.none") }];
     if (positions.length === 0) labelOptions.push({ value: "show", label: t("chart.labels.show") });

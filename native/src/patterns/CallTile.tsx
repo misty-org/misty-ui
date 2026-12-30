@@ -71,7 +71,7 @@ export function CallTile({
         pointerEvents="none"
         className={cn(
           "absolute inset-0 rounded-xl",
-          speaking ? "border-2 border-cream-bright" : hand ? "border-2 border-state-waiting" : "border-[0.5px] border-charcoal-border",
+          speaking ? "border-2 border-cream-bright" : hand ? "border-2 border-state-waiting" : "border-[1px] border-charcoal-border",
         )}
       />
       {weak ? (

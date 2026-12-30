@@ -39,7 +39,7 @@ export const EXPORT_PALETTE = {
   } as Record<string, [string, string]>,
 };
 export type ExportPalette = typeof EXPORT_PALETTE;
-/** The dark theme's tokens (ui `tokens.css`), for exports drawn for a dark page (BRD-20). */
+/** The dark theme's tokens (ui `tokens.css`), for exports drawn for a dark page. */
 export const EXPORT_PALETTE_DARK: ExportPalette = {
   bg: "#141417",
   fg: "#ededf0",
@@ -64,7 +64,7 @@ export const EXPORT_PALETTE_DARK: ExportPalette = {
   },
 };
 export type ExportTheme = "light" | "dark";
-/** BRD-20: the colours drawn and whether the picture has a background (none = transparent). */
+/** The colours drawn and whether the picture has a background (none = transparent). */
 export interface ExportLook {
   theme?: ExportTheme;
   background?: boolean;
@@ -137,9 +137,9 @@ function labelBox(s: Shape): { ls: string[]; mx: number; box: [number, number, n
 }
 
 let clipSeq = 0;
-/** Connector end markers the shapes being exported need beyond the shared one (BRD-22), by id. */
+/** Connector end markers the shapes being exported need beyond the shared one, by id. */
 let heads = new Map<string, string>();
-/** `data:` URLs of the icons added to the document being exported (DGM-17), by id. */
+/** `data:` URLs of the icons added to the document being exported, by id. */
 let docIcons: ReadonlyMap<string, string> = new Map();
 /** An icon shape that draws a document icon: its `data:` URL. */
 function docIconOf(s: Shape): string | undefined {
@@ -153,7 +153,7 @@ function shapeSvg(s: Shape): string {
   const text = s.text ?? "";
   const stroke = s.stroke === "accent" ? P.accent : P.fg2;
   const tone = pick(P.tone, s.fill);
-  // BRD-22: `stroke` names the outline colour; `sw` and `dash` its width and pattern.
+  // `stroke` names the outline colour; `sw` and `dash` its width and pattern.
   const ink = inkHex(s, P);
   const bg = tone?.[0] ?? P.app, line = ink ?? tone?.[1] ?? stroke;
   const width = (d: number) => swAttr(s, d, n);
@@ -168,7 +168,7 @@ function shapeSvg(s: Shape): string {
         { size: STICKY_TEXT.size, fill: P.stickyFg },
       )}</g>`;
     case "rect": {
-      // An icon added to the document (DGM-17): the tile and the cleaned file as an <image> with a
+      // An icon added to the document: the tile and the cleaned file as an <image> with a
       // data: URL (never inline markup), the label outside. As misty-canvas-model's `doc_icon_svg`.
       const url = docIconOf(s);
       if (url) {
@@ -178,7 +178,7 @@ function shapeSvg(s: Shape): string {
           lb ? lines(lb.lines, lb.x, lb.y, ICON_LABEL.lh, { anchor: lb.middle, size: ICON_LABEL.size, weight: 600, fill: P.fg }) : ""
         }</g>`;
       }
-      // An icon shape (DGM-17): tinted tile, the glyph as inline paths, the label outside.
+      // An icon shape: tinted tile, the glyph as inline paths, the label outside.
       const icon = iconPathsOf(s);
       if (icon) {
         const g = iconGlyphBox(s);
@@ -231,7 +231,7 @@ function shapeSvg(s: Shape): string {
       if (!s.pts?.length) return "";
       return `<path d="${smooth(s.pts)}" stroke="${ink ?? stroke}" stroke-width="${width(3)}" fill="none" stroke-linecap="round" stroke-linejoin="round"${dash(3)}/>`;
   }
-  // A type this client doesn't know (a newer client, a missing plugin; ADR-045): a shape with a
+  // A type this client doesn't know (a newer client, a missing plugin): a shape with a
   // box and no points draws as a rect with its text and label, as the Rust exporter does, so its
   // content is not silently left out of exports. Anything else draws nothing.
   if (!s.pts?.length && w > 0 && h > 0) return shapeSvg({ ...s, type: "rect" });
@@ -254,7 +254,7 @@ function boundsOf(list: Shape[]): [number, number, number, number] {
   const b = contentBounds(list);
   if (!b) return [0, 0, 320, 200];
   for (const s of list) {
-    // A rotated shape (BRD-22) can reach past its box.
+    // A rotated shape can reach past its box.
     const r = reach(s, bbox(s));
     b[0] = Math.min(b[0], r[0]);
     b[1] = Math.min(b[1], r[1]);

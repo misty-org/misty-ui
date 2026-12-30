@@ -47,6 +47,7 @@ const ICON_MAP: Record<LibraryVisualKind, typeof File> = {
   file: File,
 };
 
+/** What kind of thing it is, as a gray glyph: on a quiet square on a card, bare in a row or a menu. */
 export function LibraryTypeIcon({ kind }: { kind: LibraryVisualKind }) {
   const Icon = ICON_MAP[kind] ?? File;
   return (
@@ -67,20 +68,20 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
       >
         <path
           d="M-8 34 C 20 8, 42 78, 72 48 C 102 18, 128 90, 168 58"
-          stroke="rgba(147,197,253,0.16)"
+          stroke="currentColor"
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray="2 14"
         />
         <path
           d="M18 96 L158 96"
-          stroke="rgba(147,197,253,0.11)"
+          stroke="currentColor"
           strokeWidth="6"
           strokeLinecap="round"
         />
         <path
           d="M108 18 L164 18"
-          stroke="rgba(147,197,253,0.11)"
+          stroke="currentColor"
           strokeWidth="6"
           strokeLinecap="round"
         />
@@ -102,7 +103,7 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
           height="68"
           rx="8"
           transform="rotate(-7 14 22)"
-          stroke="rgba(253,186,116,0.16)"
+          stroke="currentColor"
           strokeWidth="5"
         />
         <rect
@@ -112,7 +113,7 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
           height="62"
           rx="8"
           transform="rotate(6 74 34)"
-          stroke="rgba(253,186,116,0.12)"
+          stroke="currentColor"
           strokeWidth="4"
         />
       </svg>
@@ -128,7 +129,7 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
       >
         <path
           d="M0 32 H180 M0 64 H180 M0 92 H180 M46 0 V110 M102 0 V110 M150 0 V110"
-          stroke="rgba(134,239,172,0.12)"
+          stroke="currentColor"
           strokeWidth="4"
           transform="rotate(-6 90 55)"
         />
@@ -149,7 +150,7 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
           width="140"
           height="78"
           rx="6"
-          stroke="rgba(216,180,254,0.16)"
+          stroke="currentColor"
           strokeWidth="3"
           strokeDasharray="6 6"
         />
@@ -159,7 +160,7 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
           width="12"
           height="12"
           rx="2"
-          fill="rgba(216,180,254,0.22)"
+          fill="currentColor"
         />
         <rect
           x="154"
@@ -167,7 +168,7 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
           width="12"
           height="12"
           rx="2"
-          fill="rgba(216,180,254,0.22)"
+          fill="currentColor"
         />
         <rect
           x="14"
@@ -175,7 +176,7 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
           width="12"
           height="12"
           rx="2"
-          fill="rgba(216,180,254,0.22)"
+          fill="currentColor"
         />
         <rect
           x="154"
@@ -183,7 +184,7 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
           width="12"
           height="12"
           rx="2"
-          fill="rgba(216,180,254,0.22)"
+          fill="currentColor"
         />
       </svg>
     );
@@ -198,13 +199,13 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
       >
         <path
           d="M18 86 Q 74 72, 138 22"
-          stroke="rgba(249,168,212,0.16)"
+          stroke="currentColor"
           strokeWidth="5"
           strokeLinecap="round"
         />
         <path
           d="M124 20 L141 20 L139 37"
-          stroke="rgba(249,168,212,0.16)"
+          stroke="currentColor"
           strokeWidth="5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -213,7 +214,7 @@ function CreateTileMotif({ kind }: { kind: LibraryCreateKind }) {
           cx="38"
           cy="36"
           r="18"
-          stroke="rgba(249,168,212,0.13)"
+          stroke="currentColor"
           strokeWidth="4"
         />
       </svg>
@@ -279,7 +280,8 @@ export const OnlyYouMark = () => (
   <Lock aria-label="Only you can see this" className="size-3 shrink-0 opacity-55" />
 );
 
-/** What a notebook, a page or a file starts with everywhere it is named: its emoji, or what it is. */
+/** What a notebook, a page or a file starts with everywhere it is named: its emoji, or what it is
+ *  as a gray glyph. Kinds have no colors. */
 export function LibraryItemIcon({
   kind,
   icon,
@@ -401,7 +403,7 @@ export function LibraryVisualPreview({
           style={{ width: "64%", marginBottom: 3 }}
         />
         <div
-          className="lib-mini-doc-line lib-mini-doc-accent"
+          className="lib-mini-doc-line"
           style={{ width: "88%" }}
         />
         <div className="lib-mini-doc-line" style={{ width: "76%" }} />
@@ -423,29 +425,29 @@ export function LibraryVisualPreview({
         <svg className="lib-mini-svg" viewBox="0 0 160 96" fill="none">
           <path
             d="M54 34 Q 76 18, 96 34"
-            stroke="#818cf8"
+            stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
           />
           <path
             d="M91 34 L97 34 L95 28"
-            stroke="#818cf8"
+            stroke="currentColor"
             strokeWidth="1.4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
             d="M40 68 C 58 60, 68 82, 86 70 C 98 62, 114 76, 130 66"
-            stroke="rgba(244,114,182,0.75)"
+            stroke="currentColor"
             strokeWidth="1.8"
             strokeLinecap="round"
           />
         </svg>
-        <div className="lib-mini-sticky lib-mini-sticky-amber">
+        <div className="lib-mini-sticky lib-mini-sticky-left">
           <span className="lib-mini-sticky-line" style={{ width: "100%" }} />
           <span className="lib-mini-sticky-line" style={{ width: "65%" }} />
         </div>
-        <div className="lib-mini-sticky lib-mini-sticky-indigo">
+        <div className="lib-mini-sticky lib-mini-sticky-right">
           <span className="lib-mini-sticky-line" style={{ width: "80%" }} />
           <span className="lib-mini-sticky-line" style={{ width: "58%" }} />
         </div>

@@ -1,7 +1,7 @@
 // Comments on a page: threads anchored to words, in the page's side panel.
 import type { Editor } from "@tiptap/core";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, MessageSquare, RotateCcw, Trash2 } from "lucide-react";
+import { Check, MessageSquare, RotateCcw, Send, Trash2 } from "lucide-react";
 import type * as Y from "yjs";
 import {
   addMessage,
@@ -26,6 +26,7 @@ import {
   AvatarFallback,
   AvatarImage,
   Button,
+  ChoiceGroup,
   EmptyState,
   IconButton,
   Pressable,
@@ -36,6 +37,16 @@ import {
   notify,
 } from "../src/index";
 import { rowsIn, type Range } from "./rows";
+
+export type { Thread as PageCommentThread };
+
+export interface PageCommentMentionEvent {
+  threadId: string;
+  quote: string;
+  text: string;
+  mentions: string[];
+  labels: Record<string, string>;
+}
 
 /** The thread that is open in the panel. */
 export const activeThread = createStore<string | null>(null);
@@ -264,6 +275,7 @@ function Card({
   onSend,
   onResolve,
   onDelete,
+  onSendToAgent,
 }: {
   thread: Thread;
   open: boolean;
@@ -273,6 +285,7 @@ function Card({
   onSend(text: string, mentions: string[], labels: Record<string, string>): void;
   onResolve(resolved: boolean): void;
   onDelete(): void;
+  onSendToAgent?(): void;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -291,18 +304,27 @@ function Card({
             {thread.quote || "A block"}
           </Text>
         </Pressable>
-        {canChange && thread.messages.length ? (
+        {thread.messages.length && (canChange || onSendToAgent) ? (
           <span className="flex opacity-0 group-focus-within/thread:opacity-100 group-hover/thread:opacity-100">
-            <IconButton
-              size="sm"
-              label={thread.resolved ? "Open again" : "Resolve"}
-              onClick={() => onResolve(!thread.resolved)}
-            >
-              {thread.resolved ? <RotateCcw /> : <Check />}
-            </IconButton>
-            <IconButton size="sm" label="Delete the thread" onClick={onDelete}>
-              <Trash2 />
-            </IconButton>
+            {onSendToAgent ? (
+              <IconButton size="sm" label="Send to agent" onClick={onSendToAgent}>
+                <Send />
+              </IconButton>
+            ) : null}
+            {canChange ? (
+              <>
+                <IconButton
+                  size="sm"
+                  label={thread.resolved ? "Open again" : "Resolve"}
+                  onClick={() => onResolve(!thread.resolved)}
+                >
+                  {thread.resolved ? <RotateCcw /> : <Check />}
+                </IconButton>
+                <IconButton size="sm" label="Delete the thread" onClick={onDelete}>
+                  <Trash2 />
+                </IconButton>
+              </>
+            ) : null}
           </span>
         ) : null}
       </div>
@@ -316,19 +338,25 @@ function Card({
   );
 }
 
+type PageCommentFilter = "open" | "resolved" | "all";
+
 /** What the comments panel holds. The app puts it in the page's end column. */
 export function PageComments({
   editor,
   doc,
   user,
+  onSendToAgent,
+  onMention,
 }: {
   editor: Editor;
   doc: Y.Doc;
   user: { id: string; name: string; color: string };
+  onSendToAgent?(thread: Thread): void;
+  onMention?(event: PageCommentMentionEvent): void;
 }) {
   const threads = useThreads(doc);
   const active = useStore(activeThread);
-  const [resolved, setShown] = useState(false);
+  const [filter, setFilter] = useState<PageCommentFilter>("open");
   // Leaving a thread nobody wrote in, or closing the panel, takes it away.
   const last = useRef<string | null>(null);
   useEffect(() => {
@@ -349,9 +377,15 @@ export function PageComments({
       if (mark.type.name === "commentMark" && !order.has(id)) order.set(id, pos);
     }
   });
-  const done = threads.filter((thread) => thread.resolved);
+  const nonEmpty = threads.filter((thread) => thread.messages.length > 0);
+  const openCount = nonEmpty.filter((thread) => !thread.resolved).length;
+  const doneCount = nonEmpty.filter((thread) => thread.resolved).length;
   const shown = threads
-    .filter((thread) => thread.resolved === resolved || thread.id === active)
+    .filter((thread) => {
+      if (thread.id === active) return true;
+      if (filter === "all") return true;
+      return filter === "resolved" ? thread.resolved : !thread.resolved;
+    })
     .sort(
       (a, b) =>
         (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity) || a.createdAt - b.createdAt,
@@ -362,7 +396,18 @@ export function PageComments({
     mark?.scrollIntoView?.({ behavior: "smooth", block: "center" });
   };
   return (
-    <div className="flex min-h-full flex-col gap-1 p-2">
+    <div className="flex min-h-full flex-col gap-2 p-2">
+      <ChoiceGroup
+        label="Filter comments"
+        size="sm"
+        value={filter}
+        onChange={setFilter}
+        options={[
+          { value: "open", label: openCount ? `Open (${openCount})` : "Open" },
+          { value: "resolved", label: doneCount ? `Resolved (${doneCount})` : "Resolved" },
+          { value: "all", label: nonEmpty.length ? `All (${nonEmpty.length})` : "All" },
+        ]}
+      />
       {shown.length ? (
         shown.map((thread) => (
           <Card
@@ -375,9 +420,19 @@ export function PageComments({
               activeThread.set(null);
               editor.commands.focus();
             }}
-            onSend={(text, mentions, labels) =>
-              addMessage(doc, thread.id, { user: user.id, name: user.name, color: user.color, text, mentions, labels })
-            }
+            onSend={(text, mentions, labels) => {
+              addMessage(doc, thread.id, {
+                user: user.id,
+                name: user.name,
+                color: user.color,
+                text,
+                mentions,
+                labels,
+              });
+              if (mentions.length && onMention) {
+                onMention({ threadId: thread.id, quote: thread.quote, text, mentions, labels });
+              }
+            }}
             onResolve={(next) => {
               setResolved(doc, thread.id, next);
               if (next && thread.id === active) activeThread.set(null);
@@ -400,22 +455,22 @@ export function PageComments({
                 },
               });
             }}
+            onSendToAgent={onSendToAgent ? () => onSendToAgent(thread) : undefined}
           />
         ))
       ) : (
         <EmptyState
           icon={MessageSquare}
-          title={resolved ? "Nothing resolved yet" : "No comments"}
+          title={
+            filter === "resolved"
+              ? "Nothing resolved yet"
+              : filter === "open"
+                ? "No open comments"
+                : "No comments"
+          }
           line="Pick some words on the page, then choose Comment."
         />
       )}
-      {done.length || resolved ? (
-        <div className="mt-auto pt-2">
-          <Button size="sm" variant="quiet" onClick={() => setShown(!resolved)}>
-            {resolved ? "Show open threads" : `Show resolved (${done.length})`}
-          </Button>
-        </div>
-      ) : null}
     </div>
   );
 }

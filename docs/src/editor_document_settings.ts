@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // Document-level settings dialogs: document properties (docProps/core.xml),
 // page setup with line numbers and watermark, and header and footer settings.
-// Moved out of `main.js` unchanged (docs/177); it reaches the rest of the
+// Moved out of `main.js` unchanged; it reaches the rest of the
 // editor only through the context `ed`.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { createHeaderFooterSettings } from "./header_footer_settings";
@@ -40,7 +40,7 @@ export interface DocumentSettingsContext {
   readonly watermarkBtn: PageSetupIo["watermarkBtn"];
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createDocumentSettings(ed: DocumentSettingsContext) {
   // ---- Document properties (docProps/core.xml — title, author, subject, …) ----
@@ -50,7 +50,7 @@ export function createDocumentSettings(ed: DocumentSettingsContext) {
   // it whole, and the File page shows the same element as a pane.
   const propertiesUi = createPropertiesDialog({ registerModal, getDoc: () => ed.doc, runEdit: ed.runEdit });
 
-  // Chrome that must never survive into a modal's foreground (docs/104 HF-089):
+  // Chrome that must never survive into a modal's foreground:
   // a pinned tracked-change card used to paint above the scrim with live
   // Accept/Reject buttons, so a change could be accepted while a blocking dialog
   // was supposedly in control. The z-index ladder now puts modals on top, and
@@ -87,10 +87,9 @@ export function createDocumentSettings(ed: DocumentSettingsContext) {
 
   // ---- Header and footer settings --------------------------------------------
   // The band distances, the two running-content variants and the section's page
-  // numbering, in `header_footer_settings.mjs`: ONLYOFFICE's own grouping of the
-  // four (`view/HeaderFooterTab.js` L63-87). The two variant toggles moved there
-  // from here, so the checkbox faces in the dialog and the button faces on the
-  // Insert band are one implementation rather than two that can disagree.
+  // numbering, in `header_footer_settings.mjs`. The two variant toggles moved
+  // there from here, so the checkbox faces in the dialog and the button faces on
+  // the Insert band are one implementation rather than two that can disagree.
   const headerFooterSettings = createHeaderFooterSettings({
     getDoc: () => ed.doc,
     selectionNode: () => ed.selection?.focus?.node ?? "",
@@ -100,7 +99,7 @@ export function createDocumentSettings(ed: DocumentSettingsContext) {
     blockedFromMutating: ed.blockedFromPageSetup,
     setStatus: ed.setStatus,
     fallbackFocus: () => ed.headerFooterSettingsBtn,
-    // Link to previous, per band (HF-192): the same commands as the open band's bar.
+    // Link to previous, per band: the same commands as the open band's bar.
     band: () => ed.headerFooterBand,
   });
 

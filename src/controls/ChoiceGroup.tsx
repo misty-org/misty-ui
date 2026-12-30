@@ -66,7 +66,7 @@ const wellItemSize = { sm: "rounded-md px-(--ui-icon-inset)", md: "rounded-lg px
 const wellIconOnlySize = { sm: "w-8 px-0", md: "w-10 px-0" } as const;
 
 const bareItemSize = { sm: "rounded-md px-(--ui-icon-inset)", md: "rounded-md px-(--ui-bar-inset) gap-(--ui-row-gap)" } as const;
-const tabsItemSize = { sm: "h-7 rounded-t-md px-(--ui-control-inset) gap-(--ui-control-gap)", md: "h-8 rounded-t-md px-(--ui-bar-inset) gap-(--ui-row-gap)" } as const;
+const tabsItemSize = { sm: "h-6 rounded-t-(--ui-control-radius) px-(--ui-control-inset) gap-(--ui-control-gap)", md: "h-8 rounded-t-(--ui-control-radius) px-(--ui-bar-inset) gap-(--ui-row-gap)" } as const;
 
 type ThumbPlace = { left: number; top: number; width: number; height: number };
 

@@ -3,7 +3,7 @@
 
 // Opening a file: the picker, and drag and drop onto the window.
 //
-// Shaped after Misty Sheets's `webapp/editor.files.js` at `b23c67c` (webapp/README.md):
+// Shaped after Misty Sheets's `webapp/editor.files.js` at `b23c67c`:
 // the file is read in the page with `File.arrayBuffer()` and handed to the
 // engine; nothing is uploaded and nothing is fetched. What is a presentation is
 // the engine's to decide, so any dropped file is passed on and a refusal comes
@@ -18,7 +18,7 @@ export interface InitFilesOptions {
 
 let onOpen: ((name: string, bytes: ArrayBuffer) => void | Promise<void>) | null = null;
 
-/// Hand a produced file to whatever can put it somewhere (`VS-04`).
+/// Hand a produced file to whatever can put it somewhere.
 ///
 /// Every Export and Download a Copy funnels through here as an anchor download, which
 /// resolves at once to the name written.

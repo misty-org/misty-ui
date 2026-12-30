@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Picture Format tab (`UX-003`, docs/53): shown while a picture is selected, as
+// The Picture Format tab: shown while a picture is selected, as
 // PowerPoint's contextual tab. Crop puts black crop handles on the picture's sides
 // and corners; dragging one cuts that side (or pads it, past the edge) and moves the
 // frame with it, so what stays visible stays where it was. Enter, Esc, Crop again or
@@ -220,7 +220,7 @@ function onSelection(s: PictureSelection | null): void {
   const isPic = pictureSelected();
   if (cropping && (!s || s.node !== cropping.node)) endCrop();
   // The selection paints again when the slide frame changes size (a zoom, a pane
-  // opening): the crop handles are in pixels, so they follow it (`UX-013`).
+  // opening): the crop handles are in pixels, so they follow it.
   else if (cropping && !drag) paintCrop();
   // As PowerPoint opens Picture Format when a picture is picked.
   if (isPic && !wasPicture) requestAnimationFrame(() => requestAnimationFrame(() => selectTab("picture-format")));

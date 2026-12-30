@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { ContextMenu, KeysDialog, kbdLabel, LinkPop, type MenuEntry, type QuickAction } from "./menu";
 import { applyStyle, dashOf, fontOf, inkOf, lastFor, normDeg, opOf, rememberLast, rotates, rotOf, styled, swOf, type StyleKey } from "./style/style";
-// The style panel (BRD-22): its own lazy chunk, loaded the first time someone opens Style.
+// The style panel: its own lazy chunk, loaded the first time someone opens Style.
 type StyleModule = typeof import("./style/StylePanel");
 let styleModule: Promise<StyleModule> | null = null;
 const loadStyle = () => (styleModule ??= import("./style/StylePanel"));
@@ -50,7 +50,7 @@ import { ends, HEADS } from "./heads";
 import { KIND_MIME } from "./libraries";
 import { DOC_PREFIX, ICON_KIND, ICON_LABEL, ICON_MIME, docIconNodeFields, iconById, iconGlyphBox, iconLabelLayout, iconNodeFields, iconPathsOf, iconProps, readDocIcons, readIconDrag } from "./icons";
 import { DocIconsContext, useDocIcons, useDocIconList, type DocIconsCtx } from "./iconsContext";
-// The icon dialogs (DGM-17): their own lazy module, loaded when one opens.
+// The icon dialogs: their own lazy module, loaded when one opens.
 type IconDialogsModule = typeof import("./diagram/icons/Dialogs");
 let iconDialogsModule: Promise<IconDialogsModule> | null = null;
 const loadIconDialogs = () => (iconDialogsModule ??= import("./diagram/icons/Dialogs"));
@@ -58,7 +58,7 @@ import { newShapeFields, PRESET, presetOf, type ConnectorPreset } from "./panel"
 import { KindMarks, UnknownShape } from "./diagram/Placeholder";
 import { OrphanLayer } from "./diagram/Presence";
 import { fitImage, ImageError, imageFiles, imageSize, imageSource } from "./images";
-// Diagram mode (DGM-14): its own lazy chunk, loaded when someone opens a board as a diagram.
+// Diagram mode: its own lazy chunk, loaded when someone opens a board as a diagram.
 type ShellModule = typeof import("./diagram/Shell");
 let shellModule: Promise<ShellModule> | null = null;
 const loadShell = () => (shellModule ??= import("./diagram/Shell"));
@@ -78,7 +78,7 @@ import {
 } from "./ops";
 
 type Tool = "select" | "hand" | "pen" | "sticky" | "rect" | "ellipse" | "diamond" | "arrow" | "text" | "frame";
-// SCALE-02 / UX4-01: the priority order is the visual order; overflow takes from the end (Pan first).
+// The priority order is the visual order; overflow takes from the end (Pan first).
 const TOOLS: [Tool, LucideIcon, string, string][] = [
   ["select", MousePointer2, "Select", "V"],
   ["sticky", StickyNote, "Sticky note", "N"],
@@ -157,7 +157,7 @@ function linkedShape(): string | null {
 
 /**
  * The board's shapes, re-read incrementally: a transaction re-reads only the shapes it touched,
- * and unchanged shapes (and an unchanged list) stay the same objects (DGM-05, projection.ts).
+ * and unchanged shapes (and an unchanged list) stay the same objects.
  */
 function useShapes(doc: Y.Doc, boardId: string): Shape[] | null {
   const proj = useMemo(() => new BoardProjection(doc, boardId), [doc, boardId]);
@@ -191,7 +191,7 @@ type Drag =
   /** Dragging waypoint `i` of a connector; `insert` when it was a segment's midpoint handle. */
   | { kind: "wp"; sid: string; i: number; insert: boolean; orig: Pt[]; moved: boolean; seg?: { pts: Pt[]; horiz: boolean } }
   | { kind: "pinch"; d0: number; c0: [number, number]; v: View }
-  /** BRD-22: the rotation handle; `c` the centre, `a0` the pointer's angle at the start. */
+  /** The rotation handle; `c` the centre, `a0` the pointer's angle at the start. */
   | { kind: "rotate"; sid: string; c: Pt; a0: number; r0: number; moved: boolean }
   /** Decision 13: a handle of one shape (its own frame) or a corner of several (scaled together). */
   | { kind: "rz"; h: Handle; ids: string[]; orig: Shape[]; u: Box; ox: number; oy: number; moved: boolean }
@@ -209,10 +209,10 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   // Arrows bound to shapes are drawn (and hit-tested, moved, exported) from their resolved points.
   // Only connectors whose own shape or bound shapes changed are resolved again (edges.ts).
   const resolveArrows = useMemo(() => createArrowResolver(), []);
-  // The drawn shapes in a spatial index, updated shape by shape (DGM-11): culling, marquee and
+  // The drawn shapes in a spatial index, updated shape by shape: culling, marquee and
   // connector snapping query it instead of scanning the board. `byId` is its map, kept in place.
   const scene = useMemo(() => new SceneIndex(), []);
-  // Connectors stored with `routing: "avoid"` are drawn along their obstacle-free route (DGM-13);
+  // Connectors stored with `routing: "avoid"` are drawn along their obstacle-free route;
   // while dragging they draw as the plain elbow and are re-routed in the background (throttled).
   const router = useMemo(() => new AvoidRouter(), []);
   const routes = useMemo(() => new RouteScheduler(router), [router]);
@@ -240,18 +240,18 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const [full, setFull] = useState(false);
   const [active, setActive] = useState(false);
-  // Diagram mode (DGM-14 S1): per person, per board; React state only, never in the document.
+  // Diagram mode: per person, per board; React state only, never in the document.
   const [dgm, setDgm] = useState<null | "open" | "closing">(null);
   const big = full || dgm !== null;
   const dgmBtn = useRef<HTMLButtonElement>(null);
   const phRef = useRef<HTMLDivElement>(null);
-  /** Where the board sits in the document while it is full screen (in a portal): BRD-34. */
+  /** Where the board sits in the document while it is full screen (in a portal). */
   const fullPhRef = useRef<HTMLDivElement>(null);
   const [phH, setPhH] = useState(0);
   const [place, setPlace] = useState({ heading: "", title: "" });
   const refocus = useRef(false);
   const [Dg, setDg] = useState<ShellModule | null>(null);
-  // DGM-17: icons added to the document, and the icon dialogs.
+  // Icons added to the document, and the icon dialogs.
   const docIcons = useDocIconList(doc);
   const [iconDlg, setIconDlg] = useState<import("./diagram/icons/Dialogs").IconDialogState | null>(null);
   const [IconDlgs, setIconDlgs] = useState<IconDialogsModule | null>(null);
@@ -266,7 +266,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   const presetRef = useRef<ConnectorPreset | null>(null);
   const [, setPresetState] = useState<string | null>(null);
   const hoverRef = useRef<string | null>(null);
-  /** BRD-21 (prototype 5a): the frame a moving shape would join, outlined while it is dragged. */
+  /** The frame a moving shape would join, outlined while it is dragged. */
   const [dropFrame, setDropFrameState] = useState<string | null>(null);
   const dropRef = useRef<string | null>(null);
   const setDropFrame = (id: string | null) => {
@@ -302,9 +302,9 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   const fileRef = useRef<HTMLInputElement>(null);
   const peers = usePeers(awareness, boardId);
   const rootRef = useRef<HTMLDivElement>(null);
-  // BRD-20: the export dialog (lazy), Copy as PNG / SVG.
+  // The export dialog (lazy), Copy as PNG / SVG.
   const xport = useBoardExport({ doc, shapes, sel, name: String(getBoardMap(doc, boardId)?.get("name") ?? "board"), toast: env.toast, onClose: () => rootRef.current?.focus({ preventScroll: true }) });
-  // BRD-21: frames (names, rename, Present).
+  // Frames (names, rename, Present).
   const frm = useFrames({ doc, boardId, shapes, view, origin, edit, onSay: (m) => setLive(m), onDone: () => rootRef.current?.focus({ preventScroll: true }) });
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -318,7 +318,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
 
   /** Active waypoint (index into the selected connector's `via`) for the keyboard and Delete. */
   const [wp, setWpState] = useState<number | null>(null);
-  // "Tools on the left": a personal setting, kept per device (UX4-01, option B as a rail).
+  // "Tools on the left": a personal setting, kept per device (option B as a rail).
   const [rail, setRailState] = useState(readToolsLeft);
   const setRail = (on: boolean) => (writeToolsLeft(on), setRailState(on));
   // The selection toolbar's measured width: its content changes with the shape and the text size.
@@ -329,20 +329,20 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     if (w && Math.abs(w - barW) > 0.5) setBarW(w);
   });
   const [mini, setMini] = useState(false);
-  // BRD-19: the tool stays active after each shape while locked (Q, the lock button, double-click a tool).
+  // The tool stays active after each shape while locked (Q, the lock button, double-click a tool).
   const [lock, setLockState] = useState(false);
-  // BRD-18: the context menu, at a point in the board; a sheet on phones and after a long press.
+  // The context menu, at a point in the board; a sheet on phones and after a long press.
   const [ctx, setCtx] = useState<{ at: [number, number]; world: Pt | null; sheet: boolean } | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
   const [linkEdit, setLinkEdit] = useState<{ id: string; at: [number, number] } | null>(null);
   const [snap, setSnapState] = useState(readSnap);
-  // BRD-22: the style panel (lazy) and when the last opacity write was (one Undo step per drag).
+  // The style panel (lazy) and when the last opacity write was (one Undo step per drag).
   const [styleOpen, setStyleOpen] = useState(false);
   const [StyleMod, setStyleMod] = useState<StyleModule | null>(null);
   const lastOp = useRef(0);
   /** The quick-connect + under the pointer: its new shape and connector are previewed. */
   const [qcHover, setQcHover] = useState<Side | null>(null);
-  /** BRD-17: diagram header controls folded into ⋯ (the Shell reports them by its width). */
+  /** Diagram header controls folded into ⋯ (the Shell reports them by its width). */
   const [foldItems, setFoldItems] = useState<import("./diagram/headerFold").FoldItem[]>([]);
   // The floating toolbar keeps clear of the docked panel, which it can only measure once the panel
   // is in the page: one more layout pass after it opens.
@@ -603,7 +603,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   };
   /**
    * Refresh the stored `pts` of the connectors a change to `ids` can affect: those shapes, the
-   * connectors bound to them, and any connector already out of step (DGM-11). Equal to
+   * connectors bound to them, and any connector already out of step. Equal to
    * `syncBoundArrows` while the view is current, without reading the whole board.
    */
   const syncAfter = (ids: Iterable<string>) => {
@@ -669,7 +669,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     if (!ids.length) return;
     um?.stopCapturing();
     doc.transact(() => {
-      // BRD-21: deleting a frame keeps its contents (they leave it).
+      // Deleting a frame keeps its contents (they leave it).
       releaseMembers(doc, boardId, S.current.raw, ids, origin);
       ids.forEach((sid) => deleteShape(doc, boardId, sid, origin));
     }, origin);
@@ -785,7 +785,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     setLive(on ? "Snapping to objects on" : "Snapping to objects off");
   };
 
-  /* ---- style and rotation (BRD-22) ---- */
+  /* ---- style and rotation ---- */
   const openStyle = (on = true) => {
     if (!on) return setStyleOpen(false);
     void loadStyle().then((m) => {
@@ -837,7 +837,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     setLive(`Added a ${TYPE_NAME[src.type].toLowerCase()} ${at ? "where you let go" : SIDE_NAME[side]}, connected to ${describeShape(src)}. Type its text.`);
   };
 
-  /* ---- context menu (BRD-18) ---- */
+  /* ---- context menu ---- */
   const narrow = () => {
     const el = rootRef.current;
     if (!el) return compact;
@@ -893,7 +893,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       { label: "Paste", icon: ClipboardPaste, kbd: "Mod+V", run: () => pasteClip(), disabled: !CLIP, why: "Nothing copied yet" },
       { label: "Duplicate", icon: CopyPlus, kbd: "Mod+D", run: dupSel },
       "-",
-      // BRD-20: copy the selection as an image (Download where the browser can't).
+      // Copy the selection as an image (Download where the browser can't).
       { label: "Copy as PNG", icon: FileImage, kbd: "Shift+Mod+C", run: () => void xport.copy("png") },
       { label: "Copy as SVG", icon: FileCode2, run: () => void xport.copy("svg") },
       "-",
@@ -921,7 +921,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       },
       "-",
       grouped ? { label: "Ungroup", icon: Ungroup, kbd: "Shift+Mod+G", run: () => groupSel(false) } : { label: "Group", icon: Group, kbd: "Mod+G", run: () => groupSel(true), disabled: n < 2, why: few },
-      // BRD-21: a frame zooms to itself; anything else can be wrapped in a new frame.
+      // A frame zooms to itself; anything else can be wrapped in a new frame.
       frameOnly ? { label: "Zoom to frame", icon: Focus, kbd: "Shift+2", run: () => fitBox(unionBox(list), 2) } : { label: "Wrap in frame", icon: Frame, kbd: "Shift+F", run: wrapSel },
       { label: "Lock", icon: Lock, kbd: "Shift+Mod+L", run: lockSel },
       "-",
@@ -1094,7 +1094,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     }
     if (reusable) env.toast("Image added. It’s a picture on this board only.", { label: "Make it a reusable icon", run: () => openIconDialog({ kind: "add", file: reusable }) });
   };
-  /** Adds an icon added to the document (DGM-17 part 3) centred on `at`, on the grid in diagram mode. */
+  /** Adds an icon added to the document centred on `at`, on the grid in diagram mode. */
   const addDocIcon = (id: string, at: Pt = viewCenter()) => {
     if (!S.current.edit) return;
     // Read from the doc, not render state: the dialog places an icon the server just wrote.
@@ -1113,7 +1113,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   };
   /** Adds a shape of a registered kind centred on `at` (the view's centre by default): S2. */
   const addKind = (kind: string, where?: Pt, icon?: string, paths?: readonly string[]) => {
-    // BRD-12: without a drop point (a click in the panel) it goes to the free spot nearest the middle.
+    // Without a drop point (a click in the panel) it goes to the free spot nearest the middle.
     const at = where ?? viewCenter();
     if (!S.current.edit) return;
     if (kind === ICON_KIND && icon?.startsWith(DOC_PREFIX)) return addDocIcon(icon.slice(DOC_PREFIX.length), at);
@@ -1144,7 +1144,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     setLive(`${d.label ?? "Shape"} added`);
     return id;
   };
-  /** Adds a built-in icon shape (DGM-17) centred on `at`, on the grid in diagram mode. */
+  /** Adds a built-in icon shape centred on `at`, on the grid in diagram mode. */
   const addIcon = (icon: string, at: Pt, paths?: readonly string[]) => {
     const f = iconNodeFields(icon, at, paths);
     if (!f) return;
@@ -1323,10 +1323,10 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   };
 
   /* ---- creating shapes ---- */
-  /** `box`: the dragged box (BRD-07); `free`: keyboard placement moves to the nearest free spot (BRD-12). */
+  /** `box`: the dragged box; `free`: keyboard placement moves to the nearest free spot. */
   const createAt = (t: Tool, x: number, y: number, o: { box?: Box; free?: boolean } = {}) => {
     if (t === "frame") {
-      // BRD-21: a frame adopts the free shapes whose centre is inside it and goes behind them.
+      // A frame adopts the free shapes whose centre is inside it and goes behind them.
       let b: Box = o.box ?? [x - FRAME_SIZE.w / 2, y - FRAME_SIZE.h / 2, x + FRAME_SIZE.w / 2, y + FRAME_SIZE.h / 2];
       if (!o.box && o.free) {
         const [dx, dy] = freeSpot(b, S.current.shapes.filter((q) => q.type !== "arrow").map((q) => bbox(q) as Box));
@@ -1394,7 +1394,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     const cap = () => {
       try { svg.setPointerCapture(e.pointerId); } catch { /* jsdom */ }
     };
-    // BRD-18: a long press (500 ms without moving) opens the menu as a sheet.
+    // A long press (500 ms without moving) opens the menu as a sheet.
     if (e.pointerType === "touch" && pointers.current.size === 1 && (t === "select" || t === "hand")) {
       const cx = e.clientX, cy = e.clientY, pid = e.pointerId;
       if (lp.current) clearTimeout(lp.current.timer);
@@ -1435,7 +1435,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       // Not `data-s`: `g[data-s]` is a shape's own view (counted and hit-tested as one).
       const qcSrc = qcEl ? S.current.byId.get(qcEl.getAttribute("data-qc-of") ?? "") : undefined;
       if (qcEl && qcSrc && S.current.edit) {
-        e.preventDefault(); // the new shape's editor keeps the focus (as BRD-05)
+        e.preventDefault(); // the new shape's editor keeps the focus
         drag.current = { kind: "qc", side: qcEl.getAttribute("data-qc") as Side, sid: qcSrc.id, cx: e.clientX, cy: e.clientY, moved: false };
         cap();
         return;
@@ -1518,7 +1518,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
             const boxes = S.current.dgm ? S.current.shapes.filter((q) => next.includes(q.id) && isContainer(q)) : [];
             if (boxes.length) next = [...next, ...containedIn(S.current.shapes, boxes).filter((x) => !next.includes(x))];
             next = next.filter((x) => !S.current.byId.get(x)?.locked);
-            // BRD-21: a frame's members (`props.parent`) move with it, in both modes.
+            // A frame's members (`props.parent`) move with it, in both modes.
             for (const f of S.current.shapes.filter((q) => next.includes(q.id) && isFrame(q))) next = [...next, ...membersOf(S.current.shapes, f.id).filter((x) => !next.includes(x))];
             const moving = S.current.shapes.filter((q) => next.includes(q.id));
             const set = new Set(next);
@@ -1562,9 +1562,9 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       cap();
       return;
     }
-    // BRD-05: the shape is made on pointer-up. Without preventDefault the pointer-down's mousedown
+    // The shape is made on pointer-up. Without preventDefault the pointer-down's mousedown
     // default would move focus to the board root right after a new note's editor took it, and the
-    // editor would close before the first key. BRD-07: a drag sizes the shape.
+    // editor would close before the first key. A drag sizes the shape.
     e.preventDefault();
     drag.current = { kind: "create", t, x0: x, y0: y, cx: e.clientX, cy: e.clientY, box: null };
     cap();
@@ -1891,7 +1891,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       doc.transact(() => {
         flush();
         if (d.moved) syncAfter(d.kind === "move" || d.kind === "rz" || d.kind === "rotm" ? d.ids : [d.sid]);
-        // BRD-21: a moved shape joins the frame its centre was dropped in (or leaves its frame).
+        // A moved shape joins the frame its centre was dropped in (or leaves its frame).
         const m = movedIds ? getBoardMap(doc, boardId) : null;
         if (m && movedIds) said = applyMembership(doc, boardId, readShapes(m), movedIds, origin);
       }, origin);
@@ -1946,7 +1946,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     const sid = target?.getAttribute("data-s") ?? (lodOn(S.current.view.z, S.current.shapes.length) ? scene.hitAt(toWorld(e.clientX, e.clientY), 6 / S.current.view.z) : null);
     const s = sid ? S.current.shapes.find((q) => q.id === sid) : null;
     if (s && isFrame(s)) {
-      // BRD-21: double-clicking a frame's name or edge renames it.
+      // Double-clicking a frame's name or edge renames it.
       frm.rename?.(s.id);
       return;
     }
@@ -1986,7 +1986,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
         zoomAt(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top);
         return;
       }
-      // BRD-39: Shift+wheel pans sideways. macOS turns it into a horizontal delta already; on
+      // Shift+wheel pans sideways. macOS turns it into a horizontal delta already; on
       // Windows and Linux a mouse wheel still sends it as vertical.
       const [ddx, ddy] = e.shiftKey && !e.deltaX ? [e.deltaY, 0] : [e.deltaX, e.deltaY];
       if (big) {
@@ -2063,13 +2063,13 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       else if (full) exitFull();
       return;
     }
-    // ⇧⌘C: copy the selection (or the board) as PNG (BRD-20).
+    // ⇧⌘C: copy the selection (or the board) as PNG.
     if (mod && e.shiftKey && !e.altKey && k === "c") {
       e.preventDefault();
       void xport.copy("png");
       return;
     }
-    // BRD-21: ⇧P presents the frames (from the selected one); F2 renames the selected frame.
+    // ⇧P presents the frames (from the selected one); F2 renames the selected frame.
     if (e.shiftKey && !mod && !e.altKey && k === "p") {
       e.preventDefault();
       const f = S.current.sel.length === 1 ? S.current.sel[0] : undefined;
@@ -2141,7 +2141,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       selectAll();
       return;
     }
-    // BRD-18: Shift+F10 or the Menu key open the context menu; ? lists the shortcuts.
+    // Shift+F10 or the Menu key open the context menu; ? lists the shortcuts.
     if ((e.shiftKey && e.key === "F10") || e.key === "ContextMenu") {
       e.preventDefault();
       ctxFromKeys();
@@ -2220,7 +2220,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
       openStyle(!styleOpen);
       return;
     }
-    // BRD-21: ⇧F wraps the selection in a frame.
+    // ⇧F wraps the selection in a frame.
     if (e.shiftKey && !mod && !e.altKey && (e.code === "KeyF" || k === "f") && list0().length) {
       e.preventDefault();
       wrapSel();
@@ -2269,7 +2269,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
         return;
       }
       if (list.length === 1 && isFrame(list[0]) && frm.rename) {
-        // BRD-21: Enter on a frame renames it (as F2 and double-click do).
+        // Enter on a frame renames it (as F2 and double-click do).
         e.preventDefault();
         frm.rename(list[0].id);
         return;
@@ -2324,7 +2324,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     if (compact) setActive(false);
   };
 
-  /* ---- diagram mode (DGM-14 S1) ---- */
+  /* ---- diagram mode ---- */
   /** Route of a new connector: the diagram's "New connectors" style, else the board's toggle. */
   const connectorStyle = (): Partial<Shape> => {
     const pr = presetRef.current;
@@ -2342,7 +2342,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     const m = await loadShell();
     const el = rootRef.current;
     setPhH(el?.offsetHeight ?? 0);
-    // BRD-34: full screen, the board is in a portal at the end of the page; its placeholder is
+    // Full screen, the board is in a portal at the end of the page; its placeholder is
     // where it sits in the document.
     const at = (full && fullPhRef.current) || el;
     setPlace({ heading: m.headingAbove(at), title: m.documentTitle(at) });
@@ -2403,7 +2403,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     const id = requestAnimationFrame(() => fit());
     return () => cancelAnimationFrame(id);
   }, [mode]);
-  // BRD-33: entering or leaving full screen moves the board to or from a portal, which drops the
+  // Entering or leaving full screen moves the board to or from a portal, which drops the
   // focus to the page (the focused button is gone). Put it back on the board so its shortcuts,
   // Undo and Escape keep working without a click.
   const firstFocus = useRef(true);
@@ -2434,7 +2434,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
   // Viewport culling for big boards (selected / edited shapes always render).
   const [W, H] = size;
   // Through the scene index: the same shapes, in the same order, as filtering the board.
-  // Level of detail (DGM-19): zoomed out on a big board, every shape is drawn by the grouped
+  // Level of detail: zoomed out on a big board, every shape is drawn by the grouped
   // paths of <LodLayer> (memoised on the shapes and a zoom bucket, so a pan re-renders nothing);
   // only the selected and edited shapes keep their full views, above it.
   const lod = lodOn(z, shapes.length);
@@ -2747,14 +2747,14 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
     // Above the selection. Without room there it would sit on the board's own buttons and over the
     // shape, so it goes under the selection; only when neither fits is it pinned under the top edge.
     const minTop = compact ? 64 : 56;
-    // Above the rotation handle (BRD-22) when one shows, so the handle stays reachable.
+    // Above the rotation handle when one shows, so the handle stays reachable.
     const handle = (selShape && rotates(selShape) && !selShape.locked) || (selList.length > 1 && selList.some((q) => !q.locked)) ? 30 : 0;
     const above = u[1] * z + ty - 14 - handle, below = u[3] * z + ty + 14;
     const Hd = svgRef.current?.clientHeight ?? 0;
     let flip = above < minTop && below + (compact ? 56 : 44) <= Hd;
     let sy = flip ? below : Math.max(minTop, above);
     let sx = sx0;
-    // BRD-10: never over the board's own controls (top actions, tool bar, zoom pill). If the usual
+    // Never over the board's own controls (top actions, tool bar, zoom pill). If the usual
     // place covers one, try above, then below, each also moved sideways clear of the control.
     const svgR = svgRef.current?.getBoundingClientRect();
     const blocks: Box[] = svgR
@@ -2819,7 +2819,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
         <button key="none" data-c="none" className="none" style={{ background: "var(--app)" }} aria-label="No fill" aria-pressed={!s1.fill} onClick={() => updateShape(doc, boardId, s1.id, { fill: undefined }, origin)} />,
       );
       TONES.forEach((c) =>
-        items.push(<button key={c} data-c={c} style={{ background: `var(--${c}-bg)`, boxShadow: `inset 0 0 0 1.5px var(--${c}-fg)` }} aria-label={`${TONE_NAME[c]} fill`} aria-pressed={s1.fill === c} onClick={() => updateShape(doc, boardId, s1.id, { fill: c }, origin)} />),
+        items.push(<button key={c} data-c={c} style={{ background: `var(--${c}-bg)`, boxShadow: `inset 0 0 0 2px var(--${c}-fg)` }} aria-label={`${TONE_NAME[c]} fill`} aria-pressed={s1.fill === c} onClick={() => updateShape(doc, boardId, s1.id, { fill: c }, origin)} />),
       );
       items.push(sep("s1"));
     } else if (s1?.type === "arrow") {
@@ -2913,9 +2913,9 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
           : "Tab moves through shapes. Use the zoom buttons or Control plus and minus to zoom. Shift 1 fits the board, Shift 2 zooms to the selection, M shows the minimap."}
       </span>
       {lod ? (
-        // Zoomed out (DGM-19): the background and the level-of-detail layer sit under the
+        // Zoomed out: the background and the level-of-detail layer sit under the
         // (then transparent) board SVG, in their own composited layer moved by a CSS transform,
-        // so a pan does not raster the whole board again (ADR-046 note).
+        // so a pan does not raster the whole board again.
         <div aria-hidden="true" style={{ position: "absolute", left: lodAt[0], top: lodAt[1], width: W, height: H, overflow: "hidden", zIndex: -1, pointerEvents: "none" }}>
           <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }}>{background}</svg>
           <LodLayer shapes={shapes} zb={zb} view={view} />
@@ -2960,7 +2960,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
             <path d="M1 1.5 L9 5 L1 8.5" fill="none" stroke="var(--fg-2)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </marker>
           {/* Connector ends from `props` (UML arrows, ERD cardinality): S2 presets, S4 panel. */}
-          {/* BRD-22: connectors drawn in a colour get their ends in the same colour. */}
+          {/* Connectors drawn in a colour get their ends in the same colour. */}
           {[...new Set(visible.filter((q) => q.type === "arrow" && inkOf(q)).map((q) => q.stroke!))].map((c) => {
             const col = inkOf({ id: "", type: "arrow", stroke: c })!;
             return (
@@ -3319,7 +3319,7 @@ function Board({ doc, boardId, env, awareness, shapes: raw }: { doc: Y.Doc; boar
 /* ------------------------------------------------------------ minimap */
 
 /**
- * The zoomed-out board (DGM-19): one path per style group, no text, not hit-tested (the board
+ * The zoomed-out board: one path per style group, no text, not hit-tested (the board
  * hit-tests by position). Drawn at the zoom bucket `zb` into an SVG the size of the board's
  * box; the view moves and scales it (by z / zb, within 10 %) with a CSS transform, which the
  * compositor applies without rastering the paths again.
@@ -3514,7 +3514,7 @@ function IconNodeView({ s, stroke, hideText }: { s: Shape; stroke: string; hideT
   const icon = iconPathsOf(s);
   const g = iconGlyphBox(s);
   const lb = hideText ? null : iconLabelLayout(s);
-  // An icon added to the document (DGM-17 part 3): the cleaned file as an <image> with a data:
+  // An icon added to the document: the cleaned file as an <image> with a data:
   // URL, never inline markup.
   const { urls } = useDocIcons();
   const ref = iconProps(s).icon;
@@ -3547,7 +3547,7 @@ function IconNodeView({ s, stroke, hideText }: { s: Shape; stroke: string; hideT
 }
 
 type ShapeProps = { s: Shape; ah: string; hideText?: boolean; resolve?: (src: string) => string; growH?: number };
-/** A shape, turned, faded and in its font when its style says so (BRD-22). */
+/** A shape, turned, faded and in its font when its style says so. */
 const ShapeView = memo(function ShapeView(p: ShapeProps) {
   const { s } = p;
   const r = rotOf(s), o = opOf(s), f = fontOf(s);
@@ -3563,12 +3563,12 @@ const ShapeView = memo(function ShapeView(p: ShapeProps) {
 function ShapeBody({ s, ah, hideText, resolve, growH }: ShapeProps) {
   const ink = inkOf(s);
   const stroke = ink ?? (s.stroke === "accent" ? "var(--accent)" : "var(--fg-2)");
-  // Outline width and dash (BRD-22); without them the shapes draw as they always did.
+  // Outline width and dash; without them the shapes draw as they always did.
   const wOf = (d: number) => swOf(s) ?? d;
   const x = s.x ?? 0, y = s.y ?? 0, w = s.w ?? 0, h = growH ?? s.h ?? 0;
   const text = hideText ? "" : (s.text ?? "");
   const tone = toneFill(s);
-  // A library kind with an outline (DGM-14 S2): its path, stretched to the box, and its text in
+  // A library kind with an outline: its path, stretched to the box, and its text in
   // the kind's label box (`look.box`, default the whole shape). Any box base: the exporters and
   // 0.1.x clients draw the base type instead.
   const look = s.kind && (s.type === "rect" || s.type === "ellipse" || s.type === "diamond") ? descriptorOf(s).look : undefined;
@@ -3596,13 +3596,13 @@ function ShapeBody({ s, ah, hideText, resolve, growH }: ShapeProps) {
       );
     case "rect": {
       const size = s.size ?? 14, lh = Math.round(size * 1.3);
-      // An icon shape (DGM-17): tinted tile, the glyph, the label below or to the right.
+      // An icon shape: tinted tile, the glyph, the label below or to the right.
       if (s.kind === ICON_KIND) return <IconNodeView s={s} stroke={stroke} hideText={hideText} />;
-      // A frame (BRD-21): its name is drawn above it by `FrameNames`.
+      // A frame: its name is drawn above it by `FrameNames`.
       if (s.kind === CONTAINER) return <FrameView s={s} />;
       const glyph = look?.icon ? iconById(look.icon) : undefined;
       if (glyph) {
-        // Network kinds drawn with a generic icon (DGM-17 decision 6): glyph on the left, text beside it.
+        // Network kinds drawn with a generic icon: glyph on the left, text beside it.
         const gs = Math.min(22, h * 0.5), tx = x + 12 + gs + 6, tw = Math.max(20, x + w - 8 - tx);
         return (
           <g data-s={s.id} data-kind={s.kind} style={{ cursor: "move", color: "var(--fg)" }}>
@@ -3755,7 +3755,7 @@ function TextEditor({ s, view, compact, value, onChange, onDone }: { s: Shape; v
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === "Escape") {
-          // BRD-06: Escape ends editing and keeps the text (as other whiteboards do); Undo takes it back.
+          // Escape ends editing and keeps the text (as other whiteboards do); Undo takes it back.
           e.preventDefault();
           onDone();
         } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey || ((s.type === "text" || s.type === "arrow") && !e.shiftKey))) {

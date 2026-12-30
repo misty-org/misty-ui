@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Selection geometry (decision 13 of docs/prototypes/board-ux-approved): eight handles on one
+// Selection geometry (decision 13 of the design): eight handles on one
 // shape (in its own, rotated, frame), corner handles and rotation on several. Pure functions; the
 // board turns their results into one transaction per frame.
 import { bbox, type Pt, type Shape } from "../model";

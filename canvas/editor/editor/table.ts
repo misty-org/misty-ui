@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Simple tables (WEB-02) with the editing machinery loaded on demand.
+// Simple tables with the editing machinery loaded on demand.
 //
 // The schema (node names `table/tableRow/tableHeader/tableCell` and their
-// attrs, docs/15 §4) is defined up front so any document parses and renders at
-// once. prosemirror-tables (cell selection, column resizing, Tab between cells,
+// attrs) is defined up front so any document parses and renders at once.
+// prosemirror-tables (cell selection, column resizing, Tab between cells,
 // fixing ragged tables) is ~40 KB and only matters once someone works in a
-// table, so it is registered as plugins after the editor starts (docs/02 §7).
+// table, so it is registered as plugins after the editor starts.
 import { Node, callOrReturn, getExtensionField, mergeAttributes, type Editor, type JSONContent } from "@tiptap/core";
 import { TableRow } from "@tiptap/extension-table/row";
 import { TableCell } from "@tiptap/extension-table/cell";

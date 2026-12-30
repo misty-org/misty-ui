@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Frames in the zoom menu (BRD-21, prototype 5c): each frame zooms to it; Present (⇧P) at the end.
+// Frames in the zoom menu: each frame zooms to it; Present (⇧P) at the end.
 import { Frame, Presentation } from "lucide-react";
 
 const SW = 1.75;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Match decorations for find (SRCH-01): a light amber wash on every text match and solid
+// Match decorations for find: a light amber wash on every text match and solid
 // amber on the current one. Registered on the editor while the find bar is open; removed on
 // close. Decorations follow edits through the transaction mapping until the next recompute.
 import type { Editor } from "@tiptap/core";

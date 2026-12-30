@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// What a typed link target means, before anything is written (audit
-// DIALOGS-11 and DIALOGS-14).
+// What a typed link target means, before anything is written.
 //
 // The link popover takes one field, as Google Docs' does: a web address, an
 // email address, or a place in this document. This decides which of those the

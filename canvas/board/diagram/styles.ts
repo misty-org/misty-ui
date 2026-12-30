@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Diagram mode styles (DGM-14). Injected once, from the lazy diagram chunk. Tokens only
-// (light and dark come from @misty/canvas/ui/tokens.css). Units: rem for UI (ADR-050).
+// Diagram mode styles. Injected once, from the lazy diagram chunk. Tokens only (light
+// and dark come from @misty/canvas/ui/tokens.css). Units: rem for UI.
 
 export const DIAGRAM_CSS = `
 .mcdg{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--app);color:var(--fg);font-family:var(--font);font-size:.875rem;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -84,7 +84,7 @@ export const DIAGRAM_CSS = `
 .mcdg-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.125rem;padding:.125rem .125rem .25rem}
 .mcdg-tile{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.4375rem .125rem .375rem;border:0;border-radius:.5rem;background:none;min-width:0;cursor:grab}
 .mcdg-tile:hover{background:var(--hover)}
-.mcdg-tile.dragging{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.mcdg-tile.dragging{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
 .mcdg-pv{display:block}
 .mcdg-tl{font-size:.6875rem;line-height:1.2;color:var(--fg);text-align:center;overflow:hidden;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
 .mcdg-tl mark{background:var(--amber-bg);color:inherit;border-radius:2px}

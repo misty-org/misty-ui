@@ -48,7 +48,7 @@ export type NavRowProps = Omit<ComponentPropsWithoutRef<"button">, "ref"> & {
   still?: boolean;
   /**
    * A part of the row above it that opens a page of its own, such as a thread under its folder or
-   * agent, inside a NavBranch: indented under the parent row with no divider line. Never a row of
+   * agent, inside a NavBranch: indented under the parent row, on the branch's curve. Never a row of
    * chips.
    * `"face"` is for a row under one that leads with a face rather than a glyph (a thread under its
    * agent in the sidebar), so its label lines up past the wider face instead of sitting under it.
@@ -114,7 +114,7 @@ export function NavRow({
   const touchRow = useTouch() ? "" : undefined;
   const classes = cn(
     "group/nav-row flex-none",
-    nested === "face" ? "ms-6.5 w-auto" : nested ? "ms-6 w-auto" : "w-full",
+    nested === "face" ? "ms-7 w-auto" : nested ? "ms-6.5 w-auto" : "w-full",
     tall ? rowShapeTwoLine : rowShape,
     "text-left text-control",
     hover === "wash" && current ? toneText[tone].bright : toneText[tone].quiet,
@@ -164,7 +164,8 @@ export function NavRow({
 
 /**
  * A `fill` row's title. It takes the chrome's own text under the pointer, and `bright` keeps it
- * there (the open, picked or unread row's title).
+ * there (the open, picked or unread row's title). A title that doesn't fit fades at its end, and
+ * glides to its end and back while its row is under the pointer.
  */
 export function NavRowLabel({
   bright,
@@ -173,9 +174,10 @@ export function NavRowLabel({
 }: OverflowFadeTextProps & { bright?: boolean }) {
   return (
     <OverflowFadeText
+      scroll
       {...props}
       className={cn(
-        "text-control",
+        "-translate-y-[1px] text-control",
         bright
           ? chromeText
           : "group-hover/nav-row:text-[var(--workspace-tab-text)]",
@@ -198,32 +200,44 @@ export function NavList({
     <div
       data-slot="nav-list"
       {...props}
-      className={cn("grid gap-0.5", className)}
+      className={cn("grid grid-cols-[minmax(0,1fr)] gap-0.5", className)}
     />
   );
 }
 
 /**
- * Rows that belong to the row above them, indented under it with no vertical divider line. Put it
- * right after the parent row, and give each child `NavRow` `nested` (or `nested="face"`). Each row
- * opens a page of its own; a section of the open page is never one, since the page scrolls. The
- * rows keep NavList's 2.25px between them, and the branch keeps the same 2.25px from its parent
- * row wherever it is placed: as the parent's sibling in a NavList, or wrapped with it in an
- * element of its own (a row that drags with its branch).
+ * Rows that belong to the row above them, on a subtle line that comes down from the parent's leading
+ * mark and curves into each row. Every row is a direct child, so each gets its own curve. Put it right after the parent row, and give each child `NavRow`
+ * `nested` (or `nested="face"`), or indent full-width rows by `depth + 1`. Each row opens a page
+ * of its own; a section of the open page is never one, since the page scrolls. The rows keep
+ * NavList's 2.25px between them, and the branch keeps the same 2.25px from its parent row wherever
+ * it is placed: as the parent's sibling in a NavList, or wrapped with it in an element of its own
+ * (a row that drags with its branch).
  */
 export function NavBranch({
   under = "glyph",
+  depth = 0,
   className,
+  style,
   children,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { under?: "glyph" | "face" }) {
+}: HTMLAttributes<HTMLDivElement> & {
+  under?: "glyph" | "face";
+  /** Nesting depth of the parent row (0 for top-level parents, 1 for children of top-level rows, etc.). */
+  depth?: number;
+}) {
   const rows = Children.toArray(children).filter(Boolean);
   if (!rows.length) return null;
+  const branchStyle =
+    depth > 0
+      ? ({ ...style, "--nav-branch-depth": depth } as HTMLAttributes<HTMLDivElement>["style"])
+      : style;
   return (
     <div
       role="group"
       data-slot="nav-branch"
       data-under={under}
+      style={branchStyle}
       {...props}
       className={className}
     >
@@ -232,10 +246,65 @@ export function NavBranch({
           key={isValidElement(row) && row.key != null ? row.key : index}
           data-slot="nav-branch-item"
         >
+          <span aria-hidden="true" data-slot="nav-branch-line" />
           {row}
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * The arrow that folds away what is under a sidebar row, when pressing the row itself does something
+ * else (opens it). It stands right after the row's name, never at the row's far end, which is kept for
+ * the row's own tools. The name's button takes only the room it needs, this comes next, and
+ * NavRowEnd pushes the rest to the end.
+ *
+ * ```tsx
+ * <RowItem hover="row" tone="chrome" className="group/nav-row">
+ *   <Pressable className="flex min-w-0 …">…<NavRowLabel>{name}</NavRowLabel></Pressable>
+ *   <NavRowFold name={name} open={open} onToggle={toggle} />
+ *   <NavRowEnd>{status}</NavRowEnd>
+ * </RowItem>
+ * ```
+ */
+export function NavRowFold({
+  name,
+  open,
+  onToggle,
+}: {
+  /** What it folds, for its label: "Collapse misty-org". */
+  name: string;
+  open: boolean;
+  onToggle(): void;
+}) {
+  return (
+    <Pressable
+      type="button"
+      wash="text"
+      data-slot="nav-row-fold"
+      aria-label={`${open ? "Collapse" : "Expand"} ${name}`}
+      aria-expanded={open}
+      onClick={onToggle}
+      className="relative -ms-1.5 flex size-6 shrink-0 items-center justify-center rounded"
+    >
+      <FoldChevron open={open} className="translate-y-[1px]" />
+    </Pressable>
+  );
+}
+
+/**
+ * What a sidebar row says at its far end (a branch, a status, a count), past its name and fold arrow.
+ * It takes the room left over, so keep it in the row even when it has nothing to say.
+ */
+export function NavRowEnd({ children }: { children?: ReactNode }) {
+  return (
+    <span
+      data-slot="nav-row-end"
+      className="flex shrink-0 grow items-center justify-end gap-(--ui-row-gap) empty:-ms-(--ui-row-gap) [&>[data-text-overflowing]]:-translate-y-[1px]"
+    >
+      {children}
+    </span>
   );
 }
 
@@ -258,7 +327,7 @@ export interface NavGroupHeadingProps extends HTMLAttributes<HTMLDivElement> {
   name?: ReactNode;
   /** Optional count rendered directly beside the heading label. */
   count?: number;
-  /** A group that folds away: its name is a button, with a chevron. */
+  /** A group that folds away: its name is a button, with a chevron right after it. */
   collapsible?: { open: boolean; onToggle(): void };
   tone?: NavRowTone;
   ref?: Ref<HTMLDivElement>;
@@ -308,7 +377,7 @@ export function NavGroupHeading({
           onClick={collapsible.onToggle}
         >
           {label}
-          <FoldChevron className="ml-auto" open={collapsible.open} />
+          <FoldChevron open={collapsible.open} />
         </Pressable>
       ) : (
         <span className={nameClass}>{label}</span>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Obstacle-aware orthogonal routing (DGM-13, ADR-047). Pure and deterministic: the same ends and
+// Obstacle-aware orthogonal routing. Pure and deterministic: the same ends and
 // the same obstacle boxes give the same points, whatever order the boxes come in. No dependency.
 //
 // A route leaves each bound end along its side for `CLEARANCE` (a stub), then runs on a sparse

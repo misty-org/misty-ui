@@ -1,15 +1,12 @@
-import type { ItemTone } from "../../icons/item_tones";
-
 const pressureStops = [
   { at: 0, tone: "teal" },
-  { at: 0.42, tone: "blue" },
-  { at: 0.72, tone: "violet" },
-  { at: 0.86, tone: "amber" },
-  { at: 0.94, tone: "orange" },
+  { at: 0.55, tone: "blue" },
+  { at: 0.78, tone: "amber" },
+  { at: 0.92, tone: "orange" },
   { at: 1, tone: "red" },
 ] as const;
 
-/** Smoothly interpolated semantic tone color from quota pressure (0 to 100% used). */
+/** Calibrated semantic tone color from quota pressure (0 to 100% used). */
 export function usageTone(usedPercent: number, blocked = false): string {
   if (blocked) return "var(--color-tone-red)";
   const p = Math.min(1, Math.max(0, Number.isFinite(usedPercent) ? usedPercent / 100 : 0));
@@ -27,11 +24,10 @@ export function usageTone(usedPercent: number, blocked = false): string {
   return "var(--color-tone-red)";
 }
 
-/** Cooler trailing tone behind the leading edge of a usage gradient bar or radial arc. */
+/** Subtle same-hue depth tone paired with `usageTone` for crisp non-neon fills. */
 export function usageTailTone(usedPercent: number, blocked = false): string {
-  if (blocked) return "var(--color-tone-orange)";
-  const shifted = Math.max(0, (Number.isFinite(usedPercent) ? usedPercent : 0) - 28);
-  return usageTone(shifted, false);
+  const lead = usageTone(usedPercent, blocked);
+  return `color-mix(in oklab, ${lead} 84%, var(--color-charcoal-card))`;
 }
 
 export type UsageSeverity = "critical" | "high" | "moderate" | "calm";
@@ -41,17 +37,6 @@ export function usageSeverity(usedPercent: number, blocked = false): UsageSeveri
   if (usedPercent >= 75) return "high";
   if (usedPercent >= 45) return "moderate";
   return "calm";
-}
-
-export function usageStatusBadge(
-  usedPercent: number,
-  blocked = false,
-): { label: string; tone: ItemTone } {
-  if (blocked) return { label: "Limit reached", tone: "red" };
-  if (usedPercent >= 90) return { label: "Nearly full", tone: "red" };
-  if (usedPercent >= 75) return { label: "High usage", tone: "amber" };
-  if (usedPercent >= 45) return { label: "Moderate", tone: "blue" };
-  return { label: "Healthy", tone: "green" };
 }
 
 /** Friendly relative age for the last CLI reading, keeping full timestamps in a tooltip. */

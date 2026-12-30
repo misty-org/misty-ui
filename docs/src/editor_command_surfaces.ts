@@ -3,7 +3,7 @@
 
 // The Insert, Layout, References and Review command surfaces: one declaration
 // per command, read by the ribbon, the menus and the palette alike. Moved out
-// of `main.js` unchanged (docs/177); it reaches the rest of the editor only
+// of `main.js` unchanged; it reaches the rest of the editor only
 // through the context `ed`.
 import { createAccessibilityChecker } from "./accessibility_checker";
 import { createPageBorders } from "./page_borders";
@@ -116,7 +116,7 @@ export interface EditorCommandSurfacesEd extends EditorCommandSurfacesButtons, N
   setGrammarCheckEnabled(on: boolean): unknown;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
   // ---- Insert surface: one declaration per Insert command ---------------------
@@ -170,8 +170,8 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     // galleries), so wiring `activate` here too would open it on mousedown and
     // immediately close it again.
     { command: "insert.shape", buttons: [ed.insertShapeBtn], requires: "doc", activate: null },
-    // Insert ▸ Chart opens the type picker first, as ONLYOFFICE's button does
-    // (`109` HF-258); each row inserts that type and opens its data.
+    // Insert ▸ Chart opens the type picker first; each row inserts that type
+    // and opens its data.
     { command: "insert.chart", buttons: [ed.insertChartBtn], requires: "doc", activate: () => ed.chartSurface.openInsertMenu(ed.insertChartBtn, (kind) => void ed.insertChartWithData(kind)) },
     { command: "insert.textbox", buttons: [ed.insertTextBoxBtn], requires: "doc", activate: () => void ed.insertTextBoxObject() },
     { command: "insert.link", buttons: [ed.insertLinkBtn], requires: "range", activate: () => ed.editSelectionLink() },
@@ -179,9 +179,8 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     { command: "insert.field", buttons: [ed.insertFieldBtn, ed.refFieldBtn], requires: "doc", activate: () => ed.openFieldDialog() },
     // Page number and Date are the two field kinds the competition puts on the
     // Insert TAB rather than behind a generic field picker: Word's Insert tab has
-    // Page Number in its Header & Footer group and Date & Time in its Text group,
-    // and ONLYOFFICE's Insert tab has both as their own buttons (their groups 5
-    // and 6). Here they were one level deeper — Insert ▸ Field, then a row in the
+    // Page Number in its Header & Footer group and Date & Time in its Text group.
+    // Here they were one level deeper — Insert ▸ Field, then a row in the
     // picker — which is a reachability gap, not a missing capability.
     //
     // They are the SAME commands the palette already registers per kind
@@ -189,7 +188,7 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     // `insertFieldAtCaret`, so there is no second insert path to keep in step:
     // this table supplies the enablement and the click, exactly as it does for the
     // picker's own button. The other four kinds (number of pages, time, file name,
-    // author) stay in the picker, where Word and ONLYOFFICE also keep them.
+    // author) stay in the picker, where Word also keeps them.
     { command: "insert.field.page", buttons: [ed.insertPageNumberBtn], requires: "doc", activate: () => ed.insertFieldAtCaret("page") },
     { command: "insert.field.date", buttons: [ed.insertDateBtn], requires: "doc", activate: () => ed.insertFieldAtCaret("date") },
     { command: "insert.dropCap", buttons: [ed.insertDropCapBtn], requires: "doc", activate: () => ed.dropCapDialog.open() },
@@ -207,9 +206,9 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
 
   // ---- Layout and References surfaces ----------------------------------------
   // The same seam as INSERT_SURFACE/REVIEW_SURFACE, for the two tabs the ribbon
-  // did not have (docs/105 UX-010, and the IA half of OO-001/OO-005). Each row is
-  // one command: the palette entry, the ribbon button, and the enablement rule all
-  // read from this table, so there is nowhere to write a second opinion.
+  // did not have. Each row is one command: the palette entry, the ribbon button,
+  // and the enablement rule all read from this table, so there is nowhere to write
+  // a second opinion.
   //
   // `requires` values:
   //   "doc"      — an open document is the only precondition.
@@ -218,10 +217,10 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
   //   "missing"  — the command is REAL as a user intention but has no engine
   //                operation behind it. It ships permanently disabled carrying the
   //                reason, because a control that silently does nothing is the one
-  //                thing docs/63 forbids outright, and hiding it would make the
+  //                thing the design forbids outright, and hiding it would make the
   //                gap invisible to the person deciding what to build next.
   const BREAK_IO = { doc: () => ed.doc, caret: () => ed.selection?.focus ?? null, runEdit: (thunk: () => EditResult, options?: { gate?: boolean }) => ed.runEdit(thunk, options), setStatus: (text: string) => ed.setStatus(text) };
-  // Page borders (HF-193): Word's Borders and Shading ▸ Page Border.
+  // Page borders: Word's Borders and Shading ▸ Page Border.
   // The band button opens a dialog, so it takes focus BEFORE the shared surface
   // handler runs: surface buttons keep the caret by design, and without this the
   // dialog would record the editor as its opener and Escape would not come back
@@ -245,7 +244,7 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     (event) => (event.currentTarget as HTMLElement).focus({ preventScroll: true }),
     { capture: true },
   );
-  // Check accessibility (HF-064). Go to puts the caret at a block that can hold
+  // Check accessibility. Go to puts the caret at a block that can hold
   // one; `caretRect` is empty for anything that cannot (a table's own id).
   const accessibilityChecker = createAccessibilityChecker({
     getDoc: () => ed.doc,
@@ -312,15 +311,15 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     { command: "layout.arrange.wrap", label: "Wrap text around object", kw: "wrap text square tight through behind front object image shape arrange", buttons: () => [ed.layoutWrapBtn], requires: "object", run: () => openObjectInspectorAt("[data-object-inspector-wrap-select]") },
     { command: "layout.arrange.position", label: "Object position and size", kw: "position size move object image shape arrange exact geometry", buttons: () => [ed.layoutPositionBtn], requires: "object", run: () => openObjectInspectorAt("[data-object-prop=left]") },
     ...breakSurfaceRows(BREAK_IO),
-    // Content controls (`109` RM-34): the Insert band's Controls dropdown, one row
+    // Content controls: the Insert band's Controls dropdown, one row
     // per kind plus Properties, Remove and Choose a value, which need a control at
     // the caret. `group` puts their palette rows under Insert.
     ...contentControlSurfaceRows(() => ed.contentControls),
-    // Protect form and Form roles (`docs/153` review.protect-form, shell.form-roles):
-    // rows at the foot of the same dropdown, in the Review menu and the palette.
+    // Protect form and Form roles: rows at the foot of the same dropdown, in the
+    // Review menu and the palette.
     { command: "review.protectForm", group: "Review", get label() { return t("forms.protectCommand"); }, kw: "protect form filling in forms lock fields only restrict editing", buttons: () => [], requires: "doc", run: () => void ed.formRoles.protectForm() },
     { command: "forms.roles", group: "Review", get label() { return t("formRoles.command"); }, kw: "form roles who fills fields assign role fill as view form as manager employee", buttons: () => [], requires: "doc", run: () => ed.formRoles.open() },
-    // Link to Previous, Remove and the six page-number positions (HF-192, RM-23):
+    // Link to Previous, Remove and the six page-number positions:
     // palette and Insert-menu rows from `editor_header_footer.mjs`, whose band
     // bar is their in-place face.
     ...ed.headerFooterBand!.surfaceRows(),
@@ -365,8 +364,7 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     // also the block that holds a selected picture or table, since selecting an
     // object puts the caret at its anchor — and a cross-reference is inserted at
     // the caret. `contextMenu: true` is what puts Insert caption on the object and
-    // table right-click menus, the way ONLYOFFICE does
-    // (`DocumentHolderExt.js:46`), from this one declaration.
+    // table right-click menus, from this one declaration.
     {
       command: "reference.caption",
       // English, like every other row here: these labels are read at import, before
@@ -407,10 +405,10 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     { command: "reference.updateFields", label: "Update table of contents…", kw: "update fields refresh recalculate table of contents toc page numbers rebuild", buttons: () => [ed.refUpdateFieldsBtn], requires: "tocField", run: () => ed.tocCommands.update.open() },
     { command: "reference.updateToc.pageNumbers", label: "Update table of contents: page numbers only", kw: "toc contents update page numbers only repaginate refresh", buttons: () => [], requires: "tocField", run: () => void ed.tocCommands.update.run("pageNumbers") },
     { command: "reference.updateToc.entire", label: "Update table of contents: entire table", kw: "toc contents update entire rebuild regenerate headings refresh", buttons: () => [], requires: "tocField", run: () => void ed.tocCommands.update.run("entire") },
-    // Remove, Table of figures and Add text (`docs/153` RM-25), with their
+    // Remove, Table of figures and Add text, with their
     // labels read from the catalogue when the palette builds (`toc_commands.mjs`).
     ...tocSurfaceRows(() => ed.tocCommands),
-    // Go to a note, Note settings, Convert notes (`docs/153` page.note.*): the Notes
+    // Go to a note, Note settings, Convert notes: the Notes
     // group's dropdown, declared in `note_commands.mjs` so its menu and these rows
     // are one table.
     ...noteSurfaceRows(ed),
@@ -466,7 +464,7 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
   // selection. They are declared together on purpose. A margin button wired up on
   // its own would be a second way to open the comment composer, free to drift
   // from the first in what it runs and in when it is available, which is the
-  // command-surface defect class this table exists to prevent (`105` UX-004).
+  // command-surface defect class this table exists to prevent.
   //
   // Enablement is deliberately just "a document is open": the commands
   // themselves report why nothing happened (no change at the cursor, none left to
@@ -481,29 +479,28 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     { command: "review.rejectNext", buttons: () => [ed.reviewRejectBtn], run: () => ed.decideReviewAndAdvance(false) },
     { command: "review.acceptAll", buttons: () => [ed.reviewAcceptAllBtn], run: () => void ed.decideAllReviewChanges(true) },
     { command: "review.rejectAll", buttons: () => [ed.reviewRejectAllBtn], run: () => void ed.decideAllReviewChanges(false) },
-    // Three faces, and the third is on the INSERT band: ONLYOFFICE carries Comment
-    // on both Insert and Collaboration, and Word's Insert tab has a Comments group
-    // of its own. Commenting was already in this editor's Insert MENU (Google
-    // Docs files it at Insert ▸ Comment, which is where `command_taxonomy.mjs`
-    // took it from) but had no Insert BAND button, so in the ribbon chrome — which
-    // has no menu bar (docs/122) — the Insert tab could not reach it at all.
-    // Declared here rather than beside the new button for the reason the comment
-    // above gives: a second wiring is free to drift in what it runs and in when it
-    // is available.
+    // Three faces, and the third is on the INSERT band: Word's Insert tab has a
+    // Comments group of its own. Commenting was already in this editor's Insert
+    // MENU (Google Docs files it at Insert ▸ Comment, which is where
+    // `command_taxonomy.mjs` took it from) but had no Insert BAND button, so in
+    // the ribbon chrome — which has no menu bar — the Insert tab could
+    // not reach it at all. Declared here rather than beside the new button for the
+    // reason the comment above gives: a second wiring is free to drift in what it
+    // runs and in when it is available.
     { command: "review.comment", buttons: () => [ed.reviewCommentBtn, ed.insertCommentBtn, ed.reviewMarginCommentBtn], requires: "range", reasonKey: "review.comment.needsRange", run: () => ed.openReviewComposer() },
-    // `requires: "comment"` — the caret is inside a commented range. Word and
-    // ONLYOFFICE both target that comment rather than a sidebar selection, so a
+    // `requires: "comment"` — the caret is inside a commented range. Word
+    // targets that comment rather than a sidebar selection, so a
     // reviewer never has to open a panel to resolve what they are reading.
     { command: "review.comment.resolve", buttons: () => [ed.reviewResolveBtn], requires: "comment", run: () => void reviewCommentActions.resolve() },
     { command: "review.comment.delete", buttons: () => [ed.reviewDeleteBtn], requires: "comment", run: () => void reviewCommentActions.remove() },
     { command: "review.toggle", buttons: () => [ed.reviewPanelBtn], run: () => ed.toggleReview(), pressed: () => !ed.reviewSidebar.hidden },
     // TWO faces, one command. This table owns their DISABLED state;
     // `compare_documents.mjs` owns the clicks and the pressed states, hence
-    // `ownsClick`. Listing one face only shipped the rail entry dead (`105` UX-004).
+    // `ownsClick`. Listing one face only shipped the rail entry dead.
     { command: "review.compare", buttons: () => [elementOf(ed.scope, "reviewCompareBtn"), elementOf(ed.scope, "railCompare")].filter(Boolean), requires: "doc", reasonKey: "compare.needsDocument", ownsClick: true, run: () => ed.comparePanel.open() },
     // Proofing. Both switches were the whole content of a `Tools` menu, which is
     // one top-level name for two toggles — and one of the two names that scrolled
-    // off the end of the menu bar (`109` HF-097). Word's Review tab opens with a
+    // off the end of the menu bar. Word's Review tab opens with a
     // Proofing group, so that is where they go now that the ribbon is the only
     // navigation axis in this chrome. `requires: "always"`: both are `noDoc`
     // commands — they are preferences, and switching one with no document open is
@@ -511,20 +508,19 @@ export function createCommandSurfaces(ed: EditorCommandSurfacesEd) {
     { command: "tools.spellCheck", buttons: () => [ed.reviewSpellCheckBtn], requires: "always", pressed: () => ed.settings.spellCheck !== false, run: () => ed.setSpellCheckEnabled(ed.settings.spellCheck === false) },
     { command: "tools.grammarCheck", buttons: () => [ed.reviewGrammarCheckBtn], requires: "always", pressed: () => ed.settings.grammarCheck !== false, run: () => ed.setGrammarCheckEnabled(ed.settings.grammarCheck === false) },
     { command: "tools.smartQuotes", buttons: () => [ed.reviewSmartQuotesBtn], requires: "always", pressed: () => ed.autoCorrect.enabled("smartQuotes"), run: () => ed.autoCorrect.toggle("smartQuotes") },
-    // Check accessibility (HF-064): reads the document, so it needs one.
+    // Check accessibility: reads the document, so it needs one.
     { command: "tools.checkAccessibility", buttons: () => [elementOf(ed.scope, "reviewA11yCheckBtn")].filter(Boolean), requires: "doc", reasonKey: "command.needsDocument", run: () => accessibilityChecker.open() },
-    // Word count (HF-051): a document fact, so it needs a document and nothing else.
+    // Word count: a document fact, so it needs a document and nothing else.
     { command: "tools.wordCount", buttons: () => [elementOf(ed.scope, "reviewWordCountBtn")].filter(Boolean), requires: "doc", reasonKey: "command.needsDocument", run: () => ed.wordCount.open() },
     { command: "tools.languages", buttons: () => [ed.reviewProofLanguagesBtn], requires: "always", run: () => ed.proofing.openLanguages() },
-    // Restrict Editing (ADR-052, ADR-059). Declared HERE rather than beside the
+    // Restrict Editing. Declared HERE rather than beside the
     // button for the reason this table gives twice over: one owner for `disabled`,
     // for the reason it carries while disabled, and for the pressed state. The
     // module owns the dialog and the engine call and nothing about the button, so
     // the two cannot disagree about whether a restriction is in force.
     //
-    // `pressed` reads the ENGINE, not what the dialog last asked for — ONLYOFFICE's
-    // Protect button is a state too — so a document that arrives protected shows the
-    // button pressed before anyone opens anything.
+    // `pressed` reads the ENGINE, not what the dialog last asked for, so a document
+    // that arrives protected shows the button pressed before anyone opens anything.
     { command: "review.restrictEditing", buttons: () => [elementOf(ed.scope, "reviewProtectBtn")].filter(Boolean), requires: "doc", reasonKey: "command.needsDocument", pressed: () => ed.documentProtection.isActive(), run: () => ed.documentProtection.open() },
   ];
 

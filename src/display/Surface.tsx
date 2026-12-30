@@ -77,11 +77,12 @@ const toneClass: Record<SurfaceTone, string> = {
 
 const edgeClass: Record<SurfaceEdge, string> = {
   none: "",
-  hairline: "",
-  strong: "",
+  hairline: "border border-edge-faint",
+  strong: "border border-charcoal-border",
   bright: "border border-cream",
   dashed: "border border-dashed border-cream/40",
-  field: "transition-colors",
+  field:
+    "border border-edge-faint transition-colors hover:border-charcoal-border focus-within:border-charcoal-border-strong",
   right: "border border-[color-mix(in_srgb,var(--tone-done)_55%,transparent)]",
   wrong: "border border-[color-mix(in_srgb,var(--tone-failed)_55%,transparent)]",
 };

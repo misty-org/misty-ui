@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Present (⇧P, BRD-21, prototype 5b): full screen, one frame at a time, fitted with a margin.
-// ← → , Space and PageUp / PageDown step; Esc ends. The board stays live: each frame is drawn
+// Present (⇧P): full screen, one frame at a time, fitted with a margin. ← →, Space and PageUp /
+// PageDown step; Esc ends. The board stays live: each frame is drawn
 // from the current shapes, so edits by others appear while presenting. Per person, nothing stored.
 // Loaded on demand.
 import { useEffect, useMemo, useRef, useState } from "react";

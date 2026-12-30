@@ -4,13 +4,13 @@
 // The proofing contract: what crosses the worker boundary, and the whole of
 // what decides a finding.
 //
-// Designed in `docs/146` §4/§5 (the owner's architecture of 2026-09-28),
-// decided in **ADR-042**. It shipped as Increment A — stability — and Increment B
-// (installation) added exactly one thing to it: a per-locale SUPPLEMENT tier,
-// which is what an installed language pack's words arrive as. Nothing here knows
-// how a pack is fetched, verified or stored (`proof_packs.mjs`, `proof_store.mjs`)
-// and nothing here knows about a document profile, which is Increment C; the
-// shapes below leave room for it rather than pretending to carry it.
+// The owner's architecture of 2026-09-28. It shipped as
+// Increment A — stability — and Increment B (installation) added exactly one thing
+// to it: a per-locale SUPPLEMENT tier, which is what an installed language pack's
+// words arrive as. Nothing here knows how a pack is fetched, verified or stored
+// (`proof_packs.mjs`, `proof_store.mjs`) and nothing here knows about a document
+// profile, which is Increment C; the shapes below leave room for it rather than
+// pretending to carry it.
 //
 // ## Why this file is pure, and stays pure
 //
@@ -22,8 +22,8 @@
 //      browser with no `Worker` (or an embed that refuses one) gets identical
 //      findings, because `createProofResponder()` is what both call. Two
 //      implementations of one rule diverge; this repository has paid for that
-//      lesson elsewhere (SKILL.md §8, "prefer one mechanism over two").
-//   2. **ADR-042 §6 — proofing is a separate optional package with host-injected
+//      lesson elsewhere ("prefer one mechanism over two").
+//   2. **the design — proofing is a separate optional package with host-injected
 //      network and storage.** Nothing here may reach a webapp global or assume
 //      the editor's own `fetch`. Dictionary TEXT arrives as a message payload;
 //      who fetched it, and under what host policy, is not this module's
@@ -35,7 +35,7 @@
 //
 //   * **A missing or failed word list is UNAVAILABLE, never empty.** An empty
 //     dictionary means "no word is known", which underlines the whole document.
-//     That was a real, measured defect (`docs/146` §2, the CORRECTION) and the
+//     That was a real, measured defect (the CORRECTION) and the
 //     type below makes it unrepresentable: `null` is "not loaded yet",
 //     `UNAVAILABLE` is "asked and refused", and only a parsed pair checks
 //     anything.
@@ -44,7 +44,7 @@
 //   * **Offsets on the wire are UTF-16** — JS string indices into
 //     `ProofInput.text` — because the worker operates on JS strings. The
 //     conversion to the engine's UTF-8 byte offsets happens once, in the
-//     document adapter (`spell_check.mjs`), and nowhere else (`docs/146` §5).
+//     document adapter (`spell_check.mjs`), and nowhere else.
 
 import { findMisspellings, parseDictionary, parseGlossary, suggestionsFor } from "./spelling";
 import { findGrammarIssues, grammarSupports } from "./grammar";
@@ -209,8 +209,8 @@ export const PROOF_MESSAGE = Object.freeze({
  *  collapsing two of them is what flagged every word in the document. */
 export const UNAVAILABLE = "unavailable" as const;
 
-/** The version of the shipped word lists and rules — the BASIC tier `docs/146`
- *  §6 describes, which is the data already in `webapp/dict/`.
+/** The version of the shipped word lists and rules — the BASIC tier the design
+ *  describes, which is the data already in the word lists.
  *
  *  It is one half of the cache key's `activePackVersion`: Increment B's
  *  `proof_packs.mjs` composes this constant, how much of the basic tier has
@@ -224,7 +224,7 @@ export const BASIC_PACK_VERSION = "basic-1";
  *  scan on.
  *
  *  Suggestions are computed while checking rather than on right-click, which
- *  reverses `docs/114` §5.4 — see the correction recorded there. The reversal is
+ *  reverses the design — see the correction recorded there. The reversal is
  *  only sound because the work is off the main thread, and "off the main thread"
  *  is not the same as "unbounded": a window of 400 paragraphs of gibberish would
  *  otherwise put thousands of dictionary scans in front of the findings the
@@ -244,7 +244,7 @@ const SUGGESTION_MEMO_LIMIT = 500;
 /**
  * The cache key for one paragraph's findings.
  *
- * `docs/146` §4: `(documentId, paragraphId, paragraphRevision, locale,
+ * `(documentId, paragraphId, paragraphRevision, locale,
  * activePackVersion, settingsRevision, profileRevision)`. Every part is here
  * because every part changes the ANSWER for the same text:
  *
@@ -262,7 +262,7 @@ const SUGGESTION_MEMO_LIMIT = 500;
  *     user has switched off. This replaces the `cache.clear()` that used to
  *     follow every Ignore: clearing threw away every OTHER paragraph's work to
  *     express "one word changed".
- *   * `profileRevision` — the document terminology profile of `docs/146` §7.
+ *   * `profileRevision` — the document terminology profile of the design.
  *     **Constant until Increment C builds one.** It is in the key's shape now,
  *     and said to be constant here, rather than being added later by somebody
  *     who has to rediscover why the key has to hold it.
@@ -290,7 +290,7 @@ export function proofCacheKey({
 /**
  * Whether a reply still describes the document as it is now.
  *
- * `docs/146` §4: "Before painting or replacing, verify document ID and
+ * "Before painting or replacing, verify document ID and
  * paragraph revision; discard stale findings." The worker is asynchronous, so
  * every reply is about a past state by construction; this is the one question
  * that decides whether that past is still the present.
@@ -325,7 +325,7 @@ export function isFreshResult(
 /**
  * Every finding in one paragraph, in document order, with UTF-16 offsets.
  *
- * This is the whole of the decision — the stages `docs/146` §4 names, minus the
+ * This is the whole of the decision — the stages the design names, minus the
  * ones no increment has built (confusion candidates and consistency are
  * Increment D and C). It is a plain function of its input and its resources so
  * that a test can hold the resources still and vary one thing.
@@ -343,8 +343,8 @@ export function proofParagraph(input: ProofInput, resources: ProofResources): Pr
   // Decided from the dictionary ALONE. A locale with no list, or one whose list
   // failed to arrive, contributes no spelling findings — never every word.
   const words = resources.dictionaries.get(locale);
-  // The installed language pack for this locale, if one is active (`docs/146`
-  // §6, ADR-042). A FOURTH tier, never folded into the glossary — `isKnownWord`'s
+  // The installed language pack for this locale, if one is active. A FOURTH tier,
+  // never folded into the glossary — `isKnownWord`'s
   // docstring says why, and it is a difference in lifetime rather than in taste.
   // Absent is `null`, and `null` accepts nothing extra; there is no "empty pack"
   // state, for the same reason there is no empty dictionary.
@@ -377,9 +377,9 @@ export function proofParagraph(input: ProofInput, resources: ProofResources): Pr
 
   // ---- Grammar -------------------------------------------------------------
   // Independent of every spelling asset, deliberately and by construction: it
-  // reads `text` and nothing else. The owner rated grammar above spelling
-  // (`docs/114`), and a grammar mark that waits on a word list it never
-  // consults is the coupling `docs/146` §2 asked to be removed.
+  // reads `text` and nothing else. The owner rated grammar above spelling, and
+  // a grammar mark that waits on a word list it never
+  // consults is the coupling the design asked to be removed.
   if (input.grammar && grammarSupports(locale)) {
     for (const issue of findGrammarIssues(text, { ignored: resources.ignoredRules })) {
       findings.push({
@@ -439,7 +439,7 @@ export function createProofResponder(): ProofResponder {
       // memo keyed only by the word and the settings would serve the pre-install
       // answer for the life of the worker, which is the same defect the result
       // cache had — an answer that was correct when it was computed being served
-      // after the resources moved (`docs/146` §2, finding 2).
+      // after the resources moved (finding 2).
       const key = `${resources.packVersion}\u0000${locale}\u0000${resources.settingsRevision}\u0000${word}`;
       const hit = memo.get(key);
       if (hit) {

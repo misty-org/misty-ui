@@ -22,7 +22,7 @@ export function Switch({ on }: { on: boolean }) {
     transform: [{ translateX: at.get() * 18 }],
   }));
   return (
-    <Animated.View pointerEvents="none" style={track} className="h-5 w-9 justify-center rounded-full border-[0.5px] border-control-active px-[1.75px]">
+    <Animated.View pointerEvents="none" style={track} className="h-5 w-9 justify-center rounded-full border-[1px] border-control-active px-[2px]">
       <Animated.View style={thumb} className="size-4 rounded-full" />
     </Animated.View>
   );

@@ -3,7 +3,11 @@
 .n-root {
   --app: var(--misty-theme-bg);
   --page: var(--misty-theme-bg);
-  --panel: color-mix(in srgb, var(--misty-theme-text) 3%, var(--misty-theme-bg));
+  --panel: color-mix(
+    in srgb,
+    var(--misty-theme-text) 3%,
+    var(--misty-theme-bg)
+  );
   --sunk: color-mix(in srgb, var(--misty-theme-text) 5%, var(--misty-theme-bg));
   --pop: var(--misty-theme-card);
   --hover: color-mix(in srgb, var(--misty-theme-text) 6%, transparent);
@@ -11,9 +15,17 @@
   --line: var(--misty-theme-border);
   --line-2: var(--misty-theme-border-strong);
   --fg: var(--misty-theme-text);
-  --fg-2: color-mix(in srgb, var(--misty-theme-text) 76%, var(--misty-theme-bg));
+  --fg-2: color-mix(
+    in srgb,
+    var(--misty-theme-text) 76%,
+    var(--misty-theme-bg)
+  );
   --fg-3: var(--misty-theme-text-muted);
-  --fg-4: color-mix(in srgb, var(--misty-theme-text) 38%, var(--misty-theme-bg));
+  --fg-4: color-mix(
+    in srgb,
+    var(--misty-theme-text) 38%,
+    var(--misty-theme-bg)
+  );
   --n-blue: color-mix(in srgb, var(--color-tone-blue) 18%, transparent);
   --n-thread: color-mix(in srgb, var(--color-tone-amber) 20%, transparent);
   --n-thread-now: color-mix(in srgb, var(--color-tone-amber) 42%, transparent);
@@ -50,6 +62,23 @@
 }
 .n-root[data-touch] .n-column {
   padding: 20px 20px 0;
+}
+
+/* The closed contents marks. A thin margin has room for short marks alone; pressing between them
+   opens the list. */
+.n-root[data-touch] .n-contents {
+  padding-left: 0;
+}
+.n-root[data-touch] .n-contents .n-contents-button {
+  display: none;
+}
+.n-root[data-touch] .n-contents .n-contents-mark {
+  max-width: 12px;
+}
+@media (max-width: 760px) {
+  .n-contents {
+    padding-left: 0 !important;
+  }
 }
 
 /* The icon and the title */
@@ -209,7 +238,7 @@ button.n-icon:hover {
   width: 16px;
   height: 16px;
   box-sizing: border-box;
-  border: 1.5px solid var(--misty-theme-text-muted);
+  border: 2px solid var(--misty-theme-text-muted);
   border-radius: 3px;
 }
 .n-line[data-kind="todo"][data-checked="true"] > .n-mark::before {
@@ -317,7 +346,8 @@ button.n-icon:hover {
 .n-empty[data-kind="heading"] > .n-text::before {
   content: "Heading";
 }
-.n-empty:is([data-kind="bullet"], [data-kind="number"]).n-here > .n-text::before {
+.n-empty:is([data-kind="bullet"], [data-kind="number"]).n-here
+  > .n-text::before {
   content: "List";
 }
 .n-empty[data-kind="todo"] > .n-text::before {
@@ -342,7 +372,10 @@ button.n-icon:hover {
 
 /* Words */
 .n-page ::selection {
-  background: color-mix(in srgb, var(--color-tone-blue) 38%, transparent);
+  background: var(
+    --n-selection,
+    color-mix(in srgb, var(--color-tone-blue) 38%, transparent)
+  );
   color: inherit;
 }
 .n-body .n-text code {
@@ -402,12 +435,17 @@ button.n-icon:hover {
 }
 .n-body:has(.n-picked) {
   caret-color: transparent;
-}
-.n-body:has(.n-picked) ::selection {
-  background: transparent;
+  --n-selection: transparent;
 }
 .n-flash {
   background: var(--n-blue);
+}
+.n-body .misty-canvas-find-hit {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-tone-amber) 28%, transparent);
+}
+.n-body .misty-canvas-find-hit.cur {
+  background: color-mix(in srgb, var(--color-tone-amber) 58%, transparent);
 }
 
 /* Colors of a block, of words, and of the choices in the menu */
@@ -435,7 +473,10 @@ button.n-icon:hover {
 [data-color^="red"] {
   --hue: var(--color-tone-red);
 }
-:is(.n-row, .n-tint, .n-chip)[data-color]:not([data-color$="_bg"], [data-color=""]) {
+:is(.n-row, .n-tint, .n-chip)[data-color]:not(
+    [data-color$="_bg"],
+    [data-color=""]
+  ) {
   color: var(--hue);
 }
 :is(.n-row, .n-tint, .n-chip)[data-color$="_bg"] {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Server rack (DGM-14.7): generic rack-mounted units, front view, no vendor faceplates. A unit is
+// Server rack: generic rack-mounted units, front view, no vendor faceplates. A unit is
 // 240 board units wide and 24 per rack unit (U); the cabinet is a container that holds them.
 import { at, join, type Item, type LibraryData } from "./geo";
 

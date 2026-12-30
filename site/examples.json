@@ -250,13 +250,6 @@
     "wide": false,
     "order": 28
   },
-  "display/AppLogoImage": {
-    "name": "AppLogoImage",
-    "file": "icons/AppLogos.tsx",
-    "about": "No image given: the app's initial.",
-    "wide": false,
-    "order": 24
-  },
   "display/Avatar": {
     "name": "Avatar",
     "file": "display/Avatar.tsx",
@@ -326,13 +319,6 @@
     "about": "",
     "wide": false,
     "order": 13
-  },
-  "display/LetterTile": {
-    "name": "LetterTile",
-    "file": "icons/LetterTile.tsx",
-    "about": "",
-    "wide": false,
-    "order": 40
   },
   "display/ListCard": {
     "name": "ListCard",
@@ -1061,13 +1047,6 @@
     "wide": true,
     "order": 24
   },
-  "patterns/ComputerRow": {
-    "name": "ComputerRow",
-    "file": "patterns/home/ComputerRow.tsx",
-    "about": "A member's computers on a home, with what runs on each under it.",
-    "wide": false,
-    "order": 127
-  },
   "patterns/CustomizableBar": {
     "name": "CustomizableBar",
     "file": "patterns/CustomizableBar.tsx",
@@ -1178,11 +1157,12 @@
     "wide": false,
     "order": 19
   },
-  "patterns/PersonProfile": {
-    "name": "PersonProfile · PersonProfileSection",
-    "file": "patterns/channel/PersonProfile.tsx",
-    "about": "",
-    "order": 15
+  "patterns/Office": {
+    "name": "Office",
+    "file": "patterns/office/Office.tsx",
+    "about": "All of someone's agents at work, as a floor plan: a building for each computer, a room for each project, a desk for each agent at work, and a lounge with six seats for the idle ones.",
+    "wide": true,
+    "order": 79
   },
   "patterns/PersonRow": {
     "name": "PersonRow",
@@ -1340,33 +1320,12 @@
     "about": "Browse changed files by folder and select a patch.",
     "order": 30
   },
-  "patterns/WorkspaceBoard": {
-    "name": "WorkspaceBoard",
-    "file": "navigation/workspaces/WorkspaceBoard.tsx",
-    "about": "Search and organize local workspaces by status. Drag a workspace or move a focused card with Alt, Shift and the arrow keys.",
-    "wide": true,
-    "order": 23
-  },
-  "patterns/WorkspaceComposer": {
-    "name": "WorkspaceComposer",
-    "file": "navigation/workspaces/WorkspaceComposer.tsx",
-    "about": "Give a workspace a suggested or custom name, set its status and optionally link a project.",
-    "wide": true,
-    "order": 21
-  },
   "patterns/WorkspaceFileTree": {
     "name": "WorkspaceFileTree",
     "file": "navigation/workspaces/WorkspaceFileTree.tsx",
     "about": "Lazily browse the current workspace and jump to files by path.",
     "wide": true,
     "order": 27
-  },
-  "patterns/WorkspaceJumpPalette": {
-    "name": "WorkspaceJumpPalette",
-    "file": "navigation/workspaces/WorkspaceJumpPalette.tsx",
-    "about": "Jump to a recent workspace, find one by project or status, or restore an archived workspace.",
-    "wide": true,
-    "order": 22
   },
   "patterns/ZoomControl": {
     "name": "ZoomControl",

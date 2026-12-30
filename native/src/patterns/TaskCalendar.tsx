@@ -159,7 +159,7 @@ export function TaskCalendar({
             />
             <IconButton label="Next month" icon={ChevronRight} onPress={() => onMonthChange(dayString(addMonths(first, 1)))} />
           </View>
-          <View {...hidden()} className="flex-row border-b-[0.5px] border-charcoal-border pb-1">
+          <View {...hidden()} className="flex-row border-b-[1px] border-charcoal-border pb-1">
             {[0, 1, 2, 3, 4, 5, 6].map((at) => (
               <Text key={at} oneLine size="caption" tone="muted" className="flex-1 text-center">{dayDate(shift(monthStart, at)).toLocaleDateString(undefined, { weekday: "short" })}</Text>
             ))}
@@ -167,7 +167,7 @@ export function TaskCalendar({
           <HoldDrag onStart={(at) => begin(at.x, at.y)} onCarry={(at) => carry(at.x, at.y)} onEnd={end}>
             <View collapsable={false} onLayout={(event) => setWide(event.nativeEvent.layout.width)}>
               {weeks.map((week) => (
-                <View key={week.start} style={{ height: week.height }} className="border-b-[0.5px] border-charcoal-border">
+                <View key={week.start} style={{ height: week.height }} className="border-b-[1px] border-charcoal-border">
                   <View className="absolute inset-0 flex-row">
                     {week.more.map((more, at) => {
                       const date = shift(week.start, at);
@@ -210,7 +210,7 @@ export function TaskCalendar({
                       pointerEvents="none"
                       {...hidden()}
                       style={{ left: from * each + 1, width: (to - from + 1) * each - 2, top: top + at * lane, height: lane - 2 }}
-                      className={cn("absolute justify-center overflow-hidden rounded-sm border-[0.5px] px-1", isClosedTask(item.status) ? "border-transparent bg-row-active" : "border-charcoal-border-strong bg-charcoal-hover", drag?.id === item.id && "opacity-40")}
+                      className={cn("absolute justify-center overflow-hidden rounded-sm border-[1px] px-1", isClosedTask(item.status) ? "border-transparent bg-row-active" : "border-charcoal-border-strong bg-charcoal-hover", drag?.id === item.id && "opacity-40")}
                     >
                       <Text maxFontSizeMultiplier={1.3} numberOfLines={wrap ? 2 : 1} ellipsizeMode="clip" size="micro" tone={isClosedTask(item.status) ? "muted" : "bright"}>
                         {item.children?.length ? `${item.title} (${item.children.join(", ")})` : item.title}

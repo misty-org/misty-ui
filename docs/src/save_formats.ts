@@ -4,8 +4,8 @@
 // compatibility chip says, and the one step that puts bytes on the visitor's
 // disk.
 //
-// Extracted from `main.js` to pay for the host contract's wiring (`docs/126`
-// phase 2) — the file was AT its ratchet with zero slack, and the honest ways to
+// Extracted from `main.js` to pay for the host contract's wiring — the file was
+// AT its ratchet with zero slack, and the honest ways to
 // go green are to put the new code in a module or take something else out
 // (`module_seams.test.mjs`). This is the something else, and it is worth more
 // than the lines: three questions that could only be asked by loading an 16k-line

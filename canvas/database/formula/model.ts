@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Formula, relation and rollup fields in the Y.Doc (ADR-078, docs/15 §4). Only definitions and
+// Formula, relation and rollup fields in the Y.Doc. Only definitions and
 // relation row ids are stored; values come from the engine (./engine.ts).
 
 import * as Y from "yjs";
 import { databasesRoot, DB_ORIGIN, fieldsOf, fieldY, nid, readDb, rowsOf, tx } from "../model";
 import type { CellValue, DbField, FieldType, RelDef, RollDef } from "../types";
 
-/** Links to a deleted target database are kept this long (prototype 4a). */
+/** Links to a deleted target database are kept this long. */
 export const GONE_DAYS = 30;
 
 /** Turns a field into a formula, relation or rollup field: computed fields keep no cells. */
@@ -70,7 +70,7 @@ const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is str
 
 /**
  * Sets a relation cell. Two-way: the reverse cells in the target follow in the same
- * transaction (prototype 2c), so other clients see both sides at once.
+ * transaction, so other clients see both sides at once.
  */
 export function setRelation(doc: Y.Doc, dbId: string, rowId: string, f: DbField, next: string[]) {
   doc.transact(() => {
@@ -98,7 +98,7 @@ export function setRelation(doc: Y.Doc, dbId: string, rowId: string, f: DbField,
   }, DB_ORIGIN);
 }
 
-/** Deleting one side of a two-way relation keeps the other side as one-way (prototype 2c). */
+/** Deleting one side of a two-way relation keeps the other side as one-way. */
 export function unpairBack(doc: Y.Doc, f: DbField) {
   const rel = f.rel;
   if (!rel?.two || !rel.back) return;
@@ -112,7 +112,7 @@ export function unpairBack(doc: Y.Doc, f: DbField) {
 const dayNum = (iso: string) => Math.floor(Date.parse(iso + "T00:00:00Z") / 86_400_000);
 
 /**
- * Same-canvas relations whose target database is gone (prototype 4a): `goneAt` is stamped the
+ * Same-canvas relations whose target database is gone: `goneAt` is stamped the
  * first time, the ids are kept for 30 days so restoring the database brings the links back, and
  * cleared after. A target that is back loses its `goneAt`. Editors only; returns what changed.
  */

@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 import { currentScope } from "./scope";
 
-// THE CHROME'S ONE LENGTH: the root font size (`docs/109` HF-413).
+// THE CHROME'S ONE LENGTH: the root font size.
 //
 // Every chrome length in `style.css` is rem, and the root is a fluid curve
 // (16px across 1280-1440px, 14px at 1024px, 20px at 2560px) times

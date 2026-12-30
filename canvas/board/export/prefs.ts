@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The export background, remembered per person on this device (BRD-20: default Light).
+// The export background, remembered per person on this device (default Light).
 export type ExportBg = "transparent" | "light" | "dark";
 const KEY = "misty.canvas.board.exportBg";
 

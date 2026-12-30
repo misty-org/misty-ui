@@ -1,5 +1,5 @@
 import { Gauge, MoreHorizontal, RefreshCw, TriangleAlert } from "lucide-react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "../../class_names";
 import { Button } from "../../controls/Button";
 import { IconButton } from "../../controls/IconButton";
@@ -27,7 +27,7 @@ import {
   type UsageProvider,
   type UsageRow,
 } from "./usage_model";
-import { usageTailTone, usageTone } from "./usage_tone";
+import { usageTone } from "./usage_tone";
 
 export type { UsageDisplay, UsageProvider, UsageLimit } from "./usage_model";
 
@@ -69,10 +69,6 @@ function ProviderChipContent({
   const detailed = Boolean(showMeters && !format.tightestOnly);
   const credits = !format.compact && row.creditsLabel;
   const hasWindows = row.windows.length > 0;
-  const anyBlocked = row.windows.some((w) => w.blocked);
-  const headline = hasWindows ? percentage(row.highest, display) : 0;
-  const tone = usageTone(row.highest, anyBlocked);
-  const tail = usageTailTone(row.highest, anyBlocked);
 
   return (
     <>
@@ -125,24 +121,6 @@ function ProviderChipContent({
       })}
       {credits && (
         <span className="text-caption text-cream tabular-nums">{credits}</span>
-      )}
-      {hasWindows && !detailed && (
-        <span
-          aria-hidden="true"
-          className="misty-usage-chip-track"
-          style={
-            {
-              "--usage-tone": tone,
-              "--usage-tail": tail,
-              "--usage-fill": `${headline > 0 ? Math.max(8, headline) : 0}%`,
-            } as CSSProperties
-          }
-        >
-          <span
-            className="misty-usage-chip-fill"
-            style={{ opacity: headline > 0 ? 0.85 : 0 }}
-          />
-        </span>
       )}
     </>
   );

@@ -23,7 +23,7 @@ export interface Shape {
   text?: string;
   /** Shapes with the same group id select and move together. */
   group?: string;
-  /** rect: small uppercase label in the corner (frames) */
+  /** rect: small uppercase label in the corner */
   label?: string;
   dashed?: boolean;
   /** text: font size; sticky/rect/ellipse/diamond: text size (default 14) */
@@ -38,7 +38,7 @@ export interface Shape {
   /** arrow: "elbow" for an orthogonal route; "straight" (or unset with a binding) for a line */
   route?: ArrowRoute;
   /**
-   * arrow with `route: "elbow"`: "avoid" routes around other shapes (ADR-047, router.ts). Stored
+   * arrow with `route: "elbow"`: "avoid" routes around other shapes. Stored
    * intent only; the route is derived. Older clients and the exporters draw the plain elbow (the
    * exporters use the stored `pts` while their ends still match).
    */
@@ -53,7 +53,7 @@ export interface Shape {
   /** image: alt text / file name */
   alt?: string;
   /*
-   * Diagram fields (ADR-045, Proposed). All optional and additive: 0.1.x clients ignore them and
+   * Diagram fields (Proposed). All optional and additive: 0.1.x clients ignore them and
    * keep them when they edit the shape (compat.test.ts). `type` stays one of the nine legacy
    * types (the kind's base), so older clients and the Rust exporter draw the base shape.
    */
@@ -63,7 +63,7 @@ export interface Shape {
   kindVersion?: number;
   /**
    * Kind-specific properties. Stored as a nested Y.Map, one key per property, so concurrent edits
-   * of different properties merge (ADR-045); read as a plain object (`toJSON`). `updateShape` with
+   * of different properties merge; read as a plain object (`toJSON`). `updateShape` with
    * `props` merges per field (`undefined` removes one). The plain-object form that 0.1.x copies
    * write reads the same and is converted on the next edit.
    */
@@ -71,14 +71,14 @@ export interface Shape {
   /** Named connection points in addition to the five legacy anchors (see ports.ts). */
   ports?: Port[];
   /*
-   * Whiteboard UX pass (BRD-18..22, docs/prototypes/board-ux-approved). Additive: 0.1.x clients
-   * ignore these keys and keep them when they edit the shape.
+   * Whiteboard UX pass. Additive: 0.1.x clients ignore these keys and keep them
+   * when they edit the shape.
    */
   /** Locked: selectable (to unlock), never moved, resized, deleted or picked by the marquee. */
   locked?: boolean;
   /** A link the shape opens: http(s) or mailto only (`safeLink`). */
   link?: string;
-  /** Style (BRD-22, style/style.ts): stroke width, dash, opacity %, font, rotation in degrees. */
+  /** Style (style/style.ts): stroke width, dash, opacity %, font, rotation in degrees. */
   sw?: number;
   dash?: "dashed" | "dotted";
   op?: number;
@@ -172,7 +172,7 @@ function presetShapes(kind: BoardPreset): Omit<Shape, "id">[] {
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Y.AbstractType);
 
-/** `props` as stored: a nested Y.Map, one key per property, so edits merge per field (ADR-045). */
+/** `props` as stored: a nested Y.Map, one key per property, so edits merge per field. */
 function propsToY(v: Record<string, unknown>): Y.Map<unknown> {
   const m = new Y.Map<unknown>();
   for (const [k, x] of Object.entries(v)) if (x !== undefined) m.set(k, x);
@@ -208,12 +208,12 @@ function mergeProps(s: Y.Map<unknown>, patch: unknown) {
 }
 
 /*
- * Concurrent creation of the nested `props` map (DGM-18). Two clients giving a shape its first
+ * Concurrent creation of the nested `props` map. Two clients giving a shape its first
  * property at the same time (or both converting a 0.1.1 plain-object `props`) each set the key
  * `props` to a new Y.Map; Yjs keeps one of two concurrent values of a key, so the other client's
  * fields would be lost. The client whose map lost copies the fields it wrote into the winning map
  * when the remote update arrives (keys the winner already has keep their value), so the fields
- * merge as ADR-045 requires. Only maps this client created are watched, until the shape goes.
+ * merge as the design requires. Only maps this client created are watched, until the shape goes.
  */
 interface Created {
   shape: Y.Map<unknown>;

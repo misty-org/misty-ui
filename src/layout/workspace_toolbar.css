@@ -135,13 +135,6 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  mask-image: linear-gradient(
-    to right,
-    #000 var(--cover-left, 0px),
-    transparent var(--cover-left, 0px),
-    transparent var(--cover-right, 0px),
-    #000 var(--cover-right, 0px)
-  );
   &[data-hidden] {
     display: none;
   }

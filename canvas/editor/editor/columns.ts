@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Columns layout (LAY-01): 2–4 columns, widths snapped to quarters, optional column titles,
+// Columns layout: 2–4 columns, widths snapped to quarters, optional column titles,
 // the active column tinted, add / resize / remove affordances. Everything that is not the
 // schema is a ProseMirror plugin with DOM widgets (no React, no extra chunk).
 //
-// File format (docs/15 §4, ADR-025): `columns.widths` = "25,75" (whole percents, one per
+// File format: `columns.widths` = "25,75" (whole percents, one per
 // column, absent = equal); `column.title` = optional label line (absent = none).
 import { Extension, type Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";

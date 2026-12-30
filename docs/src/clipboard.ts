@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Rich-clipboard bridge: building/parsing the `text/html` clipboard payload
-// for copy/paste (docs/67-EDITOR-UX-GAP-ANALYSIS.md, "Native clipboard
-// fidelity"). Scoped to paragraphs, run formatting, and hyperlinks — the
-// P0 daily-editing surface; tables/lists/images remain plain text.
+// for copy/paste ("Native clipboard fidelity"). Scoped to paragraphs, run
+// formatting, and hyperlinks — the P0 daily-editing surface;
+// tables/lists/images remain plain text.
 //
 // The WASM engine (`doc.copyRichRuns`/`doc.pasteRichRuns`) is the single
 // source of truth for the run shape: `{ text, bold?, italic?, underline?,
@@ -119,7 +119,7 @@ export function runsToHtml(runs: ClipboardRun[], outline: ClipboardOutlineEntry[
 const MAX_LIST_LEVEL = 8;
 
 /** Renders paragraph bodies with the block structure `doc.copyBlockOutline`
- *  reports (`docs/174` TA-12): `<h1>`–`<h6>` for headings, nested `<ul>`/`<ol>`
+ *  reports: `<h1>`–`<h6>` for headings, nested `<ul>`/`<ol>`
  *  for list items, and a `<table>` for consecutive paragraphs of one table —
  *  what Word and Google Docs read back as a heading, a list and a table instead
  *  of flat paragraphs.
@@ -312,7 +312,7 @@ export function htmlToRuns(root: Node): ClipboardRun[] {
 
 const LIST_TAGS = new Set(["UL", "OL"]);
 
-/** `<h1>`..`<h6>` and the heading level each pastes as (`docs/174` TA-11). */
+/** `<h1>`..`<h6>` and the heading level each pastes as. */
 const HEADING_TAGS = new Map<string, number>([["H1", 1], ["H2", 2], ["H3", 3], ["H4", 4], ["H5", 5], ["H6", 6]]);
 
 /** The elements that make a paste STRUCTURED: a wrapper holding one is recursed
@@ -379,7 +379,7 @@ function collectStructuredBlocks(root: Node, out: StructuredBlock[]) {
       continue;
     }
     // A heading is one paragraph that takes the matching Heading N style. It
-    // used to be flattened into body text with nothing said (TA-11).
+    // used to be flattened into body text with nothing said.
     if (HEADING_TAGS.has(tag)) {
       const runs = htmlToRuns(element).filter((run) => !run.paragraphBreak && run.text);
       if (runs.length) out.push({ kind: "paragraph", runs, heading: HEADING_TAGS.get(tag) });
@@ -523,7 +523,7 @@ function applyInlineStyle(format: RunFormat, style: string | null) {
   // and a font name is case-sensitive to everything that matches it. Kept
   // whether or not this machine has the face: Word keeps the name and
   // substitutes at render time, and dropping it would lose it from the saved
-  // file too (TA-11).
+  // file too.
   const family = parseFontFamily(style);
   if (family) format.font = family;
 

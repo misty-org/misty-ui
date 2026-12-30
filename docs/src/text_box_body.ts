@@ -4,7 +4,7 @@
 // insets, the vertical alignment, the overflow and the autofit — between the
 // engine's JSON and the inspector's fields.
 //
-// Why this is its own module (`docs/109` HF-253): the engine has had
+// Why this is its own module: the engine has had
 // `textBoxBodyProperties` / `setTextBoxBodyProperties` and the inspector had a
 // "Text box body" section, and the section did NOTHING. The model serialises
 // camelCase (`verticalAnchor`, `autoFit`, …) and leaves out every field that is
@@ -14,7 +14,7 @@
 //   * the fields always showed Top / Overflow / Fixed and 0 in insets, whatever
 //     the text box really had — Word's own default insets are 0.1in and 0.05in;
 //   * Apply returned silently on every text box that still had default insets,
-//     which is every text box anyone inserts — a dead control (`SKILL` §10);
+//     which is every text box anyone inserts — a dead control;
 //   * and had it got past that, it would have written snake_case keys into a
 //     record the model parses with `deny_unknown_fields`, and been refused.
 //

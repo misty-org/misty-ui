@@ -3,7 +3,7 @@
 
 // The clipboard: cut, paste (plain, rich, tracked, structured HTML), Paste as
 // text, composed text, and the Paste options affordance. Moved out of `main.js`
-// unchanged (docs/177); it reaches the rest of the editor only through the
+// unchanged; it reaches the rest of the editor only through the
 // context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { extractMarker, htmlToRuns, htmlToStructured } from "./clipboard";
@@ -101,7 +101,7 @@ export const pasteOptionsHooks = defineLocal("pasteOptions", () => ({
   menuKeyDown: (_event: KeyboardEvent): void => {},
 }));
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createClipboard(ed: EditorClipboardEd) {
   function editorClipboardEvent(event: Event) {
@@ -159,7 +159,7 @@ export function createClipboard(ed: EditorClipboardEd) {
       return;
     }
     const landed = await ed.runEdit(() => ed.doc!.insertPlainTextAs(anchor.node, anchor.offset, focus.node, focus.offset, text, actionKind), { text: true });
-    // A pasted lone address becomes a link, as its own undo step (RM-19).
+    // A pasted lone address becomes a link, as its own undo step.
     if (landed && actionKind === "paste") await ed.autoCorrect.afterPaste(text);
   }
 
@@ -170,17 +170,17 @@ export function createClipboard(ed: EditorClipboardEd) {
   }
 
   /**
-   * Suggesting-mode rich paste at a collapsed caret, single paragraph only
-   * (REVIEW-GAP-008): inserts each clipboard run as its own tracked
-   * `suggestStyledInsert`, chained under one gesture (`typingSessionForKey`)
-   * so the whole paste is one review card and one Undo step — the same
-   * paragraph-snapshot coalescing real adjacent keystrokes already use (docs
-   * 82 §3; see `suggest_insert`'s `continuing_group` in misty-docs-wasm).
-   * This is what lets a rich paste keep its bold/italic/color/etc. per run
-   * instead of flattening to one plain-text tracked insertion.
+   * Suggesting-mode rich paste at a collapsed caret, single paragraph only:
+   * inserts each clipboard run as its own tracked `suggestStyledInsert`,
+   * chained under one gesture (`typingSessionForKey`) so the whole paste is one
+   * review card and one Undo step — the same paragraph-snapshot coalescing real
+   * adjacent keystrokes already use (see `suggest_insert`'s `continuing_group`
+   * in misty-docs-wasm). This is what lets a rich paste keep its
+   * bold/italic/color/etc. per run instead of flattening to one plain-text
+   * tracked insertion.
    *
    * Returns whether it handled the paste. It does not: multi-paragraph
-   * content (`paragraphBreak` runs — REVIEW-GAP-009's structural-tracking
+   * content (`paragraphBreak` runs — the structural-tracking
    * backlog), or a paste that also needs to replace an existing selection (no
    * tracked multi-run *replacement* group exists yet — the model's
    * `RevisionGroupKind::Replacement` requires exactly one deletion plus one
@@ -228,7 +228,7 @@ export function createClipboard(ed: EditorClipboardEd) {
       // drifted on every curly quote, em dash or accent — the rest of the paste
       // then landed inside an earlier run, or was refused outright. The caret in
       // the EditResult `applyEditResult` just installed is the engine's own answer
-      // for where that run ended, so read it back instead (docs/104 T-09).
+      // for where that run ended, so read it back instead.
       node = ed.selection!.focus.node;
       offset = ed.selection!.focus.offset;
     }
@@ -270,7 +270,7 @@ export function createClipboard(ed: EditorClipboardEd) {
       // No plain-text fallback could be derived (malformed clipboard payload, or
       // an entirely non-text rich fragment) — `doc.pasteRichRuns` has no tracked
       // representation, so this must fail closed rather than silently apply
-      // untracked (REVIEW-GAP-004).
+      // untracked.
       ed.blockUntrackedInSuggesting();
       return;
     }
@@ -295,7 +295,7 @@ export function createClipboard(ed: EditorClipboardEd) {
       } catch { /* not JSON — treat as no usable internal payload below */ }
       // A structured fragment (`{ blocks, runs }`) reconstructs tables/lists in
       // Editing mode; Suggesting mode has no tracked representation for structural
-      // paste (GAP-009), so it uses the flat runs. If the engine declines the
+      // paste, so it uses the flat runs. If the engine declines the
       // structured paste (a range selection, or a caret inside a table cell), fall
       // back to the flat runs too.
       if (parsed && !Array.isArray(parsed) && typeof parsed === "object" && Array.isArray((parsed as { blocks?: unknown }).blocks)) {
@@ -312,8 +312,9 @@ export function createClipboard(ed: EditorClipboardEd) {
       return true;
     }
     const parsed = new DOMParser().parseFromString(html, "text/html");
-    // A table, list or heading pastes as REAL structure (one undo step) only at a body caret outside Suggesting
-    // (GAP-009); what the flat fallback flattens, and any picture (never fetched), is SAID (TA-11).
+    // A table, list or heading pastes as REAL structure (one undo step) only at a body caret
+    // outside Suggesting; what the flat fallback flattens, and any picture (never fetched), is
+    // SAID.
     const structured = htmlToStructured(parsed.body);
     const said = (flattened: ReturnType<typeof structureFamilies>) => {
       const lost = externalPasteLossMessage({ flattened, pictures: Boolean(parsed.body.querySelector("img")) });
@@ -414,7 +415,7 @@ export function createClipboard(ed: EditorClipboardEd) {
         // Then an image. ⌘V is intercepted as a keydown, so this async path — not
         // the native ClipboardEvent one — is what a screenshot paste actually
         // reaches, and it had no image branch at all: ⌘V over a copied image did
-        // nothing and said nothing (docs/104 HF-059). HTML is tried first because
+        // nothing and said nothing. HTML is tried first because
         // a fragment copied from a web page carries BOTH an image and its markup,
         // and Word and Docs paste the markup in that case; a screenshot carries
         // only the bitmap. The insertable-format decision stays where it already
@@ -455,7 +456,7 @@ export function createClipboard(ed: EditorClipboardEd) {
         return;
       }
       // ⌘⇧V over an image-only clipboard has nothing to keep the text of. Say so
-      // rather than returning silently (docs/104 HF-059). The status kind is
+      // rather than returning silently. The status kind is
       // "error" — the two clipboard failures here used to pass "err", which is not
       // a class the stylesheet defines, so they were reported in the plain style.
       ed.setStatus("There is no text on the clipboard to paste", "error");
@@ -523,7 +524,7 @@ export function createClipboard(ed: EditorClipboardEd) {
     requestAnimationFrame(positionPasteOptions);
   }
 
-  // The chip is COLLAPSED until asked (audit CRITIC-10): Word's (Ctrl) chip,
+  // The chip is COLLAPSED until asked: Word's (Ctrl) chip,
   // a 1.5rem clipboard icon at the end of the paste, opened by a click or by
   // Ctrl pressed and released on its own. Measured before: a 229px row of three
   // labelled buttons drawn over the second pasted paragraph.

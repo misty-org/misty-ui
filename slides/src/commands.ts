@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The command registry. Copied from Misty Sheets's `webapp/commands.js` at `b23c67c`
-// (webapp/README.md, owner instruction 42), with its `oc` prefixes renamed `op`.
-// One change: a command this build names but cannot run yet is registered with
-// `enabled: () => false`, so the ribbon shows it present and disabled (owner,
-// 2026-11-08) where Misty Sheets leaves it out. Misty Sheets's notes follow.
+// The command registry. Copied from Misty Sheets's `webapp/commands.js` at
+// `b23c67c`, with its `oc` prefixes renamed `op`. One change: a command this build
+// names but cannot run yet is registered with `enabled: () => false`, so the ribbon
+// shows it present and disabled (owner, 2026-11-08) where Misty Sheets leaves it
+// out. Misty Sheets's notes follow.
 //
-// The command registry (UX-SHELL-06).
+// The command registry.
 //
 // One place that answers "what does command X do, and may it run now?" for the
 // ribbon, the File page and command search. Before this, the ribbon looked a
@@ -25,7 +25,7 @@
 //    menu's own, never a second copy of it.
 //
 // Imported without a query string by both `editor.core.js` and `ribbon.js`, so
-// there is exactly one instance per editor module graph (the `MNT-005` rule
+// there is exactly one instance per editor module graph (the rule
 // `editor.js` documents). It is instanced *with* the editor and never apart from
 // it: a registered command's `run` is a closure over that editor's own state.
 //

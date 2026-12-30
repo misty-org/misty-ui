@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The DOM half of the hover router (docs/109 HF-179).
+// The DOM half of the hover router.
 //
 // `pointer_cursor.mjs` decides WHICH cursor from a plain description of what is
 // under the pointer; this module gathers that description from the engine and
@@ -9,8 +9,8 @@
 // mapping testable in node: the decision has no DOM, and this half has no
 // policy.
 //
-// It is a module rather than another handful of functions in `main.js` for the
-// reason HF-085 exists: the editor's behaviour should be reachable from outside
+// It is a module rather than another handful of functions in `main.js` for one
+// reason: the editor's behaviour should be reachable from outside
 // the 17,000-line file. The host it takes is a small set of accessors — live
 // getters, not values, because every one of them changes between frames.
 
@@ -198,8 +198,8 @@ export function createPointerHover<P extends PointerHoverPage>(host: PointerHove
    *  with the press — object, then form checkbox, then caret — and each is
    *  skipped once something above has claimed the point, so the common case
    *  (body text) asks the fewest questions. They are page-local or bounded
-   *  document reads; `objectAt` measures 0.7 ms at 40,000 blocks since
-   *  `docs/116`, and `main-thread-budget.spec.mjs` carries a hover row so that
+   *  document reads; `objectAt` measures 0.7 ms at 40,000 blocks since the
+   *  design, and `main-thread-budget.spec.mjs` carries a hover row so that
    *  cannot regress unnoticed. */
   function probeAt(page: P, event: PointerHoverPoint, state: PointerHoverState): PointerHoverProbe {
     const doc = host.doc()!;
@@ -227,7 +227,7 @@ export function createPointerHover<P extends PointerHoverPage>(host: PointerHove
     }
     // A table BOUNDARY, on any table on this page — not only the one the caret is
     // in. This is what makes the pointer say "you can size this" before the user
-    // has committed to the table (`docs/141` D-1). It sits here, below the object
+    // has committed to the table. It sits here, below the object
     // probe and above the caret, because that is exactly where `onPointerDown`
     // puts it, and the pointer must predict the press. It costs nothing: the chrome
     // layer answers from a per-page cache the repaint filled, so a pointer-move
@@ -255,7 +255,7 @@ export function createPointerHover<P extends PointerHoverPage>(host: PointerHove
       probe.link = !!link;
       // Which kind, and whether the follow chord is held: in Editing a click on
       // an external link places the caret, and only Ctrl/Cmd+click follows it,
-      // so the hand appears only while the chord is down (audit CANVAS-16).
+      // so the hand appears only while the chord is down.
       if (link) {
         probe.linkKind = link.kind === "internal" ? "internal" : "external";
         probe.followModifier = event.modifier === true;
@@ -325,8 +325,8 @@ export function createPointerHover<P extends PointerHoverPage>(host: PointerHove
         : probeAt(at.page!, at, state);
       const { target, cursor } = resolvePointerCursor(probe);
       apply(drag ? null : at.page, cursor, target);
-      // The hover hint Word gives a link: where it goes, and how to follow it
-      // (audit CANVAS-16). A native tooltip on the sheet, so it costs no node
+      // The hover hint Word gives a link: where it goes, and how to follow it.
+      // A native tooltip on the sheet, so it costs no node
       // and a screen reader's hover reading gets it too.
       tipLink(drag ? null : at.page, probe.link ? probe : null);
     });

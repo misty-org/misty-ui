@@ -1,0 +1,253 @@
+/* The Office is full-color art, so it has colors of its own. Its words and states use Misty's. */
+[data-office] {
+  --office-ink: var(--misty-theme-text-bright);
+  --office-quiet: var(--misty-theme-text-muted);
+  --office-floor: #1e1d20;
+  --office-floor-dim: #141417;
+  --office-plank: rgba(255, 255, 255, 0.028);
+  --office-wall: #2b2b31;
+  --office-wall-dim: #18181b;
+  --office-skirting: #3a3a42;
+  --office-wall-top: #45454e;
+  --office-shadow: rgba(0, 0, 0, 0.34);
+  --office-daylight: rgba(150, 180, 255, 0.045);
+  --office-rug-1: #212835;
+  --office-rug-2: #33291f;
+  --office-rug-3: #2a2534;
+  --office-rug-4: #1f2d2b;
+  --office-rug-line: rgba(255, 255, 255, 0.06);
+  --office-chair: #34343b;
+  --office-chair-edge: #45454e;
+  --office-desk: #80644c;
+  --office-desk-edge: #9c7d61;
+  --office-desk-front: #574332;
+  --office-recess: #2c2420;
+  --office-lid: #c9c9d0;
+  --office-lid-edge: #8f8f99;
+  --office-mug: #ececef;
+  --office-steam: rgba(255, 255, 255, 0.28);
+  --office-leaf: #3f8a5c;
+  --office-leaf-bright: #57a873;
+  --office-pot: #a86a4b;
+  --office-pot-rim: #bf7d5c;
+  --office-metal: #73737e;
+  --office-light: #ffd98a;
+  --office-paper: #e8e8ec;
+  --office-paper-back: #c6c6ce;
+  --office-frame: #55555f;
+  --office-sky: #1b2742;
+  --office-city: #101828;
+  --office-city-light: #ffd98a;
+  --office-board: #212126;
+  --office-book-1: #6f8fd0;
+  --office-book-2: #c98a5b;
+  --office-book-3: #7fae8c;
+  --office-book-4: #d8bd6a;
+  --office-book-5: #a987c9;
+  --office-sofa: #4d4770;
+  --office-sofa-front: #5d5686;
+  --office-sofa-seam: rgba(0, 0, 0, 0.2);
+  --office-counter: #c9c4bc;
+  --office-fridge: #4a4a54;
+  --office-dash: #64646f;
+  --office-ghost: rgba(255, 255, 255, 0.035);
+  --office-ask: #e9bb2c;
+  --office-ask-ink: #17130a;
+}
+:root[data-theme="light"] [data-office] {
+  --office-floor: #f0ebe4;
+  --office-floor-dim: #dcdce1;
+  --office-plank: rgba(80, 60, 40, 0.07);
+  --office-wall: #fdfcfa;
+  --office-wall-dim: #cfcfd6;
+  --office-skirting: #ddd6cc;
+  --office-wall-top: #b9b9c3;
+  --office-shadow: rgba(70, 55, 40, 0.15);
+  --office-daylight: rgba(255, 240, 200, 0.6);
+  --office-rug-1: #dde6f5;
+  --office-rug-2: #f6e6d3;
+  --office-rug-3: #e7e0f4;
+  --office-rug-4: #d8ebe6;
+  --office-rug-line: rgba(60, 50, 40, 0.1);
+  --office-chair: #c9c9d2;
+  --office-chair-edge: #b0b0bb;
+  --office-desk: #d3a980;
+  --office-desk-edge: #e6c29d;
+  --office-desk-front: #b3895f;
+  --office-recess: #8f6b48;
+  --office-lid: #eeeef2;
+  --office-lid-edge: #a3a3ae;
+  --office-mug: #5f86c9;
+  --office-steam: rgba(60, 50, 40, 0.25);
+  --office-leaf: #4a9a68;
+  --office-leaf-bright: #69b985;
+  --office-pot: #c57d58;
+  --office-pot-rim: #d8926d;
+  --office-metal: #8d8d99;
+  --office-light: #ffc94d;
+  --office-paper: #ffffff;
+  --office-paper-back: #dcdce2;
+  --office-frame: #c4c4cd;
+  --office-sky: #bfdcf8;
+  --office-city: #94b4d6;
+  --office-city-light: #e4f0fb;
+  --office-board: #ffffff;
+  --office-book-2: #d9935f;
+  --office-book-3: #7fb490;
+  --office-book-4: #e8c964;
+  --office-book-5: #ab8acb;
+  --office-sofa: #9a90c9;
+  --office-sofa-front: #aca3d8;
+  --office-sofa-seam: rgba(0, 0, 0, 0.12);
+  --office-counter: #ffffff;
+  --office-fridge: #d4d4dc;
+  --office-dash: #9a9aa5;
+  --office-ghost: rgba(255, 255, 255, 0.5);
+  --office-ask: #e9b52a;
+}
+
+/* Far out, a name is too small to read, so only the figures are left and who asks has a mark. */
+[data-office-far] [data-office-tag] {
+  visibility: hidden;
+}
+
+.office-breathe,
+.office-sleep,
+.office-write,
+.office-read,
+.office-sway,
+.office-ask,
+.office-hopping {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.office-blink,
+.office-steam,
+.office-screen,
+.office-lines,
+.office-watch,
+.office-glance {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.office-breathe { animation: office-breathe 3.6s infinite ease-in-out; }
+.office-sleep { animation: office-sleep 5s infinite ease-in-out; }
+.office-write { animation: office-write 3.4s infinite ease-in-out; }
+.office-read { animation: office-read 6.4s infinite ease-in-out; }
+.office-sway { animation: office-sway 5s infinite ease-in-out; }
+.office-ask { animation: office-ask 3.4s infinite ease-in-out; }
+.office-blink { animation: office-blink 4.3s infinite; }
+.office-screen { animation: office-screen 3.4s infinite ease-in-out; }
+.office-lines { animation: office-lines 3.2s infinite; }
+.office-watch { animation: office-watch 5s infinite ease-in-out; }
+.office-glance { animation: office-glance 7s infinite ease-in-out; }
+.office-shine { animation: office-shine 3.4s infinite ease-in-out; }
+.office-steam { animation: office-steam 3s infinite; }
+.office-z { animation: office-z 4.2s infinite linear; }
+.office-hopping { animation: office-hopping 0.55s infinite; }
+.office-going { animation: office-going var(--office-time) linear forwards; }
+.office-flying { animation: office-flying 1.6s ease-in-out forwards; }
+[data-office-perk] { animation: office-perk 0.6s ease-out; }
+
+/* Nothing moves that can't be seen, and whoever has nothing to do rests between moves. */
+[data-office-agent][data-away] *,
+[data-office-agent][data-resting] * {
+  animation-play-state: paused;
+}
+
+@keyframes office-breathe {
+  50% { transform: scale(1.018, 0.975); }
+}
+@keyframes office-sleep {
+  0%, 100% { transform: scale(1.06, 0.9); }
+  50% { transform: scale(1.1, 0.85); }
+}
+@keyframes office-write {
+  0%, 14%, 28%, 42%, 56%, 72%, 100% { transform: none; }
+  7%, 21%, 35%, 49% { transform: translateY(-3%) scale(0.988, 1.018); }
+  64% { transform: scale(1.012, 0.985); }
+}
+@keyframes office-read {
+  0%, 42%, 100% { transform: rotate(-1.6deg); }
+  50%, 92% { transform: rotate(1.6deg); }
+}
+@keyframes office-sway {
+  0%, 100% { transform: rotate(-2.6deg); }
+  50% { transform: rotate(2.6deg); }
+}
+@keyframes office-ask {
+  0%, 46%, 100% { transform: none; }
+  5% { transform: scale(1.07, 0.92); }
+  13% { transform: translateY(-14%) scale(0.95, 1.06); }
+  21% { transform: scale(1.06, 0.94); }
+  29% { transform: translateY(-9%) scale(0.97, 1.04); }
+  37% { transform: scale(1.03, 0.97); }
+}
+@keyframes office-blink {
+  0%, 94%, 100% { transform: none; }
+  97% { transform: scaleY(0.1); }
+}
+@keyframes office-screen {
+  0%, 100% { transform: translateX(-9%); }
+  45% { transform: translateX(10%); }
+  55% { transform: translate(-9%, 5%); }
+}
+@keyframes office-lines {
+  0%, 100% { transform: translateX(-13%); }
+  28% { transform: translateX(13%); }
+  33% { transform: translate(-13%, 7%); }
+  61% { transform: translate(13%, 7%); }
+  66% { transform: translate(-13%, 14%); }
+  94% { transform: translate(13%, 14%); }
+}
+@keyframes office-watch {
+  0%, 58%, 100% { transform: translateY(15%); }
+  66%, 90% { transform: translate(11%, -18%); }
+}
+@keyframes office-glance {
+  0%, 20%, 100% { transform: none; }
+  28%, 46% { transform: translateX(-16%); }
+  56%, 78% { transform: translate(16%, -4%); }
+}
+@keyframes office-shine {
+  50% { opacity: 0.13; }
+}
+@keyframes office-steam {
+  0% { opacity: 0; transform: translateY(2px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-5px); }
+}
+@keyframes office-z {
+  0% { opacity: 0; transform: translate(0, 6px); }
+  25%, 60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(24px, -38px); }
+}
+@keyframes office-hopping {
+  0%, 100% { transform: scale(1.1, 0.88); }
+  18% { transform: scale(0.95, 1.07); }
+  48% { transform: translateY(-26%) scale(0.97, 1.04); }
+  82% { transform: scale(0.97, 1.05); }
+}
+@keyframes office-going {
+  from { transform: translate(var(--office-from-x), var(--office-from-y)); }
+  to { transform: translate(var(--office-to-x), var(--office-to-y)); }
+}
+@keyframes office-flying {
+  0% { transform: translate(var(--office-from-x), var(--office-from-y)) scale(0); }
+  14% { transform: translate(var(--office-from-x), calc(var(--office-from-y) - 34px)) scale(1); }
+  50% { transform: translate(var(--office-mid-x), var(--office-mid-y)) scale(1); }
+  86% { transform: translate(var(--office-to-x), calc(var(--office-to-y) - 34px)) scale(1); }
+  100% { transform: translate(var(--office-to-x), var(--office-to-y)) scale(0); }
+}
+@keyframes office-perk {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-office] *,
+  [data-office-perk] {
+    animation: none;
+  }
+}

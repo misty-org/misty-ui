@@ -373,7 +373,7 @@ export function WorkspaceFileSearchPane({
             }
           }}
         />
-        <div className="flex flex-wrap items-center gap-0.5">
+        <div className="flex flex-wrap items-center gap-(--ui-control-gap)">
           <IconButton
             size="sm"
             label="Match case"

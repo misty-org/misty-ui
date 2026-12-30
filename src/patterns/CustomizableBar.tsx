@@ -146,7 +146,7 @@ export function CustomizableBar(props: {
         <MenuSeparator />
         <MenuItem
           icon={RotateCcw}
-          label="Reset to default"
+          label="Reset"
           onSelect={onReset}
         />
       </ContextMenuContent>

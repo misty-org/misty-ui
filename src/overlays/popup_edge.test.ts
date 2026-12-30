@@ -15,8 +15,8 @@ describe("popup edges", () => {
     expect(popupSurfaceClass).not.toMatch(/(?<![\w-])border(?:-|\b)/);
   });
 
-  it("the global popup rule and popup-edge draw flat sheets with no border or gray outline", () => {
-    const flat = ["border: 0;", "outline: none !important;"];
+  it("the global popup rule and popup-edge draw flat sheets with an ultra-faint edge and no shadow", () => {
+    const flat = ["border: 1px solid var(--color-edge-faint);", "outline: none !important;"];
     const overlays = read("styles/overlays.css");
     const utility = read("styles/components.css").match(/@utility popup-edge \{[^}]*\}/)?.[0];
     expect(utility).toBeTruthy();
@@ -25,7 +25,6 @@ describe("popup edges", () => {
       expect(utility).toContain(line);
     }
     const chrome = overlays.match(/\)\s*\{([^}]*)\}/)?.[1] ?? "";
-    expect(chrome).not.toMatch(/border:\s*1px/);
     expect(chrome).not.toMatch(/outline:\s*1px/);
     expect(chrome).toContain("box-shadow: none;");
     expect(chrome).toContain("outline: none !important;");

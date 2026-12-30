@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Visual Basic window, read-only (`MACRO-05`, docs/99 §4).
+// The Visual Basic window, read-only.
 //
 // Excel's **Developer ▸ Code ▸ Visual Basic** and **Alt+F11** open the Visual
 // Basic Editor: a Project Explorer on the left — the project, then its folders
@@ -15,7 +15,7 @@
 // (`session_vba_modules`); its bytes stay exactly as they arrived and the next
 // save writes them back unchanged, whatever this window could make of them.
 //
-// **VBA source is untrusted input** (docs/99 §5): module names and code reach
+// **VBA source is untrusted input**: module names and code reach
 // the page as text nodes and a textarea value only.
 
 import { modalFrame } from "./editor.dialogs";

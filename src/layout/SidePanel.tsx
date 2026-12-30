@@ -105,7 +105,7 @@ export function SidePanel(props: {
           </>
         }
       >
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-(--ui-control-gap)">
           {onToggleExpanded ? (
             <IconButton
               label={expanded ? "Restore width" : "Widen"}

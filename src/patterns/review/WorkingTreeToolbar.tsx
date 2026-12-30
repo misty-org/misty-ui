@@ -96,7 +96,7 @@ export function WorkingTreeToolbar(props: WorkingTreeToolbarProps) {
   } = props;
   const actions: ActionBarItem[] = [];
   if (onHistory)
-    actions.push(tool("history", "Commit history", History, 7, onHistory));
+    actions.push(tool("history", "History", History, 7, onHistory));
   if (onPullRequests)
     actions.push(
       tool("pull-requests", "Pull requests", GitPullRequest, 6, onPullRequests),
@@ -108,11 +108,11 @@ export function WorkingTreeToolbar(props: WorkingTreeToolbarProps) {
   );
   if (onPublish)
     actions.push(
-      tool("publish", "Publish repository", CloudUpload, 8, onPublish, busy),
+      tool("publish", "Publish", CloudUpload, 8, onPublish, busy),
     );
   if (onWeb)
     actions.push(
-      tool("web", "Open repository in browser", ExternalLink, 1, onWeb),
+      tool("web", "Open in browser", ExternalLink, 1, onWeb),
     );
   actions.push(tool("refresh", "Refresh diffs", RefreshCw, 5, onRefresh));
   return (

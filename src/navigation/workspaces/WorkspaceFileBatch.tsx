@@ -62,7 +62,7 @@ export function BatchItems({
   };
   return (
     <>
-      <MenuItem label="Open selected files" icon={Files} {...option("open")} />
+      <MenuItem label="Open files" icon={Files} {...option("open")} />
       <MenuItem
         label="Copy relative paths"
         icon={Copy}
@@ -74,17 +74,13 @@ export function BatchItems({
         {...option("copyAbsolute")}
       />
       <MenuItem
-        label={
-          items.some((item) => item.isDir)
-            ? "Duplicate selected items"
-            : "Duplicate selected files"
-        }
+        label="Duplicate"
         icon={CopyPlus}
         {...option("duplicate")}
       />
       {move && (
         <MenuItem
-          label="Move selected items"
+          label="Move"
           icon={FolderInput}
           disabled={!!moveIssue}
           reason={moveIssue}
@@ -92,7 +88,7 @@ export function BatchItems({
         />
       )}
       <MenuItem
-        label="Move selection to Trash"
+        label="Move to Trash"
         icon={Trash2}
         danger
         {...option("trash")}

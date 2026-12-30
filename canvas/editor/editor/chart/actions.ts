@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// SHEET-06 (4h, 8a): BlockEnv.sheetActions and dbActions for editors. Tiny on purpose (it is in
+// BlockEnv.sheetActions and dbActions for editors. Tiny on purpose (it is in
 // the editor's initial JS); the work lives in ./place, loaded when an entry is used.
 import type { Editor } from "@tiptap/core";
 import type * as Y from "yjs";

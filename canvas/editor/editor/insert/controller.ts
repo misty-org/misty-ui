@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The insert menu's live state (INS-01): the keyboard position, Recent, and what each action
+// The insert menu's live state: the keyboard position, Recent, and what each action
 // does in the editor. The "/" suggestion plugin (late.ts) sends keys here first; the menu
 // (InsertMenu.tsx) draws from the same state. Loaded with the late plugins, never at first paint.
 import type { Editor, Range } from "@tiptap/core";

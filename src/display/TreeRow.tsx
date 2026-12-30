@@ -83,64 +83,77 @@ export function TreeRow(props: TreeRowProps) {
   const touch = useTouch();
   const rowRef = useRef<HTMLDivElement & HTMLLIElement>(null);
   usePressFeedback(rowRef, { kind: "row" });
-  const depthIndent = props.depth
-    ? `calc(var(--ui-row-inset) + ${remCss(props.depth * levelIndent)})`
-    : undefined;
+  const depth = props.depth ?? 0;
+  const Wrapper = props.as ?? "div";
+  const marginIndent = depth ? remCss(depth * levelIndent) : undefined;
   return (
-    <RowItem
-      as={props.as}
-      ref={rowRef}
-      slotName="tree-row"
-      hover="control"
-      selected={props.selected}
-      touchRow={touch}
-      style={depthIndent ? { ...props.style, paddingLeft: depthIndent } : props.style}
-    >
-      {props.leading}
-      <Pressable
-        className={cn(
-          "flex h-full min-w-0 flex-1 items-center gap-(--ui-row-gap)",
-          props.dimmed && "opacity-50",
-        )}
-        aria-pressed={props.pressed}
-        aria-expanded={props.expanded}
-        aria-label={props.openLabel}
-        onClick={props.onOpen}
-        onKeyDown={props.onOpenKeyDown}
+    <Wrapper className="relative flex flex-col" style={props.style}>
+      {depth > 0
+        ? Array.from({ length: depth }, (_, level) => (
+            <span
+              key={level}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 w-px bg-[color-mix(in_srgb,var(--misty-theme-text)_11%,transparent)]"
+              style={{
+                insetInlineStart: `calc(var(--ui-row-inset) + ${remCss(level * levelIndent + 7)})`,
+              }}
+            />
+          ))
+        : null}
+      <RowItem
+        ref={rowRef}
+        slotName="tree-row"
+        hover="control"
+        selected={props.selected}
+        touchRow={touch}
+        style={marginIndent ? { marginInlineStart: marginIndent } : undefined}
       >
-        {props.chevron ? (
-          <FoldChevron open={Boolean(props.expanded)} />
-        ) : null}
-        {props.icon ? (
-          <span aria-hidden className="flex size-4 flex-none items-center [&>svg]:size-4">
-            {props.icon}
-          </span>
-        ) : null}
-        <OverflowFadeText
-          data-tone={props.tone}
-          className={cn("min-w-0 text-control", props.tone && toneClass[props.tone])}
-          full={props.full ?? true}
+        {props.leading}
+        <Pressable
+          className={cn(
+            "flex h-full min-w-0 flex-1 items-center gap-(--ui-row-gap)",
+            props.dimmed && "opacity-50",
+          )}
+          aria-pressed={props.pressed}
+          aria-expanded={props.expanded}
+          aria-label={props.openLabel}
+          onClick={props.onOpen}
+          onKeyDown={props.onOpenKeyDown}
         >
-          {props.label}
-        </OverflowFadeText>
-        {props.detail ? (
-          <Text size="meta" tone="muted" className="min-w-0 flex-1">
-            {props.detail}
-          </Text>
-        ) : (
-          <span className="flex-1" />
-        )}
-      </Pressable>
-      <RowControls>{props.end}</RowControls>
-      {props.menu ? (
-        <RowActions
-          label={props.menuLabel ?? `Actions for ${props.label}`}
-          width={props.menuWidth}
-          onOpenChange={props.onMenuOpenChange}
-        >
-          {props.menu}
-        </RowActions>
-      ) : null}
-    </RowItem>
+          {props.chevron ? (
+            <FoldChevron open={Boolean(props.expanded)} />
+          ) : null}
+          {props.icon ? (
+            <span aria-hidden className="flex size-4 flex-none items-center [&>svg]:size-4">
+              {props.icon}
+            </span>
+          ) : null}
+          <OverflowFadeText
+            data-tone={props.tone}
+            className={cn("min-w-0 text-control", props.tone && toneClass[props.tone])}
+            full={props.full ?? true}
+          >
+            {props.label}
+          </OverflowFadeText>
+          {props.detail ? (
+            <Text size="meta" tone="muted" className="min-w-0 flex-1">
+              {props.detail}
+            </Text>
+          ) : (
+            <span className="flex-1" />
+          )}
+        </Pressable>
+        <RowControls>{props.end}</RowControls>
+        {props.menu ? (
+          <RowActions
+            label={props.menuLabel ?? `Actions for ${props.label}`}
+            width={props.menuWidth}
+            onOpenChange={props.onMenuOpenChange}
+          >
+            {props.menu}
+          </RowActions>
+        ) : null}
+      </RowItem>
+    </Wrapper>
   );
 }

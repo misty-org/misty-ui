@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The sandbox both script workers share (`MACRO-01`, `MACRO-04`; docs/99 §5).
+// The sandbox both script workers share.
 //
 // Moved out of `macro.worker.js` unchanged when custom functions arrived, so
 // the worker that runs a macro and the one that runs a workbook's custom
@@ -33,7 +33,7 @@ function violation(name: string): () => never {
   };
 }
 
-/// What a script may read of `navigator` (`SEC-026`): the language a locale-aware
+/// What a script may read of `navigator`: the language a locale-aware
 /// macro formats by, and the user agent. Copied and frozen before the lockdown,
 /// so nothing on it is live — no `sendBeacon`, no `clipboard`, `locks`,
 /// `storage` or `serviceWorker`, nothing that reaches the network or a device.

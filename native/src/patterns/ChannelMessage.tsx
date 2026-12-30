@@ -124,7 +124,7 @@ export function ReactionChip({ emoji, count, mine, onToggle }: { emoji: string; 
       accessibilityState={{ selected: mine }}
       wash="rounded-md bg-control-hover"
       className={cn(
-        "min-h-7 flex-row items-center gap-1.5 rounded-md border-[0.5px] px-2",
+        "min-h-7 flex-row items-center gap-1.5 rounded-md border-[1px] px-2",
         mine ? "border-cream-muted bg-control-active" : "border-transparent bg-row-active",
       )}
       onPress={() => {

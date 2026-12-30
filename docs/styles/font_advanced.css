@@ -1,4 +1,4 @@
-/* RM-18 follows docs/63: standard dialog, shared controls, scrollable body,
+/* Standard dialog, shared controls, scrollable body,
    reachable actions, token colors, and full-label checkbox targets. */
 .misty-docs-html .font-advanced-form{
   display: flex;

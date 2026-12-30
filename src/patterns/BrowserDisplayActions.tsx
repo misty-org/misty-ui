@@ -40,9 +40,9 @@ export function BrowserPageIdentity({
         <div className="flex min-w-0 flex-col">
           <Text size="control">
             {local
-              ? "Private local preview"
+              ? "Local preview"
               : privateName
-                ? "Private browser profile"
+                ? "Private profile"
                 : "Isolated browser"}
           </Text>
           <Text size="caption" tone="muted" className="max-w-48 truncate">
@@ -192,24 +192,24 @@ export function BrowserDisplayActions({
     <>
       <MenuSeparator />
       <BrowserToolbarZoomRow zoom={zoom} onResetZoom={onResetZoom} />
-      <MenuSubmenu icon={MonitorSmartphone} label="Simulate viewport">
+      <MenuSubmenu icon={MonitorSmartphone} label="Viewport">
         <DisplayOptions {...viewport} />
       </MenuSubmenu>
       {onRotate && (
-        <MenuItem label="Rotate viewport" icon={RotateCw} onSelect={onRotate} />
+        <MenuItem label="Rotate" icon={RotateCw} onSelect={onRotate} />
       )}
-      <MenuSubmenu icon={Palette} label="Website appearance">
+      <MenuSubmenu icon={Palette} label="Appearance">
         <DisplayOptions {...appearance} />
       </MenuSubmenu>
       {onReset && (
         <MenuItem
-          label="Reset page settings"
+          label="Reset page"
           icon={RotateCcw}
           onSelect={onReset}
         />
       )}
       <MenuItem
-        label="Browser settings"
+        label="Settings"
         icon={Settings}
         onSelect={onSettings}
       />

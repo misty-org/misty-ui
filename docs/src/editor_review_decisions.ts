@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // Review decisions: the inline accept/reject card, one Next/Previous over
 // comments and changes, and the single-change decisions at the caret
-// (Accept/Reject and Next). Moved out of `main.js` unchanged (docs/177); it
+// (Accept/Reject and Next). Moved out of `main.js` unchanged; it
 // reaches the rest of the editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { formatReviewDate, reviewAuthorColor, reviewAuthorDisplay, reviewAuthorKey, reviewChangeTypeLabel } from "./review_labels";
@@ -165,11 +165,11 @@ export const reviewInlineCardHandlers = defineLocal("reviewInlineCardHandlers", 
   leave: null as (() => void) | null,
 }));
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 /** What survives the column closing: a composer holding typed text, marked as a
  *  Draft; an empty composer is dropped. The same rule `closeReviewPopover` applies
- *  on Escape (REVIEW-05). Pure. */
+ *  on Escape. Pure. */
 export function keptDraft<T extends { draft?: string }>(state: T | null | undefined): (T & { isDraft: boolean }) | null {
   return state?.draft?.trim() ? { ...state, isDraft: true } : null;
 }
@@ -237,7 +237,7 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
 
     // Accept/Reject are edits; hide them in read-only Viewing mode, leaving the
     // card as a summary the reader can still see.
-    // And not where the container withholds deciding (HF-199): the card is then
+    // And not where the container withholds deciding: the card is then
     // a summary of a change somebody with edit access will decide.
     const kindWord = (reviewChangeTypeLabel(revision.kind) || "change").toLowerCase();
     const decide = async (accept: boolean) => {
@@ -352,7 +352,7 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
         // A zero-length revision is normally nothing to visit. Formatting changes
         // and paragraph-level revisions are the exceptions: a paragraph mark has no
         // text of its own, and skipping it made Next/Previous step straight past
-        // every paragraph break a reviewer suggested (docs/108).
+        // every paragraph break a reviewer suggested.
         if (!String(revision.text || "").length && !ed.REVIEW_TEXTLESS_KINDS.has(revision.kind)) continue;
         const range = ed.revisionRange(revision);
         if (!range) continue;
@@ -475,7 +475,7 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
    * (`move_from`) or destination (`move_to`) anchor — and scrolls that location
    * to the centre of the viewport. This is the keyboard-accessible "go to the
    * original / new location" navigation a move review card exposes for both ends
-   * of the move (REVIEW-GAP-016), so a reviewer can jump to precisely where the
+   * of the move, so a reviewer can jump to precisely where the
    * text came from and where it went.
    */
   function navigateToReviewAnchor(anchor: ReviewAnchor | null | undefined) {
@@ -543,7 +543,7 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
     ed.reviewSidebarPreference = true;
     if (expand) ed.activeReviewItemId = `revision:${revision.id}`;
     // Clicking a card scrolls the canvas to that change's anchor (card→canvas
-    // sync, REVIEW-GAP-019). For a tracked move, the destination is the sensible
+    // sync). For a tracked move, the destination is the sensible
     // default landing spot; its per-end buttons still jump to source/destination.
     if (revision.kind === "move" && revision.destinationAnchor?.node) {
       const dest = revision.destinationAnchor;
@@ -591,14 +591,14 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
     if (!show) {
       ed.activeReviewItemId = null;
       ed.activeReviewCommentId = null;
-      // Closing the column never throws typed text away (SKILL §12, audit
-      // REVIEW-05): a composer with text becomes a Draft, exactly as Escape on
-      // the composer makes it (`closeReviewPopover`), and is there when the
+      // Closing the column never throws typed text away: a composer with text
+      // becomes a Draft, exactly as Escape on the composer makes it
+      // (`closeReviewPopover`), and is there when the
       // column comes back. Cancel on the composer is the one way to discard it.
       ed.reviewComposerState = keptDraft(ed.reviewComposerState);
     }
     ed.reanchorPageOverlays();
-    // Focus management (REVIEW-GAP-023): closing the sidebar returns focus to the
+    // Focus management: closing the sidebar returns focus to the
     // rail toggle that owns it, so keyboard/AT users are not stranded.
     if (!show) ed.railReview?.focus?.({ preventScroll: true });
   }
@@ -648,7 +648,7 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
   async function decideAllReviewChanges(accept: boolean) {
     if (!ed.doc) return;
     // One reading of "does this document carry a change", not two: this had its own
-    // copy of `documentHasTrackedChanges`'s parse-and-count (SKILL §8).
+    // copy of `documentHasTrackedChanges`'s parse-and-count.
     if (!ed.documentHasTrackedChanges()) {
       ed.setStatus("This document has no tracked changes", "", { timeout: 3000 });
       return;
@@ -657,7 +657,7 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
     const said = t(accept ? "reviewBar.allAccepted" : "reviewBar.allRejected");
     ed.announceReview(said);
     ed.scheduleReviewMarginRender();
-    // One Undo away, said once (PROPOSAL D-11): a bulk decision rewrites the
+    // One Undo away, said once: a bulk decision rewrites the
     // whole document, and Docs offers its Undo on a snackbar for the same reason.
     // A BLIND Undo (the editor's last step), so it is withdrawn by the next edit
     // (`undo_snackbar.mjs`): typing after Accept all must never make this Undo
@@ -666,7 +666,7 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
       version: () => (ed.revisionUnreadable ? null : ed.documentVersion()),
       focusBack: () => ed.focusEditorSurface(),
     }, scope);
-    // Focus never falls to <body> (audit REVIEW-06): the menu row that ran this
+    // Focus never falls to <body>: the menu row that ran this
     // is gone, so the person is put back in the document.
     if (!document.activeElement || document.activeElement === document.body || elementOf(scope, "popover:reviewMore:menu")?.contains(document.activeElement)) {
       ed.focusEditorSurface();
@@ -676,7 +676,7 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
   ed.reviewRejectAll.addEventListener("click", () => void decideAllReviewChanges(false));
   ed.reviewPrevious.addEventListener("click", () => navigateReview(-1));
   ed.reviewNext.addEventListener("click", () => navigateReview(1));
-  // The comments bar's ⋯ (PROPOSAL D-11): the shared anchored-popover manager,
+  // The comments bar's ⋯: the shared anchored-popover manager,
   // so it dismisses, flips and returns focus like every other menu. A row
   // closes the menu before it acts (capture phase, ahead of the row's own
   // handler), so the menu is never left open over the place the action lands.
@@ -719,7 +719,7 @@ export function createReviewDecisions(ed: EditorReviewDecisionsEd) {
   }
   // Comment authoring/reply uses the in-sidebar composer (`openReviewComposer` →
   // `reviewComposerState`, rendered by `renderReviewMarginItems`); the legacy
-  // hidden side-panel composer was removed (docs/81 REVIEW-GAP-018/026).
+  // hidden side-panel composer was removed.
   ed.selComment.addEventListener("mousedown", (event) => event.preventDefault());
   ed.selComment.addEventListener("click", () => openReviewComposer());
   for (const filter of ed.reviewFilters) {

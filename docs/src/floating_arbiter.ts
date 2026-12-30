@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// THE FLOATING-CHROME ARBITER (docs/184 D-12, audit CANVAS-06, CRITIC-10).
+// THE FLOATING-CHROME ARBITER.
 //
 // Five surfaces float over the page next to what the reader is working on:
 // the link card, the object bar, the table insert markers, the selection
@@ -48,7 +48,7 @@ export interface Point {
 
 export type FloatingPriority = Readonly<Record<string, number>>;
 
-/** Higher wins. The order is decision D-12's. */
+/** Higher wins. The order is a decision. */
 export const FLOATING_PRIORITY: FloatingPriority = Object.freeze({
   linkChip: 50,
   objectBar: 40,
@@ -196,7 +196,7 @@ export function createFloatingArbiter({ surfaces, selectionRect, viewportRect, p
   /** Only a `position: fixed` surface can be moved: its left/top ARE client
    *  coordinates, the space `placeClear` answers in. The table insert disc is
    *  absolute inside a page overlay (offset by the page, scaled by the zoom),
-   *  and it is also its own hit box (HF-341: `gutterAt` answers for the
+   *  and it is also its own hit box (`gutterAt` answers for the
    *  painted disc), so moving it would separate what is painted from what is
    *  clicked. Such a surface is only ever suppressed or shown where its owner
    *  put it. */
@@ -228,7 +228,7 @@ export function noteFloatingChange(scope: DocsScope) {
 /**
  * The mini-toolbar's opacity for a pointer at (x, y): 1 within 24px of the
  * bar, fading to 0 by 160px, as Word's mini toolbar fades when the pointer
- * moves away from it (audit CANVAS-06). Pure, for its test.
+ * moves away from it. Pure, for its test.
  */
 export function miniToolbarOpacity(rect: ClientBox, x: number, y: number, near = 24, far = 160): number {
   const dx = Math.max(rect.left - x, 0, x - rect.right);

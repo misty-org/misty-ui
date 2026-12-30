@@ -222,7 +222,7 @@ export function useVirtualItems(options: VirtualItemsOptions) {
   useLayoutEffect(() => {
     if (options.syncWidth && element && element.getBoundingClientRect().width !== measuredWidth.current)
       run.current();
-  });
+  }, [options.syncWidth, element, count]);
 
   const estimate = options.estimate;
   const firstEstimate = useRef(estimate);

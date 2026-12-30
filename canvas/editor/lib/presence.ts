@@ -11,7 +11,7 @@ export interface Peer {
   name: string;
   color: string;
   avatar?: string | null;
-  /** Second line (docs/21). */
+  /** Second line. */
   detail?: string;
   role: Role;
   typing: boolean;

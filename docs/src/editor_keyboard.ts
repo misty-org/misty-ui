@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // The editor's keydown dispatch: object grammar, crop, navigation, editing keys
-// and chords, in the order they claim a key. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// and chords, in the order they claim a key. Moved out of `main.js` unchanged;
+// it reaches the rest of the editor only through the context `ed`.
 import { refusalSentence } from "./protection_refusals";
 import { handleCropKey, objectNudge } from "./object_keys";
 import type { CropKeyIo } from "./object_keys";
@@ -94,7 +94,7 @@ export interface EditorKeyboardEd {
   typingSessionForKey(): number;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createKeyboard(ed: EditorKeyboardEd) {
   document.addEventListener(
@@ -110,21 +110,21 @@ export function createKeyboard(ed: EditorKeyboardEd) {
 
       if (ed.composingText || e.isComposing || key === "Process") return;
 
-      // The object interaction grammar (docs/85 §4) owns the keyboard while an
+      // The object interaction grammar owns the keyboard while an
       // object is selected. Escape is the two-step exit (editing → selected → text);
       // Enter/Delete act on the object; a selected object swallows text keys so a
       // stale caret is never edited.
       if (key === "Escape" && ed.objectTextDrag.cancel()) return void e.preventDefault();
-      if (ed.keyboardObjectMove.onKey(e)) return; // F2 / Shift+F2, "Move to where?" (UX-OB-02)
+      if (ed.keyboardObjectMove.onKey(e)) return; // F2 / Shift+F2, "Move to where?"
       if ((ed.objectResize.active() || ed.objectRotate.active() || ed.objectMoveDrag) && key === "Escape") {
         e.preventDefault();
         ed.objectResize.cancel();
-      ed.objectRotate.cancel(); // Escape during a drag cancels it (docs/85 §4.2)
+      ed.objectRotate.cancel(); // Escape during a drag cancels it
         ed.cancelObjectMove();
         return;
       }
       // Crop mode owns Enter, Escape and the arrows before the object grammar —
-      // an arrow let through moved the PICTURE under the crop (HF-106).
+      // an arrow let through moved the PICTURE under the crop.
       if (ed.objectCropSession && handleCropKey(e, ed.cropKeyIo)) return;
       // Esc leaves header/footer editing first: while that context is open it is the
       // thing Esc most obviously means, and Word closes the header on Esc too.
@@ -151,7 +151,7 @@ export function createKeyboard(ed: EditorKeyboardEd) {
             ed.enterObjectEditMode(); // double-click's keyboard twin (§4.3)
             return;
           }
-          // Tab / Shift+Tab move to the next / previous object (docs/85 §8d, Q1).
+          // Tab / Shift+Tab move to the next / previous object.
           // Word cycles floating objects with Tab once one is selected, and Word for
           // the web moves between graphics the same way — so the gesture belongs to
           // object-selected mode. From a text caret Tab keeps its indent /
@@ -179,24 +179,24 @@ export function createKeyboard(ed: EditorKeyboardEd) {
             ed.nudgeSelectedObject(nudge);
             return;
           }
-          // A text key on an INLINE object (an inserted picture is selected, HF-303)
+          // A text key on an INLINE object (an inserted picture is selected)
           // drops the object and types at the caret after it — never a silent drop,
           // and never Word's replace-the-picture. A floating object still keeps them.
           if ([...key].length === 1 && !mod) {
             if (ed.objectSelection.anchored) return void e.preventDefault();
-            ed.objectSelection = null; // HF-315; code points, so an emoji counts as one key
+            ed.objectSelection = null; // Code points, so an emoji counts as one key
             ed.drawSelection();
           }
         }
       }
 
       // Space ticks the form checkbox the caret is in, as in Word — the keyboard
-      // half of the click in `onPointerDown` (`docs/118-DOCUMENT-AUDIT-2026-09-22.md` §2). Collapsed caret and
+      // half of the click in `onPointerDown`. Collapsed caret and
       // no modifier only: Ctrl+Space is Clear Formatting (a keymap row now, claimed
       // by the dispatcher), and a Space over a selection is a replacement, not a
       // toggle.
       // Alt+Down opens a content control's chooser — its list, its date or its
-      // picture — as in Word (`content_controls.mjs`, `109` RM-34).
+      // picture — as in Word (`content_controls.mjs`).
       if (key === "ArrowDown" && e.altKey && !e.ctrlKey && !e.metaKey && ed.selection && ed.contentControls.atCaret()) {
         e.preventDefault();
         ed.contentControls.openFill();
@@ -232,7 +232,7 @@ export function createKeyboard(ed: EditorKeyboardEd) {
       if (navDir === "docStart" || navDir === "docEnd") {
         e.preventDefault();
         // The body's start/end, or the open header/footer's — never a band the
-        // reader did not open (CRITIC-01: Ctrl+End used to land in the footer).
+        // reader did not open (Ctrl+End used to land in the footer).
         const scope = { runningOpen: !!ed.runningEditBand };
         ed.navToPosition(storyBoundary(ed.doc, ed.selection.focus.node, scope, navDir === "docEnd"), e.shiftKey);
         return;
@@ -263,7 +263,7 @@ export function createKeyboard(ed: EditorKeyboardEd) {
             // never be mistaken for "we are at the boundary" and append a row.
             target = ed.doc.moveTableCell(from, !e.shiftKey);
           } catch {
-            // THE TABLE BOUNDARY (`docs/141` TBL-01). `moveTableCell` throws only
+            // THE TABLE BOUNDARY. `moveTableCell` throws only
             // "no adjacent table cell" here — `inTable` has already answered the
             // other throw — so a forward Tab that fails is a Tab in the LAST cell,
             // and Word and Google Docs both append a row for it. The engine's own
@@ -275,7 +275,7 @@ export function createKeyboard(ed: EditorKeyboardEd) {
             if (e.shiftKey) ed.setStatus(t("table.atFirstCell"));
             else if (await ed.runEdit(() => ed.doc!.insertRow(from, true), { gate: true })) ed.setStatus(t("table.rowAppended"));
           }
-          // Tab SELECTS the destination cell's contents, so typing replaces them (OL-03, docs/171).
+          // Tab SELECTS the destination cell's contents, so typing replaces them.
           const cellContents = target && cellContentsSelection(ed.doc, target);
           if (cellContents) {
             ed.tableRange.clear();
@@ -286,12 +286,12 @@ export function createKeyboard(ed: EditorKeyboardEd) {
           } else if (target) ed.navToPosition(target, false);
           return;
         }
-        // Tab TYPES A TAB (UX-073), as in Word (sdkjs Document.js:8810/8829, docs/142
-        // §1.3), Google Docs and ONLYOFFICE. It keeps a structural meaning only where
-        // those editors give it one: at the start of a list item it demotes the item,
-        // and over a selection spanning several paragraphs it indents them. Shift+Tab
-        // keeps outdent / promote everywhere. It used to indent the whole paragraph
-        // (or demote the item) wherever the caret was, so no keystroke typed a tab.
+        // Tab TYPES A TAB, as in Word and Google Docs. It keeps a structural meaning
+        // only where those editors give it one: at the start of a list item it
+        // demotes the item, and over a selection spanning several paragraphs it
+        // indents them. Shift+Tab keeps outdent / promote everywhere. It used to
+        // indent the whole paragraph (or demote the item) wherever the caret was, so
+        // no keystroke typed a tab.
         const [start] = orderedSelectionEnds(ed.selection, ed.doc);
         const listKind = ed.doc.listStyleAt(ed.selection.focus.node);
         const manyParagraphs = ed.selection.anchor.node !== ed.selection.focus.node;
@@ -511,7 +511,7 @@ export function createKeyboard(ed: EditorKeyboardEd) {
         );
         // The break finished a word: AutoCorrect it on the paragraph it stayed in
         // (a split keeps the original node for the text before the caret), as its
-        // own undo step after the break, which is Word's order (RM-19).
+        // own undo step after the break, which is Word's order.
         if (landed && !range) await ed.autoCorrect.afterBreak(focus.node, focus.offset);
         return;
       }
@@ -565,7 +565,7 @@ export function createKeyboard(ed: EditorKeyboardEd) {
         } else if (ed.pendingFormat) {
           const pf = ed.pendingFormat; // armed format persists across consecutive typing
           // An armed underline style or colour types through the character path,
-          // which records both as a tracked insert in Suggesting mode (HF-255) —
+          // which records both as a tracked insert in Suggesting mode —
           // the plain styled insert below has no field for either.
           const armedUnderline = pf.underlineStyle != null || pf.underlineColor != null;
           await ed.runEdit(
@@ -637,7 +637,7 @@ export function createKeyboard(ed: EditorKeyboardEd) {
             { typing: true },
           );
         }
-        if (!range) await ed.autoCorrect.afterTyped(typed); // a list marker or a correction, as its own undo step (TA-05/06)
+        if (!range) await ed.autoCorrect.afterTyped(typed); // a list marker or a correction, as its own undo step
       }
     },
     { signal: editorSignal() },

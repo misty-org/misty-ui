@@ -41,11 +41,40 @@ it("allows titlebar controls to override the tab strip's side", async () => {
     <OverlaySideProvider value="left">
       <Popover open>
         <PopoverTrigger>Windows</PopoverTrigger>
-        <PopoverContent side="bottom" avoidCollisions={false}>
+        <PopoverContent side="bottom" align="end" avoidCollisions={false}>
           Windows
         </PopoverContent>
       </Popover>
     </OverlaySideProvider>,
   );
-  expect((await screen.findByRole("dialog")).getAttribute("data-side")).toBe("bottom");
+  const dialog = await screen.findByRole("dialog");
+  expect(dialog.getAttribute("data-side")).toBe("bottom");
+  expect(dialog.getAttribute("data-align")).toBe("end");
 });
+it.each(["left", "right"] as const)(
+  "keeps side-opening popup panels level with their trigger on %s",
+  async (side) => {
+    render(
+      <OverlaySideProvider value={side}>
+        <Popover open>
+          <PopoverTrigger>Sync</PopoverTrigger>
+          <PopoverContent align="center" avoidCollisions={false} aria-label="Sync">
+            Status
+          </PopoverContent>
+        </Popover>
+        <DropdownMenu open modal={false}>
+          <DropdownMenuTrigger>Row actions</DropdownMenuTrigger>
+          <DropdownMenuContent align="end" avoidCollisions={false} aria-label="Row actions">
+            <DropdownMenuItem>Rename</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </OverlaySideProvider>,
+    );
+    expect((await screen.findByRole("dialog", { name: "Sync" })).getAttribute("data-align")).toBe(
+      "start",
+    );
+    expect(
+      (await screen.findByRole("menu", { name: "Row actions" })).getAttribute("data-align"),
+    ).toBe("start");
+  },
+);

@@ -5,8 +5,8 @@
 // own, and how the section's pages are numbered.
 //
 // These are `w:sectPr` properties the engine has imported, laid out and
-// round-tripped since P1F-36 and P1B-COV-SECT, with NOTHING in the product able
-// to change one of them — `docs/99` §9.4's "modeled is not shipped, built is not
+// round-tripped and P1B-COV-SECT, with NOTHING in the product able to change one
+// of them — the "modeled is not shipped, built is not
 // reachable", which that audit calls the most expensive recurring pattern here. A
 // document that arrived with a 0.3" header distance kept it perfectly and nobody
 // could make it 0.5".
@@ -33,30 +33,27 @@
 // own answer to "what shape is this", and the live tab agrees about the grouping.
 //
 // Word disagrees about ONE of the four: it files the distances under Page Setup ▸
-// Layout ▸ "From edge", with the page geometry. ONLYOFFICE is right about which
-// question the user is answering — you set a header distance while thinking about
-// headers, not while thinking about paper — and following them also keeps the
-// page-geometry dialog from growing a seventh group it has no room for.
+// Layout ▸ "From edge", with the page geometry. But you set a header distance
+// while thinking about headers, not while thinking about paper, and keeping it
+// here also keeps the page-geometry dialog from growing a seventh group it has no
+// room for.
 //
 // ---- What it deliberately does NOT offer -------------------------------------
 //
 //   * a single "Link to previous" box. It used to be one READ-ONLY box, because
 //     unlinking has to copy the inherited band and the only deep copy in the
-//     tree dropped the page number and the logo (`docs/129` §2). #645 (HF-191)
-//     made the copy faithful, and HF-192 made the boxes live: one per BAND,
-//     because this dialog opens from the body, where "which band" has no
-//     answer, and a section whose header is inherited while its footer is its
-//     own is a real document one box cannot describe (`docs/129` §5). They run
-//     the same command as the open band's bar and the Insert menu
-//     (`editor_header_footer.mjs` `setLinked`).
-//   * the six page-number POSITION buttons ONLYOFFICE puts in the same panel
-//     (top-left … bottom-right, `HeaderFooterSettings.template` L55-69). Those
+//     tree dropped the page number and the logo. #645 made the copy faithful,
+//     and an earlier change made the boxes live: one per BAND, because this
+//     dialog opens from the body, where "which band" has no answer, and a
+//     section whose header is inherited while its footer is its own is a real
+//     document one box cannot describe. They run the same command as the open
+//     band's bar and the Insert menu (`editor_header_footer.mjs` `setLinked`).
+//   * the six page-number POSITION buttons (top-left … bottom-right). Those
 //     insert a field into a band; this dialog sets section properties. They are
 //     Insert ▸ Page numbers and the open band's Options menu
 //     (`header_footer_commands.mjs`), and a third copy here would be the drift
 //     the surface-parity guards exist to catch.
-//   * `NumberFormat::Other` tokens, their `NumberInDash` format, their Russian
-//     locale pair and their "More types" picker — see the markup.
+//   * `NumberFormat::Other` tokens — see the markup.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { defineModal } from "./modal";
 import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";

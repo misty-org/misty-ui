@@ -24,7 +24,8 @@ const lookClass: Record<SegmentLook, string> = {
     "aria-selected:bg-control-active",
   ),
   outline: cn(
-    "h-7 gap-1 rounded-md bg-row-hover px-(--ui-control-inset) text-caption hover:bg-control-hover",
+    controlFrame.md,
+    "gap-(--ui-control-gap) bg-row-hover px-(--ui-control-inset) text-control hover:bg-control-hover",
     "aria-checked:bg-control-active",
     "aria-selected:bg-control-active",
   ),

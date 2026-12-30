@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Image and file uploads (WEB-03). A pasted, dropped or picked file is
+// Image and file uploads. A pasted, dropped or picked file is
 // inserted at once as an `image` / `fileAttachment` node carrying a transient
 // `upload` id; the app stores the bytes
 // and the node gets the returned URL. Progress and failures are local to the

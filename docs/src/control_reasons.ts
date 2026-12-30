@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // A disabled control says WHY, in the sentence the palette already uses for the
-// same precondition (`SKILL` §10: never a dead control).
+// same precondition (never a dead control).
 //
 // Four controls greyed out with nothing to say: Restart and Continue numbering on
 // Home, the contextual Table tab, and Insert ▸ Link — while the palette row for

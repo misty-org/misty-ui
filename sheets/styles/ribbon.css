@@ -1,5 +1,4 @@
-/* The Excel shell (UX-SHELL-07, docs/95) — built to the owner-approved
- * prototype, `docs/prototypes/excel-shell-2026/Main.dc.html`.
+/* The Excel shell — built to the owner-approved prototype.
  *
  * Metrics are Excel's proportions, not invented ones: a 44px title bar, a 34px
  * tab strip, a ribbon card whose Classic band is three 24px rows (72px) plus
@@ -112,7 +111,7 @@
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-group:last-child { border-right: 0; }
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-items { display: flex; align-items: center; gap: 4px; flex: 1; }
 /* Group names are kept in the DOM as the accessible name and drawn only when
- * File > Options > Ribbon labels asks for them (docs/95 rule 1). */
+ * File > Options > Ribbon labels asks for them. */
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-cap {
   display: none; height: 18px; align-items: center; justify-content: center;
   font-size: 11px; color: var(--misty-sheets-muted-text-color); white-space: nowrap;
@@ -193,14 +192,14 @@
   border: 0; background: transparent; cursor: pointer; padding: 0;
 }
 
-/* Ribbon Display Options, bottom right of the band (XL-UX-093): Excel's ˅. */
+/* Ribbon Display Options, bottom right of the band: Excel's ˅. */
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-layout {
   position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; padding: 0;
   display: flex; align-items: center; justify-content: center;
   border: 0; border-radius: 4px; background: transparent; color: var(--misty-sheets-muted-text-color); cursor: pointer;
 }
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-layout:hover { background: var(--misty-sheets-surface-color); }
-/* Ribbon Display Options (XL-UX-093). Tabs only: the band leaves the layout,
+/* Ribbon Display Options. Tabs only: the band leaves the layout,
  * so the grid gets its height; a clicked tab floats it over the grid. */
 .misty-sheets-html.misty-sheets-chrome-ribbon .misty-sheets-ribbon { position: relative; }
 .misty-sheets-html.misty-sheets-chrome-ribbon .misty-sheets-ribbon.rb-tabs-only .rb-band { display: none; }
@@ -235,7 +234,7 @@
 .misty-sheets-html.misty-sheets-chrome-ribbon .misty-sheets-ribbon.rb-simplified .rb-l .rb-ico { width: 18px; height: 18px; }
 .misty-sheets-html.misty-sheets-chrome-ribbon .misty-sheets-ribbon.rb-simplified .rb-folded .rb-ico { width: 18px; height: 18px; }
 
-/* KeyTips (XL-UX-009). Drawn on one layer over the whole window rather than
+/* KeyTips. Drawn on one layer over the whole window rather than
  * inside each control: inside, the band's `overflow: hidden` clipped the badges
  * of a bottom-row button, and the letter became part of the button's text.
  * The ribbon positions each badge at its control's bottom centre. */
@@ -251,7 +250,7 @@
 /* A disabled control keeps its KeyTip, dimmed, as in Excel. */
 .misty-sheets-html.misty-sheets-chrome-ribbon .rb-tip.is-off { opacity: 0.5; }
 
-/* ScreenTips (XL-UX-008): Excel's card, not the browser's bubble. The name and
+/* ScreenTips: Excel's card, not the browser's bubble. The name and
  * shortcut in bold, the description under it. Appended to the popover layer,
  * so it is not under `.misty-sheets-ribbon`. */
 .misty-sheets-html .rb-screentip {
@@ -277,7 +276,7 @@
 .misty-sheets-html .rb-pop-item[aria-checked="true"], .misty-sheets-html .rb-pop-item[aria-selected="true"] { color: var(--misty-sheets-accent-color); font-weight: 600; }
 .misty-sheets-html .rb-pop-key { color: var(--misty-sheets-muted-text-color); font-size: 12px; }
 .misty-sheets-html .rb-pop-empty { padding: 8px 10px; color: var(--misty-sheets-muted-text-color); font-size: 13px; }
-/* A cascading submenu row (XL-UX-037/041): the chevron sits where a shortcut
+/* A cascading submenu row: the chevron sits where a shortcut
  * would, and the panel it opens is a popover of its own beside the row. */
 .misty-sheets-html .rb-pop-subitem .rb-ico { flex: none; color: var(--misty-sheets-muted-text-color); }
 .misty-sheets-html .rb-pop-subitem[aria-expanded="true"] { background: var(--misty-sheets-surface-color); }
@@ -374,7 +373,7 @@
 .misty-sheets-html .rb-page-item:focus-visible { outline: 2px solid var(--misty-sheets-accent-color); outline-offset: -2px; }
 .misty-sheets-html .rb-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .misty-sheets-html .rb-item-label { font-size: 14px; font-weight: 500; }
-.misty-sheets-html .rb-item-desc { font-size: 12.5px; color: var(--misty-sheets-muted-text-color); }
+.misty-sheets-html .rb-item-desc { font-size: 13px; color: var(--misty-sheets-muted-text-color); }
 
 /* Options: a label and one control per row. */
 .misty-sheets-html .rb-options { display: flex; flex-direction: column; }

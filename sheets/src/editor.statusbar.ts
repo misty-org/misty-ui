@@ -3,20 +3,19 @@
 
 // The status bar and the sheet-tab row, as Excel draws and runs them.
 //
-// - **Customize Status Bar** (`XL-UX-030`): right-click the bar for Excel's
+// - **Customize Status Bar**: right-click the bar for Excel's
 //   checkable list, persisted as an editor preference. Only the entries whose
-//   state exists in Misty Sheets are offered (docs/95 rule 9 and the "no dead
-//   controls" rule): Excel's Scroll Lock, Fixed Decimal, Overtype Mode, End
-//   Mode, Macro Recording, Selection Mode, Page Number, Upload Status, View
+//   state exists in Misty Sheets are offered (the "no
+//   dead controls" rule): Excel's Scroll Lock, Fixed Decimal, Overtype Mode,
+//   End Mode, Macro Recording, Selection Mode, Page Number, Upload Status, View
 //   Shortcuts and the Flash Fill / Signatures / Permissions rows describe
 //   features this editor does not have, and a tick that changes nothing is a
 //   fake control.
-// - **Messages end with the selection** (`XL-UX-032`): the bar shows the cell
+// - **Messages end with the selection**: the bar shows the cell
 //   mode and brief prompts. A message a command leaves there is taken down by
 //   the next selection change.
-// - **The tab-row splitter** (`XL-UX-033`, `XL-UX-052`): the horizontal
-//   scrollbar shares the sheet-tab row, and the box between them trades one's
-//   room for the other's.
+// - **The tab-row splitter**: the horizontal scrollbar shares the sheet-tab
+//   row, and the box between them trades one's room for the other's.
 
 import { bodyEl, editorSignal } from "./dom_root";
 import { currentScope, elementOf } from "./scope";
@@ -157,8 +156,8 @@ function stamp(): void {
 /// state.
 ///
 /// When the selection moves on from the one a message was written under, the
-/// message goes (`XL-UX-032`). Errors (`.err`) have their own rule, scoped to
-/// the active cell (`UX-SHELL-03`); a file job's progress line stays while the
+/// message goes. Errors (`.err`) have their own rule, scoped to the active
+/// cell; a file job's progress line stays while the
 /// job runs. A `.warn` stays too:
 /// it is the import report naming what an open did not keep
 /// (`reportImportIssues`), or the time budget's "stopped before it finished"

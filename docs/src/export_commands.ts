@@ -5,8 +5,8 @@
 // One row per format the engine can write. They were five near-identical
 // literals in `main.js`, which meant adding a format touched the 18k-line file
 // and the only thing that varied between the lines was a string — exactly the
-// shape that belongs in a table. Extracted when PDF became the fifth
-// (`docs/109` HF-030), so the file did not grow to gain a format.
+// shape that belongs in a table. Extracted when PDF became the fifth, so the
+// file did not grow to gain a format.
 //
 // Order is the order they appear in the File menu, and it is deliberate:
 // PDF and DOCX are what people actually ask for, so they come first; the
@@ -36,7 +36,7 @@ export const EXPORT_COMMANDS = Object.freeze([
     icon: "picture_as_pdf",
     kw: "export save as pdf acrobat",
     // Real-text PDF, not the 150-DPI raster `file.print` builds for physical
-    // printing (HF-030). Deliberately separate commands: a printer wants a
+    // printing. Deliberately separate commands: a printer wants a
     // rendered page, a saved PDF wants selectable, searchable text.
     format: "application.pdf",
   }),
@@ -72,7 +72,7 @@ export const EXPORT_COMMANDS = Object.freeze([
     // `availableExportFormats()` and this row is DISABLED WITH THE REASON below
     // rather than offering a save that throws. It stays in the menu because a
     // reader who finds no RTF row at all cannot tell a missing writer from a
-    // missing feature — `SKILL` §10, never a dead control.
+    // missing feature — the house rule, never a dead control.
     format: "application.rtf",
   }),
   Object.freeze({

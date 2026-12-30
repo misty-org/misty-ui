@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Opening a file the user picked or dropped: the size ceiling and handleFile.
-// Moved out of `main.js` unchanged (docs/177); it reaches the rest of the
+// Moved out of `main.js` unchanged; it reaches the rest of the
 // editor only through the context `ed`.
 import { t } from "./i18n";
 import { isOpenableName } from "./format_io";
@@ -13,14 +13,14 @@ export interface FilePickContext {
   fileEl: HTMLInputElement;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createFilePick(ed: FilePickContext) {
   const MAX_OPEN_BYTES = 64 * 1024 * 1024;
 
   /** The one entry point for "open these bytes as the document" — the picker and
    *  the viewport drop both land here, which is why the unsaved-work question is
-   *  asked here and nowhere else (docs/104 HF-002). Two paths asking the same
+   *  asked here and nowhere else. Two paths asking the same
    *  question two ways is how one of them ends up not asking it. */
   async function handleFile(file: File | null | undefined) {
     if (!file) return;
@@ -52,7 +52,7 @@ export function createFilePick(ed: FilePickContext) {
     // contents: it moved or was renamed since it was picked, the volume went away,
     // permission was withdrawn. That rejection used to land on a discarded promise
     // at both call sites, so a dropped file that could not be read did nothing at
-    // all — no status, no error, no clue (docs/104 HF-065). Reported here, at the
+    // all — no status, no error, no clue. Reported here, at the
     // one entry point both the picker and the drop go through, so neither caller
     // can be the one that forgets.
     let buf: ArrayBuffer;
@@ -72,7 +72,7 @@ export function createFilePick(ed: FilePickContext) {
     // Clear the picker's value either way. A file input fires `change` only when
     // the selection differs from what it already holds, so keeping the value
     // makes "cancel the discard prompt, then pick the same file again" a dead
-    // control — and re-opening the same file impossible generally (HF-065).
+    // control — and re-opening the same file impossible generally.
     target.value = "";
     await handleFile(file);
   });

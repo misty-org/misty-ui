@@ -516,7 +516,7 @@ export function TaskRow({
                   withMenu
                     ? cn(
                         "group-hover/row:invisible group-focus-within/row:invisible",
-                        "group-has-[[data-state=open]]/row:invisible group-has-[[data-context-open]]/row:invisible",
+                        "[visibility:var(--row-rest,inherit)]",
                       )
                     : undefined,
                 )

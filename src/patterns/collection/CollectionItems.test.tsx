@@ -87,8 +87,25 @@ it("shows the frame under the pointer as it moves across a tile", () => {
   expect(picture.textContent).toBe("video");
 });
 
-it("keeps Library tracks stable and reports the new row capacity on the panel toggle", () => {
+it("keeps Library tracks stable and reports the new row capacity on the panel toggle", async () => {
   let width = 1100;
+  let resized = () => {};
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(tell: () => void) {
+        resized = tell;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  const resize = async (next: number) => {
+    width = next;
+    resized();
+    await frame();
+  };
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
     () => new DOMRect(0, 0, width, 600),
   );
@@ -101,17 +118,16 @@ it("keeps Library tracks stable and reports the new row capacity on the panel to
       onShownOrder={onShownOrder}
     />
   );
-  const { container, rerender } = render(grid());
+  const { container } = render(grid());
   const tracks = () => container.querySelector<HTMLElement>("[style*=grid-template-columns]")?.style.gridTemplateColumns;
   const initial = tracks();
   expect(initial).toContain("auto-fill");
-  width = 690;
-  rerender(grid());
+  await resize(690);
   expect(tracks()).toBe(initial);
-  width = 1100;
-  rerender(grid());
+  await resize(1100);
   expect(tracks()).toBe(initial);
   expect(onShownOrder.mock.calls.map(([, columns]) => columns)).toEqual([5, 3, 5]);
+  vi.unstubAllGlobals();
 });
 
 it("tells the order drawn and how many tiles sit in a row", async () => {

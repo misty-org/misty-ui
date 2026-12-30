@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Properties panel helpers (DGM-14 S4, prototype 4a-4d). No rendering. Every field the panel edits
-// is one key: a shape key (`text`, `fill`, `route`, ...) or one `props` key, written through
-// `updateShape`, which merges `props` per field (ADR-045), so two people editing different fields
+// Properties panel helpers. No rendering. Every field the panel edits is one key: a shape key
+// (`text`, `fill`, `route`, ...) or one `props` key, written through `updateShape`, which merges
+// `props` per field, so two people editing different fields
 // of one shape both keep their change.
 import * as Y from "yjs";
 import { updateShape, type Shape } from "../../model";
@@ -95,5 +95,5 @@ export function relation(c: Shape, selfId: string): string {
 }
 
 /** Display name of a shape (its text, else its kind's label). */
-/** BRD-15: a library shape without text is named by its library label ("Cylinder"), not its id. */
+/** A library shape without text is named by its library label ("Cylinder"), not its id. */
 export const nameOf = (s: Shape | undefined) => (s ? (s.text?.split("\n")[0] || s.label || (s.kind ? (descriptorOf(s).kind === s.kind ? descriptorOf(s).label : undefined) ?? s.kind.split(":")[1] : undefined) || s.type) : "");

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "../../class_names";
+import { ChoiceGroup } from "../../controls/ChoiceGroup";
 import { Text } from "../../display/Text";
+import { SectionHeading } from "../../layout/SectionHeading";
 
 export interface HubSectionProps {
   title: string;
@@ -11,26 +13,24 @@ export interface HubSectionProps {
 }
 
 /**
- * Clean grouped section inside a Hub registry list (used in the global Installed
- * view across Extensions, Connectors, Skills, and MCP, and in Connectors sub-groups).
+ * Grouped section inside a Hub list, sharing the standard `SectionHeading` label rhythm
+ * used by `RowGroupSection` and `SettingsSection` across Misty.
  */
 export function HubSection({ title, description, action, children, className }: HubSectionProps) {
   return (
-    <section className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <div className="flex items-center justify-between gap-2 px-0.5 pt-1">
-        <div className="min-w-0">
-          <Text as="h3" size="caption" weight="semibold" tone="muted" className="uppercase tracking-wide">
-            {title}
-          </Text>
+    <section className={cn("grid min-w-0 gap-1.5", className)}>
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <SectionHeading kind="label" as="h3" title={title} />
           {description ? (
-            <Text size="caption" tone="muted" className="mt-0.5">
+            <Text size="meta" tone="muted" wrap className="px-0.5">
               {description}
             </Text>
           ) : null}
         </div>
-        {action}
+        {action ? <div className="flex shrink-0 items-center">{action}</div> : null}
       </div>
-      <div className="flex min-w-0 flex-col gap-1.5">{children}</div>
+      <div className="grid min-w-0 gap-1.5">{children}</div>
     </section>
   );
 }
@@ -44,8 +44,8 @@ export interface HubFilterChipsProps<T extends string> {
 }
 
 /**
- * Borderless horizontal filter row with no outer container track — only the
- * selected chip receives the active wash, matching DESIGN.md.
+ * Borderless horizontal filter row delegating directly to `ChoiceGroup` (`track="bare"`)
+ * so Hub filters share the exact height, spacing, radius, and keyboard navigation of Misty.
  */
 export function HubFilterChips<T extends string>({
   options,
@@ -55,32 +55,13 @@ export function HubFilterChips<T extends string>({
   className,
 }: HubFilterChipsProps<T>) {
   return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      className={cn("flex min-w-0 items-center gap-0.5 overflow-x-auto", className)}
-    >
-      {options.map((opt) => {
-        const active = opt.value === value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(opt.value)}
-            className={cn(
-              "h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-caption font-medium outline-none transition-colors",
-              "focus-visible:bg-control-hover focus-visible:text-cream",
-              active
-                ? "bg-control-active text-cream-bright"
-                : "text-cream-muted hover:bg-control-hover hover:text-cream",
-            )}
-          >
-            {opt.label}
-          </button>
-        );
-      })}
-    </div>
+    <ChoiceGroup
+      label={ariaLabel}
+      value={value}
+      onChange={onChange}
+      options={options}
+      track="bare"
+      className={cn("max-w-full overflow-x-auto", className)}
+    />
   );
 }

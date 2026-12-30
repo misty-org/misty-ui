@@ -7,8 +7,8 @@
 // existing `bookmarkPosition` navigation. Each mutation is one undoable action,
 // grouped by the engine as a "Bookmark change".
 //
-// Extracted from `main.js` under `109` HF-085 — and, immediately, to pay for
-// the spelling and grammar wiring under the line ratchet (`docs/114` §6). It is
+// Extracted from `main.js` — and, immediately, to pay for
+// the spelling and grammar wiring under the line ratchet. It is
 // a good candidate for the same reason `glyph_picker.mjs` was: the dialog owns
 // its own markup and its own list state, and everything it needs from the
 // application is a verb it can be handed. Nothing about bookmarks is decided in

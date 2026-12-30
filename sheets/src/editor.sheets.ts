@@ -4,7 +4,7 @@
 // Sheet-level and document-level commands: tabs, saving, printing,
 // protection and personal views.
 //
-// Split out of the single `editor.js` under `MNT-005`. The shared state
+// Split out of the single `editor.js`. The shared state
 // stays in `editor.js` and is imported here as a live binding: every
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
@@ -132,7 +132,7 @@ export function setZoom(z: number): void {
   invalidateGrowth();
   resize();
   // No "zoom 120%" line: the readout beside the slider says it, which is the
-  // only place Excel says it (`XL-UX-032`).
+  // only place Excel says it.
   renderZoom();
 }
 
@@ -189,7 +189,7 @@ export function wireZoom(): void {
 }
 
 // ---------------------------------------------------------------------------
-// The pinned sheet-navigation rail (`UX-CHR-07`).
+// The pinned sheet-navigation rail.
 //
 // **The defect, from a running editor rather than from reading it.**
 // `renderTabs()` appends the add-sheet `+` and the all-sheets `☰` *into*
@@ -202,8 +202,7 @@ export function wireZoom(): void {
 // not add a thirteenth.
 //
 // All four desktop competitors pin these outside the scroller, three of them on
-// the left, which is the only placement tabs cannot push away
-// (docs/88 §5).
+// the left, which is the only placement tabs cannot push away.
 //
 // **Why the rail adopts the buttons rather than building its own.** The two
 // buttons — and the all-sheets menu behind `☰` — are built by `renderTabs()` in
@@ -257,7 +256,7 @@ function navButton(cls: string, label: string, points: string): HTMLButtonElemen
 ///
 /// By a tab rather than by a fixed number of pixels: a tab is the unit the user
 /// is looking for, and a pixel step leaves one sliced in half at the edge —
-/// which is what Excel's and OnlyOffice's single arrows avoid.
+/// which is what Excel's single arrows avoid.
 function stepTabs(dir: number): void {
   const tabs = [...tabsEl.querySelectorAll<HTMLElement>(".sheet-tab")];
   const left = tabsEl.scrollLeft;
@@ -462,7 +461,7 @@ export function setFreeze(kind: "gridlines" | "sel" | "row" | "col" | "none"): v
   else if (kind === "col") cols = 1;
   try {
     wasm.session_set_freeze(state.sheet, rows, cols);
-    // Excel keeps the view (PIPE-09): Freeze Top Row, Freeze First Column and
+    // Excel keeps the view: Freeze Top Row, Freeze First Column and
     // Unfreeze move the split, not the sheet, as the divider drag does. This
     // used to reset both offsets, so freezing column A while reading row 300
     // jumped back to A1.
@@ -522,7 +521,7 @@ export function setCalculationMode(mode: string): void {
 
 export function recalculateNow(budgetMs: number | undefined = undefined): void {
   // An explicit recalculation is exactly when Excel rerolls `RAND` and moves
-  // `NOW` on, so the clock is refreshed first (`CALC-VOL-01`).
+  // `NOW` on, so the clock is refreshed first.
   syncVolatileClock();
   let outcome = "full";
   clearKeepWaiting();
@@ -602,7 +601,7 @@ export function readThread(row: number, col: number): CommentThread | null {
 }
 
 export function clearAll(): void {
-  // One undo step however many ranges are selected (`PIPE-02`).
+  // One undo step however many ranges are selected.
   asOneUndoStep(allRanges(), (s) => wasm.session_clear_range(state.sheet, s.r0, s.c0, s.r1, s.c1));
   draw();
 }
@@ -636,7 +635,7 @@ function editsApplied(): number {
 ///
 /// `written`, from [`writeBytes`], is the save that landed: the counter **when
 /// its copy was taken** and the document it was taken of. A save runs in a
-/// worker while the person keeps working (`PERF-16`), so an edit made during
+/// worker while the person keeps working, so an edit made during
 /// it is not in the file and must leave the document dirty; and a save of a
 /// document that has since been replaced by an open says nothing about the new
 /// one.
@@ -651,8 +650,8 @@ export function markSaved(written?: SavedAt): void {
 /// Bumped whenever the session is replaced by another document.
 let documentGeneration = 0;
 
-/// The bytes of a save, written in a worker when one is available
-/// (`PERF-16`), on this thread otherwise.
+/// The bytes of a save, written in a worker when one is available, on this
+/// thread otherwise.
 ///
 /// `what` is `{ native: true }`, `{ ext }` or `{ delim, sheet, ext }`.
 /// Resolves with `{ bytes }` or `{ text }` plus what [`markSaved`] needs, or
@@ -683,12 +682,12 @@ export function isDirty(): boolean {
 
 // --- What this build can write ----------------------------------------------
 //
-// `IO-07` and `IO-08` gave the engine ODS and macro-enabled `.xlsm`, and for a
+// Earlier changes gave the engine ODS and macro-enabled `.xlsm`, and for a
 // while the editor could reach neither: `saveAs` knew four formats by name and
 // the Download submenu listed five entries by hand. That is the same shape the
-// shell's own format list had before `ODS-01` — a second list, drifting, greying
-// out a format the engine reads perfectly — so the answer is the same one:
-// **ask the engine**.
+// shell's own format list had before — a second list,
+// drifting, greying out a format the engine reads perfectly — so the answer is
+// the same one: **ask the engine**.
 
 /// Extensions this build can write, as the engine reports them.
 ///
@@ -746,7 +745,7 @@ export function downloadItems(): DownloadMenuItem[] {
 /// Put the cost of a format to the user, **before** any bytes exist.
 ///
 /// `session_save_loss_for` takes the format the person picked, not the one they
-/// opened — and that distinction is the whole of `IO-08`'s user-facing half. A
+/// opened — and that distinction is the whole of the user-facing half. A
 /// two-sheet workbook loses its other sheets to `.csv` and nothing to `.ods`; a
 /// macro workbook loses its macros to both. `session_save_loss()` could not tell
 /// those apart because it only ever answered about the session's own format, so
@@ -768,7 +767,7 @@ async function confirmLoss(ext: string, verb: string): Promise<boolean> {
 /// Write the document as `ext`, whatever it was opened from.
 ///
 /// **Always a download, never a save.** This is the conversion path — the user
-/// picked a format that is not necessarily the document's — and `docs/83` §2 is
+/// picked a format that is not necessarily the document's — and the design is
 /// clear that a copy in another format is not where the document lives now. So
 /// it never acquires a save target and never moves one.
 export async function doSaveFormat(ext: string): Promise<boolean> {
@@ -896,7 +895,7 @@ export async function doSaveNative(intent: "save" | "download" = "save"): Promis
   }
   // **`markSaved()` only after the bytes have landed.** It used to run
   // immediately after `download()`, so a failed write cleared the dirty bullet
-  // and disarmed the close warning while nothing had been written (`SAVE-01`).
+  // and disarmed the close warning while nothing had been written.
   //
   // `null` means the user cancelled, which is not a failure and not a save:
   // the document stays dirty and nothing is reported, because they know what
@@ -1053,7 +1052,7 @@ export function documentName(): string | null {
   return openedName;
 }
 
-/// Rename the document (`UX-CHR-10`).
+/// Rename the document.
 ///
 /// This is the *name*, not a file: nothing is written anywhere, and the next
 /// Save As still asks. What it changes is what the strip says, what the desktop
@@ -1083,8 +1082,8 @@ function prepareOpen(raw: Uint8Array, name: string): PreparedOpen {
   // is how a file gets opened as a package and saved back under its own name.
   const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : "xlsx";
   // Which format an extension names is the SDK's answer, asked for here rather
-  // than copied into a table of the page's own. The copy is the defect
-  // (`WASM-01`): it opened exactly the formats it was last told about, so a
+  // than copied into a table of the page's own. The copy is the defect: it
+  // opened exactly the formats it was last told about, so a
   // `.csv` was openable through the WOPI service and not in the editor.
   const prep: PreparedOpen = { ext, isText: false, bytes: raw };
   let canonical = "";
@@ -1147,10 +1146,10 @@ function finishOpen(
   // previous document's name in place, because the previous document is what
   // is still on screen.
   if (ok) { openedName = name; documentGeneration += 1; }
-  // MACRO-13: an opened file is known by its bytes until XL-FEAT-113 gives it a
+  // An opened file is known by its bytes until an earlier change gives it a
   // carried id, so a network grant is for this file and no other.
   if (ok) noteOpenedBytes(raw);
-  // MACRO-02: a workbook whose macros ask to run on open is *offered* them on
+  // A workbook whose macros ask to run on open is *offered* them on
   // a message bar — never run from here. A failed open leaves the previous
   // document, whose offer (if any) was already made.
   if (ok) offerAutostartMacros(name);
@@ -1159,7 +1158,7 @@ function finishOpen(
 
 /// Open `raw` as the file `name`, on this thread, synchronously.
 ///
-/// The path every open took before `PERF-16`, and still the one a host or a
+/// The path every open took earlier and still the one a host or a
 /// test that needs an answer *now* calls. The editor's own File ▸ Open, drag
 /// and drop, the desktop picker, a recovered draft and the SDK's `open()` go
 /// through [`openBytesAsync`], which reads the file in a worker and falls back
@@ -1177,8 +1176,8 @@ export function openBytes(
     const prepared = prepareOpen(raw, name);
     prep = prepared;
     // A wall-clock limit, so a workbook that is inside every admission bound
-    // and simply enormous cannot hold the tab's one thread until it finishes
-    // (`SEC-017`). Cleared afterwards: the budget bounds this job, not the
+    // and simply enormous cannot hold the tab's one thread until it finishes.
+    // Cleared afterwards: the budget bounds this job, not the
     // next one.
     wasm.session_set_time_budget_ms(budgetMs === undefined ? openBudgetMs : budgetMs);
     try {
@@ -1200,7 +1199,7 @@ export function openBytes(
 /// file could not be read", and a recovered draft is marked unreadable on it;
 /// a cancelled open says nothing about the file.
 
-/// Open `raw` as `name` **without freezing the editor** (`PERF-16`): the file
+/// Open `raw` as `name` **without freezing the editor**: the file
 /// is read in a worker under the same bounds and time budget, and installed
 /// here in parts between frames. Resolves with what [`openBytes`] returns.
 ///

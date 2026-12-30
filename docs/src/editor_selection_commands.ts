@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Selection commands: moving the caret to a position, by a viewport (Page Up /
-// Page Down), and Select all. Moved out of `main.js` unchanged (docs/177); it
+// Page Down), and Select all. Moved out of `main.js` unchanged; it
 // reaches the rest of the editor only through the context `ed`.
 import { selectionMatchesRange } from "./caret_navigation";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
@@ -54,7 +54,7 @@ export interface EditorSelectionCommandsEd {
 }
 
 /** The start or end of the story the caret is in — the one rule Ctrl+Home,
- *  Ctrl+End and Select All share (`docs/109` UX-057, audit CRITIC-01).
+ *  Ctrl+End and Select All share.
  *
  *  The document's edges are the BODY's (`firstPosition` / `lastPosition`, which
  *  the engine answers from the body alone). A header or footer has edges of its
@@ -78,7 +78,7 @@ export function storyBoundary(
   return at;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createSelectionCommands(ed: EditorSelectionCommandsEd) {
   function navToPosition(caret: SelectionCommandsCaret, extend: boolean) {
@@ -112,8 +112,8 @@ export function createSelectionCommands(ed: EditorSelectionCommandsEd) {
     const { rect: pageRect, sx, sy } = ed.scaleOf(caretPage);
     const viewportRect = ed.viewportEl.getBoundingClientRect();
     void viewportRect;
-    // One screen less one line, Word's and Docs' page step (audit CANVAS-10:
-    // the first PageDown moved the view 146px of a 612px viewport).
+    // One screen less one line, Word's and Docs' page step (the first PageDown
+    // moved the view 146px of a 612px viewport).
     const line = Math.max(16, (h || 0) * sy);
     const distance = Math.max(48, ed.viewportEl.clientHeight - line);
     const caretClientY = pageRect.top + y * sy;
@@ -173,7 +173,7 @@ export function createSelectionCommands(ed: EditorSelectionCommandsEd) {
 
     // The story the caret is in: the body, or the header/footer/note being edited.
     // It used to run from the body's start to the LAST paragraph of every story, a
-    // footer, so Select All + Delete emptied the headers and footers too (UX-057).
+    // footer, so Select All + Delete emptied the headers and footers too.
     const focusNode = ed.selection?.focus?.node ?? null;
     const scope = { runningOpen: !!ed.runningEditBand };
     const a = storyBoundary(ed.doc, focusNode, scope, false);

@@ -6,9 +6,9 @@
 //
 // ---- THE PRIOR ART -----------------------------------------------------------
 //
-// Word's KeyTips (Office since 2007) and ONLYOFFICE's equivalent are the same
-// mechanism, and it is a known one: a MODAL KEY SEQUENCE over a prefix-free code
-// table, entered by a lone modifier tap. The parts that matter, all copied:
+// Word's KeyTips (Office since 2007) are a known mechanism: a MODAL KEY SEQUENCE
+// over a prefix-free code table, entered by a lone modifier tap. The parts that
+// matter, all copied:
 //
 //   * Entry is Alt PRESSED AND RELEASED with nothing in between. Alt as a
 //     modifier — Alt+Shift+Arrow resizing a table column here — never enters it,

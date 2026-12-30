@@ -246,7 +246,7 @@ export function midPoint(pts: Pt[]): Pt {
 export const intersects = (a: Box, b: Box) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
 /**
- * BRD-12: the smallest offset that puts `box` clear of every box in `others` (with `gap` between),
+ * The smallest offset that puts `box` clear of every box in `others` (with `gap` between),
  * searched on rings of `step` around where it is; [0, 0] when it is already clear. Gives up (and
  * keeps the place) past `rings` rings, so a crowded board never pushes a new shape far away.
  */

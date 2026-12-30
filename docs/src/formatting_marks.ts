@@ -3,32 +3,26 @@
 // The ¶ button: Word's Show/Hide formatting marks, and its five individual
 // switches.
 //
-// `SKILL` §9 rule 4 — "built" is not "reachable". `misty_docs_layout`'s
+// "built" is not "reachable". `misty_docs_layout`'s
 // `FormattingMarks` paints the pilcrow, the tab arrow, the space dot, the return
 // arrow at a hard line break and the rule at a page or column break; the wasm
 // facade exposes the whole of it as ONE patch call plus a getter; and no control
-// anywhere in `webapp/` ever called either, so the most-pressed button in a word
-// processor did not exist.
+// anywhere in the web app ever called either, so the most-pressed button in a
+// word processor did not exist.
 //
-// ---- THE SHAPE, FROM THE THREE REFERENCES ----------------------------------
+// ---- THE SHAPE, FROM THE REFERENCES ----------------------------------------
 //
 //   * Word 365: Home ▸ Paragraph carries the ¶ button (Show/Hide ¶), and the five
 //     marks are individually switchable in File ▸ Options ▸ Display ("Always show
 //     these formatting marks on the screen": Tab characters, Spaces, Paragraph
 //     marks, …). One gesture for all of them, the individual choices buried three
 //     dialogs deep. The Mac chord is ⌘8.
-//   * ONLYOFFICE, read from their source rather than their documentation
-//     (`apps/documenteditor/main/app/view/Toolbar.js:785-808`): `btnShowHidenChars`
-//     is a SPLIT toggle in their Home toolbar's paragraph controls —
-//     `enableToggle: true, split: true, action: 'hidden-chars'` — whose menu holds
-//     two checkable rows (`mniHiddenChars`, `mniHiddenBorders`). They register it
-//     in `shortcutHints.ShowAll`, so they advertise a chord for it too.
 //   * Google Docs: View ▸ Show non-printing characters. One switch, no parts.
 //
-// So: a SPLIT control on Home ▸ Paragraph, which is Word's placement and
-// ONLYOFFICE's mechanism — the main half toggles everything, the caret opens the
-// five switches. Word's parts are real and are worth having; what is not worth
-// copying is burying them in an Options backstage this editor does not have. Both
+// So: a SPLIT control on Home ▸ Paragraph, which is Word's placement — the main
+// half toggles everything, the caret opens the five switches. Word's parts are
+// real and are worth having; what is not worth copying is burying them in an
+// Options backstage this editor does not have. Both
 // halves are one engine call, because `setFormattingMarks` takes a PATCH: `all`
 // resolves first, so `{"all":true}` is the ¶ button and `{"tab":false}` is one row
 // of the menu, and the state comes back from the same call.
@@ -36,10 +30,9 @@
 // ---- WHAT THIS DELIBERATELY DOES NOT OFFER ---------------------------------
 //
 // `color`. The engine's default is `null`, meaning each mark takes the LINE'S OWN
-// INK, and that is the setting to keep rather than expose: it is precisely the
-// ONLYOFFICE defect this seam exists not to reproduce — they hard-code black for
-// the tab and break marks, so those vanish on a dark page. A colour picker here
-// would be a control whose only use is to break the dark theme.
+// INK, and that is the setting to keep rather than expose: hard-coded black marks
+// vanish on a dark page. A colour picker here would be a control whose only use
+// is to break the dark theme.
 //
 // Word's other three Display marks — hidden text, optional hyphens and object
 // anchors — are not offered because the engine paints no mark for them. A switch
@@ -123,7 +116,7 @@ export const FORMATTING_MARKS: readonly FormattingMark[] = Object.freeze([
 
 /** Where the preference is kept, and what it is before anyone has chosen.
  *
- *  Marks OFF on a first run, which is Word's default and Docs' and ONLYOFFICE's:
+ *  Marks OFF on a first run, which is Word's default and Google Docs':
  *  a document should look like the document. */
 const PREF_KEY = "misty-docs.formattingMarks";
 const PREF_DEFAULTS: Readonly<Record<string, boolean>> = Object.freeze(
@@ -157,11 +150,11 @@ export const formattingMarksHooks = defineLocal("formattingMarks", () => ({ togg
  * The ¶ control: its two ribbon halves, its popover, and its six command rows.
  *
  * The PREFERENCE is the person's and outlives the document — Word remembers
- * Show/Hide across sessions and ONLYOFFICE persists `de-settings-showhiddenchars`
- * — but the STATE lives on the document handle, because that is where the
- * renderer reads it. So `adopt()` re-applies the preference to a freshly opened
- * document, and it is the setter's own idempotence that makes that safe: a patch
- * resolving to the state already held bumps no revision at all.
+ * Show/Hide across sessions — but the STATE lives on the document handle, because
+ * that is where the renderer reads it. So `adopt()` re-applies the preference to
+ * a freshly opened document, and it is the setter's own idempotence that makes
+ * that safe: a patch resolving to the state already held bumps no revision at
+ * all.
  *
  * @param {object} io
  * @param {() => object|null} io.getDoc the live document, or null.
@@ -277,8 +270,8 @@ export function createFormattingMarks(io: FormattingMarksIo): FormattingMarks {
   definePopover(MENU_KEY, reflect, {}, scope);
   // The popover STAYS OPEN, unlike the Breaks menu: these are five switches a
   // reader flips in a row while watching the page, and Word's Display pane
-  // and ONLYOFFICE's own split menu both keep theirs open for that reason. A
-  // menu that closed after each tick would cost four extra journeys.
+  // stays open for that reason. A menu that closed after each tick would cost
+  // four extra journeys.
   formattingMarksHooks(scope).toggleOne = toggleOne;
 
   return {

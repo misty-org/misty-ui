@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The ONLYOFFICE-compatible Office API a macro sees (`MACRO-01`, docs/99 §2).
+// The ONLYOFFICE-compatible Office API a macro sees.
 //
 // A macro written for ONLYOFFICE's spreadsheet editor runs here unchanged, so
 // the names, argument order, return types and indexing below follow ONLYOFFICE's
@@ -363,7 +363,7 @@ export function createApi(ctx: MacroApiContext) {
       this._r = r & 255; this._g = g & 255; this._b = b & 255;
     }
     GetClassType(): string { return "color"; }
-    /// ONLYOFFICE answers a number: `(r << 16) | (g << 8) | b`.
+    /// The answer is a number: `(r << 16) | (g << 8) | b`.
     GetRGB(): number { return (this._r << 16) | (this._g << 8) | this._b; }
     GetHex(): string { return "#" + this._hex(); }
     _hex(): string {
@@ -509,8 +509,8 @@ export function createApi(ctx: MacroApiContext) {
 
     _grid<T>(read: (r: number, c: number) => T): T | T[][] {
       if (this._r0 === this._r1 && this._c0 === this._c1) return read(this._r0, this._c0);
-      // The grid a whole row or column reads as is cut at the used bounds, as
-      // ONLYOFFICE's is; a 1,048,576-row array of empty strings helps no one.
+      // The grid a whole row or column reads as is cut at the used bounds; a
+      // 1,048,576-row array of empty strings helps no one.
       const fullAxis = this._r1 === MAX_ROWS - 1 || this._c1 === MAX_COLS - 1;
       const u = fullAxis ? this._used() : { r0: this._r0, c0: this._c0, r1: this._r1, c1: this._c1, empty: false };
       if (u.empty) return [];
@@ -524,8 +524,7 @@ export function createApi(ctx: MacroApiContext) {
       return out;
     }
     /// The cell's value without its number format, as a string — a formula's
-    /// computed result, a date's serial number, `""` for an empty cell. This
-    /// is ONLYOFFICE's behaviour (`getValueWithoutFormat`).
+    /// computed result, a date's serial number, `""` for an empty cell.
     _valueAt(r: number, c: number): string {
       const sheet = this._sheet;
       if (E.session_cell_input(sheet, r, c) === "") return "";
@@ -661,7 +660,7 @@ export function createApi(ctx: MacroApiContext) {
     }
     SetWrap(isWrap: unknown): true { return this._style("session_set_text_overflow", isWrap ? "wrap" : "overflow"); }
     GetWrapText(): boolean { return !!this._format().w; }
-    /// ONLYOFFICE's `BordersIndex` and `LineStyle`, mapped to the line styles
+    /// The API's `BordersIndex` and `LineStyle`, mapped to the line styles
     /// the editor's own border menu applies. A style the model has no exact
     /// counterpart for is refused rather than approximated.
     SetBorders(bordersIndex: unknown, lineStyle: unknown, oColor: unknown): true {
@@ -695,14 +694,14 @@ export function createApi(ctx: MacroApiContext) {
       mutate("session_unmerge_cells", this._sheet, this._r0, this._c0, this._r1, this._c1);
       return true;
     }
-    /// Width in ONLYOFFICE's unit: characters of the default font, one being
+    /// Width in the API's unit: characters of the default font, one being
     /// 7 px, plus the 5 px cell padding Excel adds.
     SetColumnWidth(nWidth: unknown): void {
       const px = Math.max(0, Math.round(Number(nWidth) * 7) + 5);
       for (let c = this._c0; c <= this._c1; c += 1) mutate("session_set_col_width", this._sheet, c, px);
     }
     GetColumnWidth(): number { return Math.max(0, (E.session_col_width(this._sheet, this._c0) - 5) / 7); }
-    /// Points, as ONLYOFFICE's reference says; the engine sizes in px at 96 dpi.
+    /// Points; the engine sizes in px at 96 dpi.
     SetRowHeight(nHeight: unknown): true {
       const px = Math.max(0, Math.round((Number(nHeight) * 96) / 72));
       for (let r = this._r0; r <= this._r1; r += 1) mutate("session_set_row_height", this._sheet, r, px);
@@ -825,7 +824,7 @@ export function createApi(ctx: MacroApiContext) {
       if (!b) return null;
       return newRange(a._h, Math.min(a._r0, b._r0), Math.min(a._c0, b._c0), Math.max(a._r1, b._r1), Math.max(a._c1, b._c1));
     }
-    /// 0-based, as ONLYOFFICE's samples use it (column A is 0).
+    /// 0-based (column A is 0).
     GetRangeByNumber(nRow: unknown, nCol: unknown): ApiRange | null {
       const r = intArg(nRow, "nRow"), c = intArg(nCol, "nCol");
       if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS) return null;
@@ -850,8 +849,8 @@ export function createApi(ctx: MacroApiContext) {
       if (!p) return null;
       return newRange(this._h, 0, p.c0, MAX_ROWS - 1, p.c1, "cols");
     }
-    /// From A1 to the last used row and column — the shape ONLYOFFICE's own
-    /// samples index into with `GetRangeByNumber(row, col)` from 0.
+    /// From A1 to the last used row and column — the shape a macro indexes into
+    /// with `GetRangeByNumber(row, col)` from 0.
     GetUsedRange(): ApiRange {
       const b = usedBounds(this._index);
       return newRange(this._h, 0, 0, Math.max(0, b.rows - 1), Math.max(0, b.cols - 1));

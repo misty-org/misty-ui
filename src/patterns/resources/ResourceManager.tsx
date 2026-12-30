@@ -291,7 +291,7 @@ export function ResourceManager({
                 {host ? (
                   <>
                     <Text size="control">
-                      CPU {cpu}% across {host.cpuCount} logical cores
+                      CPU {cpu}% · {host.cpuCount} cores
                     </Text>
                     <Meter label="CPU usage" share={host.cpuPercent / 100} />
                     <Text size="control">RAM {host.memoryLabel}</Text>
@@ -332,7 +332,7 @@ export function ResourceManager({
                 {!!chats?.length && (
                   <section aria-label="Active agent threads">
                     <Text as="h3" size="meta" weight="medium" tone="muted">
-                      Running on this computer
+                      Running locally
                     </Text>
                     {chats.map((chat) => (
                       <Pressable

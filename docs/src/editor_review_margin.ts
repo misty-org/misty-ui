@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // The review margin: revision rectangles, the review mode and its controls,
-// comment cards and their virtualized window. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// comment cards and their virtualized window. Moved out of `main.js` unchanged;
+// it reaches the rest of the editor only through the context `ed`.
 import { t } from "./i18n";
 import { reflectReviewModeAccess } from "./review_mode_access";
 import { orderedSelectionEnds } from "./caret_navigation";
@@ -186,7 +186,7 @@ export interface EditorReviewMarginEd {
   reviewMoveEndButton(label: string, anchor: ReviewMarginAnchor | null | undefined, title: string, ariaLabel: string): HTMLElement;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createReviewMargin(ed: EditorReviewMarginEd) {
   function paragraphRevisionRects(revision: ReviewMarginData): number[] {
@@ -252,7 +252,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
   // document is loaded (its per-button pressed state is owned by setReviewMode),
   // and reflect the review-sidebar workflow controls' availability: Next/Previous
   // and Accept-all/Reject-all need at least one tracked change, and bulk decisions
-  // are hidden in read-only Viewing mode (REVIEW-GAP-018).
+  // are hidden in read-only Viewing mode.
   function updateReviewControls(): void {
     // A document the engine will not let anyone edit cannot offer Editing or
     // Suggesting: the buttons are disabled WITH the reason, not left live. And the
@@ -275,8 +275,8 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
       button.disabled = !canDecide;
     }
     // The comments bar's ⋯ offers Accept all / Reject all only while there is
-    // something to decide (PROPOSAL D-11, audit REVIEW-04): with no suggestion
-    // the two rows are absent, not two grey buttons that look live.
+    // something to decide: with no suggestion the two rows are absent, not two
+    // grey buttons that look live.
     if (ed.reviewBulkActions) ed.reviewBulkActions.hidden = count === 0 || ed.reviewMode === "viewing";
   }
 
@@ -288,7 +288,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     if (reviewMarginSlice.get(ed.scope).openCount !== text) reviewMarginSlice.set(ed.scope, { openCount: text });
   }
 
-  /** The three review modes (docs/68 §"Suggesting mode"): `editing` applies
+  /** The three review modes (§"Suggesting mode"): `editing` applies
    *  edits directly, `suggesting` records them as tracked revisions, and
    *  `viewing` is fully read-only — no Operation reaches apply. Any unrecognized
    *  value falls back to `editing`. */
@@ -304,7 +304,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
       mode === "suggesting" ? "suggesting" : mode === "viewing" ? "viewing" : "editing";
     // The banners announce a MODE, so they show only where a mode can change: in a
     // container granted neither `edit` nor `comment` the mode IS the container, and
-    // composition is silent (`docs/126`).
+    // composition is silent.
     ed.reflectReviewBanners(ed.reviewMode, ed.readOnlyReason);
     // The banner's "Switch to editing" offer is `updateReviewControls`'s, below,
     // so the mode rows and the banner cannot disagree about whether editing is possible.
@@ -326,7 +326,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     if (ed.reviewMode === "suggesting" && !ed.showingChanges) {
       void ed.setShowingChanges(true);
     }
-    ed.reviewTracking.apply({ doc: ed.doc, mode: ed.reviewMode, byUser: restoreFocus, caret: ed.selection?.focus, runEdit: ed.runEdit }); // HF-131
+    ed.reviewTracking.apply({ doc: ed.doc, mode: ed.reviewMode, byUser: restoreFocus, caret: ed.selection?.focus, runEdit: ed.runEdit });
     updateReviewControls();
     ed.drawSelection();
     // Toolbar controls must not retain focus after changing mode: clipboard,
@@ -419,7 +419,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     });
   }
 
-  // Escape in the comment column is two steps (audit REVIEW-06; D-10's "Esc
+  // Escape in the comment column is two steps (the "Esc
   // returns focus to the invoker"): the first collapses the open card and keeps
   // focus ON that card; the second closes the column and returns focus to the
   // rail button that owns it (`toggleReview`). Focus never falls to <body>.
@@ -444,7 +444,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     ed.toggleReview(false);
   });
 
-  /** The in-place editor for `comment` when it is the one being edited (RC-11), else `null`. */
+  /** The in-place editor for `comment` when it is the one being edited, else `null`. */
   function commentEditorFor(comment: ReviewMarginData, kind: "comment" | "reply"): HTMLElement | null {
     const draft = ed.commentEdit.draftFor(comment.id);
     if (draft === null) return null;
@@ -474,7 +474,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     updateReviewControls();
     for (const comment of comments) {
       if (!comment.anchor?.node) continue;
-      // Open / Resolved / All comment filter (REVIEW-GAP-018/019). A reply always
+      // Open / Resolved / All comment filter. A reply always
       // follows its root's visibility so a thread is never half-shown: match on the
       // root comment's resolved state when this is a reply.
       if (ed.reviewFilter !== "all") {
@@ -572,7 +572,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     const resolvedThreads = comments.filter((comment) => !comment.parentParaId && comment.resolved).length;
     reflectReviewBar(openThreads + revisionItems.length);
     // Tracked changes are not "resolved" — the Resolved filter is comment-only, so
-    // it hides revisions; Open and All show them (REVIEW-GAP-018/019).
+    // it hides revisions; Open and All show them.
     for (const revision of ed.reviewFilter === "resolved" ? [] : revisionItems) {
       const ranges = revision.ranges ?? [revisionRange(revision)].filter((range): range is ReviewRange => Boolean(range));
       const positioned = ranges
@@ -617,7 +617,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     // is shown, so pages stay centered-ish and the single `.viewport` scrollbar
     // sits past the comments (never between the canvas and the comments).
     ed.viewportEl.classList.toggle("has-review-sidebar", show);
-    // HF-088: below `REVIEW_SHEET_MAX_WIDTH` there is no margin to put a column
+    // Below `REVIEW_SHEET_MAX_WIDTH` there is no margin to put a column
     // in — a 320px column over a 390px window leaves the document about 70px and
     // covers the text it annotates. The column becomes a bottom sheet instead:
     // the page keeps its full width and the top half of the screen, and the
@@ -656,7 +656,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
       // above is a margin-column idea and would leave the sheet scrolling over
       // an empty area taller than the phone.
       if (sheet) ed.reviewSidebarBody.style.height = "auto";
-      // The empty state says what is true for THIS filter (audit REVIEW-12):
+      // The empty state says what is true for THIS filter:
       // "no open comments" with the resolved ones a click away, not "no comments
       // yet" over a document that has resolved threads.
       const empty = document.createElement("div");
@@ -694,7 +694,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
     // viewport window (`mountReviewWindow`). A collapsed card whose content
     // signature is unchanged is reused from `reviewCardCache` without rebuilding
     // or re-measuring; the active/expanded card and the composer always rebuild so
-    // their live controls stay fresh (REVIEW-GAP-020).
+    // their live controls stay fresh.
     const built: { itemId: string; item: ReviewMarginItem; entry: ReviewCardEntry }[] = [];
     ed.reviewAnchorIndex = [];
     for (const item of items) {
@@ -754,7 +754,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
         submit.dataset.testid = "review-comment-submit";
         // Enter submits, Shift+Enter is a newline. Esc on an empty composer
         // cancels; Esc on typed text keeps it as a Draft card beside its anchor
-        // and returns to the document (audit REVIEW-05; Google Docs keeps an
+        // and returns to the document (Google Docs keeps an
         // unsent comment the same way). Cancel is the one way to discard it.
         const state = ed.reviewComposerState;
         textarea.value = state?.draft ?? "";
@@ -803,7 +803,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
       card.setAttribute("aria-expanded", String(expanded));
       // A labelled, expandable group so a screen reader announces what the card is
       // (who, what kind, a text snippet) and its expanded/collapsed state, instead
-      // of a nameless generic article (REVIEW-GAP-023). `group` (not `button`)
+      // of a nameless generic article. `group` (not `button`)
       // because an expanded card contains real action buttons.
       card.setAttribute("role", "group");
       card.setAttribute("aria-label", reviewCardAriaLabel(item));
@@ -813,7 +813,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
       avatar.className = "review-margin-avatar";
       const authorName = item.data.author || item.data.initials || "You";
       avatar.textContent = authorName.trim().slice(0, 1).toUpperCase() || "U";
-      // Per-author color (docs/81 REVIEW-GAP-015): the avatar chip is filled with
+      // Per-author color: the avatar chip is filled with
       // the author's stable palette color so the same reviewer is recognizable
       // across their comments and tracked changes, matching the inline markers.
       const authorColor = reviewAuthorColor(reviewAuthorKey(item.data));
@@ -841,7 +841,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
             await ed.runEdit(() => ed.doc!.setCommentResolved(item.data.id, resolving), { keepView: true });
             ed.announceReview(resolving ? "Comment resolved" : "Comment reopened");
             // Resolving takes the card away under the Open filter; say so once,
-            // with the way back beside it (audit REVIEW-12).
+            // with the way back beside it.
             if (resolving) {
               const id = item.data.id;
               // BOUND to this comment, so a later edit does not make it wrong.
@@ -908,9 +908,9 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
           body.textContent = `${verb} “${String(item.data.text || "")}”`;
         }
       } else {
-        // The person's own words: in their own direction (audit REVIEW-11), with
-        // web addresses as links (REVIEW-10), clamped to three lines with "Show
-        // more" while the card is collapsed (REVIEW-10).
+        // The person's own words: in their own direction, with web addresses as
+        // links, clamped to three lines with "Show more" while the card is
+        // collapsed.
         fillCommentText(body, String(item.data.text || ""));
       }
       body.dir = "auto";
@@ -1040,7 +1040,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
         path.append(source, arrow, destination);
         card.appendChild(path);
       }
-      // REVIEW-GAP-012: thread comments that overlap this tracked change beneath
+      // Thread comments that overlap this tracked change beneath
       // it, read-only, on an expanded revision card. `revisionThread` reports the
       // overlap; authoring a reply to a change is `addComment` over the change's
       // own range (unchanged DOCX comment ownership). Only rendered when the
@@ -1091,7 +1091,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
             replyBody.dir = "auto";
             fillCommentText(replyBody, String(reply.text || ""));
             replyItem.append(replyHead, (expanded && commentEditorFor(reply, "reply")) || replyBody);
-            // REVIEW-GAP-011: edit or delete this specific reply (not just the
+            // Edit or delete this specific reply (not just the
             // whole thread). Only on an expanded, unresolved parent card, so the
             // controls stay out of the collapsed/resolved presentation.
             if (expanded && !item.data.resolved) {
@@ -1195,7 +1195,7 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
 
     // Position pass. `stackReviewCards` owns the arithmetic for both shapes: the
     // anchored margin column, and the narrow-width bottom sheet where cards are a
-    // plain list (HF-088). Anchors are still computed for the margin shape in
+    // plain list. Anchors are still computed for the margin shape in
     // document-scroll coordinates, from each item's on-canvas marker.
     const seen = new Set<string>();
     // BAND coordinates, not scroll coordinates. `bandOffset` moves on every
@@ -1237,12 +1237,11 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
    *  a full render and on every scroll frame; it never re-parses the review
    *  payload, recomputes geometry, or rebuilds a card — it only attaches/detaches
    *  retained DOM by comparing cached positions to the current scroll band. This
-   *  is what keeps the mounted card count bounded regardless of review size
-   *  (REVIEW-GAP-020). */
+   *  is what keeps the mounted card count bounded regardless of review size. */
   function mountReviewWindow(): void {
     if (ed.reviewSidebar.hidden) return;
     // Whichever element owns the scroll owns the window: the viewport in the
-    // margin shape, the sheet itself when the sheet is the scroller (HF-088).
+    // margin shape, the sheet itself when the sheet is the scroller.
     const scroller = ed.reviewSheetMode() ? ed.reviewSidebar : ed.viewportEl;
     const scrollTop = scroller.scrollTop;
     // Stored in band coordinates; the live offset converts them back. Here
@@ -1292,9 +1291,9 @@ export function createReviewMargin(ed: EditorReviewMarginEd) {
   // plain scroll we only re-window the already-computed layout (mount the cards
   // entering the viewport, detach those leaving it) — no re-parse, no geometry,
   // no rebuild — so a document with hundreds of comments scrolls with a bounded,
-  // viewport-sized number of mounted cards (REVIEW-GAP-020).
+  // viewport-sized number of mounted cards.
   ed.viewportEl.addEventListener("scroll", scheduleReviewWindow, { passive: true });
-  // In the sheet the cards ride the sheet's own scroll instead (HF-088).
+  // In the sheet the cards ride the sheet's own scroll instead.
   ed.reviewSidebar.addEventListener("scroll", scheduleReviewWindow, { passive: true });
   ed.reviewSidebarBody.addEventListener("click", (event) => {
     if (event.target !== ed.reviewSidebarBody || !ed.activeReviewItemId) return;

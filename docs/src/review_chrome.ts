@@ -53,7 +53,7 @@ export function reviewCardButton(
   button.className = `review-margin-action${danger ? " danger" : ""}`;
   button.textContent = label;
   // A descriptive accessible name where the visible verb alone ("Accept",
-  // "Reply") lacks context for a screen reader (REVIEW-GAP-023).
+  // "Reply") lacks context for a screen reader.
   if (ariaLabel) {
     button.setAttribute("aria-label", ariaLabel);
     button.title = ariaLabel;
@@ -104,11 +104,11 @@ export function autoGrowTextarea(
 
 /** Whether a keydown in a comment composer submits it.
  *
- *  Enter on its own, as in Google Docs' and ONLYOFFICE's comment boxes, AND
- *  Ctrl+Enter / Cmd+Enter, which is Word's "Post comment" and what a reader who
- *  learned comments in Word presses (RC-16). The modifier form used to be
- *  excluded outright, so Word's gesture did nothing at all. Shift+Enter stays a
- *  newline — the one modifier all three reserve for it — and Alt+Enter is left
+ *  Enter on its own, as in Google Docs' comment boxes, AND Ctrl+Enter /
+ *  Cmd+Enter, which is Word's "Post comment" and what a reader who learned
+ *  comments in Word presses. The modifier form used to be excluded outright, so
+ *  Word's gesture did nothing at all. Shift+Enter stays a newline — the one
+ *  modifier both reserve for it — and Alt+Enter is left
  *  alone because macOS uses Option for character input. The Enter that commits
  *  an IME composition commits the composition, never the comment.
  *
@@ -228,9 +228,9 @@ export function createReviewBanners({
 }: ReviewBannerElements): (mode: string, readOnlyReason: string) => void {
   const authored = viewingText?.textContent ?? "";
   return (mode, readOnlyReason) => {
-    // Suggesting has NO banner (PROPOSAL D-6, audit REVIEW-08): the header chip
-    // turns green and a 2px green rule runs along the top of the canvas, as
-    // Google Docs shows it. The banner pushed the page down 38px on entering
+    // Suggesting has NO banner: the header chip turns green and a 2px green
+    // rule runs along the top of the canvas, as Google Docs shows it. The
+    // banner pushed the page down 38px on entering
     // Suggesting and left a strip where page text showed through while
     // scrolled. The rule is drawn from `data-editing-mode` on <body>; the page
     // moves 0px. Switching back is the chip's menu, the shortcut and the

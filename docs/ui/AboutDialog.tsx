@@ -13,7 +13,7 @@ export function AboutDialog() {
   const modal = useModal("about");
   const version = useSlice(aboutSlice, (state) => state.version);
   // Both dismissals, not just the X: About has a body and now has an action row
-  // under it too (HF-265 D3), and `[data-about-dismiss]` is how one handler
+  // under it too, and `[data-about-dismiss]` is how one handler
   // serves both so neither can be the one that is wired and neither forgotten.
   const dismiss = () => modal.close();
   return (

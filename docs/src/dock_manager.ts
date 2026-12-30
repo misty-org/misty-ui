@@ -1,16 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The dock manager (`docs/184` D4 as amended 2026-11-06, PROPOSAL D-10;
-// `docs/109` UX-055, audit DIALOGS-01/02/04/05).
+// The dock manager.
 //
-// ONE SLOT PER SIDE. Word's task panes share one dock, ONLYOFFICE's RightMenu is
-// one panel whose content changes, and Google Docs shows one panel per edge: in
-// all three, opening a pane replaces the pane already on that side, and the page
-// is never pushed off the screen. Before this module the rule was written pair
-// by pair (the outline closed Pages, the add-in panel closed the comments, the
-// version panel closed the comments) and four panels had no rule at all, so at
-// 1280px Pages + Version history + Paragraph properties + Symbol stood side by
-// side and no part of the page was visible (DIALOGS-01, P0).
+// ONE SLOT PER SIDE. Word's task panes share one dock, and Google Docs shows one
+// panel per edge: in both, opening a pane replaces the pane already on that
+// side, and the page is never pushed off the screen. Before this module the rule
+// was written pair by pair (the outline closed Pages, the add-in panel closed
+// the comments, the version panel closed the comments) and four panels had no
+// rule at all, so at 1280px Pages + Version history + Paragraph properties +
+// Symbol stood side by side and no part of the page was visible.
 //
 // THE MECHANISM IS A CHOKE POINT, NOT A CONVENTION. Every panel in this editor
 // opens by clearing its `hidden` attribute, from a dozen call sites (rail,
@@ -27,20 +25,20 @@
 // palette, a menu or a shortcut), closes the panel on Escape from anywhere
 // inside it, and returns focus to the invoker — or to the editor when the
 // invoker is gone. A panel that closes while it holds focus never leaves the
-// focus on `<body>` (DIALOGS-05).
+// focus on `<body>`.
 //
 // WIDTH. Each side has one width, default 20rem, resizable 17.5–30rem on the
-// panel's inner edge, remembered on this device (DIALOGS-04). The width is a
-// rem custom property on the root (`--dock-w-left` / `--dock-w-right`), so it
-// grows with the fluid root like the rest of the chrome. The add-in panel keeps
-// its own splitter and width (`plugin_panel_width.mjs`, `docs/183` §21) but
+// panel's inner edge, remembered on this device. The width is a rem custom
+// property on the root (`--dock-w-left` / `--dock-w-right`), so it grows with
+// the fluid root like the rest of the chrome. The add-in panel keeps its own
+// splitter and width (`plugin_panel_width.mjs`) but
 // takes the right slot like every other right panel.
 //
 // THE COMMENT COLUMN is in the right slot too: it is displaced by a right panel
 // and comes back when that panel closes, as Docs' margin comments do when its
 // side panel closes. That also takes the comment gutter out of the page stack
 // while a right panel is open, which is what made the page scroll sideways under
-// a right panel (DIALOGS-02).
+// a right panel.
 //
 // Complexity: O(panels) per `hidden` change (a dozen elements); nothing here
 // reads the document.
@@ -48,10 +46,10 @@ import { editorSignal } from "./dom_root";
 import { currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
 import { setRootAttribute, setRootStyle } from "./root_state";
 
-/** Width bounds, in rem (chrome is rem, `docs/184` D8). */
+/** Width bounds, in rem (chrome is rem). */
 export const DOCK_WIDTH = Object.freeze({ min: 17.5, default: 20, max: 30, step: 1, bigStep: 4 });
 
-/** Panels docked LEFT (navigation, `docs/184` D4). Everything else is right. */
+/** Panels docked LEFT (navigation). Everything else is right. */
 export const LEFT_PANELS: readonly string[] = Object.freeze(["outlinePanel", "pagesPanel"]);
 
 export type DockSide = "left" | "right";
@@ -163,7 +161,7 @@ export interface DockManager {
 }
 
 /**
- * Starts the manager. `ed` is the editor context (docs/177); the manager needs
+ * Starts the manager. `ed` is the editor context; the manager needs
  * `reviewSidebar`, `toggleReview`, `displaceReview`, `restoreReview`,
  * `reviewSidebarPreference`, `reanchorPageOverlays` and `focusEditorSurface`
  * from it.
@@ -389,11 +387,11 @@ export interface FollowPropertiesTabEd {
 }
 
 /**
- * The Properties panel's tab follows the selection (docs/184 D5, audit
- * DIALOGS-07; ONLYOFFICE's RightMenu): the caret entering a table moves an open
- * panel to Table, leaving it moves it back to Paragraph — without taking the
- * caret out of the document. Only on that change, so a person who picks the
- * Paragraph tab inside a table keeps it. Called from the toolbar pass; O(1).
+ * The Properties panel's tab follows the selection: the caret entering a table
+ * moves an open panel to Table, leaving it moves it back to Paragraph — without
+ * taking the caret out of the document. Only on that change, so a person who
+ * picks the Paragraph tab inside a table keeps it. Called from the toolbar
+ * pass; O(1).
  */
 export function followPropertiesTab(ed: FollowPropertiesTabEd, inTable: boolean, hasSelection: boolean): void {
   const follow = followLocal(ed.scope);

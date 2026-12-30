@@ -13,9 +13,9 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-6 overflow-hidden rounded-xl",
-        "bg-charcoal-card py-6 text-body text-cream shadow-none data-[size=sm]:gap-4 data-[size=sm]:py-4",
-        "has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        "group/card flex flex-col gap-4 overflow-hidden rounded-(--ui-card-radius) border border-edge-faint",
+        "bg-charcoal-card p-4 text-body text-cream shadow-none data-[size=sm]:gap-3 data-[size=sm]:p-3",
+        "has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-(--ui-card-radius) *:[img:last-child]:rounded-b-(--ui-card-radius)",
         className,
       )}
       {...props}

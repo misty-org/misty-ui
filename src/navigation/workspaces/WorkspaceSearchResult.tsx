@@ -81,7 +81,7 @@ export function WorkspaceSearchResult({
                   <>
                     {target.line && (
                       <MenuItem
-                        label="Copy path and line"
+                        label="Copy location"
                         icon={Link2}
                         onSelect={() =>
                           commands.onCopyPath?.(target.path, false, target.line)
@@ -102,7 +102,7 @@ export function WorkspaceSearchResult({
                 )}
                 {commands.onReveal && (
                   <MenuItem
-                    label="Reveal in file manager"
+                    label="Show in folder"
                     icon={FolderSearch2}
                     onSelect={() => commands.onReveal?.(target.path)}
                   />

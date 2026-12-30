@@ -3,7 +3,7 @@
 
 // Find and replace: the panel's controls, the match scan over the engine's
 // paragraph text, Replace / Replace all, and the Find session that refines as
-// you type (TA-03, TA-04). Moved out of `main.js` unchanged (docs/177); it
+// you type. Moved out of `main.js` unchanged; it
 // reaches the rest of the editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
@@ -87,7 +87,7 @@ export const findActions = defineLocal("findActions", () => ({
   close: null as (() => void) | null,
 }));
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createFind(ed: EditorFindEd) {
   const scope = currentScope();
@@ -102,7 +102,7 @@ export function createFind(ed: EditorFindEd) {
   const findCase = { get checked() { return state().matchCase; } };
   const findWholeWord = { get checked() { return state().wholeWord; } };
   const findSelection = { get checked() { return state().inSelection; } };
-  // `docs/153` shell.find-regex: the pattern runs in the page over the engine's
+  // The design shell.find-regex: the pattern runs in the page over the engine's
   // paragraph text (`find_regex.mjs`); the literal path below is unchanged.
   const findRegex = { get checked() { return state().regex; } };
   let findScope: FindScope | null = null;
@@ -130,7 +130,7 @@ export function createFind(ed: EditorFindEd) {
 
   function setFindStatus(text: string, miss = false) {
     // No match is an error state of the field, in colour and to assistive
-    // technology (audit CRITIC-07), not only a word beside it.
+    // technology, not only a word beside it.
     set({ status: text, miss, invalid: miss });
   }
 
@@ -243,8 +243,8 @@ export function createFind(ed: EditorFindEd) {
     return matches;
   }
 
-  /** The regular-expression scan (`docs/153` shell.find-regex). An invalid
-   *  pattern is shown inline (`aria-invalid` on the field, the reason in the
+  /** The regular-expression scan. An invalid pattern is shown inline
+   *  (`aria-invalid` on the field, the reason in the
    *  status line) and finds nothing; it never throws while the person is still
    *  typing it. The selection scope applies exactly as it does to a literal. */
   function scanRegexMatches(query: string, matchCase: boolean, wholeWord: boolean): FindMatch[] {
@@ -344,7 +344,7 @@ export function createFind(ed: EditorFindEd) {
 
   /** One Find step. `incremental` (the query was typed) re-searches from the
    *  session's anchor and never advances; otherwise Next/Previous step from the
-   *  current match, or from the caret (`find_session.mjs`, TA-03). */
+   *  current match, or from the caret (`find_session.mjs`). */
   function findFromSelection(forward: boolean, incremental = false): boolean {
     const matches = ed.doc && findInput.value ? scanAllMatches(findInput.value, findCase.checked, findWholeWord.checked) : [];
     if (!matches.length) {
@@ -449,7 +449,7 @@ export function createFind(ed: EditorFindEd) {
   const actions = findActions(scope);
   actions.findInput = (value) => {
     findInput.value = value;
-    if (findInput.value) findFromSelection(true, true); // refine from the anchor, never advance (TA-03)
+    if (findInput.value) findFromSelection(true, true); // refine from the anchor, never advance
     else updateFindStatus();
   };
   actions.replaceInput = (value) => set({ replace: value });

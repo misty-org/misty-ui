@@ -8,9 +8,9 @@
 //  * MARGIN — the desktop column. Every card is pinned to its own anchor's Y in
 //    document-scroll coordinates and destacked so neighbours never overlap. The
 //    selected card keeps true anchor alignment and the rest flow outward from
-//    it (the Google Docs "stacked chips" behaviour, REVIEW-GAP-019); a plain
+//    it (the Google Docs "stacked chips" behaviour); a plain
 //    top-down pass could only push the selected card DOWN past its marker.
-//  * SHEET — the narrow-width bottom sheet (HF-088). There is no margin to
+//  * SHEET — the narrow-width bottom sheet. There is no margin to
 //    anchor to: the sheet is a list, so cards stack in document order from the
 //    top of the sheet and the sheet scrolls them.
 //
@@ -107,7 +107,7 @@ export const COMMENT_AFFORDANCE_GAP = 12;
  * selection spanning pages still puts the button beside the sentence the reader
  * began with.
  *
- * The one refusal worth having is the narrow one. `HF-088` is on record for what
+ * The one refusal worth having is the narrow one. It is on record what
  * happens when review chrome is put in a margin that is not there, and a button
  * floating over the text it points at is worse than no button. So the margin is
  * measured, and if it cannot hold the button with a gap on both sides there is
@@ -262,7 +262,7 @@ export function reviewCommentIsReplyTo(comment: ReviewThreadComment | null | und
  *  height without changing its content. `editingId` is the third: the comment
  *  whose text is open in the in-place editor (`review_comment_card.mjs`).
  *
- *  `item.quote` is the card's quote of its anchored text (RC-12). It is part of
+ *  `item.quote` is the card's quote of its anchored text. It is part of
  *  the signature because deleting the commented text changes neither the
  *  comment nor its anchor's node, and a cached card would otherwise go on
  *  quoting the text as if it were still there. */

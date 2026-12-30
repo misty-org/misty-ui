@@ -2,15 +2,14 @@
 // Copyright 2026 CasualOffice
 // Every chart action, built once and offered on every surface.
 //
-// ONLYOFFICE gives a selected chart a contextual Chart tab (Chart Elements,
-// Edit Data, chart type, styles, Advanced Settings — `common/main/lib/view/
-// ChartTab.js`), a right-hand chart settings panel, and the same actions on the
-// right-click menu. Word does the same with Chart Design, the Format pane and
-// the chart's context menu. Four surfaces, one set of actions: so the actions
-// are declared HERE, once, as a command tree, and the ribbon's dropdowns, the
-// object right-click menu, the command palette and the settings panel all read
-// it. A surface cannot offer an action the others lack, and an action cannot
-// behave differently depending on where it was clicked (`105` UX-004).
+// A selected chart gets a contextual Chart tab (Chart Elements, Edit Data,
+// chart type, styles, Advanced Settings), a right-hand chart settings panel,
+// and the same actions on the right-click menu, as Word does with Chart Design,
+// the Format pane and the chart's context menu. Four surfaces, one set of
+// actions: so the actions are declared HERE, once, as a command tree, and the
+// ribbon's dropdowns, the object right-click menu, the command palette and the
+// settings panel all read it. A surface cannot offer an action the others lack,
+// and an action cannot behave differently depending on where it was clicked.
 //
 // The bridge below is the only code that talks to the engine's `chartData` /
 // `setChartData`. Every write sends the WHOLE grid plus at most one formatting

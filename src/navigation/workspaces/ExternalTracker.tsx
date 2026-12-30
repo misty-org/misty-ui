@@ -256,9 +256,10 @@ export function ExternalTracker(props: Props) {
         <DialogHeader>
           <DialogTitle>Linear and Jira issues</DialogTitle>
           <DialogDescription>
-            Only you can use this connection in{" "}
-            {props.personal ? "Personal" : "this Space"}. Starting a workspace
-            opens a draft for you to review.
+            {props.personal
+              ? "Only you can use this connection."
+              : "Only you can use this connection in this Space."}{" "}
+            Starting a workspace opens a draft for you to review.
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="@container/tracker flex flex-col gap-3">

@@ -5,7 +5,7 @@
 // and underline faces, format toggles, table styles and the selection's link.
 // selEndpoints, runToolbarEdit, updateToolbar and populateStyles stay in
 // main.js, which hands them to the command surfaces at boot. Moved out of
-// `main.js` unchanged (docs/177); it reaches the rest of the editor only
+// `main.js` unchanged; it reaches the rest of the editor only
 // through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { onButton, closePopover } from "./popover_manager";
@@ -89,7 +89,7 @@ export interface EditorFormattingEd {
   openLinkDialog(target: FormattingLinkTarget): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createFormatting(ed: EditorFormattingEd) {
   // ---- Formatting toolbar (run + paragraph properties) -------------------------
@@ -98,7 +98,7 @@ export function createFormatting(ed: EditorFormattingEd) {
   /** Runs a toolbar edit thunk `(sNode, sOff, eNode, eOff) => EditResult`,
    *  preserving the selection (formatting does not collapse it) and repainting
    *  only the dirty pages. */
-  /** A cross-paragraph edit while Suggesting, tracked (docs/108 phase 2).
+  /** A cross-paragraph edit while Suggesting, tracked.
    *
    *  `text` replaces the range; omit it for a plain deletion. The engine writes the
    *  shape Word writes: the covered text struck, every paragraph mark in the range
@@ -271,7 +271,7 @@ export function createFormatting(ed: EditorFormattingEd) {
    *  formatting" or "Delete row", drag off the button, release, and nothing
    *  happens, exactly as in Word and Docs. Running it from mousedown, as this used
    *  to, gave the user no way out of a slip (WCAG 2.5.2 Pointer Cancellation,
-   *  Level A — docs/104 HF-069).
+   *  Level A).
    *
    *  A keyboard activation arrives as a `click` with `detail === 0` and no
    *  preceding mouse event, so both routes are the same one listener. */

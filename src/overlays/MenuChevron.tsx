@@ -27,6 +27,7 @@ export function FoldChevron({ open, className }: { open?: boolean; className?: s
   return (
     <ChevronRight
       aria-hidden
+      data-fold-chevron=""
       className={cn(
         "size-(--ui-icon-detail) shrink-0 transition-transform duration-120 ease-[ease] motion-reduce:transition-none",
         open === undefined ? "[[data-state=open]>&]:rotate-90" : open && "rotate-90",

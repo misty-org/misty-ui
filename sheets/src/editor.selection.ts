@@ -3,7 +3,7 @@
 
 // Selection, editing, the formula bar, autofill and the command registry.
 //
-// Split out of the single `editor.js` under `MNT-005`. The shared state
+// Split out of the single `editor.js`. The shared state
 // stays in `editor.js` and is imported here as a live binding: every
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
@@ -220,7 +220,7 @@ function isDisabledEl(node: HTMLElement): boolean {
 
 /// The selection's statistics, or `null` for a single cell — which Excel's bar
 /// says nothing about. Shared by the bar and the values column of Customize
-/// Status Bar (`XL-UX-030`), so the two cannot disagree.
+/// Status Bar, so the two cannot disagree.
 export function selectionSummary(): SelectionSummary | null {
   if (!wasm) return null;
   const rs = allRanges();
@@ -241,23 +241,22 @@ export function updateStats(): void {
   const st = selectionSummary();
   if (!st) { if (selStats) selStats.textContent = ""; return; }
   const { sum, numeric, count, min, max } = st;
-  // **Excel's default three, in Excel's order and Excel's wording**
-  // (`UX-CHR-04`, `docs/88` §5).
+  // **Excel's default three, in Excel's order and Excel's wording**.
   //
   // This showed six — `Sum · Avg · Min · Max · Numbers · Count` — in a frosted
-  // panel over the cells it was describing. Six is more than any competitor's
-  // default bar OnlyOffice's five, and none of them floats it. Now that the
+  // panel over the cells it was describing. Six is more than Excel's default
+  // bar shows, and Excel does not float it. Now that the
   // summary is text in the status bar it shares that bar with the sheet tabs,
   // the mode indicator, the engine line and zoom, so what it shows has to be
   // what a user asked for: Excel shows `Average: 3   Count: 5   Sum: 15` and
-  // adds the rest by right-clicking the bar, which is the follow-on `docs/88`
-  // §5 names and `UX-MOB-07`'s narrow-bar question will meet.
+  // adds the rest by right-clicking the bar, which is the follow-on the design
+  // §5 names and the narrow-bar question will meet.
   //
   // Min and Max come back in the same `session_range_stats` call, so folding
-  // them costs nothing extra now that the right-click menu `docs/88` §5 named
+  // them costs nothing extra now that the right-click menu the design named
   // exists and can ask for them.
   //
-  // Which of them, since `XL-UX-030`, is the person's: Customize Status Bar
+  // Which of them is the person's: Customize Status Bar
   // ticks any of Excel's six, and they are drawn in the bar's order whatever
   // order they were ticked in. "Min" and "Max" are the bar's own abbreviations
   // of the menu's Minimum and Maximum [unverified: from Excel's bar, not the
@@ -440,7 +439,7 @@ export function refreshFormulaBar(): void {
   // nor off, which is exactly what a disagreeing selection is.
   // Written only when it changes: this runs on every frame, a scroll included,
   // and a same-value `setAttribute` is still a mutation — the ribbon observes
-  // these buttons, and it re-synced on every frame of a scroll (UX-SHELL-22).
+  // these buttons, and it re-synced on every frame of a scroll.
   const setPressed = (el: HTMLElement | null, v: string): void => {
     if (el && el.getAttribute("aria-pressed") !== v) el.setAttribute("aria-pressed", v);
   };
@@ -585,7 +584,7 @@ function carve(g: CellRange, cut: CellRange): CellRange[] {
 }
 
 /// Excel 365's Ctrl+click on a selected cell: that cell — and only that cell —
-/// leaves the selection (PIPE-08). Microsoft: "While pressing the Ctrl key,
+/// leaves the selection. Microsoft: "While pressing the Ctrl key,
 /// you can click … to deselect any cells … within a selection." The editor
 /// used to drop the whole banked range the cell was in, and inside the active
 /// range it banked a duplicate rather than deselecting anything.
@@ -627,7 +626,7 @@ function deselectCell(row: number, col: number): boolean {
 }
 
 /// The active range as it is banked by a Ctrl+click. A whole row or column
-/// band keeps its kind (PIPE-08): its rectangle alone cannot say so — a band
+/// band keeps its kind: its rectangle alone cannot say so — a band
 /// is stored to the used area's edge, the same shape a cell range across the
 /// table has — and the header menu needs to know whether every selected range
 /// is a band its verbs can act on. Cell ranges stay plain rectangles.
@@ -639,7 +638,7 @@ function bankable(): CellRange {
 /// The selected bands along `axis` ("col" or "row") as `[lo, hi]` spans, or
 /// null when the selection is not made only of such bands.
 ///
-/// A header right-click keeps the selection only when this answers (PIPE-08):
+/// A header right-click keeps the selection only when this answers:
 /// the header menu's verbs act on whole rows or columns, so a selection that
 /// mixes in a cell range is not one they can act on, and collapses as before.
 /// Overlapping spans are merged; adjacent ones stay separate, since each is
@@ -722,7 +721,7 @@ export function addRowRange(r: number): void {
 // and formula guard as any other typed value. A refused entry fills nothing.
 export function commitToSelection(value: string, validated = false): boolean {
   // Before `commit` sees it: every cell of the fill takes the AutoComplete
-  // entry's own case, not only the active one (XL-UX-017).
+  // entry's own case, not only the active one.
   value = completedValue(value);
   const r = effectiveRange();
   // Captured before committing, because commit moves the selection and the
@@ -730,7 +729,7 @@ export function commitToSelection(value: string, validated = false): boolean {
   const anchor = { ...state.anchor };
   const sel = { ...state.sel };
   // A data-validation alert answered Yes / OK comes back here, so the fill
-  // still happens (XL-UX-174).
+  // still happens.
   if (!commit(value, false, "user", { validated, resume: () => commitToSelection(value, true) })) return false;
   if (r.r0 === r.r1 && r.c0 === r.c1) return true;
   try {
@@ -745,12 +744,12 @@ export function commitToSelection(value: string, validated = false): boolean {
   return true;
 }
 
-/// Excel's completion of a formula typed without its closing brackets
-/// (UX-SHELL-02): an unterminated string is closed first, then every bracket
+/// Excel's completion of a formula typed without its closing brackets: an
+/// unterminated string is closed first, then every bracket
 /// still open. Brackets inside a string or a quoted sheet name do not count,
 /// and a surplus `)` is left for the formula guard to report.
 export function closeFormula(value: string): string {
-  if (!value.startsWith("=")) return value;   // a leading space makes it text (XL-FEAT-128)
+  if (!value.startsWith("=")) return value;   // a leading space makes it text
   let depth = 0;
   let quote = "";
   for (let i = 0; i < value.length; i++) {
@@ -775,7 +774,7 @@ export function closeFormula(value: string): string {
 /// its own.
 export const DV_DEFAULT_TEXT = "This value doesn't match the data validation restrictions defined for this cell.";
 
-/// Excel's data-validation alert (XL-UX-174): Stop is Retry / Cancel, Warning
+/// Excel's data-validation alert: Stop is Retry / Cancel, Warning
 /// asks "Continue?" with Yes / No / Cancel, Information is OK / Cancel; the
 /// rule's own title and message when it has them. The entry stays open while
 /// it asks. Yes and OK `accept` it; Retry and No go back to it with the text
@@ -816,7 +815,7 @@ export function commit(
   // A message box is asking about this entry: the blur its button causes in
   // the formula bar must not commit (or ask) a second time.
   if (messageBoxUp()) return false;
-  // An AutoComplete entry is stored as the column spells it (XL-UX-017).
+  // An AutoComplete entry is stored as the column spells it.
   // Typed entry only: a host's or a script's write is never re-cased.
   if (source === "user") value = completedValue(value);
   value = closeFormula(value);
@@ -847,7 +846,7 @@ export function commit(
   // which is the opposite of what a validation is for. Gated on typed entry
   // only, as in Excel: fill and paste are not checked.
   //
-  // Excel asks in a message box (XL-UX-174), which this cannot await: the
+  // Excel asks in a message box, which this cannot await: the
   // commit is refused for now, the editor stays open, and an answer of Yes or
   // OK runs the commit again past the rule — `opts.resume` when the caller has
   // more to do than commit (Ctrl+Enter's fill), else this commit and the
@@ -905,9 +904,9 @@ export function commit(
     // an error on the status bar for an edit that succeeded.
     try { wasm.session_table_autoexpand(state.sheet, state.sel.row, state.sel.col); } catch {}
     // A number or date too wide for a default-width column widens it, in the
-    // same undo step (`XL-UX-036`).
+    // same undo step.
     widenForEntry(mark, [{ r0: state.sel.row, c0: state.sel.col, r1: state.sel.row, c1: state.sel.col }]);
-    // Nothing is written on success (`XL-UX-032`). This said "ok" after every
+    // Nothing is written on success. This said "ok" after every
     // commit, which is a debug echo: Excel's bar goes back to "Ready", and the
     // value in the cell is the confirmation.
   } catch (e) {
@@ -950,7 +949,7 @@ export function ctrlA(): void {
   const covers = (r0: number, c0: number, r1: number, c1: number): boolean =>
     state.selKind === "cells" && r.r0 === r0 && r.c0 === c0 && r.r1 === r1 && r.c1 === c1;
 
-  // The active cell stays where it was (XL-UX-013): Excel selects the region
+  // The active cell stays where it was: Excel selects the region
   // around it. The far corner travels for Shift+arrows afterwards.
   const selectBlock = (r0: number, c0: number, r1: number, c1: number): void => {
     const { row, col } = state.sel;
@@ -1034,8 +1033,8 @@ export function allRanges(): CellRange[] {
 export function autofitColumn(col: number, again = false): void {
   const b = usedBounds();
   // Text whose CJK face is still downloading is measured with a stand-in
-  // face. Collected, so the column is fitted again once the real face is in
-  // (`XL-FEAT-140`) — without that an early autofit is a permanent mis-fit.
+  // face. Collected, so the column is fitted again once the real face is in —
+  // without that an early autofit is a permanent mis-fit.
   const pending: Array<[string, string]> = [];
   const items = JSON.parse(wasm.session_cells(state.sheet, 0, col, b.rows - 1, col)) as CellItemRaw[];
   // Read fresh rather than trusting `sheetMerges`, which is refreshed on draw:
@@ -1100,7 +1099,7 @@ const autofitPending = new Set<string>();
 /// co-editor, by an undo — drops out.
 const entryWidened = new Map<string, number>();
 
-/// Excel's widen-on-entry (`XL-UX-036`).
+/// Excel's widen-on-entry.
 ///
 /// After an entry or a number-format change, a number (dates and times are
 /// numbers) that no longer fits its column would paint as `#####`. Excel grows
@@ -1264,7 +1263,7 @@ export const SORT_WARNING_TEXT =
 export const SORT_NOTHING_TEXT =
   "This can't be applied to the selected range. Select a single cell in a range and try again.";
 
-/// What a sort acts on (XL-UX-175), asking first where Excel asks. Resolves to
+/// What a sort acts on, asking first where Excel asks. Resolves to
 /// `{r0,c0,r1,c1}`, or null when there is nothing to sort or the user cancelled.
 ///
 /// - **One cell**: its current region. The editor used to sort the whole used
@@ -1567,7 +1566,7 @@ export function initCommandPolicy(): void {
 export function runCommand(id: string): boolean {
   const node = queryAll<HTMLElement>(`[data-misty-sheets-command="${CSS.escape(String(id))}"]`)[0];
   if (!node && isRegistered(String(id))) {
-    // A command with no menu node (UX-SHELL-06): same refusals, same order.
+    // A command with no menu node: same refusals, same order.
     const p = commandPolicy(String(id));
     if (p.hidden) throw new Error(`the command "${id}" is not available in this mode`);
     const c = registryCommand(String(id));
@@ -1684,11 +1683,11 @@ export function applyCommandRules(): void {
   const toolbar = query<HTMLElement>(".toolbar");
   if (toolbar) toolbar.classList.toggle("misty-sheets-cmd-hidden", !anyGroup);
   // The shell redraws from the rules too — including registered commands,
-  // which have no node for an observer to watch (UX-SHELL-06).
+  // which have no node for an observer to watch.
   document.dispatchEvent(new Event("misty-sheets:command-rules"));
 }
 
-/// Follow the link on a cell, as Excel does (`XL-FEAT-139`).
+/// Follow the link on a cell, as Excel does.
 ///
 /// A stored link or a `HYPERLINK()` formula — the engine answers for both, the
 /// formula's target evaluated. An external target opens in a new window when
@@ -1734,7 +1733,7 @@ function openLinkTarget(target: string): boolean {
 /// Select a link's in-document place: a cell, a range or a defined name,
 /// resolved by the engine — the same resolver the Insert Hyperlink dialog
 /// validates with. A place that does not resolve leaves the selection where it
-/// is and says so, in Excel's words and Excel's message box (XL-UX-168).
+/// is and says so, in Excel's words and Excel's message box.
 export function goToLinkLocation(text: string): boolean {
   let place: ResolvedLocationRaw | null = null;
   try { place = JSON.parse(wasm.session_resolve_location(state.sheet, text)) as ResolvedLocationRaw | null; } catch {}
@@ -1814,7 +1813,7 @@ export function autoSum(fn = "SUM"): void {
 
 export function clearSelection(): void {
   // Delete over a Ctrl+click selection is one undo step, as Clear All and the
-  // formatting commands are (`PIPE-02`).
+  // formatting commands are.
   asOneUndoStep(allRanges(), (s) => wasm.session_clear_contents(state.sheet, s.r0, s.c0, s.r1, s.c1));
   draw();
 }
@@ -1839,7 +1838,7 @@ export function doRedo(): void {
   draw();
 }
 
-/// Park the idle IME host on the active cell (XL-FEAT-023).
+/// Park the idle IME host on the active cell.
 ///
 /// While no edit is open the in-cell editor is still the grid's keyboard, at
 /// zero size (see `armImeHost`). Where it sits is where the operating system
@@ -1882,8 +1881,8 @@ export function positionInline(): void {
   // Grid units → CSS pixels: the canvas is scaled, this element is not.
   inline.style.left = left * z + "px";
   inline.style.top = top * z + "px";
-  // The cell's own font at the cell's size, as Excel edits in place
-  // (XL-UX-018) — it was a fixed 13px monospace, so typing into a Calibri cell
+  // The cell's own font at the cell's size, as Excel edits in place — it was a
+  // fixed 13px monospace, so typing into a Calibri cell
   // switched to a code font. Read once per cell: this runs every frame.
   const inlineBox = inline as InlineEditorWithFontCache;
   const key = `${state.sheet}:${row}:${col}`;
@@ -1897,7 +1896,7 @@ export function positionInline(): void {
   inline.style.font = `${fr.i ? "italic " : ""}${fr.b ? "600 " : ""}${cellPx(fr) * z}px ${cellFont(fr).replace(/^.*?\d+(\.\d+)?px /, "")}`;
   inline.style.lineHeight = "1.35";
   // Grow rightward to fit the entry, as Excel's in-cell editor does, up to
-  // the edge of the pane (UX-SHELL-14). The cell's own width is the floor, so
+  // the edge of the pane. The cell's own width is the floor, so
   // a short entry still sits exactly over its cell. Measured with the box at
   // the cell's width first: `scrollWidth` of a no-wrap textarea is its text.
   const cellW = Math.max(0, Math.min(x1, hiX) - left) * z;
@@ -1919,7 +1918,7 @@ export function startInline(initial?: string, caretAtEnd = false): void {
   beginEdit(inline, initial, caretAtEnd);
   // The opening keystroke is written by the grid, not typed into the editor,
   // so no `input` event runs AutoComplete for it — and one letter is often
-  // enough to pick out an entry (XL-UX-017).
+  // enough to pick out an entry.
   if (initial !== undefined && initial !== "") completeCellValue(inline);
 }
 
@@ -1971,7 +1970,7 @@ export function cancelEdit(): void {
 }
 
 /// An error in the status bar describes one cell; it ends when the edit is
-/// cancelled or the selection leaves that cell (UX-SHELL-03).
+/// cancelled or the selection leaves that cell.
 export function clearStatusError(): void {
   const err = status.querySelector(".err");
   if (err) status.textContent = "";
@@ -2034,7 +2033,7 @@ export function currentFnToken(): FnToken | null {
   if (inStringLiteral(before)) return null; // don't autocomplete inside "text"
   // A defined name may start with `_` or `\` and hold `_` (`Region_North`),
   // which a function name never does; without them the token stopped at the
-  // underscore and the name dropped out of the list mid-word (`PIPE-10`).
+  // underscore and the name dropped out of the list mid-word.
   const m = before.match(/([A-Za-z_\\][A-Za-z0-9._\\]*)$/);
   if (!m) return null;
   const prev = before[before.length - m[1].length - 1];
@@ -2049,7 +2048,7 @@ export function renderAutocomplete(): void {
   ac.matches.forEach((f: { kind?: string; n: string; sig: string }, i: number) => {
     const row = document.createElement("div");
     row.className = "ac-item" + (i === ac.idx ? " active" : "");
-    // What the entry is, which Excel shows with an icon (`PIPE-10`): `fx` for a
+    // What the entry is, which Excel shows with an icon: `fx` for a
     // function, a grid for a table, a tag-like mark for a defined name.
     const kind = f.kind || "function";
     row.dataset.kind = kind;
@@ -2181,7 +2180,7 @@ export function insertRef(text: string): void {
   updateRefSpans();
 }
 
-/// The Excel serial for right now, in **local** time (`CALC-VOL-01`).
+/// The Excel serial for right now, in **local** time.
 ///
 /// Whole days since 1899-12-30, with the time of day as the fraction; 25569 is
 /// 1970-01-01, which is where the epoch lands on that scale.
@@ -2211,17 +2210,17 @@ export function syncVolatileClock(): void {
   catch { /* an engine that has not booted yet has nothing to tell */ }
 }
 
-/// Excel's words for the edits the engine refuses by code (docs/20), raised in
+/// Excel's words for the edits the engine refuses by code, raised in
 /// its message box rather than the status bar — Excel stops and says why.
 /// "Microsoft Excel" in Excel's text is our name here, as in the title bar.
 const REFUSALS: Record<string, string> = {
-  // XL-FEAT-126 — the M365 wording, as quoted on Microsoft's Tech Community
+  // The M365 wording, as quoted on Microsoft's Tech Community
   // and in university IT guides (support.microsoft.com KB 305568 has the older
   // "cannot shift nonblank cells off the worksheet").
   "SHEETS-TXN-0003": "Misty Sheets can't insert new cells because it would push non-empty cells off the end of the worksheet. " +
     "These non-empty cells might appear empty but have blank values, some formatting, or a formula. " +
     "Delete enough rows or columns to make room for what you want to insert and then try again.",
-  // XL-UX-173 — Insert/Delete Cells that would cut one in two. The table text
+  // Insert/Delete Cells that would cut one in two. The table text
   // is M365's ("This won't work because it would move cells in a table on your
   // worksheet.", Microsoft Tech Community); the merge and PivotTable texts are
   // from memory of M365 and unverified.
@@ -2296,7 +2295,7 @@ export function autofillToNeighbour(): void {
   draw();
 }
 
-/// A new workbook is blank (UX-SHELL-04).
+/// A new workbook is blank.
 export function seed(): void {
   wasm.session_clear_history();
   markSaved();

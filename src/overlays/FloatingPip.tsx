@@ -239,7 +239,7 @@ export function FloatingPip({
           className={cn(
             "pointer-events-none absolute inset-0 rounded-xl",
             "animate-[misty-ring-pulse_1.6s_ease-in-out_infinite] motion-reduce:animate-none",
-            "motion-reduce:shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.9)]",
+            "motion-reduce:shadow-[inset_0_0_0_2px_rgb(255_255_255/0.9)]",
           )}
         />
       ) : null}

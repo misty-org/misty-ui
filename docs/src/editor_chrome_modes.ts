@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Chrome modes: the compact toolbar and the ribbon, the persisted choice, and
-// the phone layout's override. Moved out of `main.js` unchanged (docs/177); it
+// the phone layout's override. Moved out of `main.js` unchanged; it
 // reaches the rest of the editor only through the context `ed`.
 import { createCompactToolbar } from "./compact_toolbar";
 import type { CompactToolbarDeps } from "./compact_toolbar";
@@ -43,14 +43,14 @@ export interface ChromeModeOptions {
   announce?: boolean;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createChromeModes(ed: ChromeModesContext) {
   // ---- Chrome modes: compact vs ribbon (owner prototype) ---------------------
   //
   // Two mutually exclusive toolbars. The ribbon is the Word-shaped tabbed chrome;
   // compact is the Docs-shaped single dense bar. The bar's layout table, its
-  // grouping and its fold live in `compact_toolbar.mjs` (HF-085: new logic goes
+  // grouping and its fold live in `compact_toolbar.mjs` (new logic goes
   // in a module); what stays here is the mode switch and the dependency bag.
   const scope = currentScope();
   let chromeMode: ChromeMode = readPref(CHROME_MODE_PREF, "ribbon") === "compact" ? "compact" : "ribbon";
@@ -76,8 +76,8 @@ export function createChromeModes(ed: ChromeModesContext) {
    *  owns the editing surface. */
   function setChromeMode(mode: string, { persist = true, announce = true }: ChromeModeOptions = {}) {
     chromeMode = mode === "compact" ? "compact" : "ribbon";
-    // A phone has room for one navigation axis and the ribbon is not it (docs/148
-    // §5). The preference is untouched, so growing back past the rung restores it.
+    // A phone has room for one navigation axis and the ribbon is not it. The
+    // preference is untouched, so growing back past the rung restores it.
     const compact = chromeMode === "compact" || ed.phoneChrome.isPhone();
     // The File PAGE is ribbon chrome: compact mode hides the whole ribbon, so
     // switching modes with it open would leave `.file-page-open` set over a page
@@ -85,7 +85,7 @@ export function createChromeModes(ed: ChromeModesContext) {
     if (compact) ed.closeFilePage();
     setRootClass("body", "compact-mode", compact);
     setRootClass("body", "ribbon-mode", !compact);
-    // The same answer the <head> script painted the first frame with (UX-064),
+    // The same answer the <head> script painted the first frame with,
     // kept current so a rule keyed on it never reads a stale chrome.
     setRootData("html", "chrome", resolveChrome({ pref: chromeMode, phone: ed.phoneChrome.isPhone() }));
     // The toolbar IS the chrome — the wrapper it used to sit in was a second
@@ -100,14 +100,14 @@ export function createChromeModes(ed: ChromeModesContext) {
     else ed.compactToolbarUi!.release();
     if (persist) writePref(CHROME_MODE_PREF, chromeMode);
     // Spoken, never painted: the change is visible on its own, and the status
-    // line kept saying "Compact toolbar" beside the word count (audit SHELL-V-02).
+    // line kept saying "Compact toolbar" beside the word count.
     if (announce) ed.statusChannel.announce(compact ? "Compact toolbar" : "Ribbon toolbar");
   }
 
   chromeModeHooks(scope).setChromeMode = (mode) => setChromeMode(mode);
   // Silently at boot: nobody chose a layout, so announcing one leaked "Ribbon
   // toolbar" into the status line on every load and a "Compact toolbar" toast on
-  // a phone (audit FILE-17, MOBILE-V-02). Only a person's own toggle is spoken.
+  // a phone. Only a person's own toggle is spoken.
   setChromeMode(chromeMode, { persist: false, announce: false });
   // Silently: nobody asked to cross the rung, so a toast on every rotation would
   // be a notification about the window rather than about the document.

@@ -7,8 +7,8 @@
 // second: inserting a caption renumbers the later captions of the same label in
 // the SAME undoable action, but DELETING a caption paragraph deliberately does
 // not — renumbering on Backspace would make a keystroke O(document), which the
-// editing budget forbids (SKILL.md §8, `docs/107` §4). So a document can be
-// "dirty rather than silently stale", and `staleCaptionNumbers()` is how the
+// editing budget forbids. So a document can be "dirty rather than silently
+// stale", and `staleCaptionNumbers()` is how the
 // product notices.
 //
 // That notice is itself a document walk, which is exactly why it is CACHED here
@@ -41,15 +41,13 @@ export interface ReferenceMenuRow {
   run: () => unknown;
 }
 
-/** The References rows Word and ONLYOFFICE put on the picture, table and
- *  equation right-click menus (`DocumentHolderExt.js:46` — Insert caption, at the
- *  top, ahead of their own separator).
+/** The References rows Word puts on the picture, table and equation right-click
+ *  menus (Insert caption, at the top).
  *
  *  Derived from whichever rows of the References surface declare `contextMenu`,
  *  so the ribbon button, the palette row and both menus cannot disagree about the
- *  command's label or about whether it is available — the restated-row defect
- *  `docs/105` UX-004 keeps finding. Deliberately NOT on the prose menu: neither
- *  Word nor ONLYOFFICE offers a caption where there is nothing to caption.
+ *  command's label or about whether it is available. Deliberately NOT on the
+ *  prose menu: Word offers no caption where there is nothing to caption.
  *
  *  `enabled` and `reason` are the surface's own two rules, passed in so this
  *  answers with exactly what the ribbon would answer. */

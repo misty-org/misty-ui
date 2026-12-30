@@ -133,7 +133,7 @@ export function PullRequestStackPanel(props: PullRequestStackPanelProps) {
             disabled={busy}
             onClick={() => onReview("disable")}
           >
-            Cancel stack auto-merge
+            Cancel auto-merge
           </Button>
         ) : (
           <>

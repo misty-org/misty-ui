@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // Which link targets this host is willing to hand to the browser.
 //
-// Extracted from `main.js` (`109` HF-085) because it is a security predicate and
+// Extracted from `main.js` because it is a security predicate and
 // a pure function: link targets arrive from imported documents, pasted HTML and
 // the link dialog, and are followed from three surfaces. Having it in a module
 // is what lets the allowlist be tested directly rather than through a click.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Floor plan (DGM-14.7): walls, openings and furniture seen from above, drawn by us at their
+// Floor plan: walls, openings and furniture seen from above, drawn by us at their
 // default size (1 board unit ≈ 1 cm), so circles and corners are true there.
 import { at, join, type Item, type LibraryData } from "./geo";
 

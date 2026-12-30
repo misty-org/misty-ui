@@ -2,7 +2,7 @@
 @theme {
   --font-sans: "Inter";
   --font-mono: "ui-monospace";
-  --spacing: 4.5px;
+  --spacing: 5px;
   --text-micro: 12px;
   --text-micro--line-height: 16px;
   --text-caption: 13px;
@@ -38,10 +38,11 @@
       --color-pane: #0f0f11;
       --color-charcoal-bg: #0f0f11;
       --color-charcoal-sidebar: #0f0f11;
-      --color-charcoal-card: #0f0f11;
-      --color-composer: #151517;
-      --color-charcoal-border: #1c1c20;
-      --color-charcoal-border-strong: #2a2a30;
+      --color-charcoal-card: #151518;
+      --color-composer: #1b1b1e;
+      --color-charcoal-border: #242429;
+      --color-charcoal-border-strong: #323239;
+      --color-edge-faint: rgba(230, 230, 233, 0.065);
       --color-charcoal-hover: #26262a;
       --color-charcoal-active: #3a3a40;
       --color-cream: #e6e6e9;
@@ -98,10 +99,11 @@
       --color-pane: #fbfbfc;
       --color-charcoal-bg: #fbfbfc;
       --color-charcoal-sidebar: #fbfbfc;
-      --color-charcoal-card: #fbfbfc;
-      --color-composer: #f5f5f6;
-      --color-charcoal-border: #e0e0e5;
-      --color-charcoal-border-strong: #cdcdd4;
+      --color-charcoal-card: #f4f4f6;
+      --color-composer: #eeeef0;
+      --color-charcoal-border: #dcdce2;
+      --color-charcoal-border-strong: #c5c5ce;
+      --color-edge-faint: rgba(38, 38, 42, 0.085);
       --color-charcoal-hover: #e4e4e8;
       --color-charcoal-active: #d8d8de;
       --color-cream: #26262a;

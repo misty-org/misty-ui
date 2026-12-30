@@ -32,10 +32,10 @@
 
 /* The editor's own stylesheet: the design tokens, then the page's regions.
  *
- * The token block is Misty Sheets's (`webapp/editor.css` at `b23c67c`,
- * webapp/README.md), renamed `--misty-sheets-` to `--misty-slides-`, with one change: the accent is
- * this product's cyan (`DEC-03`, owner 2026-11-07), `#0e7490`, 5.36:1 on white.
- * `ribbon.tokens.css` aliases its names onto these, so the ribbon follows.
+ * The token block is Misty Sheets's (`webapp/editor.css` at `b23c67c`), renamed `--misty-sheets-`
+ * to `--misty-slides-`, with one change: the accent is this product's cyan (owner 2026-11-07),
+ * `#0e7490`, 5.36:1 on white. `ribbon.tokens.css` aliases its names onto these, so the ribbon
+ * follows.
  *
  * The regions are PowerPoint's Normal view: title bar, ribbon, a thumbnail pane
  * on the left, the slide on a grey stage, the notes pane under it, and the
@@ -54,7 +54,7 @@
   --misty-slides-border-hover-color: #c3c9cc;
   --misty-slides-surface-color: #f0f2f3;
   --misty-slides-popover-background-color: #ffffff;
-  /* Shapes (`SHAPE-01`): PowerPoint's yellow adjust handle, the drawing tool's
+  /* Shapes: PowerPoint's yellow adjust handle, the drawing tool's
      outline and the colour pickers' hover ring. */
   --misty-slides-adjust-handle-color: #ffd700;
   --misty-slides-draw-preview-color: #2f5597;
@@ -63,7 +63,7 @@
   --misty-slides-popover-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
   /* The stage behind the slide: PowerPoint's light grey workspace. */
   --misty-slides-stage-color: #e6e8ea;
-  /* Misty Slides cyan (`DEC-03`). Not PowerPoint's orange-red, not Misty Sheets's green. */
+  /* Misty Slides cyan. Not PowerPoint's orange-red, not Misty Sheets's green. */
   --misty-slides-accent-color: #0e7490;
   --misty-slides-accent-fill-color: #0e7490;
   --misty-slides-popover-shadow: 0 1px 2px rgba(11, 13, 18, .06), 0 14px 34px rgba(11, 13, 18, .14);
@@ -170,7 +170,7 @@
 .misty-slides-html .thumb[aria-selected="true"] .thumb-frame { border-color: var(--misty-slides-accent-color); box-shadow: 0 0 0 2px var(--misty-slides-accent-color); }
 .misty-slides-html .thumb[aria-selected="true"] .thumb-num { color: var(--misty-slides-accent-color); font-weight: 600; }
 .misty-slides-html .thumbs:focus-visible .thumb[aria-selected="true"] .thumb-frame { box-shadow: 0 0 0 2px var(--misty-slides-accent-color), 0 0 0 5px var(--misty-slides-accent-ring); }
-/* Building (`VS-08`): a hidden slide's number struck through and its picture dimmed,
+/* Building: a hidden slide's number struck through and its picture dimmed,
    as PowerPoint's; the gap a dragged slide will drop into; the layout picker. */
 .misty-slides-html .thumb.is-hidden .thumb-num { text-decoration: line-through; }
 .misty-slides-html .thumb.is-hidden .thumb-frame img.is-drawn { opacity: .45; }
@@ -179,7 +179,7 @@
 .misty-slides-html .thumb.drop-after { box-shadow: inset 0 -3px 0 var(--misty-slides-accent-color); }
 .misty-slides-html .misty-slides-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
 .misty-slides-html .misty-slides-layout { min-height: 56px; white-space: normal; }
-/* Rich objects (`VS-11`): Insert Table's grid, a cell's field, Edit Data's sheet. */
+/* Rich objects: Insert Table's grid, a cell's field, Edit Data's sheet. */
 .misty-slides-html .misty-slides-table-pick { display: grid; grid-template-columns: repeat(10, 22px); gap: 3px; margin: 6px 0 10px; }
 .misty-slides-html .misty-slides-table-cell { width: 22px; height: 22px; padding: 0; border: 1px solid var(--misty-slides-border-color, #c8c8c8); background: var(--misty-slides-surface-color, #fff); border-radius: 2px; cursor: pointer; }
 .misty-slides-html .misty-slides-table-cell.is-on { background: color-mix(in srgb, var(--misty-slides-accent-color, #c43e1c) 22%, transparent); border-color: var(--misty-slides-accent-color, #c43e1c); }
@@ -201,7 +201,7 @@
 .misty-slides-html .stage:focus-visible { box-shadow: inset 0 0 0 2px var(--misty-slides-accent-ring); }
 .misty-slides-html .slide-frame { flex: none; position: relative; background: #fff; box-shadow: var(--misty-slides-slide-shadow); }
 
-/* Shape selection (`VS-06`): PowerPoint's outline, eight white round handles and a
+/* Shape selection: PowerPoint's outline, eight white round handles and a
    rotate handle above the top edge. */
 .misty-slides-html .sel-layer { position: absolute; inset: 0; touch-action: none; }
 .misty-slides-html.misty-slides-reading .sel-layer { display: none; }
@@ -212,16 +212,16 @@
 }
 .misty-slides-html .sel-rotate {
   position: absolute; left: 50%; top: -24px; width: 12px; height: 12px; margin-left: -6px;
-  box-sizing: border-box; background: #fff; border: 1.5px solid #5f5f5f; border-radius: 50%; cursor: grab;
+  box-sizing: border-box; background: #fff; border: 2px solid #5f5f5f; border-radius: 50%; cursor: grab;
 }
 /* An open text box: PowerPoint's dashed outline; its handles still resize it. */
 .misty-slides-html .sel-box.is-editing { border-style: dashed; cursor: text; }
 .misty-slides-html .sel-box.is-group { border-style: dashed; pointer-events: none; }
-/* A multiple selection: an outline round each shape, the primary one heavier (`UX-003`). */
+/* A multiple selection: an outline round each shape, the primary one heavier. */
 .misty-slides-html .sel-box.is-multi { border: 1px solid #5f5f5f; }
 .misty-slides-html .sel-box.is-multi.is-primary { border-width: 2px; }
 /* The marquee a drag from an empty part of the slide draws. */
-/* Smart guides while a shape moves (`PAR-15`): PowerPoint's red dashed lines. */
+/* Smart guides while a shape moves: PowerPoint's red dashed lines. */
 .misty-slides-html .sel-guide { position: absolute; box-sizing: border-box; pointer-events: none; }
 .misty-slides-html .sel-guide.is-v { width: 0; border-left: 1px dashed #e0281e; }
 .misty-slides-html .sel-guide.is-h { height: 0; border-top: 1px dashed #e0281e; }
@@ -237,11 +237,11 @@
 }
 .misty-slides-html .slide-img { display: block; width: 100%; height: 100%; user-select: none; }
 
-/* Text editing (`VS-05`): the caret and selection over the slide picture, in slide
+/* Text editing: the caret and selection over the slide picture, in slide
    EMU through the SVG's viewBox, and the hidden textarea that takes keys and IME. */
 .misty-slides-html .text-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .misty-slides-html .text-sel { fill: rgba(0, 120, 215, 0.3); }
-.misty-slides-html .text-caret { stroke: #000; stroke-width: 1.5px; }
+.misty-slides-html .text-caret { stroke: #000; stroke-width: 2px; }
 .misty-slides-html .text-input {
   position: absolute; width: 1px; height: 1em; padding: 0; border: 0; margin: 0;
   opacity: 0; resize: none; overflow: hidden; pointer-events: none; white-space: pre;
@@ -322,7 +322,7 @@
 .misty-slides-html .view-switch .bar-btn { display: inline-flex; align-items: center; }
 .misty-slides-html .zoom-level { min-width: 44px; }
 .misty-slides-html #zoom-fit { display: inline-flex; align-items: center; }
-/* PowerPoint's status bar (docs/53): Notes and Comments with their icons, the
+/* PowerPoint's status bar: Notes and Comments with their icons, the
  * zoom slider between − and +, the percentage, then Fit. As Misty Sheets's slider. */
 .misty-slides-html .bar-text { display: inline-flex; align-items: center; gap: 5px; }
 .misty-slides-html .bar-text .rb-ico { fill: currentColor; }
@@ -352,7 +352,7 @@
   width: 12px;
   height: 12px;
   margin-top: -4px;
-  border: 1.5px solid var(--misty-slides-text-color);
+  border: 2px solid var(--misty-slides-text-color);
   border-radius: 50%;
   background: var(--misty-slides-muted-text-color);
 }
@@ -369,7 +369,7 @@
 .misty-slides-html .zoom-slider::-moz-range-thumb {
   width: 12px;
   height: 12px;
-  border: 1.5px solid var(--misty-slides-text-color);
+  border: 2px solid var(--misty-slides-text-color);
   border-radius: 50%;
   background: var(--misty-slides-muted-text-color);
 }
@@ -377,7 +377,7 @@
 .misty-slides-html .zoom-slider:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: 4px; }
 @media (max-width: 720px) { .misty-slides-html .zoom-slider, .misty-slides-html #comments-toggle { display: none; } }
 
-/* ── Task pane: Format Shape (docs/53) ──────────────────────────────────── */
+/* ── Task pane: Format Shape ──────────────────────────────────── */
 
 .misty-slides-html .task-pane {
   flex: none; width: 300px; display: flex; flex-direction: column; min-height: 0; overflow: hidden;
@@ -414,12 +414,12 @@
 .misty-slides-html .fp-sec-head[aria-expanded="true"] .rb-ico { transform: rotate(90deg); }
 .misty-slides-html .fp-sec-head:hover { background: var(--misty-slides-surface-color); }
 .misty-slides-html .fp-sec-body { display: flex; flex-direction: column; gap: 6px; padding: 4px 16px 10px 32px; }
-.misty-slides-html .fp-radio { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
-.misty-slides-html .fp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; font-size: 12.5px; }
+.misty-slides-html .fp-radio { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.misty-slides-html .fp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; font-size: 13px; }
 .misty-slides-html .fp-label { flex: 1; min-width: 0; }
 .misty-slides-html .fp-input {
   width: 112px; height: 26px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--misty-slides-control-border-color); border-radius: 4px;
-  background: var(--misty-slides-background-color); color: var(--misty-slides-text-color); font: inherit; font-size: 12.5px;
+  background: var(--misty-slides-background-color); color: var(--misty-slides-text-color); font: inherit; font-size: 13px;
 }
 .misty-slides-html .fp-input:read-only { background: var(--misty-slides-surface-color); }
 .misty-slides-html .fp-color {
@@ -429,7 +429,7 @@
 .misty-slides-html .fp-swatch { width: 18px; height: 14px; border: 1px solid var(--misty-slides-control-border-color); background: var(--misty-slides-surface-color); }
 .misty-slides-html .fp-row.is-off, .misty-slides-html .fp-radio.is-off { color: var(--misty-slides-muted-text-color); }
 .misty-slides-html .fp-row.is-off .fp-input, .misty-slides-html .fp-row.is-off .fp-color { opacity: .55; }
-/* ── Animation Pane (`VS-10`) ───────────────────────────────────────────── */
+/* ── Animation Pane ───────────────────────────────────────────── */
 
 .misty-slides-html .ap-tools { display: flex; gap: 2px; padding: 0 12px 6px; border-bottom: 1px solid var(--misty-slides-border-color); }
 .misty-slides-html .ap-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; }
@@ -442,7 +442,7 @@
 .misty-slides-html .ap-item[data-cls="Exit"] { border-left-color: #c0392b; }
 .misty-slides-html .ap-click { width: 16px; flex: none; text-align: right; color: var(--misty-slides-muted-text-color); font-size: 12px; }
 .misty-slides-html .ap-label { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.misty-slides-html .ap-kind { font-weight: 600; font-size: 12.5px; }
+.misty-slides-html .ap-kind { font-weight: 600; font-size: 13px; }
 .misty-slides-html .ap-name { color: var(--misty-slides-muted-text-color); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .misty-slides-html .ap-start { flex: none; height: 24px; font: inherit; font-size: 12px; border: 1px solid var(--misty-slides-control-border-color); border-radius: 4px; background: var(--misty-slides-background-color); color: var(--misty-slides-text-color); }
 @media (max-width: 900px) { .misty-slides-html .task-pane { width: 240px; } }
@@ -496,10 +496,10 @@
 
 .misty-slides-html .show { position: fixed; inset: 0; z-index: 500; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #000; outline: none; cursor: none; }
 .misty-slides-html .show-img { display: block; max-width: 100%; max-height: 100%; user-select: none; }
-/* The transition (`VS-07`): the next slide fades in over the one shown. */
+/* The transition: the next slide fades in over the one shown. */
 .misty-slides-html .show-fade { position: absolute; max-width: 100%; max-height: 100%; opacity: 0; transition-property: opacity; transition-timing-function: linear; user-select: none; pointer-events: none; }
 .misty-slides-html .show-fade.is-in { opacity: 1; }
-/* An animation step (`VS-10`): a shape's part of a slide picture, moved or faded over it. */
+/* An animation step: a shape's part of a slide picture, moved or faded over it. */
 .misty-slides-html .show-part { position: absolute; user-select: none; pointer-events: none; }
 /* B and W: a black or white screen over the slide. */
 .misty-slides-html .show.is-black::before, .misty-slides-html .show.is-white::before { content: ""; position: absolute; inset: 0; z-index: 2; }
@@ -508,7 +508,7 @@
 .misty-slides-html .show.is-end::after { content: attr(data-end); color: #fff; font-size: 16px; position: absolute; top: 24px; left: 0; right: 0; text-align: center; cursor: default; }
 .misty-slides-html .show.is-end { cursor: default; }
 
-/* ── Design (`VS-12`): the theme and variant galleries, Slide Size, Format Background ── */
+/* ── Design: the theme and variant galleries, Slide Size, Format Background ── */
 
 .misty-slides-html .dz-grid { display: grid; grid-template-columns: repeat(3, 132px); gap: 10px; margin-top: 6px; }
 .misty-slides-html .dz-card {
@@ -526,7 +526,7 @@
 .misty-slides-html .dz-field input[type="number"] { width: 96px; }
 .misty-slides-html .dz-field[hidden] { display: none; }
 .misty-slides-html .dz-radios { display: flex; gap: 16px; margin: 0 0 10px; }
-/* The Font dialog's tabs (`PAR-20`): Misty Sheets's Format Cells tabs (`webapp/editor.css` at
+/* The Font dialog's tabs: Misty Sheets's Format Cells tabs (`webapp/editor.css` at
    `b23c67c`, `.fc-tabs` to `.fc-check`), in this page's tokens. */
 .misty-slides-html .fc-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--misty-slides-border-color); margin-bottom: 10px; }
 .misty-slides-html .fc-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 10px; font: inherit; color: inherit; opacity: 0.75; cursor: pointer; }
@@ -537,7 +537,7 @@
 .misty-slides-html .fc-check { display: flex; align-items: center; gap: 5px; font-size: 13px; }
 .misty-slides-html .fc-label { font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
 
-/* Shapes (`SHAPE-01`): the gallery and Shape Format menus, the drawing tool and the
+/* Shapes: the gallery and Shape Format menus, the drawing tool and the
    yellow adjust handles. */
 .misty-slides-html .shp-pop {
   position: fixed; z-index: 1000; box-sizing: border-box; max-height: calc(100vh - 16px); overflow: auto;
@@ -556,7 +556,7 @@
 .misty-slides-html .shp-ends-2::before { content: ""; position: absolute; left: 2px; top: 2px; border: 3px solid transparent; border-right-color: currentColor; }
 .misty-slides-html .shp-draw { position: absolute; inset: 0; z-index: 6; cursor: crosshair; touch-action: none; }
 .misty-slides-html .shp-preview { position: absolute; pointer-events: none; color: var(--misty-slides-draw-preview-color); }
-.misty-slides-html .shp-preview line { stroke: var(--misty-slides-draw-preview-color); stroke-width: 1.5px; }
+.misty-slides-html .shp-preview line { stroke: var(--misty-slides-draw-preview-color); stroke-width: 2px; }
 .misty-slides-html .shp-adj-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .misty-slides-html.misty-slides-reading .shp-adj-layer { display: none; }
 .misty-slides-html .shp-adj {
@@ -575,7 +575,7 @@
 }
 .misty-slides-html .shp-menu-item:hover, .misty-slides-html .shp-menu-item:focus-visible { background: var(--misty-slides-surface-color); outline: none; }
 .misty-slides-html .shp-more { position: relative; }
-/* The Font and Font Size lists (`UX-003`), as Misty Sheets's combo: a box to type in over
+/* The Font and Font Size lists, as Misty Sheets's combo: a box to type in over
    a column of rows, each font's row in its own face. */
 .misty-slides-html .misty-slides-combo-pop { width: 220px; }
 .misty-slides-html .misty-slides-combo-input { width: 100%; box-sizing: border-box; margin-bottom: 4px; padding: 3px 6px; font: inherit; font-size: 13px; }
@@ -596,7 +596,7 @@
 .misty-slides-html .thumb-person { position: absolute; top: 2px; right: 2px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; pointer-events: none; }
 .misty-slides-html .thumb-person-name { padding: 0 4px; border-radius: 3px; font: 10px/14px system-ui, sans-serif; color: #fff; white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
 
-/* Picture Format's crop handles (`UX-003`): black bars on the sides and corners, as
+/* Picture Format's crop handles: black bars on the sides and corners, as
  * PowerPoint draws them, over a dashed frame. */
 .misty-slides-html .pic-crop-layer { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
 .misty-slides-html.misty-slides-reading .pic-crop-layer { display: none; }
@@ -609,7 +609,7 @@
 .misty-slides-html .pic-crop-hz { width: 18px; height: 6px; margin: -3px 0 0 -9px; cursor: ns-resize; }
 .misty-slides-html .pic-crop-vt { width: 6px; height: 18px; margin: -9px 0 0 -3px; cursor: ew-resize; }
 
-/* ── The pane host (`UX-011`) ───────────────────────────────────────────── */
+/* ── The pane host ───────────────────────────────────────────── */
 /* One pane at the right, as Misty Sheets's `.side-panel`: a resize grip on its left edge. */
 .misty-slides-html .pane-host { position: relative; min-width: 240px; max-width: 560px; }
 .misty-slides-html .pane-grip { position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 2; }
@@ -630,7 +630,7 @@
 .misty-slides-html .cm-head { display: flex; align-items: center; gap: 8px; }
 .misty-slides-html .cm-avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #fff; background: var(--misty-slides-accent-fill-color); }
 .misty-slides-html .cm-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.misty-slides-html .cm-name { font-weight: 600; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.misty-slides-html .cm-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .misty-slides-html .cm-when { font-size: 11px; color: var(--misty-slides-muted-text-color); }
 .misty-slides-html .cm-text { margin: 4px 0 0 36px; font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .misty-slides-html .cm-mention { color: var(--misty-slides-accent-color); font-weight: 600; }
@@ -663,10 +663,10 @@
 .misty-slides-html .sp-item.is-dragging { opacity: .5; }
 .misty-slides-html .sp-item.drop-before { border-top-color: var(--misty-slides-accent-color); }
 .misty-slides-html .sp-item.drop-after { border-bottom-color: var(--misty-slides-accent-color); }
-.misty-slides-html .sp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.misty-slides-html .sp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .misty-slides-html .sp-rename { flex: 1; }
 
-/* The notes, editable (`UX-011`). */
+/* The notes, editable. */
 .misty-slides-html .notes-edit { min-height: 100%; outline: none; cursor: text; }
 .misty-slides-html .notes-edit.is-empty:not(:focus)::before { content: attr(data-placeholder); color: var(--misty-slides-faint-text-color); }
 .misty-slides-html .notes-edit.is-empty:not(:focus) .np-para { display: none; }
@@ -674,9 +674,9 @@
 .misty-slides-html .np-i { font-style: italic; }
 .misty-slides-html .np-u { text-decoration: underline; }
 
-/* The File tab (`FILE-01`). The name in the title bar reads as text until hovered;
- * clicked, an input with the label's own type and box takes its place (Misty Sheets's
- * `button.doc-name` and `.doc-rename`, `UX-CHR-10`). */
+/* The File tab. The name in the title bar reads as text until hovered; clicked, an
+ * input with the label's own type and box takes its place (Misty Sheets's
+ * `button.doc-name` and `.doc-rename`). */
 .misty-slides-html button.doc-name {
   font: inherit; color: inherit; background: none; border: 0; cursor: text;
   padding: 2px 6px; border-radius: 5px; max-width: 40vw;
@@ -709,7 +709,7 @@
 .misty-slides-html .misty-slides-tab { font: inherit; font-size: 13px; padding: 6px 12px; border: 0; background: none; color: var(--misty-slides-text-color); cursor: pointer; border-bottom: 2px solid transparent; }
 .misty-slides-html .misty-slides-tab[aria-selected="true"] { border-bottom-color: var(--misty-slides-accent-color); font-weight: 600; }
 .misty-slides-html .misty-slides-custom-form { display: grid; grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr) auto auto; gap: 6px; }
-.misty-slides-html .misty-slides-custom-note { min-height: 1.2em; margin: 6px 0; font-size: 12.5px; }
+.misty-slides-html .misty-slides-custom-note { min-height: 1.2em; margin: 6px 0; font-size: 13px; }
 .misty-slides-html .misty-slides-custom-list { border: 1px solid var(--misty-slides-border-color); border-radius: 6px; max-height: 220px; overflow: auto; }
 .misty-slides-html .misty-slides-custom-row {
   display: grid; grid-template-columns: 1fr 1fr 90px; gap: 8px; width: 100%; padding: 5px 8px;
@@ -720,7 +720,7 @@
 .misty-slides-html .misty-slides-custom-head { font-weight: 600; cursor: default; border-bottom: 1px solid var(--misty-slides-border-color); }
 .misty-slides-html .misty-slides-custom-empty { padding: 8px; font-size: 13px; }
 .misty-slides-html .misty-slides-saveas { display: grid; grid-template-columns: max-content minmax(240px, 1fr); gap: 8px 12px; align-items: center; }
-.misty-slides-html .misty-slides-saveas > p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 12.5px; }
+.misty-slides-html .misty-slides-saveas > p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 13px; }
 
 /* File > Print: only the slides print, one a page, landscape, edge to edge. */
 .misty-slides-html .print-sheet { display: none; }
@@ -734,11 +734,11 @@
   .misty-slides-html .print-slide { max-width: 100%; max-height: 100%; }
 }
 
-/* Transitions > Preview (`UX-004`): the transition played over the slide in the editor. */
+/* Transitions > Preview: the transition played over the slide in the editor. */
 .misty-slides-html .tr-preview { position: absolute; inset: 0; overflow: hidden; background: #000; z-index: 5; pointer-events: none; }
 .misty-slides-html .tr-preview-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* The View tab's views (`UX-006`, `editor.views.js`). Slide Sorter: the thumbnail
+/* The View tab's views (`editor.views.js`). Slide Sorter: the thumbnail
    pane as a grid in place of the stage. Notes Page: the slide over its notes on a
    page. Outline View: the outline in the left column in place of the thumbnails. */
 .misty-slides-html.misty-slides-view-sorter .stage-col { display: none; }
@@ -769,13 +769,13 @@
 .misty-slides-html .ov-title:hover, .misty-slides-html .ov-body:hover { border-color: var(--misty-slides-control-border-color); }
 .misty-slides-html .ov-title:focus, .misty-slides-html .ov-body:focus { outline: none; border-color: var(--misty-slides-accent-color); background: var(--misty-slides-background-color); }
 .misty-slides-html .ov-none { font-size: 12px; color: var(--misty-slides-muted-text-color); padding: 4px; }
-/* Find and Replace (`UX-006`, `editor.find.js`). */
+/* Find and Replace (`editor.find.js`). */
 .misty-slides-html .fd-buttons { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-/* Insert > Symbol (`UX-006`, `editor.insert.js`). */
+/* Insert > Symbol (`editor.insert.js`). */
 .misty-slides-html .sym-grid { display: grid; grid-template-columns: repeat(12, 34px); gap: 2px; margin-top: 6px; }
 .misty-slides-html .sym-cell { width: 34px; height: 34px; font-size: 18px; border: 1px solid var(--misty-slides-control-border-color); border-radius: 2px; background: var(--misty-slides-background-color); color: var(--misty-slides-text-color); cursor: pointer; }
 .misty-slides-html .sym-cell:hover, .misty-slides-html .sym-cell:focus-visible { border-color: var(--misty-slides-accent-color); outline: none; }
-/* Sections in the thumbnail pane (`UX-006`, `editor.sections.js`): a header inside
+/* Sections in the thumbnail pane (`editor.sections.js`): a header inside
    the first slide's item, so the pane stays one item a slide. */
 .misty-slides-html .thumb.has-sec { flex-wrap: wrap; }
 .misty-slides-html .thumb-sec { flex: 0 0 100%; text-align: left; font: inherit; font-size: 12px; font-weight: 600; color: var(--misty-slides-text-color); background: transparent; border: 0; padding: 4px 6px 4px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -784,7 +784,7 @@
 .misty-slides-html .thumb.sec-hidden { display: none; }
 .misty-slides-html.misty-slides-view-sorter .thumb.has-sec { flex-direction: column-reverse; }
 
-/* The Alt Text pane (`PAR-44`). */
+/* The Alt Text pane. */
 .misty-slides-html .alt-pane { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
-.misty-slides-html .alt-label { font-size: 12.5px; line-height: 1.4; }
+.misty-slides-html .alt-label { font-size: 13px; line-height: 1.4; }
 .misty-slides-html .alt-box { width: 100%; box-sizing: border-box; resize: vertical; min-height: 96px; font: inherit; }

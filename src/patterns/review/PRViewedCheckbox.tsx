@@ -7,6 +7,8 @@ import type { PRLineDraft, PRLineNote } from "./line_notes";
 
 export interface PRFileReview {
   label: string;
+  /** The comment button's words, where nothing is posted anywhere. */
+  postLabel?: string;
   provider?: "GitHub" | "GitLab";
   comments: readonly PRLineNote[];
   onKeepPrivate?(draft: PRLineDraft): Promise<void>;

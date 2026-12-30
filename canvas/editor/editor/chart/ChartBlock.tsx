@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// SHEET-06 (frame 4h): the linked chart block. Plain SVG, loaded on demand (not in the editor's
+// The linked chart block. Plain SVG, loaded on demand (not in the editor's
 // initial JS). It reads a sheet range (values computed by the sheet engine) or a database grouped
 // by a field, and redraws when either changes, here or from someone else. The data table under
 // it is the accessible fallback (always there for screen readers; shown with the table button).

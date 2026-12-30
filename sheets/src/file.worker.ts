@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Opening and saving off the page's thread (`PERF-16`): one dedicated worker
+// Opening and saving off the page's thread: one dedicated worker
 // per job, driven by `editor.files.js`.
 //
 // The worker loads the same engine the page did (the page hands over the

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// One signal for "Settings is showing, or just changed language" (`docs/184` D3).
+// One signal for "Settings is showing, or just changed language".
 //
 // Parts of Settings are script-built, not markup: the add-in rows, the add-in
 // catalogue's status line, the AI provider form and its summary sentence. They

@@ -6,7 +6,7 @@ import { currentScope, elementOf } from "./scope";
 export function installPanelReferencesWiring() {
   const scope = currentScope();
   return {
-    // References band (the IA half of OO-001/OO-005).
+    // References band.
     get refTocBtn() { return elementOf<HTMLButtonElement>(scope, "refTocBtn")!; },
     get refGoToHeadingBtn() { return elementOf<HTMLButtonElement>(scope, "refGoToHeadingBtn")!; },
     get refBookmarkBtn() { return elementOf<HTMLButtonElement>(scope, "refBookmarkBtn")!; },

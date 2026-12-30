@@ -49,7 +49,7 @@ describe("CustomizableBar", () => {
     fireEvent.click(within(await screen.findByRole("menu")).getByRole("menuitemcheckbox", { name: "Steps" }));
     expect(onChange).toHaveBeenLastCalledWith({ order: ["steps", "files", "terminal"], hidden: ["files", "steps"] });
     fireEvent.contextMenu(screen.getByRole("toolbar", { hidden: true }));
-    fireEvent.click(within(await screen.findByRole("menu")).getByRole("menuitem", { name: "Reset to default" }));
+    fireEvent.click(within(await screen.findByRole("menu")).getByRole("menuitem", { name: "Reset" }));
     expect(onReset).toHaveBeenCalled();
   });
 

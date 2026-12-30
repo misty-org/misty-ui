@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// References ▸ Cross-reference (OO-005).
+// References ▸ Cross-reference.
 //
 // Word's dialog, over the engine's `referenceTargets` / `insertCrossReference`.
 // The mapping it turns on — which "Insert reference to" options a reference type
 // offers, and when Word offers "Include above/below" — is in
-// `cross_reference_model.mjs`, because it is a table and not a widget, and
-// because ONLYOFFICE carries the same table as a switch statement inside its own
-// view (`CrossReferenceDialog.js:289-350`) where nothing can test it.
+// `cross_reference_model.mjs`, because it is a table and not a widget, and there
+// a test can reach it.
 //
-// Insert leaves the dialog OPEN, as Word's does and as ONLYOFFICE's does
-// (`insertReference()` at `:238` never closes); a document being cross-referenced
-// usually needs several in a row.
+// Insert leaves the dialog OPEN, as Word's does; a document being
+// cross-referenced usually needs several in a row.
 import { t } from "./i18n";
 import {
   CAPTION_KIND,
@@ -170,7 +168,7 @@ export function createCrossReferenceDialog(io: CrossReferenceDialogIo): CrossRef
   }
 
   /** Word's secondary button: "Cancel" until a reference has been inserted,
-   *  then "Close" (audit DIALOGS-13), since after an insert there is nothing
+   *  then "Close", since after an insert there is nothing
    *  left to cancel. The key is swapped too, so a relabel keeps the right word. */
   function reflectDone(inserted: boolean) {
     const key = inserted ? "fieldDialog.close.title" : "confirmDialog.cancel";
@@ -301,7 +299,7 @@ export function createCrossReferenceDialog(io: CrossReferenceDialogIo): CrossRef
     if (!inserted) return;
     io.status(t("crossReference.inserted"));
     reflectDone(true);
-    // The dialog stays open (Word, ONLYOFFICE), so the list has to be refreshed
+    // The dialog stays open (as Word's does), so the list has to be refreshed
     // rather than left describing the document as it was before the insert —
     // page numbers move, and the reference itself is now part of the flow.
     loadTargets();

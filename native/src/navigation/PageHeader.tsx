@@ -45,7 +45,7 @@ export function PageHeader({
     </>
   );
   return (
-    <View style={{ paddingTop: top }} className="border-b-[0.5px] border-charcoal-border bg-charcoal-bg">
+    <View style={{ paddingTop: top }} className="border-b-[1px] border-charcoal-border bg-charcoal-bg">
       <View className="min-h-12 flex-row items-center gap-2 px-2 py-1">
         {back ? <IconButton label={leaves ? "Close" : "Back"} icon={leaves ? X : ChevronLeft} onPress={back} /> : null}
         {onPress ? (

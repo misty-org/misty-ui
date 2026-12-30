@@ -10,14 +10,14 @@
 // ratchet with no slack (`module_seams`), and this is the largest self-contained
 // declaration in the file that answers one question. Moving it also puts the
 // command tree beside the band's enablement rules, which are the other half of
-// the same subject — `docs/141` TBL-03 is precisely the defect that came from
+// the same subject — an earlier defect came from precisely
 // those two living apart.
 //
 // NOTHING here reaches for editor state. Every binding the tree needs arrives in
 // `host`, so the module is a pure function of its context and can be built in a
 // unit test with a stand-in engine. That is what lets `table_commands.test.mjs`
 // assert that unmerge calls `splitMergedCell` with ONE argument — the whole of
-// TBL-02 — without a browser.
+// one defect — without a browser.
 import { t } from "./i18n";
 import { announceTableEdit } from "./table_band";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
@@ -121,7 +121,7 @@ const DIRECTION_ROWS = Object.freeze([
  * @returns {Array} the tree, submenu containers included.
  *
  * Complexity: O(1) in document size except for the one `plainTableInfo` a live
- * table selection costs, which is the pre-existing `tableInfo` walk (TBL-15).
+ * table selection costs, which is the pre-existing `tableInfo` walk.
  */
 export function tableToolCommands(context: TableCommandsContext, host: TableCommandsHost): TableCommand[] {
   const doc = host.doc();
@@ -141,7 +141,7 @@ export function tableToolCommands(context: TableCommandsContext, host: TableComm
     !!tableSelection?.table && tableSelection.table === context.table.table;
   const mergeReady = hasTableSelection && (tableSelection?.cells ?? 0) > 1;
   // The same sentence the BAND now shows for the same precondition, from the one
-  // catalogue entry (`table_band.mjs` `TABLE_BAND_REASON_KEYS`, `docs/141` TBL-03).
+  // catalogue entry (`table_band.mjs` `TABLE_BAND_REASON_KEYS`).
   const columnsReason = regular ? structuralReason : t("table.reason.merged");
   const tableMutation = (
     id: string,
@@ -165,7 +165,7 @@ export function tableToolCommands(context: TableCommandsContext, host: TableComm
             ? options.disabledReason
             : "",
     danger: options.danger,
-    // `say` names the sentence the edit announces once it lands (HF-346), from
+    // `say` names the sentence the edit announces once it lands, from
     // the one table the band reads too.
     run: options.say ? () => announceTableEdit(run(), options.say!, host.status) : run,
   });
@@ -224,7 +224,7 @@ export function tableToolCommands(context: TableCommandsContext, host: TableComm
       run: () => host.selectTableContext(context.anchor.node, "table"),
     },
   ];
-  // REORDERING a row or column (`docs/141` §4.2.3). The gutter's drag is the
+  // REORDERING a row or column. The gutter's drag is the
   // pointer half; this is the half that is not mouse-only, and it is the half
   // Word ships (Alt+Shift+Up/Down moves the row the caret is in — no chord is
   // claimed here, because this editor's Alt+Shift+Arrow already sizes the band).
@@ -262,8 +262,8 @@ export function tableToolCommands(context: TableCommandsContext, host: TableComm
     tableMutation("table.sort.descending", "Sort descending",
       () => runEdit(() => doc!.sortTable(context.anchor.node, "descending", context.table?.column ?? -1), { gate: true }),
       { regular: true, say: "descending", group: "sort" }),
-    // The KEYBOARD half of the table chrome layer's resize gestures (`docs/141`
-    // D-1 §4.1.6). They are commands rather than a keydown branch because
+    // The KEYBOARD half of the table chrome layer's resize gestures. They are
+    // commands rather than a keydown branch because
     // `keymap.mjs` binds command IDS and nothing else: a chord that does not name
     // a real command is a build failure there, which is what stops an advertised
     // chord from being dead. Being commands also gets them onto the menu and the
@@ -321,7 +321,7 @@ export function tableToolCommands(context: TableCommandsContext, host: TableComm
       icon: "tableDelete",
       submenu: deleteSubmenu,
     },
-    // MERGE OVER A RECTANGLE (`docs/141` TBL-17). `mergeTableCellRange` takes the
+    // MERGE OVER A RECTANGLE. `mergeTableCellRange` takes the
     // two endpoints and merges whatever rectangle they describe, so a drag across
     // four cells merges those four — where `mergeTableSelection` could only be
     // handed one of three degenerate shapes and therefore could never express a
@@ -340,7 +340,7 @@ export function tableToolCommands(context: TableCommandsContext, host: TableComm
         enabled: mergeReady,
         disabledReason: t("table.reason.mergeSelection"),
       }),
-    // UNMERGE (`docs/141` TBL-02). `splitMergedCell(node)` with NO counts is what
+    // UNMERGE. `splitMergedCell(node)` with NO counts is what
     // reaches `split_table_cell`, the engine's real unmerge: it clears
     // `grid_span`/`vertical_merge` across the span and back-fills the vacated
     // cells. Every existing call site passed two integers, and the engine refuses
@@ -354,7 +354,7 @@ export function tableToolCommands(context: TableCommandsContext, host: TableComm
     // asserts the argument list for that reason and not the return value.
     //
     // Offered when THIS cell is merged (`tableInfo.merged`, the grid map's
-    // answer, `docs/171`) — from any row of the merged cell, which the engine
+    // answer) — from any row of the merged cell, which the engine
     // now unmerges whole. It used to be offered on every cell of a table holding
     // any merge and refused per cell afterwards.
     tableMutation("table.unmerge", "Unmerge cells",
@@ -368,7 +368,7 @@ export function tableToolCommands(context: TableCommandsContext, host: TableComm
     tableMutation("table.split", "Split cell…",
       () => host.openSplitCellDialog(),
       { group: "table" }),
-    // Word's Split Table (Ctrl/Cmd+Shift+Enter, ONLYOFFICE's table break).
+    // Word's Split Table (Ctrl/Cmd+Shift+Enter).
     tableMutation("table.splitTable", t("table.tools.splitTableCommand"),
       () => host.splitTable(),
       { group: "table" }),
@@ -422,10 +422,10 @@ export function tableToolCommands(context: TableCommandsContext, host: TableComm
       disabledReason: structuralReason,
       run: () => host.openCellFormat(),
     },
-    // Borders and shading… (`docs/153` `table.borders-dialog`, and the line
-    // style of `table.border-width-style`). Word's dialog: a preview whose six
-    // lines are clicked on and off, presets, the pen (style, width, colour), the
-    // shading and "Apply to" (`table_borders_dialog.mjs`). The id is the one the
+    // Borders and shading… (and the line style of `table.border-width-style`).
+    // Word's dialog: a preview whose six lines are clicked on and off, presets,
+    // the pen (style, width, colour), the shading and "Apply to"
+    // (`table_borders_dialog.mjs`). The id is the one the
     // line-style row already had, because the dialog IS where the line style is
     // now chosen with the lines it applies to: that row used to land on the
     // popover's pen select, which only said what the NEXT border button would

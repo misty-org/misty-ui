@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Objects: selection, crop, resize, rotate, arrange, the inspector, group
-// traversal and the object context bar. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// traversal and the object context bar. Moved out of `main.js` unchanged; it
+// reaches the rest of the editor only through the context `ed`.
 import { refusalSentence } from "./protection_refusals";
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { capabilityRefusal, createRefusedDrag, readCapabilityReasons } from "./object_refusal";
@@ -144,7 +144,7 @@ export interface EditorObjectsEd {
   startObjectMove(event: PointerEvent | MouseEvent, page: ObjectsPage, node: string): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createObjects(ed: EditorObjectsEd) {
   // ---- Image crop (direct-manipulation, Word/Docs standard) -------------------
@@ -196,7 +196,7 @@ export function createObjects(ed: EditorObjectsEd) {
     const s = ed.objectCropSession as ObjectCropSession;
     const rectFlat = (ed.doc as WasmDocument).objectRect(s.node);
     if (rectFlat.length < 5) return;
-    s.box = [rectFlat[1], rectFlat[2], rectFlat[3], rectFlat[4]]; // the picture as placed NOW, not at enterCropMode (HF-106)
+    s.box = [rectFlat[1], rectFlat[2], rectFlat[3], rectFlat[4]]; // the picture as placed NOW, not at enterCropMode
     const [bx, by, bw, bh] = s.box;
     const pageNumber = rectFlat[0];
     const page = ed.pages[pageNumber - 1];
@@ -304,9 +304,9 @@ export function createObjects(ed: EditorObjectsEd) {
     ...gestureIo,
     scaleOf: (page) => ed.scaleOf(page as ObjectsPage),
   });
-  /** A drag on an object that cannot move says why, once (HF-259). */
+  /** A drag on an object that cannot move says why, once. */
   const refusedObjectDrag = createRefusedDrag({ setStatus: (text: string, kind?: string) => ed.setStatus(text, kind) });
-  /** Dragging, or F2 ("Move to where?"), an in-line object to a new place in the text (`109` UX-OB-02). */
+  /** Dragging, or F2 ("Move to where?"), an in-line object to a new place in the text. */
   const objectTextIo = {
     doc: () => ed.doc!, pageAt: ed.pageFromClientPoint, pageByNumber: (n: number) => ed.pages[n - 1], pointToTwip: (page: unknown, event: { clientX: number; clientY: number }) => ed.pointToTwip(page as ObjectsPage, event), scaleOf: (page: unknown) => ed.scaleOf(page as ObjectsPage), platform: ed.EDITOR_KEYBOARD_PLATFORM ?? "", t, viewport: () => ed.viewportEl,
     blocked: () => ed.objectEditBlocked(), runEdit: (thunk: () => EditResult, options?: RunEditOptions) => ed.runEdit(thunk, options), setStatus: (text: string, kind?: string) => ed.setStatus(text, kind),
@@ -407,7 +407,7 @@ export function createObjects(ed: EditorObjectsEd) {
     selectTab: (name: string) => ed.selectRibbonTab(name),
     t,
   });
-  /** Insert ▸ Chart, as ONLYOFFICE and Word do it: the chart lands SELECTED with its data open.
+  /** Insert ▸ Chart, as Word does it: the chart lands SELECTED with its data open.
    *  `kind` is the picker's family token; anything else (a click event) is Word's default. */
   const insertChartWithData = (kind?: unknown) => chartSurface.insertAndOpen(() => insertChartAtCaret({ doc: ed.doc, caret: ed.selection?.focus, blocked: ed.blockMutationInViewing, suggesting: () => ed.reviewMode === "suggesting", status: ed.setStatus, apply: ed.applyEditResult, kind: typeof kind === "string" ? kind : undefined }), (chart) => selectObject(chart.node, chart.kind, null, Boolean(chart.anchored), chart));
   const positionObjectContextBar = () => objectBar.reposition();
@@ -447,7 +447,7 @@ export function createObjects(ed: EditorObjectsEd) {
     select: (entry: ObjectEntry) => selectObject(entry.node, entry.kind, null, entry.anchored, entry),
     t,
     // Ctrl on Windows/Linux, ⌘ on a Mac — derived, never spelled, because a spec
-    // that asserts a Mac glyph fails on the Linux runner (`105` UX-009).
+    // that asserts a Mac glyph fails on the Linux runner.
     modifier: formatShortcut("⌘"),
   });
 
@@ -473,7 +473,7 @@ export function createObjects(ed: EditorObjectsEd) {
   window.addEventListener("scroll", positionObjectContextBar, { passive: true, signal: editorSignal() });
   window.addEventListener("resize", positionObjectContextBar, { signal: editorSignal() });
 
-  /** Selects an object as a unit (docs/85 §4.1). Keeps `selection` as a caret at
+  /** Selects an object as a unit. Keeps `selection` as a caret at
    *  the object's surrounding-text anchor so the two-step Escape can return to it.
    *  `anchored` records placement only; the engine-owned capability bits below
    *  are the authority for every exposed operation. */
@@ -496,7 +496,7 @@ export function createObjects(ed: EditorObjectsEd) {
   function objectCapabilities(source: object | null | undefined): { canMove?: boolean; [key: string]: unknown } {
     if (source && OBJECT_CAPABILITY_KEYS.some((key) => key in source)) {
       const bag = source as Record<string, unknown>;
-      // The engine's reason for every `false` travels with the bits (HF-259), and so does the file's aspect lock (FID-AT-09).
+      // The engine's reason for every `false` travels with the bits, and so does the file's aspect lock.
       const reasons = { capabilityReasons: readCapabilityReasons(source), locksAspectRatio: bag.locksAspectRatio === true };
       return Object.assign(Object.fromEntries(OBJECT_CAPABILITY_KEYS.map((key) => [key, bag[key] === true])), reasons);
     }
@@ -561,7 +561,7 @@ export function createObjects(ed: EditorObjectsEd) {
    *  if the "select next object" commands are offered rather than greyed. Asked of
    *  the engine's own paint order so the answer cannot drift from what traversal
    *  would actually land on — and memoized, because the question is asked on a
-   *  per-keystroke path while `objectOrder()` is O(objects) (`109` HF-183; the
+   *  per-keystroke path while `objectOrder()` is O(objects) (the
    *  whole argument, and the invalidation contract, is in `object_presence.mjs`).
    *
    *  Cost: O(1) per call, O(objects) once per edit. */
@@ -647,7 +647,7 @@ export function createObjects(ed: EditorObjectsEd) {
     const action = groupClickAction(held, object, onHeldChild);
     // Pressing down on the shape already held begins its DRAG. Falling through
     // to the ordinary path re-selected the group and dragged that instead, so a
-    // grouped shape could be picked up and never moved (`docs/109` HF-173).
+    // grouped shape could be picked up and never moved.
     if (action === "keep") {
       const kept = ed.objectSelection as ObjectSelection;
       if (kept.canMove) ed.startObjectMove(event, page, kept.node);

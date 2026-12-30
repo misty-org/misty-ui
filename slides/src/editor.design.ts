@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Design tab (`VS-12`): Themes, Variants, Slide Size and Format Background, as
+// The Design tab: Themes, Variants, Slide Size and Format Background, as
 // PowerPoint has them. Each verb is a registered command and each edit one engine
 // operation, so it is one undo step and saves through the one writer.
 //
-// Shaped after Misty Sheets's ribbon galleries (`webapp/ribbon.model.js` at `b23c67c`,
-// webapp/README.md): the catalogue comes from the engine (`design_themes`), the page
+// Shaped after Misty Sheets's ribbon galleries (`webapp/ribbon.model.js` at
+// `b23c67c`): the catalogue comes from the engine (`design_themes`), the page
 // draws swatches from it and keeps no model. The themes are our own palettes, not
 // Microsoft's. No document string reaches the DOM: the names shown are the engine's
 // built-in ones, set with `textContent`.
@@ -265,7 +265,7 @@ function backgroundDialog(): void {
 
 export function registerDesignCommands(): void {
   const can = () => !!state.deck && !busy && !slides.showing();
-  // A tile applies its theme on one click, as PowerPoint's gallery; More lists them all (`UX-003`).
+  // A tile applies its theme on one click, as PowerPoint's gallery; More lists them all.
   register("design.themes", {
     label: "Themes", enabled: can, run: themesDialog,
     pick: async (name: string) => {
@@ -278,13 +278,13 @@ export function registerDesignCommands(): void {
     },
   });
   register("design.variants", { label: "Variants", enabled: can, run: variantsDialog });
-  // The button drops the menu; run from search, it opens Custom Slide Size (`UX-006`).
+  // The button drops the menu; run from search, it opens Custom Slide Size.
   register("design.slide-size", { label: "Slide Size", enabled: can, run: customSizeDialog });
   register("design.slide-size.standard", { label: "Standard (4:3)", enabled: can, checked: () => !!state.deck && state.deck.width === SIZES.standard[0] && state.deck.height === SIZES.standard[1], run: () => fitDialog(...SIZES.standard, "Standard (4:3)") });
   register("design.slide-size.widescreen", { label: "Widescreen (16:9)", enabled: can, checked: () => !!state.deck && state.deck.width === SIZES.widescreen[0] && state.deck.height === SIZES.widescreen[1], run: () => fitDialog(...SIZES.widescreen, "Widescreen (16:9)") });
   register("design.slide-size.custom", { label: "Custom Slide Size…", enabled: can, run: customSizeDialog });
   register("design.format-background", { label: "Format Background", enabled: can, run: backgroundDialog });
-  // File > New's template tiles (`PAR-18`) show each theme's own colours, from the
+  // File > New's template tiles show each theme's own colours, from the
   // engine's catalogue, as PowerPoint's New page previews its templates.
   document.addEventListener("misty-slides-backstage-page", async (e: Event) => {
     const detail = (e as CustomEvent<{ id?: string }>).detail;

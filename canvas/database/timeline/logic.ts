@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Timeline (Gantt) and Workload views (DB5-01, prototype v04-approved/timeline.html): the date
+// Timeline (Gantt) and Workload views (prototype v04-approved/timeline.html): the date
 // arithmetic, spans, dependencies, conflicts, the shift of dependents, the critical path and
 // workload sums. No React, no Yjs: the views read a database snapshot through these.
 
@@ -72,7 +72,7 @@ export type Zoom = "day" | "week" | "month" | "quarter";
 /** rem per day at each zoom. */
 export const DAY_REM: Record<Zoom, number> = { day: 2.5, week: 1, month: 0.3, quarter: 0.11 };
 
-/** The Timeline's own settings (prototype frame 3a), stored in the view's prefs as `tl`. */
+/** The Timeline's own settings, stored in the view's prefs as `tl`. */
 export interface TimelinePrefs {
   start?: string;
   end?: string;
@@ -173,7 +173,7 @@ export function conflicts(spans: Map<string, Span>, es: [string, string][]): [st
 }
 
 /**
- * After `moved` changed, what "Shift dependents" does (frame 2b): every task that depends on it,
+ * After `moved` changed, what "Shift dependents" does: every task that depends on it,
  * directly or not, moves by the same working days, the fewest that clear every conflict along the
  * way. Returns the days and the ids moved (empty when nothing conflicts).
  */
@@ -240,7 +240,7 @@ export interface LoadCell {
 }
 
 /**
- * Hours per person per week (frame 4a): each task's estimate spread over its working days, the
+ * Hours per person per week: each task's estimate spread over its working days, the
  * share falling in the week. Unassigned tasks are under the person id "".
  */
 export function workload(rows: DbRow[], p: TimelinePrefs, weeks: number[], capDefault = 40): Map<string, LoadCell[]> {
@@ -274,7 +274,7 @@ export const band = (c: LoadCell) => (c.hours > c.cap ? "over" : c.hours >= 0.8 
 
 /* ---------------------------------------------------------------- phone and access */
 
-/** Rows by the week they start in (frame 5a), weeks in order. */
+/** Rows by the week they start in, weeks in order. */
 export function byWeek(rows: DbRow[], p: TimelinePrefs): { week: number; items: Span[] }[] {
   const m = new Map<number, Span[]>();
   for (const r of rows) {
@@ -316,7 +316,7 @@ export function emptyRange(spans: Iterable<Span>, a: number, b: number): { next:
   return any ? { next, prev } : null;
 }
 
-/** The bar's accessible name (frame 7): "API freeze, Dec 14 to Dec 18, blocks SDK docs and Partner beta". */
+/** The bar's accessible name: "API freeze, Dec 14 to Dec 18, blocks SDK docs and Partner beta". */
 export function barLabel(title: string, sp: Span, blocks: string[], blockedBy: string[]): string {
   const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
   let s = sp.ms ? `${title}, milestone on ${short(sp.s)}` : `${title}, ${short(sp.s)} to ${short(sp.e)}`;

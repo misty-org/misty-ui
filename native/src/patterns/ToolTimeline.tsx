@@ -105,9 +105,9 @@ export function ToolList({ children, plain }: { children: ReactNode; plain?: boo
   if (plain) return <View>{children}</View>;
   return (
     <InTable value>
-      <View className="overflow-hidden rounded-lg border-[0.5px] border-charcoal-border-strong">
+      <View className="overflow-hidden rounded-lg border-[1px] border-charcoal-border-strong">
         {Children.toArray(children).map((child, index) => (
-          <View key={index} className={index > 0 ? "border-t-[0.5px] border-charcoal-border-strong" : undefined}>{child}</View>
+          <View key={index} className={index > 0 ? "border-t-[1px] border-charcoal-border-strong" : undefined}>{child}</View>
         ))}
       </View>
     </InTable>
@@ -180,7 +180,7 @@ export function ToolRow({
         <View accessible accessibilityLabel={spoken}>{row}</View>
       )}
       {under && !open ? <Text size="meta" tone="muted" numberOfLines={2} className={table ? "pb-2 pl-9 pr-3" : "pb-1.5 pl-6"}>{under}</Text> : null}
-      {open ? <View className={cn("gap-2 bg-row-hover px-3 py-2.5", table ? "border-t-[0.5px] border-charcoal-border-strong" : "mb-2 ml-6 rounded-lg")}>{children}</View> : null}
+      {open ? <View className={cn("gap-2 bg-row-hover px-3 py-2.5", table ? "border-t-[1px] border-charcoal-border-strong" : "mb-2 ml-6 rounded-lg")}>{children}</View> : null}
     </>
   );
 }

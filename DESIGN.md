@@ -112,14 +112,14 @@ and never Tailwind's `text-xs`…`text-3xl`:
 
 | Role | Desktop (px) | Base and touch (px) | For |
 | --- | --- | --- | --- |
-| `micro` | 12.1 | 12 | Rare: tiny counts |
-| `caption` | 13.2 | 13 | Badges, shortcut text |
-| `meta` | 13.75 | 14 | Times, counts, the path line, descriptions under a label |
-| `control` | 14.3 | 15 | Every button, field, menu row, tab and list row |
-| `body` | 15.4 | 16 | Messages, notes, prose |
-| `page` | 16.5 | 17 | Page text, reading |
-| `title` | 19.8 | 20 | Titles |
-| `display` | 26.4 | 26 | Empty-state and hero titles |
+| `micro` | 11 | 12 | Rare: tiny counts |
+| `caption` | 13 | 13 | Badges, shortcut text |
+| `meta` | 13 | 14 | Times, counts, the path line, descriptions under a label |
+| `control` | 14 | 15 | Every button, field, menu row, tab and list row |
+| `body` | 15 | 16 | Messages, notes, prose |
+| `page` | 16 | 17 | Page text, reading |
+| `title` | 18 | 20 | Titles |
+| `display` | 24 | 26 | Empty-state and hero titles |
 
 The root font size is always 100% (16px), in every app, window and site: never set `html { font-size }` to a
 percentage, and never scale the page to make the UI bigger or smaller. A size in rem is the size it says, and
@@ -178,13 +178,14 @@ The everyday components, several of which have no doc comment in the catalog yet
 | One choice of a few, always answered | `ChoiceGroup` (segmented) | Hand-built tabs or chips |
 | A short fixed choice in a form | `OptionSelect` / `Select` | A dropdown of buttons |
 | A long, searchable choice | `SearchablePicker` | A custom popover list |
-| On/off | `Switch` (settings), `Checkbox` (lists, multi-select) | A toggle button |
+| On/off | `Switch` (settings that turn a feature or behavior on/off), `Checkbox` (lists, multi-select), `IconButton` with `Eye` / `EyeOff` (showing or hiding an always-available item in a list or navbar) | A Switch for mere show/hide visibility, or a toggle button for settings |
+| Reordering a list | `GripVertical` drag handle with `usePointerReorder` (plus `⌥⇧↑` / `⌥⇧↓` keyboard reorder) | Inline Move up / Move down arrow buttons |
 | A permission overridden for one channel, by role or person | `PermissionChoice` (deny, from roles, allow) at a `SettingsRow`'s end | A Switch that can't say "leave it to the roles", three buttons of a feature's own |
 | Groups of a list (categories, kinds, scopes) | groups under a `SectionHeading`, one under another, each with See all where it's cut | A row of chips or buttons to switch between them, in any form |
 | Sections of one page (Settings' Startup, Notifications) | Headed groups one under another on the page, which scrolls; the rail keeps one row for the page | Rows for them under the page's row in the rail, a row of chips or tabs across the page's top |
 | A collection's controls (sort, filter, view) | `CollectionSortMenu`, `CollectionFilterMenu`, `CollectionViewToggle` in the page's bar | Hand-made menus |
 | Questions or notes that open under their heading (an FAQ, release notes, a docs sidebar group) | `Disclosure` (`kind` section or row), one under another | An accordion of styled buttons |
-| A tab strip | `TabStrip`: with many tabs they shrink to their icons (the open tab keeps its name), then scroll with a faded edge, and Search tabs lists them all | Buttons styled as tabs, a cap on how many tabs open, a second row of tabs |
+| A tab strip | `TabStrip`: with many tabs they shrink to their icons (the open tab keeps its name), then scroll with a faded edge, and Search tabs lists them all. A tab slides as it opens and closes (`TabMotion`), and the row slides along | Buttons styled as tabs, a cap on how many tabs open, a second row of tabs |
 | A tab's icon | The icon its subject's sidebar row wears, in the tab's shared glyph slot: a person's face (`Avatar size="xs"`, a group's one picture) or an agent's (`AgentFace size="xs"`), with no presence dot, an app's `AppLogoImage size="tab"`, and a site's favicon trimmed to its art fill the box; a place's glyph (`spaceIcons`), a channel's # and a voice channel's speaker use the standard glyph size in its middle; a page with no subject of its own goes without | A stand-in glyph (a grid, a house) for a page it can't name, a presence dot, a spinner on anything but a web page that is loading |
 | The person's web tabs beside a chat | Tabs of the toolkit's own `TabStrip`, with their `groups`, between its other panes; under them `BrowserAddress` in the tools bar, then `BrowserFavoritesBar` (favorites as icons, pinned extensions at its end) only while it has something to show | a second row of tabs, one Browser tab with tabs inside it |
 | The Browser page | `BrowserSidebarFrame` in the page's sidebar column: `BrowserSidebarAddress`, `BrowserSidebarFavorites`, then `BrowserSidebarTabs` with their groups; pinned extensions at its foot. The page itself fills its pane | A second address bar over the page, a strip of web tabs on the Browser page |
@@ -193,7 +194,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | A toolbar | `ActionBar` (gives way: labels → icons → fade → ⋯), groups set a step apart by each item's `group` (a `ToolbarDivider`'s step, which draws no line, and a separator in its ⋯) | A flex row that wraps or scrolls |
 | Related rows that belong together (a settings section, a Space's join requests, a store item's facts) | `RowGroupSection` (a `RowGroupLabel` over one `RowGroup`), sections one under another in a `RowGroupStack`; facts as `PropertyList layout="grouped"` | A bordered card, a hairline between rows, a heading a row's height above its rows |
 | A setting | `SettingsSection` of `SettingsRow`s (`label`, a `description` only where it explains, the control as children, `sub`, `disabled`) | Hand-built rows, bright medium labels, a card per section |
-| Rows that belong to the row above them and each open a page of their own (a conversation under its thread) | `NavBranch` right after the parent `NavRow`, its rows `nested` (`nested="face"` under a face): indented under the parent row with no divider line | Vertical divider lines, elbows or tree branches, a fold of their own, rows that only scroll to a part of the open page |
+| Rows that belong to the row above them and each open a page of their own (a conversation under its thread) | `NavBranch` right after the parent `NavRow`, its rows `nested` (`nested="face"` under a face): indented under the parent row, on a quiet line that curves into each one | Straight divider lines, square elbows, arrows, a fold of their own, rows that only scroll to a part of the open page |
 | Any row item (lists, sidebars, activity, trees, settings, people, tasks, properties) | `RowItem` (and the specialized primitives built on it: `ListRow`, `NavRow`, `ActivityRow`, `TreeRow`, `SettingsRow`, `PersonRow`, `MemberRow`, `ComputerRow`, `TaskRow`, `HubEntryRow`, `InspectorRow`), sharing one thin geometry (`--ui-row-height`, `--ui-row-inset`, `--ui-row-gap`) | Hand-built rows or custom per-page `px-*` / `py-*` / `h-*` / `gap-*` row paddings |
 | A list of things | `ListRow` (`label`, `description`, `badge`, `state`, `menu`, `trailing`); `TreeRow` for trees | Hand-built rows |
 | Words to write down in order (a recovery key's 24) | `WordGrid` on a `Surface tone="well"`, with a `CopyButton` beside it | A numbered list, words in a code block, a textarea |
@@ -210,6 +211,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | A dialog | `Dialog` (`DialogHeader`, `DialogTitle`, `DialogBody`, `DialogFooter`); deletes use `ConfirmDeleteDialog` / `useConfirmDelete`; renames `RenameItemDialog` | A fixed full-screen div |
 | A full-page overlay | `WorkspaceOverlay` (`size` `large` for App Settings, `compact` for a Space's and a team's preferences, their rail one flat list of single-word pages with no group headings; `full` only for a workspace that needs the room) or `Sheet` | Custom portals |
 | A tooltip | `Tooltip` (IconButton has one built in) | `title=` |
+| More about a row while the pointer rests on it (a thread in Build's sidebar) | `HoverCard` with a `HoverCardTitle` and a few `HoverCardRow`s, beside the sidebar | A long tooltip, a card with buttons in it, a fact the row can't be used without |
 | Hover on a touch screen (a row's hidden tools, a message's bar) | Nothing: under `FormFactorProvider value="touch"` a row's hover tools go to its `SwipeRow`, its ⋯ opens on a long press, and a message's tools are its long press's action sheet. | A tap that leaves a sticky hover, tools always shown on touch, a hover handler of a feature's own |
 | What the shared pieces are drawn for (a computer or a phone's touch screen) | `FormFactorProvider` once at the root (`value="touch"` for a touch screen; `scope="local"` for a touch preview), read by every shared piece through `useTouch()`; features keep writing `Dialog`, `DropdownMenu`, `FramedPage` once | A branch on the platform inside a feature, a phone component of a feature's own |
 | Pages on a phone, pushed and popped with a swipe back from the left edge | `StackNavigator` of `StackPage`s (`useStack()` to push, pop and go back), each page starting with its `LargeTitleHeader` (Back, the page's controls, the large title that shrinks into the bar) | A column beside the work, a back arrow of a feature's own, a page that slides by a CSS transition |
@@ -235,7 +237,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | A face's outline, its avatar decoration | `Avatar` `outline` (the `#rrggbb` the person chose, a ring inside the face's edge); with none, a Space's picture wears `edge` | A border class, a ring drawn around the face from outside |
 | An agent's face, wherever a person's would be (a chat's bar, its welcome, a message, a list) | `AgentFace` at the `Avatar` size a person's face takes there, looking as a person's does: its engine's own logo (`mark`, bare), or the avatar its maker chose (an emoji, a `picture`), and its initials on its own pastel (`tone`) only where its engine has no logo. Humans and agents read alike: no "agent" tag, no group of their own in a list | A stand-in glyph for a face, a square tile, a badge that sets agents apart |
 | How many messages wait on a row (unread, mentions, join requests, invitations) | `CountMark` at the row's end: a quiet grey tag; on an icon or picture, `IndicatorDot` with `count` | An amber or red count, a bright bubble, plain number text |
-| A state on a row or picture (an agent working, waiting on the person, holding new results) | `StateMark` at the row's end (`working` blue and breathing, `waiting` amber, `results` green); on a picture, `IndicatorDot` with `state`. A row over several things shows the most pressing state | A number standing for a state, a count turned amber |
+| A state on a row or picture (an agent working, waiting on the person, holding new results) | `StateMark` at the row's end (`working` four grey dots with a light running round them, `waiting` amber, `results` green); on a picture, `IndicatorDot` with `state`. A row over several things shows the most pressing state | A number standing for a state, a count turned amber |
 | Nothing here yet / failed | `EmptyState`, `ErrorState` | A custom centered block, starter or template cards |
 | Anything loading: rows, cards, settings, a chat's messages, a thread, a document or file preview, a diff, an item's details, or a tool getting ready (an editor, the terminal, a webview, an app) | `PaneLoading`, one spinner in the pane's middle; `inline` for one part of a loaded page, `row` for a setting's native check; `error` and `onRetry` for its failed and stalled states | A skeleton, placeholder rows or blocks, "Loading…" or "Setting up…" text |
 | Work in progress | `Spinner` or `Progress` where the work happens | A spinner in a button |
@@ -311,7 +313,8 @@ The everyday components, several of which have no doc comment in the catalog yet
   `FramedPage`'s toolbar rows (a tool page may have two), on the frame's color with a
   hairline under each.
 - A page's create action (New, Create notebook, New task) is its primary button, filled: white in the dark
-  theme, black in the light one. It lives where the things it makes are listed, not inside one of them.
+  theme, black in the light one. Never quiet or a soft fill, also when it opens a menu
+  (`MenuTrigger variant="primary"`) or is only a plus in a bar of tools. It lives where the things it makes are listed, not inside one of them.
 - A bar's controls stand bare, never some boxed and some not. Grid and list are two bare icons, the open one
   pressed (`CollectionViewToggle`); the order is one sort icon (`CollectionSortMenu`: what it sorts by, then which
   way it runs in plain words, A to Z, Z to A, Newest first, for every order that has a direction) and filtering one filter
@@ -345,15 +348,15 @@ The everyday components, several of which have no doc comment in the catalog yet
 ### Rows and lists
 
 - Rows that belong together sit on one faint fill (`RowGroup`): `--ui-group-radius` corners (10.4px on
-  desktop), one spacing step in, half a step between rows, groups five steps (22px) apart under a muted label. No line between rows and no bordered card around a
+  desktop), one spacing step in, half a step between rows, groups five steps (22px) apart under a muted label. A faint border around the group, no line between rows, and no second card around a
   section; lines are only the page's frame. A group's label starts on the same line as the page's title.
 - In a group, a row's label is the text color at the control size, its line muted at the meta size. Bright
   and medium is for a name that leads its row (a person), not every label.
 - Long text (names, models, paths) shortens with a fade-out edge (`OverflowFadeText`), never an
-  ellipsis.
+  ellipsis. In a sidebar the name glides to its end and back while its row is under the pointer.
 - A row's end holds one mark. A number only ever counts messages to read (`CountMark`, a quiet grey tag,
-  never amber or red); a dot only ever shows a state (`StateMark`: a breathing blue dot while an agent works,
-  amber while something waits on the person, green while results wait, never a spinner). A row over several
+  never amber or red); a dot only ever shows a state (`StateMark`: four small dots with a light running round them while an agent works,
+  an amber dot while something waits on the person, green while results wait, never a spinner). A row over several
   things (a thread over its conversations) shows the most pressing state. Otherwise the time. Marks at rows' ends
   share one center down a list: a state's box and a one-digit count are both `--ui-tag-size`, and a longer count grows
   toward the row's start, so a column of dots and counts never wobbles.
@@ -412,7 +415,8 @@ The everyday components, several of which have no doc comment in the catalog yet
   long; shorten it, or move its long list into a `SearchablePicker`.
 - No popup is ever cut off. Each stays 8px inside the window, never wider or taller than the room it has, and
   scrolls inside. A list of suggestions over a field is a `SuggestionPopup`, which leaves the panel it is in;
-  never an `absolute` list the panel can clip. A sentence in a popup is `PopoverText` or `Text wrap`.
+  never an `absolute` list the panel can clip. Over an agent's composer it goes in `suggestions` with `composer`:
+  above the whole box, as wide as it and with its fill and corners. A sentence in a popup is `PopoverText` or `Text wrap`.
 - A popover is one of three kinds and takes no `className`: a `panel` (`--ui-popup-inset` on every side, one padding for all of them, with none added inside; `PopoverHeader` with its title
   and close button, `PopoverText`, `PopoverBody`, then `PopoverActions` at the bottom right, quiet buttons before
   the action), a `list` of menu-like rows, or `flush`, for a picker whose search is its top row
@@ -430,6 +434,8 @@ The everyday components, several of which have no doc comment in the catalog yet
   `Select`), ending in `MenuChevron`: down, muted, turning over while open. Anything that shows or hides what is
   under it (a heading's group, a question's answer, more of a list, a tree's folder) wears `FoldChevron`:
   right while closed, down while open. A fold's heading brightens under the pointer with no wash behind it.
+  In a sidebar it stands right after the name it folds, never at the row's far end, which is kept for the row's
+  tools: `NavGroupHeading collapsible` for a heading, `NavRowFold` for a row that opens something itself.
 - A dialog that holds a page (a viewer, a file browser, a collection) is one sheet: `DialogContent`
   `tone="page"` (always so at `size="media"`), in the page's own color with no inset, its
   `DialogHeader` a `--ui-header` bar with a hairline under it and the close button in it, and the page flush

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // The vocabulary and the arithmetic behind Insert ▸ Caption and
-// References ▸ Cross-reference (OO-005). No DOM, no engine, no catalogue: what
+// References ▸ Cross-reference. No DOM, no engine, no catalogue: what
 // lives here is the part of Word's two dialogs that is a RULE rather than a
 // widget, so every rule is answerable in node.
 //
@@ -28,12 +28,12 @@
 //      already precede the target — the same order the engine's SEQ field will
 //      resolve to.
 //
-// DELIBERATE OMISSION: Word and ONLYOFFICE both offer "Numbered item" as a
-// reference type (`CrossReferenceDialog.js:132`, `textParagraph`). The engine's
-// `referenceTargets(kind)` takes "heading", "bookmark", "footnote", "endnote" or
-// a caption label and has no numbered-item enumeration, so the type is absent
-// rather than present-and-empty. It belongs here the day the engine can list
-// numbered paragraphs; `REFERENCE_KINDS` is the one place that has to change.
+// DELIBERATE OMISSION: Word offers "Numbered item" as a reference type. The
+// engine's `referenceTargets(kind)` takes "heading", "bookmark", "footnote",
+// "endnote" or a caption label and has no numbered-item enumeration, so the type
+// is absent rather than present-and-empty. It belongs here the day the engine
+// can list numbered paragraphs; `REFERENCE_KINDS` is the one place that has to
+// change.
 
 /** The reference types the engine can enumerate targets for, in Word's order. */
 export const REFERENCE_KINDS: readonly string[] = Object.freeze(["heading", "bookmark", "footnote", "endnote"]);
@@ -302,8 +302,8 @@ export function parseReferenceTargets(rows: Iterable<unknown> | null | undefined
 
 /** The label list the combo offers: the document's own labels (the engine
  *  already unions Word's three built-ins into them) plus any label the author
- *  has added in this session but not yet used, de-duplicated and sorted the way
- *  ONLYOFFICE sorts its own (`CrossReferenceDialog.js:121-126`, case-insensitive).
+ *  has added in this session but not yet used, de-duplicated and sorted
+ *  case-insensitively.
  *
  *  Labels are document CONTENT, not chrome: "Figure" is literal text in the
  *  paragraph the engine writes, so nothing here is translated. */

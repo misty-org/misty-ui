@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Save and export: exporting the document in a chosen format, and Save itself.
-// Moved out of `main.js` unchanged (docs/177); it reaches the rest of the
+// Moved out of `main.js` unchanged; it reaches the rest of the
 // editor only through the context `ed`.
 import type { WasmDocument, WasmExportArtifact } from "../pkg/misty_docs_wasm";
 import { docsHost } from "./docs_host";
 import { downloadBytes } from "./save_formats";
 import { findingTotals } from "./compat_findings";
 import { downloadNameForFormat } from "./format_io";
-import { ensurePdfSavePlanner, needsPdfSavePlanner } from "./pdf_module";
 
 export interface SaveContext {
   readonly doc: WasmDocument | null;
@@ -21,27 +20,13 @@ export interface SaveContext {
   saveBtn?: HTMLElement | null;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createSave(ed: SaveContext) {
   const docs = docsHost();
-  /** Exports and downloads the document. Synchronous, except the first PDF
-   *  save of a PDF session, which first loads the PDF module's save planner on
-   *  this thread (`needsPdfSavePlanner`) and returns that promise. */
-  function exportDocumentAs(targetFormat: string, intent = "export"): Promise<void> | undefined {
-    if (!ed.doc || !targetFormat) return undefined;
-    if (needsPdfSavePlanner(ed.currentSourceFormat, targetFormat)) {
-      const doc = ed.doc;
-      // A document replaced while the module loaded is not the one asked for.
-      return ensurePdfSavePlanner().then(() => {
-        if (ed.doc === doc) writeExport(targetFormat, intent);
-      });
-    }
-    writeExport(targetFormat, intent);
-    return undefined;
-  }
-
-  function writeExport(targetFormat: string, intent: string) {
+  /** Exports and downloads the document. */
+  function exportDocumentAs(targetFormat: string, intent = "export") {
+    if (!ed.doc || !targetFormat) return;
     try {
       let artifact: WasmExportArtifact;
       if (targetFormat === ed.currentSourceFormat) {
@@ -57,7 +42,7 @@ export function createSave(ed: SaveContext) {
       const mimeType = artifact.mimeType;
       const extension = artifact.suggestedExtension;
       const report = artifact.reportJson;
-      const findings = findingTotals(report).headline; // the chip's count: Word's bookkeeping excluded (FID-FW-01)
+      const findings = findingTotals(report).headline; // the chip's count: Word's bookkeeping excluded
       artifact.free();
       const named = downloadNameForFormat(ed.currentName, extension);
       const host = intent === "save" ? docs : null;

@@ -24,7 +24,6 @@ import {
   Button,
   ContextUsage,
   IconButton,
-  LetterTile,
   FramedPage,
   AgentLogo,
   MenuItem,
@@ -83,13 +82,13 @@ export default function Example() {
                         </IconButton>
                       }
                     >
-                      <ActivityRow leading={<LetterTile name="Asana" size="glyph" />} label="Asana" />
+                      <ActivityRow icon={FolderOpen} label="Asana" />
                       <ActivityRow
-                        leading={<LetterTile name="Linear" size="glyph" />}
+                        icon={FolderOpen}
                         label="Linear"
                         action={{ label: "Sign in", onSelect: () => undefined }}
                       />
-                      <ActivityRow leading={<LetterTile name="Notion" size="glyph" />} label="Notion" />
+                      <ActivityRow icon={FolderOpen} label="Notion" />
                     </ActivitySection>
                     <ActivitySection title="Context">
                       <ContextUsage

@@ -25,6 +25,8 @@ export interface BuddyRichCardProps {
   /** 3D-only selected part click-to-ask bar. */
   selectedPart?: { id: string; label: string; description?: string } | null;
   onAskPart?: (part: { id: string; label: string; description?: string }) => void;
+  /** Custom display name for Buddy. Defaults to "Buddy". */
+  buddyName?: string;
   /** Close & destroy window so idle RAM stays near zero. */
   onClose: () => void;
   children: React.ReactNode;
@@ -55,11 +57,13 @@ export function BuddyRichCard({
   onExplodeChange,
   selectedPart,
   onAskPart,
+  buddyName = "Buddy",
   onClose,
   children,
   className,
 }: BuddyRichCardProps) {
   const badge = KIND_BADGE[kind];
+  const displayName = buddyName.trim() || "Buddy";
 
   return (
     <div
@@ -152,7 +156,7 @@ export function BuddyRichCard({
                 onClick={() => onAskPart(selectedPart)}
               >
                 <MessageSquare className="mr-1 h-3 w-3" />
-                Ask Buddy
+                Ask {displayName}
               </Button>
             </div>
           ) : null}

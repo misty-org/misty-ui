@@ -3,7 +3,7 @@
 
 // Modal dialogs, side panels and context menus.
 //
-// Split out of the single `editor.js` under `MNT-005`. The shared state
+// Split out of the single `editor.js`. The shared state
 // stays in `editor.js` and is imported here as a live binding: every
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
@@ -387,7 +387,7 @@ export function formatCellsDialog(): void {
   const pending: ((sel: CellBox) => void)[] = [];
 
   // Number: Excel's category list, options per category, and a sample drawn
-  // from the selected cell's own value (UX-SHELL-13). Every choice is turned
+  // from the selected cell's own value. Every choice is turned
   // into a format code; Custom shows that code and lets it be edited directly.
   addTab("Number", (page) => {
     // The sample is the selected cell's own value. A typed constant is read
@@ -555,7 +555,7 @@ export function formatCellsDialog(): void {
   });
 
   // Excel's six tabs, in Excel's order: Number, Alignment, Font, Border,
-  // Fill, Protection (XL-UX-044).
+  // Fill, Protection.
   addTab("Alignment", (page) => {
     page.append(el("p", "misty-sheets-confirm-text", "Horizontal"));
     const h = el("select", "panel-select");
@@ -654,7 +654,7 @@ export function formatCellsDialog(): void {
       wasm.session_set_fill(state.sheet, s.r0, s.c0, s.r1, s.c1, cleared ? "" : col.value.replace("#", ""), -1, 0));
   });
 
-  // Protection (XL-UX-044): Excel's two boxes and its sentence about them.
+  // Protection: Excel's two boxes and its sentence about them.
   // Tri-state over the selection — a box that is ticked for some of the cells
   // and not others is indeterminate, and OK leaves an untouched indeterminate
   // box's cells exactly as they were rather than flattening them all to one.
@@ -990,7 +990,7 @@ export function customFormatDialog(): void {
 }
 
 // The region comes from `resolveSortTarget`, so the dialog asks Excel's Sort
-// Warning first and opens on the block the answer chose (XL-UX-175).
+// Warning first and opens on the block the answer chose.
 export async function sortDialog(): Promise<void> {
   const s = await resolveSortTarget();
   if (!s) return;
@@ -1260,7 +1260,7 @@ export function openColumnFilter(col: number, x: number, y: number): void {
   search.addEventListener("input", build);
   build();
 
-  // Whose filter is this? docs/71: the choice is offered, and defaults to
+  // Whose filter is this? The design: the choice is offered, and defaults to
   // shared, because shared is what a spreadsheet has always done and the only
   // one the file format can express. "Just for me" never touches the document —
   // no operation on the wire, nothing in the undo history, nothing saved, and
@@ -1312,8 +1312,8 @@ export function openColumnFilter(col: number, x: number, y: number): void {
     if (mine.checked) {
       // Personal: ask the engine which rows this value-set hides, then keep
       // them in the session's own view. Deliberately *not* `tryEdit` — this is
-      // not an edit, and routing it through one is the mistake docs/71 exists
-      // to prevent.
+      // not an edit, and routing it through one is the mistake the design
+      // exists to prevent.
       applyPersonalFilter(col, values);
     } else {
       tryEdit(() => wasm.session_set_filter_values(state.sheet, col, values));
@@ -1915,9 +1915,9 @@ const CF_FORMULA_HEADING = "Highlight cells where this formula is true";
 ///
 /// The binding reports a rule as the prose `describe_cf_rule` writes, which is
 /// what the rules manager lists. Turning that prose back into controls is what
-/// lets an existing rule be **amended** rather than only replaced. `DV-04`
-/// fixed exactly this for data validation; a conditional format has the same
-/// trap with a sharper edge, because a second rule added over the first is
+/// lets an existing rule be **amended** rather than only replaced. An earlier
+/// change fixed exactly this for data validation; a conditional format has the
+/// same trap with a sharper edge, because a second rule added over the first is
 /// evaluated *later* — so a user who "edits" a rule by re-applying it would
 /// watch the original keep winning and nothing at all appear to happen.
 ///
@@ -1959,8 +1959,8 @@ export function buildCfPanel(body: HTMLElement): void {
    ["above", "is above average"], ["below", "is below average"],
    ["duplicate", "is duplicated"], ["unique", "appears only once"],
    // The only kind that can look at a cell other than the one it paints, and
-   // therefore the only way to highlight a whole row. The engine has had it
-   // since `CF-01`; until now nothing in the editor could reach it.
+   // therefore the only way to highlight a whole row. The engine has had it;
+   // until now nothing in the editor could reach it.
    ["formula", "custom formula is"],
    ["colorscale", "— colour scale (2 stops)"],
    ["colorscale3", "— colour scale (3 stops)"], ["databar", "— data bar"]]
@@ -1997,10 +1997,10 @@ export function buildCfPanel(body: HTMLElement): void {
   const editingNote = el("div", "panel-hint cf-editing");
   editingNote.hidden = true;
   // Where a refusal lands. The binding refuses a formula that cannot parse
-  // rather than storing a rule that can never match. `docs/82` found a dialog
+  // rather than storing a rule that can never match. The design found a dialog
   // whose validation message went somewhere nobody was looking; Excel's
   // answer, and ours, is a message box over the rule being written, which
-  // hands the focus back to the field with its text selected (docs/95 rule 8).
+  // hands the focus back to the field with its text selected.
   const showProblem = (message: string, field: HTMLElement) => messageBox(message, { field });
 
   // The scale/bar kinds are range-relative: they take no operand, and their
@@ -2197,7 +2197,7 @@ type LinkMode = "web" | "place" | "email";
 type LinkPlace = { kind: "sheet"; sheet: number } | { kind: "name"; name: string; scope: number };
 
 /// Excel's Insert Hyperlink dialog (Ctrl+K, Insert ▸ Link, the cell menu), and
-/// Edit Hyperlink — the same dialog, prefilled (`XL-UX-164`).
+/// Edit Hyperlink — the same dialog, prefilled.
 ///
 /// Reference: support.microsoft.com, "Work with links in Excel". A "Link to:"
 /// rail picks the kind of destination; Text to display and ScreenTip… sit
@@ -2208,8 +2208,8 @@ type LinkPlace = { kind: "sheet"; sheet: number } | { kind: "name"; name: string
 ///   none.
 /// - **Existing File or Web Page is the Address box only** — no Look in,
 ///   Current Folder or Browsed Pages, which are the local file system.
-/// - **ScreenTip… opens its box inline** (to convert: XL-UX-169's audit). An
-///   invalid reference is Excel's message box over the dialog (XL-UX-168).
+/// - **ScreenTip… opens its box inline** (to convert: the audit). An
+///   invalid reference is Excel's message box over the dialog.
 /// - **Only web and e-mail addresses are accepted**, because those are the only
 ///   ones a click will open (`safeLinkUrl`) — a link stored here that could
 ///   never be followed would be a silent failure later.
@@ -2280,7 +2280,7 @@ export function hyperlinkDialog(): void {
     Object.assign(input, attrs);
     return [l, input];
   };
-  // A refusal is Excel's message box over the dialog (docs/95 rule 8); OK
+  // A refusal is Excel's message box over the dialog; OK
   // returns to the field it is about with its text selected.
   const showError = (input: HTMLElement, text: string) => messageBox(text, { field: input });
   const svgIcon = (name: string) => {
@@ -2661,7 +2661,7 @@ export function tableDialog(): void {
   }
 
   // The range keeps its own cell in the form grid. A refused range is
-  // answered by a message box over the dialog, not in it (docs/95 rule 8).
+  // answered by a message box over the dialog, not in it.
   const rangeCell = el("div", "misty-sheets-form-cell");
   rangeCell.append(rangeIn);
   form.append(
@@ -2783,7 +2783,7 @@ export function confirmModal(title: string, message: string, confirmLabel = "OK"
   });
 }
 
-// ---- Excel's message box (XL-UX-168, docs/95 rule 8) -------------------------
+// ---- Excel's message box -------------------------
 
 /// The box that is up, if any: one at a time, as in Excel.
 let msgBoxOpen: { dismiss: (answer?: string) => void } | null = null;
@@ -2830,7 +2830,7 @@ function msgBoxRoot(): HTMLElement {
   return root;
 }
 
-/// Excel's icons, mapped to the Fluent sprite (our own artwork, docs/95).
+/// Excel's icons, mapped to the Fluent sprite (our own artwork).
 const MSGBOX_ICONS: Record<MessageBoxIcon, string> = { warning: "warning", info: "info", error: "error_circle" };
 
 /// Excel's button sets, by name. Each button is `[answer, label]`; the answer
@@ -2841,7 +2841,7 @@ const MSGBOX_BUTTONS: Record<MessageBoxButtons, [string, string][]> = {
   retryCancel: [["retry", "Retry"], ["cancel", "Cancel"]],
   yesNo: [["yes", "Yes"], ["no", "No"]],
   yesNoCancel: [["yes", "Yes"], ["no", "No"], ["cancel", "Cancel"]],
-  // The Sort Warning's (XL-UX-175).
+  // The Sort Warning's.
   sortCancel: [["sort", "Sort"], ["cancel", "Cancel"]],
 };
 
@@ -2996,10 +2996,9 @@ export function messageBox(
         if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.select();
       } else if (!back || !back.isConnected || back === canvas || back.id === "inline-edit") {
         // Raised over the grid: give the grid its keyboard back through its
-        // own path. Since the input-method host (XL-FEAT-023), the grid's
-        // focus is the hidden in-cell editor, which may be hidden or moved by
-        // the time the box closes — refocusing that element left focus on the
-        // page body (XL-UX-187).
+        // own path. Since the input-method host, the grid's focus is the hidden
+        // in-cell editor, which may be hidden or moved by the time the box
+        // closes — refocusing that element left focus on the page body.
         canvas.focus();
       } else {
         back.focus();
@@ -3017,7 +3016,7 @@ export function messageBox(
   });
 }
 
-// ---- Excel's alerts for refusals the engine makes (XL-UX-174) ----------------
+// ---- Excel's alerts for refusals the engine makes ----------------
 
 /// Excel's words for a locked cell on a protected sheet.
 export const PROTECTED_SHEET_TEXT =
@@ -3095,7 +3094,7 @@ export function pasteSpecialDialog(): void {
     // have it: pasting three cells should not reshape the sheet they land in.
     // Asked for deliberately, it is exactly what somebody rebuilding a layout
     // wants — and it is what a cross-application paste cannot carry, because
-    // the clipboard's HTML says nothing this engine will act on (docs/68).
+    // the clipboard's HTML says nothing this engine will act on.
     ["widths", "Column widths only"],
   ], (v) => { what = v; });
 
@@ -3277,7 +3276,7 @@ export function sheetMenu(i: number, x: number, y: number): void {
   menu.appendChild(document.createElement("div")).className = "menu-sep";
   let prot: boolean[] = [];
   try { prot = JSON.parse(wasm.session_sheet_protected()) as boolean[]; } catch {}
-  // Excel's Protect Sheet / Unprotect Sheet dialogs (XL-UX-023), not a toggle.
+  // Excel's Protect Sheet / Unprotect Sheet dialogs, not a toggle.
   item(prot[i] ? "Unprotect sheet…" : "Protect sheet…", false, () => protectSheetCommand(i));
   item("Hide sheet", false, () => {
     try { wasm.session_set_sheet_visibility(i, "hidden"); renderTabs(); draw(); }
@@ -3378,7 +3377,7 @@ export function refreshValidationPrompt(): void {
   if (p.text) box.appendChild(el("span", undefined, p.text));
   const x = colXAt(state.sel.col), y = rowYAt(state.sel.row);
   if (x === undefined || y === undefined) { box.hidden = true; return; }
-  // Grid geometry is unzoomed canvas units; the screen is zoomed (XL-UX-148).
+  // Grid geometry is unzoomed canvas units; the screen is zoomed.
   const rect = canvas.getBoundingClientRect();
   const z = state.zoom || 1;
   box.style.left = `${rect.left + x * z}px`;
@@ -3387,7 +3386,7 @@ export function refreshValidationPrompt(): void {
 }
 
 /// Arrow keys, Home/End, Right/Left into and out of a submenu, Escape — the
-/// keyboard half of a context menu (XL-UX-015).
+/// keyboard half of a context menu.
 ///
 /// Installed on every cell and header menu, so a right-click menu answers to
 /// the arrows as Excel's does; `focusFirst` is for a menu the keyboard opened
@@ -3465,7 +3464,7 @@ type SubmenuEntry = [string, () => void, { checked?: boolean }?];
 /// submenus, and Excel's Paste Options icon row. One builder for the cell menu
 /// and both header menus, so the three cannot drift into different shapes for
 /// the same verbs — which is how the cell menu came to say "Paste special ›"
-/// while the header menu said nothing at all (XL-UX-034).
+/// while the header menu said nothing at all.
 function ctxMenuBuilder(menu: HTMLElement) {
   const hideSubs = () => menu.querySelectorAll<HTMLElement>(".ctx-submenu").forEach((s) => (s.hidden = true));
   const run = (fn: () => void) => { closeSheetMenu(); canvas.focus(); fn(); };
@@ -3524,7 +3523,7 @@ function ctxMenuBuilder(menu: HTMLElement) {
   };
   // Excel's "Paste Options:" — a heading over a row of icons, each named by
   // its tooltip with the access key Excel gives it. Paste Link is Excel's
-  // sixth and is left out: Misty Sheets cannot paste a link (docs/95 rule 9).
+  // sixth and is left out: Misty Sheets cannot paste a link.
   // The icons come from the shell's sprite; without it (an editor mounted
   // with no ribbon) each button shows its access key instead of drawing blank.
   const pasteOptions = () => {
@@ -3581,7 +3580,7 @@ function hasCopiedRange(): boolean {
   try { return !!wasm.session_clip_has(); } catch { return false; }
 }
 
-/// Excel's cell context menu (XL-UX-034): Cut, Copy, Paste Options:, Paste
+/// Excel's cell context menu: Cut, Copy, Paste Options:, Paste
 /// Special…, Insert…, Delete…, Clear Contents, Filter ›, Sort ›, New Comment,
 /// Format Cells…, Pick From Drop-down List…, Define Name…, Link.
 ///
@@ -3637,7 +3636,7 @@ export function cellMenu(x: number, y: number, fromKeyboard = false): void {
     ]);
   }
   sep();
-  // Excel's two annotations (XL-UX-039, XL-UX-034): a bare cell offers New
+  // Excel's two annotations: a bare cell offers New
   // Comment and New Note; a noted one Edit Note and Delete Note; a cell with
   // a thread New Reply and Delete Comment. A cell holds one or the other, so
   // the menu never offers a second note, or a note over a thread.
@@ -3669,7 +3668,7 @@ export function cellMenu(x: number, y: number, fromKeyboard = false): void {
   item("Pick From Drop-down List…", () => setTimeout(() => (validationChevron ? openValidationMenu() : openColumnPickList()), 0));
   item("Define Name…", () => nameDialog());
   // Excel's link entries: "Link" on a plain cell; on a linked one Edit
-  // Hyperlink…, Open Hyperlink and Remove Hyperlink (XL-UX-164). A HYPERLINK()
+  // Hyperlink…, Open Hyperlink and Remove Hyperlink. A HYPERLINK()
   // formula is edited in its formula, so it offers only to open.
   let has: HyperlinkInfo | null = null;
   try { has = JSON.parse(wasm.session_hyperlink_at(state.sheet, row, col)) as HyperlinkInfo | null; } catch {}
@@ -3747,10 +3746,10 @@ const MAX_COL_CHARS = 255;
 const MAX_ROW_POINTS = 409.5;
 
 /// Ask for a column width or row height — in the application, not in a browser
-/// prompt (`UX-DLG-02`).
+/// prompt.
 ///
 /// This was `window.prompt("Column A width (px)", …)`, the last native dialog
-/// left in `webapp/`. A prompt cannot be styled, does not look like the
+/// left in the web app. A prompt cannot be styled, does not look like the
 /// application, blocks the whole page while it is open, is suppressed outright
 /// in some embeds, and in the Tauri shell renders as a *system* dialog carrying
 /// the app's URL. Excel and Sheets both spend a real modal on this, because it
@@ -3763,7 +3762,7 @@ const MAX_ROW_POINTS = 409.5;
 /// it was still the selection the menu was opened on — this captures it up
 /// front so the same is true of an answer that arrives a minute later.
 ///
-/// **In Excel's units** (`XL-UX-035`): a column in characters of the default
+/// **In Excel's units**: a column in characters of the default
 /// font (8.43 for a fresh one), a row in points (15). It used to be pixels,
 /// so "set column B to 20" — Excel's number — made a 20 px sliver. The
 /// conversion is the engine's, the one the xlsx reader and writer use; a copy
@@ -3835,7 +3834,7 @@ export function sizeDialog(axis?: "col" | "row", index?: number): void {
   const onCancel = () => { close(); canvas.focus(); };
   const onBackdrop = (e: MouseEvent) => { if (e.target === modal) onCancel(); };
 
-  // A message box over the dialog, as Excel's (docs/95 rule 8). The typed
+  // A message box over the dialog, as Excel's. The typed
   // text stays, selected: a refusal that clears the field makes the person
   // retype the part that was right. One sentence for anything out of range or
   // not a number, Excel's: "Column width must be between 0 and 255."
@@ -3869,7 +3868,7 @@ export function sizeDialog(axis?: "col" | "row", index?: number): void {
       if (isCol) wasm.session_set_col_width_chars_range(sheet, r.c0, r.c1, value);
       else wasm.session_set_row_height_points_range(sheet, r.r0, r.r1, value);
     });
-    // No "resized" line (`XL-UX-032`); the grid shows the new size.
+    // No "resized" line; the grid shows the new size.
   };
 
   // `aria-modal` on the box is a promise to assistive technology that Tab
@@ -3916,7 +3915,7 @@ export function sizeDialog(axis?: "col" | "row", index?: number): void {
   input.select();
 }
 
-/// Excel's row-header and column-header context menu (XL-UX-034): Cut, Copy,
+/// Excel's row-header and column-header context menu: Cut, Copy,
 /// Paste Options:, Paste Special…, Insert, Delete, Clear Contents, Format
 /// Cells…, Row Height… / Column Width…, Hide, Unhide.
 ///
@@ -3930,7 +3929,7 @@ export function headerMenu(axis: "col" | "row", x: number, y: number, fromKeyboa
   const menu = el("div", "popmenu ctx-menu");
   menu.id = "sheet-ctx";
   const { item, sep, pasteOptions, pasteSpecial } = ctxMenuBuilder(menu);
-  // Every selected band, not only the active one (PIPE-08): a header
+  // Every selected band, not only the active one: a header
   // right-click keeps a Ctrl+click selection of several bands, and a verb that
   // acted on the active band alone would hit a band other than the one the
   // user right-clicked.
@@ -3947,7 +3946,7 @@ export function headerMenu(axis: "col" | "row", x: number, y: number, fromKeyboa
   pasteSpecial();
   sep();
   // Insert puts as many lines as each selected band holds before it, as
-  // Excel's does; every verb covers every selected band (PIPE-08).
+  // Excel's does; every verb covers every selected band.
   item("Insert", () => editBands(bands(), (lo, hi) => (isCol
     ? wasm.session_insert_columns(state.sheet, lo, hi - lo + 1)
     : wasm.session_insert_rows(state.sheet, lo, hi - lo + 1))));
@@ -3979,7 +3978,7 @@ export function headerMenu(axis: "col" | "row", x: number, y: number, fromKeyboa
 /// and written back to it, since long before this dialog existed — nine fields
 /// round-tripping faithfully with no way for the person editing the file to see
 /// one of them. A workbook opened here kept its title and author perfectly and
-/// showed neither; one created here went out with none (`UX-META-01`).
+/// showed neither; one created here went out with none.
 ///
 /// Five fields are editable and four are shown read-only. `created`, `modified`
 /// and `lastModifiedBy` are the file's own history rather than opinions about
@@ -4081,7 +4080,7 @@ export function documentPropertiesDialog(): void {
   first.select();
 }
 
-/// Excel's Insert / Delete dialog for a cell selection (fit-gap XL-UX-002/005).
+/// Excel's Insert / Delete dialog for a cell selection.
 ///
 /// Ctrl+Shift+= and Ctrl+− used to insert or delete the **entire row** with no
 /// question when a single cell was selected. Excel asks: shift cells
@@ -4160,7 +4159,7 @@ export function insertDeleteDialog(insert: boolean): void {
   group.querySelector<HTMLInputElement>("input:checked")?.focus();
 }
 
-// ---- Go To (F5 / Ctrl+G, fit-gap XL-UX-019) ----------------------------------
+// ---- Go To (F5 / Ctrl+G) ----------------------------------
 
 /// Excel's row and column limits. A reference past them is not a reference.
 const GOTO_MAX_ROWS = 1048576;
@@ -4175,8 +4174,7 @@ const goToRecent: string[] = [];
 /// (`sheet_name_quoted`, the formula printer's), so the name box, Go To, New
 /// Name, Insert Hyperlink, a reference picked while typing and a chart all
 /// quote alike. Bare only for a plain identifier that cannot be read as
-/// anything else: `Sheet1`, but `'A1'`, `'R1C1'`, `'2024'`, `'My Sheet'`
-/// (XL-UX-166).
+/// anything else: `Sheet1`, but `'A1'`, `'R1C1'`, `'2024'`, `'My Sheet'`.
 ///
 /// The fallback is the same rule, for a host whose engine predates the
 /// binding; quoting more than needed is always safe, quoting less is not.
@@ -4392,7 +4390,7 @@ export function goToDialog(): void {
   input.focus();
 }
 
-// ---- Go To Special (fit-gap XL-UX-020) ---------------------------------------
+// ---- Go To Special ---------------------------------------
 
 /// The value-type checkboxes, as the bits `session_special_cells` takes.
 const GTS_TYPES: [string, number][] = [["Numbers", 1], ["Text", 2], ["Logicals", 4], ["Errors", 8]];
@@ -4608,7 +4606,7 @@ export function modalFrame(title: string, { onEnter, onCancel, onKey }: ModalFra
   return { body, close };
 }
 
-// ---- Name Manager (Ctrl+F3, fit-gap XL-UX-021) --------------------------------
+// ---- Name Manager (Ctrl+F3) --------------------------------
 
 /// Excel's Filter menu, in its order. "Clear Filter" shows everything.
 const NM_FILTERS: [string, string][] = [
@@ -4823,7 +4821,7 @@ export function openNameManager(): void {
     const cur = selected();
     if (!refDirty || !cur) { finish(); return; }
     const pending = { ...cur, text: ref.value };
-    // Asked over the dialog, as Excel asks (XL-UX-174); the dialog closes after.
+    // Asked over the dialog, as Excel asks; the dialog closes after.
     messageBox("Do you want to save the changes you made to the name reference?", {
       buttons: "yesNo",
     }).then((answer) => {
@@ -4845,7 +4843,7 @@ export function openNameManager(): void {
   del.addEventListener("click", () => {
     const n = selected();
     if (!n) return;
-    // Asked over the dialog, which stays open, as Excel asks (XL-UX-174). It
+    // Asked over the dialog, which stays open, as Excel asks. It
     // used to close, ask in its place, and reopen.
     messageBox(`Are you sure you want to delete the name ${n.name}?`, { buttons: "okCancel" }).then((answer) => {
       if (answer !== "ok") return;
@@ -4860,7 +4858,7 @@ export function openNameManager(): void {
   (rowsEl.querySelector<HTMLElement>(".misty-sheets-nm-row.on") ?? rowsEl.querySelector<HTMLElement>(".misty-sheets-nm-row") ?? closeBtn).focus();
 }
 
-// ---- New Name / Edit Name (Formulas ▸ Define Name, fit-gap XL-UX-022) ---------
+// ---- New Name / Edit Name (Formulas ▸ Define Name) ---------
 
 /// The selection as Excel writes it into New Name's Refers to: absolute,
 /// sheet-qualified, every area of a multi-area selection — `=Sheet1!$B$2:$C$4`.
@@ -4978,7 +4976,7 @@ export function nameDialog(editing: DefinedNameEntry | null = null, fromManager 
   name.focus();
 }
 
-// ---- Protect Sheet / Unprotect Sheet (Review ▸ Protect Sheet, XL-UX-023) -----
+// ---- Protect Sheet / Unprotect Sheet (Review ▸ Protect Sheet) -----
 
 /// Excel's "Allow all users of this worksheet to" list, in the dialog's order,
 /// with the `<sheetProtection>` attribute each one sets.
@@ -5156,7 +5154,7 @@ function unprotectSheetDialog(index: number): void {
   pw.focus();
 }
 
-// ---- Goal Seek (Data ▸ What-If Analysis, XL-FEAT-032) -------------------------
+// ---- Goal Seek (Data ▸ What-If Analysis) -------------------------
 
 /// What the dialog last held, so it reopens on it as Excel's does.
 const gsLast = { to: "", change: "" };
@@ -5177,8 +5175,7 @@ function goalSeekCell(text: string): GoalSeekCellResult {
 /// in the engine on a scratch copy of the workbook (`session_goal_seek`), so
 /// nothing changes until the Goal Seek Status step's OK — and then once, as
 /// one ordinary edit and one undo step. Anything wrong with what was typed is
-/// said in Excel's message box over the dialog, with the typing kept
-/// (docs/95 rule 8).
+/// said in Excel's message box over the dialog, with the typing kept.
 export function goalSeekDialog(): void {
   const { body, close } = modalFrame("Goal Seek", { onEnter: () => run() });
   const form = el("div", "misty-sheets-gs-form");

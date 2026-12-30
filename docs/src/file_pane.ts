@@ -8,10 +8,8 @@ import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsSco
 
 // The File page's content pane.
 //
-// ONLYOFFICE's File page is a rail plus a pane, and the pane is never empty:
-// `FileMenu.js:390` opens it on `saveas` when the document can be downloaded
-// and on `info` otherwise. Ours had a rail and three quarters of a blank
-// window. This is the pane.
+// The File page is a rail plus a pane, and the pane is never empty. This is the
+// pane.
 //
 // It takes its collaborators rather than reaching for them, so which pane is
 // showing and what each one renders can be tested without an engine or a
@@ -21,9 +19,8 @@ import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsSco
  *  relocated panel came from (`settingsHome`), the dialog attributes it had
  *  (`paneRoles`), and how the page re-renders itself (`onPaneChange`). */
 const filePaneLocal = defineLocal("filePane", () => ({
-  /** Which pane the File page is showing. `export` by default, because that is
-   *  the one ONLYOFFICE opens on whenever the document can be downloaded
-   *  (`FileMenu.js:390`: `canDownload ? 'saveas' : 'info'`), and ours always can. */
+  /** Which pane the File page is showing. `export` by default, because a document
+   *  can always be exported. */
   filePane: "export",
   /** Where the relocated panel came from, so closing the page puts it back. */
   settingsHome: null as { panel: HTMLElement; parent: HTMLElement | null; next: ChildNode | null } | null,
@@ -45,9 +42,8 @@ export const filePaneSlice = defineSlice("filePane", () => ({
 
 /** The File page's content pane.
  *
- *  ONLYOFFICE's page is a rail plus a pane and the pane is never empty; ours
- *  had a rail and three quarters of a blank window. The rail's category rows
- *  choose what shows here.
+ *  The page is a rail plus a pane, and the pane is never empty. The rail's
+ *  category rows choose what shows here.
  */
 export interface FileExportRow {
   id: string;
@@ -143,10 +139,8 @@ export function renderFilePane(deps: FilePaneDeps, scope: DocsScope = currentSco
 
 /** The File rows that become PANES instead of opening a dialog over the page.
  *
- *  The owner's rule, in their words: "basically in this view replace dialogs
- *  with this space". It is also ONLYOFFICE's — their File page has no dialogs
- *  at all; Advanced Settings, document Info and Help are panes
- *  (`FileMenu.js:412-415`). A modal over a full-window page is two layers of
+ *  The File page has no dialogs: Settings, Document properties and Help are
+ *  panes. A modal over a full-window page is two layers of
  *  chrome between a person and the document they came for, and the Settings
  *  one was taller than the window, so scrolling it scrolled the page behind.
  *
@@ -169,9 +163,10 @@ export const PANEL_PANES: Readonly<Record<string, PanelPane>> = Object.freeze({
   "view.settings": { id: "settings", panel: "settingsPanel", modal: "settings" },
   "file.properties": { id: "properties", panel: "propertiesPanel" },
   // Page setup was the last File row that still raised a modal OVER the page —
-  // the owner's report, and the same defect UX-026 closed for the other five.
-  // It is the tallest of them, so it was also the worst offender: a dialog
-  // taller than the window, over a full-window page, with its own scrollbar.
+  // the owner's report, and the same defect an earlier change closed for the
+  // other five. It is the tallest of them, so it was also the worst offender: a
+  // dialog taller than the window, over a full-window page, with its own
+  // scrollbar.
   "layout.pageSetup": { id: "pageSetup", panel: "pageSetupMenu" },
   "help.shortcuts": { id: "shortcuts", panel: "shortcutsDialog" },
   "help.about": { id: "about", panel: "aboutDialog", modal: "about" },
@@ -208,10 +203,9 @@ const PANE_BY_ID: Record<string, PanelPane & { panel: string }> = Object.fromEnt
 
 /** A panel, shown IN the page rather than as a dialog over it.
  *
- *  The owner's report: the dialog is taller than the window and scrolling it
- *  scrolls the whole page behind it. ONLYOFFICE has no settings dialog at all —
- *  Advanced Settings is a File-page pane (`FileMenu.js:412`). The panel element
- *  is MOVED here rather than duplicated, and put back when the page closes, so
+ *  As a dialog it was taller than the window, and scrolling it scrolled the
+ *  whole page behind it. The panel element is MOVED here rather than
+ *  duplicated, and put back when the page closes, so
  *  there is still exactly one settings form in the document. */
 function showPanelInFilePane(
   scope: DocsScope,
@@ -312,7 +306,7 @@ export function setFilePane(next: string, scope: DocsScope = currentScope()): vo
  *  Positional, not appended: the row stands exactly where the command it
  *  replaces stood, so the page and the compact chrome's File dropdown list the
  *  same things in the same order. Export is the one row that speaks for
- *  several commands — ONLYOFFICE's shape, one `Save as` opening a pane of
+ *  several commands — one `Export` opening a pane of
  *  format tiles rather than six rows in the rail — so it claims the first
  *  export id in its section and skips the rest.
  */

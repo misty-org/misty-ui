@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// SHEET-06 (frame 8a): keeps a spreadsheet opened as a live view of a database in step with it
+// Keeps a spreadsheet opened as a live view of a database in step with it
 // (sheet/link.ts has the layout). A record or field change made here is written
 // into the cells (rows and columns added or removed by the person who made it; on open, by the
 // first person present); an edit in a field column is written back to the record. Formulas go

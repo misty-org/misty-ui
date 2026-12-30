@@ -241,7 +241,7 @@ function ReviewerDialog({
                 />
                 <CommandList>
                   <CommandEmpty>
-                    No matching reviewers on loaded pages.
+                    No matching reviewers.
                   </CommandEmpty>
                   <CommandGroup heading="Requested">
                     {catalog.requested.filter(match).map((person) => (

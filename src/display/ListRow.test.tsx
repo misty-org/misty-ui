@@ -78,7 +78,7 @@ describe("ListRow", () => {
     const line = container.querySelector("[data-slot=list-row-description]")!;
     expect(line.textContent).toBe("Builds distinctive interfaces");
     expect(open.getAttribute("aria-describedby")).toBe(line.id);
-    expect(container.querySelector("[data-slot=list-row]")!.className).toContain("min-h-12");
+    expect(container.querySelector("[data-slot=list-row]")!.hasAttribute("data-two-line")).toBe(true);
   });
 
   it("keeps trailing controls and a badge in view without opening the row", () => {

@@ -43,7 +43,7 @@ const binary = () => screen.queryAllByText("Binary file changed");
 
 it("restores local folds, list mode, active file and tree visibility only for the same scope", () => {
   const { rerender } = render(viewer("tab1/rev1"));
-  fireEvent.click(button("Collapse all files"));
+  fireEvent.click(button("Collapse all"));
   fireEvent.click(button("Browse changed files"));
   fireEvent.click(button("Show as list"));
   Object.defineProperty(scroll(), "clientWidth", { value: 600 });
@@ -64,7 +64,7 @@ it("restores local folds, list mode, active file and tree visibility only for th
 
 it("navigates folders and rows with arrows, and swaps the narrow drawer for the selected diff", () => {
   render(viewer("tab2/rev"));
-  fireEvent.click(button("Collapse all files"));
+  fireEvent.click(button("Collapse all"));
   fireEvent.click(button("Browse changed files"));
   const folder = tree().getByRole("button", { name: "src" });
   folder.focus();

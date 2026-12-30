@@ -40,7 +40,7 @@ const FAMILIES: Family[] = [
   { key: "note", label: () => t("paste.loss.note") },
   { key: "fieldRange", label: () => t("paste.loss.fieldRange") },
   { key: "trackedMove", label: () => t("paste.loss.trackedMove") },
-  // Insert ▸ Text from file (`insert_file.rs`, `docs/153` page.textFromFile):
+  // Insert ▸ Text from file (`insert_file.rs`, the design page.textFromFile):
   // the destination's section setup governs, and an embedded object's parts
   // live in the source package.
   { key: "sectionBreak", label: () => t("paste.loss.sectionBreak") },
@@ -85,7 +85,7 @@ export function insertFileLossMessage(kinds: readonly string[] | undefined | nul
   return t("insertFile.loss", { name, items: list(named.map((family) => family.label())) });
 }
 
-// ── Foreign HTML (`docs/174` TA-11) ──────────────────────────────────────────
+// ── Foreign HTML ──────────────────────────────────────────
 //
 // A paste from another app loses things for a different reason than the five
 // references above: the structure can only be rebuilt at a collapsed caret in an

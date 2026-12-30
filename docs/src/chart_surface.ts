@@ -8,11 +8,10 @@
 // because this is one feature with one state: which chart, and what the engine
 // says about it. Its whole contact with the application is `io`.
 //
-// The Chart tab follows ONLYOFFICE's (`common/main/lib/view/ChartTab.js`): it
-// is contextual — disabled, with the reason, until a chart is selected; it
-// carries Edit Data, the chart type, Chart Elements, the style gallery and the
-// settings; and it sits after the Table tab at the right-hand end, where both
-// references put contextual tabs.
+// The Chart tab is contextual — disabled, with the reason, until a chart is
+// selected; it carries Edit Data, the chart type, Chart Elements, the style
+// gallery and the settings; and it sits after the Table tab at the right-hand
+// end, where Word puts contextual tabs.
 //
 // Cost: `sync` runs on repaint — one `chartData` read for the selected chart,
 // and nothing when no chart is selected or open.
@@ -197,7 +196,7 @@ export function createChartSurface(io: ChartSurfaceIo) {
 
   /** Insert ▸ Chart: runs `insert`, finds the chart it created (the engine
    *  reports the caret, not the object), selects it with `select`, and opens
-   *  its data — ONLYOFFICE's and Word's sequence. */
+   *  its data — Word's sequence. */
   async function insertAndOpen(insert: () => unknown, select: (chart: PlacedChart) => void) {
     const before = placedObjectIds(io.doc()!);
     const inserted = await insert();
@@ -207,10 +206,9 @@ export function createChartSurface(io: ChartSurfaceIo) {
     return dialog.open(chart.node);
   }
 
-  /** Insert ▸ Chart's type picker, dropped from `button`: ONLYOFFICE's Insert
-   *  Chart menu and Google Docs' Insert ▸ Chart submenu (`109` HF-258). Each
-   *  row runs `insert(kind)`, which is the same insert-select-open-data path
-   *  the palette's per-type rows take. */
+  /** Insert ▸ Chart's type picker, dropped from `button`, as Google Docs'
+   *  Insert ▸ Chart submenu is. Each row runs `insert(kind)`, which is the same
+   *  insert-select-open-data path the palette's per-type rows take. */
   function openInsertMenu(button: HTMLElement | null, insert: (kind: string) => unknown) {
     if (!button) return;
     io.showMenu(button, insertChartTypeCommands(io.t, insert));

@@ -232,7 +232,7 @@ export function CollectionItemsGrid({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "grid h-[126px] w-full shrink-0 place-items-center overflow-hidden border-b border-charcoal-border bg-charcoal-bg",
+                    "grid h-28 w-full shrink-0 place-items-center overflow-hidden border-b border-charcoal-border bg-charcoal-bg",
                     collectionIconTone(item),
                     item.preview
                       ? "[&>img]:size-full [&>img]:object-cover"

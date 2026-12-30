@@ -3,16 +3,16 @@
 // What the editor says about itself: which live region hears a status message,
 // what the document-state pill reads, and what the browser tab is called.
 //
-// The same shape as `edit_errors.mjs`, and extracted for the same reason (`109`
-// HF-085): these are pure decisions that were only reachable through a DOM
+// The same shape as `edit_errors.mjs`, and extracted for the same reason: these
+// are pure decisions that were only reachable through a DOM
 // write inside an 18k-line module, so the one thing worth testing about them —
 // the DECISION, not the assignment — could not be tested at all. There are ~117
 // `setStatus` call sites and every one of them routes through the two rules at
 // the top of this file.
 //
 // It is also the first string table the editor owns as data rather than as
-// literals buried in call sites, which is the shape `109` HF-081 (the i18n
-// seam) needs before it can begin.
+// literals buried in call sites, which is the shape the i18n seam needs before
+// it can begin.
 
 /** Failures go to the assertive region because a refusal the user cannot hear
  *  reads as the editor doing nothing; everything else is polite and waits its
@@ -60,7 +60,7 @@ export function documentStateBadge(state: string): DocumentStateBadge & { state:
 /** Whether a message needs the transient on-screen channel — the toast — as
  *  well as the status line.
  *
- *  Two independent reasons, and `109` UX-017 is the first of them:
+ *  Two independent reasons:
  *
  *  1. **The status line is not on screen.** Below 620px `.foot-left` is
  *     `display: none`, so the line that carries every refusal paints nothing and
@@ -68,10 +68,7 @@ export function documentStateBadge(state: string): DocumentStateBadge & { state:
  *     is not a channel.
  *  2. **The message is a refusal.** The user's action did not happen, and a 12px
  *     line in the footer is somewhere the answer is *available* rather than
- *     somewhere it is *noticed*. Word and ONLYOFFICE both answer a refusal with
- *     a modal (ONLYOFFICE: 31 `Common.UI.warning` sites in the document editor
- *     alone — `documenteditor/main/app/controller/Toolbar.js:1521-1528` is a
- *     rejected font size, which even restores focus to the field), and Google
+ *     somewhere it is *noticed*. Word answers a refusal with a modal, and Google
  *     Docs with a viewport-anchored snackbar. Escalating errors to a transient
  *     card is the cheaper half of that agreement; a modal per refused keystroke
  *     would be worse than the defect.

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Shape libraries for the diagram shapes panel (DGM-14 S2, DGM-14.7). Declarative registry data
-// only (ADR-045 §3): each kind is a legacy base type plus an optional outline path in a 100 × 100
-// box, a default size, tone, text and label box. One module per library (`libraries/*.ts`), all
-// our own drawings. Registered when the board package loads (a lazy chunk, never the editor's
-// initial bundle), so every client draws them, in diagram mode or not (1f); older clients and
-// the exporters draw the base type with its text (ADR-045 §5).
+// Shape libraries for the diagram shapes panel. Declarative registry data only: each kind is a
+// legacy base type plus an optional outline path in a 100 × 100 box, a default size, tone, text
+// and label box. One module per library (`libraries/*.ts`), all our own drawings. Registered when
+// the board package loads (a lazy chunk, never the editor's initial bundle), so every client
+// draws them, in diagram mode or not (1f); older clients and the exporters draw the base type
+// with its text.
 import { registeredKinds, registerShape } from "./registry";
 import type { LibraryData } from "./libraries/geo";
 import { BASIC } from "./libraries/basic";

@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Autosave drafts and crash recovery (HF-011, OO-004, docs/112): the per-tab
-// draft slot, the quiesce-driven snapshot in the document's own format, and
-// the boot-time recovery offer. Moved out of `main.js` unchanged (docs/177);
+// Autosave drafts and crash recovery: the per-tab draft slot, the
+// quiesce-driven snapshot in the document's own format, and the boot-time
+// recovery offer. Moved out of `main.js` unchanged;
 // it reaches the rest of the editor only through the context `ed`.
 import { engineVersion } from "../pkg/misty_docs_wasm";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { findingTotals } from "./compat_findings";
 import { downloadNameForFormat, formatInfo } from "./format_io";
-import { ensurePdfSavePlanner, needsPdfSavePlanner } from "./pdf_module";
-import { DRAFT_EXPORT_MODES, DRAFT_WRITE_REASONS, DraftPresence, DraftScheduler, HEARTBEAT_MS, bindDraftFlushOnExit, describeDraftAge, describeDraftSize, documentKey, draftFormatFor, draftSlotId, evictableSlots, offerableDrafts, openDraftStore, slotIsLive } from "./drafts";
+import { DRAFT_EXPORT_MODES, DRAFT_WRITE_REASONS, DraftPresence, DraftScheduler, HEARTBEAT_MS, bindDraftFlushOnExit, describeDraftAge, describeDraftSize, documentKey, draftFormatFor, draftSlotId, evictableSlots, isPdfDraft, offerableDrafts, openDraftStore, slotIsLive } from "./drafts";
 import { commit, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
 
 type DraftStore = Awaited<ReturnType<typeof openDraftStore>>;
@@ -84,18 +83,18 @@ export const draftRecoveryHooks = defineLocal("draftRecovery", () => ({
   dismiss: (): void => {},
 }));
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createDrafts(ed: EditorDraftsEd) {
-  // ---- Autosave drafts and crash recovery (HF-011 / OO-004, docs/112) --------
+  // ---- Autosave drafts and crash recovery --------
   //
   // The hole this closes: the open document lives in the wasm heap and nowhere
   // else, so an OOM kill, a wasm trap or a power cut — none of which run a single
   // line of shutdown code — took the whole session with it. The `beforeunload`
   // guard above catches a deliberate close and nothing else.
   //
-  // The shape is the sibling's (misty-sheets `editor.drafts.js`), as owner decision
-  // D-1 requires: an IndexedDB store with a meta row and a bytes row per tab
+  // The shape is the sibling's (misty-sheets `editor.drafts.js`), as the owner
+  // decided: an IndexedDB store with a meta row and a bytes row per tab
   // slot, written on quiesce with a ceiling, and a boot-time bar that OFFERS the
   // work back and never applies it. The policy lives in `drafts.mjs` where it can
   // be unit-tested; what is here is wiring, the surfaces, and the export ladder.
@@ -104,7 +103,7 @@ export function createDrafts(ed: EditorDraftsEd) {
   //   * nothing on the keystroke path is O(document) — `noteDraftDirty` stores an
   //     integer and re-arms a timer, and the snapshot runs from that timer;
   //   * the draft is written in the document's OWN format, because the
-  //     normalized-JSON snapshot measurably drops embedded images (docs/112 §3.2)
+  //     normalized-JSON snapshot measurably drops embedded images
   //     and handing back a document with its pictures gone is silent data loss.
   const scope = ed.scope;
   const autosaveToggle = elementOf<HTMLInputElement>(scope, "autosaveToggle");
@@ -233,7 +232,7 @@ export function createDrafts(ed: EditorDraftsEd) {
         const bytes = artifact.bytes;
         let findings = 0;
         try {
-          findings = findingTotals(artifact.reportJson).headline; // the chip's count (FID-FW-01)
+          findings = findingTotals(artifact.reportJson).headline; // the chip's count
         } catch {
           findings = 0; // a report we cannot parse must not lose us the draft
         }
@@ -251,15 +250,6 @@ export function createDrafts(ed: EditorDraftsEd) {
     if (!ed.doc || !autosaveEnabled() || !ed.documentIsDirty()) return;
     const store = await ensureDraftStore();
     if (!store) return;
-    // A PDF session's draft is a PDF save: without the PDF module's planner on
-    // this thread it would be the semantic writer's new file, not the original
-    // plus the edit (`needsPdfSavePlanner`). The first draft loads it, so the
-    // synchronous snapshots after it (versions, the hand-over) have it too.
-    if (needsPdfSavePlanner(ed.currentSourceFormat ?? "", draftFormatFor(ed.currentSourceFormat ?? ""))) {
-      const doc = ed.doc;
-      await ensurePdfSavePlanner();
-      if (ed.doc !== doc) return;
-    }
 
     let snapshot: DraftSnapshot;
     try {
@@ -314,7 +304,7 @@ export function createDrafts(ed: EditorDraftsEd) {
     // The version capture rides HERE and nowhere else, with the SAME bytes: the
     // artifact is already exported and already verified at this point, so a
     // version costs one hash and one IndexedDB transaction rather than a second
-    // export of the document (`docs/140` §6.2, §7.5). The decision itself —
+    // export of the document. The decision itself —
     // `VersionCapturePolicy.shouldCapture` — is O(1) in both document size and
     // stored-version count and is all the editing path ever pays.
     ed.versionHistory.capture(reason, snapshot);
@@ -337,7 +327,7 @@ export function createDrafts(ed: EditorDraftsEd) {
   /** Frees the oldest slot that is not ours. Returns whether anything went. */
   async function freeOldestOtherSlot(store: DraftStore) {
     const metas = (await store.listMeta())
-      .filter((meta) => meta.slotId !== draftSlot)
+      .filter((meta) => meta.slotId !== draftSlot && !isPdfDraft(meta))
       .sort((a, b) => (a.savedAt ?? 0) - (b.savedAt ?? 0));
     if (metas.length === 0) return false;
     await store.deleteSlot(metas[0].slotId);

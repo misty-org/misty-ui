@@ -3,7 +3,7 @@
 
 // The command palette (Cmd/Ctrl+Shift+P) and `editorCommands()`, the one
 // registry of real editor actions the palette, the menus and the ribbon read.
-// Moved out of `main.js` unchanged (docs/177); it reaches the rest of the
+// Moved out of `main.js` unchanged; it reaches the rest of the
 // editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { openAccessibilityCheck } from "./accessibility_checker";
@@ -135,7 +135,6 @@ export interface EditorPaletteEd {
   paragraphAdvanced: EditorPaletteCommandSource;
   listAdvanced: EditorPaletteCommandSource;
   styleAdvanced: EditorPaletteCommandSource;
-  pdfCommands: { commands(): EditorPaletteCommand[]; layoutCommands(): EditorPaletteCommand[] } | null | undefined;
   spacingMenuControl: { commands(opts: { enabled: boolean }): EditorPaletteCommand[] };
   imageText: { commands(): EditorPaletteCommand[] };
   viewText: { paletteRows(): EditorPaletteCommand[] };
@@ -226,7 +225,7 @@ export interface EditorPaletteEd {
   traverseObjects(step: number): unknown;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createPalette(ed: EditorPaletteEd) {
   // ---- Command palette (⌘⇧P) — fuzzy search over real editor actions ----------
@@ -259,7 +258,7 @@ export function createPalette(ed: EditorPaletteEd) {
       { id: "file.save", label: "Save", group: "File", kw: "export download", run: () => ed.saveDocument() },
       ...exportCommands(ed.exportDocumentAs, ed.doc ? ed.doc.availableExportFormats() : null),
       // Reachable with no document open, because the case it exists for is
-      // arriving at a fresh tab after a crash (HF-011). Disabled WITH A REASON
+      // arriving at a fresh tab after a crash. Disabled WITH A REASON
       // when the store is empty — never a control that silently does nothing.
       {
         id: "file.recoverDrafts",
@@ -273,9 +272,9 @@ export function createPalette(ed: EditorPaletteEd) {
       },
       { id: "file.print", label: "Print", group: "File", kw: "print pages paper hard copy pdf", run: () => void printDocument(ed.doc, ed.scope).finally(() => { void ed.renderAll(); ed.scheduleChromeRefresh({ stats: true, outline: true }); }) },
       { id: "file.properties", label: "Document properties…", group: "File", kw: "metadata title author", run: () => ed.propertiesUi.toggle(true) },
-      // Version history. `docs/139` §8.1's first entry point, and the primary one:
-      // File is where Docs, ONLYOFFICE and Word all keep it, and a File row costs
-      // no ribbon width at all. The View band carries the second durable surface.
+      // Version history. The primary entry point: File is where Google Docs and
+      // Word both keep it, and a File row costs no ribbon width at all. The View
+      // band carries the second durable surface.
       //
       // NEVER a dead control: with no document, with the preference off, with
       // autosave off, in a framed editor or with a store the browser refused, this
@@ -375,7 +374,7 @@ export function createPalette(ed: EditorPaletteEd) {
       { id: "format.subscript", label: "Subscript", group: "Format", kw: "lower", enabled: !!ed.selection, disabledReason: "Place the caret or select text", run: () => ed.subBtn.click() },
       { id: "format.clear", label: "Clear direct formatting", group: "Format", kw: "reset defaults", enabled: !!ed.selection, disabledReason: "Place the caret or select text", run: () => ed.clearFormattingBtn.click() },
       { id: "format.painter", label: "Format painter", group: "Format", kw: "copy formatting paint brush clone style match", enabled: !!ed.selection, disabledReason: "Place the caret or select text to copy its formatting", run: () => ed.armFormatPainter(false) },
-      // HF-147 — the face and the exact size were ribbon chrome with no command
+      // The face and the exact size were ribbon chrome with no command
       // id, so nothing but a mouse on that one control could set either. These two
       // open the control's own picker; the exact values are generated further down
       // as `format.family.<name>` and `format.size.<pt>`.
@@ -418,7 +417,7 @@ export function createPalette(ed: EditorPaletteEd) {
       { id: "paragraph.list.checklist", label: "Checklist", group: "Paragraph", kw: "checklist checkbox todo task tick check box", enabled: !!ed.selection, disabledReason: "Place the caret in a paragraph", run: () => ed.toggleChecklistCommand() },
       // Restart/continue take the SAME predicate the ribbon buttons take
       // (`updateToolbar`), so a row can never be live in the menu while the button
-      // for it is greyed — they are now on both surfaces (docs/104 HF-076).
+      // for it is greyed — they are now on both surfaces.
       { id: "paragraph.list.restart", label: "Restart numbering", group: "Paragraph", kw: "list restart 1", enabled: numberedListAtCaret(), disabledReason: t("list.reason.notNumbered"), run: () => ed.selection && ed.runNodeEdit(() => ed.doc!.restartList(ed.selection!.focus.node)) },
       { id: "paragraph.list.continue", label: "Continue numbering", group: "Paragraph", kw: "list continue resume", enabled: numberedListAtCaret() && ed.doc!.canContinueList(ed.selection!.focus.node), disabledReason: t(numberedListAtCaret() ? "list.reason.nothingToContinue" : "list.reason.notNumbered"), run: () => ed.selection && ed.runNodeEdit(() => ed.doc!.continueList(ed.selection!.focus.node)) },
       { id: "paragraph.indent.increase", label: "Increase indent", group: "Paragraph", kw: "", enabled: !!ed.selection, disabledReason: "Place the caret in a paragraph", run: () => ed.adjustIndentCommand(360) },
@@ -427,8 +426,8 @@ export function createPalette(ed: EditorPaletteEd) {
       // predicate the Insert ribbon buttons use, so a command can never be live on
       // one surface and greyed on another. None of them asks for a prior click:
       // an open document already has an insertion point (Word/Docs), so the only
-      // Insert precondition left is a real one — Link needs text to link.
-      // HF-148 — the id used to BE the 3x3 default, label and all, so no caller
+      // Insert precondition left is a real one — Link needs text to link. The id
+      // used to BE the 3x3 default, label and all, so no caller
       // could ask for any other size. The grid picker remains what a user without
       // a size in mind gets; the argument is what a host or a keyboard caller
       // needs.
@@ -489,8 +488,8 @@ export function createPalette(ed: EditorPaletteEd) {
       { id: "insert.imageFromUrl", label: t("insert.imageFromUrl"), group: "Insert", kw: t("insert.imageFromUrl.keywords"), enabled: ed.insertCommandEnabled("insert.imageFromUrl"), run: () => ed.objectInsert.openPictureFromUrl() },
       { id: "insert.shape", label: "Shape…", group: "Insert", kw: "shape drawing autoshape rectangle rounded ellipse circle triangle diamond line arrow callout", enabled: ed.insertCommandEnabled("insert.shape"), run: () => ed.openShapeGallery() },
       { id: "insert.chart", label: t("insert.chart"), group: "Insert", kw: "chart graph column bar line area scatter pie doughnut plot data series", enabled: !!ed.selection, disabledReason: t("paragraph.caretRequired"), run: () => void ed.insertChartWithData() },
-      // One row per chart type, the rows the Insert ▸ Chart picker offers
-      // (HF-258), so a type is reachable without the ribbon.
+      // One row per chart type, the rows the Insert ▸ Chart picker offers, so a
+      // type is reachable without the ribbon.
       ...insertChartTypeCommands(t, (kind) => void ed.insertChartWithData(kind)).map((row) => ({
         id: row.id,
         label: t("insert.chartOfType", { type: row.label }),
@@ -503,7 +502,7 @@ export function createPalette(ed: EditorPaletteEd) {
       { id: "insert.textbox", label: "Text box", group: "Insert", kw: "text box textbox callout caption floating frame", enabled: ed.insertCommandEnabled("insert.textbox"), run: () => void ed.insertTextBoxObject() },
       { id: "insert.symbol", label: "Symbol…", group: "Insert", kw: "symbol special character glyph currency math greek arrow fraction diacritic omega degree unicode", enabled: ed.insertCommandEnabled("insert.symbol"), run: () => ed.openSymbolPicker() },
       { id: "insert.emoji", label: "Emoji…", group: "Insert", kw: "emoji emoticon smiley face reaction sticker unicode", enabled: ed.insertCommandEnabled("insert.emoji"), run: () => ed.openEmojiPicker() },
-      // RM-19: Word's and ONLYOFFICE's Ctrl+Shift+Space; also in Symbol ▸ Special characters.
+      // Word's Ctrl+Shift+Space; also in Symbol ▸ Special characters.
       { id: "insert.nonBreakingSpace", label: t("insert.nonBreakingSpace"), group: "Insert", kw: "non-breaking space nbsp hard space keep together same line ctrl shift space", enabled: !!ed.doc && !!ed.selection && ed.reviewMode !== "viewing", disabledReason: t("paragraph.caretRequired"), run: () => void ed.pasteText(" ", "typing") },
       // The per-kind field shortcuts share Field…'s precondition; they are the
       // same dialog's choices reached directly from the palette.
@@ -523,7 +522,7 @@ export function createPalette(ed: EditorPaletteEd) {
       // withheld the panels with it and must not be handed a command that opens
       // one. A PHONE is a different question and the opposite answer: it stops
       // painting the rail strip while keeping both panels, which is why this had
-      // to become a command rather than staying a tile (`docs/148` §5.3a). The
+      // to become a command rather than staying a tile. The
       // label is the catalogue's existing `pagesPanel.pages`, so this adds no
       // English literal to a file that is at an unrouted-string ceiling and no
       // key to eighteen catalogues that already answer this one.
@@ -545,7 +544,7 @@ export function createPalette(ed: EditorPaletteEd) {
       ...ed.reviewDisplay.commands(), // Display for review: Simple, All, No markup, Original
       { id: "view.zoomIn", label: "Zoom in", group: "View", kw: "", run: () => ed.stepZoom(1) },
       { id: "view.zoomOut", label: "Zoom out", group: "View", kw: "", run: () => ed.stepZoom(-1) },
-      // Ribbon density (docs/104 HF-094). The choice was already real and already
+      // Ribbon density. The choice was already real and already
       // persisted, but the ONLY way to reach it was a 28px chevron at the right
       // end of the tab strip — so a user who wanted Docs-style compact chrome had
       // to find an unlabelled arrow. The label carries the current state, the same
@@ -590,8 +589,8 @@ export function createPalette(ed: EditorPaletteEd) {
       { id: "help.commands", label: "Find a command…", group: "Help", kw: "help command palette search run", noDoc: true, run: () => ed.openCmd() },
       { id: "help.shortcuts", label: "Keyboard shortcuts…", group: "Help", kw: "help shortcuts keys chords reference cheat sheet", noDoc: true, run: () => ed.toggleShortcutsReference(true) },
       { id: "help.about", label: "About Misty Docs", group: "Help", kw: "about version licence license apache build source repository issue report credits", noDoc: true, run: () => ed.toggleAbout(true) },
-      // Resolve/Delete must have a menu home, not only a ribbon button:
-      // `docs/105` command-surface parity forbids a capability reachable from one
+      // Resolve/Delete must have a menu home, not only a ribbon button: the
+      // design command-surface parity forbids a capability reachable from one
       // surface, and `review-surface.spec.mjs` enforces it.
       { id: "review.comment.resolve", label: t("reviewComment.resolve"), group: "Review", kw: "resolve close comment thread done", enabled: !!ed.activeReviewCommentId, disabledReason: t("reviewComment.needsCaret"), run: () => void ed.reviewCommentActions.resolve() },
       { id: "review.comment.delete", label: t("reviewComment.delete"), group: "Review", kw: "delete remove comment thread", enabled: !!ed.activeReviewCommentId, disabledReason: t("reviewComment.needsCaret"), run: () => void ed.reviewCommentActions.remove() },
@@ -607,33 +606,33 @@ export function createPalette(ed: EditorPaletteEd) {
       { id: "tools.smartQuotes", label: ed.autoCorrect.label("smartQuotes"), group: "Tools", kw: "smart curly typographic quotes apostrophe straight autocorrect", noDoc: true, run: () => ed.autoCorrect.toggle("smartQuotes") },
       { id: "tools.autoFormatLists", label: ed.autoCorrect.label("lists"), group: "Tools", kw: "automatic lists bullet numbered autoformat as you type 1. dash asterisk", noDoc: true, run: () => ed.autoCorrect.toggle("lists") },
       { id: "tools.autocorrect", label: ed.autoCorrect.label("autocorrect"), group: "Tools", kw: "autocorrect replace text as you type typos copyright trademark registered table", noDoc: true, run: () => ed.autoCorrect.toggle("autocorrect") },
-      // RM-19: the rest of Word's AutoCorrect switches, and the dialog that holds them all.
+      // The rest of Word's AutoCorrect switches, and the dialog that holds them all.
       { id: "tools.autoCapitalise", label: ed.autoCorrect.label("capitalise"), group: "Tools", kw: "autocorrect capitalise capitalize first letter sentence table cell", noDoc: true, run: () => ed.autoCorrect.toggle("capitalise") },
       { id: "tools.autoFormatDashes", label: ed.autoCorrect.label("dashes"), group: "Tools", kw: "autoformat hyphens dash em en -- typographic", noDoc: true, run: () => ed.autoCorrect.toggle("dashes") },
       { id: "tools.autoFormatHyperlink", label: ed.autoCorrect.label("hyperlinks"), group: "Tools", kw: "autoformat hyperlink url web address email link automatic internet", noDoc: true, run: () => ed.autoCorrect.toggle("hyperlinks") },
       { id: "tools.autoCorrectOptions", label: t("autocorrect.optionsCommand"), group: "Tools", kw: "autocorrect options autoformat as you type replace with table exceptions settings", noDoc: true, run: () => ed.autoCorrectDialog.open() },
-      // RM-42: Word's Review ▸ Language ▸ Set Proofing Language.
+      // Word's Review ▸ Language ▸ Set Proofing Language.
       { id: "format.language", label: t("language.command"), group: "Format", kw: "language proofing spelling set language selection text french german w:lang", enabled: !!ed.doc && !!ed.selection && ed.reviewMode !== "viewing", disabledReason: t("paragraph.caretRequired"), run: () => ed.languageSelection.open() },
       // Reads as a switch, the shape `tools.smartQuotes` already uses, so the menu
       // row and the palette row both say which state it is in rather than being an
       // action with an unknown effect. Never disabled: off has to be reversible
-      // from the same place it was set (SKILL.md §10).
+      // from the same place it was set.
       { id: "tools.spellCheck", label: `Spell check: ${ed.settings.spellCheck === false ? "off" : "on"}`, group: "Tools", kw: "spelling spell check squiggle dictionary misspelled proofing language red underline glossary", noDoc: true, run: () => ed.setSpellCheckEnabled(ed.settings.spellCheck === false) },
       { id: "tools.grammarCheck", label: `Grammar check: ${ed.settings.grammarCheck === false ? "off" : "on"}`, group: "Tools", kw: "grammar check agreement doubled word article a an punctuation capitalisation capitalization proofing blue underline", noDoc: true, run: () => ed.setGrammarCheckEnabled(ed.settings.grammarCheck === false) },
-      // HF-064. Word's Review ▸ Accessibility ▸ Check Accessibility; the one
+      // Word's Review ▸ Accessibility ▸ Check Accessibility; the one
       // opener `editor_command_surfaces.mjs` installed.
       { id: "tools.checkAccessibility", label: t("a11yCheck.command"), group: "Tools", kw: "accessibility check checker alt text screen reader headings table header a11y wcag", enabled: !!ed.doc, disabledReason: t("command.needsDocument"), run: () => openAccessibilityCheck(scope) },
-      // HF-051. Word's Review ▸ Proofing ▸ Word Count, and its ⌘⇧G.
+      // Word's Review ▸ Proofing ▸ Word Count, and its ⌘⇧G.
       { id: "tools.wordCount", label: t("wordCount.command"), group: "Tools", kw: "word count words characters paragraphs pages statistics length how many", enabled: !!ed.doc, disabledReason: t("command.needsDocument"), run: () => ed.wordCount.open() },
       { id: "tools.languages", label: t("proofLanguages.command"), group: "Tools", kw: "language pack proofing spelling dictionary install download offline locale manage languages", noDoc: true, run: () => ed.proofing.openLanguages() },
       // Dark document, Multiple pages, Print selection, the personal dictionary,
-      // Alt+X and Insert text from file (`editor_view_text.mjs`, `docs/153`).
+      // Alt+X and Insert text from file (`editor_view_text.mjs`).
       ...ed.viewText.paletteRows(),
       { id: "review.toggle", label: "Toggle comments & suggestions", group: "Review", kw: "sidebar review panel", run: () => ed.toggleReview() },
       { id: "review.compare", label: t("compare.command"), group: "Review", kw: "compare diff difference changes two documents review merge", enabled: !!ed.doc, disabledReason: t("compare.needsDocument"), run: () => ed.comparePanel.open() },
       // ⌘⇧E worked before this row and was advertised NOWHERE — no palette row, no
       // menu row, no reference entry — because the binding was a hand-written
-      // keydown branch and only descriptors carry labels (`109` UX-007). It exists
+      // keydown branch and only descriptors carry labels. It exists
       // as a command now, so the chord is discoverable on every surface. Google Docs
       // cycles its three modes from one chord too; Word has no equivalent.
       { id: "review.mode.cycle", label: "Next review mode", group: "Review", kw: "review mode cycle switch editing suggesting viewing next", run: () => ed.cycleReviewMode() },
@@ -702,7 +701,7 @@ export function createPalette(ed: EditorPaletteEd) {
         }
       }
     }
-    // HF-149 / HF-150 — the nine zoom presets and the underline-style menu were
+    // The nine zoom presets and the underline-style menu were
     // chrome with no ids, so the palette, the app menu and any host driving the
     // editor could step zoom but never ASK for 150%, and could turn underline on
     // but never make it wavy. Generated from the same markup and the same label
@@ -815,7 +814,7 @@ export function createPalette(ed: EditorPaletteEd) {
       // Table STYLE, generated from the engine's own list — the very list the band's
       // chooser renders (`populateTableStyles`). It was the one table capability with
       // a single surface: the `#tableStyleBtn` popover and nothing else, no menu row
-      // and no palette row, so applying a table style was mouse-only (`109` UX-005).
+      // and no palette row, so applying a table style was mouse-only.
       // Generated rather than enumerated, for the same reason `style.<name>` is: a
       // style the document defines gets its command without anyone writing it down.
       const applyTableStyle = (name: string) =>
@@ -832,15 +831,15 @@ export function createPalette(ed: EditorPaletteEd) {
       }
     } else if (context.surface === "menu" || context.surface === "compact") {
       // The Table MENU must exist even when the caret is not in a table: an empty
-      // popover says the editor cannot edit tables (UX-012). `command_taxonomy`
-      // builds the greyed rows from the same label map the live rows use, and
-      // `menu_taxonomy` fails if that map and the real command set disagree.
-      // The COMPACT bar's Table dropdown is the same surface by the same argument
-      // (TBL-18): in compact mode there is no ribbon, so this dropdown is where a
+      // popover says the editor cannot edit tables. `command_taxonomy` builds the
+      // greyed rows from the same label map the live rows use, and `menu_taxonomy`
+      // fails if that map and the real command set disagree. The COMPACT bar's
+      // Table dropdown is the same surface by the same argument: in compact mode
+      // there is no ribbon, so this dropdown is where a
       // user learns tables are editable at all, and an empty one says they are not.
       cmds.push(
         // The same sentence the BAND shows for the same precondition, from the one
-        // catalogue entry (`docs/141` TBL-03).
+        // catalogue entry.
         ...tableMenuPlaceholders(ed.doc ? t("table.reason.caretOutsideTable") : "Open a document first"),
       );
     }
@@ -889,13 +888,13 @@ export function createPalette(ed: EditorPaletteEd) {
       },
     );
     // The chord a command advertises comes from the keymap, never from a literal
-    // written here (`109` UX-006/UX-007). This one line is what makes a label that
+    // written here. This one line is what makes a label that
     // disagrees with its binding unrepresentable: the palette hint, the menu hint,
     // the compact bar's tooltip and the shortcut reference all read
     // `command.shortcut`, and the only thing that can set it is the table the
     // dispatcher matches against.
-    cmds.push(...ed.compatFindings.commands(), ...(ed.pdfCommands?.commands() ?? []), ...(ed.pdfCommands?.layoutCommands() ?? []), ...ed.regionCycle.commands());
-    // Picture text (`docs/182` §20b): on the palette only, where the list is
+    cmds.push(...ed.compatFindings.commands(), ...ed.regionCycle.commands());
+    // Picture text: on the palette only, where the list is
     // built when it opens; its state is the caret's box, kept per revision.
     if (context.surface === "palette") cmds.push(...ed.imageText.commands());
     for (const command of cmds) command.shortcut = shortcutForCommand(command.id ?? "", ed.EDITOR_KEYBOARD_PLATFORM);

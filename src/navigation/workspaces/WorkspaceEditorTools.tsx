@@ -147,7 +147,7 @@ export function WorkspaceEditorTools({
           <div className="hidden @[28rem]/file-header:flex">
             <Button
               variant="quiet"
-              aria-label="Go to line and column"
+              aria-label="Go to line"
               onClick={show}
             >
               {line}:{column}
@@ -156,7 +156,7 @@ export function WorkspaceEditorTools({
           {onSymbol && (
             <div className="hidden @[36rem]/file-header:flex">
               <IconButton
-                label="Go to symbol in file"
+                label="File symbols"
                 onClick={() => onSymbol("outline")}
               >
                 <ListTree />
@@ -204,7 +204,7 @@ export function WorkspaceEditorTools({
                 onSelect={choose("find")}
               />
               <MenuItem
-                label="Find and replace"
+                label="Find & replace"
                 icon={Replace}
                 disabled={readOnly}
                 onSelect={choose("replace")}
@@ -217,7 +217,7 @@ export function WorkspaceEditorTools({
                 />
               )}
               <MenuItem
-                label="Go to line and column"
+                label="Go to line"
                 icon={LocateFixed}
                 onSelect={choose("location")}
               />
@@ -225,14 +225,14 @@ export function WorkspaceEditorTools({
                 <>
                   <MenuSeparator />
                   <MenuItem
-                    label="Go to symbol in file"
+                    label="File symbols"
                     icon={ListTree}
                     onSelect={() => {
                       deferred.current = () => onSymbol("outline");
                     }}
                   />
                   <MenuItem
-                    label="Go to symbol in workspace"
+                    label="Workspace symbols"
                     icon={ScanSearch}
                     onSelect={() => {
                       deferred.current = () => onSymbol("workspace");
@@ -260,13 +260,13 @@ export function WorkspaceEditorTools({
                   {workspace.documentLinks && (
                     <>
                       <MenuItem
-                        label="Insert document link"
+                        label="Insert link"
                         icon={Link2}
                         disabled={readOnly}
                         onSelect={choose("insert-document")}
                       />
                       <MenuItem
-                        label="Open document link"
+                        label="Open link"
                         icon={FileSymlink}
                         onSelect={choose("open-document")}
                       />
@@ -282,7 +282,7 @@ export function WorkspaceEditorTools({
                         onSelect={choose("copy-context")}
                       />
                       <MenuItem
-                        label="Copy path and line"
+                        label="Copy location"
                         icon={Link2}
                         onSelect={choose("copy-location")}
                       />
@@ -299,8 +299,8 @@ export function WorkspaceEditorTools({
                   )}
                   {!readOnly && (
                     <MenuItem
-                      label="Review unsaved changes"
-                      aria-label="Review unsaved changes"
+                      label="Unsaved changes"
+                      aria-label="Unsaved changes"
                       disabled={!workspace.changed}
                       shortcut="F7"
                       icon={FileDiff}
@@ -311,12 +311,12 @@ export function WorkspaceEditorTools({
               )}
               <MenuSeparator />
               <MenuItem
-                label="Select next occurrence"
+                label="Next match"
                 icon={TextSelect}
                 onSelect={choose("select-next")}
               />
               <MenuItem
-                label="Select all occurrences"
+                label="All matches"
                 icon={ListChecks}
                 onSelect={choose("select-all")}
               />
@@ -360,7 +360,7 @@ export function WorkspaceEditorTools({
       >
         <div className="flex flex-col gap-2">
           <Text size="control" weight="medium">
-            Go to line and column
+            Go to line
           </Text>
           <div className="flex min-w-0 items-center gap-2">
             <Input

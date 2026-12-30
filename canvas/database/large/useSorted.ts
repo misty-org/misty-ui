@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Sorting a large view in a worker (prototype 1c): the old order stays usable (mapped onto the
+// Sorting a large view in a worker: the old order stays usable (mapped onto the
 // current rows) until the new one is ready; nothing shows under 300 ms, then a chip with the
 // percent and a thin bar.
 

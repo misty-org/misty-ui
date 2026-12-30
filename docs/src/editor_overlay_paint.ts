@@ -3,7 +3,7 @@
 
 // Overlay painting: checklist markers, the selection highlight, the IME
 // pre-edit, and navigating to an anchor. place stays in main.js. Moved out of
-// `main.js` unchanged (docs/177); it reaches the rest of the editor only
+// `main.js` unchanged; it reaches the rest of the editor only
 // through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
@@ -48,7 +48,7 @@ export interface EditorOverlayPaintEd {
   scrollCaretIntoView(block?: string): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createOverlayPaint(ed: EditorOverlayPaintEd) {
   function paintChecklistMarkers() {
@@ -88,7 +88,7 @@ export function createOverlayPaint(ed: EditorOverlayPaintEd) {
   /** Paints the caret or highlight for `sel` from engine geometry. */
   function paintSelection({ anchor, focus }: OverlayPaintSelection) {
     // Keep the editable proxy on the caret so an IME candidate window and the iOS
-    // autocorrect bar anchor where the user is actually typing (docs/105 UX-001).
+    // autocorrect bar anchor where the user is actually typing.
     ed.positionEditorTextInput(focus);
     const collapsed = anchor.node === focus.node && anchor.offset === focus.offset;
     if (!collapsed) {
@@ -116,7 +116,7 @@ export function createOverlayPaint(ed: EditorOverlayPaintEd) {
    * composition text the browser has not yet committed. Never touches the
    * document — `compositionend` still owns the actual insertion
    * (`commitComposedText`) — this only makes the intermediate state visible
-   * (docs/67-EDITOR-UX-GAP-ANALYSIS.md, "IME live preedit"). */
+   * ("IME live preedit"). */
   function showImePreedit(node: string, offset: number, text: string) {
     hideImePreedit();
     const flat = ed.doc?.caretRect(node, offset) ?? [];

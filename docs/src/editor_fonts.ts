@@ -2,8 +2,8 @@
 // Copyright 2026 CasualOffice
 
 // Font provisioning for an opened document: the host's named families, then the
-// script fallbacks its code points need. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// script fallbacks its code points need. Moved out of `main.js` unchanged; it
+// reaches the rest of the editor only through the context `ed`.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { NAMED_WEB_FONT_FACES, SCRIPT_FALLBACK_FONTS, fallbackKeysFor, fetchSharedFontBytes, packFontBytes } from "./web_fonts";
 
@@ -22,7 +22,7 @@ export interface EditorFontsEd {
   renderAll(): Promise<void>;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createFonts(ed: EditorFontsEd) {
   async function provisionFonts(name: string, target: WasmDocument | null = ed.doc, state: FontState = ed.fontState): Promise<string[]> {
@@ -30,7 +30,7 @@ export function createFonts(ed: EditorFontsEd) {
     const warnings: string[] = [];
     // Silently, as Docs and Word do: the status line said "Fetching fonts for
     // sample.docx (arabic, devanagari, …)" on every open, an internal detail the
-    // reader cannot act on (audit FILE-17). A face that FAILS still says so below.
+    // reader cannot act on. A face that FAILS still says so below.
 
     const named = await Promise.allSettled(
       NAMED_WEB_FONT_FACES.map((face) => fetchSharedFontBytes(face.url, ed.fontCache)),

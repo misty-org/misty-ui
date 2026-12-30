@@ -21,7 +21,7 @@ export const OBJECT_LABELS: Record<string, string> = {
   textbox: "Text box",
   shape: "Shape",
   group: "Group",
-  // A selected chart read "Object" on its own bar (`docs/172` §1).
+  // A selected chart read "Object" on its own bar.
   chart: "Chart",
 };
 
@@ -40,7 +40,7 @@ export interface ObjectTraversalHit {
  *
  * A group child's reference has `root !== subject`: the root is the anchored
  * group, the subject the shape within it. That distinction is the engine's and
- * the host does not reconstruct it from geometry (`docs/101-EDITOR-OBJECT-AND-INSERT-PANEL-AUDIT.md` UXOBJ-001).
+ * the host does not reconstruct it from geometry.
  */
 export function traversalRoot(ref: ObjectTraversalRef | null | undefined): string | null | undefined {
   return ref && ref.root && ref.subject !== ref.root ? ref.root : null;
@@ -72,7 +72,7 @@ export function traversalAnnouncement(kind: string, index: number, count: number
 /** What a click on a group should do, given what is already held.
  *
  * Three outcomes, not two — the missing third is what made a grouped shape
- * selectable but not draggable (`docs/109` HF-173):
+ * selectable but not draggable:
  *
  *   "select"  — take the group as a unit. The first click on any group, and a
  *               click on the group's own background once inside it.
@@ -105,7 +105,7 @@ export function groupClickAction(
  * Whether Escape should climb to the parent group rather than drop to the text
  * caret — true exactly when the selection is something inside a group.
  *
- * The way out is the way in, one level at a time (`docs/117` §5 rule 4).
+ * The way out is the way in, one level at a time.
  * Without it, descending was a one-way door: Escape from a child went all the
  * way back to the document, so the group just picked up was gone and reaching
  * it again meant clicking again.

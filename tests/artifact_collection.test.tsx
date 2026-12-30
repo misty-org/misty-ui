@@ -41,6 +41,28 @@ const dialog = (onDownload = vi.fn(), onClose = vi.fn(), files = rows) => (
   </TooltipProvider>
 );
 
+it("runs an interactive artifact apart from the app, with no network and no way out", () => {
+  render(
+    <TooltipProvider>
+      <ArtifactHtmlPreview
+        name="chart.html"
+        text={`<base href="https://forbidden.invalid"><meta http-equiv="refresh" content="0;url=https://forbidden.invalid">
+ <h2>Chart</h2><script>draw()</script>`}
+      />
+    </TooltipProvider>,
+  );
+  const frame = screen.getByTitle("chart.html");
+  expect(frame.getAttribute("sandbox")).toBe("allow-scripts allow-forms");
+  expect(frame.getAttribute("src")).toBeNull();
+  expect(frame.getAttribute("referrerpolicy")).toBe("no-referrer");
+  const html = frame.getAttribute("srcdoc")!;
+  expect(html).toContain("draw()");
+  expect(html).toContain("default-src 'none'");
+  expect(html).toContain("connect-src 'none'");
+  expect(html).toContain("form-action 'none'");
+  expect(html).not.toMatch(/<base|http-equiv="refresh"|forbidden/);
+});
+
 it("previews static markup, uses a blank sandbox and never forwards an address or script", () => {
   const unsafe = `<style>h2{font-weight:bold}</style><h2>Report</h2><a href="file:///private/data" target="_blank">open</a>
  <a href="misty://commands/run">invoke</a><base href="https://forbidden.invalid">
@@ -57,7 +79,7 @@ it("previews static markup, uses a blank sandbox and never forwards an address o
     .mockRejectedValue(Error("No network"));
   render(
     <TooltipProvider>
-      <ArtifactHtmlPreview name="report.html" text={unsafe} />
+      <ArtifactHtmlPreview name="report.html" text={unsafe} defaultInteractive={false} />
     </TooltipProvider>,
   );
   const frame = screen.getByTitle("report.html");

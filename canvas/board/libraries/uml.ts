@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// UML (DGM-14.7): class, component, deployment, use case, sequence, state and activity notation
+// UML: class, component, deployment, use case, sequence, state and activity notation
 // (OMG UML), drawn by us. Kind ids from step 1 (class … note) never change.
 import { NOTE } from "./basic";
 import { at, G, join, type LibraryData } from "./geo";

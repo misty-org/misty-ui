@@ -7,8 +7,8 @@
 // palette, the app menus, the shortcuts dialog, the ribbon tooltip — call it.
 // That left the labels nobody builds: a `title=` written in `editor.html`, the
 // palette's own `⌘⇧P` chip, a `.title =` assigned in JS. Those are still raw
-// Apple glyphs on a Windows or Linux keyboard, which is the whole of HF-025 /
-// `105` UX-009 — the shortcut works on Ctrl, only the label lies.
+// Apple glyphs on a Windows or Linux keyboard, which is the whole of the defect
+// — the shortcut works on Ctrl, only the label lies.
 //
 // So the rule this module encodes is: a shortcut is DECLARED in Apple notation
 // (that is what the strings already are, and it is unambiguous), and it is

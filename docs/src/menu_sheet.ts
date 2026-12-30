@@ -1,19 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// The phone's menu bar, behind one button (docs/148 §5.3b; `109` HF-276).
+// The phone's menu bar, behind one button.
 //
 // At the phone rung the header spent ~92px of an 844px window on a desktop menu
 // bar wrapped onto two rows (File Edit View Insert Format Table / References
 // Review), and with the docked command bar and the status bar under the page the
 // chrome took ~40% of the screen. Google Docs' phone header is ONE row — the
 // document and a handful of icons, with everything else behind an overflow
-// control — and Word mobile and ONLYOFFICE mobile do the same. `docs/148` §5.3
-// had argued the bar must stay on screen because "an axis may not be
-// abbreviated"; this keeps the axis WHOLE — all eight names, each opening its
-// own menu, nothing renamed or dropped — and moves where it is drawn, which is
-// the part §5.3 conflated with abbreviating it.
+// control — and Word mobile does the same. This keeps the axis WHOLE — all eight
+// names, each opening its own menu, nothing renamed or dropped — and moves where
+// it is drawn.
 //
-// ---- The pattern, named first (SKILL.md §8) --------------------------------
+// ---- The pattern, named first --------------------------------
 //
 // A DISCLOSURE (WAI-ARIA APG "Disclosure (Show/Hide)"): one button with
 // `aria-expanded` and `aria-controls` revealing a region it does not replace.
@@ -21,7 +19,7 @@
 // eight existing `.app-menu-button`s, so `command_menu.mjs`'s `createMenuBar`
 // keeps every behaviour it already had — which menu each opens, the rows, the
 // submenus, the gating, the keyboard model — and this module only decides
-// whether the nav is SHOWN. That is ADR-044's "one shell" rule: a phone paints
+// whether the nav is SHOWN. That is the "one shell" rule: a phone paints
 // the same surfaces arranged differently, and a second menu renderer would be a
 // second answer to "what is in the Format menu".
 //
@@ -30,7 +28,7 @@
 // menu as a sheet in the same place — the menus REPLACE the list rather than
 // stacking a second card beside it. The list is hidden while a menu is open and
 // comes back when that menu is dismissed with Escape, which returns focus to the
-// name that opened it: a drill, the shape `docs/148` already gives a submenu.
+// name that opened it: a drill, the shape the design already gives a submenu.
 //
 // Dismissal follows the rules every popover here follows (`popover_manager.mjs`,
 // `light-dismiss-contract.spec.mjs`): an outside press, Escape, focus leaving,
@@ -46,7 +44,7 @@ import { editorSignal } from "./dom_root";
  * Makes `bar` a sheet that `trigger` shows and hides at the phone rung.
  *
  * Every listener is O(1): nothing here reads the document, the registry or the
- * menu rows, so it is off every per-keystroke path (`docs/107` §4).
+ * menu rows, so it is off every per-keystroke path.
  *
  * @param {object} deps
  * @param {HTMLElement|null} deps.trigger   the header's menus button
@@ -93,7 +91,7 @@ export function createMenuSheet({
     bar.classList.add("is-open");
     trigger.setAttribute("aria-expanded", "true");
     // From the keyboard the list takes focus, as `openPopover` does for every
-    // popover opened by keyboard (`docs/104` HF-070); by pointer it does not,
+    // popover opened by keyboard; by pointer it does not,
     // so a tap leaves the document's selection where it was.
     if (focus) names()[0]?.focus({ preventScroll: true });
   }

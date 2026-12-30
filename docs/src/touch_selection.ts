@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Touch selection: long press, two handles, a magnifier and the caret drag
-// (`docs/105` UX-018, `docs/148` §9 item 2).
+// Touch selection: long press, two handles, a magnifier and the caret drag.
 //
 // ## The problem, stated
 //
@@ -59,12 +58,12 @@
 //     endpoint, ordered by document position (`orderEnds`), so the start handle
 //     is the logical start in both directions.
 //   * **They suppress pinch-zoom and native scrolling wholesale**
-//     (`user-scalable=no`, `stopEvent` on every touch). ADR-044 refuses that:
-//     removing magnification with nothing behind it is an accessibility
+//     (`user-scalable=no`, `stopEvent` on every touch). The design refuses
+//     that: removing magnification with nothing behind it is an accessibility
 //     failure. Here the page scrolls natively unless this module owns the
 //     gesture, and it only owns it once a handle is grabbed or a press has been
 //     held for 750ms.
-//   * **They have a `Zoom` mode.** Pinch is still `105` UX-018's open half and
+//   * **They have a `Zoom` mode.** Pinch is still the open half and
 //     is not in this module; the browser's own pinch is left alone.
 //
 // ## Where it arms — neither `phone-mode` nor a media query
@@ -81,7 +80,7 @@
 //
 // ## Complexity
 //
-// Per-interaction work is O(1) in document size (`docs/107` §4), which matters
+// Per-interaction work is O(1) in document size, which matters
 // more here than anywhere: a phone is the slowest device we support.
 //
 //   * A pointer-move during a handle drag costs **one** engine hit test
@@ -209,9 +208,8 @@ export function movedPastThreshold(from: TouchPoint, to: TouchPoint, slop = MOVE
  *  `updateDragSelection`: press, then every move extends the range, no slop and
  *  no timer, because a held mouse button means exactly one thing) and this
  *  module (which owns the touch gesture and only calls it a selection after a
- *  750ms press or a grab on a handle — ONLYOFFICE's `Scroll` vs `Select` modes,
- *  `docs/148` §3, and the same split iOS, Android, Word mobile and Docs mobile
- *  all ship).
+ *  750ms press or a grab on a handle — the same split iOS, Android, Word mobile
+ *  and Docs mobile all ship).
  *
  *  ## Why this exists, measured
  *
@@ -302,12 +300,10 @@ export function orderEnds<T extends { rect: readonly number[] }>(anchor: T, focu
 /** Where the loupe goes, in client coordinates, so that it never leaves the
  *  window.
  *
- *  ONLYOFFICE draw it `MAGNIFIER_GAP_PX` above the finger and let it run off
- *  the top of the canvas (`CheckGlass` gives `dstY` a negative value and clips).
- *  Nothing here may paint outside the window — the sibling of the
- *  no-horizontal-scroll rule `docs/148` §6 states — so at the top of the screen
- *  it FLIPS below the finger instead, which is also the only placement that
- *  leaves the text visible there.
+ *  It sits `MAGNIFIER_GAP_PX` above the finger. Nothing here may paint outside
+ *  the window — the sibling of the no-horizontal-scroll rule — so at the top of
+ *  the screen it FLIPS below the finger instead, which is also the only
+ *  placement that leaves the text visible there.
  */
 export interface MagnifierPlacementInput {
   x: number;
@@ -425,8 +421,7 @@ export function createTouchSelection(io: TouchSelectionIo) {
   };
 
   /** Selects the word under a point, the same routine the mouse's double click
-   *  uses. ONLYOFFICE route both gestures through one click counter for exactly
-   *  this reason; two implementations of "what is a word here" diverge. */
+   *  uses. Two implementations of "what is a word here" diverge. */
   function selectWord(page: TouchSelectionPage, event: TouchSelectionClientPoint): boolean {
     const at = io.anchorAt(page, event);
     if (!at) return false;
@@ -472,7 +467,7 @@ export function createTouchSelection(io: TouchSelectionIo) {
     const { rect: box, sx, sy } = io.scaleOf(page);
     // Clear of the line rather than on top of it: the start dot hangs above the
     // caret's top and the end dot below its bottom, so neither covers the text
-    // it marks. ONLYOFFICE offset theirs by 5px for the same reason (`:1911`).
+    // it marks.
     const cx = x * sx;
     const cy =
       which === "start" ? y * sy - HANDLE_DOT_PX / 2 : (y + h) * sy + HANDLE_DOT_PX / 2;
@@ -639,7 +634,7 @@ export function createTouchSelection(io: TouchSelectionIo) {
         // Whether or not there is a word here, the finger now owns an endpoint:
         // on a word, this extends the selection Android-style; in whitespace,
         // `wordAt` answers nothing, the caret stays collapsed, and the finger
-        // drags the caret — ONLYOFFICE's `Cursor` mode and iOS's behaviour. One
+        // drags the caret — iOS's behaviour. One
         // mechanism, both readings.
         selectWord(page, at);
         const selection = io.selection();
@@ -667,7 +662,7 @@ export function createTouchSelection(io: TouchSelectionIo) {
     // A scroll, not a press. Drop the timer: a phone scroll routinely lasts
     // longer than 750ms, so without this the press would fire in the middle of
     // one and select a word out from under a moving finger. That is the whole
-    // job of `MoveMinDist` and it is why ONLYOFFICE measured it.
+    // job of `MOVE_MIN_DIST_PX`.
     //
     // Nothing else is done here, and this note used to say why in terms that
     // were WRONG. It read: the mouse drag machine lets go by itself, because

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Link-card previews (UNF-01). The app fetches the page. Only cards a person inserted in this
-// tab are unfurled (ADR-035: agent-inserted links stay inert until a person acts); the result is
+// Link-card previews. The app fetches the page. Only cards a person inserted in this tab are
+// unfurled (agent-inserted links stay inert until a person acts); the result is
 // written into the card's attributes once, so every viewer and every export sees it.
 
 import { hostOf } from "./embeds";

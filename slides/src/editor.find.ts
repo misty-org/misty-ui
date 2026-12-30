@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Home > Editing: Find (Ctrl+F) and Replace (Ctrl+H), and Home > Slides: Reset
-// (`UX-006`).
+// Home > Editing: Find (Ctrl+F) and Replace (Ctrl+H), and Home > Slides: Reset.
 //
 // Find searches every text body of every slide, in slide order and then shape order,
 // through the engine (`find_text`); Find Next goes to the next match's slide and

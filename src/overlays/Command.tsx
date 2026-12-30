@@ -81,7 +81,7 @@ const CommandGroup = React.forwardRef<
   <CommandPrimitive.Group
     ref={ref}
     className={cn(
-      "overflow-hidden p-1 text-cream [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:gap-0.5",
+      "overflow-hidden p-1 text-cream [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:min-w-0 [&_[cmdk-group-items]]:grid-cols-[minmax(0,1fr)] [&_[cmdk-group-items]]:gap-0.5",
       "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-meta",
       "[&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-cream-muted",
       className,

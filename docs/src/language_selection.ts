@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // The language of the selected text: read it in the status bar, set it from a
-// dialog (`docs/153` `review.proofing-language-selection` and
-// `text.language-of-selection`; `docs/168` batch 27; `docs/109` RM-42).
+// dialog.
 //
 // THE SHAPE, FROM THE REFERENCES.
 //
@@ -10,10 +9,6 @@
 //     click on it opens Review ▸ Language ▸ Set Proofing Language — a searchable
 //     list of languages, the ones with proofing tools marked, applied to the
 //     selection.
-//   * ONLYOFFICE: the same pair. The status bar's language button carries the
-//     selection's language and opens `Common.Views.LanguageDialog`; the engine
-//     call is `asc_docs_api.put_TextPrLang`, a text-property change
-//     (`sdkjs/word/api.js:3569-3579`).
 //   * Google Docs has only a document language (File ▸ Language), no per-run
 //     one, so it contributes nothing here.
 //
@@ -23,7 +18,7 @@
 // step through the existing `FormatText` operation, tracked like any other
 // character change, and saved as `w:lang`.
 //
-// WHAT A CARET MEANS. With nothing selected, Word and ONLYOFFICE apply a
+// WHAT A CARET MEANS. With nothing selected, Word applies a
 // character property to the word the caret is in; at a caret between words it
 // arms the property for what is typed next. This does the same, so "click in a
 // word, set French" re-checks that word in French.
@@ -222,7 +217,7 @@ export const languageSelectionHooks = defineLocal("languageSelection", () => ({ 
 /**
  * Wires the status-bar language item and the Set Language dialog.
  *
- * `ed` is the editor context (docs/177); this reads `doc`, `selection`,
+ * `ed` is the editor context; this reads `doc`, `selection`,
  * `reviewMode`, `pendingFormat` (and sets it), `settings`, `runEdit`,
  * `setStatus`, `updateToolbar`, `blockMutationInViewing` and
  * `focusEditorSurface`, and calls `locale()` for the reader's language.

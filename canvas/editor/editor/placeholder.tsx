@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Placeholders for heavy blocks before they load (prototype large-tables 2a-2d, 4b; ADR-076):
+// Placeholders for heavy blocks before they load (prototype large-tables 2a-2d, 4b):
 // static grey shapes sized from the header (no shimmer), "Loading" only after 400 ms, failed
 // loads retried with backoff and a visible countdown (five tries, then only Retry now), and
 // "Not on this device" for blocks never loaded while offline.
@@ -23,7 +23,7 @@ export interface PhInfo {
 }
 
 /** 12,345: grouped by hand (the first `toLocaleString` loads the locale data, 20-35 ms of the
- *  first screen under a 4x throttle, PSYNC-BUG-3). */
+ *  first screen under a 4x throttle). */
 export const fmt = (n: number) => String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 function useOnline() {

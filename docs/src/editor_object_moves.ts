@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Object alt text, moving and nudging an object with snap guides, and entering
-// an object's text. Moved out of `main.js` unchanged (docs/177); it reaches the
+// an object's text. Moved out of `main.js` unchanged; it reaches the
 // rest of the editor only through the context `ed`.
 import { OBJECT_LABELS, traversalRoot } from "./object_traversal";
 import { defineModal } from "./modal";
@@ -103,7 +103,7 @@ export const altTextLocal = defineLocal("altText", () => ({
   input: null as ((text: string) => void) | null,
 }));
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createObjectMoves(ed: EditorObjectMovesEd) {
   // ---- Object alt text + crop dialogs -----------------------------------------
@@ -191,7 +191,7 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
   // Threshold (twips) beyond which a float body drag counts as a move, not a click.
   const MOVE_THRESHOLD_TWIP = 40;
 
-  /** Begins a floating-object move drag (docs/85 §5.3): previews an outline that
+  /** Begins a floating-object move drag: previews an outline that
    *  follows the pointer; the model is untouched until release. */
   // How close a dragged edge comes before the page pulls it onto a line, in CSS
   // pixels — converted to twips at the CURRENT zoom, so the pull is the same
@@ -357,8 +357,8 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
    *
    *  A shape inside a group moves by a DELTA in its own parent's space;
    *  everything else sets an absolute page position. Using the absolute call for
-   *  both is what made dragging a grouped shape move the whole group
-   *  (`docs/109` HF-173) — the object being dragged was the child and the object
+   *  both is what made dragging a grouped shape move the whole group — the
+   *  object being dragged was the child and the object
    *  being moved was its root. */
   function commitObjectMove(drag: ObjectMoveDrag) {
     if (drag.child) {
@@ -384,7 +384,7 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     ed.drawSelection();
   }
 
-  /** Enters a container object's edit mode (docs/85 §4.3). A leaf object (image)
+  /** Enters a container object's edit mode. A leaf object (image)
    *  has no edit mode — its primary context action is a later image slice. Placing
    *  a caret *inside* a text box's flowed body is the P1G-OBJ-TEXTBOX slice; here
    *  the grammar transitions state and the surrounding-text caret is shown. */
@@ -442,8 +442,8 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     return null;
   }
 
-  /** Paints a clickable target over each checklist item's checkbox marker (docs/67
-   *  — checklist authoring). The checkbox glyph itself is baked into the page raster
+  /** Paints a clickable target over each checklist item's checkbox marker (checklist
+   *  authoring). The checkbox glyph itself is baked into the page raster
    *  by the layout engine; this overlay is the *model-as-truth* click target
    *  (`doc.checklistMarkers()` gives each marker's engine rect + node + state) that
    *  toggles the item's checked state via one edit op, then re-renders. Like the

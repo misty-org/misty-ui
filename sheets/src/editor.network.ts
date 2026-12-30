@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Network access for macros and custom functions, only when the person allows
-// it (`MACRO-13`, docs/99 §5a). The page's half.
+// it. The page's half.
 //
 // A script never holds a network primitive. What it calls `fetch` is a stub
 // (`macro.net-stub.js`) that posts `{type:"net", id, asker, request}` here.
@@ -31,13 +31,12 @@
 //
 // ## The document id
 //
-// docs/99 §5a keys a grant by the workbook's document id (XL-FEAT-113). That
-// id is not built yet, so this uses the half of XL-FEAT-113's design that
-// needs nothing written into a file: an opened file is the SHA-256 of its
-// bytes, and a workbook that did not come from bytes (new, joined, recovered)
-// gets an id for this tab only. That is narrower than a carried id — a grant
-// does not follow a file through a save, so the person is asked again — and
-// never wider.
+// The design keys a grant by the workbook's document id. That id is not built
+// yet, so this uses the half of the design that needs nothing written into a
+// file: an opened file is the SHA-256 of its bytes, and a workbook that did not
+// come from bytes (new, joined, recovered) gets an id for this tab only. That
+// is narrower than a carried id — a grant does not follow a file through a
+// save, so the person is asked again — and never wider.
 
 import { editorSignal } from "./dom_root";
 import { currentScope, elementOf } from "./scope";
@@ -253,7 +252,7 @@ class NetError extends Error {
   }
 }
 
-/// Make the request with docs/99 §5a's fixed options and read at most 5 MB
+/// Make the request with the fixed options and read at most 5 MB
 /// of the reply as text. Resolves `{status, text}`; throws `NetError`.
 async function perform(
   url: string,
@@ -538,8 +537,8 @@ function enableAll(): void {
   renderBar();
   // A custom function the person disabled answered #VALUE!, and that answer is
   // cached under the key a fresh call would use. Excel's Enable Content
-  // refreshes what it unblocks, so ask every custom function again
-  // (`MACRO-19`); a macro is simply run again by the person.
+  // refreshes what it unblocks, so ask every custom function again; a macro is
+  // simply run again by the person.
   if (functionsUnblocked) {
     try { wasm.session_refresh_custom_functions(); } catch { /* an older engine: the next recalculation answers */ }
     draw();

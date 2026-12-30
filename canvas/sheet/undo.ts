@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// SHEET-07 (frame 6a): undo reverts your own step only. If someone changed a cell of that step
+// Undo reverts your own step only. If someone changed a cell of that step
 // since, their newer value stays and the caller says so ("1 cell kept Lea's newer value").
 //
 // Yjs already keeps a newer value written over one of your map entries. It does not when your

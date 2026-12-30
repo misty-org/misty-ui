@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 // Arrow keys walk a menu; that is what `role="menu"` promises. One
-// implementation for the small footer menus (the interface language, the PDF
-// layout), so they cannot drift apart. Free of DOM globals at import, so a
-// module that is unit-tested in Node can import it.
+// implementation for the small footer menus, so they cannot drift apart. Free of
+// DOM globals at import, so a module that is unit-tested in Node can import it.
 
 /**
  * Wires ArrowDown / ArrowUp (wrapping), Home and End on `list`, moving focus

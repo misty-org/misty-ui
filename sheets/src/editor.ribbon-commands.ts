@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The ribbon's content-parity commands (XL-UX-037, 040, 041, 042, 043).
+// The ribbon's content-parity commands (040, 041, 042, 043).
 //
 // Excel's Conditional Formatting menu, Function Library, Page Setup, Scale to
 // Fit, Sheet Options, Comments, Show, Zoom and Window groups, as commands the
@@ -9,9 +9,9 @@
 // capability the editor or the engine already has** — a page-setup attribute,
 // a conditional-format rule kind, the Function Arguments step, the zoom — so
 // nothing here is a second implementation, and nothing is a button for a
-// feature that does not exist (docs/95 rule 9, docs/91 §8): Excel's controls
-// whose features are not built (Icon Sets, A Date Occurring, Red Border,
-// Custom Format…, Background, Show Comments, Spelling) are simply absent.
+// feature that does not exist: Excel's controls whose features are not built
+// (Icon Sets, A Date Occurring, Red Border, Custom Format…, Background, Show
+// Comments, Spelling) are simply absent.
 //
 // Wording, order and preset colours are Excel for Microsoft 365's, en-US.
 // Where Microsoft's documentation does not state them they are from memory of
@@ -100,7 +100,7 @@ export interface RibbonCommandSpec {
 
 export type RibbonCommandRegistrar = (id: string, spec: RibbonCommandSpec) => void;
 
-/* ── Conditional Formatting (XL-UX-037) ─────────────────────────────────── */
+/* ── Conditional Formatting ─────────────────────────────────── */
 
 /// Excel's "with" presets, in its order: a fill and a text colour each. Red
 /// Border and Custom Format… are left out — the engine's rule carries a fill
@@ -295,7 +295,7 @@ const COLOR_SCALES: readonly (readonly [string, string, readonly string[]])[] = 
   ["yellow-green", "Yellow - Green Color Scale", [GREEN, YELLOW]],
 ];
 
-/* ── Page Layout (XL-UX-040) ────────────────────────────────────────────── */
+/* ── Page Layout ────────────────────────────────────────────── */
 
 const pageSetup = (): Record<string, string> => {
   try { return JSON.parse(wasm.session_page_setup(state.sheet)) as Record<string, string>; }
@@ -345,7 +345,7 @@ function setFit(axis: "Width" | "Height", n: number): void {
 const FIT_VALUES = [{ label: "Automatic", v: "0" }, ...Array.from({ length: 9 }, (_, i) => ({ label: `${i + 1} page${i ? "s" : ""}`, v: String(i + 1) }))];
 const fitLabel = (n: number): string => (n ? `${n} page${n > 1 ? "s" : ""}` : "Automatic");
 
-/* ── Review ▸ Comments (XL-UX-042) ──────────────────────────────────────── */
+/* ── Review ▸ Comments ──────────────────────────────────────── */
 
 /// Every commented cell on the sheet, in reading order (row, then column).
 function commentedCells(): CommentCoord[] {
@@ -354,7 +354,7 @@ function commentedCells(): CommentCoord[] {
   return threadedOnly(cells).sort((x, y) => x.r - y.r || x.c - y.c);
 }
 /// Comments, not notes: Excel's Review ▸ Comments verbs act on threads, and a
-/// note is its own thing with its own group (XL-UX-039). `session_comments`
+/// note is its own thing with its own group. `session_comments`
 /// lists every annotated cell, so the notes are filtered out here.
 function threadedOnly(cells: CommentCoord[]): CommentCoord[] {
   return cells.filter((c) => isThreadedComment(readThread(c.r, c.c)));
@@ -377,7 +377,7 @@ function commentsInSelection(): CommentCoord[] {
   try { return threadedOnly(JSON.parse(wasm.session_comments(state.sheet, s.r0, s.c0, s.r1, s.c1)) as CommentCoord[]); } catch { return []; }
 }
 
-/* ── View (XL-UX-043) ───────────────────────────────────────────────────── */
+/* ── View ───────────────────────────────────────────────────── */
 
 /// Zoom to Selection: the largest zoom at which the selection fits the grid,
 /// then scrolled to it — Excel's "Fit selection".
@@ -500,7 +500,7 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
     tryEdit(() => wasm.session_clear_cf(state.sheet, 0, 0, 1048575, 16383));
   } });
 
-  // Formulas ▸ Function Library (XL-UX-041). Each category drops the
+  // Formulas ▸ Function Library. Each category drops the
   // implemented functions in it; choosing one opens Function Arguments.
   // Cube is left out of More Functions: the engine implements none of them.
   const library = (category: string) => async (): Promise<Array<RibbonCommandMenuEntry | "-">> => {
@@ -529,7 +529,7 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
   }
   R("formulas.autosum.more-functions", { label: "More Functions…", run: () => insertFunctionDialog() });
 
-  // Page Layout ▸ Page Setup (XL-UX-040).
+  // Page Layout ▸ Page Setup.
   for (const [key, label, values] of MARGINS) {
     R(`page.margins.${key}`, {
       label,
@@ -630,7 +630,7 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
     });
   }
 
-  // Review ▸ Comments (XL-UX-042).
+  // Review ▸ Comments.
   R("review.delete-comment", {
     label: "Delete Comment",
     enabled: () => commentsInSelection().length > 0,
@@ -644,7 +644,7 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
   R("review.previous-comment", { label: "Previous Comment", run: () => stepComment(-1) });
   R("review.next-comment", { label: "Next Comment", run: () => stepComment(1) });
 
-  // View ▸ Show, Zoom and Window (XL-UX-043).
+  // View ▸ Show, Zoom and Window.
   R("view.show.formula-bar", {
     label: "Formula Bar",
     // A host that hid the formula bar (`?hide=formulabar`) decided it; there

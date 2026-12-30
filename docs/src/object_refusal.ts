@@ -3,7 +3,7 @@
 // Why a selected object will not do what was asked of it.
 //
 // The engine decides, per carrier, which of ten structural operations an object
-// supports, and since `docs/109` HF-259 it publishes a REASON beside every `false`
+// supports, and it publishes a REASON beside every `false`
 // one (`capabilityReasons` on a hit payload, the same key on every `objectOrder`
 // entry). Nothing read it: the chrome gated on the bare booleans, so a refused
 // gesture did nothing and said nothing. The live case is the commonest picture

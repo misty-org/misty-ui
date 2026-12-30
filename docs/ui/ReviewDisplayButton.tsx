@@ -14,7 +14,7 @@ export function ReviewDisplayButton() {
   const hasDoc = useSlice(reviewDisplaySlice, (state) => state.hasDoc);
   const reflected = useSlice(reviewDisplaySlice, (state) => state.mode !== null);
   // The authored title, through the catalogue when it has arrived: chrome
-  // reflected at boot must not paint a raw key (chrome-raw-keys, SKILL §11).
+  // reflected at boot must not paint a raw key (chrome-raw-keys).
   return (
     <button
       id="reviewDisplayBtn"

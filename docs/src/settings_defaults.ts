@@ -3,7 +3,7 @@
 // What the editor believes before anyone has told it anything.
 //
 // Pure data, no DOM, no engine — which is why it can live here and be read by a
-// unit test, and why `docs/125` names it as the layer a host configuration sits
+// unit test, and why the design names it as the layer a host configuration sits
 // on top of: an embedded editor's defaults are the host's to choose, and a
 // module is something a host can import and a 17,000-line browser script is not.
 //
@@ -40,7 +40,7 @@ export const PRODUCT_DEFAULTS: Readonly<EditorSettings> = Object.freeze({
   autosave: true,
   // Spelling. On by default because a plain <textarea> checks spelling and an
   // editor that does not is visibly behind one; remembered, because a user who
-  // turned it off did not mean "until the next reload" (docs/114 §5.6).
+  // turned it off did not mean "until the next reload".
   spellCheck: true,
   // Grammar. A SEPARATE switch from spelling, as in Word: the two checks are
   // independent, they mark differently, and the owner rates grammar the more
@@ -52,26 +52,26 @@ export const PRODUCT_DEFAULTS: Readonly<EditorSettings> = Object.freeze({
   // user could not see why the answer changed.
   spellLanguage: "en-US",
 
-  // ── Version history (docs/139, docs/140, ADR-038; HF-068 / OO-004) ─────────
+  // ── Version history ─────────
   //
   // The owner's ruling, verbatim in substance: "you can keep it in config.. or
   // in setting … like for version around 20-30 or retain for 7 days". So the
   // policy is configurable, here, with both a count cap and an age window — and
   // the two are NOT the same kind of rule, which is the part the ruling left
-  // open and ADR-038 settles: the count and the byte budget are CEILINGS that
-  // always apply, while the age window is a floor on how long history is kept
-  // and never a licence to empty a timeline. `version_history.mjs` clamps every
-  // value below to the engine's hard limits, because a stored preference is
-  // untrusted input like any other.
+  // open and the design settles: the count and the byte budget are CEILINGS
+  // that always apply, while the age window is a floor on how long history is
+  // kept and never a licence to empty a timeline. `version_history.mjs` clamps
+  // every value below to the engine's hard limits, because a stored preference
+  // is untrusted input like any other.
 
   // On by default, for autosave's reason: a document-safety net nobody switches
   // on is not one. It rides on the autosave path, so turning autosave off turns
   // this off with it — one switch cannot promise what the other has stopped
-  // doing. (docs/139 §18 question 2.)
+  // doing.
   versionHistory: true,
 
   // The count ceiling, in the middle of the owner's 20–30 band. 25 checkpoints
-  // of the 471-page worst case docs/112 measured (2.4 MB each) is ~60 MB, so
+  // of the 471-page worst case the design measured (2.4 MB each) is ~60 MB, so
   // the count normally binds before the byte budget does.
   versionRetentionCount: 25,
 
@@ -86,7 +86,7 @@ export const PRODUCT_DEFAULTS: Readonly<EditorSettings> = Object.freeze({
   // like before my last session?" rather than only "what does it look like now".
   versionRetentionFloor: 3,
 
-  // The byte budget, the bound docs/140 §13 and HF-068 ask for by name. Media
+  // The byte budget, the bound the design asks for by name. Media
   // heavy documents hit bytes long before they hit the count, and the quota this
   // shares with drafts is the browser's, not ours.
   versionRetentionMegabytes: 120,
@@ -100,7 +100,7 @@ export const PRODUCT_DEFAULTS: Readonly<EditorSettings> = Object.freeze({
   versionIntervalMinutes: 10,
 
   // How many versions may be NAMED. Named versions are never pruned
-  // automatically (docs/139 §8.7, VH-006), so without a cap a user could pin
+  // automatically, so without a cap a user could pin
   // the store solid and then be refused every new version — the refusal being
   // correct and the wedge being avoidable. Google Docs allows 40 named
   // versions; 15 of 25 leaves ten slots that automatic capture can always use.

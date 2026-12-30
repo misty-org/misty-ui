@@ -60,10 +60,10 @@ function within(v: number, lo: number, hi: number, tol: number): boolean {
  *  The zone is a PIXEL distance, and a row is not. A table inserted at default
  *  height paints rows about 18px tall, so a flat ±5px zone claimed ten of those
  *  eighteen pixels and a click in the bottom quarter of an ordinary row started
- *  a resize instead of placing the caret. Word and ONLYOFFICE both keep the grab
- *  zone small relative to the band — ONLYOFFICE at ±3px absolute — and a
- *  proportion holds that property at every row height instead of trading a big
- *  row's forgiveness for a small row's correctness.
+ *  a resize instead of placing the caret. Word keeps the grab zone small
+ *  relative to the band, and a proportion holds that property at every row
+ *  height instead of trading a big row's forgiveness for a small row's
+ *  correctness.
  *
  *  At 0.2 the zone is at most 40% of the shorter band it separates, so the
  *  middle 60% of even the shortest row always belongs to the text in it. */
@@ -86,17 +86,15 @@ function clampedTolerance(edges: readonly TableChromeEdge[], index: number, tol:
  * The table boundary within tolerance of the page-local point `(x, y)`, or
  * `null`. Coordinates and tolerances are twips.
  *
- * **Row wins at a crossing, and that is a decision rather than an accident.**
- * ONLYOFFICE tests `Border = 0` (top) and `2` (bottom) before `3`/`1`
- * (left/right) in `CTable.prototype.private_CheckHitInBorder`, so a corner
- * resolves to the horizontal edge there too; and a user travelling along a row
+ * **Row wins at a crossing, and that is a decision rather than an accident.** A
+ * corner resolves to the horizontal edge, and a user travelling along a row
  * edge must not have the gesture change under them at every column it crosses.
  *
  * **A boundary's zone never reaches back over the table's leading border.**
  * Along its own length it starts `inset` past the leading edge, where the
  * gutter's strip ends (`table_gutter_zones.mjs` `INSIDE_PX`), and it used to
  * reach `tol` OUTSIDE the table there, over the strip and the line above, so
- * two targets contested the same pixels (HF-342). It still reaches `tol` past
+ * two targets contested the same pixels. It still reaches `tol` past
  * the trailing end, where nothing else lives.
  *
  * `tables` is the `tableChromeOnPage` payload for one page. Complexity is
@@ -144,7 +142,7 @@ export function boundaryAt(
  * **Refuse by not arming the zone, not by painting a handle and failing on
  * release.** The old column handles were painted and draggable in Viewing and
  * Suggesting and the refusal arrived on pointer-up — a dead control that looked
- * live (`docs/141` TBL-35). Here the cursor never promises what the mode will not
+ * live. Here the cursor never promises what the mode will not
  * do.
  *
  * @param {Array} tables the page's tables
@@ -169,7 +167,7 @@ export function armTableBoundary(
   if (!boundary) return { boundary: null, refusal: "" };
   if (mode.editsBlocked) return { boundary: null, refusal: "" };
   if (mode.geometryBlocked) return { boundary: null, refusal: "table.reason.notTracked" };
-  // Every column boundary is draggable on a merged table too (`docs/171`): the
+  // Every column boundary is draggable on a merged table too: the
   // engine moves the line between two grid columns and a merged cell over it
   // keeps its total width.
   return { boundary, refusal: "" };

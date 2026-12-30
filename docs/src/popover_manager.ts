@@ -6,7 +6,7 @@
 // It was ninety lines in the middle of `main.js`, which meant every surface
 // that wanted this behaviour had to be built in `main.js` too — and the ones
 // built in modules got it by having the manager handed down to them a function
-// at a time. That is the HF-085 seam problem in miniature: the rule was
+// at a time. That is the seam problem in miniature: the rule was
 // reachable only from the file that happened to hold it, and the footer's
 // language picker is the surface that made that cost visible.
 //
@@ -150,7 +150,7 @@ export function openPopover(p: Popover, { keyboard = false, anchor = p.btn, anch
   );
   p.menu.style.left = `${at.left}px`;
   p.menu.style.top = `${at.top}px`;
-  // Opened from the keyboard, the popover takes focus (docs/104 HF-070: it used
+  // Opened from the keyboard, the popover takes focus (it used
   // to leave focus on the trigger, so reaching a swatch meant tabbing through
   // the rest of the ribbon first). Opened by pointer it deliberately does NOT,
   // because these menus preserve the document selection on mouse interaction —
@@ -161,7 +161,7 @@ export function openPopover(p: Popover, { keyboard = false, anchor = p.btn, anch
 // A control that reports itself as the current choice. Focus belongs on it
 // rather than on the first row: opening the spacing menu should land on the
 // spacing this paragraph already has, the way a native menu opens on its checked
-// item, so the arrow keys start from where the user is (docs/104 HF-070).
+// item, so the arrow keys start from where the user is.
 const CHECKED_SELECTOR = '[aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]';
 
 /** Focuses the checked control inside `container`, or the first visible, enabled
@@ -178,7 +178,7 @@ export function focusFirstIn(container: ParentNode): HTMLElement | null {
 }
 
 export function closePopover(p: Popover): void {
-  // Closing must not strand the keyboard (audit DIALOGS-05): if focus is inside
+  // Closing must not strand the keyboard: if focus is inside
   // the menu it goes back to where the person was when it opened — the trigger
   // for a keyboard open, the document for a pointer or palette open. When that
   // is gone, the trigger; when the trigger is not on screen either (a gallery

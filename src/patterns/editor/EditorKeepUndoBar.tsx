@@ -62,7 +62,7 @@ export function EditorKeepUndoBar({
     >
       <div className="flex min-w-0 items-center gap-2">
         {onPrevious && onNext ? (
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-(--ui-control-gap)">
             <IconButton label="Previous change" disabled={busy || count === 0} onClick={onPrevious}>
               <ChevronUp />
             </IconButton>

@@ -38,7 +38,7 @@ export function dismissSuggest() {
   suggestStore.set(null);
 }
 
-/** `onKey`: a menu with its own keyboard model (the insert menu, INS-01) handles keys first;
+/** `onKey`: a menu with its own keyboard model (the insert menu) handles keys first;
  *  `true` handled, `false` not, `undefined` the default list keys below. */
 export function suggestRender(kind: SuggestState["kind"], onKey?: (e: KeyboardEvent) => boolean | undefined) {
   return () => {

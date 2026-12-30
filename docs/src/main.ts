@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Misty Docs WASM viewer — P1G-001 harness.
+// Misty Docs WASM viewer.
 //
 // Loads `misty-docs-wasm`, opens a local `.docx`, and paints pages on canvas: the
-// browser-first surface the viewer→editor is built and fine-tuned on (docs 56/57);
-// no server, deployable as static files (e.g. GitHub Pages).
+// browser-first surface the viewer→editor is built and fine-tuned on (the
+// design); no server, deployable as static files (e.g. GitHub Pages).
 
 // The measurement layer's five free functions. FREE, not methods on a document,
 // because a unit preference belongs to the person and governs dialogs that open
@@ -127,7 +127,6 @@ import { createDocumentSettings } from "./editor_document_settings";
 import { createChromeModes } from "./editor_chrome_modes";
 import { followPropertiesTab, startDockManager } from "./dock_manager";
 import { installKeyTips } from "./key_tips";
-import type { createPdfCommands } from "./pdf_commands";
 import type { createCompactToolbar } from "./compact_toolbar";
 import type { offerableDrafts } from "./drafts";
 import { clearDocsHost, setDocsHost, type DocsHost } from "./docs_host";
@@ -613,7 +612,6 @@ function createEditor(options: BootOptions) {
     readonly pageSetupBtn: typeof viewUi.pageSetupBtn;
     pageWindow: typeof pageWindow;
     readonly pages: typeof pages;
-    pdfCommands: typeof pdfCommands;
     headerFooterBand: typeof headerFooterBand;
     readonly pagesEl: typeof viewportUi.pagesEl;
     readonly pagesPanelView: typeof pagesPanelView;
@@ -926,7 +924,7 @@ function createEditor(options: BootOptions) {
   }
 
   // editor-context:begin
-  /** The editor context (docs/177): the one object every extracted module is handed.
+  /** The editor context: the one object every extracted module is handed.
    *  Each entry is a live view of a binding this file still owns, read lazily, so a
    *  module sees the value at call time exactly as the code did before it moved. */
   const editorScope = options.scope;
@@ -1253,7 +1251,6 @@ function createEditor(options: BootOptions) {
     get pageSetupBtn() { return viewUi.pageSetupBtn; },
     get pageWindow() { return pageWindow; }, set pageWindow(v: typeof pageWindow) { pageWindow = v; },
     get pages() { return pages; },
-    get pdfCommands() { return pdfCommands; }, set pdfCommands(v: typeof pdfCommands) { pdfCommands = v; },
     get headerFooterBand() { return headerFooterBand; }, set headerFooterBand(v: typeof headerFooterBand) { headerFooterBand = v; },
     get pagesEl() { return viewportUi.pagesEl; },
     get pagesPanelView() { return pagesPanelView; },
@@ -1653,14 +1650,14 @@ function createEditor(options: BootOptions) {
    *
    *  The engine answers this (`editingUnavailableReason`), and exactly one
    *  document in the product says anything: one too large to lay out whole, which
-   *  the viewer opens one page-window at a time (`docs/113` §8.3/§8.7). Unlike
+   *  the viewer opens one page-window at a time. Unlike
    *  Viewing mode — a choice the reader can reverse — this one cannot be switched
    *  off, which is why the mode buttons are disabled and the banner loses its
    *  "Switch to editing" escape. */
   let readOnlyReason!: string;
   let activeReviewCommentId!: string | null;
 
-  // The "Show changes" markup preview (docs/93): renders struck deletions +
+  // The "Show changes" markup preview: renders struck deletions +
   // author-colored insertions + highlighted comments from the engine's markup
   // layout. A view toggle — it never changes the model or the caret. Reachable
   // from the View menu / palette (`view.showChanges`), and bound to the review
@@ -1713,7 +1710,7 @@ function createEditor(options: BootOptions) {
   let reviewComposerState!: ReviewComposerState | null;
   let reviewDeleteConfirmId!: string | null;
   let reviewMarginFrame!: number;
-  // Sidebar virtualization (REVIEW-GAP-020). The full render (on content edit /
+  // Sidebar virtualization. The full render (on content edit /
   // resize) computes every item's stacked document-scroll position once and keeps
   // it in `reviewLayout`; scrolling only re-windows that precomputed layout, never
   // re-parsing the review payload or rebuilding cards. `reviewCardCache` retains
@@ -1724,10 +1721,10 @@ function createEditor(options: BootOptions) {
   // A caret→card index rebuilt each render: for every shown item, its card id and
   // the model anchor range (node + byte offsets) its text occupies, so a caret
   // landing in a commented or tracked-changed range can expand that exact card
-  // (REVIEW-GAP-019 caret-driven expansion, for comments AND revisions).
+  // (caret-driven expansion, for comments AND revisions).
   let reviewAnchorIndex!: ReviewAnchorIndexEntry[];
   let reviewCardCache!: Map<string, ReviewCardEntry>;
-  // RC-12 / RC-11: the quoted anchor text per comment, and the comment being edited, outlive a card rebuild.
+  // The quoted anchor text per comment, and the comment being edited, outlive a card rebuild.
   let commentQuotes!: ReturnType<typeof createCommentQuotes>;
   let commentEdit!: ReturnType<typeof createCommentEditState>;
   let reviewWindowFrame!: number;
@@ -1735,13 +1732,13 @@ function createEditor(options: BootOptions) {
   // already-present card instead of a blank gap before the next frame mounts it.
   const REVIEW_WINDOW_OVERSCAN = 800;
   // The responsive ladder — both rungs, the `phone-mode` class and the soft
-  // keyboard's inset — is `phone_chrome.mjs` (docs/148). Crossing a rung swaps
+  // keyboard's inset — is `phone_chrome.mjs`. Crossing a rung swaps
   // the layout SHAPE, so it needs a re-render, not a repaint.
   let phoneChrome!: ReturnType<typeof createPhoneChrome>;
-  /** True while the review surface should render as a bottom sheet (HF-088). */
+  /** True while the review surface should render as a bottom sheet. */
   const reviewSheetMode = () => phoneChrome.reviewSheet();
 
-  /** Reads the typed comment/revision review data (docs/81 REVIEW-GAP-022's
+  /** Reads the typed comment/revision review data (the
    *  `listComments`/`listRevisions`), shaped like the legacy combined
    *  `reviewSummary()` payload so `summary.comments`/`summary.revisions` call
    *  sites are unchanged. Prefer `doc.listComments()`/`doc.listRevisions()`
@@ -1762,7 +1759,7 @@ function createEditor(options: BootOptions) {
     "paragraph_mark_deletion",
   ]);
 
-  /** Where a paragraph-level revision is drawn (docs/108 Decision 4).
+  /** Where a paragraph-level revision is drawn.
    *
    *  A paragraph mark revision is a pilcrow-sized marker at the end of the
    *  paragraph, where the mark is. A paragraph formatting change is a bar in the
@@ -1806,7 +1803,7 @@ function createEditor(options: BootOptions) {
   let doc!: WasmDocument | null;
   /** F6 / Shift+F6 between the window's regions (`region_focus.mjs`); early, because the registry reads it. */
   let regionCycle!: ReturnType<typeof createRegionCycle>;
-  /** Measures the rest of a document that opened on a prefix (`docs/116` §7). */
+  /** Measures the rest of a document that opened on a prefix. */
   let backgroundMeasure!: ReturnType<typeof createBackgroundMeasure> | null;
   /** Monotonic token so a slow render from a previous file/zoom is discarded. */
   let renderToken!: number;
@@ -1855,25 +1852,25 @@ function createEditor(options: BootOptions) {
       focus.offset === implicitCaretAt.offset
     );
   }
-  /** Current object selection (docs/85 §3.2 `Selection::Object`): a drawing/image/
+  /** Current object selection (`Selection::Object`): a drawing/image/
    * text box selected as a unit, distinct from the text caret/range in `selection`.
    * `mode` is the interaction-grammar state (§4): "selected" shows the outline +
    * handles; "editing" is inside a container object's content. `null` = no object
    * selected. `selection` still holds a caret at the object's surrounding-text
    * anchor so a two-step Escape can collapse back to it. */
   let objectSelection!: ObjectSelection | null; // { node, kind, mode: "selected" | "editing" } | null
-  /** Active object resize drag (docs/85 §5.3): a handle drag that previews as host
+  /** Active object resize drag: a handle drag that previews as host
    * chrome and commits ONE `SetExtent` op on release. `null` when not resizing. */
   /** Active image-crop session — the Word/Docs-style direct-manipulation crop: the
    * selected image shows crop handles + a dimmed overlay of the region being cut,
    * dragged live and committed as ONE `SetImageCrop` op on Enter / click-away.
    * `{ node, box:[x,y,w,h twips], crop:{l,t,r,b fractions}, handleDrag }` or null. */
   let objectCropSession!: ObjectCropSession | null;
-  /** Active floating-object move drag (docs/85 §5.3): a body drag that previews an
+  /** Active floating-object move drag: a body drag that previews an
    * outline and commits ONE `SetAnchor` (position) on release. `null` when idle. */
   let objectMoveDrag!: ObjectMoveDrag | null;
   /** Current table-cell selection overlay, separate from text ranges. */
-  // The table CELL SELECTION (`docs/141` D-3). One rectangle, `{ anchorNode,
+  // The table CELL SELECTION. One rectangle, `{ anchorNode,
   // focusNode }`, for every shape of table selection there is — a drag, a row, a
   // column, the whole table — because three degenerate rectangles and a real one
   // are one type, not two (`table_range.mjs`).
@@ -1889,8 +1886,6 @@ function createEditor(options: BootOptions) {
   let chromeRefreshA11y!: boolean;
   /** The model-derived link currently represented by the host-owned link chip. */
   let activeLink!: PointerLink | null;
-  /** The PDF commands (`pdf_commands.mjs`), set by the file-open module. */
-  let pdfCommands!: ReturnType<typeof createPdfCommands> | null;
   /** The open band's commands (`editor_header_footer.mjs`), set by that module. */
   let headerFooterBand!: HeaderFooterApi["headerFooterBand"] | null;
   /** Armed run formatting for typing at a collapsed caret (e.g. click Bold with no
@@ -1924,7 +1919,7 @@ function createEditor(options: BootOptions) {
     // Focus the editable proxy, not `#pages`. Both are treated as the editor
     // surface by `eventTargetsEditor`, so the existing document-level handlers are
     // unaffected — but only a focused *editable* element raises the soft keyboard
-    // and delivers composition events (docs/105 UX-001).
+    // and delivers composition events.
     const target = viewportUi.editorTextInputEl ?? viewportUi.pagesEl;
     target.focus({ preventScroll: true });
     positionEditorTextInput();
@@ -1985,7 +1980,7 @@ function createEditor(options: BootOptions) {
       event.target === viewportUi.pagesEl ||
       viewportUi.pagesEl.contains(event.target as Node | null) ||
       editorSurfaceHasFocus() ||
-      // The editable proxy (docs/105 UX-001) is the editor surface too. `#pages`
+      // The editable proxy is the editor surface too. `#pages`
       // stays valid so anything that focuses it directly — including the browser
       // suite — behaves exactly as before.
       (!!viewportUi.editorTextInputEl && (event.target === viewportUi.editorTextInputEl || active === viewportUi.editorTextInputEl))
@@ -2040,8 +2035,8 @@ function createEditor(options: BootOptions) {
 
   /** Measures the rest of a document that opened on a prefix, between frames.
    *
-   *  A document past the engine's open budget opens on a measured PREFIX
-   *  (`docs/116` §7): the pages it shows are real, there are just fewer of them
+   *  A document past the engine's open budget opens on a measured PREFIX: the
+   *  pages it shows are real, there are just fewer of them
    *  than the document has. Left there, the page count would stay wrong forever
    *  and the end of the document would be unreachable — so the rest is measured
    *  from idle time, on a budget the ticker adapts to this machine.
@@ -2131,7 +2126,7 @@ function createEditor(options: BootOptions) {
     // Logical CSS px per twip at this zoom — independent of devicePixelRatio, so
     // the page box geometry (hence scroll height and hit-test scale) is stable.
     const cssPerTwip = (BASE_DPI * zoom) / TWIPS_PER_INCH;
-    // The width feed (`docs/151` §6.2). AFTER the zoom, which the measure depends
+    // The width feed. AFTER the zoom, which the measure depends
     // on; BEFORE `pageCount`, which in reflow it decides. O(1) unless the
     // quantised width actually moved — `reflow_view.mjs` says why.
     const reflowing = reflowView.sync(cssPerTwip);
@@ -2176,7 +2171,7 @@ function createEditor(options: BootOptions) {
     // Publish the sheet's rendered width so the stylesheet can size the review
     // gutter against the space that is ACTUALLY spare. CSS cannot know this —
     // it depends on paper size and zoom — and a gutter reserved from space that
-    // does not exist pushes the page off the side of the window (docs/64).
+    // does not exist pushes the page off the side of the window.
     if (count > 0) {
       viewportUi.viewportEl.style.setProperty("--page-width", `${pageBandModel.widths[0]}px`);
     }
@@ -2282,10 +2277,10 @@ function createEditor(options: BootOptions) {
   let setObjectWrap!: HeaderFooterApi["setObjectWrap"];
   let setRunningContext!: HeaderFooterApi["setRunningContext"];
   let updateRunningMarker!: HeaderFooterApi["updateRunningMarker"];
-  // Word, Docs, OnlyOffice and LibreOffice all treat this as an editing CONTEXT
+  // Word, Google Docs and LibreOffice all treat this as an editing CONTEXT
   // SWITCH — double-click into the band, edit in place with the body
   // de-emphasised, leave with Esc or a click in the body — never a modal dialog
-  // and never a document mutation in itself (docs/85 §10.2).
+  // and never a document mutation in itself.
   //
   // There is no sub-document address behind it: `runningHitTest` answers with an
   // ordinary NodeId + offset, and the edit ops already resolve a position in
@@ -2393,11 +2388,11 @@ function createEditor(options: BootOptions) {
 
   /** The ruler's second surface. `setTabStop`, `moveTabStop` and `removeTabStop`
    *  had exactly two call sites in the product, both inside `ruler.mjs`, so tab
-   *  stops were a one-surface capability at every width (`docs/105` UX-004) — the
+   *  stops were a one-surface capability at every width — the
    *  phone rung is only where that became visible, because a ruler showing 0-3in
    *  of an 8.5in page is 24px of a 844px screen spent on a control nobody drags
-   *  with a finger. Word has had this dialog for thirty years; `docs/148` §9
-   *  item 7 is the row that asked for it. */
+   *  with a finger. Word has had this dialog for thirty years; the design is the
+   *  row that asked for it. */
   let tabStopsDialog!: ReturnType<typeof createTabStopsDialog>;
 
   let styleAdvanced!: ReturnType<typeof createStyleAdvanced>;
@@ -2446,7 +2441,7 @@ function createEditor(options: BootOptions) {
   let currentRevision!: number;
   let revisionUnreadable!: boolean;
   // A third axis, and the only one that is not about editing: a document restored
-  // from a crash draft — or from a version in the timeline (`docs/139` §8.5 step
+  // from a crash draft — or from a version in the timeline (the design step
   // 7) — has never been written out ANYWHERE. Its revision starts at the open-time
   // baseline and its name matches, so both axes above would call it clean — which
   // would re-arm, one level up, exactly the data loss the draft exists to prevent.
@@ -2474,25 +2469,25 @@ function createEditor(options: BootOptions) {
   let prepareImageTextEdit!: EditPipelineApi["prepareImageTextEdit"];
   /** True (after showing the read-only status message and returning focus to the
    *  canvas) if Viewing mode should block a document mutation. Viewing is fully
-   *  read-only — no Operation reaches apply (docs/68 §"Suggesting mode") — so
+   *  read-only — no Operation reaches apply (§"Suggesting mode") — so
    *  every mutation path (typing, deletion, paste, toolbar formatting, table
    *  ops, and comment/revision decisions) fails closed here rather than
-   *  depending on any individual command or menu item being disabled
-   *  (REVIEW-GAP-014). Navigation, selection, scroll, and copy are not
+   *  depending on any individual command or menu item being disabled.
+   *  Navigation, selection, scroll, and copy are not
    *  mutations and are unaffected. */
   function blockMutationInViewing() {
     if (reviewMode !== "viewing") return false;
     // "Switch to Editing" is advice the reader can act on — unless the document
     // itself cannot be edited, in which case it is a wrong instruction. One
-    // policy function decides, so this and the engine-refusal path cannot drift
-    // (`docs/113` §8.3).
+    // policy function decides, so this and the engine-refusal path cannot
+    // drift.
     setStatus(mutationBlockedMessage({ editingUnavailableReason: readOnlyReason }), "error");
     focusEditorSurface();
     return true;
   }
   /** Runs an edit thunk and applies its result; unsupported edits are ignored.
    *  `gate: true` marks a mutation that has no tracked-revision representation
-   *  (yet, or ever, per REVIEW-GAP-009's structural backlog): it is blocked
+   *  (yet, or ever, per the structural backlog): it is blocked
    *  outright in Suggesting mode rather than silently applying untracked.
    *
    *  Returns whether the edit actually landed, so a caller chaining several edits
@@ -2509,14 +2504,14 @@ function createEditor(options: BootOptions) {
       console.warn("edit ignored:", (err as { message?: unknown } | null)?.message ?? err);
       // The engine's error names (Unsupported, CrossParagraph, …) are internal
       // vocabulary, not user-facing text — a bounded, generic message is enough
-      // to stop this from reading as "nothing happened" (docs/67, "Error/
+      // to stop this from reading as "nothing happened" ("Error/
       // reporting UX": never silently do nothing).
       //
       // A refused undo or redo is the one case the generic sentence actively
       // misdescribes: nothing about the *selection* is wrong, the history step
       // simply no longer applies to this document. `apply_group` now restores
       // the pre-edit document and pushes the entry back before returning, so the
-      // honest thing to say is that nothing changed (HF-045).
+      // honest thing to say is that nothing changed.
       setStatus(editRefusalMessage(err, { editingUnavailableReason: readOnlyReason, routeRefusal: refusalSentence }), "error");
       return false;
     }
@@ -2711,7 +2706,7 @@ function createEditor(options: BootOptions) {
 
     // Reflect the current paragraph style + spacing + list kind. The style at the
     // caret is a style the document is USING, so reflecting it also keeps it offered
-    // by the gallery after the caret moves on (docs/115 §5.3).
+    // by the gallery after the caret moves on.
     reflectParagraphStyle(hasSel && doc ? doc.paragraphStyleAt(selection!.focus.node) : "");
     if (hasSel && doc) reflectOpenPopovers();
     const listKind = hasSel && doc ? doc.listStyleAt(selection!.focus.node) : "";
@@ -2725,7 +2720,7 @@ function createEditor(options: BootOptions) {
     // The contextual Table ribbon is enabled only inside a table; regular-grid
     // column commands stay unavailable on merged/spanned tables rather than
     // failing after the user clicks them. WITH A STATED REASON, from the same
-    // catalogue entry the Table menu reads (`docs/141` TBL-03): the five
+    // catalogue entry the Table menu reads: the five
     // hand-written loops that used to live here set `disabled` and never touched
     // `title`, so a disabled Sort button still advertised "Sort rows ascending"
     // and the reader had no way to tell an unmet precondition from a broken build.
@@ -2762,7 +2757,7 @@ function createEditor(options: BootOptions) {
     // descriptors — the same rule the Insert menu and the palette use. Nothing
     // about Insert is decided here any more; a per-button rule written at this
     // spot is exactly how the ribbon drifted out of sync with the menu.
-    // Home, View and Table name the commands their controls stand for (`109` UX-005).
+    // Home, View and Table name the commands their controls stand for.
   // The four tables below do the same for the tabs that were already declarative;
   // the argument, and why an unmatched selector is reported rather than swallowed,
   // is in `ribbon_faces.mjs`.
@@ -2801,7 +2796,7 @@ function createEditor(options: BootOptions) {
     // The ¶ control owns both of its halves and its popover's five checkmarks, so
     // it reflects itself rather than being swept here: its state is the ENGINE's
     // `any`, not a local flag, and nothing else on the band knows how to read it.
-    formattingMarks.reflect(); wordCount.reflect(); formRoles.reflect(); languageSelection?.reflect(); // HF-051: "x of y words"; RM-42: the text language
+    formattingMarks.reflect(); wordCount.reflect(); formRoles.reflect(); languageSelection?.reflect(); // "x of y words"; the text language
     // Ribbon: undo/redo/view controls need a document; the Table tab is contextual.
     homeUi.undoBtn.disabled = !doc || !doc.canUndo;
     homeUi.redoBtn.disabled = !doc || !doc.canRedo;
@@ -2811,7 +2806,7 @@ function createEditor(options: BootOptions) {
     const undoName = undoLabel ? t("toolbar.undoNamed", { name: undoLabel }) : t("toolbar.undo");
     const redoName = redoLabel ? t("toolbar.redoNamed", { name: redoLabel }) : t("toolbar.redo");
     for (const [button, name] of [[homeUi.undoBtn, undoName], [homeUi.redoBtn, redoName]] as const) button.setAttribute("aria-label", name);
-    // Reassigned on every sync, so they outlive the boot sweep (HF-025).
+    // Reassigned on every sync, so they outlive the boot sweep.
     homeUi.undoBtn.title = localizeShortcutText(`${undoName} (⌘Z)`, EDITOR_KEYBOARD_PLATFORM);
     homeUi.redoBtn.title = localizeShortcutText(`${redoName} (⌘⇧Z)`, EDITOR_KEYBOARD_PLATFORM);
     findBtn.disabled = replaceBtn.disabled = !doc;
@@ -2844,7 +2839,7 @@ function createEditor(options: BootOptions) {
   /** Republishes the open document's styles. Paragraph properties ▸ Style gets the
    *  COMPLETE list — it plays the part of Word's Styles pane, and with the palette's
    *  `Style: <name>` rows it is what keeps every style in the stylesheet reachable now
-   *  that the band offers a short list (docs/115 §5.5). */
+   *  that the band offers a short list. */
   function populateStyles() {
     const styles = doc ? doc.listStyles() : [];
     paraPanelStylesSlice.set(editorScope, { options: styles.map((s): [string, string] => [s, styleDisplayName(s)]) });
@@ -2925,8 +2920,8 @@ function createEditor(options: BootOptions) {
   /** Runs a `(node) => EditResult` edit on the caret's node, preserving the selection
    *  and repainting only the dirty pages (rebuild on a page-count change). Every
    *  current caller is a table/list structural mutation with no tracked-revision
-   *  representation (REVIEW-GAP-009), so this always fails closed in Suggesting
-   *  mode instead of silently applying untracked (REVIEW-GAP-004). */
+   *  representation, so this always fails closed in Suggesting mode instead of
+   *  silently applying untracked. */
   function runNodeEdit(thunk: (node: string) => EditResult) {
     if (!selection || !doc) return false;
     if (blockMutationInViewing()) return false;
@@ -2936,7 +2931,7 @@ function createEditor(options: BootOptions) {
       res = thunk(selection.focus.node);
     } catch (err) {
       console.warn("edit ignored:", (err as { message?: unknown } | null)?.message ?? err);
-      // Through the SAME policy function `runEdit` uses (`docs/141` TBL-04). This
+      // Through the SAME policy function `runEdit` uses. This
       // used to put `err.message` straight on the status line, so the facade's own
       // vocabulary reached the reader — a failed cell-border change could announce
       // "column width requires a regular table" — and none of it was localised.
@@ -3009,7 +3004,7 @@ function createEditor(options: BootOptions) {
   function closeReviewPopover() {
     reviewPopover?.remove();
     reviewPopover = null;
-    reviewComposerState = reviewComposerState?.draft?.trim() ? { ...reviewComposerState, isDraft: true } : null; // a draft survives Escape (REVIEW-05)
+    reviewComposerState = reviewComposerState?.draft?.trim() ? { ...reviewComposerState, isDraft: true } : null; // a draft survives Escape
     scheduleReviewMarginRender();
   }
 
@@ -3175,8 +3170,8 @@ function createEditor(options: BootOptions) {
   // (`popover_manager.mjs`, `keyboard.mjs`) are the SAME instances `main.js` uses,
   // so the popover manager's "one popover open at a time" holds across both.
   //
-  //   * `header_mode.mjs`  — the editing-mode selector at the top right (UX-025),
-  //                          the one mode switch on screen (UX-054).
+  //   * `header_mode.mjs`  — the editing-mode selector at the top right, the one
+  //                          mode switch on screen.
   //   * `status_line.mjs`  — the status line's full text on hover when it is cut.
   //   * `key_tips.mjs`     — Alt key tips over the ribbon.
 
@@ -3193,10 +3188,10 @@ function createEditor(options: BootOptions) {
 
   editorScope.ed = ed;
 
-  // Before the first paint (docs/109 UX-064, PROPOSAL D-16). Three decisions
-  // the chrome used to take seconds later, in a module, which is why the menu
-  // bar and the ribbon tab strip painted on top of each other through every
-  // cold load and for ever when the engine failed (audit FILE-01, SYSTEM-01):
+  // Before the first paint. Three decisions the chrome used to take seconds
+  // later, in a module, which is why the menu bar and the ribbon tab strip
+  // painted on top of each other through every cold load and for ever when the
+  // engine failed:
   //   1. `data-chrome`: ribbon | compact | phone, from the same preference
   //      key and the same em breakpoint `chrome_boot.mjs` resolves later
   //      (`chrome_boot.test.mjs` holds the two in step);
@@ -3275,7 +3270,7 @@ function createEditor(options: BootOptions) {
   headerModeUi = installHeaderModeWiring();
   bannersUi = installReviewBannersWiring();
   reviewMode = "editing";
-  reviewTracking = createReviewTracking(); // the document's Track Changes setting and the mode (HF-283)
+  reviewTracking = createReviewTracking(); // the document's Track Changes setting and the mode
   readOnlyReason = "";
   reflectChrome(); // before first paint, and `readOnlyReason` had to exist first
   activeReviewCommentId = null;
@@ -3306,9 +3301,9 @@ function createEditor(options: BootOptions) {
     paragraphRevisionRects, reviewRangeClientRect, revisionRange, scheduleReviewMarginRender,
     setReviewMode, updateReviewControls,
   } = createReviewMargin(ed));
-  reviewDisplay = createReviewDisplay(ed); // Review ▸ Display for review (RM-31)
-  noteCommands = createNoteCommands(ed); // Go to, settings and convert notes (RM-24)
-  viewText = createViewTextExtras(ed); // Dark document, Multiple pages, Print selection, dictionary, Alt+X, Text from file (docs/153)
+  reviewDisplay = createReviewDisplay(ed); // Review ▸ Display for review
+  noteCommands = createNoteCommands(ed); // Go to, settings and convert notes
+  viewText = createViewTextExtras(ed); // Dark document, Multiple pages, Print selection, dictionary, Alt+X, Text from file
   linkChipUi = installLinkChipWiring();
   chromeUi = installDocumentChromeWiring({ fallbackFocus: () => viewportUi.pagesEl });
 
@@ -3338,7 +3333,6 @@ function createEditor(options: BootOptions) {
   chromeRefreshOutline = false;
   chromeRefreshA11y = false;
   activeLink = null;
-  pdfCommands = null;
   headerFooterBand = null;
   pendingFormat = null;
   currentName = "document.docx";
@@ -3348,7 +3342,7 @@ function createEditor(options: BootOptions) {
   typingSessionActive = false;
   lastTypingAt = 0;
   EDITOR_KEYBOARD_PLATFORM = keyboardPlatform(navigator);
-  // HF-025: every shortcut label authored in `editor.html` is declared in Apple
+  // Every shortcut label authored in `editor.html` is declared in Apple
   // notation. One sweep of the chrome renders them all for the keyboard actually
   // in front of the user; document content is excluded, because a ⌘ in a comment
   // or a paragraph is the user's text, not our label.
@@ -3449,7 +3443,7 @@ function createEditor(options: BootOptions) {
     BREAK_IO, INSERT_SURFACE, LAYOUT_SURFACE, REFERENCE_SURFACE, REVIEW_SURFACE, insertCommandEnabled,
     referenceObjectMenuRows, reviewCommentActions, ribbonSurfaceEnabled, ribbonSurfaceReason,
   } = createCommandSurfaces(ed));
-  ({ contentControls, formRoles } = createForms(ed)); // RM-34: content controls, Protect form, form roles
+  ({ contentControls, formRoles } = createForms(ed)); // Content controls, Protect form, form roles
   ({
     repaintPage, scrollCaretIntoView, scrollFindMatchIntoView, scrollModelRectIntoView,
     scrollOverlayIntoView, scrollReviewSelectionIntoView, selectionModelRect,
@@ -3515,7 +3509,7 @@ function createEditor(options: BootOptions) {
     closeButton: pagesPanelUi.pagesClose,
     viewport: viewportUi.viewportEl,
     // Withheld in reflow, WITH the reason: a navigator that says "page 7" about a
-    // rasterisation unit is a lie the reader cannot see through (`151` §6.4).
+    // rasterisation unit is a lie the reader cannot see through.
     withheldReason: () => reflowView.withheldReason(),
     onWithheld: (reason) => setStatus(reason),
     getDoc: () => doc!,

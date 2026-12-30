@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Open and save off the page's thread (`PERF-16`): the editor's half.
+// Open and save off the page's thread: the editor's half.
 //
 // Open took ~0.3 s and save ~0.3 s for a 250,000-cell workbook (measured in
 // Chromium, more on a slower machine) as single calls on the thread that draws
@@ -13,7 +13,7 @@
 // What stays the same is everything the open and the save *decide*: the
 // worker opens with the same `session_open_as` under the same admission
 // bounds and time budget; the page installs the result through
-// `set_session`, so the host's read-only setting (`SEC-025`) and clock apply
+// `set_session`, so the host's read-only setting and clock apply
 // exactly as on the main-thread path; and every caller keeps its bookkeeping
 // (import report, macros bar, drafts, save target) — this module only replaces
 // the one long engine call each of them made.

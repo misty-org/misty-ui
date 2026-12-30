@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// How formula, rollup and relation values show (prototype 1d, 1e, 2d, 3b): error cells with the
+// How formula, rollup and relation values show: error cells with the
 // code and the reason on hover or focus, a dash when empty, lists as chips, booleans as a
 // read-only check, relation chips with the related titles.
 
@@ -36,7 +36,7 @@ export function ErrCell({ code, msg }: { code: string; msg: string }) {
   );
 }
 
-/** The engine's static result type in words (prototype 1e). */
+/** The engine's static result type in words. */
 export const TYPE_WORD: Record<string, string> = { number: "Number", text: "Text", boolean: "Yes / no", date: "Date", list: "List", any: "Empty" };
 
 export function computedValue(f: DbField, v: FValue | undefined): ReactNode {

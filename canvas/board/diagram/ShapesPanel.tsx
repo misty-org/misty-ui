@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Shapes panel (DGM-14 S2, frames 2a-2h): libraries from the registry, recent, search, click or
-// drag to add, connector presets, the collapsed rail with flyouts, and the
-// Shapes / Outline tabs. Every tile is registry data (libraries.ts); nothing here defines a shape.
-// The Icons library (DGM-17, frames 1a-1e): built-in generic icons (icons.ts), searched with the
-// shapes; a product we ship no logo for gets Add your own icon and generic alternatives.
+// Shapes panel (frames 2a-2h): libraries from the registry, recent, search, click or drag to add,
+// connector presets, the collapsed rail with flyouts, and the Shapes / Outline tabs. Every tile is
+// registry data (libraries.ts); nothing here defines a shape. The Icons library: built-in generic
+// icons (icons.ts), searched with the shapes; a product we ship no logo for gets Add your own icon
+// and generic alternatives.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKE, type ReactNode } from "react";
 import {
   Boxes, ChartColumn, ChevronRight, GitBranch, House, MoveRight, Server, TriangleAlert, Zap, GitFork, History, LayoutTemplate, Library as LibraryIcon, ListTree, Network, PanelLeftClose, PanelLeftOpen, Search, Settings2, ImagePlus, Shapes as ShapesIcon, Square, Table, Upload, Users, Workflow, X, type LucideIcon,
@@ -112,7 +112,7 @@ export function Preview({ d }: { d: ResolvedDescriptor }) {
   const w = d.look?.w ?? (d.base === "sticky" ? 150 : 140), h = d.look?.h ?? (d.base === "sticky" ? 110 : 70);
   // Drawn in a 32 × 24 box: the outline stays readable at 24 px (non-scaling strokes). It is
   // scaled from what it actually draws (its bounding box, in the 0..100 drawing units), so a small
-  // control fills the tile and an outline that reaches past its box is not clipped (UX-DGM-01).
+  // control fills the tile and an outline that reaches past its box is not clipped.
   const ref = useRef<SVGGElement>(null);
   const [bb, setBb] = useState<[number, number, number, number]>([0, 0, 100, 100]);
   useLayoutEffect(() => {
@@ -220,7 +220,7 @@ function Tile({ kind, onAdd, hit }: { kind: string; onAdd: (k: string) => void; 
   );
 }
 
-/** A built-in icon tile (DGM-17, 1a): the glyph on its category tone. */
+/** A built-in icon tile: the glyph on its category tone. */
 function IconTile({ icon, onAdd, hit }: { icon: GenericIcon; onAdd: AddShape; hit?: IconHit }) {
   const tone = toneOf(icon);
   const label = icon.name;
@@ -548,7 +548,7 @@ export function ShapesPanel({ onAdd, only, autoFocus }: { onAdd: AddShape; only?
             <div className="mcdg-tiles">{recentShown.map((k) => <Tile key={k} kind={k} onAdd={add} />)}</div>
           </section>
         ) : null}
-        {/* In this document (DGM-17 part 3, 3a): icons people added, above the Icons library. */}
+        {/* In this document: icons people added, above the Icons library. */}
         <section className="mcdg-lib" data-library="doc-icons" aria-labelledby="mcdg-doc-icons">
           <h3 className="mcdg-lh mcdg-lh-plain" id="mcdg-doc-icons">
             <span>In this document</span>

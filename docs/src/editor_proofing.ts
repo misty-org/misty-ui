@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Proofing (docs/114, docs/146, HF-035): the spell and grammar checker's
-// chrome, the overlay layer it paints into, and drawSelection, which repaints
-// that layer. Moved out of `main.js` unchanged (docs/177); it reaches the rest
-// of the editor only through the context `ed`.
+// Proofing: the spell and grammar checker's chrome, the overlay layer it paints
+// into, and drawSelection, which repaints that layer. Moved out of `main.js`
+// unchanged; it reaches the rest of the editor only through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { createProofingChrome } from "./proofing_chrome";
 import { registerModal } from "./modal";
@@ -103,11 +102,11 @@ export interface EditorProofingEd {
   startObjectMove(event: PointerEvent, page: EditorProofingPage, node: string): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createProofing(ed: EditorProofingEd) {
   const proofingScope = currentScope();
-  // ---- Proofing (docs/114, docs/146, `109` HF-035) -----------------------------
+  // ---- Proofing -----------------------------
   // The coordinator, the two switches, the one replacement path and the language
   // packs are all `proofing_chrome.mjs`; what is here is this application's answers
   // to the questions it asks. The three hooks are the whole of proofing's contact
@@ -159,7 +158,7 @@ export function createProofing(ed: EditorProofingEd) {
     // A repaint is the only thing that can move a table boundary, so it is the only
     // place the chrome layer's geometry cache must be dropped — which is what makes a
     // pointer-move a lookup rather than an engine query. AFTER `clearOverlays`,
-    // because the same call puts an in-flight drag's guide back (`docs/141` D-1).
+    // because the same call puts an in-flight drag's guide back.
     ed.tableChrome.invalidate();
     // The cell range's memo has the same lifetime and the same reason: a repaint
     // is the only thing that can change which cells a pair of endpoints covers.
@@ -167,7 +166,7 @@ export function createProofing(ed: EditorProofingEd) {
     ed.paintReviewMarkers();
     ed.paintChecklistMarkers();
     spellChecker.paint();
-    ed.findSession.paint(); // every Find match, the current one distinct (TA-04)
+    ed.findSession.paint(); // every Find match, the current one distinct
     // A selected object owns the visible chrome (outline + handles) in place of the
     // text caret; in "editing" mode the ordinary text caret is shown instead.
     if (ed.objectSelection && ed.objectSelection.mode === "selected") {
@@ -219,7 +218,7 @@ export function createProofing(ed: EditorProofingEd) {
   }
 
   /** Paints the selected object's outline + exact supported resize handles from engine
-   *  geometry (docs/85 §3.3), the same overlay mechanism as the caret/highlight so
+   *  geometry, the same overlay mechanism as the caret/highlight so
    *  the chrome matches the raster exactly. Unsupported carrier/edge combinations
    *  are omitted by the engine. */
   function paintObjectSelection() {
@@ -260,7 +259,7 @@ export function createProofing(ed: EditorProofingEd) {
     const rotationDegrees = turned / 1000;
     // The outline is TURNED with the object rather than redrawn as its
     // axis-aligned bounding box: a box that is bigger than the object on every
-    // side is not an outline of it, and Word, Docs and ONLYOFFICE all draw the
+    // side is not an outline of it, and Word and Google Docs both draw the
     // turned rectangle.
     if (rotationDegrees && outlineEl) outlineEl.style.transform = `rotate(${rotationDegrees}deg)`;
     paintResizeHandles(

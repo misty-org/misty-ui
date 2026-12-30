@@ -40,7 +40,7 @@ import * as React from "react";
 import { cn } from "../class_names";
 
 const contextViewportClass =
-  "max-h-[var(--radix-context-menu-content-available-height)] max-w-[var(--radix-context-menu-content-available-width)]";
+  "max-h-[var(--radix-context-menu-content-available-height)] max-w-[min(var(--menu-max-w,22rem),var(--radix-context-menu-content-available-width))]";
 
 const touchContext = createTouchRoot("menu");
 
@@ -147,11 +147,16 @@ ContextMenuSub.displayName = ContextMenuPrimitive.Sub.displayName;
 const ContextMenuGroup = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Group>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Group>
->(({ asChild, ...props }, ref) =>
+>(({ asChild, className, ...props }, ref) =>
   useMenuKind() === "sheet" ? (
-    <SheetMenuGroup ref={ref} {...props} />
+    <SheetMenuGroup ref={ref} className={className} {...props} />
   ) : (
-    <ContextMenuPrimitive.Group ref={ref} asChild={asChild} {...props} />
+    <ContextMenuPrimitive.Group
+      ref={ref}
+      asChild={asChild}
+      className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5", className)}
+      {...props}
+    />
   ),
 );
 ContextMenuGroup.displayName = ContextMenuPrimitive.Group.displayName;
@@ -171,7 +176,11 @@ const ContextMenuRadioGroup = React.forwardRef<
       {props.children}
     </SheetMenuRadioGroup>
   ) : (
-    <ContextMenuPrimitive.RadioGroup ref={ref} className={cn("grid gap-0.5", className)} {...props} />
+    <ContextMenuPrimitive.RadioGroup
+      ref={ref}
+      className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5", className)}
+      {...props}
+    />
   ),
 );
 ContextMenuRadioGroup.displayName = ContextMenuPrimitive.RadioGroup.displayName;

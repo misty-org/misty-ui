@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Right-click menus and region keys, as PowerPoint's (`UX-003`, docs/53).
+// Right-click menus and region keys, as PowerPoint's.
 //
 // One menu per thing under the pointer: a thumbnail, a shape, text being
 // edited, or the slide itself. Each is a list of command ids in
@@ -65,7 +65,7 @@ function menuFromKeyboard(): void {
   contextMenu(r.left + r.width / 2, r.top + r.height / 2, stageMenu());
 }
 
-/// Ctrl+F6 order on the web (docs/49): slide, notes, status bar, title bar,
+/// Ctrl+F6 order on the web: slide, notes, status bar, title bar,
 /// ribbon, thumbnails.
 const REGIONS = ["#stage", "#notes-pane", "#pane-host:not([hidden])", ".bottom-bar button:not(:disabled)", ".rb-search-input", ".rb-tab.is-on", "#thumbs"];
 function cycleRegion(dir: number): void {
@@ -73,7 +73,7 @@ function cycleRegion(dir: number): void {
   if (!els.length) return;
   const i = els.findIndex((n) => n.contains(document.activeElement));
   const next = els[(i + dir + els.length) % els.length];
-  // The notes are edited in place (`UX-011`): the region's focus is their text box.
+  // The notes are edited in place: the region's focus is their text box.
   if (next.id === "notes-pane") { elementOf(currentScope(), "notes-text")?.focus({ preventScroll: true }); return; }
   next.focus({ preventScroll: true });
 }

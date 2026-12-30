@@ -467,7 +467,7 @@ function ModelList(
                   <CommandEmpty>
                     {models.length
                       ? "No models match"
-                      : "This engine doesn't list its models"}
+                      : "No models listed"}
                   </CommandEmpty>
                   {[
                     models.filter((model) => model.section !== "more"),

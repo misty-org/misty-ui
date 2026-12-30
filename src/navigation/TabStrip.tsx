@@ -35,6 +35,7 @@ import { MenuTrigger } from "../overlays/MenuTrigger";
 import { Popover, PopoverContent } from "../overlays/Popover";
 import { Tooltip } from "../overlays/Tooltip";
 import { tabGroupTone, type TabStripGroup } from "./TabGroup";
+import { afterTabs, TabMotion } from "./TabMotion";
 
 export interface TabStripTab {
   id: string;
@@ -121,6 +122,8 @@ export interface TabStripProps {
   after?: ReactNode;
   /** Controls at the row's far end that never scroll away. */
   end?: ReactNode;
+  /** Actions on a right-click over empty space in the tab strip (e.g. New tab, Reopen closed). */
+  stripMenu?: ReactNode;
   /** Compact content-fitted tabs for narrow side panels instead of full browser-width tabs. */
   compact?: boolean;
   /** A strip inside an existing toolbar. Share its gutters and available width. */
@@ -186,6 +189,15 @@ const tabClass = cn(
   "transition-none",
   "data-[folded]:-ml-1 data-[folded]:w-0 data-[folded]:min-w-0 data-[folded]:opacity-0",
 );
+
+/**
+ * The closer shows only while its tab is under the pointer, or while the keyboard is on it. At rest
+ * its room goes to the name. A screen without a pointer to hover with always shows it.
+ */
+const closerAtRest = {
+  given: "[@media(hover:hover)]:[&:not(:focus-within)]:group-[:not(:hover)]/tab:w-0",
+  kept: "[@media(hover:hover)]:[&:not(:focus-within)]:group-[:not(:hover)]/tab:opacity-0",
+};
 
 /**
  * How narrow a tab may get, in spacing steps: down to its icon alone (40.5px) for a tab that has
@@ -291,8 +303,8 @@ function GroupLine(props: { group: TabStripGroup; first: boolean; last: boolean 
       )}
       style={{
         backgroundColor: groupEdge(props.group),
-        height: "1.5px",
-        bottom: "calc(-1 * (var(--spacing) + 1.5px))",
+        height: "2px",
+        bottom: "calc(-1 * (var(--spacing) + 2px))",
         right: props.last ? 0 : "calc(var(--spacing) * -1)",
       }}
     />
@@ -301,7 +313,7 @@ function GroupLine(props: { group: TabStripGroup; first: boolean; last: boolean 
 
 /**
  * A row of tabs over a pane: 36px tabs with an icon and a label that fades when long, a closer
- * that shows on hover and on the open tab, arrows and Home/End to move between them, a middle
+ * that shows only on hover, arrows and Home/End to move between them, a middle
  * click or the closer to close, a speaker on a tab whose page plays sound (`sound`) that mutes
  * it, dragging (or Alt+Shift and an arrow) to reorder, and the tab's
  * menu on a right-click. Tabs may sit in Chrome's tab groups (`groups`): a colored chip before
@@ -317,7 +329,8 @@ function GroupLine(props: { group: TabStripGroup; first: boolean; last: boolean 
  * `after` scroll sideways (a wheel or a swipe, with no scrollbar), resting on a tab's edge, the
  * open tab kept in view and the row's edge fading where tabs carry on past it; a Search tabs
  * button then shows at the row's end, listing every tab to pick or close. `after` holds a control
- * right after the last tab, and `end` controls at the far end that never scroll away.
+ * right after the last tab, and `end` controls at the far end that never scroll away. A tab that
+ * opens or closes slides, and the row slides along with it.
  *
  * ```tsx
  * <TabStrip label="Terminals" tabs={tabs} active={activeId} onSelect={select} onClose={close}
@@ -325,6 +338,7 @@ function GroupLine(props: { group: TabStripGroup; first: boolean; last: boolean 
  * ```
  */
 export function TabStrip(props: TabStripProps) {
+  const strip = useRef<HTMLDivElement | null>(null);
   const list = useRef<HTMLDivElement | null>(null);
   const [overflowing, setOverflowing] = useState(false);
   const ids = props.tabs.map((tab) => tab.id);
@@ -343,7 +357,6 @@ export function TabStrip(props: TabStripProps) {
   const shown = entries.flatMap((entry) =>
     entry.kind === "group" ? [chipId(entry.group.id)] : entry.folded ? [] : [entry.tab.id],
   );
-  const [present] = useState(() => new Set(ids));
   const visible = props.tabs.filter((tab) => !groupOf(tab)?.collapsed);
   const floors = visible.reduce((sum, tab) => sum + tabFloor(tab, tab.id === props.active), 0);
   const tabsOf = (group: string) => props.tabs.filter((tab) => tab.group === group);
@@ -451,13 +464,15 @@ export function TabStrip(props: TabStripProps) {
 
   // The Search tabs button narrows a full row, which can push a compact strip's open tab past the edge.
   const narrowed = props.compact && overflowing;
-  useEffect(() => {
+  const showOpen = () => {
     if (!props.active) return;
     list.current
       ?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(props.active)}"]`)
       ?.closest<HTMLElement>("[data-reorder-item]")
       ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [props.active, props.tabs.length, narrowed]);
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(showOpen, [props.active, props.tabs.length, narrowed]);
 
   const focusTab = (id: string) =>
     requestAnimationFrame(() =>
@@ -481,6 +496,7 @@ export function TabStrip(props: TabStripProps) {
     const name = group.label || "Unnamed group";
     const body = (
       <div
+        data-tab-motion={chipId(group.id)}
         data-reorder-item={chipId(group.id)}
         data-reorder-handle={props.onMoveGroup ? "" : undefined}
         data-reorder-preview=""
@@ -537,7 +553,7 @@ export function TabStrip(props: TabStripProps) {
         data-slot="strip-tab"
         data-selected={selected || undefined}
         data-folded={folded || undefined}
-        data-entering={!present.has(tab.id) || undefined}
+        data-tab-motion={tab.id}
         data-reorder-item={folded ? undefined : tab.id}
         data-reorder-handle={props.onReorder && !folded ? "" : undefined}
         data-reorder-preview=""
@@ -550,11 +566,6 @@ export function TabStrip(props: TabStripProps) {
             : // Compact tabs take their width from their name, which a size container would ignore.
               cn("@container/tab", tabFloor(tab, selected) === 9 ? "min-w-9" : "min-w-24"),
         )}
-        // A new tab opens from no width, so the strip can only scroll all of it into view now.
-        onAnimationEnd={(event) => {
-          if (selected && event.target === event.currentTarget)
-            event.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-        }}
         onAuxClick={(event) => {
           if (event.button === 1 && closable) props.onClose?.(tab.id);
         }}
@@ -655,7 +666,13 @@ export function TabStrip(props: TabStripProps) {
             </span>
           ) : null}
           {closable ? (
-            <span className="flex flex-none @max-[5.5rem]/tab:hidden">
+            <span
+              className={cn(
+                "flex flex-none overflow-hidden @max-[5.5rem]/tab:hidden",
+                // A compact tab is as wide as what is in it, so its closer keeps its room.
+                props.compact ? closerAtRest.kept : closerAtRest.given,
+              )}
+            >
               <IconButton
                 label={tab.closeLabel!}
                 data-tab-close=""
@@ -688,8 +705,9 @@ export function TabStrip(props: TabStripProps) {
   };
 
   const bordered = props.bordered !== false;
-  return (
+  const row = (
     <div
+      ref={strip}
       data-window-tab-strip={props.windowEdge || undefined}
       className={cn(
         "flex h-(--tab-row) flex-none items-center gap-1",
@@ -697,7 +715,7 @@ export function TabStrip(props: TabStripProps) {
           ? "min-w-0 flex-1 [--tab-row:var(--ui-header)]"
           : props.windowEdge
             ? "relative z-[var(--stack-above-2)] [--tab-row:var(--ui-window-header)] bg-[var(--misty-window-chrome,var(--misty-theme-workspace))] pt-[var(--pane-seam-top,0px)] pr-[max(var(--pane-seam-right,0px),var(--pane-seam-top,0px))] pl-[max(var(--pane-seam-left,0px),var(--pane-seam-top,0px))]"
-            : cn("[--tab-row:var(--ui-header)] px-(--ui-header-inset)", bordered && "border-b"),
+            : cn("[--tab-row:var(--ui-header)] pl-(--ui-bar-inset) pr-(--ui-header-inset)", bordered && "border-b"),
       )}
     >
       <SidewaysScroll
@@ -723,7 +741,7 @@ export function TabStrip(props: TabStripProps) {
             role="tablist"
             aria-label={props.label}
             className={cn(
-              "flex items-center gap-1",
+              "relative flex items-center gap-1",
               props.compact ? "flex-none" : "min-w-0 flex-[0_1_auto]",
               (!props.after || props.inline) && "snap-end",
             )}
@@ -743,10 +761,16 @@ export function TabStrip(props: TabStripProps) {
           </div>
         ) : null}
         {props.after && !props.inline ? (
-          <div className="flex flex-none snap-end items-center">{props.after}</div>
+          <div data-tab-motion={afterTabs} className="flex flex-none snap-end items-center">
+            {props.after}
+          </div>
         ) : null}
       </SidewaysScroll>
-      {props.inline && props.after ? <div className="flex flex-none">{props.after}</div> : null}
+      {props.inline && props.after ? (
+        <div data-tab-motion={afterTabs} className="flex flex-none">
+          {props.after}
+        </div>
+      ) : null}
       {overflowing || props.end ? (
         <div data-tab-tools="" className="ml-auto flex flex-none items-center gap-1">
           {overflowing ? (
@@ -762,5 +786,19 @@ export function TabStrip(props: TabStripProps) {
         </div>
       ) : null}
     </div>
+  );
+  return (
+    <TabMotion root={strip} ids={shown} onSettled={showOpen}>
+      {props.stripMenu ? (
+        <ContextMenu>
+          <ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
+          <ContextMenuContent width="sm" aria-label={`${props.label} actions`}>
+            {props.stripMenu}
+          </ContextMenuContent>
+        </ContextMenu>
+      ) : (
+        row
+      )}
+    </TabMotion>
   );
 }

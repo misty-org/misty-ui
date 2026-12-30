@@ -306,7 +306,7 @@ export function useExplorerSelection(
   const actions = prepare && (
     <>
       <MenuItem
-        label={picked ? "Clear selection" : "Select multiple items"}
+        label={picked ? "Clear selection" : "Select items"}
         icon={ListChecks}
         onSelect={() => {
           if (picked) clear();
@@ -319,7 +319,7 @@ export function useExplorerSelection(
         }}
       />
       <MenuItem
-        label="Select all visible items"
+        label="Select all"
         icon={ListChecks}
         onSelect={all}
       />

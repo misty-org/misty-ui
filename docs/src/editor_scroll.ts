@@ -2,8 +2,8 @@
 // Copyright 2026 CasualOffice
 
 // Repainting a page and scrolling a model rectangle, the caret, a marker, a
-// review selection or a Find match into view. Moved out of `main.js` unchanged
-// (docs/177); it reaches the rest of the editor only through the context `ed`.
+// review selection or a Find match into view. Moved out of `main.js` unchanged;
+// it reaches the rest of the editor only through the context `ed`.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { docToScroll, scrollToDoc } from "./page_scroll";
 import { scrollLeftFor, scrollTargetFor } from "./scroll_into_view";
@@ -48,7 +48,7 @@ export interface EditorScrollEd {
   paintOverlayLayer(): void;
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createScroll(ed: EditorScrollEd) {
   function repaintPage(i: number) {
@@ -115,7 +115,7 @@ export function createScroll(ed: EditorScrollEd) {
    * document state. */
   function scrollOverlayIntoView(marker: Element | null | undefined, block: EditorScrollBlock = "nearest") {
     if (!marker) return;
-    scrollMarkerIntoViewX(marker); // sideways first: it moves nothing vertically (TA-10)
+    scrollMarkerIntoViewX(marker); // sideways first: it moves nothing vertically
     const target = scrollTargetFor({
       marker: marker.getBoundingClientRect(),
       viewport: ed.viewportEl.getBoundingClientRect(),
@@ -129,7 +129,7 @@ export function createScroll(ed: EditorScrollEd) {
   }
 
   /** Follows a marker sideways when zoom makes the page wider than the window
-   *  (`docs/174` TA-10; Word and Docs do). Every scroll-into-view path ends here,
+   *  (Word and Docs do). Every scroll-into-view path ends here,
    *  the model path included once it has painted the marker. */
   function scrollMarkerIntoViewX(marker: Element | null | undefined) {
     if (!marker || ed.viewportEl.scrollWidth <= ed.viewportEl.clientWidth) return;

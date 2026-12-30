@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Languages offered by the code block's picker. The ids are highlight.js names
-// (lowlight `common`); the `language` attr stores them as-is (docs/15 §4).
+// (lowlight `common`); the `language` attr stores them as-is.
 // "" means auto-detect. Kept apart from highlight.ts so the picker renders
 // before the grammars load.
 export const CODE_LANGS: [id: string, label: string][] = [

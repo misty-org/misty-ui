@@ -192,6 +192,16 @@ function DesktopRowActions({ label, children, width, onOpenChange, className }: 
 
   return (
     <>
+      {armed ? (
+        <ContextMenu onOpenChange={changeContext}>
+          <ContextMenuTrigger asChild>
+            <span ref={anchorRef} aria-hidden className="hidden" />
+          </ContextMenuTrigger>
+          <ContextMenuContent width={width} aria-label={label}>
+            {content}
+          </ContextMenuContent>
+        </ContextMenu>
+      ) : null}
       <DropdownMenu open={menuOpen} onOpenChange={changeMenu}>
         <DropdownMenuTrigger asChild>
           <IconButton
@@ -218,16 +228,6 @@ function DesktopRowActions({ label, children, width, onOpenChange, className }: 
           {content}
         </DropdownMenuContent>
       </DropdownMenu>
-      {armed ? (
-        <ContextMenu onOpenChange={changeContext}>
-          <ContextMenuTrigger asChild>
-            <span ref={anchorRef} aria-hidden className="hidden" />
-          </ContextMenuTrigger>
-          <ContextMenuContent width={width} aria-label={label}>
-            {content}
-          </ContextMenuContent>
-        </ContextMenu>
-      ) : null}
     </>
   );
 }

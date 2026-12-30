@@ -44,10 +44,10 @@ it("sends the exact right-clicked row for review while preserving selection and 
   const action = await screen.findByRole("menuitem", { name: "Cherry-pick" });
   fireEvent.pointerMove(action, { pointerType: "mouse" });
   expect(
-    screen.getByRole("menuitem", { name: "Copy commit hash" }),
+    screen.getByRole("menuitem", { name: "Copy hash" }),
   ).toBeTruthy();
   expect(
-    screen.queryByRole("menuitem", { name: "Create branch here" }),
+    screen.queryByRole("menuitem", { name: "New branch" }),
   ).toBeNull();
   expect(onCherryPick).not.toHaveBeenCalled();
   fireEvent.click(action);
@@ -97,7 +97,7 @@ it("explains merge restrictions on hover while permitting a branch at a merge", 
   expect(onCherryPick).not.toHaveBeenCalled();
   expect(onRevert).not.toHaveBeenCalled();
   fireEvent.keyDown(
-    screen.getByRole("menuitem", { name: "Create branch here" }),
+    screen.getByRole("menuitem", { name: "New branch" }),
     { key: "Enter" },
   );
   expect(onCreateBranch).toHaveBeenCalledExactlyOnceWith(merge);
@@ -109,7 +109,7 @@ it("retains read-only history when no write handlers are supplied", async () => 
   });
   expect(
     (await screen.findAllByRole("menuitem")).map((item) => item.textContent),
-  ).toEqual(["Copy commit hash", "Copy commit message"]);
+  ).toEqual(["Copy hash", "Copy message"]);
 });
 
 const review = (action: GitCommitActionDialogProps["action"]) => ({

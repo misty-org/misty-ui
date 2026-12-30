@@ -136,7 +136,7 @@ export function TaskTimeline({
     const away = last < left || first >= left + seen;
     const closed = isClosedTask(item.status);
     return (
-      <View style={{ height: rowHeight }} className={cn("border-b-[0.5px] border-charcoal-border", picked?.includes(item.id) && "bg-row-active")}>
+      <View style={{ height: rowHeight }} className={cn("border-b-[1px] border-charcoal-border", picked?.includes(item.id) && "bg-row-active")}>
         <Animated.View pointerEvents="box-none" style={[{ width: wide }, stays]} className="flex-row items-center pr-2">
           <Press
             scrolls
@@ -160,7 +160,7 @@ export function TaskTimeline({
         {inside ? (
           <HoldDrag onStart={(at) => begin(item, at.x, width)} onCarry={(at) => carry(item, at.translationX)} onEnd={(kept, at) => end(item, kept, at.translationX)}>
             <View collapsable={false} {...hidden()} style={{ position: "absolute", left: start * each, width, top: 28, height: 28 }} className="justify-center">
-              <Press wash="rounded-md bg-control-active" className={cn("h-5 rounded-md border-[0.5px]", closed ? "border-transparent bg-row-active" : "border-charcoal-border-strong bg-charcoal-hover", drag?.id === item.id && "border-cream-muted bg-control-active")} onPress={() => onOpen(item.id)}>
+              <Press wash="rounded-md bg-control-active" className={cn("h-5 rounded-md border-[1px]", closed ? "border-transparent bg-row-active" : "border-charcoal-border-strong bg-charcoal-hover", drag?.id === item.id && "border-cream-muted bg-control-active")} onPress={() => onOpen(item.id)}>
                 {width > handle * 2.5 && onChange ? (
                   <View className="flex-1 flex-row items-center justify-between px-1.5">
                     <View className="h-2.5 w-0.5 rounded-full bg-cream-muted" />
@@ -207,7 +207,7 @@ export function TaskTimeline({
               )}
               {now < 0 ? null : <View style={{ left: (now + 0.5) * each }} className="absolute inset-y-0 w-px bg-cream-muted opacity-40" />}
             </View>
-            <View {...hidden()} className="h-10 flex-row border-b-[0.5px] border-charcoal-border">
+            <View {...hidden()} className="h-10 flex-row border-b-[1px] border-charcoal-border">
               {days.map((day, at) => {
                 const date = dayDate(day);
                 // Days are too narrow for a number each when a quarter is shown, so only Mondays have one.

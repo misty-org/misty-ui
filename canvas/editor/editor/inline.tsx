@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Inline additions (UX-02, ADR-027): the `textColor` mark (a token palette that holds up in
-// light and dark) and the `dateMention` node (an inline date chip). Both are part of the file
-// format (docs/15 §4): names and attrs are fixed.
+// Inline additions: the `textColor` mark (a token palette that holds up in light and dark)
+// and the `dateMention` node (an inline date chip). Both are part of the file format: names
+// and attrs are fixed.
 import { Mark, Node, mergeAttributes } from "@tiptap/core";
 import { NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -56,7 +56,7 @@ export const TextColorMark = Mark.create({
 // ---------- date mention ----------
 
 export const ISO = /^\d{4}-\d{2}-\d{2}$/;
-// WEB-08 budget: the date picker loads when a chip is opened.
+// The date picker loads when a chip is opened.
 const DatePopover = lazy(() => import("./pickers").then((m) => ({ default: m.DatePopover })));
 export const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);

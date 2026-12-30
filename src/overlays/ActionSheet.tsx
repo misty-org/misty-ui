@@ -277,7 +277,7 @@ const SheetMenuRadioGroup = React.forwardRef<
   const radio = React.useMemo(() => ({ value, onValueChange }), [value, onValueChange]);
   return (
     <SheetRadioContext.Provider value={radio}>
-      <div ref={ref} role="group" className={cn("grid gap-0.5", className)} {...props} />
+      <div ref={ref} role="group" className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5", className)} {...props} />
     </SheetRadioContext.Provider>
   );
 });

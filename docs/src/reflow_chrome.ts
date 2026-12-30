@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Reflow, wired: the DOM half of `docs/151` §6.
+// Reflow, wired: the DOM half of the design.
 //
 // The split is the one `spelling.mjs` / `spell_check.mjs` already established
 // here — the decisions in a module `node` can run (`reflow_view.mjs`: which
@@ -12,11 +12,11 @@
 //
 // WHAT THIS OWNS, and why each piece is here rather than in `main.js`:
 //
-//   * the per-viewer preference (ADR-046 §3.4 — a viewer's choice, never a
+//   * the per-viewer preference (a viewer's choice, never a
 //     document property), including the phone-rung DEFAULT for a reader who has
 //     never chosen;
 //   * the `resize` listener, because a resize in reflow is the one event in the
-//     product that can cost O(document) and it must not (`docs/107` §4). The
+//     product that can cost O(document) and it must not. The
 //     width feed in `reflow_view.mjs` is what makes it not;
 //   * the View band's face, so the toggle is never a control that looks live and
 //     then does nothing;
@@ -26,8 +26,8 @@
 //     middle of a sentence and a differently-coloured field around it are lies
 //     about the document. The `gap: 0` half of the same claim is `main.js`'s
 //     `buildPageBand` call; the rest is `style.css`'s `#viewport.is-reflow`,
-//     which is where the whole argument is written down, correcting `docs/151`
-//     §6.2's claim that removing the shadow and the radius is enough;
+//     which is where the whole argument is written down, correcting the claim
+//     that removing the shadow and the radius is enough;
 //   * WHICH PANELS THE VIEW WANTS. Reflow has no page numbers, so the outline
 //     is the navigation that replaces them, and it opens when reflow turns on
 //     (the owner's description of the view: outline left, document scroll
@@ -40,14 +40,14 @@
 // chrome, and a rule enforced next to the thing it is a rule about cannot be
 // forgotten by a second caller (`file.export.pdf` is that second caller).
 
-// WHAT THE WIDTH CONTROL OWNS (`docs/154` §5.1, ADR-048). The measure is a
-// per-viewer choice with five steps and an explicit Full, because WCAG 2.1 SC
+// WHAT THE WIDTH CONTROL OWNS. The measure is a per-viewer choice with five
+// steps and an explicit Full, because WCAG 2.1 SC
 // 1.4.8 asks for "a mechanism" and a capped default with no control satisfies
 // the criterion in exactly one configuration. The steps and their targets are
 // `reflow_view.mjs`'s, where they can be answered in `node`; what is here is the
 // popover, the ribbon face, the command rows and the preference.
 //
-// AND THE WIDE TABLES (`docs/151` §6.3d): a table wider than the column keeps
+// AND THE WIDE TABLES: a table wider than the column keeps
 // its widths and scrolls sideways in a scroller of its own, as in Google Docs'
 // pageless view. The scroller is `reflow_table_scroll.mjs`; it is created and
 // told about the view here, because this is the one place that knows whether
@@ -313,7 +313,7 @@ export function createReflowChrome({
     return Math.max(0, Math.floor((viewport.clientWidth - lastMeasure.totalPx) / 2));
   }
 
-  /** The wide tables' scrollers (`docs/151` §6.3d). Built once; told the view
+  /** The wide tables' scrollers. Built once; told the view
    *  on every `sync`, and settling through the same full render a width change
    *  takes when the host gave no cheap overlay repaint. */
   const tables = createReflowTableScroll({
@@ -451,7 +451,7 @@ export function createReflowChrome({
 
   /** Choose a width step. The same function behind every surface, so the ribbon
    *  popover, the View menu and the palette cannot disagree about what a step
-   *  means — `SKILL.md` §10's ≥2-surfaces floor is only worth anything if the
+   *  means — the house rule's ≥2-surfaces floor is only worth anything if the
    *  surfaces are faces of ONE command.
    *
    *  A step change is O(document): the galley cache is width-scoped, so a new
@@ -520,7 +520,7 @@ export function createReflowChrome({
       // had no caller in the product, so a reader was never told that a
       // page-anchored drawing had moved, that a footnote had landed at a tile
       // boundary, or — the one that loses content — that a table had been fitted
-      // to the measure (`docs/166` R-7 and R-1).
+      // to the measure.
       //
       // ENABLED IN BOTH VIEWS, never disabled. On paper the honest answer is
       // "nothing", and that is an answer rather than a refusal — a greyed row
@@ -528,14 +528,10 @@ export function createReflowChrome({
       // a reader asking "what is this view not showing me?" about the page view
       // deserves to be told it is showing everything.
       //
-      // THE STATUS CHANNEL, not a dialog, and the reason is competitive: the
-      // nearest prior art in the field is ONLYOFFICE's snackbar naming a mode
-      // change, Google Docs put theirs on a help page, and `docs/166` §10 item 3
-      // records that no product has a "what this view is withholding" surface at
-      // all. A modal for a question a reader asks in passing is heavier than
-      // either reference, and `createStatusChannel` already routes one message to
-      // the live region, the toast and the status line — so this is spoken to a
-      // screen reader as well as shown, which a tooltip would not be.
+      // THE STATUS CHANNEL, not a dialog: a modal for a question a reader asks in
+      // passing is too heavy, and `createStatusChannel` already routes one
+      // message to the live region, the toast and the status line — so this is
+      // spoken to a screen reader as well as shown, which a tooltip would not be.
       //
       // The sentences themselves are the ENGINE's English and are not routed
       // through `i18n` — a pre-existing gap recorded rather than hidden: they are

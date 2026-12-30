@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Text } from "../display/Text";
@@ -22,7 +22,10 @@ function measure(sizes: {
     vi.spyOn(HTMLElement.prototype, name as "clientWidth", "get").mockReturnValue(value);
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("OverflowFadeText", () => {
   it("only fades text when its content exceeds the available width", () => {

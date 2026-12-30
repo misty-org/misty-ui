@@ -13,7 +13,7 @@
 // host has the chip already, so the chip is where these go — with the same
 // commands also on the object right-click menu, the Layout ribbon band and the
 // command palette, because a capability on one surface is the defect this
-// repository keeps re-finding (SKILL §10).
+// repository keeps re-finding.
 //
 // Nothing here reads the document. Every menu is rendered from state the caller
 // has already gathered for the selection it is describing, which is what keeps

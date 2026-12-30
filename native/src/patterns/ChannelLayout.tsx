@@ -71,7 +71,7 @@ export function TypingLine({ label }: { label?: string }) {
 export function JumpToLatest({ shown, onPress }: { shown: boolean; onPress: () => void }) {
   if (!shown) return null;
   return (
-    <Animated.View entering={FadeInDown.duration(200)} exiting={FadeOutDown.duration(150)} className="absolute bottom-1 self-center rounded-lg border-[0.5px] border-charcoal-border-strong bg-charcoal-bg">
+    <Animated.View entering={FadeInDown.duration(200)} exiting={FadeOutDown.duration(150)} className="absolute bottom-1 self-center rounded-lg border-[1px] border-charcoal-border-strong bg-charcoal-bg">
       <Button icon={ArrowDown} label="Jump to latest" onPress={onPress} />
     </Animated.View>
   );

@@ -4,20 +4,19 @@
 // Language packs: the manifest, the policy, and the eight-step install, as a
 // state machine over injected effects.
 //
-// Designed in `docs/146` §5/§6 (the owner's architecture of 2026-09-28) and
-// decided in **ADR-042**. This is Increment B — installation — and it is the
-// half of the pack system that DECIDES things: what a manifest may say, where
-// an asset may be fetched from, how much room a pack may take, what each
-// refusal is called, and in what order the eight steps of `docs/146` §6 run.
-// Where the bytes actually come from and where they are kept is
-// `proof_store.mjs` and `proof_sdk.mjs`.
+// The owner's architecture of 2026-09-28. This is
+// Increment B — installation — and it is the half of the pack system that
+// DECIDES things: what a manifest may say, where an asset may be fetched from,
+// how much room a pack may take, what each refusal is called, and in what order
+// the eight steps of the design run. Where the bytes actually come from and
+// where they are kept is `proof_store.mjs` and `proof_sdk.mjs`.
 //
 // ## Why this file is pure, and what that costs the caller
 //
 // It is in `PURE_MODULES`, for the same three reasons `proof_protocol.mjs` is,
 // plus one that is specific to installation:
 //
-//   * **ADR-042 §6 — network and storage are injected by the host.** A pack may
+//   * Network and storage are injected by the host.** A pack may
 //     be served from the editor's own origin, from a host's CDN, or handed over
 //     as bytes by an embedder that allows no network at all. A module that
 //     reached for `fetch` could not serve the third case, and the third case is
@@ -26,14 +25,14 @@
 //     that reached a crypto global would trip the `BROWSER_GLOBALS` guard in
 //     `module_seams.test.mjs`, and — more usefully — a test could not then drive
 //     a checksum MISMATCH without corrupting a real file. Injecting it makes the
-//     corrupted-download path (`docs/146` §9, "corrupted hash") a two-line test
+//     corrupted-download path ("corrupted hash") a two-line test
 //     rather than a fixture nobody writes.
 //   * A refusal that only a browser can produce is a refusal nobody unit-tests.
 //     Every one of the codes below is reachable from node.
 //
 // ## The known pattern this is, before any of it was invented
 //
-// Nothing here is new (SKILL.md §8): it is a **staged, atomically-promoted,
+// Nothing here is new: it is a **staged, atomically-promoted,
 // content-addressed cache** — the shape a package manager, a service worker's
 // install/activate pair, and an atomic file rename all use. Fetch into a
 // temporary namespace, verify against a digest declared out of band, prove the
@@ -44,8 +43,8 @@
 // The one place it departs from a package manager is the SELF-TEST between
 // prepare and activate. A package manager trusts its checksum; a proofing pack
 // cannot, because a pack that is byte-perfect and semantically empty is
-// indistinguishable, to a reader, from a pack that works — the same failure
-// `docs/146` §1 forbids ("a document that is silently unchecked is
+// indistinguishable, to a reader, from a pack that works — the same failure the
+// design forbids ("a document that is silently unchecked is
 // indistinguishable from a clean one"). So a pack carries examples it must get
 // right, and getting them wrong is a refusal rather than an activation.
 
@@ -211,7 +210,7 @@ function byteLength(bytes: PackFetchResult["bytes"]): number {
   return sized.byteLength ?? sized.length ?? 0;
 }
 
-/** The manifest shape this build understands (`docs/146` §5). A pack declaring
+/** The manifest shape this build understands. A pack declaring
  *  anything else is refused by NAME rather than parsed hopefully. */
 export const PACK_SCHEMA_VERSION = 1;
 
@@ -224,18 +223,17 @@ export const PACK_ENGINE_API = 1;
 
 /** The ceiling on one language's installed pack, in bytes.
  *
- *  ADR-042 §8, from the owner on 2026-09-29: **~50 MB per language on the
- *  lowest supported device**. That is a CAP to design tiers against, not a
- *  target, and it does not remove the measurement obligation — cold load and
- *  worker memory are still instrumented per pack (`docs/146` §9). It is
- *  enforced here, before a single byte is fetched, from the manifest's own
- *  declared sizes: refusing a 400 MB pack after downloading it is not a
- *  refusal, it is a bill. */
+ *  From the owner on 2026-09-29: **~50 MB per language on the lowest supported
+ *  device**. That is a CAP to design tiers against, not a target, and it does
+ *  not remove the measurement obligation — cold load and worker memory are
+ *  still instrumented per pack. It is enforced here, before a single byte is
+ *  fetched, from the manifest's own declared sizes: refusing a 400 MB pack
+ *  after downloading it is not a refusal, it is a bill. */
 export const PACK_SIZE_CEILING_BYTES = 50 * 1024 * 1024;
 
 /** Room left unspent in the origin's quota after an install.
  *
- *  Browser storage is quota-bound and evictable (`docs/146` §6), and the data
+ *  Browser storage is quota-bound and evictable, and the data
  *  that must survive an eviction is the USER's — their own words, their
  *  settings, their unsaved drafts. A pack is disposable and reconstructible by
  *  construction, so an install that filled the quota to the brim would be
@@ -243,14 +241,14 @@ export const PACK_SIZE_CEILING_BYTES = 50 * 1024 * 1024;
 export const PACK_QUOTA_HEADROOM_BYTES = 8 * 1024 * 1024;
 
 /** Asset formats this build can parse. An unknown format is refused BEFORE the
- *  bytes are looked at, which is the "bounded asset parsing" of `docs/146` §9.
+ *  bytes are looked at, which is the "bounded asset parsing" of the design.
  *
  *  `words-plain-1` is one NFC word per line, newline-separated, sorted, no
  *  sections — the shape `dict/glossary.txt` already has, deliberately, so the
  *  supplement tier needs no second parser. */
 export const PACK_ASSET_FORMATS: readonly string[] = Object.freeze(["words-plain-1"]);
 
-/** The capabilities a pack may claim (`docs/146` §5). Increment B ships only
+/** The capabilities a pack may claim. Increment B ships only
  *  `spelling`; the other three are listed because the manifest may declare them
  *  and a pack that claims one this build cannot honour must be refused rather
  *  than silently half-installed. */
@@ -267,7 +265,7 @@ export const PACK_SUPPORTED_CAPABILITIES: readonly string[] = Object.freeze(["sp
  * cannot be translated and the sentence cannot be tested. `proof_languages.mjs`
  * maps each of these to a catalogue key, and a guard asserts the map is total —
  * a refusal with no sentence is a dialog that closes with nothing said, which is
- * the failure SKILL.md §10 forbids.
+ * the failure the house rule forbids.
  */
 export const PACK_REFUSAL = Object.freeze({
   /** The host's policy adapter said no to downloading. */
@@ -309,7 +307,7 @@ export const PACK_REFUSAL = Object.freeze({
 } as const);
 
 /**
- * The eight steps of `docs/146` §6, in order, as the state machine's states.
+ * The eight steps of the design, in order, as the state machine's states.
  *
  * Named and exported because the ORDER is the contract, not an implementation
  * detail: verification must precede parsing, the self-test must precede
@@ -378,7 +376,7 @@ export function engineApiAdmits(range: unknown, api: number = PACK_ENGINE_API): 
 }
 
 /**
- * Whether an asset URL is one this editor may fetch (`docs/146` §6: "resolved
+ * Whether an asset URL is one this editor may fetch ("resolved
  * by host policy, same-origin by default").
  *
  * The rule, and why each half of it is here:
@@ -396,7 +394,7 @@ export function engineApiAdmits(range: unknown, api: number = PACK_ENGINE_API): 
  *     it here turns a silent failure into a sentence.
  *
  * `origin` and `allowedOrigins` are supplied by the caller — this module does
- * not know what page it is on, and that is ADR-042 §6 rather than fastidiousness.
+ * not know what page it is on, and that is the design rather than fastidiousness.
  */
 export function assetUrlAllowed(url: unknown, { origin = "", allowedOrigins = [] }: PackUrlPolicy = {}): boolean {
   if (!isNonEmptyString(url)) return false;
@@ -494,9 +492,9 @@ export function validateManifest(
       return packRefusal(PACK_REFUSAL.assetUrl, "resolve", { url: String(asset.url ?? "") });
     }
   }
-  // Provenance is REQUIRED, with a licence per entry. `docs/146` §6: "Use
-  // reproducible inputs, pinned versions, checksums, and provenance", and
-  // ADR-042 leaves the redistributable-corpus question open precisely because a
+  // Provenance is REQUIRED, with a licence per entry. The design: "Use
+  // reproducible inputs, pinned versions, checksums, and provenance", and the
+  // design leaves the redistributable-corpus question open precisely because a
   // dataset's licence is not inferable from an engine's. A pack that does not
   // say where its words came from is a pack nobody can answer that question
   // about, so it does not install.
@@ -621,7 +619,7 @@ export function parsePackWords(text: unknown): Set<string> {
 /**
  * The pack's own examples, run against what was actually parsed.
  *
- * `docs/146` §6 step 6: "Run a small pack self-test (known positive and negative
+ * "Run a small pack self-test (known positive and negative
  * examples)." The NEGATIVE half is the half that matters and the half a careless
  * implementation drops: a pack containing every string in the language would
  * pass every positive example and would turn spell checking off. So a pack
@@ -643,7 +641,7 @@ export function packSelfTest(
 }
 
 /**
- * The `activePackVersion` of `docs/146` §4, for real this time.
+ * The `activePackVersion` of the design, for real this time.
  *
  * Increment A's seam was `` `${BASIC_PACK_VERSION}.${assetsCounter}` `` — the
  * base data plus how much of it had arrived. That was right for a build with one
@@ -675,7 +673,7 @@ export function activePackVersion({
  * The eight-step installer, as a state machine over injected effects.
  *
  * `effects` is the whole of its contact with the world, and every one of these
- * is a seam a host may own (ADR-042 §6):
+ * is a seam a host may own:
  *
  *   `permit({ locale, bytes, packId })`   → boolean. The host's download policy.
  *   `estimate()`                          → `{ quota, usage }` or null.
@@ -768,7 +766,7 @@ export function createPackInstaller(effects: PackInstallerEffects): PackInstalle
         done += byteLength(result.bytes);
         fetched.push({ asset, ...result });
         // Per-asset progress, reported whether or not the host's `fetchAsset`
-        // streams. `docs/146` §3 asks for byte progress to be explicit, and the
+        // streams. The design asks for byte progress to be explicit, and the
         // granularity an effect that cannot stream can honestly offer is one tick
         // per asset — which is stated rather than dressed up as a smooth bar.
         effects.onStep?.("fetch", { loaded: done, total: state.bytes });
@@ -831,7 +829,7 @@ export function createPackInstaller(effects: PackInstallerEffects): PackInstalle
         provenance: manifest.provenance,
         words: Object.freeze([...words].sort()),
       });
-      // The TEMPORARY namespace of `docs/146` §6 step 5. Staging can fail, and a
+      // The TEMPORARY namespace of the design. Staging can fail, and a
       // staging failure has to be a refusal that leaves the previous version
       // exactly where it was — which is why it is a separate call from
       // `activate` rather than one write with a flag.

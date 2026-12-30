@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// BRD-18: the board's context menu (right-click, long-press, Shift+F10, the toolbar's More), its
-// phone sheet, the keyboard shortcut list (?) and the link popover. Approved prototype:
-// docs/prototypes/board-ux-approved/board-ux.html, decisions 1, 3 and 14.
+// The board's context menu (right-click, long-press, Shift+F10, the toolbar's More), its
+// phone sheet, the keyboard shortcut list (?) and the link popover.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronLeft, ChevronRight, X, type LucideIcon } from "lucide-react";
 

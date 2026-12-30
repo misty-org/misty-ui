@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// RM-18: character authoring owns its UI; the engine owns properties and history.
+// Character authoring owns its UI; the engine owns
+// properties and history.
 import { has, t } from './i18n';
 import { borderArguments } from './paragraph_advanced';
 import { defineModal } from './modal';

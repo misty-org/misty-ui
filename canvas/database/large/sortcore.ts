@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 
 // Stable multi-key sort over plain key columns, as bottom-up merge passes so a worker can report
-// progress between passes (prototype 1c). Shared by the worker and the in-thread fallback.
+// progress between passes. Shared by the worker and the in-thread fallback.
 
 /** One key column: numbers (NaN = empty, always last) or lower-case text ("" = empty, last). */
 export type KeyCol = Float64Array | string[];

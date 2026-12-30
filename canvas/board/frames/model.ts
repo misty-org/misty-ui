@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// Frames (BRD-21, board UX prototype 5a-5c, decision 6): a named area stored as the existing
+// Frames (board UX prototype 5a-5c, decision 6): a named area stored as the existing
 // `diagram:container` kind. Membership is explicit: a member names its frame in `props.parent`
-// (as BRD-09's auto-layout writes), so auto-layout, export and the outline agree. A shape joins the
+// (as the auto-layout writes), so auto-layout, export and the outline agree. A shape joins the
 // frame its centre is dropped in; deleting a frame keeps its contents.
 import { bbox, type Shape } from "../model";
 import { isContainer } from "../kinds";

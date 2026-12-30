@@ -134,7 +134,7 @@ describe("ModelPicker", () => {
     picker({ models: [] });
     await openModels();
     expect(
-      screen.getByText("This engine doesn't list its models"),
+      screen.getByText("No models listed"),
     ).toBeTruthy();
     cleanup();
     picker({ models: undefined });

@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -10,6 +11,7 @@ import {
 } from "react";
 import { cn } from "../class_names";
 import { Tooltip, type TooltipSide } from "../overlays/Tooltip";
+import { scrollLongText } from "./scroll_long_text";
 
 /** The elements a label can be. A label is one line of text, or two with `lines={2}`. */
 export type OverflowFadeElement =
@@ -62,6 +64,11 @@ export interface OverflowFadeTextProps extends HTMLAttributes<HTMLElement> {
    * keeps its own line breaks.
    */
   lines?: number;
+  /**
+   * While the pointer or keyboard focus is on its row, one line that doesn't fit glides to its end
+   * and back, so a name in a narrow list can be read whole. A sidebar's `NavRowLabel` does it.
+   */
+  scroll?: boolean;
   ref?: Ref<HTMLElement>;
   children?: ReactNode;
 }
@@ -91,6 +98,7 @@ export function OverflowFadeText({
   full,
   fullSide,
   lines = 1,
+  scroll = false,
   ref,
   ...props
 }: OverflowFadeTextProps) {
@@ -117,6 +125,9 @@ export function OverflowFadeText({
     if (full === true && next) setText(element.textContent ?? "");
   }, [lines, full]);
 
+  const tooltip = typeof full === "string" ? full : full ? text : "";
+  // Its tooltip wraps the label, which gives it a new element: that one is watched from then on.
+  const wrapped = overflowing && tooltip !== "";
   const plain = typeof children === "string" || typeof children === "number";
 
   useLayoutEffect(() => {
@@ -135,7 +146,7 @@ export function OverflowFadeText({
       stopResize();
       mutations.disconnect();
     };
-  }, [Tag, measure, plain]);
+  }, [Tag, measure, plain, wrapped]);
 
   const measured = useRef<{ element: HTMLElement | null; children: ReactNode }>(
     {
@@ -148,9 +159,20 @@ export function OverflowFadeText({
     const last = measured.current;
     measured.current = { element, children };
     if (!element || last.element !== element) return;
-    if (plain && last.children === children) return;
-    measure();
-  }, [Tag, children, plain, measure]);
+    if (plain) {
+      if (last.children === children) return;
+      measure();
+      return;
+    }
+    // Non-plain children are already tracked by the MutationObserver in the effect above.
+    // Only fall back to synchronous measurement when MutationObserver is unavailable.
+    if (typeof MutationObserver === "undefined") measure();
+  }, [Tag, children, plain, measure, wrapped]);
+
+  const scrolls = scroll && overflowing && lines === 1;
+  useEffect(() => {
+    if (scrolls && elementRef.current) return scrollLongText(elementRef.current);
+  }, [Tag, plain ? children : null, scrolls]);
 
   const label = (
     <Tag
@@ -170,8 +192,7 @@ export function OverflowFadeText({
     </Tag>
   );
 
-  const tooltip = typeof full === "string" ? full : full ? text : "";
-  if (!overflowing || !tooltip) return label;
+  if (!wrapped) return label;
   return (
     <Tooltip content={tooltip} side={fullSide}>
       {label}

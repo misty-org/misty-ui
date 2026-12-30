@@ -124,7 +124,7 @@ export function ComposerReferenceChip({
   disabled?: boolean;
 }) {
   return (
-    <div className="inline-flex h-7 max-w-56 min-w-0 shrink-0 items-center gap-1.5 rounded-md bg-control-hover pr-1 pl-2.5">
+    <div className="inline-flex h-(--ui-control-size) max-w-56 min-w-0 shrink-0 items-center gap-(--ui-control-gap) rounded-(--ui-control-radius) bg-control-hover pr-1 pl-(--ui-control-inset)">
       <Text bare size="meta" tone="muted">
         {kind}
       </Text>

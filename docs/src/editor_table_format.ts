@@ -2,7 +2,7 @@
 // Copyright 2026 CasualOffice
 // Table and cell formatting from the ribbon: the cell format menu, the table
 // popover and the breaks menu. runNodeEdit stays in main.js. Moved out of
-// `main.js` unchanged (docs/177); it reaches the rest of the editor only
+// `main.js` unchanged; it reaches the rest of the editor only
 // through the context `ed`.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { bindBreaksMenu } from "./break_commands";
@@ -29,7 +29,7 @@ export interface TableFormatContext {
   BREAK_IO: Parameters<typeof bindBreaksMenu>[0];
 }
 
-/** Installs this domain on the editor context `ed` (docs/177) and returns what the rest
+/** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createTableFormat(ed: TableFormatContext) {
   // -- Table & cell formatting (a single-node edit: applies to the caret's cell) --

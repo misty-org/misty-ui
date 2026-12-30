@@ -15,7 +15,7 @@
 //
 // Cost: ONE `objectFrame` read at pointer-down and one snap context, both
 // memoised on the session. A pointer move does arithmetic and writes four style
-// properties — no engine call and no document walk (`docs/107` §4).
+// properties — no engine call and no document walk.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { paintSizeReadout } from "./object_guides";
 import { resizeCommitOrigin, resizeFromDrag, resizeRulesFor, snapResizedBox } from "./object_snap";
@@ -153,7 +153,7 @@ export function sizeLabel(t: SizeLabelT, widthTwip: number, heightTwip: number, 
 export function createObjectResizeDrag(io: ObjectResizeDragIo) {
   let drag: ResizeDragRecord | null = null;
 
-  /** Begins a handle drag-resize (docs/85 §5.3). Records the object's current
+  /** Begins a handle drag-resize. Records the object's current
    *  placed size and its angle, and shows a live preview outline; the model is
    *  untouched until release. Object geometry is not trackable, so a resize is
    *  blocked in Suggesting/Viewing mode. */
@@ -162,10 +162,10 @@ export function createObjectResizeDrag(io: ObjectResizeDragIo) {
     if (!io.doc() || !selection || selection.node !== node || !selection.canResize) return;
     // `preventDefault` suppresses the compatibility mouse events for the whole
     // interaction, so a double-click that BEGINS on a grip opens no crop and
-    // descends into no group — a handle is a handle, as it is in Word, Docs and
-    // ONLYOFFICE. It matters more with eight grips ringing the object than with
-    // three, but only the few pixels each grip overhangs by are affected, and
-    // crop keeps its button.
+    // descends into no group — a handle is a handle, as it is in Word and
+    // Google Docs. It matters more with eight grips ringing the object than
+    // with three, but only the few pixels each grip overhangs by are affected,
+    // and crop keeps its button.
     event.preventDefault();
     event.stopPropagation(); // do not let the page pointerdown re-hit-test
     if (io.reviewMode() === "viewing") {
@@ -215,7 +215,7 @@ export function createObjectResizeDrag(io: ObjectResizeDragIo) {
       anchored: io.selection()!.anchored === true,
       kind: io.selection()!.kind,
       // The file's "Lock aspect ratio", read once at pointer-down: the engine
-      // publishes it with the selection (`locksAspectRatio`, FID-AT-09).
+      // publishes it with the selection (`locksAspectRatio`).
       locksAspect: io.selection()!.locksAspectRatio === true,
       lastX: x,
       lastY: y,
@@ -234,17 +234,14 @@ export function createObjectResizeDrag(io: ObjectResizeDragIo) {
    *  which edges grow (corners = both axes, N/S = height, E/W = width); Shift
    *  constrains a corner to the original aspect and Ctrl/Cmd resizes about the
    *  centre. Both rules, and which objects constrain without Shift (those whose
-   *  file locks the aspect ratio), are `resizeRulesFor` (docs/85 §10.3). */
+   *  file locks the aspect ratio), are `resizeRulesFor`. */
   function update(event: PointerEvent): void {
     if (!drag) return;
     const { sx, sy } = io.scaleOf(drag.page);
     // The delta is measured on the page and then turned into the object's own
     // axes, which is the whole of what makes a turned object resize correctly:
     // the east grip of a shape rotated 90 degrees is dragged DOWNWARD and still
-    // changes the shape's width. ONLYOFFICE does the same, from the other side —
-    // `hitToHandles` runs the pointer through `getInvertTransform()` before it
-    // compares against any marker, so every handle there is tested in object
-    // space too.
+    // changes the shape's width.
     const local = dragInObjectSpace(
       (event.clientX - drag.startClientX) / sx,
       (event.clientY - drag.startClientY) / sy,

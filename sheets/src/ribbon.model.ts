@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-/// The ribbon, as data — UX-SHELL-07.
+/// The ribbon, as data.
 ///
-/// Mirrors the owner-approved prototype (`docs/prototypes/excel-shell-2026/
-/// Main.dc.html`, docs/95): Excel's tabs, Excel's groups in Excel's order, and
-/// within a group Excel's arrangement of large buttons and three-row stacks.
+/// Mirrors the owner-approved prototype: Excel's tabs, Excel's groups in
+/// Excel's order, and within a group Excel's arrangement of large buttons and
+/// three-row stacks.
 ///
 /// Every id names a command the registry (`commands.js`) can run. A verb Excel
 /// has and this build does not — Pictures, Shapes, Text Box — is left out
 /// rather than drawn dead: a disabled button that never enables advertises an
-/// absence on every screen (docs/91 §8).
+/// absence on every screen.
 ///
 /// Shapes:
 ///   L(id, icon, label, {menu?, launcher?})  a large button: 24px icon, 72px column
@@ -138,9 +138,9 @@ const X = (id: string, label: string, title: string): RibbonCheck => ({ kind: "c
 const T = (label: string): RibbonHeading => ({ kind: "heading", label });
 const SUB = (label: string, menu: RibbonMenuEntry[]): RibbonSubmenu => ({ label, menu });
 
-/// Home ▸ Conditional Formatting, in Excel's order (XL-UX-037). Icon Sets ›
-/// and A Date Occurring… are left out until the engine draws icon sets and
-/// holds a time-period rule (XL-FEAT-151).
+/// Home ▸ Conditional Formatting, in Excel's order. Icon Sets › and A Date
+/// Occurring… are left out until the engine draws icon sets and holds a
+/// time-period rule.
 const CF_MENU: RibbonMenuEntry[] = [
   SUB("Highlight Cells Rules", [
     "format.cf.greater-than", "format.cf.less-than", "format.cf.between", "format.cf.equal-to",
@@ -172,7 +172,7 @@ const CF_MENU: RibbonMenuEntry[] = [
 const AUTOSUM: RibbonMenuEntry[] = ["formulas.autosum.sum", "formulas.autosum.average", "formulas.autosum.count-numbers",
   "formulas.autosum.max", "formulas.autosum.min", "-", "formulas.autosum.more-functions"];
 
-/// A Function Library category: the functions it lists, by name (XL-UX-041).
+/// A Function Library category: the functions it lists, by name.
 const FN = (key: string, icon: string, label: string): RibbonLargeButton => L(`formulas.library.${key}`, icon, label, { menu: [{ of: `formulas.library.${key}` }] });
 
 const PASTE: RibbonMenuEntry[] = ["edit.paste", "edit.paste-values", "edit.paste-formulas", "edit.paste-formats", "edit.paste-transpose", "edit.paste-special"];
@@ -238,7 +238,7 @@ export const TABS: RibbonTab[] = [
     ] },
     { label: "Links", fold: 3, icon: "link", items: [L("insert.hyperlink", "link", "Link (Ctrl+K)")] },
   ] },
-  // Excel's Page Layout tab (XL-UX-040). Themes, Background and Arrange are
+  // Excel's Page Layout tab. Themes, Background and Arrange are
   // left out: there are no workbook themes, sheet backgrounds or drawing
   // objects to arrange. Page Setup, Scale to Fit and Sheet Options open the
   // Page Setup panel from their launchers, as Excel opens its dialog.
@@ -260,7 +260,7 @@ export const TABS: RibbonTab[] = [
     ] },
   ] },
   { id: "formulas", label: "Formulas", key: "M", groups: [
-    // Excel's Function Library (XL-UX-041): each category drops the functions
+    // Excel's Function Library: each category drops the functions
     // in it, and choosing one opens Function Arguments. More Functions › has
     // no Cube: the engine implements none of the cube functions.
     { label: "Function Library", fold: 5, icon: "math_formula", items: [
@@ -314,7 +314,7 @@ export const TABS: RibbonTab[] = [
     ] },
     // Excel's Forecast group. What-If Analysis lists only what is built:
     // Scenario Manager and Data Table are not, and are left out rather than
-    // drawn dead (XL-FEAT-032).
+    // drawn dead.
     { label: "Forecast", fold: 1, icon: "data_line", items: [
       L("data.goal-seek", "data_line", "What-If Analysis", { menu: ["data.goal-seek"] }),
     ] },
@@ -334,7 +334,7 @@ export const TABS: RibbonTab[] = [
   ] },
   { id: "view", label: "View", key: "W", groups: [
     { label: "Sheet View", fold: 2, icon: "eye", items: [L("data.clear-my-view", "eye", "Exit Sheet View")] },
-    // Excel's Show group, as its check boxes (XL-UX-043). Ruler belongs to Page
+    // Excel's Show group, as its check boxes. Ruler belongs to Page
     // Layout view, which is not built. Zero Values is an Excel Option, not a
     // ribbon control, and stays reachable through command search.
     { label: "Show", fold: 3, icon: "grid", items: [
@@ -351,13 +351,13 @@ export const TABS: RibbonTab[] = [
     { label: "Window", fold: 6, icon: "table_freeze_column_and_row", items: [
       L("view.freeze", "table_freeze_column_and_row", "Freeze Panes", { menu: ["view.freeze.panes", "view.freeze.top-row-excel", "view.freeze.first-column-excel"] }),
     ] },
-    // ONLYOFFICE keeps Macros on its View tab (docs/99 §3), and so do we.
+    // Macros are on the View tab.
     { label: "Macros", fold: 1, icon: "code", items: [L("view.macros", "code", "Macros (Alt+F8)")] },
   ] },
-  // Excel's Developer tab. Only what is built: Record Macro (MACRO-03) and
+  // Excel's Developer tab. Only what is built: Record Macro and
   // Convert VBA arrive with their rows, not as dead buttons now.
   { id: "developer", label: "Developer", key: "L", groups: [
-    // Excel's order: Visual Basic, then Macros. Visual Basic (MACRO-05) is the
+    // Excel's order: Visual Basic, then Macros. Visual Basic is the
     // read-only VBA view, there only when the workbook carries a VBA project.
     { label: "Code", fold: 1, icon: "code", items: [L("developer.visual-basic", "document", "Visual Basic (Alt+F11)"), L("developer.macros", "code", "Macros (Alt+F8)")] },
   ] },
@@ -369,7 +369,7 @@ export const TABS: RibbonTab[] = [
   ] },
 ];
 
-/* ── KeyTips (XL-UX-009) ──────────────────────────────────────────────────
+/* ── KeyTips ──────────────────────────────────────────────────
  *
  * Excel's second level: after Alt and a tab's letter, every control on the tab
  * carries one of these, and typing it runs the control. Excel's own letters for
@@ -488,7 +488,7 @@ for (const tab of TABS) {
   }
 }
 
-/* ── ScreenTip descriptions (XL-UX-008) ────────────────────────────────────
+/* ── ScreenTip descriptions ────────────────────────────────────
  *
  * The second line of a ScreenTip: what the command does, in one sentence. The
  * wording is Excel's own ScreenTip text where this build's command is Excel's

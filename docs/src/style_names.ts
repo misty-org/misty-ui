@@ -20,7 +20,7 @@
 //
 // English only, and that is a recorded gap rather than an oversight: Word
 // localises these names too ("Überschrift 1"), and doing the same is a catalogue
-// family of its own (`docs/109`). A custom style is never renamed — "p1" stays
+// family of its own. A custom style is never renamed — "p1" stays
 // "p1" — because only Word's own built-ins have a UI name to show.
 //
 // Pure: no DOM, no engine. `style_names.test.mjs` drives it in node.

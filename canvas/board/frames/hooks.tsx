@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The board's hooks into frames (BRD-21): rename, Present (lazy), the names layer.
+// The board's hooks into frames: rename, Present (lazy), the names layer.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as Y from "yjs";
 import type { Shape } from "../model";
@@ -16,7 +16,7 @@ export function useFrames(o: { doc: Y.Doc; boardId: string; shapes: Shape[]; vie
   const [renaming, setRenaming] = useState<string | null>(null);
   const [presenting, setPresenting] = useState<string | null>(null);
   const target = renaming ? frames.find((f) => f.id === renaming) : undefined;
-  // BRD-33: focus goes back to the board once the presentation is gone (while it is on screen the
+  // Focus goes back to the board once the presentation is gone (while it is on screen the
   // board cannot take focus, so doing it in onClose left the focus on the page).
   const wasPresenting = useRef(false);
   const onDone = useRef(o.onDone);

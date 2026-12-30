@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The table for large databases (docs/36 §6.1, prototype large-tables 1a-1c, 3a-3c, 4a, 4c):
+// The table for large databases (prototype large-tables 1a-1c, 3a-3c, 4a, 4c):
 // rows and columns virtualized (what is on screen plus a screen either side), a sticky header,
 // one frozen column (row number and the primary field), Go to row (Ctrl+G or the count), a
 // position label while dragging the scrollbar, sorting in a worker, and bulk edit.

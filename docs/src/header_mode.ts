@@ -1,19 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The editing-mode selector at the top right of the header (`109` UX-025).
+// The editing-mode selector at the top right of the header.
 //
 // ---- WHY IT EXISTS ---------------------------------------------------------
 //
-// All three references put Editing / Suggesting / Viewing in the TOP chrome and
-// none puts it in a status bar: ONLYOFFICE at the right of the tab row, Google
-// Docs at the right of the toolbar ("Editing ▾"), Word at the right of the
-// ribbon. It is the ONLY mode switch on screen (`docs/184` D6, `109` UX-054):
-// the status bar's segmented control that used to be a second face of the same
-// state was removed, because a mode shown twice reads as two settings. The
-// other routes to the mode are not faces on screen: the palette's three
+// Both references put Editing / Suggesting / Viewing in the TOP chrome and
+// neither puts it in a status bar: Google Docs at the right of the toolbar
+// ("Editing ▾"), Word at the right of the ribbon. It is the ONLY mode switch on
+// screen: the status bar's segmented control that used to be a second face of
+// the same state was removed, because a mode shown twice reads as two settings.
+// The other routes to the mode are not faces on screen: the palette's three
 // `review.mode.*` rows, the menu bar's Mode group, Review ▸ Track changes and
-// Ctrl+Shift+E (SKILL §10: every capability on at least two surfaces).
+// Ctrl+Shift+E (every capability on at least two surfaces).
 //
 // ---- ONE STATE, ONE WRITER -------------------------------------------------
 //

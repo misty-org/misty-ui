@@ -113,7 +113,7 @@ it("leaves out its key and status when asked, sets subtasks in and marks a pick"
   );
   const row = screen.getByTestId("row");
   expect(row.getAttribute("data-checked")).toBe("true");
-  expect(row.style.paddingInlineStart).toContain("26");
+  expect(row.style.paddingInlineStart).toContain("* 24");
   expect(screen.queryByText("HAR-3")).toBeNull();
   expect(screen.queryByRole("img", { name: "Done" })).toBeNull();
   expect(screen.getByRole("img", { name: "Picked" })).toBeTruthy();

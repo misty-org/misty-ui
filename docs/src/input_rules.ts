@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 /** What typing one character should turn into: list auto-format and
- *  AutoCorrect (`docs/174` TA-05, TA-06; `docs/109` OO-016, RM-19).
+ *  AutoCorrect.
  *
- *  Word does all of these as you type, Google Docs most, ONLYOFFICE the list
- *  triggers, the dashes, hyperlinks and sentence capitalisation. Each rule here
- *  answers one question about the text before the caret, AFTER the character
- *  was typed, and returns the edit to make or `null`. The host applies the edit
- *  as its OWN undo step, so an immediate Undo gives back exactly what was typed
- *  — the contract all three products share.
+ *  Word does all of these as you type, Google Docs most. Each rule here answers
+ *  one question about the text before the caret, AFTER the character was typed,
+ *  and returns the edit to make or `null`. The host applies the edit as its OWN
+ *  undo step, so an immediate Undo gives back exactly what was typed — the
+ *  contract both products share.
  *
  *  Pure: strings in, a description out. Offsets are JS string indices; the host
  *  converts them to the engine's UTF-8 byte offsets. Every function is O(length
@@ -19,10 +18,10 @@
  *    takes `a.`, `i.` and `>`; the engine's numbered list is decimal, and
  *    starting a lettered list as a decimal one would be wrong, not partial.
  *  - Fractions and ordinals (1/2, 1st) are not converted: they need a run-level
- *    superscript or a glyph choice, and are not in ONLYOFFICE either.
+ *    superscript or a glyph choice.
  *  - ` - ` becomes an en dash when the word AFTER it is finished, Word's timing,
- *    not on the second space, ONLYOFFICE's (`RunAutoCorrect.js:612-688`): until
- *    a word follows, the hyphen may still be a list marker or a minus sign.
+ *    not on the second space: until a word follows, the hyphen may still be a
+ *    list marker or a minus sign.
  */
 
 /** A typed list marker at the very start of a paragraph, completed by the space
@@ -145,8 +144,7 @@ export interface AutocorrectOptions {
  *  - `capitalize`: the first letter of a sentence, with `exceptions` (lowercase
  *    words ending in a full stop that do not end a sentence);
  *  - `capitalizeStart`: the first letter of a PARAGRAPH, which the host sets
- *    from the "table cells" switch when the paragraph is in a table cell, as
- *    ONLYOFFICE does (`RunAutoCorrect.js:785-789`).
+ *    from the "table cells" switch when the paragraph is in a table cell.
  *
  *  @param {string} prefix
  *  @param {{replace?: boolean, typos?: boolean, symbols?: boolean, dashes?: boolean,

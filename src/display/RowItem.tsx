@@ -60,7 +60,12 @@ export function RowItem({
       data-disabled={disabled || undefined}
       {...props}
       className={cn(
-        group && "group/row relative",
+        group && [
+          "group/row relative",
+          // Hides what a row shows at rest while one of its menus is open. A `group-has-*` on that part
+          // instead restyles the whole window on every key typed.
+          "has-[[data-state=open]]:[--row-rest:hidden] has-[[data-context-open]]:[--row-rest:hidden]",
+        ],
         multiline ? rowShapeTwoLine : rowShape,
         tone === "chrome" && "text-[var(--workspace-tab-muted)]",
         hover !== "none" && "transition-colors",

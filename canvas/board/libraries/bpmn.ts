@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// BPMN basics (DGM-14.7), from the public OMG BPMN 2.0 notation, drawn by us. Off by default:
+// BPMN basics, from the public OMG BPMN 2.0 notation, drawn by us. Off by default:
 // the panel does not list it; its kinds always draw.
 import { CYLINDER } from "./basic";
 import { at, G, join, type LibraryData } from "./geo";

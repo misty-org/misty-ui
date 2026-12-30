@@ -73,7 +73,7 @@ const print = ([r, g, b, a]) => {
     : `rgba(${parts.join(", ")}, ${Number(a.toFixed(3))})`;
 };
 const px = (value) =>
-  value.endsWith("rem") ? `${Number((parseFloat(value) * 16).toFixed(4))}px` : value;
+  value.endsWith("rem") ? `${Math.round(parseFloat(value) * 16)}px` : value;
 
 const skipped = /^--color-(art|window)-|--text-window/;
 const rows = (scope) =>

@@ -4,7 +4,7 @@
 // Drawing: the grid, charts, images, collaborator marks and the text
 // measurement they need.
 //
-// Split out of the single `editor.js` under `MNT-005`. The shared state
+// Split out of the single `editor.js`. The shared state
 // stays in `editor.js` and is imported here as a live binding: every
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
@@ -323,7 +323,7 @@ export function growthBefore(row: number): number {
 
 /// The CSS font stack for a family, with the CJK faces for `region` (`jp`,
 /// `sc`, `tc`, `kr`) leading the East Asian fallback, or the default region's
-/// when `region` is empty (`XL-FEAT-140`).
+/// when `region` is empty.
 export function fontStack(fn: string | undefined, region = ""): string {
   const key = (fn || "") + "\u0000" + region;
   let s = _fontStackCache.get(key);
@@ -342,7 +342,7 @@ export function cellFont(it: Partial<CellPaintItem>): string {
   const text = it.t == null ? "" : String(it.t);
   // East Asian text picks the region its Han characters are drawn in — the
   // font's own, or kana/hangul in the text, or the default — so the stack
-  // puts that region's face first (`XL-FEAT-140`).
+  // puts that region's face first.
   const region = hasCjk(text) ? cjkRegion(it.fn, text) : "";
   const font = `${slant}${weight}${cellPx(it)}px ${fontStack(it.fn, region)}`;
   if (region) requestCjkLoad(font, text);
@@ -350,7 +350,7 @@ export function cellFont(it: Partial<CellPaintItem>): string {
 }
 
 // ---------------------------------------------------------------------------
-// Japanese, Chinese and Korean faces (`XL-FEAT-140`)
+// Japanese, Chinese and Korean faces
 //
 // The faces are WOFF2 slices under `fonts/cjk/`, a few hundred characters
 // each, never in the WebAssembly binary. The manifest says which characters
@@ -506,7 +506,7 @@ function sliceFor(manifest: CjkManifest, region: string, cp: number): number {
   return hit && cp <= hit[1] ? hit[2] : -1;
 }
 
-/// Hand the engine the slices a PDF of `sheet` needs (`XL-FEAT-140`).
+/// Hand the engine the slices a PDF of `sheet` needs.
 ///
 /// The engine names what it wants — per character, the variant meant for it
 /// and where to look next — this fetches the slice of the first variant whose
@@ -766,7 +766,7 @@ export function textWidth(font: string, text: string): number {
 }
 
 /// A General number shortened to fit `room` pixels, or `null` when nothing
-/// does and the cell shows `#####` (`XL-UX-152`).
+/// does and the cell shows `#####`.
 ///
 /// Excel's General rounds decimals or goes scientific to fit the column; only
 /// the number that cannot be shortened at all is hashed. The rule itself is the
@@ -1195,7 +1195,7 @@ export function paintRefTokens(): void {
 /// and "Light" on a build that has not been asked yet — so it cannot answer
 /// this. `View ▸ Theme` ticks the chosen option, and a tick that reads the
 /// *rendered* theme would put the mark on Light whenever the operating system
-/// was light, in a window whose setting is Auto (`UX-CHR-01`).
+/// was light, in a window whose setting is Auto.
 ///
 /// Held here rather than read back from `localStorage` on every menu open: the
 /// storage is where the choice survives a reload, and this is where it lives

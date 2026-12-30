@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
 
-// The Home tab's Font and Paragraph groups (`UX-003`): the Font and Font Size boxes
+// The Home tab's Font and Paragraph groups: the Font and Font Size boxes
 // showing the character at the caret and applying a choice, Increase and Decrease
 // Font Size, Font Color, Text Highlight Color, the four alignments and Bullets.
 //
@@ -289,7 +289,7 @@ function highlight(): void {
   });
 }
 
-/* ── Lists and line spacing (`PAR-06`) ──────────────────────────────────── */
+/* ── Lists and line spacing ──────────────────────────────────── */
 
 /// The Bullets gallery, as PowerPoint's: the engine's style name, the character it
 /// writes (Wingdings' for the symbol ones), and the name.
@@ -339,7 +339,7 @@ function registerLists(): void {
   }
 }
 
-/* ── The Font dialog (`PAR-20`) ─────────────────────────────────────────── */
+/* ── The Font dialog ─────────────────────────────────────────── */
 
 /// The Underline style list, as PowerPoint's Font dialog names them.
 const UNDERLINES: readonly [string, string][] = [
@@ -521,7 +521,7 @@ export function init(): void {
   register("font.increase", { label: "Increase Font Size", shortcut: "Ctrl+Shift+>", enabled: canFormat, run: () => apply("text_grow", [true], "Increase Font Size") });
   register("font.decrease", { label: "Decrease Font Size", shortcut: "Ctrl+Shift+<", enabled: canFormat, run: () => apply("text_grow", [false], "Decrease Font Size") });
   register("font.color", { label: "Font Color", enabled: canFormat, run: fontColour });
-  // The Font group's rest (`PAR-20`): each over the selection, or all the text of
+  // The Font group's rest: each over the selection, or all the text of
   // each selected shape, one undo step a shape.
   const bit = (b: number) => () => !!(text.caretFormatBits() & b);
   register("font.strike", { label: "Strikethrough", enabled: canFormat, checked: bit(8), run: () => apply("text_toggle", [3], "Strikethrough") });

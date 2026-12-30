@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 CasualOffice
-// Page borders: Word's Borders and Shading ▸ Page Border, as a dialog (HF-193).
+// Page borders: Word's Borders and Shading ▸ Page Border, as a dialog.
 //
 // The whole stack below the chrome existed — `PageBorders` in the model, import
 // of `w:pgBorders`, the layout's page-border module, the painter, the writer —
@@ -15,9 +15,6 @@
 //     a preview whose four edge buttons switch each edge, "Apply to" (Whole
 //     document, This section, first page only, all except first page), and
 //     Options (measure from Edge of page or Text, and four margins).
-//   * ONLYOFFICE ships no page-border dialog at all: no view, no locale key, no
-//     API method; sdkjs touches `pgBorders` only in serialisation
-//     (`docs/153` row `page.borders`). So this is ahead of them, not parity.
 //   * Google Docs has no page borders.
 //
 // So: Word's controls that the model carries. The four edges are checkboxes
@@ -244,7 +241,7 @@ export function createPageBorders(io: PageBordersIo): PageBorders {
     const doc = io.getDoc();
     if (!doc || !state) return;
     // Out of range is refused at the field, in the browser's own words, and the
-    // dialog stays open — never clamped in silence (`docs/141` TBL-25).
+    // dialog stays open — never clamped in silence.
     const spacing = elementOf<HTMLInputElement>(scope, "pageBordersSpacing");
     if (spacing && !spacing.checkValidity()) {
       spacing.reportValidity();

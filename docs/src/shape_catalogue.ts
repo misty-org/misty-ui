@@ -9,7 +9,7 @@
 // in the engine's old camelCase spellings, while the model, the layout painter
 // and the exporter all knew twenty-two. Fifteen presets were modeled, painted
 // and unofferable. That is the repository's most expensive recurring pattern
-// (SKILL §9.4: "built is not reachable"), and the fix is not a longer hand list
+// ("built is not reachable"), and the fix is not a longer hand list
 // — it is ONE table, in OOXML tokens, that a test can compare against the
 // engine's own answer.
 //

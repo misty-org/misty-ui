@@ -4,8 +4,7 @@
 // Proofing — the COORDINATOR. It reads the document, decides what to ask, and
 // paints what comes back. It decides nothing about language.
 //
-// Designed in `docs/114` (what shipped) and `docs/146` §4 (where it is going);
-// decided in **ADR-042**. This module used to be both halves: it owned the
+// This module used to be both halves: it owned the
 // dictionaries, parsed them, ran the rules and ranked the suggestions, all on
 // the thread painting the document. Increment A moves every one of those
 // decisions behind `proof_protocol.mjs` and runs them in `proof_worker.js`.
@@ -24,8 +23,7 @@
 //   1. **The scan is windowed.** It looks at the paragraphs on the pages in the
 //      page window and at nothing else. The accessibility mirror was the last
 //      thing here that projected the WHOLE document and it cost 87% of the time
-//      to open a 16,000-paragraph file and killed the tab at 65,000 (`docs/104`
-//      HF-158).
+//      to open a 16,000-paragraph file and killed the tab at 65,000.
 //   2. **Nothing on the keystroke path touches proofing beyond a timer.**
 //      `noteEdited()` is three constant-time steps — `SpellScheduler`, the
 //      shape `drafts.mjs` already uses for the same reason.
@@ -35,15 +33,15 @@
 //   4. **A finding is verified against the document before it is believed.**
 //      The worker answers about a past state by construction, so every reply is
 //      checked against the current document id and the paragraph's current
-//      revision and dropped if either moved (`docs/146` §4).
+//      revision and dropped if either moved.
 //   5. **UTF-16 crosses the boundary; UTF-8 meets the engine.** Findings arrive
 //      as JS string indices and are converted to the engine's byte offsets
-//      HERE, at the document adapter, and nowhere else (`docs/146` §5). Every
+//      HERE, at the document adapter, and nowhere else. Every
 //      other file in this feature can stay in one coordinate system.
 //
 // Everything the module needs from the application arrives in `io`, so the only
 // globals it reaches for are `fetch`, `Worker` and the timers — and a host may
-// replace all three (ADR-042 §6: proofing is a separate optional package with
+// replace all three (proofing is a separate optional package with
 // host-injected network and transport).
 
 import {
@@ -75,7 +73,7 @@ import type { WasmDocument } from "../pkg/misty_docs_wasm";
 /** The class the squiggle is painted with. `pointer-events: none` in the
  *  stylesheet, exactly like `.review-comment-marker`: a marker that swallowed
  *  the event would break caret placement, and that defect has already been
- *  fixed once in this overlay (REVIEW-GAP-005). */
+ *  fixed once in this overlay. */
 export const SPELL_MARKER_CLASS = "spell-error";
 
 /** The grammar mark. A different class, and a different colour, because Word
@@ -89,7 +87,7 @@ export const GRAMMAR_MARKER_CLASS = "grammar-error";
  *  source file makes git classify it as binary and silently stop showing its
  *  diffs, which `tracker_counts.test.mjs` already records as a trap this
  *  repository fell into once. `tests/source_bytes.test.mjs` now fails the build
- *  if one reappears anywhere under `webapp/src`. */
+ *  if one reappears anywhere in the editor's source. */
 const KEY_SEP = "\u0000";
 /** One encoder for the per-character byte walk in `languageParts`. */
 const UTF8_ENCODER = new TextEncoder();
@@ -115,12 +113,12 @@ export const MAX_SCAN_PARAGRAPHS = 400;
  *  top-level import rejects never evaluates, so it never registers a `message`
  *  listener and never answers anything. Waiting for an event that will not come
  *  is how proofing stops silently, and a document that is silently unchecked is
- *  indistinguishable from a clean one (`docs/146` §1). */
+ *  indistinguishable from a clean one. */
 export const PROOF_READY_TIMEOUT_MS = 1500;
 
 /** How long one outstanding check may hold the queue closed.
  *
- *  The queue is capped at one check (`docs/146` §4) so that work about a state
+ *  The queue is capped at one check so that work about a state
  *  the reader has already left cannot get in front of the answer they are
  *  waiting for. The cap must not be able to become a deadlock: if a reply never
  *  arrives, the next scan goes out anyway, and the abandoned reply is rejected
@@ -255,7 +253,7 @@ export interface SpellCheckerIo {
 
 /** What `statusNote` says while a language's word list is missing rather than
  *  merely absent. A standing condition, so it is answered every time the status
- *  line is cleared and not announced once — `docs/114` §10.2 records what
+ *  line is cleared and not announced once — the design records what
  *  happens otherwise. */
 export function unavailableLanguageMessage(language: string): string {
   return `Spelling dictionary for ${language} could not be loaded`;
@@ -281,7 +279,7 @@ export function unavailableLanguageMessage(language: string): string {
  *   `openWords()`       resolves the personal-dictionary store, or null
  *   `fetchText(url)`    defaults to `fetch`; injected so a test can serve a
  *                       dictionary without a server, and so a HOST can apply
- *                       its own network policy (ADR-042 §6)
+ *                       its own network policy
  *   `proofTransport(onReply)` optional: a host-supplied worker transport
  */
 export function createSpellChecker(io: SpellCheckerIo) {
@@ -302,7 +300,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
    *  after the word list arrives computes identically. The re-check HITS, and
    *  the document is never spell-checked at all. Clearing the cache on arrival
    *  does not fix it: the stale reply lands after the clear. A key that names
-   *  the resources does, and it is what `docs/146` §4 asks for — a pack change
+   *  the resources does, and it is what the design asks for — a pack change
    *  invalidates rather than serves. */
   let assetsCounter = 0;
   /**
@@ -340,7 +338,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
   let personalStore: PersonalWordsStore | null | undefined = null;
   /** The nodes the last scan covered, in document order, with their text. */
   let scanned: SpellScanRow[] = [];
-  /** `onFindings` subscribers, held for the SDK boundary (ADR-042 §6). A Set, so
+  /** `onFindings` subscribers, held for the SDK boundary. A Set, so
    *  the same listener cannot be added twice and `dispose` drops them at once. */
   const findingsListeners = new Set<(findings: SpellFinding[]) => void>();
   /** Tags reported as having no dictionary at all, so the status line says it
@@ -369,13 +367,13 @@ export function createSpellChecker(io: SpellCheckerIo) {
    *  thing changed. */
   let settingsCounter = 1;
 
-  /** The `settingsRevision` of `docs/146` §4, which that tuple defines as
+  /** The `settingsRevision` of the design, which that tuple defines as
    *  covering "which passes are on" as well as the user's own choices. The two
    *  switches are not a counter — they are state the host owns and re-reads
    *  every scan — so they are folded in here rather than given a hook each.
    *  Without them a paragraph checked with grammar off is served straight back
    *  from the cache when grammar is switched on, and the marks never appear. */
-  /** The `activePackVersion` of `docs/146` §4 — the real one.
+  /** The `activePackVersion` of the design — the real one.
    *
    *  Increment A's seam named the basic tier and how much of it had arrived. That
    *  was correct for a build with one pack and became wrong the moment a pack
@@ -393,7 +391,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
   let requestId = 0;
   /** The request id of the check currently in flight, or 0.
    *
-   *  `docs/146` §4: "Budget and cap the worker queue" and "abort or supersede
+   *  "Budget and cap the worker queue" and "abort or supersede
    *  stale work". The worker is ONE thread, and the scheduler can fire a scan
    *  per scroll, per edit and per asset arrival — so an unbounded queue puts
    *  work about a state the reader has already left in front of the answer they
@@ -403,7 +401,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
    *  was wanted anyway. */
   let outstanding = 0;
   let outstandingAt = 0;
-  /** An add-in proofing layer (`addin_proofing.mjs`, `docs/183` §19), or null.
+  /** An add-in proofing layer (`addin_proofing.mjs`), or null.
    *  It is handed the window this scan already read, paints its own marks from
    *  the same overlay repaint, and claims the spans its marks cover so the
    *  built-in squiggle is not drawn twice under them. Null unless an add-in
@@ -453,7 +451,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
    *  when a worker errors — which is asynchronous, so it can happen long after
    *  construction succeeded. Proofing degrading to the main thread is bad;
    *  proofing silently stopping is worse, and a document that looks clean
-   *  because the checker died is the failure `docs/146` §1 forbids. */
+   *  because the checker died is the failure the design forbids. */
   function degrade(reason: string) {
     console.warn("proofing worker", reason);
     transport?.dispose();
@@ -555,7 +553,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
    *
    * It is a spelling asset: it is the tier that stops our own product names
    * being flagged. A grammar-only pass has no use for it and no longer fetches
-   * it — that is half of `docs/146` §2's decoupling, and the half the claim
+   * it — that is half of the decoupling, and the half the claim
    * there did not name.
    */
   function loadGlossary() {
@@ -598,7 +596,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
         // known — so a dictionary that failed to load underlined every word in
         // the document while the status line said it had failed. `UNAVAILABLE`
         // is a third state, and the worker contributes no spelling findings for
-        // it (`docs/146` §2 CORRECTION).
+        // it.
         assets.set(language, "unavailable");
         assetsCounter += 1;
         sendResources({ dictionaries: [{ locale: language, unavailable: true }] });
@@ -614,7 +612,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
   /**
    * The body paragraphs with content on the pages in the window, in document
    * order, as `{ node, text, language }` rows — ONE engine call
-   * (`proofWindow`, `docs/architecture/180` E2, `109` HF-411).
+   * (`proofWindow`, `docs/architecture/180` E2).
    *
    * This replaced a walk that seeded with `hitTest`, stepped with `moveCaret`
    * and asked `caretRect` for each paragraph's page, plus `paragraphLength`,
@@ -627,11 +625,10 @@ export function createSpellChecker(io: SpellCheckerIo) {
    *
    * `language` is the paragraph's shared `w:lang`, or `""` when it mixes
    * languages or declares none; the document default applies then, and
-   * per-run spans on a mixed paragraph are `docs/146` §8's P3 row.
+   * per-run spans on a mixed paragraph are the P3 row.
    *
    * **Body text only**, as before: header, footer, footnote, endnote and
-   * text-box stories are separate stories the engine does not list here
-   * (`docs/146` §8, P3).
+   * text-box stories are separate stories the engine does not list here (P3).
    */
   function windowRows(doc: WasmDocument, pages: SpellWindowPage[]): ProofWindowRow[] {
     const first = pages[0].pageNumber;
@@ -675,7 +672,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
 
   /**
    * The paragraph as the checker sees it: one part per language its text is in
-   * (`docs/109` RM-42, `docs/146` §8's per-run row).
+   * (the per-run row).
    *
    * `language` is the paragraph's shared `w:lang` from `proofWindow`, `""` when
    * it declares none or mixes several. Only then is `languageSpans` asked —
@@ -754,7 +751,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
       return;
     }
     // A spelling asset is fetched only when SPELLING is on. A grammar-only pass
-    // asks for nothing over the network at all (`docs/146` §2).
+    // asks for nothing over the network at all.
     if (spelling) loadGlossary();
     const pages = io.windowPages?.() ?? [];
     if (!pages.length) {
@@ -803,7 +800,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
           settingsRevision: settingsRevisionFor(spelling, grammar),
           // Increment C's document terminology profile. Constant until it exists;
           // in the key now so that adding it later invalidates rather than serves
-          // stale answers (`docs/146` §4, ADR-042).
+          // stale answers.
           profileRevision: 0,
         });
         // `text` is the paragraph's real text (offsets, painting, Ignore once);
@@ -883,7 +880,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
   /**
    * A reply from the worker.
    *
-   * Two guards, both from `docs/146` §4, and both able to fire in ordinary use
+   * Two guards, both from the design, and both able to fire in ordinary use
    * rather than only under contrivance: the document can be replaced and the
    * paragraph can be edited while a check is in flight.
    */
@@ -902,8 +899,8 @@ export function createSpellChecker(io: SpellCheckerIo) {
 
     // Deliberately NOT matched against a set of outstanding request ids. That
     // would be a SECOND staleness mechanism, and it would be the one actually
-    // doing the work — leaving the document-and-revision check of `docs/146` §4
-    // impossible to drive red, which is a guard that cannot fail (SKILL.md §4).
+    // doing the work — leaving the document-and-revision check of the design
+    // impossible to drive red, which is a guard that cannot fail.
     // A late reply whose paragraph has not changed is still a correct answer,
     // so there is nothing to reject about it.
     let changed = false;
@@ -914,7 +911,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
       const row = scanned.find((candidate) => candidate.part === result.paragraphId);
       if (!row) continue;
       // The ONE place UTF-16 becomes UTF-8. Findings are JS string indices
-      // everywhere else in this feature (`docs/146` §5).
+      // everywhere else in this feature.
       const byte = (index: number) => stringIndexToByteOffset(row.text, index);
       row.misspellings = result.findings.map((finding) => ({
         ...finding,
@@ -930,7 +927,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
     // its own its results never reach the screen.
     if (changed) {
       io.repaint?.();
-      // The SDK's `onFindings` (ADR-042 §6). Notified from the one place findings
+      // The SDK's `onFindings`. Notified from the one place findings
       // actually change, which is also the one place they are known to be fresh:
       // a listener called from the scan would hear about the previous reply.
       if (findingsListeners.size) {
@@ -993,7 +990,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
   function paint() {
     const doc = io.getDoc?.();
     if (!doc) return;
-    // The caret NOW, not the caret the last scan saw (HF-417). A scan records
+    // The caret NOW, not the caret the last scan saw. A scan records
     // where the caret was, but moving the caret is not an edit and schedules no
     // scan, so reading the recorded offset kept a word unmarked after the caret
     // had left it: a word a right-click or a click had put the caret in stayed
@@ -1013,7 +1010,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
           continue;
         if (dismissed(entry, paragraph)) continue;
         // An add-in's mark on the same span replaces the built-in one: one
-        // underline per word, never two (`docs/183` §19).
+        // underline per word, never two.
         if (external?.covers(paragraph.node, entry.byteStart, entry.byteEnd)) continue;
         marks.push({ paragraph, entry });
       }
@@ -1023,7 +1020,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
     if (!marks.length) return;
     if (!pages.length) return;
     // `decorationRectsOnPages`, NOT `selectionRects`, and ONE call for every
-    // mark on screen (`docs/architecture/180` E2, HF-411). A selection rect is the LINE BOX
+    // mark on screen (`docs/architecture/180` E2). A selection rect is the LINE BOX
     // — `ascent + descent + leading` — and the squiggle is drawn at the bottom
     // of the element it is placed in, so the mark walked away from the text as
     // the paragraph's line spacing grew. Measured through the real pipeline on
@@ -1035,9 +1032,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
     //
     // A decoration rect answers the marked run's own text box, so the wave
     // sits in its descender space at every spacing and every size — which is
-    // where Word puts it and where ONLYOFFICE puts it
-    // (`sdkjs/.../line-draw-state.js` feeds `Baseline + 0.4 * TextDescent` to
-    // `Spelling` and to the character `Underline` alike).
+    // where Word puts it.
     //
     // Batched because the per-mark `decorationRects` built the whole
     // document's line boxes on every call; this builds the window's once.
@@ -1111,7 +1106,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
    * Suggestions for one finding.
    *
    * They arrive WITH the finding now, computed in the worker while checking.
-   * That reverses `docs/114` §5.4 ("computed on demand only, never while
+   * That reverses the design ("computed on demand only, never while
    * checking") and the correction is recorded there: the rule existed because
    * the bounded dictionary scan costs 2.6–19.5 ms and was being paid on the
    * main thread inside a right-click. Off the main thread that reason is gone,
@@ -1155,7 +1150,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
 
     /**
      * A language pack became active: its words are now a fourth tier for that
-     * locale (`docs/146` §6, ADR-042).
+     * locale.
      *
      * Nothing is cleared. The pack's version is in `activePackVersion`, which is
      * in the cache key, so every cached answer for that locale is addressed by a
@@ -1193,7 +1188,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
       }));
     },
 
-    /** The token `docs/146` §4 calls `activePackVersion`. Exposed so a guard can
+    /** The token the design calls `activePackVersion`. Exposed so a guard can
      *  assert it MOVES when a pack is installed — a cache key that did not would
      *  serve the pre-install answers for ever. */
     packVersion() {
@@ -1249,7 +1244,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
 
     /** Adds a word to the personal dictionary, and persists it. Resolves to
      *  true when it was stored, false when storage refused — the caller says so
-     *  rather than pretending (`docs/112` §4.1). */
+     *  rather than pretending. */
     async addToDictionary(word: string) {
       personal.add(word);
       settingsCounter += 1;
@@ -1266,10 +1261,10 @@ export function createSpellChecker(io: SpellCheckerIo) {
       }
     },
 
-    /** Takes a word back out of the personal dictionary (`docs/153`
-     *  review.personal-dictionary-manage): Word's Custom Dictionaries ▸ Edit
-     *  Word List ▸ Delete. The word is flagged again at once. Resolves to true
-     *  when the store agreed, false when storage refused — said, not hidden. */
+    /** Takes a word back out of the personal dictionary: Word's Custom
+     *  Dictionaries ▸ Edit Word List ▸ Delete. The word is flagged again at
+     *  once. Resolves to true when the store agreed, false when storage refused
+     *  — said, not hidden. */
     async removeFromDictionary(word: string) {
       personal.delete(word);
       settingsCounter += 1;
@@ -1286,8 +1281,8 @@ export function createSpellChecker(io: SpellCheckerIo) {
       }
     },
 
-    /** Empties the personal dictionary: Word's Delete all, ONLYOFFICE's
-     *  `asc_spellCheckClearDictionary`. Same contract as `removeFromDictionary`. */
+    /** Empties the personal dictionary: Word's Delete all. Same contract as
+     *  `removeFromDictionary`. */
     async clearDictionary() {
       personal = new Set<string>();
       settingsCounter += 1;
@@ -1343,7 +1338,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
     },
 
     /** Turned off: every marker goes and the scan stops. The COMMAND stays
-     *  enabled so it can be turned back on (SKILL.md §10, never a dead
+     *  enabled so it can be turned back on (never a dead
      *  control). */
     setEnabled(on: boolean) {
       settingsCounter += 1;
@@ -1402,7 +1397,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
  * Built here rather than in `main.js` so the shape is one declaration the
  * context menu and any future proofing pane both read, and so the "no
  * suggestions" case cannot be forgotten — an empty menu is never an acceptable
- * answer (SKILL.md §10), so zero suggestions still renders a disabled row that
+ * answer, so zero suggestions still renders a disabled row that
  * says so.
  *
  * `actions` supplies the behaviour: `replace(flagged, word)` (which must go
@@ -1415,7 +1410,7 @@ export function createSpellChecker(io: SpellCheckerIo) {
  */
 /** How many suggestions the menu shows. Word and Docs show three to five, in
  *  bold; three keeps the approved spelling menu inside the context-menu budget
- *  (docs/184 D-12) and the ranking (`spelling.mjs` `suggestionsFor`) is what
+ *  and the ranking (`spelling.mjs` `suggestionsFor`) is what
  *  makes three enough. */
 export const SPELLING_MENU_SUGGESTIONS = 3;
 
@@ -1453,7 +1448,7 @@ export function spellingContextCommands(
     // over the per-check budget has NOT established that there are no
     // suggestions, and saying so would be the kind of confidently wrong empty
     // state this repository keeps finding in its own UI. A NOTE, not a disabled
-    // row: it is something the menu says, not a command (docs/184 D-12).
+    // row: it is something the menu says, not a command.
     const searched = flagged.suggestionsComplete !== false;
     rows.push({
       id: "spell.noSuggestions",
@@ -1480,9 +1475,8 @@ export function spellingContextCommands(
       });
     });
   }
-  // The approved spelling menu (docs/184 D-12, audit CRITIC-09) draws Ignore and
-  // Add to dictionary. Ignore all stays beside them because ONLYOFFICE offers
-  // both ignores and `docs/153` grades each at parity (`spell.ignoreOnce`).
+  // The approved spelling menu draws Ignore and Add to dictionary. Ignore all
+  // stays beside them because the two ignores answer different questions.
   rows.push(
     {
       id: "spell.ignoreOnce",
