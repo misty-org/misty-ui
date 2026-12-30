@@ -288,7 +288,7 @@ export function NavRowFold({
       onClick={onToggle}
       className="relative -ms-1.5 flex size-6 shrink-0 items-center justify-center rounded"
     >
-      <FoldChevron open={open} className="translate-y-[1px]" />
+      <FoldChevron open={open} />
     </Pressable>
   );
 }

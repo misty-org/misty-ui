@@ -66,18 +66,18 @@ export const artRingClass: Record<ArtColor, string> = {
   blue: "ring-2 ring-art-blue",
 };
 
-/** A faint wash of an art color with an edge of it, for something in full color that asks for a look. */
+/** A faint wash of an art color with the standard faint outline. */
 export const artTintClass: Record<ArtColor, string> = {
-  white: "border border-art-white/45 bg-art-white/7",
-  paper: "border border-art-paper/45 bg-art-paper/7",
-  gray: "border border-art-gray/45 bg-art-gray/7",
-  muted: "border border-art-muted/45 bg-art-muted/7",
-  ink: "border border-art-ink/45 bg-art-ink/7",
-  navy: "border border-art-navy/45 bg-art-navy/7",
-  green: "border border-art-green/45 bg-art-green/7",
-  "green-ink": "border border-art-green-ink/45 bg-art-green-ink/7",
-  amber: "border border-art-amber/45 bg-art-amber/7",
-  red: "border border-art-red/45 bg-art-red/7",
-  "red-ink": "border border-art-red-ink/45 bg-art-red-ink/7",
-  blue: "border border-art-blue/45 bg-art-blue/7",
+  white: "border border-edge-faint bg-art-white/7",
+  paper: "border border-edge-faint bg-art-paper/7",
+  gray: "border border-edge-faint bg-art-gray/7",
+  muted: "border border-edge-faint bg-art-muted/7",
+  ink: "border border-edge-faint bg-art-ink/7",
+  navy: "border border-edge-faint bg-art-navy/7",
+  green: "border border-edge-faint bg-art-green/7",
+  "green-ink": "border border-edge-faint bg-art-green-ink/7",
+  amber: "border border-edge-faint bg-art-amber/7",
+  red: "border border-edge-faint bg-art-red/7",
+  "red-ink": "border border-edge-faint bg-art-red-ink/7",
+  blue: "border border-edge-faint bg-art-blue/7",
 };

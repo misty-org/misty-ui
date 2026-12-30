@@ -566,17 +566,12 @@ export function AppRail({
 
   const panelFooter =
     onAutoHideChange || (options && options.length > 0) ? (
-      <div className="flex flex-col gap-0.5 border-t border-charcoal-border p-1.5">
+      <div className="flex shrink-0 flex-col gap-0.5 border-t border-charcoal-border p-1.5">
         {onAutoHideChange ? (
           <RowItem hover="control" className="justify-between">
-            <span className="flex min-w-0 items-center gap-(--ui-row-gap)">
-              {side === "left" ? (
-                <PanelLeftDashed aria-hidden className="shrink-0 text-cream-muted" />
-              ) : (
-                <PanelRightDashed aria-hidden className="shrink-0 text-cream-muted" />
-              )}
-              <Text size="control">Auto-hide rail</Text>
-            </span>
+            <Text size="control" className="min-w-0 flex-1">
+              Auto-hide rail
+            </Text>
             <Switch
               aria-label="Auto-hide rail"
               checked={autoHide}
@@ -698,7 +693,7 @@ export function AppRail({
                   }
                 >
                   {activePanelView === "destinations" ? (
-                    <div className="flex max-h-(--radix-popover-content-available-height) flex-col">
+                    <div className="flex min-h-0 flex-1 flex-col">
                       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-charcoal-border px-2 py-1.5">
                         <Text
                           size="control"
@@ -754,7 +749,7 @@ export function AppRail({
                       {panelFooter}
                     </div>
                   ) : (
-                    <div className="flex max-h-(--radix-popover-content-available-height) flex-col">
+                    <div className="flex min-h-0 flex-1 flex-col">
                       <div className="flex shrink-0 items-center gap-1 border-b border-charcoal-border px-2 py-1.5">
                         {hidden.length > 0 ? (
                           <IconButton

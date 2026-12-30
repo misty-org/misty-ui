@@ -130,6 +130,7 @@ export * from "./display/Text";
 export * from "./display/TreeRow";
 
 export * from "./feedback/QuietPane";
+export * from "./feedback/WaitingAgents";
 export * from "./feedback/PaneLoading";
 export * from "./feedback/Progress";
 export * from "./feedback/RingMeter";
@@ -191,6 +192,8 @@ export * from "./patterns/SettingsRow";
 export * from "./patterns/channel/ChannelMessage";
 export * from "./patterns/channel/conversation_contract";
 export * from "./patterns/call/CallStage";
+export { Office, type OfficeProps } from "./patterns/office/Office";
+export * from "./patterns/office/office_contract";
 export * from "./patterns/call/CallDockCard";
 export {
   RailAudioControls,
@@ -415,6 +418,4 @@ export {
 export * from "./patterns/CalendarMonthGrid";
 export * from "./patterns/CalendarWeekGrid";
 export * from "./patterns/BotExchangeCard";
-export { Office, type OfficeProps } from "./patterns/office/Office";
-export * from "./patterns/office/office_contract";
 export * from "./patterns/AutomationTimeEditor";

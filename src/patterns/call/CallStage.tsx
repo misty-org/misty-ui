@@ -198,9 +198,8 @@ export function CallTile({
       onContextMenu={onContextMenu}
       className={cn(
         "group/tile relative m-0 flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-xl",
-        "bg-[var(--misty-theme-card)] outline-[length:var(--hairline)] outline-solid outline-[var(--misty-theme-border)]",
+        "bg-[var(--misty-theme-card)] outline-[length:var(--hairline)] outline-solid outline-[var(--color-edge-faint)]",
         "data-[speaking]:outline-2 data-[speaking]:-outline-offset-2 data-[speaking]:outline-[var(--misty-theme-text-bright)]",
-        "data-[hand]:outline-2 data-[hand]:-outline-offset-2 data-[hand]:outline-[var(--tone-waiting)]",
         className,
       )}
     >

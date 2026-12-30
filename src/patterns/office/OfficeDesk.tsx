@@ -208,6 +208,77 @@ export function EmptyDesk() {
   );
 }
 
+/** The owner's mahogany desk with a brass nameplate showing their username while they are away. */
+export function ManagerDesk({
+  x,
+  y,
+  ownerName = "You",
+}: {
+  x: number;
+  y: number;
+  ownerName?: string;
+}) {
+  const clean = ownerName.trim() || "You";
+  const label = clean.length > 18 ? `${clean.slice(0, 17)}…` : clean;
+  const plateW = Math.max(60, Math.min(138, label.length * 6.8 + 20));
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cx="0" cy="70" rx="92" ry="9" fill="var(--office-shadow)" />
+      {/* Empty executive chair behind the desk */}
+      <rect
+        x="-28"
+        y="-16"
+        width="56"
+        height="46"
+        rx="16"
+        fill="var(--office-chair)"
+        stroke="var(--office-chair-edge)"
+      />
+      {/* Mahogany desk surface and front apron */}
+      <rect x="-86" y="16" width="172" height="40" rx="7" fill="var(--office-manager-desk)" />
+      <rect x="-86" y="16" width="172" height="2" rx="1" fill="var(--office-manager-desk-edge)" />
+      <path
+        d="M-86 48h172v14a6 6 0 0 1-6 6H-80a6 6 0 0 1-6-6Z"
+        fill="var(--office-manager-desk-front)"
+      />
+      {/* Desk accessories */}
+      <Lamp x={-62} y={40} />
+      <Mug x={58} y={40} warm />
+      {/* Closed laptop */}
+      <rect x="-26" y="27" width="52" height="20" rx="4" fill="var(--office-lid-edge)" />
+      <rect
+        x="-26"
+        y="24.5"
+        width="52"
+        height="20"
+        rx="4"
+        fill="var(--office-lid)"
+        stroke="var(--office-lid-edge)"
+      />
+      {/* Brass nameplate with the user's username */}
+      <rect
+        x={-plateW / 2}
+        y="50.5"
+        width={plateW}
+        height="15"
+        rx="3"
+        fill="var(--office-brass)"
+      />
+      <text
+        x="0"
+        y="61"
+        textAnchor="middle"
+        fill="var(--office-brass-ink)"
+        fontSize="9.5"
+        fontWeight="600"
+        letterSpacing="0.02em"
+      >
+        {label}
+      </text>
+    </g>
+  );
+}
+
 /** An agent with nothing to do, sitting in the lounge. */
 export function OfficeSitter({
   agent,

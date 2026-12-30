@@ -195,9 +195,8 @@ const SecretField = React.forwardRef<HTMLInputElement, SecretFieldProps>(
           data-slot="secret-field-saved"
           className={cn(
             controlFrame.md,
-            "flex w-full min-w-0 items-center gap-(--ui-row-gap) border border-transparent",
+            "flex w-full min-w-0 items-center gap-(--ui-row-gap) border border-edge-faint",
             "bg-charcoal-card pr-1 pl-(--ui-control-inset) text-control text-cream-muted",
-            invalid && "border-danger",
             disabled && "opacity-50",
           )}
         >

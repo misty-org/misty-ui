@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type SyntheticEvent } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "../class_names";
@@ -10,7 +10,11 @@ export interface BackdropIdleOverlayProps {
   open?: boolean;
   /** Quiet prompt pinned at the bottom of the screensaver. Defaults to "Click anywhere to enter". */
   label?: string;
-  /** Called when the user clicks or presses Enter/Space to wake the app. */
+  /** Optional scene rendered as the main body of the screensaver (e.g. the live Office floor plan). */
+  children?: ReactNode;
+  /** Optional quiet status readout shown beside the clock/date header when `children` is present. */
+  status?: ReactNode;
+  /** Called when the user clicks or presses a key to wake the app. */
   onResume: () => void;
   className?: string;
   style?: CSSProperties;
@@ -21,7 +25,7 @@ const FADE_MS = 350;
 function formatClock(now: Date) {
   return {
     time: now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
-    date: now.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }),
+    date: now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }),
   };
 }
 
@@ -85,6 +89,7 @@ export function BackdropIdleOverlay(props: BackdropIdleOverlayProps) {
     event.stopPropagation();
   };
 
+  const hasScene = Boolean(props.children);
   const content = (
     <div
       role="button"
@@ -95,7 +100,8 @@ export function BackdropIdleOverlay(props: BackdropIdleOverlayProps) {
       data-state={visible ? "open" : "closed"}
       style={props.style}
       className={cn(
-        "app-pages-root fixed inset-0 layer-workspace-overlay flex flex-col items-center justify-between px-6 py-8 select-none outline-none",
+        "app-pages-root fixed inset-0 layer-blocking-popup flex flex-col items-center justify-between select-none outline-none",
+        hasScene ? "px-6 pt-7 pb-6" : "px-6 py-8",
         "bg-charcoal-workspace [contain:layout_paint_style] [transform:translateZ(0)]",
         "transition-opacity duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
         visible ? "cursor-pointer opacity-100" : "pointer-events-none opacity-0",
@@ -113,33 +119,57 @@ export function BackdropIdleOverlay(props: BackdropIdleOverlayProps) {
       }}
       onKeyDown={(event) => {
         if (!open) return;
-        if (event.key === "Enter" || event.key === " ") {
+        if (event.key === "Enter" || event.key === " " || event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
           props.onResume();
         }
       }}
     >
-      <div className="h-5 shrink-0" aria-hidden="true" />
+      {hasScene ? (
+        <>
+          <div className="flex w-full shrink-0 flex-col items-center justify-center gap-1 px-4 text-center">
+            <span className="text-[3.25rem] leading-none font-light tracking-tight text-cream-bright tabular-nums">
+              {clock.time}
+            </span>
+            <Text as="span" bare size="body" tone="muted" className="tracking-wide opacity-80">
+              {clock.date}
+            </Text>
+          </div>
 
-      <div
-        className={cn(
-          "flex flex-col items-center gap-5 transition-opacity duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
-          visible ? "opacity-100" : "opacity-0",
-        )}
-      >
-        <div className="misty-screensaver-mark flex items-center justify-center text-cream-bright">
-          <MistyMark size={64} strokeWidth={26} />
-        </div>
-        <div className="flex flex-col items-center gap-1">
-          <span className="text-display font-light tracking-tight text-cream tabular-nums">
-            {clock.time}
-          </span>
-          <Text as="span" bare size="caption" tone="muted" className="tracking-wide opacity-75">
-            {clock.date}
-          </Text>
-        </div>
-      </div>
+          <div
+            className={cn(
+              "flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden transition-opacity duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
+              visible ? "opacity-100" : "opacity-0",
+            )}
+          >
+            {props.children}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="h-5 shrink-0" aria-hidden="true" />
+
+          <div
+            className={cn(
+              "flex flex-col items-center gap-5 transition-opacity duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
+              visible ? "opacity-100" : "opacity-0",
+            )}
+          >
+            <div className="misty-screensaver-mark flex items-center justify-center text-cream-bright">
+              <MistyMark size={64} strokeWidth={26} />
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-display font-light tracking-tight text-cream tabular-nums">
+                {clock.time}
+              </span>
+              <Text as="span" bare size="caption" tone="muted" className="tracking-wide opacity-75">
+                {clock.date}
+              </Text>
+            </div>
+          </div>
+        </>
+      )}
 
       <Text
         as="span"
@@ -147,7 +177,7 @@ export function BackdropIdleOverlay(props: BackdropIdleOverlayProps) {
         size="caption"
         tone="muted"
         className={cn(
-          "tracking-wide transition-opacity duration-[350ms] delay-75 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
+          "shrink-0 tracking-wide transition-opacity duration-[350ms] delay-75 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
           visible ? "opacity-75" : "opacity-0",
         )}
       >

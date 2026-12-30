@@ -1,4 +1,4 @@
-import { Gauge, MoreHorizontal, RefreshCw, TriangleAlert } from "lucide-react";
+import { Gauge, MoreHorizontal, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "../../class_names";
 import { Button } from "../../controls/Button";
@@ -216,7 +216,6 @@ export function StatusBarUsageArea(props: StatusBarUsageAreaProps) {
     display,
     busy,
     error,
-    onRefresh,
     maxVisible = MAX_VISIBLE_USAGE_AGENTS,
   } = props;
   const [open, setOpen] = useState(false);
@@ -397,19 +396,6 @@ export function StatusBarUsageArea(props: StatusBarUsageAreaProps) {
             />
           </PopoverContent>
         </Popover>
-
-        <IconButton
-          data-usage-refresh=""
-          className="hidden @min-[140px]/usage:inline-flex"
-          label={busy ? "Reading local usage" : "Refresh local usage"}
-          size="sm"
-          disabled={busy}
-          onClick={() => onRefresh()}
-        >
-          <RefreshCw
-            className={busy ? "motion-safe:animate-spin" : undefined}
-          />
-        </IconButton>
       </div>
 
       {/* Measure every chip form independently so collapsing a chip cannot change its own threshold. */}

@@ -56,7 +56,7 @@ export function BuddyConfirmationPill({
       role="alertdialog"
       aria-label={`Confirm ${request.summary}`}
       className={cn(
-        "flex items-center justify-between gap-3 rounded-xl border border-tone-amber/45 bg-charcoal-workspace/95 px-3 py-2.5 backdrop-blur-md",
+        "flex items-center justify-between gap-3 rounded-xl border border-edge-faint bg-charcoal-workspace/95 px-3 py-2.5 backdrop-blur-md",
         className,
       )}
     >

@@ -181,7 +181,6 @@ export const selectFieldClass = cn(
   "cursor-pointer transition-colors outline-none hover:border-charcoal-border hover:bg-control-hover",
   "focus-visible:border-charcoal-border-strong focus-visible:bg-control-hover",
   "data-[placeholder]:text-cream-muted disabled:cursor-not-allowed disabled:opacity-50",
-  "aria-invalid:border-danger",
   "[&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:items-center [&>span]:gap-(--ui-control-gap)",
   "[&>span]:overflow-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0",
   "[&>svg.lucide:not([class*='size-'])]:size-(--ui-icon-compact)",

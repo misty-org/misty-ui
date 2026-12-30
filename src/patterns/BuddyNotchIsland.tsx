@@ -313,8 +313,8 @@ export function BuddyNotchIsland({
                 className={cn(
                   "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-caption font-medium shadow-md backdrop-blur-md transition-colors duration-150",
                   activeCard?.id === card.id
-                    ? "border-tone-amber/70 bg-tone-amber/20 text-cream-bright"
-                    : "border-hairline bg-charcoal-workspace/90 text-cream hover:border-tone-amber/50",
+                    ? "border-edge-faint bg-tone-amber/20 text-cream-bright"
+                    : "border-edge-faint bg-charcoal-workspace/90 text-cream hover:bg-control-hover",
                 )}
               >
                 <Sparkles className="h-3 w-3 text-tone-amber" />
@@ -329,7 +329,7 @@ export function BuddyNotchIsland({
           {activeCard ? (
             <div
               data-slot="buddy-notepad-card"
-              className="w-full max-w-md rounded-xl border border-tone-amber/50 bg-tone-amber/15 p-3 text-cream-bright shadow-xl backdrop-blur-xl"
+              className="w-full max-w-md rounded-xl border border-edge-faint bg-tone-amber/15 p-3 text-cream-bright shadow-xl backdrop-blur-xl"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -350,7 +350,7 @@ export function BuddyNotchIsland({
               </div>
 
               {activeCard.planSteps.length > 0 ? (
-                <ul className="mt-2 space-y-1 border-t border-tone-amber/25 pt-2 text-caption text-cream/90">
+                <ul className="mt-2 space-y-1 border-t border-edge-faint pt-2 text-caption text-cream/90">
                   {activeCard.planSteps.map((step, i) => (
                     <li key={i} className="flex items-start gap-1.5">
                       <span className="font-mono text-tone-amber">{i + 1}.</span>

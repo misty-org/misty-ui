@@ -133,7 +133,7 @@ export interface CalendarLine {
 }
 
 /** What a dragged item looks like where it would land, and what stays where it was. */
-export const calendarLiftedClass = "shadow-md ring-1 ring-(--event-tone)";
+export const calendarLiftedClass = "shadow-md ring-1 ring-edge-faint";
 export const calendarHeldClass = "opacity-40";
 
 export function CalendarLineBlock({

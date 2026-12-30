@@ -147,6 +147,14 @@
   padding-left: var(--pane-seam-left, var(--ui-bar-inset));
   padding-right: var(--pane-seam-right, var(--ui-bar-inset));
 }
+/* Match the rail-side hairline of [data-shell-edge] so bottom-bar controls align
+   flush with the workspace frame's vertical border next to the rail. */
+[data-slot="app-workspace-shell"][data-shell-side="left"] > [data-slot="status-bar-surface"] {
+  padding-left: var(--hairline);
+}
+[data-slot="app-workspace-shell"][data-shell-side="right"] > [data-slot="status-bar-surface"] {
+  padding-right: var(--hairline);
+}
 /* The bar and the frame follow the docked rail, independently of the
    sidebar width. An auto-hidden rail releases its column on both rows. */
 [data-shell-side="left"] > :is([data-shell-edge], [data-slot="status-bar-surface"]) {

@@ -4,6 +4,86 @@ import { Button, type ButtonProps } from "../controls/Button";
 import { Kbd } from "../display/Kbd";
 import { Text } from "../display/Text";
 import { SidewaysScroll } from "../layout/SidewaysScroll";
+import { DropdownMenu, DropdownMenuContent } from "./DropdownMenu";
+import { MenuCheckItem, type MenuIcon } from "./MenuItem";
+import { MenuTrigger } from "./MenuTrigger";
+
+export interface CommandPaletteScopeOption {
+  id: string;
+  label: string;
+  prefix?: string;
+  icon: MenuIcon;
+}
+
+/**
+ * Single-bar search scope picker on the left of the palette input. When nothing is checked it
+ * shows the search icon and searches everything; picking a scope (or typing its trigger key)
+ * switches the trigger to that scope's icon and label. Checking the active item clears it.
+ */
+export function CommandPaletteScopeMenu({
+  items,
+  current,
+  open,
+  onOpenChange,
+  onSelect,
+  onCloseFocus,
+}: {
+  items: readonly CommandPaletteScopeOption[];
+  current: string | null;
+  open?: boolean;
+  onOpenChange?(open: boolean): void;
+  onSelect(id: string | null): void;
+  onCloseFocus?(): void;
+}) {
+  const active = current ? items.find((item) => item.id === current) ?? null : null;
+  return (
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
+      {active ? (
+        <MenuTrigger
+          label="Filter search"
+          icon={active.icon}
+          value={active.label}
+          variant="secondary"
+          size="sm"
+          fit
+          className="ml-2.5 shrink-0"
+        />
+      ) : (
+        <MenuTrigger
+          label="Filter search"
+          icon={Search}
+          iconOnly
+          chevron
+          variant="quiet"
+          size="sm"
+          className="ml-2.5 shrink-0"
+        />
+      )}
+      <DropdownMenuContent
+        align="start"
+        sideOffset={6}
+        width="sm"
+        onCloseAutoFocus={(event) => {
+          if (!onCloseFocus) return;
+          event.preventDefault();
+          onCloseFocus();
+        }}
+      >
+        {items.map((item) => (
+          <MenuCheckItem
+            key={item.id}
+            icon={item.icon}
+            label={item.label}
+            shortcut={item.prefix}
+            checked={current === item.id}
+            closeOnSelect
+            onCheckedChange={(checked) => onSelect(checked ? item.id : null)}
+          />
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 /** Inline search glyph with the same sizing and tone as a palette result. */
 export function CommandPaletteLens() {

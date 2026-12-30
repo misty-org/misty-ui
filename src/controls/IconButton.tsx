@@ -139,5 +139,5 @@ export type IconButtonProps = Omit<
    * where the button leads (`results`).
    * Never with `count`; the label says what the dot means.
    */
-  state?: "waiting" | "working" | "results";
+  state?: "waiting" | "working" | "results" | "failed";
 };

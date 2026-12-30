@@ -420,7 +420,7 @@
     },
     {
       "name": "state",
-      "type": "\"results\" | \"waiting\" | \"working\"",
+      "type": "\"results\" | \"waiting\" | \"working\" | \"failed\"",
       "optional": true,
       "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads (`results`). Never with `count`; the label says what the dot means."
     }
@@ -1293,7 +1293,7 @@
     },
     {
       "name": "state",
-      "type": "\"results\" | \"waiting\" | \"working\"",
+      "type": "\"results\" | \"waiting\" | \"working\" | \"failed\"",
       "optional": true,
       "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads (`results`). Never with `count`; the label says what the dot means."
     },
@@ -1318,10 +1318,22 @@
       "doc": "Quiet prompt pinned at the bottom of the screensaver. Defaults to \"Click anywhere to enter\"."
     },
     {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional scene rendered as the main body of the screensaver (e.g. the live Office floor plan)."
+    },
+    {
+      "name": "status",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional quiet status readout shown beside the clock/date header when `children` is present."
+    },
+    {
       "name": "onResume",
       "type": "() => void",
       "optional": false,
-      "doc": "Called when the user clicks or presses Enter/Space to wake the app."
+      "doc": "Called when the user clicks or presses a key to wake the app."
     },
     {
       "name": "className",
@@ -4453,6 +4465,44 @@
       "doc": ""
     }
   ],
+  "CommandPaletteScopeMenu": [
+    {
+      "name": "items",
+      "type": "readonly CommandPaletteScopeOption[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "current",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "(id: string | null) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onCloseFocus",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "CommandPaletteScopes": [
     {
       "name": "items",
@@ -5086,7 +5136,7 @@
     },
     {
       "name": "state",
-      "type": "\"results\" | \"waiting\" | \"working\"",
+      "type": "\"results\" | \"waiting\" | \"working\" | \"failed\"",
       "optional": true,
       "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads (`results`). Never with `count`; the label says what the dot means."
     },
@@ -8159,7 +8209,7 @@
     },
     {
       "name": "state",
-      "type": "\"results\" | \"waiting\" | \"working\"",
+      "type": "\"results\" | \"waiting\" | \"working\" | \"failed\"",
       "optional": true,
       "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads (`results`). Never with `count`; the label says what the dot means."
     }
@@ -8205,7 +8255,7 @@
     },
     {
       "name": "state",
-      "type": "\"results\" | \"waiting\" | \"working\"",
+      "type": "\"results\" | \"waiting\" | \"working\" | \"failed\"",
       "optional": true,
       "doc": ""
     },
@@ -9681,7 +9731,7 @@
     },
     {
       "name": "state",
-      "type": "\"results\" | \"waiting\" | \"working\"",
+      "type": "\"results\" | \"waiting\" | \"working\" | \"failed\"",
       "optional": true,
       "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads (`results`). Never with `count`; the label says what the dot means."
     },
@@ -9797,7 +9847,7 @@
     },
     {
       "name": "state",
-      "type": "\"results\" | \"waiting\" | \"working\"",
+      "type": "\"results\" | \"waiting\" | \"working\" | \"failed\"",
       "optional": true,
       "doc": "A state dot on the icon's corner, as `IndicatorDot` draws it on a picture: something waits where the button leads (`results`). Never with `count`; the label says what the dot means."
     },
@@ -10386,14 +10436,26 @@
     {
       "name": "renderCard",
       "type": "(agent: OfficeAgent, close: () => void) => ReactNode",
-      "optional": false,
-      "doc": "The card of the agent that was pressed."
+      "optional": true,
+      "doc": "The card of the agent that was pressed. Omit in ambient/screensaver mode."
     },
     {
       "name": "renderNew",
       "type": "(roomId: string, desk: ReactNode) => ReactNode",
       "optional": true,
       "doc": "Wraps a room's empty desk in whatever starts a new agent there."
+    },
+    {
+      "name": "ownerName",
+      "type": "string",
+      "optional": true,
+      "doc": "Name displayed on the brass nameplate of the owner's desk (defaults to \"You\" when omitted in ambient mode)."
+    },
+    {
+      "name": "ambient",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Non-interactive screensaver mode: scales cleanly to fit the viewport and lets clicks pass through to wake."
     }
   ],
   "OnePasswordReference": [
@@ -15844,7 +15906,7 @@
     },
     {
       "name": "state",
-      "type": "\"waiting\" | \"done\" | \"failed\" | \"running\"",
+      "type": "\"waiting\" | \"failed\" | \"done\" | \"running\"",
       "optional": true,
       "doc": ""
     },
@@ -16628,6 +16690,32 @@
       "name": "onSelect",
       "type": "() => void",
       "optional": false,
+      "doc": ""
+    }
+  ],
+  "WaitingAgents": [
+    {
+      "name": "message",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "suggestions",
+      "type": "readonly WaitingAgentSuggestion[]",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
       "doc": ""
     }
   ],

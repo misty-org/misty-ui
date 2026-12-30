@@ -14,7 +14,6 @@ const inputVariants = {
     "text-control text-cream transition-colors outline-none",
     "placeholder:text-cream-muted hover:border-charcoal-border hover:bg-control-hover focus:border-charcoal-border-strong focus:bg-control-hover",
     "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-    "aria-invalid:border-danger",
   ],
   address: [
     controlFrame.md,
@@ -51,7 +50,7 @@ const inputVariants = {
     "w-full min-w-0 border border-edge-faint bg-charcoal-card",
     "text-caption text-cream transition-colors outline-none",
     "placeholder:text-cream-muted hover:border-charcoal-border hover:bg-control-hover focus:border-charcoal-border-strong focus:bg-control-hover",
-    "disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger",
+    "disabled:pointer-events-none disabled:opacity-50",
   ],
   quiet: [
     "h-(--ui-row-height) w-full min-w-0 rounded-(--ui-control-radius) bg-transparent px-(--ui-row-inset) text-control text-cream",

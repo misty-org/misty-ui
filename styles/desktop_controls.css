@@ -49,7 +49,6 @@
     [data-slot="input"],
     [data-slot="segment"]:not([data-icon-only]),
     [data-slot="choice-group"] [role="radio"]:not([data-icon-only]),
-    [data-slot="status-bar-surface"],
     [data-slot="select-trigger"],
     [data-slot="menu-trigger-heading"],
     [data-slot="choice-row"],

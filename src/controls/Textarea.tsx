@@ -7,7 +7,7 @@ const textareaVariants = {
     "flex field-sizing-content min-h-16 w-full rounded-lg border border-edge-faint",
     "bg-charcoal-card px-(--ui-control-inset) py-1.5 text-control text-cream transition-colors outline-none",
     "placeholder:text-cream-muted hover:border-charcoal-border hover:bg-control-hover focus:border-charcoal-border-strong focus:bg-control-hover",
-    "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger",
+    "disabled:cursor-not-allowed disabled:opacity-50",
   ],
   code: [
     "flex field-sizing-content min-h-16 w-full rounded-lg border border-edge-faint",
@@ -15,7 +15,7 @@ const textareaVariants = {
     "overflow-x-auto whitespace-pre [tab-size:2]",
     "placeholder:font-sans placeholder:text-cream-muted",
     "hover:border-charcoal-border hover:bg-control-hover focus:border-charcoal-border-strong focus:bg-control-hover",
-    "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger",
+    "disabled:cursor-not-allowed disabled:opacity-50",
   ],
   quiet: [
     "block w-full resize-none field-sizing-content min-h-(--ui-row-height) rounded-(--ui-control-radius) bg-transparent px-(--ui-row-inset) py-1",

@@ -116,7 +116,7 @@ export function StatusBarSurface({
       aria-live="off"
       style={style}
       className={cn(
-        "relative flex h-(--ui-bottom-bar) min-w-0 shrink-0 items-center gap-(--ui-row-gap) overflow-clip px-(--ui-bar-inset)",
+        "relative flex h-(--ui-bottom-bar) min-w-0 shrink-0 items-center gap-(--ui-row-gap) overflow-clip pl-[var(--pane-seam-left,var(--ui-bar-inset))] pr-[var(--pane-seam-right,var(--ui-bar-inset))]",
         "border-t border-charcoal-border bg-window-chrome text-caption text-cream-muted",
         "whitespace-nowrap select-none [overflow-clip-margin:3px]",
         className,

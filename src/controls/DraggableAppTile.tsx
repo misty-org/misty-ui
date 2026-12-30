@@ -49,10 +49,10 @@ export function DraggableAppTile({
       data-slot="draggable-app-tile"
       onMouseDown={handleMouseDown}
       className={cn(
-        "group flex w-full select-none items-center gap-3 rounded-xl border border-dashed border-charcoal-border-strong bg-charcoal-workspace/80 px-3 py-2.5 text-left transition-colors",
+        "group flex w-full select-none items-center gap-3 rounded-xl border border-dashed border-edge-faint bg-charcoal-workspace/80 px-3 py-2.5 text-left transition-colors",
         disabled
           ? "cursor-not-allowed opacity-50"
-          : "cursor-grab hover:border-tone-blue/60 hover:bg-charcoal-active/70 active:cursor-grabbing",
+          : "cursor-grab hover:border-charcoal-border-strong hover:bg-charcoal-active/70 active:cursor-grabbing",
         className,
       )}
     >

@@ -51,8 +51,8 @@ export const headerHeight = 32;
 const corridorHeight = 46;
 const buildingGap = 30;
 const smallestBuilding = 380;
-const sofaRoom = { w: 560, h: 322 };
-const kitchen = { w: 330, h: 322 };
+const sofaRoom = { w: 560, h: 368 };
+const kitchen = { w: 330, h: 368 };
 export const seatBox = { w: 120, h: 142 };
 
 export interface DeskSpot extends Box {

@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { hashSeed } from "../../icons/bot_sprites";
-import { DeskPlant, Mug } from "./OfficeDesk";
+import { DeskPlant, ManagerDesk, Mug } from "./OfficeDesk";
 import { tableAt, type Box, type BuildingBox, type LoungeBox, type RoomBox } from "./office_layout";
 
 const wallHeight = 58;
@@ -164,7 +164,15 @@ const sofaWidth = 486;
 const sofaAt = ({ sofa }: LoungeBox) => ({ x: Math.round(sofa.x + (sofa.w - sofaWidth) / 2), y: sofa.y + 94 });
 const seams = [1, 2, 3].map((part) => Math.round((part * sofaWidth) / 4));
 
-function LoungeScene({ lounge, pattern }: { lounge: LoungeBox; pattern: string }) {
+function LoungeScene({
+  lounge,
+  pattern,
+  ownerName,
+}: {
+  lounge: LoungeBox;
+  pattern: string;
+  ownerName?: string;
+}) {
   const { sofa, kitchen } = lounge;
   const { x, y } = sofaAt(lounge);
   const middle = sofa.x + sofa.w / 2;
@@ -223,6 +231,9 @@ function LoungeScene({ lounge, pattern }: { lounge: LoungeBox; pattern: string }
         </g>
       ))}
       <Tree x={sofa.x + 24} y={sofa.y + sofa.h - 18} scale={0.85} />
+      {ownerName !== undefined ? (
+        <ManagerDesk x={middle} y={sofa.y + 266} ownerName={ownerName} />
+      ) : null}
     </>
   );
 }
@@ -277,7 +288,15 @@ function wallsOf(box: BuildingBox, top: number): string {
   return lines.join("");
 }
 
-export function BuildingScene({ box, top }: { box: BuildingBox; top: number }) {
+export function BuildingScene({
+  box,
+  top,
+  ownerName,
+}: {
+  box: BuildingBox;
+  top: number;
+  ownerName?: string;
+}) {
   const id = useId().replace(/:/g, "");
   const wood = `office-wood-${id}`;
   const tile = `office-tile-${id}`;
@@ -308,7 +327,7 @@ export function BuildingScene({ box, top }: { box: BuildingBox; top: number }) {
           <rect {...sized(box.corridor)} fill={`url(#${tile})`} />
         </>
       ) : null}
-      {box.lounge ? <LoungeScene lounge={box.lounge} pattern={tile} /> : null}
+      {box.lounge ? <LoungeScene lounge={box.lounge} pattern={tile} ownerName={ownerName} /> : null}
       <path
         d={wallsOf(box, top)}
         stroke="var(--office-wall-top)"

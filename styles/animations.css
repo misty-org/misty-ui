@@ -154,15 +154,36 @@
   }
 }
 
+@keyframes misty-level-drift {
+  from {
+    transform: translateX(-30%) scale(0.9);
+  }
+  to {
+    transform: translateX(170%) scale(1.15);
+  }
+}
+
+@keyframes misty-level-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  70%,
+  to {
+    transform: translateX(310%);
+  }
+}
+
 /* `--level-from` is 1 when the level rose and -1 when it fell. */
 @keyframes misty-level-name {
   from {
     opacity: 0;
-    transform: translateY(calc(var(--level-from, 1) * 0.35rem));
+    transform: translateY(calc(var(--level-from, 1) * 0.6rem)) scale(0.92);
+    filter: blur(4px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: blur(0);
   }
 }
 
@@ -228,4 +249,57 @@
   from {
     opacity: 0;
   }
+}
+
+/* Gentle happy sway-and-bob for waiting agents: pure GPU transform, no JS timers. */
+@keyframes misty-happy-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  25% {
+    transform: translate3d(0, -4px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, 0, 0) rotate(2deg);
+  }
+  75% {
+    transform: translate3d(0, -4px, 0) rotate(0deg);
+  }
+}
+
+@keyframes misty-happy-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+.misty-waiting-agent {
+  will-change: transform;
+  transform-origin: 50% 85%;
+  animation: misty-happy-bob 3.2s ease-in-out infinite;
+}
+
+.misty-waiting-agent [data-bot-eyes] {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: misty-happy-blink 4.4s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .misty-waiting-agent,
+  .misty-waiting-agent [data-bot-eyes] {
+    animation: none;
+  }
+}
+
+:root[data-reduce-motion="true"] .misty-waiting-agent,
+:root[data-reduce-motion="true"] .misty-waiting-agent [data-bot-eyes] {
+  animation: none;
 }

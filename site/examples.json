@@ -1157,13 +1157,6 @@
     "wide": false,
     "order": 19
   },
-  "patterns/Office": {
-    "name": "Office",
-    "file": "patterns/office/Office.tsx",
-    "about": "All of someone's agents at work, as a floor plan: a building for each computer, a room for each project, a desk for each agent at work, and a lounge with six seats for the idle ones.",
-    "wide": true,
-    "order": 79
-  },
   "patterns/PersonRow": {
     "name": "PersonRow",
     "file": "patterns/people/PersonRow.tsx",

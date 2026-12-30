@@ -28,15 +28,15 @@ const badgeVariants = cva(
 );
 
 const badgeToneClass: Record<ItemTone, string> = {
-  blue: "border-tone-blue/25 bg-tone-blue/15 text-tone-blue",
-  red: "border-tone-red/25 bg-tone-red/15 text-tone-red",
-  green: "border-tone-green/25 bg-tone-green/15 text-tone-green",
-  orange: "border-tone-orange/25 bg-tone-orange/15 text-tone-orange",
-  violet: "border-tone-violet/25 bg-tone-violet/15 text-tone-violet",
-  pink: "border-tone-pink/25 bg-tone-pink/15 text-tone-pink",
-  amber: "border-tone-amber/25 bg-tone-amber/15 text-tone-amber",
-  teal: "border-tone-teal/25 bg-tone-teal/15 text-tone-teal",
-  sand: "border-tone-sand/25 bg-tone-sand/15 text-tone-sand",
+  blue: "border-edge-faint bg-tone-blue/15 text-tone-blue",
+  red: "border-edge-faint bg-tone-red/15 text-tone-red",
+  green: "border-edge-faint bg-tone-green/15 text-tone-green",
+  orange: "border-edge-faint bg-tone-orange/15 text-tone-orange",
+  violet: "border-edge-faint bg-tone-violet/15 text-tone-violet",
+  pink: "border-edge-faint bg-tone-pink/15 text-tone-pink",
+  amber: "border-edge-faint bg-tone-amber/15 text-tone-amber",
+  teal: "border-edge-faint bg-tone-teal/15 text-tone-teal",
+  sand: "border-edge-faint bg-tone-sand/15 text-tone-sand",
 };
 
 function normalizeHex(raw?: string | null): string | null {
@@ -81,7 +81,7 @@ function Badge({
         ...style,
         "--badge-color": hex,
         backgroundColor: "color-mix(in srgb, var(--badge-color) 16%, transparent)",
-        borderColor: "color-mix(in srgb, var(--badge-color) 32%, transparent)",
+        borderColor: "var(--color-edge-faint)",
         color:
           "light-dark(color-mix(in srgb, var(--badge-color) 55%, var(--misty-theme-text-bright)), color-mix(in srgb, var(--badge-color) 70%, var(--misty-theme-text-bright)))",
       } as React.CSSProperties)

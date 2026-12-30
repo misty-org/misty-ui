@@ -143,8 +143,7 @@ Import `@misty/ui/desktop.css` after `@misty/ui/styles.css` for desktop. Use the
 - **Touch and standalone hosts** retain the base spacing scale and their larger interaction targets.
 
 - **Desktop controls** use `--ui-control-radius` (6px). Keep icons and labels still on hover, focus and menu transitions. Reserve room for trailing actions. Keep avatars and dots circular, joined edges square and both outer rail-side corners rounded. Use the shared radius scale for larger surfaces: cards use `--radius-xl` (15px), popups `--ui-group-radius` (10.4px), a menu that is a card `--ui-card-radius` (16.4px) and dialogs `--radius-2xl` (17px).
-- **Edges:** `var(--hairline)`, never `0.5px`. The `hairline-outline` utility draws only an invalid field's edge. Popups use `popup-edge`, never
-  ring, border or shadow.
+- **Edges:** `var(--hairline)`, never `0.5px`. Never use colored outlines or borders on surfaces, banners, badges, pills, or fields—always use the faint neutral outline (`border-edge-faint` / `--color-edge-faint`). Popups use `popup-edge`, never ring, border or shadow.
 - The containing control sets the icon size and stroke. Leave `size`, `strokeWidth` and one-off size classes off Lucide icons. Use `PlaceholderIcon` for thumbnails, drop zones and empty states.
 - **Real marks over default icons:** Never use a generic default Lucide icon (such as `Bot`) when the subject's real face, sprite or mark is already known (`BotIcon`, `AgentFace`, `Mark`). Pass it via `mark` on `EmptyState` or `ChannelWelcome`, and reserve generic Lucide icons strictly as fallbacks when no identity or mark exists.
 - **Depth** comes from fills and hairlines: the window's own color around one inset panel (`PaneFrame`,

@@ -8,10 +8,7 @@ function widthOf(element: Element | null): number {
 /** Reads only the area's width, constant chrome and the hidden measuring row: never what the layout choice renders. */
 export function readUsageRowWidths(area: HTMLElement): UsageRowWidths {
   const chipsGroup = area.querySelector("[data-usage-chips]");
-  const refresh = area.querySelector("[data-usage-refresh]");
   const alert = area.querySelector("[data-usage-alert]");
-  const row = area.querySelector("[data-usage-row]");
-  const rowGap = row ? Number.parseFloat(getComputedStyle(row).columnGap) || 0 : 0;
   const chipGap = chipsGroup
     ? Number.parseFloat(getComputedStyle(chipsGroup).columnGap) || 0
     : 0;
@@ -25,10 +22,9 @@ export function readUsageRowWidths(area: HTMLElement): UsageRowWidths {
       widths[level] = widthOf(element);
     }
   }
-  const reservedRefresh = refresh ? widthOf(refresh) + rowGap : 0;
   const reservedAlert = alert ? widthOf(alert) + chipGap : 0;
   return {
-    available: widthOf(area) - reservedRefresh - reservedAlert,
+    available: widthOf(area) - reservedAlert,
     chipGap,
     unitLabelWidth: 0,
     moreChipWidth: widthOf(area.querySelector("[data-measure-more]")),

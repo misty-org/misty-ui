@@ -26,7 +26,6 @@ import {
   Search,
   Send,
   Smartphone,
-  SquareKanban,
   SquarePen,
   SquareTerminal,
   Terminal,
@@ -70,8 +69,8 @@ export const spaceIcons = {
   channel: Hash,
   /** A voice channel. */
   voice: Volume2,
-  /** A Space's projects and their tasks: a board of columns, never a list, a clipboard or a folder. */
-  projects: SquareKanban,
+  /** A Space's projects and their tasks. */
+  projects: ListTodo,
   /** A Space's Library, everything made in it (documents, images, media, data): books on a shelf, never a file or a box. */
   artifacts: LibraryBig,
   /** A document in a Space, opened in Docs: a page of text, whatever Markdown file it is. */

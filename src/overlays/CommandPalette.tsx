@@ -73,8 +73,8 @@ type CommandPaletteItemProps = React.ComponentPropsWithoutRef<
 };
 
 /**
- * One row of the palette: 45px, the meta role, with the standard control corners; the row cmdk has picked takes
- * the control wash and the bright text.
+ * One row of the palette: compact desktop row rhythm (`h-8`), with standard row corners and
+ * insets; the row cmdk has picked takes the control wash and bright text.
  */
 function CommandPaletteItem({
   className,
@@ -86,9 +86,9 @@ function CommandPaletteItem({
     <CommandPrimitive.Item
       ref={ref}
       className={cn(
-        "flex cursor-pointer items-center gap-(--ui-row-gap) rounded-(--ui-control-radius) px-(--ui-control-inset)",
+        "flex cursor-pointer items-center gap-(--ui-row-gap) rounded-(--ui-row-radius) px-(--ui-row-inset)",
         "text-meta leading-(--text-body--line-height) text-cream",
-        twoLines ? "min-h-13 py-2" : "h-10",
+        twoLines ? "min-h-12 py-1.5" : "h-8",
         "data-[selected=true]:bg-control-hover data-[selected=true]:text-cream-bright",
         className,
       )}
@@ -214,10 +214,10 @@ function CommandPaletteFoot({ children, end }: { children?: React.ReactNode; end
   return (
     <footer
       aria-hidden
-      className="flex min-h-10 items-center gap-5 py-1 pr-4 pl-4 text-caption leading-(--text-body--line-height) text-cream-muted"
+      className="flex min-h-9 items-center gap-4 bg-[color-mix(in_srgb,var(--color-cream)_2%,transparent)] px-3.5 py-1.5 text-caption leading-(--text-body--line-height) text-cream-muted"
     >
-      <div className="flex min-w-0 flex-1 items-center gap-5 overflow-hidden">{children}</div>
-      {end ? <div className="flex flex-none items-center gap-5">{end}</div> : null}
+      <div className="flex min-w-0 flex-1 items-center gap-4 overflow-hidden">{children}</div>
+      {end ? <div className="flex flex-none items-center gap-4">{end}</div> : null}
     </footer>
   );
 }
@@ -236,4 +236,10 @@ export {
   CommandPaletteMatch,
 };
 export type { CommandPaletteItemProps };
-export {CommandPaletteScopes,CommandPaletteLens,CommandPaletteDestinations} from "./CommandPaletteTools";
+export {
+  CommandPaletteScopeMenu,
+  CommandPaletteScopes,
+  CommandPaletteLens,
+  CommandPaletteDestinations,
+  type CommandPaletteScopeOption,
+} from "./CommandPaletteTools";

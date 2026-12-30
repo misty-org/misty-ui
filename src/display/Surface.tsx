@@ -83,8 +83,8 @@ const edgeClass: Record<SurfaceEdge, string> = {
   dashed: "border border-dashed border-cream/40",
   field:
     "border border-edge-faint transition-colors hover:border-charcoal-border focus-within:border-charcoal-border-strong",
-  right: "border border-[color-mix(in_srgb,var(--tone-done)_55%,transparent)]",
-  wrong: "border border-[color-mix(in_srgb,var(--tone-failed)_55%,transparent)]",
+  right: "border border-edge-faint",
+  wrong: "border border-edge-faint",
 };
 
 const radiusClass: Record<SurfaceRadius, string> = {
@@ -192,18 +192,16 @@ const tintVarClass: Record<Tint, string> = {
 
 const tintLevelClass = {
   faint: cn(
-    "border border-[color:color-mix(in_srgb,var(--surface-tint)_20%,transparent)]",
+    "border border-edge-faint",
     "bg-[color:color-mix(in_srgb,var(--surface-tint)_9%,var(--color-charcoal-bg))]",
   ),
   strong: cn(
-    "border border-[color:color-mix(in_srgb,var(--surface-tint)_26%,transparent)]",
+    "border border-edge-faint",
     "bg-[color:color-mix(in_srgb,var(--surface-tint)_26%,var(--color-charcoal-bg))]",
   ),
 };
 
 const stateFill = "bg-[color:color-mix(in_srgb,var(--tone-working)_6%,transparent)]";
-const stateEdge =
-  "border-[color:color-mix(in_srgb,var(--tone-waiting)_45%,var(--color-charcoal-border))]";
 
 /** `raised`: a shadow that falls below the card and fades well before its sides. */
 const raisedClass = "shadow-[0_0.75rem_2rem_-1rem_rgb(0_0_0/0.7)]";
@@ -261,7 +259,6 @@ export function Surface({
                     : toneClass[tone],
                 edgeClass[edge],
               ),
-        state === "waiting" && edge !== "none" && stateEdge,
         artRing && artRingClass[artRing],
         raised && raisedClass,
         floating && floatingClass,

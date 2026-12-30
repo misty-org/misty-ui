@@ -31,10 +31,14 @@ export interface OfficeProps {
   lounge: readonly (OfficeAgent | null)[];
   /** What agents sent each other just now. Each one flies from desk to desk once. */
   messages?: readonly OfficeMessage[];
-  /** The card of the agent that was pressed. */
-  renderCard(agent: OfficeAgent, close: () => void): ReactNode;
+  /** The card of the agent that was pressed. Omit in ambient/screensaver mode. */
+  renderCard?(agent: OfficeAgent, close: () => void): ReactNode;
   /** Wraps a room's empty desk in whatever starts a new agent there. */
   renderNew?(roomId: string, desk: ReactNode): ReactNode;
+  /** Name displayed on the brass nameplate of the owner's desk (defaults to "You" when omitted in ambient mode). */
+  ownerName?: string;
+  /** Non-interactive screensaver mode: scales cleanly to fit the viewport and lets clicks pass through to wake. */
+  ambient?: boolean;
 }
 
 const stateWords: Record<OfficeAgent["state"], string> = {
@@ -277,6 +281,7 @@ function BuildingView({
   onPick,
   onCycle,
   renderNew,
+  ownerName,
 }: {
   box: BuildingBox;
   lounge: OfficeProps["lounge"];
@@ -288,6 +293,7 @@ function BuildingView({
   onPick(id: string): void;
   onCycle(ids: readonly string[]): void;
   renderNew: OfficeProps["renderNew"];
+  ownerName?: string;
 }) {
   const spot = (agent: OfficeAgent, where: Box, resting: boolean, art: ReactNode) => (
     <AgentSpot
@@ -343,7 +349,7 @@ function BuildingView({
       className="absolute"
       style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
     >
-      <BuildingScene box={box} top={headerHeight} />
+      <BuildingScene box={box} top={headerHeight} ownerName={ownerName} />
       <BuildingHeader building={box.building} onCycle={onCycle} />
       {box.rows.flat().map((room) => (
         <div key={room.room.id} role="group" aria-label={room.room.name}>
@@ -368,17 +374,23 @@ function BuildingView({
   );
 }
 
-function useWidth(node: HTMLElement | null): number {
-  const [width, setWidth] = useState(0);
+function useSize(node: HTMLElement | null): { width: number; height: number } {
+  const [size, setSize] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
     if (!node) return;
-    const read = () => setWidth(node.clientWidth);
+    const read = () =>
+      setSize((cur) =>
+        cur.width === node.clientWidth && cur.height === node.clientHeight
+          ? cur
+          : { width: node.clientWidth, height: node.clientHeight },
+      );
     read();
+    if (typeof ResizeObserver === "undefined") return;
     const watch = new ResizeObserver(read);
     watch.observe(node);
     return () => watch.disconnect();
   }, [node]);
-  return width;
+  return size;
 }
 
 const margin = 20;
@@ -388,23 +400,37 @@ const margin = 20;
  * project, a desk for each agent that is working, asking or has just finished, and a lounge with a
  * fixed number of seats for those with nothing to do. What an agent does shows in how it moves and
  * where it looks. Pressing one opens its card. The page scrolls rather than shrink, and pinching
- * brings it closer or farther.
+ * brings it closer or farther. In `ambient` mode (used by the screensaver), it fits cleanly inside
+ * the viewport and lets clicks pass through to wake.
  *
  * Who gets a desk and who sits in the lounge is the app's to say; it only draws them, and lets them
  * walk from one to the other.
  *
  * `<Office buildings={computers} lounge={seats} renderCard={(agent, close) => <Card … />} />`
  */
-export function Office({ buildings, lounge, messages = [], renderCard, renderNew }: OfficeProps) {
+export function Office({
+  buildings,
+  lounge,
+  messages = [],
+  renderCard,
+  renderNew,
+  ownerName,
+  ambient = false,
+}: OfficeProps) {
   const scroller = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState<HTMLDivElement | null>(null);
-  const width = useWidth(page);
-  const zoom = useOfficeZoom(scroller);
-  const far = zoom < farZoom;
+  const { width, height } = useSize(page);
+  const pinchZoom = useOfficeZoom(scroller);
   const layout = useMemo(
     () => layOutOffice(buildings, Math.max(380, width - 2 * margin)),
     [buildings, width],
   );
+  const fitZoom =
+    ambient && layout.w > 0 && layout.h > 0 && width > 0 && height > 0
+      ? Math.min(1, (width - 2 * margin) / layout.w, (height - 2 * margin) / layout.h)
+      : 1;
+  const zoom = ambient ? fitZoom : pinchZoom;
+  const far = zoom < farZoom;
 
   const spots = useMemo(() => {
     const all = new Map<string, OfficeSpot>();
@@ -474,7 +500,7 @@ export function Office({ buildings, lounge, messages = [], renderCard, renderNew
   const drawn = width > 0;
   useEffect(() => {
     const root = scroller.current;
-    if (!root) return;
+    if (!root || typeof IntersectionObserver === "undefined") return;
     const watch = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) target.toggleAttribute("data-away", !isIntersecting);
@@ -485,15 +511,20 @@ export function Office({ buildings, lounge, messages = [], renderCard, renderNew
     return () => watch.disconnect();
   }, [who, drawn]);
 
+  const effectiveOwner = ownerName ?? (ambient ? "You" : undefined);
+
   return (
-    <div ref={setPage} className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div ref={setPage} className="flex size-full min-h-0 min-w-0 flex-1 flex-col">
       <div
         ref={scroller}
         data-office=""
         data-office-far={far || undefined}
         role="region"
         aria-label="Office"
-        className="isolate flex min-h-0 min-w-0 flex-1 overflow-auto p-5 pt-0"
+        className={cn(
+          "isolate flex min-h-0 min-w-0 flex-1 p-5 pt-0",
+          ambient ? "pointer-events-none items-center justify-center overflow-hidden" : "overflow-auto",
+        )}
       >
         {drawn ? (
           <div className="relative m-auto shrink-0" style={{ width: layout.w, height: layout.h, zoom }}>
@@ -502,14 +533,15 @@ export function Office({ buildings, lounge, messages = [], renderCard, renderNew
                 key={box.building.id}
                 box={box}
                 lounge={lounge}
-                selected={shown ? selected : null}
+                selected={!ambient && shown ? selected : null}
                 absent={absent}
                 perked={perked}
                 idleRests={idleRests}
                 far={far}
-                onPick={pick}
-                onCycle={cycle}
-                renderNew={renderNew}
+                onPick={ambient ? () => {} : pick}
+                onCycle={ambient ? () => {} : cycle}
+                renderNew={ambient ? undefined : renderNew}
+                ownerName={effectiveOwner}
               />
             ))}
             {walks.map((walk) => (
@@ -525,25 +557,27 @@ export function Office({ buildings, lounge, messages = [], renderCard, renderNew
           </div>
         ) : null}
       </div>
-      <Popover open={Boolean(shown)} onOpenChange={(open) => (open ? undefined : close())}>
-        <PopoverAnchor virtualRef={anchor as React.RefObject<HTMLElement>} />
-        {shown ? (
-          <PopoverContent
-            key={shown.id}
-            side="right"
-            align="start"
-            size="lg"
-            aria-label={shown.name}
-            onInteractOutside={(event) => {
-              // Pressing an agent opens its card, or closes the one that is open.
-              const target = event.target;
-              if (target instanceof Element && target.closest("[data-office-agent]")) event.preventDefault();
-            }}
-          >
-            {renderCard(shown, close)}
-          </PopoverContent>
-        ) : null}
-      </Popover>
+      {!ambient && renderCard ? (
+        <Popover open={Boolean(shown)} onOpenChange={(open) => (open ? undefined : close())}>
+          <PopoverAnchor virtualRef={anchor as React.RefObject<HTMLElement>} />
+          {shown ? (
+            <PopoverContent
+              key={shown.id}
+              side="right"
+              align="start"
+              size="lg"
+              aria-label={shown.name}
+              onInteractOutside={(event) => {
+                // Pressing an agent opens its card, or closes the one that is open.
+                const target = event.target;
+                if (target instanceof Element && target.closest("[data-office-agent]")) event.preventDefault();
+              }}
+            >
+              {renderCard(shown, close)}
+            </PopoverContent>
+          ) : null}
+        </Popover>
+      ) : null}
     </div>
   );
 }

@@ -117,7 +117,7 @@ const TONE_CLASSES: Record<
     bgSolid: "bg-tone-blue",
     stroke: "stroke-tone-blue",
     fill: "fill-tone-blue",
-    pillBorder: "border-tone-blue/40",
+    pillBorder: "border-edge-faint",
   },
   red: {
     border: "border-tone-red",
@@ -126,7 +126,7 @@ const TONE_CLASSES: Record<
     bgSolid: "bg-tone-red",
     stroke: "stroke-tone-red",
     fill: "fill-tone-red",
-    pillBorder: "border-tone-red/40",
+    pillBorder: "border-edge-faint",
   },
   green: {
     border: "border-tone-green",
@@ -135,7 +135,7 @@ const TONE_CLASSES: Record<
     bgSolid: "bg-tone-green",
     stroke: "stroke-tone-green",
     fill: "fill-tone-green",
-    pillBorder: "border-tone-green/40",
+    pillBorder: "border-edge-faint",
   },
   amber: {
     border: "border-tone-amber",
@@ -144,7 +144,7 @@ const TONE_CLASSES: Record<
     bgSolid: "bg-tone-amber",
     stroke: "stroke-tone-amber",
     fill: "fill-tone-amber",
-    pillBorder: "border-tone-amber/40",
+    pillBorder: "border-edge-faint",
   },
   orange: {
     border: "border-tone-orange",
@@ -153,7 +153,7 @@ const TONE_CLASSES: Record<
     bgSolid: "bg-tone-orange",
     stroke: "stroke-tone-orange",
     fill: "fill-tone-orange",
-    pillBorder: "border-tone-orange/40",
+    pillBorder: "border-edge-faint",
   },
   violet: {
     border: "border-tone-violet",
@@ -162,7 +162,7 @@ const TONE_CLASSES: Record<
     bgSolid: "bg-tone-violet",
     stroke: "stroke-tone-violet",
     fill: "fill-tone-violet",
-    pillBorder: "border-tone-violet/40",
+    pillBorder: "border-edge-faint",
   },
   teal: {
     border: "border-tone-teal",
@@ -171,7 +171,7 @@ const TONE_CLASSES: Record<
     bgSolid: "bg-tone-teal",
     stroke: "stroke-tone-teal",
     fill: "fill-tone-teal",
-    pillBorder: "border-tone-teal/40",
+    pillBorder: "border-edge-faint",
   },
   pink: {
     border: "border-tone-pink",
@@ -180,7 +180,7 @@ const TONE_CLASSES: Record<
     bgSolid: "bg-tone-pink",
     stroke: "stroke-tone-pink",
     fill: "fill-tone-pink",
-    pillBorder: "border-tone-pink/40",
+    pillBorder: "border-edge-faint",
   },
 };
 
@@ -372,7 +372,7 @@ export function ScreenAnnotationLayer({
             e.preventDefault();
             onSubmitDrawing?.(drawPrompt.trim() || undefined);
           }}
-          className="pointer-events-auto fixed bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-tone-amber/50 bg-charcoal-workspace/95 px-3 py-2 text-cream-bright popup-edge backdrop-blur-xl"
+          className="pointer-events-auto fixed bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-edge-faint bg-charcoal-workspace/95 px-3 py-2 text-cream-bright popup-edge backdrop-blur-xl"
         >
           <span className="h-2 w-2 rounded-full bg-tone-amber motion-safe:animate-pulse" />
           <input

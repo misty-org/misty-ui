@@ -139,7 +139,7 @@ export function BuddyRichCard({
           ) : null}
 
           {selectedPart && onAskPart ? (
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-tone-blue/35 bg-tone-blue/10 px-2.5 py-1.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-edge-faint bg-tone-blue/10 px-2.5 py-1.5">
               <div className="min-w-0">
                 <div className="truncate text-caption font-semibold text-cream-bright">
                   {selectedPart.label}

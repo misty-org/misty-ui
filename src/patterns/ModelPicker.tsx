@@ -228,34 +228,32 @@ function EffortFoot(props: ModelPickerProps) {
       data-slot="model-picker-foot"
       className="flex shrink-0 flex-col border-t border-charcoal-border px-3 py-2"
     >
-      <div className="flex min-h-7 items-center gap-1.5">
+      <div className="flex min-h-7 items-center justify-between gap-2">
         {efforts.length ? (
-          <>
-            <Text size="meta" tone="muted" className="shrink-0">
-              Effort
-            </Text>
-            <LevelName level={level} levels={efforts.length}>
-              {props.effortLabel(shown)}
-            </LevelName>
+          <LevelName level={level} levels={efforts.length}>
+            {props.effortLabel(shown)}
+          </LevelName>
+        ) : null}
+        {note || speed ? (
+          <div className="ml-auto flex min-w-0 items-center gap-2">
             {note ? (
-              <Text size="caption" tone="muted" className="min-w-0">
+              <Text size="control" tone="muted" className="min-w-0 text-right">
                 {note}
               </Text>
             ) : null}
-          </>
-        ) : null}
-        {speed ? (
-          <Button
-            variant="quiet"
-            size="sm"
-            icon={Zap}
-            className="ml-auto"
-            aria-pressed={speed.on}
-            disabled={props.disabled}
-            onClick={() => speed.onChange(!speed.on)}
-          >
-            {speed.label}
-          </Button>
+            {speed ? (
+              <Button
+                variant="quiet"
+                size="sm"
+                icon={Zap}
+                aria-pressed={speed.on}
+                disabled={props.disabled}
+                onClick={() => speed.onChange(!speed.on)}
+              >
+                {speed.label}
+              </Button>
+            ) : null}
+          </div>
         ) : null}
       </div>
       {efforts.length > 1 ? (
