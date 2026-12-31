@@ -7,7 +7,7 @@
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
 
-import { currentScope, elementOf } from "./scope";
+import { setSheetsUi } from "./sheetsUiStore";
 import {
   activePanel,
   buildChartPanel,
@@ -99,8 +99,5 @@ export function applyChart(c: unknown): void {
 
 export function refreshChartPanel(): void {
   if (activePanel !== "chart") return;
-  const body = elementOf(currentScope(), "side-panel-body");
-  if (!body) return;
-  body.textContent = "";
-  buildChartPanel(body);
+  setSheetsUi((s) => ({ panelTick: s.panelTick + 1 }));
 }

@@ -31,9 +31,9 @@
 // timeout of its own). The worker is then restarted for the next call. The
 // engine bounds how many calls wait at once, and the answers it keeps.
 
-import { currentScope, elementOf } from "./scope";
-import { draw, el, status, statusError, wasm } from "./editor.core";
+import { draw, status, statusError, wasm } from "./editor.core";
 import { CallClock, serveNetwork } from "./editor.network";
+import { setSheetsUi } from "./sheetsUiStore";
 
 export interface CustomFunctionsStatus {
   instance: number | string;
@@ -388,39 +388,29 @@ export function customFunctionInfo(): CustomFunctionInfo[] {
 
 // ---- The offer --------------------------------------------------------------
 
-function offerBar(): HTMLElement | null { return elementOf(currentScope(), "misty-sheets-cf-bar"); }
-
 function hideOffer(): void {
-  const b = offerBar();
-  if (b) { b.hidden = true; b.replaceChildren(); }
+  setSheetsUi({ cfBar: null });
 }
 
 function offer(instance: number | string): void {
-  const b = offerBar();
-  if (!b) return;
-  const row = el("div", "misty-sheets-recovery-row");
-  row.appendChild(el("strong", null, "Custom functions"));
-  row.appendChild(el("span", "misty-sheets-recovery-detail", " — This workbook defines its own functions. Cells using them show their saved values until you enable them."));
-  const actions = el("span", "misty-sheets-recovery-actions");
-  const yes = el("button", "misty-sheets-btn primary", "Enable") as HTMLButtonElement;
-  yes.id = "misty-sheets-cf-bar-enable";
-  const no = el("button", "misty-sheets-btn", "Not now") as HTMLButtonElement;
-  no.id = "misty-sheets-cf-bar-later";
-  actions.append(yes, no);
-  row.appendChild(actions);
-  b.replaceChildren(row);
-  b.hidden = false;
-  yes.addEventListener("click", () => {
-    hideOffer();
-    cf.trusted.add(instance);
-    if (readStatus()?.instance === instance) {
-      cf.seen = null;
-      customFunctionsTick();
-    }
-  });
-  no.addEventListener("click", () => {
-    hideOffer();
-    cf.declined.add(instance);
+  setSheetsUi({
+    cfBar: {
+      message: "This workbook defines custom functions. Cells using them show saved values until you enable them.",
+      actionLabel: "Enable",
+      secondaryLabel: "Not now",
+      onAction: () => {
+        hideOffer();
+        cf.trusted.add(instance);
+        if (readStatus()?.instance === instance) {
+          cf.seen = null;
+          customFunctionsTick();
+        }
+      },
+      onSecondary: () => {
+        hideOffer();
+        cf.declined.add(instance);
+      },
+    },
   });
 }
 

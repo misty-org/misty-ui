@@ -1,23 +1,102 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { useElementRef } from "../src/scope";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { useScope } from "../src/scope";
+import { sheetsUiSlice } from "../src/sheetsUiStore";
+import { insertFunctionDialog, toggleFormulaBarExpanded } from "../src/editor.core";
+import { openNameBoxList } from "../src/editor.dialogs";
 
 export function FormulaBar() {
+  const scope = useScope();
+  const expanded = sheetsUiSlice.use((s) => s.formulaExpanded);
+  const refMirror = sheetsUiSlice.use((s) => s.refMirror);
+
   return (
-    <div className="formula-bar">
-      <span className="name-box">
-        <input ref={useElementRef<HTMLInputElement>("cell-ref")} className="cell-ref" id="cell-ref" spellCheck="false" title="Name box — a cell (B12), range (A1:C5), column band (A:C), row band (2:5), Sheet2!B7, or a comma-separated list" aria-label="Name box" defaultValue="A1" />
-        <button ref={useElementRef("name-box-list")} id="name-box-list" className="name-caret" title="Defined names" aria-label="Defined names" aria-haspopup="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="icon-sm"><polyline points="6 9 12 15 18 9" /></svg>
+    <div
+      className="formula-bar"
+      ref={(el) => {
+        scope.surface.formulaBar = el;
+      }}
+    >
+      <div className="name-box-wrap">
+        <input
+          id="cell-ref"
+          type="text"
+          defaultValue="A1"
+          spellCheck={false}
+          aria-label="Cell reference or range name"
+          ref={(el) => {
+            scope.surface.cellRef = el;
+          }}
+        />
+        <button
+          id="name-box-list"
+          type="button"
+          className="name-box-caret"
+          title="Defined names"
+          aria-label="Defined names"
+          aria-haspopup="menu"
+          onClick={(e) => {
+            e.stopPropagation();
+            openNameBoxList();
+          }}
+        >
+          <ChevronDown className="h-3 w-3" strokeWidth={1.75} />
         </button>
-      </span>
-      <button ref={useElementRef("fx-insert")} className="fx" id="fx-insert" title="Insert function" aria-label="Insert function">
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#fi-math_formula" /></svg>
+      </div>
+      <button
+        id="fx-insert"
+        type="button"
+        className="fx"
+        title="Insert function"
+        aria-label="Insert function"
+        onClick={(e) => {
+          e.stopPropagation();
+          void insertFunctionDialog();
+        }}
+      >
+        fx
       </button>
-      <textarea ref={useElementRef<HTMLTextAreaElement>("formula-input")} id="formula-input" rows={1} spellCheck="false" wrap="soft" placeholder="value or =formula" />
-      <button ref={useElementRef("fx-expand")} className="fx-expand" id="fx-expand" title="Expand the formula bar (Ctrl+Shift+U)" aria-label="Expand the formula bar" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="icon-sm"><polyline points="6 9 12 15 18 9" /></svg>
+      <div className="formula-input-wrap">
+        <div className="ref-mirror" aria-hidden="true">
+          {refMirror?.target === "formula"
+            ? refMirror.parts.map(([chunk, color], i) => (
+                <span key={i} style={color ? { color } : undefined}>
+                  {chunk}
+                </span>
+              ))
+            : null}
+        </div>
+        <textarea
+          id="formula-input"
+          rows={1}
+          placeholder="Value or =formula"
+          spellCheck={false}
+          aria-label="Formula bar"
+          ref={(el) => {
+            scope.surface.formulaInput = el;
+          }}
+        />
+      </div>
+      <button
+        id="fx-expand"
+        type="button"
+        className="fx-expand"
+        title={expanded ? "Collapse the formula bar (Ctrl+Shift+U)" : "Expand the formula bar (Ctrl+Shift+U)"}
+        aria-label={expanded ? "Collapse the formula bar" : "Expand the formula bar"}
+        aria-expanded={expanded}
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleFormulaBarExpanded();
+        }}
+      >
+        {expanded ? (
+          <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.75} />
+        ) : (
+          <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+        )}
       </button>
+      <div className="fx-resize" aria-hidden="true" title="Drag to resize the formula bar" />
     </div>
   );
 }

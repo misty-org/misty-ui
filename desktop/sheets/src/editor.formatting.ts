@@ -7,8 +7,7 @@
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
 
-import { bodyEl } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
+import { setSheetsUi } from "./sheetsUiStore";
 import {
   SIZE_LADDER,
   allRanges,
@@ -16,18 +15,15 @@ import {
   borderStyle,
   canvas,
   cellAt,
-  closeSheetMenu,
   colWAt,
   colXAt,
   confirmModal,
   currentTable,
   draw,
   effectiveRange,
-  el,
   errText,
   lastFill,
   painter,
-  positionMenu,
   refreshTablePanel,
   rowHAt,
   rowYAt,
@@ -310,51 +306,32 @@ export function clearFormats(): void {
 }
 
 export function hideFillOptions(): void {
-  const b = elementOf(currentScope(), "fill-options");
-  if (b) b.remove();
+  setSheetsUi({ fillOptions: null });
 }
 
 export function showFillOptions(dst: CellRange): void {
-  hideFillOptions();
-  if (!lastFill) return;
+  if (!lastFill) {
+    setSheetsUi({ fillOptions: null });
+    return;
+  }
   const x = colXAt(dst.c1), y = rowYAt(dst.r1);
   if (x === undefined || y === undefined) return;
   const rect = canvas.getBoundingClientRect();
-  const btn = document.createElement("button");
-  btn.id = "fill-options";
-  btn.className = "fill-options";
-  btn.title = "Fill options";
-  btn.setAttribute("aria-label", "Fill options");
-  btn.textContent = "⊞";
-  btn.style.left = rect.left + (x + colWAt(dst.c1)) * state.zoom + "px";
-  btn.style.top = rect.top + (y + rowHAt(dst.r1)) * state.zoom + "px";
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const menu = document.createElement("div");
-    menu.className = "popmenu ctx-menu";
-    menu.id = "sheet-ctx";
-    for (const [label, mode] of [
-      ["Copy cells", "copy"],
-      ["Fill series", "series"],
-      ["Growth series", "growth"],
-      ["Fill formatting only", "formats"],
-      ["Fill without formatting", "values"],
-    ] as const) {
-      const b = el("button", "menu-item", label);
-      b.addEventListener("click", () => {
-        closeSheetMenu();
+  setSheetsUi({
+    fillOptions: {
+      x: rect.left + (x + colWAt(dst.c1)) * state.zoom,
+      y: rect.top + (y + rowHAt(dst.r1)) * state.zoom,
+      onPick: (mode, label) => {
+        setSheetsUi({ fillOptions: null });
         if (!lastFill) return;
         const { src, dst: d } = lastFill;
         tryEdit(() => wasm.session_fill_mode(
-          state.sheet, src.r0, src.c0, src.r1, src.c1, d.r0, d.c0, d.r1, d.c1, mode));
+          state.sheet, src.r0, src.c0, src.r1, src.c1, d.r0, d.c0, d.r1, d.c1, mode,
+        ));
         status.textContent = label.toLowerCase();
-      });
-      menu.appendChild(b);
-    }
-    const r = btn.getBoundingClientRect();
-    positionMenu(menu, r.left, r.bottom + 2);
+      },
+    },
   });
-  bodyEl().appendChild(btn);
 }
 
 export function updateFill(px: number, py: number): void {

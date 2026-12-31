@@ -44,6 +44,7 @@ export interface CaretPoint {
 export interface FormulaBarSizerOptions {
   bar: HTMLElement;
   input: HTMLTextAreaElement;
+  grip?: HTMLElement | null;
   button?: HTMLElement | null;
   workArea?: HTMLElement | null;
   onResize?: () => void;
@@ -137,16 +138,12 @@ export function keepCaretInView(el: HTMLTextAreaElement | null | undefined): voi
 ///
 /// `onResize` runs whenever the bar's height changes, so the caller can
 /// re-measure whatever sits below it. Returns `{ toggle, isExpanded }`.
-export function initFormulaBarSizer({ bar, input, button, workArea, onResize }: FormulaBarSizerOptions): FormulaBarSizer {
+export function initFormulaBarSizer({ bar, input, grip: gripProp, button, workArea, onResize }: FormulaBarSizerOptions): FormulaBarSizer {
   // The session's choice, in whole lines. Not persisted across reloads: Excel
   // keeps it "for the remainder of the session", and a reload is a new one.
   let lines = DEFAULT_LINES;
 
-  const grip = document.createElement("div");
-  grip.className = "fx-resize";
-  grip.setAttribute("aria-hidden", "true");
-  grip.title = "Drag to resize the formula bar";
-  bar.appendChild(grip);
+  const grip = gripProp ?? bar.querySelector<HTMLElement>(".fx-resize");
 
   const isExpanded = (): boolean => bar.classList.contains("expanded");
 
@@ -191,42 +188,42 @@ export function initFormulaBarSizer({ bar, input, button, workArea, onResize }: 
 
   // --- The splitter -------------------------------------------------------
   let drag: DragState | null = null;
-  grip.addEventListener("pointerdown", (e: PointerEvent) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const { lh } = metrics(input);
-    drag = {
-      id: e.pointerId, y0: e.clientY, lh,
-      // A collapsed bar starts from one line, an expanded one from what it shows.
-      from: isExpanded() ? Math.round((input.clientHeight - metrics(input).pad) / lh) : 1,
-      max: maxLines(),
+  if (grip) {
+    grip.addEventListener("pointerdown", (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const { lh } = metrics(input);
+      drag = {
+        id: e.pointerId, y0: e.clientY, lh,
+        from: isExpanded() ? Math.round((input.clientHeight - metrics(input).pad) / lh) : 1,
+        max: maxLines(),
+      };
+      try { grip.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
+      bar.classList.add("fx-resizing");
+    });
+    grip.addEventListener("pointermove", (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const want = drag.from + Math.round((e.clientY - drag.y0) / drag.lh);
+      if (want < MIN_LINES) {
+        if (isExpanded()) set(false);
+        return;
+      }
+      const n = Math.min(want, drag.max);
+      lines = n;
+      if (!isExpanded()) set(true);
+      else { apply(n); onResize?.(); }
+    });
+    const end = (e: PointerEvent): void => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      bar.classList.remove("fx-resizing");
+      try { grip.releasePointerCapture(e.pointerId); } catch { /* already released */ }
     };
-    try { grip.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
-    bar.classList.add("fx-resizing");
-  });
-  grip.addEventListener("pointermove", (e: PointerEvent) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const want = drag.from + Math.round((e.clientY - drag.y0) / drag.lh);
-    if (want < MIN_LINES) {
-      if (isExpanded()) set(false);
-      return;
-    }
-    const n = Math.min(want, drag.max);
-    lines = n;
-    if (!isExpanded()) set(true);
-    else { apply(n); onResize?.(); }
-  });
-  const end = (e: PointerEvent): void => {
-    if (!drag || e.pointerId !== drag.id) return;
-    drag = null;
-    bar.classList.remove("fx-resizing");
-    try { grip.releasePointerCapture(e.pointerId); } catch { /* already released */ }
-  };
-  grip.addEventListener("pointerup", end);
-  grip.addEventListener("pointercancel", end);
-  // A double-click on the splitter toggles, the same command as the chevron.
-  grip.addEventListener("dblclick", (e: MouseEvent) => { e.preventDefault(); set(!isExpanded()); });
+    grip.addEventListener("pointerup", end);
+    grip.addEventListener("pointercancel", end);
+    grip.addEventListener("dblclick", (e: MouseEvent) => { e.preventDefault(); set(!isExpanded()); });
+  }
 
   // A window that gets shorter must not leave the bar taller than the room.
   window.addEventListener("resize", () => {

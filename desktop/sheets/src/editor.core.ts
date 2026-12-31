@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import initWasm, * as wasmModule from "../pkg/misty_sheets_wasm";
 import { editorSignal, hasSheetsRoot, htmlEl, type SheetsRoot } from "./domRoot";
-import { chromeSlice, currentScope, elementOf, maybeCurrentScope } from "./scope";
+import { chromeSlice, currentScope, maybeCurrentScope, surfaceOf } from "./scope";
+import { bumpSheetsSync, getSheetsUi, setSheetsUi, type SheetsPanelId } from "./sheetsUiStore";
+import type { OfficeMenuItemSpec, OfficeMenuSection } from "../../office-chrome";
 import { setSheetsHost, sheetsHost, type SheetsHost } from "./sheetsHost";
 import { initPaintFontListener, type CellPaintItem, type FilterRegionInfo, type TableOutline } from "./editor.paint";
 import { initCommandPolicy } from "./editor.selection";
 import { initDialogs } from "./editor.dialogs";
-import { start as startRibbon, stop as stopRibbon } from "./ribbon";
+import { start as startRibbon, stop as stopRibbon } from "./compactSync";
 import type { ThemeColorLink } from "./editor.formatting";
 import type { FnInfoEntry } from "./fn-info";
 import type { FormulaBarSizer } from "./editor.formula-bar";
@@ -98,16 +100,11 @@ export interface GeoState {
 // module's public surface.
 import { register as registerCommand, run as runRegisteredCommand } from "./commands";
 import { paintList } from "./editor.paintlist";
-import { registerRibbonCommands } from "./editor.ribbon-commands";
+import { registerRibbonCommands } from "./editor.commands";
 import { applyChart, chartDragRect, chartHandlePoints, currentChart, refreshChartPanel } from "./editor.charts";
 import { doCopy, doCut, doPaste, doPasteMode, download, htmlText } from "./editor.clipboard";
 import {
-  buildCfPanel,
   documentPropertiesDialog,
-  buildColorMenu,
-  buildDvPanel,
-  buildPagePanel,
-  buildTablePanel,
   cellMenu,
   cellStyleGallery,
   closeSheetMenu,
@@ -131,12 +128,8 @@ import {
   openNameManager,
   nameDialog,
   protectSheetCommand,
-  modalFrame,
   openValidationMenu,
-  panelActions,
-  panelLabel,
   pasteSpecialDialog,
-  positionMenu,
   refreshTablePanel,
   refreshValidationPrompt,
   sheetMenu,
@@ -256,14 +249,8 @@ import {
 import {
   applyPivot,
   currentPivot,
-  pivotAdd,
   pivotAt,
   pivotBlocks,
-  pivotChip,
-  pivotDrop,
-  pivotDropIndex,
-  pivotFieldIsNumeric,
-  pivotPlacement,
   refreshAllPivots,
   refreshPivotHere,
   refreshPivotPanel,
@@ -299,7 +286,6 @@ import {
   deleteLines,
   doRedo,
   doUndo,
-  el,
   emitStateEvents,
   endInline,
   fillWithin,
@@ -399,8 +385,6 @@ export {
   selectBoxes,
   sheetRef,
   manageCfRules,
-  modalFrame,
-  positionMenu,
   refreshTablePanel,
   reportImportIssues,
 } from "./editor.dialogs";
@@ -453,7 +437,6 @@ export {
   widenForEntry,
   clearSelection,
   currentTable,
-  el,
   endInline,
   looksLikeHeader,
   parseColor,
@@ -859,8 +842,16 @@ let hscroll!: HTMLElement;
 let hthumb!: HTMLElement;
 export let fInput!: HTMLTextAreaElement;
 export let cellRef!: HTMLInputElement;
-let commentTip!: HTMLElement;
-export let status!: HTMLElement;
+const statusDataset: Record<string, string> = {};
+export const status = {
+  get textContent(): string {
+    return getSheetsUi()?.statusText ?? "";
+  },
+  set textContent(v: string | null) {
+    setSheetsUi({ statusText: String(v ?? ""), statusKind: "normal" });
+  },
+  dataset: statusDataset,
+} as unknown as HTMLElement;
 
 /// A theme token's resolved value.
 ///
@@ -1486,26 +1477,8 @@ export const firstBodyRow = () => geo.rowIdx[state.freeze.fr] ?? state.firstRow;
 // the grid; the toggle stays in the menu bar, which is never hidden, so there
 // is always a way back. Remembered across sessions — it is a workspace
 // preference, not a property of the document.
-const HEADER_COLLAPSE_KEY = "misty.sheets.headerCollapsed";
-let headerCollapsed = false;
-
-function setHeaderCollapsed(collapsed: boolean): void {
-  headerCollapsed = collapsed;
-  const hdr = qs(".app-header");
-  const btn = elementOf(currentScope(), "hdr-collapse");
-  // A class, not the `hidden` attribute: `.app-header { display: flex }` is a
-  // stronger rule than the UA's `[hidden] { display: none }`, so the attribute
-  // alone leaves the bar on screen.
-  if (hdr) hdr.classList.toggle("collapsed", collapsed);
-  if (btn) {
-    btn.classList.toggle("collapsed", collapsed);
-    btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
-    const label = collapsed ? "Show the page header" : "Hide the page header";
-    btn.title = label;
-    btn.setAttribute("aria-label", label);
-  }
-  try { localStorage.setItem(HEADER_COLLAPSE_KEY, collapsed ? "1" : "0"); } catch {}
-  resize(); // the canvas re-fits into (or out of) the reclaimed space
+function setHeaderCollapsed(_collapsed: boolean): void {
+  resize();
 }
 
 // Set the magnification and re-fit the canvas. Clamped to 25–200%, Excel's
@@ -3476,12 +3449,11 @@ export function clockReading() {
 // Pick up the active cell's formatting, then apply it to the next selection.
 // A single click paints once and disarms; a double-click stays armed so a
 // format can be brushed onto several places, as in Excel. Escape cancels.
-export let painter: PainterState | null = null; // { row, col, sticky }
+export let painter: PainterState | null = null;
 export function setPainter(next: PainterState | null): void {
   painter = next;
-  const btn = elementOf(currentScope(), "tb-painter");
-  if (btn) btn.setAttribute("aria-pressed", next ? "true" : "false");
-  canvas.style.cursor = next ? "copy" : "cell";
+  setSheetsUi((s) => ({ fmt: { ...s.fmt, painterActive: Boolean(next) } }));
+  if (canvas) canvas.style.cursor = next ? "copy" : "cell";
 }
 // Apply the picked-up format to a range. Returns whether it painted, so the
 // caller can decide whether the click was consumed.
@@ -3652,133 +3624,8 @@ const LEGEND_POSITIONS = [
 ];
 
 
-export function buildChartPanel(body: HTMLElement): void {
-  const c = currentChart();
-  if (!c) {
-    body.appendChild(el("div", "panel-note", "Select a chart, or Insert ▸ Chart."));
-    return;
-  }
-  if (c.imported) {
-    body.appendChild(el("div", "panel-note",
-      "From the file. Changing anything here replaces the chart definition Excel "
-      + `saved, and the formatting Sheets does not model goes with it.`));
-  }
-
-  panelLabel(body, "Type");
-  const kind = el("select", "panel-select");
-  for (const [value, label] of CHART_KINDS) {
-    const o = el("option", null, label);
-    o.value = value;
-    kind.appendChild(o);
-  }
-  kind.value = c.kind;
-  kind.addEventListener("change", () => { c.kind = kind.value; applyChart(c); });
-  body.appendChild(kind);
-
-  const textField = (label: string, get: () => string, set: (v: string) => void): void => {
-    panelLabel(body, label);
-    const input = el("input", "panel-field");
-    input.type = "text";
-    input.value = get();
-    const commit = () => { set(input.value); applyChart(c); };
-    input.addEventListener("change", commit);
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.stopPropagation(); input.blur(); }
-      else if (e.key === "Escape") { e.stopPropagation(); input.value = get(); input.blur(); }
-    });
-    body.appendChild(input);
-  };
-  textField("Title", () => c.title, (v) => { c.title = v; });
-  textField("Horizontal axis title", () => c.xTitle, (v) => { c.xTitle = v; });
-  textField("Vertical axis title", () => c.yTitle, (v) => { c.yTitle = v; });
-
-  panelLabel(body, "Legend");
-  const legend = el("select", "panel-select");
-  for (const [value, label] of LEGEND_POSITIONS) {
-    const o = el("option", null, label);
-    o.value = value;
-    legend.appendChild(o);
-  }
-  legend.value = c.legend || "";
-  legend.addEventListener("change", () => {
-    c.legend = legend.value || null;
-    applyChart(c);
-  });
-  body.appendChild(legend);
-
-  panelLabel(body, "Series");
-  c.series.forEach((s, i) => {
-    const row = el("div", "chart-series");
-    const name = el("input", "panel-field");
-    name.type = "text";
-    name.placeholder = "name";
-    name.value = s.name;
-    name.addEventListener("change", () => { s.name = name.value; applyChart(c); });
-    const values = el("input", "panel-field");
-    values.type = "text";
-    values.placeholder = "Sheet1!$B$2:$B$9";
-    values.value = s.values;
-    values.addEventListener("change", () => { s.values = values.value; applyChart(c); });
-    const remove = el("button", "pivot-mini pivot-remove", "✕");
-    remove.title = "Remove this series";
-    remove.addEventListener("click", () => {
-      // The last one goes with the chart: a chart plotting nothing is a blank
-      // rectangle nobody can tell from a bug.
-      if (c.series.length === 1) {
-        statusError("a chart needs at least one series — delete the chart instead");
-        return;
-      }
-      c.series.splice(i, 1);
-      applyChart(c);
-    });
-    const head = el("div", "chart-series-head");
-    head.appendChild(name);
-    head.appendChild(remove);
-    row.appendChild(head);
-    row.appendChild(values);
-    body.appendChild(row);
-  });
-
-  const add = el("button", "misty-sheets-btn", "Add series from selection");
-  add.addEventListener("click", () => {
-    const r = effectiveRange();
-    const sheetName = sheetNameAt(state.sheet);
-    c.series.push({
-      name: "",
-      categories: c.series[0] ? c.series[0].categories : null,
-      values: `${sheetRef(sheetName)}!$${colName(r.c0)}$${r.r0 + 1}:$${colName(r.c1)}$${r.r1 + 1}`,
-    });
-    applyChart(c);
-  });
-  body.appendChild(add);
-
-  panelLabel(body, "Category labels");
-  const cats = el("input", "panel-field");
-  cats.type = "text";
-  cats.placeholder = "Sheet1!$A$2:$A$9";
-  cats.value = c.series[0]?.categories || "";
-  cats.addEventListener("change", () => {
-    // One category reference for the whole chart: OOXML lets each series carry
-    // its own, but a chart whose series are labelled differently plots points
-    // that do not line up, which is a mistake rather than a feature.
-    for (const s of c.series) s.categories = cats.value || null;
-    applyChart(c);
-  });
-  body.appendChild(cats);
-
-  panelActions(body, "Move here", () => {
-    const r = effectiveRange();
-    c.anchor = [r.r0, r.c0, Math.max(r.r1, r.r0 + 8), Math.max(r.c1, r.c0 + 4)];
-    applyChart(c);
-  }, "Delete", async () => {
-    if (!panelChart) return;
-    if (!await confirmModal("Delete chart", "Delete this chart?", "Delete")) return;
-    const pc = panelChart;
-    if (!pc) return;
-    tryEdit(() => wasm.session_delete_chart(pc.sheet, pc.index));
-    panelChart = null;
-    refreshChartPanel();
-  });
+export function buildChartPanel(_body: HTMLElement): void {
+  setSheetsUi((s) => ({ panelTick: s.panelTick + 1 }));
 }
 
 // A press on a chart or one of its handles. Returns whether it was consumed.
@@ -3923,129 +3770,8 @@ export const PIVOT_SORTS = [
 
 // Where a field currently sits, so the field list can grey out what is in use.
 
-export function buildPivotPanel(body: HTMLElement): void {
-  const p = currentPivot();
-  if (!p) {
-    body.appendChild(el("div", "panel-note",
-      "Select a cell inside a pivot table, or Insert ▸ PivotTable."));
-    return;
-  }
-
-  panelLabel(body, "Name");
-  const name = el("input", "panel-field");
-  name.type = "text";
-  name.value = p.name;
-  name.addEventListener("change", () => {
-    const want = name.value.trim();
-    if (!want || want === p.name) { name.value = p.name; return; }
-    p.name = want;
-    applyPivot(p);
-  });
-  name.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.stopPropagation(); name.blur(); }
-    else if (e.key === "Escape") { e.stopPropagation(); name.value = p.name; name.blur(); }
-  });
-  body.appendChild(name);
-
-  const src = el("div", "panel-range",
-    `${sheetNameAt(p.sourceSheet) ? sheetRef(sheetNameAt(p.sourceSheet)) : "?"}!${A1(p.source[0], p.source[1])}:${A1(p.source[2], p.source[3])}`);
-  body.appendChild(src);
-  if (p.imported) {
-    body.appendChild(el("div", "panel-note",
-      `From the file. Refreshing rewrites it in Sheets's layout and replaces `
-      + "the definition Excel saved."));
-  }
-
-  // --- the field list, and the four areas ---------------------------------
-  panelLabel(body, "Fields");
-  const list = el("div", "pivot-fields");
-  p.fields.forEach((label, index) => {
-    const chip = el("div", "pivot-chip pivot-chip-src", label || `Column${index + 1}`);
-    chip.draggable = true;
-    const where = pivotPlacement(p, index);
-    if (where) chip.classList.add("in-use");
-    chip.title = where ? `in ${where}` : "drag into an area below";
-    chip.addEventListener("dragstart", (e) => {
-      if (!e.dataTransfer) return;
-      e.dataTransfer.setData("text/plain", JSON.stringify({ from: "fields", field: index }));
-      e.dataTransfer.effectAllowed = "copy";
-    });
-    // Double-click is the keyboard-free shortcut Excel has too: it drops the
-    // field where its type suggests — numbers summarize, text groups.
-    chip.addEventListener("dblclick", () => {
-      if (where) return;
-      const target = pivotFieldIsNumeric(p, index) ? "values" : "rows";
-      pivotAdd(p, target, index, p[target].length);
-    });
-    list.appendChild(chip);
-  });
-  body.appendChild(list);
-
-  for (const [key, title] of PIVOT_AREAS) {
-    panelLabel(body, title);
-    const zone = el("div", "pivot-zone");
-    zone.dataset.area = key;
-    if (!p[key].length) zone.appendChild(el("div", "pivot-zone-empty", "drag a field here"));
-    p[key].forEach((f, i) => zone.appendChild(pivotChip(p, key, f, i)));
-    zone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      zone.classList.add("over");
-    });
-    zone.addEventListener("dragleave", () => zone.classList.remove("over"));
-    zone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      zone.classList.remove("over");
-      let payload;
-      try { payload = JSON.parse(e.dataTransfer?.getData("text/plain") || ""); } catch { return; }
-      pivotDrop(p, key, payload, pivotDropIndex(zone, e.clientY));
-    });
-    body.appendChild(zone);
-  }
-
-  // --- options -------------------------------------------------------------
-  panelLabel(body, "Totals");
-  for (const [key, label] of [["rowGrandTotals", "Grand total row"],
-                              ["colGrandTotals", "Grand total column"]]) {
-    const row = el("label", "panel-check");
-    const box = el("input");
-    box.type = "checkbox";
-    box.checked = !!p[key];
-    box.addEventListener("change", () => { p[key] = box.checked; applyPivot(p); });
-    row.appendChild(box);
-    row.appendChild(el("span", null, label));
-    body.appendChild(row);
-  }
-
-  panelLabel(body, "Style");
-  const style = el("select", "panel-select");
-  for (const [label, value] of TABLE_STYLES) {
-    const o = el("option", null, label);
-    o.value = value;
-    style.appendChild(o);
-  }
-  style.value = p.style || "TableStyleMedium2";
-  style.addEventListener("change", () => { p.style = style.value; applyPivot(p); });
-  body.appendChild(style);
-
-  panelActions(body, "Refresh", () => {
-    if (!panelPivot) return;
-    try {
-      wasm.session_refresh_pivot(panelPivot.sheet, panelPivot.index);
-      status.textContent = "pivot refreshed";
-    } catch (e) { statusError(errText(e)); }
-    invalidateGrowth();
-    draw();
-    refreshPivotPanel();
-  }, "Delete", async () => {
-    if (!panelPivot) return;
-    if (!await confirmModal("Delete pivot table",
-      `Delete “${p.name}” and the report it wrote?`, "Delete")) return;
-    const pp = panelPivot;
-    if (!pp) return;
-    tryEdit(() => wasm.session_delete_pivot(pp.sheet, pp.index));
-    panelPivot = null;
-    refreshPivotPanel();
-  });
+export function buildPivotPanel(_body: HTMLElement): void {
+  setSheetsUi((s) => ({ panelTick: s.panelTick + 1 }));
 }
 
 // Whether a field's data reads as numbers, which is what decides whether a
@@ -4267,177 +3993,36 @@ export let recalcBudgetMs = 5_000;
 // canvas, so there is nothing for a stylesheet to lay out across pages.
 
 export function openPanel(tool: string): void {
-  const panel = elementOf(currentScope(), "side-panel");
-  const titleEl = elementOf(currentScope(), "side-panel-title");
-  const body = elementOf(currentScope(), "side-panel-body");
-  if (!panel || !titleEl || !body) return;
+  const id: SheetsPanelId =
+    tool === "dv" || tool === "cf" || tool === "table" || tool === "pivot" || tool === "chart"
+    || tool === "page" || tool === "stats" || tool === "history"
+      ? tool
+      : "comments";
   activePanel = tool;
   panelRangeEls = [];
   panelNote = null;
   const panelTitle =
-    tool === "dv" ? "Data validation"
-      : tool === "cf" ? "Conditional formatting"
-      : tool === "table" ? "Table"
-      : tool === "pivot" ? "PivotTable fields"
-      : tool === "chart" ? "Chart"
-      : tool === "page" ? "Page setup"
-      : tool === "stats" ? "Column stats"
-      : tool === "history" ? "Version history"
+    id === "dv" ? "Data validation"
+      : id === "cf" ? "Conditional formatting"
+      : id === "table" ? "Table"
+      : id === "pivot" ? "PivotTable fields"
+      : id === "chart" ? "Chart"
+      : id === "page" ? "Page setup"
+      : id === "stats" ? "Column stats"
+      : id === "history" ? "Version history"
       : "Comments";
-  titleEl.textContent = panelTitle;
   const panelScope = maybeCurrentScope();
   if (panelScope) chromeSlice.set(panelScope, { sidePanelOpen: true, sidePanelTitle: panelTitle });
-  body.textContent = "";
-  if (tool === "dv") buildDvPanel(body);
-  else if (tool === "cf") buildCfPanel(body);
-  else if (tool === "table") buildTablePanel(body);
-  else if (tool === "pivot") buildPivotPanel(body);
-  else if (tool === "chart") buildChartPanel(body);
-  else if (tool === "page") buildPagePanel(body);
-  else if (tool === "stats") buildStatsPanel(body);
-  else if (tool === "history") buildHistoryPanel(body);
-  else buildNotePanel(body);
-  panel.hidden = false;
-  resize(); // the grid narrows — refit the canvas to its new width
+  setSheetsUi((s) => ({ activePanel: id, panelTick: s.panelTick + 1 }));
+  requestAnimationFrame(() => resize());
 }
 
-// --- Column stats -----------------------------------------------------------
-//
-// What a person needs when somebody sends them a column: how much of it there
-// is, how much is missing, and *what it is made of*. The type distribution is
-// the part the status bar cannot give — it is how you find the one text cell
-// wrecking a SUM, or the 300 numbers stored as text that make a filter behave
-// oddly. The engine computes it (`session_column_stats`); this only lays it out.
-/// Version history.
-///
-/// The engine and SDK half was built first and nothing could reach it.
-/// Undo was the only route backwards and it dies with the tab, which is the
-/// largest single gap against every competitor.
-///
-/// **What a version is here is a snapshot, not a replayed log.** The
-/// main negative result: the collaboration server's op log looks like a history
-/// and is not one — no timestamps, no per-revision author, a few hundred ops
-/// retained, evicted thirty seconds after the last participant leaves — and the
-/// edit model independently rules out the replay a log-based
-/// history would need.
-///
-/// The clock is passed in from here, because the engine has none (`AGENTS.md`).
-/// Who last changed a cell, or empty.
-///
-/// Asked per hover rather than kept in a set the way errors and numeric text
-/// are: those are drawn every frame and so are collected during the paint,
-/// where this is read once when somebody points at a cell. Collecting it per
-/// frame would cost a wasm call per visible cell to answer a question almost
-/// nobody asks of almost every cell.
-function cellAuthor(row: number, col: number): string {
+export function cellAuthor(row: number, col: number): string {
   try { return wasm.session_cell_author(state.sheet, row, col) || ""; }
   catch { return ""; }
 }
 
-function buildHistoryPanel(body: HTMLElement): void {
-  const render = () => {
-    body.textContent = "";
-
-    let versions = [];
-    try { versions = JSON.parse(wasm.session_versions() || "[]"); }
-    catch (why) { statusError(errText(why)); return; }
-
-    const bar = el("div", "hist-actions");
-    const keep = el("button", "misty-sheets-btn primary", "Save a version");
-    keep.title = "Capture the document as it is now";
-    keep.addEventListener("click", () => {
-      try {
-        const r = JSON.parse(wasm.session_capture_version("named", nameBox.value, Date.now()));
-        // `stored: false` is not a failure — the store resolves a capture of an
-        // unchanged document to the version already holding that state, and
-        // saying so is more honest than writing a duplicate.
-        status.textContent = r.stored ? "version saved" : "no changes since the last version";
-        nameBox.value = "";
-        render();
-      } catch (why) { statusError(errText(why)); }
-    });
-    const nameBox = el("input", "hist-name");
-    nameBox.placeholder = "Name this version (optional)";
-    nameBox.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); keep.click(); }
-      e.stopPropagation();
-    });
-    bar.appendChild(nameBox);
-    bar.appendChild(keep);
-    body.appendChild(bar);
-
-    if (!versions.length) {
-      const empty = el("div", "hist-empty",
-        "No versions yet. Saving one keeps a copy of the document you can come back to.");
-      body.appendChild(empty);
-      return;
-    }
-
-    const used = el("div", "hist-budget",
-      `${versions.length} version${versions.length === 1 ? "" : "s"}, ${fmtBytes(wasm.session_versions_bytes())}`);
-    body.appendChild(used);
-
-    const list = el("div", "hist-list");
-    for (const v of versions) {
-      const row = el("div", "hist-row");
-      const when = new Date(v.at);
-      const label = v.name || (v.kind === "saved" ? "Saved" : v.kind === "named" ? "Named" : "Autosave");
-      // `textContent` throughout: a version name is text the user typed.
-      row.appendChild(el("span", "hist-when", when.toLocaleString()));
-      row.appendChild(el("span", "hist-label", label));
-      row.appendChild(el("span", "hist-size", fmtBytes(v.bytes)));
-
-      const restore = el("button", "btn hist-restore", "Restore");
-      restore.addEventListener("click", async () => {
-        let plan;
-        try { plan = JSON.parse(wasm.session_plan_restore(v.id)); }
-        catch (why) { statusError(errText(why)); return; }
-        if (plan.empty) { status.textContent = "this version matches the document already"; return; }
-
-        // **The plan is shown before the restore, and the losses are named.**
-        // "This will change 412 cells" and "this will change 412 cells and
-        // cannot bring back two images" are different sentences, and only the
-        // second lets somebody decline for the right reason.
-        const lines = [`${plan.cellsChanged} cell${plan.cellsChanged === 1 ? "" : "s"} will change.`];
-        if (plan.sheetsAdded) lines.push(`${plan.sheetsAdded} sheet(s) will come back.`);
-        if (plan.sheetsRemoved) lines.push(`${plan.sheetsRemoved} sheet(s) will be removed.`);
-        if (plan.unexpressed.length) {
-          lines.push(`${plan.unexpressed.length} thing(s) cannot be restored: ${plan.unexpressed.join(", ")}.`);
-        }
-        lines.push("Your work as it is now is kept as a version first, so this can be undone.");
-        if (!(await confirmModal(`Restore "${label}"?`, lines.join(" "), "Restore"))) return;
-
-        try {
-          const done = JSON.parse(wasm.session_restore_version(v.id, Date.now()));
-          // One `Operation::Batch` of ordinary edits: it travels to
-          // collaborators as edits and costs exactly one undo step, because a
-          // batch has one combined inverse.
-          status.textContent = `restored — ${done.cellsChanged} cell(s) changed, undo will put it back`;
-          draw();
-          renderTabs();
-          render();
-        } catch (why) { statusError(errText(why)); }
-      });
-      row.appendChild(restore);
-
-      const hide = el("button", "btn-quiet hist-hide", "Hide");
-      hide.title = "Remove from this list. The version is kept.";
-      hide.addEventListener("click", () => {
-        wasm.session_hide_version(v.id);
-        render();
-      });
-      row.appendChild(hide);
-      list.appendChild(row);
-    }
-    body.appendChild(list);
-  };
-  render();
-}
-
-/// Bytes as a person reads them. The store counts uncompressed bytes, which is
-/// what the retention arithmetic uses — compressing them is the
-/// host's job and not the engine's.
-function fmtBytes(n: number): string {
+export function fmtBytes(n: number): string {
   if (!Number.isFinite(n) || n <= 0) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
   let i = 0;
@@ -4445,16 +4030,7 @@ function fmtBytes(n: number): string {
   return `${n < 10 && i > 0 ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
 }
 
-/// Turn the selection's numbers-stored-as-text into numbers.
-///
-/// The engine keeps `"10"` as text and is right to — coercing on the way in
-/// would silently change somebody's data. What this adds is a way to say "these
-/// were meant to be numbers", which is what Excel's *Convert to Number* does.
-///
-/// It reports the count rather than doing it silently: converting nothing and
-/// converting four hundred cells look identical on a screen the user is not
-/// scrolled to.
-function convertTextToNumbers() {
+export function convertTextToNumbers(): void {
   const r = effectiveRange();
   let changed = 0;
   try { changed = wasm.session_convert_text_to_numbers(state.sheet, r.r0, r.c0, r.r1, r.c1); }
@@ -4468,299 +4044,27 @@ function convertTextToNumbers() {
   status.textContent = `converted ${changed} cell${changed === 1 ? "" : "s"} to numbers`;
 }
 
-function buildStatsPanel(body: HTMLElement): void {
-  const render = () => {
-    body.textContent = "";
-    let s = effectiveRange();
-    // A single cell means "this column", which is what the feature is called
-    // and what Google's does. Asking somebody to select the column first is
-    // work the app can do — and reporting on one cell would make the panel a
-    // worse status bar rather than a different tool. Bounded to the used rows,
-    // so it describes the data rather than a million empty addresses.
-    if (s.r0 === s.r1 && s.c0 === s.c1) {
-      const b = usedBounds();
-      s = { r0: 0, c0: s.c0, r1: Math.max(0, b.rows - 1), c1: s.c1 };
-    }
-    let d = null;
-    try { d = JSON.parse(wasm.session_column_stats(state.sheet, s.r0, s.c0, s.r1, s.c1) || "null"); }
-    catch (why) { statusError(errText(why)); return; }
-    if (!d) return;
-
-    const num = (v: number | null | undefined): string =>
-      v === null || v === undefined ? "—"
-        : Math.abs(v) >= 1e15 || (v !== 0 && Math.abs(v) < 1e-9) ? v.toExponential(4)
-          : String(Math.round(v * 1e10) / 1e10);
-
-    const section = (title: string): HTMLDivElement => {
-      const h = el("div", "stats-head", title);
-      body.appendChild(h);
-      const t = el("div", "stats-rows");
-      body.appendChild(t);
-      return t;
-    };
-    const line = (into: HTMLElement, label: string, value: string, hint?: string): void => {
-      const row = el("div", "stats-row");
-      row.appendChild(el("span", "stats-label", label));
-      const v = el("span", "stats-value", value);
-      if (hint) v.title = hint;
-      row.appendChild(v);
-      into.appendChild(row);
-    };
-
-    const head = el("div", "stats-range", d.cols === 1 ? `Column ${colName(s.c0)}` : A1range(s));
-    body.appendChild(head);
-
-    const counts = section("Counts");
-    line(counts, "Cells", String(d.cells));
-    line(counts, "With a value", String(d.count));
-    // Named apart, always. A blank is not a zero, and the commonest question
-    // about a column somebody sent you is how much of it is missing.
-    line(counts, "Empty", String(d.empty));
-    line(
-      counts,
-      "Unique",
-      d.uniqueExact ? String(d.unique) : `${d.unique}+`,
-      d.uniqueExact ? "" : "counted up to the distinct-value limit",
-    );
-    if (d.truncated) {
-      line(counts, "Scanned", "partial", "the range was larger than the scan budget");
-    }
-
-    if (d.numeric && d.numeric.count > 0) {
-      const n = section("Numbers");
-      line(n, "Count", String(d.numeric.count));
-      line(n, "Sum", num(d.numeric.sum));
-      line(n, "Average", num(d.numeric.avg));
-      line(n, "Median", num(d.numeric.median));
-      line(n, "Min", num(d.numeric.min));
-      line(n, "Max", num(d.numeric.max));
-      line(n, "Std dev", num(d.numeric.stdev), "sample (n−1), as STDEV.S");
-    }
-
-    // The reason this panel exists rather than a wider status bar.
-    const t = section("What it is made of");
-    const kinds = [
-      ["Numbers", d.types.number],
-      ["Dates", d.types.date],
-      ["Text", d.types.text],
-      ["Booleans", d.types.boolean],
-      ["Errors", d.types.error],
-    ].filter(([, n]) => n > 0);
-    if (!kinds.length) line(t, "Nothing", "—");
-    for (const [label, n] of kinds) line(t, label, String(n));
-    if (d.types.numberAsText > 0) {
-      // The finding, not a statistic: these look like numbers and do not add up.
-      const row = el("div", "stats-row warn");
-      row.appendChild(el("span", "stats-label", "Numbers stored as text"));
-      row.appendChild(el("span", "stats-value", String(d.types.numberAsText)));
-      t.appendChild(row);
-    }
-    if (d.types.formula > 0) line(t, "Formulas", String(d.types.formula), "counted across the kinds above");
-    for (const [code, n] of Object.entries(d.errors || {})) line(t, code, String(n));
-
-    if (d.frequency && d.frequency.length) {
-      const f = section("Most common");
-      for (const e of d.frequency) line(f, e.value === "" ? "(blank)" : e.value, String(e.count));
-      if (d.frequencyOther && d.frequencyOther.values > 0) {
-        line(
-          f,
-          `${d.frequencyOther.values} other value${d.frequencyOther.values === 1 ? "" : "s"}`,
-          String(d.frequencyOther.count),
-        );
-      }
-    }
-  };
-
-  render();
-  // Recomputed as the selection moves, which is how the panel is used: click a
-  // column, read it, click the next.
-  panelStatsRefresh = render;
-}
-let panelStatsRefresh: (() => void) | null = null;
-
 export function closePanel(): void {
-  const panel = elementOf(currentScope(), "side-panel");
-  if (!panel || panel.hidden) return;
-  panel.hidden = true;
+  if (!activePanel) return;
   const panelScope = maybeCurrentScope();
   if (panelScope) chromeSlice.set(panelScope, { sidePanelOpen: false });
   activePanel = null;
   panelRangeEls = [];
   panelNote = null;
-  resize();
-  canvas.focus();
+  setSheetsUi({ activePanel: null });
+  requestAnimationFrame(() => resize());
+  canvas?.focus();
 }
 
-// Toggle a tool: clicking its button again (or a different tool) re-targets.
-
-// Keep the panel in step with the selection (called from draw()).
-function refreshPanel() {
-  if (activePanel === "dv" || activePanel === "cf") {
-    const t = A1range(effectiveRange());
-    for (const r of panelRangeEls) r.textContent = t;
-  } else if (activePanel === "table") {
-    // Moving into a different table has to re-target the panel, or renaming
-    // would rename whichever table it was opened on.
-    const t = currentTable();
-    const panelBody = elementOf(currentScope(), "side-panel-body");
-    const shown = panelBody?.dataset.table;
-    const key = t ? `${t.name}@${t.r0},${t.c0}` : "";
-    if (key !== shown) {
-      if (panelBody) panelBody.dataset.table = key;
-      refreshTablePanel();
-    }
-  } else if (activePanel === "pivot") {
-    // Clicking into a different pivot's report re-targets the panel. Clicking
-    // outside every report does not: a pivot with nothing on its axes has
-    // written no cells to be found by, and dropping the panel the moment the
-    // cursor moved would make it unusable exactly when it is being set up.
+function refreshPanel(): void {
+  if (!activePanel) return;
+  if (activePanel === "pivot") {
     const here = pivotAt(state.sel.row, state.sel.col);
     if (here && (!panelPivot || panelPivot.sheet !== state.sheet || panelPivot.index !== here.index)) {
       panelPivot = { sheet: state.sheet, index: here.index };
-      refreshPivotPanel();
-    }
-  } else if (activePanel === "stats" && panelStatsRefresh) {
-    panelStatsRefresh();
-  } else if (activePanel === "note" && panelNote) {
-    const addr = A1(state.sel.row, state.sel.col);
-    if (addr !== panelNote.cell) {
-      // Parked, not discarded. The draft still does not follow the cursor to
-      // another thread — it waits on the one it belongs to, and comes back if
-      // the user does. An emptied box parks nothing, so posting a reply and
-      // moving on leaves no stale text to reappear later.
-      if (panelNote.ta.value.trim()) noteDrafts.set(panelNote.cell, panelNote.ta.value);
-      else noteDrafts.delete(panelNote.cell);
-      panelNote.cell = addr;
-      panelNote.ta.value = noteDrafts.get(addr) ?? "";
-      panelNote.refresh?.();
     }
   }
-}
-
-
-// Who new comments and replies are signed as. There is no account to read a
-// name from in the browser, so it is asked for once and kept; an empty name is
-// allowed and simply leaves the comment unsigned rather than blocking the edit.
-
-// The timestamp new comments carry, in the shape OOXML wants (`dT`). Produced
-// here rather than in the engine so the engine stays a pure function of its
-// inputs — the same edits always yield the same workbook.
-
-// "3 minutes ago" / "8 Aug 2026" — a thread is read by when things were said
-// relative to now, and an absolute timestamp makes that arithmetic the reader's
-// problem. The full stamp stays on the `title` for anyone who needs it.
-
-
-function buildNotePanel(body: HTMLElement): void {
-  const addrEl = el("div", "panel-range", A1(state.sel.row, state.sel.col));
-  body.appendChild(addrEl);
-
-  const thread = el("div", "cmt-thread");
-  body.appendChild(thread);
-
-  const ta = el("textarea", "panel-field");
-  ta.rows = 3; ta.spellcheck = false;
-  body.appendChild(ta);
-
-  const who = el("input", "panel-field cmt-author");
-  who.type = "text"; who.placeholder = "Your name (optional)";
-  who.value = commentAuthor();
-  who.addEventListener("change", () => setCommentAuthor(who.value.trim()));
-  body.appendChild(who);
-
-  const hint = el("div", "panel-hint", "");
-  body.appendChild(hint);
-
-  // `render` reads the thread back from the model after every change rather
-  // than patching the DOM it just built, so the panel can never drift from
-  // what was actually stored.
-  const render = () => {
-    const row = state.sel.row, col = state.sel.col;
-    const t = readThread(row, col);
-    thread.textContent = "";
-    addrEl.textContent = A1(row, col);
-    const entry = (e: { author?: string; created?: string; text?: string }, isRoot: boolean): HTMLDivElement => {
-      const box = el("div", "cmt-entry" + (isRoot ? " cmt-root" : ""));
-      const head = el("div", "cmt-head");
-      head.appendChild(el("span", "cmt-who", e.author || "Anonymous"));
-      const when = el("span", "cmt-when", relativeTime(e.created));
-      if (e.created) when.title = e.created;
-      head.appendChild(when);
-      box.appendChild(head);
-      box.appendChild(el("div", "cmt-text", e.text ?? ""));
-      return box;
-    };
-    if (t) {
-      if (t.resolved) thread.appendChild(el("div", "cmt-resolved", "Resolved"));
-      thread.appendChild(entry(t, true));
-      for (const r of t.replies ?? []) thread.appendChild(entry(r, false));
-    } else {
-      thread.appendChild(el("div", "panel-hint", "No comment on this cell yet."));
-    }
-    ta.placeholder = t ? "Reply…" : "Type a comment…";
-    hint.textContent = t
-      ? "Save replies to the thread. Edit rewrites the first comment; Delete removes the whole thread."
-      : "Comments attach to the active cell. Select another cell to see its thread.";
-    return t;
-  };
-  let current = render();
-
-  panelNote = { ta, addrEl, render: () => { current = render(); }, cell: A1(state.sel.row, state.sel.col) };
-
-  const actions = el("div", "panel-actions");
-  const button = (label: string, cls: string | null, fn: () => void): HTMLButtonElement => {
-    const b = el("button", cls ? `misty-sheets-btn ${cls}` : "misty-sheets-btn", label);
-    b.addEventListener("click", fn);
-    actions.appendChild(b);
-    return b;
-  };
-  // The primary verb changes with the thread's state, because "Save" on an
-  // existing thread is ambiguous — it could mean reply or rewrite, and those
-  // are very different things to do to someone else's comment.
-  const primary = button("Save", "primary", () => {
-    const text = ta.value.trim();
-    if (!text) return;
-    const author = who.value.trim();
-    setCommentAuthor(author);
-    try {
-      if (current) wasm.session_reply_comment(state.sheet, state.sel.row, state.sel.col, text, author, commentStamp());
-      else wasm.session_set_comment(state.sheet, state.sel.row, state.sel.col, text, author, commentStamp());
-    } catch (e) { statusError(errText(e)); return; }
-    ta.value = "";
-    current = render();
-    refreshPanelButtons();
-    draw();
-  });
-  const resolveBtn = button("Resolve", null, () => {
-    if (!current) return;
-    try { wasm.session_resolve_comment(state.sheet, state.sel.row, state.sel.col, !current.resolved); }
-    catch (e) { statusError(errText(e)); return; }
-    current = render();
-    refreshPanelButtons();
-    draw();
-  });
-  button("Delete", "danger", () => {
-    // On a refusal the panel is left exactly as it was. Emptying the box
-    // regardless said "deleted" for a comment that is still on the cell, and
-    // the next redraw put it back.
-    try { wasm.session_set_comment(state.sheet, state.sel.row, state.sel.col, "", "", ""); }
-    catch (e) { statusError(errText(e)); return; }
-    ta.value = "";
-    current = render();
-    refreshPanelButtons();
-    draw();
-  });
-  body.appendChild(actions);
-
-  function refreshPanelButtons() {
-    primary.textContent = current ? "Reply" : "Save";
-    resolveBtn.hidden = !current;
-    resolveBtn.textContent = current && current.resolved ? "Reopen" : "Resolve";
-  }
-  refreshPanelButtons();
-  panelNote.refresh = () => { current = render(); refreshPanelButtons(); };
-
-  setTimeout(() => ta.focus(), 0);
+  setSheetsUi((s) => ({ panelTick: s.panelTick + 1 }));
 }
 
 // --- Notes -------------------------------------------------------
@@ -4812,92 +4116,84 @@ export function deleteNote() {
 
 function openNoteEditor(row: number, col: number, t: CommentThread | null): void {
   closeNoteEditor(true);
-  // Excel heads a new note with the user's name and keeps an existing note's
-  // writer: editing someone's note does not sign it as yours.
   const author = t ? (t.author || "") : commentAuthor();
-  const box = el("div", "misty-sheets-note-editor");
-  const head = el("div", "misty-sheets-note-author", author ? `${author}:` : "");
-  head.hidden = !author;
-  const ta = el("textarea", "misty-sheets-note-text");
-  ta.spellcheck = false;
-  ta.setAttribute("aria-label", `Note on ${A1(row, col)}`);
-  ta.value = t?.text ?? "";
-  box.append(head, ta);
-  wrap.appendChild(box);
-  noteEditor = { el: box, ta, sheet: state.sheet, row, col, author, original: ta.value };
-  placeNoteEditor();
-  // The grid's own key handlers must not see what is typed into a note: a
-  // letter there would start a cell edit, an arrow would move the selection.
-  // Escape leaves the note, keeping what was typed — closing the box is how a
-  // note is finished, there is no Save to press [unverified: Excel from memory].
-  ta.addEventListener("keydown", (e) => {
-    e.stopPropagation();
-    if (e.key === "Escape") {
-      e.preventDefault();
-      closeNoteEditor(true);
-      canvas.focus();
-    }
+  const original = t?.text ?? "";
+  const x = colXAt(col);
+  const y = rowYAt(row);
+  const z = state.zoom || 1;
+  noteEditor = {
+    el: null as unknown as HTMLElement,
+    ta: { value: original } as unknown as HTMLTextAreaElement,
+    sheet: state.sheet,
+    row,
+    col,
+    author,
+    original,
+  };
+  setSheetsUi({
+    commentTip: null,
+    noteEditor: {
+      sheet: state.sheet,
+      row,
+      col,
+      author,
+      text: original,
+      original,
+      x: x !== undefined ? (x + colWAt(col)) * z + NOTE_GAP : 0,
+      y: y !== undefined ? y * z : 0,
+      hidden: x === undefined || y === undefined,
+    },
   });
-  // "Click outside the cell" is Microsoft's own last step for adding a note.
-  // Deferred so focus moving *within* the box (to the scrollbar, say) is not
-  // mistaken for leaving it.
-  ta.addEventListener("blur", () => {
-    setTimeout(() => {
-      if (noteEditor && noteEditor.ta === ta && activeEl() !== ta) closeNoteEditor(true);
-    }, 0);
-  });
-  ta.focus({ preventScroll: true });
-  ta.setSelectionRange(ta.value.length, ta.value.length);
-  commentTip.hidden = true;
 }
 
-/// Keep the note box beside its cell as the grid scrolls; hide it while the
-/// cell is off screen or another sheet is showing.
-export function placeNoteEditor() {
+export function updateNoteEditorText(text: string): void {
+  if (noteEditor) noteEditor.ta.value = text;
+  setSheetsUi((s) => (s.noteEditor ? { noteEditor: { ...s.noteEditor, text } } : {}));
+}
+
+export function placeNoteEditor(): void {
   const n = noteEditor;
   if (!n) return;
   const x = colXAt(n.col), y = rowYAt(n.row);
-  if (n.sheet !== state.sheet || x === undefined || y === undefined) { n.el.style.visibility = "hidden"; return; }
+  const hidden = n.sheet !== state.sheet || x === undefined || y === undefined;
   const z = state.zoom || 1;
-  n.el.style.visibility = "";
-  n.el.style.left = (x + colWAt(n.col)) * z + NOTE_GAP + "px";
-  n.el.style.top = y * z + "px";
+  setSheetsUi((s) => (s.noteEditor ? {
+    noteEditor: {
+      ...s.noteEditor,
+      hidden,
+      x: hidden ? s.noteEditor.x : ((x ?? 0) + colWAt(n.col)) * z + NOTE_GAP,
+      y: hidden ? s.noteEditor.y : (y ?? 0) * z,
+    },
+  } : {}));
 }
 
-// How far the note box sits to the right of its cell's edge, in screen pixels.
 const NOTE_GAP = 12;
 
-/// Close the note box; with `save`, write what it holds. An emptied box
-/// removes the note, as deleting the text of a cell clears it.
-export function closeNoteEditor(save = true) {
+export function closeNoteEditor(save = true): void {
   const n = noteEditor;
   if (!n) return;
   noteEditor = null;
-  n.el.remove();
+  const uiNote = getSheetsUi()?.noteEditor;
+  const text = (uiNote ? uiNote.text : n.ta.value).trim();
+  setSheetsUi({ noteEditor: null });
   if (!save) return;
-  const text = n.ta.value.trim();
-  // Opening and closing a note without changing it is not an edit: it would
-  // otherwise land on the undo stack and mark the workbook changed.
   if (text === n.original.trim()) return;
   try { wasm.session_set_comment(n.sheet, n.row, n.col, text, n.author, ""); }
   catch (e) { statusError(errText(e)); return; }
   draw();
 }
 
-/// The hover box for a note: the author in bold, then the text — the note as
-/// it was written, not the thread tooltip's "author: text" line.
 function showNoteTip(row: number, col: number, t: CommentThread): void {
-  commentTip.textContent = "";
-  commentTip.classList.add("misty-sheets-note-tip");
-  if (t.author) commentTip.appendChild(el("div", "misty-sheets-note-author", `${t.author}:`));
-  commentTip.appendChild(document.createTextNode(t.text ?? ""));
-  commentTip.style.whiteSpace = "pre-wrap";
-  // Beside the cell, where the note box opens, not under the pointer: Excel
-  // shows a note where it lives.
   const z = state.zoom || 1;
-  commentTip.style.left = ((colXAt(col) ?? 0) + colWAt(col)) * z + NOTE_GAP + "px";
-  commentTip.style.top = (rowYAt(row) ?? 0) * z + "px";
-  commentTip.hidden = false;
+  setSheetsUi({
+    commentTip: {
+      x: ((colXAt(col) ?? 0) + colWAt(col)) * z + NOTE_GAP,
+      y: (rowYAt(row) ?? 0) * z,
+      author: t.author || "",
+      text: t.text ?? "",
+      isNote: true,
+    },
+  });
 }
 
 // Insert or edit the hyperlink on the active cell.
@@ -4973,43 +4269,12 @@ export const SIZE_LADDER = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48, 72
 // Current border palette state (chosen line style + color, "" = automatic).
 export let borderStyle = "thin";
 export let borderColor = "";
+export function setBorderStyleValue(v: string): void { borderStyle = v; }
+export function setBorderColorValue(v: string): void { borderColor = v; }
 
-// Custom tooltips: convert native `title`s on the chrome to styled, faster
-// tooltips (keeping an aria-label for a11y), shown on hover after a short delay.
 export let tipEl: HTMLElement | null = null;
 export let tipTimer: ReturnType<typeof setTimeout> | number = 0;
-function initTooltips() {
-  tipEl = document.createElement("div");
-  tipEl.className = "tooltip";
-  tipEl.hidden = true;
-  mistySheetsOverlayHost.appendChild(tipEl);
-  // Promote existing titles to data-tip so the native bubble doesn't also show.
-  for (const node of qsa(".toolbar [title], .app-header [title], .formula-bar [title], .side-panel [title]")) {
-    tipify(node);
-  }
-  document.addEventListener("mouseover", (e) => {
-    const node = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-tip]") : null;
-    if (!node) return;
-    clearTimeout(tipTimer);
-    tipTimer = setTimeout(() => showTip(node), 380);
-  }, { signal: editorSignal() });
-  document.addEventListener("mouseout", (e) => {
-    if (e.target instanceof Element && e.target.closest("[data-tip]")) hideTip();
-  }, { signal: editorSignal() });
-  document.addEventListener("mousedown", hideTip, { signal: editorSignal() });
-}
-// Set a control's tooltip after boot, through whichever surface it is using.
-//
-// `tipify` moves `title` onto `data-tip` and *deletes the attribute*, so code
-// that later assigns `node.title` does two wrong things at once: the custom
-// tooltip goes on showing the text it captured at boot, and the native bubble
-// — the thing tipify exists to suppress — reappears underneath it. Undo and
-// Redo are the only tooltips in the editor that change after boot, so they were
-// the only ones that could show this, and they did: both stayed "Undo (Ctrl+Z)"
-// for the life of the page instead of naming the edit they would reverse.
-// Move an element's `title` to `data-tip` (+ aria-label), suppressing the native tip.
 
-// A 20×20 icon sketching a cell with the placement's edges emphasized.
 export const BD_TITLES: Record<string, string> = {
   all: "All borders", inner: "Inner borders", outer: "Outer border",
   horizontal: "Inside horizontal", vertical: "Inside vertical", none: "Clear borders",
@@ -5019,51 +4284,6 @@ export const BD_TITLES: Record<string, string> = {
   diagdown: "Diagonal down", diagup: "Diagonal up", diagboth: "Both diagonals",
   nodiag: "Clear diagonals",
 };
-// Build the border palette into #border-menu (once).
-function buildBorderMenu(): void {
-  const menu = elementOf(currentScope(), "border-menu");
-  if (!menu) return;
-  menu.textContent = "";
-  const grid = el("div", "bd-grid");
-  for (const kind of ["all", "inner", "outer", "horizontal", "vertical", "none",
-                      "top", "bottom", "left", "right",
-                      "topandbottom", "bottomdouble", "bottomthick",
-                      "diagdown", "diagup", "diagboth", "nodiag"]) {
-    const b = el("button", "bd-cell");
-    b.title = BD_TITLES[kind];
-    b.setAttribute("aria-label", BD_TITLES[kind]);
-    // misty-sheets-safe-html: `bdIcon` returns one of a fixed set of literal SVGs.
-    b.innerHTML = bdIcon(kind);
-    b.addEventListener("click", (e) => { e.stopPropagation(); setBorder(kind); menu.hidden = true; canvas.focus(); });
-    grid.appendChild(b);
-  }
-  menu.appendChild(grid);
-  const sty = el("select", "tb-select bd-style");
-  for (const [v, t] of [["thin", "Thin"], ["medium", "Medium"], ["thick", "Thick"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["double", "Double"]]) {
-    const o = el("option", null, t); o.value = v; sty.appendChild(o);
-  }
-  sty.value = borderStyle;
-  sty.addEventListener("click", (e) => e.stopPropagation());
-  sty.addEventListener("change", () => { borderStyle = sty.value; });
-  menu.appendChild(sty);
-  const sw = el("div", "bd-swatches");
-  for (const c of ["", "000000", "2f6df6", "e5484d", "16a34a", "f59e0b", "8b5cf6", "64748b"]) {
-    const b = el("button", "bd-color" + (c === borderColor ? " on" : ""));
-    b.dataset.color = c;
-    if (c) { b.style.background = "#" + c; b.title = "#" + c; }
-    else { b.textContent = "A"; b.title = "Automatic color"; }
-    b.addEventListener("click", (e) => {
-      e.stopPropagation();
-      borderColor = c;
-      sw.querySelectorAll(".bd-color").forEach((x) => x.classList.remove("on"));
-      b.classList.add("on");
-      const btn = elementOf(currentScope(), "tb-border");
-      btn?.style.setProperty("--misty-sheets-x-border-swatch", c ? "#" + c : "currentColor");
-    });
-    sw.appendChild(b);
-  }
-  menu.appendChild(sw);
-}
 // Delete key / "Clear contents": clear values + formulas, keep formatting.
 //
 // All three of these are refusable — `guard_protected` rejects the range on a
@@ -5764,7 +4984,16 @@ export const A1 = (row: number, col: number): string => colName(col) + (row + 1)
 // selection, growing it — which a static tree cannot do on its own.
 let updateNumberFormatReadout = () => {};
 export let liveEl!: HTMLElement;
-export let modeEl!: HTMLElement;
+export const modeEl = {
+  get textContent(): string {
+    const scope = maybeCurrentScope();
+    return scope ? chromeSlice.get(scope).cellMode : "Ready";
+  },
+  set textContent(v: string | null) {
+    const scope = maybeCurrentScope();
+    if (scope) chromeSlice.set(scope, { cellMode: String(v ?? "Ready") });
+  },
+} as unknown as HTMLElement;
 let lastAnnounced = "";
 function announceCell() {
   if (!liveEl || !wasm) return;
@@ -5920,57 +5149,9 @@ function rebuildA11yGrid() {
   }
   a11ySignature = signature;
 
-  const byKey = new Map();
-  for (const it of geoItems) byKey.set(it.r + "," + it.c, it.t);
-
-  const frag = document.createDocumentFragment();
-  // A header row of column letters, so "column D" is something the reader can
-  // say rather than something the user has to count to.
-  const head = el("div", null);
-  head.setAttribute("role", "row");
-  head.setAttribute("aria-rowindex", "1");
-  const corner = el("div", null, "");
-  corner.setAttribute("role", "columnheader");
-  corner.setAttribute("aria-colindex", "1");
-  head.appendChild(corner);
-  for (const c of cols) {
-    const h = el("div", null, colName(c));
-    h.setAttribute("role", "columnheader");
-    // +2: the row-header column is index 1, and ARIA indices are 1-based.
-    h.setAttribute("aria-colindex", String(c + 2));
-    head.appendChild(h);
-  }
-  frag.appendChild(head);
-
-  for (const r of rows) {
-    const row = el("div", null);
-    row.setAttribute("role", "row");
-    // +2: the column-header row is index 1.
-    row.setAttribute("aria-rowindex", String(r + 2));
-    const rh = el("div", null, String(r + 1));
-    rh.setAttribute("role", "rowheader");
-    rh.setAttribute("aria-colindex", "1");
-    row.appendChild(rh);
-    for (const c of cols) {
-      const text = byKey.get(r + "," + c);
-      const cell = el("div", null, text || "");
-      cell.id = a11yCellId(r, c);
-      cell.setAttribute("role", "gridcell");
-      cell.setAttribute("aria-colindex", String(c + 2));
-      // A cell with no accessible name is skipped outright by some readers, so
-      // an empty one says it is empty instead of vanishing from the row and
-      // making the columns misalign as they are read across.
-      if (!text) cell.setAttribute("aria-label", `${A1(r, c)} empty`);
-      if (r >= sel.r0 && r <= sel.r1 && c >= sel.c0 && c <= sel.c1) {
-        cell.setAttribute("aria-selected", "true");
-      }
-      row.appendChild(cell);
-    }
-    frag.appendChild(row);
-  }
-
-  a11yEl.textContent = "";
-  a11yEl.appendChild(frag);
+  const cells: Record<string, string> = {};
+  for (const it of geoItems) cells[it.r + "," + it.c] = String(it.t ?? "");
+  setSheetsUi({ a11yGrid: { rows: [...rows], cols: [...cols], cells, sel: { ...sel } } });
   canvas.setAttribute("aria-activedescendant", active);
 }
 
@@ -6173,229 +5354,44 @@ export async function chooseFunction(name: string): Promise<void> {
   if (at >= 0) fnRecent.splice(at, 1);
   fnRecent.unshift(name);
   fnRecent.length = Math.min(fnRecent.length, 10);
-  functionArgumentsDialog(name);
+  setSheetsUi({ modal: { kind: "insertFunction" } });
 }
 
 /// Excel's syntax line: `VLOOKUP(lookup_value,table_array,col_index_num,range_lookup)`.
-function fnSyntax(name: string): string {
+export function fnSyntax(name: string): string {
   const [, , args, rep] = fnInfo![name];
   const names = args.map(([a]) => a.replace(/^\[|\]$/g, "").toLowerCase());
   return `${name}(${names.join(",")}${rep ? ",..." : ""})`;
 }
 
-/// Excel's Insert Function dialog.
-export async function insertFunctionDialog(): Promise<void> {
-  await loadFnInfo();
-  const info = fnInfo!;
-  const cats = fnCategories!;
-  const frame = modalFrame("Insert Function", {
-    onEnter: () => (document.activeElement === search ? go() : apply()),
-  });
-  const { body } = frame;
-  const form = el("div", "misty-sheets-fn");
-  const searchLabel = el("label", "misty-sheets-form-label", "Search for a function:");
-  searchLabel.htmlFor = "misty-sheets-fn-search";
-  const searchRow = el("div", "misty-sheets-fn-search-row");
-  const search = el("input", "misty-sheets-form-field");
-  search.id = "misty-sheets-fn-search";
-  search.type = "text";
-  search.spellcheck = false;
-  search.placeholder = "Type a brief description of what you want to do and then click Go";
-  const goBtn = el("button", "misty-sheets-btn", "Go");
-  goBtn.id = "misty-sheets-fn-go";
-  searchRow.append(search, goBtn);
-  const catLabel = el("label", "misty-sheets-form-label", "Or select a category:");
-  catLabel.htmlFor = "misty-sheets-fn-cat";
-  const cat = document.createElement("select");
-  cat.id = "misty-sheets-fn-cat";
-  for (const c of cats) {
-    const o = document.createElement("option");
-    o.value = c; o.textContent = c;
-    cat.appendChild(o);
-  }
-  const listLabel = el("div", "misty-sheets-form-label", "Select a function:");
-  const list = el("div", "fn-list misty-sheets-fn-list");
-  list.id = "misty-sheets-fn-list";
-  list.setAttribute("role", "listbox");
-  list.setAttribute("aria-label", "Select a function");
-  const syntax = el("div", "misty-sheets-fn-syntax");
-  syntax.id = "misty-sheets-fn-syntax";
-  const desc = el("div", "misty-sheets-fn-desc");
-  desc.id = "misty-sheets-fn-desc";
-  form.append(searchLabel, searchRow, catLabel, cat, listLabel, list, syntax, desc);
-  const actions = el("div", "misty-sheets-confirm-actions");
-  const ok = el("button", "misty-sheets-btn primary", "OK");
-  const cancel = el("button", "misty-sheets-btn", "Cancel");
-  actions.append(ok, cancel);
-  body.append(form, actions);
-
-  let chosen: string | null = null;
-  const pick = (name: string, row: Element): void => {
-    chosen = name;
-    list.querySelectorAll(".fn-row").forEach((r) => { r.classList.toggle("on", r === row); r.setAttribute("aria-selected", String(r === row)); });
-    syntax.textContent = fnSyntax(name);
-    desc.textContent = info[name][1];
-  };
-  const show = (names: string[]): void => {
-    list.textContent = "";
-    for (const n of names) {
-      const row = el("button", "fn-row", n);
-      row.type = "button";
-      row.setAttribute("role", "option");
-      row.addEventListener("click", () => pick(n, row));
-      row.addEventListener("dblclick", () => { pick(n, row); apply(); });
-      list.appendChild(row);
-    }
-    const first = list.querySelector(".fn-row");
-    if (first) pick(names[0], first);
-    else { chosen = null; syntax.textContent = ""; desc.textContent = ""; }
-  };
-  const byCategory = (): void => {
-    const all = implementedFns();
-    if (cat.value === "Most Recently Used") show(fnRecent.filter((n) => info[n] && all.includes(n)));
-    else if (cat.value === "All") show(all);
-    else if (cat.value === "Recommended") go();
-    else show(all.filter((n) => info[n][0] === cat.value));
-  };
-  /// Go: every word of the search must appear in the name or the description,
-  /// name matches first — Excel's "Recommended".
-  function go(): void {
-    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!words.length) return;
-    if (!cat.querySelector('option[value="Recommended"]')) {
-      const o = document.createElement("option");
-      o.value = "Recommended"; o.textContent = "Recommended";
-      cat.prepend(o);
-    }
-    cat.value = "Recommended";
-    const hits = implementedFns().filter((n) => {
-      const text = `${n} ${info[n][1]}`.toLowerCase();
-      return words.every((w) => text.includes(w));
-    });
-    const named = (n: string): boolean => words.some((w) => n.toLowerCase().includes(w));
-    show([...hits.filter(named), ...hits.filter((n) => !named(n))]);
-  }
-  goBtn.addEventListener("click", go);
-  cat.addEventListener("change", byCategory);
-  byCategory();
-
-  function apply(): void {
-    if (!chosen) return;
-    const name = chosen;
-    frame.close();
-    const at = fnRecent.indexOf(name);
-    if (at >= 0) fnRecent.splice(at, 1);
-    fnRecent.unshift(name);
-    fnRecent.length = Math.min(fnRecent.length, 10);
-    functionArgumentsDialog(name);
-  }
-  ok.addEventListener("click", apply);
-  cancel.addEventListener("click", () => { frame.close(); (editSurface ?? canvas).focus(); });
-  search.focus();
+export function getFnInfoState() {
+  return { info: fnInfo, categories: fnCategories, recent: fnRecent, implemented: implementedFns() };
 }
 
-/// Excel's Function Arguments: a box per argument with its live value, the
-/// function's and the focused argument's description, the formula result, and
-/// OK writing the call — into the edit at the caret when one is open, else as
-/// the active cell's formula.
-function functionArgumentsDialog(name: string): void {
-  const [, fdesc, args, rep] = fnInfo![name];
-  const sheet = state.sheet;
-  const frame = modalFrame("Function Arguments", { onEnter: () => apply() });
-  const { body } = frame;
-  const form = el("div", "misty-sheets-fa");
-  const head = el("div", "misty-sheets-fa-fn", name);
-  const rowsEl = el("div", "misty-sheets-fa-rows");
-  const adesc = el("div", "misty-sheets-fa-adesc");
-  adesc.id = "misty-sheets-fa-adesc";
-  const fdescEl = el("div", "misty-sheets-fa-fdesc", fdesc);
-  fdescEl.id = "misty-sheets-fa-fdesc";
-  const result = el("div", "misty-sheets-fa-result");
-  result.id = "misty-sheets-fa-result";
-  form.append(head, rowsEl, fdescEl, adesc, result);
-  const actions = el("div", "misty-sheets-confirm-actions");
-  const ok = el("button", "misty-sheets-btn primary", "OK");
-  const cancel = el("button", "misty-sheets-btn", "Cancel");
-  actions.append(ok, cancel);
-  body.append(form, actions);
+export async function ensureFnInfoLoaded(): Promise<void> {
+  await loadFnInfo();
+}
 
-  // The fixed arguments, then the repeating group's instances.
-  const fixed = args.length - rep;
-  const specs = args.map(([n, d]) => ({ name: n.replace(/^\[|\]$/g, ""), optional: n.startsWith("["), desc: d }));
-  const inputs: { input: HTMLInputElement; value: HTMLSpanElement }[] = [];
-  /// The spec for box `i`: past the written ones, the repeating group again
-  /// with its trailing numbers moved on.
-  const specAt = (i: number) => {
-    if (i < specs.length) return specs[i];
-    const k = (i - fixed) % rep;
-    const base = specs[fixed + k];
-    const step = Math.floor((i - fixed) / rep);
-    return { ...base, optional: true, name: base.name.replace(/(\d+)$/, (m) => String(Number(m) + step)) };
-  };
-  const addRow = (i: number): void => {
-    const s = specAt(i);
-    const row = el("div", "misty-sheets-fa-row");
-    const label = el("label", "misty-sheets-fa-name" + (s.optional ? "" : " required"), s.name);
-    const input = el("input", "misty-sheets-form-field mono misty-sheets-fa-input");
-    input.type = "text";
-    input.id = `misty-sheets-fa-arg-${i}`;
-    input.spellcheck = false;
-    input.autocomplete = "off";
-    label.htmlFor = input.id;
-    const value = el("span", "misty-sheets-fa-value");
-    row.append(label, input, value);
-    rowsEl.appendChild(row);
-    input.addEventListener("focus", () => { adesc.textContent = ""; adesc.append(el("b", null, `${s.name}: `), document.createTextNode(s.desc)); });
-    input.addEventListener("input", refresh);
-    inputs.push({ input, value });
-  };
-  for (let i = 0; i < specs.length; i++) addRow(i);
-
-  const formula = () => {
-    const vals = inputs.map((x) => x.input.value.trim());
-    while (vals.length && !vals[vals.length - 1]) vals.pop();
-    return `${name}(${vals.join(",")})`;
-  };
-  function refresh() {
-    // A repeating argument grows a box once its last box is filled.
-    if (rep && inputs.length >= specs.length && inputs[inputs.length - 1].input.value.trim() && inputs.length < 255) {
-      for (let k = 0; k < rep; k++) addRow(inputs.length);
-    }
-    for (const { input, value } of inputs) {
-      const t = input.value.trim();
-      let v = "";
-      if (t) { try { v = wasm.session_evaluate(sheet, t); } catch {} }
-      value.textContent = v ? `= ${v}` : "";
-    }
-    const required = inputs.every(({ input }, i) => specAt(i).optional || input.value.trim());
-    let r = "";
-    if (required) { try { r = wasm.session_evaluate(sheet, formula()); } catch {} }
-    result.textContent = `Formula result = ${r.replace(/^"|"$/g, "")}`;
-  }
-  refresh();
-
+export function insertFunctionCall(call: string): void {
   const editing = editSurface;
-  function apply() {
-    const call = formula();
-    frame.close();
-    if (editing && editing.isConnected) {
-      // Into the edit at the caret, as Excel's fx does mid-formula.
-      const v = editing.value;
-      const at = editing.selectionStart ?? v.length;
-      const pre = v.slice(0, at) || "=";
-      editing.value = pre + call + v.slice(editing.selectionEnd ?? at);
-      editing.focus();
-      const caret = (pre + call).length;
-      editing.setSelectionRange(caret, caret);
-      updateRefSpans();
-      return;
-    }
-    commit("=" + call, false);
-    canvas.focus();
+  if (editing && editing.isConnected) {
+    const v = editing.value;
+    const at = editing.selectionStart ?? v.length;
+    const pre = v.slice(0, at) || "=";
+    editing.value = pre + call + v.slice(editing.selectionEnd ?? at);
+    editing.focus();
+    const caret = (pre + call).length;
+    editing.setSelectionRange(caret, caret);
+    updateRefSpans();
+    return;
   }
-  ok.addEventListener("click", apply);
-  cancel.addEventListener("click", () => { frame.close(); (editing ?? canvas).focus(); });
-  inputs[0]?.input.focus();
+  commit("=" + call, false);
+  canvas?.focus();
+}
+
+export async function insertFunctionDialog(): Promise<void> {
+  await loadFnInfo();
+  setSheetsUi({ modal: { kind: "insertFunction" } });
 }
 
 // A caret on the Name Box listing the workbook's defined names. They are
@@ -6489,52 +5485,30 @@ function showAutocomplete(): void {
 }
 
 
-export function hideAutocomplete() { acState = null; if (acEl) acEl.hidden = true; }
+export function hideAutocomplete(): void {
+  acState = null;
+  setSheetsUi({ acMenu: null });
+}
 
-// --- Argument hint ----------------------------------------------------------
-// Once the caret is inside a function's parentheses the name list is no longer
-// what you need — the question becomes "which argument am I typing?". This
-// shows the signature with that argument emphasised, the way Excel and Sheets
-// do, and follows the caret through nested calls.
-export let sigEl!: HTMLElement;
-
-// The innermost call the caret sits inside: its function name and the index of
-// the argument being typed. Commas inside nested calls or string literals do
-// not count, which is the whole difficulty.
-
-export function updateSignatureTip() {
-  // The name list takes precedence: both anchored to the caret would collide,
-  // and while it is open the user is still choosing a function.
-  if (!sigEl) return;
+export function updateSignatureTip(): void {
   const call = acState ? null : callAtCaret();
-  if (!call) { sigEl.hidden = true; return; }
+  if (!call) { setSheetsUi({ sigTip: null }); return; }
   if (!fnCatalog) { try { fnCatalog = JSON.parse(wasm.function_catalog()); } catch { fnCatalog = []; } }
   const fn = withCustomFns(fnCatalog ?? []).find((f) => f.n === call.name);
-  if (!fn) { sigEl.hidden = true; return; }
+  if (!fn) { setSheetsUi({ sigTip: null }); return; }
   const inner = /\(([^]*)\)\s*$/.exec(fn.sig);
-  const args = inner ? inner[1].split(",").map((a) => a.trim()) : [];
-  sigEl.textContent = "";
-  const name = document.createElement("span");
-  name.className = "sig-name";
-  name.textContent = fn.n;
-  sigEl.append(name, document.createTextNode("("));
-  args.forEach((a, i) => {
-    if (i) sigEl.append(document.createTextNode(", "));
-    const span = document.createElement("span");
-    // A trailing "…" argument keeps matching once the caret runs past the
-    // named ones, which is what makes SUM(a, b, c, …) highlight sensibly.
-    const variadic = i === args.length - 1 && /^[.…]/.test(a);
-    span.className = "sig-arg" + (i === call.arg || (variadic && call.arg > i) ? " active" : "");
-    span.textContent = a;
-    sigEl.appendChild(span);
-  });
-  sigEl.append(document.createTextNode(")"));
-  sigEl.hidden = false;
-  // At the start of the call's name, as Excel's argument ScreenTip is.
+  const params = inner ? inner[1].split(",").map((a) => a.trim()) : [];
   const a = caretAnchor(editSurface, call.at);
-  const w = sigEl.offsetWidth;
-  sigEl.style.left = Math.max(4, Math.min(a.left, window.innerWidth - 4 - w)) + "px";
-  sigEl.style.top = a.top + 2 + "px";
+  setSheetsUi({
+    sigTip: {
+      x: Math.max(4, Math.min(a.left, window.innerWidth - 320)),
+      y: a.top + 2,
+      name: fn.n,
+      params,
+      activeParam: call.arg,
+      desc: fn.d ?? "",
+    },
+  });
 }
 
 
@@ -6558,6 +5532,59 @@ export const sheetViews = new Map(); // sheet name → { scrollX, scrollY, sel, 
 // formula rather than abandoning it.
 
 // (Re)build the bottom sheet-tab bar from the engine's sheet list.
+export function addSheetAction(): void {
+  try {
+    const i = wasm.session_add_sheet();
+    switchSheet(i);
+    renderTabs();
+  } catch (e) { statusError(errText(e)); }
+}
+
+export function renameSheetByName(i: number, nextName: string): void {
+  const trimmed = nextName.trim();
+  if (!trimmed) return;
+  try {
+    wasm.session_rename_sheet(i, trimmed);
+    renderTabs();
+    draw();
+  } catch (e) {
+    statusError(errText(e));
+  }
+}
+
+export function openAllSheetsMenu(x: number, y: number): void {
+  closeSheetMenu();
+  let names: string[] = [];
+  let vis: string[] = [];
+  let prot: boolean[] = [];
+  try { names = JSON.parse(wasm.session_sheet_names()) as string[]; } catch {}
+  try { vis = JSON.parse(wasm.session_sheet_visibility()) as string[]; } catch {}
+  try { prot = JSON.parse(wasm.session_sheet_protected()) as boolean[]; } catch {}
+  setSheetsUi({
+    contextMenu: {
+      x,
+      y,
+      items: names.map((n, idx) => {
+        const hiddenHere = (vis[idx] || "visible") !== "visible";
+        return {
+          label: n + (hiddenHere ? " (hidden)" : "") + (prot[idx] ? " [protected]" : ""),
+          checked: idx === state.sheet,
+          onSelect: () => {
+            closeSheetMenu();
+            if (hiddenHere) {
+              try { wasm.session_set_sheet_visibility(idx, "visible"); }
+              catch (err) { statusError(errText(err)); return; }
+            }
+            switchSheet(idx);
+            renderTabs();
+            draw();
+          },
+        };
+      }),
+    },
+  });
+}
+
 export function renderTabs(): void {
   const names = JSON.parse(wasm.session_sheet_names()) as string[];
   let vis: string[] = [];
@@ -6565,136 +5592,23 @@ export function renderTabs(): void {
   let prot: boolean[] = [];
   try { prot = JSON.parse(wasm.session_sheet_protected()); } catch {}
   if (state.sheet >= names.length) state.sheet = names.length - 1;
-  // Never sit on a hidden sheet — the tab is gone, so there would be no way
-  // back to a visible one.
   if (vis[state.sheet] && vis[state.sheet] !== "visible") {
     const firstVisible = names.findIndex((_, i) => (vis[i] || "visible") === "visible");
     if (firstVisible >= 0) state.sheet = firstVisible;
   }
-  // The sheet on screen is the one a saved file opens on. Here,
-  // after the clamping above, because every path that changes the sheet — a
-  // tab click, Ctrl+PgDn, a move, a delete, a hide — ends by redrawing the
-  // strip, and recording it in each of them is how one gets missed. Not an
-  // edit: no undo step and no unsaved-work signal, as in Excel.
   try { wasm.session_set_active_sheet(state.sheet); } catch {}
-  tabsEl.textContent = "";
-  names.forEach((name, i) => {
-    // Hidden sheets keep their index (everything addresses sheets by it) but
-    // get no tab; they are reachable through the tab context menu.
-    if ((vis[i] || "visible") !== "visible") return;
-    const b = document.createElement("button");
-    b.className = "sheet-tab" + (i === state.sheet ? " active" : "");
-    b.textContent = name;
+  const sheets = names.map((name, i) => {
     let tc = "";
-    try { tc = wasm.session_tab_color(i); } catch (_) {}
-    if (tc) {
-      b.style.setProperty("--misty-sheets-x-tab-color", "#" + tc);
-      b.classList.add("colored");
-    }
-    if (prot[i]) {
-      // A protected sheet reads the same as any other until you try to edit it,
-      // so say so on the tab itself.
-      b.classList.add("protected");
-      b.title = name + " (protected)";
-    }
-    b.setAttribute("role", "tab");
-    b.setAttribute("aria-selected", i === state.sheet ? "true" : "false");
-    b.addEventListener("mousedown", (e) => {
-      // Mid-formula, clicking a tab is part of writing the formula: keep the
-      // edit alive and do not let the click blur the editor.
-      if (refAcceptable()) { e.preventDefault(); switchSheet(i, true); }
-    });
-    b.addEventListener("click", () => { if (!editSurface) switchSheet(i); });
-    b.addEventListener("dblclick", () => renameSheet(i, b));
-    b.addEventListener("contextmenu", (e) => { e.preventDefault(); sheetMenu(i, e.clientX, e.clientY); });
-    // Drag to reorder.
-    b.draggable = true;
-    b.addEventListener("dragstart", (e) => { dragTab = i; if (e.dataTransfer) e.dataTransfer.effectAllowed = "move"; b.classList.add("dragging"); });
-    b.addEventListener("dragend", () => { dragTab = -1; b.classList.remove("dragging"); });
-    b.addEventListener("dragover", (e) => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "move"; });
-    b.addEventListener("drop", (e) => { e.preventDefault(); moveTab(dragTab, i); });
-    tabsEl.appendChild(b);
+    try { tc = wasm.session_tab_color(i); } catch {}
+    return {
+      index: i,
+      name,
+      visible: (vis[i] || "visible") === "visible",
+      protected: Boolean(prot[i]),
+      color: tc ? "#" + tc : "",
+    };
   });
-  const add = document.createElement("button");
-  add.className = "sheet-add";
-  add.title = "Add sheet";
-  add.setAttribute("aria-label", "Add sheet");
-  // misty-sheets-safe-html: a literal SVG icon.
-  add.innerHTML =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-  add.addEventListener("click", () => {
-    try {
-      const i = wasm.session_add_sheet();
-      switchSheet(i);
-      renderTabs();
-    } catch (e) { statusError(errText(e)); }
-  });
-  tabsEl.appendChild(add);
-
-  // All-sheets menu. The strip scrolls once there are more tabs than fit, but
-  // scrolling only helps if you already know where you are going — this lists
-  // every sheet, hidden ones included, and jumps straight to it.
-  const all = document.createElement("button");
-  all.className = "sheet-add sheet-all";
-  all.title = "All sheets";
-  all.setAttribute("aria-label", "All sheets");
-  // misty-sheets-safe-html: a literal SVG icon.
-  all.innerHTML =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="icon-sm"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
-  all.addEventListener("click", (e) => {
-    e.stopPropagation();
-    closeSheetMenu();
-    const menu = document.createElement("div");
-    menu.className = "popmenu ctx-menu";
-    menu.id = "sheet-ctx";
-    names.forEach((n, idx) => {
-      const hiddenHere = (vis[idx] || "visible") !== "visible";
-      const b = document.createElement("button");
-      b.className = "menu-item" + (idx === state.sheet ? " on" : "");
-      b.textContent = n + (hiddenHere ? "  (hidden)" : "") + (prot[idx] ? "  🔒" : "");
-      b.addEventListener("click", () => {
-        closeSheetMenu();
-        // Jumping to a hidden sheet reveals it: the alternative is switching to
-        // something with no tab and no way back.
-        // A refused reveal stays put and says why: switching anyway would land
-        // on the sheet with no tab that this branch exists to avoid.
-        if (hiddenHere) {
-          try { wasm.session_set_sheet_visibility(idx, "visible"); }
-          catch (err) { statusError(errText(err)); return; }
-        }
-        switchSheet(idx);
-        renderTabs();
-        draw();
-      });
-      menu.appendChild(b);
-    });
-    const r = all.getBoundingClientRect();
-    positionMenu(menu, r.left, r.top - 4);
-  });
-  tabsEl.appendChild(all);
-
-  // Keep the active tab in view once the strip overflows.
-  //
-  // By hand, not `scrollIntoView`. That walks **every** scrollable ancestor,
-  // and when the editor is embedded the outermost one is somebody else's page:
-  // drawing the tab strip scrolled the whole landing page down to the iframe,
-  // taking the hero with it. `block: "nearest"` bounds how far each ancestor
-  // moves, not which ancestors move.
-  //
-  // Only the strip's own `scrollLeft` is touched, so nothing outside this
-  // element can move however deeply it is nested.
-  const activeTab = tabsEl.querySelector<HTMLElement>(".sheet-tab.active");
-  if (activeTab) {
-    const left = activeTab.offsetLeft;
-    const right = left + activeTab.offsetWidth;
-    const viewLeft = tabsEl.scrollLeft;
-    const viewRight = viewLeft + tabsEl.clientWidth;
-    if (left < viewLeft) {
-      tabsEl.scrollLeft = left;
-    } else if (right > viewRight) {
-      tabsEl.scrollLeft = right - tabsEl.clientWidth;
-    }
-  }
+  setSheetsUi({ sheets, activeSheet: state.sheet });
 }
 
 // Reorder sheet tabs, keeping the active sheet tracked through the shift.
@@ -6715,7 +5629,7 @@ export function renderTabs(): void {
 // A `JsError` from the engine stringifies as "Error: …", so interpolating it
 // after the word "error" read "error: Error: this sheet is protected".
 
-// Put a message in the status bar as an error, without going through innerHTML.
+// Put a message in the status bar as an error via React state.
 //
 // The wording can come from the file — a data-validation rule carries the
 // author's own text — so interpolating it into markup would let a workbook
@@ -6907,34 +5821,30 @@ export function completedValue(value: string): string {
   return entry && typeof value === "string" && value.toLowerCase() === entry.toLowerCase() ? entry : value;
 }
 
-export function openColumnPickList() {
+export function openColumnPickList(): void {
   const col = state.sel.col;
   const values = columnEntries(state.sheet, state.sel.row, col);
   if (!values.length) { status.textContent = "no entries in this column to pick from"; return; }
   values.sort((a, b) => a.localeCompare(b));
   closeSheetMenu();
-  const menu = document.createElement("div");
-  menu.className = "popmenu ctx-menu dv-menu";
-  menu.id = "sheet-ctx";
-  for (const val of values) {
-    const b = document.createElement("button");
-    b.textContent = val;
-    b.addEventListener("click", () => {
-      closeSheetMenu();
-      tryEdit(() => wasm.session_set_cell(state.sheet, state.sel.row, state.sel.col, val));
-      canvas.focus();
-    });
-    menu.appendChild(b);
-  }
-  // Under the active cell, the way the validation dropdown places itself. The
-  // active cell is on screen (every `select` calls `ensureVisible`), but the
-  // geometry lookups still answer `undefined` off-screen, so both are guarded.
-  // Grid geometry is in unzoomed canvas units; the screen is zoomed.
   const rect = canvas.getBoundingClientRect();
   const z = state.zoom || 1;
   const x = colXAt(col) ?? 0;
   const y = rowYAt(state.sel.row) ?? 0;
-  positionMenu(menu, rect.left + x * z, rect.top + (y + (rowHAt(state.sel.row) ?? 0)) * z);
+  setSheetsUi({
+    contextMenu: {
+      x: rect.left + x * z,
+      y: rect.top + (y + (rowHAt(state.sel.row) ?? 0)) * z,
+      items: values.map((val) => ({
+        label: val,
+        onSelect: () => {
+          closeSheetMenu();
+          tryEdit(() => wasm.session_set_cell(state.sheet, state.sel.row, state.sel.col, val));
+          canvas.focus();
+        },
+      })),
+    },
+  });
 }
 
 /// One sheet to a PDF file.
@@ -7327,87 +6237,57 @@ function wireEvents() {
       : "cell";
     // Comment tooltip on hover.
     const hit = !hb && py >= HH && px >= HW ? cellAt(px, py) : null;
-    // Every branch below writes plain text; only a note draws itself as one.
-    commentTip.classList.remove("misty-sheets-note-tip");
     if (noteEditor) {
-      // The note being typed is already on screen; a hover copy of its last
-      // saved text beside it would be a second, stale note.
-      commentTip.hidden = true;
+      setSheetsUi({ commentTip: null });
     } else if (hit && errorCells.has(hit.row + "," + hit.col)) {
-      // Hovering an error explains it, and names the formula that produced it —
-      // the two things you need before you can fix it.
       let code = "", input = "";
       try {
         code = JSON.parse(wasm.session_cells(state.sheet, hit.row, hit.col, hit.row, hit.col))[0]?.t || "";
         input = wasm.session_cell_input(state.sheet, hit.row, hit.col);
       } catch {}
       const help = ERROR_HELP[code] || "This formula could not be calculated.";
-      commentTip.textContent = input.startsWith("=") ? `${code} — ${help}\n${input}` : `${code} — ${help}`;
-      commentTip.style.whiteSpace = "pre-line";
-      commentTip.style.left = (px + 14) + "px";
-      commentTip.style.top = (py + 8) + "px";
-      commentTip.hidden = false;
+      setSheetsUi({
+        commentTip: {
+          x: px + 14,
+          y: py + 8,
+          text: input.startsWith("=") ? `${code} — ${help}\n${input}` : `${code} — ${help}`,
+        },
+      });
     } else if (hit && cellAuthor(hit.row, hit.col)) {
-      // **Who last changed this cell**.
-      //
-      // On the hover rather than as a marker on the cell: the grid already
-      // draws a green corner for an error-checking flag and a red one for a
-      // note, and a third would make a shared sheet read as a defect list. This
-      // is information worth having on ask, which is what a tooltip is.
-      //
-      // **"since this file was opened" is not a hedge.** Attribution does not
-      // survive a round-trip — OOXML revision tracking is a different and
-      // larger format — and unlike an image that visibly vanishes, attribution
-      // *looks* present in a reopened file because the cells are all still
-      // there. The correction has to sit next to the claim, which is here.
-      commentTip.textContent =
-        `Last changed by ${cellAuthor(hit.row, hit.col)},\nsince this file was opened.`;
-      commentTip.style.whiteSpace = "pre-line";
-      commentTip.style.left = (px + 14) + "px";
-      commentTip.style.top = (py + 8) + "px";
-      commentTip.hidden = false;
+      setSheetsUi({
+        commentTip: {
+          x: px + 14,
+          y: py + 8,
+          text: `Last changed by ${cellAuthor(hit.row, hit.col)},\nsince this file was opened.`,
+        },
+      });
     } else if (hit && numericTextCells.has(hit.row + "," + hit.col)) {
-      // **The marker has to say what it means**. A green corner
-      // nobody can interpret is decoration; the whole point is that a zero from
-      // `SUM` was unexplained, and an unexplained triangle beside it is no
-      // better. It names the consequence and the fix, in that order.
-      commentTip.textContent =
-        "Number stored as text — SUM and AVERAGE skip this cell.\n"
-        + "Data ▸ Convert text to numbers fixes the selection.";
-      commentTip.style.whiteSpace = "pre-line";
-      commentTip.style.left = (px + 14) + "px";
-      commentTip.style.top = (py + 8) + "px";
-      commentTip.hidden = false;
+      setSheetsUi({
+        commentTip: {
+          x: px + 14,
+          y: py + 8,
+          text: "Number stored as text — SUM and AVERAGE skip this cell.\nData ▸ Convert text to numbers fixes the selection.",
+        },
+      });
     } else if (hit && linkCells.has(hit.row + "," + hit.col)) {
       let link = null;
       try { link = JSON.parse(wasm.session_hyperlink_at(state.sheet, hit.row, hit.col)); } catch {}
       const dest = link && (link.tooltip || link.target || link.location);
       if (dest) {
-        commentTip.textContent = dest;
-        commentTip.style.whiteSpace = "";
-        commentTip.style.left = (px + 14) + "px";
-        commentTip.style.top = (py + 8) + "px";
-        commentTip.hidden = false;
+        setSheetsUi({ commentTip: { x: px + 14, y: py + 8, text: dest } });
         canvas.style.cursor = "pointer";
-      } else commentTip.hidden = true;
+      } else setSheetsUi({ commentTip: null });
     } else if (hit && commentCells.has(hit.row + "," + hit.col)) {
-      // The hover shows the whole thread, not just the opening remark: a reply
-      // is usually the part that answers the question the cell raises, and
-      // hiding it behind "open the panel" makes the indicator half-useful.
       const t = readThread(hit.row, hit.col);
       if (t && t.text && !isThreadedComment(t)) showNoteTip(hit.row, hit.col, t);
       else if (t && t.text) {
         const line = (e: { author?: string; text?: string }): string => (e.author ? `${e.author}: ` : "") + (e.text ?? "");
         const lines = [line(t), ...(t.replies ?? []).map(line)];
         if (t.resolved) lines.unshift("✓ Resolved");
-        commentTip.textContent = lines.join("\n");
-        commentTip.style.whiteSpace = "pre-line";
-        commentTip.style.left = (px + 14) + "px";
-        commentTip.style.top = (py + 8) + "px";
-        commentTip.hidden = false;
-      } else commentTip.hidden = true;
+        setSheetsUi({ commentTip: { x: px + 14, y: py + 8, text: lines.join("\n") } });
+      } else setSheetsUi({ commentTip: null });
     } else {
-      commentTip.hidden = true;
+      setSheetsUi({ commentTip: null });
     }
   });
   window.addEventListener("mouseup", (e) => {
@@ -7617,13 +6497,6 @@ function wireEvents() {
     if (state.selKind === "cols") headerMenu("col", x, y, true);
     else if (state.selKind === "rows") headerMenu("row", x, y, true);
     else cellMenu(x, y, true);
-    // Short of room below, a pointer menu flips above the pointer; anchored to
-    // a cell near the top that throws it over the ribbon. Slide it up only as
-    // far as it has to go instead, so it stays beside the cell it is about.
-    const m = elementOf(currentScope(), "sheet-ctx");
-    if (m && y + m.offsetHeight > window.innerHeight) {
-      m.style.top = Math.max(4, window.innerHeight - m.offsetHeight - 4) + "px";
-    }
   };
   const onGridMenuKey = (e: KeyboardEvent): boolean => {
     if (state.editing) return false;
@@ -7644,7 +6517,7 @@ function wireEvents() {
       (typeof PointerEvent !== "undefined" && e instanceof PointerEvent && e.pointerId === -1 && e.pointerType === "") ||
       (e as MouseEvent & { mozInputSource?: number }).mozInputSource === 6;
     if (fromKeys) {
-      if (!elementOf(currentScope(), "sheet-ctx")) keyboardMenu();
+      if (!getSheetsUi()?.contextMenu) keyboardMenu();
       return;
     }
     const rect = canvas.getBoundingClientRect();
@@ -8641,167 +7514,7 @@ function wireEvents() {
     else if (e.key === "Escape") { canvas.focus(); updateNameBox(); e.preventDefault(); }
   });
 
-  // The control behind `toolbar.delete-sheet` (see `editor.html`). Wired
-  // through `byId`, which resolves against **this mount's root**, so an
-  // embedded editor wires its own button inside its own shadow tree and two
-  // editors on one page cannot answer for each other. Wiring it with
-  // `document.getElementById` at module scope — the obvious way — returns null
-  // in an embed, and the command would then be *listed* by an editor that
-  // could not run it.
-  //
-  // It acts on the active sheet, which is the one the tabs, the grid and every
-  // other sheet-level command already mean by "this sheet".
-  elementOf(currentScope(), "tb-delete-sheet")?.addEventListener("click", () => deleteSheetWithConfirm(state.sheet));
-
-  // Popover menus: click toggles, outside-click / Escape closes, only one open.
-  const menus: HTMLElement[] = [];
-  // The menus are `position: fixed` (to escape the toolbar's overflow clip), so
-  // anchor each under its trigger button in viewport coordinates, flipping to
-  // stay on-screen at the right and bottom edges.
-  function anchorMenu(menu: HTMLElement, btn: HTMLElement): void {
-    const r = btn.getBoundingClientRect();
-    menu.style.left = "0px";
-    menu.style.top = "0px";
-    menu.style.maxHeight = "";
-    const mw = menu.offsetWidth, mh = menu.offsetHeight;
-    let left = r.left;
-    if (left + mw > window.innerWidth - 4) left = Math.max(4, window.innerWidth - 4 - mw);
-
-    // Below the button if it fits, above if that fits better, and **clamped**
-    // if neither does.
-    //
-    // It used to flip up unconditionally and clamp the result to 4px, which put
-    // the tallest menu — Format — at the very top of the page, nowhere near the
-    // button that opened it. Embedding made it routine rather than rare: an
-    // editor half-way down a page has little room below and a menu taller than
-    // the space above it.
-    const below = window.innerHeight - 4 - (r.bottom + 4);
-    const above = r.top - 8;
-    let top;
-    if (mh <= below || below >= above) {
-      top = r.bottom + 4;
-      if (mh > below) menu.style.maxHeight = Math.max(120, below) + "px";
-    } else {
-      top = Math.max(4, r.top - 4 - Math.min(mh, above));
-      if (mh > above) menu.style.maxHeight = Math.max(120, above) + "px";
-    }
-    menu.style.left = left + "px";
-    menu.style.top = top + "px";
-  }
-  function wirePopup(btnId: string, menuId: string, onItem: (b: HTMLElement) => void): void {
-    const btn = elementOf(currentScope(), btnId);
-    const menu = elementOf(currentScope(), menuId);
-    if (!btn || !menu) return;
-    menus.push(menu);
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = menu.hidden;
-      for (const m of menus) m.hidden = true;
-      menu.hidden = !open;
-      if (!menu.hidden) anchorMenu(menu, btn);
-    });
-    for (const item of menu.querySelectorAll<HTMLElement>("button")) {
-      item.addEventListener("click", () => { onItem(item); menu.hidden = true; canvas.focus(); });
-    }
-  }
-  document.addEventListener("click", () => { for (const m of menus) m.hidden = true; }, { signal: editorSignal() });
-
-  // Color popovers: custom toggle so the hex field doesn't close the menu;
-  // rebuilt on each open so the Recent row stays current.
-  const colorPopovers: [string, string, (hex: string, link?: ThemeColorLink | null) => void, string][] = [
-    ["tb-fontcolor", "fontcolor-menu", setFontColor, "Automatic"],
-    ["tb-fillcolor", "fillcolor-menu", setFill, "No fill"],
-  ];
-  for (const [btnId, menuId, onPick, noneLabel] of colorPopovers) {
-    const btn = elementOf(currentScope(), btnId);
-    const menu = elementOf(currentScope(), menuId);
-    if (!btn || !menu) continue;
-    menus.push(menu);
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = menu.hidden;
-      for (const m of menus) m.hidden = true;
-      if (open) { buildColorMenu(menu, onPick, noneLabel); menu.hidden = false; anchorMenu(menu, btn); }
-    });
-  }
-  wirePopup("tb-numfmt", "numfmt-menu", (b) =>
-    (b.dataset.nf === "__custom__" ? customFormatDialog() : setNumberFormat(b.dataset.nf ?? "")));
-  // Border palette: custom toggle (its placement buttons apply and close, but
-  // the style select and color swatches must not), built once here.
-  buildBorderMenu();
-  // The palette is built once, so its "current pick" marks would go stale the
-  // moment anything changed them. Re-sync on every open, and mirror the colour
-  // onto the toolbar button so the choice is visible without opening the menu.
-  function syncBorderPicks(): void {
-    const menu = elementOf(currentScope(), "border-menu");
-    if (!menu) return;
-    for (const sw of menu.querySelectorAll<HTMLElement>(".bd-color")) {
-      sw.classList.toggle("on", (sw.dataset.color || "") === borderColor);
-    }
-    const sel = menu.querySelector<HTMLSelectElement>(".bd-style");
-    if (sel) sel.value = borderStyle;
-    const btn = elementOf(currentScope(), "tb-border");
-    btn?.style.setProperty("--misty-sheets-x-border-swatch", borderColor ? "#" + borderColor : "currentColor");
-  }
-  {
-    const btn = elementOf(currentScope(), "tb-border");
-    const menu = elementOf(currentScope(), "border-menu");
-    if (btn && menu) {
-      menus.push(menu);
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const open = menu.hidden;
-        for (const m of menus) m.hidden = true;
-        menu.hidden = !open;
-        if (!menu.hidden) { syncBorderPicks(); anchorMenu(menu, btn); }
-      });
-      syncBorderPicks();
-    }
-  }
-  // Styled tooltips over the chrome (converts native titles, incl. the border
-  // palette just built above).
-  initTooltips();
-  wirePopup("tb-wrap", "wrap-menu", (b) => setTextOverflow(b.dataset.ov ?? ""));
-  wirePopup("tb-merge", "merge-menu", (b) => mergeVariant(b.dataset.mg ?? ""));
-  wirePopup("tb-rotate", "rotate-menu", (b) => setRotation(+(b.dataset.rot ?? 0)));
-  wirePopup("tb-valign", "valign-menu", (b) => setValign(b.dataset.va ?? ""));
-  wirePopup("tb-freeze", "freeze-menu", (b) => setFreeze((b.dataset.fz ?? "none") as Parameters<typeof setFreeze>[0]));
-  wirePopup("tb-sort", "sort-menu", (b) =>
-    (b.dataset.sort === "custom" ? sortDialog() : sortRange(b.dataset.sort === "desc")));
-  elementOf(currentScope(), "tb-filter")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    toggleFilter();
-  });
-  // Tool side panel: toolbar buttons toggle it; the header ✕ and Esc close it.
-  // The three buttons these lines wired left the toolbar with `tbg-tools`. The
-  // commands did not: the menus call `togglePanel` directly
-  // now, rather than clicking a button that is no longer there.
-  elementOf(currentScope(), "side-panel-close")?.addEventListener("click", () => closePanel());
-
-  elementOf(currentScope(), "tb-size-up")?.addEventListener("click", () => { stepFontSize(1); canvas.focus(); });
-  elementOf(currentScope(), "tb-size-down")?.addEventListener("click", () => { stepFontSize(-1); canvas.focus(); });
-  elementOf(currentScope(), "tb-bold")?.addEventListener("click", () => { toggleBold(); canvas.focus(); });
-  elementOf(currentScope(), "tb-italic")?.addEventListener("click", () => { toggleItalic(); canvas.focus(); });
-  elementOf(currentScope(), "tb-underline")?.addEventListener("click", () => { toggleUnderline(); canvas.focus(); });
-  elementOf(currentScope(), "tb-strike")?.addEventListener("click", () => { toggleStrike(); canvas.focus(); });
-  elementOf(currentScope(), "tb-indent-more")?.addEventListener("click", () => { setIndent(1); canvas.focus(); });
-  elementOf(currentScope(), "tb-indent-less")?.addEventListener("click", () => { setIndent(-1); canvas.focus(); });
-  {
-    const pb = elementOf(currentScope(), "tb-painter");
-    pb?.addEventListener("click", () => { painter ? setPainter(null) : armPainter(false); canvas.focus(); });
-    pb?.addEventListener("dblclick", () => { armPainter(true); canvas.focus(); });
-  }
-  // --- The number-format readout ------------------------------
-  //
-  // **Named, not echoed.** Showing the raw code (`_($* #,##0.00_);_($* (#,...`)
-  // would fill the control with something only a spreadsheet author can read,
-  // and Accounting's code is 44 characters. The names here are the ones the
-  // menu directly above already uses, so the readout and the way to change it
-  // say the same word.
-  //
-  // Anything not in this table is a custom code and reads `Custom` — which is
-  // true, is what Excel does, and is shorter than any code
-  // would be.
+  // --- Number format readout & registered toolbar combos -------------------
   const NF_NAMES = new Map([
     ["", "General"],
     ["0", "Number"], ["0.00", "Number"],
@@ -8814,10 +7527,25 @@ function wireEvents() {
     ["0.00E+00", "Scientific"],
     ["@", "Text"],
   ]);
-  // The ribbon's three combos are registry commands with their own option
-  // lists, so the ribbon draws its own box rather than borrowing the toolbar's.
-  // Each applies through the same setter the toolbar uses.
   const cellFmt = () => { try { return JSON.parse(wasm.session_cell_format(state.sheet, state.sel.row, state.sel.col)) || {}; } catch { return {}; } };
+  registerCommand("toolbar.delete-sheet", { label: "Delete Sheet", run: () => { void deleteSheetWithConfirm(state.sheet); } });
+  registerCommand("toolbar.undo", { label: "Undo", run: () => doUndo() });
+  registerCommand("toolbar.redo", { label: "Redo", run: () => doRedo() });
+  registerCommand("toolbar.bold", { label: "Bold", run: () => { toggleBold(); canvas.focus(); } });
+  registerCommand("toolbar.italic", { label: "Italic", run: () => { toggleItalic(); canvas.focus(); } });
+  registerCommand("toolbar.underline", { label: "Underline", run: () => { toggleUnderline(); canvas.focus(); } });
+  registerCommand("toolbar.strike", { label: "Strikethrough", run: () => { toggleStrike(); canvas.focus(); } });
+  registerCommand("toolbar.size-up", { label: "Increase Font Size", run: () => { stepFontSize(1); canvas.focus(); } });
+  registerCommand("toolbar.size-down", { label: "Decrease Font Size", run: () => { stepFontSize(-1); canvas.focus(); } });
+  registerCommand("toolbar.indent-more", { label: "Increase Indent", run: () => { setIndent(1); canvas.focus(); } });
+  registerCommand("toolbar.indent-less", { label: "Decrease Indent", run: () => { setIndent(-1); canvas.focus(); } });
+  registerCommand("toolbar.painter", { label: "Format Painter", run: () => { painter ? setPainter(null) : armPainter(false); canvas.focus(); } });
+  registerCommand("toolbar.filter", { label: "Filter", run: () => { toggleFilter(); canvas.focus(); } });
+  registerCommand("toolbar.currency", { label: "Currency Format", run: () => { setNumberFormat("$#,##0.00"); canvas.focus(); } });
+  registerCommand("toolbar.percent", { label: "Percent Format", run: () => { setNumberFormat(cellFmt().nf === "0%" ? "" : "0%"); canvas.focus(); } });
+  registerCommand("toolbar.comma", { label: "Comma Style", run: () => { setNumberFormat(cellFmt().nf === "#,##0.00" ? "" : "#,##0.00"); canvas.focus(); } });
+  registerCommand("toolbar.inc-dec", { label: "Increase Decimal", run: () => { adjustDecimals(1); canvas.focus(); } });
+  registerCommand("toolbar.dec-dec", { label: "Decrease Decimal", run: () => { adjustDecimals(-1); canvas.focus(); } });
   registerCommand("toolbar.font", {
     label: "Font", combo: true,
     values: () => fontFamilies().map((f) => ({ v: f.n, label: f.n, font: fontStack(f.n) })),
@@ -8850,14 +7578,10 @@ function wireEvents() {
       if (code === "__more__") formatCellsDialog(); else setNumberFormat(code);
     },
   });
-  // The active cell's format, cached on the coordinates it was read for.
-  // `updateNumberFormatReadout` is called from the paint tail, so it runs on
-  // every frame including every scroll frame; without this it would add a wasm
-  // call and a `JSON.parse` to a path with a 60fps budget.
+
   let nfSeen: string | null = null;
   updateNumberFormatReadout = function updateNumberFormatReadout() {
-    const label = elementOf(currentScope(), "tb-numfmt-label");
-    if (!label || !wasm) return;
+    if (!wasm) return;
     const key = `${state.sheet}:${state.sel.row}:${state.sel.col}`;
     let nf = "";
     try { nf = JSON.parse(wasm.session_cell_format(state.sheet, state.sel.row, state.sel.col)).nf || ""; }
@@ -8866,217 +7590,23 @@ function wireEvents() {
     if (seen === nfSeen) return;
     nfSeen = seen;
     const name = NF_NAMES.get(nf) ?? "Custom";
-    label.textContent = name;
-    // The code itself is not thrown away, it moves to the tooltip: an author who
-    // needs to know whether this is `0.00` or `#,##0.00` can still find out, and
-    // both read `Number`.
-    const nfBtn = elementOf(currentScope(), "tb-numfmt");
-    if (nfBtn) nfBtn.title = nf ? `Number format: ${name} (${nf})` : "Number format: General";
+    const ctxChart = Boolean(chartSel);
+    const ctxPivot = Boolean(pivotAt(state.sel.row, state.sel.col));
+    const ctxTable = Boolean(currentTable());
+    setSheetsUi((s) => ({
+      fmt: { ...s.fmt, numfmt: nf, numfmtLabel: name },
+      contextual: { chart: ctxChart, pivot: ctxPivot, table: ctxTable },
+    }));
   };
-  elementOf(currentScope(), "tb-currency")?.addEventListener("click", () => { setNumberFormat("$#,##0.00"); canvas.focus(); });
-  // These are toggles, not one-way switches: pressing the button that is already
-  // applied returns the cell to General, which is the only way back without
-  // hunting through the number menu.
-  const toggleFormat = (code: string) => () => {
-    let current = "";
-    try { current = JSON.parse(wasm.session_cell_format(state.sheet, state.sel.row, state.sel.col)).nf || ""; }
-    catch {}
-    setNumberFormat(current === code ? "" : code);
-    canvas.focus();
-  };
-  elementOf(currentScope(), "tb-percent")?.addEventListener("click", toggleFormat("0%"));
-  elementOf(currentScope(), "tb-comma")?.addEventListener("click", toggleFormat("#,##0.00"));
-  elementOf(currentScope(), "tb-inc-dec")?.addEventListener("click", () => { adjustDecimals(1); canvas.focus(); });
-  elementOf(currentScope(), "tb-dec-dec")?.addEventListener("click", () => { adjustDecimals(-1); canvas.focus(); });
-  for (const b of qsa(".tb-align")) {
-    b.addEventListener("click", () => { setAlign(b.dataset.al ?? ""); canvas.focus(); });
-  }
-  // --- Font family / font size comboboxes ----------------------------------
-  // Editable text box + a custom dropdown. NOT a native <input list=datalist>:
-  // Chrome filters datalist options by the input's current text, so as soon as
-  // the box mirrors the selected cell's font the dropdown collapsed to that one
-  // entry ("only Calibri, no other fonts"). This list always opens in full,
-  // narrows as you type, and still accepts any typed value.
-  //
-  // `values`: [{v, label, title}] — v is what gets applied, label what is shown.
-  // `apply(v)`: commits the value. `preview`: render each row in its own face.
-  type ComboOption = { v: string; label: string; title?: string };
-  function wireCombo({ input, caret, menu, values, apply, preview }: {
-    input: HTMLInputElement | null;
-    caret: HTMLElement | null;
-    menu: HTMLElement | null;
-    values: ComboOption[] | (() => ComboOption[]);
-    apply: (v: string) => void;
-    preview?: boolean;
-  }) {
-    if (!input || !caret || !menu) return { close: () => {} };
-    menus.push(menu);
-    const wrap = input.parentElement!;
-    let rows: HTMLButtonElement[] = [];       // the currently rendered option buttons
-    let active = -1;     // index into rows of the highlighted option
-    let committed = "";  // last value applied, so blur doesn't re-apply it
 
-    const isOpen = () => !menu.hidden;
-    function close(): void {
-      menu!.hidden = true;
-      input!.setAttribute("aria-expanded", "false");
-      active = -1;
-    }
-    function highlight(i: number): void {
-      if (!rows.length) return;
-      active = (i + rows.length) % rows.length;
-      rows.forEach((b, n) => b.classList.toggle("active", n === active));
-      rows[active].scrollIntoView({ block: "nearest" });
-    }
-    function choose(v: string): void {
-      input!.value = v;
-      committed = v;
-      close();
-      apply(v);
-      canvas.focus();
-    }
-    // Build the option rows, narrowed to `filter` (a substring match, as the
-    // box doubles as the search field). Returns how many rows are showing.
-    function build(filter: string): number {
-      const f = (filter || "").trim().toLowerCase();
-      const all = typeof values === "function" ? values() : values; // lazy: engine-sourced lists
-      const list = f ? all.filter((o) => o.label.toLowerCase().includes(f)) : all;
-      const cur = input!.value.trim().toLowerCase();
-      menu!.textContent = "";
-      active = -1;
-      rows = list.map((o, i) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "combo-item";
-        b.setAttribute("role", "option");
-        b.textContent = o.label;
-        b.dataset.v = o.v; // label ≠ value for "Default" (which applies "")
-        if (o.title) b.title = o.title;
-        if (preview) b.style.fontFamily = fontStack(o.v);
-        if (o.v.toLowerCase() === cur) { b.classList.add("checked"); active = i; }
-        // mousedown must not blur the input (blur would close the menu first).
-        b.addEventListener("mousedown", (e) => e.preventDefault());
-        b.addEventListener("click", (e) => { e.stopPropagation(); choose(o.v); });
-        menu!.appendChild(b);
-        return b;
-      });
-      return rows.length;
-    }
-    function open(filter: string): void {
-      for (const m of menus) if (m !== menu) m.hidden = true;
-      if (!build(filter)) { close(); return; }
-      menu!.hidden = false;
-      input!.setAttribute("aria-expanded", "true");
-      menu!.style.minWidth = wrap.offsetWidth + "px";
-      anchorMenu(menu!, wrap);
-      highlight(active < 0 ? 0 : active);
-    }
-
-    // The shared outside-click handler only sets `hidden`, which would leave
-    // aria-expanded stale — close() properly on any click that isn't ours (the
-    // caret and the option rows both stopPropagation).
-    document.addEventListener("click", close, { signal: editorSignal() });
-    caret.addEventListener("mousedown", (e) => e.preventDefault()); // keep focus
-    caret.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (isOpen()) { close(); return; }
-      input.focus();
-      open(""); // the caret always shows the whole list, never a filtered one
-    });
-    input.addEventListener("focus", () => { committed = input.value; input.select(); });
-    input.addEventListener("input", () => open(input.value));
-    input.addEventListener("blur", () => {
-      close();
-      // Typed-then-clicked-away still commits (the old <input> "change" path),
-      // but only when the text actually changed — otherwise every focus pass
-      // would push a redundant undo entry.
-      if (input.value.trim() !== committed.trim()) { committed = input.value; apply(input.value.trim()); }
-    });
-    input.addEventListener("keydown", (e) => {
-      e.stopPropagation(); // the grid's global handler must not see these keys
-      if (e.key === "ArrowDown") { isOpen() ? highlight(active + 1) : open(""); e.preventDefault(); }
-      else if (e.key === "ArrowUp") { if (isOpen()) { highlight(active - 1); e.preventDefault(); } }
-      else if (e.key === "Enter") {
-        e.preventDefault();
-        if (isOpen() && rows[active]) choose(rows[active].dataset.v ?? "");
-        else { committed = input.value; close(); apply(input.value.trim()); canvas.focus(); }
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        // First Escape closes the list, a second reverts the box to the cell.
-        // Order matters: mark the typed text as "committed" so the blur below
-        // doesn't apply it, then blur (refreshFormulaBar skips a focused
-        // control), then let the refresh restore the cell's real value.
-        if (isOpen()) close();
-        else { committed = input.value; canvas.focus(); refreshFormulaBar(); }
-      } else if (e.key === "Tab") close();
-    });
-    return { close };
-  }
-
-  // Font family: every family the engine renders faithfully, each row drawn in
-  // its own face. Substituted families say so in their tooltip rather than
-  // pretending to be the real thing.
-  const kindNote: Record<string, string> = { exact: "", metric: " — renders as %s (metric-compatible)", generic: " — renders as %s (closest match)" };
-  wireCombo({
-    input: elementOf<HTMLInputElement>(currentScope(), "tb-font"),
-    caret: elementOf(currentScope(), "tb-font-caret"),
-    menu: elementOf(currentScope(), "font-menu"),
-    values: () => [{ v: "", label: "Default", title: "Clear the font (use the workbook default)" }].concat(
-      fontFamilies().map((f) => ({
-        v: f.n,
-        label: f.n,
-        title: f.n + (kindNote[f.k] || "").replace("%s", f.f),
-      }))),
-    apply: (v) => setFontName(v.trim()),
-    preview: true,
-  });
-  // Font size: the Excel ladder, but any typed size is accepted and clamped to
-  // Excel's 1–409 pt range; a blank/zero clears the explicit size.
-  wireCombo({
-    input: elementOf<HTMLInputElement>(currentScope(), "tb-size"),
-    caret: elementOf(currentScope(), "tb-size-caret"),
-    menu: elementOf(currentScope(), "size-menu"),
-    values: [{ v: "", label: "Default", title: "Clear the size (use the workbook default)" } as ComboOption]
-      .concat(SIZE_LADDER.map((n) => ({ v: String(n), label: String(n) }))), // same ladder as A▲/A▼
-    apply: (v) => {
-      const raw = parseFloat(v);
-      setFontSize(Number.isFinite(raw) && raw > 0 ? Math.min(409, Math.max(1, raw)) : 0);
-    },
-  });
-  // What the picker offers is the engine's list, not the markup's. The static
-  // one in `editor.html` is a second table of supported formats and drifted
-  // from the first — it omitted `.tab`, which the engine has always read — and
-  // a format the engine grows would be unpickable until somebody remembered to
-  // edit the HTML too.
   try {
     const offered = JSON.parse(wasm.openable_extensions()) as string[];
-    const openInput = elementOf<HTMLInputElement>(currentScope(), "tb-open");
-    if (offered.length && openInput) {
-      openInput.accept = offered.join(",");
-    }
+    const openInput = surfaceOf().fileInput;
+    if (offered.length && openInput) openInput.accept = offered.join(",");
   } catch {}
-  // **Which document this is, and whether it has been written out.**
-  //
-  // Two consumers of one fact, which is why they are one poller. The desktop
-  // shell's window title is the original (`desktop/src/title.rs` renders
-  // `figures.xlsx — Misty Sheets` with an unsaved marker); the browser's document
-  // strip is separate, and it exists **because a browser tab has no title
-  // bar**. All five applications the design measures name the document in one,
-  // and the desktop shell does too — so the region is deleted there and kept
-  // here, carrying the same two values the title bar carries and nothing else.
-  //
-  // Polled, not pushed, for the same reason `isDirty()` is derived rather than
-  // tallied: a push from every write path is a list of write paths, and the
-  // one that gets left out is always the one added last — which shows up as a
-  // window that claims to be saved while it is not. Nothing crosses the bridge
-  // and nothing is written to the DOM unless the answer changed, so the steady
-  // state costs one comparison.
-  //
-  // `textContent`, never markup: a file name is text somebody else chose, and
-  // this one arrives from a file picker.
+
+  // Publish document name & dirty state to Zustand chromeSlice.
   {
-    const nameEl = elementOf(currentScope(), "doc-name");
-    const stateEl = elementOf(currentScope(), "doc-state");
     let lastName: string | null | undefined, lastDirty: boolean | undefined, lastEdits = -1, first = true;
     const publish = () => {
       const name = documentName();
@@ -9090,315 +7620,32 @@ function wireEvents() {
       first = false;
       lastName = name;
       lastDirty = dirty;
-      // "Untitled workbook" rather than a blank: a strip whose whole job is to
-      // say which document you have open must say something when the answer is
-      // "one you started here", which is what File ▸ New calls it too.
       const displayName = name || "Untitled workbook";
       const displayState = dirty ? "Unsaved changes" : "Saved";
-      if (nameEl) nameEl.textContent = displayName;
-      // A browser tab's vocabulary. `isDirty()` here means "changes that have
-      // not been written out", which is the sentence the New and Open
-      // confirmations already use — there is no file on disk to be behind.
-      if (stateEl) stateEl.textContent = displayState;
       const scope = maybeCurrentScope();
       if (scope) chromeSlice.set(scope, { docName: displayName, docState: displayState });
     };
     publish();
     const publishTimer = setInterval(publish, 250);
     editorSignal().addEventListener("abort", () => clearInterval(publishTimer), { once: true });
-
-    // --- Renaming, from the strip ---------------------------
-    //
-    // The button is swapped for an input rather than the input being always
-    // present and styled to look like text: an always-live text field in the
-    // title area is something a stray keystroke edits, and this is the one
-    // string that reaches a native window title.
-    const renameEl = elementOf<HTMLInputElement>(currentScope(), "doc-rename");
-    if (nameEl && renameEl) {
-      const stop = (commit: boolean): void => {
-        if (renameEl.hidden) return;
-        // Read before hiding: hiding first drops the value on some engines.
-        const typed = renameEl.value;
-        renameEl.hidden = true;
-        nameEl.hidden = false;
-        if (commit) setDocumentName(typed);
-        // `first` forces the next poll to write even if the name did not
-        // change, so an abandoned rename cannot leave a stale strip.
-        first = true;
-        publish();
-        canvas?.focus();
-      };
-      nameEl.addEventListener("click", () => {
-        // **Seeded with what the strip is showing, not with `documentName()`.**
-        // That returns `null` until a file has been opened, so on a new
-        // workbook clicking the name replaced "Untitled workbook" with an empty
-        // box — the label vanished and nothing appeared to take its place,
-        // which reads as a control that does not work rather than as a rename
-        // waiting for input. Reported exactly that way.
-        renameEl.value = documentName() || (nameEl.textContent ?? "").trim();
-        // **Sized to the label it replaces**, with room to type a little more.
-        // A fixed width made the strip jump the moment the field appeared —
-        // the name moved sideways under the pointer that had just clicked it,
-        // which is the opposite of what a rename should feel like. Bounded so a
-        // very long name cannot push the save state off the strip.
-        const w = Math.min(420, Math.max(160, nameEl.offsetWidth + 28));
-        renameEl.style.width = `${w}px`;
-        renameEl.hidden = false;
-        nameEl.hidden = true;
-        renameEl.focus();
-        renameEl.select();
-      });
-      renameEl.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") { e.preventDefault(); stop(true); }
-        else if (e.key === "Escape") { e.preventDefault(); stop(false); }
-        // The grid's own key handling must not see a keystroke meant for a name
-        // — `t` would otherwise start a cell edit behind the rename.
-        e.stopPropagation();
-      });
-      // Clicking away commits, which is what every competitor's title field
-      // does and what a user who has typed a name and moved on expects.
-      renameEl.addEventListener("blur", () => stop(true));
-    }
   }
 
-  elementOf<HTMLInputElement>(currentScope(), "tb-open")?.addEventListener("change", async (e) => {
-    const input = e.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    // A large file takes a moment to parse; say so rather than appearing to
-    // have ignored the click.
-    status.textContent = `opening ${file.name}…`;
-    // A macrotask, not `requestAnimationFrame`: rAF does not fire in a
-    // backgrounded tab, so waiting on it here hung the open entirely whenever
-    // the window was not in front.
-    await new Promise((r) => setTimeout(r, 0));
-    if (isDirty() && !(await confirmModal(
-      "Open another workbook?",
-      "This workbook has changes that have not been downloaded. Opening another discards them, and undo will not bring them back.",
-      "Discard and open",
-    ))) {
-      input.value = "";
-      status.textContent = "";
-      return false;
-    }
-    const ok = await openBytesAsync(new Uint8Array(await file.arrayBuffer()), file.name);
-    // Whatever was just opened is the baseline, not whatever preceded it.
-    if (ok) markSaved();
-    input.value = ""; // allow re-opening the same file
-    return ok;
-  });
-  elementOf(currentScope(), "fx-insert")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    insertFunctionDialog();
-  });
-  elementOf(currentScope(), "fx-expand")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    // A long formula is unreadable in a one-line box; expanding gives it room
-    // without opening a dialog that would lose the caret. Shared with
-    // Ctrl+Shift+U, which is the same command from the keyboard.
-    toggleFormulaBarExpanded();
-  });
-  elementOf(currentScope(), "name-box-list")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    openNameBoxList();
-  });
-  elementOf(currentScope(), "tb-undo")?.addEventListener("click", doUndo);
-  elementOf(currentScope(), "tb-redo")?.addEventListener("click", doRedo);
-
-  // --- Progressive toolbar collapse (Excel-ribbon style) ---
-  // Each group tagged data-collapse=<priority> collapses in-place into its
-  // "Label ▾" button — whose flyout holds the group's live tools — whenever the
-  // single toolbar row would overflow, lowest priority first. Groups re-expand
-  // as the window widens. Never a scrollbar, never a second row.
-  const toolbarEl = qs(".toolbar")!;
-  interface CollapsibleGroup {
-    groupEl: HTMLElement;
-    btn: HTMLElement;
-    flyout: HTMLElement;
-    prio: number;
-  }
-  const collapsibles: CollapsibleGroup[] = [...toolbarEl.querySelectorAll<HTMLElement>(".tb-group[data-collapse]")]
-    .map((groupEl) => ({
-      groupEl,
-      btn: toolbarEl.querySelector<HTMLElement>(`.tb-collapsed[data-for="${groupEl.id}"]`)!,
-      flyout: toolbarEl.querySelector<HTMLElement>(`.tb-flyout[data-flyout="${groupEl.id}"]`)!,
-      prio: +(groupEl.dataset.collapse ?? 0),
-    }))
-    .filter((c) => c.btn && c.flyout)
-    .sort((a, b) => a.prio - b.prio); // lowest priority number collapses first
-  const flyouts = collapsibles.map((c) => c.flyout);
-  const closeFlyouts = (): void => {
-    for (const f of flyouts) f.hidden = true;
-    const mf = elementOf(currentScope(), "tb-more-flyout");
-    if (mf) mf.hidden = true;
-  };
-  const expandGroup = (c: CollapsibleGroup): void => {
-    while (c.flyout.firstChild) c.groupEl.appendChild(c.flyout.firstChild);
-    c.groupEl.hidden = false; c.btn.hidden = true; c.flyout.hidden = true;
-  };
-  const collapseGroup = (c: CollapsibleGroup): void => {
-    while (c.groupEl.firstChild) c.flyout.appendChild(c.groupEl.firstChild);
-    c.groupEl.hidden = true; c.btn.hidden = false;
-  };
-  const fits = (): boolean => toolbarEl.scrollWidth <= toolbarEl.clientWidth + 1;
-  // The last stage. Collapsing every group still left the bar 791px wide, so
-  // any viewport under that clipped it with nothing left to fold — 401px of
-  // toolbar off-screen on a 390px phone, and 23px on an iPad Mini. Whatever
-  // does not fit after the groups have folded moves in here, from the trailing
-  // edge inwards, so the controls nearest the left survive longest.
-  const moreBtn = elementOf(currentScope(), "tb-more")!;
-  const moreFlyout = elementOf(currentScope(), "tb-more-flyout")!;
-  // Undo/redo never move: if exactly one group survives a 320px screen it has
-  // to be the one that takes back a mistake.
-  const KEEP = "tb-keep";
-  const restoreFromMore = (): void => {
-    while (moreFlyout.firstChild) toolbarEl.insertBefore(moreFlyout.firstChild, moreBtn);
-    moreBtn.hidden = true;
-    moreFlyout.hidden = true;
-  };
-  function overflowToMore(): void {
-    moreBtn.hidden = false;
-    // Guarded rather than `while (!fits())`: a layout that can never fit would
-    // otherwise spin forever, and a toolbar is not worth hanging the tab for.
-    for (let guard = 0; !fits() && guard < 60; guard += 1) {
-      const movable = [...toolbarEl.children].filter(
-        (el) => el !== moreBtn && el !== moreFlyout && !el.classList.contains(KEEP)
-          && !el.classList.contains("tb-flyout"),
-      );
-      if (!movable.length) break;
-      // Taken from the end and inserted at the front of the flyout, so the
-      // original left-to-right order is preserved both in here and on the way
-      // back out.
-      moreFlyout.insertBefore(movable[movable.length - 1], moreFlyout.firstChild);
-    }
-  }
-  function reflowToolbar(): void {
-    restoreFromMore();
-    for (const c of collapsibles) expandGroup(c); // reset to fully expanded
-    // Under the ribbon this bar is parked off-screen and only lends the ribbon
-    // its controls' popups (borders, colours, merge). Folding it to the phone's
-    // width hid the group a popup lives in, and Borders opened as nothing.
-    if (htmlEl().classList.contains("misty-sheets-chrome-ribbon")) return;
-    for (const c of collapsibles) { if (fits()) break; collapseGroup(c); }
-    if (!fits()) overflowToMore();
-  }
-  moreBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const open = moreFlyout.hidden;
-    for (const m of menus) m.hidden = true;
-    closeFlyouts();
-    moreFlyout.hidden = !open;
-    moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) anchorMenu(moreFlyout, moreBtn);
-  });
-  for (const c of collapsibles) {
-    c.btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = c.flyout.hidden;
-      for (const m of menus) m.hidden = true;
-      closeFlyouts();
-      c.flyout.hidden = !open;
-      if (!c.flyout.hidden) anchorMenu(c.flyout, c.btn);
-    });
-  }
-  // A click *inside* a flyout must not dismiss it — the flyout holds the live
-  // controls of the collapsed group (the font box, color swatches, …), and
-  // clicking into one would otherwise close the panel out from under it.
-  document.addEventListener("click", (e) => { if (!(e.target instanceof Element && e.target.closest(".tb-flyout"))) closeFlyouts(); }, { signal: editorSignal() });
-  reflowToolbar();
-
-  // --- Toolbar as one composite control (roving tabindex) ------------------
-  // Every button and field in the toolbar was its own tab stop, so reaching the
-  // grid by keyboard meant ~40 presses of Tab. A toolbar is one stop: Tab moves
-  // past it, arrows move within it. Re-scanned on each interaction because the
-  // collapse machinery moves controls in and out of flyouts.
-  {
-    const toolbar = qs(".toolbar")!;
-    type ToolbarControl = HTMLButtonElement | HTMLInputElement | HTMLSelectElement;
-    const items = (): ToolbarControl[] => [...toolbar.querySelectorAll<ToolbarControl>("button, input, select")]
-      .filter((el) => !el.disabled && el.offsetParent !== null);
-    const rove = (list: ToolbarControl[], at: number): void => {
-      for (const el of list) el.tabIndex = -1;
-      const n = list.length;
-      const target = list[((at % n) + n) % n];
-      target.tabIndex = 0;
-      target.focus();
-    };
-    const syncStops = (): void => {
-      // Reset *every* control, including those parked in a collapsed group's
-      // flyout: they are invisible now, but they keep their tabindex and would
-      // become extra tab stops the moment the flyout opened.
-      for (const el of toolbar.querySelectorAll<HTMLElement>("button, input, select")) el.tabIndex = -1;
-      const list = items();
-      if (!list.length) return;
-      const focused = list.findIndex((el) => el === activeEl());
-      list[Math.max(0, focused)].tabIndex = 0;
-    };
-    syncStops();
-    toolbar.addEventListener("focusin", syncStops);
-    toolbar.addEventListener("keydown", (e) => {
-      // A text field owns its own arrow keys (the font and size boxes), so only
-      // step between controls when the caret is not in one.
-      const act = activeEl();
-      const inField = !!act && act.tagName === "INPUT";
-      if (inField && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
-      const list = items();
-      const at = act ? list.indexOf(act as ToolbarControl) : -1;
-      if (at < 0) return;
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") { rove(list, at + 1); e.preventDefault(); }
-      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { rove(list, at - 1); e.preventDefault(); }
-      else if (e.key === "Home") { rove(list, 0); e.preventDefault(); }
-      else if (e.key === "End") { rove(list, list.length - 1); e.preventDefault(); }
-    });
-    // Re-establish a single stop after the toolbar reflows into/out of flyouts.
-    window.addEventListener("resize", syncStops, { signal: editorSignal() });
-  }
-
-  // Track whether the user is driving by keyboard, so the grid's focus ring
-  // appears for them and not on every mouse click (see the CSS note).
   window.addEventListener("keydown", (e) => {
     if (e.key === "Tab" || e.key.startsWith("Arrow")) mistySheetsThemeHost.dataset.kbnav = "1";
+    const isMod = e.metaKey || e.ctrlKey;
+    if ((isMod && e.shiftKey && e.key.toLowerCase() === "p") || (e.altKey && !isMod && e.key.toLowerCase() === "q")) {
+      e.preventDefault();
+      setSheetsUi((s) => ({ commandPaletteOpen: !s.commandPaletteOpen }));
+    }
   }, { capture: true, signal: editorSignal() });
   window.addEventListener("mousedown", () => { delete mistySheetsThemeHost.dataset.kbnav; }, { capture: true, signal: editorSignal() });
 
   buildMenuBar();
 
-  // The page-header collapse toggle, kept right-most: buildMenuBar() appends
-  // File…Help, so re-append it afterwards rather than relying on markup order.
-  {
-    const btn = elementOf(currentScope(), "hdr-collapse");
-    const bar = elementOf(currentScope(), "menubar");
-    if (btn && bar) {
-      bar.appendChild(btn);
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        setHeaderCollapsed(!headerCollapsed);
-      });
-      let saved = false;
-      try { saved = localStorage.getItem(HEADER_COLLAPSE_KEY) === "1"; } catch {}
-      if (saved) setHeaderCollapsed(true);
-    }
-  }
-
-  window.addEventListener("resize", () => { invalidateTrackSize(); resize(); reflowToolbar(); }, { signal: editorSignal() });
-  // A software keyboard fires none of the above. It shrinks the *visual*
-  // viewport and leaves `window.innerHeight` — and therefore the whole layout —
-  // exactly as it was, so `resize` above never runs and the grid goes on
-  // believing it owns the part of the screen the keyboard is now covering.
-  // `visualViewport` is the only event that says so; nothing in the webapp
-  // listened to it. `scroll` is deliberately *not* wired: on a zoomed page the
-  // user pans the visual viewport themselves, and scrolling the sheet out from
-  // under them each time they did would be worse than the problem.
+  window.addEventListener("resize", () => { invalidateTrackSize(); resize(); }, { signal: editorSignal() });
   window.visualViewport?.addEventListener("resize", keepEditVisible, { signal: editorSignal() });
 
-  // ---- Application menu bar (File / Edit / View / …) -----------------------
-  // Declarative menu → item table. Every item delegates to an existing handler
-  // or toolbar control, so there are no parallel implementations to drift.
   function buildMenuBar(): void {
-    const bar = elementOf(currentScope(), "menubar");
-    if (!bar) return;
-    const q = (sel: string): HTMLElement | null => qs(sel);
-    const clickEl = (sel: string) => () => { const n = q(sel); if (n) n.click(); };
     const rng = () => effectiveRange();
     const fmtHas = (k: string): boolean => {
       try { return !!JSON.parse(wasm.session_cell_format(state.sheet, state.sel.row, state.sel.col))[k]; }
@@ -9408,12 +7655,9 @@ function wireEvents() {
     const viewOn = (k: "formulas" | "zeros"): boolean => { try { return !!viewOptions()[k]; } catch { return false; } };
     const cellProt = (k: string): boolean => {
       try {
-        return !!JSON.parse(
-          wasm.session_cell_protection(state.sheet, state.sel.row, state.sel.col))[k];
+        return !!JSON.parse(wasm.session_cell_protection(state.sheet, state.sel.row, state.sel.col))[k];
       } catch { return false; }
     };
-    // The active cell's number format and alignment, for the submenu ticks — a
-    // menu that never shows what is already applied makes you guess.
     const curFmt = (key: string): string => {
       try { return JSON.parse(wasm.session_cell_format(state.sheet, state.sel.row, state.sel.col))[key] || ""; }
       catch { return ""; }
@@ -9423,109 +7667,32 @@ function wireEvents() {
     const vaIs = (token: string) => () => curFmt("va") === token;
     const vtIs = (token: string) => () => curFmt("vt") === token;
     const headersOn = (): boolean => { try { return !wasm.session_headers_hidden(state.sheet); } catch { return true; } };
-    // `clearSelection` rather than a second copy of it: the copy had its own
-    // swallowing catch, so the same command reported a refusal from the Delete
-    // key and said nothing from the menu.
     const clearContents = () => clearSelection();
     const nf = (code: string) => () => setNumberFormat(code);
 
-    const showModal = (title: string, html: string): void => {
-      const mt = elementOf(currentScope(), "misty-sheets-modal-title");
-      const mb = elementOf(currentScope(), "misty-sheets-modal-body");
-      const m = elementOf(currentScope(), "misty-sheets-modal");
-      if (mt) mt.textContent = title;
-      // misty-sheets-safe-html: both callers pass literal markup built in this file
-      // (the shortcut table and the About text). It must stay that way —
-      // this helper is not for anything a document can influence.
-      // misty-sheets-safe-html: see the note above.
-      if (mb) mb.innerHTML = html;
-      if (m) m.hidden = false;
-    };
-    // Every row here is a promise, and each one has been pressed. The list said
-    // `F3` for the name manager for as long as it has existed and no keystroke
-    // has ever answered — the chord is `Ctrl+F3`. A help page
-    // that names a chord doing nothing is worse than one that omits it: the
-    // user does not conclude the shortcut is missing, they conclude the editor
-    // is broken, and they are half right.
-    function showShortcuts() {
-      const rows = [
-        // **The file chords come first, and `Ctrl+S` was missing entirely**.
-        // This dialog is the only in-app shortcut reference, and
-        // the one chord nobody opens a menu for was the one it did not list.
-        ["New / Open / Save", "Ctrl+N / Ctrl+O / Ctrl+S"],
-        ["Undo / Redo", "Ctrl+Z / Ctrl+Shift+Z"],
-        ["Cut / Copy / Paste", "Ctrl+X / Ctrl+C / Ctrl+V"],
-        ["Bold / Italic / Underline", "Ctrl+B / Ctrl+I / Ctrl+U"],
-        ["Find / Replace", "Ctrl+F / Ctrl+H"],
-        ["Select all", "Ctrl+A"],
-        ["Insert / delete line", "Ctrl++ / Ctrl+−"],
-        ["Edit cell", "F2 / Enter"],
-        ["Go To", "Ctrl+G / F5"],
-        ["Insert date / time", "Ctrl+; / Ctrl+Shift+;"],
-        ["Format cells", "Ctrl+1 / Ctrl+Shift+F"],
-        ["Expand formula bar", "Ctrl+Shift+U"],
-        ["Select cells with notes", "Ctrl+Shift+O"],
-        ["Pick from this column", "Alt+Down"],
-        ["Name manager", "Ctrl+F3"],
-      ];
-      showModal("Keyboard shortcuts", rows.map(([a, b]) =>
-        `<div class="kb-row"><span>${a}</span><span>${b.replace(/(\S+)/g, "<kbd>$1</kbd>").replace(/<kbd>\/<\/kbd>/g, "/")}</span></div>`).join(""));
-    }
-    /// **Where the version lives**.
-    ///
-    /// It used to be a badge in the branding strip — `Alpha` and
-    /// `engine v0.0.0`, development state in the chrome of every session, which
-    /// not one of Excel, LibreOffice, Google Sheets or Numbers does. All four
-    /// put it behind Help ▸ About, and so does this.
-    ///
-    /// Read from `wasm.version()` rather than written out here. The literal
-    /// this replaces said `v0.0.0` and was right by coincidence: two statements
-    /// of one version drift, and the one nobody looks at is the one in the
-    /// dialog nobody opens.
-    function showAbout() {
+    const showShortcuts = () => setSheetsUi({ modal: { kind: "shortcuts" } });
+    const showAbout = () => {
       let engine = "";
       try { engine = wasm ? String(wasm.version()) : ""; } catch {}
-      showModal("About Sheets",
-        `<p>Sheets — a deterministic, embeddable spreadsheet engine for <code>.xlsx</code>, CSV, TSV and PSV.</p>
-         <p style="margin-top:10px;color:var(--misty-sheets-muted-text-color)">Engine <b>v${htmlText(engine)}</b> · Alpha</p>`);
-    }
+      setSheetsUi({ modal: { kind: "about", version: engine } });
+    };
 
     type MenuActionTuple = [string, (() => unknown) | null, (string | null)?, (() => boolean)?];
     type MenuEntry = "sep" | { sub: string; items: MenuEntry[] } | MenuActionTuple;
     const MENUS: [string, MenuEntry[]][] = [
       ["File", [
         ["New", async () => {
-          // The most destructive verb in the application, and the only one that
-          // did not ask. `session_new` replaces the session outright and `seed`
-          // then clears the history, so Ctrl+Z recovers nothing — while merge,
-          // merge-across, delimited export and a lossy save all confirm first.
           if (isDirty() && !(await confirmModal(
             "Start a new workbook?",
             "This workbook has changes that have not been downloaded. Starting a new one discards them, and undo will not bring them back.",
             "Discard and start new",
           ))) return;
-          // `newDocument()` clears the opened name **and the save target**.
-          // Without it `Ctrl+S` on a brand-new workbook writes over the file
-          // that was open before it — the document on screen saved into
-          // somebody else's file, which is the worst shape a save bug takes.
           stopMarch(); wasm.session_new(); newDocument(); imageCache.clear(); state.sheet = 0; seed(); renderTabs();
         }],
-        ["Open…", clickEl("#tb-open")],
-        // Built from `writable_extensions()` rather than written out here, the
-        // same way Open is built from `openable_extensions()`. A format the
-        // engine learns then appears without anyone remembering — `.ods` and
-        // `.xlsm` were reachable by the engine and absent from this menu for
-        // exactly as long as this list was a list.
-        //
-        // `"download"` is the intent: these write a copy. `Ctrl+S` saves in
-        // place, and the entry that gives back the kind of file that was
-        // opened must not quietly become that.
-        //
+        ["Open…", () => surfaceOf().fileInput?.click()],
         { sub: "Download", items: downloadItems() },
         "sep",
         ["Page setup…", () => openPanel("page")],
-        // Excel inserts both a row and a column break at the active cell, and
-        // only the one that applies for a whole-row/column selection.
         ["Page break here", () => {
           const r = effectiveRange();
           const rowAt = state.selKind === "cols" ? 0xffffffff : r.r0;
@@ -9533,23 +7700,9 @@ function wireEvents() {
           tryEdit(() => wasm.session_toggle_page_break(state.sheet, rowAt, colAt));
         }],
         ["Print…", () => printSheet(), "Ctrl+P"],
-        // **The printout, as a file**. The paginator and the PDF
-        // writer have been finished and reached nobody:
-        // the crate that exposes them is `publish = false`, and this editor —
-        // which compiles them into every build — never offered them. Beside
-        // Print because it is the same page: the same print area, titles,
-        // headers and footers, and the same pagination.
-        //
-        // `download()` routes through the shell's native save panel when there
-        // is one, so this is a Save dialog on the desktop and a download in a
-        // tab, without either being written twice.
         ["Export as PDF…", () => exportPdf()],
         "sep",
-        // Where every spreadsheet puts it, and where somebody looking for "who
-        // wrote this" will look first.
         ["Properties…", () => documentPropertiesDialog()],
-        // In File rather than Tools, because it is a fact about *this document*
-        // — which is where Google Sheets and Excel put it.
         ["Version history…", () => openPanel("history")],
       ]],
       ["Edit", [
@@ -9561,6 +7714,8 @@ function wireEvents() {
         ["Paste", doPaste, "Ctrl+V"],
         "sep",
         ["Find & replace…", openFind, "Ctrl+F"],
+        ["Go To…", () => goToDialog(), "Ctrl+G"],
+        ["Go To Special…", () => goToSpecialDialog()],
         ["Select all", selectAll, "Ctrl+A"],
         "sep",
         { sub: "Clear", items: [
@@ -9568,9 +7723,6 @@ function wireEvents() {
           ["Formatting", clearFormats],
           ["All", clearAll],
         ] },
-        // Fill from the top/left of the selection into the rest of it. The fill
-        // handle can do the same, but only by dragging — and a mode you can only
-        // reach by dragging is one most people never find.
         { sub: "Fill", items: [
           ["Fill down", () => fillWithin("down"), "Ctrl+D"],
           ["Fill right", () => fillWithin("right"), "Ctrl+R"],
@@ -9584,41 +7736,23 @@ function wireEvents() {
       ]],
       ["View", [
         { sub: "Freeze", items: [
-          ["Up to selection", clickEl('#freeze-menu [data-fz="sel"]')],
-          ["Top row", clickEl('#freeze-menu [data-fz="row"]')],
-          ["First column", clickEl('#freeze-menu [data-fz="col"]')],
-          ["Unfreeze", clickEl('#freeze-menu [data-fz="none"]')],
+          ["Up to selection", () => setFreeze("sel")],
+          ["Top row", () => setFreeze("row")],
+          ["First column", () => setFreeze("col")],
+          ["Unfreeze", () => setFreeze("none")],
         ] },
-        // Both toggles report a refusal. Swallowing it left the tick unmoved
-        // with no reason given, which reads as a menu item that is broken.
         ["Gridlines", () => {
           try { wasm.session_set_gridlines_hidden(state.sheet, gridOn()); }
           catch (err) { statusError(errText(err)); }
           draw();
         }, null, gridOn],
-        // "Cell markings" = the A/B/C and 1/2/3 strips. Deliberately not called
-        // "headers": that word belongs to the page header this menu bar can
-        // collapse, and having both under one name is a coin-flip every time.
         ["Cell markings", () => {
           try { wasm.session_set_headers_hidden(state.sheet, headersOn()); }
           catch (err) { statusError(errText(err)); }
           resize();
         }, null, headersOn],
-        // Both are per-sheet OOXML view flags that were being carried through
-        // every save without ever being shown.
         ["Formulas instead of results", () => setViewOption("formulas"), "Ctrl+`", () => viewOn("formulas")],
         ["Zero values", () => setViewOption("zeros"), null, () => viewOn("zeros")],
-        // **Theme is a display option, so it lives with the display options**.
-        // It was a `<select>` inside the settings gear popover:
-        // two clicks, in the branding strip, and a different mental model from
-        // the four siblings directly above this line. Excel and Sheets both put
-        // the appearance toggle in a View menu; neither hides it behind a gear
-        // in the title area.
-        //
-        // Ticked from `currentTheme()` — the *choice* — not from the rendered
-        // theme. `htmlEl().dataset.theme` is absent for "Auto"
-        // and for a light system alike, so reading it back would tick Light in
-        // a window the user had set to Auto.
         { sub: "Theme", items: [
           ["Auto", () => applyTheme("auto"), null, () => currentTheme() === "auto"],
           ["Light", () => applyTheme("light"), null, () => currentTheme() === "light"],
@@ -9627,19 +7761,11 @@ function wireEvents() {
         { sub: "Zoom", items: [
           ["50%", () => setZoom(0.5), null, () => state.zoom === 0.5],
           ["75%", () => setZoom(0.75), null, () => state.zoom === 0.75],
-          // `Ctrl+Alt+0`, not `Ctrl+0`. Ctrl+0 is Excel's hide-column and this
-          // editor binds it that way; the label used to say Ctrl+0 and so sent
-          // users to a chord that hides their columns. See the keydown handler.
           ["100%", () => setZoom(1), "Ctrl+Alt+0", () => state.zoom === 1],
           ["150%", () => setZoom(1.5), null, () => state.zoom === 1.5],
           ["200%", () => setZoom(2), null, () => state.zoom === 2],
         ] },
         "sep",
-        // Not `clickEl("#tb-settings")`. That reached the panel through a
-        // button inside the app header, so it needed the header un-collapsed
-        // first — and in desktop chrome there is no header to un-collapse.
-        // `openSettings()` is the one entry point and picks
-        // its own presentation.
         ["Settings…", () => openSettings()],
       ]],
       ["Insert", [
@@ -9651,31 +7777,26 @@ function wireEvents() {
         ["Delete rows", () => tryEdit(() => { const r = rng(); wasm.session_delete_rows(state.sheet, r.r0, r.r1 - r.r0 + 1); })],
         ["Delete columns", () => tryEdit(() => { const r = rng(); wasm.session_delete_columns(state.sheet, r.c0, r.c1 - r.c0 + 1); })],
         "sep",
-        // Comment is the threaded pane, Note the in-place sticky note: two
-        // features in Excel, and two entries here.
         ["Comment", () => openCommentsPane()],
         ["Note", () => editNote()],
         "sep",
-        // The context menu and Ctrl+T both reach this, but neither is somewhere
-        // you look for a feature you have not met yet.
         ["Table…", () => tableDialog(), "Ctrl+T"],
         ["PivotTable…", () => pivotDialog()],
         { sub: "Chart", items: CHART_KINDS.map(([kind, label]) => [label, () => chartDialog(kind)]) },
         ["Hyperlink…", () => hyperlinkDialog(), "Ctrl+K"],
+        ["Function…", () => insertFunctionDialog()],
       ]],
       ["Format", [
-        ["Bold", clickEl("#tb-bold"), "Ctrl+B", () => fmtHas("b")],
-        ["Italic", clickEl("#tb-italic"), "Ctrl+I", () => fmtHas("i")],
-        ["Underline", clickEl("#tb-underline"), "Ctrl+U", () => fmtHas("u")],
-        ["Strikethrough", clickEl("#tb-strike"), null, () => fmtHas("st")],
-        // Both are one `vertAlign` on the font, so they are mutually exclusive:
-        // choosing one replaces the other rather than stacking.
+        ["Format cells…", () => formatCellsDialog(), "Ctrl+1"],
+        "sep",
+        ["Bold", () => { toggleBold(); canvas.focus(); }, "Ctrl+B", () => fmtHas("b")],
+        ["Italic", () => { toggleItalic(); canvas.focus(); }, "Ctrl+I", () => fmtHas("i")],
+        ["Underline", () => { toggleUnderline(); canvas.focus(); }, "Ctrl+U", () => fmtHas("u")],
+        ["Strikethrough", () => { toggleStrike(); canvas.focus(); }, null, () => fmtHas("st")],
         ["Superscript", () => setVertAlign("superscript"), null, vtIs("superscript")],
         ["Subscript", () => setVertAlign("subscript"), null, vtIs("subscript")],
         "sep",
         { sub: "Protection", items: [
-          // Both only bite while the sheet is protected, so the sheet switch
-          // sits in the same menu rather than somewhere else entirely.
           ["Locked", () => setCellProtection("locked"), null, () => cellProt("locked")],
           ["Hide formula", () => setCellProtection("hidden"), null, () => cellProt("hidden")],
           "sep",
@@ -9692,9 +7813,6 @@ function wireEvents() {
           ["Left", () => setAlign("left"), null, alIs("left")],
           ["Center", () => setAlign("center"), null, alIs("center")],
           ["Right", () => setAlign("right"), null, alIs("right")],
-          // The OOXML modes that are more than an edge. `centerContinuous` is
-          // Excel's "Center Across Selection" — it looks merged but merges
-          // nothing, so the cells underneath stay addressable.
           ["Fill (repeat text)", () => setAlign("fill")],
           ["Justify", () => setAlign("justify")],
           ["Center across selection", () => setAlign("centerContinuous")],
@@ -9712,7 +7830,7 @@ function wireEvents() {
           ["Wrap", () => setTextOverflow("wrap"), null, () => fmtHas("w")],
           ["Clip", () => setTextOverflow("clip"), null, () => fmtHas("cl")],
         ] },
-        ["Merge cells", clickEl("#tb-merge")],
+        ["Merge cells", () => mergeVariant("all")],
         "sep",
         { sub: "Number", items: [
           ["Automatic", nf(""), null, nfIs("")],
@@ -9732,21 +7850,19 @@ function wireEvents() {
       ]],
       ["Data", [
         { sub: "Sort range", items: [
-          ["A → Z", clickEl('#sort-menu [data-sort="asc"]')],
-          ["Z → A", clickEl('#sort-menu [data-sort="desc"]')],
+          ["A → Z", () => sortRange(false)],
+          ["Z → A", () => sortRange(true)],
           ["Custom sort…", () => sortDialog()],
         ] },
         ["Remove duplicates…", () => removeDuplicates()],
         ["Text to columns…", () => textToColumnsDialog()],
-        // Beside the other repairs an imported sheet needs,
-        // because that is where the problem comes from: a CSV or a paste whose
-        // numbers arrived quoted.
         ["Convert text to numbers", () => convertTextToNumbers()],
         ["Filter", () => toggleFilter()],
         ["Clear all filters", () => { if (!filterInfo) { status.textContent = "no filter"; return; } tryEdit(() => wasm.session_clear_filter_rules(state.sheet)); afterFilterChange(); }],
         ["Clear my view", () => clearMyView()],
         ["Column stats…", () => openPanel("stats")],
         ["Data validation…", () => togglePanel("dv")],
+        ["Goal Seek…", () => goalSeekDialog()],
         "sep",
         ["PivotTable fields…", () => pivotDialog()],
         ["Refresh pivot", () => refreshPivotHere(), "Alt+F5"],
@@ -9767,23 +7883,12 @@ function wireEvents() {
         ] },
         "sep",
         ["Unhide rows/columns in selection", () => tryEdit(() => { const r = rng(); wasm.session_unhide_rows(state.sheet, r.r0, r.r1); wasm.session_unhide_cols(state.sheet, r.c0, r.c1); })],
-        // Unhide-in-selection cannot help when you no longer know where the
-        // hidden band is — or when it is outside whatever is selected. This
-        // always works.
         ["Unhide all rows and columns", () => { const b = usedBounds(); tryEdit(() => { wasm.session_unhide_rows(state.sheet, 0, Math.max(b.rows, 1) + 1000); wasm.session_unhide_cols(state.sheet, 0, Math.max(b.cols, 1) + 1000); }); status.textContent = "all rows and columns shown"; }],
       ]],
       ["Tools", [
-        // Not `clickEl("#tb-settings")`. That reached the panel through a
-        // button inside the app header, so it needed the header un-collapsed
-        // first — and in desktop chrome there is no header to un-collapse.
-        // `openSettings()` is the one entry point and picks
-        // its own presentation.
         ["Settings…", () => openSettings()],
-        ["Name manager…", () => openNameManager()],
+        ["Name manager…", () => openNameManager(), "Ctrl+F3"],
         "sep",
-        // Excel's Formulas ▸ Calculation Options. A workbook saved with
-        // calculation off opens that way, so the state has to be visible and
-        // changeable rather than assumed.
         { sub: "Calculation", items: [
           ["Automatic", () => setCalculationMode("auto"), null, () => calcMode() === "auto"],
           ["Manual", () => setCalculationMode("manual"), null, () => calcMode() === "manual"],
@@ -9797,310 +7902,60 @@ function wireEvents() {
       ]],
     ];
 
-    const drops: HTMLDivElement[] = [];
-    const subs: HTMLDivElement[] = [];
-    const topBtns: HTMLButtonElement[] = [];
-    type CheckButton = HTMLButtonElement & { _check?: () => boolean };
-    let openIdx = -1;
-    const closeSubs = (): void => { for (const s of subs) s.hidden = true; };
-    const closeMenus = (): void => {
-      for (const d of drops) d.hidden = true;
-      closeSubs();
-      for (const b of topBtns) b.setAttribute("aria-expanded", "false");
-      openIdx = -1;
-    };
-    // Place a submenu beside the row that owns it, flipping and clamping to stay
-    // on screen — and **measure it while it is shown**.
-    //
-    // It used to measure `sub` while the caller still had it `hidden`, and
-    // `[hidden]` is `display: none`, so `offsetWidth` and `offsetHeight` were
-    // both 0. Every test below then compared an edge against a panel of no
-    // size: `left + 0 > innerWidth - 4` cannot be true for a trigger that is
-    // itself on screen, so the flip and the bottom clamp were dead code from
-    // the day they were written. On a desktop there is always room to the
-    // right and nothing looked wrong.
-    //
-    // On a 390px phone it put all fourteen submenus off the edge — Format ▸
-    // Number opened at x=377.3 with a width of 178, so 165px of it was past
-    // the screen and the user saw nothing happen. Unhiding first is the whole
-    // fix; no paint can occur between here and the assignment at the end,
-    // because it is one synchronous task.
-    const positionSub = (sub: HTMLElement, btn: HTMLElement): void => {
-      const r = btn.getBoundingClientRect();
-      sub.hidden = false;
-      sub.style.left = "0px"; sub.style.top = "0px"; sub.style.maxHeight = "";
-      const sw = sub.offsetWidth, sh = sub.offsetHeight;
-      let left = r.right - 3, top = r.top - 5;
-      if (left + sw > window.innerWidth - 4) left = Math.max(4, r.left - sw + 3);
-      // Still past the right edge after the flip — a panel wider than the
-      // window has nowhere to go, so pin it to the left margin rather than
-      // leaving it hanging off whichever side lost.
-      if (left + sw > window.innerWidth - 4) left = 4;
-      if (top + sh > window.innerHeight - 4) top = Math.max(4, window.innerHeight - 4 - sh);
-      // Taller than the screen: clamp and let `.popmenu`'s own `overflow-y`
-      // carry the rest, which is what `anchorMenu` already does for the
-      // top-level drops. Without this a long submenu simply runs off the
-      // bottom and the items past the fold cannot be reached at all.
-      if (sh > window.innerHeight - 8) { top = 4; sub.style.maxHeight = (window.innerHeight - 8) + "px"; }
-      sub.style.left = left + "px"; sub.style.top = top + "px";
-    };
-    // Tick every item under `root` that has a predicate.
-    //
-    // Called per menu *and* per submenu: a submenu is appended to the body, not
-    // to its parent dropdown, so refreshing only the dropdown left every nested
-    // item — Alignment, Number, Zoom, Text overflow, Protection — permanently
-    // unticked whatever the cell actually had.
-    const refreshChecks = (root: HTMLElement): void => {
-      for (const b of root.querySelectorAll<CheckButton>("button")) {
-        const chk = b.querySelector(".mi-check");
-        if (b._check && chk) chk.textContent = b._check() ? "✓" : "";
-      }
-    };
-    const runItem = (action: (() => unknown) | null | undefined): void => {
+    const runAction = (action: (() => unknown) | null | undefined) => {
       try { action && action(); } catch (err) { statusError(errText(err)); }
-      closeMenus();
+      bumpSheetsSync();
     };
-    const renderItems = (container: HTMLElement, items: MenuEntry[], isTop: boolean, path = ""): void => {
+
+    const registerAndConvert = (items: MenuEntry[], path: string): OfficeMenuItemSpec[] => {
+      const out: OfficeMenuItemSpec[] = [];
       for (const it of items) {
         if (it === "sep") {
-          const s = document.createElement("div"); s.className = "menu-sep"; container.appendChild(s); continue;
+          out.push({ kind: "separator" });
+          continue;
         }
         if (!Array.isArray(it)) {
-          const b = document.createElement("button");
-          // misty-sheets-safe-html: empty scaffolding; the label is set with textContent below.
-          b.innerHTML = `<span class="mi-check"></span><span class="mi-label"></span><span class="mi-caret">&#9656;</span>`;
-          b.dataset.mistySheetsLabel = it.sub;
-          const lbl = b.querySelector(".mi-label");
-          if (lbl) lbl.textContent = t(`command.${commandId(path, it.sub)}`, it.sub);
-          const sub = document.createElement("div"); sub.className = "menu-sub popmenu"; sub.hidden = true;
-          mistySheetsOverlayHost.appendChild(sub); subs.push(sub);
-          b.dataset.mistySheetsCommand = commandId(path, it.sub);
-          sub.dataset.mistySheetsFor = commandId(path, it.sub);
-          renderItems(sub, it.items, false, commandId(path, it.sub));
-          // `positionSub` does the unhiding, because it has to measure the
-          // panel to know where to put it and a hidden one measures 0×0.
-          const openSub = () => { closeSubs(); refreshChecks(sub); positionSub(sub, b); };
-          // Hover opens a submenu only where hovering is a thing.
-          //
-          // A tap does not just produce a `click`: Chrome replays the whole
-          // mouse sequence at the touch point, `mouseenter` first. That opened
-          // the submenu, and on a narrow screen the submenu has nowhere to go
-          // but back over the row that opened it — so the `click` that followed
-          // a few hundred microseconds later hit whichever *submenu item* had
-          // landed under the finger and ran it. On a phone, tapping "Clear ▸"
-          // silently performed one of the clears and closed the menu.
-          //
-          // Checked per event rather than once at build time so a device that
-          // gains or loses a mouse is answered as it is now, not as it was when
-          // the menu bar was constructed.
-          b.addEventListener("mouseenter", () => {
-            if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) openSub();
-          });
-          b.addEventListener("click", (e) => { e.stopPropagation(); openSub(); });
-          container.appendChild(b); continue;
+          const id = commandId(path, it.sub);
+          const children = registerAndConvert(it.items, id);
+          out.push({ kind: "item", id, label: t(`command.${id}`, it.sub), children });
+          continue;
         }
         const [label, action, key, check] = it;
-        const b: CheckButton = document.createElement("button");
-        // misty-sheets-safe-html: scaffolding plus a shortcut label from the static
-        // command table; the menu label itself is set with textContent.
-        // misty-sheets-safe-html: see the note above.
-        b.innerHTML = `<span class="mi-check"></span><span class="mi-label"></span>${key ? `<span class="mi-key">${key}</span>` : ""}`;
-        b.dataset.mistySheetsCommand = commandId(path, label);
-        b.dataset.mistySheetsLabel = label;
-        const lbl = b.querySelector(".mi-label");
-        if (lbl) lbl.textContent = t(`command.${b.dataset.mistySheetsCommand}`, label);
-        if (check) b._check = check;
-        if (isTop) b.addEventListener("mouseenter", closeSubs);
-        b.addEventListener("click", (e) => { e.stopPropagation(); runItem(action); });
-        container.appendChild(b);
-      }
-    };
-
-    const openMenu = (i: number): void => {
-      closeMenus();
-      for (const m of menus) m.hidden = true; // close toolbar popovers
-      closeFlyouts();
-      const drop = drops[i];
-      refreshChecks(drop); // against the focus cell / view state
-      drop.hidden = false;
-      anchorMenu(drop, topBtns[i]);
-      topBtns[i].setAttribute("aria-expanded", "true");
-      openIdx = i;
-    };
-
-    // Alt mnemonics: the first letter of each top-level menu, which is unique
-    // across File/Edit/View/Insert/Format/Data/Tools/Help. Underlined only while
-    // Alt is held, as on Windows — a permanently underlined letter reads as a
-    // link, and on a Mac Alt is a compose key, so the hint stays out of the way
-    // until it is relevant.
-    MENUS.forEach(([name, items], i) => {
-      const btn = document.createElement("button");
-      btn.className = "menu-top";
-      btn.dataset.mistySheetsLabel = name;
-      btn.dataset.mistySheetsMenuIndex = String(i);
-      btn.setAttribute("role", "menuitem");
-      // Roving tabindex: the bar is one tab stop, not nine — Tab moves past it,
-      // arrows move within it, which is what a menubar is supposed to do.
-      btn.tabIndex = i === 0 ? 0 : -1;
-      btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
-      const drop = document.createElement("div"); drop.className = "menu-drop popmenu"; drop.hidden = true;
-      drop.setAttribute("role", "menu");
-      mistySheetsOverlayHost.appendChild(drop);
-      btn.dataset.mistySheetsCommand = commandId("", name);
-      drop.dataset.mistySheetsFor = commandId("", name);
-      renderItems(drop, items, true, commandId("", name));
-      btn.addEventListener("click", (e) => { e.stopPropagation(); openIdx === i ? closeMenus() : openMenu(i); });
-      btn.addEventListener("mouseenter", () => { if (openIdx >= 0 && openIdx !== i) openMenu(i); });
-      bar.appendChild(btn); topBtns.push(btn); drops.push(drop);
-    });
-    // Labels and mnemonics together, because the second is derived from the
-    // first: translating a menu changes which letters are free.
-    relabelMenubar();
-
-    // --- Menu-bar overflow ---------------------------------------------------
-    // The bar had no collapse of any kind, so at 390px it sliced "Help" in half
-    // and at 320px it took "Tools" with it. A menu that is half-drawn is not a
-    // menu: there is nothing to click and nothing to say it is missing.
-    //
-    // Trailing menus move into a "⋯" list, which is the same trade the toolbar
-    // already makes — one indirection for the rarely-used end of the bar, and
-    // no scrollbar. Alt+letter keeps working throughout, because it opens the
-    // drop by index and never consults the button's position.
-    const moreMenuBtn = elementOf(currentScope(), "menu-more");
-    const moreMenuDrop = elementOf(currentScope(), "menu-more-drop");
-    if (moreMenuBtn && moreMenuDrop) {
-      // Markup order put it first; the menus are appended after it, so it has
-      // to be moved to the end or the overflow sits to the *left* of the bar it
-      // overflows. And its drop goes where every other drop lives, because the
-      // bar clips its own overflow and would otherwise clip the drop too.
-      bar.appendChild(moreMenuBtn);
-      mistySheetsOverlayHost.appendChild(moreMenuDrop);
-      const barFits = () => bar.scrollWidth <= bar.clientWidth + 1;
-      const openFromOverflow = (i: number): void => {
-        moreMenuDrop.hidden = true;
-        moreMenuBtn.setAttribute("aria-expanded", "false");
-        openMenu(i);
-        // Anchored to the "⋯" rather than to a button that is not on the bar,
-        // or the drop would be positioned against a hidden element at x=0.
-        anchorMenu(drops[i], moreMenuBtn);
-      };
-      function reflowMenubar(): void {
-        for (const b of topBtns) b.hidden = false;
-        moreMenuBtn!.hidden = true;
-        if (barFits()) return;
-        moreMenuBtn!.hidden = false;
-        for (let i = topBtns.length - 1; i > 0 && !barFits(); i -= 1) topBtns[i].hidden = true;
-        moreMenuDrop!.textContent = "";
-        topBtns.forEach((b, i) => {
-          if (!b.hidden) return;
-          const item = document.createElement("button");
-          item.type = "button";
-          item.setAttribute("role", "menuitem");
-          item.textContent = b.dataset.mistySheetsLabel || (b.textContent ?? "").trim();
-          item.addEventListener("click", (e) => { e.stopPropagation(); openFromOverflow(i); });
-          moreMenuDrop!.appendChild(item);
+        const id = commandId(path, label);
+        const translated = t(`command.${id}`, label);
+        registerCommand(id, {
+          label: translated,
+          run: () => runAction(action),
+          hidden: () => readOnly() && !isReadOnlySafe(id),
+        });
+        out.push({
+          kind: "item",
+          id,
+          label: translated,
+          shortcut: key ?? undefined,
+          checked: check ? Boolean(check()) : undefined,
+          onSelect: () => runAction(action),
         });
       }
-      moreMenuBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const open = moreMenuDrop.hidden;
-        closeMenus();
-        moreMenuDrop.hidden = !open;
-        moreMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-        if (open) anchorMenu(moreMenuDrop, moreMenuBtn);
+      return out;
+    };
+
+    const buildMenusNow = (): OfficeMenuSection[] =>
+      MENUS.map(([name, items]) => {
+        const id = commandId("", name);
+        return {
+          id,
+          label: t(`command.${id}`, name),
+          items: registerAndConvert(items, id),
+        };
       });
-      document.addEventListener("click", () => { moreMenuDrop.hidden = true; }, { signal: editorSignal() });
-      window.addEventListener("resize", reflowMenubar, { signal: editorSignal() });
-      reflowMenubar();
-    }
 
-    // Alt+letter opens the matching menu; holding Alt alone reveals which letter
-    // each menu answers to.
-    document.addEventListener("keydown", (e) => {
-      // In the one shell the menu bar is parked off-screen and the ribbon's
-      // KeyTips own Alt; opening an off-screen menu would only
-      // move focus somewhere nobody can see.
-      if (htmlEl().classList.contains("misty-sheets-chrome-ribbon")) return;
-      if (e.key === "Alt") { bar.classList.add("show-mnemonics"); return; }
-      if (!e.altKey || e.ctrlKey || e.metaKey) return;
-      const i = menuMnemonics.get((e.key || "").toLowerCase());
-      if (i === undefined) return;
-      e.preventDefault();
-      openMenu(i);
-      const first = drops[i].querySelector("button");
-      if (first) first.focus();
-    }, { signal: editorSignal() });
-    const clearMnemonics = () => bar.classList.remove("show-mnemonics");
-    document.addEventListener("keyup", (e) => { if (e.key === "Alt") clearMnemonics(); }, { signal: editorSignal() });
-    // Alt+Tab and the like leave the key "held" as far as this document is
-    // concerned, so drop the hint whenever the window loses focus too.
-    window.addEventListener("blur", clearMnemonics, { signal: editorSignal() });
-
-    // Keyboard navigation for the menu bar and the open menu.
-    const focusTop = (i: number): number => {
-      const n = topBtns.length;
-      const at = ((i % n) + n) % n;
-      for (const [j, b] of topBtns.entries()) b.tabIndex = j === at ? 0 : -1;
-      topBtns[at].focus();
-      return at;
-    };
-    // The items of the open drop, in visual order, skipping separators.
-    const dropItems = (): HTMLButtonElement[] => (openIdx < 0 ? [] : [...drops[openIdx].querySelectorAll("button")]);
-    const focusItem = (list: HTMLButtonElement[], i: number): void => {
-      if (!list.length) return;
-      const n = list.length;
-      list[((i % n) + n) % n].focus();
-    };
-    bar.addEventListener("keydown", (e) => {
-      const i = topBtns.indexOf(activeEl() as HTMLButtonElement);
-      if (i < 0) return;
-      if (e.key === "ArrowRight") { const at = focusTop(i + 1); if (openIdx >= 0) openMenu(at); e.preventDefault(); }
-      else if (e.key === "ArrowLeft") { const at = focusTop(i - 1); if (openIdx >= 0) openMenu(at); e.preventDefault(); }
-      else if (e.key === "Home") { const at = focusTop(0); if (openIdx >= 0) openMenu(at); e.preventDefault(); }
-      else if (e.key === "End") { const at = focusTop(topBtns.length - 1); if (openIdx >= 0) openMenu(at); e.preventDefault(); }
-      else if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
-        openMenu(i);
-        focusItem(dropItems(), 0);
-        e.preventDefault();
-      } else if (e.key === "Escape") { closeMenus(); e.preventDefault(); }
-    });
-    // Within an open menu: up/down through the items, left/right to the
-    // neighbouring menu, Escape back to the bar.
-    document.addEventListener("keydown", (e) => {
-      if (openIdx < 0) return;
-      const list = dropItems();
-      const at = list.indexOf(activeEl() as HTMLButtonElement);
-      if (at < 0) return;
-      if (e.key === "ArrowDown") { focusItem(list, at + 1); e.preventDefault(); }
-      else if (e.key === "ArrowUp") { focusItem(list, at - 1); e.preventDefault(); }
-      else if (e.key === "Home") { focusItem(list, 0); e.preventDefault(); }
-      else if (e.key === "End") { focusItem(list, list.length - 1); e.preventDefault(); }
-      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        const next = focusTop(openIdx + (e.key === "ArrowRight" ? 1 : -1));
-        openMenu(next);
-        focusItem(dropItems(), 0);
-        e.preventDefault();
-      } else if (e.key === "Escape") { const i = openIdx; closeMenus(); focusTop(i); e.preventDefault(); }
-    }, { signal: editorSignal() });
-
-    document.addEventListener("click", (e) => {
-      if (openIdx < 0) return;
-      const inMenu = e.target instanceof Element ? e.target.closest(".menubar, .menu-drop, .menu-sub") : null;
-      if (!inMenu) closeMenus();
-    }, { signal: editorSignal() });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(); }, { signal: editorSignal() });
-
-    // Help modal close wiring.
-    const modal = elementOf(currentScope(), "misty-sheets-modal");
-    if (modal) {
-      elementOf(currentScope(), "misty-sheets-modal-x")?.addEventListener("click", () => { modal.hidden = true; });
-      modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.hidden = true; }, { signal: editorSignal() });
-    }
+    rebuildMenusFn = buildMenusNow;
+    setSheetsUi({ menus: buildMenusNow() });
   }
-  // Esc closes the tool panel (when no context menu is open and not editing).
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && activePanel && !state.editing && !elementOf(currentScope(), "sheet-ctx")) {
+    if (e.key === "Escape" && activePanel && !state.editing && !getSheetsUi()?.contextMenu) {
       closePanel();
     }
   }, { signal: editorSignal() });
@@ -10109,171 +7964,68 @@ function wireEvents() {
   wireSettings();
 }
 
-
-/// Open the Settings panel from anywhere — assigned by [`wireSettings`].
-///
-/// The menu items used to reach it by un-collapsing the app header and then
-/// clicking the gear inside it, which is the whole of why hiding that header
-/// was not a one-line change: with the header gone there is no gear on screen,
-/// `setHeaderCollapsed(false)` has nothing to reveal, and the panel opened
-/// inside a `display: none` ancestor. One entry point, and it decides its own
-/// presentation from whether anything is there to anchor to.
-let openSettings = () => {};
-
-function wireSettings(): void {
-  const gear = elementOf(currentScope(), "tb-settings");
-  const panel = elementOf(currentScope(), "settings-panel");
-  const scrim = elementOf(currentScope(), "settings-scrim");
-  if (!panel || !scrim) return;
-
-  /// Is the gear actually on screen? `getClientRects()` rather than a class or
-  /// a mode check: the header is hidden by desktop chrome, by `?hide=header`,
-  /// by `?mode=embedded` and by the collapse caret, and the question this has
-  /// to answer is the same in all four — *can this panel point at anything*.
-  const gearOnScreen = () => !!gear && gear.getClientRects().length > 0;
-
-  /// Place the panel, in whichever of its two forms applies.
-  ///
-  /// The anchored form is `anchorMenu()`'s arithmetic, kept local because that
-  /// one is a closure inside `wireEvents()` and this panel needs the *other*
-  /// branch as well. Flips above the button when there is no room below and
-  /// clamps to the viewport at both edges, so a short window does not put half
-  /// of Settings off the bottom.
-  const place = (): void => {
-    const anchored = gearOnScreen();
-    panel.classList.toggle("anchored", anchored);
-    scrim.hidden = anchored;
-    // `aria-modal` only in the dialog form. Claiming it for a popover the user
-    // can click straight past is a lie to a screen reader.
-    if (anchored) panel.removeAttribute("aria-modal");
-    else panel.setAttribute("aria-modal", "true");
-    if (!anchored || !gear) {
-      // The stylesheet's own centring; nothing to compute.
-      panel.style.left = panel.style.top = "";
-      return;
-    }
-    const r = gear.getBoundingClientRect();
-    panel.style.left = "0px";
-    panel.style.top = "0px";
-    const pw = panel.offsetWidth, ph = panel.offsetHeight;
-    let left = Math.max(4, Math.min(r.right - pw, window.innerWidth - 4 - pw));
-    const below = window.innerHeight - 4 - (r.bottom + 6);
-    const top = ph <= below ? r.bottom + 6 : Math.max(4, r.top - 6 - ph);
-    panel.style.left = `${left}px`;
-    panel.style.top = `${top}px`;
-  };
-
-  const close = (): void => {
-    panel.hidden = true;
-    scrim.hidden = true;
-  };
-  /// **The click that opened it must not also close it.**
-  ///
-  /// The gear stops propagation, so it never had this problem. A menu item does
-  /// not: its click bubbles to the outside-click listener below in the same
-  /// task, where the panel is already open and the target is not inside it, and
-  /// Settings opened and shut again too fast to see. Cleared on a timeout
-  /// rather than a flag the listener resets, because the listener may not run
-  /// at all — the panel can be opened from a keyboard accelerator with no click
-  /// behind it.
-  let openingClick = false;
-  const open = (): void => {
-    panel.hidden = false;
-    openingClick = true;
-    setTimeout(() => { openingClick = false; }, 0);
-    place();
-    // The dialog form is reached from a menu, so the pointer is nowhere near
-    // it; without this the user has a dialog on screen and the keyboard still
-    // in the grid. The anchored form is left alone — a popover that steals
-    // focus from the sheet on a stray gear click is worse than one that does
-    // not.
-    // Theme used to be this panel's first control and so was what took focus.
-    // It is `View ▸ Theme` now, so focus goes to whatever the
-    // panel's first focusable is — asked of the DOM rather than named, or the
-    // next control to move takes the keyboard with it.
-    if (!panel.classList.contains("anchored")) {
-      panel.querySelector<HTMLElement>("select, input, button:not(.settings-close)")?.focus();
-    }
-  };
-  openSettings = open;
-
-  gear?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (panel.hidden) open();
-    else close();
-  });
-  elementOf(currentScope(), "settings-close")?.addEventListener("click", close);
-  scrim.addEventListener("click", close);
-  document.addEventListener("click", (e) => {
-    if (panel.hidden || openingClick) return;
-    const t = e.target as Node | null;
-    if (!panel.contains(t) && t !== gear && !gear?.contains(t)) close();
-  }, { signal: editorSignal() });
-  // Esc, which is what closes every other overlay here. Capture, so it reaches
-  // this before the grid's own Escape handling cancels an edit instead.
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !panel.hidden) { close(); canvas?.focus(); }
-  }, { capture: true, signal: editorSignal() });
-  // A window that changed size moved the gear; a panel still pinned to where it
-  // used to be is the defect `anchorMenu()`'s callers already re-run for.
-  window.addEventListener("resize", () => { if (!panel.hidden) place(); }, { signal: editorSignal() });
-  for (const b of qsa("#set-accent button")) {
-    b.addEventListener("click", () => applyAccent(b.dataset.c ?? ""));
-  }
-
-  const scroll = elementOf<HTMLInputElement>(currentScope(), "set-scroll");
-  const scrollVal = elementOf(currentScope(), "set-scroll-val");
-  const setScroll = (v: number, persist: boolean): void => {
-    scrollDamp = v;
-    if (scroll) scroll.value = String(v);
-    if (scrollVal) scrollVal.textContent = v.toFixed(2);
-    if (persist) localStorage.setItem("misty-sheets-scroll", String(v));
-  };
-  scroll?.addEventListener("input", () => setScroll(parseFloat(scroll.value), true));
-
-  // Restore saved preferences (default scroll speed is 0.80).
-  //
-  // Theme is still restored here even though its control has moved to
-  // `View ▸ Theme`: this runs at boot and the menu does not, and a window that
-  // came up light because nobody had opened a menu yet would be the whole
-  // feature lost. `applyTheme` is what records the choice `currentTheme()`
-  // reports, so the tick in that menu is right on the first open.
-  applyTheme(localStorage.getItem("misty-sheets-theme") || "auto");
-  const accent = localStorage.getItem("misty-sheets-accent");
-  if (accent) applyAccent(accent);
-  const savedScroll = parseFloat(localStorage.getItem("misty-sheets-scroll") ?? "");
-  setScroll(Number.isFinite(savedScroll) ? savedScroll : DEFAULT_SCROLL_DAMP, false);
+let rebuildMenusFn: (() => OfficeMenuSection[]) | null = null;
+export function getLiveSheetsMenus(): OfficeMenuSection[] {
+  return rebuildMenusFn ? rebuildMenusFn() : (getSheetsUi()?.menus ?? []);
 }
 
-// Seed a small demo workbook with formulas.
+export function openSettings(): void {
+  setSheetsUi({ settingsOpen: true });
+}
 
+export function setScrollSpeed(v: number, persist = true): void {
+  scrollDamp = v;
+  setSheetsUi({ scrollSpeed: v });
+  if (persist) {
+    try { localStorage.setItem("misty-sheets-scroll", String(v)); } catch {}
+  }
+}
 
-// Resolve the markup's elements against the mount root.
-//
-// Deferred rather than resolved at import time: an embedded editor sets its
-// mount root *after* the module loads, and a binding taken against `document`
-// before that points at nothing — or, worse, at the same id somewhere in the
-// host's page.
+export async function openFileFromInput(file: File): Promise<boolean> {
+  status.textContent = `opening ${file.name}…`;
+  await new Promise((r) => setTimeout(r, 0));
+  if (isDirty() && !(await confirmModal(
+    "Open another workbook?",
+    "This workbook has changes that have not been downloaded. Opening another discards them, and undo will not bring them back.",
+    "Discard and open",
+  ))) {
+    status.textContent = "";
+    return false;
+  }
+  const ok = await openBytesAsync(new Uint8Array(await file.arrayBuffer()), file.name);
+  if (ok) markSaved();
+  return ok;
+}
+
+export function commitDocRename(name: string): void {
+  setDocumentName(name);
+  const displayName = documentName() || "Untitled workbook";
+  const scope = maybeCurrentScope();
+  if (scope) chromeSlice.set(scope, { docName: displayName });
+  canvas?.focus();
+}
+
+function wireSettings(): void {
+  applyTheme(localStorage.getItem("misty-sheets-theme") || "auto");
+  const savedScroll = parseFloat(localStorage.getItem("misty-sheets-scroll") ?? "");
+  setScrollSpeed(Number.isFinite(savedScroll) ? savedScroll : DEFAULT_SCROLL_DAMP, false);
+}
+
 function bindElements(): void {
-  canvas = elementOf<HTMLCanvasElement>(currentScope(), "grid")!;
-  wrap = elementOf(currentScope(), "grid-wrap")!;
-  inline = elementOf<HTMLTextAreaElement>(currentScope(), "inline-edit")!;
-  // Every keystroke can change how wide the entry is.
+  const s = surfaceOf();
+  canvas = s.grid!;
+  wrap = s.gridWrap!;
+  inline = s.inlineEdit!;
   inline.addEventListener("input", () => { if (editSurface === inline) positionInline(); });
-  selStats = elementOf(currentScope(), "sel-stats")!;
-  vscroll = elementOf(currentScope(), "vscroll")!;
-  vthumb = elementOf(currentScope(), "vthumb")!;
-  hscroll = elementOf(currentScope(), "hscroll")!;
-  hthumb = elementOf(currentScope(), "hthumb")!;
-  fInput = elementOf<HTMLTextAreaElement>(currentScope(), "formula-input")!;
+  vscroll = s.vscroll!;
+  vthumb = s.vthumb!;
+  hscroll = s.hscroll!;
+  hthumb = s.hthumb!;
+  fInput = s.formulaInput!;
   fxSizer = initFormulaBarSizer({
-    bar: qs(".formula-bar")!,
+    bar: s.formulaBar!,
     input: fInput,
-    button: elementOf(currentScope(), "fx-expand"),
-    workArea: qs(".work-area")!,
-    // Everything laid over the box follows its new height: the canvas below,
-    // the reference-tint mirror (sized to the box, so a stale one clips the
-    // formula at the old height), and the popups anchored to the caret.
+    workArea: wrap.parentElement,
     onResize: () => {
       resize();
       if (editSurface !== fInput) return;
@@ -10282,15 +8034,10 @@ function bindElements(): void {
       if (acState) renderAutocomplete();
     },
   });
-  cellRef = elementOf<HTMLInputElement>(currentScope(), "cell-ref")!;
-  commentTip = elementOf(currentScope(), "comment-tip")!;
-  status = elementOf(currentScope(), "tb-status")!;
-  liveEl = elementOf(currentScope(), "grid-live")!;
-  modeEl = elementOf(currentScope(), "cell-mode")!;
-  a11yEl = elementOf(currentScope(), "grid-a11y")!;
-  acEl = elementOf(currentScope(), "ac-menu")!;
-  sigEl = elementOf(currentScope(), "sig-tip")!;
-  tabsEl = elementOf(currentScope(), "sheet-tabs")!;
+  cellRef = s.cellRef!;
+  liveEl = s.gridLive!;
+  a11yEl = s.gridA11y!;
+  tabsEl = s.sheetTabs!;
   ctx = canvas.getContext("2d")!;
 }
 
@@ -10510,6 +8257,22 @@ export function stopCoreEditor(): void {
   stopMarch();
   try { closePanel(); } catch {}
 }
+
+export {
+  CHART_KINDS,
+  LEGEND_POSITIONS,
+  commentAuthor,
+  commentStamp,
+  doRedo,
+  doUndo,
+  fontFamilies,
+  fontStack,
+  moveTab,
+  refAcceptable,
+  relativeTime,
+  setCommentAuthor,
+  toggleFilter,
+};
 
 
 

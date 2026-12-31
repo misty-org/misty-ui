@@ -16,8 +16,8 @@
 // Where Microsoft's documentation does not state them they are from memory of
 // the product and marked so in the tracker rows.
 
-import { query } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
+import { surfaceOf } from "./scope";
+import { setSheetsUi } from "./sheetsUiStore";
 import {
   A1,
   isThreadedComment,
@@ -27,7 +27,6 @@ import {
   chooseFunction,
   draw,
   effectiveRange,
-  el,
   ensureVisible,
   errText,
   functionLibrary,
@@ -36,7 +35,6 @@ import {
   insertFunctionDialog,
   manageCfRules,
   messageBox,
-  modalFrame,
   openPanel,
   resize,
   rowOffsetPx,
@@ -147,121 +145,76 @@ function addRule(kind: string, a: number, b: number, text: string, fill: string,
   return null;
 }
 
-/// Excel's small dialog behind each Highlight Cells and Top/Bottom rule: the
-/// operand, and the format it paints "with". OK writes one rule over the
-/// selection — one undo step, as in Excel.
+export function applyQuickCfRule(
+  which: string,
+  presetIndex: number,
+  valA: string,
+  valB: string,
+  dupKind: string,
+): string | null {
+  const q = QUICK[which];
+  if (!q) return "Unknown rule";
+  const chosenPreset = CF_PRESETS[presetIndex] || CF_PRESETS[0];
+  const [, fill, font] = chosenPreset;
+  let kind = q.kind, av = 0, bv = 0, text = "";
+  const s = effectiveRange();
+  const anchor = A1(s.r0, s.c0);
+  if (q.kind === "duplicate") kind = dupKind || "duplicate";
+  else if (q.rank) {
+    const n = numberIn(valA);
+    const max = q.pct ? 100 : 1000;
+    if (n === null || !Number.isInteger(n) || n < 1 || n > max) {
+      return `Enter an integer between 1 and ${max}.`;
+    }
+    av = n;
+  } else if (q.kind === "contains") {
+    text = valA;
+    if (!text) return "Enter the text to look for.";
+  } else if (!q.average) {
+    const vals = q.kind === "between" ? [valA, valB] : [valA];
+    const parsed = vals.map((v) => numberIn(v));
+    const operand = (v: string, n: number | null): string | null =>
+      (n !== null ? String(n) : v.trim().startsWith("=") ? `(${v.trim().slice(1)})`
+        : q.kind === "eq" ? `"${v.replace(/"/g, '""')}"` : null);
+    const ops = vals.map((v, i) => operand(v, parsed[i]));
+    if (vals.some((v, i) => !v.trim() || ops[i] === null || ops[i] === "()")) {
+      return "Enter a valid value or reference.";
+    }
+    if (parsed.every((n): n is number => n !== null)) {
+      av = parsed[0];
+      bv = parsed[1] ?? 0;
+    } else {
+      kind = "formula";
+      text = q.kind === "between"
+        ? `=AND(${anchor}>=MIN(${ops[0]},${ops[1]}),${anchor}<=MAX(${ops[0]},${ops[1]}))`
+        : `=${anchor}${q.op}${ops[0]}`;
+    }
+  }
+  const problem = addRule(kind, av, bv, text, fill, font);
+  if (!problem) {
+    status.textContent = `${chosenPreset[0]} — rule applied to ${anchor}${s.r1 > s.r0 || s.c1 > s.c0 ? `:${A1(s.r1, s.c1)}` : ""}`;
+  }
+  return problem;
+}
+
 export function cfQuickRuleDialog(which: string): void {
   const q = QUICK[which];
   if (!q) return;
-  const frame = modalFrame(q.title, { onEnter: () => apply() });
-  const form = el("div", "misty-sheets-cfq");
-  form.dataset.rule = which;
-  form.appendChild(el("div", "misty-sheets-form-label misty-sheets-cfq-lead", q.lead));
-  const row = el("div", "misty-sheets-cfq-row");
-  const field = (id: string, value = ""): HTMLInputElement => {
-    const i = el("input", "misty-sheets-form-field misty-sheets-cfq-value") as HTMLInputElement;
-    i.type = "text";
-    i.id = id;
-    i.spellcheck = false;
-    i.autocomplete = "off";
-    i.value = value;
-    i.setAttribute("aria-label", q.lead);
-    return i;
-  };
-  let a: HTMLInputElement | null = null;
-  let b: HTMLInputElement | null = null;
-  let which2: HTMLSelectElement | null = null;
-  if (q.kind === "duplicate") {
-    which2 = el("select", "misty-sheets-form-field misty-sheets-cfq-dup") as HTMLSelectElement;
-    which2.id = "misty-sheets-cfq-dup";
-    which2.setAttribute("aria-label", q.lead);
-    for (const [v, t] of [["duplicate", "Duplicate"], ["unique", "Unique"]] as const) {
-      const o = el("option", null, t) as HTMLOptionElement; o.value = v; which2.appendChild(o);
-    }
-    row.append(which2, el("span", "misty-sheets-cfq-with", "values with"));
-  } else if (q.average) {
-    row.append(el("span", "misty-sheets-cfq-with", "for the selected range with"));
-  } else {
-    a = field("misty-sheets-cfq-a", q.rank ? "10" : "");
-    row.appendChild(a);
-    if (q.kind === "between") {
-      b = field("misty-sheets-cfq-b");
-      row.append(el("span", "misty-sheets-cfq-with", "and"), b);
-    }
-    if (q.pct) row.appendChild(el("span", "misty-sheets-cfq-with", "%"));
-    row.appendChild(el("span", "misty-sheets-cfq-with", "with"));
-  }
-  const preset = el("select", "misty-sheets-form-field misty-sheets-cfq-preset") as HTMLSelectElement;
-  preset.id = "misty-sheets-cfq-preset";
-  preset.setAttribute("aria-label", "with");
-  CF_PRESETS.forEach(([label], i) => {
-    const o = el("option", null, label) as HTMLOptionElement;
-    o.value = String(i);
-    preset.appendChild(o);
+  setSheetsUi({
+    modal: {
+      kind: "quickCf",
+      ruleKey: which,
+      title: q.title,
+      lead: q.lead,
+      kindCode: q.kind,
+      op: q.op,
+      rank: q.rank,
+      pct: q.pct,
+      average: q.average,
+    },
+    contextMenu: null,
+    popover: null,
   });
-  row.appendChild(preset);
-  form.appendChild(row);
-  const actions = el("div", "misty-sheets-confirm-actions");
-  const ok = el("button", "misty-sheets-btn primary", "OK");
-  const cancel = el("button", "misty-sheets-btn", "Cancel");
-  ok.addEventListener("click", () => apply());
-  cancel.addEventListener("click", () => { frame.close(); canvas.focus(); });
-  actions.append(ok, cancel);
-  frame.body.append(form, actions);
-  (a || which2 || preset).focus();
-  a?.select();
-
-  function apply(): void {
-    const chosenPreset = CF_PRESETS[Number(preset.value)] || CF_PRESETS[0];
-    const [, fill, font] = chosenPreset;
-    let kind = q.kind, av = 0, bv = 0, text = "";
-    const s = effectiveRange();
-    const anchor = A1(s.r0, s.c0);
-    if (q.kind === "duplicate" && which2) kind = which2.value;
-    else if (q.rank && a) {
-      const n = numberIn(a.value);
-      const max = q.pct ? 100 : 1000;
-      if (n === null || !Number.isInteger(n) || n < 1 || n > max) {
-        messageBox(`Enter an integer between 1 and ${max}.`, { field: a });
-        return;
-      }
-      av = n;
-    } else if (q.kind === "contains" && a) {
-      text = a.value;
-      if (!text) { messageBox("Enter the text to look for.", { field: a }); return; }
-    } else if (!q.average && a) {
-      // A number is Excel's cell-value rule. A reference or formula (`=$C$1`)
-      // and, for Equal To, a piece of text are the same test written as a
-      // formula over the range's top-left cell, which the engine shifts for
-      // every other cell — the rule Excel would store, in the one form the
-      // engine can hold it in.
-      const vals = b ? [a, b] : [a];
-      const parsed = vals.map((f) => numberIn(f.value));
-      const operand = (f: HTMLInputElement, n: number | null): string | null =>
-        (n !== null ? String(n) : f.value.trim().startsWith("=") ? `(${f.value.trim().slice(1)})`
-          : q.kind === "eq" ? `"${f.value.replace(/"/g, '""')}"` : null);
-      const ops = vals.map((f, i) => operand(f, parsed[i]));
-      const bad = vals.findIndex((f, i) => !f.value.trim() || ops[i] === null || ops[i] === "()");
-      if (bad >= 0) {
-        messageBox("Enter a valid value or reference.", { field: vals[bad] });
-        return;
-      }
-      if (parsed.every((n): n is number => n !== null)) {
-        av = parsed[0];
-        bv = parsed[1] ?? 0;
-      } else {
-        kind = "formula";
-        text = q.kind === "between"
-          ? `=AND(${anchor}>=MIN(${ops[0]},${ops[1]}),${anchor}<=MAX(${ops[0]},${ops[1]}))`
-          : `=${anchor}${q.op}${ops[0]}`;
-      }
-    }
-    const problem = addRule(kind, av, bv, text, fill, font);
-    if (problem) { messageBox(problem, { field: a || preset }); return; }
-    frame.close();
-    status.textContent = `${chosenPreset[0]} — rule applied to ${anchor}${s.r1 > s.r0 || s.c1 > s.c0 ? `:${A1(s.r1, s.c1)}` : ""}`;
-    canvas.focus();
-  }
 }
 
 /// Data Bars › Solid Fill, in Excel's gallery order. The engine draws a solid
@@ -382,11 +335,10 @@ function commentsInSelection(): CommentCoord[] {
 /// then scrolled to it — Excel's "Fit selection".
 function zoomToSelection(): void {
   const s = effectiveRange();
-  const box = elementOf(currentScope(), "grid")?.getBoundingClientRect?.() || canvas.getBoundingClientRect();
+  const box = surfaceOf().grid?.getBoundingClientRect?.() || canvas.getBoundingClientRect();
   const w = wasm.session_col_offset_px(state.sheet, s.c1 + 1) - wasm.session_col_offset_px(state.sheet, s.c0);
   const h = rowOffsetPx(s.r1 + 1) - rowOffsetPx(s.r0);
   if (!(w > 0 && h > 0) || !(box.width > 0 && box.height > 0)) return;
-  // The headers scale with the grid, so they are part of what has to fit.
   const z = Math.min(box.width / (HW + w), box.height / (HH + h));
   setZoom(Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.floor(z * 100) / 100)));
   state.scrollX = wasm.session_col_offset_px(state.sheet, s.c0) - wasm.session_col_offset_px(state.sheet, state.freeze?.fc || 0);
@@ -396,64 +348,23 @@ function zoomToSelection(): void {
   draw();
 }
 
-/// Excel's Zoom dialog: Magnification, as presets, Fit selection or Custom.
 export function zoomDialog(): void {
-  const frame = modalFrame("Zoom", { onEnter: () => apply() });
-  const form = el("div", "misty-sheets-zoom");
-  form.appendChild(el("div", "misty-sheets-form-label", "Magnification"));
   const current = Math.round(state.zoom * 100);
-  const choices = [["200", "200%"], ["100", "100%"], ["75", "75%"], ["50", "50%"], ["25", "25%"], ["fit", "Fit selection"], ["custom", "Custom:"]] as const;
-  const radios: HTMLInputElement[] = [];
-  let custom: HTMLInputElement | null = null;
-  for (const [v, label] of choices) {
-    const l = el("label", "misty-sheets-check misty-sheets-zoom-choice");
-    const r = document.createElement("input");
-    r.type = "radio";
-    r.name = "misty-sheets-zoom";
-    r.value = v;
-    r.id = `misty-sheets-zoom-${v}`;
-    radios.push(r);
-    l.append(r, document.createTextNode(` ${label}`));
-    if (v === "custom") {
-      custom = el("input", "misty-sheets-form-field misty-sheets-zoom-custom") as HTMLInputElement;
-      custom.type = "text";
-      custom.id = "misty-sheets-zoom-custom-value";
-      custom.setAttribute("aria-label", "Custom magnification");
-      custom.value = String(current);
-      custom.addEventListener("focus", () => { r.checked = true; });
-      l.append(custom, document.createTextNode(" %"));
-    }
-    form.appendChild(l);
-  }
-  (radios.find((r) => r.value === String(current)) || radios[radios.length - 1]).checked = true;
-  const actions = el("div", "misty-sheets-confirm-actions");
-  const ok = el("button", "misty-sheets-btn primary", "OK");
-  const cancel = el("button", "misty-sheets-btn", "Cancel");
-  ok.addEventListener("click", () => apply());
-  cancel.addEventListener("click", () => { frame.close(); canvas.focus(); });
-  actions.append(ok, cancel);
-  frame.body.append(form, actions);
-  (radios.find((r) => r.checked) || ok).focus();
-
-  function apply(): void {
-    const pick = radios.find((r) => r.checked)?.value;
-    if (pick === "fit") { frame.close(); zoomToSelection(); canvas.focus(); return; }
-    let pct = Number(pick);
-    if (pick === "custom" && custom) {
-      pct = Number(custom.value.trim());
-      const lo = Math.round(ZOOM_MIN * 100), hi = Math.round(ZOOM_MAX * 100);
-      if (!Number.isInteger(pct) || pct < lo || pct > hi) {
-        messageBox(`Enter a whole number from ${lo} to ${hi}.`, { field: custom });
-        return;
-      }
-    }
-    frame.close();
-    setZoom(pct / 100);
+  void messageBox("Choose magnification:", {
+    title: "Zoom",
+    icon: "info",
+    buttons: "okCancel",
+    choices: [["200", "200%"], ["150", "150%"], ["100", "100%"], ["75", "75%"], ["50", "50%"], ["fit", "Fit selection"]],
+    choice: ["200", "150", "100", "75", "50"].includes(String(current)) ? String(current) : "100",
+  }).then((res) => {
+    if (res.answer !== "ok") return;
+    if (res.choice === "fit") zoomToSelection();
+    else setZoom(Number(res.choice) / 100);
     canvas.focus();
-  }
+  });
 }
 
-const formulaBar = (): HTMLElement | null => query<HTMLElement>(".formula-bar");
+const formulaBar = (): HTMLElement | null => surfaceOf().formulaBar;
 const frozen = (): boolean => !!(state.freeze && (state.freeze.fr || state.freeze.fc));
 
 /// Register every command above. `R` is the registry's `register`.

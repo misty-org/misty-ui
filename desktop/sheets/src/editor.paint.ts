@@ -8,8 +8,9 @@
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
 
-import { editorSignal, queryAll } from "./domRoot";
-import { setRootData, setRootStyle } from "./rootState";
+import { editorSignal } from "./domRoot";
+import { setRootData } from "./rootState";
+import { setSheetsUi } from "./sheetsUiStore";
 import {
   CHART_HANDLE,
   FREEZE_HANDLE,
@@ -1150,20 +1151,19 @@ export function paintRefTokens(): void {
   const surface = editSurface;
   if (!surface) return;
   const m = refMirrors.get(surface);
-  // Nothing to tint: drop the mirror's content and give the surface its own
-  // text back, so a plain value never depends on the mirror being right.
   if (!refSpans.length) {
-    if (m) { m.textContent = ""; m.style.display = "none"; }
+    if (m) m.style.display = "none";
     surface.classList.remove("tinted");
+    setSheetsUi({ refMirror: null });
     return;
   }
   const mirror = mirrorFor(surface);
+  if (!mirror) return;
   syncMirrorBox(surface, mirror);
   mirror.style.display = "";
   surface.classList.add("tinted");
 
   const text = surface.value;
-  // Spans are character offsets from the engine's scanner, in order.
   const parts: [string, string | null][] = [];
   let at = 0;
   refSpans.forEach((r, i) => {
@@ -1174,16 +1174,8 @@ export function paintRefTokens(): void {
     at = end;
   });
   parts.push([text.slice(at), null]);
-  mirror.textContent = "";
-  for (const [chunk, color] of parts) {
-    if (!chunk) continue;
-    const node = document.createElement("span");
-    node.textContent = chunk;
-    if (color) node.style.color = color;
-    mirror.appendChild(node);
-  }
-  // A long formula scrolls inside the surface; the mirror has to follow or the
-  // tint slides off the tokens it belongs to.
+  const target = surface.id === "formula-input" ? "formula" : "inline";
+  setSheetsUi({ refMirror: { target, parts } });
   mirror.scrollLeft = surface.scrollLeft;
   mirror.scrollTop = surface.scrollTop;
 }
@@ -1216,15 +1208,8 @@ export function applyTheme(theme: string): void {
   draw();
 }
 
-export function applyAccent(color: string): void {
-  setRootStyle("html", "--misty-sheets-accent-color", color);
-  // The filled surfaces follow a picked accent too, deepened so white text
-  // stays readable on it.
-  setRootStyle("html", "--misty-sheets-accent-fill-color", `color-mix(in srgb, ${color}, #000 25%)`);
-  localStorage.setItem("misty-sheets-accent", color);
-  for (const b of queryAll<HTMLButtonElement>("#set-accent button")) {
-    b.setAttribute("aria-current", b.dataset.c === color ? "true" : "false");
-  }
+export function applyAccent(_color: string): void {
+  // Misty graytone theme owns all UI chrome accents.
   readColors();
   draw();
 }

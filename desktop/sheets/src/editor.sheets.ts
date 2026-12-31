@@ -9,7 +9,8 @@
 // without touching a single body.
 
 import { editorSignal } from "./domRoot";
-import { chromeSlice, currentScope, elementOf, maybeCurrentScope } from "./scope";
+import { chromeSlice, maybeCurrentScope } from "./scope";
+import { setSheetsUi } from "./sheetsUiStore";
 import { sheetsHost } from "./sheetsHost";
 import { syncVolatileClock } from "./editor.selection";
 import type { CellRange } from "./editor.selection";
@@ -143,49 +144,16 @@ export function setZoom(z: number): void {
 /// through it. A widget that updated itself would be right for the two buttons
 /// beside it and stale for the four routes that are not.
 export function renderZoom(): void {
-  const level = elementOf(currentScope(), "zoom-level");
-  const slider = elementOf<HTMLInputElement>(currentScope(), "zoom-slider");
-  const out = elementOf<HTMLButtonElement>(currentScope(), "zoom-out");
-  const zin = elementOf<HTMLButtonElement>(currentScope(), "zoom-in");
-  // A host that hid the status bar, or a call before the mount is bound.
-  if (!level) return;
   const pct = Math.round((state.zoom || 1) * 100);
-  level.textContent = `${pct}%`;
   const scope = maybeCurrentScope();
   if (scope) chromeSlice.set(scope, { zoomPct: pct });
-  if (slider) {
-    slider.value = String(pct);
-    const min = Number(slider.min) || 25;
-    const max = Number(slider.max) || 200;
-    const fill = Math.max(0, Math.min(100, ((pct - min) / (max - min)) * 100));
-    slider.style.setProperty("--zoom-pct", `${fill}%`);
-  }
-  // Disabled at the ends rather than silently doing nothing: a button that
-  // still looks live and no longer moves anything reads as a broken editor.
-  if (out) out.disabled = state.zoom <= ZOOM_MIN;
-  if (zin) zin.disabled = state.zoom >= ZOOM_MAX;
 }
 
-/// Bind the status-bar zoom controls. Called once, from boot.
 export function wireZoom(): void {
-  const level = elementOf(currentScope(), "zoom-level");
-  const slider = elementOf<HTMLInputElement>(currentScope(), "zoom-slider");
-  if (!level) return;
-  // A tenth at a time, matching the `Ctrl`+wheel step, so the two routes to the
-  // same thing do not land on different ladders.
-  elementOf(currentScope(), "zoom-out")?.addEventListener("click", () => setZoom(state.zoom / 1.1));
-  elementOf(currentScope(), "zoom-in")?.addEventListener("click", () => setZoom(state.zoom * 1.1));
-  level.addEventListener("click", () => setZoom(1));
-  // `input`, not `change`: the grid follows the thumb while it is dragged, which
-  // is what makes a zoom slider usable at all.
-  slider?.addEventListener("input", () => setZoom(Number(slider.value) / 100));
   renderZoom();
-  // The bottom bar's other controls — the sheet-tab navigation. Mounted here
-  // because `wireZoom()` is the only function of this module the boot sequence
-  // calls, and it runs after `renderTabs()` has built the strip. See
-  // `wireSheetNav()`.
-  wireSheetNav();
 }
+
+export function updateSheetNav(): void {}
 
 // ---------------------------------------------------------------------------
 // The pinned sheet-navigation rail.
@@ -216,174 +184,7 @@ export function wireZoom(): void {
 // from the existing `.sheet-add` class, so the rail stays inside the token
 // system and no rule was added to the stylesheet for it.
 
-/// The rail, and the two buttons it adopts from each render.
-let navRail: HTMLDivElement | null = null;
-let navPrev: HTMLButtonElement | null = null;
-let navNext: HTMLButtonElement | null = null;
-let navAdd: Element | null = null;
-let navAll: Element | null = null;
-
-/// One chevron, in the toolbar's icon idiom.
-function chevron(points: string): SVGSVGElement {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "2");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-  svg.setAttribute("class", "icon-sm");
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-  path.setAttribute("points", points);
-  svg.appendChild(path);
-  return svg;
-}
-
-function navButton(cls: string, label: string, points: string): HTMLButtonElement {
-  const b = document.createElement("button");
-  // `.sheet-add` is the 26px square button of this strip; the second class is
-  // what tells the three of them apart.
-  b.className = "sheet-add " + cls;
-  b.type = "button";
-  b.title = label;
-  b.setAttribute("aria-label", label);
-  b.appendChild(chevron(points));
-  return b;
-}
-
-/// Scroll the strip by one tab, in `dir`.
-///
-/// By a tab rather than by a fixed number of pixels: a tab is the unit the user
-/// is looking for, and a pixel step leaves one sliced in half at the edge —
-/// which is what Excel's single arrows avoid.
-function stepTabs(dir: number): void {
-  const tabs = [...tabsEl.querySelectorAll<HTMLElement>(".sheet-tab")];
-  const left = tabsEl.scrollLeft;
-  const right = left + tabsEl.clientWidth;
-  if (dir > 0) {
-    const next = tabs.find((t) => t.offsetLeft + t.offsetWidth > right + 1);
-    tabsEl.scrollLeft = next
-      ? next.offsetLeft + next.offsetWidth - tabsEl.clientWidth
-      : tabsEl.scrollWidth;
-  } else {
-    const prev = tabs.reverse().find((t) => t.offsetLeft < left - 1);
-    tabsEl.scrollLeft = prev ? prev.offsetLeft : 0;
-  }
-  syncSheetNav();
-}
-
-/// Adopt whatever the last render appended, and re-state the arrows.
-///
-/// Runs after every rebuild of the strip and after every scroll of it, so it
-/// has to be cheap and idempotent — it is both: two `querySelector`s and four
-/// property writes.
-function syncSheetNav(): void {
-  if (!navRail || !tabsEl || !navPrev || !navNext) return;
-
-  const shown = tabsEl.getClientRects().length > 0;
-  navRail.style.display = shown ? "flex" : "none";
-
-  // `renderTabs()` builds a fresh pair on every render, so the old pair has to
-  // go or the rail grows one `+` per rebuild.
-  const add = tabsEl.querySelector(".sheet-add:not(.sheet-all)");
-  const all = tabsEl.querySelector(".sheet-all");
-  if (add) {
-    navAdd?.remove();
-    navAdd = add;
-    // The add button is the only one of the three with no name of its own.
-    add.classList.add("sheet-new");
-    navRail.appendChild(add);
-  }
-  if (all) {
-    navAll?.remove();
-    navAll = all;
-    navRail.appendChild(all);
-  }
-
-  // Arrows only while there is something to scroll. Excel greys them out
-  // always; here the bottom bar is shared with the cell mode, the selection
-  // summary and the zoom widget, and 52px of permanently dead control is 52px
-  // the tabs do not get on a narrow window.
-  const over = tabsEl.scrollWidth - tabsEl.clientWidth > 1;
-  const atStart = tabsEl.scrollLeft <= 0;
-  const atEnd = tabsEl.scrollLeft >= tabsEl.scrollWidth - tabsEl.clientWidth - 1;
-  const buttons: ReadonlyArray<readonly [HTMLButtonElement, boolean]> = [
-    [navPrev, atStart],
-    [navNext, atEnd],
-  ];
-  for (const [b, off] of buttons) {
-    // "" rather than a value: `.sheet-add`'s own `inline-flex` is what should
-    // apply when the button is shown.
-    b.style.display = over ? "" : "none";
-    b.disabled = !over || off;
-    // A disabled button still takes `:hover` from the stylesheet, which reads
-    // as live. This is the one piece of state `.sheet-add` has no rule for.
-    b.style.opacity = b.disabled ? "0.35" : "";
-    b.style.pointerEvents = b.disabled ? "none" : "";
-  }
-}
-
-/// Build the rail and start watching the strip. Called once, from `wireZoom()`.
-function wireSheetNav(): void {
-  if (navRail || !tabsEl || !tabsEl.parentNode) return;
-
-  navRail = document.createElement("div");
-  navRail.className = "sheet-nav";
-  navRail.id = "sheet-nav";
-  // Layout only — see the block comment above on why this is not in the
-  // stylesheet.
-  navRail.style.display = "flex";
-  navRail.style.alignItems = "center";
-  navRail.style.gap = "2px";
-  navRail.style.flex = "0 0 auto";
-
-  navPrev = navButton("sheet-scroll sheet-scroll-prev", "Scroll tabs left", "15 18 9 12 15 6");
-  navNext = navButton("sheet-scroll sheet-scroll-next", "Scroll tabs right", "9 18 15 12 9 6");
-  navPrev.addEventListener("click", () => stepTabs(-1));
-  navNext.addEventListener("click", () => stepTabs(1));
-  navRail.append(navPrev, navNext);
-
-  // Pinned to the left of the strip, which is where three of the four desktop
-  // competitors put it and the only side tabs cannot push it off.
-  tabsEl.parentNode.insertBefore(navRail, tabsEl);
-
-  // **Make the strip the tabs' `offsetParent`** — a separate defect, found
-  // while measuring this one.
-  //
-  // `renderTabs()` keeps the active tab in view with
-  // `tabsEl.scrollLeft = activeTab.offsetLeft`, which is only true if
-  // `offsetLeft` is measured inside the strip. `.sheet-tabs` is statically
-  // positioned, so it is not an `offsetParent` and the tabs measure from
-  // `<body>` instead: every one of those numbers is inflated by the strip's own
-  // distance from the left of the page. Today that is ~14px and the
-  // over-scroll is invisible; the rail moves the strip ~120px right, which
-  // would have turned an invisible bug into "jump to Sheet1 and it is not on
-  // screen". One line, and the arithmetic in `renderTabs()` becomes true
-  // instead of nearly true.
-  tabsEl.style.position = "relative";
-
-  // Three things change what the rail should show: a rebuild of the strip
-  // (adds, deletes, renames, undo), a scroll of it, and a resize of it — the
-  // last of which is also how a host hiding the strip is noticed.
-  const mo = new MutationObserver(() => syncSheetNav());
-  mo.observe(tabsEl, { childList: true });
-  tabsEl.addEventListener("scroll", () => syncSheetNav(), { passive: true });
-  const ro = new ResizeObserver(() => syncSheetNav());
-  ro.observe(tabsEl);
-  editorSignal().addEventListener("abort", () => {
-    mo.disconnect();
-    ro.disconnect();
-    navRail = null;
-    navPrev = null;
-    navNext = null;
-    navAdd = null;
-    navAll = null;
-  });
-
-  // `renderTabs()` has already run by the time boot reaches here, so the first
-  // adoption is this call rather than the observer's.
-  syncSheetNav();
-}
+// Sheet tab navigation is rendered in React inside `SheetBar.tsx`.
 
 export function commitFreezeDrag(axis: "col" | "row", px: number, py: number): void {
   const F = state.freeze;
@@ -1008,33 +809,19 @@ export function moveTab(from: number, to: number): void {
   draw();
 }
 
-export function renameSheet(i: number, tabEl: HTMLElement | null): void {
-  if (!tabEl) return;
-  const old = tabEl.textContent ?? "";
-  const input = document.createElement("input");
-  input.className = "sheet-rename";
-  input.value = old;
-  tabEl.textContent = "";
-  tabEl.appendChild(input);
-  input.focus();
-  input.select();
-  let done = false;
-  const commit = (): void => {
-    if (done) return;
-    done = true;
-    const name = input.value.trim();
-    try { if (name && name !== old) wasm.session_rename_sheet(i, name); }
+export function renameSheet(i: number, _tabEl?: HTMLElement | null): void {
+  setSheetsUi({ renamingSheet: i });
+}
+
+export function commitRenameSheet(i: number, newName: string | null): void {
+  setSheetsUi({ renamingSheet: null });
+  if (newName !== null) {
+    const trimmed = newName.trim();
+    const old = sheetNameAt(i);
+    try { if (trimmed && trimmed !== old) wasm.session_rename_sheet(i, trimmed); }
     catch (e) { statusError(errText(e)); }
-    renderTabs();
-  };
-  input.addEventListener("keydown", (e) => {
-    e.stopPropagation();
-    if (e.key === "Enter") { commit(); e.preventDefault(); }
-    else if (e.key === "Escape") { done = true; renderTabs(); }
-  });
-  input.addEventListener("blur", commit);
-  input.addEventListener("click", (e) => e.stopPropagation());
-  input.addEventListener("dblclick", (e) => e.stopPropagation());
+  }
+  renderTabs();
 }
 
 /// The name of the document that is open, or null for one that never came

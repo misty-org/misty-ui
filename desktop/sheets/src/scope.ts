@@ -1,10 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { createContext, useCallback, useContext } from "react";
+import { createContext, useContext } from "react";
 import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { mountedSheetsRoot } from "./domRoot";
 import type { SheetsHost } from "./sheetsHost";
+
+/** Direct refs to the imperative spreadsheet canvas, inline cell editor, scrollbars, and file picker. */
+export interface SheetsSurfaceRefs {
+  gridWrap: HTMLDivElement | null;
+  grid: HTMLCanvasElement | null;
+  gridA11y: HTMLDivElement | null;
+  gridLive: HTMLDivElement | null;
+  inlineEdit: HTMLTextAreaElement | null;
+  vscroll: HTMLDivElement | null;
+  vthumb: HTMLDivElement | null;
+  hscroll: HTMLDivElement | null;
+  hthumb: HTMLDivElement | null;
+  formulaInput: HTMLTextAreaElement | null;
+  formulaBar: HTMLDivElement | null;
+  cellRef: HTMLInputElement | null;
+  fileInput: HTMLInputElement | null;
+  sheetBar: HTMLDivElement | null;
+  sheetTabs: HTMLDivElement | null;
+}
 
 /** One open workbook's editor: its state, its page and its host. Two workbooks open at once have two scopes
  *  and share nothing. */
@@ -14,14 +33,36 @@ export interface SheetsScope {
   readonly signal: AbortSignal;
   readonly stores: Map<string, StoreApi<object>>;
   readonly locals: Map<string, object>;
-  readonly elements: Map<string, HTMLElement>;
+  readonly surface: SheetsSurfaceRefs;
   host: SheetsHost | null;
 }
 
 const scopesByRoot = new WeakMap<HTMLElement, SheetsScope>();
 
 export function createScope(root: { html: HTMLElement; body: HTMLElement; signal: AbortSignal }): SheetsScope {
-  const scope: SheetsScope = { ...root, stores: new Map(), locals: new Map(), elements: new Map(), host: null };
+  const scope: SheetsScope = {
+    ...root,
+    stores: new Map(),
+    locals: new Map(),
+    surface: {
+      gridWrap: null,
+      grid: null,
+      gridA11y: null,
+      gridLive: null,
+      inlineEdit: null,
+      vscroll: null,
+      vthumb: null,
+      hscroll: null,
+      hthumb: null,
+      formulaInput: null,
+      formulaBar: null,
+      cellRef: null,
+      fileInput: null,
+      sheetBar: null,
+      sheetTabs: null,
+    },
+    host: null,
+  };
   scopesByRoot.set(root.html, scope);
   return scope;
 }
@@ -37,6 +78,10 @@ export function currentScope(): SheetsScope {
 export function maybeCurrentScope(): SheetsScope | null {
   const root = mountedSheetsRoot();
   return root ? (scopesByRoot.get(root.html) ?? null) : null;
+}
+
+export function surfaceOf(scope: SheetsScope = currentScope()): SheetsSurfaceRefs {
+  return scope.surface;
 }
 
 export const ScopeContext = createContext<SheetsScope | null>(null);
@@ -109,19 +154,4 @@ export function defineLocal<T extends object>(key: string, init: () => T): (scop
     }
     return value;
   };
-}
-
-export function useElementRef<T extends HTMLElement = HTMLElement>(name: string): (element: T | null) => void {
-  const scope = useScope();
-  return useCallback(
-    (element: T | null) => {
-      if (element) scope.elements.set(name, element);
-      else scope.elements.delete(name);
-    },
-    [scope, name],
-  );
-}
-
-export function elementOf<T extends HTMLElement = HTMLElement>(scope: SheetsScope, name: string): T | null {
-  return (scope.elements.get(name) as T | undefined) ?? scope.html.querySelector<T>(`#${CSS.escape(name)}`);
 }

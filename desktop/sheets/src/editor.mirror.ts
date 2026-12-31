@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The text helpers an open edit uses: the tinted mirror behind it, and the
-// "Keep waiting" offer after a stopped calculation.
+// Formula reference highlight mirror & "Keep waiting" offer backed by `sheetsUiSlice`.
 
-import { currentScope, elementOf } from "./scope";
 import {
   editSurface,
   fInput,
   inline,
   refMirrors,
 } from "./editor.core";
+import { setSheetsUi } from "./sheetsUiStore";
 
 const MIRROR_PROPS = [
   "fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing",
@@ -26,23 +25,19 @@ export function wasStopped(err: unknown): boolean {
 }
 
 export function clearKeepWaiting(): void {
-  elementOf(currentScope(), "keep-waiting")?.remove();
+  setSheetsUi({ keepWaiting: null });
 }
 
 export function offerKeepWaiting(what: string, again: () => void): void {
-  const bar = elementOf(currentScope(), "tb-status");
-  if (!bar || !bar.parentNode) return;
-  clearKeepWaiting();
-  const note = document.createElement("span");
-  note.className = "warn";
-  note.textContent = ` — stopped ${what} before it finished`;
-  bar.append(note);
-  const btn = document.createElement("button");
-  btn.id = "keep-waiting";
-  btn.className = "misty-sheets-btn keep-waiting";
-  btn.textContent = "Keep waiting";
-  btn.addEventListener("click", () => { btn.remove(); again(); });
-  bar.parentNode.insertBefore(btn, bar.nextSibling);
+  setSheetsUi({
+    keepWaiting: {
+      label: `Stopped ${what} before it finished`,
+      onAgain: () => {
+        setSheetsUi({ keepWaiting: null });
+        again();
+      },
+    },
+  });
 }
 
 export function relativeTime(iso: string | null | undefined): string {
@@ -60,29 +55,23 @@ export function relativeTime(iso: string | null | undefined): string {
   return new Date(then).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
-export function mirrorFor(surface: HTMLInputElement | HTMLTextAreaElement): HTMLDivElement {
+export function mirrorFor(surface: HTMLInputElement | HTMLTextAreaElement): HTMLDivElement | null {
   let m = refMirrors.get(surface);
   if (m) return m;
-  m = document.createElement("div");
-  m.className = "ref-mirror";
-  m.setAttribute("aria-hidden", "true");
-  // Inserted as a sibling so it shares the surface's containing block.
-  surface.parentNode?.insertBefore(m, surface);
-  refMirrors.set(surface, m);
-  // A multi-line surface scrolls by wheel and scrollbar too, not only when its
-  // text changes; the tint has to move with it or it slides off its tokens.
-  surface.addEventListener("scroll", () => {
-    m.scrollTop = surface.scrollTop;
-    m.scrollLeft = surface.scrollLeft;
-  }, { passive: true });
-  return m;
+  const existing = surface.parentElement?.querySelector<HTMLDivElement>(".ref-mirror") ?? null;
+  if (existing) {
+    refMirrors.set(surface, existing);
+    surface.addEventListener("scroll", () => {
+      existing.scrollTop = surface.scrollTop;
+      existing.scrollLeft = surface.scrollLeft;
+    }, { passive: true });
+  }
+  return existing;
 }
 
 export function syncMirrorBox(surface: HTMLElement, m: HTMLElement): void {
   const cs = getComputedStyle(surface);
   for (const prop of MIRROR_PROPS) m.style[prop] = cs[prop];
-  // A vertical scrollbar narrows the surface's text box; the mirror has none,
-  // so it is given the same width back as padding or the two wrap differently.
   const bar = surface.offsetWidth - surface.clientWidth
     - (parseFloat(cs.borderLeftWidth) || 0) - (parseFloat(cs.borderRightWidth) || 0);
   if (bar > 0) m.style.paddingRight = (parseFloat(cs.paddingRight) || 0) + bar + "px";
@@ -97,4 +86,3 @@ export function mirrorEdit(): void {
   if (editSurface === inline) fInput.value = inline.value;
   else inline.value = fInput.value;
 }
-

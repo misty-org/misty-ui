@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./styles/editor.css";
-import "./styles/ribbon.tokens.css";
-import "./styles/ribbon.css";
 import type { SheetsHost } from "./src/sheetsHost";
 import { bootEditor } from "./src/main";
 import { warmSheetsEngine } from "./src/editor.core";

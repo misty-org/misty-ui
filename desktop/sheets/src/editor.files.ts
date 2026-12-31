@@ -29,7 +29,7 @@
 // worker is ready falls back — one after it is a real answer about the file.
 
 import { editorSignal } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
+import { setSheetsUi } from "./sheetsUiStore";
 import { wasm } from "./editor.core";
 import { engineModule } from "./editor.macros";
 
@@ -124,45 +124,13 @@ export function yieldFrame(): Promise<void> {
 
 // --- The status-bar progress -------------------------------------------------
 
-function progressEl(): HTMLSpanElement | null {
-  let el = elementOf<HTMLSpanElement>(currentScope(), "file-progress");
-  if (el) return el;
-  const bar = elementOf(currentScope(), "tb-status");
-  if (!bar || !bar.parentNode) return null;
-  el = document.createElement("span");
-  el.id = "file-progress";
-  el.className = "file-progress";
-  el.setAttribute("role", "progressbar");
-  el.setAttribute("aria-valuemin", "0");
-  el.setAttribute("aria-valuemax", "100");
-  const fill = document.createElement("span");
-  fill.className = "file-progress-fill";
-  el.append(fill);
-  bar.parentNode.insertBefore(el, bar.nextSibling);
-  return el;
-}
-
 function showProgress(label: string, fraction: number | null): void {
-  const status = elementOf(currentScope(), "tb-status");
-  if (status && status.textContent !== label) status.textContent = label;
-  const el = progressEl();
-  if (!el) return;
-  el.setAttribute("aria-label", label);
-  const fill = el.firstChild as HTMLElement | null;
-  if (fraction === null) {
-    el.classList.add("indeterminate");
-    el.removeAttribute("aria-valuenow");
-    if (fill) fill.style.width = "";
-  } else {
-    const pct = Math.max(0, Math.min(100, Math.round(fraction * 100)));
-    el.classList.remove("indeterminate");
-    el.setAttribute("aria-valuenow", String(pct));
-    if (fill) fill.style.width = `${pct}%`;
-  }
+  const pct = fraction === null ? null : Math.max(0, Math.min(100, Math.round(fraction * 100)));
+  setSheetsUi({ statusText: label, statusKind: "normal", fileProgress: { label, pct } });
 }
 
 function hideProgress(): void {
-  elementOf(currentScope(), "file-progress")?.remove();
+  setSheetsUi({ fileProgress: null });
 }
 
 /// Esc stops the job, ahead of anything else Esc would do: while a file is

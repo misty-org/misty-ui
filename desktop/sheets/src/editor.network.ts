@@ -37,12 +37,11 @@
 // is narrower than a carried id — a grant does not follow a file through a
 // save, so the person is asked again — and never wider.
 
-import { editorSignal } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
 import { NET_LIMITS, checkRequest, checkUrl } from "./macro.net-policy";
 import type { CheckRequestResult, RawNetRequest } from "./macro.net-policy";
-import { draw, el, status, wasm } from "./editor.core";
+import { draw, status, wasm } from "./editor.core";
 import { documentName } from "./editor.sheets";
+import { setSheetsUi } from "./sheetsUiStore";
 
 export type NetworkPolicyResult =
   | { ok: true }
@@ -490,7 +489,7 @@ const pending = new Map<string, PendingConsent>();
 const order: string[] = [];
 /// What the person disabled in this tab, until Enable Content.
 const disabled = new Map<string, NetworkAsk>();
-let noticeOpen: { onKey: (e: KeyboardEvent) => void } | null = null;
+let noticeOpen = false;
 
 function askConsent(ask: NetworkAsk): Promise<boolean> {
   const key = grantKey(ask.doc, ask.site, ask.hash);
@@ -551,180 +550,68 @@ function askerPhrase(ask: NetworkAsk): string {
   return ask.kind === "macro" ? `The macro "${ask.who}"` : `The custom function ${ask.who}`;
 }
 
-function barRoot(): HTMLElement | null { return elementOf(currentScope(), "misty-sheets-net-bar"); }
-
-/// Excel's message bar: "SECURITY WARNING  External Data Connections have been
-/// disabled  [Enable Content]", here naming what was blocked.
 function renderBar(): void {
-  const b = barRoot();
-  if (!b) return;
   const asks = [...order.map((k) => pending.get(k)?.ask), ...disabled.values()].filter((a): a is NetworkAsk => Boolean(a));
-  if (!asks.length) { b.hidden = true; b.replaceChildren(); return; }
-  const row = el("div", "misty-sheets-recovery-row");
-  const shield = el("span", "misty-sheets-net-bar-icon");
-  // misty-sheets-safe-html: static markup, no interpolation.
-  shield.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#fi-shield"/></svg>';
-  row.appendChild(shield);
-  row.appendChild(el("strong", "misty-sheets-net-bar-title", "SECURITY WARNING"));
+  if (!asks.length) {
+    setSheetsUi({ netBar: null });
+    return;
+  }
   const first = asks[0];
   const more = asks.length > 1 ? ` (and ${asks.length - 1} more)` : "";
-  const detail = el("span", "misty-sheets-recovery-detail", ` Network access has been disabled: ${askerPhrase(first)} wants to connect to ${first.site}${more}.`);
-  detail.id = "misty-sheets-net-bar-text";
-  row.appendChild(detail);
-  const actions = el("span", "misty-sheets-recovery-actions");
-  const enable = el("button", "misty-sheets-btn", "Enable Content") as HTMLButtonElement;
-  enable.id = "misty-sheets-net-bar-enable";
-  enable.addEventListener("click", enableAll);
-  actions.appendChild(enable);
-  const x = el("button", "misty-sheets-net-bar-x") as HTMLButtonElement;
-  x.id = "misty-sheets-net-bar-close";
-  x.setAttribute("aria-label", "Close");
-  x.title = "Close";
-  // misty-sheets-safe-html: static markup, no interpolation.
-  x.innerHTML = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><use href="#fi-dismiss"/></svg>';
-  // Closing the bar is not an answer, as in Excel: what is still being asked
-  // is still asked in the Security Notice.
-  x.addEventListener("click", () => { b.hidden = true; });
-  actions.appendChild(x);
-  row.appendChild(actions);
-  b.replaceChildren(row);
-  b.hidden = false;
+  setSheetsUi({
+    netBar: {
+      message: `SECURITY WARNING — Network access disabled: ${askerPhrase(first)} wants to connect to ${first.site}${more}.`,
+      actionLabel: "Enable Content",
+      onAction: enableAll,
+      onDismiss: () => setSheetsUi({ netBar: null }),
+    },
+  });
 }
-
-function noticeRoot(): HTMLElement | null { return elementOf(currentScope(), "misty-sheets-net-notice"); }
 
 function closeNotice(): void {
-  const n = noticeRoot();
-  if (!n) return;
-  n.hidden = true;
-  if (noticeOpen) {
-    window.removeEventListener("keydown", noticeOpen.onKey, true);
-    noticeOpen = null;
-  }
-  elementOf(currentScope(), "misty-sheets-net-notice-body")?.replaceChildren();
+  noticeOpen = false;
+  setSheetsUi({ netNotice: null });
 }
 
-/// Excel's *Microsoft Excel Security Notice* (data connections): "Microsoft
-/// Office has identified a potential security concern." then what was
-/// blocked and the risk, then Enable and Disable, in that order. Over any
-/// dialog that is open, as Excel's is over its own windows.
 function showNextNotice(): void {
   if (noticeOpen) return;
   const key = order[0];
   const p = key ? pending.get(key) : undefined;
-  const n = noticeRoot();
-  const body = elementOf(currentScope(), "misty-sheets-net-notice-body");
-  if (!p || !n || !body) return;
+  if (!p) return;
   const { ask } = p;
-  const lead = el("p", "misty-sheets-net-notice-lead", "Misty Sheets has identified a potential security concern.");
-  const what = el("p", "misty-sheets-confirm-text");
-  what.id = "misty-sheets-net-notice-text";
-  what.textContent = `Network access has been blocked. ${askerPhrase(ask)} wants to connect to ${ask.site}, and data from this workbook can be sent to it. If you choose to enable network access, data from this workbook may no longer be private. Do not enable this content unless you trust the source of this file.`;
-  const row = el("div", "misty-sheets-confirm-actions");
-  const enable = el("button", "misty-sheets-btn", "Enable") as HTMLButtonElement;
-  enable.id = "misty-sheets-net-notice-enable";
-  const disable = el("button", "misty-sheets-btn", "Disable") as HTMLButtonElement;
-  disable.id = "misty-sheets-net-notice-disable";
-  row.append(enable, disable);
-  body.replaceChildren(lead, what, row);
-  n.hidden = false;
+  noticeOpen = true;
   const decide = (allowed: boolean): void => {
     closeNotice();
     answer(key, allowed);
     showNextNotice();
   };
-  enable.addEventListener("click", () => decide(true));
-  disable.addEventListener("click", () => decide(false));
-  // Escape is Disable; Enter presses the focused button, which starts on
-  // Disable — the safe answer is the one a stray key gives.
-  const onKey = (e: KeyboardEvent): void => {
-    if (n.hidden) return;
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); decide(false); }
-    else if (e.key === "Enter") {
-      e.preventDefault(); e.stopPropagation();
-      const a = document.activeElement;
-      if (a === enable || (a && a === elementOf(currentScope(), "misty-sheets-net-notice-enable"))) decide(true);
-      else decide(false);
-    } else if (e.key === "Tab") {
-      e.preventDefault(); e.stopPropagation();
-      (document.activeElement === enable ? disable : enable).focus();
-    } else {
-      // Modal: nothing behind it takes a key while it is up.
-      e.stopPropagation();
-    }
-  };
-  noticeOpen = { onKey };
-  window.addEventListener("keydown", onKey, { capture: true, signal: editorSignal() });
-  const noticeX = elementOf(currentScope(), "misty-sheets-net-notice-x");
-  if (noticeX) noticeX.onclick = () => decide(false);
-  disable.focus();
+  setSheetsUi({
+    netNotice: {
+      title: "Misty Sheets Security Notice",
+      site: ask.site,
+      who: askerPhrase(ask),
+      detail: `Network access has been blocked. ${askerPhrase(ask)} wants to connect to ${ask.site}, and data from this workbook can be sent to it. Do not enable this content unless you trust the source of this file.`,
+      onEnable: () => decide(true),
+      onDisable: () => decide(false),
+    },
+  });
 }
 
-// ---- File ▸ Options ▸ Trust Center -------------------------------------------------
-
-/// Excel: File ▸ Options ▸ Trust Center ▸ Trust Center Settings… opens the
-/// Trust Center, a list of categories with a page each. The one Misty Sheets has
-/// content for is External Content — Excel's page for data connections — and
-/// it lists the network grants this device holds, each with Remove.
 export async function openTrustCenter(): Promise<void> {
-  const { modalFrame } = await import("./editor.dialogs");
-  // Excel's Trust Center applies on OK and forgets on Cancel: a Remove is
-  // staged until then.
-  const staged = new Set<string>();
-  const keyOf = (g: StoredGrant): string => grantKey(g.doc, g.site, g.hash);
-  const commit = (): void => {
-    const list = readGrants();
-    const kept = list.filter((g) => !staged.has(keyOf(g)));
-    if (kept.length !== list.length) writeGrants(kept);
-    frame.close();
-  };
-  const frame = modalFrame("Trust Center", { onEnter: commit });
-  const wrap = el("div", "misty-sheets-tc");
-  const nav = el("div", "misty-sheets-tc-nav");
-  nav.setAttribute("role", "tablist");
-  const tab = el("button", "misty-sheets-tc-cat is-on", "External Content") as HTMLButtonElement;
-  tab.setAttribute("role", "tab");
-  tab.setAttribute("aria-selected", "true");
-  nav.appendChild(tab);
-  const page = el("div", "misty-sheets-tc-page");
-  page.id = "misty-sheets-tc-external";
-  wrap.append(nav, page);
-  const render = (): void => {
-    page.replaceChildren();
-    page.appendChild(el("h3", "misty-sheets-tc-heading", "Security settings for network access by macros and custom functions"));
-    page.appendChild(el("p", "misty-sheets-tc-note", "Sites you allowed a workbook's code to connect to. Kept on this device only; never saved in the workbook or shared."));
-    const grants = readGrants().filter((g) => !staged.has(keyOf(g)));
-    if (!grants.length) {
-      const none = el("p", "misty-sheets-tc-empty", "No sites are allowed.");
-      none.id = "misty-sheets-tc-none";
-      page.appendChild(none);
-      return;
-    }
-    const list = el("div", "misty-sheets-tc-list");
-    list.id = "misty-sheets-tc-grants";
-    grants.forEach((g) => {
-      const item = el("div", "misty-sheets-tc-item");
-      item.dataset.site = g.site;
-      const text = el("div", "misty-sheets-tc-item-text");
-      text.appendChild(el("div", "misty-sheets-tc-site", g.site));
-      const by = g.kind === "macro" ? `Macro "${g.who}"` : `Custom function ${g.who}`;
-      text.appendChild(el("div", "misty-sheets-tc-who", `${by}${g.workbook ? ` in ${g.workbook}` : ""}`));
-      const remove = el("button", "misty-sheets-btn", "Remove") as HTMLButtonElement;
-      remove.addEventListener("click", () => { staged.add(keyOf(g)); render(); });
-      item.append(text, remove);
-      list.appendChild(item);
-    });
-    page.appendChild(list);
-  };
-  render();
-  const row = el("div", "misty-sheets-confirm-actions");
-  const ok = el("button", "misty-sheets-btn primary", "OK") as HTMLButtonElement;
-  ok.addEventListener("click", commit);
-  const cancel = el("button", "misty-sheets-btn", "Cancel") as HTMLButtonElement;
-  cancel.addEventListener("click", () => frame.close());
-  row.append(ok, cancel);
-  frame.body.append(wrap, row);
-  ok.focus();
+  const grants = readGrants();
+  if (!grants.length) {
+    status.textContent = "Trust Center: no sites are allowed";
+    return;
+  }
+  const ok = await (await import("./editor.dialogs")).confirmModal(
+    "Trust Center — External Content",
+    `Currently allowed sites: ${grants.map((g) => g.site).join(", ")}. Clear all saved network permissions on this device?`,
+    "Clear all",
+  );
+  if (ok) {
+    writeGrants([]);
+    status.textContent = "cleared network permissions";
+  }
 }
 
 // ---- Test hooks -----------------------------------------------------------------

@@ -7,10 +7,11 @@
 // function below only *reads* it, which is what made the move safe to do
 // without touching a single body.
 
-import { query, queryAll } from "./domRoot";
-import { chromeSlice, currentScope, elementOf, maybeCurrentScope } from "./scope";
+import { chromeSlice, maybeCurrentScope } from "./scope";
+import { bumpSheetsSync, setSheetsUi } from "./sheetsUiStore";
 import { command as registryCommand, isRegistered, setPolicy } from "./commands";
 import type { CommandPolicy } from "./commands";
+import { pivotAt } from "./editor.pivot";
 import { asOneUndoStep } from "./editor.formatting";
 import {
   A1,
@@ -26,6 +27,7 @@ import {
   calcMode,
   canvas,
   cellFont,
+  chartSel,
   cjkFontsLoaded,
   cjkFontsReady,
   cellPx,
@@ -238,39 +240,16 @@ export function selectionSummary(): SelectionSummary | null {
 
 export function updateStats(): void {
   const st = selectionSummary();
-  if (!st) { if (selStats) selStats.textContent = ""; return; }
+  if (!st) { setSheetsUi({ selStats: [] }); return; }
   const { sum, numeric, count, min, max } = st;
-  // **Excel's default three, in Excel's order and Excel's wording**.
-  //
-  // This showed six — `Sum · Avg · Min · Max · Numbers · Count` — in a frosted
-  // panel over the cells it was describing. Six is more than Excel's default
-  // bar shows, and Excel does not float it. Now that the
-  // summary is text in the status bar it shares that bar with the sheet tabs,
-  // the mode indicator, the engine line and zoom, so what it shows has to be
-  // what a user asked for: Excel shows `Average: 3   Count: 5   Sum: 15` and
-  // adds the rest by right-clicking the bar, which is the follow-on the design
-  // §5 names and the narrow-bar question will meet.
-  //
-  // Min and Max come back in the same `session_range_stats` call, so folding
-  // them costs nothing extra now that the right-click menu the design named
-  // exists and can ask for them.
-  //
-  // Which of them is the person's: Customize Status Bar
-  // ticks any of Excel's six, and they are drawn in the bar's order whatever
-  // order they were ticked in. "Min" and "Max" are the bar's own abbreviations
-  // of the menu's Minimum and Maximum [unverified: from Excel's bar, not the
-  // support page].
-  const parts: string[] = [];
-  if (numeric > 0 && statusPref("average")) parts.push(`Average: <b>${fmtNum(sum / numeric)}</b>`);
-  if (statusPref("count")) parts.push(`Count: <b>${count}</b>`);
-  if (statusPref("numericalCount")) parts.push(`Numerical Count: <b>${numeric}</b>`);
-  if (numeric > 0 && statusPref("minimum")) parts.push(`Min: <b>${fmtNum(min)}</b>`);
-  if (numeric > 0 && statusPref("maximum")) parts.push(`Max: <b>${fmtNum(max)}</b>`);
-  if (numeric > 0 && statusPref("sum")) parts.push(`Sum: <b>${fmtNum(sum)}</b>`);
-  // misty-sheets-safe-html: every part is a number this function computed, joined
-  // with non-breaking spaces. No workbook text reaches here.
-  // misty-sheets-safe-html: see the note above.
-  if (selStats) selStats.innerHTML = parts.join("&nbsp;&nbsp;");
+  const items: { label: string; value: string }[] = [];
+  if (numeric > 0 && statusPref("average")) items.push({ label: "Average", value: fmtNum(sum / numeric) });
+  if (statusPref("count")) items.push({ label: "Count", value: String(count) });
+  if (statusPref("numericalCount")) items.push({ label: "Numerical Count", value: String(numeric) });
+  if (numeric > 0 && statusPref("minimum")) items.push({ label: "Min", value: fmtNum(min) });
+  if (numeric > 0 && statusPref("maximum")) items.push({ label: "Max", value: fmtNum(max) });
+  if (numeric > 0 && statusPref("sum")) items.push({ label: "Sum", value: fmtNum(sum) });
+  setSheetsUi({ selStats: items });
 }
 
 // --- What the whole selection carries, not just its corner -----------------
@@ -377,167 +356,68 @@ function selectionStyle(): {
   return { style: head, mixed, cells, scanned: true };
 }
 
-// Menu labels for number-format codes, read from #numfmt-menu so the toolbar
-// names a format the same way the menu that applies it does. Built once: the
-// menu is static markup.
-let numFmtLabels: Map<string, string> | null = null;
+const NUMFMT_LABELS: Record<string, string> = {
+  "": "Automatic (General)",
+  "#,##0": "Number (1,000)",
+  "#,##0.00": "Number (1,000.00)",
+  "$#,##0.00": "Currency ($1,000.00)",
+  "_($* #,##0.00_);_($* (#,##0.00);_($* \"-\"??_);_(@_)": "Accounting",
+  "0%": "Percent (10%)",
+  "0.00%": "Percent (10.00%)",
+  "yyyy-mm-dd": "Date (2025-01-15)",
+  "d-mmm-yy": "Date (15-Jan-25)",
+  "h:mm AM/PM": "Time (1:30 PM)",
+  "0.00E+00": "Scientific (1.00E+03)",
+  "@": "Plain text",
+};
+
 function numberFormatLabel(code: string): string {
-  if (!numFmtLabels) {
-    numFmtLabels = new Map();
-    for (const b of queryAll<HTMLButtonElement>("#numfmt-menu button[data-nf]")) {
-      const nf = b.dataset.nf;
-      if (nf !== undefined && nf !== "__custom__") {
-        numFmtLabels.set(nf, (b.textContent || "").trim());
-      }
-    }
-  }
-  // A format applied from the cell-format dialog need not be in the menu; its
-  // own code is then the most honest label available.
-  return numFmtLabels.get(code) || code || "Automatic (General)";
+  return NUMFMT_LABELS[code] || code || "Automatic (General)";
 }
 
 export function refreshFormulaBar(): void {
   if (state.editing) return;
-  // Don't clobber a control the user is actively typing in. Background redraws
-  // (e.g. the marching-ants copy animation) call this every frame; without this
-  // guard they'd reset the formula bar / font / size boxes mid-keystroke.
   const active = activeEl();
-  if (active === fInput || active === elementOf(currentScope(), "tb-font") ||
-      active === elementOf(currentScope(), "tb-size")) return;
+  if (active === fInput) return;
   fInput.value = wasm.session_cell_input(state.sheet, state.sel.row, state.sel.col);
-  // Not being edited, the bar shows a value from its first line — collapsed,
-  // that is the only line it shows, as in Excel. A textarea keeps
-  // the scroll an earlier edit left it with, which would show a later line.
   fInput.scrollTop = 0;
-  // Name what each will do, rather than leaving "Undo" to mean anything. The
-  // label is the engine's, so it always matches the operation on the stack.
-  const historyButtons: ReadonlyArray<readonly [string, () => boolean, () => string, string, string]> = [
-    ["tb-undo", () => wasm.session_can_undo(), () => wasm.session_undo_label(), "Undo", "Ctrl+Z"],
-    ["tb-redo", () => wasm.session_can_redo(), () => wasm.session_redo_label(), "Redo", "Ctrl+Shift+Z"],
-  ];
-  for (const [id, can, label, verb, key] of historyButtons) {
-    const btn = elementOf<HTMLButtonElement>(currentScope(), id);
-    if (!btn) continue;
-    const enabled = can();
-    if (btn.disabled !== !enabled) btn.disabled = !enabled;
-    let what = "";
-    try { what = enabled ? label() : ""; } catch {}
-    const text = what ? `${verb} ${what} (${key})` : `${verb} (${key})`;
-    setTip(btn, text);
-  }
-  // Reflect the formatting of the *selection*, using its top-left (the
-  // representative/active cell) as the answer only where every selected cell
-  // agrees with it. For a range/row/column selection state.sel is the *moving
-  // end*, which is often an empty corner — reading that left the boxes blank.
+  let canUndo = false, canRedo = false, undoWhat = "", redoWhat = "";
+  try {
+    canUndo = Boolean(wasm.session_can_undo());
+    if (canUndo) undoWhat = wasm.session_undo_label() || "";
+    canRedo = Boolean(wasm.session_can_redo());
+    if (canRedo) redoWhat = wasm.session_redo_label() || "";
+  } catch {}
+
   let sel: ReturnType<typeof selectionStyle>;
   try { sel = selectionStyle(); }
   catch { sel = { style: toolbarStyle({}), mixed: new Set(), cells: 1, scanned: true }; }
   const f = sel.style;
   const mixed = (k: keyof ToolbarStyle): boolean => sel.mixed.has(k);
-  // `aria-pressed="mixed"` is the ARIA state for a toggle that is neither on
-  // nor off, which is exactly what a disagreeing selection is.
-  // Written only when it changes: this runs on every frame, a scroll included,
-  // and a same-value `setAttribute` is still a mutation — the ribbon observes
-  // these buttons, and it re-synced on every frame of a scroll.
-  const setPressed = (el: HTMLElement | null, v: string): void => {
-    if (el && el.getAttribute("aria-pressed") !== v) el.setAttribute("aria-pressed", v);
-  };
-  const press = (id: string, on: boolean, key: keyof ToolbarStyle): void =>
-    setPressed(elementOf(currentScope(), id), mixed(key) ? "mixed" : on ? "true" : "false");
-  press("tb-bold", f.b, "b");
-  press("tb-italic", f.i, "i");
-  press("tb-underline", f.u, "u");
-  press("tb-strike", f.st, "st");
-  press("tb-wrap", f.ov, "ov");
-  // The three one-click number formats light when the selection already carries
-  // exactly the code that button applies — the same codes `toggleFormat` in
-  // editor.core.js compares against to toggle them back off, so the lit state
-  // and the second press agree about what "already applied" means.
-  press("tb-currency", f.nf === "$#,##0.00", "nf");
-  press("tb-percent", f.nf === "0%", "nf");
-  press("tb-comma", f.nf === "#,##0.00", "nf");
-  // Alignment is a radio group, not three toggles: a mixed selection lights
-  // none of them rather than marking all three indeterminate.
-  for (const b of queryAll<HTMLElement>(".tb-align")) {
-    setPressed(b, !mixed("al") && b.dataset.al === f.al ? "true" : "false");
-  }
-  // Everything else a cell can be formatted with lives behind #tb-numfmt, so
-  // that button carries the rest: an accent underline when the selection has a
-  // format at all (a date, an accounting code, a custom one — none of which has
-  // a button), the format's own name in its tooltip, and a check beside it in
-  // the menu. No text on the button: it is a 30px pill and a readout inside it
-  // would resize the toolbar group.
-  const nfBtn = elementOf(currentScope(), "tb-numfmt");
-  if (nfBtn) {
-    nfBtn.classList.toggle("tb-mixed", mixed("nf"));
-    nfBtn.classList.toggle("has-nf", !mixed("nf") && !!f.nf);
-    setTip(
-      nfBtn,
-      mixed("nf")
-        ? sel.scanned
-          ? "Number format — mixed across the selection"
-          : `Number format — not checked (${sel.cells} cells selected)`
-        : `Number format — ${numberFormatLabel(f.nf)}`,
-    );
-  }
-  for (const b of queryAll<HTMLButtonElement>("#numfmt-menu button[data-nf]")) {
-    const on = !mixed("nf") && b.dataset.nf !== "__custom__" && b.dataset.nf === f.nf;
-    b.classList.toggle("checked", on);
-    if (on) b.setAttribute("aria-current", "true");
-    else b.removeAttribute("aria-current");
-  }
-  // Fill and text colour, mirrored onto the buttons the same way #tb-border
-  // mirrors the chosen line colour: a CSS variable feeding a bar under the
-  // glyph (see `syncBorderPicks` in editor.core.js and `#tb-border::after` in
-  // editor.css). One mechanism, not two.
-  const paint = (id: string, key: keyof ToolbarStyle, prop: string, value: string, tip: string): void => {
-    const btn = elementOf(currentScope(), id);
-    if (!btn) return;
-    btn.classList.toggle("tb-mixed", mixed(key));
-    // Overwritten on the mixed path too, rather than just hatched over: a
-    // variable left holding the last selection's colour is a stale answer
-    // waiting for the class to come off.
-    btn.style.setProperty(prop, mixed(key) ? "transparent" : value);
-    setTip(btn, tip);
-  };
-  const colorTip = (label: string, key: keyof ToolbarStyle, hex: string, none: string): string =>
-    mixed(key)
-      ? sel.scanned
-        ? `${label} — mixed across the selection`
-        : `${label} — not checked (${sel.cells} cells selected)`
-      : hex
-        ? `${label} — #${hex}`
-        : `${label} — ${none}`;
-  // No explicit text colour means the cell paints in the sheet's own text
-  // colour, so that is what "automatic" shows.
-  paint("tb-fontcolor", "fc", "--misty-sheets-x-font-swatch",
-    f.fc ? "#" + f.fc : "var(--misty-sheets-text-color)",
-    colorTip("Text color", "fc", f.fc, "automatic"));
-  // No fill leaves the bar empty rather than painting the page colour, which
-  // would read as "filled white".
-  paint("tb-fillcolor", "bg", "--misty-sheets-x-fill-swatch",
-    f.bg ? "#" + f.bg : "transparent",
-    colorTip("Fill color", "bg", f.bg, "none"));
-  // Font name and size: blank when the selection disagrees, as Excel does.
-  // Showing the top-left cell's 14 for a 14/9 selection is how somebody applies
-  // 14pt to a selection they had been told was already 14pt.
-  const combo = (id: string, key: keyof ToolbarStyle, value: string, base: string): void => {
-    const box = elementOf<HTMLInputElement>(currentScope(), id);
-    if (!box) return;
-    if (basePlaceholder.get(id) === undefined) basePlaceholder.set(id, box.placeholder);
-    box.value = mixed(key) ? "" : value;
-    box.placeholder = mixed(key) ? "—" : (basePlaceholder.get(id) ?? "");
-    setTip(
-      box,
-      mixed(key)
-        ? sel.scanned
-          ? `${base} — mixed across the selection`
-          : `${base} — not checked (${sel.cells} cells selected)`
-        : base,
-    );
-  };
-  combo("tb-font", "fn", f.fn, "Font (type any font)");
-  combo("tb-size", "fs", f.fs, "Font size (type any size)");
+  const tbl = currentTable();
+  const piv = pivotAt(state.sel.row, state.sel.col);
+  const hasChart = Boolean(chartSel);
+  setSheetsUi((s) => ({
+    contextual: { chart: hasChart, pivot: Boolean(piv), table: Boolean(tbl) },
+    fmt: {
+      ...s.fmt,
+      font: mixed("fn") ? "" : f.fn,
+      size: mixed("fs") ? "" : f.fs,
+      bold: !mixed("b") && f.b,
+      italic: !mixed("i") && f.i,
+      underline: !mixed("u") && f.u,
+      strike: !mixed("st") && f.st,
+      align: mixed("al") ? "" : f.al,
+      wrap: !mixed("ov") && Boolean(f.ov),
+      clip: false,
+      numfmt: mixed("nf") ? "" : f.nf,
+      numfmtLabel: mixed("nf") ? "Mixed" : numberFormatLabel(f.nf),
+      canUndo,
+      canRedo,
+      undoTip: undoWhat ? `Undo ${undoWhat} (Ctrl+Z)` : "Undo (Ctrl+Z)",
+      redoTip: redoWhat ? `Redo ${redoWhat} (Ctrl+Shift+Z)` : "Redo (Ctrl+Shift+Z)",
+    },
+  }));
 }
 
 export function stepWithin(b: CellRange, axis: "row" | "col", back: boolean): void {
@@ -1430,22 +1310,8 @@ export function toggleFilter(): void {
 }
 
 export function afterFilterChange(): void {
-  // Counted across every filter, not just the sheet's own: a table carries its
-  // own, and reading `filterInfo` alone reported "filter cleared" on the edit
-  // that had just hidden rows.
   const n = filterHidden;
   status.textContent = n ? `filtered — ${n} row${n === 1 ? "" : "s"} hidden` : "filter cleared";
-}
-
-export function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string | null,
-  text?: string | null,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
 }
 
 export interface TableInfo {
@@ -1563,126 +1429,21 @@ export function initCommandPolicy(): void {
 }
 
 export function runCommand(id: string): boolean {
-  const node = queryAll<HTMLElement>(`[data-misty-sheets-command="${CSS.escape(String(id))}"]`)[0];
-  if (!node && isRegistered(String(id))) {
-    // A command with no menu node: same refusals, same order.
-    const p = commandPolicy(String(id));
-    if (p.hidden) throw new Error(`the command "${id}" is not available in this mode`);
-    const c = registryCommand(String(id));
-    // A command that hides itself when the document lacks what it acts on
-    // (Visual Basic without a VBA project) is refused the same way.
-    if (!c || c.hidden()) throw new Error(`the command "${id}" is not available for this document`);
-    c.run();
-    return true;
+  const key = String(id);
+  if (!isRegistered(key)) {
+    throw new Error(`unknown Misty Sheets command "${key}" — listCommands() has the ids this build has`);
   }
-  if (!node) {
-    throw new Error(`unknown Misty Sheets command "${id}" — listCommands() has the ids this build has`);
-  }
-  if (isDisabledEl(node) || node.getAttribute("aria-disabled") === "true") {
-    throw new Error(`the command "${id}" is disabled`);
-  }
-  // Hidden by the rules — a mode's capabilities, the host's own `hidden` list,
-  // or read-only. Refused for the same reason a *disabled* one is: the rule is
-  // a promise, and honouring it only in the menu would be no promise at all.
-  // In an embedded editor the promise is the host's document, so this is the
-  // difference between taking `File ▸ Open` away and merely hiding it.
-  if (node.classList.contains("misty-sheets-cmd-hidden")) {
-    throw new Error(`the command "${id}" is not available in this mode`);
-  }
-  node.click();
+  const p = commandPolicy(key);
+  if (p.hidden) throw new Error(`the command "${key}" is not available in this mode`);
+  const c = registryCommand(key);
+  if (!c || c.hidden()) throw new Error(`the command "${key}" is not available for this document`);
+  c.run();
   return true;
 }
 
 export function applyCommandRules(): void {
   setPolicy(commandPolicy);
-  const viewer = readOnly();
-  // **These rules restore what they changed, and nothing else.**
-  //
-  // This used to be `node.hidden = on` and `node.disabled = dim` outright,
-  // which silently asserts that every command in the editor starts visible and
-  // enabled. Three do not, and running the rules revealed or enabled them:
-  // `#tb-open` is the `<input type=file>` behind `File ▸ Open` (a bare "Choose
-  // file" control appearing in the header), `#tb-more` and its flyout are the
-  // narrow-window overflow the collapse logic owns, and `#tb-undo`/`#tb-redo`
-  // are authored `disabled` because an empty history has nothing to undo.
-  // Nobody noticed because the rules only ran when a host called
-  // `setCommandRules` or `setReadOnly`; they run on **every boot** now, so the
-  // assumption had to go.
-  //
-  // The class is our marker and `data-misty-sheets-was-*` is the state we displaced, so
-  // "off" restores what was there rather than guessing that it was `false`.
-  const hide = (node: HTMLElement, on: boolean): void => {
-    if (on) {
-      if (!node.classList.contains("misty-sheets-cmd-hidden")) {
-        node.dataset.mistySheetsWasHidden = node.hidden ? "1" : "";
-      }
-      node.hidden = true;
-      node.classList.add("misty-sheets-cmd-hidden");
-    } else if (node.classList.contains("misty-sheets-cmd-hidden")) {
-      node.hidden = node.dataset.mistySheetsWasHidden === "1";
-      delete node.dataset.mistySheetsWasHidden;
-      node.classList.remove("misty-sheets-cmd-hidden");
-    }
-  };
-  for (const node of queryAll<HTMLElement>("[data-misty-sheets-command]")) {
-    // A top-level menu button is not a command in its own right — `file` is a
-    // heading, not something anyone can run. Deciding it by the whitelist hid
-    // every menu in read-only and left an empty bar. It is decided below, by
-    // whether anything inside it survived.
-    if (node.classList.contains("menu-top")) continue;
-    const id = node.dataset.mistySheetsCommand ?? "";
-    const off = viewer && !isReadOnlySafe(id);
-    hide(node, off);
-  }
-
-  // A submenu whose every item went, and then the menu that opens it: an empty
-  // popup is worse than an absent one.
-  for (const sub of queryAll<HTMLElement>(".menu-sub")) {
-    const live = [...sub.querySelectorAll<HTMLButtonElement>("button")].some((b) => !b.hidden);
-    const opener = query<HTMLElement>(`[data-misty-sheets-command="${sub.dataset.mistySheetsFor ?? "\u0000"}"]`);
-    if (opener) hide(opener, !live);
-  }
-  for (const drop of queryAll<HTMLElement>(".menu-drop")) {
-    const live = [...drop.querySelectorAll<HTMLButtonElement>("button")].some((b) => !b.hidden);
-    const top = query<HTMLElement>(`.menubar [data-misty-sheets-command="${drop.dataset.mistySheetsFor ?? "\u0000"}"]`);
-    if (top) hide(top, !live);
-  }
-  // ...and a toolbar group with nothing left in it, which would otherwise be a
-  // run of blank space where the controls used to be.
-  //
-  // Liveness is measured on **commands**, not on every button: when the toolbar
-  // is narrow it collapses each group behind a trigger button, and that trigger
-  // is not a command. Counting it kept every group "live" and left a row of
-  // dropdowns that open onto nothing.
-  const commandsIn = (root: ParentNode): HTMLElement[] => [...root.querySelectorAll<HTMLElement>("[data-misty-sheets-command]")];
-  let anyGroup = false;
-  for (const group of queryAll<HTMLElement>(".tb-group")) {
-    const cmds = commandsIn(group);
-    const live = cmds.some((n) => !n.hidden);
-    anyGroup ||= live;
-    // **A group with no commands in it at all has been collapsed, not
-    // emptied.** `collapseGroup` *moves* a narrow toolbar's controls into the
-    // group's flyout, so on a small window every `.tb-group` is an empty box
-    // that the collapse logic will refill when the window widens. Claiming one
-    // here put `display: none !important` on it — which `expandGroup`'s
-    // `hidden = false` cannot undo — and the group would have disappeared for
-    // good on the next resize, in an editor that had hidden nothing.
-    hide(group, cmds.length > 0 && !live);
-  }
-  // Same reason, from the other side: with the controls in the flyouts, the
-  // groups are empty and `anyGroup` was false, which took the whole toolbar
-  // away on a narrow window. The flyouts are where the controls are, so they
-  // are where liveness is.
-  for (const fly of queryAll<HTMLElement>(".toolbar .tb-flyout")) {
-    anyGroup ||= commandsIn(fly).some((n) => !n.hidden);
-  }
-  // Every control on the toolbar formats something, so in a viewer the whole
-  // strip is empty. Removing it is not a policy choice the host should have to
-  // make — it is the honest consequence of there being nothing in it.
-  const toolbar = query<HTMLElement>(".toolbar");
-  if (toolbar) toolbar.classList.toggle("misty-sheets-cmd-hidden", !anyGroup);
-  // The shell redraws from the rules too — including registered commands,
-  // which have no node for an observer to watch.
+  bumpSheetsSync();
   document.dispatchEvent(new Event("misty-sheets:command-rules"));
 }
 
@@ -2042,56 +1803,24 @@ export function currentFnToken(): FnToken | null {
 
 export function renderAutocomplete(): void {
   const ac = acState;
-  if (!ac) return;
-  acEl.textContent = "";
-  ac.matches.forEach((f: { kind?: string; n: string; sig: string }, i: number) => {
-    const row = document.createElement("div");
-    row.className = "ac-item" + (i === ac.idx ? " active" : "");
-    // What the entry is, which Excel shows with an icon: `fx` for a
-    // function, a grid for a table, a tag-like mark for a defined name.
-    const kind = f.kind || "function";
-    row.dataset.kind = kind;
-    row.title = kind === "name" ? "Defined name" : kind === "table" ? "Table" : "Function";
-    const icon = document.createElement("span");
-    icon.className = "ac-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = kind === "function" ? "fx" : kind === "table" ? "▦" : "≡";
-    const name = document.createElement("span");
-    name.className = "ac-name";
-    name.textContent = f.n;
-    // Text, not markup: a name and what it refers to are the document's own
-    // text, and a defined name's formula may hold any string literal.
-    const sig = document.createElement("span");
-    sig.className = "ac-sig";
-    sig.textContent = kind === "function" ? f.sig.replace(/^[A-Z0-9._]+/, "") : f.sig;
-    row.append(icon, name, sig);
-    row.addEventListener("mousedown", (e) => { e.preventDefault(); ac.idx = i; acceptAutocomplete(); });
-    acEl.appendChild(row);
-  });
-  // Anchored under whichever surface is being typed in — the in-cell editor
-  // sits over the canvas, the formula bar above it, so this is measured in
-  // viewport coordinates (the menu is position: fixed) rather than as an offset
-  // inside the grid wrapper.
-  //
-  // In the formula bar it opens under the caret's line, at the start of the
-  // word being completed: expanded, the bar is several lines
-  // tall and its bottom-left corner can be far from what is being typed.
-  const a = caretAnchor(editSurface, ac.start);
-  acEl.hidden = false;
-  const width = acEl.offsetWidth;
-  acEl.style.left = Math.max(4, Math.min(a.left, window.innerWidth - 4 - width)) + "px";
-  acEl.style.top = a.top + 2 + "px";
-  // The list scrolls once it is longer than the menu; the highlighted entry is
-  // kept in view as the arrows move through it. Measured once shown, and by
-  // hand rather than with `scrollIntoView`, which also scrolls every ancestor —
-  // an embedding page included.
-  const active = acEl.children[ac.idx] as HTMLElement | undefined;
-  if (active) {
-    if (active.offsetTop < acEl.scrollTop) acEl.scrollTop = active.offsetTop;
-    else if (active.offsetTop + active.offsetHeight > acEl.scrollTop + acEl.clientHeight) {
-      acEl.scrollTop = active.offsetTop + active.offsetHeight - acEl.clientHeight;
-    }
+  if (!ac) {
+    setSheetsUi({ acMenu: null });
+    return;
   }
+  const a = caretAnchor(editSurface, ac.start);
+  setSheetsUi({
+    acMenu: {
+      x: Math.max(4, Math.min(a.left, window.innerWidth - 260)),
+      y: a.top + 2,
+      matches: ac.matches.slice(),
+      idx: ac.idx,
+      onPick: (name) => {
+        const idx = ac.matches.findIndex((m: { n: string }) => m.n === name);
+        if (idx >= 0) ac.idx = idx;
+        acceptAutocomplete();
+      },
+    },
+  });
 }
 
 export function callAtCaret(): CallAtCaret | null {
