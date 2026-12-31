@@ -41,7 +41,8 @@ import * as selection from "./editor.selection";
 import * as text from "./editor.text";
 import { errorDialog } from "./editor.dialogs";
 import { editorSignal } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
+import { surfaceOf } from "./scope";
+import { isModalOpen } from "./slidesUiStore";
 
 export interface RichRun {
   text: string;
@@ -98,8 +99,7 @@ let plainNext = false;                    // Ctrl+Shift+V: the coming paste is t
 
 /// Whether keys and events belong to the slide editor, not a dialog or a field.
 function ours(target: EventTarget | null): boolean {
-  const modal = elementOf(currentScope(), "misty-slides-modal");
-  if (!state.deck || (modal && !modal.hidden) || slides.showing()) return false;
+  if (!state.deck || isModalOpen() || slides.showing()) return false;
   if (text.editing()) return true;
   const raw = target || document.activeElement;
   const t = raw instanceof Element ? raw : null;
@@ -142,7 +142,7 @@ function paneSlides(): number[] {
 const slidesFocused = (): boolean => paneActive && !text.editing() && !!state.deck?.count;
 
 function markExtra(): void {
-  const list = elementOf(currentScope(), "thumbs");
+  const list = surfaceOf().thumbs;
   if (!list) return;
   for (const child of list.children) {
     const li = child as HTMLElement;
@@ -574,7 +574,7 @@ export function init(): void {
     if (e.target.closest("#slide-pane")) { paneActive = true; if (text.editing()) text.stop(); }
     else if (e.target.closest("#stage")) paneActive = false;
   }, { capture: true, signal });
-  const list = elementOf(currentScope(), "thumbs");
+  const list = surfaceOf().thumbs;
   list?.addEventListener("click", (e: MouseEvent) => {
     const li = e.target instanceof Element ? e.target.closest<HTMLElement>(".thumb") : null;
     if (!li) return;

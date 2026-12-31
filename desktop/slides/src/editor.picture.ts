@@ -13,12 +13,12 @@
 
 import { register } from "./commands";
 import { state, request, status } from "./editor.core";
-import { queueSync, selectTab } from "./ribbon";
+import { queueSync, selectTab } from "./chromeBridge";
 import { errorDialog } from "./editor.dialogs";
 import * as slides from "./editor.slides";
 import * as selection from "./editor.selection";
 import { editorSignal } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
+import { surfaceOf } from "./scope";
 
 export interface PictureSelection {
   index: number;
@@ -66,7 +66,7 @@ let layer: HTMLDivElement | null = null;
 let wasPicture = false;
 
 export const pictureSelected = (): boolean => !!state.deck && !!sel && !!(sel.flags & PICTURE) && selection.selectedNodes().length === 1;
-const scale = (): number => (elementOf(currentScope(), "slide-frame")?.clientWidth ?? 0) / (state.deck?.width ?? 1);
+const scale = (): number => (surfaceOf().slideFrame?.clientWidth ?? 0) / (state.deck?.width ?? 1);
 
 async function call<T = unknown>(fn: string, args: unknown[]): Promise<{ value: T; undo: number[] }> {
   const r = (await request({ op: "build", fn, args }, { priority: 9 })) as unknown as { value: T; undo: number[] };
@@ -93,7 +93,7 @@ function cropLayer(): HTMLDivElement {
   if (!layer || !layer.isConnected) {
     layer = document.createElement("div");
     layer.className = "pic-crop-layer";
-    elementOf(currentScope(), "slide-frame")?.appendChild(layer);
+    surfaceOf().slideFrame?.appendChild(layer);
   }
   return layer;
 }

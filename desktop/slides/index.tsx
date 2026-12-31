@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./styles/editor.css";
-import "./styles/ribbon.tokens.css";
-import "./styles/ribbon.css";
 import type { SlidesHost } from "./src/slidesHost";
 import { bootEditor } from "./src/main";
 import { warmSlidesEngine } from "./src/editor.core";
@@ -14,7 +12,7 @@ import { EditorMarkup } from "./ui/EditorMarkup";
 export type { SlidesHost } from "./src/slidesHost";
 export { warmSlidesEngine };
 
-/** The whole presentation editor (misty-slides's), filling its parent, over the deck its host hands in. Mount it with a
+/** The whole presentation editor, filling its parent, over the deck its host hands in. Mount it with a
  *  `key` per presentation: the host is read once, when it boots. */
 export function SlidesEditor({ host }: { host: SlidesHost }) {
   const latest = useRef(host);

@@ -40,7 +40,7 @@ import * as slides from "./editor.slides";
 import { errorDialog } from "./editor.dialogs";
 import * as text from "./editor.text";
 import { editorSignal } from "./domRoot";
-import { chromeSlice, currentScope, elementOf } from "./scope";
+import { chromeSlice, currentScope, surfaceOf } from "./scope";
 
 export type Point = [number, number];
 
@@ -142,7 +142,7 @@ const chosen = (): ShapeBox[] => {
   return p ? [...rest, p] : rest;
 };
 const scale = (): number => {
-  const frame = elementOf(currentScope(), "slide-frame");
+  const frame = surfaceOf().slideFrame;
   return frame && state.deck ? frame.clientWidth / state.deck.width : 1;   // px per EMU
 };
 
@@ -156,7 +156,7 @@ function rotateVec(x: number, y: number, deg: number): Point {
 
 /// The pointer in slide EMU.
 function pointer(e: { clientX: number; clientY: number }): Point {
-  const r = elementOf(currentScope(), "slide-frame")!.getBoundingClientRect();
+  const r = surfaceOf().slideFrame!.getBoundingClientRect();
   const k = scale();
   return [(e.clientX - r.left) / k, (e.clientY - r.top) / k];
 }
@@ -229,14 +229,15 @@ function resized(b: ShapeBox, [hx, hy]: [number, number], p: Point, keepAspect: 
 /* ── Drawing the outline ────────────────────────────────────────────────── */
 
 function layer(): HTMLDivElement {
-  const scope = currentScope();
-  let l = elementOf<HTMLDivElement>(scope, "sel-layer");
-  if (!l) {
+  const s = surfaceOf();
+  let l = s.selLayer;
+  if (!l || !l.isConnected) {
     l = document.createElement("div");
     l.id = "sel-layer";
     l.className = "sel-layer";
-    elementOf(scope, "slide-frame")!.appendChild(l);
+    s.slideFrame!.appendChild(l);
     l.addEventListener("pointerdown", onDown);
+    s.selLayer = l;
     l.addEventListener("pointermove", onMove);
     l.addEventListener("pointerup", onUp);
     l.addEventListener("pointercancel", () => { drag = null; dropGhost(); paint(); });
@@ -368,7 +369,7 @@ function multiply([a1, b1, c1, d1, e1, f1]: Matrix6, [a2, b2, c2, d2, e2, f2]: M
 
 function makeGhost(origin: ShapeBox): void {
   dropGhost();
-  const slideImg = elementOf<HTMLImageElement>(currentScope(), "slide-img");
+  const slideImg = surfaceOf().slideImg;
   const src = slideImg?.currentSrc || slideImg?.src;
   if (!src) return;
   const k = scale();
@@ -404,7 +405,7 @@ function dropGhostWhenDrawn(): void {
   const g = ghost;
   if (!g) return;
   ghost = null;
-  const img = elementOf<HTMLImageElement>(currentScope(), "slide-img");
+  const img = surfaceOf().slideImg;
   if (!img) { g.el.remove(); return; }
   const done = (): void => { g.el.remove(); img.removeEventListener("load", done); };
   img.addEventListener("load", done);
@@ -564,7 +565,7 @@ function press(p: Point, shift: boolean, add = false): boolean {
     text.stop();
     if (found) toggleInSelection(found.node);
     else drag = { kind: "marquee", start: p, at: p, add: true };
-    elementOf(currentScope(), "stage")?.focus({ preventScroll: true });
+    surfaceOf().stage?.focus({ preventScroll: true });
     return false;
   }
   // A press on a shape of a multiple selection moves them all.
@@ -575,7 +576,7 @@ function press(p: Point, shift: boolean, add = false): boolean {
     selected = found.node;
     others = all.map((s) => s.node).filter((n) => n !== found.node);
     drag = { kind: "group", start: p, origins: all };
-    elementOf(currentScope(), "stage")?.focus({ preventScroll: true });
+    surfaceOf().stage?.focus({ preventScroll: true });
     // On the next frame: painting now would detach the outline this press landed on
     // before the press reaches the stage, which reads a detached target as off the slide.
     paintSoon();
@@ -603,7 +604,7 @@ function press(p: Point, shift: boolean, add = false): boolean {
     tablePress(found, p);
     return false;
   }
-  elementOf(currentScope(), "stage")?.focus({ preventScroll: true });
+  surfaceOf().stage?.focus({ preventScroll: true });
   if (found) drag = { kind: "move", start: p, origin: found, box: { ...found } };
   // A press on an empty part of the slide draws a marquee.
   else drag = { kind: "marquee", start: p, at: p, add: false };
@@ -648,7 +649,7 @@ function replayPress(): void {
 
 function onMove(e: PointerEvent): void {
   if (!drag) {
-    const l = elementOf(currentScope(), "sel-layer");
+    const l = surfaceOf().selLayer;
     if (!l || !state.deck) return;
     const p = pointer(e);
     const s = deepHit(hit(p), p).found;
@@ -938,7 +939,7 @@ export function selectForMenu(e: MouseEvent): void {
   levels = levels.slice(0, depth);
   select(found ? found.node : null);
   if (found && found.flags & GROUP) enterGroup(found);
-  elementOf(currentScope(), "stage")?.focus({ preventScroll: true });
+  surfaceOf().stage?.focus({ preventScroll: true });
 }
 
 /// Clear the selection: a press off the slide.

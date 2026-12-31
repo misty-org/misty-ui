@@ -1,26 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// PowerPoint's shape experience: Insert > Shapes opens the gallery with
-// every preset the engine has, in PowerPoint's groups, each icon drawn from our own
-// geometry engine; a pick arms a drawing tool (drag to size, a click for the default
-// size, Shift for proportions or 45° lines, Esc to cancel; lines run point to point);
-// a selected shape shows its yellow adjust handles, which drag live; and the Shape
-// Format tab (`ribbon.model.js`) sets Shape Fill, Shape Outline and a theme Shape Style.
-//
-// Every verb is a registered command and every change one engine op with its
-// inverse, so Undo and Redo are the shared `edit.undo`/`edit.redo`. Nothing here
-// reads a document string: names and tooltips are the catalogue's own, and icons
-// are path data the engine computed, set as an attribute, never as markup.
+// Shape gallery, Shape Fill, Shape Outline, Shape Styles (popovers via `slidesUiSlice`),
+// plus stage shape-drawing preview and yellow adjust handles on the slide canvas.
 
 import { register } from "./commands";
 import { state, request, status, changed } from "./editor.core";
-import { selectTab, queueSync } from "./ribbon";
+import { queueSync } from "./chromeBridge";
 import { errorDialog } from "./editor.dialogs";
 import * as slides from "./editor.slides";
 import * as selection from "./editor.selection";
 import { withOthers } from "./shapes.catalog";
-import { queryAll, bodyEl, editorSignal } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
+import { editorSignal } from "./domRoot";
+import { surfaceOf } from "./scope";
+import { setSlidesUi } from "./slidesUiStore";
 
 export interface ShapeCatalogItem {
   prst: string;
@@ -69,59 +61,40 @@ interface AdjustGesture {
 
 const SVG = "http://www.w3.org/2000/svg";
 const EMU_PER_INCH = 914400;
-const ICON_UNITS = 32;            // the size icons are evaluated at
+export const SHAPE_ICON_UNITS = 32;
 const RECENT_KEY = "misty.slides.shapes.recent";
 const RECENT_MAX = 12;
-const GROUP_BIT = 64;             // `ShapeBox::GROUP`
+const GROUP_BIT = 64;
 const CONNECTORS = new Set(["line", "lineInv", "straightConnector1", "bentConnector2", "bentConnector3",
   "bentConnector4", "bentConnector5", "curvedConnector2", "curvedConnector3", "curvedConnector4", "curvedConnector5"]);
 
-let catalogue: Catalogue | null = null;             // { groups, icons: Map(prst → path data) }
-let tool: ShapeCatalogItem | null = null;                  // the armed shape: { prst, name, ends }
-let sel: selection.PaintedShape | null = null;                   // the selected shape, as `editor.selection.js` paints it
+let catalogue: Catalogue | null = null;
+let tool: ShapeCatalogItem | null = null;
+let sel: selection.PaintedShape | null = null;
 
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string | null,
-  text?: string | null,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
-}
-
-function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
-
+const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 const hasSlide = (): boolean => !!state.deck && state.deck.count > 0;
 const formattable = (): boolean => hasSlide() && !!sel && !(sel.flags & GROUP_BIT);
 const isLine = (prst: string): boolean => CONNECTORS.has(prst);
 
-/// One engine call through the worker's build table; afterwards the undo state.
 async function call<T = unknown>(fn: string, args: unknown[]): Promise<{ value: T; undo?: unknown }> {
   const r = (await request({ op: "build", fn, args }, { priority: 9 })) as { value: T; undo?: unknown };
   selection.noteUndoState(r.undo);
   return r;
 }
 
-/* ── The catalogue and its icons ────────────────────────────────────────── */
-
 async function load(): Promise<Catalogue> {
   if (catalogue) return catalogue;
-  const r = (await request({ op: "icons", size: ICON_UNITS }, { priority: 9 })) as { names: string[]; icons: string[] };
+  const r = (await request({ op: "icons", size: SHAPE_ICON_UNITS }, { priority: 9 })) as { names: string[]; icons: string[] };
   const icons = new Map<string, string>();
   r.names.forEach((n, i) => icons.set(n, r.icons[i]));
   catalogue = { groups: withOthers(r.names), icons };
   return catalogue;
 }
 
-/// An icon from the engine's path data: one line a path, a fill flag, a stroke flag,
-/// then SVG path commands of numbers only.
 function iconSvg(data: string | undefined, px = 22): SVGSVGElement {
   const svg = document.createElementNS(SVG, "svg");
-  svg.setAttribute("viewBox", `-2 -2 ${ICON_UNITS + 4} ${ICON_UNITS + 4}`);
+  svg.setAttribute("viewBox", `-2 -2 ${SHAPE_ICON_UNITS + 4} ${SHAPE_ICON_UNITS + 4}`);
   svg.setAttribute("width", String(px));
   svg.setAttribute("height", String(px));
   svg.setAttribute("aria-hidden", "true");
@@ -164,65 +137,6 @@ function remember(item: ShapeCatalogItem): void {
   try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.map(({ prst, name, ends }) => ({ prst, name, ends: (ends ?? 0) | 0 })))); } catch { /* private mode */ }
 }
 
-/* ── Popovers ───────────────────────────────────────────────────────────── */
-
-let pop: HTMLDivElement | null = null;
-
-export function closePop(): void {
-  if (!pop) return;
-  pop.remove();
-  pop = null;
-  document.removeEventListener("pointerdown", outside, true);
-  document.removeEventListener("keydown", popKey, true);
-}
-
-function outside(e: PointerEvent): void { if (pop && e.target instanceof Node && !pop.contains(e.target)) closePop(); }
-function popKey(e: KeyboardEvent): void { if (e.key === "Escape") { e.stopPropagation(); closePop(); } }
-
-/// The button that ran command `id`, to drop a popover from; else the stage.
-function anchorFor(ids: Element | string[]): DOMRect {
-  // A control of the Format pane anchors its own popover.
-  if (ids instanceof Element) return ids.getBoundingClientRect();
-  // The control pressed: a gallery tile or a menu's button.
-  const active = document.activeElement;
-  if (active instanceof Element && active.closest(".misty-slides-ribbon")) {
-    const r = active.getBoundingClientRect();
-    if (r.width && r.height) return r;
-  }
-  for (const id of ids) {
-    for (const b of queryAll(`.misty-slides-ribbon [data-cmd="${CSS.escape(id)}"]`)) {
-      const r = b.getBoundingClientRect();
-      if (r.width && r.height) return r;
-    }
-  }
-  return elementOf(currentScope(), "stage")!.getBoundingClientRect();
-}
-
-export function openPop(ids: Element | string[], cls: string, build: (p: HTMLDivElement) => void): void {
-  closePop();
-  pop = el("div", `shp-pop ${cls}`);
-  pop.setAttribute("role", "dialog");
-  build(pop);
-  bodyEl().appendChild(pop);
-  const r = anchorFor(ids);
-  const w = pop.offsetWidth, h = pop.offsetHeight;
-  const left = Math.max(4, Math.min(r.left, window.innerWidth - 4 - w));
-  let top = r.bottom + 2;
-  if (top + h > window.innerHeight - 4) top = Math.max(4, window.innerHeight - 4 - h);
-  pop.style.left = `${left}px`;
-  pop.style.top = `${top}px`;
-  const signal = editorSignal();
-  const currentPop = pop;
-  setTimeout(() => {
-    if (pop !== currentPop || signal.aborted) return;
-    document.addEventListener("pointerdown", outside, { capture: true, signal });
-    document.addEventListener("keydown", popKey, { capture: true, signal });
-  }, 0);
-  pop.querySelector("button")?.focus({ preventScroll: true });
-}
-
-/* ── Insert > Shapes ────────────────────────────────────────────────────── */
-
 async function gallery(): Promise<void> {
   if (!hasSlide()) return;
   let cat: Catalogue;
@@ -232,46 +146,32 @@ async function gallery(): Promise<void> {
     errorDialog("Misty Slides could not list the shapes.", errorMessage(e));
     return;
   }
-  openPop(["insert.shapes"], "shp-gallery", (p) => {
-    const groups: ShapeCatalogGroup[] = [];
-    const used = recent();
-    if (used.length) groups.push({ name: "Recently Used Shapes", items: used });
-    groups.push(...cat.groups);
-    for (const grp of groups) {
-      p.appendChild(el("div", "shp-head", grp.name));
-      const grid = el("div", "shp-grid");
-      grid.setAttribute("role", "group");
-      grid.setAttribute("aria-label", grp.name);
-      for (const item of grp.items) {
-        const b = el("button", "shp-item");
-        b.type = "button";
-        b.title = item.name;
-        b.setAttribute("aria-label", item.name);
-        b.appendChild(iconSvg(cat.icons.get(item.prst)));
-        if (item.ends) {
-          // An arrowhead mark, as the gallery's Line Arrow icons have one.
-          b.classList.add(item.ends === 2 ? "shp-ends-2" : "shp-ends-1");
-        }
-        b.addEventListener("click", () => { closePop(); arm(item); });
-        grid.appendChild(b);
-      }
-      p.appendChild(grid);
-    }
+  const groups: ShapeCatalogGroup[] = [];
+  const used = recent();
+  if (used.length) groups.push({ name: "Recently Used Shapes", items: used });
+  groups.push(...cat.groups);
+  setSlidesUi({
+    popover: {
+      kind: "shapes",
+      groups,
+      icons: cat.icons,
+      onPick: (item) => { setSlidesUi({ popover: null }); arm(item); },
+    },
   });
 }
 
-/* ── Drawing ────────────────────────────────────────────────────────────── */
+/* ── Drawing on the slide canvas ────────────────────────────────────────── */
 
 let drawLayer: HTMLDivElement | null = null;
-let drawing: DrawingState | null = null;   // { start: [x, y] EMU, end, id }
+let drawing: DrawingState | null = null;
 
 const scale = (): number => {
-  const frame = elementOf(currentScope(), "slide-frame");
+  const frame = surfaceOf().slideFrame;
   return frame && state.deck ? frame.clientWidth / state.deck.width : 1;
 };
 
 function pointer(e: PointerEvent): [number, number] {
-  const r = elementOf(currentScope(), "slide-frame")!.getBoundingClientRect();
+  const r = surfaceOf().slideFrame!.getBoundingClientRect();
   const k = scale();
   return [(e.clientX - r.left) / k, (e.clientY - r.top) / k];
 }
@@ -280,9 +180,10 @@ function arm(item: ShapeCatalogItem): void {
   if (!hasSlide()) return;
   disarm();
   tool = item;
-  const frame = elementOf(currentScope(), "slide-frame");
+  const frame = surfaceOf().slideFrame;
   if (!frame) return;
-  drawLayer = el("div", "shp-draw");
+  drawLayer = document.createElement("div");
+  drawLayer.className = "shp-draw";
   drawLayer.addEventListener("pointerdown", onDrawDown);
   drawLayer.addEventListener("pointermove", onDrawMove);
   drawLayer.addEventListener("pointerup", (e) => { void onDrawUp(e); });
@@ -309,12 +210,10 @@ function drawKey(e: KeyboardEvent): void {
   }
 }
 
-/// The box and flips a drag from `a` to `b` gives, Shift applied.
 function dragBox(a: [number, number], b: [number, number], shift: boolean, line: boolean): DragBox {
   let dx = b[0] - a[0], dy = b[1] - a[1];
   if (shift) {
     if (line) {
-      // Lines snap to every 45°.
       const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
       const len = Math.hypot(dx, dy);
       dx = Math.round(Math.cos(ang) * len);
@@ -371,7 +270,7 @@ function preview(): void {
     svg.appendChild(l);
   } else {
     const icon = iconSvg(catalogue?.icons.get(tool.prst), 0);
-    icon.setAttribute("viewBox", `0 0 ${ICON_UNITS} ${ICON_UNITS}`);
+    icon.setAttribute("viewBox", `0 0 ${SHAPE_ICON_UNITS} ${SHAPE_ICON_UNITS}`);
     icon.setAttribute("preserveAspectRatio", "none");
     icon.setAttribute("width", String(w));
     icon.setAttribute("height", String(h));
@@ -388,15 +287,11 @@ async function onDrawUp(e: PointerEvent): Promise<void> {
   d.end = pointer(e);
   const line = isLine(item.prst);
   const moved = Math.hypot(e.clientX - d.px[0], e.clientY - d.px[1]) > 3;
-  let b: DragBox;
-  if (moved) {
-    b = dragBox(d.start, d.end, e.shiftKey, line);
-  } else {
-    // A click alone: PowerPoint's default size, one inch, from the point clicked.
-    b = line
+  const b: DragBox = moved
+    ? dragBox(d.start, d.end, e.shiftKey, line)
+    : line
       ? { x: d.start[0], y: d.start[1], cx: EMU_PER_INCH, cy: 0, flipH: false, flipV: false }
       : { x: d.start[0], y: d.start[1], cx: EMU_PER_INCH, cy: EMU_PER_INCH, flipH: false, flipV: false };
-  }
   disarm();
   await insert(item, b);
 }
@@ -410,24 +305,25 @@ async function insert(item: ShapeCatalogItem, b: DragBox): Promise<void> {
     remember(item);
     selection.selectNode(r.value);
     await slides.redrawSlide(index);
-    wantFormatTab = true;   // once the new shape is selected, as PowerPoint opens it
     status(`${item.name} inserted`);
   } catch (e) {
     errorDialog("Misty Slides could not insert that shape.", errorMessage(e));
   }
 }
 
-/* ── The yellow adjust handles ──────────────────────────────────────────── */
+/* ── Yellow adjust handles on the slide canvas ──────────────────────────── */
 
 let adjLayer: HTMLDivElement | null = null;
 let adjToken = 0;
-let gesture: AdjustGesture | null = null;   // { index, node, handle, first, pending, busy, el }
-let wantFormatTab = false;
+let gesture: AdjustGesture | null = null;
 
-function adjustLayer(): HTMLDivElement {
+function adjustLayer(): HTMLDivElement | null {
+  const frame = surfaceOf().slideFrame;
+  if (!frame) return null;
   if (!adjLayer || !adjLayer.isConnected) {
-    adjLayer = el("div", "shp-adj-layer");
-    elementOf(currentScope(), "slide-frame")!.appendChild(adjLayer);
+    adjLayer = document.createElement("div");
+    adjLayer.className = "shp-adj-layer";
+    frame.appendChild(adjLayer);
   }
   return adjLayer;
 }
@@ -435,13 +331,9 @@ function adjustLayer(): HTMLDivElement {
 async function paintHandles(s: selection.PaintedShape | null): Promise<void> {
   sel = s;
   queueSync();
-  if (s && wantFormatTab) {
-    wantFormatTab = false;
-    // After the ribbon's next sync has shown the contextual tab.
-    requestAnimationFrame(() => requestAnimationFrame(() => selectTab("shape-format")));
-  }
   if (gesture) return;
   const l = adjustLayer();
+  if (!l) return;
   const token = ++adjToken;
   if (!s || state.reading || tool) { l.textContent = ""; return; }
   let pts: ArrayLike<number>;
@@ -454,7 +346,8 @@ async function paintHandles(s: selection.PaintedShape | null): Promise<void> {
   l.textContent = "";
   const k = scale();
   for (let i = 0; i + 1 < pts.length; i += 2) {
-    const h = el("div", "shp-adj");
+    const h = document.createElement("div");
+    h.className = "shp-adj";
     h.style.left = `${pts[i] * k}px`;
     h.style.top = `${pts[i + 1] * k}px`;
     h.title = "Drag to change the shape";
@@ -486,8 +379,6 @@ function moveAdjust(e: PointerEvent): void {
   void pump();
 }
 
-/// Send the latest point; one in flight at a time, so the engine never falls behind.
-/// Once the pointer is up and the last point sent, the gesture ends as one undo step.
 async function pump(): Promise<void> {
   const g = gesture;
   if (!g || g.busy) return;
@@ -507,9 +398,7 @@ async function pump(): Promise<void> {
     void pump();
   } else if (g.ending) {
     gesture = null;
-    try {
-      await call("edit_break_typing", []);
-    } catch { /* nothing to end */ }
+    try { await call("edit_break_typing", []); } catch { /* nothing to end */ }
     await slides.redrawSlide(g.index);
     changed();
   }
@@ -524,40 +413,22 @@ function endAdjust(e: PointerEvent): void {
   void pump();
 }
 
-/* ── Shape Format: colours ──────────────────────────────────────────────── */
+/* ── Palette & Shape Format popovers (rendered by SlidesPopover.tsx) ─────── */
 
-const SLOT_NAMES = ["Background 1", "Text 1", "Background 2", "Text 2",
+export const SHAPE_SLOT_NAMES = ["Background 1", "Text 1", "Background 2", "Text 2",
   "Accent 1", "Accent 2", "Accent 3", "Accent 4", "Accent 5", "Accent 6"];
-const SLOT_TOKENS = ["bg1", "tx1", "bg2", "tx2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
-const STANDARD: readonly [string, string][] = [["C00000", "Dark Red"], ["FF0000", "Red"], ["FFC000", "Orange"], ["FFFF00", "Yellow"],
+export const SHAPE_SLOT_TOKENS = ["bg1", "tx1", "bg2", "tx2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
+export const SHAPE_STANDARD_COLORS: readonly [string, string][] = [["C00000", "Dark Red"], ["FF0000", "Red"], ["FFC000", "Orange"], ["FFFF00", "Yellow"],
   ["92D050", "Light Green"], ["00B050", "Green"], ["00B0F0", "Light Blue"], ["0070C0", "Blue"],
   ["002060", "Dark Blue"], ["7030A0", "Purple"]];
 
-function hexToHsl(hex: string): [number, number, number] {
-  const n = parseInt(hex, 16);
-  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  if (max === min) return [0, 0, l];
-  const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [h / 6, s, l];
-}
-
-function hslToCss([h, s, l]: [number, number, number]): string {
-  return `hsl(${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(Math.max(0, Math.min(1, l)) * 100)}%)`;
-}
-
-/// PowerPoint's five tints and shades under a theme colour, by how light it is.
-function variations(hex: string | undefined): [number, number, string][] {
-  const l = hexToHsl(hex || "808080")[2];
-  if (l >= 0.99) return [[95000, 0, "Darker 5%"], [85000, 0, "Darker 15%"], [75000, 0, "Darker 25%"], [65000, 0, "Darker 35%"], [50000, 0, "Darker 50%"]];
-  if (l <= 0.01) return [[50000, 50000, "Lighter 50%"], [65000, 35000, "Lighter 35%"], [75000, 25000, "Lighter 25%"], [85000, 15000, "Lighter 15%"], [95000, 5000, "Lighter 5%"]];
-  if (l > 0.8) return [[90000, 0, "Darker 10%"], [75000, 0, "Darker 25%"], [50000, 0, "Darker 50%"], [25000, 0, "Darker 75%"], [10000, 0, "Darker 90%"]];
-  if (l < 0.2) return [[10000, 90000, "Lighter 90%"], [25000, 75000, "Lighter 75%"], [50000, 50000, "Lighter 50%"], [75000, 25000, "Lighter 25%"], [90000, 10000, "Lighter 10%"]];
-  return [[20000, 80000, "Lighter 80%"], [40000, 60000, "Lighter 60%"], [60000, 40000, "Lighter 40%"], [75000, 0, "Darker 25%"], [50000, 0, "Darker 50%"]];
-}
+export const OUTLINE_WEIGHTS = [0.25, 0.5, 0.75, 1, 1.5, 2.25, 3, 4.5, 6];
+export const OUTLINE_DASHES: readonly [string, string][] = [["solid", "Solid"], ["sysDot", "Round Dot"], ["sysDash", "Square Dot"], ["dash", "Dash"],
+  ["dashDot", "Dash Dot"], ["lgDash", "Long Dash"], ["lgDashDot", "Long Dash Dot"], ["lgDashDotDot", "Long Dash Dot Dot"]];
+export const OUTLINE_DASH_ARRAYS: Record<string, string> = { solid: "", sysDot: "1 2", sysDash: "3 2", dash: "6 4", dashDot: "6 3 1 3", lgDash: "12 4", lgDashDot: "12 3 1 3", lgDashDotDot: "12 3 1 3 1 3" };
+export const OUTLINE_ARROWS: readonly [string, string][] = [["none", "No Arrowheads"], ["tail", "Arrow at End"], ["head", "Arrow at Start"], ["both", "Arrows at Both Ends"]];
+export const SHAPE_STYLE_ROWS = ["Colored Outline", "Colored Fill", "Light 1 Outline, Colored Fill", "Subtle Effect", "Moderate Effect", "Intense Effect"];
+export const SHAPE_STYLE_COLUMNS = ["Dark 1", "Accent 1", "Accent 2", "Accent 3", "Accent 4", "Accent 5", "Accent 6"];
 
 export async function palette(): Promise<string[]> {
   try {
@@ -567,57 +438,6 @@ export async function palette(): Promise<string[]> {
   }
 }
 
-function swatch(css: string, title: string, spec: string, onPick: (spec: string) => void): HTMLButtonElement {
-  const b = el("button", "shp-swatch");
-  b.type = "button";
-  b.title = title;
-  b.setAttribute("aria-label", title);
-  b.style.background = css;
-  b.addEventListener("click", () => { closePop(); onPick(spec); });
-  return b;
-}
-
-/// PowerPoint's colour menu: Theme Colors with their tints, Standard Colors, a none
-/// item and More Colors. `onPick` gets the engine's colour form, or `none`.
-export function colourMenu(p: HTMLElement, colours: string[], noneLabel: string, onPick: (spec: string) => void): void {
-  const none = el("button", "shp-menu-item", noneLabel);
-  none.type = "button";
-  none.addEventListener("click", () => { closePop(); onPick("none"); });
-  p.appendChild(el("div", "shp-head", "Theme Colors"));
-  const grid = el("div", "shp-colours");
-  for (let i = 0; i < SLOT_TOKENS.length; i++) {
-    const hex = colours[i] || "";
-    grid.appendChild(swatch(hex ? `#${hex}` : "transparent", SLOT_NAMES[i], `scheme ${SLOT_TOKENS[i]}`, onPick));
-  }
-  const hsl = SLOT_TOKENS.map((_, i) => hexToHsl(colours[i] || "808080"));
-  for (let row = 0; row < 5; row++) {
-    for (let i = 0; i < SLOT_TOKENS.length; i++) {
-      const [mod, off, label] = variations(colours[i])[row];
-      const [h, s, l] = hsl[i];
-      const spec = `scheme ${SLOT_TOKENS[i]} lumMod ${mod}${off ? ` lumOff ${off}` : ""}`;
-      grid.appendChild(swatch(hslToCss([h, s, l * (mod / 100000) + off / 100000]), `${SLOT_NAMES[i]}, ${label}`, spec, onPick));
-    }
-  }
-  p.appendChild(grid);
-  p.appendChild(el("div", "shp-head", "Standard Colors"));
-  const std = el("div", "shp-colours");
-  for (const [hex, name] of STANDARD) std.appendChild(swatch(`#${hex}`, name, `srgb ${hex}`, onPick));
-  p.appendChild(std);
-  p.appendChild(el("div", "shp-sep"));
-  p.appendChild(none);
-  const more = el("label", "shp-menu-item shp-more", "More Colors…");
-  const input = el("input");
-  input.type = "color";
-  input.className = "shp-color-input";
-  input.addEventListener("change", () => {
-    const hex = input.value.replace("#", "").toUpperCase();
-    if (/^[0-9A-F]{6}$/.test(hex)) { closePop(); onPick(`srgb ${hex}`); }
-  });
-  more.appendChild(input);
-  p.appendChild(more);
-}
-
-/// One Shape Format edit of the selected shape, then the slide drawn again.
 async function format(what: string, fn: string, args: unknown[]): Promise<void> {
   const s = sel;
   if (!s) return;
@@ -634,120 +454,57 @@ async function format(what: string, fn: string, args: unknown[]): Promise<void> 
 async function fillMenu(): Promise<void> {
   if (!formattable()) return;
   const colours = await palette();
-  openPop(["drawing.fill"], "shp-menu", (p) => {
-    colourMenu(p, colours, "No Fill", (spec) => { void format("Shape Fill", "set_shape_fill", [spec]); });
+  setSlidesUi({
+    popover: {
+      kind: "color",
+      title: "Shape Fill",
+      colours,
+      noneLabel: "No Fill",
+      onPick: (spec) => { setSlidesUi({ popover: null }); void format("Shape Fill", "set_shape_fill", [spec]); },
+    },
   });
-}
-
-const WEIGHTS = [0.25, 0.5, 0.75, 1, 1.5, 2.25, 3, 4.5, 6];
-const DASHES: readonly [string, string][] = [["solid", "Solid"], ["sysDot", "Round Dot"], ["sysDash", "Square Dot"], ["dash", "Dash"],
-  ["dashDot", "Dash Dot"], ["lgDash", "Long Dash"], ["lgDashDot", "Long Dash Dot"], ["lgDashDotDot", "Long Dash Dot Dot"]];
-const DASH_ARRAYS: Record<string, string> = { solid: "", sysDot: "1 2", sysDash: "3 2", dash: "6 4", dashDot: "6 3 1 3", lgDash: "12 4", lgDashDot: "12 3 1 3", lgDashDotDot: "12 3 1 3 1 3" };
-const ARROWS: readonly [string, string][] = [["none", "No Arrowheads"], ["tail", "Arrow at End"], ["head", "Arrow at Start"], ["both", "Arrows at Both Ends"]];
-
-function lineSample(width: number, dash: string): SVGSVGElement {
-  const svg = document.createElementNS(SVG, "svg");
-  svg.setAttribute("width", "60");
-  svg.setAttribute("height", "10");
-  svg.setAttribute("aria-hidden", "true");
-  const l = document.createElementNS(SVG, "line");
-  l.setAttribute("x1", "2"); l.setAttribute("y1", "5"); l.setAttribute("x2", "58"); l.setAttribute("y2", "5");
-  l.setAttribute("stroke", "currentColor");
-  l.setAttribute("stroke-width", String(Math.max(0.5, Math.min(6, width))));
-  if (dash) l.setAttribute("stroke-dasharray", dash);
-  svg.appendChild(l);
-  return svg;
-}
-
-function menuRow(p: HTMLElement, label: string, sample: SVGSVGElement | null, onClick: () => void): void {
-  const b = el("button", "shp-menu-item");
-  b.type = "button";
-  if (sample) b.appendChild(sample);
-  b.appendChild(el("span", null, label));
-  b.addEventListener("click", () => { closePop(); onClick(); });
-  p.appendChild(b);
 }
 
 async function outlineMenu(): Promise<void> {
   if (!formattable()) return;
   const colours = await palette();
-  const outline = (what: number, value: string, label: string): Promise<void> => format(label, "set_shape_outline", [what, value]);
-  openPop(["drawing.outline"], "shp-menu", (p) => {
-    colourMenu(p, colours, "No Outline", (spec) => { void outline(0, spec, "Shape Outline"); });
-    p.appendChild(el("div", "shp-head", "Weight"));
-    for (const w of WEIGHTS) {
-      menuRow(p, `${w} pt`, lineSample(w, ""), () => { void outline(1, String(Math.round(w * 12700)), "Outline Weight"); });
-    }
-    p.appendChild(el("div", "shp-head", "Dashes"));
-    for (const [token, label] of DASHES) {
-      menuRow(p, label, lineSample(1.5, DASH_ARRAYS[token]), () => { void outline(2, token, "Outline Dashes"); });
-    }
-    p.appendChild(el("div", "shp-head", "Arrows"));
-    for (const [token, label] of ARROWS) menuRow(p, label, null, () => { void outline(3, token, "Arrows"); });
+  const outline = (what: number, value: string, label: string): void => {
+    setSlidesUi({ popover: null });
+    void format(label, "set_shape_outline", [what, value]);
+  };
+  setSlidesUi({
+    popover: {
+      kind: "outline",
+      colours,
+      onPickColor: (spec) => outline(0, spec, "Shape Outline"),
+      onPickWeight: (emu) => outline(1, emu, "Outline Weight"),
+      onPickDash: (token) => outline(2, token, "Outline Dashes"),
+      onPickArrow: (token) => outline(3, token, "Arrows"),
+    },
   });
-}
-
-/* ── Shape Format: Shape Styles ─────────────────────────────────────────── */
-
-const STYLE_ROWS = ["Colored Outline", "Colored Fill", "Light 1 Outline, Colored Fill", "Subtle Effect", "Moderate Effect", "Intense Effect"];
-const STYLE_COLUMNS = ["Dark 1", "Accent 1", "Accent 2", "Accent 3", "Accent 4", "Accent 5", "Accent 6"];
-
-/// A thumbnail of theme style `row` in colour `hex`, as the gallery shows it: the
-/// theme's look, drawn approximately, never a picture of Microsoft's.
-function styleThumb(row: number, hex: string | undefined, light: string, dark: string): HTMLSpanElement {
-  const t = el("span", "shp-style-thumb", "Abc");
-  const c = `#${hex || "808080"}`;
-  const [h, s, l] = hexToHsl(hex || "808080");
-  const lighter = hslToCss([h, s, Math.min(1, l + (1 - l) * 0.6)]);
-  const darker = hslToCss([h, s, l * 0.5]);
-  const looks: Partial<CSSStyleDeclaration>[] = [
-    { background: `#${light}`, border: `2px solid ${c}`, color: `#${dark}` },
-    { background: c, border: `2px solid ${darker}`, color: `#${light}` },
-    { background: c, border: `2px solid #${light}`, color: `#${light}`, boxShadow: "0 1px 3px rgba(0,0,0,.45)" },
-    { background: `linear-gradient(${lighter}, ${c})`, border: `1px solid ${c}`, color: `#${dark}` },
-    { background: `linear-gradient(${c}, ${darker})`, border: "none", color: `#${light}`, boxShadow: "0 2px 3px rgba(0,0,0,.4)" },
-    { background: `linear-gradient(${lighter}, ${c} 50%, ${darker})`, border: "none", color: `#${light}`, boxShadow: "0 3px 5px rgba(0,0,0,.5)" },
-  ];
-  Object.assign(t.style, looks[row]);
-  return t;
 }
 
 async function stylesMenu(): Promise<void> {
   if (!formattable()) return;
   const colours = await palette();
-  const light = colours[0] || "FFFFFF", dark = colours[1] || "000000";
-  const base = [dark, ...colours.slice(4, 10)];
-  openPop(["drawing.quick-styles"], "shp-menu shp-styles", (p) => {
-    p.appendChild(el("div", "shp-head", "Theme Styles"));
-    const grid = el("div", "shp-style-grid");
-    for (let row = 0; row < STYLE_ROWS.length; row++) {
-      for (let col = 0; col < STYLE_COLUMNS.length; col++) {
-        const b = el("button", "shp-style");
-        b.type = "button";
-        const label = `${STYLE_ROWS[row]} - ${STYLE_COLUMNS[col]}`;
-        b.title = label;
-        b.setAttribute("aria-label", label);
-        b.appendChild(styleThumb(row, base[col], light, dark));
-        b.addEventListener("click", () => { closePop(); void format("Shape Style", "set_shape_style", [row, col]); });
-        grid.appendChild(b);
-      }
-    }
-    p.appendChild(grid);
+  setSlidesUi({
+    popover: {
+      kind: "styles",
+      colours,
+      onPick: (row, col) => { setSlidesUi({ popover: null }); void format("Shape Style", "set_shape_style", [row, col]); },
+    },
   });
 }
 
-/* ── The Shape Format tab ───────────────────────────────────────────────── */
-
 export function init(): void {
   register("insert.shapes", { label: "Shapes", enabled: hasSlide, run: () => { void gallery(); } });
-  // Home > Drawing and the Shape Format tab (`ribbon.model.js`) share these ids.
   register("drawing.fill", { label: "Shape Fill", enabled: formattable, run: () => { void fillMenu(); } });
   register("drawing.outline", { label: "Shape Outline", enabled: formattable, run: () => { void outlineMenu(); } });
-  // A gallery tile applies its own style at once, in Accent 1 as PowerPoint's
-  // in-ribbon row shows them; More opens the whole grid.
   const TILE_ROWS: Record<string, number> = { "Colored Outline": 0, "Colored Fill": 1, "Light 1 Fill": 2, "Intense Effect": 5 };
   register("drawing.quick-styles", {
-    label: "Shape Styles", enabled: formattable, run: () => { void stylesMenu(); },
+    label: "Shape Styles",
+    enabled: formattable,
+    run: () => { void stylesMenu(); },
     pick: (name: string) => (name in TILE_ROWS ? void format("Shape Style", "set_shape_style", [TILE_ROWS[name], 1]) : void stylesMenu()),
   });
   selection.onPaint((s) => { void paintHandles(s); });

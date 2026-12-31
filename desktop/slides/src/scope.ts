@@ -1,10 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { createContext, useCallback, useContext } from "react";
+import { createContext, useContext } from "react";
 import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { mountedSlidesRoot } from "./domRoot";
 import type { SlidesHost } from "./slidesHost";
+
+/** Direct refs to the imperative slide rendering stage, slide show overlay, and file inputs. */
+export interface SlidesSurfaceRefs {
+  stage: HTMLElement | null;
+  slideFrame: HTMLDivElement | null;
+  slideImg: HTMLImageElement | null;
+  show: HTMLDivElement | null;
+  showImg: HTMLImageElement | null;
+  showFade: HTMLImageElement | null;
+  fileInput: HTMLInputElement | null;
+  pictureInput: HTMLInputElement | null;
+  notesBox: HTMLDivElement | null;
+  thumbs: HTMLOListElement | null;
+  selLayer: HTMLDivElement | null;
+}
 
 /** One open presentation's editor: its state, its page and its host. Two presentations open at once have two scopes
  *  and share nothing. */
@@ -14,14 +29,32 @@ export interface SlidesScope {
   readonly signal: AbortSignal;
   readonly stores: Map<string, StoreApi<object>>;
   readonly locals: Map<string, object>;
-  readonly elements: Map<string, HTMLElement>;
+  readonly surface: SlidesSurfaceRefs;
   host: SlidesHost | null;
 }
 
 const scopesByRoot = new WeakMap<HTMLElement, SlidesScope>();
 
 export function createScope(root: { html: HTMLElement; body: HTMLElement; signal: AbortSignal }): SlidesScope {
-  const scope: SlidesScope = { ...root, stores: new Map(), locals: new Map(), elements: new Map(), host: null };
+  const scope: SlidesScope = {
+    ...root,
+    stores: new Map(),
+    locals: new Map(),
+    surface: {
+      stage: null,
+      slideFrame: null,
+      slideImg: null,
+      show: null,
+      showImg: null,
+      showFade: null,
+      fileInput: null,
+      pictureInput: null,
+      notesBox: null,
+      thumbs: null,
+      selLayer: null,
+    },
+    host: null,
+  };
   scopesByRoot.set(root.html, scope);
   return scope;
 }
@@ -37,6 +70,10 @@ export function currentScope(): SlidesScope {
 export function maybeCurrentScope(): SlidesScope | null {
   const root = mountedSlidesRoot();
   return root ? (scopesByRoot.get(root.html) ?? null) : null;
+}
+
+export function surfaceOf(scope: SlidesScope = currentScope()): SlidesSurfaceRefs {
+  return scope.surface;
 }
 
 export const ScopeContext = createContext<SlidesScope | null>(null);
@@ -108,19 +145,4 @@ export function defineLocal<T extends object>(key: string, init: () => T): (scop
     }
     return value;
   };
-}
-
-export function useElementRef<T extends HTMLElement = HTMLElement>(name: string): (element: T | null) => void {
-  const scope = useScope();
-  return useCallback(
-    (element: T | null) => {
-      if (element) scope.elements.set(name, element);
-      else scope.elements.delete(name);
-    },
-    [scope, name],
-  );
-}
-
-export function elementOf<T extends HTMLElement = HTMLElement>(scope: SlidesScope, name: string): T | null {
-  return (scope.elements.get(name) as T | undefined) ?? scope.html.querySelector<T>(`#${CSS.escape(name)}`);
 }

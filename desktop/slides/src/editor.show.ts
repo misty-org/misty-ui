@@ -31,7 +31,7 @@
 
 import { state, request, status, changed } from "./editor.core";
 import { editorSignal } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
+import { surfaceOf } from "./scope";
 
 export interface TransitionFrames {
   over: Keyframe[];
@@ -161,8 +161,8 @@ function step(i: number, d: number): number {
 /* ── Drawing ────────────────────────────────────────────────────────────── */
 
 const layers = (): [HTMLImageElement | null, HTMLImageElement | null] => [
-  elementOf<HTMLImageElement>(currentScope(), "show-img"),
-  elementOf<HTMLImageElement>(currentScope(), "show-fade"),
+  surfaceOf().showImg,
+  surfaceOf().showFade,
 ];
 
 function clearLayer(img: HTMLImageElement | null): void {
@@ -174,7 +174,7 @@ function clearLayer(img: HTMLImageElement | null): void {
 
 /// The bottom picture becomes `url`; the one it showed before is released.
 function setBase(url: string, alt: string): void {
-  const base = elementOf<HTMLImageElement>(currentScope(), "show-img");
+  const base = surfaceOf().showImg;
   if (!show || !base) return;
   if (show.baseUrl && show.baseUrl !== url) URL.revokeObjectURL(show.baseUrl);
   show.baseUrl = url;
@@ -188,12 +188,12 @@ function clearOver(): void {
   if (!show) return;
   if (show.overUrl && show.overUrl !== show.baseUrl) URL.revokeObjectURL(show.overUrl);
   show.overUrl = null;
-  clearLayer(elementOf<HTMLImageElement>(currentScope(), "show-fade"));
+  clearLayer(surfaceOf().showFade);
 }
 
 /// Show `show.index`; `fade` plays the slide's transition into it.
 async function draw(fade: boolean): Promise<void> {
-  const box = elementOf(currentScope(), "show");
+  const box = surfaceOf().show;
   const [base, over] = layers();
   if (!show || !box || !base || !over) return;
   const t = ++token;
@@ -457,8 +457,8 @@ function stateAt(index: number, anim: SlideAnimationState, clicks: number): Prom
 
 /// A shape's part of a slide picture, placed exactly over the slide shown.
 function part(url: string, box: [number, number, number, number]): HTMLImageElement {
-  const host = elementOf(currentScope(), "show");
-  const showImg = elementOf<HTMLImageElement>(currentScope(), "show-img");
+  const host = surfaceOf().show;
+  const showImg = surfaceOf().showImg;
   const img = document.createElement("img");
   img.className = "show-part";
   img.alt = "";
@@ -546,7 +546,7 @@ async function unplayClick(): Promise<void> {
   const t = ++token;
   const url = await stateAt(show.index, anim, anim.at);
   if (!url || t !== token || !show) { if (url) URL.revokeObjectURL(url); return; }
-  for (const p of elementOf(currentScope(), "show")?.querySelectorAll(".show-part") || []) p.remove();
+  for (const p of surfaceOf().show?.querySelectorAll(".show-part") || []) p.remove();
   clearOver();
   setBase(url, `Slide ${show.index + 1}`);
 }
@@ -554,7 +554,7 @@ async function unplayClick(): Promise<void> {
 function setBlank(colour: "black" | "white" | null): void {
   if (!show) return;
   show.blank = colour;
-  const box = elementOf(currentScope(), "show");
+  const box = surfaceOf().show;
   if (box) {
     box.classList.toggle("is-black", colour === "black");
     box.classList.toggle("is-white", colour === "white");
@@ -594,7 +594,7 @@ function jump(n: number): void {
 export async function start(from: number, { presenterView = false }: StartShowOptions = {}): Promise<void> {
   if (!state.deck || show) return;
   if (presenterView) status("Presenter View is not available in this window — use Full Screen Slide Show (F5).");
-  const box = elementOf(currentScope(), "show");
+  const box = surfaceOf().show;
   if (!box) return;
   show = { plan: [], index: 0, baseUrl: null, overUrl: null, blank: null, typed: "", standIns: new Set(), started: Date.now(), from, anim: null, playing: false, entering: "start", width: 0 };
   box.hidden = false;
@@ -617,7 +617,7 @@ export function end(): void {
   window.clearTimeout(show.timer);
   show = null;
   token++;
-  const box = elementOf(currentScope(), "show");
+  const box = surfaceOf().show;
   if (box) {
     box.hidden = true;
     box.classList.remove("is-end", "is-black", "is-white");
@@ -673,7 +673,7 @@ function click(forward: boolean): void {
 /// `after(index)` is called with the slide last shown when the show ends.
 export function init(after: (index: number) => void): void {
   onEnd = after;
-  const box = elementOf(currentScope(), "show");
+  const box = surfaceOf().show;
   if (box) {
     box.addEventListener("click", () => click(true));
     box.addEventListener("contextmenu", (e: MouseEvent) => { e.preventDefault(); click(false); });

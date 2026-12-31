@@ -1,46 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The notes pane under the slide, editable: click into it, type, delete,
-// select, Bold, Italic and Underline, Undo and Redo, as PowerPoint's.
-//
-// The engine keeps the notes text, in the slide's notes slide, and every keystroke is
-// one of the text operations every shape uses (`text_insert`, `text_delete`,
-// `text_toggle`), on the notes body placeholder, so it is undone with everything else
-// and a save patches the notes slide. A slide with no notes slide gets one on the
-// first keystroke, in the same undo step's neighbour (`notes_body` with `create`).
-//
-// The pane is a `contenteditable` that never edits itself: every `beforeinput` is
-// cancelled and turned into an engine call, and the paragraphs and runs are drawn again
-// from what the engine then holds, with `textContent` only, so no document string is
-// parsed as HTML. The caret is the browser's, put back at the offset the edit left.
-// Composition (IME) is let through and committed when it ends.
+// Editable speaker notes backed by the presentation engine and rendered in React via `slidesUiSlice`.
 
 import { state, request, status } from "./editor.core";
 import { run } from "./commands";
 import * as selection from "./editor.selection";
 import { bodyEl, editorSignal } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
+import { surfaceOf } from "./scope";
+import { setSlidesUi, type NotesParagraph } from "./slidesUiStore";
 
-type NotesRun = [string, number];
-type NotesParagraph = NotesRun[];
 type NotesTarget = [number, number];
 
 const PRIORITY = 8;
 const len = (s: string): number => Array.from(s).length;
 
-let box: HTMLDivElement | null = null;
-let target: NotesTarget | null = null;      // [part, node] of the notes body, or null
+let target: NotesTarget | null = null;
 let forIndex = -1;
 let lastJson = "";
 let token = 0;
 let chain: Promise<void> = Promise.resolve();
 let composeAt: [number, number] | null = null;
-let busy = 0;           // edits queued and not yet drawn
-let logical: [number, number] = [0, 0];   // where the caret will be once they are
+let busy = 0;
+let logical: [number, number] = [0, 0];
 
-function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
+const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 async function call(op: string, fn: string, args: unknown[]): Promise<unknown> {
   const r = await request({ op, fn, args }, { priority: PRIORITY });
@@ -48,64 +31,51 @@ async function call(op: string, fn: string, args: unknown[]): Promise<unknown> {
   return r.value;
 }
 
-/* ── Drawing ────────────────────────────────────────────────────────────── */
-
-function render(paragraphs: NotesParagraph[]): void {
-  if (!box) return;
-  box.textContent = "";
-  let at = 0;
-  for (const runs of paragraphs) {
-    const p = document.createElement("div");
-    p.className = "np-para";
-    p.dataset.start = String(at);
-    for (const [text, bits] of runs) {
-      const s = document.createElement("span");
-      s.dataset.start = String(at);
-      s.dataset.len = String(len(text));
-      if (bits & 1) s.classList.add("np-b");
-      if (bits & 2) s.classList.add("np-i");
-      if (bits & 4) s.classList.add("np-u");
-      // A line break (U+000B) shows as one; it counts one character, as in the engine.
-      s.textContent = text.replaceAll("\u000b", "\n");
-      if (text) p.appendChild(s);
-      at += len(text);
-    }
-    if (!p.childNodes.length) p.appendChild(document.createElement("br"));
-    p.dataset.end = String(at);
-    box.appendChild(p);
-    at += 1;   // the paragraph break
-  }
-  box.classList.toggle("is-empty", paragraphs.length === 0 || (paragraphs.length === 1 && paragraphs[0].every(([t]) => !t)));
+function publish(paragraphs: NotesParagraph[], caret: [number, number] | null = null): void {
+  setSlidesUi((s) => ({
+    notesParagraphs: paragraphs,
+    notesCaret: caret,
+    notesVersion: s.notesVersion + 1,
+  }));
 }
 
-/// Read the notes of the current slide again. With `keep`, the caret stays where it was.
 export async function draw(keep = false): Promise<void> {
-  if (!box) return;
+  const box = surfaceOf().notesBox;
   const t = ++token;
   const index = state.current;
-  if (!state.deck) { box.textContent = ""; return; }
+  if (!state.deck) {
+    lastJson = "";
+    publish([], null);
+    return;
+  }
   try {
     const body = await call("review", "notes_body", [index, false]);
     if (t !== token) return;
-    const caret = keep && forIndex === index && document.activeElement === box ? offsets() : null;
+    const caret = keep && forIndex === index && box && document.activeElement === box ? offsets() : null;
     forIndex = index;
     target = Array.isArray(body) && body.length === 2 ? [Number(body[0]), Number(body[1])] : null;
-    if (!target) { lastJson = ""; render([]); return; }
+    if (!target) {
+      lastJson = "";
+      publish([], null);
+      return;
+    }
     const json = await call("review", "text_body_runs", target);
     if (t !== token || typeof json !== "string") return;
-    if (json === lastJson && box.childNodes.length) return;
+    if (json === lastJson) return;
     lastJson = json;
-    render(JSON.parse(json) as NotesParagraph[]);
-    if (caret) place(caret[0], caret[1]);
+    publish(JSON.parse(json) as NotesParagraph[], caret);
   } catch {
-    if (t === token) { target = null; render([]); }
+    if (t === token) {
+      target = null;
+      publish([], null);
+    }
   }
 }
 
-/* ── Offsets ────────────────────────────────────────────────────────────── */
+/* ── Offsets & Caret placement ──────────────────────────────────────────── */
 
-/// The engine offset of a DOM position inside the pane.
 function offsetOf(node: Node, off: number): number {
+  const box = surfaceOf().notesBox;
   if (!box) return 0;
   if (node === box) {
     const p = box.childNodes[Math.min(off, box.childNodes.length - 1)];
@@ -126,55 +96,56 @@ function offsetOf(node: Node, off: number): number {
     }
     return at;
   }
-  // Inside a span but not its text: its start, or its end past the text.
   if (span instanceof HTMLElement) {
     return Number(span.dataset.start) + (off > 0 ? Number(span.dataset.len) : 0);
   }
   return 0;
 }
 
-/// The selection as `[anchor, focus]` engine offsets.
 function offsets(): [number, number] {
+  const box = surfaceOf().notesBox;
   const sel = getSelection();
   if (!box || !sel || !sel.rangeCount || !sel.anchorNode || !sel.focusNode || !box.contains(sel.anchorNode)) return [0, 0];
   return [offsetOf(sel.anchorNode, sel.anchorOffset), offsetOf(sel.focusNode, sel.focusOffset)];
 }
 
 function domAt(o: number): [Node, number] {
+  const box = surfaceOf().notesBox;
   if (!box) return [bodyEl(), 0];
-  const paras = [...box.querySelectorAll<HTMLElement>(".np-para")];
+  const paras = Array.from(box.children).filter((n): n is HTMLElement => n instanceof HTMLElement && n.classList.contains("np-para"));
   const p = paras.find((x) => o <= Number(x.dataset.end)) || paras[paras.length - 1];
   if (!p) return [box, 0];
-  for (const s of p.querySelectorAll<HTMLElement>("span")) {
-    const start = Number(s.dataset.start), n = Number(s.dataset.len);
-    if (o <= start + n && s.firstChild instanceof Text) {
-      const chars = Array.from(s.firstChild.data);
-      return [s.firstChild, chars.slice(0, Math.max(0, o - start)).join("").length];
+  for (const child of Array.from(p.children)) {
+    if (!(child instanceof HTMLElement) || child.tagName !== "SPAN") continue;
+    const start = Number(child.dataset.start);
+    const n = Number(child.dataset.len);
+    if (o <= start + n && child.firstChild instanceof Text) {
+      const chars = Array.from(child.firstChild.data);
+      return [child.firstChild, chars.slice(0, Math.max(0, o - start)).join("").length];
     }
   }
   return [p, p.childNodes.length && p.firstChild?.nodeName === "BR" ? 0 : p.childNodes.length];
 }
 
-function place(anchor: number, focus = anchor): void {
+export function placeNotesCaret(anchor: number, focus = anchor): void {
   const sel = getSelection();
   if (!sel) return;
   const [an, ao] = domAt(anchor);
   const [fn, fo] = domAt(focus);
-  try { sel.setBaseAndExtent(an, ao, fn, fo); } catch { /* the pane was drawn again meanwhile */ }
+  try { sel.setBaseAndExtent(an, ao, fn, fo); } catch { /* pane re-rendered */ }
 }
 
 /* ── Editing ────────────────────────────────────────────────────────────── */
 
-/// Run edits one after another, in the order they were typed.
 function queue(fn: () => Promise<void>): Promise<void> {
   busy++;
   chain = chain.then(fn).catch((e: unknown) => status(`The notes could not be edited: ${errorMessage(e)}`)).finally(() => { busy--; });
   return chain;
 }
 
-/// The selection as engine offsets: the DOM's when everything typed is drawn, or where
-/// the queued edits will leave it while keys arrive faster than the engine answers.
-function current(): [number, number] { return busy ? logical : offsets(); }
+function current(): [number, number] {
+  return busy ? logical : offsets();
+}
 
 async function ensureTarget(): Promise<NotesTarget> {
   if (target) return target;
@@ -185,13 +156,12 @@ async function ensureTarget(): Promise<NotesTarget> {
 }
 
 async function redrawAt(caret: number): Promise<void> {
-  if (busy > 1 || !target) return;   // more is queued: draw once, after the last
+  if (busy > 1 || !target) return;
   lastJson = "";
   const json = await call("review", "text_body_runs", target);
   if (typeof json !== "string") return;
   lastJson = json;
-  render(JSON.parse(json) as NotesParagraph[]);
-  place(caret);
+  publish(JSON.parse(json) as NotesParagraph[], [caret, caret]);
 }
 
 function replace(text: string, [a, b]: [number, number], typing: boolean): Promise<void> {
@@ -227,14 +197,13 @@ function toggle(which: number): void {
     const json = await call("review", "text_body_runs", t);
     if (typeof json !== "string") return;
     lastJson = json;
-    render(JSON.parse(json) as NotesParagraph[]);
-    place(x, y);
+    publish(JSON.parse(json) as NotesParagraph[], [x, y]);
   });
 }
 
-function onBeforeInput(e: InputEvent): void {
+export function handleNotesBeforeInput(e: InputEvent): void {
   if (!state.deck || state.reading) { e.preventDefault(); return; }
-  if (e.inputType === "insertCompositionText") return;   // committed at compositionend
+  if (e.inputType === "insertCompositionText") return;
   e.preventDefault();
   const [x, y] = current();
   const range: [number, number] = [Math.min(x, y), Math.max(x, y)];
@@ -278,42 +247,35 @@ function onBeforeInput(e: InputEvent): void {
   }
 }
 
+export function handleNotesCompositionStart(): void {
+  composeAt = current();
+}
+
+export function handleNotesCompositionEnd(data: string): void {
+  const at = composeAt;
+  composeAt = null;
+  if (!at) return;
+  const range: [number, number] = [Math.min(...at), Math.max(...at)];
+  if (data) void replace(data, range, false); else void draw();
+}
+
+export function handleNotesKeyDown(e: KeyboardEvent): void {
+  const mod = e.ctrlKey || e.metaKey;
+  if (e.key === "Escape") { e.preventDefault(); surfaceOf().stage?.focus({ preventScroll: true }); return; }
+  if (e.key === "F6" || (e.key === "Tab" && mod)) return;
+  const lower = e.key.toLowerCase();
+  const fmt: Record<string, number> = { b: 0, i: 1, u: 2 };
+  if (mod && !e.altKey && (e.key === "z" || e.key === "Z")) { e.preventDefault(); run(e.shiftKey ? "edit.redo" : "edit.undo"); }
+  else if (mod && !e.altKey && (e.key === "y" || e.key === "Y")) { e.preventDefault(); run("edit.redo"); }
+  else if (mod && !e.altKey && lower in fmt) { e.preventDefault(); toggle(fmt[lower]); }
+  e.stopPropagation();
+}
+
+export function handleNotesFocus(): void {
+  if (state.deck && !target) void draw();
+}
+
 export function init(): void {
-  const old = elementOf(currentScope(), "notes-text");
-  if (!old) return;
-  box = document.createElement("div");
-  box.id = "notes-text";
-  box.className = "notes-text notes-edit";
-  box.contentEditable = "true";
-  box.spellcheck = true;
-  box.setAttribute("role", "textbox");
-  box.setAttribute("aria-multiline", "true");
-  box.setAttribute("aria-label", "Notes");
-  box.dataset.placeholder = "Click to add notes";
-  old.replaceWith(box);
-  box.addEventListener("beforeinput", onBeforeInput);
-  box.addEventListener("compositionstart", () => { composeAt = current(); });
-  box.addEventListener("compositionend", (e: CompositionEvent) => {
-    const at = composeAt;
-    composeAt = null;
-    if (!at) return;
-    const range: [number, number] = [Math.min(...at), Math.max(...at)];
-    if (e.data) void replace(e.data, range, false); else void draw();
-  });
-  box.addEventListener("keydown", (e: KeyboardEvent) => {
-    // The slide's own keys (Delete a shape, arrows to nudge) stay out of the notes.
-    const mod = e.ctrlKey || e.metaKey;
-    if (e.key === "Escape") { e.preventDefault(); elementOf(currentScope(), "stage")?.focus({ preventScroll: true }); return; }
-    if (e.key === "F6" || (e.key === "Tab" && mod)) return;
-    const lower = e.key.toLowerCase();
-    const fmt: Record<string, number> = { b: 0, i: 1, u: 2 };
-    if (mod && !e.altKey && (e.key === "z" || e.key === "Z")) { e.preventDefault(); run(e.shiftKey ? "edit.redo" : "edit.undo"); }
-    else if (mod && !e.altKey && (e.key === "y" || e.key === "Y")) { e.preventDefault(); run("edit.redo"); }
-    else if (mod && !e.altKey && lower in fmt) { e.preventDefault(); toggle(fmt[lower]); }
-    e.stopPropagation();
-  });
-  box.addEventListener("focus", () => { if (state.deck && !target) void draw(); });
-  // An undo or redo, another slide: read the notes again; the same text draws nothing.
   let pending = 0;
   const signal = editorSignal();
   document.addEventListener("misty-slides-changed", () => {
@@ -322,7 +284,6 @@ export function init(): void {
   }, { signal });
   signal.addEventListener("abort", () => {
     window.clearTimeout(pending);
-    box = null;
     target = null;
     forIndex = -1;
     lastJson = "";

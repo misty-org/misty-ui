@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { SkipLink } from "./SkipLink";
-import { AppHeader } from "./AppHeader";
+import { SlidesChrome } from "./SlidesChrome";
 import { Workspace } from "./Workspace";
 import { BottomBar } from "./BottomBar";
 import { FileInput } from "./FileInput";
@@ -13,7 +13,7 @@ export function EditorMarkup() {
   return (
     <>
       <SkipLink />
-      <AppHeader />
+      <SlidesChrome />
       <Workspace />
       <BottomBar />
       <FileInput />

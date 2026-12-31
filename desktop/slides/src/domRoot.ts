@@ -35,13 +35,3 @@ export const bodyEl = (): HTMLElement => root().body;
 
 /** Aborts when the editor unmounts: pass it to every listener added on `window` or `document`. */
 export const editorSignal = (): AbortSignal => root().signal;
-
-/** `document.querySelector`, inside the editor. */
-export function query<T extends Element = HTMLElement>(selector: string): T | null {
-  return root().html.querySelector<T>(selector);
-}
-
-/** `document.querySelectorAll`, inside the editor. */
-export function queryAll<T extends Element = HTMLElement>(selector: string): T[] {
-  return Array.from(root().html.querySelectorAll<T>(selector));
-}

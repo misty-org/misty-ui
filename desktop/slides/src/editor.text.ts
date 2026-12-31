@@ -27,7 +27,7 @@ import * as slides from "./editor.slides";
 import * as shapes from "./editor.selection";
 import * as keys from "./editor.keys";
 import { editorSignal } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
+import { surfaceOf } from "./scope";
 
 export interface RichPaste {
   texts: string[];
@@ -148,7 +148,7 @@ function draw(g: TextGeometry | null): void {
   line.setAttribute("vector-effect", "non-scaling-stroke");
   overlay.appendChild(line);
   // The textarea follows the caret, so an IME's window opens beside it.
-  const r = elementOf(currentScope(), "slide-frame")!.getBoundingClientRect();
+  const r = surfaceOf().slideFrame!.getBoundingClientRect();
   input.style.left = `${(x1 / state.deck.width) * r.width}px`;
   input.style.top = `${(y1 / state.deck.height) * r.height}px`;
   let on = true;
@@ -256,7 +256,7 @@ let lastClick: { at: number; count: number; key: string; p: [number, number] } =
 function countClick(part: number, node: number, p: [number, number]): number {
   const now = performance.now();
   const key = `${part}:${node}`;
-  const k = (elementOf(currentScope(), "slide-frame")?.clientWidth ?? 0) / (state.deck?.width || 1);
+  const k = (surfaceOf().slideFrame?.clientWidth ?? 0) / (state.deck?.width || 1);
   const near = Math.hypot(p[0] - lastClick.p[0], p[1] - lastClick.p[1]) * k <= MULTI_CLICK_PX;
   const count = now - lastClick.at <= MULTI_CLICK_MS && key === lastClick.key && near ? (lastClick.count % 3) + 1 : 1;
   lastClick = { at: now, count, key, p };
@@ -466,7 +466,7 @@ export function release(opened: boolean): void {
   const heldKeys = held || [];
   held = null;
   if (opened) for (const k of heldKeys) k();
-  else if (document.activeElement === input) elementOf(currentScope(), "stage")?.focus({ preventScroll: true });
+  else if (document.activeElement === input) surfaceOf().stage?.focus({ preventScroll: true });
 }
 
 /// Run `action` for a key now, or after the waiting press is replayed.
@@ -757,7 +757,7 @@ function keyAction(e: KeyLike, probe: boolean): boolean {
   else if (e.key === "ArrowDown") f = () => move("down", e.shiftKey);
   else if (e.key === "Home") f = () => move("home", e.shiftKey);
   else if (e.key === "End") f = () => move("end", e.shiftKey);
-  else if (e.key === "Escape") f = () => { stop(); elementOf(currentScope(), "stage")?.focus({ preventScroll: true }); };
+  else if (e.key === "Escape") f = () => { stop(); surfaceOf().stage?.focus({ preventScroll: true }); };
   if (f && !probe) f();
   return !!f;
 }
@@ -792,7 +792,7 @@ export function reset(): void {
 /* ── Wiring ─────────────────────────────────────────────────────────────── */
 
 export function init(): void {
-  const frame = elementOf(currentScope(), "slide-frame");
+  const frame = surfaceOf().slideFrame;
   if (!frame) return;
   overlay = document.createElementNS(SVG, "svg");
   overlay.setAttribute("class", "text-overlay");
@@ -820,7 +820,7 @@ export function init(): void {
 
   // Presses on the slide are routed by `editor.selection.js`; one on the grey
   // around it closes the box and clears the selection, as PowerPoint's.
-  elementOf(currentScope(), "stage")?.addEventListener("pointerdown", (e) => {
+  surfaceOf().stage?.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || !(e.target instanceof Element) || !e.target.isConnected || e.target.closest("#slide-frame")) return;
     stop();
     shapes.deselect();

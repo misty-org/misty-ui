@@ -1,5 +1,0 @@
-/* Tokens the ribbon and the File page add to `editor.css`'s `--misty-slides-*` set. */
-.misty-slides-html {
-  --rb-accent-fill: var(--misty-slides-accent-fill-color, var(--misty-theme-text-bright));
-  --rb-on-accent: var(--misty-slides-on-accent-color, var(--misty-theme-bg));
-}
