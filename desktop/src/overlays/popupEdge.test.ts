@@ -17,21 +17,21 @@ describe("popup edges", () => {
 
   it("the global popup rule and popup-edge draw flat sheets with an ultra-faint edge and no shadow", () => {
     const flat = ["border: 1px solid var(--color-edge-faint);", "outline: none !important;"];
-    const overlays = read("styles/overlays.css");
-    const utility = read("styles/components.css").match(/@utility popup-edge \{[^}]*\}/)?.[0];
+    const overlays = read("styles/primitives.css");
+    const utility = overlays.match(/@utility popup-edge \{[\s\S]*?\n\}/)?.[0];
     expect(utility).toBeTruthy();
     for (const line of flat) {
       expect(overlays).toContain(line);
       expect(utility).toContain(line);
     }
-    const chrome = overlays.match(/\)\s*\{([^}]*)\}/)?.[1] ?? "";
+    const chrome = overlays.match(/\[data-popup-surface\]\s*\):not\([^{]+\{([^}]*)\}/)?.[1] ?? "";
     expect(chrome).not.toMatch(/outline:\s*1px/);
     expect(chrome).toContain("box-shadow: none;");
     expect(chrome).toContain("outline: none !important;");
   });
 
   it("every Radix popup that sets an inline outline is covered by the edge rule", () => {
-    const overlays = read("styles/overlays.css");
+    const overlays = read("styles/primitives.css");
     for (const slot of [
       "dropdown-menu-content",
       "dropdown-menu-sub-content",

@@ -287,7 +287,7 @@ it("places whole apps by their header position even when the target has tall sub
 it("configures regular pointer cursor for tabs and grabbing for drag gestures in pointer_reorder.css", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
-  const filePath = path.resolve(process.cwd(), "desktop/src/patterns/pointerReorder.css");
+  const filePath = path.resolve(process.cwd(), "desktop/styles/base.css");
   const css = fs.readFileSync(filePath, "utf-8");
   expect(css).toMatch(/\[data-reorder-list\]\s*\[data-reorder-handle\]\s*\{\s*cursor:\s*pointer;/);
   expect(css).toMatch(

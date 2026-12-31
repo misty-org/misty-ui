@@ -1,0 +1,133 @@
+import { MoreHorizontal } from "lucide-react";
+import * as React from "react";
+
+import { IconButton } from "../controls/IconButton";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../overlays/DropdownMenu";
+import { MenuCheckItem, MenuItem, MenuSeparator, type MenuIcon } from "../overlays/MenuItem";
+
+export type MessageTool = {
+  /** Stable key, the same for a tool in every chat ("react", "reply", "edit", "thread", "copy"…). */
+  id: string;
+  icon: Exclude<MenuIcon, React.ReactElement>;
+  /** What it does, in sentence case: the button's tooltip and the menu row's text. */
+  label: string;
+  onSelect: () => void;
+  /** Also a button in the bar, before the ⋯. At most four tools are, counting `lead`. */
+  quick?: boolean;
+  /** A toggle (a thumbs up given): its button fills and its menu row is checked. */
+  pressed?: boolean;
+  /** Deletes: its row comes last, after a separator, in the danger color. */
+  danger?: boolean;
+  disabled?: boolean;
+  /** Why a disabled tool can't be used now ("Wait for the turn to end"): its button's tooltip and its
+   * menu row's tooltip say it. */
+  reason?: string;
+};
+
+/**
+ * A message's own tools, the same in every chat, a person's or an agent's: its few quick tools as
+ * buttons (React, Reply or Edit, Create thread, Copy), then a ⋯ that lists every tool, left out when
+ * the buttons already are every tool, and the same rows on a right-click (`MessageToolRows` in the
+ * row's `ContextMenuContent`). What a tool does may differ with who wrote the message (a thread with
+ * an agent is a session of its own), but the bar is one. The order is fixed so a tool sits in one
+ * place everywhere: React, Reply, Edit, Create thread, Pin, Copy, Select text (on a touch screen
+ * only, where a long press opens the tools rather than selecting), Ask again, a reply's own (Good
+ * response, Bad response, Scroll to its start), and Delete last. Leave out a tool that doesn't apply; never reorder. It goes in the `tools` of a
+ * `ChannelMessage` or an `AgentTurn`, whose `MessageBar` sizes its buttons, shows them only while the
+ * message is in use and keeps them while the ⋯ is open. `lead` is a quick tool that opens its own
+ * popup, such as the emoji picker's trigger; it comes first.
+ */
+export function MessageTools({
+  tools,
+  lead,
+}: {
+  tools: readonly MessageTool[];
+  lead?: React.ReactNode;
+}) {
+  const quick = tools.filter((tool) => tool.quick).slice(0, lead ? 3 : 4);
+  return (
+    <>
+      {lead}
+      {quick.map((tool) => {
+        const Icon = tool.icon;
+        return (
+          <IconButton
+            key={tool.id}
+            label={tool.label}
+            hint={tool.disabled ? tool.reason : undefined}
+            aria-pressed={tool.pressed}
+            disabled={tool.disabled}
+            data-tool={tool.id}
+            onClick={tool.onSelect}
+          >
+            <Icon />
+          </IconButton>
+        );
+      })}
+      {tools.length > quick.length ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <IconButton label="More">
+              <MoreHorizontal />
+            </IconButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" aria-label="Message actions">
+            <MessageToolRows tools={tools} />
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Every tool of a message as menu rows, in `MessageTools`' order: the ⋯ menu's rows, and the same
+ * rows in the message's right-click menu.
+ */
+export function MessageToolRows({ tools }: { tools: readonly MessageTool[] }) {
+  const kept = tools.filter((tool) => !tool.danger);
+  const deleting = tools.filter((tool) => tool.danger);
+  return (
+    <>
+      {kept.map((tool) =>
+        tool.pressed === undefined ? (
+          <MenuItem
+            key={tool.id}
+            icon={tool.icon}
+            label={tool.label}
+            disabled={tool.disabled}
+            reason={tool.disabled ? tool.reason : undefined}
+            onSelect={tool.onSelect}
+          />
+        ) : (
+          <MenuCheckItem
+            key={tool.id}
+            icon={tool.icon}
+            label={tool.label}
+            checked={tool.pressed}
+            disabled={tool.disabled}
+            reason={tool.disabled ? tool.reason : undefined}
+            closeOnSelect
+            onCheckedChange={tool.onSelect}
+          />
+        ),
+      )}
+      {deleting.length ? (
+        <>
+          {kept.length ? <MenuSeparator /> : null}
+          {deleting.map((tool) => (
+            <MenuItem
+              key={tool.id}
+              icon={tool.icon}
+              label={tool.label}
+              danger
+              disabled={tool.disabled}
+              reason={tool.disabled ? tool.reason : undefined}
+              onSelect={tool.onSelect}
+            />
+          ))}
+        </>
+      ) : null}
+    </>
+  );
+}

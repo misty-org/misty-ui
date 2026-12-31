@@ -11,7 +11,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { IconButton } from "../desktop/src/controls/IconButton";
 import { MistyMark } from "../desktop/src/icons/MistyMark";
 import { AppRail } from "../desktop/src/navigation/AppRail";
-import railCss from "../desktop/src/navigation/rail/rail.css?raw";
+import railCss from "../desktop/styles/primitives.css?raw";
 import {
   DropdownMenu,
   DropdownMenuContent,

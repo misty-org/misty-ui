@@ -16,12 +16,10 @@ const frozen = [
   "desktop/src/patterns/MediaPlayerCard.tsx: height",
   "desktop/src/patterns/MediaPlayerCard.tsx: margin",
   "desktop/src/patterns/MediaPlayerCard.tsx: width",
-  "desktop/src/patterns/pointerReorder.css: height",
-  "desktop/src/patterns/pointerReorder.css: left",
-  "desktop/src/patterns/pointerReorder.css: top",
-  "desktop/src/patterns/pointerReorder.css: width",
-  "desktop/styles/animations.css: left",
-  "desktop/styles/components.css: height",
+  "desktop/styles/base.css: height",
+  "desktop/styles/base.css: left",
+  "desktop/styles/base.css: top",
+  "desktop/styles/base.css: width",
 ];
 
 function files(dir: string, out: string[] = []): string[] {
