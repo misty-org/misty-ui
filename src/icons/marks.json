@@ -78,6 +78,17 @@
     "render": "theme",
     "source": "The brand's own artwork"
   },
+  "apple-calendar": {
+    "name": "Apple Calendar",
+    "kinds": [
+      "brand"
+    ],
+    "render": "color",
+    "aliases": [
+      "applecalendar"
+    ],
+    "source": "Misty brand mark"
+  },
   "apple-music": {
     "name": "Apple Music",
     "kinds": [
@@ -883,6 +894,14 @@
     ],
     "source": "The brand's own artwork (github.com/1jehuang/jcode)"
   },
+  "jetbrains": {
+    "name": "JetBrains",
+    "kinds": [
+      "brand"
+    ],
+    "render": "theme",
+    "source": "Misty brand mark"
+  },
   "jira": {
     "name": "Jira",
     "kinds": [
@@ -975,6 +994,17 @@
       "mailru"
     ],
     "source": "The brand's own artwork"
+  },
+  "make": {
+    "name": "Make",
+    "kinds": [
+      "brand"
+    ],
+    "render": "color",
+    "aliases": [
+      "integromat"
+    ],
+    "source": "Misty brand mark"
   },
   "mega": {
     "name": "MEGA",
@@ -1126,6 +1156,14 @@
       "engine:muse"
     ],
     "source": "lobe-icons (MIT), @lobehub/icons-static-svg 1.107.0"
+  },
+  "n8n": {
+    "name": "n8n",
+    "kinds": [
+      "brand"
+    ],
+    "render": "color",
+    "source": "Misty brand mark"
   },
   "netflix": {
     "name": "Netflix",
@@ -1609,6 +1647,18 @@
     "render": "color",
     "source": "The brand's own artwork"
   },
+  "vscode": {
+    "name": "VS Code",
+    "kinds": [
+      "brand"
+    ],
+    "render": "color",
+    "aliases": [
+      "vs-code",
+      "visual-studio-code"
+    ],
+    "source": "Misty brand mark"
+  },
   "whatsapp": {
     "name": "WhatsApp",
     "kinds": [
@@ -1616,6 +1666,14 @@
     ],
     "render": "theme",
     "source": "simple-icons (CC0)"
+  },
+  "windsurf": {
+    "name": "Windsurf",
+    "kinds": [
+      "brand"
+    ],
+    "render": "color",
+    "source": "Misty brand mark"
   },
   "wrike": {
     "name": "Wrike",
@@ -1710,6 +1768,22 @@
     "aliases": [
       "engine:zcode"
     ]
+  },
+  "zapier": {
+    "name": "Zapier",
+    "kinds": [
+      "brand"
+    ],
+    "render": "color",
+    "source": "Misty brand mark"
+  },
+  "zed": {
+    "name": "Zed",
+    "kinds": [
+      "brand"
+    ],
+    "render": "theme",
+    "source": "Misty brand mark"
   },
   "zhipu-color": {
     "name": "Zhipu",

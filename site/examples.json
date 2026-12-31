@@ -1143,6 +1143,20 @@
     "wide": true,
     "order": 10
   },
+  "patterns/MigrationCard": {
+    "name": "MigrationCard",
+    "file": "patterns/MigrationCard.tsx",
+    "about": "Quiet sidebar footer card inviting users to bring existing projects, tasks, workflows, calendars, notes, bookmarks, or channels into Misty.",
+    "wide": false,
+    "order": 56
+  },
+  "patterns/MigrationDialog": {
+    "name": "MigrationDialog",
+    "file": "patterns/MigrationDialog.tsx",
+    "about": "Focused two-step modal for selecting a migration source and previewing or importing data with batch Undo.",
+    "wide": false,
+    "order": 57
+  },
   "patterns/ModelPicker": {
     "name": "ModelPicker",
     "file": "patterns/ModelPicker.tsx",
