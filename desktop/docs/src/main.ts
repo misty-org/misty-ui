@@ -765,10 +765,7 @@ function createEditor(options: BootOptions) {
     pageWindow = { first: 0, last: -1 };
     bandOffset = 0;
     if (pagesEl) {
-      const children: Node[] = [];
-      if (rulerView?.element) children.push(rulerView.element);
-      children.push(bandEl);
-      pagesEl.replaceChildren(...children);
+      pagesEl.replaceChildren(bandEl);
       rulerView.build();
     }
     if (vp && bandEl) {
@@ -850,7 +847,8 @@ function createEditor(options: BootOptions) {
     get insertFromFileEl() { return surface().insertFromFileInput!; },
     get workareaEl() { return surface().workarea!; },
 
-    // Empty/null legacy button maps so core engine loops stay zero-cost no-ops
+    // Empty/null legacy button maps & safe runtime stubs
+    TYPING_PAUSE_MS: 800,
     fmtButtons: {},
     alignButtons: {},
     listButtons: {},
@@ -861,13 +859,43 @@ function createEditor(options: BootOptions) {
     INSERT_SURFACE: [],
     LAYOUT_SURFACE: [],
     REFERENCE_SURFACE: [],
+    activatingRestore: false,
+    activeReviewItemId: null,
+    reviewSidebarPreference: null,
+    reviewComposerState: null,
+    reviewDeleteConfirmId: null,
+    reviewLayout: [],
+    reviewAnchorIndex: [],
+    reviewColumnStartMemo: new Map(),
     statusChannel: {
       announce: (msg: string) => setStatus(msg),
       progress: (msg: string) => setStatus(msg),
       error: (msg: string) => setStatus(msg, "error"),
       toast: (msg: string, kind?: string) => setDocsUi({ toast: { text: msg, kind } }, editorScope),
     },
-    versionHistory: { reflect: () => {}, closePreview: async () => {} },
+    measurement: { reflect: () => {} },
+    pointerHover: { clear: () => {} },
+    objectPresence: { forget: () => {} },
+    reviewCardCache: { clear: () => {} },
+    commentEdit: { end: () => {} },
+    commentQuotes: { clear: () => {}, prime: () => {} },
+    formattingMarks: { adopt: () => {} },
+    compactToolbarUi: { render: () => updateToolbar() },
+    referenceCommands: { numbering: { refresh: () => {} } },
+    tocCommands: { fields: { refresh: () => {} } },
+    reviewDisplay: { overlay: () => ({ changeBars: false }), paintChangeBars: () => {} },
+    contentControls: {
+      clear: () => {},
+      isActive: () => false,
+      handleKey: () => false,
+      handleClick: () => false,
+      handlePaste: () => false,
+      activeControl: () => null,
+    },
+    findSession: { refresh: () => {}, paint: () => {}, clear: () => {}, active: () => false },
+    headerFooterSettings: { reflect: () => {}, open: () => setDocsUi({ modal: { kind: "headerFooter" } }, editorScope) },
+    ribbonTabs: { select: () => {}, reflect: () => {} },
+    versionHistory: { reflect: () => {}, closePreview: async () => {}, resume: () => {}, adopt: async () => {} },
     comparePanel: { closeView: async () => {} },
     reflowView: {
       isOn: () => false,
@@ -877,6 +905,42 @@ function createEditor(options: BootOptions) {
       withheldReason: () => "",
     },
     foldView: { isOn: () => false, toggle: () => {} },
+    objectInsert: { insertImageBlob: async () => {} },
+    startDrafts: async () => {},
+    handOverDraftBeforeOpen: () => {},
+    adoptDraftDocument: () => {},
+    noteDraftDirty: () => {},
+    discardOwnDraft: () => {},
+    clearAllDrafts: async () => {},
+    queueDraftWork: (fn: () => unknown) => Promise.resolve(fn()),
+    refreshDraftOffers: () => {},
+    setDraftStatus: () => {},
+    setDocumentState: (st: string) => setDocsUi({ docState: st }, editorScope),
+    populateTableStyles: () => {},
+    reflectShowingChangesState: () => updateToolbar(),
+    renderFilePage: () => {},
+    selectRibbonTab: () => {},
+    reflectShapeSwatches: () => {},
+    selectedShapeFormat: () => null,
+    labelledObjectMenuButton: () => null,
+    pictureReplace: () => {},
+    insertShapeObject: () => {},
+    insertFieldAtCaret: () => {},
+    insertImageFromBlob: async () => {},
+    handleFile: async (file?: File | null) => {
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      await openBytes(new Uint8Array(buf), file.name);
+    },
+    closeReviewInlineCard: () => {},
+    closeReviewPopover: () => {},
+    showReviewInlineCard: () => {},
+    scheduleReviewInlineCardHide: () => {},
+    revisionRange: () => null,
+    paragraphRevisionRects: () => [],
+    updatePageNumber: (current: number, total: number) =>
+      setDocsUi({ pageLabel: `Page ${current} / ${total}` }, editorScope),
+    versionPreviewHome: () => null,
     // Core methods
     backingDpr,
     currentDpi,
@@ -1211,7 +1275,10 @@ function createEditor(options: BootOptions) {
   void newBlankDocument;
 
   updateToolbar();
-  void boot();
+  void boot().catch((err: unknown) => {
+    console.error("[docs] boot failed", err);
+    setStatus(String((err as { message?: unknown } | null)?.message ?? err), "error");
+  });
   bootSlice.set(editorScope, { booted: true });
 
   return {

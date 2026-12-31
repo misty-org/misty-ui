@@ -132,9 +132,9 @@ export function createFileOpen(ed: EditorFileOpenEd) {
     // '__wbindgen_add_to_stack_pointer')`, and a throw during module evaluation
     // takes the whole editor down: nothing after it runs, so the document never
     // opens at all.
-    ed.measurement.reflect();
+    ed.measurement?.reflect?.();
     ed.setStatus(t("fileOpen.ready"));
-    ed.fileEl.disabled = false;
+    if (ed.fileEl) ed.fileEl.disabled = false;
     if (ed.openBtn) ed.openBtn.disabled = false;
 
     const hosted = host?.document ?? null;
@@ -271,7 +271,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       ed.breakTypingSession();
       ed.currentName = name;
       if (ed.docTitleEl) ed.docTitleEl.value = name;
-      ed.documentChrome!.hidden = false;
+      if (ed.documentChrome) ed.documentChrome.hidden = false;
       ed.resetDirtyTracking(ed.currentName);
       // The identity a draft records, computed from the bytes the document was
       // opened from. O(1) in document size — see `documentKey`.
@@ -294,7 +294,8 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       // thrown away, while export loss was reported. The house rule names reporting
       // as the condition under which verbatim retention is an advantage at all.
       ed.compatFindings.show(doc.importReportJson, "import");
-      ed.railOutline.disabled = ed.railPages.disabled = false;
+      if (ed.railOutline) ed.railOutline.disabled = false;
+      if (ed.railPages) ed.railPages.disabled = false;
       ed.reflowView.setEnabled();
       // The reader's formatting-mark preference, replayed onto the new handle: the
       // PREFERENCE is the person's and outlives the document, while the STATE lives on
@@ -310,7 +311,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       // that registry holds only the `noDoc` commands — so a reload straight into
       // compact mode rendered an EMPTY bar (every lookup missed, leaving just the
       // four adopted controls). Rebuild it now the document exists.
-      if (rootSlice.get(scope).body.classes["compact-mode"]) ed.compactToolbarUi!.render();
+      if (rootSlice.get(scope).body.classes["compact-mode"]) ed.compactToolbarUi?.render?.();
       // Redline visible by default (Q1): a document that arrives already carrying
       // tracked changes shows markup on open, so struck deletions are never
       // invisible behind a buried toggle. A clean document opens with markup off.

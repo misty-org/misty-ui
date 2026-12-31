@@ -3,6 +3,7 @@
 import { setSheetsRoot, type SheetsRoot } from "./domRoot";
 import { setSheetsHost, type SheetsHost } from "./sheetsHost";
 import { bootSlice, type SheetsScope } from "./scope";
+import { setSheetsUi } from "./sheetsUiStore";
 import { bootCoreEditor, stopCoreEditor } from "./editor.core";
 
 export interface BootSheetsOptions {
@@ -22,6 +23,8 @@ export function bootEditor({ root, scope, host }: BootSheetsOptions): () => void
     })
     .catch((err: unknown) => {
       console.error("[sheets] boot failed", err);
+      const msg = String((err as { message?: unknown } | null)?.message ?? err);
+      if (!root.signal.aborted) setSheetsUi({ statusText: `Engine failed: ${msg}`, statusKind: "error" }, scope);
     });
   return () => {
     bootSlice.set(scope, { booted: false });
