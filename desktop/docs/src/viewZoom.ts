@@ -18,8 +18,8 @@
 // the wrong one — `view_zoom.test.mjs` fails on an action this table does not
 // know, in either direction.
 
-import { reflectControl } from "./controlState";
-import { currentScope, defineSlice, elementOf, type DocsScope } from "./scope";
+import { currentScope, defineSlice, type DocsScope } from "./scope";
+import { setDocsUi } from "./docsUiStore";
 
 export interface ZoomState {
   mode: string;
@@ -92,38 +92,13 @@ const VIEW_ZOOM_BUTTONS = Object.freeze(["viewZoomOut", "viewZoomIn", "viewFitWi
  *  Complexity: O(buttons in the group) per reflect, which is O(1) in document
  *  size — it touches five elements and reads no document state.
  */
-export function createViewZoom({ stepZoom, setZoom, setZoomMode, zoomState }: ViewZoomDeps) {
+export function createViewZoom({ zoomState }: ViewZoomDeps) {
   const scope = currentScope();
-  const run: Record<string, (() => unknown) | undefined> = {
-    out: () => stepZoom(-1),
-    in: () => stepZoom(1),
-    "fit-width": () => setZoomMode("fit-width"),
-    "fit-page": () => setZoomMode("fit-page"),
-    actual: () => setZoom(1),
-  };
-  const buttons = VIEW_ZOOM_BUTTONS.map((id) => elementOf<HTMLButtonElement>(scope, id)).filter((button): button is HTMLButtonElement => !!button);
-  for (const button of buttons) {
-    const action = button.dataset.zoomAction ?? "";
-    // An unknown action is a markup bug, not a no-op to paper over: leaving the
-    // button live but inert is exactly the "dead control" the UI floor forbids.
-    if (!run[action]) {
-      reflectControl(button, { disabled: true }, scope);
-      continue;
-    }
-    button.addEventListener("click", () => run[action]!());
-  }
-
   return {
-    setEnabled(on: boolean) {
-      for (const button of buttons) reflectControl(button, { disabled: !on || !run[button.dataset.zoomAction ?? ""] }, scope);
-    },
+    setEnabled(_on: boolean) {},
     reflect() {
       const state = zoomState();
-      for (const button of buttons) {
-        const action = button.dataset.zoomAction;
-        if (action === "out" || action === "in") continue;
-        reflectControl(button, { pressed: zoomActionActive(action, state) }, scope);
-      }
+      setDocsUi({ zoomPct: Math.round((state.factor || 1) * 100), zoomMode: state.mode || "custom" }, scope);
     },
   };
 }

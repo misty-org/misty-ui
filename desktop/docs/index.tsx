@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useEffect, useRef, useState } from "react";
-import "./styles/fonts.css";
 import "./styles/style.css";
-import "./styles/fontAdvanced.css";
 import type { DocsHost } from "./src/docsHost";
 import { bootEditor } from "./src/main";
 import { createScope, ScopeContext, type DocsScope } from "./src/scope";

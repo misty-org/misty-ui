@@ -10,7 +10,8 @@ import { modalIsOpen } from "./modal";
 import { textToRuns } from "./pastePicture";
 import { externalPasteLossMessage, pasteLossMessage, structureFamilies } from "./pasteLoss";
 import { editorSignal } from "./domRoot";
-import { commit, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
+import { defineLocal, defineSlice, type DocsScope } from "./scope";
+import { setDocsUi } from "./docsUiStore";
 
 export interface EditorClipboardPosition {
   node: string;
@@ -469,7 +470,7 @@ export function createClipboard(ed: EditorClipboardEd) {
   // After a rich paste, a small chip near the caret lets the user switch that
   // paste to text-only (undo the rich insertion, re-paste as plain text).
   const scope = ed.scope;
-  const pasteOptionsEl = () => elementOf(scope, "pasteOptions");
+  const pasteOptionsEl = (): HTMLElement | null => null;
   const pasteOptionsHidden = () => !pasteOptionsSlice.get(scope).shown;
   const pasteOptionsMenuHidden = () => !pasteOptionsSlice.get(scope).open;
   let pasteOptionsPlain: string | null = null;
@@ -493,6 +494,7 @@ export function createClipboard(ed: EditorClipboardEd) {
   function hidePasteOptions() {
     expandPasteOptions(false);
     pasteOptionsSlice.set(scope, { shown: false });
+    setDocsUi({ pasteOptions: null }, scope);
     pasteOptionsPlain = null;
     pasteOptionsRuns = null;
     pasteOptionsRevision = null;
@@ -527,55 +529,36 @@ export function createClipboard(ed: EditorClipboardEd) {
   // a 1.5rem clipboard icon at the end of the paste, opened by a click or by
   // Ctrl pressed and released on its own. Measured before: a 229px row of three
   // labelled buttons drawn over the second pasted paragraph.
-  function expandPasteOptions(open: boolean, { focus = false }: { focus?: boolean } = {}) {
-    if (!open) {
-      pasteOptionsSlice.set(scope, { open: false });
-      return;
-    }
-    commit(() => pasteOptionsSlice.set(scope, { open: true }));
-    placePasteOptionsMenu();
-    if (focus) elementOf(scope, "pasteOptionsKeepSource")?.focus({ preventScroll: true });
+  function expandPasteOptions(open: boolean, _opts?: { focus?: boolean }) {
+    pasteOptionsSlice.set(scope, { open });
   }
-  /** Opens the choices below the chip, or above it when the window has no room. */
-  function placePasteOptionsMenu() {
-    const pasteOptionsToggle = elementOf(scope, "pasteOptionsToggle");
-    const pasteOptionsMenu = elementOf(scope, "pasteOptionsMenu");
-    if (!pasteOptionsToggle || !pasteOptionsMenu) return;
-    commit(() => pasteOptionsSlice.set(scope, { opensUp: false }));
-    const chip = pasteOptionsToggle.getBoundingClientRect();
-    const height = pasteOptionsMenu.offsetHeight;
-    const vp = ed.viewportEl.getBoundingClientRect();
-    if (chip.bottom + 4 + height > vp.bottom - 8 && chip.top - 4 - height >= vp.top + 8) {
-      pasteOptionsSlice.set(scope, { opensUp: true });
-    }
-  }
-  /** The chip sits at the END of the paste: just after the caret the paste left
-   *  there, on its line, so the pasted text itself is never under it (the
-   *  floating-chrome arbiter, `floatingArbiter.mjs`, also keeps it off the
-   *  selection and yields it to any other floating surface). */
   function positionPasteOptions() {
-    const pasteOptionsBox = pasteOptionsEl();
-    const pasteOptionsToggle = elementOf(scope, "pasteOptionsToggle");
-    if (pasteOptionsHidden() || !pasteOptionsBox || !pasteOptionsToggle) return;
+    if (pasteOptionsHidden()) return;
     const caret = ed.pagesEl.querySelector(".overlay .caret");
-    const w = pasteOptionsToggle.offsetWidth;
-    const h = pasteOptionsToggle.offsetHeight;
     const vp = ed.viewportEl.getBoundingClientRect();
-    let x;
-    let y;
+    let x = vp.left + 16;
+    let y = vp.bottom - 48;
     if (caret) {
       const r = caret.getBoundingClientRect();
       x = r.right + 4;
-      y = r.top + (r.height - h) / 2;
-    } else {
-      x = vp.left + 16;
-      y = vp.bottom - h - 16;
+      y = r.top;
     }
-    x = Math.max(vp.left + 8, Math.min(x, vp.right - w - 8));
-    y = Math.max(vp.top + 8, Math.min(y, vp.bottom - h - 8));
-    pasteOptionsBox.style.left = `${Math.round(x)}px`;
-    pasteOptionsBox.style.top = `${Math.round(y)}px`;
-    if (!pasteOptionsMenuHidden()) placePasteOptionsMenu();
+    x = Math.max(vp.left + 8, Math.min(x, vp.right - 160));
+    y = Math.max(vp.top + 8, Math.min(y, vp.bottom - 48));
+    setDocsUi(
+      {
+        pasteOptions: {
+          x: Math.round(x),
+          y: Math.round(y),
+          onPick: (mode: string) => {
+            if (mode === "text") void switchPasteToTextOnly();
+            else if (mode === "merge") void switchPasteToMergeFormatting();
+            else hidePasteOptions();
+          },
+        },
+      },
+      scope,
+    );
   }
   async function switchPasteToTextOnly() {
     const text = pasteOptionsPlain;
@@ -673,23 +656,13 @@ export function createClipboard(ed: EditorClipboardEd) {
     }
     ctrlAlone = false;
   }, { capture: true, signal: editorSignal() });
-  hooks.menuKeyDown = (e) => {
-    const names = ["pasteOptionsKeepSource", ...(pasteOptionsSlice.get(scope).mergeShown ? ["pasteOptionsMerge"] : []), "pasteOptionsTextOnly", "pasteOptionsPicture"];
-    const items = names.map((name) => elementOf<HTMLButtonElement>(scope, name)).filter((item): item is HTMLButtonElement => !!item);
-    const at = items.indexOf(document.activeElement as HTMLButtonElement);
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      const step = e.key === "ArrowDown" ? 1 : -1;
-      items[(at + step + items.length) % items.length]?.focus({ preventScroll: true });
-    }
-  };
+  hooks.menuKeyDown = () => {};
   document.addEventListener("keydown", (e) => {
     ctrlAlone = e.key === "Control" && !e.shiftKey && !e.altKey && !e.metaKey;
     if (pasteOptionsHidden()) return;
     if (e.key === "Escape") {
-      const inMenu = !!elementOf(scope, "pasteOptionsMenu")?.contains(document.activeElement);
       hidePasteOptions();
-      if (inMenu) ed.focusEditorSurface();
+      ed.focusEditorSurface();
       return;
     }
     // Keys INSIDE the open choices drive the choices, not the document.
@@ -715,7 +688,7 @@ export function createClipboard(ed: EditorClipboardEd) {
     if (modalIsOpen()) return;
     if (!ed.editorTextInputEl) return;
     if (document.activeElement === ed.editorTextInputEl) return;
-    ed.editorTextInputEl.focus({ preventScroll: true });
+    ed.editorTextInputEl?.focus({ preventScroll: true });
     ed.positionEditorTextInput();
   });
 

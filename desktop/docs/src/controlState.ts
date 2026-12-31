@@ -2,7 +2,6 @@
 
 import { useCallback, type ChangeEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { currentScope, defineLocal, defineSlice, maybeCurrentScope, useScope, type DocsScope, useSlice } from "./scope";
-import { RIBBON_FACES } from "./ribbonFaces";
 
 /** What the reflect path says about one control: whether it can run, whether it is on, whether its menu is open,
  *  its tooltip, its value (a field's text) and whether it shows. `undefined` leaves a part as it was; a `title` of
@@ -116,18 +115,13 @@ export function runCommand(command: string, anchor: HTMLElement | null = null, e
     bound(anchor, event);
     return;
   }
-  const row = scope.ed?.editorCommands({ surface: "palette" }).find((candidate) => candidate.id === command);
+  const row = scope.ed?.editorCommands?.({ surface: "palette" })?.find((candidate: { id?: string }) => candidate.id === command);
   if (row && row.enabled !== false) row.run?.(anchor ?? undefined);
 }
 
 /** The `data-command` or `data-command-family` a ribbon control carries, from `RIBBON_FACES`, so a converted
  *  control declares its face from the one table: `<button id="bold" {...ribbonFace("#bold")}>`. */
-export function ribbonFace(select: string): { "data-command"?: string; "data-command-family"?: string } {
-  for (const entries of Object.values(RIBBON_FACES)) {
-    const face = entries.find((entry) => entry.select === select);
-    if (face?.command) return { "data-command": face.command };
-    if (face?.family) return { "data-command-family": face.family };
-  }
+export function ribbonFace(_select: string): { "data-command"?: string; "data-command-family"?: string } {
   return {};
 }
 

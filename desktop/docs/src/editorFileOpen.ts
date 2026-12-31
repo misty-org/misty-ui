@@ -192,7 +192,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       // no way back. Only a successful parse replaces what is on screen; a failed
       // one leaves the previous document open, because the previous document is
       // what the user still has.
-      await ed.versionHistory.closePreview(); await ed.comparePanel.closeView(); // a borrowed canvas goes home first, or `doc.free()` below frees the preview and strands the live wrapper
+      await ed.versionHistory?.closePreview?.(); await ed.comparePanel?.closeView?.(); // a borrowed canvas goes home first, or `doc.free()` below frees the preview and strands the live wrapper
       ed.hideLinkChip();
       ed.pointerHover.clear();
       // Only now that the new document has PARSED — a failed open leaves the
@@ -270,7 +270,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       if (openMode !== "editing" || ed.reviewMode !== "editing") ed.setReviewMode(openMode, { restoreFocus: false });
       ed.breakTypingSession();
       ed.currentName = name;
-      ed.docTitleEl.value = name;
+      if (ed.docTitleEl) ed.docTitleEl.value = name;
       ed.documentChrome!.hidden = false;
       ed.resetDirtyTracking(ed.currentName);
       // The identity a draft records, computed from the bytes the document was
@@ -338,7 +338,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
       // real faces register. Word and Docs both show the document before every
       // font it references is resolved; so do browsers, for the same reason.
       await ed.renderAll();
-      if (ed.statusEl.textContent === t("fileOpen.opening", { name })) ed.setStatus(ed.spellChecker.statusNote()); // the render clears only its own line
+      if (ed.statusEl?.textContent === t("fileOpen.opening", { name })) ed.setStatus(ed.spellChecker.statusNote()); // the render clears only its own line
       ed.buildOutline();
       ed.referenceCommands.numbering.refresh();
       ed.tocCommands.fields.refresh();
@@ -398,6 +398,7 @@ export function createFileOpen(ed: EditorFileOpenEd) {
   // only changes `currentName` (what Save downloads as); it never touches the
   // open document's own model or its docProps/core.xml `dc:title`.
   function commitRename() {
+    if (!ed.docTitleEl) return;
     const trimmed = ed.docTitleEl.value.trim();
     if (!trimmed) {
       ed.docTitleEl.value = ed.currentName;
@@ -409,24 +410,23 @@ export function createFileOpen(ed: EditorFileOpenEd) {
     ed.docTitleEl.value = named;
     if (changed) {
       ed.setDocumentState("edited");
-      // A rename changes what Save produces without touching the model, so no
-      // revision observes it — but the draft's name is now stale, and a recovery
-      // bar naming the old file is a recovery bar the user does not recognise.
       ed.noteDraftDirty();
     }
   }
 
-  ed.docTitleEl.addEventListener("keydown", (e) => {
+  ed.docTitleEl?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      ed.docTitleEl.blur();
+      ed.docTitleEl?.blur();
     } else if (e.key === "Escape") {
       e.preventDefault();
-      ed.docTitleEl.value = ed.currentName;
-      ed.docTitleEl.blur();
+      if (ed.docTitleEl) {
+        ed.docTitleEl.value = ed.currentName;
+        ed.docTitleEl.blur();
+      }
     }
   });
-  ed.docTitleEl.addEventListener("focus", () => ed.docTitleEl.select());
-  ed.docTitleEl.addEventListener("blur", commitRename);
+  ed.docTitleEl?.addEventListener("focus", () => ed.docTitleEl?.select());
+  ed.docTitleEl?.addEventListener("blur", commitRename);
   return { boot, newBlankDocument, openBytes };
 }

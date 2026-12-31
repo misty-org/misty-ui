@@ -62,7 +62,7 @@
 
 import { t } from "./i18n";
 import { defineModal } from "./modal";
-import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
+import { commit, currentScope, defineLocal, defineSlice } from "./scope";
 import { PACK_REFUSAL, PACK_SIZE_CEILING_BYTES } from "./proofPacks";
 import type { PackRecord } from "./proofPacks";
 import type { Proofing } from "./proofSdk";
@@ -218,10 +218,6 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
   const scope = currentScope();
 
   const modal = defineModal("proofLanguages", {
-    initialFocus: () => {
-      const first = (proofLanguagesSlice.get(scope).rows ?? []).find((row) => !row.disabled);
-      return (first ? elementOf(scope, `proofLanguageAction:${first.locale}`) : null) ?? elementOf(scope, "proofLanguagesDone");
-    },
     fallbackFocus: io.fallbackFocus,
   }, scope);
 

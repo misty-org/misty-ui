@@ -24,7 +24,7 @@
 
 import type { ClipboardEvent as ReactClipboardEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { defineModal } from "./modal";
-import { commit as commitRender, currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
+import { commit as commitRender, currentScope, defineLocal, defineSlice, type DocsScope } from "./scope";
 import type { ChartBridge, ChartTranslate, ChartView } from "./chartCommands";
 
 export interface ChartPatch {
@@ -329,7 +329,7 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
     series: (n) => t("chart.newSeries", { n }),
   };
 
-  const cell = (r: number, c: number) => elementOf<HTMLInputElement>(scope, chartCellRef(r, c));
+  const cell = (_r: number, _c: number): HTMLInputElement | null => null;
 
   /** The grid as a write payload, read from the fields so a value typed and not
    *  yet committed is part of the next write. O(cells). */
@@ -578,7 +578,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
   };
 
   const modal = defineModal("chartData", {
-    initialFocus: () => cell(0, 0) ?? elementOf(scope, "chartDataDone"),
     // The spreadsheet's two-step Escape: the first abandons a pending entry,
     // the next one closes the window.
     escape: () => revertPendingCell(),

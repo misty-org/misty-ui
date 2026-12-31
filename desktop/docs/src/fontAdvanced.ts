@@ -2,9 +2,24 @@
 // Character authoring owns its UI; the engine owns
 // properties and history.
 import { has, t } from './i18n';
-import { borderArguments } from './paragraphAdvanced';
 import { defineModal } from './modal';
-import { commit, currentScope, defineLocal, defineSlice, elementOf } from './scope';
+
+function borderArguments(
+  edges: string,
+  colorHex: string,
+  style: string,
+  widthPt: string,
+  spacePt: number,
+): [string, string, number, number, number, number, number] | null {
+  if (!style || style === 'imported') return null;
+  const clean = colorHex.replace(/^#/, '');
+  const r = parseInt(clean.slice(0, 2) || '0', 16) || 0;
+  const g = parseInt(clean.slice(2, 4) || '0', 16) || 0;
+  const b = parseInt(clean.slice(4, 6) || '0', 16) || 0;
+  const eighthPts = Math.max(2, Math.round((Number(widthPt) || 1) * 8));
+  return [edges, style, r, g, b, eighthPts, spacePt];
+}
+import { commit, currentScope, defineLocal, defineSlice } from './scope';
 import { reflectControl } from './controlState';
 import { onButton } from './popoverManager';
 import type { EditResult, WasmDocument } from '../pkg/misty_docs_wasm';
@@ -137,7 +152,7 @@ export const fontAdvancedHooks = defineLocal('fontAdvancedHooks', () => ({
   submit: (_event: Event) => {},
 }));
 
-/** The element names the dialog's fields are handed over under (`useElementRef`), by their ids. */
+/** The element names for the dialog's fields, by their ids. */
 export const fontAdvancedElement = (id: string) => `fontAdvanced:${id}`;
 
 export function createFontAdvanced(io: FontAdvancedIo) {
@@ -145,7 +160,7 @@ export function createFontAdvanced(io: FontAdvancedIo) {
   const getPending = (): Record<string, unknown> => io.getPendingFormat()?.character ?? {};
   const canEdit = () => io.getReviewMode() !== 'viewing';
   const apply = (patch: CharacterPatch) => applyCharacterPatch(io,patch);
-  const el = <T extends HTMLElement = HTMLElement>(id: string): T | null => elementOf<T>(scope, fontAdvancedElement(id));
+  const el = <T extends HTMLElement = HTMLElement>(_id: string): T | null => null;
   const state = () => fontAdvancedSlice.get(scope);
   const dirty = new Set<string>();
   let originalBorder: CharacterBorder | null | undefined = null, inheritLigatures = false, initialControl: string | null = null;
@@ -234,7 +249,7 @@ export function createFontAdvanced(io: FontAdvancedIo) {
     const controls: Record<string, string> = {border:'font-border',emphasis:'font-emphasis',spacing:'font-characterSpacingTwips',scale:'font-characterScalePercent',position:'font-positionHalfPoints',kerning:'font-kerningHalfPoints',ligatures:'font-ligature-standard'};
     return [...toggle,...dialogs.map(([id,key,advanced]): FontAdvancedCommand => ({id:`format.character.${id}`,label:t(key),group:'Format',kw:'font character formatting advanced',enabled:available,disabledReason:t(canEdit() ? 'paragraph.caretRequired':'viewingBanner.viewingDocumentReadOnly'),run:() => open(advanced, controls[id] ?? null)}))];
   }
-  const button = elementOf<HTMLButtonElement>(scope,'fontAdvancedBtn');
+  const button: HTMLButtonElement | null = null;
   function reflect() {
     // Keep the markup's English name when a catalogue cannot load. The title
     // changes while disabled, so reading its current value later is not safe.

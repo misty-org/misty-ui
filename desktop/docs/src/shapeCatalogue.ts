@@ -261,7 +261,7 @@ export function shapeNameKey(token: string): string | null {
  * The SVG source for one preset's preview, drawn in a `size`-unit square.
  *
  * Returned as an element description rather than a string so the caller builds
- * real nodes — `innerHTML` with a token in it is how a gallery becomes an
+ * real nodes — interpolating a token into raw HTML is how a gallery becomes an
  * injection site, and these tokens come from a table but the habit is the point.
  *
  * O(vertices).

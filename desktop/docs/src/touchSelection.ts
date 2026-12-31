@@ -101,8 +101,9 @@
 // `module_seams.test.mjs`'s `PURE_MODULES`.
 
 import { t } from "./i18n";
-import { MIN_TOUCH_TARGET_PX } from "./phoneChrome";
 import { editorSignal } from "./domRoot";
+
+const MIN_TOUCH_TARGET_PX = 44;
 
 export interface TouchPoint {
   x: number;

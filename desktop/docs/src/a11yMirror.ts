@@ -7,7 +7,7 @@
 // the page band windows what is painted, this windows what is read aloud.
 // Keeping the two windows in two modules keeps either one legible.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
-import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
+import { commit, currentScope, defineLocal, defineSlice, surfaceOf, type DocsScope } from "./scope";
 
 export interface A11yCellSelection {
   firstRow: number;
@@ -320,7 +320,7 @@ export function renderAccessibilityMirror(
   onToggleCheckbox: A11yToggleCheckbox | null = null,
   scope: DocsScope = currentScope(),
 ): void {
-  const a11yDocument = elementOf(scope, "a11yDocument");
+  const a11yDocument = surfaceOf(scope).a11yDocument;
   if (!a11yDocument) return;
   const local = a11yMirrorLocal(scope);
   local.onToggle = onToggleCheckbox;

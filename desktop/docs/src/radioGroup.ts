@@ -26,7 +26,14 @@
 // a radio, so that control stays a `role="group"` of toggle buttons — the shape
 // Word and Google Docs use for the same control.
 
-import { rovingIndex } from "./ribbonNav";
+function rovingIndex(key: string, index: number, count: number): number | null {
+  if (count <= 0) return null;
+  if (key === "ArrowRight") return (index + 1) % count;
+  if (key === "ArrowLeft") return (index - 1 + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return null;
+}
 
 /** Where an arrow key lands inside a radio group, on either axis.
  *

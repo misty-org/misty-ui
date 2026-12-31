@@ -31,7 +31,7 @@
 // instance (a second editor on a page) does not share a scale with the first.
 
 import type { EditResult, RulerGeometry, WasmDocument } from "../pkg/misty_docs_wasm";
-import { currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
+import { currentScope, defineLocal, defineSlice, surfaceOf, type DocsScope } from "./scope";
 
 /** The tab-stop types, in Word's cycle order, as the engine codes them:
  *  0 left, 1 centre, 2 right, 3 decimal, 4 bar.
@@ -163,7 +163,7 @@ export function createRuler({
 
   function strip(patch: Partial<ReturnType<typeof rulerSlice.get>>): void {
     rulerSlice.set(scope, patch);
-    const element = elementOf<HTMLDivElement>(scope, "ruler");
+    const element = surfaceOf(scope).ruler;
     if (!element) return;
     if (patch.hidden !== undefined) element.hidden = patch.hidden;
     if (patch.withheld !== undefined) {
@@ -334,7 +334,7 @@ export function createRuler({
   }
 
   function trackRectOf(): DOMRect {
-    return (elementOf(scope, "rulerTrack") as HTMLElement).getBoundingClientRect();
+    return (surfaceOf(scope).rulerTrack as HTMLElement).getBoundingClientRect();
   }
 
   /** A tab-glyph pointer interaction: no move → cycle type; horizontal move →
@@ -466,7 +466,7 @@ export function createRuler({
 
   return {
     get element() {
-      return elementOf<HTMLDivElement>(scope, "ruler")!;
+      return surfaceOf(scope).ruler!;
     },
     build,
     syncToCaret,

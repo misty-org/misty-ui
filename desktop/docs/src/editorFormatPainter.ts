@@ -176,9 +176,10 @@ export function createFormatPainter(ed: EditorFormatPainterEd) {
    *  (the body flag drives the paintbrush cursor affordance over the pages). */
   function reflectFormatPainter() {
     const armed = !!ed.formatPainter;
-    ed.formatPainterBtn.setAttribute("aria-pressed", String(armed));
-    ed.formatPainterBtn.classList.toggle("is-sticky", !!ed.formatPainter?.sticky);
+    ed.formatPainterBtn?.setAttribute("aria-pressed", String(armed));
+    ed.formatPainterBtn?.classList.toggle("is-sticky", !!ed.formatPainter?.sticky);
     setRootClass("body", "is-format-painting", armed);
+    ed.updateToolbar?.();
   }
 
   function armFormatPainter(sticky?: boolean) {
@@ -222,10 +223,10 @@ export function createFormatPainter(ed: EditorFormatPainterEd) {
   // Preserve the model selection on mousedown (like every other toolbar control),
   // then arm/lock/cancel on click. `detail` distinguishes single vs double click:
   // double-click locks sticky mode, a single click on an armed brush cancels it.
-  ed.formatPainterBtn.addEventListener("mousedown", (e) => e.preventDefault());
-  ed.formatPainterBtn.addEventListener("click", (e) => {
+  ed.formatPainterBtn?.addEventListener("mousedown", (e) => e.preventDefault());
+  ed.formatPainterBtn?.addEventListener("click", (e) => {
     e.preventDefault();
-    if (ed.formatPainterBtn.disabled) return;
+    if (ed.formatPainterBtn?.disabled) return;
     if (e.detail >= 2) {
       armFormatPainter(true);
       return;
@@ -305,7 +306,7 @@ export function createFormatPainter(ed: EditorFormatPainterEd) {
       ed.runToolbarEdit((a, b, c, d) => ed.doc!.setVertAlign(a, b, c, d, value)),
     );
   });
-  for (const [key, btn] of Object.entries(ed.alignBtns)) {
+  for (const [key, btn] of Object.entries(ed.alignBtns ?? {})) {
     onButton(btn, () => ed.runToolbarEdit((a, b, c, d) => ed.doc!.setAlignment(a, b, c, d, key), { paragraphLevel: true }));
   }
   /** Word-style indent commands: list items change numbering level, while ordinary
@@ -375,13 +376,13 @@ export function createFormatPainter(ed: EditorFormatPainterEd) {
   function applyFontSize(points: number | string, { report = true }: { report?: boolean } = {}): boolean {
     const pt = Number(points);
     const valid = Number.isFinite(pt) && pt >= 1 && pt <= 1638 && Number.isInteger(pt * 2);
-    if (report) {
+    if (report && ed.fontSizeSel) {
       ed.fontSizeSel.setCustomValidity(
         valid ? "" : "Enter a font size from 1 to 1638 pt in 0.5 pt steps.",
       );
     }
     if (!valid) {
-      if (report) {
+      if (report && ed.fontSizeSel) {
         ed.fontSizeSel.reportValidity();
         ed.updateToolbar();
       }
@@ -393,7 +394,8 @@ export function createFormatPainter(ed: EditorFormatPainterEd) {
     return true;
   }
 
-  ed.fontSizeSel.addEventListener("change", () => {
+  ed.fontSizeSel?.addEventListener("change", () => {
+    if (!ed.fontSizeSel) return;
     if (ed.fontSizeSel.value.trim() === "") {
       ed.fontSizeSel.setCustomValidity("Enter a font size from 1 to 1638 pt in 0.5 pt steps.");
       ed.fontSizeSel.reportValidity();
@@ -421,7 +423,7 @@ export function createFormatPainter(ed: EditorFormatPainterEd) {
   // Still no "More styles" ▾: that listed every style in the document, which is the
   // deleted 14-entry select's long list reached through a side door. The full
   // stylesheet stays off the band — command palette, Paragraph properties.
-  ed.stylesMenuInput.addEventListener("input", () => ed.renderStylesGallery());
+  ed.stylesMenuInput?.addEventListener("input", () => ed.renderStylesGallery());
   const stylesPopover = registerPopover(ed.stylesTrigger, ed.stylesMenu, () => {
     // Rebuild on open rather than on every caret move: the suggested set depends
     // on the caret's style, and the menu is not on screen while the caret moves.

@@ -34,7 +34,7 @@
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
-import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
+import { currentScope, defineLocal, defineSlice } from "./scope";
 import { orderedSelectionEnds } from "./caretNavigation";
 import { languageName } from "./proofLanguages";
 import { dictionaryForLanguage } from "./spelling";
@@ -226,9 +226,8 @@ export function createLanguageSelection(ed: LanguageSelectionEd, { locale = () =
   const view = () => languageSelectionSlice.get(scope);
   const set = (patch: Partial<ReturnType<typeof view>>) => languageSelectionSlice.set(scope, patch);
   const modal = defineModal("textLanguage", {
-    initialFocus: () => elementOf(scope, "textLanguageSearch"),
     fallbackFocus: () => ed.pagesEl,
-  }, scope);
+  });
 
   const defaultLanguage = () => ed.settings?.spellLanguage || "en-US";
   /** The name a tag is shown by; `""` reads as the default language. */

@@ -50,12 +50,34 @@
 // report is aggregated per feature by the engine, so entries are tens, not one
 // per occurrence.
 import { activeLocale, n, t } from "./i18n";
-import { describeFinding, isBookkeeping } from "./findingsCatalogue";
-import type { FindingDescription, FindingReportEntry } from "./findingsCatalogue";
 import { showCompatibilityFindings } from "./saveFormats";
 import { defineModal } from "./modal";
 import type { ModalController, ModalOptions } from "./modal";
-import { currentScope, defineSlice, elementOf } from "./scope";
+import { currentScope, defineSlice } from "./scope";
+
+export interface FindingReportEntry {
+  feature?: string;
+  occurrences?: number;
+  location?: string;
+  [key: string]: unknown;
+}
+
+export interface FindingDescription {
+  feature: string;
+  words: string;
+  known: boolean;
+  where?: { key: string; params?: Record<string, string | number> } | null;
+}
+
+function isBookkeeping(entry: FindingReportEntry | null | undefined): boolean {
+  const f = String(entry?.feature ?? "");
+  return f.includes("rsid") || f.includes("bookkeeping");
+}
+
+function describeFinding(entry: FindingReportEntry): FindingDescription {
+  const feature = String(entry.feature ?? "unknown");
+  return { feature, words: feature, known: false, where: null };
+}
 
 export interface FindingKind {
   readonly id: string;
@@ -246,9 +268,8 @@ export interface CompatibilityFindings {
 export function createCompatibilityFindings(io: CompatibilityFindingsIo): CompatibilityFindings {
   const scope = currentScope();
   const modal = defineModal("compatFindings", {
-    initialFocus: () => elementOf(scope, "compatibilityFindingsDialogDone"),
     fallbackFocus: io.fallbackFocus,
-  }, scope);
+  });
   /** What the chip counts right now. */
   let current: CompatibilityState = {
     reportJson: "",

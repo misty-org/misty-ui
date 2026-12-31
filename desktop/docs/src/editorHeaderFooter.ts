@@ -12,7 +12,7 @@ import {
 import { PAGE_OF_TOTAL, splitPageOfTotal } from "./headerFooterCommands";
 import { setRootClass } from "./rootState";
 import { reflectControl } from "./controlState";
-import { defineLocal, defineSlice, elementOf } from "./scope";
+import { defineLocal, defineSlice, surfaceOf } from "./scope";
 import type { DocsScope } from "./scope";
 
 export interface HeaderFooterPage {
@@ -257,7 +257,7 @@ export function createHeaderFooter(ed: EditorHeaderFooterEd) {
     // the button rather than a page, so `pageFromEvent` finds nothing and the
     // naive read of that is "left the band". Hovering an affordance cannot be the
     // thing that destroys it.
-    const runningMarkerEl = elementOf(scope, "runningMarker");
+    const runningMarkerEl = surfaceOf(scope).runningMarker;
     if (runningMarkerEl && event?.target && runningMarkerEl.contains(event.target as Node)) return;
     if (!ed.doc || ed.runningEditBand || !page) {
       hideRunningMarker();

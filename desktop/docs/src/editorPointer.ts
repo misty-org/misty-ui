@@ -369,13 +369,13 @@ export function createPointer(ed: EditorPointerEd) {
       shown: true,
     }));
 
-    const width = ed.linkChip.offsetWidth;
-    const height = ed.linkChip.offsetHeight;
-    const left = Math.max(12, Math.min(event.clientX - 18, window.innerWidth - width - 12));
+    const left = Math.max(12, Math.min(event.clientX - 18, window.innerWidth - 260));
     let top = event.clientY + 14;
-    if (top + height > window.innerHeight - 12) top = event.clientY - height - 14;
-    ed.linkChip.style.left = `${Math.round(left)}px`;
-    ed.linkChip.style.top = `${Math.max(12, Math.round(top))}px`;
+    if (top + 40 > window.innerHeight - 12) top = event.clientY - 40 - 14;
+    if (ed.linkChip?.style) {
+      ed.linkChip.style.left = `${Math.round(left)}px`;
+      ed.linkChip.style.top = `${Math.max(12, Math.round(top))}px`;
+    }
     return true;
   }
 
@@ -1201,7 +1201,7 @@ export function createPointer(ed: EditorPointerEd) {
   };
   document.addEventListener("pointerdown", (event) => {
     if (event === linkChipShownBy) return; // this event is what opened it
-    if (linkChipSlice.get(ed.scope).shown && !ed.linkChip.contains(event.target as Node)) hideLinkChip();
+    if (linkChipSlice.get(ed.scope).shown && !ed.linkChip?.contains(event.target as Node)) hideLinkChip();
   }, { signal: scope.signal });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {

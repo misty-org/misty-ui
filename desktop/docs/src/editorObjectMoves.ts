@@ -8,7 +8,7 @@ import { defineModal } from "./modal";
 import { clearGuides, paintGuides } from "./objectGuides";
 import { pageSnapTargets, snapBox } from "./objectSnap";
 import { EMU_PER_TWIP } from "./units";
-import { commit, currentScope, defineLocal, defineSlice, elementOf } from "./scope";
+import { commit, currentScope, defineLocal, defineSlice } from "./scope";
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface ObjectMovesPosition {
@@ -110,7 +110,7 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
   // manager does). The node is captured on open so the dialog stays bound to one
   // object even though `objectSelection` remains live behind the modal overlay.
   const scope = currentScope();
-  const altTextInput = () => elementOf<HTMLTextAreaElement>(scope, "altTextInput");
+  const altTextInput = (): HTMLTextAreaElement | null => null;
   const ALT_TEXT_HINT = "Leave empty to remove the alt text. Enter applies; Shift+Enter adds a line.";
   /** The object a currently-open object dialog is editing. The dialog stays bound
    *  to it even though `objectSelection` keeps moving behind the modal. */

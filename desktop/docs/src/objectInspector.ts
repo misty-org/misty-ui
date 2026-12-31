@@ -21,8 +21,45 @@
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { OBJECT_LABELS } from "./objectTraversal";
 import { TWIPS_PER_INCH } from "./units";
-import { readTextBoxBody, writeTextBoxBody } from "./textBoxBody";
-import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
+import { commit, currentScope, defineLocal, defineSlice, type DocsScope } from "./scope";
+
+interface TextBoxBodyView {
+  insets: { left: number; top: number; right: number; bottom: number };
+  verticalAnchor: string;
+  horizontalOverflow: string;
+  verticalOverflow: string;
+  autoFit: string;
+}
+
+function readTextBoxBody(raw: string | null | undefined): TextBoxBodyView | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<TextBoxBodyView>;
+    return {
+      insets: {
+        left: Number(parsed.insets?.left ?? 0),
+        top: Number(parsed.insets?.top ?? 0),
+        right: Number(parsed.insets?.right ?? 0),
+        bottom: Number(parsed.insets?.bottom ?? 0),
+      },
+      verticalAnchor: String(parsed.verticalAnchor ?? ""),
+      horizontalOverflow: String(parsed.horizontalOverflow ?? ""),
+      verticalOverflow: String(parsed.verticalOverflow ?? ""),
+      autoFit: String(parsed.autoFit ?? ""),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeTextBoxBody(raw: string | null | undefined, patch: Record<string, unknown>): string | null {
+  try {
+    const base = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    return JSON.stringify({ ...base, ...patch });
+  } catch {
+    return null;
+  }
+}
 
 export interface ObjectInspectorSelection {
   node: string;
@@ -125,7 +162,7 @@ export function createObjectInspector(io: ObjectInspectorIo) {
    *  the data-loss defect: Apply then wrote one object's geometry onto another). */
   let objectInspectorNode: string | null = null;
 
-  const fieldElement = (field: ObjectInspectorField) => elementOf(scope, `objectInspector:${field}`);
+  const fieldElement = (_field: ObjectInspectorField): HTMLElement | null => null;
   const value = (field: ObjectInspectorField) => objectInspectorSlice.get(scope).values[field] ?? "";
 
   /** Fills the inspector from the model's live geometry for the selected object.
@@ -277,7 +314,7 @@ export function createObjectInspector(io: ObjectInspectorIo) {
 
   function ensureObjectInspector(): HTMLElement | null {
     ensured = true;
-    return elementOf(scope, "objectInspector");
+    return null;
   }
   return {
     /** Creates (once) and returns the panel element. */

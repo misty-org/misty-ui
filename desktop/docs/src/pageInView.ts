@@ -14,7 +14,8 @@ import { pageIndicator } from "./statusCounts";
 import { reflectPageIndicator } from "./footerWiring";
 import { pageTotalLabel } from "./backgroundMeasure";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
-import { currentScope, elementOf } from "./scope";
+import { currentScope } from "./scope";
+import { setDocsUi } from "./docsUiStore";
 
 export interface SheetRect {
   top: number;
@@ -65,23 +66,21 @@ export function dominantSheet(sheets: readonly SheetRect[], view: SheetRect): nu
 
 export function createPageInView(ed: PageInViewEditor): PageInView {
   const scope = currentScope();
-  const statPages = elementOf(scope, "statPages");
   let frame = 0;
   function update() {
     frame = 0;
-    if (!statPages || !ed.doc || !ed.pages?.length) return;
-    if (ed.reflowView?.isOn?.()) return; // reflow reports a reading position, not a page
+    if (!ed.doc || !ed.pages?.length) return;
+    if (ed.reflowView?.isOn?.()) return;
     const view = ed.viewportEl.getBoundingClientRect();
-    // While the caret is on screen its page is the answer (and the one
-    // `updatePageNumber` already wrote); a scroll that typing caused must not
-    // swap it for the neighbouring page.
     const caret = ed.pagesEl.querySelector(".overlay .caret")?.getBoundingClientRect();
     if (caret && caret.height > 0 && caret.top >= view.top && caret.bottom <= view.bottom) return;
     const sheets = [...ed.materializedPages()].filter((page): page is PageInViewSheet & { wrap: HTMLElement } => Boolean(page.wrap));
     const at = dominantSheet(sheets.map((page) => page.wrap.getBoundingClientRect()), view);
     if (at < 0) return;
     const total = pageTotalLabel(ed.pages.length, ed.doc.estimatedPageCount, ed.doc.pageCountIsExact);
-    reflectPageIndicator(pageIndicator(sheets[at]!.pageNumber, total), scope);
+    const label = pageIndicator(sheets[at]!.pageNumber, total);
+    reflectPageIndicator(label, scope);
+    setDocsUi({ pageLabel: label }, scope);
   }
   ed.viewportEl.addEventListener(
     "scroll",

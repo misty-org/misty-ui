@@ -1,36 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// One signal for "Settings is showing, or just changed language".
-//
-// Parts of Settings are script-built, not markup: the add-in rows, the add-in
-// catalogue's status line, the AI provider form and its summary sentence. They
-// used to refresh on a click on the gear button, so every other way in (the
-// palette, the status bar's unit chip, the File page's Settings pane, the AI
-// entry points) showed whatever the last gear click left, and a language chosen
-// on Settings' own General page left those rows in the previous language until
-// the gear was clicked again. The Settings module now announces both moments on
-// the panel element itself, from the modal's `onOpen`, the File page's pane
-// preparation and the relabel hook, and each script-built part listens here.
-//
-// reason "open"    — Settings was just shown, as a dialog or as the File pane.
-// reason "relabel" — the language in force changed; re-render, keep the input.
 
-import { currentScope, defineLocal, type DocsScope } from "./scope";
+import { bumpDocsSync } from "./docsUiStore";
 
-export const SETTINGS_REFRESH = "settings-refresh";
+export const SETTINGS_REFRESH = "misty-docs:settings-refresh";
 
-export type SettingsRefreshReason = "open" | "relabel";
-
-export interface SettingsRoot {
-  getElementById(id: string): HTMLElement | null;
-}
-
-const refreshHandlers = defineLocal("settingsRefresh", () => new Set<(reason: SettingsRefreshReason) => unknown>());
-
-/** Tells every script-built part of Settings to refresh itself. */
-export function announceSettings(reason: SettingsRefreshReason, doc?: SettingsRoot | null, scope?: DocsScope): void {
-  if (doc !== undefined) {
-    doc?.getElementById("settingsPanel")?.dispatchEvent(new CustomEvent(SETTINGS_REFRESH, { detail: { reason } }));
-    return;
-  }
-  for (const handler of refreshHandlers(scope ?? currentScope())) handler(reason);
+export function announceSettings(_reason?: string, _doc?: unknown, _scope?: unknown): void {
+  bumpDocsSync();
 }

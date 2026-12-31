@@ -21,7 +21,7 @@
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
-import { currentScope, defineLocal, defineSlice, elementOf } from "./scope";
+import { currentScope, defineLocal, defineSlice } from "./scope";
 import { bindCommand } from "./controlState";
 import { languageKey } from "./autocorrectTable";
 import { languageName } from "./proofLanguages";
@@ -98,9 +98,8 @@ export function createAutoCorrectDialog(
   const state = () => autoCorrectSlice.get(scope);
   const set = (patch: Partial<ReturnType<typeof state>>) => autoCorrectSlice.set(scope, patch);
   const modal = defineModal("autoCorrect", {
-    initialFocus: () => elementOf(scope, "autocorrectSwitch:smartQuotes"),
     fallbackFocus: () => ed.pagesEl,
-  }, scope);
+  });
   const { tables } = autoCorrect;
   const say = (text: string) => {
     set({ note: text });

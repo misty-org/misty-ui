@@ -31,7 +31,7 @@
 // Complexity: O(1) per chunk; nothing here reads the document.
 
 import { rootSlice, setRootClass } from "./rootState";
-import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsScope, useSlice } from "./scope";
+import { commit, currentScope, defineLocal, defineSlice, type DocsScope, useSlice } from "./scope";
 
 /** The splash's progress bar, the failure card and whether the chrome is live, which `ui/Viewport.tsx` and every
  *  region marked `data-boot-inert` render. */
@@ -193,7 +193,6 @@ export function createEngineBoot(doc: Document, scope: DocsScope = currentScope(
         splashHidden: true,
         failureShown: true,
       }));
-      elementOf(scope, "bootRetry")?.focus({ preventScroll: true });
       return new Promise<void>((resolve) => {
         const hooks = engineBootHooks(scope);
         hooks.retry = () => {

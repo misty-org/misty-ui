@@ -11,8 +11,8 @@ import { anchorPoint, anchorScrollDelta, captureAnchor, sideGutterScroll } from 
 import { createPageInView } from "./pageInView";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { editorSignal } from "./domRoot";
-import { currentScope, elementOf } from "./scope";
-import { reflectControl } from "./controlState";
+import { currentScope } from "./scope";
+import { setDocsUi } from "./docsUiStore";
 import { setRootClass } from "./rootState";
 
 type PageInViewEd = Parameters<typeof createPageInView>[0];
@@ -52,11 +52,8 @@ export interface EditorZoomEd extends PageInViewEd {
 /** Installs this domain on the editor context `ed` and returns what the rest
  *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createZoom(ed: EditorZoomEd) {
-  // ---- Zoom (Q4): editable %, Fit width / Fit page, Ctrl+scroll ---------------
   const scope = currentScope();
   const signal = editorSignal();
-  const zoomMenu = elementOf(scope, "zoomMenu")!;
-  const zoomMenuBtn = elementOf(scope, "zoomMenuBtn")!;
   const clampZoom = (z: number) => Math.min(ed.ZOOM_MAX, Math.max(ed.ZOOM_MIN, z));
 
   /** Fit-to-viewport factor for the CARET's page, not page 0. Fitting page 0 on a
@@ -143,54 +140,11 @@ export function createZoom(ed: EditorZoomEd) {
     wheelPointer = null;
   }
 
-  /** Repaints the zoom input (unless the user is mid-edit) and the preset checks. */
   function updateZoomDisplay() {
     noteZoomForAnchor();
-    if (document.activeElement !== ed.zoomEl) {
-      reflectControl(ed.zoomEl, {
-        value:
-          ed.zoomMode === "fit-width" ? "Fit width"
-            : ed.zoomMode === "fit-page" ? "Fit page"
-              : `${Math.round(ed.zoomFactor * 100)}%`,
-      }, scope);
-    }
-    reflectZoomMenu(zoomMenu, { mode: ed.zoomMode, factor: ed.zoomFactor });
+    setDocsUi({ zoomPct: Math.round(ed.zoomFactor * 100), zoomMode: ed.zoomMode }, scope);
     ed.viewZoom.reflect();
   }
-
-
-  /** Commit the typed zoom value. The parse is `viewZoom.mjs`'s. */
-  function commitZoomInput({ restoreFocus = false }: { restoreFocus?: boolean } = {}) {
-    const asked = parseZoomInput(ed.zoomEl.value);
-    if (asked.mode) ed.setZoomMode(asked.mode, restoreFocus);
-    else if (asked.factor) ed.setZoom(asked.factor, restoreFocus);
-    else updateZoomDisplay(); // reject: restore the last valid display
-  }
-  ed.zoomEl.addEventListener("change", () => commitZoomInput());
-  ed.zoomEl.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      commitZoomInput({ restoreFocus: true });
-      ed.zoomEl.blur();
-    } else if (e.key === "Escape") {
-      updateZoomDisplay();
-      ed.zoomEl.blur();
-      ed.focusEditorSurface();
-    }
-  });
-  ed.zoomEl.addEventListener("focus", () => ed.zoomEl.select());
-
-  const zoomPopover = registerPopover(zoomMenuBtn, zoomMenu, updateZoomDisplay);
-  zoomMenu.addEventListener("click", (e) => {
-    const target = e.target as Element;
-    const preset = target.closest<HTMLElement>(".zoom-preset");
-    const fit = target.closest<HTMLElement>(".zoom-fit");
-    if (preset) ed.setZoom(Number(preset.dataset.zoom));
-    else if (fit) ed.setZoomMode(fit.dataset.zoomMode!);
-    else return;
-    closePopover(zoomPopover);
-  });
-  for (const [id, dir] of [["zoomIn", 1], ["zoomOut", -1]] as const) elementOf(scope, id)!.addEventListener("click", () => ed.stepZoom(dir));
 
   // Ctrl/⌘+scroll over the document zooms (a fixed % centered on the pointer's
   // intent), the desktop-editor convention. Passive:false so we can preventDefault
@@ -257,5 +211,6 @@ export function createZoom(ed: EditorZoomEd) {
   // Here because this module already owns the viewport's other listeners.
   createPageInView(ed);
 
+  const zoomMenu = { close: () => {}, open: () => {}, isOpen: () => false };
   return { clampZoom, computeFitZoom, updateZoomDisplay, zoomMenu };
 }

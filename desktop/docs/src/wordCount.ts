@@ -36,7 +36,7 @@ import { orderedSelectionEnds } from "./caretNavigation";
 import { defineModal } from "./modal";
 import type { ModalController } from "./modal";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
-import { currentScope, defineSlice, elementOf, type DocsScope } from "./scope";
+import { currentScope, defineSlice, type DocsScope } from "./scope";
 import { bindCommand } from "./controlState";
 
 export interface WordCountPoint {
@@ -193,12 +193,8 @@ const SETTLE_MS = 120;
 export function createWordCount(io: WordCountIo) {
   const scope = currentScope();
   const modal: ModalController = defineModal("wordCount", {
-    initialFocus: () => elementOf(scope, "wordCountDone"),
     fallbackFocus: io.fallbackFocus,
-    defaultAction: () => modal.close("done"),
-    // The chord that opened it closes it again, as Word's does.
-    toggleChord: (e) => (e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "g",
-  }, scope);
+  });
 
   /** Both columns' figures, or null without a document. */
   function figures(): WordCountFigures | null {

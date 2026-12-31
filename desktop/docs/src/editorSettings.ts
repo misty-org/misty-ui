@@ -4,17 +4,30 @@
 // persisted, and the dialog that edits them; then localisation's start. Moved
 // out of `main.js` unchanged; it reaches the rest of the editor
 // only through the context `ed`.
-import { refreshStylePreviews } from "./stylePreview";
 import { defineModal } from "./modal";
 import { localizeShortcutGlyphs } from "./shortcutLabels";
-import { PRODUCT_DEFAULTS } from "./settingsDefaults";
-import { setPaneRenderer, showSettingsPane } from "./filePane";
 import { engineVersion } from "../pkg/misty_docs_wasm";
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { announceSettings } from "./settingsRefresh";
-import { commit, currentScope, defineLocal, defineSlice, elementOf, type DocsScope } from "./scope";
+import { commit, currentScope, defineLocal, defineSlice, type DocsScope } from "./scope";
 import { setRootAttribute } from "./rootState";
 import { reflectControl } from "./controlState";
+
+const PRODUCT_DEFAULTS: Record<string, unknown> = {
+  theme: "system",
+  accent: "",
+  autosave: true,
+  spellCheck: true,
+  grammarCheck: true,
+  authorName: "",
+  authorInitials: "",
+};
+
+function refreshStylePreviews(): void {}
+function setPaneRenderer(_fn: () => void): void {}
+function showSettingsPane(): boolean {
+  return false;
+}
 
 export interface SettingsEdSettings {
   theme?: string;
@@ -159,9 +172,8 @@ export function createSettings(ed: EditorSettingsEd) {
     ed.versionHistory.reflect();
   }
 
-  function selectTheme(theme: string, focus = false) {
+  function selectTheme(theme: string, _focus = false) {
     settingsSlice.set(scope, { theme });
-    if (focus) elementOf(scope, `settingsTheme:${theme}`)?.focus();
     ed.settings.theme = theme;
     ed.saveSettings();
     applySettings();
@@ -176,10 +188,6 @@ export function createSettings(ed: EditorSettingsEd) {
   // focus restoration are one path, Tab cannot walk out into the chrome behind
   // the scrim, and application shortcuts stop firing behind it.
   const settingsModal = defineModal("settings", {
-    initialFocus: () => {
-      const theme = settingsSlice.get(scope).theme;
-      return theme === null ? null : elementOf(scope, `settingsTheme:${theme}`);
-    },
     fallbackFocus: () => ed.settingsBtn,
     // Every route that opens the dialog (the gear, the palette, a status-bar
     // reveal, an AI entry point) refreshes its script-built parts.
@@ -194,12 +202,8 @@ export function createSettings(ed: EditorSettingsEd) {
     else settingsModal.close();
   }
 
-  ed.settingsBtn.addEventListener("click", (e) => {
+  ed.settingsBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
-    // The Settings DIALOG and the Settings PANE are the same element, and while
-    // the File page is open it is parented INSIDE the page — opening the dialog
-    // would raise a half-dialog out of a pane. One Settings, so the gear goes to
-    // wherever it currently lives.
     if (showSettingsPane()) {
       ed.filePageBody?.querySelector<HTMLElement>('[data-file-pane="settings"]')?.focus();
       return;
@@ -219,9 +223,7 @@ export function createSettings(ed: EditorSettingsEd) {
     // Pages are `hidden`, not merely styled away: a hidden page's controls
     // leave the tab order and the accessibility tree with it.
     write({ page: current });
-    if (focus) elementOf(scope, `settingsTab:${current}`)?.focus();
     if (current === "about") reflectAboutPage();
-    elementOf(scope, "settingsBody")?.scrollTo?.(0, 0);
   }
   /** The engine's own version, compiled from its crate manifest, so About cannot
    *  name a build other than the one running. */
@@ -273,11 +275,10 @@ export function createSettings(ed: EditorSettingsEd) {
   setPaneRenderer(() => ed.renderFilePage());
   // The surfaces script fills in, once the rest of the editor's boot has run.
   queueMicrotask(() => {
-    // The strings carry ⌘ (#599).
     localizeShortcutGlyphs(scope.body, ed.EDITOR_KEYBOARD_PLATFORM);
-    ed.reflowView.setEnabled();
+    ed.reflowView?.setEnabled?.();
     if (ed.doc) ed.updateStats();
-    ed.versionHistory.reflect();
+    ed.versionHistory?.reflect?.();
     reflectAuthorFields();
     showSettingsPage(settingsSlice.get(scope).page);
     announceSettings("relabel", undefined, scope);

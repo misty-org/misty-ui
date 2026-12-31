@@ -13,7 +13,7 @@ import { orderedSelectionEnds } from "./caretNavigation";
 import { exitEmptyListItem } from "./listEnter";
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { editorSignal } from "./domRoot";
-import { elementOf, type DocsScope } from "./scope";
+import { type DocsScope } from "./scope";
 
 type AutoCorrectDialogEd = Parameters<typeof createAutoCorrectDialog>[0];
 type LanguageSelectionEd = Parameters<typeof createLanguageSelection>[0];
@@ -158,10 +158,7 @@ export function createTextInput(ed: EditorTextInputEd) {
     toggles: Object.fromEntries(
       ["smartQuotes", "lists", "autocorrect", "capitalise", "capitaliseCells", "dashes", "hyperlinks"].map((key) => [
         key,
-        [
-          elementOf<HTMLInputElement>(ed.scope, ({ smartQuotes: "smartQuotesToggle", lists: "autoFormatListsToggle", autocorrect: "autocorrectToggle" } as Record<string, string>)[key] ?? ""),
-          elementOf<HTMLInputElement>(ed.scope, `autocorrectSwitch:${key}`),
-        ].filter(Boolean) as HTMLInputElement[],
+        [] as HTMLInputElement[],
       ]),
     ),
   });

@@ -301,7 +301,7 @@ export function createObjects(ed: EditorObjectsEd) {
   });
   const objectRotate = createObjectRotateDrag({
     ...gestureIo,
-    scaleOf: (page) => ed.scaleOf(page as ObjectsPage),
+    scaleOf: (page: unknown) => ed.scaleOf(page as ObjectsPage),
   });
   /** A drag on an object that cannot move says why, once. */
   const refusedObjectDrag = createRefusedDrag({ setStatus: (text: string, kind?: string) => ed.setStatus(text, kind) });
@@ -355,8 +355,8 @@ export function createObjects(ed: EditorObjectsEd) {
     selection: () => ed.objectSelection,
     runEdit: (thunk: () => unknown, options?: RunEditOptions) => ed.runEdit(thunk as () => EditResult, options),
     setStatus: (text: string, kind?: string) => ed.setStatus(text, kind),
-    openShapeFill: () => ed.shapeFillBtn.click(),
-    openShapeOutline: () => ed.shapeOutlineBtn.click(),
+    openShapeFill: () => ed.shapeFillBtn?.click(),
+    openShapeOutline: () => ed.shapeOutlineBtn?.click(),
     t,
   });
   const toggleObjectInspector = (open?: boolean) => objectInspector.toggle(open);
@@ -367,7 +367,7 @@ export function createObjects(ed: EditorObjectsEd) {
     doc: () => ed.doc,
     selection: () => ed.objectSelection,
     pages: () => ed.pages,
-    scaleOf: (page) => ed.scaleOf(page as ObjectsPage),
+    scaleOf: (page: unknown) => ed.scaleOf(page as ObjectsPage),
     viewportRect: () => ed.viewportEl.getBoundingClientRect(),
     t,
     croppingNode: () => ed.objectCropSession?.node ?? null,
