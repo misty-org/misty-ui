@@ -6,6 +6,7 @@
 @import "./prose.css";
 
 @source "../src";
+@source "../office-chrome";
 @source "../canvas";
 @source "../docs";
 @source "../sheets";
