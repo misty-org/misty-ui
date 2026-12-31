@@ -5,7 +5,6 @@ import { cn } from "../../class_names";
 import { BackButton } from "../../controls/BackButton";
 import { Button } from "../../controls/Button";
 import { Pressable } from "../../controls/Pressable";
-import { Badge } from "../../display/Badge";
 import { RowItem } from "../../display/RowItem";
 import { Text } from "../../display/Text";
 import { Mark } from "../../icons/Mark";
@@ -42,8 +41,6 @@ export interface MigrationDialogProps {
   title: string;
   /** Optional Step 1 description under the title. */
   description?: string;
-  /** Optional quiet badge beside the dialog title (e.g. active Space name). */
-  contextBadge?: string;
   /** Platform sources listed in Step 1. */
   sources: readonly MigrationSourceItem[];
   /** Currently selected source id, or null to show the Step 1 source picker. */
@@ -95,7 +92,6 @@ export function MigrationDialog({
   onOpenChange,
   title,
   description,
-  contextBadge,
   sources,
   selectedSourceId,
   onSelectSource,
@@ -150,7 +146,6 @@ export function MigrationDialog({
             <DialogTitle className="min-w-0">
               {inStepTwo ? (stepTitle ?? selectedSource?.title ?? title) : title}
             </DialogTitle>
-            {contextBadge ? <Badge>{contextBadge}</Badge> : null}
           </div>
           {inStepTwo ? (
             stepDescription ? (

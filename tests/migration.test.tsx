@@ -87,7 +87,6 @@ describe("MigrationDialog", () => {
           onOpenChange={onOpenChange}
           title="Import projects"
           description="Select a tool to import from."
-          contextBadge="Personal"
           sources={sampleSources}
           selectedSourceId={null}
           onSelectSource={onSelectSource}
