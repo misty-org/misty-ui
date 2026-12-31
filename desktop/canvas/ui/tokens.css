@@ -1,0 +1,79 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Misty Canvas design tokens — wired to Misty's minimal graytone theme (--misty-theme-*). */
+:root {
+  --page: color-mix(in srgb, var(--misty-theme-text) 5%, var(--misty-theme-bg));
+  --app: var(--misty-theme-bg);
+  --panel: color-mix(in srgb, var(--misty-theme-text) 3%, var(--misty-theme-bg));
+  --sunk: color-mix(in srgb, var(--misty-theme-text) 5%, var(--misty-theme-bg));
+  --pop: var(--misty-theme-card);
+  --hover: color-mix(in srgb, var(--misty-theme-text) 6%, transparent);
+  --press: color-mix(in srgb, var(--misty-theme-text) 11%, transparent);
+  --line: var(--misty-theme-border);
+  --line-2: var(--misty-theme-border-strong);
+  --fg: var(--misty-theme-text);
+  --fg-2: color-mix(in srgb, var(--misty-theme-text) 76%, var(--misty-theme-bg));
+  --fg-3: var(--misty-theme-text-muted);
+  --fg-4: color-mix(in srgb, var(--misty-theme-text) 38%, var(--misty-theme-bg));
+  --accent: var(--misty-theme-text-bright);
+  --accent-soft: color-mix(in srgb, var(--misty-theme-text) 10%, transparent);
+  --accent-ring: color-mix(in srgb, var(--misty-theme-text) 28%, transparent);
+  --accent-fg: var(--misty-theme-bg);
+  /* Board content & semantic palette tones */
+  --gray-bg: color-mix(in srgb, var(--misty-theme-text) 8%, var(--misty-theme-bg));
+  --gray-fg: var(--misty-theme-text-muted);
+  --blue-bg: color-mix(in srgb, var(--color-tone-blue) 16%, var(--misty-theme-bg));
+  --blue-fg: var(--color-tone-blue);
+  --amber-bg: color-mix(in srgb, var(--color-tone-amber) 16%, var(--misty-theme-bg));
+  --amber-fg: var(--color-tone-amber);
+  --green-bg: color-mix(in srgb, var(--color-tone-green) 16%, var(--misty-theme-bg));
+  --green-fg: var(--color-tone-green);
+  --red-bg: color-mix(in srgb, var(--color-tone-red) 16%, var(--misty-theme-bg));
+  --red-fg: var(--color-tone-red);
+  --purple-bg: color-mix(in srgb, var(--color-tone-violet) 16%, var(--misty-theme-bg));
+  --purple-fg: var(--color-tone-violet);
+  --pink-bg: color-mix(in srgb, var(--color-tone-pink) 16%, var(--misty-theme-bg));
+  --pink-fg: var(--color-tone-pink);
+  /* Collaborator presence colors */
+  --u0: var(--color-tone-blue);
+  --u1: var(--color-tone-violet);
+  --u2: var(--color-tone-orange);
+  --u3: var(--color-tone-teal);
+  --u4: var(--color-tone-pink);
+  /* Assistant & sticky content colors */
+  --ai: var(--color-tone-violet);
+  --ai-on: var(--misty-theme-bg);
+  --ai-soft: color-mix(in srgb, var(--color-tone-violet) 16%, var(--misty-theme-bg));
+  --ai-line: color-mix(in srgb, var(--color-tone-violet) 45%, transparent);
+  --sticky-y: light-dark(#fdeaa0, #e9d47c);
+  --sticky-p: light-dark(#fbd0de, #e9a9bf);
+  --sticky-b: light-dark(#cfe3fb, #a7c8ee);
+  --sticky-g: light-dark(#d3f0dd, #a8d9b9);
+  --sticky-fg: #1e1b12;
+  --sh-1: 0 1px 2px light-dark(rgb(20 20 30 / 0.05), rgb(0 0 0 / 0.4));
+  --sh-card: 0 1px 2px light-dark(rgb(20 20 30 / 0.04), rgb(0 0 0 / 0.3)), 0 8px 24px -12px light-dark(rgb(20 20 30 / 0.12), rgb(0 0 0 / 0.6));
+  --sh-pop: 0 0 0 1px var(--misty-theme-border), 0 16px 40px -12px light-dark(rgb(20 20 30 / 0.22), rgb(0 0 0 / 0.7));
+  --sh-frame: 0 0 0 1px var(--misty-theme-border), 0 30px 80px -40px light-dark(rgb(20 20 30 / 0.35), rgb(0 0 0 / 0.8));
+  --sh-edge: 6px 0 8px -6px light-dark(rgb(20 20 30 / 0.18), rgb(0 0 0 / 0.75));
+  --font: var(--font-sans, "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  --mono: var(--font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --r-s: 0.375rem;
+  --r: 0.625rem;
+  --r-l: 0.875rem;
+}
+
+.misty-canvas-root {
+  font-family: var(--font);
+  color: var(--fg);
+  background: var(--app);
+  -webkit-font-smoothing: antialiased;
+}
+.misty-canvas-root * { box-sizing: border-box; }
+.tone-blue { background: var(--blue-bg); color: var(--blue-fg); }
+.tone-green { background: var(--green-bg); color: var(--green-fg); }
+.tone-amber { background: var(--amber-bg); color: var(--amber-fg); }
+.tone-red { background: var(--red-bg); color: var(--red-fg); }
+.tone-purple { background: var(--purple-bg); color: var(--purple-fg); }
+.tone-pink { background: var(--pink-bg); color: var(--pink-fg); }
+.tone-gray { background: var(--gray-bg); color: var(--gray-fg); }

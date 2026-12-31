@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// draw.io and Mermaid board export through the server (`misty_canvas_model::diagram_export`):
+// `GET /v1/export/board/:id.:ext?report=1[&ids=]` answers `{text, report}`.
+import type { DiagramExportReport } from "../../ui/index";
+import { apiFetch } from "./apiFetch";
+
+export async function exportBoardText(boardId: string, fmt: "drawio" | "mmd", ids: string[] | null): Promise<{ text: string; report: DiagramExportReport }> {
+  const q = new URLSearchParams({ report: "1" });
+  if (ids) q.set("ids", ids.join(","));
+  const r = await apiFetch(`/v1/export/board/${encodeURIComponent(boardId)}.${fmt}?${q}`);
+  if (!r.ok) throw new Error(`export ${r.status}`);
+  return (await r.json()) as { text: string; report: DiagramExportReport };
+}

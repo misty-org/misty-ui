@@ -545,6 +545,20 @@
       "doc": ""
     }
   ],
+  "AgentLogos": [
+    {
+      "name": "agents",
+      "type": "readonly string[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "most",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "AgentPulse": [
     {
       "name": "tones",
@@ -1096,6 +1110,44 @@
       "doc": ""
     }
   ],
+  "AttachmentDetailsPopover": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "altText",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "spoiler",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "canRename",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "triggerVariant",
+      "type": "\"overlay\" | \"quiet\"",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(patch: { display_name?: string | undefined; alt_text?: string | undefined; spoiler?: b…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "AudioLinesIcon": [
     {
       "name": "animated",
@@ -1321,7 +1373,7 @@
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
-      "doc": "Optional scene rendered as the main body of the screensaver (e.g. the live Office floor plan)."
+      "doc": "Optional scene rendered as the main body of the screensaver."
     },
     {
       "name": "status",
@@ -2546,6 +2598,12 @@
       "doc": "Leaves Saturdays and Sundays out when false."
     },
     {
+      "name": "weekNumbers",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Starts each week with its number."
+    },
+    {
       "name": "events",
       "type": "readonly CalendarMutedEvent[]",
       "optional": true,
@@ -2586,6 +2644,18 @@
       "type": "string",
       "optional": true,
       "doc": "The item open beside the grid, by its id."
+    },
+    {
+      "name": "pickedIds",
+      "type": "readonly string[]",
+      "optional": true,
+      "doc": "Items picked together, each filled as the open one is."
+    },
+    {
+      "name": "placing",
+      "type": "CalendarPlacing",
+      "optional": true,
+      "doc": "Something dragged over the calendar from outside it, drawn where it would land."
     },
     {
       "name": "onOpenEvent",
@@ -2746,10 +2816,46 @@
       "doc": "The calendar's time zone, as an IANA name. Its short name heads the hour column (\"PST\") and the line marking now is read in it. Defaults to the computer's own."
     },
     {
+      "name": "zones",
+      "type": "readonly string[]",
+      "optional": true,
+      "doc": "More time zones, each with its own column of hours before the calendar's."
+    },
+    {
+      "name": "hourSize",
+      "type": "\"small\" | \"large\" | \"normal\" | \"huge\"",
+      "optional": true,
+      "doc": "How tall an hour is."
+    },
+    {
+      "name": "allDayFolded",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Folds what takes whole days to two rows, with the rest of each day counted."
+    },
+    {
+      "name": "onAllDayFolded",
+      "type": "(folded: boolean) => void",
+      "optional": true,
+      "doc": "Called when the whole days are folded or opened. Without it they can't be."
+    },
+    {
       "name": "selectedId",
       "type": "string",
       "optional": true,
       "doc": "The item open beside the grid, by its id. It is filled with its whole color."
+    },
+    {
+      "name": "pickedIds",
+      "type": "readonly string[]",
+      "optional": true,
+      "doc": "Items picked together, each filled as the open one is."
+    },
+    {
+      "name": "placing",
+      "type": "CalendarPlacing",
+      "optional": true,
+      "doc": "Something dragged over the calendar from outside it, drawn where it would land."
     },
     {
       "name": "onOpenDueItem",
@@ -3322,6 +3428,12 @@
       "doc": "The sender's face at 45px (an Avatar lg, or an agent's mark). Unused when grouped."
     },
     {
+      "name": "onOpenSender",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Opens the sender's profile when their avatar or name is pressed."
+    },
+    {
       "name": "badge",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
@@ -3490,6 +3602,44 @@
       "doc": ""
     }
   ],
+  "ChannelSystemMessage": [
+    {
+      "name": "id",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "icon",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "text",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "time",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "timeFull",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "dateTime",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "ChannelWelcome": [
     {
       "name": "icon",
@@ -3520,6 +3670,406 @@
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": "A few secondary or quiet Buttons under the line, at the default size."
+    }
+  ],
+  "ChatAudioCard": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "sizeLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "spoiler",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onDownload",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "ChatFileCard": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "sizeLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "icon",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "spoiler",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onDownload",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "ChatImageGrid": [
+    {
+      "name": "count",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "ChatImageLightbox": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "items",
+      "type": "readonly ChatLightboxItem[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onIndexChange",
+      "type": "(index: number) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "ChatImageTile": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "altText",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "isGif",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "spoiler",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "spoilerLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "compact",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onOpen",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onDownload",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "ChatPdfPreviewCard": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "sizeLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "spoiler",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onRequestPreview",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onDownload",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "ChatTextPreviewCard": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "sizeLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "extension",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "icon",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "snippet",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "fullText",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "truncated",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "spoiler",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onDownload",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "ChatVideoCard": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "sizeLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "spoiler",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onDownload",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
     }
   ],
   "Checkbox": [],
@@ -3844,6 +4394,12 @@
       "doc": "The key that opens it, for its tooltip."
     },
     {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "open",
       "type": "boolean",
       "optional": true,
@@ -4081,6 +4637,12 @@
     {
       "name": "onDirectionChange",
       "type": "(direction: CollectionSortDirection) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
       "optional": true,
       "doc": ""
     }
@@ -4658,6 +5220,44 @@
     {
       "name": "name",
       "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onRemove",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    }
+  ],
+  "ComposerAttachmentPreview": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "previewUrl",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "altText",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "spoiler",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onUpdate",
+      "type": "(patch: { display_name?: string | undefined; alt_text?: string | undefined; spoiler?: b…",
       "optional": false,
       "doc": ""
     },
@@ -5271,6 +5871,20 @@
       "type": "string",
       "optional": true,
       "doc": "Layout only: the gap between items and the bar's padding."
+    }
+  ],
+  "CycleChart": [
+    {
+      "name": "days",
+      "type": "readonly CycleChartDay[]",
+      "optional": false,
+      "doc": "The days so far, in order."
+    },
+    {
+      "name": "length",
+      "type": "number",
+      "optional": false,
+      "doc": "How many days it has in all."
     }
   ],
   "DatePickerMenu": [
@@ -6577,6 +7191,30 @@
     {
       "name": "skinTones",
       "type": "EmojiSkinTones",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "isFavorite",
+      "type": "(emoji: string) => boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onToggleFavorite",
+      "type": "(emoji: string) => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "extraHeader",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "extraPanel",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
       "doc": ""
     },
@@ -8280,6 +8918,14 @@
       "doc": "Styles its one child instead, such as a router Link or an `<a>`, for a link that goes to another page rather than running something here."
     }
   ],
+  "InlineSpoiler": [
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "Input": [
     {
       "name": "variant",
@@ -9958,6 +10604,208 @@
       "doc": "Layout only."
     }
   ],
+  "MigrationCard": [
+    {
+      "name": "marks",
+      "type": "readonly string[]",
+      "optional": false,
+      "doc": "Platform brand mark ids shown as overlapping circular badges top-left; overflows into \"+N\"."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": "Concise sentence-case title, e.g. \"Bring your tasks to Misty\"."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "optional": false,
+      "doc": "Short muted description (one to two lines)."
+    },
+    {
+      "name": "ctaLabel",
+      "type": "string",
+      "optional": false,
+      "doc": "Full-width soft rounded button label, e.g. \"Import tasks\"."
+    },
+    {
+      "name": "badge",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional quiet count or status hint shown beside the title (e.g. \"3 found\")."
+    },
+    {
+      "name": "maxVisibleMarks",
+      "type": "number",
+      "optional": true,
+      "doc": "Optional cap on visible marks before \"+N\" (defaults to fitting available width)."
+    },
+    {
+      "name": "onAction",
+      "type": "() => void",
+      "optional": false,
+      "doc": "Opens the focused two-step migration dialog for this sidebar's surface."
+    },
+    {
+      "name": "onDismiss",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Dismisses the card via the quiet top-right × button. Omit to hide the close button."
+    },
+    {
+      "name": "dismissLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "Accessible label for the dismiss button. Defaults to \"Dismiss\"."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "MigrationDialog": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": "Step 1 dialog title (e.g. \"Import tasks\")."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional Step 1 description under the title."
+    },
+    {
+      "name": "sources",
+      "type": "readonly MigrationSourceItem[]",
+      "optional": false,
+      "doc": "Platform sources listed in Step 1."
+    },
+    {
+      "name": "selectedSourceId",
+      "type": "string",
+      "optional": false,
+      "doc": "Currently selected source id, or null to show the Step 1 source picker."
+    },
+    {
+      "name": "onSelectSource",
+      "type": "(sourceId: string | null) => void",
+      "optional": false,
+      "doc": "Called when selecting a source from Step 1, or passing null when navigating back."
+    },
+    {
+      "name": "stepTitle",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional Step 2 title override (defaults to the selected source's title)."
+    },
+    {
+      "name": "stepDescription",
+      "type": "string",
+      "optional": true,
+      "doc": "Optional Step 2 description under the title."
+    },
+    {
+      "name": "pickerHeader",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional context or status block rendered above the Step 1 source list."
+    },
+    {
+      "name": "pickerFooterStart",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional secondary content in the Step 1 footer's left slot (e.g. \"Link tracker live instead\")."
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Step 2 body content (focused preview, selection, and options for the chosen source)."
+    },
+    {
+      "name": "stepFooterStart",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "Optional extra content in Step 2's footer left slot beside Back and Undo."
+    },
+    {
+      "name": "confirmLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "Step 2 primary action label on the right (e.g. \"Import\", \"Save\")."
+    },
+    {
+      "name": "confirmDisabled",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Disables the Step 2 primary action."
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "doc": "True while an import or undo operation is running."
+    },
+    {
+      "name": "onConfirm",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Called when clicking the Step 2 primary action."
+    },
+    {
+      "name": "onUndo",
+      "type": "() => void",
+      "optional": true,
+      "doc": "Optional batch Undo handler shown in Step 2's footer when an import can be rolled back."
+    },
+    {
+      "name": "undoLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "Label for the batch Undo button. Defaults to \"Undo import\"."
+    },
+    {
+      "name": "size",
+      "type": "DialogSize",
+      "optional": true,
+      "doc": "Dialog width size. Defaults to \"md\"."
+    },
+    {
+      "name": "hideConfirm",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Hides the Step 2 primary confirm button (for example, on a completed summary step)."
+    },
+    {
+      "name": "cancelLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "Label for the dismissal button (defaults to \"Cancel\", or \"Done\" when hideConfirm is true)."
+    },
+    {
+      "name": "disableBack",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Whether clicking back from Step 2 is disabled."
+    }
+  ],
   "MistyMark": [
     {
       "name": "size",
@@ -10148,6 +10996,12 @@
       "type": "WeekStart",
       "optional": true,
       "doc": ""
+    },
+    {
+      "name": "weekNumbers",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Starts each week with its number."
     },
     {
       "name": "onPick",
@@ -10412,50 +11266,6 @@
       "type": "() => void",
       "optional": false,
       "doc": ""
-    }
-  ],
-  "Office": [
-    {
-      "name": "buildings",
-      "type": "readonly OfficeBuilding[]",
-      "optional": false,
-      "doc": "One for each computer. The first has the lounge."
-    },
-    {
-      "name": "lounge",
-      "type": "readonly (OfficeAgent | null)[]",
-      "optional": false,
-      "doc": "Who sits in each seat of the lounge. A seat keeps its agent, so nobody shifts along."
-    },
-    {
-      "name": "messages",
-      "type": "readonly OfficeMessage[]",
-      "optional": true,
-      "doc": "What agents sent each other just now. Each one flies from desk to desk once."
-    },
-    {
-      "name": "renderCard",
-      "type": "(agent: OfficeAgent, close: () => void) => ReactNode",
-      "optional": true,
-      "doc": "The card of the agent that was pressed. Omit in ambient/screensaver mode."
-    },
-    {
-      "name": "renderNew",
-      "type": "(roomId: string, desk: ReactNode) => ReactNode",
-      "optional": true,
-      "doc": "Wraps a room's empty desk in whatever starts a new agent there."
-    },
-    {
-      "name": "ownerName",
-      "type": "string",
-      "optional": true,
-      "doc": "Name displayed on the brass nameplate of the owner's desk (defaults to \"You\" when omitted in ambient mode)."
-    },
-    {
-      "name": "ambient",
-      "type": "boolean",
-      "optional": true,
-      "doc": "Non-interactive screensaver mode: scales cleanly to fit the viewport and lets clicks pass through to wake."
     }
   ],
   "OnePasswordReference": [
@@ -10933,6 +11743,64 @@
       "type": "string",
       "optional": true,
       "doc": "Layout only: margins or alignment."
+    }
+  ],
+  "PersonProfile": [
+    {
+      "name": "banner",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "face",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "name",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "handle",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "line",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "PersonProfileSection": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
     }
   ],
   "PersonRow": [
@@ -11628,6 +12496,12 @@
       "doc": "The text role. Leave it out to keep the surrounding size, as a chat message sets it."
     },
     {
+      "name": "compact",
+      "type": "boolean",
+      "optional": true,
+      "doc": "Tighter rhythm for inline chat messages."
+    },
+    {
       "name": "className",
       "type": "string",
       "optional": true,
@@ -11673,6 +12547,14 @@
       "optional": true,
       "doc": "27px IconButtons at the header's right end, such as Copy code."
     },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    }
+  ],
+  "ProseInline": [
     {
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
@@ -12396,6 +13278,18 @@
       "doc": ""
     },
     {
+      "name": "icon",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
       "name": "count",
       "type": "number",
       "optional": false,
@@ -12577,6 +13471,12 @@
       "name": "label",
       "type": "string",
       "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onClick",
+      "type": "() => void",
+      "optional": true,
       "doc": ""
     }
   ],
@@ -13500,6 +14400,20 @@
       "doc": ""
     }
   ],
+  "ShortcutsDialog": [
+    {
+      "name": "groups",
+      "type": "readonly ShortcutsDialogGroup[]",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "optional": false,
+      "doc": ""
+    }
+  ],
   "SidebarToggle": [
     {
       "name": "side",
@@ -13873,6 +14787,32 @@
   ],
   "SplitPane": [],
   "SplitPanes": [],
+  "SpoilerOverlay": [
+    {
+      "name": "active",
+      "type": "boolean",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "doc": ""
+    }
+  ],
   "StackNavigator": [
     {
       "name": "routes",
@@ -14813,6 +15753,12 @@
       "doc": "What the columns are sorted by when it isn't by hand (\"priority\"): a dragged card then lights the whole column with \"Sorted by priority\" instead of an insertion line, lands at its end, and ⌥⇧↑ and ↓ leave it where it is."
     },
     {
+      "name": "heads",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "The columns' headings, which cut the board into the `TaskBoardLane`s given as its children."
+    },
+    {
       "name": "className",
       "type": "string",
       "optional": true,
@@ -14826,12 +15772,6 @@
     }
   ],
   "TaskBoardColumn": [
-    {
-      "name": "id",
-      "type": "string",
-      "optional": false,
-      "doc": ""
-    },
     {
       "name": "status",
       "type": "TaskStatus",
@@ -14875,7 +15815,19 @@
       "doc": "The heading's one action in place of the +, such as Archive all completed on a done column."
     },
     {
+      "name": "id",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
       "name": "folded",
+      "type": "boolean",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "cell",
       "type": "boolean",
       "optional": true,
       "doc": ""
@@ -14890,6 +15842,88 @@
       "name": "children",
       "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
       "optional": true,
+      "doc": ""
+    }
+  ],
+  "TaskBoardColumnHead": [
+    {
+      "name": "status",
+      "type": "TaskStatus",
+      "optional": true,
+      "doc": "The status the column holds, drawn as its heading's mark. Leave it out for a column of something else, such as an assignee."
+    },
+    {
+      "name": "mark",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": "What the column holds when that isn't a status: a face, a priority or a label's dot."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "onAdd",
+      "type": "() => void",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "addLabel",
+      "type": "string",
+      "optional": true,
+      "doc": "The + button's name."
+    },
+    {
+      "name": "action",
+      "type": "SectionHeadingAction",
+      "optional": true,
+      "doc": "The heading's one action in place of the +, such as Archive all completed on a done column."
+    }
+  ],
+  "TaskBoardLane": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "mark",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "optional": true,
+      "doc": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstruct…",
+      "optional": false,
       "doc": ""
     }
   ],
@@ -18214,9 +19248,9 @@
     },
     {
       "name": "walkers",
-      "type": "readonly string[]",
+      "type": "readonly ToolbarWalker[]",
       "optional": true,
-      "doc": "Mark ids (such as `engine:claude`) that walk along the bar's bottom edge between its controls, behind every control."
+      "doc": "The Bots walking along the bar's bottom edge, between its controls. One that waits for the person stands."
     },
     {
       "name": "children",

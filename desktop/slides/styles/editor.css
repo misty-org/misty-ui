@@ -1,0 +1,734 @@
+.misty-slides-html {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.misty-slides-html .misty-slides-root {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.misty-slides-html .app-header,
+.misty-slides-html .misty-slides-ribbon,
+.misty-slides-html .workspace {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Misty Slides tokens — wired to Misty's minimal graytone theme (--misty-theme-*). */
+.misty-slides-html {
+  --misty-slides-background-color: var(--misty-theme-bg);
+  --misty-slides-text-color: var(--misty-theme-text);
+  --misty-slides-icon-color: color-mix(in srgb, var(--misty-theme-text) 76%, var(--misty-theme-bg));
+  --misty-slides-muted-text-color: var(--misty-theme-text-muted);
+  --misty-slides-faint-text-color: color-mix(in srgb, var(--misty-theme-text) 52%, var(--misty-theme-bg));
+  --misty-slides-disabled-color: color-mix(in srgb, var(--misty-theme-text) 30%, var(--misty-theme-bg));
+  --misty-slides-border-color: var(--misty-theme-border);
+  --misty-slides-control-border-color: var(--misty-theme-border-strong);
+  --misty-slides-border-hover-color: color-mix(in srgb, var(--misty-theme-text) 28%, var(--misty-theme-bg));
+  --misty-slides-surface-color: color-mix(in srgb, var(--misty-theme-text) 3%, var(--misty-theme-bg));
+  --misty-slides-popover-background-color: var(--misty-theme-card);
+  /* Functional slide-canvas handles & drawing feedback */
+  --misty-slides-adjust-handle-color: #ffd700;
+  --misty-slides-draw-preview-color: var(--color-tone-blue);
+  --misty-slides-swatch-hover-color: var(--misty-theme-text-bright);
+  --misty-slides-swatch-border-color: color-mix(in srgb, var(--misty-theme-text) 22%, transparent);
+  --misty-slides-stage-color: color-mix(in srgb, var(--misty-theme-text) 5%, var(--misty-theme-bg));
+  --misty-slides-accent-color: var(--misty-theme-text-bright);
+  --misty-slides-accent-fill-color: var(--misty-theme-text-bright);
+  --misty-slides-on-accent-color: var(--misty-theme-bg);
+  --misty-slides-popover-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 14px 34px rgb(0 0 0 / 0.28);
+  --misty-slides-slide-shadow: 0 1px 3px rgb(0 0 0 / 0.24), 0 6px 18px rgb(0 0 0 / 0.16);
+  --misty-slides-accent-ring: color-mix(in srgb, var(--misty-theme-text) 28%, transparent);
+  --misty-slides-accent-soft: color-mix(in srgb, var(--misty-theme-text) 12%, transparent);
+}
+
+/* ── Page ───────────────────────────────────────────────────────────────── */
+
+.misty-slides-html .misty-slides-root {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--misty-slides-text-color);
+  background: var(--misty-slides-background-color);
+  -webkit-font-smoothing: antialiased;
+}
+.misty-slides-html ::selection { background: var(--misty-slides-accent-soft); }
+.misty-slides-html .editor-body { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.misty-slides-html .sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.misty-slides-html .skip-link { position: absolute; left: -9999px; top: 0; }
+.misty-slides-html .skip-link:focus { left: 8px; top: 8px; z-index: 400; padding: 6px 10px; background: var(--misty-slides-background-color); border: 2px solid var(--misty-slides-accent-color); border-radius: 6px; }
+/* The icon sprite: present for `<use>`, never drawn. A style attribute would
+   be refused by the CSP, so it is hidden here. */
+.misty-slides-html .misty-slides-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.misty-slides-html [hidden] { display: none !important; }
+
+/* ── Title bar ──────────────────────────────────────────────────────────── */
+
+.misty-slides-html .app-header { display: flex; flex: none; height: 44px; align-items: center; gap: 4px; padding: 0 12px; background: var(--misty-slides-surface-color); }
+.misty-slides-html .brand-logo { flex: none; }
+.misty-slides-html .brand-ground { fill: var(--misty-slides-accent-fill-color); }
+.misty-slides-html .brand-line { fill: none; stroke: #fff; stroke-width: 2.4; }
+.misty-slides-html .doc-identity { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.misty-slides-html .doc-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+.misty-slides-html .doc-state { color: var(--misty-slides-muted-text-color); font-size: 12px; white-space: nowrap; }
+.misty-slides-html .header-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+/* ── Workspace ──────────────────────────────────────────────────────────── */
+
+.misty-slides-html .workspace { flex: 1; min-height: 0; display: flex; background: var(--misty-slides-stage-color); border-top: 1px solid var(--misty-slides-border-color); margin-top: 6px; }
+.misty-slides-html .slide-pane {
+  flex: none; width: 216px; overflow-y: auto; overflow-x: hidden;
+  background: var(--misty-slides-surface-color); border-right: 1px solid var(--misty-slides-border-color);
+}
+.misty-slides-html.misty-slides-has-deck .slide-pane { display: block; }
+.misty-slides-html .thumbs { list-style: none; margin: 0; padding: 10px 10px 24px 0; outline: none; }
+.misty-slides-html .thumb { display: flex; align-items: flex-start; gap: 6px; padding: 6px 0; cursor: pointer; }
+.misty-slides-html .thumb-num { width: 26px; flex: none; text-align: right; font-size: 12px; color: var(--misty-slides-muted-text-color); padding-top: 2px; }
+.misty-slides-html .thumb-frame {
+  position: relative; display: block; width: 168px; background: var(--misty-slides-background-color);
+  border: 1px solid var(--misty-slides-control-border-color); border-radius: 2px; overflow: hidden;
+}
+.misty-slides-html .thumb-frame img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .12s; }
+.misty-slides-html .thumb-frame img.is-drawn { opacity: 1; }
+.misty-slides-html .thumb:hover .thumb-frame { border-color: var(--misty-slides-border-hover-color); }
+.misty-slides-html .thumb[aria-selected="true"] .thumb-frame { border-color: var(--misty-slides-accent-color); box-shadow: 0 0 0 2px var(--misty-slides-accent-color); }
+.misty-slides-html .thumb[aria-selected="true"] .thumb-num { color: var(--misty-slides-accent-color); font-weight: 600; }
+.misty-slides-html .thumbs:focus-visible .thumb[aria-selected="true"] .thumb-frame { box-shadow: 0 0 0 2px var(--misty-slides-accent-color), 0 0 0 5px var(--misty-slides-accent-ring); }
+/* Building: a hidden slide's number struck through and its picture dimmed,
+   as PowerPoint's; the gap a dragged slide will drop into; the layout picker. */
+.misty-slides-html .thumb.is-hidden .thumb-num { text-decoration: line-through; }
+.misty-slides-html .thumb.is-hidden .thumb-frame img.is-drawn { opacity: .45; }
+.misty-slides-html .thumbs.is-dragging { cursor: grabbing; }
+.misty-slides-html .thumb.drop-before { box-shadow: inset 0 3px 0 var(--misty-slides-accent-color); }
+.misty-slides-html .thumb.drop-after { box-shadow: inset 0 -3px 0 var(--misty-slides-accent-color); }
+.misty-slides-html .misty-slides-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
+.misty-slides-html .misty-slides-layout { min-height: 56px; white-space: normal; }
+/* Rich objects: Insert Table's grid, a cell's field, Edit Data's sheet. */
+.misty-slides-html .misty-slides-table-pick { display: grid; grid-template-columns: repeat(10, 22px); gap: 3px; margin: 6px 0 10px; }
+.misty-slides-html .misty-slides-table-cell { width: 22px; height: 22px; padding: 0; border: 1px solid var(--misty-slides-border-color, #c8c8c8); background: var(--misty-slides-surface-color, #fff); border-radius: 2px; cursor: pointer; }
+.misty-slides-html .misty-slides-table-cell.is-on { background: color-mix(in srgb, var(--misty-slides-accent-color, #c43e1c) 22%, transparent); border-color: var(--misty-slides-accent-color, #c43e1c); }
+.misty-slides-html .misty-slides-table-size { width: 56px; }
+.misty-slides-html .misty-slides-cell-editor { position: absolute; z-index: 20; box-sizing: border-box; margin: 0; padding: 4px 6px; resize: none; font: 14px/1.3 system-ui, sans-serif; border: 2px solid var(--misty-slides-accent-color, #c43e1c); background: #fff; color: #000; }
+.misty-slides-html .misty-slides-sheet-wrap { max-height: 50vh; overflow: auto; margin-bottom: 10px; }
+.misty-slides-html .misty-slides-sheet { border-collapse: collapse; }
+.misty-slides-html .misty-slides-sheet th, .misty-slides-html .misty-slides-sheet td { border: 1px solid var(--misty-slides-border-color, #c8c8c8); padding: 0; }
+.misty-slides-html .misty-slides-sheet-field { width: 96px; box-sizing: border-box; border: 0; padding: 4px 6px; font: inherit; background: transparent; color: inherit; }
+.misty-slides-html .misty-slides-sheet th .misty-slides-sheet-field { font-weight: 600; }
+
+.misty-slides-html .stage-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.misty-slides-html .stage {
+  position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; outline: none;
+}
+.misty-slides-html .stage.is-zoomed { overflow: auto; display: block; padding: 24px; box-sizing: border-box; }
+.misty-slides-html .stage.is-zoomed .slide-frame { margin: 0 auto; }
+.misty-slides-html .stage:focus-visible { box-shadow: inset 0 0 0 2px var(--misty-slides-accent-ring); }
+.misty-slides-html .slide-frame { flex: none; position: relative; background: #fff; box-shadow: var(--misty-slides-slide-shadow); }
+
+/* Shape selection: PowerPoint's outline, eight white round handles and a
+   rotate handle above the top edge. */
+.misty-slides-html .sel-layer { position: absolute; inset: 0; touch-action: none; }
+.misty-slides-html.misty-slides-reading .sel-layer { display: none; }
+.misty-slides-html .sel-box { position: absolute; box-sizing: border-box; border: 1px solid #8a8a8a; transform-origin: 50% 50%; cursor: move; }
+.misty-slides-html .sel-handle {
+  position: absolute; width: 9px; height: 9px; margin: -5px 0 0 -5px; box-sizing: border-box;
+  background: #fff; border: 1px solid #5f5f5f; border-radius: 50%;
+}
+.misty-slides-html .sel-rotate {
+  position: absolute; left: 50%; top: -24px; width: 12px; height: 12px; margin-left: -6px;
+  box-sizing: border-box; background: #fff; border: 2px solid #5f5f5f; border-radius: 50%; cursor: grab;
+}
+/* An open text box: PowerPoint's dashed outline; its handles still resize it. */
+.misty-slides-html .sel-box.is-editing { border-style: dashed; cursor: text; }
+.misty-slides-html .sel-box.is-group { border-style: dashed; pointer-events: none; }
+/* A multiple selection: an outline round each shape, the primary one heavier. */
+.misty-slides-html .sel-box.is-multi { border: 1px solid #5f5f5f; }
+.misty-slides-html .sel-box.is-multi.is-primary { border-width: 2px; }
+/* The marquee a drag from an empty part of the slide draws. */
+/* Smart guides while a shape moves: PowerPoint's red dashed lines. */
+.misty-slides-html .sel-guide { position: absolute; box-sizing: border-box; pointer-events: none; }
+.misty-slides-html .sel-guide.is-v { width: 0; border-left: 1px dashed #e0281e; }
+.misty-slides-html .sel-guide.is-h { height: 0; border-top: 1px dashed #e0281e; }
+.misty-slides-html .sel-marquee { position: absolute; box-sizing: border-box; border: 1px dashed #5f5f5f; background: rgba(0, 0, 0, 0.06); pointer-events: none; }
+/* The shape being dragged: the slide picture clipped to it, carried by a transform. */
+.misty-slides-html .sel-ghost { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; opacity: 0.7; pointer-events: none; will-change: transform; }
+.misty-slides-html .sel-ghost img { display: block; width: 100%; height: 100%; user-select: none; }
+/* An empty text placeholder: where to click, as PowerPoint's prompt. Not printed. */
+.misty-slides-html .sel-prompt {
+  position: absolute; box-sizing: border-box; border: 1px dashed #b4b4b4; transform-origin: 50% 50%;
+  display: flex; align-items: center; justify-content: center; pointer-events: none;
+  color: #8a8a8a; font: 400 clamp(10px, 2.2vw, 28px) / 1.2 "Segoe UI", system-ui, sans-serif; overflow: hidden;
+}
+.misty-slides-html .slide-img { display: block; width: 100%; height: 100%; user-select: none; }
+
+/* Text editing: the caret and selection over the slide picture, in slide
+   EMU through the SVG's viewBox, and the hidden textarea that takes keys and IME. */
+.misty-slides-html .text-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.misty-slides-html .text-sel { fill: rgba(0, 120, 215, 0.3); }
+.misty-slides-html .text-caret { stroke: #000; stroke-width: 2px; }
+.misty-slides-html .text-input {
+  position: absolute; width: 1px; height: 1em; padding: 0; border: 0; margin: 0;
+  opacity: 0; resize: none; overflow: hidden; pointer-events: none; white-space: pre;
+}
+
+.misty-slides-html .empty-state { display: flex; align-items: center; justify-content: center; padding: 24px; }
+.misty-slides-html .empty-card {
+  max-width: 420px; padding: 32px 36px; text-align: center; background: var(--misty-slides-background-color);
+  border: 1px solid var(--misty-slides-border-color); border-radius: 12px; box-shadow: var(--misty-slides-popover-shadow);
+}
+.misty-slides-html .empty-art {
+  display: block; width: 72px; height: 48px; margin: 0 auto 16px; border-radius: 4px;
+  border: 3px solid var(--misty-slides-accent-color); box-sizing: border-box; position: relative;
+}
+.misty-slides-html .empty-art::after { content: ""; position: absolute; left: 12px; right: 12px; top: 12px; height: 6px; border-radius: 2px; background: var(--misty-slides-accent-soft); }
+.misty-slides-html .empty-title { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+.misty-slides-html .empty-text { margin: 0 0 20px; color: var(--misty-slides-muted-text-color); }
+.misty-slides-html .drop-veil {
+  position: absolute; inset: 12px; z-index: 5; display: flex; align-items: center; justify-content: center;
+  border: 2px dashed var(--misty-slides-accent-color); border-radius: 12px; background: color-mix(in srgb, var(--misty-slides-background-color) 80%, transparent);
+  font-size: 16px; font-weight: 600; color: var(--misty-slides-accent-color); pointer-events: none;
+}
+
+.misty-slides-html .notes-pane {
+  flex: none; height: 72px; overflow: auto; padding: 8px 16px; box-sizing: border-box;
+  background: var(--misty-slides-background-color); border-top: 1px solid var(--misty-slides-border-color);
+}
+.misty-slides-html .notes-text { margin: 0; color: var(--misty-slides-text-color); white-space: pre-wrap; overflow-wrap: anywhere; }
+.misty-slides-html .notes-text.is-empty { color: var(--misty-slides-faint-text-color); }
+
+/* Without a deck the panes have nothing to show. */
+.misty-slides-html:not(.misty-slides-has-deck) .slide-pane,
+.misty-slides-html:not(.misty-slides-has-deck) .notes-pane { display: none; }
+
+/* Reading View: the slide and the status bar, nothing else. */
+.misty-slides-html.misty-slides-reading .misty-slides-ribbon,
+.misty-slides-html.misty-slides-reading .app-header,
+.misty-slides-html.misty-slides-reading .slide-pane,
+.misty-slides-html.misty-slides-reading .notes-pane { display: none; }
+.misty-slides-html.misty-slides-reading .workspace { margin-top: 0; }
+
+/* ── Status bar ─────────────────────────────────────────────────────────── */
+
+.misty-slides-html .bottom-bar {
+  flex: none; height: 28px; display: flex; align-items: center; gap: 14px; padding: 0 10px;
+  background: var(--misty-slides-surface-color); border-top: 1px solid var(--misty-slides-border-color);
+  font-size: 12px; color: var(--misty-slides-muted-text-color); white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .misty-slides-html .bottom-bar {
+    height: auto;
+    min-height: 36px;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: var(--inset-bottom, env(safe-area-inset-bottom, 0px));
+  }
+  .misty-slides-html .bottom-bar::-webkit-scrollbar { display: none; }
+  .misty-slides-html .bottom-bar > *,
+  .misty-slides-html .bottom-bar .bar-btn { flex-shrink: 0; }
+  .misty-slides-html .bottom-bar .bottom-status,
+  .misty-slides-html .bottom-bar .zoom-slider { display: none; }
+}
+.misty-slides-html .slide-indicator { color: var(--misty-slides-text-color); }
+.misty-slides-html .tb-status { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.misty-slides-html .bottom-status .dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--misty-slides-accent-color); vertical-align: 1px; }
+.misty-slides-html .bar-spacer { flex: 1; }
+.misty-slides-html .bar-btn, .misty-slides-html .report-btn {
+  height: 22px; min-width: 22px; padding: 0 6px; border: 0; border-radius: 4px;
+  background: transparent; color: var(--misty-slides-text-color); font: inherit; font-size: 12px; cursor: pointer;
+}
+.misty-slides-html .bar-btn:hover:not(:disabled), .misty-slides-html .report-btn:hover { background: var(--misty-slides-border-color); }
+.misty-slides-html .bar-btn:disabled { color: var(--misty-slides-disabled-color); cursor: default; }
+.misty-slides-html .bar-btn:focus-visible, .misty-slides-html .report-btn:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: -2px; }
+.misty-slides-html .bar-btn[aria-pressed="true"] { color: var(--misty-slides-accent-color); font-weight: 600; }
+.misty-slides-html .report-btn { color: var(--misty-slides-accent-color); text-decoration: underline; }
+.misty-slides-html .view-switch, .misty-slides-html .zoom { display: flex; align-items: center; gap: 2px; }
+.misty-slides-html .view-switch .bar-btn { display: inline-flex; align-items: center; }
+.misty-slides-html .zoom-level { min-width: 44px; }
+.misty-slides-html #zoom-fit { display: inline-flex; align-items: center; }
+/* PowerPoint's status bar: Notes and Comments with their icons, the
+ * zoom slider between − and +, the percentage, then Fit. As Misty Sheets's slider. */
+.misty-slides-html .bar-text { display: inline-flex; align-items: center; gap: 5px; }
+.misty-slides-html .bar-text .rb-ico { fill: currentColor; }
+.misty-slides-html .zoom-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100px;
+  height: 16px;
+  margin: 0 4px;
+  background: transparent;
+  cursor: pointer;
+}
+.misty-slides-html .zoom-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--misty-slides-accent-color) 0%,
+    var(--misty-slides-accent-color) var(--zoom-pct, 23%),
+    color-mix(in srgb, var(--misty-slides-text-color) 32%, transparent) var(--zoom-pct, 23%),
+    color-mix(in srgb, var(--misty-slides-text-color) 32%, transparent) 100%
+  );
+}
+.misty-slides-html .zoom-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 2px solid var(--misty-slides-text-color);
+  border-radius: 50%;
+  background: var(--misty-slides-muted-text-color);
+}
+.misty-slides-html .zoom-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--misty-slides-text-color) 32%, transparent);
+}
+.misty-slides-html .zoom-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--misty-slides-accent-color);
+}
+.misty-slides-html .zoom-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--misty-slides-text-color);
+  border-radius: 50%;
+  background: var(--misty-slides-muted-text-color);
+}
+.misty-slides-html .zoom-slider:disabled { cursor: default; opacity: .5; }
+.misty-slides-html .zoom-slider:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: 4px; }
+@media (max-width: 720px) { .misty-slides-html .zoom-slider, .misty-slides-html #comments-toggle { display: none; } }
+
+/* ── Task pane: Format Shape ──────────────────────────────────── */
+
+.misty-slides-html .task-pane {
+  flex: none; width: 300px; display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  background: var(--misty-slides-background-color); border-left: 1px solid var(--misty-slides-border-color); font-size: 13px;
+}
+.misty-slides-html .fp-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 6px 16px; }
+.misty-slides-html .fp-title { margin: 0; font-size: 16px; font-weight: 600; }
+.misty-slides-html .fp-close {
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; padding: 0;
+  border: 0; border-radius: 4px; background: transparent; color: var(--misty-slides-muted-text-color); cursor: pointer;
+}
+.misty-slides-html .fp-close:hover { background: var(--misty-slides-surface-color); color: var(--misty-slides-text-color); }
+.misty-slides-html .fp-close:focus-visible, .misty-slides-html .fp-tab:focus-visible, .misty-slides-html .fp-icon:focus-visible, .misty-slides-html .fp-sec-head:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: -2px; }
+.misty-slides-html .fp-tabs { display: flex; gap: 14px; padding: 0 16px; border-bottom: 1px solid var(--misty-slides-border-color); }
+.misty-slides-html .fp-tab {
+  height: 32px; padding: 0 2px; border: 0; background: transparent; color: var(--misty-slides-muted-text-color);
+  font: inherit; font-size: 13px; cursor: pointer; box-shadow: inset 0 -2px 0 transparent;
+}
+.misty-slides-html .fp-tab[aria-selected="true"] { color: var(--misty-slides-text-color); font-weight: 600; box-shadow: inset 0 -2px 0 var(--misty-slides-accent-color); }
+.misty-slides-html .fp-icons { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--misty-slides-border-color); }
+.misty-slides-html .fp-icon {
+  width: 36px; height: 32px; display: flex; align-items: center; justify-content: center; padding: 0;
+  border: 0; border-radius: 4px; background: transparent; color: var(--misty-slides-muted-text-color); cursor: pointer;
+}
+.misty-slides-html .fp-icon:hover { background: var(--misty-slides-surface-color); }
+.misty-slides-html .fp-icon[aria-selected="true"] { background: var(--misty-slides-accent-soft); color: var(--misty-slides-accent-color); }
+.misty-slides-html .fp-none { margin: 16px; color: var(--misty-slides-muted-text-color); }
+.misty-slides-html .fp-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 0 16px; }
+.misty-slides-html .fp-sec-head {
+  width: 100%; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+  border: 0; background: transparent; color: var(--misty-slides-text-color); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.misty-slides-html .fp-sec-head .rb-ico { transition: transform .12s; }
+.misty-slides-html .fp-sec-head[aria-expanded="true"] .rb-ico { transform: rotate(90deg); }
+.misty-slides-html .fp-sec-head:hover { background: var(--misty-slides-surface-color); }
+.misty-slides-html .fp-sec-body { display: flex; flex-direction: column; gap: 6px; padding: 4px 16px 10px 32px; }
+.misty-slides-html .fp-radio { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.misty-slides-html .fp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; font-size: 13px; }
+.misty-slides-html .fp-label { flex: 1; min-width: 0; }
+.misty-slides-html .fp-input {
+  width: 112px; height: 26px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--misty-slides-control-border-color); border-radius: 4px;
+  background: var(--misty-slides-background-color); color: var(--misty-slides-text-color); font: inherit; font-size: 13px;
+}
+.misty-slides-html .fp-input:read-only { background: var(--misty-slides-surface-color); }
+.misty-slides-html .fp-color {
+  width: 48px; height: 26px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px;
+  border: 1px solid var(--misty-slides-control-border-color); border-radius: 4px; background: var(--misty-slides-background-color); color: var(--misty-slides-text-color);
+}
+.misty-slides-html .fp-swatch { width: 18px; height: 14px; border: 1px solid var(--misty-slides-control-border-color); background: var(--misty-slides-surface-color); }
+.misty-slides-html .fp-row.is-off, .misty-slides-html .fp-radio.is-off { color: var(--misty-slides-muted-text-color); }
+.misty-slides-html .fp-row.is-off .fp-input, .misty-slides-html .fp-row.is-off .fp-color { opacity: .55; }
+/* ── Animation Pane ───────────────────────────────────────────── */
+
+.misty-slides-html .ap-tools { display: flex; gap: 2px; padding: 0 12px 6px; border-bottom: 1px solid var(--misty-slides-border-color); }
+.misty-slides-html .ap-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; }
+.misty-slides-html .ap-list:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: -2px; }
+.misty-slides-html .ap-item { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 2px 10px; cursor: pointer; border-left: 3px solid transparent; }
+.misty-slides-html .ap-item:hover { background: var(--misty-slides-surface-color); }
+.misty-slides-html .ap-item[aria-selected="true"] { background: var(--misty-slides-accent-soft); }
+.misty-slides-html .ap-item[data-cls="Entrance"] { border-left-color: #2e8b57; }
+.misty-slides-html .ap-item[data-cls="Emphasis"] { border-left-color: #d4a017; }
+.misty-slides-html .ap-item[data-cls="Exit"] { border-left-color: #c0392b; }
+.misty-slides-html .ap-click { width: 16px; flex: none; text-align: right; color: var(--misty-slides-muted-text-color); font-size: 12px; }
+.misty-slides-html .ap-label { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.misty-slides-html .ap-kind { font-weight: 600; font-size: 13px; }
+.misty-slides-html .ap-name { color: var(--misty-slides-muted-text-color); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.misty-slides-html .ap-start { flex: none; height: 24px; font: inherit; font-size: 12px; border: 1px solid var(--misty-slides-control-border-color); border-radius: 4px; background: var(--misty-slides-background-color); color: var(--misty-slides-text-color); }
+@media (max-width: 900px) { .misty-slides-html .task-pane { width: 240px; } }
+@media (max-width: 720px) {
+  .misty-slides-html .bottom-status-more, .misty-slides-html .tb-status { display: none; }
+  .misty-slides-html .slide-pane { width: 120px; }
+  .misty-slides-html .thumb-frame { width: 84px; }
+}
+
+/* ── Modal (Misty Sheets's `.misty-sheets-modal`) ─────────────────────────────────────── */
+
+.misty-slides-html .misty-slides-modal { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; background: rgba(15, 18, 22, .32); }
+.misty-slides-html .misty-slides-modal-box {
+  position: relative; box-sizing: border-box; min-width: min(360px, 92vw); max-width: min(92vw, 560px); max-height: 80vh; overflow: auto;
+  padding: 20px 24px; background: var(--misty-slides-popover-background-color); color: var(--misty-slides-text-color);
+  border: 1px solid var(--misty-slides-control-border-color); border-radius: 8px; box-shadow: var(--misty-slides-popover-shadow);
+}
+.misty-slides-html .misty-slides-modal-x {
+  position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 6px; background: transparent; color: var(--misty-slides-muted-text-color); cursor: pointer;
+}
+.misty-slides-html .misty-slides-modal-x:hover { background: var(--misty-slides-surface-color); color: var(--misty-slides-text-color); }
+.misty-slides-html .misty-slides-modal-x:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: 1px; }
+.misty-slides-html .misty-slides-modal-title { margin: 0 0 14px; padding-right: 32px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.misty-slides-html .misty-slides-modal-body { font-size: 13px; line-height: 1.55; }
+.misty-slides-html .misty-slides-modal-body p { margin: 0 0 10px; }
+.misty-slides-html .misty-slides-modal-body kbd { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--misty-slides-muted-text-color); }
+.misty-slides-html .misty-slides-modal-body .kb-row { display: flex; justify-content: space-between; gap: 20px; padding: 3px 0; }
+.misty-slides-html .misty-slides-muted { color: var(--misty-slides-muted-text-color); }
+.misty-slides-html .misty-slides-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.misty-slides-html .misty-slides-report { margin: 0; padding-left: 18px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+
+.misty-slides-html .misty-slides-btn {
+  height: 32px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--misty-slides-control-border-color);
+  background: var(--misty-slides-background-color); color: var(--misty-slides-text-color); font: inherit; font-size: 13px; cursor: pointer;
+}
+.misty-slides-html .misty-slides-btn:hover { border-color: var(--misty-slides-border-hover-color); }
+.misty-slides-html .misty-slides-btn.primary { background: var(--misty-slides-accent-fill-color); border-color: var(--misty-slides-accent-fill-color); color: #fff; font-weight: 600; }
+.misty-slides-html .misty-slides-btn.primary:hover { background: color-mix(in srgb, var(--misty-slides-accent-fill-color), #000 15%); }
+.misty-slides-html .misty-slides-btn:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: 2px; }
+
+/* Popovers (the ribbon's dropdowns): Misty Sheets's `.popmenu` surface. */
+.misty-slides-html .popmenu {
+  z-index: 60; display: flex; flex-direction: column; padding: 4px; overflow: auto;
+  background: var(--misty-slides-popover-background-color); border: 1px solid var(--misty-slides-control-border-color);
+  border-radius: 8px; box-shadow: var(--misty-slides-popover-shadow);
+}
+
+/* ── Slide show ─────────────────────────────────────────────────────────── */
+
+.misty-slides-html .show { position: fixed; inset: 0; z-index: 500; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #000; outline: none; cursor: none; }
+.misty-slides-html .show-img { display: block; max-width: 100%; max-height: 100%; user-select: none; }
+/* The transition: the next slide fades in over the one shown. */
+.misty-slides-html .show-fade { position: absolute; max-width: 100%; max-height: 100%; opacity: 0; transition-property: opacity; transition-timing-function: linear; user-select: none; pointer-events: none; }
+.misty-slides-html .show-fade.is-in { opacity: 1; }
+/* An animation step: a shape's part of a slide picture, moved or faded over it. */
+.misty-slides-html .show-part { position: absolute; user-select: none; pointer-events: none; }
+/* B and W: a black or white screen over the slide. */
+.misty-slides-html .show.is-black::before, .misty-slides-html .show.is-white::before { content: ""; position: absolute; inset: 0; z-index: 2; }
+.misty-slides-html .show.is-black::before { background: #000; }
+.misty-slides-html .show.is-white::before { background: #fff; }
+.misty-slides-html .show.is-end::after { content: attr(data-end); color: #fff; font-size: 16px; position: absolute; top: 24px; left: 0; right: 0; text-align: center; cursor: default; }
+.misty-slides-html .show.is-end { cursor: default; }
+
+/* ── Design: the theme and variant galleries, Slide Size, Format Background ── */
+
+.misty-slides-html .dz-grid { display: grid; grid-template-columns: repeat(3, 132px); gap: 10px; margin-top: 6px; }
+.misty-slides-html .dz-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px;
+  border: 1px solid var(--misty-slides-control-border-color); border-radius: 6px; background: transparent;
+  color: var(--misty-slides-text-color); cursor: pointer; font: inherit;
+}
+.misty-slides-html .dz-card:hover { border-color: var(--misty-slides-accent-color); }
+.misty-slides-html .dz-card:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: 2px; }
+.misty-slides-html .dz-face { display: block; height: 52px; line-height: 52px; font-size: 22px; text-align: center; border-radius: 3px; }
+.misty-slides-html .dz-swatches { display: flex; gap: 2px; }
+.misty-slides-html .dz-swatch { flex: 1; height: 10px; border-radius: 1px; }
+.misty-slides-html .dz-name { font-size: 12px; text-align: center; }
+.misty-slides-html .dz-field { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 8px; }
+.misty-slides-html .dz-field input[type="number"] { width: 96px; }
+.misty-slides-html .dz-field[hidden] { display: none; }
+.misty-slides-html .dz-radios { display: flex; gap: 16px; margin: 0 0 10px; }
+/* The Font dialog's tabs: Misty Sheets's Format Cells tabs (`webapp/editor.css` at
+   `b23c67c`, `.fc-tabs` to `.fc-check`), in this page's tokens. */
+.misty-slides-html .fc-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--misty-slides-border-color); margin-bottom: 10px; }
+.misty-slides-html .fc-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 10px; font: inherit; color: inherit; opacity: 0.75; cursor: pointer; }
+.misty-slides-html .fc-tab.on { opacity: 1; border-bottom-color: var(--misty-slides-accent-color); }
+.misty-slides-html .fc-page { min-height: 180px; min-width: 360px; }
+.misty-slides-html .fc-page[hidden] { display: none; }
+.misty-slides-html .fc-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 10px; }
+.misty-slides-html .fc-check { display: flex; align-items: center; gap: 5px; font-size: 13px; }
+.misty-slides-html .fc-label { font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+
+/* Shapes: the gallery and Shape Format menus, the drawing tool and the
+   yellow adjust handles. */
+.misty-slides-html .shp-pop {
+  position: fixed; z-index: 1000; box-sizing: border-box; max-height: calc(100vh - 16px); overflow: auto;
+  padding: 6px; background: var(--misty-slides-popover-background-color); color: var(--misty-slides-text-color);
+  border: 1px solid var(--misty-slides-control-border-color); border-radius: 6px; box-shadow: var(--misty-slides-popover-shadow);
+}
+.misty-slides-html .shp-gallery { width: 320px; }
+.misty-slides-html .shp-head { margin: 6px 2px 3px; font-size: 12px; font-weight: 600; color: var(--misty-slides-muted-text-color); }
+.misty-slides-html .shp-grid { display: grid; grid-template-columns: repeat(12, 25px); gap: 1px; }
+.misty-slides-html .shp-item {
+  position: relative; width: 25px; height: 25px; padding: 1px; border: 1px solid transparent; border-radius: 3px;
+  background: none; color: var(--misty-slides-icon-color); cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.misty-slides-html .shp-item:hover, .misty-slides-html .shp-item:focus-visible { background: var(--misty-slides-surface-color); border-color: var(--misty-slides-border-hover-color); outline: none; }
+.misty-slides-html .shp-ends-1::after, .misty-slides-html .shp-ends-2::after { content: ""; position: absolute; right: 2px; bottom: 2px; border: 3px solid transparent; border-left-color: currentColor; }
+.misty-slides-html .shp-ends-2::before { content: ""; position: absolute; left: 2px; top: 2px; border: 3px solid transparent; border-right-color: currentColor; }
+.misty-slides-html .shp-draw { position: absolute; inset: 0; z-index: 6; cursor: crosshair; touch-action: none; }
+.misty-slides-html .shp-preview { position: absolute; pointer-events: none; color: var(--misty-slides-draw-preview-color); }
+.misty-slides-html .shp-preview line { stroke: var(--misty-slides-draw-preview-color); stroke-width: 2px; }
+.misty-slides-html .shp-adj-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.misty-slides-html.misty-slides-reading .shp-adj-layer { display: none; }
+.misty-slides-html .shp-adj {
+  position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; box-sizing: border-box;
+  background: var(--misty-slides-adjust-handle-color); border: 1px solid var(--misty-slides-icon-color); border-radius: 50%;
+  pointer-events: auto; cursor: pointer; touch-action: none;
+}
+.misty-slides-html .shp-menu { width: 260px; }
+.misty-slides-html .shp-colours { display: grid; grid-template-columns: repeat(10, 20px); gap: 3px; margin: 2px; }
+.misty-slides-html .shp-swatch { width: 20px; height: 20px; padding: 0; border: 1px solid var(--misty-slides-swatch-border-color); cursor: pointer; }
+.misty-slides-html .shp-swatch:hover, .misty-slides-html .shp-swatch:focus-visible { outline: 2px solid var(--misty-slides-swatch-hover-color); outline-offset: 0; }
+.misty-slides-html .shp-sep { height: 1px; margin: 6px 0; background: var(--misty-slides-border-color); }
+.misty-slides-html .shp-menu-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 6px; border: 0; border-radius: 3px;
+  background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; box-sizing: border-box;
+}
+.misty-slides-html .shp-menu-item:hover, .misty-slides-html .shp-menu-item:focus-visible { background: var(--misty-slides-surface-color); outline: none; }
+.misty-slides-html .shp-more { position: relative; }
+/* The Font and Font Size lists, as Misty Sheets's combo: a box to type in over
+   a column of rows, each font's row in its own face. */
+.misty-slides-html .misty-slides-combo-pop { width: 220px; }
+.misty-slides-html .misty-slides-combo-input { width: 100%; box-sizing: border-box; margin-bottom: 4px; padding: 3px 6px; font: inherit; font-size: 13px; }
+.misty-slides-html .misty-slides-combo-list { display: flex; flex-direction: column; max-height: 320px; overflow-y: auto; }
+.misty-slides-html .misty-slides-combo-list .combo-item {
+  display: block; width: 100%; padding: 4px 8px; border: 0; border-radius: 3px; box-sizing: border-box;
+  background: none; color: inherit; font-size: 14px; text-align: left; cursor: pointer; white-space: nowrap;
+}
+.misty-slides-html .misty-slides-combo-list .combo-item:hover, .misty-slides-html .misty-slides-combo-list .combo-item.active { background: var(--misty-slides-surface-color); }
+.misty-slides-html .misty-slides-combo-list .combo-item.checked { font-weight: 600; }
+.misty-slides-html .shp-color-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.misty-slides-html .shp-styles { width: 404px; }
+.misty-slides-html .shp-style-grid { display: grid; grid-template-columns: repeat(7, 52px); gap: 4px; }
+.misty-slides-html .shp-style { padding: 2px; border: 1px solid transparent; border-radius: 3px; background: none; cursor: pointer; }
+.misty-slides-html .shp-style:hover, .misty-slides-html .shp-style:focus-visible { border-color: var(--misty-slides-swatch-hover-color); outline: none; }
+.misty-slides-html .shp-style-thumb { display: flex; align-items: center; justify-content: center; height: 34px; box-sizing: border-box; border-radius: 2px; font-size: 13px; }
+
+.misty-slides-html .thumb-person { position: absolute; top: 2px; right: 2px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; pointer-events: none; }
+.misty-slides-html .thumb-person-name { padding: 0 4px; border-radius: 3px; font: 10px/14px system-ui, sans-serif; color: #fff; white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+
+/* Picture Format's crop handles: black bars on the sides and corners, as
+ * PowerPoint draws them, over a dashed frame. */
+.misty-slides-html .pic-crop-layer { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.misty-slides-html.misty-slides-reading .pic-crop-layer { display: none; }
+.misty-slides-html .pic-crop-frame { position: absolute; box-sizing: border-box; border: 1px dashed var(--misty-slides-icon-color); }
+.misty-slides-html .pic-crop-h {
+  position: absolute; box-sizing: border-box; background: #000; border: 1px solid #fff;
+  pointer-events: auto; touch-action: none;
+}
+.misty-slides-html .pic-crop-corner { width: 12px; height: 12px; margin: -6px 0 0 -6px; cursor: crosshair; }
+.misty-slides-html .pic-crop-hz { width: 18px; height: 6px; margin: -3px 0 0 -9px; cursor: ns-resize; }
+.misty-slides-html .pic-crop-vt { width: 6px; height: 18px; margin: -9px 0 0 -3px; cursor: ew-resize; }
+
+/* ── The pane host ───────────────────────────────────────────── */
+/* One pane at the right, as Misty Sheets's `.side-panel`: a resize grip on its left edge. */
+.misty-slides-html .pane-host { position: relative; min-width: 240px; max-width: 560px; }
+.misty-slides-html .pane-grip { position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 2; }
+.misty-slides-html .pane-grip:hover, .misty-slides-html .pane-grip:focus-visible { background: var(--misty-slides-accent-soft); outline: none; }
+.misty-slides-html .pane-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.misty-slides-html .fp-pane, .misty-slides-html .anim-pane, .misty-slides-html .cm-pane, .misty-slides-html .sp-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.misty-slides-html .anim-pane .ap-list { flex: 1; }
+
+/* Comments. */
+.misty-slides-html .cm-top { padding: 4px 12px 8px; border-bottom: 1px solid var(--misty-slides-border-color); display: flex; flex-direction: column; gap: 6px; }
+.misty-slides-html .cm-new { align-self: flex-start; }
+.misty-slides-html .cm-list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 16px; display: flex; flex-direction: column; gap: 8px; }
+.misty-slides-html .cm-thread { border: 1px solid var(--misty-slides-border-color); border-radius: 8px; padding: 8px 10px; background: var(--misty-slides-background-color); cursor: default; }
+.misty-slides-html .cm-thread.is-active { border-color: var(--misty-slides-accent-color); box-shadow: 0 0 0 1px var(--misty-slides-accent-color); }
+.misty-slides-html .cm-thread.is-resolved { opacity: .75; }
+.misty-slides-html .cm-thread:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: 1px; }
+.misty-slides-html .cm-entry + .cm-entry { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--misty-slides-border-color); }
+.misty-slides-html .cm-head { display: flex; align-items: center; gap: 8px; }
+.misty-slides-html .cm-avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #fff; background: var(--misty-slides-accent-fill-color); }
+.misty-slides-html .cm-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.misty-slides-html .cm-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.misty-slides-html .cm-when { font-size: 11px; color: var(--misty-slides-muted-text-color); }
+.misty-slides-html .cm-text { margin: 4px 0 0 36px; font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.misty-slides-html .cm-mention { color: var(--misty-slides-accent-color); font-weight: 600; }
+.misty-slides-html .cm-on, .misty-slides-html .cm-resolved { font-size: 11px; color: var(--misty-slides-muted-text-color); margin-bottom: 4px; }
+.misty-slides-html .cm-resolved { color: #2e7d32; font-weight: 600; }
+.misty-slides-html .cm-tools { display: flex; gap: 6px; margin: 8px 0 0 36px; flex-wrap: wrap; }
+.misty-slides-html .cm-tools .misty-slides-btn, .misty-slides-html .cm-new { display: inline-flex; align-items: center; gap: 4px; }
+.misty-slides-html .cm-icon { border: 0; background: transparent; color: var(--misty-slides-muted-text-color); width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; cursor: pointer; }
+.misty-slides-html .cm-icon:hover { background: var(--misty-slides-surface-color); color: var(--misty-slides-text-color); }
+.misty-slides-html .cm-compose { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.misty-slides-html .cm-thread .cm-compose { margin-left: 36px; }
+.misty-slides-html .cm-input { width: 100%; box-sizing: border-box; resize: vertical; min-height: 34px; padding: 6px 8px; font: inherit; font-size: 13px; border: 1px solid var(--misty-slides-control-border-color); border-radius: 6px; background: var(--misty-slides-background-color); color: var(--misty-slides-text-color); }
+.misty-slides-html .cm-input:focus { outline: none; border-color: var(--misty-slides-accent-color); }
+.misty-slides-html .cm-actions { display: flex; gap: 6px; align-items: center; }
+.misty-slides-html .cm-actions .fp-input { flex: 1; }
+.misty-slides-html .cm-hint { margin: 0 0 6px; font-size: 12px; color: var(--misty-slides-muted-text-color); line-height: 1.4; }
+.misty-slides-html .cm-markers { position: absolute; inset: 0; pointer-events: none; }
+.misty-slides-html .cm-marker { position: absolute; pointer-events: auto; width: 26px; height: 24px; margin: -12px 0 0 -4px; border-radius: 6px 6px 6px 0; border: 1px solid var(--misty-slides-accent-color); background: #fff; color: var(--misty-slides-accent-color); display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.misty-slides-html .cm-marker.is-active { background: var(--misty-slides-accent-fill-color); color: #fff; }
+.misty-slides-html .cm-marker.is-resolved { opacity: .6; }
+
+/* The Selection Pane. */
+.misty-slides-html .sp-tools { display: flex; gap: 6px; padding: 4px 12px 8px; border-bottom: 1px solid var(--misty-slides-border-color); }
+.misty-slides-html .sp-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; }
+.misty-slides-html .sp-item { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 6px 0 14px; cursor: pointer; border-top: 2px solid transparent; border-bottom: 2px solid transparent; }
+.misty-slides-html .sp-item:hover { background: var(--misty-slides-surface-color); }
+.misty-slides-html .sp-item[aria-selected="true"] { background: var(--misty-slides-accent-soft); }
+.misty-slides-html .sp-item:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: -2px; }
+.misty-slides-html .sp-item.is-hidden .sp-name { color: var(--misty-slides-muted-text-color); font-style: italic; }
+.misty-slides-html .sp-item.is-dragging { opacity: .5; }
+.misty-slides-html .sp-item.drop-before { border-top-color: var(--misty-slides-accent-color); }
+.misty-slides-html .sp-item.drop-after { border-bottom-color: var(--misty-slides-accent-color); }
+.misty-slides-html .sp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.misty-slides-html .sp-rename { flex: 1; }
+
+/* The notes, editable. */
+.misty-slides-html .notes-edit { min-height: 100%; outline: none; cursor: text; }
+.misty-slides-html .notes-edit.is-empty:not(:focus)::before { content: attr(data-placeholder); color: var(--misty-slides-faint-text-color); }
+.misty-slides-html .notes-edit.is-empty:not(:focus) .np-para { display: none; }
+.misty-slides-html .np-b { font-weight: 700; }
+.misty-slides-html .np-i { font-style: italic; }
+.misty-slides-html .np-u { text-decoration: underline; }
+
+/* The File tab. The name in the title bar reads as text until hovered; clicked, an
+ * input with the label's own type and box takes its place (Misty Sheets's
+ * `button.doc-name` and `.doc-rename`). */
+.misty-slides-html button.doc-name {
+  font: inherit; color: inherit; background: none; border: 0; cursor: text;
+  padding: 2px 6px; border-radius: 5px; max-width: 40vw;
+}
+.misty-slides-html button.doc-name:hover { background: var(--misty-slides-surface-color); }
+.misty-slides-html button.doc-name:focus-visible { outline: 2px solid var(--misty-slides-accent-color); outline-offset: 1px; }
+.misty-slides-html .doc-rename {
+  font: inherit; font-weight: 600; color: var(--misty-slides-text-color); padding: 2px 6px;
+  background: var(--misty-slides-popover-background-color);
+  border: 1px solid var(--misty-slides-control-border-color); border-radius: 5px;
+}
+.misty-slides-html .doc-rename:focus { outline: none; border-color: var(--misty-slides-accent-color); }
+
+/* File > Info's Properties, and Advanced Properties. */
+.misty-slides-html .misty-slides-info-props { margin-top: 28px; }
+.misty-slides-html .misty-slides-props { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; align-items: center; margin-bottom: 18px; }
+.misty-slides-html .misty-slides-prop-row { display: contents; }
+.misty-slides-html .misty-slides-prop-label { font-size: 13px; color: var(--misty-slides-muted-text-color); }
+.misty-slides-html .misty-slides-prop-value { font-size: 13px; padding: 4px 0; }
+.misty-slides-html .misty-slides-prop-input {
+  font: inherit; font-size: 13px; color: var(--misty-slides-text-color); padding: 4px 6px; min-width: 0;
+  background: transparent; border: 1px solid transparent; border-radius: 4px; resize: vertical;
+}
+.misty-slides-html .misty-slides-prop-input:hover { border-color: var(--misty-slides-control-border-color); }
+.misty-slides-html .misty-slides-prop-input:focus { outline: none; border-color: var(--misty-slides-accent-color); background: var(--misty-slides-popover-background-color); }
+.misty-slides-html .misty-slides-prop-input::placeholder { color: var(--misty-slides-faint-text-color); }
+.misty-slides-html .misty-slides-modal-box:has(.misty-slides-tabs) { width: min(92vw, 640px); max-width: min(92vw, 640px); }
+.misty-slides-html .misty-slides-modal-body .misty-slides-prop-input { border-color: var(--misty-slides-control-border-color); }
+.misty-slides-html .misty-slides-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--misty-slides-border-color); margin-bottom: 12px; }
+.misty-slides-html .misty-slides-tab { font: inherit; font-size: 13px; padding: 6px 12px; border: 0; background: none; color: var(--misty-slides-text-color); cursor: pointer; border-bottom: 2px solid transparent; }
+.misty-slides-html .misty-slides-tab[aria-selected="true"] { border-bottom-color: var(--misty-slides-accent-color); font-weight: 600; }
+.misty-slides-html .misty-slides-custom-form { display: grid; grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr) auto auto; gap: 6px; }
+.misty-slides-html .misty-slides-custom-note { min-height: 1.2em; margin: 6px 0; font-size: 13px; }
+.misty-slides-html .misty-slides-custom-list { border: 1px solid var(--misty-slides-border-color); border-radius: 6px; max-height: 220px; overflow: auto; }
+.misty-slides-html .misty-slides-custom-row {
+  display: grid; grid-template-columns: 1fr 1fr 90px; gap: 8px; width: 100%; padding: 5px 8px;
+  font: inherit; font-size: 13px; text-align: left; border: 0; background: none; color: var(--misty-slides-text-color); cursor: pointer;
+}
+.misty-slides-html .misty-slides-custom-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.misty-slides-html .misty-slides-custom-row:hover, .misty-slides-html .misty-slides-custom-row[aria-selected="true"] { background: var(--misty-slides-surface-color); }
+.misty-slides-html .misty-slides-custom-head { font-weight: 600; cursor: default; border-bottom: 1px solid var(--misty-slides-border-color); }
+.misty-slides-html .misty-slides-custom-empty { padding: 8px; font-size: 13px; }
+.misty-slides-html .misty-slides-saveas { display: grid; grid-template-columns: max-content minmax(240px, 1fr); gap: 8px 12px; align-items: center; }
+.misty-slides-html .misty-slides-saveas > p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 13px; }
+
+/* File > Print: only the slides print, one a page, landscape, edge to edge. */
+.misty-slides-html .print-sheet { display: none; }
+@media print {
+  @page { size: landscape; margin: 0; }
+  .misty-slides-html .misty-slides-root.editor-body > *:not(.print-sheet) { display: none !important; }
+  .misty-slides-html .misty-slides-root.editor-body { background: #fff; }
+  .misty-slides-html .print-sheet { display: block; }
+  .misty-slides-html .print-page { break-after: page; page-break-after: always; display: flex; align-items: center; justify-content: center; width: 100vw; height: 100%; }
+  .misty-slides-html .print-page:last-child { break-after: auto; page-break-after: auto; }
+  .misty-slides-html .print-slide { max-width: 100%; max-height: 100%; }
+}
+
+/* Transitions > Preview: the transition played over the slide in the editor. */
+.misty-slides-html .tr-preview { position: absolute; inset: 0; overflow: hidden; background: #000; z-index: 5; pointer-events: none; }
+.misty-slides-html .tr-preview-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* The View tab's views (`editor.views.js`). Slide Sorter: the thumbnail
+   pane as a grid in place of the stage. Notes Page: the slide over its notes on a
+   page. Outline View: the outline in the left column in place of the thumbnails. */
+.misty-slides-html.misty-slides-view-sorter .stage-col { display: none; }
+.misty-slides-html.misty-slides-view-sorter .slide-pane { flex: 1; width: auto; }
+.misty-slides-html.misty-slides-view-sorter .thumbs { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 18px 10px; padding: 24px; }
+.misty-slides-html.misty-slides-view-sorter .thumb { flex-direction: column-reverse; align-items: center; gap: 4px; }
+.misty-slides-html.misty-slides-view-sorter .thumb-frame { width: 240px; }
+.misty-slides-html.misty-slides-view-sorter .thumb-num { width: auto; text-align: center; padding: 0; }
+.misty-slides-html.misty-slides-view-sorter .thumb.drop-before { box-shadow: inset 3px 0 0 var(--misty-slides-accent-color); }
+.misty-slides-html.misty-slides-view-sorter .thumb.drop-after { box-shadow: inset -3px 0 0 var(--misty-slides-accent-color); }
+.misty-slides-html.misty-slides-view-notes .stage-col { display: none; }
+.misty-slides-html.misty-slides-view-outline .slide-pane { display: none; }
+.misty-slides-html .view-host { overflow: auto; background: var(--misty-slides-stage-color); }
+.misty-slides-html .view-host[data-view="notes"] { flex: 1; display: flex; justify-content: center; padding: 24px; }
+.misty-slides-html .view-host[data-view="outline"] { flex: none; width: 340px; order: -1; background: var(--misty-slides-surface-color); border-right: 1px solid var(--misty-slides-border-color); }
+.misty-slides-html .np-page { width: min(720px, 100%); background: #fff; color: #222; box-shadow: var(--misty-slides-slide-shadow); padding: 48px 56px; box-sizing: border-box; align-self: flex-start; }
+.misty-slides-html .np-slide { display: block; width: 100%; border: 1px solid #ccc; }
+.misty-slides-html .np-notes { margin: 28px 0 0; white-space: pre-wrap; font-size: 14px; line-height: 1.5; min-height: 8em; }
+.misty-slides-html .np-notes.is-empty { color: #888; }
+.misty-slides-html .ov-list { list-style: none; margin: 0; padding: 12px 10px 24px 0; }
+.misty-slides-html .ov-slide { display: flex; gap: 6px; padding: 6px 0; }
+.misty-slides-html .ov-slide.is-current .ov-num { color: var(--misty-slides-accent-color); font-weight: 600; }
+.misty-slides-html .ov-num { width: 26px; flex: none; text-align: right; font-size: 12px; color: var(--misty-slides-muted-text-color); padding-top: 6px; }
+.misty-slides-html .ov-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.misty-slides-html .ov-title, .misty-slides-html .ov-body { font: inherit; color: var(--misty-slides-text-color); background: transparent; border: 1px solid transparent; border-radius: 2px; padding: 3px 4px; resize: none; }
+.misty-slides-html .ov-title { font-weight: 600; font-size: 14px; }
+.misty-slides-html .ov-body { font-size: 13px; margin-left: 14px; overflow: hidden; }
+.misty-slides-html .ov-title:hover, .misty-slides-html .ov-body:hover { border-color: var(--misty-slides-control-border-color); }
+.misty-slides-html .ov-title:focus, .misty-slides-html .ov-body:focus { outline: none; border-color: var(--misty-slides-accent-color); background: var(--misty-slides-background-color); }
+.misty-slides-html .ov-none { font-size: 12px; color: var(--misty-slides-muted-text-color); padding: 4px; }
+/* Find and Replace (`editor.find.js`). */
+.misty-slides-html .fd-buttons { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+/* Insert > Symbol (`editor.insert.js`). */
+.misty-slides-html .sym-grid { display: grid; grid-template-columns: repeat(12, 34px); gap: 2px; margin-top: 6px; }
+.misty-slides-html .sym-cell { width: 34px; height: 34px; font-size: 18px; border: 1px solid var(--misty-slides-control-border-color); border-radius: 2px; background: var(--misty-slides-background-color); color: var(--misty-slides-text-color); cursor: pointer; }
+.misty-slides-html .sym-cell:hover, .misty-slides-html .sym-cell:focus-visible { border-color: var(--misty-slides-accent-color); outline: none; }
+/* Sections in the thumbnail pane (`editor.sections.js`): a header inside
+   the first slide's item, so the pane stays one item a slide. */
+.misty-slides-html .thumb.has-sec { flex-wrap: wrap; }
+.misty-slides-html .thumb-sec { flex: 0 0 100%; text-align: left; font: inherit; font-size: 12px; font-weight: 600; color: var(--misty-slides-text-color); background: transparent; border: 0; padding: 4px 6px 4px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.misty-slides-html .thumb-sec:hover { color: var(--misty-slides-accent-color); }
+.misty-slides-html .thumb.sec-collapsed > :not(.thumb-sec) { display: none; }
+.misty-slides-html .thumb.sec-hidden { display: none; }
+.misty-slides-html.misty-slides-view-sorter .thumb.has-sec { flex-direction: column-reverse; }
+
+/* The Alt Text pane. */
+.misty-slides-html .alt-pane { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.misty-slides-html .alt-label { font-size: 13px; line-height: 1.4; }
+.misty-slides-html .alt-box { width: 100%; box-sizing: border-box; resize: vertical; min-height: 96px; font: inherit; }
