@@ -11,8 +11,10 @@
 // live editor right after first paint. `schema.test.ts` guards the equality.
 import { Mark, Node, mergeAttributes } from "@tiptap/core";
 import { Node as PMNode } from "@tiptap/pm/model";
+import { ReactNodeViewRenderer } from "@tiptap/react";
 import { readableOn } from "../lib/color";
-import { peopleChanged, peopleRef } from "../lib/people";
+import { peopleRef } from "../lib/people";
+import { createMentionView } from "./MentionView";
 
 export const LINK_OPTIONS = {
   openOnClick: false,
@@ -123,68 +125,7 @@ export function mentionNode(colorFor: (id: string) => string) {
     // else the stored label). The stored label is never put in the DOM: it is what the author
     // saw, and may be a name this viewer mustn't see.
     addNodeView() {
-      return ({ node, editor }) => {
-        let n = node;
-        const dom = document.createElement("span");
-        dom.className = "mention";
-        dom.dataset.type = "mention";
-        const av = document.createElement("span");
-        av.className = "av";
-        av.setAttribute("aria-hidden", "true");
-        const text = document.createElement("span");
-        text.className = "mn";
-        const note = document.createElement("span");
-        note.className = "mn-note";
-        note.hidden = true;
-        dom.append(av, text, note);
-        const render = () => {
-          const id = String(n.attrs.id ?? "");
-          const people = peopleRef.current;
-          const v = people ? people.get(id, n.attrs.label) : { id, name: String(n.attrs.label ?? id), color: colorFor(id), avatar: undefined, deactivated: false };
-          const name = v.name;
-          dom.dataset.id = id;
-          dom.dataset.personId = id;
-          dom.classList.toggle("former", !!v.deactivated);
-          // Focusable when read-only; while editing, the caret next to it opens the card.
-          if (editor.isEditable) dom.removeAttribute("tabindex");
-          else dom.tabIndex = 0;
-          text.textContent = name;
-          note.textContent = v.deactivated ? "No longer has access" : "";
-          note.hidden = !v.deactivated;
-          if (v.deactivated) text.setAttribute("aria-label", `${name}, no longer has access`);
-          else text.removeAttribute("aria-label");
-          av.style.background = v.color;
-          av.style.color = readableOn(v.color);
-          av.replaceChildren();
-          if (v.avatar) {
-            const img = document.createElement("img");
-            img.src = v.avatar;
-            img.alt = "";
-            av.append(img);
-          } else av.textContent = people ? people.initialsOf(id, name) : initialsOf(name);
-        };
-        render();
-        let sub = peopleRef.current?.subscribe(render);
-        const offRef = peopleChanged.subscribe(() => {
-          sub?.();
-          sub = peopleRef.current?.subscribe(render);
-          render();
-        });
-        return {
-          dom,
-          update(next) {
-            if (next.type !== n.type) return false;
-            n = next;
-            render();
-            return true;
-          },
-          ignoreMutation: () => true,
-          destroy() {
-            sub?.();
-            offRef();
-          },
-        };
-      };
+      return ReactNodeViewRenderer(createMentionView(colorFor), { as: "span" });
     },
     renderHTML: ({ node }) => {
       const id = String(node.attrs.id ?? "");

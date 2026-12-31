@@ -19,6 +19,7 @@ import { Popover } from "../components/overlay";
 import { keyLabel } from "../lib/keys";
 import { clampWidth } from "./imagelayout";
 import { gridTemplate } from "./columns";
+import { ColumnView, ColumnsView } from "./ColumnViews";
 import { FILE_EVENT } from "./files/kind";
 import { newBlockId } from "./blockId";
 import { copyLinkTo } from "./blockLink";
@@ -269,6 +270,9 @@ export const Columns = Node.create({
   }),
   parseHTML: () => [{ tag: 'div[data-type="columns"]' }],
   renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-type": "columns", class: "cols" }), 0],
+  addNodeView() {
+    return ReactNodeViewRenderer(ColumnsView);
+  },
 });
 
 export const Column = Node.create({
@@ -285,6 +289,9 @@ export const Column = Node.create({
   }),
   parseHTML: () => [{ tag: 'div[data-type="column"]' }],
   renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-type": "column", class: "column" }), 0],
+  addNodeView() {
+    return ReactNodeViewRenderer(ColumnView);
+  },
 });
 
 // ---------- bookmark (link card) ----------

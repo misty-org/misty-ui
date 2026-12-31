@@ -4,10 +4,11 @@
 // inline PDF viewer (display "preview") and the full viewer / image lightbox. pdf.js loads
 // from ./pdf on top of this, only when a PDF is shown.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { createPortal } from "react-dom";
 import type { Editor } from "@tiptap/react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Ic } from "../../icons";
+import { createStore, useStore } from "../../lib/store";
 import { safeHref, safeImageSrc } from "../../lib/urls";
 import { fileKind, fmtSize, kindIcon, openUrl, type FileKind } from "./kind";
 import { openPdf, renderPage } from "./pdf";
@@ -387,29 +388,20 @@ export interface ViewerOptions {
   onClose?(state: { pos: number; page: number }): void;
 }
 
-let mounted: { root: Root; el: HTMLElement } | null = null;
+export const viewerStore = createStore<ViewerOptions | null>(null);
 
 export function openViewer(o: ViewerOptions) {
-  closeViewer();
-  const el = document.createElement("div");
-  el.className = "misty-canvas-viewer-host";
-  document.body.appendChild(el);
-  const root = createRoot(el);
-  // A real modal: the canvas behind is inert (no focus, no screen reader access) while open.
-  const app = document.getElementById("root");
-  if (app) app.inert = true;
-  mounted = { root, el };
-  root.render(<Viewer {...o} />);
+  viewerStore.set(o);
 }
 
-function closeViewer() {
-  if (!mounted) return;
-  const m = mounted;
-  mounted = null;
-  const app = document.getElementById("root");
-  if (app) app.inert = false;
-  m.root.unmount();
-  m.el.remove();
+export function closeViewer() {
+  viewerStore.set(null);
+}
+
+export function CanvasFileViewerHost() {
+  const active = useStore(viewerStore);
+  if (!active || typeof document === "undefined") return null;
+  return createPortal(<Viewer key={`${active.index}-${active.items[active.index]?.url ?? ""}`} {...active} />, document.body);
 }
 
 function focusables(root: HTMLElement): HTMLElement[] {
