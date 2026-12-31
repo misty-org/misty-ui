@@ -232,7 +232,7 @@ export function PageFind({
   return (
     <FindBar
       floating
-      label="Find in page"
+      label="Find in note"
       find={{
         value: text,
         onChange: setText,

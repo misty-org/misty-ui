@@ -132,7 +132,7 @@ const PageLink = CanvasLink.extend({
       "data-file": node.attrs.fileId,
       "data-block": node.attrs.targetBlockId,
     }),
-    String(node.attrs.label || "Page"),
+    String(node.attrs.label || "Note"),
   ],
   addNodeView: () => ReactNodeViewRenderer(LinkView, { as: "span", ...own }),
 });

@@ -222,7 +222,7 @@ export function PageEditor(props: PageEditorProps) {
       ...(preview ? [] : [carets({ awareness, role, me })]),
       Keys,
       Clipboard.configure({
-        names: { file: (file) => hostNow.current.items.get(file)?.title ?? "Page" },
+        names: { file: (file) => hostNow.current.items.get(file)?.title ?? "Note" },
       }),
       clicks(() => hostNow.current),
       ...askers(
@@ -248,7 +248,7 @@ export function PageEditor(props: PageEditorProps) {
       editorProps: {
         attributes: {
           class: "n-body",
-          "aria-label": "Page",
+          "aria-label": "Note",
           spellcheck: preview ? "false" : "true",
         },
       },

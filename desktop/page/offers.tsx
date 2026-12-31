@@ -170,7 +170,7 @@ export function blockOffers(host: PageHost, askUrl: AskUrl): Offer[] {
     { group: "Basic blocks", name: "Divider", icon: Minus, keys: "---", words: "line rule", run: put(() => ({ type: "divider" })) },
     ...(create
       ? newKinds.map(([kind, name, words]) => ({
-          group: "Pages",
+          group: "Library",
           name,
           words,
           icon: <LibraryTypeIcon kind={kind} />,
