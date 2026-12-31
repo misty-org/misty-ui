@@ -1,4 +1,4 @@
-import { LogoInitial, LogoPlate, Mark } from "../../../src";
+import { LogoInitial, LogoPlate, Mark } from "../../../desktop/src";
 
 export const meta = {
   name: "LogoInitial · LogoPlate",

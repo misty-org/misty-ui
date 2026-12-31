@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, FaceEdit, notify } from "../../../src";
+import { Avatar, AvatarFallback, FaceEdit, notify } from "../../../desktop/src";
 
 export const meta = { name: "FaceEdit", file: "controls/FaceEdit.tsx", about: "", wide: false, order: 11 };
 

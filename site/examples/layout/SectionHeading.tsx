@@ -1,6 +1,6 @@
 import React from "react";
 import { Plus } from "lucide-react";
-import { SectionHeading, TaskStatusMark, Text } from "../../../src";
+import { SectionHeading, TaskStatusMark, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "SectionHeading",

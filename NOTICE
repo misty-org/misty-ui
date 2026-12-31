@@ -1,11 +1,11 @@
-@misty/ui
+@misty-ui/desktop
 Copyright (c) Misty contributors. AGPL-3.0-or-later; see LICENSE.
 
 Third-party marks
 
-The artwork in src/icons/marks/ is each brand's own and only names its product. The marks belong to
+The artwork in desktop/src/icons/marks/ is each brand's own and only names its product. The marks belong to
 their owners; using one names the product and doesn't brand anything else. Where each came from is in
-src/icons/marks.json (`source`). native/ holds copies of the agents' marks.
+desktop/src/icons/marks.json (`source`). mobile/ holds copies of the agents' marks.
 
 lobe-icons (https://github.com/lobehub/lobe-icons)
   The engine and provider marks whose `source` names lobe-icons are taken from
@@ -14,7 +14,7 @@ lobe-icons (https://github.com/lobehub/lobe-icons)
   MIT License, Copyright (c) 2023 LobeHub
 
 Dashboard Icons (https://github.com/homarr-labs/dashboard-icons)
-  The Lark mark. Apache License 2.0, in canvas/LICENSE.
+  The Lark mark. Apache License 2.0, in desktop/canvas/LICENSE.
 
 Simple Icons (https://github.com/simple-icons/simple-icons)
   The marks whose `source` names simple-icons. CC0 1.0.
@@ -26,14 +26,14 @@ Font Awesome Free (https://fontawesome.com/)
 Third-party artwork
 
 Twemoji (https://github.com/jdecked/twemoji)
-  The emoji drawings in assets/twemoji/ are Twemoji's, by Twitter, Inc and other contributors,
+  The emoji drawings in desktop/assets/twemoji/ are Twemoji's, by Twitter, Inc and other contributors,
   maintained by jdecked, as optimized by @twemoji/svg 15.0.0 and copied in unchanged by
   scripts/twemoji.ts. Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 
 Third-party code
 
 Interface components
-  Parts of src/ and styles/ are adapted from these projects and changed for Misty, under the MIT
+  Parts of desktop/src/, desktop/styles/ and shared/src/ are adapted from these projects and changed for Misty, under the MIT
   License below.
   Orca (https://github.com/stablyai/orca), Copyright (c) 2026 Lovecast Inc.
   T3 Code (https://github.com/pingdotgg/t3code), Copyright (c) 2026 T3 Tools Inc.
@@ -61,7 +61,7 @@ Interface components
   SOFTWARE.
 
 Canvas, Docs, Sheets and Slides
-  The editors in canvas/, docs/, sheets/ and slides/ are adapted from OpenCanvas, OpenDoc, OpenCalc
+  The editors in desktop/ (canvas/, docs/, sheets/ and slides/) are adapted from OpenCanvas, OpenDoc, OpenCalc
   and OpenPresent (https://github.com/CasualOffice) and changed for Misty. Apache License 2.0, in the
   LICENSE beside each. Copyright 2026 CasualOffice; Copyright 2026 the OpenSlide authors, CasualOffice.
 
@@ -76,7 +76,7 @@ Fonts and data
     Carlito, Copyright 2013 The Carlito Project Authors, Reserved Font Name "Carlito"
     Liberation Sans, Serif and Mono, Copyright (c) 2010 Google Corporation, Reserved Font Arimo,
       Tinos and Cousine; Copyright (c) 2012 Red Hat, Inc., Reserved Font Name Liberation
-    Roboto (docs/assets/fonts/script), Copyright 2011 The Roboto Project Authors
+    Roboto (desktop/docs/assets/fonts/script), Copyright 2011 The Roboto Project Authors
     Noto Sans and Noto Serif, Copyright 2022 The Noto Project Authors
     Noto Sans CJK subset, Copyright 2014-2021 Adobe
   Under the Apache License 2.0:
@@ -84,4 +84,4 @@ Fonts and data
     Caladea, Copyright (c) 2012 Huerta Tipografia
     Material Symbols, Copyright 2026 Google LLC
   Lucide icons (https://lucide.dev), ISC and MIT
-  SCOWL word lists, Copyright 2000-2018 Kevin Atkinson and others: docs/dict/LICENSE.SCOWL.txt
+  SCOWL word lists, Copyright 2000-2018 Kevin Atkinson and others: desktop/docs/dict/LICENSE.SCOWL.txt

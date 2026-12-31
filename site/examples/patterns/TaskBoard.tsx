@@ -12,7 +12,7 @@ import {
   type FinderTagMark,
   type TaskCardProps,
   type TaskStatus,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "TaskBoard · TaskBoardColumn · TaskCard",

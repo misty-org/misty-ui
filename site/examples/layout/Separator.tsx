@@ -1,5 +1,5 @@
 import { Pencil, Trash2 } from "lucide-react";
-import { IconButton, Separator, ToolbarDivider } from "../../../src";
+import { IconButton, Separator, ToolbarDivider } from "../../../desktop/src";
 
 export const meta = {
   name: "Separator · ToolbarDivider",

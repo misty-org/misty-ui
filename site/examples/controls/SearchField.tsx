@@ -1,5 +1,5 @@
 import React from "react";
-import { SearchField } from "../../../src";
+import { SearchField } from "../../../desktop/src";
 
 export const meta = {
   name: "SearchField",

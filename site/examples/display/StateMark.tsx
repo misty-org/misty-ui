@@ -1,4 +1,4 @@
-import { StateMark, Text } from "../../../src";
+import { StateMark, Text } from "../../../desktop/src";
 
 export const meta = { name: "StateMark", file: "display/StateMark.tsx", about: "", wide: false, order: 7 };
 

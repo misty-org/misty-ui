@@ -1,5 +1,5 @@
 import React from "react";
-import { PageStage, Text } from "../../../src";
+import { PageStage, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "PageStage",

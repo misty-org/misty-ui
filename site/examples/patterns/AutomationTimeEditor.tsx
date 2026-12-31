@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AutomationTimeEditor, type AutomationScheduleValue } from "../../../src";
+import { AutomationTimeEditor, type AutomationScheduleValue } from "../../../desktop/src";
 
 export const meta = {
   name: "AutomationTimeEditor",

@@ -1,4 +1,4 @@
-import { Spinner } from "../../../src";
+import { Spinner } from "../../../desktop/src";
 
 export const meta = { name: "Spinner", file: "feedback/Spinner.tsx", about: "", wide: false, order: 6 };
 

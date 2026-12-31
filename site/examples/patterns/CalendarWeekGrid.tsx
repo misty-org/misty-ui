@@ -5,7 +5,7 @@ import {
   type CalendarDueItem,
   type CalendarMutedEvent,
   type CalendarWorkSession,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "CalendarWeekGrid",

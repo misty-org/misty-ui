@@ -1,4 +1,4 @@
-import { PropertyList } from "../../../src";
+import { PropertyList } from "../../../desktop/src";
 
 export const meta = {
   name: "PropertyList",

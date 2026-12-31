@@ -1,4 +1,4 @@
-import { Pressable, Text } from "../../../src";
+import { Pressable, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "Pressable",

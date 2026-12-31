@@ -1,4 +1,4 @@
-import { PullRequestChecks } from "../../../src";
+import { PullRequestChecks } from "../../../desktop/src";
 
 export const meta = {
   name: "PullRequestChecks",

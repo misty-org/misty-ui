@@ -10,7 +10,7 @@ import {
   IconButton,
   ReactionChip,
   ThreadRepliesButton,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "ChannelMessage · ChannelMessageText · ChannelReply · ChannelReactions · ReactionChip · AddReactionButton · ThreadRepliesButton",

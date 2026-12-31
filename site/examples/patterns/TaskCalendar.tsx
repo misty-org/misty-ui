@@ -1,5 +1,5 @@
 import React from "react";
-import { TaskCalendar, addDays, dayString } from "../../../src";
+import { TaskCalendar, addDays, dayString } from "../../../desktop/src";
 
 export const meta = {
   name: "TaskCalendar",

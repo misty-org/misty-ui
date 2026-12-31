@@ -7,7 +7,7 @@ import {
   IconButton,
   Surface,
   Text,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "AppRail",

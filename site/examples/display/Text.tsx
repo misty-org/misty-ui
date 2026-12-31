@@ -1,4 +1,4 @@
-import { Text } from "../../../src";
+import { Text } from "../../../desktop/src";
 
 export const meta = {
   name: "Text",

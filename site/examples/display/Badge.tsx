@@ -1,4 +1,4 @@
-import { Badge } from "../../../src";
+import { Badge } from "../../../desktop/src";
 
 export const meta = { name: "Badge", file: "display/Badge.tsx", about: "", wide: false, order: 6 };
 

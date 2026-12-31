@@ -1,5 +1,5 @@
 import React from "react";
-import { AgentLogo, ModelPicker } from "../../../src";
+import { AgentLogo, ModelPicker } from "../../../desktop/src";
 
 export const meta = {
   name: "ModelPicker",

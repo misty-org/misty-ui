@@ -1,5 +1,5 @@
 import React from "react";
-import { MonthGrid, dayString } from "../../../src";
+import { MonthGrid, dayString } from "../../../desktop/src";
 
 export const meta = {
   name: "MonthGrid",

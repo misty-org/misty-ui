@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, FaceStack, FramedBar, SearchField } from "../../../src";
+import { Avatar, AvatarFallback, FaceStack, FramedBar, SearchField } from "../../../desktop/src";
 
 export const meta = {
   name: "FaceStack",

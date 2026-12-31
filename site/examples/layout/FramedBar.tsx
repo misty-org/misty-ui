@@ -1,5 +1,5 @@
 import { ChevronLeft, Settings2 } from "lucide-react";
-import { Button, FramedBar, IconButton, SearchField, Surface, Text } from "../../../src";
+import { Button, FramedBar, IconButton, SearchField, Surface, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "FramedBar",

@@ -1,4 +1,4 @@
-import { InlineLink, Text } from "../../../src";
+import { InlineLink, Text } from "../../../desktop/src";
 
 export const meta = { name: "InlineLink", file: "controls/InlineLink.tsx", about: "A button in a line of text, and with asChild a real link.", wide: false, order: 7 };
 

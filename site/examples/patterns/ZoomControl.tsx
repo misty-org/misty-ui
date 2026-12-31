@@ -1,5 +1,5 @@
 import React from "react";
-import { MenuItem, ZoomControl } from "../../../src";
+import { MenuItem, ZoomControl } from "../../../desktop/src";
 
 export const meta = {
   name: "ZoomControl",

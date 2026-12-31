@@ -11,7 +11,7 @@ import {
   TurnFold,
   TurnStatus,
   TurnTasks,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "TurnFold · TurnPictures · ToolList · ToolRow · ToolPath · ToolLines · ToolBody · TurnTasks · TurnStatus · TurnChanges",

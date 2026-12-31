@@ -1,5 +1,5 @@
 import React from "react";
-import { ErrorState, Surface } from "../../../src";
+import { ErrorState, Surface } from "../../../desktop/src";
 
 export const meta = { name: "ErrorState", file: "feedback/StateView.tsx", about: "", wide: false, order: 1 };
 

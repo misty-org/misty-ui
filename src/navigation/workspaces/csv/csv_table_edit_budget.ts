@@ -1,8 +1,0 @@
-import { CSV_PAGED_PREVIEW_BYTES } from "./csv_file_limits";
-import { CsvPreviewError } from "./csv_preview_error";
-
-export function assertCsvTableEditBytes(bytes: number): void {
-  if (bytes >= CSV_PAGED_PREVIEW_BYTES) {
-    throw new CsvPreviewError("table-edit-budget");
-  }
-}

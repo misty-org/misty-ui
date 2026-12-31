@@ -1,6 +1,6 @@
 import React from "react";
 import { Globe, Search, Terminal, Users } from "lucide-react";
-import { CustomizableBar, IconButton, type BarLayout, } from "../../../src";
+import { CustomizableBar, IconButton, type BarLayout, } from "../../../desktop/src";
 
 export const meta = {
   name: "CustomizableBar",

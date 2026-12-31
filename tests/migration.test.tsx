@@ -5,7 +5,7 @@ import {
   MigrationDialog,
   TooltipProvider,
   type MigrationSourceItem,
-} from "../src";
+} from "../desktop/src";
 
 afterEach(cleanup);
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { OptionSelect, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../src";
+import { OptionSelect, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../desktop/src";
 
 export const meta = {
   name: "OptionSelect · Select",

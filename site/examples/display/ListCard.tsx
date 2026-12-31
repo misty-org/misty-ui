@@ -1,4 +1,4 @@
-import { AgentLogo, ListCard, ListRow } from "../../../src";
+import { AgentLogo, ListCard, ListRow } from "../../../desktop/src";
 
 export const meta = { name: "ListCard", file: "display/ListCard.tsx", about: "", wide: false, order: 4 };
 

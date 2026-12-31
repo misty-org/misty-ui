@@ -1,5 +1,5 @@
 import { Bell } from "lucide-react";
-import { BottomBar, IconButton, Text } from "../../../src";
+import { BottomBar, IconButton, Text } from "../../../desktop/src";
 
 export const meta = { name: "BottomBar", file: "layout/BottomBar.tsx", about: "", wide: true, order: 4 };
 

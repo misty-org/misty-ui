@@ -1,4 +1,4 @@
-import { AgentFace } from "../../../src";
+import { AgentFace } from "../../../desktop/src";
 
 export const meta = {
   name: "AgentFace",

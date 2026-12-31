@@ -1,4 +1,4 @@
-import { Surface, Text } from "../../../src";
+import { Surface, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "Surface",

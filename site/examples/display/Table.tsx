@@ -1,4 +1,4 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../../src";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../../desktop/src";
 
 export const meta = { name: "Table", file: "display/Table.tsx", about: "", wide: false, order: 19 };
 

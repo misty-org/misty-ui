@@ -1,6 +1,6 @@
 import React from "react";
 import { Download } from "lucide-react";
-import { Button, FileInput, Text } from "../../../src";
+import { Button, FileInput, Text } from "../../../desktop/src";
 
 export const meta = { name: "FileInput", file: "controls/FileInput.tsx", about: "", wide: false, order: 16 };
 

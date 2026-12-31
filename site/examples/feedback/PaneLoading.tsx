@@ -1,4 +1,4 @@
-import { PaneLoading } from "../../../src";
+import { PaneLoading } from "../../../desktop/src";
 
 export const meta = { name: "PaneLoading", file: "feedback/PaneLoading.tsx", about: "", wide: false, order: 4 };
 

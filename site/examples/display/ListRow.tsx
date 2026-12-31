@@ -1,5 +1,5 @@
 import { FileText, Pencil, Trash2 } from "lucide-react";
-import { Badge, ListRow, MenuItem } from "../../../src";
+import { Badge, ListRow, MenuItem } from "../../../desktop/src";
 
 export const meta = {
   name: "ListRow",

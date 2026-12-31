@@ -1,4 +1,4 @@
-import { ActivityItem, Avatar, AvatarFallback } from "../../../src";
+import { ActivityItem, Avatar, AvatarFallback } from "../../../desktop/src";
 
 export const meta = {
   name: "ActivityItem",

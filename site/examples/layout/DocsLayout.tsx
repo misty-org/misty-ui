@@ -9,7 +9,7 @@ import {
   DocsToc,
   NavRow,
   NavRowLabel,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "DocsLayout · DocsHeader · DocsNavGroup · DocsHeading · DocsToc · DocsPager",

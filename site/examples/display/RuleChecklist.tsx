@@ -1,4 +1,4 @@
-import { RuleChecklist } from "../../../src";
+import { RuleChecklist } from "../../../desktop/src";
 
 export const meta = { name: "RuleChecklist", file: "display/RuleChecklist.tsx", about: "", wide: false, order: 40 };
 

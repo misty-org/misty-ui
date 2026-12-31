@@ -1,4 +1,4 @@
-import { TagDot, TagDots, Text, tagToneName } from "../../../src";
+import { TagDot, TagDots, Text, tagToneName } from "../../../desktop/src";
 
 export const meta = { name: "TagDot · TagDots", file: "display/TagDot.tsx", about: "", wide: false, order: 12 };
 

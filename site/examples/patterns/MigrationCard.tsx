@@ -1,4 +1,4 @@
-import { MigrationCard } from "../../../src";
+import { MigrationCard } from "../../../desktop/src";
 
 export const meta = {
   name: "MigrationCard",

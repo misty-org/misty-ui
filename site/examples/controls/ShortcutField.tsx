@@ -1,5 +1,5 @@
 import React from "react";
-import { ShortcutField } from "../../../src";
+import { ShortcutField } from "../../../desktop/src";
 
 export const meta = {
   name: "ShortcutField",

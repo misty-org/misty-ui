@@ -12,7 +12,7 @@ import {
   Kbd,
   PropertyList,
   Surface,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "CommandPalette parts",

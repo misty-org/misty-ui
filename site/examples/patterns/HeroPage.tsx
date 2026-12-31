@@ -1,4 +1,4 @@
-import { Button, HeroPage, MistyMark } from "../../../src";
+import { Button, HeroPage, MistyMark } from "../../../desktop/src";
 
 export const meta = { name: "HeroPage", file: "patterns/HeroPage.tsx", about: "", wide: true, order: 23 };
 

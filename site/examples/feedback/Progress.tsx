@@ -1,4 +1,4 @@
-import { Meter, Progress } from "../../../src";
+import { Meter, Progress } from "../../../desktop/src";
 
 export const meta = {
   name: "Progress · Meter",

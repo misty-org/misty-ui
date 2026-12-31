@@ -1,9 +1,9 @@
 # Misty design system
 
-The one source of truth for how Misty looks and behaves, and for everything built with `@misty/ui`: Misty itself,
+The one source of truth for how Misty looks and behaves, and for everything built with `@misty-ui/desktop`: Misty itself,
 and its website. Two companions go with it:
 
-- [docs/components.md](docs/components.md): every export of `@misty/ui` and what it is for, generated from the
+- [docs/components.md](docs/components.md): every export of `@misty-ui/desktop` and what it is for, generated from the
   code. If a component isn't there, it doesn't exist.
 - Misty's own repository adds `docs/design/rules.md`: the automated UI rules its tests hold Misty's code to,
   each with what to do instead.
@@ -12,26 +12,26 @@ The design docs (`npm run dev`, published in Misty's docs at https://mistysys.co
 a live example, the code that draws it, its props (`docs/props.json`, read from the source) and its rows of
 "Which piece for which job" below. Examples live in `site/examples/<group>/`, one file per component; locally
 each page has a "Don't like" mark for review. `npm run catalog` regenerates the catalog, the props and the
-list of examples (`site/examples.json`, read from each example's `meta`); `tests/design_catalog.contract.test.ts`
+list of examples (`site/examples.json`, read from each example's `meta`); `tests/designCatalog.contract.test.ts`
 fails when the catalog or the list is out of date.
 
 ## Using it
 
 ```bash
-npm install @misty/ui lucide-react
+npm install @misty-ui/desktop lucide-react
 ```
 
 ```css
 /* Your Tailwind entry */
 @import "tailwindcss";
-@import "@misty/ui/styles.css";
+@import "@misty-ui/desktop/styles.css";
 ```
 
 ```tsx
-import { Button, TooltipProvider } from "@misty/ui";
+import { Button, TooltipProvider } from "@misty-ui/desktop";
 ```
 
-- Import everything from `@misty/ui`, never a subfolder. Never a raw `<button>`, `<input>` or `<select>`.
+- Import everything from `@misty-ui/desktop`, never a subfolder. Never a raw `<button>`, `<input>` or `<select>`.
 - Mount `TooltipProvider` once at the root, and
   `NoticeViewport` if you use `notify`.
 - The theme is dark by default. `data-theme="light"` on `<html>` switches every token to light.
@@ -44,7 +44,7 @@ import { Button, TooltipProvider } from "@misty/ui";
    component that does it.
 2. **Read its source** the first time you use it. The props and the doc comment are the contract; don't guess a
    prop, a variant or a size.
-3. **Missing a look?** Add it to `@misty/ui` first (a variant, a prop, a new component), with a doc comment
+3. **Missing a look?** Add it to `@misty-ui/desktop` first (a variant, a prop, a new component), with a doc comment
    that says what it is for, then use it, then run `npm run catalog`. Never build the look in the feature.
 4. **Keep the page as it was.** The system governs the pieces, not the pages. A page's layout, hierarchy,
    sections, cards, icons and color are its own and change only when the person asks for that page to change.
@@ -63,7 +63,7 @@ there for good with no exceptions, and a new rule starts locked, so debt can't b
 
 ## Tokens
 
-All defined in `styles/theme.css`. Features reach them through shared components (`Text`, `Surface`,
+All defined in `desktop/styles/theme.css`. Features reach them through shared components (`Text`, `Surface`,
 `Pressable`), never as raw classes or hex.
 
 ### Color
@@ -124,7 +124,7 @@ and never Tailwind's `text-xs`…`text-3xl`:
 The root font size is always 100% (16px), in every app, window and site: never set `html { font-size }` to a
 percentage, and never scale the page to make the UI bigger or smaller. A size in rem is the size it says, and
 the person's own page zoom is the only thing that scales Misty. To make the whole interface bigger or smaller,
-change the type roles and spacing step (`--spacing`) in `styles/desktop.css` for desktop or `styles/theme.css` for the base scale.
+change the type roles and spacing step (`--spacing`) in `desktop/styles/desktop.css` for desktop or `desktop/styles/theme.css` for the base scale.
 
 Use `<Text size=… tone=… weight=…>` (`bare` keeps the element's own layout). Weights: regular, medium,
 semibold. Sentence case everywhere, except the heading of a sidebar's group of rows (`NavGroupHeading`, or a
@@ -134,7 +134,7 @@ blocks, the editor, diffs, the terminal), never for URLs, paths, IDs, model name
 
 ### Size and spacing
 
-Import `@misty/ui/desktop.css` after `@misty/ui/styles.css` for desktop. Use the same pair in isolated previews and tests. These dimensions assume the default 16px root. Preserve the reader’s root size, zoom and touch preferences.
+Import `@misty-ui/desktop/desktop.css` after `@misty-ui/desktop/styles.css` for desktop. Use the same pair in isolated previews and tests. These dimensions assume the default 16px root. Preserve the reader’s root size, zoom and touch preferences.
 
 - **Desktop spacing** keeps the 4.4px layout step. Single-line controls, menu rows and tabs use `--ui-control-size` (30px). The 6px `--ui-control-inset` also sets the status row gaps and the insets of the bottom bars. A header row has the wider `--ui-header-inset`. Both bars reserve 42px including the top frame seam.
 - **Shared icons** are one size everywhere on desktop, the rail's: every action icon draws at `--ui-icon` (16px), in every button, bar, row and section header; `--ui-icon-compact` equals it. Every button is one 30px frame with one inset. A button inside another control (a tab's close, a row's actions, a search field's buttons, a button in a button or menu item) takes the nested 24px frame: the same 16px glyph with half the inset, never a smaller glyph. Only non-action details (menu chevrons, state marks) use `--ui-icon-detail` (14px). Window controls, tabs, rail and status actions share a 1.75 stroke. Use `glyphSize` for image and mark props.
@@ -154,7 +154,7 @@ Import `@misty/ui/desktop.css` after `@misty/ui/styles.css` for desktop. Use the
   around the page it works in and the wash on its tab, in the agent's own color, so a person sees from anywhere
   which tab an agent is busy in. A `LevelSlider`'s thumb also lights what is around it, only inside the open popup it is in.
 - **Layers:** z-order uses named layer tokens (`layers.css`, `--stack-*`), never a number.
-- **Motion:** keyframes live in `styles/animations.css`, named for the motion. Popups keep the shared
+- **Motion:** keyframes live in `desktop/styles/animations.css`, named for the motion. Popups keep the shared
   open/close motion.
 
 ## Which piece for which job
@@ -227,7 +227,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | A person's profile, opened from their face in a channel or the member list | `PersonProfile` (`banner`, `face`: an xl `Avatar` in a `PresenceFace face="xl"` centered half into it, `name`, their status as `line`, Block in its `menu`; `actions` under the name where there is something to do with them) with `PersonProfileSection`s, in a channel's `end` column; a channel's people are a `MemberList` | A hand-made card, a popup standing in for the column |
 | The app's main places | `AppRail`, one flat list: the person's own places, the same in every Space (Build, Bots, Automations, Browser, Files, Calendar), then the open Space's (`group: "space"`: Tasks, Social, Library); at the bottom (`end`) the Space switcher, Hub, Settings and the person's picture; the person can pin and hide places from a right-click on the rail, and More shows only while a page is hidden or doesn't fit | A place in the wrong group, a line between the groups, a folder of the Space's places, Settings twice, a second rail for Spaces |
 | Social's sidebar | A `ChoiceGroup` at its top switches Channels and Direct Messages. Channels are `NavGroupHeading`s (the category's name, title case) over `NavRow`s of two kinds, text (#) and voice (its speaker, `VoiceFaces` at the end). A DM's row is the other person's face (`Avatar size="xs"` in a `PresenceFace`), their name and its `CountMark`. Both lists belong to the open Space | Agents listed as channels, a group for each kind, DMs outside a Space |
-| Picking a Space | The open Space's picture at the bottom of the rail, above Hub, opening a profile-style card (`DropdownMenuContent kind="card"`: `ProfileCardBanner` with `tone`, `ProfileCardHeader` holding the picture with its pencil, `ProfileCardName`, then `ProfileCardGroup`s: its actions, then every Space, the open one checked, ending in New Space). Tasks, Social and Library all follow it; the person's own places stay as they are. On the phone it is `@misty/ui-native`'s `SpaceButton`, at the start of the one top bar | A switcher on one page, a rail of Spaces, an All Spaces row |
+| Picking a Space | The open Space's picture at the bottom of the rail, above Hub, opening a profile-style card (`DropdownMenuContent kind="card"`: `ProfileCardBanner` with `tone`, `ProfileCardHeader` holding the picture with its pencil, `ProfileCardName`, then `ProfileCardGroup`s: its actions, then every Space, the open one checked, ending in New Space). Tasks, Social and Library all follow it; the person's own places stay as they are. On the phone it is `@misty-ui/mobile`'s `SpaceButton`, at the start of the one top bar | A switcher on one page, a rail of Spaces, an All Spaces row |
 | Who is in a voice channel, on its row in the sidebar | `VoiceFaces` at the row's end (up to three xs faces overlapping, then "+N"; `speaking` rings a face in the done tone) | People listed under the channel's row, a colored chip |
 | Before joining a voice channel | `CallLobby` (`faces` a `LobbyFaces` at `xl`, `title`, `line` saying who is there, `controls` the microphone and camera `CallControl`s, `action` Join, `preview` a `CallTile` only while the camera is on): one centered column with the controls and Join in one row; on touch it fills a `BottomSheet` named for the channel, over the channel list. Devices live in the controls' own menus | A preview of yourself with the camera off, controls apart from Join, a lobby page on a phone before joining, rows of device pickers |
 | A call in full (a voice channel's page, full screen); calls happen only in voice channels | `CallStage` of `CallTile`s (`picture`, else `face`; `speaking`, `muted`, `deafened`; a shared screen as `focus`, `fit="contain"`), then a `CallBar`: the microphone and camera as `CallControl`s (filled while off, a chevron for their devices), reactions as `CallReactions`, the rest IconButtons, ending in `CallLeave` (a phone on its side, white on red; `quiet` in the sidebar's call dock, red only under the pointer); a raised hand is `hand` (with `handPlace` while several are up) and a sent reaction `reaction` on the tile, a shared screen zooms with `zoom`; a weak connection is `weak` on its tile, a lost one `dimmed` on the stage; away from the call, `FloatingPip` | A grid of hand-made video boxes, a floating card of buttons |
@@ -273,7 +273,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 | Panes the person resizes inside the work (a call's stage over its chat) | `SplitPanes` of `SplitPane`s with a `SplitHandle` between; a page's own columns are FramedPage's | react-resizable-panels directly |
 | Reviewing agent edits in place inside an open file | `EditorKeepUndoBar` above the code editor (`Undo all` left, `Keep all` right) paired with `@codemirror/merge` | Hand-built accept/reject strips or inline colors |
 | Search, Misty's one launcher (⌘T, the tab strip's +; no ⌘K) | `CommandPalette` holding `CommandPaletteInput`, then the `CommandPaletteList`: nothing but the list while nothing is typed. Typed into, the list and a preview of the highlighted result share a `CommandPaletteSplit` (the preview a `CommandPalettePreviewHeader`, a `CommandPalettePreviewQuote` and a `PropertyList layout="info"`), and a `CommandPaletteFoot` names the keys (↵ open, ⌘↵ new tab, ⌥↵ then an arrow to split that side, ⇥ the result's actions, listed in the same list until Escape); a preview only displays, never edits, and fills the panel: the result itself in a `CommandPalettePreviewMedia` (a page's picture, an image, a PDF, a video), else its title, words and facts, with no subtext | cmdk directly, a second launcher |
-| A subject's icon | `spaceIcons` (`home`, a house, is a Space's Home page's own), `appIcons`, `chatToolIcons` (an agent chat's Overview and panes), `deviceIcons` (a computer), `AppLogoImage` (an app's own icon), `Mark` (an engine or a brand), `MistyMark` | A stand-in Lucide glyph or an emoji |
+| A subject's icon | `spaceIcons` (`home`, a house, is a Space's Home page's own), `appIcons`, `chatToolIcons` (an agent chat's Overview and panes), `deviceIcons` (a computer), `AppLogoImage` (an app's own icon), `Mark` (an engine or a brand), `MistyMark`, and `MistyIcon` (the app icon, only on the phone's first page) | A stand-in Lucide glyph or an emoji |
 
 ## Rules
 
@@ -376,13 +376,13 @@ The everyday components, several of which have no doc comment in the catalog yet
   box), quiet, and danger (only where something is deleted), as `sm`, `md` and `lg`, with `lg` only in dialogs and
   empty states. On desktop all three are 30px high; on the base scale they are 27, 36 and 40.5px.
 - A button is as wide as its label. Where its column would stretch it, it stops at `--ui-button-max`
-  (`styles/desktop.css`): three fifths of what holds it, between 40 and 52 steps (176 and 229px). A longer label
+  (`desktop/styles/desktop.css`): three fifths of what holds it, between 40 and 52 steps (176 and 229px). A longer label
   still shows in full. On touch the limit is 420px.
   Never set a button's width in a feature. A page's or a form's buttons go in a `ButtonStack`, in the middle and
   sharing one width. `fill` lifts the limit, only for a button that stands as a row or a tile: a list's or popup
   menu's row, a launcher's tile, a value in a property list. `MenuTrigger` fills on its own.
 - Every framed control (fields, search boxes, selects, filled segmented controls, sliders, progress) stops at
-  `--ui-field-max`, 80 steps (352px), applied in one place, `styles/form_widths.css`. On touch the limit is 420px.
+  `--ui-field-max`, 80 steps (352px), applied in one place, `desktop/styles/formWidths.css`. On touch the limit is 420px.
   A `Textarea` keeps the full width. `wide` on a `Field` or a `SearchField` lifts the limit, only for a title over
   its description or a search over a pane's list.
 - One form, one width: a `StepPage` and `DialogContent size="form"` are a column of `--ui-form-max`, 64 steps
@@ -395,7 +395,7 @@ The everyday components, several of which have no doc comment in the catalog yet
   among its children, before or after the label. Icons stay on buttons that move around the app or
   show something (a toolbar's tools, a status bar's items, a menu's trigger).
 - Focus never draws a ring, an outline or a glow, on anything: a focused control shows its hover wash, a
-  field its edge. `styles/focus.css` takes the browser's own away, and `tests/no_focus_ring.contract.test.ts`
+  field its edge. `desktop/styles/focus.css` takes the browser's own away, and `tests/noFocusRing.contract.test.ts`
   fails on any focus ring added back.
 - Getting something (Get, Install, Make agent, Update) is the filled primary look, white in the
   dark theme and black in the light one: `variant="get"` on shelf items, `variant="get-filled"` as the one action
@@ -451,7 +451,7 @@ The everyday components, several of which have no doc comment in the catalog yet
 - An icon is its subject's, the same one everywhere that subject shows: a row, an option, a tab, a tile and the
   sidebar all wear the icon the thing already has, never a stand-in (a house for a Space, a keyboard on every
   shortcut category, a generic fallback for a page). Look it up first: `spaceIcons` and `appIcons`
-  (`src/icons/app_icons.ts`), `AppLogoImage` (`AppLogos.tsx`), `Mark`, `MistyMark`. A subject with
+  (`desktop/src/icons/appIcons.ts`), `AppLogoImage` (`AppLogos.tsx`), `Mark`, `MistyMark`. A subject with
   no icon yet gets one added there, not chosen at the call site. When nothing tells the items apart, they go
   text alone. Never one icon repeated down a list, and never emoji in place of an icon.
 - Icons, logos and engine marks stand bare, never inside a box: no fill, border, well, card or rounded tile
@@ -531,8 +531,8 @@ a live room, a native check).
 
 ### Touch
 
-Misty's phone app is drawn with `@misty/ui-native`, the same components in React Native
-([native/README.md](native/README.md)). `@misty/ui` also draws its own pieces for a finger, on a web page or in a
+Misty's phone app is drawn with `@misty-ui/mobile`, the same components in React Native
+([mobile/README.md](mobile/README.md)). `@misty-ui/desktop` also draws its own pieces for a finger, on a web page or in a
 preview, under `FormFactorProvider value="touch"`. Every piece keeps its desktop drawing exactly as it was when the
 form factor isn't touch.
 
@@ -545,17 +545,19 @@ These rules hold for both:
   The row of the open page keeps its fill (`active`). The first page there has no Back; a board or calendar has the
   whole window until something is opened, and that page has Close. Calls take the whole window. Narrower
   windows are the phone's.
-- In the phone app, a page asks `@misty/ui-native`'s `usePaneWidth()` how wide it is, never the window. Reading (a conversation, a task, an issue) stays
+- In the phone app, a page asks `@misty-ui/mobile`'s `usePaneWidth()` how wide it is, never the window. Reading (a conversation, a task, an issue) stays
   within `readingWidth`, 768; settings and forms within `formWidth`, 672; a sheet within 560; a notice within 480.
-- The phone's tabs are Work, Tasks, Social and Library, then Bots set apart. The open Space
-  is a `SpaceButton` at the start of their one top bar, and the person's other pages (Calendar, Hub, Settings) are behind their picture at its end.
+- The phone is where a person steers their agents, not the whole desktop again. Its tabs are Build (with the Bots), Inbox, Social, Search and Profile, in
+  that order. They stand in one glass bar that floats over the page, its glyphs bare and the last one the person's own picture. Tasks, the Library, Calendar
+  and Automations have no tab: a link, a notification or the search opens them.
+- What a tab makes is a `+` at the end of its top bar. Social's bar starts with the `SpaceButton`; Build, the Inbox and Profile are the same in every Space.
 - Menus are action sheets, dialogs are sheets, hover doesn't exist.
 - A button is at most 420 wide, at every size. On an iPad, the buttons at the foot of a page or sheet stay together in the
   middle, and a step's heading and fields share their width.
 - Motion is springs from the shared presets, on the compositor.
 - Haptics mark detents, thresholds and confirmations only.
 
-What each `@misty/ui` piece becomes on touch:
+What each `@misty-ui/desktop` piece becomes on touch:
 
 | On a computer | On touch |
 | --- | --- |
@@ -577,7 +579,7 @@ What each `@misty/ui` piece becomes on touch:
 | `TabStrip` | Not used: the stack and the `TabBar` stand in for them |
 | `AppRail` | The `TabBar` |
 
-Its tokens, in `styles/theme.css`, all whole spacing steps rather than Apple's 44pt:
+Its tokens, in `desktop/styles/theme.css`, all whole spacing steps rather than Apple's 44pt:
 
 | Token | Size | For |
 | --- | --- | --- |
@@ -594,12 +596,12 @@ The springs are `springs.snappy` (a row settling, a lift), `springs.gentle` (a p
 write only `transform` and `opacity`, once a frame, and on release `createMover` samples the spring, with the
 finger's speed, into a Web Animations track the compositor plays, so it runs the same on iOS 16. The
 `--ease-spring-*` and `--duration-spring-*` tokens are the same springs as CSS `linear()` easings for a stylesheet
-where the browser has them; no touch piece depends on them, and `tests/touch_tokens.contract.test.ts` keeps them in
+where the browser has them; no touch piece depends on them, and `tests/touchTokens.contract.test.ts` keeps them in
 step with the physics. With reduced motion (the system's, or `data-reduce-motion` on `<html>`) everything jumps
 to where it goes. `haptic()` plays through the phone shell and does nothing elsewhere; a gesture that may play one
 at a threshold names it as its `prepare`, which readies the phone's haptic engine as the finger lands
 (`prepareHaptic()`), so it plays the moment the threshold is passed.
-`tests/touch_hit.contract.test.tsx` checks the hit sizes and `tests/no_layout_animation.contract.test.ts` fails on
+`tests/TouchHit.contract.test.tsx` checks the hit sizes and `tests/noLayoutAnimation.contract.test.ts` fails on
 any new animation of a layout property.
 
 ### Docs sites

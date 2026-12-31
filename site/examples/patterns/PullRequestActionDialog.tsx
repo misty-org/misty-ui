@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, PullRequestActionDialog } from "../../../src";
+import { Button, PullRequestActionDialog } from "../../../desktop/src";
 
 export const meta = {
   name: "PullRequestActionDialog",

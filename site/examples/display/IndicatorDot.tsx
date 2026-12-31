@@ -1,5 +1,5 @@
 import { Folder, User } from "lucide-react";
-import { IndicatorDot } from "../../../src";
+import { IndicatorDot } from "../../../desktop/src";
 
 export const meta = {
   name: "IndicatorDot",

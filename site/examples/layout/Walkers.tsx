@@ -1,4 +1,4 @@
-import { Walkers } from "../../../src";
+import { Walkers } from "../../../desktop/src";
 
 export const meta = { name: "Walkers", file: "layout/Walkers.tsx", about: "", wide: true, order: 18 };
 

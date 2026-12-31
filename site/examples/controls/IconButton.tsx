@@ -1,5 +1,5 @@
 import { Calendar, Plus, Search, Settings, Trash2, X } from "lucide-react";
-import { IconButton } from "../../../src";
+import { IconButton } from "../../../desktop/src";
 
 export const meta = {
   name: "IconButton",

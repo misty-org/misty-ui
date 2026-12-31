@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { WorkspaceFileTree } from "../../../src";
+import { WorkspaceFileTree } from "../../../desktop/src";
 export const meta = {
   name: "WorkspaceFileTree",
   file: "navigation/workspaces/WorkspaceFileTree.tsx",

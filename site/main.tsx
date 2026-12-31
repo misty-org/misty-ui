@@ -33,7 +33,7 @@ import {
   Textarea,
   TooltipProvider,
   notify,
-} from "../src";
+} from "../desktop/src";
 
 import { allExamples,groups,type Example,type PropDoc } from "./content";
 import { guidanceFor,principles } from "./guidance";
@@ -243,18 +243,18 @@ function HomePage() {
         </Text>
       </div>
       <Section title="Install">
-        <CodeBlock language="bash" code="npm install @misty/ui lucide-react" />
+        <CodeBlock language="bash" code="npm install @misty-ui/desktop lucide-react" />
         <Text size="body" tone="muted" wrap>
           Add the styles to your Tailwind entry, right after Tailwind itself:
         </Text>
-        <CodeBlock language="css" code={'@import "tailwindcss";\n@import "@misty/ui/styles.css";'} />
+        <CodeBlock language="css" code={'@import "tailwindcss";\n@import "@misty-ui/desktop/styles.css";'} />
         <Text size="body" tone="muted" wrap>
           Then import components from the package, never a subfolder:
         </Text>
         <CodeBlock
           language="tsx"
           code={
-            'import { Button, TooltipProvider } from "@misty/ui";\n\n' +
+            'import { Button, TooltipProvider } from "@misty-ui/desktop";\n\n' +
             "export function App() {\n" +
             "  return (\n" +
             "    <TooltipProvider>\n" +

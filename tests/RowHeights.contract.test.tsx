@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { Cpu, Gauge, Mic, Plus, Shield } from "lucide-react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ActionBar, IconButton, MessageComposer, MessageComposerSend } from "../src";
+import { ActionBar, IconButton, MessageComposer, MessageComposerSend } from "../desktop/src";
 
 afterEach(cleanup);
 

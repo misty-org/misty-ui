@@ -1,5 +1,5 @@
 import { Image } from "lucide-react";
-import { CollectionItems, type CollectionItem } from "../../../src";
+import { CollectionItems, type CollectionItem } from "../../../desktop/src";
 
 export const meta = {
   name: "CollectionItems (grouped)",

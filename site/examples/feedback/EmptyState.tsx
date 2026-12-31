@@ -1,6 +1,6 @@
 import React from "react";
 import { Plus } from "lucide-react";
-import { EmptyState, Surface } from "../../../src";
+import { EmptyState, Surface } from "../../../desktop/src";
 
 export const meta = { name: "EmptyState", file: "feedback/StateView.tsx", about: "", wide: false, order: 0 };
 

@@ -1,4 +1,4 @@
-import { RoleDot, RoleMention, RoleName } from "../../../src";
+import { RoleDot, RoleMention, RoleName } from "../../../desktop/src";
 
 export const meta = {
   name: "RoleName · RoleDot · RoleMention",

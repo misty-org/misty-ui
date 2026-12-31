@@ -8,7 +8,7 @@ import {
   PresenceFace,
   RowGroupSection,
   RowGroupStack,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "RowGroup",

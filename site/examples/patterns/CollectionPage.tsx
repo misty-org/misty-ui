@@ -9,7 +9,7 @@ import {
   CollectionSortMenu,
   CollectionViewToggle,
   type CollectionItem,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "CollectionPage · CollectionSearch · CollectionFilterMenu · CollectionSortMenu · CollectionViewToggle · CollectionItems",

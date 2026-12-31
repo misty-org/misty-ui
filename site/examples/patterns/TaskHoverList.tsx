@@ -2,7 +2,7 @@ import React from "react";
 import {
   TaskCard,
   TaskStatusMark,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "TaskHoverList",

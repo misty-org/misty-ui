@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { chatToolIcons, Surface, Toolkit, Text } from "../../../src";
+import { chatToolIcons, Surface, Toolkit, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "Toolkit",

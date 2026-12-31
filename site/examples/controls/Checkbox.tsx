@@ -1,5 +1,5 @@
 import React from "react";
-import { Checkbox, Label } from "../../../src";
+import { Checkbox, Label } from "../../../desktop/src";
 
 export const meta = { name: "Checkbox", file: "controls/Checkbox.tsx", about: "", wide: false, order: 24 };
 

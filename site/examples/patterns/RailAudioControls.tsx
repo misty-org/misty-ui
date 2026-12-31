@@ -1,6 +1,6 @@
 import { Headphones, Mic } from "lucide-react";
 import { useState } from "react";
-import { CallControl, RailAudioControls } from "../../../src";
+import { CallControl, RailAudioControls } from "../../../desktop/src";
 
 export const meta = {
   name: "RailAudioControls",

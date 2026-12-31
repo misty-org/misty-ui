@@ -1,6 +1,6 @@
 import React from "react";
 import { Filter, Folder, LayoutGrid, } from "lucide-react";
-import { ViewHeader } from "../../../src";
+import { ViewHeader } from "../../../desktop/src";
 
 export const meta = { name: "ViewHeader", file: "layout/ViewHeader.tsx", about: "", wide: true, order: 2 };
 

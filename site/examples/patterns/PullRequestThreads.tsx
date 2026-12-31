@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PullRequestThreads, type PullRequestThread } from "../../../src";
+import { PullRequestThreads, type PullRequestThread } from "../../../desktop/src";
 export const meta = {
   name: "PullRequestThreads",
   file: "patterns/review/PullRequestThreads.tsx",

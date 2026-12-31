@@ -1,6 +1,6 @@
 import React from "react";
 import { Bold, Italic, Underline } from "lucide-react";
-import { Segment, SegmentTrack } from "../../../src";
+import { Segment, SegmentTrack } from "../../../desktop/src";
 
 export const meta = {
   name: "Segment · SegmentTrack",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Field, Stepper } from "../../../src";
+import { Field, Stepper } from "../../../desktop/src";
 
 export const meta = {
   name: "Stepper",

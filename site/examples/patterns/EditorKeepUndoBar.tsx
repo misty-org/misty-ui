@@ -1,5 +1,5 @@
 import React from "react";
-import { EditorKeepUndoBar } from "../../../src";
+import { EditorKeepUndoBar } from "../../../desktop/src";
 
 export const meta = {
   name: "EditorKeepUndoBar",

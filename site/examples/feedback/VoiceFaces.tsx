@@ -1,5 +1,5 @@
 import { Volume2 } from "lucide-react";
-import { Avatar, AvatarFallback, NavList, NavRow, NavRowLabel, Surface, VoiceFaces } from "../../../src";
+import { Avatar, AvatarFallback, NavList, NavRow, NavRowLabel, Surface, VoiceFaces } from "../../../desktop/src";
 
 export const meta = {
   name: "VoiceFaces",

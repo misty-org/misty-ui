@@ -1,6 +1,6 @@
 import React from "react";
 import { Folder, Plus } from "lucide-react";
-import { SearchablePicker } from "../../../src";
+import { SearchablePicker } from "../../../desktop/src";
 
 export const meta = {
   name: "SearchablePicker",

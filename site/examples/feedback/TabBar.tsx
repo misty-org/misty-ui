@@ -10,7 +10,7 @@ import {
   TabBarItem,
   useStack,
   type StackRoute,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "TabBar",

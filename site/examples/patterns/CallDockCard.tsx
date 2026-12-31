@@ -1,6 +1,6 @@
 import { MonitorUp, Video } from "lucide-react";
 import { useState } from "react";
-import { CallDockCard, CallLeave, CallReactions, IconButton } from "../../../src";
+import { CallDockCard, CallLeave, CallReactions, IconButton } from "../../../desktop/src";
 
 export const meta = { name: "CallDockCard", file: "patterns/call/CallDockCard.tsx", about: "The call you're in, at the sidebar's foot: where it is, then camera, screen share, reactions and a quiet Leave.", wide: false, order: 47 };
 

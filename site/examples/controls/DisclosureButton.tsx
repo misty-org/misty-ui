@@ -1,5 +1,5 @@
 import React from "react";
-import { DisclosureButton, Text } from "../../../src";
+import { DisclosureButton, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "DisclosureButton",

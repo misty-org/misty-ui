@@ -1,6 +1,6 @@
 import React from "react";
 import { LayoutGrid, List } from "lucide-react";
-import { ChoiceGroup } from "../../../src";
+import { ChoiceGroup } from "../../../desktop/src";
 
 export const meta = {
   name: "ChoiceGroup",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Folder, MessageCircle, Users } from "lucide-react";
-import { AppRail, AppWorkspaceShell, Button, PaneFrame, StatusBarSurface, Surface, Text } from "../../../src";
+import { AppRail, AppWorkspaceShell, Button, PaneFrame, StatusBarSurface, Surface, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "AppWorkspaceShell",

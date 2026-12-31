@@ -1,4 +1,4 @@
-import { BotExchangeCard } from "../../../src";
+import { BotExchangeCard } from "../../../desktop/src";
 
 export const meta = {
   name: "BotExchangeCard",

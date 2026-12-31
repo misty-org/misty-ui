@@ -1,5 +1,5 @@
 import React from "react";
-import { DatePickerMenu, MenuTrigger, Popover, PopoverContent, PopoverTrigger, dayLabel } from "../../../src";
+import { DatePickerMenu, MenuTrigger, Popover, PopoverContent, PopoverTrigger, dayLabel } from "../../../desktop/src";
 
 export const meta = {
   name: "DatePickerMenu",

@@ -6,7 +6,7 @@ import {
   MenuItem,
   notify,
   type CollectionItem,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "CollectionItems (long)",

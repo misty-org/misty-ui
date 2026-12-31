@@ -1,4 +1,4 @@
-import { CollectionCardMetadata, CollectionCardTitle } from "../../../src";
+import { CollectionCardMetadata, CollectionCardTitle } from "../../../desktop/src";
 
 export const meta = {
   name: "CollectionCardTitle · CollectionCardMetadata",

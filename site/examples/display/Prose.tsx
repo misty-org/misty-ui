@@ -1,5 +1,5 @@
 import { Info, Lightbulb } from "lucide-react";
-import { Prose, ProseCallout, ProseCode, ProseTable } from "../../../src";
+import { Prose, ProseCallout, ProseCode, ProseTable } from "../../../desktop/src";
 
 export const meta = {
   name: "Prose · ProseTable · ProseCallout · ProseCode",

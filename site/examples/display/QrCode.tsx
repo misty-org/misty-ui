@@ -1,4 +1,4 @@
-import { QrCode } from "../../../src";
+import { QrCode } from "../../../desktop/src";
 
 export const meta = {
   name: "QrCode",

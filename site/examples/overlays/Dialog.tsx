@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "Dialog · DialogHeader · DialogTitle · DialogBody · DialogFooter",

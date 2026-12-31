@@ -9,7 +9,7 @@ import {
   SettingsSection,
   Switch,
   Text,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "SettingsSection · SettingsRow",

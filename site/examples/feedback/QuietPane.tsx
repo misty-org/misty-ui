@@ -1,5 +1,5 @@
 import React from "react";
-import { QuietPane, Surface } from "../../../src";
+import { QuietPane, Surface } from "../../../desktop/src";
 
 export const meta = {
   name: "QuietPane",

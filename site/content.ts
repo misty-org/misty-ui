@@ -50,7 +50,7 @@ export const loadProps = once(() =>
 function cleanSource(raw: string): string {
   return raw
     .replace(/export const meta = [^\n]*;\n\n?/, "")
-    .replace(/from "(?:\.\.\/)+src"/g, 'from "@misty/ui"')
+    .replace(/from "(?:\.\.\/)+desktop\/src"/g, 'from "@misty-ui/desktop"')
     .replace(/^import React from "react";\n/m, (line) => (/\bReact\./.test(raw) ? line : ""))
     .trim();
 }

@@ -1,6 +1,6 @@
 import React from "react";
 import { ChevronRight } from "lucide-react";
-import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Text } from "../../../src";
+import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Text } from "../../../desktop/src";
 
 export const meta = { name: "Collapsible", file: "layout/Collapsible.tsx", about: "", wide: false, order: 9 };
 

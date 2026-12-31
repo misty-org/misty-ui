@@ -1,4 +1,4 @@
-import { CodeDiff } from "../../../src";
+import { CodeDiff } from "../../../desktop/src";
 
 export const meta = { name: "CodeDiff", file: "display/CodeDiff.tsx", about: "", wide: false, order: 17 };
 

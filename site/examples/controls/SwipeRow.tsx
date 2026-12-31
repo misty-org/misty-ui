@@ -1,5 +1,5 @@
 import { Archive, Pin, Trash2 } from "lucide-react";
-import { FormFactorProvider, ListRow, RowGroup } from "../../../src";
+import { FormFactorProvider, ListRow, RowGroup } from "../../../desktop/src";
 
 export const meta = {
   name: "SwipeRow",

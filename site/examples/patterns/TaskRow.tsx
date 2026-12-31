@@ -9,7 +9,7 @@ import {
   TaskRow,
   TaskStatusMark,
   UnassignedFace,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "TaskRow",

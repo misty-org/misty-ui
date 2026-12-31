@@ -7,7 +7,7 @@ import {
   CommandItem,
   CommandList,
   Surface,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = { name: "Command", file: "overlays/Command.tsx", about: "", wide: false, order: 14 };
 

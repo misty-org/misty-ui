@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { Button, Tooltip } from "../../../src";
+import { Button, Tooltip } from "../../../desktop/src";
 
 export const meta = {
   name: "Tooltip",

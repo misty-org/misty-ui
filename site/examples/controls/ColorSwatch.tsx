@@ -1,5 +1,5 @@
 import React from "react";
-import { ColorSwatch, CustomColorSwatch } from "../../../src";
+import { ColorSwatch, CustomColorSwatch } from "../../../desktop/src";
 
 export const meta = {
   name: "ColorSwatch · CustomColorSwatch",

@@ -1,5 +1,5 @@
 import React from "react";
-import { PermissionChoice, SettingsRow, SettingsSection, type PermissionChoiceValue } from "../../../src";
+import { PermissionChoice, SettingsRow, SettingsSection, type PermissionChoiceValue } from "../../../desktop/src";
 
 export const meta = {
   name: "PermissionChoice",

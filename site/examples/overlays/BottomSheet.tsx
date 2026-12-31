@@ -6,7 +6,7 @@ import {
   Button,
   FormFactorProvider,
   Text,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "BottomSheet",

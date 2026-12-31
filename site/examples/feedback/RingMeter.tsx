@@ -1,4 +1,4 @@
-import { RingMeter } from "../../../src";
+import { RingMeter } from "../../../desktop/src";
 
 export const meta = { name: "RingMeter", file: "feedback/RingMeter.tsx", about: "", wide: false, order: 8 };
 

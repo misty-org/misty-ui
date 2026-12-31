@@ -1,6 +1,6 @@
 import React from "react";
 import { Download, Plus, Share2, Star, Trash2 } from "lucide-react";
-import { ActionBar } from "../../../src";
+import { ActionBar } from "../../../desktop/src";
 
 export const meta = {
   name: "ActionBar",

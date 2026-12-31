@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from "lucide-react";
-import { Button, Text } from "../../../src";
+import { Button, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "Button",

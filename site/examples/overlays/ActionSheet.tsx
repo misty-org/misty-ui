@@ -9,7 +9,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuSubmenu,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "ActionSheet",

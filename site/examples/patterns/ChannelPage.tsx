@@ -14,7 +14,7 @@ import {
   SearchField,
   Text,
   TypingLine,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "ChannelHeader · ChannelWelcome · ChannelDivider · TypingLine · NewMessagesLine · MentionMark · MemberList · MemberGroupHeading · MemberRow",

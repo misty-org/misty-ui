@@ -1,5 +1,5 @@
 import React from "react";
-import { ChoiceTile } from "../../../src";
+import { ChoiceTile } from "../../../desktop/src";
 
 export const meta = {
   name: "ChoiceTile",

@@ -1,4 +1,4 @@
-import { PrStateIcon } from "../../../src";
+import { PrStateIcon } from "../../../desktop/src";
 export const meta = {
   name: "PrStateIcon",
   file: "patterns/review/ForgeStatus.tsx",

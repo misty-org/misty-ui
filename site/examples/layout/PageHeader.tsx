@@ -1,6 +1,6 @@
 import React from "react";
 import { Download, Plus, Share2, Star, Trash2 } from "lucide-react";
-import { PageHeader } from "../../../src";
+import { PageHeader } from "../../../desktop/src";
 
 export const meta = { name: "PageHeader", file: "layout/PageHeader.tsx", about: "", wide: true, order: 1 };
 

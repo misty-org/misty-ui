@@ -1,4 +1,4 @@
-import { PaneFrame, Text } from "../../../src";
+import { PaneFrame, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "PaneFrame",

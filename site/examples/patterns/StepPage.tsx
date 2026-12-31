@@ -1,4 +1,4 @@
-import { Button, Field, Input, StepPage } from "../../../src";
+import { Button, Field, Input, StepPage } from "../../../desktop/src";
 
 export const meta = { name: "StepPage", file: "patterns/StepPage.tsx", about: "", wide: true, order: 22 };
 

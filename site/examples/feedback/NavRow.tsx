@@ -14,7 +14,7 @@ import {
   NavRow,
   NavRowLabel,
   Surface,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "NavRow · NavRowLabel · NavList · NavBranch · NavGroupHeading",

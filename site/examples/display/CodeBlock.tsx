@@ -1,4 +1,4 @@
-import { CodeBlock, CodeText } from "../../../src";
+import { CodeBlock, CodeText } from "../../../desktop/src";
 
 export const meta = {
   name: "CodeBlock · CodeText",

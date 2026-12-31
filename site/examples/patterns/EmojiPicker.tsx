@@ -1,5 +1,5 @@
 import { Heart, Smile } from "lucide-react";
-import { EmojiPicker, IconButton, type EmojiChoice } from "../../../src";
+import { EmojiPicker, IconButton, type EmojiChoice } from "../../../desktop/src";
 
 export const meta = {
   name: "EmojiPicker",

@@ -1,5 +1,5 @@
 import { Image } from "lucide-react";
-import { PlaceholderIcon } from "../../../src";
+import { PlaceholderIcon } from "../../../desktop/src";
 
 export const meta = {
   name: "PlaceholderIcon",

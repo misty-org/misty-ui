@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TimeField } from "../../../src";
+import { TimeField } from "../../../desktop/src";
 
 export const meta = {
   name: "TimeField",

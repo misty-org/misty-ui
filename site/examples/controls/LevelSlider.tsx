@@ -1,5 +1,5 @@
 import React from "react";
-import { LevelName, LevelSlider } from "../../../src";
+import { LevelName, LevelSlider } from "../../../desktop/src";
 
 export const meta = {
   name: "LevelSlider · LevelName",

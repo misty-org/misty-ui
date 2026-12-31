@@ -6,7 +6,7 @@ import {
   SidebarToggle,
   TabStrip,
   WorkspaceToolbar,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "WorkspaceToolbar",

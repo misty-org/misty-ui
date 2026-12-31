@@ -1,5 +1,5 @@
 import { ArrowUp, Copy, MessageSquarePlus, Pencil, Reply } from "lucide-react";
-import { AgentTurn, ApprovalActions, ApprovalCard, approvalChoices, Input, MessageTools, Text, ToolList, ToolRow, TurnFold } from "../../../src";
+import { AgentTurn, ApprovalActions, ApprovalCard, approvalChoices, Input, MessageTools, Text, ToolList, ToolRow, TurnFold } from "../../../desktop/src";
 
 export const meta = {
   name: "AgentTurn",

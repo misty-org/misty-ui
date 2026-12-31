@@ -10,23 +10,31 @@
   <a href="https://discord.gg/B5WgSw6uX">Discord</a>
 </p>
 
-`@misty/ui` is the component library and design system behind [Misty](https://github.com/misty-org/misty) and
+The component libraries and design system behind [Misty](https://github.com/misty-org/misty) and
 its website. It's React 19 and Tailwind CSS 4, with a dark and a light theme, and every
 component is documented from its source.
+
+| Folder | Package | What it is |
+| --- | --- | --- |
+| `desktop/` | `@misty-ui/desktop` | The components for the desktop app and the website, with their styles and editors |
+| `mobile/` | `@misty-ui/mobile` | The phone app's components, in React Native |
+| `shared/` | `@misty-ui/shared` | What both use and neither draws: wording, dates, colors, diffs and types |
+
+New code goes in `shared/` only when both use it. It never imports a component or touches the page.
 
 ## Install
 
 ```bash
-npm install @misty/ui lucide-react
+npm install @misty-ui/desktop lucide-react
 ```
 
 ```css
 @import "tailwindcss";
-@import "@misty/ui/styles.css";
+@import "@misty-ui/desktop/styles.css";
 ```
 
 ```tsx
-import { Button } from "@misty/ui";
+import { Button } from "@misty-ui/desktop";
 
 <Button variant="primary">New chat</Button>;
 ```

@@ -1,5 +1,5 @@
 import React from "react";
-import { Avatar, AvatarFallback, AvatarImage, FaceEdit, PictureEditorDialog } from "../../../src";
+import { Avatar, AvatarFallback, AvatarImage, FaceEdit, PictureEditorDialog } from "../../../desktop/src";
 
 export const meta = {
   name: "PictureEditorDialog",

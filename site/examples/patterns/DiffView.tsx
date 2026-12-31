@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DiffFileList, DiffView } from "../../../src";
+import { DiffFileList, DiffView } from "../../../desktop/src";
 
 export const meta = { name: "DiffView", file: "patterns/DiffView.tsx", about: "The files a chat changed, and one file's changes with Revert on each hunk.", wide: true, order: 48 };
 

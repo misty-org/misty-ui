@@ -9,7 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   Button,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "AlertDialog",

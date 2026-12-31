@@ -1,4 +1,4 @@
-import { MistyMark } from "../../../src";
+import { MistyMark } from "../../../desktop/src";
 
 export const meta = { name: "MistyMark", file: "icons/MistyMark.tsx", about: "", wide: false, order: 22 };
 

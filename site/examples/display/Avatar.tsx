@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback } from "../../../src";
+import { Avatar, AvatarFallback } from "../../../desktop/src";
 
 export const meta = { name: "Avatar", file: "display/Avatar.tsx", about: "", wide: false, order: 10 };
 

@@ -1,4 +1,4 @@
-import { Card, Text } from "../../../src";
+import { Card, Text } from "../../../desktop/src";
 
 export const meta = { name: "Card", file: "display/Card.tsx", about: "", wide: false, order: 5 };
 

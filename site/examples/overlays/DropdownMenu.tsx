@@ -11,7 +11,7 @@ import {
   MenuSeparator,
   MenuSubmenu,
   MenuTrigger,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "DropdownMenu · MenuTrigger · MenuItem · MenuCheckItem · MenuRadioGroup · MenuSubmenu · MenuSeparator",

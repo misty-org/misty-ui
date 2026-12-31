@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import { Button, DropdownMenu, DropdownMenuContent, MenuItem, MenuTrigger, SplitButton } from "../../../src";
+import { Button, DropdownMenu, DropdownMenuContent, MenuItem, MenuTrigger, SplitButton } from "../../../desktop/src";
 
 export const meta = {
   name: "SplitButton",

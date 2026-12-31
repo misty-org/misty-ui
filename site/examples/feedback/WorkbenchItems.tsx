@@ -1,4 +1,4 @@
-import { WorkbenchItems } from "../../../src";
+import { WorkbenchItems } from "../../../desktop/src";
 export const meta = {
   name: "WorkbenchItems",
   file: "navigation/workbench/WorkbenchItems.tsx",

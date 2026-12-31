@@ -7,7 +7,7 @@ import {
   taskPriorityName,
   taskStatuses,
   taskStatusName,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "TaskStatusMark · PriorityMark · UnassignedFace",

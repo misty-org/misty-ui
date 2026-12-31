@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, spaceIcons } from "../../../src";
+import { Text, spaceIcons } from "../../../desktop/src";
 
 export const meta = {
   name: "spaceIcons",

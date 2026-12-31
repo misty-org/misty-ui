@@ -1,4 +1,4 @@
-import { CalendarBlock } from "../../../src";
+import { CalendarBlock } from "../../../desktop/src";
 
 export const meta = {
   name: "CalendarBlock",

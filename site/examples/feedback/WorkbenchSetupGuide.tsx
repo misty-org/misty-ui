@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { WorkbenchSetupGuide, Surface, Button } from "../../../src";
+import { WorkbenchSetupGuide, Surface, Button } from "../../../desktop/src";
 
 export const meta = {
   name: "WorkbenchSetupGuide",

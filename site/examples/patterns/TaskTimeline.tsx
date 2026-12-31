@@ -1,5 +1,5 @@
 import React from "react";
-import { TaskTimeline, addDays, dayString } from "../../../src";
+import { TaskTimeline, addDays, dayString } from "../../../desktop/src";
 
 export const meta = {
   name: "TaskTimeline",

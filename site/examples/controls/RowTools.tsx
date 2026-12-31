@@ -1,5 +1,5 @@
 import { Pencil, Trash2 } from "lucide-react";
-import { IconButton, RowTools, Text } from "../../../src";
+import { IconButton, RowTools, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "RowTools",

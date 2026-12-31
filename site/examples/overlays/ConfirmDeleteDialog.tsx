@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, ConfirmDeleteDialog, useConfirmDelete } from "../../../src";
+import { Button, ConfirmDeleteDialog, useConfirmDelete } from "../../../desktop/src";
 
 export const meta = {
   name: "ConfirmDeleteDialog · useConfirmDelete",

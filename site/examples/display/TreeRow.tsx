@@ -1,5 +1,5 @@
 import { FileCode, FileText, Folder } from "lucide-react";
-import { TreeRow } from "../../../src";
+import { TreeRow } from "../../../desktop/src";
 
 export const meta = { name: "TreeRow", file: "display/TreeRow.tsx", about: "", wide: false, order: 3 };
 

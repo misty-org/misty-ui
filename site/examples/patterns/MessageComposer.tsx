@@ -15,7 +15,7 @@ import {
   IconButton,
   MessageComposer,
   MessageComposerSend,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "MessageComposer · MessageComposerSend · ComposerStatusRow · ComposerAttachment",

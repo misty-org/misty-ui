@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, appIcons } from "../../../src";
+import { Text, appIcons } from "../../../desktop/src";
 
 export const meta = {
   name: "appIcons",

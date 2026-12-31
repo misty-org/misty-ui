@@ -17,7 +17,7 @@ import {
   ProfileCardHeader,
   ProfileCardName,
   ProfileCardStatus,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "ProfileCardBanner · ProfileCardHeader · ProfileCardStatus · ProfileCardName · ProfileCardGroup",

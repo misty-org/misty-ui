@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DocsCrumb, DocsSwitcher, MistyMark, Text } from "../../../src";
+import { DocsCrumb, DocsSwitcher, MistyMark, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "DocsCrumb",

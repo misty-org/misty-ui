@@ -1,5 +1,5 @@
 import React from "react";
-import { FloatingPip, Surface } from "../../../src";
+import { FloatingPip, Surface } from "../../../desktop/src";
 
 export const meta = {
   name: "FloatingPip",

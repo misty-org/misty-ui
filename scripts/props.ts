@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const srcDir = join(root, "src");
+const srcDir = join(root, "desktop/src");
+const ownDirs = [srcDir, join(root, "shared/src")];
 export const propsPath = join(root, "docs/props.json");
 
 export type PropDoc = { name: string; type: string; optional: boolean; doc: string };
@@ -28,9 +29,9 @@ export function buildProps(): ComponentProps {
   });
   const checker = program.getTypeChecker();
   const index = program.getSourceFile(join(srcDir, "index.ts"));
-  if (!index) throw new Error("src/index.ts not found");
+  if (!index) throw new Error("desktop/src/index.ts not found");
   const moduleSymbol = checker.getSymbolAtLocation(index);
-  if (!moduleSymbol) throw new Error("src/index.ts has no exports");
+  if (!moduleSymbol) throw new Error("desktop/src/index.ts has no exports");
 
   const out: ComponentProps = {};
   for (const exported of checker.getExportsOfModule(moduleSymbol)) {
@@ -49,7 +50,7 @@ export function buildProps(): ComponentProps {
     for (const prop of propsType.getProperties()) {
       const own = prop.declarations?.some((d) => {
         const file = d.getSourceFile().fileName;
-        return file.startsWith(srcDir) && !file.includes("node_modules");
+        return ownDirs.some((dir) => file.startsWith(dir)) && !file.includes("node_modules");
       });
       if (!own) continue;
       const propType = checker.getTypeOfSymbolAtLocation(prop, declaration);

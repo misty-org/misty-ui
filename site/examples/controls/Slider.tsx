@@ -1,5 +1,5 @@
 import React from "react";
-import { Slider } from "../../../src";
+import { Slider } from "../../../desktop/src";
 
 export const meta = { name: "Slider", file: "controls/Slider.tsx", about: "", wide: false, order: 25 };
 

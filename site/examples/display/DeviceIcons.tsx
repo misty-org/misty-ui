@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, deviceIcons } from "../../../src";
+import { Text, deviceIcons } from "../../../desktop/src";
 
 export const meta = {
   name: "deviceIcons",

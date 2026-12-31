@@ -1,4 +1,4 @@
-import { CountMark } from "../../../src";
+import { CountMark } from "../../../desktop/src";
 
 export const meta = {
   name: "CountMark",

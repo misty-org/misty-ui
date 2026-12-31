@@ -1,6 +1,6 @@
 import React from "react";
 import { Pencil } from "lucide-react";
-import { Button, RenameItemDialog } from "../../../src";
+import { Button, RenameItemDialog } from "../../../desktop/src";
 
 export const meta = {
   name: "RenameItemDialog",

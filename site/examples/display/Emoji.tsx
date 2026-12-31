@@ -1,4 +1,4 @@
-import { Emoji, EmojiText, Text } from "../../../src";
+import { Emoji, EmojiText, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "Emoji",

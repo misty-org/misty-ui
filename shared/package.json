@@ -1,0 +1,32 @@
+{
+  "name": "@misty-ui/shared",
+  "version": "0.1.0",
+  "description": "What Misty's desktop and phone components share and neither draws: wording, dates, colors, diffs and types.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./conversation": "./src/patterns/channel/conversationContract.ts",
+    "./diff-input": "./src/patterns/diffInput.ts",
+    "./review": "./src/patterns/reviewContract.ts",
+    "./tasks": "./src/patterns/taskContract.ts",
+    "./usage": "./src/patterns/usageContract.ts",
+    "./bot-faces": "./src/icons/botSprites.ts",
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "homepage": "https://mistysys.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misty-org/misty-ui.git",
+    "directory": "shared"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "dependencies": {
+    "@pierre/diffs": "1.6.4"
+  }
+}

@@ -13,7 +13,7 @@ import {
   DocsTabs,
   DocsTitle,
   Text,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "DocsCallout · DocsSteps · DocsCodeTabs · DocsTabs · DocsCards · DocsFileTree · DocsPropsTable · DocsPageMeta · DocsFeedback",
@@ -24,9 +24,9 @@ export const meta = {
 };
 
 const install = [
-  { label: "npm", code: "npm install @misty/ui yjs y-protocols", language: "bash" as const },
-  { label: "pnpm", code: "pnpm add @misty/ui yjs y-protocols", language: "bash" as const },
-  { label: "bun", code: "bun add @misty/ui yjs y-protocols", language: "bash" as const },
+  { label: "npm", code: "npm install @misty-ui/desktop yjs y-protocols", language: "bash" as const },
+  { label: "pnpm", code: "pnpm add @misty-ui/desktop yjs y-protocols", language: "bash" as const },
+  { label: "bun", code: "bun add @misty-ui/desktop yjs y-protocols", language: "bash" as const },
 ];
 
 export default function Example() {

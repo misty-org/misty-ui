@@ -15,7 +15,7 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   ToolbarDivider,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "CallStage",

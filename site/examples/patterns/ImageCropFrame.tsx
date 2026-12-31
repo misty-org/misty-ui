@@ -1,5 +1,5 @@
 import React from "react";
-import { ImageCropFrame, Surface } from "../../../src";
+import { ImageCropFrame, Surface } from "../../../desktop/src";
 
 export const meta = {
   name: "ImageCropFrame",

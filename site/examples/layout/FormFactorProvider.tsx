@@ -10,7 +10,7 @@ import {
   DialogTitle,
   FormFactorProvider,
   Input,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "FormFactorProvider",

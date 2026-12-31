@@ -1,4 +1,4 @@
-import { MenuChevron } from "../../../src";
+import { MenuChevron } from "../../../desktop/src";
 
 export const meta = {
   name: "MenuChevron",

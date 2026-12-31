@@ -11,7 +11,7 @@ import {
   PopoverText,
   PopoverTrigger,
   Text,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "Popover (panel, flush) · PopoverHeader · PopoverText · PopoverBody · PopoverActions · PickerSearch · PickerList",

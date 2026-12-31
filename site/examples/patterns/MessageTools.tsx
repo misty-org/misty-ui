@@ -1,5 +1,5 @@
 import { Copy, MessagesSquare, Reply, SmilePlus, ThumbsUp, Trash2 } from "lucide-react";
-import { ChannelMessage, ChannelMessageText, MessageTools } from "../../../src";
+import { ChannelMessage, ChannelMessageText, MessageTools } from "../../../desktop/src";
 
 export const meta = {
   name: "MessageTools",

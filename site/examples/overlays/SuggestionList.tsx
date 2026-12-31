@@ -1,6 +1,6 @@
 import React from "react";
 import { FileText } from "lucide-react";
-import { SuggestionItem, SuggestionList } from "../../../src";
+import { SuggestionItem, SuggestionList } from "../../../desktop/src";
 
 export const meta = {
   name: "SuggestionList · SuggestionItem",

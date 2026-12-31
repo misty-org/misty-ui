@@ -6,7 +6,7 @@ import {
   parseShortcut,
   shortcutFromEvent,
   shortcutMatchesEvent,
-} from "../src/lib/shortcuts";
+} from "../desktop/src/lib/shortcuts";
 
 describe("shortcuts", () => {
   it("normalizes aliases and modifier order", () => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PhotoMap, Text } from "../../../src";
+import { PhotoMap, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "PhotoMap",

@@ -1,4 +1,4 @@
-import { Button, notify } from "../../../src";
+import { Button, notify } from "../../../desktop/src";
 
 export const meta = {
   name: "notify (NoticeViewport)",

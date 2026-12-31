@@ -1,5 +1,5 @@
 import React from "react";
-import { ChoiceList } from "../../../src";
+import { ChoiceList } from "../../../desktop/src";
 
 export const meta = {
   name: "ChoiceList",

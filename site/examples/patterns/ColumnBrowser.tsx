@@ -8,7 +8,7 @@ import {
   Text,
   type ColumnBrowserColumn,
   type ColumnBrowserRow,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "ColumnBrowser",

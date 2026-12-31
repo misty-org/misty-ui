@@ -1,5 +1,5 @@
 import React from "react";
-import { Field, Switch } from "../../../src";
+import { Field, Switch } from "../../../desktop/src";
 
 export const meta = { name: "Switch", file: "controls/Switch.tsx", about: "", wide: false, order: 23 };
 

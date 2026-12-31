@@ -1,4 +1,4 @@
-import { Kbd, Text } from "../../../src";
+import { Kbd, Text } from "../../../desktop/src";
 
 export const meta = { name: "Kbd", file: "display/Kbd.tsx", about: "", wide: false, order: 13 };
 

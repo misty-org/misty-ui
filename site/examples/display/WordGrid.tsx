@@ -1,4 +1,4 @@
-import { WordGrid } from "../../../src";
+import { WordGrid } from "../../../desktop/src";
 
 export const meta = {
   name: "WordGrid",

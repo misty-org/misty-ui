@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ProjectSourcePicker, Text } from "../../../src";
+import { ProjectSourcePicker, Text } from "../../../desktop/src";
 export const meta = {
   name: "ProjectSourcePicker",
   file: "navigation/workspaces/ProjectSourcePicker.tsx",

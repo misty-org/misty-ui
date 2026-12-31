@@ -9,7 +9,7 @@ import {
   OverflowFadeText,
   SearchField,
   Text,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "FramedPage",

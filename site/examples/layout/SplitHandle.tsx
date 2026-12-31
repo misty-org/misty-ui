@@ -1,5 +1,5 @@
 import { Panel, PanelGroup } from "react-resizable-panels";
-import { SplitHandle, Text } from "../../../src";
+import { SplitHandle, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "SplitHandle",

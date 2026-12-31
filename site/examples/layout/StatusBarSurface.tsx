@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { GitBranch, Laptop, Terminal, Users } from "lucide-react";
-import { Button, CustomizableBar, StatusBarSurface, Text, type BarLayout } from "../../../src";
+import { Button, CustomizableBar, StatusBarSurface, Text, type BarLayout } from "../../../desktop/src";
 
 export const meta = {
   name: "StatusBarSurface",

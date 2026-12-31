@@ -1,6 +1,6 @@
 import React from "react";
 import { GitCompareArrows } from "lucide-react";
-import { Button,FramedPage,SidePanel,SidePanelHeader,Text } from "../../../src";
+import { Button,FramedPage,SidePanel,SidePanelHeader,Text } from "../../../desktop/src";
 
 export const meta = {
   name: "SidePanel · SidePanelHeader",

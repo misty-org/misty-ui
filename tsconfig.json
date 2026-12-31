@@ -21,14 +21,10 @@
     "resolveJsonModule": true
   },
   "include": [
-    "src",
+    "desktop",
+    "shared",
     "site",
     "scripts",
-    "tests",
-    "canvas",
-    "page",
-    "docs",
-    "sheets",
-    "slides"
+    "tests"
   ]
 }

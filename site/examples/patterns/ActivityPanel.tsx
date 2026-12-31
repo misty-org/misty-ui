@@ -30,7 +30,7 @@ import {
   OverflowFadeText,
   Surface,
   ToolLines,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "ActivityPanel",

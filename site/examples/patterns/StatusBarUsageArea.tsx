@@ -4,7 +4,7 @@ import {
   StatusBarSurface,
   StatusBarUsageArea,
   type UsageDisplay,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "StatusBarUsageArea",

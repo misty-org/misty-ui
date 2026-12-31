@@ -6,7 +6,7 @@ import {
   SheetContent,
   SheetDescription,
   SheetTitle,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = { name: "Sheet", file: "overlays/Sheet.tsx", about: "", wide: false, order: 12 };
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { MediaPlayerCard } from "../../../src";
+import { MediaPlayerCard } from "../../../desktop/src";
 
 export const meta = {
   name: "MediaPlayerCard",

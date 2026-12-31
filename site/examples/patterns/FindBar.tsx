@@ -1,5 +1,5 @@
 import React from "react";
-import { FindBar } from "../../../src";
+import { FindBar } from "../../../desktop/src";
 
 export const meta = { name: "FindBar", file: "patterns/FindBar.tsx", about: "", wide: true, order: 16 };
 

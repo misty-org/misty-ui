@@ -1,5 +1,5 @@
 import { Bold, Code, Italic, Link, List, ListChecks, Strikethrough } from "lucide-react";
-import { FormatBar, FormatBarGap, FormatButton } from "../../../src";
+import { FormatBar, FormatBarGap, FormatButton } from "../../../desktop/src";
 
 export const meta = {
   name: "FormatBar",

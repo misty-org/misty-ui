@@ -4,7 +4,7 @@ import {
   StatusBarSurface,
   Text,
   type ResourceSession,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "ResourceManager",

@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, FormFactorProvider, Surface, Text, WorkspaceOverlay } from "../../../src";
+import { Button, FormFactorProvider, Surface, Text, WorkspaceOverlay } from "../../../desktop/src";
 
 export const meta = {
   name: "WorkspaceOverlay",

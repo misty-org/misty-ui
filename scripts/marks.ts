@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { optimize } from "svgo";
 
-const icons = join(dirname(fileURLToPath(import.meta.url)), "../src/icons");
+const icons = join(dirname(fileURLToPath(import.meta.url)), "../desktop/src/icons");
 const marks = JSON.parse(readFileSync(join(icons, "marks.json"), "utf8")) as Record<string, unknown>;
 const files = readdirSync(join(icons, "marks"))
   .filter((name) => name.endsWith(".svg"))

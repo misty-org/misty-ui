@@ -7,7 +7,7 @@ import {
   MenuItem,
   PersonRow,
   PresenceFace,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "PersonRow",

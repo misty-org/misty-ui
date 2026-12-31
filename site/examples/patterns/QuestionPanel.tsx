@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, ChoiceList, QuestionPanel } from "../../../src";
+import { Button, ChoiceList, QuestionPanel } from "../../../desktop/src";
 
 export const meta = {
   name: "QuestionPanel",

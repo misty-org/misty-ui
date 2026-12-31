@@ -6,7 +6,7 @@ import {
   TagDots,
   notify,
   type CollectionItem,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "CollectionItems (drag)",

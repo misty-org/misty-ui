@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { WorkingTreeFiles } from "../../../src";
+import { WorkingTreeFiles } from "../../../desktop/src";
 export const meta = {
   name: "WorkingTreeFiles",
   file: "patterns/review/WorkingTreeFiles.tsx",

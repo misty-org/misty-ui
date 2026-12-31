@@ -1,4 +1,4 @@
-import { Disclosure, Text } from "../../../src";
+import { Disclosure, Text } from "../../../desktop/src";
 
 export const meta = { name: "Disclosure", file: "layout/Disclosure.tsx", about: "Collapsible sections and sidebar rows.", wide: false, order: 10 };
 

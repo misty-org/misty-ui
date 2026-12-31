@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, MigrationDialog, Text, type MigrationSourceItem } from "../../../src";
+import { Button, MigrationDialog, Text, type MigrationSourceItem } from "../../../desktop/src";
 
 export const meta = {
   name: "MigrationDialog",

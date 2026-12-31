@@ -1,4 +1,4 @@
-import { Field, FieldError, Input } from "../../../src";
+import { Field, FieldError, Input } from "../../../desktop/src";
 
 export const meta = {
   name: "Field · Label · FieldError",

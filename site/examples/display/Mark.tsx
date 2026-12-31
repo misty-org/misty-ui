@@ -1,4 +1,4 @@
-import { Mark } from "../../../src";
+import { Mark } from "../../../desktop/src";
 
 export const meta = { name: "Mark", file: "icons/Mark.tsx", about: "", wide: false, order: 25 };
 

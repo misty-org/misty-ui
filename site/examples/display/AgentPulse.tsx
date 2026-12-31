@@ -1,4 +1,4 @@
-import { AgentPulse } from "../../../src";
+import { AgentPulse } from "../../../desktop/src";
 
 export const meta = {
   name: "AgentPulse",

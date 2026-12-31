@@ -1,4 +1,4 @@
-import { SidewaysScroll } from "../../../src";
+import { SidewaysScroll } from "../../../desktop/src";
 
 export const meta = {
   name: "SidewaysScroll",

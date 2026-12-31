@@ -1,5 +1,5 @@
 import React from "react";
-import { PathField } from "../../../src";
+import { PathField } from "../../../desktop/src";
 
 export const meta = { name: "PathField", file: "layout/PathField.tsx", about: "The path bar of Files: press a folder to open it, or the empty part to type a path.", wide: false, order: 6 };
 

@@ -7,7 +7,7 @@ import {
   StackNavigator,
   StackPage,
   Surface,
-} from "../../../src";
+} from "../../../desktop/src";
 
 export const meta = {
   name: "LargeTitleHeader",

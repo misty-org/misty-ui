@@ -1,6 +1,6 @@
 import React from "react";
 import { Folder } from "lucide-react";
-import { PathLine } from "../../../src";
+import { PathLine } from "../../../desktop/src";
 
 export const meta = { name: "PathLine", file: "layout/PathLine.tsx", about: "", wide: false, order: 5 };
 

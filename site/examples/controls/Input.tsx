@@ -1,4 +1,4 @@
-import { Input } from "../../../src";
+import { Input } from "../../../desktop/src";
 
 export const meta = { name: "Input", file: "controls/Input.tsx", about: "", wide: false, order: 10 };
 

@@ -1,9 +1,0 @@
-/* Tokens the ribbon and the File page add to `editor.css`'s `--misty-slides-*` set. */
-.misty-slides-html {
-  /* A filled accent surface and the text on it (the Share button, the open File
-   * page, a chosen chip). White in both themes on the accent deepened a quarter
-   * toward black: the dark theme's accent is a light blue meant for text, and
-   * its paired text colour is near-black, which read as black on blue. */
-  --rb-accent-fill: var(--misty-slides-accent-fill-color, color-mix(in srgb, var(--misty-slides-accent-color), #000 25%));
-  --rb-on-accent: #fff;
-}

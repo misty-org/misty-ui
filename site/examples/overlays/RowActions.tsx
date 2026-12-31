@@ -1,5 +1,5 @@
 import { Pencil, Trash2 } from "lucide-react";
-import { MenuItem, RowActions, Text } from "../../../src";
+import { MenuItem, RowActions, Text } from "../../../desktop/src";
 
 export const meta = {
   name: "RowActions",

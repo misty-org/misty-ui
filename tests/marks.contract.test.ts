@@ -3,9 +3,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Mark } from "../src/icons/Mark";
+import { Mark } from "../desktop/src/icons/Mark";
 
-const icons = new URL("../src/icons/", import.meta.url);
+const icons = new URL("../desktop/src/icons/", import.meta.url);
 const marks = JSON.parse(readFileSync(new URL("marks.json", icons), "utf8")) as Record<
   string,
   { name: string; kinds: string[]; render: string; aliases?: string[]; source: string }

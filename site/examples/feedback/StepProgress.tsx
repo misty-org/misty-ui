@@ -1,4 +1,4 @@
-import { StepProgress } from "../../../src";
+import { StepProgress } from "../../../desktop/src";
 
 export const meta = {
   name: "StepProgress",

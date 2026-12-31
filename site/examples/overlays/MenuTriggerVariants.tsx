@@ -1,5 +1,5 @@
 import { ArrowDownAZ } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, MenuItem, MenuTrigger } from "../../../src";
+import { DropdownMenu, DropdownMenuContent, MenuItem, MenuTrigger } from "../../../desktop/src";
 
 export const meta = {
   name: "MenuTrigger variants",

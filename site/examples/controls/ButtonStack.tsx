@@ -1,4 +1,4 @@
-import { Button, ButtonStack } from "../../../src";
+import { Button, ButtonStack } from "../../../desktop/src";
 
 export const meta = {
   name: "ButtonStack",

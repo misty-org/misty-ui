@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarMonthGrid } from "../../../src";
+import { CalendarMonthGrid } from "../../../desktop/src";
 
 export const meta = {
   name: "CalendarMonthGrid",

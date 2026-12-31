@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Clock, Link } from "lucide-react";
-import { Input, InspectorRow, InspectorSection, TimeField } from "../../../src";
+import { Input, InspectorRow, InspectorSection, TimeField } from "../../../desktop/src";
 
 export const meta = {
   name: "InspectorRow",

@@ -1,4 +1,4 @@
-import { PageEnter, Text } from "../../../src";
+import { PageEnter, Text } from "../../../desktop/src";
 
 export const meta = { name: "PageEnter", file: "layout/PageEnter.tsx", about: "", wide: false, order: 17 };
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { OverflowFadeText } from "../../../src";
+import { OverflowFadeText } from "../../../desktop/src";
 
 export const meta = {
   name: "OverflowFadeText",

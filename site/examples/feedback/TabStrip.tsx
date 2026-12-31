@@ -9,7 +9,7 @@ import {
   TabStrip,
   type TabStripGroup,
   type TabStripTab,
-} from "../../../src";
+} from "../../../desktop/src";
 
 const ArtifactsIcon = spaceIcons.artifacts;
 
