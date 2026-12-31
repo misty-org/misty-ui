@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Shared contracts between the editor shell and the block packages.
+// Keep this file small and stable: @misty/canvas/editor, @misty/canvas/database
+// and @misty/canvas/board all import from it.
+
+export type Role = "view" | "comment" | "edit";
+export type Tone = "gray" | "blue" | "green" | "amber" | "red" | "purple" | "pink";
+
+export * from "./people";
+
+/** A person as this viewer sees them ("The user object"). */
+export interface CanvasUser {
+  id: string;
+  name: string;
+  /** CSS colour, assigned by the app. */
+  color: string;
+  avatar?: string;
+  /** Host-chosen second line (team, title, handle) that tells same-named people apart. */
+  detail?: string;
+  /** No longer a member of this canvas: shown with "No longer has access". */
+  deactivated?: boolean;
+  /** When they last opened this file (ms since the epoch). */
+  lastSeen?: number;
+}
+
+/** A range of a Spreadsheet block by row and column ids (it follows inserted rows). */
+export interface SheetRange {
+  /** The block (`sheets` root key). */
+  sheetId: string;
+  sheet: string;
+  r0: string;
+  r1: string;
+  c0: string;
+  c1: string;
+}
+
+/** What every embedded block view (database, board) receives from the editor. */
+export interface BlockEnv {
+  role: Role;
+  me: CanvasUser;
+  /** The canvas's members: who can be assigned/mentioned. */
+  users: CanvasUser[];
+  /**
+   * Optional: any person id as shown (the member's current name, else the document's snapshot
+   * with "No longer has access"), for ids that aren't in `users`.
+   */
+  person?: (id: string) => CanvasUser | null;
+  /** True below 45em wide (720 px at the default font size; side panel, phone). */
+  compact: boolean;
+  /** Show a short toast in the editor chrome. */
+  toast: (message: string, action?: { label: string; run: () => void }) => void;
+  /**
+   * Optional: store a file (image dropped on a board, …) and return its URL. Without it blocks
+   * fall back to an inline data: URL (capped at 2 MB).
+   */
+  upload?: (file: File) => Promise<{ url: string }>;
+  /** Maps a stored asset URL to one this viewer can load. */
+  resolveAsset?: (src: string) => string;
+  /**
+   * Optional: the editor's undo manager. When given, a block adds its own Yjs type to the
+   * manager's scope and its local origin to `trackedOrigins` instead of keeping a private
+   * stack, so one Cmd/Ctrl+Z (and the editor's undo buttons) step through block edits too.
+   * The block never destroys it.
+   */
+  undoManager?: import("yjs").UndoManager;
+  /**
+   * Optional: Add your own icon. The app cleans the file (`POST /v1/icons`) and writes it into the
+   * document's `icons` root. Absent: Add your own icon is offered but disabled.
+   */
+  icons?: IconApi;
+  /**
+   * Optional, editors only: blocks placed on the page after this database (such as a linked chart).
+   */
+  dbActions?: {
+    chart(dbId: string): void;
+  };
+}
+
+/** What the server's cleaner says about a file (`POST /v1/icons?dryRun=1`). */
+export interface IconCheck {
+  format: "svg" | "png";
+  width: number;
+  height: number;
+  /** Cleaned size in bytes. */
+  bytes: number;
+  /** What was taken out, by name ("Scripts", 2). */
+  removed: { what: string; count: number }[];
+  /** The cleaned file, for the preview. */
+  dataUrl: string;
+}
+
+/** A refused file or change: a stable code and a sentence for the person. */
+export class IconError extends Error {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export interface IconApi {
+  check(file: Blob): Promise<IconCheck>;
+  add(file: Blob, name: string, keywords: string[]): Promise<{ id: string }>;
+  replace(id: string, file: Blob): Promise<void>;
+  rename(id: string, name: string, keywords: string[]): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+/** The server's diagram export report (`misty_canvas_model::diagram_export`). */
+export interface DiagramExportReport {
+  format: "drawio" | "mermaid";
+  counts: { shapes: number; connectors: number; containers: number; needLook: number };
+  items: { level: "warn" | "gray" | "ok"; code: string; title: string; detail?: string; count: number; examples: string[] }[];
+}
+
+export const USER_PALETTE = ["#2a5ad7", "#7a45f0", "#e5602a", "#0e9a78", "#d63f78", "#b7791f", "#0b7fa6", "#6b7280"];
+
+
