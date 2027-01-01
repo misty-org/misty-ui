@@ -542,7 +542,7 @@ html[data-pointer-joining="true"] .pointer-reorder-tab-preview {
 }
 [data-slot="press-ripple"][data-instant] > [data-slot="press-ripple-wave"] { animation: none; }
 
-/* Reduced motion & paused background tabs */
+/* Reduced motion */
 :root[data-reduce-motion="true"] *,
 :root[data-reduce-motion="true"] *::before,
 :root[data-reduce-motion="true"] *::after {
@@ -553,11 +553,6 @@ html[data-pointer-joining="true"] .pointer-reorder-tab-preview {
 :root[data-reduce-motion="true"] .misty-waiting-agent,
 :root[data-reduce-motion="true"] .misty-waiting-agent [data-bot-eyes] {
   animation: none;
-}
-[data-tab-kept] *,
-[data-tab-kept] *::before,
-[data-tab-kept] *::after {
-  animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
   *,

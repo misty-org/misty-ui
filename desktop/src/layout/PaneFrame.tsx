@@ -26,8 +26,8 @@ export interface PaneFrameProps extends HTMLAttributes<HTMLDivElement> {
  * along it (its corners are 0 there too), as the work meets the window's far edge. The pane itself
  * stays transparent, since a native page may show through it: only the margin and the corners
  * are painted, in `--misty-window-chrome`. A hidden pane that keeps its layout (`data-tab-kept`)
- * draws neither, and every animation inside it pauses until it shows again, so a spinner in a
- * hidden tab never keeps the window redrawing.
+ * draws neither. Hide what it holds with `content-visibility: hidden`, which also stops every
+ * animation in it, so a spinner in a hidden tab never keeps the window redrawing.
  */
 export function PaneFrame({
   className,

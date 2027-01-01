@@ -258,6 +258,7 @@ const ListRow = React.forwardRef<HTMLElement, ListRowProps>(
         {hasState || hasMenu ? (
           <span
             data-slot="list-row-end"
+            data-with-actions={hasMenu ? "" : undefined}
             className="relative grid h-(--ui-control-size-small) min-w-(--ui-control-size-small) shrink-0 place-items-center [&>*]:col-start-1 [&>*]:row-start-1"
           >
             {hasState ? (

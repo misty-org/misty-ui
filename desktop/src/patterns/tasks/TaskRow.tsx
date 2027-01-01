@@ -508,6 +508,7 @@ export function TaskRow({
         {last || withMenu ? (
           <span
             data-slot="task-row-end"
+            data-with-actions={withMenu ? "" : undefined}
             className="grid h-6 shrink-0 items-center justify-items-end [&>*]:col-start-1 [&>*]:row-start-1"
           >
             {last
